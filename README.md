@@ -1,0 +1,64 @@
+# Kids learning app (working name)
+
+A tablet app for little kids (about 3 to 7). You walk around a world, step through doors into other worlds, and play short learning activities in each one. The name, the characters and the world are ours and get chosen later. This README is the spec. Keep it current as the work goes.
+
+Founder brief, 2026-11-28 (his words): "you can move around a world and enter other worlds and things and activities. We will start with fun learning activities for christmas, hanukkah and kwanzaa and stuff so that you can learn about each of them separately and enjoy them and the different areas. Then we will add solid learning, spelling activities where we give you the object with the letters in easy mode, and you match the letters by spinning blocks to find the right letter and spelling it, then you do the addition and subtraction with some animated counting and then once you get the check and earn points you are solid. The hard version doesn't show the letters so you have to spell yourself ... a few other cool games, mazes, and other things for little kids to do as well as color and we'll make it a solid tablet app for kids."
+
+## Originality rule
+
+The reference is the *feel* of hub-world learning apps: walk around, go through portals, every place has things to do. Everything we ship is our own: characters, art, music, names, worlds and levels. No characters, number-block designs, songs, names or look copied from any existing show or app.
+
+## Platform and stack (recommendation, change only with a reason in docs/decisions.md)
+
+- TypeScript, Vite, Phaser 3 for the worlds and games. Plain DOM/CSS only for parent screens.
+- Installable PWA first (works offline), then wrapped with Capacitor for iPad and Android tablets.
+- Landscape, touch first, big targets (at least 64 px), no reading needed to play: every instruction is spoken and shown as a picture.
+- Runs and is tested on dragon (under /pantheon) through Pantheon. Never build or test on the founder's Mac.
+
+## Kids-safety rules (non-negotiable)
+
+- No accounts for kids, no ads, no in-app purchases in kid screens, no chat, no outside links in kid screens.
+- No analytics or data collection about the child. Progress is stored on the device only. (COPPA and app-store kids-category rules.)
+- Parent area behind a simple grown-up gate (for example "hold for 3 seconds" plus a sum).
+- Sound starts only after a tap; a mute button is always on screen.
+
+## Structure
+
+- **Hub world:** a small walkable place. Tap to walk there, or drag. Doors and portals lead to the other worlds. A friendly guide character speaks.
+- **Worlds:** each has 3 to 6 activity spots. Finishing one gives a star and opens a little surprise in the world (decorations appear, a character dances).
+- **Points and progress:** stars per activity, a sticker book, no failure screens. Wrong answers get a gentle hint and retry.
+- **Modes:** Easy and Hard per activity (see below), chosen in the parent area or by the child at the door.
+
+## Phase 1: Winter holidays pack (first release)
+
+Three separate worlds, each about its own holiday, accurate and respectful, so a child learns what each one is and enjoys it. Facts checked against reliable sources (docs/sources.md); nothing mixed together or stereotyped.
+
+- **Christmas world:** decorate a tree, count ornaments, wrap and match presents, a snowy maze, a coloring page.
+- **Hanukkah world:** light the menorah one candle per night (counting 1 to 8 plus the shamash), spin the dreidel (the letters nun, gimel, hei, shin and what they mean in the game), make latkes, a coloring page.
+- **Kwanzaa world:** the seven principles as seven candles on the kinara (three red, one black, three green), the harvest basket (mazao) and ear of corn (muhindi) counting, a pattern-making game, a coloring page.
+- A **"winter around the world"** door can come later for other celebrations.
+
+Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable PWA of the hub plus the three worlds by Dec 10, polished by Dec 20.
+
+## Phase 2: Solid learning
+
+- **Spelling, Easy:** show an object (picture plus spoken word, e.g. "cat"). Under it, one spinning block per letter. The child spins each block to find the right letter. Right letters lock in with a sound; a full word gives the check and points.
+- **Spelling, Hard:** same object, no letters shown on the blocks to copy from. The child picks letters from a full alphabet wheel to spell it.
+- **Adding and taking away:** animated counting. Objects hop in (add) or fly away (subtract) while the guide counts out loud. The child answers by tapping a number or dragging the right number of objects. Easy is to 5 with pictures; Hard is to 20 and number-only answers.
+- Word and number lists grow by level; data-driven (JSON), not hard-coded.
+
+## Phase 3: More play
+
+- Mazes (finger-trace), coloring (tap-fill and free draw, save to the device), matching and memory, shape sorting, simple patterns.
+
+## Content and voice
+
+- Every spoken line is in a lines file (`content/lines/*.json`) so it can be re-voiced. Placeholder TTS first; final voices later.
+- Art style: bright, simple, rounded, readable on a tablet. Original characters only.
+
+## Done means
+
+- Plays offline on an iPad-size screen in landscape, at 60 fps on a mid tablet.
+- Every activity works without reading, has Easy and Hard where listed, and has a test for its rules (right answer, wrong answer, hint, points).
+- Parent area: mode, sound, reset progress.
+- A short screen recording of each world goes on the review page before anything is released.
