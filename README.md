@@ -15,6 +15,10 @@ The reference is the *feel* of hub-world learning apps: walk around, go through 
 - Landscape, touch first, big targets (at least 64 px), no reading needed to play: every instruction is spoken and shown as a picture.
 - Runs and is tested on dragon (under /pantheon) through Pantheon. Never build or test on the founder's Mac.
 
+## Free, no money (founder 2026-11-28)
+
+"we aren't trying to make money on it at all, just releasing a free app to kids". Free to download, no purchases, no subscriptions, no ads, no upsells, no sign-up.
+
 ## Kids-safety rules (non-negotiable)
 
 - No accounts for kids, no ads, no in-app purchases in kid screens, no chat, no outside links in kid screens.
@@ -55,6 +59,7 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 
 - Every spoken line is in a lines file (`content/lines/*.json`) so it can be re-voiced. Placeholder TTS first; final voices later.
 - Art style: bright, simple, rounded, readable on a tablet. Original characters only.
+- **One default look (founder 2026-11-28):** "the kids app should have a default look to just get started, no reason to over complicate a toddler's experience". Ship one fixed guide character and world look; no choosing or customizing at first launch. A customizable character is a later, optional extra (parent or kid tools), not a first goal.
 
 ## Done means
 
