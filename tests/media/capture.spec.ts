@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { rename } from 'node:fs/promises';
+import { rename, rm } from 'node:fs/promises';
 import { expectScene, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
 
 const OUT = 'docs/media';
@@ -73,4 +73,124 @@ test('capture the default look: hub, guide, world stars, sticker book, grown-ups
   const video = page.video();
   await context.close();
   if (video) await rename(await video.path(), `${OUT}/walkthrough.webm`);
+  await rm(`${OUT}/tmp`, { recursive: true, force: true });
+});
+
+/** Taps the right answer the activity marks in data-target, `times` times (or until it ends). */
+async function tapTargets(page: import('@playwright/test').Page, times: number, wait = 700): Promise<void> {
+  const game = page.locator('#game');
+  for (let i = 0; i < times; i++) {
+    if (!(await game.getAttribute('data-activity'))?.endsWith(':play')) return;
+    const t = await game.getAttribute('data-target');
+    if (t) {
+      const [x, y] = t.split(',').map(Number);
+      await tapDesign(page, x, y);
+    }
+    await page.waitForTimeout(wait);
+  }
+}
+
+async function waitClosed(page: import('@playwright/test').Page): Promise<void> {
+  await page.locator('#game[data-activity="none"]').waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(1800);
+}
+
+test('capture the Christmas world and its five activities at 1180x820', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, recordVideo: { dir: `${OUT}/tmp-xmas`, size: SIZE } });
+  await context.addInitScript(() => {
+    const synth = {
+      speak(u: SpeechSynthesisUtterance) {
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 1200);
+      },
+      cancel() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  const page = await context.newPage();
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await page.waitForTimeout(800);
+  await tapDesign(page, 560, 480); // the red Christmas door
+  await expectScene(page, 'world:christmas');
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: `${OUT}/christmas-01-world.png` });
+
+  // Decorate the tree: one right, one wrong (gentle hint), then the rest.
+  await tapDesign(page, 220, 690);
+  await page.locator('#game[data-activity="decorate:play"]').waitFor();
+  await page.waitForTimeout(1500);
+  await tapTargets(page, 1);
+  const t = (await page.locator('#game').getAttribute('data-target'))!;
+  const wrong = [720, 860, 1000].find((x) => !t.startsWith(`${x},`))!;
+  await tapDesign(page, wrong, 420);
+  await page.waitForTimeout(300);
+  await tapDesign(page, wrong, 420);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/christmas-02-decorate-hint.png` });
+  await page.waitForTimeout(1200);
+  await tapTargets(page, 1);
+  await page.waitForTimeout(500);
+  await tapTargets(page, 1);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${OUT}/christmas-03-decorate-star.png` });
+  await waitClosed(page);
+  await page.screenshot({ path: `${OUT}/christmas-04-world-star-earned.png` });
+
+  await tapDesign(page, 540, 660);
+  await page.locator('#game[data-activity="count:play"]').waitFor();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${OUT}/christmas-05-count-easy.png` });
+  await tapTargets(page, 6, 1100);
+  await waitClosed(page);
+
+  // Presents in Hard: the child switches at the activity (three stars).
+  await tapDesign(page, 720, 540);
+  await page.locator('#game[data-activity="presents:play"]').waitFor();
+  await page.waitForTimeout(800);
+  await tapDesign(page, 330, 178);
+  await page.locator('#game[data-mode="hard"]').waitFor();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${OUT}/christmas-06-presents-hard.png` });
+  await tapTargets(page, 8, 1200);
+  await waitClosed(page);
+
+  await tapDesign(page, 900, 650);
+  await page.locator('#game[data-activity="maze:play"]').waitFor();
+  await page.waitForTimeout(800);
+  await tapTargets(page, 6, 350);
+  await page.screenshot({ path: `${OUT}/christmas-07-maze-hard.png` });
+  await tapTargets(page, 40, 350);
+  await waitClosed(page);
+
+  // Back to Easy for the coloring page.
+  await tapDesign(page, 1040, 560);
+  await page.locator('#game[data-activity="coloring:play"]').waitFor();
+  await page.waitForTimeout(800);
+  await tapDesign(page, 230, 178);
+  await page.locator('#game[data-mode="easy"]').waitFor();
+  await page.waitForTimeout(1000);
+  for (const [crayon, taps] of [
+    [6, 1], // brown trunk
+    [5, 1], // green tree
+    [2, 1], // yellow star
+    [1, 1], // blue present
+  ] as const) {
+    const at = { x: crayon < 4 ? 120 : 220, y: 310 + (crayon % 4) * 125 };
+    await tapDesign(page, at.x, at.y);
+    await page.waitForTimeout(300);
+    for (let i = 0; i < taps; i++) await tapTargets(page, 1, 400);
+  }
+  await page.screenshot({ path: `${OUT}/christmas-08-coloring.png` });
+  await tapDesign(page, 120, 310); // red crayon for the bow
+  await page.waitForTimeout(300);
+  await tapTargets(page, 1, 400);
+  await waitClosed(page);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/christmas-09-all-stars.png` });
+
+  const video = page.video();
+  await context.close();
+  if (video) await rename(await video.path(), `${OUT}/christmas.webm`);
+  await rm(`${OUT}/tmp-xmas`, { recursive: true, force: true });
 });

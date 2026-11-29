@@ -12,6 +12,7 @@ import { HubScene } from './scenes/HubScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WorldScene } from './scenes/WorldScene';
+import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
@@ -28,12 +29,13 @@ const game = new Phaser.Game({
   // We drive sound ourselves (only after the first tap), so Phaser's audio stays off.
   audio: { noAudio: true },
   render: { antialias: true },
-  // UI scene is last so it always draws on top.
-  scene: [BootScene, HubScene, WorldScene, StickerBookScene, UiScene],
+  // The activity panel draws over the world; the UI scene is last so it always draws on top.
+  scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, UiScene],
 });
 
 const sound = createBrowserSoundGate();
 const nav = new Navigator((place) => {
+  game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId });
@@ -51,6 +53,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
     if (!reset) return;
     // Progress was erased: redraw the place so stars, stickers and surprises are gone.
     game.scene.stop(SceneKey.Book);
+    game.scene.stop(SceneKey.Activity);
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
       if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();

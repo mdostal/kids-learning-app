@@ -23,5 +23,11 @@
   "berry": "#e85d5d",
   "lilac": "#b99cff",
   "portal": "#7cc8ff",
-  "portalLight": "#d9f2ff"
+  "portalLight": "#d9f2ff",
+  "blue": "#4a8fe0",
+  "winterSky": "#d6ecfa",
+  "snow": "#f5fbff",
+  "snowShade": "#cfe2f2",
+  "fir": "#2f9a62",
+  "firDark": "#1f7048"
 }

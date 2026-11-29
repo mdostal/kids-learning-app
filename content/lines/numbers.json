@@ -1,0 +1,15 @@
+{
+  "$comment": "Number words, said one by one when the guide counts along.",
+  "lines": {
+    "1": { "text": "One" },
+    "2": { "text": "Two" },
+    "3": { "text": "Three" },
+    "4": { "text": "Four" },
+    "5": { "text": "Five" },
+    "6": { "text": "Six" },
+    "7": { "text": "Seven" },
+    "8": { "text": "Eight" },
+    "9": { "text": "Nine" },
+    "10": { "text": "Ten" }
+  }
+}

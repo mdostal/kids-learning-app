@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+/** E2E_PORT lets several checkouts run the tests side by side on one machine. */
+const PORT = Number(process.env.E2E_PORT) || 4173;
 
 /** Smoke tests run against the production build (that's where the service worker exists). */
 export default defineConfig({

@@ -21,7 +21,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
 
-The smoke tests build the app, serve it with `vite preview` on port 4173 and check, at tablet landscape size (1180x820) with touch input:
+The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E2E_PORT=4391` or any free port if 4173 is taken, e.g. `E2E_PORT=4391 npm run test:e2e`) and check, at tablet landscape size (1180x820) with touch input:
 
 - the hub loads with no errors and no audio created before the first tap;
 - the first tap unlocks sound; the mute button toggles and is remembered;
@@ -30,12 +30,14 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 and che
 - after one visit the app reloads and plays with the network off, including earning and saving a star;
 - a star earned in a world is saved and still there after a reload; the sticker book opens, shows it, and blocks taps to the world;
 - the grown-up gate (hold 3 seconds, then a sum), the Easy/Hard switch, the sound setting and reset progress (`tests/e2e/progress.spec.ts`).
+- the Christmas world: all five activities played to the end in Easy (one star and sticker each), a wrong answer giving a spoken hint then a glow, switching to Hard at the activity, and closing early without a star (`tests/e2e/christmas.spec.ts`).
 
 ## Layout
 
 - `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world and its 3 to 6 activity spots here), `progress.ts` (stars, stickers and mode, saved in `localStorage` under `kla.progress`), `gate.ts` (the grown-up gate: hold 3 seconds, then a sum).
 - `src/core/lines.ts`: the spoken-line system (catalog, `LinePlayer`, placeholder TTS voice, recorded-clip voice). `src/content.ts` bundles `content/lines/*.json` and has the `line('id')` / `lineGroup('prefix.')` helpers scenes use. `src/core/palette.ts`: the default look's colors from `docs/art/palette.json`.
 - `src/scenes/`: Phaser scenes. `BootScene` loads the default-look SVGs from `docs/art/` (`textures.ts`), `HubScene` and `WorldScene` share `WalkScene` (tap or drag to walk, tappable spots with at least 64 px hit areas), `UiScene` is the always-on-top HUD (sticker book, star counter, grown-ups padlock, mute), `StickerBookScene` is the sticker book that opens over the walk scenes.
+- `src/scenes/activities/`: the activity panel (`ActivityScene`: spoken instructions and replay, Easy/Hard, hint then glow, the end star) and one view per activity kind. Their rules live Phaser-free in `src/core/activities/` (`rules.ts` shared, plus `decorate`, `count`, `presents`, `maze`, `coloring`) and are unit tested in `tests/unit/christmas.test.ts`. To add an activity kind: a rule class, a view, and an entry in `VIEWS` and `ActivityKind`.
 - `src/parent/parentArea.ts`: the grown-ups' area, plain DOM and CSS (`#parent` in `src/style.css`), behind the gate: Easy/Hard, sound on/off, reset progress.
 - `src/pwa.ts`, `vite.config.ts`: vite-plugin-pwa (Workbox `generateSW`) precaches the whole build so it runs offline.
 - `tests/unit/` (Vitest, jsdom), `tests/e2e/` (Playwright smoke), `tests/media/` (PR media capture).

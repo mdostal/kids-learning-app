@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="116" viewBox="0 0 120 116">
+  <!-- Christmas world: a wrapped present, red paper and a gold ribbon and bow. -->
+  <path d="M58 30 Q36 6 26 16 Q18 28 52 34 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 30 Q84 6 94 16 Q102 28 68 34 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="10" y="34" width="100" height="76" rx="12" fill="#e85d5d" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="50" y="34" width="20" height="76" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="60" cy="32" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="26" cy="52" r="5" fill="#ffffff"/>
+</svg>
