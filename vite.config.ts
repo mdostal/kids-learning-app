@@ -7,6 +7,8 @@ export default defineConfig({
     target: 'es2022',
     // Phaser is one big chunk; that's expected.
     chunkSizeWarningLimit: 2000,
+    // Art SVGs (docs/art) stay real files: Phaser's loader can't read Vite's inline svg data URLs.
+    assetsInlineLimit: (file) => (file.endsWith('.svg') ? false : undefined),
   },
   plugins: [
     VitePWA({
