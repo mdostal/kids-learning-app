@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize, WALK_AREA } from '../core/layout';
 import { Tones } from '../core/sound';
-import { clampToArea, distance, stepToward, type Point, type Rect } from '../core/walk';
+import { clampToArea, distance, stepToward, type Point } from '../core/walk';
 import { Palette } from '../core/palette';
 import type { Prop } from '../core/worlds';
 import { lineGroup } from '../content';
@@ -9,7 +9,6 @@ import { markScene, services, type Services } from '../services';
 import { Tex } from './textures';
 
 const WALK_SPEED = 360; // design px per second
-const WALK_AREA: Rect = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 };
 
 /**
  * Shared base for walkable places (hub and worlds): background, the guide,
@@ -68,11 +67,28 @@ export abstract class WalkScene extends Phaser.Scene {
     this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
     this.add.ellipse(260, 520, 900, 300, Palette.grassDark).setDepth(-8.5);
     this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
-    for (const p of this.props()) {
-      const art = p.art === 'tree' ? Tex.Tree : p.art === 'bush' ? Tex.Bush : Tex.Flower;
-      // Things further up the screen sit behind the guide; flowers near the bottom sit in front.
-      this.add.image(p.x, p.y, art).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(p.y > 700 ? 20 : -5);
-    }
+    for (const p of this.props()) this.addProp(p);
+  }
+
+  /** Place a docs/art prop standing on the ground. */
+  protected addProp(p: Prop): Phaser.GameObjects.Image {
+    const art = p.art === 'tree' ? Tex.Tree : p.art === 'bush' ? Tex.Bush : Tex.Flower;
+    // Things further up the screen sit behind the guide; flowers near the bottom sit in front.
+    return this.add.image(p.x, p.y, art).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(p.y > 700 ? 20 : -5);
+  }
+
+  /** Nubbin's happy dance: two hops and a wiggle. */
+  protected dance(): void {
+    const y = this.guide.y;
+    this.tweens.chain({
+      targets: this.guide,
+      tweens: [
+        { y: y - 50, duration: 180, ease: 'Quad.easeOut', yoyo: true },
+        { angle: -12, duration: 120, yoyo: true },
+        { angle: 12, duration: 120, yoyo: true },
+        { y: y - 50, duration: 180, ease: 'Quad.easeOut', yoyo: true },
+      ],
+    });
   }
 
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */

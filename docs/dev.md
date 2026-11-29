@@ -27,17 +27,26 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 and che
 - the first tap unlocks sound; the mute button toggles and is remembered;
 - tapping the door walks the guide there and enters the stub world; the house door goes home;
 - the web manifest is landscape/fullscreen and its icons exist;
-- after one visit the app reloads and plays with the network off.
+- after one visit the app reloads and plays with the network off, including earning and saving a star;
+- a star earned in a world is saved and still there after a reload; the sticker book opens, shows it, and blocks taps to the world;
+- the grown-up gate (hold 3 seconds, then a sum), the Easy/Hard switch, the sound setting and reset progress (`tests/e2e/progress.spec.ts`).
 
 ## Layout
 
-- `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world here).
+- `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world and its 3 to 6 activity spots here), `progress.ts` (stars, stickers and mode, saved in `localStorage` under `kla.progress`), `gate.ts` (the grown-up gate: hold 3 seconds, then a sum).
 - `src/core/lines.ts`: the spoken-line system (catalog, `LinePlayer`, placeholder TTS voice, recorded-clip voice). `src/content.ts` bundles `content/lines/*.json` and has the `line('id')` / `lineGroup('prefix.')` helpers scenes use. `src/core/palette.ts`: the default look's colors from `docs/art/palette.json`.
-- `src/scenes/`: Phaser scenes. `BootScene` loads the default-look SVGs from `docs/art/` (`textures.ts`), `HubScene` and `WorldScene` share `WalkScene` (tap or drag to walk, tappable spots with at least 64 px hit areas), `UiScene` is the always-on-top mute button.
+- `src/scenes/`: Phaser scenes. `BootScene` loads the default-look SVGs from `docs/art/` (`textures.ts`), `HubScene` and `WorldScene` share `WalkScene` (tap or drag to walk, tappable spots with at least 64 px hit areas), `UiScene` is the always-on-top HUD (sticker book, star counter, grown-ups padlock, mute), `StickerBookScene` is the sticker book that opens over the walk scenes.
+- `src/parent/parentArea.ts`: the grown-ups' area, plain DOM and CSS (`#parent` in `src/style.css`), behind the gate: Easy/Hard, sound on/off, reset progress.
 - `src/pwa.ts`, `vite.config.ts`: vite-plugin-pwa (Workbox `generateSW`) precaches the whole build so it runs offline.
 - `tests/unit/` (Vitest, jsdom), `tests/e2e/` (Playwright smoke), `tests/media/` (PR media capture).
 - `docs/art/`: the one default look (Nubbin the guide, world props, palette, style sheet). The game loads these files directly; see `docs/art/README.md`.
 - `docs/media/`: screenshots and a short recording of the current build.
+
+## Progress and the parent area
+
+Everything the app remembers lives in this browser's `localStorage`: `kla.progress` (`{ v, mode, done: ["<world>/<activity>"] }`) and `kla.muted`. Nothing goes over the network. Bad or old data loads as a fresh start, never a crash. To start over while developing, open the padlock (top right), pass the gate and tap Reset progress twice, or clear site data.
+
+Finishing an activity in a scene is one call: `this.svc.progress.complete(worldId, activityId)` (it returns false if the star was already earned). The HUD counter, the door stars and the sticker book read from `Progress`. The `#game` element carries `data-stars`, `data-stickers`, `data-book` and `data-parent` for the e2e tests.
 
 ## Spoken lines
 

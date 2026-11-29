@@ -48,5 +48,10 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `tree.svg`, `bush.svg`, `flower.svg` | Props placed per scene (`src/core/worlds.ts`). |
 | `cloud.svg` | Sky decoration. |
 | `speaker.svg`, `speaker-off.svg` | The always-on-screen mute button. |
+| `book.svg` | The sticker book button (top left) and the book's corner. |
+| `sticker.svg` | The puffy white backing of an earned sticker; the sticker's own art sits on top. |
+| `sticker-slot.svg` | A sticker still to find: a dashed spot with a faint star. |
+| `close.svg` | The close button on the sticker book. |
+| `grownup.svg` | The small grown-ups padlock beside the mute button. It only opens the gate. |
 | `palette.json` | Every color in the look. Scenes use it through `src/core/palette.ts`. |
 | `style-sheet.png` | All of the above on one page, for review. |

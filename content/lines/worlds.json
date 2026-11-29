@@ -2,6 +2,8 @@
   "$comment": "Spoken lines for places and activity spots. Keys are grouped by world id.",
   "lines": {
     "stub.arrive": { "text": "Ooh, a sunny new place! Can you find the star?" },
-    "stub.star": { "text": "You found the star! Yay!" }
+    "stub.star": { "text": "You found a star! Yay! A new sticker for your book!" },
+    "stub.again": { "text": "That star is already yours. Sparkle sparkle!" },
+    "stub.all": { "text": "You found every star here! Look, the flowers are growing!" }
   }
 }

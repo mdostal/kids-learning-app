@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <!-- Close: a coral button with a soft white cross. -->
+  <circle cx="44" cy="44" r="40" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M30 30 L58 58 M58 30 L30 58" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+</svg>

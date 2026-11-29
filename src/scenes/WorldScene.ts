@@ -1,10 +1,16 @@
-import { findWorld, SceneKey, WORLDS, type WorldDef } from '../core/worlds';
+import Phaser from 'phaser';
+import { findWorld, SceneKey, WORLDS, type ActivitySpot, type WorldDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
+import { HUD } from '../core/layout';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
-/** A world behind a door. For now one stub world with one placeholder activity spot. */
+/**
+ * A world behind a door, with its activity spots. Finishing a spot gives a star
+ * (saved on the device), its sticker, and a surprise that stays in the world.
+ * For now the stub world's spots are placeholders: tapping the star finishes it.
+ */
 export class WorldScene extends WalkScene {
   private world: WorldDef = WORLDS[0];
 
@@ -36,15 +42,63 @@ export class WorldScene extends WalkScene {
       this.leave(() => this.svc.nav.goHome());
     });
 
-    const star = this.add.image(840, 560, Tex.Star).setDepth(1).setName('activity-spot');
-    this.tweens.add({ targets: star, y: 545, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.addSpot(star, { x: 720, y: 680 }, () => {
-      this.svc.sound.play(Tones.sparkle);
-      this.say(this.world.starLine);
-      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
-    });
+    for (const spot of this.world.activities) this.addActivity(spot);
 
     // Let the door's line finish first, then Nubbin introduces the new place.
     this.time.delayedCall(900, () => this.say(this.world.arriveLine));
+  }
+
+  private addActivity(spot: ActivitySpot): void {
+    const { progress } = this.svc;
+    const star = this.add.image(spot.x, spot.y, Tex.Star).setDepth(1).setName(`activity-${spot.id}`);
+    const bob = this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const showDone = () => {
+      bob.stop();
+      star.setY(spot.y).setScale(0.8);
+    };
+    // Surprises already earned are simply there when the child comes back.
+    if (progress.isDone(this.world.id, spot.id)) {
+      showDone();
+      spot.surprise.forEach((p) => this.addProp(p));
+    }
+
+    this.addSpot(star, spot.standAt, () => {
+      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
+      if (!progress.complete(this.world.id, spot.id)) {
+        this.say(this.world.againLine);
+        return;
+      }
+      this.svc.sound.play(Tones.sparkle);
+      showDone();
+      this.flyStarToCounter(star);
+      this.popSurprise(spot);
+      this.dance();
+      const allDone = this.world.activities.every((a) => progress.isDone(this.world.id, a.id));
+      this.say(allDone ? this.world.allDoneLine : this.world.starLine);
+    });
+  }
+
+  /** A copy of the star zooms up to the star counter in the corner. */
+  private flyStarToCounter(from: Phaser.GameObjects.Image): void {
+    const flyer = this.add.image(from.x, from.y, Tex.Star).setDepth(50);
+    this.tweens.add({
+      targets: flyer,
+      x: HUD.stars.x,
+      y: HUD.stars.y,
+      scale: 0.4,
+      duration: 700,
+      ease: 'Cubic.easeIn',
+      onComplete: () => flyer.destroy(),
+    });
+  }
+
+  /** Decorations pop up out of the ground. */
+  private popSurprise(spot: ActivitySpot): void {
+    spot.surprise.forEach((p, i) => {
+      const img = this.addProp(p);
+      const scale = img.scale;
+      img.setScale(0);
+      this.tweens.add({ targets: img, scale, duration: 450, delay: 250 + i * 150, ease: 'Back.easeOut' });
+    });
   }
 }

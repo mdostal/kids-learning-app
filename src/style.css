@@ -27,3 +27,73 @@ html, body {
 @media (orientation: portrait) {
   #rotate { display: flex; }
 }
+
+/* Parent area (grown-ups only): plain DOM over the game. Kids never need to read anything else. */
+#parent {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(43, 58, 85, 0.55);
+  font: 20px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #2b3a55;
+  touch-action: manipulation;
+}
+#parent[hidden] { display: none; }
+#parent .p-card {
+  background: #fff3d6;
+  border: 5px solid #2b3a55;
+  border-radius: 28px;
+  padding: 28px 40px;
+  width: min(640px, 86vw);
+  max-height: 88vh;
+  overflow: auto;
+  box-sizing: border-box;
+  text-align: center;
+}
+#parent h1 { margin: 0 0 8px; font-size: 30px; }
+#parent h2 { margin: 18px 0 8px; font-size: 22px; }
+#parent p { margin: 6px 0; }
+#parent .p-help { font-size: 16px; opacity: 0.8; }
+#parent .p-wrong { color: #e85d5d; opacity: 1; }
+#parent button {
+  font: inherit;
+  min-height: 64px;
+  min-width: 64px;
+  border: 4px solid #2b3a55;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #2b3a55;
+  cursor: pointer;
+  padding: 0 24px;
+}
+#parent .p-row { display: flex; gap: 16px; justify-content: center; }
+#parent .p-toggle { min-width: 140px; }
+#parent .p-toggle[aria-pressed="true"] { background: #3cc7a8; color: #ffffff; }
+#parent .p-reset { background: #ffffff; margin: 8px 0; }
+#parent .p-confirm { background: #e85d5d; color: #ffffff; }
+#parent .p-close { margin-top: 22px; background: #ffd34d; }
+#parent .p-hold {
+  position: relative;
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 20px auto 4px;
+  border-radius: 50%;
+  font-size: 26px;
+  overflow: hidden;
+  -webkit-touch-callout: none;
+}
+#parent .p-ring {
+  --p: 0;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: conic-gradient(#3cc7a8 calc(var(--p) * 360deg), transparent 0);
+}
+#parent .p-hold { isolation: isolate; }
+#parent .p-sum { font-size: 34px; font-weight: 700; margin: 16px 0; }
+#parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+#parent .p-choice { font-size: 28px; padding: 0; }
