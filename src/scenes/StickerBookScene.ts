@@ -14,6 +14,10 @@ const STICKER_TEX: Record<StickerArt, string> = {
   bush: Tex.Bush,
   door: Tex.Door,
   'home-door': Tex.HomeDoor,
+  'menorah-lit': Tex.MenorahLit,
+  dreidel: Tex.Dreidel,
+  'latke-plate': Tex.LatkePlate,
+  crayon: Tex.Crayon,
 };
 
 const PAGE = { width: 1000, height: 660 };
@@ -21,8 +25,8 @@ const CELL = 140;
 /** The art inside a sticker fits this box (the sticker backing is 128 px). */
 const ART_BOX = 84;
 
-/** Scenes the book opens over; they pause while it is open. */
-const WALK_SCENES = [SceneKey.Hub, SceneKey.World] as const;
+/** Scenes the book opens over; the running ones pause while it is open. */
+const UNDER_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
 
 /**
  * The sticker book: one row per world, one sticker per activity. Earned
@@ -30,13 +34,17 @@ const WALK_SCENES = [SceneKey.Hub, SceneKey.World] as const;
  * so a child can see what is still to find. No reading needed.
  */
 export class StickerBookScene extends Phaser.Scene {
+  /** Only the scenes this book paused get resumed (a world under an activity stays paused). */
+  private paused: string[] = [];
+
   constructor() {
     super(SceneKey.Book);
   }
 
   create(): void {
     const { progress, lines, sound } = services(this);
-    for (const key of WALK_SCENES) if (this.scene.isActive(key)) this.scene.pause(key);
+    this.paused = UNDER_SCENES.filter((key) => this.scene.isActive(key));
+    for (const key of this.paused) this.scene.pause(key);
 
     // Dim the place behind and catch every tap, so nothing reaches the walk scene.
     this.add
@@ -106,7 +114,8 @@ export class StickerBookScene extends Phaser.Scene {
 
   close(): void {
     services(this).sound.play(Tones.tap);
-    for (const key of WALK_SCENES) if (this.scene.isPaused(key)) this.scene.resume(key);
+    for (const key of this.paused) if (this.scene.isPaused(key)) this.scene.resume(key);
+    this.paused = [];
     this.scene.stop();
   }
 }

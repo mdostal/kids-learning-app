@@ -5,6 +5,8 @@ export const SceneKey = {
   Boot: 'boot',
   Hub: 'hub',
   World: 'world',
+  /** A world's activity, drawn over the world (src/scenes/activities). */
+  Activity: 'activity',
   Ui: 'ui',
   Book: 'book',
 } as const;
@@ -12,15 +14,20 @@ export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
-  art: 'tree' | 'bush' | 'flower';
+  art: PropArt;
   x: number;
   y: number;
   scale?: number;
 }
 
-/** Art a sticker can show in the sticker book (texture keys of docs/art files). */
-/** Art shown on a sticker. (No cloud: it is white, like the sticker backing.) */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door';
+/** Decorations that stand on the ground (texture keys of docs/art files). */
+export type PropArt = 'tree' | 'bush' | 'flower' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
+
+/** Art shown on a sticker in the sticker book. (No cloud: it is white, like the sticker backing.) */
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon';
+
+/** A real activity behind a spot (src/scenes/activities). Without one, tapping the star finishes the spot. */
+export type ActivityGame = 'menorah' | 'dreidel' | 'latkes' | 'coloring';
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -35,6 +42,8 @@ export interface ActivitySpot {
   /** Where the guide stands to start it. */
   standAt: { x: number; y: number };
   sticker: StickerArt;
+  /** The activity that opens when the guide gets there. Finishing it gives the star. */
+  game?: ActivityGame;
   /** Decorations that appear in the world once this activity is finished. */
   surprise: readonly Prop[];
 }
@@ -44,6 +53,10 @@ export interface WorldDef {
   /** Colors from the default palette (docs/art/palette.json). */
   sky: number;
   ground: number;
+  /** The back hill (default grassDark). */
+  hill?: number;
+  /** A night sky: a moon and little stars instead of the sun and clouds. */
+  night?: boolean;
   /** Glow behind this world's door in the hub, so worlds read by color, not words. */
   door: number;
   /** Where the world's door stands in the hub, in design pixels. */
@@ -84,8 +97,8 @@ export const HUB = {
 } as const;
 
 /**
- * Worlds reachable from the hub. Phase 1 adds the three holiday worlds here;
- * for now there is one stub world behind one door.
+ * Worlds reachable from the hub, one door each. Phase 1 adds the three holiday
+ * worlds here; the stub world stays until the others land.
  */
 export const WORLDS: readonly WorldDef[] = [
   {
@@ -135,6 +148,71 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'worlds.stub.star',
     againLine: 'worlds.stub.again',
     allDoneLine: 'worlds.stub.all',
+  },
+  {
+    // Hanukkah: facts and sources in docs/sources.md. A night sky, because the candles are lit after dark.
+    id: 'hanukkah',
+    sky: Palette.night,
+    ground: Palette.lilac,
+    hill: Palette.nightHigh,
+    night: true,
+    door: Palette.gold,
+    doorX: 600,
+    doorY: 600,
+    props: [
+      { art: 'bush', x: 1060, y: 466 },
+      { art: 'bush', x: 470, y: 462, scale: 0.8 },
+      { art: 'gelt', x: 640, y: 790, scale: 0.8 },
+    ],
+    activities: [
+      {
+        id: 'menorah',
+        game: 'menorah',
+        x: 330,
+        y: 520,
+        standAt: { x: 300, y: 640 },
+        sticker: 'menorah-lit',
+        surprise: [{ art: 'menorah-lit', x: 200, y: 470, scale: 0.9 }],
+      },
+      {
+        id: 'dreidel',
+        game: 'dreidel',
+        x: 570,
+        y: 600,
+        standAt: { x: 520, y: 700 },
+        sticker: 'dreidel',
+        surprise: [
+          { art: 'dreidel', x: 640, y: 470, scale: 0.4 },
+          { art: 'gelt', x: 700, y: 468, scale: 0.7 },
+          { art: 'gelt', x: 730, y: 474, scale: 0.6 },
+        ],
+      },
+      {
+        id: 'latkes',
+        game: 'latkes',
+        x: 810,
+        y: 520,
+        standAt: { x: 760, y: 640 },
+        sticker: 'latke-plate',
+        surprise: [{ art: 'latke-plate', x: 900, y: 470, scale: 0.9 }],
+      },
+      {
+        id: 'coloring',
+        game: 'coloring',
+        x: 1010,
+        y: 660,
+        standAt: { x: 930, y: 730 },
+        sticker: 'crayon',
+        surprise: [
+          { art: 'gelt', x: 380, y: 790 },
+          { art: 'gelt', x: 880, y: 795, scale: 0.8 },
+        ],
+      },
+    ],
+    arriveLine: 'hanukkah.arrive',
+    starLine: 'hanukkah.star',
+    againLine: 'hanukkah.again',
+    allDoneLine: 'hanukkah.all',
   },
 ];
 

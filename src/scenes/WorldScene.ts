@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { findWorld, SceneKey, WORLDS, type ActivitySpot, type WorldDef } from '../core/worlds';
+import { findWorld, SceneKey, WORLDS, type ActivityGame, type ActivitySpot, type WorldDef } from '../core/worlds';
+import type { ActivityData } from './activities/ActivityScene';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { HUD } from '../core/layout';
@@ -9,7 +10,8 @@ import { WalkScene } from './WalkScene';
 /**
  * A world behind a door, with its activity spots. Finishing a spot gives a star
  * (saved on the device), its sticker, and a surprise that stays in the world.
- * For now the stub world's spots are placeholders: tapping the star finishes it.
+ * A spot with a game opens that activity (src/scenes/activities) and gives the
+ * star when it is finished; the stub world's placeholder spots finish on a tap.
  */
 export class WorldScene extends WalkScene {
   private world: WorldDef = WORLDS[0];
@@ -27,7 +29,8 @@ export class WorldScene extends WalkScene {
   }
 
   protected colors() {
-    return { sky: this.world.sky, ground: this.world.ground };
+    const { sky, ground, hill, night } = this.world;
+    return { sky, ground, hill, night };
   }
 
   protected props() {
@@ -62,8 +65,7 @@ export class WorldScene extends WalkScene {
       spot.surprise.forEach((p) => this.addProp(p));
     }
 
-    this.addSpot(star, spot.standAt, () => {
-      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
+    const award = () => {
       if (!progress.complete(this.world.id, spot.id)) {
         this.say(this.world.againLine);
         return;
@@ -75,7 +77,29 @@ export class WorldScene extends WalkScene {
       this.dance();
       const allDone = this.world.activities.every((a) => progress.isDone(this.world.id, a.id));
       this.say(allDone ? this.world.allDoneLine : this.world.starLine);
+    };
+
+    this.addSpot(star, spot.standAt, () => {
+      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
+      // Placeholder spots (the stub world) finish on a tap; real ones open their activity first.
+      if (!spot.game) award();
+      else this.openActivity(spot, spot.game, award);
     });
+  }
+
+  /** Open the activity over this world (paused meanwhile); finishing it gives the star. */
+  private openActivity(spot: ActivitySpot, game: ActivityGame, award: () => void): void {
+    const data: ActivityData = {
+      worldId: this.world.id,
+      spotId: spot.id,
+      game,
+      onExit: (done) => {
+        this.scene.resume();
+        if (done) award();
+      },
+    };
+    this.scene.launch(SceneKey.Activity, data);
+    this.scene.pause();
   }
 
   /** A copy of the star zooms up to the star counter in the corner. */
