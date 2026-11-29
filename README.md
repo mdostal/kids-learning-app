@@ -57,9 +57,9 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 
 ## Content and voice
 
-- Every spoken line is in a lines file (`content/lines/*.json`) so it can be re-voiced. Placeholder TTS first; final voices later.
+- Every spoken line is in a lines file (`content/lines/*.json`) so it can be re-voiced, and all speech goes through one helper (`LinePlayer`). Placeholder TTS first; final voices later (add an `audio` clip per line). See docs/dev.md.
 - Art style: bright, simple, rounded, readable on a tablet. Original characters only.
-- **One default look (founder 2026-11-28):** "the kids app should have a default look to just get started, no reason to over complicate a toddler's experience". Ship one fixed guide character and world look; no choosing or customizing at first launch. A customizable character is a later, optional extra (parent or kid tools), not a first goal.
+- **One default look (founder 2026-11-28):** shipped as Nubbin, a teal seed-buddy guide, and one bright rounded world style; see `docs/art/README.md`. Founder: "the kids app should have a default look to just get started, no reason to over complicate a toddler's experience". Ship one fixed guide character and world look; no choosing or customizing at first launch. A customizable character is a later, optional extra (parent or kid tools), not a first goal.
 
 ## Done means
 
