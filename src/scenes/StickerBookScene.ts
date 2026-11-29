@@ -24,6 +24,10 @@ const STICKER_TEX: Record<StickerArt, string> = {
   basket: Tex.Basket,
   'unity-cup': Tex.UnityCup,
   mkeka: Tex.Mkeka,
+  'menorah-lit': Tex.MenorahLit,
+  dreidel: Tex.Dreidel,
+  'latke-plate': Tex.LatkePlate,
+  crayon: Tex.Crayon,
 };
 
 const PAGE = { width: 1000, height: 660 };

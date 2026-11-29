@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130" viewBox="0 0 220 130">
+  <!-- A big bowl: the latke mixing bowl and the dreidel game's pot. -->
+  <path d="M10 40 Q14 124 110 124 Q206 124 210 40 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="110" cy="40" rx="100" ry="24" fill="#d9f2ff" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="48" cy="80" r="6" fill="#ffffff"/>
+</svg>

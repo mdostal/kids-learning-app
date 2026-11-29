@@ -31,8 +31,8 @@ export class WorldScene extends WalkScene {
   }
 
   protected colors() {
-    const { sky, ground, hill, snow } = this.world;
-    return { sky, ground, hill, snow };
+    const { sky, ground, hill, snow, night } = this.world;
+    return { sky, ground, hill, snow, night };
   }
 
   protected props() {

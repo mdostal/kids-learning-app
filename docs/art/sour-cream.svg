@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="110" viewBox="0 0 120 110">
+  <!-- A bowl of sour cream. -->
+  <path d="M14 48 Q30 18 48 30 Q60 10 74 28 Q92 18 106 48 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M8 48 L112 48 Q110 104 60 104 Q10 104 8 48 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+</svg>

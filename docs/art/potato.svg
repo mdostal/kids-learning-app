@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="110" viewBox="0 0 150 110">
+  <!-- A potato. -->
+  <path d="M20 58 Q12 18 64 14 Q120 8 136 46 Q146 92 86 98 Q28 104 20 58 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="52" cy="44" r="5" fill="#7a4a2a"/>
+  <circle cx="98" cy="36" r="4" fill="#7a4a2a"/>
+  <circle cx="90" cy="72" r="5" fill="#7a4a2a"/>
+</svg>

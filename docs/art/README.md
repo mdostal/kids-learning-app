@@ -65,3 +65,26 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `mkeka.svg` | Kwanzaa world: the woven mkeka mat in red, black and green (prop, sticker). |
 | `palette.json` | Every color in the look. Scenes use it through `src/core/palette.ts`. |
 | `style-sheet.png` | All of the above on one page, for review. |
+
+## Hanukkah world
+
+Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah and gelt, `flame` and `flameCore` for candle light, `potato`, `latke`, `latkeDark` and `applesauce` for the kitchen. Facts behind each picture, with links: `docs/sources.md`. Nothing here is a religious text or a symbol from another holiday.
+
+| File | Use |
+| --- | --- |
+| `menorah.svg` | The menorah in the candle activity: 8 cups in a row and the shamash cup raised in the middle. |
+| `candle.svg` | One of the 8 candles. |
+| `shamash.svg` | The shamash, the helper candle: white with gold stripes, so it stands out. |
+| `flame.svg` | A candle flame (no outline, like the sun). |
+| `menorah-lit.svg` | A small, fully lit menorah: sticker and world decoration. |
+| `dreidel.svg` | The dreidel, with a blank front face for the letter. |
+| `letter-nun.svg`, `letter-gimel.svg`, `letter-hei.svg`, `letter-shin.svg` | The four Hebrew letters on a dreidel, drawn as thick strokes (no font). These are the only letters in the art, because the activity teaches them. |
+| `gelt.svg` | A chocolate coin (gelt) for the dreidel game and decorations. |
+| `hand.svg` | Nubbin's open hand: the dreidel answer pictures show how many coins it gets. |
+| `bowl.svg` | The latke mixing bowl, and the pot in the dreidel game. |
+| `arrow.svg` | "Put one in": an arrow from a coin to the pot. |
+| `potato.svg`, `shreds.svg`, `spoon.svg`, `pan.svg` | The latke kitchen: potato to grate, grated potato, spoon to scoop, the (pretend) pan. |
+| `latke-pale.svg`, `latke.svg` | A latke before and after it turns golden. |
+| `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
+| `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
+| `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |

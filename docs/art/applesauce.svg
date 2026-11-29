@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="110" viewBox="0 0 120 110">
+  <!-- A bowl of applesauce, with a little apple leaf. -->
+  <path d="M14 48 Q60 14 106 48 Z" fill="#f4dc8c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M8 48 L112 48 Q110 104 60 104 Q10 104 8 48 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M62 22 Q76 6 90 14 Q80 28 62 22 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>
