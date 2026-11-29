@@ -37,6 +37,11 @@ export const Tones = {
     { freq: 880, ms: 60 },
     { freq: 1175, ms: 90 },
   ],
+  /** A soft, low "try again" (never a buzzer). */
+  oops: [
+    { freq: 392, ms: 90 },
+    { freq: 349, ms: 130 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
