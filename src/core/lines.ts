@@ -203,16 +203,24 @@ export class TtsVoice implements Voice {
   }
 }
 
+/** The subset of HTMLAudioElement ClipVoice uses, so tests can pass a fake. */
+export interface ClipAudio {
+  play(): Promise<void>;
+  pause(): void;
+  onended: ((ev: Event) => unknown) | null;
+  onerror: ((ev: Event) => unknown) | null;
+}
+
 /**
  * Recorded-voice wrapper for later: plays a line's "audio" clip when it has one
  * and falls back to another voice (TTS) for lines not yet recorded.
  */
 export class ClipVoice implements Voice {
-  private playing: { pause(): void } | null = null;
+  private playing: ClipAudio | null = null;
 
   constructor(
     private readonly fallback: Voice,
-    private readonly makeAudio: (src: string) => { play(): Promise<void>; pause(): void; onended: (() => void) | null; onerror: (() => void) | null },
+    private readonly makeAudio: (src: string) => ClipAudio,
   ) {}
 
   speak(line: Line, onEnd: () => void): void {
@@ -223,22 +231,22 @@ export class ClipVoice implements Voice {
     const a = this.makeAudio(line.audio);
     this.playing = a;
     let done = false;
-    const finish = () => {
+    a.onended = () => {
       if (done) return;
       done = true;
       if (this.playing === a) this.playing = null;
       onEnd();
     };
-    a.onended = finish;
-    a.onerror = () => {
-      // Clip missing or broken: say it with the fallback instead of going quiet.
+    // Clip missing or broken: say it with the fallback instead of going quiet.
+    const failed = () => {
       if (done) return;
       done = true;
       if (this.playing !== a) return; // cancelled: stay quiet
       this.playing = null;
       this.fallback.speak(line, onEnd);
     };
-    a.play().catch(() => a.onerror?.());
+    a.onerror = failed;
+    a.play().catch(failed);
   }
 
   cancel(): void {

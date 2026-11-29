@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildCatalog,
   ClipVoice,
+  type ClipAudio,
   LinePlayer,
   linesWithPrefix,
   TtsVoice,
@@ -13,6 +14,7 @@ import {
   type Voice,
 } from '../../src/core/lines';
 import { LINES } from '../../src/content';
+import { WORLDS } from '../../src/core/worlds';
 
 const LINES_DIR = 'content/lines';
 
@@ -180,13 +182,13 @@ describe('TtsVoice (placeholder)', () => {
 
 describe('ClipVoice (recorded voice, later)', () => {
   function fakeAudio(fail = false) {
-    const made: { src: string; paused: boolean; onended: (() => void) | null; onerror: (() => void) | null }[] = [];
+    const made: (ClipAudio & { src: string; paused: boolean })[] = [];
     const make = (src: string) => {
       const a = {
         src,
         paused: false,
-        onended: null as (() => void) | null,
-        onerror: null as (() => void) | null,
+        onended: null as ClipAudio['onended'],
+        onerror: null as ClipAudio['onerror'],
         play: () => (fail ? Promise.reject(new Error('missing')) : Promise.resolve()),
         pause: () => void (a.paused = true),
       };
@@ -203,7 +205,7 @@ describe('ClipVoice (recorded voice, later)', () => {
     new ClipVoice(tts, audio.make).speak({ id: 'x', text: 'Hi', audio: 'voice/x.mp3' }, onEnd);
     expect(audio.made[0].src).toBe('voice/x.mp3');
     expect(tts.speak).not.toHaveBeenCalled();
-    audio.made[0].onended?.();
+    audio.made[0].onended?.({} as Event);
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -254,6 +256,8 @@ describe('the real lines files', () => {
       }
     };
     walk('src');
+    // Worlds name their lines as data (arriveLine, starLine).
+    for (const w of WORLDS) [w.arriveLine, w.starLine].forEach((id) => used.add(id));
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {
