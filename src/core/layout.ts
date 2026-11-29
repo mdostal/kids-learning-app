@@ -32,3 +32,6 @@ export const HUD = {
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },
 } as const;
+
+/** Where the guide can walk (the ground), in design pixels. */
+export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;

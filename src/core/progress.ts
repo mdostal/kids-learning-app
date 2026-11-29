@@ -61,7 +61,7 @@ export class Progress {
 
   /** Read from the device (also used after another tab or a reset changed it). */
   load(): ProgressData {
-    let raw: string | null = null;
+    let raw: string | null;
     try {
       raw = this.store?.getItem(PROGRESS_KEY) ?? null;
     } catch {

@@ -2,11 +2,14 @@ import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
-import { createBrowserSoundGate } from './core/sound';
+import { createBrowserSoundGate, deviceStore } from './core/sound';
+import { Progress } from './core/progress';
+import { ParentArea } from './parent/parentArea';
 import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
+import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WorldScene } from './scenes/WorldScene';
 import { FIRST_TAP, setServices } from './services';
@@ -26,7 +29,7 @@ const game = new Phaser.Game({
   audio: { noAudio: true },
   render: { antialias: true },
   // UI scene is last so it always draws on top.
-  scene: [BootScene, HubScene, WorldScene, UiScene],
+  scene: [BootScene, HubScene, WorldScene, StickerBookScene, UiScene],
 });
 
 const sound = createBrowserSoundGate();
@@ -37,7 +40,24 @@ const nav = new Navigator((place) => {
   else game.scene.start(SceneKey.Hub);
 });
 const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
-setServices(game, { nav, sound, lines });
+// Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
+const progress = new Progress(deviceStore());
+const parent = new ParentArea(document.getElementById('game')!, {
+  progress,
+  sound,
+  frame: (cb) => requestAnimationFrame(cb),
+  onOpen: () => lines.stop(),
+  onClose: ({ reset }) => {
+    if (!reset) return;
+    // Progress was erased: redraw the place so stars, stickers and surprises are gone.
+    game.scene.stop(SceneKey.Book);
+    for (const key of [SceneKey.Hub, SceneKey.World]) {
+      const scene = game.scene.getScene(key);
+      if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
+    }
+  },
+});
+setServices(game, { nav, sound, lines, progress, parent });
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(

@@ -66,3 +66,10 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
 export function loadArt(scene: Phaser.Scene): void {
   for (const [key, a] of Object.entries(ART)) scene.load.svg(key, a.url, { width: a.width, height: a.height });
 }
+
+/** A texture's size in design pixels. */
+export function artSize(key: string): { width: number; height: number } {
+  const a = ART[key];
+  if (!a) throw new Error(`No art for texture "${key}"`);
+  return { width: a.width, height: a.height };
+}

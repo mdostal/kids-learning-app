@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize, WALK_AREA } from '../core/layout';
 import { Tones } from '../core/sound';
-import { clampToArea, distance, stepToward, type Point, type Rect } from '../core/walk';
+import { clampToArea, distance, stepToward, type Point } from '../core/walk';
 import { Palette } from '../core/palette';
 import type { Prop } from '../core/worlds';
 import { lineGroup } from '../content';
@@ -9,7 +9,6 @@ import { markScene, services, type Services } from '../services';
 import { Tex } from './textures';
 
 const WALK_SPEED = 360; // design px per second
-const WALK_AREA: Rect = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 };
 
 /**
  * Shared base for walkable places (hub and worlds): background, the guide,

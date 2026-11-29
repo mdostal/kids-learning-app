@@ -40,6 +40,21 @@ export class HubScene extends WalkScene {
         this.leave(() => this.svc.nav.enterWorld(world.id));
       });
       door.setName(`door-${world.id}`);
+      this.addDoorStars(world.id, world.activities.length, world.doorX, world.doorY - 250);
+    }
+  }
+
+  /** A row of small stars over a door: bright for each one found in that world, faint for the rest. */
+  private addDoorStars(worldId: string, total: number, x: number, y: number): void {
+    const found = this.svc.progress.starsIn(worldId);
+    const gap = 46;
+    for (let i = 0; i < total; i++) {
+      this.add
+        .image(x + (i - (total - 1) / 2) * gap, y, Tex.Star)
+        .setScale(0.32)
+        .setAlpha(i < found ? 1 : 0.3)
+        .setDepth(2)
+        .setName(`door-star-${worldId}-${i}`);
     }
   }
 }
