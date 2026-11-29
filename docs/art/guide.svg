@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="170" viewBox="0 0 140 170">
+  <!-- Nubbin, the guide: a round teal seed-buddy with a two-leaf sprout. Original character. -->
+  <ellipse cx="70" cy="161" rx="42" ry="7" fill="#2b3a55" fill-opacity="0.15"/>
+  <ellipse cx="50" cy="150" rx="17" ry="10" fill="#2a9f86" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="90" cy="150" rx="17" ry="10" fill="#2a9f86" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="17" cy="104" rx="10" ry="16" fill="#2a9f86" stroke="#2b3a55" stroke-width="5" transform="rotate(25 17 104)"/>
+  <ellipse cx="123" cy="104" rx="10" ry="16" fill="#2a9f86" stroke="#2b3a55" stroke-width="5" transform="rotate(-25 123 104)"/>
+  <path d="M70 32 C112 32 126 66 126 96 C126 128 102 146 70 146 C38 146 14 128 14 96 C14 66 28 32 70 32 Z" fill="#3cc7a8" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="70" cy="126" rx="30" ry="15" fill="#d9f7ee"/>
+  <path d="M70 34 C71 24 70 16 68 10" fill="none" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="56" cy="14" rx="14" ry="8" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" transform="rotate(-20 56 14)"/>
+  <ellipse cx="83" cy="12" rx="15" ry="8" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" transform="rotate(18 83 12)"/>
+  <circle cx="50" cy="78" r="15" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="90" cy="78" r="15" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="53" cy="80" r="8" fill="#2b3a55"/>
+  <circle cx="93" cy="80" r="8" fill="#2b3a55"/>
+  <circle cx="56" cy="76" r="3" fill="#ffffff"/>
+  <circle cx="96" cy="76" r="3" fill="#ffffff"/>
+  <circle cx="33" cy="100" r="8" fill="#ff9fb0" fill-opacity="0.85"/>
+  <circle cx="107" cy="100" r="8" fill="#ff9fb0" fill-opacity="0.85"/>
+  <path d="M57 100 Q70 114 83 100" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+</svg>

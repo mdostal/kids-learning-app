@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="76" viewBox="0 0 96 76">
+  <!-- Speech bubble shown while the guide talks: a picture, no words. -->
+  <path d="M20 6 L76 6 A16 16 0 0 1 92 22 L92 40 A16 16 0 0 1 76 56 L34 56 L18 70 L22 56 L20 56 A16 16 0 0 1 4 40 L4 22 A16 16 0 0 1 20 6 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="30" cy="31" r="7" fill="#3cc7a8"/>
+  <circle cx="48" cy="31" r="7" fill="#ffd34d"/>
+  <circle cx="66" cy="31" r="7" fill="#ff8a5c"/>
+</svg>

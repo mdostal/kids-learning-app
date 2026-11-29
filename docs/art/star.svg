@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="124" viewBox="0 0 128 124">
+  <!-- Activity spot: a plump smiling star. -->
+  <path d="M64 8 Q69 8 72 15 L84 39 Q86 43 90 44 L116 48 Q124 50 122 57 Q121 60 118 63 L99 81 Q96 84 97 88 L101 114 Q102 122 95 121 Q93 121 90 119 L67 107 Q64 105 61 107 L38 119 Q31 123 28 117 Q27 115 27 114 L31 88 Q32 84 29 81 L10 63 Q4 57 10 50 Q12 48 14 48 L38 44 Q42 43 44 39 L56 15 Q59 8 64 8 Z" fill="#ffd34d" stroke="#e0a100" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="53" cy="62" r="5" fill="#2b3a55"/>
+  <circle cx="75" cy="62" r="5" fill="#2b3a55"/>
+  <path d="M55 76 Q64 84 73 76" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+</svg>
