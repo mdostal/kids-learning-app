@@ -194,3 +194,92 @@ test('capture the Christmas world and its five activities at 1180x820', async ({
   if (video) await rename(await video.path(), `${OUT}/christmas.webm`);
   await rm(`${OUT}/tmp-xmas`, { recursive: true, force: true });
 });
+
+test('capture the Kwanzaa world and its four activities at 1180x820', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, recordVideo: { dir: `${OUT}/tmp-kwanzaa`, size: SIZE } });
+  await context.addInitScript(() => {
+    const synth = {
+      speak(u: SpeechSynthesisUtterance) {
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 1200);
+      },
+      cancel() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  const page = await context.newPage();
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/kwanzaa-01-hub-door.png` });
+  await tapDesign(page, 200, 480); // the green Kwanzaa door
+  await expectScene(page, 'world:kwanzaa');
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: `${OUT}/kwanzaa-02-world.png` });
+
+  // Light the kinara: a candle out of turn first (gentle hint, then glow), then all seven.
+  await tapDesign(page, 240, 670);
+  await page.locator('#game[data-activity="kinara:play"]').waitFor();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/kwanzaa-03-kinara-easy.png` });
+  await tapDesign(page, 275, 475);
+  await page.waitForTimeout(300);
+  await tapDesign(page, 905, 475);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${OUT}/kwanzaa-04-kinara-hint.png` });
+  await page.waitForTimeout(1200);
+  await tapTargets(page, 4, 900);
+  await page.screenshot({ path: `${OUT}/kwanzaa-05-kinara-lighting.png` });
+  await tapTargets(page, 3, 900);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/kwanzaa-06-kinara-star.png` });
+  await waitClosed(page);
+
+  await tapDesign(page, 520, 640);
+  await page.locator('#game[data-activity="harvest:play"]').waitFor();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/kwanzaa-07-harvest-easy.png` });
+  await tapTargets(page, 1, 1300);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${OUT}/kwanzaa-08-harvest-fruit.png` });
+  await tapTargets(page, 4, 1300);
+  await waitClosed(page);
+
+  // The bead pattern in Hard: the child switches at the activity.
+  await tapDesign(page, 780, 560);
+  await page.locator('#game[data-activity="pattern:play"]').waitFor();
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: `${OUT}/kwanzaa-09-pattern-easy.png` });
+  await tapDesign(page, 330, 178);
+  await page.locator('#game[data-mode="hard"]').waitFor();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${OUT}/kwanzaa-10-pattern-hard.png` });
+  await tapTargets(page, 4, 1300);
+  await waitClosed(page);
+
+  // Back to Easy for the coloring page; then Hard to show the candles left to color.
+  await tapDesign(page, 1000, 650);
+  await page.locator('#game[data-activity="coloring:play"]').waitFor();
+  await page.waitForTimeout(800);
+  await tapDesign(page, 230, 178);
+  await page.locator('#game[data-mode="easy"]').waitFor();
+  await page.waitForTimeout(1000);
+  for (const crayon of [5, 4, 3]) {
+    const at = { x: crayon < 4 ? 120 : 220, y: 310 + (crayon % 4) * 125 };
+    await tapDesign(page, at.x, at.y);
+    await page.waitForTimeout(300);
+    await tapTargets(page, 1, 400);
+  }
+  await page.screenshot({ path: `${OUT}/kwanzaa-11-coloring.png` });
+  await tapDesign(page, 120, 310);
+  await page.waitForTimeout(300);
+  await tapTargets(page, 4, 400);
+  await waitClosed(page);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/kwanzaa-12-all-stars.png` });
+
+  const video = page.video();
+  await context.close();
+  if (video) await rename(await video.path(), `${OUT}/kwanzaa.webm`);
+  await rm(`${OUT}/tmp-kwanzaa`, { recursive: true, force: true });
+});

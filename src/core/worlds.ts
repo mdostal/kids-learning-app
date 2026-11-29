@@ -84,7 +84,7 @@ export const HUB = {
   sky: Palette.sky,
   ground: Palette.grass,
   props: [
-    { art: 'tree', x: 120, y: 470, scale: 0.9 },
+    { art: 'tree', x: 50, y: 470, scale: 0.7 },
     { art: 'tree', x: 1080, y: 455, scale: 0.75 },
     { art: 'bush', x: 330, y: 470 },
     { art: 'bush', x: 700, y: 462, scale: 0.8 },
