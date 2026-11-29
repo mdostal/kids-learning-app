@@ -116,8 +116,8 @@ export function createBrowserSoundGate(): SoundGate {
   return new SoundGate(make, deviceStore());
 }
 
-/** localStorage, or nothing if the browser blocks it (private mode). */
-function deviceStore(): KeyValueStore | null {
+/** localStorage, or nothing if the browser blocks it (private mode). The only place the app keeps anything. */
+export function deviceStore(): KeyValueStore | null {
   try {
     return window.localStorage;
   } catch {
