@@ -157,7 +157,7 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.snowShade,
     snow: true,
     door: Palette.berry,
-    doorX: 560,
+    doorX: 460,
     doorY: 600,
     props: [
       { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
@@ -227,7 +227,7 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.nightHigh,
     night: true,
     door: Palette.gold,
-    doorX: 750,
+    doorX: 710,
     doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },

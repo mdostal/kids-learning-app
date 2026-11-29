@@ -111,7 +111,7 @@ test('capture the Christmas world and its five activities at 1180x820', async ({
   await page.goto('./');
   await expectScene(page, 'hub');
   await page.waitForTimeout(800);
-  await tapDesign(page, 560, 480); // the red Christmas door
+  await tapDesign(page, 460, 480); // the red Christmas door
   await expectScene(page, 'world:christmas');
   await page.waitForTimeout(2200);
   await page.screenshot({ path: `${OUT}/christmas-01-world.png` });

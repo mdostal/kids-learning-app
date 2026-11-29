@@ -5,6 +5,8 @@ import { HARVEST, HARVEST_MAX_ITEMS, HarvestGame } from '../../src/core/activiti
 import { BEADS, PATTERN, PatternGame, UNITS, type Bead } from '../../src/core/activities/pattern';
 import { ColoringGame, COLORING_PAGES, KWANZAA_CRAYONS, regionPoint, shapeContains } from '../../src/core/activities/coloring';
 import { MODES } from '../../src/core/progress';
+import { GAME_WIDTH, HUB_DOOR } from '../../src/core/layout';
+import { WORLDS } from '../../src/core/worlds';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
@@ -233,5 +235,29 @@ describe('Kwanzaa coloring page', () => {
     expect(out!.done).toBe(true);
     expect(g.points).toBe(parts);
     expect(g.tapAt(c0.x, c0.y).done).toBe(false);
+  });
+});
+
+describe('hub doors (three worlds and the stub)', () => {
+  const doors = [...WORLDS].sort((a, b) => a.doorX - b.doorX);
+  const half = (n: number) => ((n - 1) / 2) * HUB_DOOR.starGap + HUB_DOOR.starWidth / 2;
+
+  it('has the Kwanzaa door on the left', () => {
+    expect(doors[0]?.id).toBe('kwanzaa');
+  });
+
+  it('keeps door glows and star rows apart, so each world reads as its own door', () => {
+    for (let i = 1; i < doors.length; i++) {
+      const [a, b] = [doors[i - 1]!, doors[i]!];
+      expect(b.doorX - a.doorX, `${a.id} and ${b.id} glows`).toBeGreaterThanOrEqual(HUB_DOOR.glowWidth);
+      expect(b.doorX - half(b.activities.length), `${a.id} and ${b.id} stars`).toBeGreaterThan(a.doorX + half(a.activities.length));
+    }
+  });
+
+  it('keeps every door inside the screen', () => {
+    for (const w of doors) {
+      expect(w.doorX - HUB_DOOR.glowWidth / 2).toBeGreaterThanOrEqual(0);
+      expect(w.doorX + HUB_DOOR.glowWidth / 2).toBeLessThanOrEqual(GAME_WIDTH);
+    }
   });
 });
