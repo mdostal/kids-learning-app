@@ -23,5 +23,17 @@
   "berry": "#e85d5d",
   "lilac": "#b99cff",
   "portal": "#7cc8ff",
-  "portalLight": "#d9f2ff"
+  "portalLight": "#d9f2ff",
+  "night": "#2f3f7a",
+  "nightHigh": "#1f2c5c",
+  "star": "#fff6b0",
+  "gold": "#f2c230",
+  "goldDark": "#c9971a",
+  "flame": "#ffb23f",
+  "flameCore": "#fff1a8",
+  "silver": "#cfd8e6",
+  "potato": "#e8c88a",
+  "latke": "#e6a33c",
+  "latkeDark": "#b87420",
+  "applesauce": "#f4dc8c"
 }
