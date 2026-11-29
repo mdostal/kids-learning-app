@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="74" viewBox="0 0 110 74">
+  <!-- A golden, crispy latke. -->
+  <path d="M8 38 Q6 8 54 6 Q104 6 102 36 Q104 68 56 68 Q8 70 8 38 Z" fill="#e6a33c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 34 L44 24 M56 44 L72 30 M40 52 L50 46 M74 50 L84 42" stroke="#b87420" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="34" cy="20" r="4" fill="#f4dc8c"/>
+</svg>

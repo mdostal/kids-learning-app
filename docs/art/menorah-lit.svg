@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="130" viewBox="0 0 160 130">
+  <!-- A small, fully lit menorah: sticker and world decoration. 8 candles and the raised shamash. -->
+  <path d="M50 124 Q50 108 64 108 L96 108 Q110 108 110 124 Z" fill="#f2c230" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="73" y="84" width="14" height="26" fill="#f2c230" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="10" y="76" width="140" height="12" rx="6" fill="#f2c230" stroke="#2b3a55" stroke-width="5"/>
+  <g fill="#7cc8ff" stroke="#2b3a55" stroke-width="3">
+    <rect x="13" y="50" width="10" height="26" rx="3"/>
+    <rect x="29" y="50" width="10" height="26" rx="3"/>
+    <rect x="45" y="50" width="10" height="26" rx="3"/>
+    <rect x="61" y="50" width="10" height="26" rx="3"/>
+    <rect x="89" y="50" width="10" height="26" rx="3"/>
+    <rect x="105" y="50" width="10" height="26" rx="3"/>
+    <rect x="121" y="50" width="10" height="26" rx="3"/>
+    <rect x="137" y="50" width="10" height="26" rx="3"/>
+  </g>
+  <rect x="75" y="30" width="10" height="46" rx="3" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <g fill="#ffb23f">
+    <path d="M18 30 Q25 40 23 45 Q18 50 13 45 Q11 40 18 30 Z"/>
+    <path d="M34 30 Q41 40 39 45 Q34 50 29 45 Q27 40 34 30 Z"/>
+    <path d="M50 30 Q57 40 55 45 Q50 50 45 45 Q43 40 50 30 Z"/>
+    <path d="M66 30 Q73 40 71 45 Q66 50 61 45 Q59 40 66 30 Z"/>
+    <path d="M80 8 Q87 18 85 23 Q80 28 75 23 Q73 18 80 8 Z"/>
+    <path d="M94 30 Q101 40 99 45 Q94 50 89 45 Q87 40 94 30 Z"/>
+    <path d="M110 30 Q117 40 115 45 Q110 50 105 45 Q103 40 110 30 Z"/>
+    <path d="M126 30 Q133 40 131 45 Q126 50 121 45 Q119 40 126 30 Z"/>
+    <path d="M142 30 Q149 40 147 45 Q142 50 137 45 Q135 40 142 30 Z"/>
+  </g>
+</svg>

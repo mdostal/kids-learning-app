@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import type { Feedback } from '../../core/activity';
 import { line, lineGroup } from '../../content';
 import { ACTIVITY_BAR, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Palette } from '../../core/palette';
@@ -11,7 +12,11 @@ import { Tex } from '../textures';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
+import { DreidelView } from './DreidelView';
+import { HanukkahColoringView } from './HanukkahColoringView';
+import { LatkesView } from './LatkesView';
 import { MazeView } from './MazeView';
+import { MenorahView } from './MenorahView';
 import { PresentsView } from './PresentsView';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -34,6 +39,20 @@ export interface ActivityDone {
 export interface ActivityView {
   /** What the guide says to start (and again when the guide button is tapped). */
   intro(): string[];
+  /**
+   * Views that talk in steps (Hanukkah) start here instead of through intro():
+   * the panel calls it once, after the Easy / Hard line when the mode was just switched.
+   */
+  start?(): void;
+  /** Called every frame while the panel is open. */
+  update?(deltaMs: number): void;
+}
+
+/** A line waiting to be followed by a step, and a timer that runs the step anyway if the voice never reports the end. */
+interface ThenChain {
+  id: string;
+  run: () => void;
+  timer: Phaser.Time.TimerEvent;
 }
 
 const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
@@ -42,6 +61,10 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   presents: (s) => new PresentsView(s),
   maze: (s) => new MazeView(s),
   coloring: (s) => new ColoringView(s),
+  menorah: (s) => new MenorahView(s),
+  dreidel: (s) => new DreidelView(s),
+  latkes: (s) => new LatkesView(s),
+  'hanukkah-coloring': (s) => new HanukkahColoringView(s),
 };
 
 /**
@@ -59,6 +82,10 @@ export class ActivityScene extends Phaser.Scene {
   locked = false;
   private view!: ActivityView;
   private chain = 0;
+  /** What the guide button repeats, for views that set it (instruct); otherwise the view's intro. */
+  private instruction: string | null = null;
+  private then: ThenChain | null = null;
+  private finished = false;
 
   constructor() {
     super(SceneKey.Activity);
@@ -71,6 +98,9 @@ export class ActivityScene extends Phaser.Scene {
   init(data: ActivityLaunch): void {
     this.launch = data;
     this.locked = false;
+    this.instruction = null;
+    this.then = null;
+    this.finished = false;
   }
 
   create(): void {
@@ -84,14 +114,27 @@ export class ActivityScene extends Phaser.Scene {
     this.addBar();
 
     this.view = VIEWS[this.launch.kind](this);
-    const intro = this.view.intro();
-    this.sayChain(this.launch.switched ? [this.mode === 'easy' ? line('christmas.mode.easy') : line('christmas.mode.hard'), ...intro] : intro);
+    const modeLine = this.mode === 'easy' ? line('christmas.mode.easy') : line('christmas.mode.hard');
+    const start = this.view.start?.bind(this.view);
+    if (start) {
+      if (this.launch.switched) this.sayThen(modeLine, start);
+      else start();
+    } else {
+      const intro = this.view.intro();
+      this.sayChain(this.launch.switched ? [modeLine, ...intro] : intro);
+    }
+    const off = this.svc.lines.onSpeak((spoken, speaking) => {
+      if (!speaking && this.then?.id === spoken.id) this.flushThen();
+    });
 
     markState('activity', `${this.launch.kind}:play`);
     markState('mode', this.mode);
     markState('hint', 'none');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.chain++;
+      off();
+      this.then?.timer.remove();
+      this.then = null;
       markState('activity', 'none');
       markState('target', '');
     });
@@ -104,7 +147,8 @@ export class ActivityScene extends Phaser.Scene {
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
-      this.sayChain(this.view.intro());
+      if (this.instruction) this.say(this.instruction);
+      else this.sayChain(this.view.intro());
     });
 
     for (const mode of ['easy', 'hard'] as const) {
@@ -136,14 +180,20 @@ export class ActivityScene extends Phaser.Scene {
     });
   }
 
-  /** Say a line now (cancels any chain still playing). */
+  update(_time: number, delta: number): void {
+    this.view?.update?.(delta);
+  }
+
+  /** Say a line now (cancels any chain still playing; a step waiting in sayThen runs first). */
   say(id: string): boolean {
+    this.flushThen();
     this.chain++;
     return this.svc.lines.say(id);
   }
 
   /** Say lines one after another; any new line said in between cancels the rest. */
   sayChain(ids: readonly string[], then?: () => void): void {
+    this.flushThen();
     const token = ++this.chain;
     const next = (i: number) => {
       if (token !== this.chain) return;
@@ -165,6 +215,69 @@ export class ActivityScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     };
     next(0);
+  }
+
+  /** Say the line that tells the child what to do now; the guide button repeats it. */
+  instruct(id: string): void {
+    this.instruction = id;
+    this.say(id);
+  }
+
+  /** Change what the guide button repeats, without saying it now. */
+  setInstruction(id: string): void {
+    this.instruction = id;
+  }
+
+  /**
+   * Say a line, then (when it ends) say the next line or run a step. Unlike
+   * sayChain the step always runs: a newer line runs it first, and muted it
+   * runs right away. Views that move the game on after a line use this.
+   */
+  sayThen(id: string, next: string | (() => void)): void {
+    this.flushThen();
+    this.chain++;
+    const run = typeof next === 'string' ? () => this.say(next) : next;
+    if (!this.svc.lines.say(id)) {
+      run();
+      return;
+    }
+    // In case a voice never reports the end of the line, go on after a generous guess.
+    const words = this.svc.lines.get(id).text.split(/\s+/).length;
+    const timer = this.time.delayedCall(1500 + words * 500, () => this.flushThen());
+    this.then = { id, run, timer };
+  }
+
+  private flushThen(): void {
+    const then = this.then;
+    if (!then) return;
+    this.then = null;
+    then.timer.remove();
+    then.run();
+  }
+
+  /**
+   * The shared response for rules that report a Feedback (src/core/activity.ts):
+   * wrong gets the soft sound, the hint line and a wiggle; right a tap; done a
+   * sparkle. Returns the feedback so the view can go on.
+   */
+  react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
+    if (fb.kind === 'wrong') {
+      this.svc.sound.play(Tones.oops);
+      markState('hint', fb.hint);
+      this.say(hintLine(fb.hint));
+      if (target) this.shake(target);
+    } else if (fb.kind === 'right' || fb.kind === 'done') {
+      this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
+      markState('hint', 'none');
+    }
+    return fb;
+  }
+
+  /** A little pop on a thing the child got right. */
+  pop(target: Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Transform): void {
+    const sx = target.scaleX;
+    const sy = target.scaleY;
+    this.tweens.add({ targets: target, scaleX: sx * 1.15, scaleY: sy * 1.15, duration: 110, yoyo: true });
   }
 
   /** A cheer after a right answer. */
@@ -209,7 +322,8 @@ export class ActivityScene extends Phaser.Scene {
 
   /** The activity is done: a big star, the fact line, then back to the world for the reward. */
   finish(doneLine: string): void {
-    if (this.locked && this.scene.isActive() === false) return;
+    if (this.finished) return;
+    this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
     markState('target', '');

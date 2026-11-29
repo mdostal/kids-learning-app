@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="100" viewBox="0 0 90 100">
+  <!-- The Hebrew letter gimel: a short top, a tall stroke and a foot kicking out to the left. -->
+  <path d="M34 18 L50 18 Q58 18 58 28 L58 84" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 60 L28 84" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/>
+</svg>

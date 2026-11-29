@@ -17,14 +17,34 @@ const PROP_TEX: Record<PropArt, string> = {
   'fir-tree': Tex.FirTree,
   snowman: Tex.Snowman,
   present: Tex.Present,
+  'menorah-lit': Tex.MenorahLit,
+  dreidel: Tex.Dreidel,
+  gelt: Tex.Gelt,
+  'latke-plate': Tex.LatkePlate,
 };
 
-/** How the place looks: palette colors, plus optional falling snow. */
+/** Little stars in a night sky (design px), placed by hand so they miss the HUD and the moon. */
+const NIGHT_STARS: readonly [number, number, number][] = [
+  [300, 60, 9],
+  [420, 150, 6],
+  [560, 70, 8],
+  [700, 170, 6],
+  [820, 60, 7],
+  [1080, 170, 8],
+  [140, 200, 7],
+  [620, 250, 5],
+  [880, 240, 6],
+  [240, 300, 5],
+];
+
+/** How the place looks: palette colors, plus optional falling snow or a night sky. */
 export interface PlaceLook {
   sky: number;
   ground: number;
   hill?: number;
   snow?: boolean;
+  /** Moon and stars instead of the sun and clouds. */
+  night?: boolean;
 }
 
 /**
@@ -75,13 +95,26 @@ export abstract class WalkScene extends Phaser.Scene {
     this.svc.nav.arrived();
   }
 
-  /** The default world style (docs/art/README.md): flat sky, soft clouds, two rounded hills, props from docs/art. */
+  /**
+   * The default world style (docs/art/README.md): flat sky, soft clouds, two
+   * rounded hills, props from docs/art. A night world gets a moon and stars.
+   */
   private drawBackground(): void {
-    const { sky, ground, hill, snow } = this.colors();
+    const { sky, ground, hill, snow, night = false } = this.colors();
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
-    this.add.circle(GAME_WIDTH - 230, 110, 46, Palette.sun).setDepth(-9.5);
-    this.add.image(220, 120, Tex.Cloud).setDepth(-9);
-    this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
+    if (night) {
+      // A crescent moon: a pale disc with a sky-colored disc over one side.
+      this.add.circle(GAME_WIDTH - 230, 110, 46, Palette.star).setDepth(-9.5);
+      this.add.circle(GAME_WIDTH - 210, 96, 40, sky).setDepth(-9.4);
+      for (const [x, y, r] of NIGHT_STARS) {
+        const s = this.add.star(x, y, 4, r * 0.4, r, Palette.star).setDepth(-9.5);
+        this.tweens.add({ targets: s, alpha: 0.4, duration: 900 + (x % 7) * 150, yoyo: true, repeat: -1 });
+      }
+    } else {
+      this.add.circle(GAME_WIDTH - 230, 110, 46, Palette.sun).setDepth(-9.5);
+      this.add.image(220, 120, Tex.Cloud).setDepth(-9);
+      this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
+    }
     this.add.ellipse(260, 520, 900, 300, hill ?? Palette.grassDark).setDepth(-8.5);
     this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
     for (const p of this.props()) this.addProp(p);

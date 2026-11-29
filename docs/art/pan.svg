@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="200" viewBox="0 0 620 200">
+  <!-- A frying pan seen from above, handle to the right. The latkes go inside. -->
+  <rect x="480" y="84" width="132" height="32" rx="16" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="250" cy="100" rx="242" ry="92" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="250" cy="100" rx="212" ry="72" fill="#2b3a55"/>
+</svg>

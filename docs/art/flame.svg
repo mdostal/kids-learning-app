@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="48" viewBox="0 0 32 48">
+  <!-- A candle flame (no outline, like the sun). Bottom centre sits on the wick. -->
+  <path d="M16 2 Q30 22 28 32 Q26 46 16 46 Q6 46 4 32 Q2 22 16 2 Z" fill="#ffb23f"/>
+  <path d="M16 18 Q23 30 22 36 Q21 42 16 42 Q11 42 10 36 Q9 30 16 18 Z" fill="#fff1a8"/>
+</svg>

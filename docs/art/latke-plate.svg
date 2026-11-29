@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="90" viewBox="0 0 150 90">
+  <!-- A plate of latkes with applesauce: sticker and world decoration. -->
+  <ellipse cx="75" cy="64" rx="70" ry="22" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="48" cy="56" rx="30" ry="16" fill="#e6a33c" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="100" cy="56" rx="30" ry="16" fill="#e6a33c" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="74" cy="42" rx="30" ry="16" fill="#e6a33c" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M60 36 Q74 18 88 36 Z" fill="#f4dc8c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>
