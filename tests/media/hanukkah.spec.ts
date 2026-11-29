@@ -8,7 +8,7 @@ import { expectScene, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
-const DOOR: Pt = { x: 750, y: 520 };
+const DOOR: Pt = { x: 710, y: 520 };
 const STARS = { menorah: { x: 590, y: 470 }, dreidel: { x: 420, y: 750 }, latkes: { x: 810, y: 520 }, coloring: { x: 1010, y: 660 } };
 const KIND = { menorah: 'menorah', dreidel: 'dreidel', latkes: 'latkes', coloring: 'hanukkah-coloring' };
 

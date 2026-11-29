@@ -1,9 +1,15 @@
 /**
- * The coloring page: a Christmas tree with a star and a present. Tap a crayon
- * color, then tap a part of the picture to fill it. Every part colored (any
- * colors the child likes) earns the star; coloring can go on after that.
+ * The coloring page. Tap a crayon color, then tap a part of the picture to
+ * fill it. Every part colored (any colors the child likes) earns the star;
+ * coloring can go on after that. Each holiday world has its own page and
+ * crayon box (COLORING_PAGES):
  *
- * Easy: 5 big parts. Hard: 11 parts (three tiers, ornaments, ribbon...).
+ * Christmas: a tree with a star and a present. Easy: 5 big parts. Hard: 11
+ * parts (three tiers, ornaments, ribbon...).
+ * Kwanzaa: the kinara on the mkeka mat with the unity cup, corn and fruit.
+ * Easy: 5 big parts; the candles come already red, black and green.
+ * Hard: 14 parts, the seven candles too.
+ *
  * The only "wrong" is tapping the picture before picking a color.
  */
 
@@ -20,10 +26,16 @@ export interface Region {
   shape: Shape;
   /** Where to point or tap for this part, when its shape centre is covered by a part on top. */
   point?: { x: number; y: number };
+  /** Already colored when the page opens (not a part to color, taps go through it). */
+  preset?: Crayon;
 }
 
-export const CRAYONS = ['red', 'blue', 'yellow', 'purple', 'orange', 'green', 'brown', 'white'] as const;
-export type Crayon = (typeof CRAYONS)[number];
+export type Crayon = 'red' | 'blue' | 'yellow' | 'purple' | 'orange' | 'green' | 'brown' | 'white' | 'black';
+
+/** The Christmas crayon box. */
+export const CRAYONS: readonly Crayon[] = ['red', 'blue', 'yellow', 'purple', 'orange', 'green', 'brown', 'white'];
+/** The Kwanzaa crayon box has black (for the middle candle) instead of white. */
+export const KWANZAA_CRAYONS: readonly Crayon[] = ['red', 'black', 'green', 'yellow', 'orange', 'brown', 'purple', 'blue'];
 
 /** A five-point star around (cx, cy), as polygon points. */
 export function starPoints(cx: number, cy: number, outer: number, inner: number): number[] {
@@ -64,6 +76,67 @@ export const PAGES: Record<Mode, readonly Region[]> = {
     { id: 'ribbon', shape: { kind: 'rect', x: 918, y: 600, w: 24, h: 110 } },
     BOW,
   ],
+};
+
+// Kwanzaa: the kinara stands on the mkeka mat, seven candles left to right
+// (three red, the black one in the middle, three green), each with a flame.
+const CANDLE_X = [556, 614, 672, 730, 788, 846, 904];
+const CANDLE_COLORS: readonly Crayon[] = ['red', 'red', 'red', 'black', 'green', 'green', 'green'];
+const MAT: Region = { id: 'mat', shape: { kind: 'rect', x: 470, y: 650, w: 520, h: 80 } };
+const CUP: Region = {
+  id: 'unity-cup',
+  shape: { kind: 'poly', points: [480, 540, 580, 540, 566, 592, 540, 604, 540, 630, 566, 650, 494, 650, 520, 630, 520, 604, 494, 592] },
+  point: { x: 530, y: 562 },
+};
+const CORN: Region = { id: 'corn', shape: { kind: 'poly', points: [940, 520, 965, 560, 968, 620, 940, 645, 912, 620, 915, 560] } };
+const FRUIT: Region = { id: 'fruit', shape: { kind: 'circle', cx: 860, cy: 610, r: 34 } };
+const candle = (i: number, preset?: Crayon): Region => ({
+  id: `candle-${i + 1}`,
+  shape: { kind: 'rect', x: CANDLE_X[i] - 20, y: 330, w: 40, h: 130 },
+  preset,
+});
+const FLAMES: Region[] = CANDLE_X.map((x, i) => ({
+  id: `flame-${i + 1}`,
+  shape: { kind: 'poly', points: [x, 282, x + 14, 308, x, 324, x - 14, 308] },
+  preset: 'yellow',
+}));
+
+export const KWANZAA_PAGES: Record<Mode, readonly Region[]> = {
+  easy: [
+    MAT,
+    {
+      id: 'kinara',
+      shape: { kind: 'poly', points: [520, 460, 940, 460, 940, 504, 770, 504, 770, 650, 690, 650, 690, 504, 520, 504] },
+      point: { x: 730, y: 482 },
+    },
+    ...CANDLE_COLORS.map((c, i) => candle(i, c)),
+    ...FLAMES,
+    CUP,
+    FRUIT,
+    CORN,
+  ],
+  hard: [
+    MAT,
+    { id: 'kinara-stand', shape: { kind: 'rect', x: 690, y: 504, w: 80, h: 146 } },
+    { id: 'kinara-holder', shape: { kind: 'rect', x: 520, y: 460, w: 420, h: 44 } },
+    ...CANDLE_X.map((_, i) => candle(i)),
+    ...FLAMES,
+    CUP,
+    { id: 'fruit-2', shape: { kind: 'circle', cx: 640, cy: 616, r: 30 } },
+    FRUIT,
+    CORN,
+  ],
+};
+
+/** A world's coloring page and its crayon box. */
+export interface ColoringPage {
+  pages: Record<Mode, readonly Region[]>;
+  crayons: readonly Crayon[];
+}
+
+export const COLORING_PAGES: Record<'christmas' | 'kwanzaa', ColoringPage> = {
+  christmas: { pages: PAGES, crayons: CRAYONS },
+  kwanzaa: { pages: KWANZAA_PAGES, crayons: KWANZAA_CRAYONS },
 };
 
 /** Point-in-polygon by ray casting. */
@@ -112,21 +185,27 @@ export function regionPoint(r: Region): { x: number; y: number } {
 
 export class ColoringGame extends Activity {
   readonly regions: readonly Region[];
+  readonly crayons: readonly Crayon[];
   readonly fills = new Map<string, Crayon>();
   brush: Crayon | null = null;
 
-  constructor(mode: Mode) {
+  constructor(mode: Mode, page: ColoringPage = COLORING_PAGES.christmas) {
     super(mode);
-    this.regions = PAGES[mode];
+    this.regions = page.pages[mode];
+    this.crayons = page.crayons;
+    for (const r of this.regions) if (r.preset) this.fills.set(r.id, r.preset);
   }
 
   pickColor(c: Crayon): void {
-    if (CRAYONS.includes(c)) this.brush = c;
+    if (this.crayons.includes(c)) this.brush = c;
   }
 
-  /** The topmost part of the picture under a point. */
+  /** The topmost part to color under a point (pre-colored parts let the tap through). */
   regionAt(x: number, y: number): Region | undefined {
-    for (let i = this.regions.length - 1; i >= 0; i--) if (shapeContains(this.regions[i].shape, x, y)) return this.regions[i];
+    for (let i = this.regions.length - 1; i >= 0; i--) {
+      const r = this.regions[i];
+      if (!r.preset && shapeContains(r.shape, x, y)) return r;
+    }
     return undefined;
   }
 

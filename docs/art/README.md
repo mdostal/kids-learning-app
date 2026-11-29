@@ -58,6 +58,11 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `present.svg` | Christmas world: a wrapped present (prop, maze goal, sticker). |
 | `snowman.svg` | Christmas world: a smiling snowman with a blue scarf (prop, sticker). |
 | `sled.svg` | Christmas world: the sled the child moves through the snowy maze (sticker). |
+| `kinara.svg` | Kwanzaa world: a wooden kinara with seven lit candles, three red, black in the middle, three green (prop, sticker). The kinara in the activity is drawn in code so candles can light one by one. |
+| `corn.svg` | Kwanzaa world: an ear of corn, muhindi (prop, and the corn on the harvest mat). |
+| `basket.svg` | Kwanzaa world: a harvest basket of crops, mazao (prop, sticker). |
+| `unity-cup.svg` | Kwanzaa world: the unity cup, kikombe cha umoja (sticker). |
+| `mkeka.svg` | Kwanzaa world: the woven mkeka mat in red, black and green (prop, sticker). |
 | `palette.json` | Every color in the look. Scenes use it through `src/core/palette.ts`. |
 | `style-sheet.png` | All of the above on one page, for review. |
 

@@ -11,7 +11,7 @@ export const SceneKey = {
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -22,11 +22,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -86,7 +86,7 @@ export const HUB = {
   sky: Palette.sky,
   ground: Palette.grass,
   props: [
-    { art: 'tree', x: 120, y: 470, scale: 0.9 },
+    { art: 'tree', x: 50, y: 470, scale: 0.7 },
     { art: 'tree', x: 1080, y: 455, scale: 0.75 },
     { art: 'bush', x: 330, y: 470 },
     { art: 'bush', x: 700, y: 462, scale: 0.8 },
@@ -157,7 +157,7 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.snowShade,
     snow: true,
     door: Palette.berry,
-    doorX: 560,
+    doorX: 460,
     doorY: 600,
     props: [
       { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
@@ -227,7 +227,7 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.nightHigh,
     night: true,
     door: Palette.gold,
-    doorX: 750,
+    doorX: 710,
     doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },
@@ -284,6 +284,65 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'hanukkah.star',
     againLine: 'hanukkah.again',
     allDoneLine: 'hanukkah.all',
+  },
+  {
+    id: 'kwanzaa',
+    sky: Palette.harvestSky,
+    ground: Palette.earth,
+    hill: Palette.earthDark,
+    door: Palette.kwanzaaGreen,
+    doorX: 200,
+    doorY: 600,
+    props: [
+      { art: 'tree', x: 1070, y: 465, scale: 0.8 },
+      { art: 'bush', x: 470, y: 465, scale: 0.8 },
+      { art: 'mkeka', x: 300, y: 470, scale: 0.7 },
+    ],
+    activities: [
+      {
+        id: 'kinara',
+        kind: 'kinara',
+        x: 240,
+        y: 670,
+        standAt: { x: 360, y: 720 },
+        sticker: 'kinara',
+        surprise: [{ art: 'kinara', x: 300, y: 440, scale: 0.4 }],
+      },
+      {
+        id: 'harvest',
+        kind: 'harvest',
+        x: 520,
+        y: 640,
+        standAt: { x: 420, y: 720 },
+        sticker: 'basket',
+        surprise: [
+          { art: 'basket', x: 620, y: 470, scale: 0.6 },
+          { art: 'corn', x: 700, y: 465, scale: 0.45 },
+        ],
+      },
+      {
+        id: 'pattern',
+        kind: 'pattern',
+        x: 780,
+        y: 560,
+        standAt: { x: 660, y: 650 },
+        sticker: 'mkeka',
+        surprise: [{ art: 'mkeka', x: 880, y: 475, scale: 0.6 }],
+      },
+      {
+        id: 'coloring',
+        kind: 'coloring',
+        x: 1000,
+        y: 650,
+        standAt: { x: 880, y: 720 },
+        sticker: 'unity-cup',
+        surprise: [{ art: 'corn', x: 980, y: 465, scale: 0.45 }],
+      },
+    ],
+    arriveLine: 'kwanzaa.arrive',
+    starLine: 'kwanzaa.star',
+    againLine: 'kwanzaa.again',
+    allDoneLine: 'kwanzaa.all',
   },
 ];
 

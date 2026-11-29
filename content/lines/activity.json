@@ -1,0 +1,11 @@
+{
+  "$comment": "Lines every activity panel shares (Easy / Hard switch, cheers after a right answer). 20 words max per line.",
+  "lines": {
+    "mode.easy": { "text": "One star. Let's play it the easy way." },
+    "mode.hard": { "text": "Three stars. Let's play it the tricky way!" },
+    "yes.1": { "text": "Yes!" },
+    "yes.2": { "text": "You got it!" },
+    "yes.3": { "text": "Great job!" },
+    "yes.4": { "text": "Hooray!" }
+  }
+}

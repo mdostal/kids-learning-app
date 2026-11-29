@@ -3,7 +3,7 @@ import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './
 
 /** Design-pixel spots in the Christmas world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const XMAS = {
-  door: { x: 560, y: 480 },
+  door: { x: 460, y: 480 },
   tree: { x: 220, y: 690 },
   count: { x: 540, y: 660 },
   presents: { x: 720, y: 540 },

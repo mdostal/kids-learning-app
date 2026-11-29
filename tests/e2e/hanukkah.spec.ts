@@ -24,7 +24,7 @@ const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).li
 const say = (key: string) => lines[key].text;
 
 /** The Hanukkah door in the hub, and the four activity stars in the world (src/core/worlds.ts). */
-const HANUKKAH_DOOR: Pt = { x: 750, y: 520 };
+const HANUKKAH_DOOR: Pt = { x: 710, y: 520 };
 const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
   menorah: { x: 590, y: 470 },
   dreidel: { x: 420, y: 750 },

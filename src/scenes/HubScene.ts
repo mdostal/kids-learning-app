@@ -1,3 +1,4 @@
+import { HUB_DOOR } from '../core/layout';
 import { HUB, SceneKey, WORLDS } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
@@ -31,7 +32,7 @@ export class HubScene extends WalkScene {
 
     for (const world of WORLDS) {
       // Colored glow behind the door so each world reads by color, not by words.
-      const glow = this.add.ellipse(world.doorX, world.doorY - 100, 210, 250, world.door, 0.5).setDepth(0);
+      const glow = this.add.ellipse(world.doorX, world.doorY - 100, HUB_DOOR.glowWidth, 250, world.door, 0.5).setDepth(0);
       const door = this.add.image(world.doorX, world.doorY, Tex.Door).setOrigin(0.5, 1).setDepth(1);
       this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
       this.addSpot(door, { x: world.doorX, y: world.doorY + 40 }, () => {
@@ -47,7 +48,7 @@ export class HubScene extends WalkScene {
   /** A row of small stars over a door: bright for each one found in that world, faint for the rest. */
   private addDoorStars(worldId: string, total: number, x: number, y: number): void {
     const found = this.svc.progress.starsIn(worldId);
-    const gap = 46;
+    const gap = HUB_DOOR.starGap;
     for (let i = 0; i < total; i++) {
       this.add
         .image(x + (i - (total - 1) / 2) * gap, y, Tex.Star)

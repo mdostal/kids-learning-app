@@ -21,6 +21,22 @@ export interface CountRound {
   choices: number[];
 }
 
+/**
+ * Number buttons for an answer n: `count` different numbers from min to max,
+ * smallest first, one of them n. One is a near miss (n - 1 or n + 1) when it
+ * fits, so it's real counting, not guessing by size.
+ */
+export function numberChoices(rng: Rng, n: number, min: number, max: number, count: number): number[] {
+  const all = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+  const others = shuffle(
+    rng,
+    all.filter((k) => k !== n),
+  ).slice(0, count - 1);
+  const near = n + (randInt(rng, 0, 1) === 0 ? -1 : 1);
+  if (near >= min && near <= max && !others.includes(near)) others[0] = near;
+  return [n, ...others].sort((a, b) => a - b);
+}
+
 export class CountGame extends Activity {
   readonly rounds: CountRound[];
   round = 0;
@@ -31,16 +47,7 @@ export class CountGame extends Activity {
     const all = Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i);
     // Different amounts each round, so it's never the same tree twice in a row.
     const ns = shuffle(rng, all).slice(0, c.rounds);
-    this.rounds = ns.map((n) => {
-      const others = shuffle(
-        rng,
-        all.filter((k) => k !== n),
-      ).slice(0, c.choices - 1);
-      // Keep one near miss in the choices so it's real counting, not guessing by size.
-      const near = n + (randInt(rng, 0, 1) === 0 ? -1 : 1);
-      if (near >= c.min && near <= c.max && !others.includes(near)) others[0] = near;
-      return { n, choices: [n, ...others].sort((a, b) => a - b) };
-    });
+    this.rounds = ns.map((n) => ({ n, choices: numberChoices(rng, n, c.min, c.max, c.choices) }));
   }
 
   get showDots(): boolean {

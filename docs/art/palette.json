@@ -41,5 +41,11 @@
   "snow": "#f5fbff",
   "snowShade": "#cfe2f2",
   "fir": "#2f9a62",
-  "firDark": "#1f7048"
+  "firDark": "#1f7048",
+  "harvestSky": "#ffe4bf",
+  "earth": "#e3b07a",
+  "earthDark": "#c48a52",
+  "candleBlack": "#2a2420",
+  "kwanzaaRed": "#d8403a",
+  "kwanzaaGreen": "#2e8b4a"
 }

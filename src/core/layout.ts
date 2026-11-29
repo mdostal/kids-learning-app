@@ -34,6 +34,9 @@ export const HUD = {
 } as const;
 
 /** Where the guide can walk (the ground), in design pixels. */
+/** Hub doors: the glow behind each door is this wide, and its row of stars sits this far apart (one star per activity). */
+export const HUB_DOOR = { glowWidth: 210, starGap: 46, starWidth: 40 } as const;
+
 export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;
 
 /** The activity panel (ActivityScene): drawn over a world, under the always-on HUD. */

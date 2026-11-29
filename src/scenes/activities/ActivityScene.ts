@@ -18,6 +18,9 @@ import { LatkesView } from './LatkesView';
 import { MazeView } from './MazeView';
 import { MenorahView } from './MenorahView';
 import { PresentsView } from './PresentsView';
+import { KinaraView } from './KinaraView';
+import { HarvestView } from './HarvestView';
+import { PatternView } from './PatternView';
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -61,6 +64,9 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   presents: (s) => new PresentsView(s),
   maze: (s) => new MazeView(s),
   coloring: (s) => new ColoringView(s),
+  kinara: (s) => new KinaraView(s),
+  harvest: (s) => new HarvestView(s),
+  pattern: (s) => new PatternView(s),
   menorah: (s) => new MenorahView(s),
   dreidel: (s) => new DreidelView(s),
   latkes: (s) => new LatkesView(s),
@@ -114,7 +120,7 @@ export class ActivityScene extends Phaser.Scene {
     this.addBar();
 
     this.view = VIEWS[this.launch.kind](this);
-    const modeLine = this.mode === 'easy' ? line('christmas.mode.easy') : line('christmas.mode.hard');
+    const modeLine = this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
     const start = this.view.start?.bind(this.view);
     if (start) {
       if (this.launch.switched) this.sayThen(modeLine, start);
@@ -282,7 +288,7 @@ export class ActivityScene extends Phaser.Scene {
 
   /** A cheer after a right answer. */
   praise(): void {
-    this.svc.lines.sayOneOf(lineGroup('christmas.yes.'));
+    this.svc.lines.sayOneOf(lineGroup('activity.yes.'));
     this.chain++;
   }
 
