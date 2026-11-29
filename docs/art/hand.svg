@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="90" viewBox="0 0 130 90">
+  <!-- Nubbin's open hand, palm up (the dreidel game puts coins in it). -->
+  <path d="M8 36 L118 36 Q120 84 64 84 Q8 84 8 36 Z" fill="#3cc7a8" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M100 38 Q112 14 124 20 Q128 30 116 44" fill="#3cc7a8" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 56 Q64 70 98 56" fill="none" stroke="#2a9f86" stroke-width="5" stroke-linecap="round"/>
+</svg>

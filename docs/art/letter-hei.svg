@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="100" viewBox="0 0 90 100">
+  <!-- The Hebrew letter hei: a top bar and right leg, and a left leg that does not touch the top. -->
+  <path d="M16 18 L66 18 Q74 18 74 26 L74 84" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 44 L24 84" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/>
+</svg>

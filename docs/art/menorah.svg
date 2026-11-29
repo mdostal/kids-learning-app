@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300">
+  <!-- Hanukkah menorah, no candles: 8 cups in a row and the shamash cup raised in the middle. Candles sit on the cup tops (y 150, shamash y 90); cup centres are x = 60 + 80 * slot, slot 0-8, the shamash in slot 4. -->
+  <path d="M380 110 L380 176" stroke="#2b3a55" stroke-width="22" stroke-linecap="round"/>
+  <path d="M380 110 L380 176" stroke="#f2c230" stroke-width="10" stroke-linecap="round"/>
+  <rect x="34" y="166" width="692" height="26" rx="13" fill="#f2c230" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="362" y="190" width="36" height="66" fill="#f2c230" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M262 290 Q262 252 300 252 L460 252 Q498 252 498 290 Z" fill="#f2c230" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#c9971a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round">
+    <path d="M38 150 L82 150 L76 170 L44 170 Z"/>
+    <path d="M118 150 L162 150 L156 170 L124 170 Z"/>
+    <path d="M198 150 L242 150 L236 170 L204 170 Z"/>
+    <path d="M278 150 L322 150 L316 170 L284 170 Z"/>
+    <path d="M358 90 L402 90 L396 110 L364 110 Z"/>
+    <path d="M438 150 L482 150 L476 170 L444 170 Z"/>
+    <path d="M518 150 L562 150 L556 170 L524 170 Z"/>
+    <path d="M598 150 L642 150 L636 170 L604 170 Z"/>
+    <path d="M678 150 L722 150 L716 170 L684 170 Z"/>
+  </g>
+</svg>

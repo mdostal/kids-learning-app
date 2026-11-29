@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="100" viewBox="0 0 90 100">
+  <!-- The Hebrew letter shin: three arms joined at the bottom. -->
+  <path d="M14 16 L20 70 Q22 84 36 84 L60 84 Q76 84 76 68 L76 16" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 18 L50 66" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="270" viewBox="0 0 200 270">
+  <!-- A dreidel: handle, four-sided body (the front face is blank; the game puts a letter on it), pointed tip. -->
+  <rect x="84" y="6" width="32" height="62" rx="12" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M28 66 L172 66 L172 196 L100 262 L28 196 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M28 196 L172 196" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="44" y="80" width="112" height="104" rx="18" fill="#d9f2ff"/>
+</svg>

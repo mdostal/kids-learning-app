@@ -17,6 +17,32 @@ import stickerSlot from '../../docs/art/sticker-slot.svg?url';
 import sticker from '../../docs/art/sticker.svg?url';
 import tree from '../../docs/art/tree.svg?url';
 
+// Hanukkah world (docs/sources.md has the facts behind them).
+import applesauce from '../../docs/art/applesauce.svg?url';
+import arrow from '../../docs/art/arrow.svg?url';
+import bowl from '../../docs/art/bowl.svg?url';
+import candle from '../../docs/art/candle.svg?url';
+import crayon from '../../docs/art/crayon.svg?url';
+import dreidel from '../../docs/art/dreidel.svg?url';
+import flame from '../../docs/art/flame.svg?url';
+import gelt from '../../docs/art/gelt.svg?url';
+import hand from '../../docs/art/hand.svg?url';
+import latkePale from '../../docs/art/latke-pale.svg?url';
+import latkePlate from '../../docs/art/latke-plate.svg?url';
+import latke from '../../docs/art/latke.svg?url';
+import letterGimel from '../../docs/art/letter-gimel.svg?url';
+import letterHei from '../../docs/art/letter-hei.svg?url';
+import letterNun from '../../docs/art/letter-nun.svg?url';
+import letterShin from '../../docs/art/letter-shin.svg?url';
+import menorahLit from '../../docs/art/menorah-lit.svg?url';
+import menorah from '../../docs/art/menorah.svg?url';
+import pan from '../../docs/art/pan.svg?url';
+import potato from '../../docs/art/potato.svg?url';
+import shamash from '../../docs/art/shamash.svg?url';
+import shreds from '../../docs/art/shreds.svg?url';
+import sourCream from '../../docs/art/sour-cream.svg?url';
+import spoon from '../../docs/art/spoon.svg?url';
+
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
  * the app loads those exact SVG files, so the docs and the game can't drift apart.
@@ -39,6 +65,30 @@ export const Tex = {
   GrownUp: 'grownup',
   Sticker: 'sticker',
   StickerSlot: 'sticker-slot',
+  Applesauce: 'applesauce',
+  Arrow: 'arrow',
+  Bowl: 'bowl',
+  Candle: 'candle',
+  Crayon: 'crayon',
+  Dreidel: 'dreidel',
+  Flame: 'flame',
+  Gelt: 'gelt',
+  Hand: 'hand',
+  LatkePale: 'latke-pale',
+  LatkePlate: 'latke-plate',
+  Latke: 'latke',
+  LetterGimel: 'letter-gimel',
+  LetterHei: 'letter-hei',
+  LetterNun: 'letter-nun',
+  LetterShin: 'letter-shin',
+  MenorahLit: 'menorah-lit',
+  Menorah: 'menorah',
+  Pan: 'pan',
+  Potato: 'potato',
+  Shamash: 'shamash',
+  Shreds: 'shreds',
+  SourCream: 'sour-cream',
+  Spoon: 'spoon',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -60,6 +110,30 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.GrownUp]: { url: grownup, width: 72, height: 72 },
   [Tex.Sticker]: { url: sticker, width: 128, height: 128 },
   [Tex.StickerSlot]: { url: stickerSlot, width: 128, height: 128 },
+  [Tex.Applesauce]: { url: applesauce, width: 120, height: 110 },
+  [Tex.Arrow]: { url: arrow, width: 90, height: 64 },
+  [Tex.Bowl]: { url: bowl, width: 220, height: 130 },
+  [Tex.Candle]: { url: candle, width: 36, height: 110 },
+  [Tex.Crayon]: { url: crayon, width: 64, height: 170 },
+  [Tex.Dreidel]: { url: dreidel, width: 200, height: 270 },
+  [Tex.Flame]: { url: flame, width: 32, height: 48 },
+  [Tex.Gelt]: { url: gelt, width: 64, height: 64 },
+  [Tex.Hand]: { url: hand, width: 130, height: 90 },
+  [Tex.LatkePale]: { url: latkePale, width: 110, height: 74 },
+  [Tex.LatkePlate]: { url: latkePlate, width: 150, height: 90 },
+  [Tex.Latke]: { url: latke, width: 110, height: 74 },
+  [Tex.LetterGimel]: { url: letterGimel, width: 90, height: 100 },
+  [Tex.LetterHei]: { url: letterHei, width: 90, height: 100 },
+  [Tex.LetterNun]: { url: letterNun, width: 90, height: 100 },
+  [Tex.LetterShin]: { url: letterShin, width: 90, height: 100 },
+  [Tex.MenorahLit]: { url: menorahLit, width: 160, height: 130 },
+  [Tex.Menorah]: { url: menorah, width: 760, height: 300 },
+  [Tex.Pan]: { url: pan, width: 620, height: 200 },
+  [Tex.Potato]: { url: potato, width: 150, height: 110 },
+  [Tex.Shamash]: { url: shamash, width: 36, height: 110 },
+  [Tex.Shreds]: { url: shreds, width: 150, height: 70 },
+  [Tex.SourCream]: { url: sourCream, width: 120, height: 110 },
+  [Tex.Spoon]: { url: spoon, width: 80, height: 180 },
 };
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */
