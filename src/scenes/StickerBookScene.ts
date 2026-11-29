@@ -12,7 +12,6 @@ const STICKER_TEX: Record<StickerArt, string> = {
   flower: Tex.Flower,
   tree: Tex.Tree,
   bush: Tex.Bush,
-  cloud: Tex.Cloud,
   door: Tex.Door,
   'home-door': Tex.HomeDoor,
 };

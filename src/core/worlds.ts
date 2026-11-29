@@ -19,7 +19,8 @@ export interface Prop {
 }
 
 /** Art a sticker can show in the sticker book (texture keys of docs/art files). */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'cloud' | 'door' | 'home-door';
+/** Art shown on a sticker. (No cloud: it is white, like the sticker backing.) */
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door';
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -118,7 +119,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 760,
         y: 520,
         standAt: { x: 700, y: 640 },
-        sticker: 'cloud',
+        sticker: 'bush',
         surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
       },
       {
