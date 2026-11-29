@@ -53,6 +53,11 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `sticker-slot.svg` | A sticker still to find: a dashed spot with a faint star. |
 | `close.svg` | The close button on the sticker book. |
 | `grownup.svg` | The small grown-ups padlock beside the mute button. It only opens the gate. |
+| `fir-tree.svg` | Christmas world: an evergreen fir (prop, maze walls, and the tree to decorate). Loaded large and scaled down. |
+| `ornament.svg` | Christmas world: a red ornament (prop and sticker). Ornaments in the activities are drawn in code in the round's color, same style. |
+| `present.svg` | Christmas world: a wrapped present (prop, maze goal, sticker). |
+| `snowman.svg` | Christmas world: a smiling snowman with a blue scarf (prop, sticker). |
+| `sled.svg` | Christmas world: the sled the child moves through the snowy maze (sticker). |
 | `palette.json` | Every color in the look. Scenes use it through `src/core/palette.ts`. |
 | `style-sheet.png` | All of the above on one page, for review. |
 

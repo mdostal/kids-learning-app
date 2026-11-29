@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="80" viewBox="0 0 110 80">
+  <!-- Christmas world: a little wooden sled, the player's piece in the snowy maze. -->
+  <path d="M8 62 L88 62 Q104 62 104 48" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <path d="M8 62 L88 62 Q104 62 104 48" fill="none" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M26 46 L26 62 M76 46 L76 62" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <rect x="12" y="26" width="84" height="22" rx="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M24 37 L84 37" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="32" r="3" fill="#ffffff"/>
+</svg>

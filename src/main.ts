@@ -29,7 +29,7 @@ const game = new Phaser.Game({
   // We drive sound ourselves (only after the first tap), so Phaser's audio stays off.
   audio: { noAudio: true },
   render: { antialias: true },
-  // Later scenes draw on top: an activity over its world, the book over both, the UI over everything.
+  // The activity panel draws over the world; the UI scene is last so it always draws on top.
   scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, UiScene],
 });
 

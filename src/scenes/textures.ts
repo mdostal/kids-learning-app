@@ -5,11 +5,16 @@ import bush from '../../docs/art/bush.svg?url';
 import close from '../../docs/art/close.svg?url';
 import cloud from '../../docs/art/cloud.svg?url';
 import door from '../../docs/art/door.svg?url';
+import firTree from '../../docs/art/fir-tree.svg?url';
 import flower from '../../docs/art/flower.svg?url';
 import grownup from '../../docs/art/grownup.svg?url';
 import guideTalk from '../../docs/art/guide-talk.svg?url';
 import guide from '../../docs/art/guide.svg?url';
 import homeDoor from '../../docs/art/home-door.svg?url';
+import ornament from '../../docs/art/ornament.svg?url';
+import present from '../../docs/art/present.svg?url';
+import sled from '../../docs/art/sled.svg?url';
+import snowman from '../../docs/art/snowman.svg?url';
 import speakerOff from '../../docs/art/speaker-off.svg?url';
 import speaker from '../../docs/art/speaker.svg?url';
 import star from '../../docs/art/star.svg?url';
@@ -89,6 +94,11 @@ export const Tex = {
   Shreds: 'shreds',
   SourCream: 'sour-cream',
   Spoon: 'spoon',
+  FirTree: 'fir-tree',
+  Ornament: 'ornament',
+  Present: 'present',
+  Snowman: 'snowman',
+  Sled: 'sled',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -134,6 +144,12 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Shreds]: { url: shreds, width: 150, height: 70 },
   [Tex.SourCream]: { url: sourCream, width: 120, height: 110 },
   [Tex.Spoon]: { url: spoon, width: 80, height: 180 },
+  // Loaded at 2x so the tree to decorate stays sharp; props scale it down.
+  [Tex.FirTree]: { url: firTree, width: 400, height: 520 },
+  [Tex.Ornament]: { url: ornament, width: 80, height: 96 },
+  [Tex.Present]: { url: present, width: 120, height: 116 },
+  [Tex.Snowman]: { url: snowman, width: 130, height: 180 },
+  [Tex.Sled]: { url: sled, width: 110, height: 80 },
 };
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */

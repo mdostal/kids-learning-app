@@ -5,7 +5,7 @@ import { line } from '../../content';
 import { markState } from '../../services';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
-import { CANDLE_HEIGHT, CUP_Y, holderTap, holderX, MENORAH, nightDot, SHAMASH_CUP_Y, SHAMASH_TAP, SHAMASH_X, STAR_AT } from './layout';
+import { CANDLE_HEIGHT, CUP_Y, holderTap, holderX, MENORAH, nightDot, SHAMASH_CUP_Y, SHAMASH_TAP, SHAMASH_X } from './layout';
 
 const HINT: Readonly<Record<MenorahHint, string>> = {
   'shamash-first': line('hanukkah.menorah.hint.shamash-first'),
@@ -85,6 +85,14 @@ export class MenorahView implements ActivityView {
     }
 
     this.refresh();
+  }
+
+  /** The view talks in steps (start), so the panel has no intro of its own to say. */
+  intro(): string[] {
+    return [];
+  }
+
+  start(): void {
     this.startNight(true);
   }
 
@@ -125,7 +133,7 @@ export class MenorahView implements ActivityView {
     }
     const count = COUNT[this.rules.lit.size - 1];
     if (fb.kind === 'done') {
-      this.host.sayThen(count, () => this.host.finish(line('hanukkah.menorah.done'), STAR_AT.menorah));
+      this.host.sayThen(count, () => this.host.finish(line('hanukkah.menorah.done')));
     } else if (this.rules.nightComplete) {
       // Tonight is lit: enjoy it for a moment, then the next night.
       this.host.sayThen(count, () =>
@@ -139,7 +147,6 @@ export class MenorahView implements ActivityView {
   }
 
   /** Nothing moves on its own here. */
-  update(): void {}
 
   private refresh(): void {
     const r = this.rules;

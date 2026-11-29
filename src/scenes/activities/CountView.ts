@@ -1,0 +1,118 @@
+import Phaser from 'phaser';
+import { line } from '../../content';
+import { CountGame } from '../../core/activities/count';
+import { XMAS_COLORS } from '../../core/activities/rules';
+import { Palette } from '../../core/palette';
+import { Tex } from '../textures';
+import type { ActivityScene, ActivityView } from './ActivityScene';
+import { COLOR, drawOrnament } from './shapes';
+import { numberStyle, tapZone } from './common';
+
+const NUMBER: Record<number, string> = {
+  1: line('numbers.1'),
+  2: line('numbers.2'),
+  3: line('numbers.3'),
+  4: line('numbers.4'),
+  5: line('numbers.5'),
+  6: line('numbers.6'),
+  7: line('numbers.7'),
+  8: line('numbers.8'),
+  9: line('numbers.9'),
+  10: line('numbers.10'),
+};
+
+/** Where ornaments hang on the tree, in an order that spreads them out. */
+const SLOTS: readonly [number, number][] = [
+  [330, 480],
+  [290, 590],
+  [370, 600],
+  [250, 700],
+  [410, 700],
+  [330, 690],
+  [300, 520],
+  [210, 740],
+  [450, 745],
+  [365, 535],
+];
+
+/** Count the ornaments on the tree and tap the number. */
+export class CountView implements ActivityView {
+  private readonly game: CountGame;
+  private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
+  private ornaments: Phaser.GameObjects.Graphics[] = [];
+  private buttons = new Map<number, { x: number; y: number }>();
+
+  constructor(private readonly s: ActivityScene) {
+    this.game = new CountGame(s.mode, s.rng);
+    s.add.image(330, 780, Tex.FirTree).setOrigin(0.5, 1).setScale(0.8);
+    this.showRound();
+  }
+
+  intro(): string[] {
+    return [line('christmas.count.intro')];
+  }
+
+  private showRound(): void {
+    this.roundObjects.forEach((o) => o.destroy());
+    this.roundObjects.length = 0;
+    this.buttons.clear();
+    const r = this.game.current;
+    if (!r) return;
+    this.ornaments = SLOTS.slice(0, r.n).map(([x, y], i) => {
+      const g = this.s.add.graphics({ x, y });
+      drawOrnament(g, 0, 0, 22, COLOR[XMAS_COLORS[i % XMAS_COLORS.length]]);
+      g.setScale(0);
+      this.s.tweens.add({ targets: g, scale: 1, duration: 300, delay: i * 60, ease: 'Back.easeOut' });
+      this.roundObjects.push(g);
+      return g;
+    });
+    const gap = r.choices.length === 3 ? 170 : 140;
+    r.choices.forEach((k, i) => {
+      const x = 820 + (i - (r.choices.length - 1) / 2) * gap;
+      const y = 480;
+      this.buttons.set(k, { x, y });
+      const g = this.s.add.graphics();
+      g.fillStyle(Palette.white, 1).fillRoundedRect(x - 60, y - 70, 120, this.game.showDots ? 210 : 140, 28);
+      g.lineStyle(6, Palette.ink, 1).strokeRoundedRect(x - 60, y - 70, 120, this.game.showDots ? 210 : 140, 28);
+      if (this.game.showDots)
+        for (let d = 0; d < k; d++) g.fillStyle(Palette.berry, 1).fillCircle(x - 30 + (d % 3) * 30, y + 85 + Math.floor(d / 3) * 30, 11);
+      const text = this.s.add.text(x, y, String(k), numberStyle(76)).setOrigin(0.5);
+      const zone = tapZone(this.s, x, y + (this.game.showDots ? 35 : 0), 120, this.game.showDots ? 210 : 140, () => this.answer(k, text)).setName(`number-${k}`);
+      this.roundObjects.push(g, text, zone);
+    });
+    const at = this.buttons.get(r.n)!;
+    this.s.setTarget(at.x, at.y);
+  }
+
+  private answer(k: number, button: Phaser.GameObjects.Text): void {
+    if (this.s.locked) return;
+    const n = this.game.current?.n ?? 0;
+    const out = this.game.answer(k);
+    this.s.feedback(out, { say: line('christmas.count.hint'), show: () => this.countAlong(n) });
+    if (out.verdict === 'wrong') this.s.shake(button);
+    if (out.verdict !== 'right') return;
+    this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
+    if (out.done) {
+      this.s.finish(line('christmas.count.done'));
+      return;
+    }
+    this.s.praise();
+    this.s.locked = true;
+    this.s.time.delayedCall(900, () => {
+      this.s.locked = false;
+      this.showRound();
+    });
+  }
+
+  /** "Let's count together": each ornament bounces as the guide says its number. */
+  private countAlong(n: number): void {
+    const ids = [line('christmas.count.hint')];
+    for (let i = 1; i <= n; i++) ids.push(NUMBER[i]);
+    this.s.sayChain(ids);
+    this.ornaments.forEach((g, i) => {
+      this.s.tweens.add({ targets: g, y: g.y - 24, duration: 200, yoyo: true, delay: 1500 + i * 800 });
+    });
+    const at = this.buttons.get(n);
+    if (at) this.s.time.delayedCall(1500 + n * 800, () => this.s.glow(at.x, at.y, 80));
+  }
+}

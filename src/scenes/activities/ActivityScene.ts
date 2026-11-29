@@ -1,170 +1,241 @@
 import Phaser from 'phaser';
 import type { Feedback } from '../../core/activity';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { line, lineGroup } from '../../content';
+import { ACTIVITY_BAR, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Palette } from '../../core/palette';
 import type { Mode } from '../../core/progress';
+import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { SceneKey, type ActivityGame } from '../../core/worlds';
-import { line } from '../../content';
+import { SceneKey, type ActivityKind } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { Tex } from '../textures';
+import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
+import { DecorateView } from './DecorateView';
 import { DreidelView } from './DreidelView';
+import { HanukkahColoringView } from './HanukkahColoringView';
 import { LatkesView } from './LatkesView';
-import { CLOSE, GUIDE, PANEL, type Pt } from './layout';
+import { MazeView } from './MazeView';
 import { MenorahView } from './MenorahView';
+import { PresentsView } from './PresentsView';
 
-export interface ActivityData {
+/** Game event: an activity was played to the end. The world gives the star. */
+export const ACTIVITY_DONE = 'activity-done';
+
+export interface ActivityLaunch {
   worldId: string;
-  spotId: string;
-  game: ActivityGame;
-  /** Called after the activity closes; `done` is true if it was finished (the world gives the star). */
-  onExit: (done: boolean) => void;
+  activityId: string;
+  kind: ActivityKind;
+  /** Set when the child just switched Easy / Hard (the panel restarts in the new mode). */
+  switched?: boolean;
 }
 
-/** One activity screen. The scene calls update every frame while it is open. */
+export interface ActivityDone {
+  worldId: string;
+  activityId: string;
+}
+
+/** One activity's play, drawn inside the panel. */
 export interface ActivityView {
-  update(deltaMs: number): void;
+  /** What the guide says to start (and again when the guide button is tapped). */
+  intro(): string[];
+  /**
+   * Views that talk in steps (Hanukkah) start here instead of through intro():
+   * the panel calls it once, after the Easy / Hard line when the mode was just switched.
+   */
+  start?(): void;
+  /** Called every frame while the panel is open. */
+  update?(deltaMs: number): void;
 }
 
-/** Pending "then" after a line, and a timer that runs it anyway if the voice never reports the end. */
-interface Chain {
+/** A line waiting to be followed by a step, and a timer that runs the step anyway if the voice never reports the end. */
+interface ThenChain {
   id: string;
   run: () => void;
   timer: Phaser.Time.TimerEvent;
 }
 
+const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
+  decorate: (s) => new DecorateView(s),
+  count: (s) => new CountView(s),
+  presents: (s) => new PresentsView(s),
+  maze: (s) => new MazeView(s),
+  coloring: (s) => new ColoringView(s),
+  menorah: (s) => new MenorahView(s),
+  dreidel: (s) => new DreidelView(s),
+  latkes: (s) => new LatkesView(s),
+  'hanukkah-coloring': (s) => new HanukkahColoringView(s),
+};
+
 /**
- * The activity overlay: a card over the (paused) world with one activity on
- * it, Nubbin in the corner and a close button. Every activity follows the same
- * rules (README "Activities"):
- * - a spoken instruction (tap Nubbin to hear it again);
- * - a wrong tap gets a gentle spoken hint and a wiggle, never a failure screen;
- * - finishing shows a big star; tapping it closes the card and the world gives
- *   the star, the sticker and the surprise;
- * - Easy and Hard come from the grown-ups' setting.
+ * The activity panel. It opens over the world (which pauses), runs one
+ * activity view, and handles what every activity shares: spoken instructions
+ * with a replay button, Easy / Hard, a gentle hint on a wrong answer (then the
+ * answer glows), and the star at the end. Closing it early is always fine.
  */
 export class ActivityScene extends Phaser.Scene {
   svc!: Services;
-  mode: Mode = 'easy';
-  rng: () => number = Math.random;
-  private info!: ActivityData;
-  private done = false;
-  private exiting = false;
+  launch!: ActivityLaunch;
+  /** Rounds are random in play; the rule tests use a seeded generator. */
+  readonly rng: Rng = Math.random;
+  /** True while something animates (a round change, the ending); taps wait. */
+  locked = false;
+  private view!: ActivityView;
+  private chain = 0;
+  /** What the guide button repeats, for views that set it (instruct); otherwise the view's intro. */
   private instruction: string | null = null;
-  private chain: Chain | null = null;
-  private view: ActivityView | null = null;
-  private guide!: Phaser.GameObjects.Image;
-  private talkTimer: Phaser.Time.TimerEvent | null = null;
+  private then: ThenChain | null = null;
+  private finished = false;
 
   constructor() {
     super(SceneKey.Activity);
   }
 
-  init(data: ActivityData): void {
-    this.info = data;
-    this.done = false;
-    this.exiting = false;
+  get mode(): Mode {
+    return this.svc.progress.mode;
+  }
+
+  init(data: ActivityLaunch): void {
+    this.launch = data;
+    this.locked = false;
     this.instruction = null;
-    this.chain = null;
-    this.view = null;
+    this.then = null;
+    this.finished = false;
   }
 
   create(): void {
     this.svc = services(this);
-    this.mode = this.svc.progress.mode;
+    // Dim the world and catch every tap so nothing reaches it.
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.4).setOrigin(0).setInteractive();
+    const p = ACTIVITY_PANEL;
+    const panel = this.add.graphics();
+    panel.fillStyle(Palette.wood, 1).fillRoundedRect(p.x - 12, p.y - 12, p.width + 24, p.height + 24, 44);
+    panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
+    this.addBar();
 
-    // Dim the world and swallow every tap that misses the card.
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.5).setOrigin(0).setInteractive();
-    const card = this.add.graphics();
-    card.fillStyle(Palette.wood, 1).fillRoundedRect(PANEL.x - 12, PANEL.y - 12, PANEL.width + 24, PANEL.height + 24, 40);
-    card.fillStyle(Palette.cream, 1).fillRoundedRect(PANEL.x, PANEL.y, PANEL.width, PANEL.height, 30);
+    this.view = VIEWS[this.launch.kind](this);
+    const modeLine = this.mode === 'easy' ? line('christmas.mode.easy') : line('christmas.mode.hard');
+    const start = this.view.start?.bind(this.view);
+    if (start) {
+      if (this.launch.switched) this.sayThen(modeLine, start);
+      else start();
+    } else {
+      const intro = this.view.intro();
+      this.sayChain(this.launch.switched ? [modeLine, ...intro] : intro);
+    }
+    const off = this.svc.lines.onSpeak((spoken, speaking) => {
+      if (!speaking && this.then?.id === spoken.id) this.flushThen();
+    });
 
-    const close = this.add.image(CLOSE.x, CLOSE.y, Tex.Close).setName('activity-close').setDepth(40).setInteractive({ useHandCursor: true }); // 88x88
-    close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.exit());
+    markState('activity', `${this.launch.kind}:play`);
+    markState('mode', this.mode);
+    markState('hint', 'none');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.chain++;
+      off();
+      this.then?.timer.remove();
+      this.then = null;
+      markState('activity', 'none');
+      markState('target', '');
+    });
+  }
 
-    this.addGuide();
+  /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
+  private addBar(): void {
+    const b = ACTIVITY_BAR;
+    const guide = this.add.image(b.guide.x, b.guide.y, Tex.Guide).setScale(0.55).setName('activity-guide');
+    guide.setInteractive({ useHandCursor: true }); // 77x94 shown
+    guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
+      if (this.instruction) this.say(this.instruction);
+      else this.sayChain(this.view.intro());
+    });
 
-    switch (this.info.game) {
-      case 'menorah':
-        this.view = new MenorahView(this);
-        break;
-      case 'dreidel':
-        this.view = new DreidelView(this);
-        break;
-      case 'latkes':
-        this.view = new LatkesView(this);
-        break;
-      case 'coloring':
-        this.view = new ColoringView(this);
-        break;
+    for (const mode of ['easy', 'hard'] as const) {
+      const at = b[mode];
+      const on = this.mode === mode;
+      const g = this.add.graphics();
+      g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
+      g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
+      const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
+      for (const [dx, dy] of stars)
+        this.add
+          .image(at.x + dx, at.y + dy, Tex.Star)
+          .setScale(mode === 'easy' ? 0.42 : 0.26)
+          .setAlpha(on ? 1 : 0.5);
+      const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
+      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        if (this.mode === mode) return;
+        this.svc.sound.play(Tones.tap);
+        this.svc.progress.setMode(mode);
+        this.scene.restart({ ...this.launch, switched: true });
+      });
     }
 
-    this.cameras.main.setAlpha(0);
-    this.tweens.add({ targets: this.cameras.main, alpha: 1, duration: 160 });
-    markState('activity', this.info.game);
-    markState('activityDone', '0');
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.chain?.timer.remove();
-      this.chain = null;
-      this.talkTimer?.remove();
-      this.talkTimer = null;
-      markState('activity', 'none');
+    const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
+    close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.svc.sound.play(Tones.tap);
+      this.svc.lines.stop();
+      this.closePanel(false);
     });
   }
 
   update(_time: number, delta: number): void {
-    this.view?.update(delta);
+    this.view?.update?.(delta);
   }
 
-  /** Nubbin, small in the corner: talks while a line plays; tap to hear the instruction again. */
-  private addGuide(): void {
-    this.guide = this.add.image(GUIDE.x, GUIDE.y, Tex.Guide).setOrigin(0.5, 1).setScale(0.6).setDepth(30).setName('activity-guide');
-    this.guide.setInteractive({ useHandCursor: true }); // 84 x 102 on screen
-    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      this.tweens.add({ targets: this.guide, y: GUIDE.y - 20, duration: 140, yoyo: true, ease: 'Quad.easeOut' });
-      if (this.instruction) this.say(this.instruction);
-    });
-    const off = this.svc.lines.onSpeak((spokenLine, speaking) => {
-      this.showTalking(speaking);
-      if (!speaking && this.chain?.id === spokenLine.id) this.flushChain();
-    });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+  /** Say a line now (cancels any chain still playing; a step waiting in sayThen runs first). */
+  say(id: string): boolean {
+    this.flushThen();
+    this.chain++;
+    return this.svc.lines.say(id);
   }
 
-  private showTalking(on: boolean): void {
-    this.talkTimer?.remove();
-    this.talkTimer = null;
-    this.guide.setTexture(Tex.Guide);
-    if (on) {
-      this.talkTimer = this.time.addEvent({
-        delay: 180,
-        loop: true,
-        callback: () => this.guide.setTexture(this.guide.texture.key === Tex.Guide ? Tex.GuideTalk : Tex.Guide),
+  /** Say lines one after another; any new line said in between cancels the rest. */
+  sayChain(ids: readonly string[], then?: () => void): void {
+    this.flushThen();
+    const token = ++this.chain;
+    const next = (i: number) => {
+      if (token !== this.chain) return;
+      if (i >= ids.length) {
+        then?.();
+        return;
+      }
+      if (!this.svc.lines.say(ids[i])) {
+        // Muted (or no sound yet): skip the words, keep the pacing short.
+        this.time.delayedCall(400, () => next(ids.length));
+        return;
+      }
+      const id = ids[i];
+      const off = this.svc.lines.onSpeak((l, speaking) => {
+        if (l.id !== id || speaking) return;
+        off();
+        next(i + 1);
       });
-    }
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+    };
+    next(0);
   }
 
-  /** Speak a line. A line still waiting to be followed by something gets that something first. */
-  say(id: string): void {
-    this.flushChain();
-    this.svc.lines.say(id);
-  }
-
-  /** Speak the line that tells the child what to do now; tapping Nubbin repeats it. */
+  /** Say the line that tells the child what to do now; the guide button repeats it. */
   instruct(id: string): void {
     this.instruction = id;
     this.say(id);
   }
 
-  /** Change what tapping Nubbin repeats, without saying it now. */
+  /** Change what the guide button repeats, without saying it now. */
   setInstruction(id: string): void {
     this.instruction = id;
   }
 
-  /** Say a line, then (when it ends) say the next one or run a step. Muted or silent: right away. */
+  /**
+   * Say a line, then (when it ends) say the next line or run a step. Unlike
+   * sayChain the step always runs: a newer line runs it first, and muted it
+   * runs right away. Views that move the game on after a line use this.
+   */
   sayThen(id: string, next: string | (() => void)): void {
-    this.flushChain();
+    this.flushThen();
+    this.chain++;
     const run = typeof next === 'string' ? () => this.say(next) : next;
     if (!this.svc.lines.say(id)) {
       run();
@@ -172,37 +243,34 @@ export class ActivityScene extends Phaser.Scene {
     }
     // In case a voice never reports the end of the line, go on after a generous guess.
     const words = this.svc.lines.get(id).text.split(/\s+/).length;
-    const timer = this.time.delayedCall(1500 + words * 500, () => this.flushChain());
-    this.chain = { id, run, timer };
+    const timer = this.time.delayedCall(1500 + words * 500, () => this.flushThen());
+    this.then = { id, run, timer };
   }
 
-  private flushChain(): void {
-    const chain = this.chain;
-    if (!chain) return;
-    this.chain = null;
-    chain.timer.remove();
-    chain.run();
+  private flushThen(): void {
+    const then = this.then;
+    if (!then) return;
+    this.then = null;
+    then.timer.remove();
+    then.run();
   }
 
   /**
-   * Turn a rule's feedback into sound, motion and a spoken hint. Returns the
-   * feedback so a view can go on with the right and done cases.
+   * The shared response for rules that report a Feedback (src/core/activity.ts):
+   * wrong gets the soft sound, the hint line and a wiggle; right a tap; done a
+   * sparkle. Returns the feedback so the view can go on.
    */
-  react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform): Feedback<H> {
+  react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
     if (fb.kind === 'wrong') {
-      this.svc.sound.play(Tones.tap);
+      this.svc.sound.play(Tones.oops);
+      markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
-      if (target) this.wiggle(target);
+      if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
-      this.svc.sound.play(Tones.sparkle);
+      this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
+      markState('hint', 'none');
     }
     return fb;
-  }
-
-  /** A gentle side-to-side wiggle: "not that one", without any red or buzz. */
-  wiggle(target: Phaser.GameObjects.Components.Transform): void {
-    const x = target.x;
-    this.tweens.add({ targets: target, x: x + 10, duration: 60, yoyo: true, repeat: 2, onComplete: () => (target.x = x) });
   }
 
   /** A little pop on a thing the child got right. */
@@ -212,32 +280,73 @@ export class ActivityScene extends Phaser.Scene {
     this.tweens.add({ targets: target, scaleX: sx * 1.15, scaleY: sy * 1.15, duration: 110, yoyo: true });
   }
 
-  get isDone(): boolean {
-    return this.done;
+  /** A cheer after a right answer. */
+  praise(): void {
+    this.svc.lines.sayOneOf(lineGroup('christmas.yes.'));
+    this.chain++;
   }
 
-  /** The activity is finished: say the done line, then the star line, and show the big star. */
-  finish(doneLine: string, at: Pt): void {
-    if (this.done) return;
-    this.done = true;
-    this.instruction = line('hanukkah.activity.star');
-    this.sayThen(doneLine, line('hanukkah.activity.star'));
-    markState('activityDone', '1');
-    const star = this.add.image(at.x, at.y, Tex.Star).setDepth(45).setName('activity-star').setScale(0);
-    this.tweens.add({ targets: star, scale: 1, duration: 450, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: star, angle: { from: -8, to: 8 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    star.setInteractive({ useHandCursor: true }); // 128x124
-    star.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.exit());
+  /**
+   * The shared response to a tap: right gets a happy sound; wrong gets a soft
+   * sound and the hint line, and from the second try `show` makes the answer glow.
+   */
+  feedback(out: Outcome, hint: { say: string; show: () => void }): void {
+    if (out.verdict === 'ignored') return;
+    if (out.verdict === 'right') {
+      this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
+      markState('hint', 'none');
+      return;
+    }
+    this.svc.sound.play(Tones.oops);
+    markState('hint', out.hint);
+    this.say(hint.say);
+    if (out.hint === 'show') hint.show();
   }
 
-  /** Close the card. The world gives the star if the activity was finished. */
-  exit(): void {
-    if (this.exiting) return;
-    this.exiting = true;
-    this.svc.sound.play(Tones.tap);
-    const { onExit } = this.info;
-    const done = this.done;
+  /** A pulsing golden ring: "here it is". */
+  glow(x: number, y: number, r: number): void {
+    const ring = this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
+    this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
+  }
+
+  /** A little "no" wiggle. */
+  shake(target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): void {
+    const x = target.x;
+    this.tweens.add({ targets: target, x: x + 12, duration: 60, yoyo: true, repeat: 2, onComplete: () => target.setX(x) });
+  }
+
+  /** Where the right answer is right now (for the e2e tests, and handy when debugging). */
+  setTarget(x: number, y: number): void {
+    markState('target', `${Math.round(x)},${Math.round(y)}`);
+  }
+
+  /** The activity is done: a big star, the fact line, then back to the world for the reward. */
+  finish(doneLine: string): void {
+    if (this.finished) return;
+    this.finished = true;
+    this.locked = true;
+    markState('activity', `${this.launch.kind}:done`);
+    markState('target', '');
+    this.svc.sound.play(Tones.sparkle);
+    const star = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, Tex.Star).setScale(0).setDepth(100);
+    this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });
+    let closed = false;
+    const done = () => {
+      if (closed) return;
+      closed = true;
+      this.closePanel(true);
+    };
+    star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    this.time.delayedCall(600, () => this.sayChain([doneLine], () => this.time.delayedCall(500, done)));
+    this.time.delayedCall(12_000, done);
+  }
+
+  /** Back to the world; with `earned`, the world gives the star, sticker and surprise. */
+  private closePanel(earned: boolean): void {
+    const { worldId, activityId } = this.launch;
+    this.chain++;
+    this.scene.resume(SceneKey.World);
+    if (earned) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
     this.scene.stop();
-    onExit(done);
   }
 }

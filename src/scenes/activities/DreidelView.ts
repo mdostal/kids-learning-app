@@ -5,7 +5,7 @@ import { line, lineGroup } from '../../content';
 import { markState } from '../../services';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
-import { CARD, cardFor, DREIDEL, DREIDEL_FACE, myCoin, POT, STAR_AT } from './layout';
+import { CARD, cardFor, DREIDEL, DREIDEL_FACE, myCoin, POT } from './layout';
 
 const LETTER_TEX: Readonly<Record<Letter, string>> = {
   nun: Tex.LetterNun,
@@ -59,8 +59,16 @@ export class DreidelView implements ActivityView {
     this.dreidel.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.spin());
 
     this.drawCoins();
-    this.host.instruct(line('hanukkah.dreidel.start'));
     this.mark();
+  }
+
+  /** The view talks in steps (start), so the panel has no intro of its own to say. */
+  intro(): string[] {
+    return [];
+  }
+
+  start(): void {
+    this.host.instruct(line('hanukkah.dreidel.start'));
   }
 
   private spin(): void {
@@ -113,7 +121,7 @@ export class DreidelView implements ActivityView {
     this.drawCoins();
     this.host.time.delayedCall(250, () => this.clearCards());
     if (fb.kind === 'done') {
-      this.host.finish(line('hanukkah.dreidel.miracle'), STAR_AT.dreidel);
+      this.host.finish(line('hanukkah.dreidel.miracle'));
     } else {
       this.host.setInstruction(line('hanukkah.dreidel.hint.spin-first'));
       this.host.say(this.pickYes());
@@ -185,7 +193,6 @@ export class DreidelView implements ActivityView {
   }
 
   /** Nothing moves on its own here. */
-  update(): void {}
 
   private mark(): void {
     const r = this.rules;

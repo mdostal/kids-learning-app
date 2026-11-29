@@ -1,17 +1,18 @@
 import Phaser from 'phaser';
-import { findWorld, SceneKey, WORLDS, type ActivityGame, type ActivitySpot, type WorldDef } from '../core/worlds';
-import type { ActivityData } from './activities/ActivityScene';
+import { findWorld, SceneKey, WORLDS, type ActivitySpot, type WorldDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { HUD } from '../core/layout';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
+import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
 
 /**
  * A world behind a door, with its activity spots. Finishing a spot gives a star
  * (saved on the device), its sticker, and a surprise that stays in the world.
- * A spot with a game opens that activity (src/scenes/activities) and gives the
- * star when it is finished; the stub world's placeholder spots finish on a tap.
+ * A spot with an activity kind opens the activity panel (ActivityScene) over
+ * the world; finishing it reports back here. Spots without one (the stub
+ * world) are placeholders: tapping the star finishes it.
  */
 export class WorldScene extends WalkScene {
   private world: WorldDef = WORLDS[0];
@@ -22,6 +23,7 @@ export class WorldScene extends WalkScene {
 
   init(data: { worldId?: string }): void {
     this.world = (data.worldId && findWorld(data.worldId)) || WORLDS[0];
+    this.showDone.clear();
   }
 
   protected sceneName(): string {
@@ -29,8 +31,8 @@ export class WorldScene extends WalkScene {
   }
 
   protected colors() {
-    const { sky, ground, hill, night } = this.world;
-    return { sky, ground, hill, night };
+    const { sky, ground, hill, snow, night } = this.world;
+    return { sky, ground, hill, snow, night };
   }
 
   protected props() {
@@ -47,59 +49,63 @@ export class WorldScene extends WalkScene {
 
     for (const spot of this.world.activities) this.addActivity(spot);
 
+    // A finished activity panel reports back; the reward happens here in the world.
+    const onDone = (d: ActivityDone) => {
+      if (d.worldId !== this.world.id) return;
+      const spot = this.world.activities.find((a) => a.id === d.activityId);
+      const star = spot && this.children.getByName(`activity-${spot.id}`);
+      if (spot && star) this.reward(spot, star as Phaser.GameObjects.Image);
+    };
+    this.game.events.on(ACTIVITY_DONE, onDone);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
+
     // Let the door's line finish first, then Nubbin introduces the new place.
     this.time.delayedCall(900, () => this.say(this.world.arriveLine));
   }
+
+  private readonly showDone = new Map<string, () => void>();
 
   private addActivity(spot: ActivitySpot): void {
     const { progress } = this.svc;
     const star = this.add.image(spot.x, spot.y, Tex.Star).setDepth(1).setName(`activity-${spot.id}`);
     const bob = this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const showDone = () => {
+    this.showDone.set(spot.id, () => {
       bob.stop();
       star.setY(spot.y).setScale(0.8);
-    };
+    });
     // Surprises already earned are simply there when the child comes back.
     if (progress.isDone(this.world.id, spot.id)) {
-      showDone();
+      this.showDone.get(spot.id)!();
       spot.surprise.forEach((p) => this.addProp(p));
     }
 
-    const award = () => {
-      if (!progress.complete(this.world.id, spot.id)) {
-        this.say(this.world.againLine);
-        return;
-      }
-      this.svc.sound.play(Tones.sparkle);
-      showDone();
-      this.flyStarToCounter(star);
-      this.popSurprise(spot);
-      this.dance();
-      const allDone = this.world.activities.every((a) => progress.isDone(this.world.id, a.id));
-      this.say(allDone ? this.world.allDoneLine : this.world.starLine);
-    };
-
     this.addSpot(star, spot.standAt, () => {
       this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
-      // Placeholder spots (the stub world) finish on a tap; real ones open their activity first.
-      if (!spot.game) award();
-      else this.openActivity(spot, spot.game, award);
+      if (spot.kind) {
+        // The activity panel opens over the world (which pauses until it closes).
+        const launch: ActivityLaunch = { worldId: this.world.id, activityId: spot.id, kind: spot.kind };
+        this.scene.launch(SceneKey.Activity, launch);
+        this.scene.pause();
+        return;
+      }
+      this.reward(spot, star);
     });
   }
 
-  /** Open the activity over this world (paused meanwhile); finishing it gives the star. */
-  private openActivity(spot: ActivitySpot, game: ActivityGame, award: () => void): void {
-    const data: ActivityData = {
-      worldId: this.world.id,
-      spotId: spot.id,
-      game,
-      onExit: (done) => {
-        this.scene.resume();
-        if (done) award();
-      },
-    };
-    this.scene.launch(SceneKey.Activity, data);
-    this.scene.pause();
+  /** The activity is finished: a new star (with sticker and surprise), or a cheer if it was already earned. */
+  private reward(spot: ActivitySpot, star: Phaser.GameObjects.Image): void {
+    const { progress } = this.svc;
+    if (!progress.complete(this.world.id, spot.id)) {
+      this.say(this.world.againLine);
+      return;
+    }
+    this.svc.sound.play(Tones.sparkle);
+    this.showDone.get(spot.id)?.();
+    this.flyStarToCounter(star);
+    this.popSurprise(spot);
+    this.dance();
+    const allDone = this.world.activities.every((a) => progress.isDone(this.world.id, a.id));
+    this.say(allDone ? this.world.allDoneLine : this.world.starLine);
   }
 
   /** A copy of the star zooms up to the star counter in the corner. */

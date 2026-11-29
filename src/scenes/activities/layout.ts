@@ -1,31 +1,17 @@
 /**
- * Where things sit on the activity screens, in design pixels (1180 x 820).
+ * Where things sit on the Hanukkah activity screens, in design pixels (1180 x 820),
+ * inside the shared panel (core/layout ACTIVITY_PANEL) and below its top bar.
  * Plain numbers with no Phaser import, so the end-to-end tests can tap the
  * same spots the scenes draw.
  */
 import { HOLDERS } from '../../core/hanukkah/menorah';
 import type { Move } from '../../core/hanukkah/dreidel';
 import { CRAYONS, type Crayon } from '../../core/hanukkah/coloring';
-import type { ActivityGame } from '../../core/worlds';
 
 export interface Pt {
   x: number;
   y: number;
 }
-
-/** The card the activity is drawn on (the HUD row stays visible above it). */
-export const PANEL = { x: 30, y: 116, width: 1120, height: 684 };
-/** Close button, top right of the panel. */
-export const CLOSE: Pt = { x: 1100, y: 166 };
-/** Nubbin, small, bottom left: tap to hear the instruction again. */
-export const GUIDE: Pt = { x: 92, y: 790 };
-/** Where the star appears when the activity is done. */
-export const STAR_AT: Readonly<Record<ActivityGame, Pt>> = {
-  menorah: { x: 590, y: 200 },
-  dreidel: { x: 700, y: 620 },
-  latkes: { x: 860, y: 470 },
-  coloring: { x: 990, y: 740 },
-};
 
 // Menorah (docs/art/menorah.svg is 760 x 300; cup centres at x = 60 + 80 * slot, the shamash in slot 4).
 export const MENORAH: Pt = { x: 590, y: 500 };
@@ -47,9 +33,9 @@ export function holderTap(h: number): Pt {
   return { x: holderX(h), y: CUP_Y - 50 };
 }
 export const SHAMASH_TAP: Pt = { x: SHAMASH_X, y: SHAMASH_CUP_Y - 50 };
-/** The night dots, top left: one per night, filled up to tonight. */
+/** The night dots, in the panel's top bar right of Easy / Hard: one per night, filled up to tonight. */
 export function nightDot(i: number): Pt {
-  return { x: 110 + i * 40, y: 180 };
+  return { x: 640 + i * 40, y: 178 };
 }
 
 // Dreidel game.
@@ -89,10 +75,10 @@ export function latkeAt(i: number, n: number): Pt {
 }
 
 // Coloring page.
-export const PAGE_ORIGIN: Pt = { x: 110, y: 190 };
+export const PAGE_ORIGIN: Pt = { x: 110, y: 250 };
 export const CRAYON_SIZE = { width: 150, height: 56 };
 export function crayonAt(c: Crayon): Pt {
-  return { x: 990, y: 230 + CRAYONS.indexOf(c) * 86 };
+  return { x: 990, y: 270 + CRAYONS.indexOf(c) * 86 };
 }
 /** A page point (from src/core/hanukkah/coloring.ts) on the screen. */
 export function pagePoint(x: number, y: number): Pt {

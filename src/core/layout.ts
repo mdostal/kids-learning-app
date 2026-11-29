@@ -35,3 +35,17 @@ export const HUD = {
 
 /** Where the guide can walk (the ground), in design pixels. */
 export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;
+
+/** The activity panel (ActivityScene): drawn over a world, under the always-on HUD. */
+export const ACTIVITY_PANEL = { x: 40, y: 120, width: GAME_WIDTH - 80, height: GAME_HEIGHT - 140 } as const;
+
+/** Where activities draw their play, inside the panel and below its top bar. */
+export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, bottom: GAME_HEIGHT - 30 } as const;
+
+/** The panel's top bar: replay the instruction, Easy / Hard, close. */
+export const ACTIVITY_BAR = {
+  guide: { x: 120, y: 178 },
+  easy: { x: 230, y: 178 },
+  hard: { x: 330, y: 178 },
+  close: { x: GAME_WIDTH - 105, y: 178 },
+} as const;

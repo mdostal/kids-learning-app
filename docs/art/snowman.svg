@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="180" viewBox="0 0 130 180">
+  <!-- Christmas world: a round, smiling snowman with a blue scarf. Our own design. -->
+  <circle cx="65" cy="128" r="46" fill="#f5fbff" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="65" cy="58" r="34" fill="#f5fbff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M34 82 Q65 96 96 82 L98 94 Q65 108 32 94 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M84 92 L92 122 L78 122 L74 98 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="54" cy="50" r="5" fill="#2b3a55"/>
+  <circle cx="76" cy="50" r="5" fill="#2b3a55"/>
+  <path d="M65 58 L84 64 L65 66 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M54 72 Q65 78 76 72" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="44" cy="62" r="5" fill="#ff9fb0"/>
+  <circle cx="86" cy="62" r="5" fill="#ff9fb0"/>
+  <circle cx="65" cy="120" r="5" fill="#2b3a55"/>
+  <circle cx="65" cy="142" r="5" fill="#2b3a55"/>
+  <circle cx="50" cy="40" r="4" fill="#ffffff"/>
+</svg>

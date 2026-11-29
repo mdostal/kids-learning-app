@@ -67,8 +67,6 @@
 
     "coloring.start": { "text": "Pick a crayon, then tap the picture to color it." },
     "coloring.hint.tap-picture": { "text": "Tap inside the picture to color it." },
-    "coloring.done": { "text": "What a beautiful picture! You can keep coloring if you like." },
-
-    "activity.star": { "text": "You did it! Tap the star to take it with you." }
+    "coloring.done": { "text": "What a beautiful picture! You can keep coloring if you like." }
   }
 }

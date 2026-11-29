@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
+  <!-- Christmas world: a round red tree ornament with a gold cap. Sticker for ornament counting. -->
+  <path d="M40 4 Q48 4 48 12" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <rect x="28" y="12" width="24" height="16" rx="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="40" cy="58" r="32" fill="#e85d5d" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M14 58 Q40 70 66 58" fill="none" stroke="#ffd34d" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="28" cy="44" r="6" fill="#ffffff"/>
+</svg>

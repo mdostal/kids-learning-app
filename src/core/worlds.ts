@@ -5,12 +5,13 @@ export const SceneKey = {
   Boot: 'boot',
   Hub: 'hub',
   World: 'world',
-  /** A world's activity, drawn over the world (src/scenes/activities). */
   Activity: 'activity',
   Ui: 'ui',
   Book: 'book',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
+
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -20,14 +21,12 @@ export interface Prop {
   scale?: number;
 }
 
-/** Decorations that stand on the ground (texture keys of docs/art files). */
-export type PropArt = 'tree' | 'bush' | 'flower' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
+/** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon';
 
-/** Art shown on a sticker in the sticker book. (No cloud: it is white, like the sticker backing.) */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon';
-
-/** A real activity behind a spot (src/scenes/activities). Without one, tapping the star finishes the spot. */
-export type ActivityGame = 'menorah' | 'dreidel' | 'latkes' | 'coloring';
+/** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -42,8 +41,8 @@ export interface ActivitySpot {
   /** Where the guide stands to start it. */
   standAt: { x: number; y: number };
   sticker: StickerArt;
-  /** The activity that opens when the guide gets there. Finishing it gives the star. */
-  game?: ActivityGame;
+  /** The activity this spot opens. Without one, tapping the star finishes it (placeholder spots). */
+  kind?: ActivityKind;
   /** Decorations that appear in the world once this activity is finished. */
   surprise: readonly Prop[];
 }
@@ -53,8 +52,10 @@ export interface WorldDef {
   /** Colors from the default palette (docs/art/palette.json). */
   sky: number;
   ground: number;
-  /** The back hill (default grassDark). */
+  /** The back hill; the default look's dark grass when not set. */
   hill?: number;
+  /** Snowflakes drift down. */
+  snow?: boolean;
   /** A night sky: a moon and little stars instead of the sun and clouds. */
   night?: boolean;
   /** Glow behind this world's door in the hub, so worlds read by color, not words. */
@@ -97,8 +98,8 @@ export const HUB = {
 } as const;
 
 /**
- * Worlds reachable from the hub, one door each. Phase 1 adds the three holiday
- * worlds here; the stub world stays until the others land.
+ * Worlds reachable from the hub: the first stub world and the holiday worlds.
+ * Holiday facts and words are checked and listed in docs/sources.md.
  */
 export const WORLDS: readonly WorldDef[] = [
   {
@@ -150,6 +151,75 @@ export const WORLDS: readonly WorldDef[] = [
     allDoneLine: 'worlds.stub.all',
   },
   {
+    id: 'christmas',
+    sky: Palette.winterSky,
+    ground: Palette.snow,
+    hill: Palette.snowShade,
+    snow: true,
+    door: Palette.berry,
+    doorX: 560,
+    doorY: 600,
+    props: [
+      { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
+      { art: 'fir-tree', x: 460, y: 455, scale: 0.3 },
+      { art: 'fir-tree', x: 300, y: 450, scale: 0.24 },
+    ],
+    activities: [
+      {
+        id: 'tree',
+        kind: 'decorate',
+        x: 220,
+        y: 690,
+        standAt: { x: 340, y: 720 },
+        sticker: 'fir-tree',
+        surprise: [{ art: 'fir-tree', x: 640, y: 450, scale: 0.26 }],
+      },
+      {
+        id: 'count',
+        kind: 'count',
+        x: 540,
+        y: 660,
+        standAt: { x: 420, y: 720 },
+        sticker: 'ornament',
+        surprise: [{ art: 'present', x: 600, y: 470, scale: 0.6 }],
+      },
+      {
+        id: 'presents',
+        kind: 'presents',
+        x: 720,
+        y: 540,
+        standAt: { x: 600, y: 640 },
+        sticker: 'present',
+        surprise: [
+          { art: 'present', x: 1000, y: 480, scale: 0.7 },
+          { art: 'present', x: 1100, y: 490, scale: 0.55 },
+        ],
+      },
+      {
+        id: 'maze',
+        kind: 'maze',
+        x: 900,
+        y: 650,
+        standAt: { x: 780, y: 720 },
+        sticker: 'sled',
+        surprise: [{ art: 'snowman', x: 820, y: 470, scale: 0.8 }],
+      },
+      {
+        id: 'coloring',
+        kind: 'coloring',
+        x: 1040,
+        y: 560,
+        standAt: { x: 920, y: 650 },
+        sticker: 'snowman',
+        surprise: [{ art: 'snowman', x: 230, y: 470, scale: 0.65 }],
+      },
+    ],
+    arriveLine: 'christmas.arrive',
+    starLine: 'christmas.star',
+    againLine: 'christmas.again',
+    allDoneLine: 'christmas.all',
+  },
+  {
     // Hanukkah: facts and sources in docs/sources.md. A night sky, because the candles are lit after dark.
     id: 'hanukkah',
     sky: Palette.night,
@@ -157,7 +227,7 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.nightHigh,
     night: true,
     door: Palette.gold,
-    doorX: 600,
+    doorX: 750,
     doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },
@@ -168,7 +238,7 @@ export const WORLDS: readonly WorldDef[] = [
     activities: [
       {
         id: 'menorah',
-        game: 'menorah',
+        kind: 'menorah',
         x: 590,
         y: 470,
         standAt: { x: 540, y: 620 },
@@ -177,7 +247,7 @@ export const WORLDS: readonly WorldDef[] = [
       },
       {
         id: 'dreidel',
-        game: 'dreidel',
+        kind: 'dreidel',
         x: 420,
         y: 750,
         standAt: { x: 520, y: 740 },
@@ -190,7 +260,7 @@ export const WORLDS: readonly WorldDef[] = [
       },
       {
         id: 'latkes',
-        game: 'latkes',
+        kind: 'latkes',
         x: 810,
         y: 520,
         standAt: { x: 760, y: 640 },
@@ -199,7 +269,7 @@ export const WORLDS: readonly WorldDef[] = [
       },
       {
         id: 'coloring',
-        game: 'coloring',
+        kind: 'hanukkah-coloring',
         x: 1010,
         y: 660,
         standAt: { x: 930, y: 730 },

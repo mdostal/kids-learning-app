@@ -14,6 +14,9 @@ const PROP_TEX: Record<PropArt, string> = {
   tree: Tex.Tree,
   bush: Tex.Bush,
   flower: Tex.Flower,
+  'fir-tree': Tex.FirTree,
+  snowman: Tex.Snowman,
+  present: Tex.Present,
   'menorah-lit': Tex.MenorahLit,
   dreidel: Tex.Dreidel,
   gelt: Tex.Gelt,
@@ -34,11 +37,12 @@ const NIGHT_STARS: readonly [number, number, number][] = [
   [240, 300, 5],
 ];
 
-export interface PlaceColors {
+/** How the place looks: palette colors, plus optional falling snow or a night sky. */
+export interface PlaceLook {
   sky: number;
   ground: number;
-  /** The back hill (default grassDark). */
   hill?: number;
+  snow?: boolean;
   /** Moon and stars instead of the sun and clouds. */
   night?: boolean;
 }
@@ -58,7 +62,7 @@ export abstract class WalkScene extends Phaser.Scene {
   private leaving = false;
 
   protected abstract sceneName(): string;
-  protected abstract colors(): PlaceColors;
+  protected abstract colors(): PlaceLook;
   protected abstract props(): readonly Prop[];
   protected abstract buildPlace(): void;
 
@@ -96,7 +100,7 @@ export abstract class WalkScene extends Phaser.Scene {
    * rounded hills, props from docs/art. A night world gets a moon and stars.
    */
   private drawBackground(): void {
-    const { sky, ground, hill = Palette.grassDark, night = false } = this.colors();
+    const { sky, ground, hill, snow, night = false } = this.colors();
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
     if (night) {
       // A crescent moon: a pale disc with a sky-colored disc over one side.
@@ -111,9 +115,28 @@ export abstract class WalkScene extends Phaser.Scene {
       this.add.image(220, 120, Tex.Cloud).setDepth(-9);
       this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
     }
-    this.add.ellipse(260, 520, 900, 300, hill).setDepth(-8.5);
+    this.add.ellipse(260, 520, 900, 300, hill ?? Palette.grassDark).setDepth(-8.5);
     this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
     for (const p of this.props()) this.addProp(p);
+    if (snow) this.addSnow();
+  }
+
+  /** Soft snowflakes drifting down behind the guide (white dots, palette colors only). */
+  private addSnow(): void {
+    for (let i = 0; i < 28; i++) {
+      const x = Phaser.Math.Between(0, GAME_WIDTH);
+      const flake = this.add.circle(x, Phaser.Math.Between(-40, GAME_HEIGHT), Phaser.Math.Between(4, 9), Palette.white, 0.9).setDepth(-4);
+      const fall = () => {
+        flake.setPosition(Phaser.Math.Between(0, GAME_WIDTH), -20);
+        this.tweens.add({ targets: flake, y: GAME_HEIGHT + 20, x: flake.x + Phaser.Math.Between(-60, 60), duration: Phaser.Math.Between(7000, 12000), onComplete: fall });
+      };
+      this.tweens.add({
+        targets: flake,
+        y: GAME_HEIGHT + 20,
+        duration: Phaser.Math.Between(3000, 11000),
+        onComplete: fall,
+      });
+    }
   }
 
   /** Place a docs/art prop standing on the ground. */

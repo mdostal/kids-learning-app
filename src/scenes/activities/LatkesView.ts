@@ -5,7 +5,7 @@ import { line } from '../../content';
 import { markState } from '../../services';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
-import { APPLESAUCE, BOWL, latkeAt, PAN, POTATO, SOUR_CREAM, SPOON, STAR_AT, type Pt } from './layout';
+import { APPLESAUCE, BOWL, latkeAt, PAN, POTATO, SOUR_CREAM, SPOON, type Pt } from './layout';
 
 const HINT: Readonly<Record<LatkeHint, string>> = {
   'now-grate': line('hanukkah.latkes.hint.now-grate'),
@@ -74,6 +74,14 @@ export class LatkesView implements ActivityView {
     };
 
     this.refresh();
+  }
+
+  /** The view talks in steps (start), so the panel has no intro of its own to say. */
+  intro(): string[] {
+    return [];
+  }
+
+  start(): void {
     this.host.sayThen(line('hanukkah.latkes.safe'), () => this.host.instruct(line('hanukkah.latkes.start')));
   }
 
@@ -114,7 +122,7 @@ export class LatkesView implements ActivityView {
       this.host.tweens.add({ targets: dollop, scale: 0.32, duration: 260, delay: i * 90, ease: 'Back.easeOut' });
     });
     this.refresh();
-    this.host.finish(line('hanukkah.latkes.done'), STAR_AT.latkes);
+    this.host.finish(line('hanukkah.latkes.done'));
   }
 
   update(delta: number): void {
