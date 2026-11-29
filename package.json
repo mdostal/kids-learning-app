@@ -16,7 +16,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "test": "npm run test:unit && npm run test:e2e",
-    "screenshots": "playwright test --config playwright.media.config.ts"
+    "screenshots": "playwright test --config playwright.media.config.ts",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
     "phaser": "^3.90.0"
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",

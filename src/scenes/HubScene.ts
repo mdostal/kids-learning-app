@@ -21,10 +21,10 @@ export class HubScene extends WalkScene {
     for (const world of WORLDS) {
       const door = this.add.image(world.doorX, world.doorY, Tex.Door).setOrigin(0.5, 1).setTint(0xffffff);
       // Colored glow behind the door so each world reads by color, not by words.
-      const glow = this.add.ellipse(world.doorX, world.doorY - 90, 190, 230, world.door, 0.45).setDepth(-1);
+      const glow = this.add.ellipse(world.doorX, world.doorY - 90, 190, 230, world.door, 0.45).setDepth(0);
       door.setDepth(1);
       this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
-      this.addSpot(door, { x: world.doorX, y: world.doorY + 30 }, () => {
+      this.addSpot(door, { x: world.doorX, y: world.doorY + 40 }, () => {
         this.svc.sound.play(Tones.door);
         this.leave(() => this.svc.nav.enterWorld(world.id));
       });

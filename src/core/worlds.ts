@@ -23,7 +23,7 @@ export interface WorldDef {
  * for the scaffold there is one stub world behind one door.
  */
 export const WORLDS: readonly WorldDef[] = [
-  { id: 'stub', sky: 0xffe7a8, ground: 0xa8d672, door: 0xff8a5c, doorX: 940, doorY: 470 },
+  { id: 'stub', sky: 0xffe7a8, ground: 0xa8d672, door: 0xff8a5c, doorX: 940, doorY: 580 },
 ];
 
 export function findWorld(id: string): WorldDef | undefined {

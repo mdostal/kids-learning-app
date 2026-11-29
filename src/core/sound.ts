@@ -113,11 +113,14 @@ export function createBrowserSoundGate(): SoundGate {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     return Ctor ? new Ctor() : null;
   };
-  let store: KeyValueStore | null = null;
+  return new SoundGate(make, deviceStore());
+}
+
+/** localStorage, or nothing if the browser blocks it (private mode). */
+function deviceStore(): KeyValueStore | null {
   try {
-    store = window.localStorage;
+    return window.localStorage;
   } catch {
-    store = null;
+    return null;
   }
-  return new SoundGate(make, store);
 }

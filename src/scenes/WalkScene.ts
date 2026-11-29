@@ -31,10 +31,10 @@ export abstract class WalkScene extends Phaser.Scene {
     this.leaving = false;
 
     const { sky, ground } = this.colors();
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0);
-    this.add.image(220, 120, Tex.Cloud);
-    this.add.image(760, 90, Tex.Cloud).setScale(0.8);
-    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground);
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
+    this.add.image(220, 120, Tex.Cloud).setDepth(-9);
+    this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
+    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
 
     this.buildPlace();
 

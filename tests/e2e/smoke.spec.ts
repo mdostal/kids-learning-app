@@ -36,9 +36,9 @@ test.describe('smoke', () => {
   test('walk through the door into the stub world and back home', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
-    await tapDesign(page, 940, 370); // the door
+    await tapDesign(page, 940, 480); // the door
     await expectScene(page, 'world:stub');
-    await tapDesign(page, 140, 450); // the home door
+    await tapDesign(page, 140, 540); // the home door
     await expectScene(page, 'hub');
   });
 
@@ -69,7 +69,7 @@ test.describe('smoke', () => {
     await context.setOffline(true);
     await page.reload();
     await expectScene(page, 'hub');
-    await tapDesign(page, 940, 370);
+    await tapDesign(page, 940, 480);
     await expectScene(page, 'world:stub');
     await context.setOffline(false);
   });

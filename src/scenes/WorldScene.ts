@@ -24,15 +24,15 @@ export class WorldScene extends WalkScene {
   }
 
   protected buildPlace(): void {
-    const home = this.add.image(140, 520, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1).setName('home');
-    this.addSpot(home, { x: 160, y: 560 }, () => {
+    const home = this.add.image(140, 610, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1).setName('home');
+    this.addSpot(home, { x: 170, y: 650 }, () => {
       this.svc.sound.play(Tones.door);
       this.leave(() => this.svc.nav.goHome());
     });
 
-    const star = this.add.image(760, 520, Tex.Star).setDepth(1).setName('activity-spot');
-    this.tweens.add({ targets: star, y: 505, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.addSpot(star, { x: 700, y: 620 }, () => {
+    const star = this.add.image(840, 560, Tex.Star).setDepth(1).setName('activity-spot');
+    this.tweens.add({ targets: star, y: 545, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.addSpot(star, { x: 720, y: 680 }, () => {
       this.svc.sound.play(Tones.sparkle);
       this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
     });
