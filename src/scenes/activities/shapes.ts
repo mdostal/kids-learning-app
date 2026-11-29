@@ -21,6 +21,7 @@ export const COLOR: Record<XmasColor | BowColor | Crayon, number> = {
   green: Palette.leaf,
   brown: Palette.wood,
   white: Palette.white,
+  black: Palette.candleBlack,
   gold: Palette.sunDark,
 };
 

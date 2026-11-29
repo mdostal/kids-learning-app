@@ -85,7 +85,7 @@ export class ActivityScene extends Phaser.Scene {
 
     this.view = VIEWS[this.launch.kind](this);
     const intro = this.view.intro();
-    this.sayChain(this.launch.switched ? [this.mode === 'easy' ? line('christmas.mode.easy') : line('christmas.mode.hard'), ...intro] : intro);
+    this.sayChain(this.launch.switched ? [this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard'), ...intro] : intro);
 
     markState('activity', `${this.launch.kind}:play`);
     markState('mode', this.mode);
@@ -169,7 +169,7 @@ export class ActivityScene extends Phaser.Scene {
 
   /** A cheer after a right answer. */
   praise(): void {
-    this.svc.lines.sayOneOf(lineGroup('christmas.yes.'));
+    this.svc.lines.sayOneOf(lineGroup('activity.yes.'));
     this.chain++;
   }
 
