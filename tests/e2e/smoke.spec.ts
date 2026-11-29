@@ -65,7 +65,7 @@ test.describe('smoke', () => {
     await tapDesign(page, 1116, 64); // mute
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
     const before = (await spoken(page)).length;
-    await tapDesign(page, 840, 560); // the star would speak
+    await tapDesign(page, 480, 540); // a star would speak
     await page.waitForTimeout(1500);
     expect((await spoken(page)).length).toBe(before);
   });
@@ -99,6 +99,11 @@ test.describe('smoke', () => {
     await expectScene(page, 'hub');
     await tapDesign(page, 940, 480);
     await expectScene(page, 'world:stub');
+    // Earning a star and saving it needs no network either.
+    await tapDesign(page, 480, 540);
+    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await page.reload();
+    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
     await context.setOffline(false);
   });
 });

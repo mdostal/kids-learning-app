@@ -51,3 +51,35 @@ export async function recordSpeech(page: Page): Promise<void> {
 export async function spoken(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
 }
+
+/** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
+export const SPOTS = {
+  hubDoor: { x: 940, y: 480 },
+  homeDoor: { x: 140, y: 540 },
+  star1: { x: 480, y: 540 },
+  star2: { x: 760, y: 520 },
+  book: { x: 72, y: 70 },
+  bookClose: { x: 1070, y: 130 },
+  grownUp: { x: 1010, y: 64 },
+  mute: { x: 1116, y: 64 },
+} as const;
+
+export async function tapSpot(page: Page, spot: { x: number; y: number }): Promise<void> {
+  await tapDesign(page, spot.x, spot.y);
+}
+
+/** Pass the grown-up gate like a parent would: hold the button 3 seconds, then answer the sum. */
+export async function passGate(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  await expect(game).toHaveAttribute('data-parent', 'gate');
+  const hold = page.locator('#parent .p-hold');
+  const box = (await hold.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(page.locator('#parent .p-sum')).toBeVisible({ timeout: 6_000 });
+  await page.mouse.up();
+  const text = (await page.locator('#parent .p-sum').textContent())!;
+  const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(text)!;
+  await page.locator('#parent .p-choice', { hasText: new RegExp(`^${Number(a) + Number(b)}$`) }).click();
+  await expect(game).toHaveAttribute('data-parent', 'settings');
+}
