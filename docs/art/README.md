@@ -72,7 +72,7 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `gelt.svg` | A chocolate coin (gelt) for the dreidel game and decorations. |
 | `hand.svg` | Nubbin's open hand: the dreidel answer pictures show how many coins it gets. |
 | `bowl.svg` | The latke mixing bowl, and the pot in the dreidel game. |
-| `arrow.svg` | "Put one in": an arrow from the hand to the pot. |
+| `arrow.svg` | "Put one in": an arrow from a coin to the pot. |
 | `potato.svg`, `shreds.svg`, `spoon.svg`, `pan.svg` | The latke kitchen: potato to grate, grated potato, spoon to scoop, the (pretend) pan. |
 | `latke-pale.svg`, `latke.svg` | A latke before and after it turns golden. |
 | `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
