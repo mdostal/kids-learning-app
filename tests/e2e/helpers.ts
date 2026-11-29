@@ -31,3 +31,23 @@ export async function audioContexts(page: Page): Promise<number> {
 export async function expectScene(page: Page, scene: string): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 10_000 });
 }
+
+/** Replaces speech synthesis with a recorder so tests can check what the guide says, and when. */
+export async function recordSpeech(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __spoken: string[] };
+    w.__spoken = [];
+    const synth = {
+      speak(u: SpeechSynthesisUtterance) {
+        w.__spoken.push(u.text);
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 300);
+      },
+      cancel() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+}
+
+export async function spoken(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+}

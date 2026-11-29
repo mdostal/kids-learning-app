@@ -1,0 +1,52 @@
+# The default look
+
+Founder, 2026-11-28: "the kids app should have a default look to just get started, no reason to over complicate a toddler's experience."
+
+So the app has **one** look: one guide character and one world style, used in every scene. Nothing to pick or customize at first launch. A customizable character may come later as an optional extra; it is not part of the default.
+
+Everything here is original, drawn for this app. Nothing is traced or adapted from any show, book or app.
+
+![Style sheet](style-sheet.png)
+
+## These files are the art
+
+The game loads the SVG files in this folder directly (`src/scenes/textures.ts`), so this folder and the game can't drift apart. To change the look, edit a file here. A unit test (`tests/unit/art.test.ts`) checks that:
+
+- every SVG here is loaded by the app, and the app draws no second look in code;
+- every color in every SVG comes from `palette.json`;
+- there is exactly one guide.
+
+Re-render the style sheet after a change: `node scripts/art-sheet.mjs docs/art docs/art/style-sheet.png`.
+
+## The guide: Nubbin
+
+Nubbin is a round, teal seed-buddy with a two-leaf sprout on top, big friendly eyes, rosy cheeks, stubby arms and two little feet. Nubbin walks where the child taps, talks through every instruction, and bounces when tapped.
+
+| File | Use |
+| --- | --- |
+| `guide.svg` | Nubbin, resting (140 x 170). |
+| `guide-talk.svg` | Nubbin talking: open mouth, arms up. The game flips between the two while a line plays. |
+| `bubble.svg` | Speech bubble over Nubbin while a line plays. Colored dots, never words. |
+
+Nubbin's voice is in `content/lines/guide.json` (placeholder text to speech for now).
+
+## World style
+
+Bright, simple, rounded, readable on a tablet at arm's length.
+
+- **Shapes:** soft and round. No sharp corners, no thin details; anything tappable is at least 64 px.
+- **Outlines:** one dark ink color (`ink`, #2b3a55), about 5 to 6 px at 1x on characters and props. Clouds and the sun have no outline.
+- **Fills:** flat colors from `palette.json`, one small highlight dot at most. No gradients, no texture, no text in the art.
+- **Scene layout:** flat sky, a sun, two soft clouds, a darker back hill and a big rounded front ground where Nubbin walks. Props stand on the ground; flowers near the bottom sit in front of Nubbin.
+- **Worlds by color:** each world gets its own sky and ground from the palette and a colored glow behind its door in the hub, so a child can tell doors apart without reading.
+
+| File | Use |
+| --- | --- |
+| `door.svg` | A world door: wooden arch around a swirly portal. |
+| `home-door.svg` | The way back to the hub: a little house. |
+| `star.svg` | An activity spot: a plump smiling star. |
+| `tree.svg`, `bush.svg`, `flower.svg` | Props placed per scene (`src/core/worlds.ts`). |
+| `cloud.svg` | Sky decoration. |
+| `speaker.svg`, `speaker-off.svg` | The always-on-screen mute button. |
+| `palette.json` | Every color in the look. Scenes use it through `src/core/palette.ts`. |
+| `style-sheet.png` | All of the above on one page, for review. |

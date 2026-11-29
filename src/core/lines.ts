@@ -1,0 +1,264 @@
+/**
+ * The spoken-line system (README "Content and voice").
+ *
+ * Every spoken line lives in content/lines/<file>.json and is addressed as
+ * "<file>.<key>", e.g. "guide.welcome". Lines are played through one helper,
+ * LinePlayer, which hands the text (or a recorded clip) to a Voice. The
+ * placeholder voice is the browser's speech synthesis; a recorded-voice Voice
+ * can replace it later without touching any scene code.
+ *
+ * Kids never read these lines: the text is only spoken.
+ */
+
+export interface Line {
+  id: string;
+  text: string;
+  /** Optional recorded clip, relative to the app root. Used instead of TTS when present. */
+  audio?: string;
+}
+
+export type LineCatalog = ReadonlyMap<string, Line>;
+
+const KEY_RE = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
+const FILE_RE = /(?:^|\/)([a-z0-9-]+)\.json$/;
+
+/**
+ * Build the catalog from lines files (path -> parsed JSON). Throws with every
+ * problem listed, so a bad lines file fails the tests and the build loudly.
+ */
+export function buildCatalog(files: Record<string, unknown>): LineCatalog {
+  const lines = new Map<string, Line>();
+  const problems: string[] = [];
+
+  for (const [path, json] of Object.entries(files)) {
+    const file = FILE_RE.exec(path)?.[1];
+    if (!file) {
+      problems.push(`${path}: lines file names must be lowercase, digits or dashes`);
+      continue;
+    }
+    const entries = (json as { lines?: unknown } | null)?.lines;
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) {
+      problems.push(`${path}: needs a "lines" object`);
+      continue;
+    }
+    for (const [key, value] of Object.entries(entries)) {
+      const id = `${file}.${key}`;
+      if (!KEY_RE.test(key)) problems.push(`${id}: keys are lowercase words joined by "." or "-"`);
+      const v = value as { text?: unknown; audio?: unknown } | null;
+      if (!v || typeof v.text !== 'string' || v.text.trim() === '') {
+        problems.push(`${id}: needs non-empty "text"`);
+        continue;
+      }
+      if (v.audio !== undefined && (typeof v.audio !== 'string' || v.audio === '')) {
+        problems.push(`${id}: "audio" must be a path`);
+        continue;
+      }
+      if (lines.has(id)) problems.push(`${id}: duplicate line id`);
+      lines.set(id, { id, text: v.text.trim(), ...(v.audio ? { audio: v.audio as string } : {}) });
+    }
+  }
+
+  if (problems.length) throw new Error(`Bad lines files:\n  ${problems.join('\n  ')}`);
+  return lines;
+}
+
+/** Something that can speak a line out loud. Swap the implementation to re-voice the app. */
+export interface Voice {
+  /** Start speaking; call onEnd when finished (or when cancelled). */
+  speak(line: Line, onEnd: () => void): void;
+  /** Stop whatever is being spoken right now. */
+  cancel(): void;
+}
+
+/** The parts of SoundGate the player needs (no sound before the first tap, mute). */
+export interface SpeakGate {
+  readonly unlocked: boolean;
+  readonly muted: boolean;
+  onMuteChange(fn: (muted: boolean) => void): () => void;
+}
+
+export type SpeakListener = (line: Line, speaking: boolean) => void;
+
+/** The one audio helper for spoken lines. */
+export class LinePlayer {
+  private current: Line | null = null;
+  private listeners = new Set<SpeakListener>();
+
+  constructor(
+    private readonly catalog: LineCatalog,
+    private voice: Voice,
+    private readonly gate: SpeakGate,
+  ) {
+    gate.onMuteChange((muted) => {
+      if (muted) this.stop();
+    });
+  }
+
+  has(id: string): boolean {
+    return this.catalog.has(id);
+  }
+
+  get(id: string): Line {
+    const line = this.catalog.get(id);
+    if (!line) throw new Error(`Unknown line id "${id}" (add it to content/lines/)`);
+    return line;
+  }
+
+  get speaking(): Line | null {
+    return this.current;
+  }
+
+  /** Swap the voice (placeholder TTS now, recorded clips later). */
+  setVoice(voice: Voice): void {
+    this.stop();
+    this.voice = voice;
+  }
+
+  /**
+   * Speak a line, interrupting any line already playing.
+   * Returns false (and stays silent) before the first tap or while muted.
+   * Unknown ids throw: every line must come from a lines file.
+   */
+  say(id: string): boolean {
+    const line = this.get(id);
+    if (!this.gate.unlocked || this.gate.muted) return false;
+    this.stop();
+    this.current = line;
+    this.emit(line, true);
+    this.voice.speak(line, () => {
+      if (this.current !== line) return; // a newer line already took over
+      this.current = null;
+      this.emit(line, false);
+    });
+    return true;
+  }
+
+  /** Say one of several lines, picked by `pick` (default random). */
+  sayOneOf(ids: readonly string[], pick: (n: number) => number = (n) => Math.floor(Math.random() * n)): boolean {
+    if (ids.length === 0) return false;
+    return this.say(ids[Math.min(ids.length - 1, Math.max(0, pick(ids.length)))]);
+  }
+
+  stop(): void {
+    const line = this.current;
+    if (!line) return;
+    this.current = null;
+    this.voice.cancel();
+    this.emit(line, false);
+  }
+
+  onSpeak(fn: SpeakListener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(line: Line, speaking: boolean): void {
+    this.listeners.forEach((fn) => fn(line, speaking));
+  }
+}
+
+/** Ids of all lines in a lines-file group, e.g. linesIn(catalog, 'guide.hello.') -> the hello variants. */
+export function linesWithPrefix(catalog: LineCatalog, prefix: string): string[] {
+  return [...catalog.keys()].filter((id) => id.startsWith(prefix)).sort();
+}
+
+/** The subset of the Web Speech API we use, so tests can pass a fake. */
+export interface SpeechLike {
+  speak(u: SpeechSynthesisUtterance): void;
+  cancel(): void;
+}
+
+/**
+ * Placeholder voice: the device's built-in text to speech, slightly slow and
+ * bright for little ears. Silently does nothing where speech isn't available.
+ */
+export class TtsVoice implements Voice {
+  constructor(
+    private readonly synth: SpeechLike | null,
+    private readonly makeUtterance: (text: string) => SpeechSynthesisUtterance,
+  ) {}
+
+  speak(line: Line, onEnd: () => void): void {
+    if (!this.synth) {
+      onEnd();
+      return;
+    }
+    const u = this.makeUtterance(line.text);
+    u.rate = 0.9;
+    u.pitch = 1.25;
+    u.lang = 'en-US';
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      onEnd();
+    };
+    u.onend = finish;
+    u.onerror = finish;
+    this.synth.speak(u);
+  }
+
+  cancel(): void {
+    this.synth?.cancel();
+  }
+}
+
+/** The subset of HTMLAudioElement ClipVoice uses, so tests can pass a fake. */
+export interface ClipAudio {
+  play(): Promise<void>;
+  pause(): void;
+  onended: ((ev: Event) => unknown) | null;
+  onerror: ((ev: Event) => unknown) | null;
+}
+
+/**
+ * Recorded-voice wrapper for later: plays a line's "audio" clip when it has one
+ * and falls back to another voice (TTS) for lines not yet recorded.
+ */
+export class ClipVoice implements Voice {
+  private playing: ClipAudio | null = null;
+
+  constructor(
+    private readonly fallback: Voice,
+    private readonly makeAudio: (src: string) => ClipAudio,
+  ) {}
+
+  speak(line: Line, onEnd: () => void): void {
+    if (!line.audio) {
+      this.fallback.speak(line, onEnd);
+      return;
+    }
+    const a = this.makeAudio(line.audio);
+    this.playing = a;
+    let done = false;
+    a.onended = () => {
+      if (done) return;
+      done = true;
+      if (this.playing === a) this.playing = null;
+      onEnd();
+    };
+    // Clip missing or broken: say it with the fallback instead of going quiet.
+    const failed = () => {
+      if (done) return;
+      done = true;
+      if (this.playing !== a) return; // cancelled: stay quiet
+      this.playing = null;
+      this.fallback.speak(line, onEnd);
+    };
+    a.onerror = failed;
+    a.play().catch(failed);
+  }
+
+  cancel(): void {
+    this.playing?.pause();
+    this.playing = null;
+    this.fallback.cancel();
+  }
+}
+
+/** Browser wiring: placeholder TTS, wrapped so recorded clips win once they exist. */
+export function createBrowserVoice(): Voice {
+  const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+  const tts = new TtsVoice(synth, (text) => new SpeechSynthesisUtterance(text));
+  return new ClipVoice(tts, (src) => new Audio(src));
+}

@@ -9,12 +9,15 @@ import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { UiScene } from './scenes/UiScene';
 import { WorldScene } from './scenes/WorldScene';
-import { setServices } from './services';
+import { FIRST_TAP, setServices } from './services';
+import { createBrowserVoice, LinePlayer } from './core/lines';
+import { LINES } from './content';
+import { PaletteHex } from './core/palette';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#bfe8ff',
+  backgroundColor: PaletteHex.sky,
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
@@ -33,9 +36,18 @@ const nav = new Navigator((place) => {
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId });
   else game.scene.start(SceneKey.Hub);
 });
-setServices(game, { nav, sound });
+const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
+setServices(game, { nav, sound, lines });
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
-window.addEventListener('pointerdown', () => sound.unlock(), { capture: true });
+window.addEventListener(
+  'pointerdown',
+  () => {
+    if (sound.unlocked) return;
+    sound.unlock();
+    game.events.emit(FIRST_TAP);
+  },
+  { capture: true },
+);
 
 if (import.meta.env.PROD) registerServiceWorker();

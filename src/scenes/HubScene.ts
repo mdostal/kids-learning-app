@@ -1,5 +1,7 @@
-import { SceneKey, WORLDS } from '../core/worlds';
+import { HUB, SceneKey, WORLDS } from '../core/worlds';
 import { Tones } from '../core/sound';
+import { line } from '../content';
+import { FIRST_TAP } from '../services';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -14,18 +16,27 @@ export class HubScene extends WalkScene {
   }
 
   protected colors() {
-    return { sky: 0xbfe8ff, ground: 0x8fd16a };
+    return { sky: HUB.sky, ground: HUB.ground };
+  }
+
+  protected props() {
+    return HUB.props;
   }
 
   protected buildPlace(): void {
+    // Nubbin says hello on the child's very first tap (sound may not start any earlier).
+    const welcome = () => this.say(line('guide.welcome'));
+    this.game.events.once(FIRST_TAP, welcome);
+    this.events.once('shutdown', () => this.game.events.off(FIRST_TAP, welcome));
+
     for (const world of WORLDS) {
-      const door = this.add.image(world.doorX, world.doorY, Tex.Door).setOrigin(0.5, 1).setTint(0xffffff);
       // Colored glow behind the door so each world reads by color, not by words.
-      const glow = this.add.ellipse(world.doorX, world.doorY - 90, 190, 230, world.door, 0.45).setDepth(0);
-      door.setDepth(1);
+      const glow = this.add.ellipse(world.doorX, world.doorY - 100, 210, 250, world.door, 0.5).setDepth(0);
+      const door = this.add.image(world.doorX, world.doorY, Tex.Door).setOrigin(0.5, 1).setDepth(1);
       this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
       this.addSpot(door, { x: world.doorX, y: world.doorY + 40 }, () => {
         this.svc.sound.play(Tones.door);
+        this.say(line('guide.door.go'));
         this.leave(() => this.svc.nav.enterWorld(world.id));
       });
       door.setName(`door-${world.id}`);

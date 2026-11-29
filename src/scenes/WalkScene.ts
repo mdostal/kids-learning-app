@@ -1,6 +1,10 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
+import { Tones } from '../core/sound';
 import { clampToArea, distance, stepToward, type Point, type Rect } from '../core/walk';
+import { Palette } from '../core/palette';
+import type { Prop } from '../core/worlds';
+import { lineGroup } from '../content';
 import { markScene, services, type Services } from '../services';
 import { Tex } from './textures';
 
@@ -14,6 +18,8 @@ const WALK_AREA: Rect = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 };
 export abstract class WalkScene extends Phaser.Scene {
   protected svc!: Services;
   protected guide!: Phaser.GameObjects.Image;
+  private bubble!: Phaser.GameObjects.Image;
+  private talkTimer: Phaser.Time.TimerEvent | null = null;
   private target: Point | null = null;
   private onArrive: (() => void) | null = null;
   private dragging = false;
@@ -21,6 +27,7 @@ export abstract class WalkScene extends Phaser.Scene {
 
   protected abstract sceneName(): string;
   protected abstract colors(): { sky: number; ground: number };
+  protected abstract props(): readonly Prop[];
   protected abstract buildPlace(): void;
 
   create(): void {
@@ -30,16 +37,9 @@ export abstract class WalkScene extends Phaser.Scene {
     this.dragging = false;
     this.leaving = false;
 
-    const { sky, ground } = this.colors();
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
-    this.add.image(220, 120, Tex.Cloud).setDepth(-9);
-    this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
-    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
-
+    this.drawBackground();
     this.buildPlace();
-
-    this.guide = this.add.image(GAME_WIDTH / 2 - 200, 620, Tex.Guide).setOrigin(0.5, 0.9).setDepth(10);
-    this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.addGuide();
 
     // Tap or drag on open ground moves the guide.
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -59,7 +59,64 @@ export abstract class WalkScene extends Phaser.Scene {
     this.svc.nav.arrived();
   }
 
+  /** The default world style (docs/art/README.md): flat sky, soft clouds, two rounded hills, props from docs/art. */
+  private drawBackground(): void {
+    const { sky, ground } = this.colors();
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
+    this.add.circle(GAME_WIDTH - 230, 110, 46, Palette.sun).setDepth(-9.5);
+    this.add.image(220, 120, Tex.Cloud).setDepth(-9);
+    this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
+    this.add.ellipse(260, 520, 900, 300, Palette.grassDark).setDepth(-8.5);
+    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
+    for (const p of this.props()) {
+      const art = p.art === 'tree' ? Tex.Tree : p.art === 'bush' ? Tex.Bush : Tex.Flower;
+      // Things further up the screen sit behind the guide; flowers near the bottom sit in front.
+      this.add.image(p.x, p.y, art).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(p.y > 700 ? 20 : -5);
+    }
+  }
+
+  /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
+  private addGuide(): void {
+    this.guide = this.add.image(GAME_WIDTH / 2 - 200, 640, Tex.Guide).setOrigin(0.5, 0.92).setDepth(10).setName('guide');
+    this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
+    this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum
+    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.leaving) return;
+      this.svc.lines.sayOneOf(lineGroup('guide.hello.'));
+      this.tweens.add({ targets: this.guide, y: this.guide.y - 30, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
+    });
+
+    this.showTalking(this.svc.lines.speaking !== null);
+    const off = this.svc.lines.onSpeak((_line, speaking) => this.showTalking(speaking));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      off();
+      this.talkTimer = null;
+    });
+  }
+
+  private showTalking(on: boolean): void {
+    this.talkTimer?.remove();
+    this.talkTimer = null;
+    this.bubble.setVisible(on);
+    this.guide.setTexture(Tex.Guide);
+    if (on) {
+      this.talkTimer = this.time.addEvent({
+        delay: 180,
+        loop: true,
+        callback: () => this.guide.setTexture(this.guide.texture.key === Tex.Guide ? Tex.GuideTalk : Tex.Guide),
+      });
+    }
+    document.getElementById('game')!.dataset.speaking = on ? '1' : '0';
+  }
+
+  /** Speak a line through the one line helper. */
+  protected say(id: string): void {
+    this.svc.lines.say(id);
+  }
+
   update(_time: number, delta: number): void {
+    if (this.bubble.visible) this.bubble.setPosition(this.guide.x + 40, this.guide.y - 150);
     if (!this.target) return;
     const from = { x: this.guide.x, y: this.guide.y };
     const { pos, arrived } = stepToward(from, this.target, WALK_SPEED, delta);
@@ -92,7 +149,7 @@ export abstract class WalkScene extends Phaser.Scene {
     });
     img.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (this.leaving) return;
-      this.svc.sound.play([{ freq: 660, ms: 70 }]);
+      this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: img, scale: img.scale * 1.08, duration: 90, yoyo: true });
       const here = { x: this.guide.x, y: this.guide.y };
       const stand = clampToArea(standAt, WALK_AREA);
