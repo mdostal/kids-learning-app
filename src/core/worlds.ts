@@ -161,30 +161,31 @@ export const WORLDS: readonly WorldDef[] = [
     doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },
-      { art: 'bush', x: 470, y: 462, scale: 0.8 },
+      { art: 'bush', x: 430, y: 462, scale: 0.8 },
       { art: 'gelt', x: 640, y: 790, scale: 0.8 },
     ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
     activities: [
       {
         id: 'menorah',
         game: 'menorah',
-        x: 330,
-        y: 520,
-        standAt: { x: 300, y: 640 },
+        x: 590,
+        y: 470,
+        standAt: { x: 540, y: 620 },
         sticker: 'menorah-lit',
         surprise: [{ art: 'menorah-lit', x: 200, y: 470, scale: 0.9 }],
       },
       {
         id: 'dreidel',
         game: 'dreidel',
-        x: 570,
-        y: 600,
-        standAt: { x: 520, y: 700 },
+        x: 420,
+        y: 750,
+        standAt: { x: 520, y: 740 },
         sticker: 'dreidel',
         surprise: [
-          { art: 'dreidel', x: 640, y: 470, scale: 0.4 },
-          { art: 'gelt', x: 700, y: 468, scale: 0.7 },
-          { art: 'gelt', x: 730, y: 474, scale: 0.6 },
+          { art: 'dreidel', x: 290, y: 770, scale: 0.4 },
+          { art: 'gelt', x: 240, y: 778, scale: 0.7 },
+          { art: 'gelt', x: 335, y: 782, scale: 0.6 },
         ],
       },
       {
@@ -204,7 +205,7 @@ export const WORLDS: readonly WorldDef[] = [
         standAt: { x: 930, y: 730 },
         sticker: 'crayon',
         surprise: [
-          { art: 'gelt', x: 380, y: 790 },
+          { art: 'gelt', x: 1110, y: 790 },
           { art: 'gelt', x: 880, y: 795, scale: 0.8 },
         ],
       },

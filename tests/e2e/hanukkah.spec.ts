@@ -1,0 +1,246 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { HOLDERS } from '../../src/core/hanukkah/menorah';
+import { LETTER_MOVE, type Letter, type Move } from '../../src/core/hanukkah/dreidel';
+import { DREIDEL_PAGE, inside, regionAt, type ColoringPage } from '../../src/core/hanukkah/coloring';
+import {
+  APPLESAUCE,
+  BOWL,
+  cardFor,
+  CLOSE,
+  crayonAt,
+  DREIDEL,
+  holderTap,
+  latkeAt,
+  pagePoint,
+  POTATO,
+  SHAMASH_TAP,
+  SPOON,
+  STAR_AT,
+  type Pt,
+} from '../../src/scenes/activities/layout';
+import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+
+const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
+const say = (key: string) => lines[key].text;
+
+/** The Hanukkah door in the hub, and the four activity stars in the world (src/core/worlds.ts). */
+const HANUKKAH_DOOR: Pt = { x: 600, y: 520 };
+const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
+  menorah: { x: 590, y: 470 },
+  dreidel: { x: 420, y: 750 },
+  latkes: { x: 810, y: 520 },
+  coloring: { x: 1010, y: 660 },
+};
+
+const tap = (page: Page, p: Pt) => tapDesign(page, p.x, p.y);
+const attr = (page: Page, name: string) => page.locator('#game').getAttribute(`data-${name}`);
+
+async function setMode(page: Page, mode: 'easy' | 'hard'): Promise<void> {
+  await page.evaluate((m) => localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: m, done: [] })), mode);
+  await page.reload();
+}
+
+async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' | 'hard' = 'easy'): Promise<void> {
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  if (mode === 'hard') {
+    await setMode(page, 'hard');
+    await expectScene(page, 'hub');
+  }
+  await tap(page, HANUKKAH_DOOR);
+  await expectScene(page, 'world:hanukkah');
+  await tap(page, STARS[game]);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', game, { timeout: 10_000 });
+}
+
+/** Tap the big star, back in the world: the star, saved on the device. */
+async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> {
+  const g = page.locator('#game');
+  await expect(g).toHaveAttribute('data-activity-done', '1', { timeout: 15_000 });
+  await tap(page, STAR_AT[game]);
+  await expect(g).toHaveAttribute('data-activity', 'none');
+  await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
+  expect(saved.done).toEqual([`hanukkah/${game}`]);
+}
+
+/** A point well inside a coloring region (and not inside any region listed before it). */
+function pointIn(page: ColoringPage, id: string): Pt {
+  const region = page.regions.find((r) => r.id === id)!;
+  const xs = region.points.map((p) => p[0]);
+  const ys = region.points.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  let best: { p: Pt; margin: number } | null = null;
+  for (let x = x0; x <= x1; x += 4) {
+    for (let y = y0; y <= y1; y += 4) {
+      if (!inside([x, y], region.points) || regionAt(page, [x, y])?.id !== id) continue;
+      // Prefer points with room around them, so a tap lands in the part, not on its edge.
+      let margin = 0;
+      while (margin < 30 && [[margin, 0], [-margin, 0], [0, margin], [0, -margin]].every(([dx, dy]) => regionAt(page, [x + dx, y + dy])?.id === id)) margin += 2;
+      if (!best || margin > best.margin) best = { p: { x, y }, margin };
+    }
+  }
+  if (!best) throw new Error(`no tap point in ${id}`);
+  return pagePoint(best.p.x, best.p.y);
+}
+
+test.describe('Hanukkah world', () => {
+  test('the hub has a door to the Hanukkah world at night, with four stars to find', async ({ page }) => {
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await tap(page, HANUKKAH_DOOR);
+    await expectScene(page, 'world:hanukkah');
+    await expect.poll(() => spoken(page)).toContain(say('arrive'));
+  });
+
+  test('menorah, Easy: light the shamash first, then night 1, 2 and 3; a wrong tap gets a hint', async ({ page }) => {
+    test.setTimeout(60_000);
+    await recordSpeech(page);
+    await openActivity(page, 'menorah');
+    const g = page.locator('#game');
+    await expect(g).toHaveAttribute('data-menorah', '1|shamash|1|0');
+
+    // A candle before the shamash: a gentle hint, nothing lit.
+    await tap(page, holderTap(HOLDERS - 1));
+    await expect.poll(() => spoken(page)).toContain(say('menorah.hint.shamash-first'));
+    await expect(g).toHaveAttribute('data-menorah', '1|shamash|1|0');
+
+    for (const night of [1, 2, 3]) {
+      await expect(g).toHaveAttribute('data-menorah', `${night}|shamash|${night}|0`, { timeout: 10_000 });
+      await tap(page, SHAMASH_TAP);
+      await expect(g).toHaveAttribute('data-menorah', `${night}|light|${night}|0`);
+      // Easy: any order. Light them right to left here.
+      for (let i = 0; i < night; i++) {
+        await tap(page, holderTap(HOLDERS - 1 - i));
+        await expect(g).toHaveAttribute('data-menorah', new RegExp(`^${night}\\|(light|finished)\\|${night}\\|${i + 1}$`));
+      }
+    }
+    await expect.poll(() => spoken(page)).toEqual(expect.arrayContaining([say('count.3'), say('menorah.done')]));
+    await collectStar(page, 'menorah');
+  });
+
+  test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {
+    test.setTimeout(60_000);
+    await recordSpeech(page);
+    await openActivity(page, 'menorah', 'hard');
+    const g = page.locator('#game');
+
+    for (let n = 0; n < 2; n++) {
+      await expect(g).toHaveAttribute('data-menorah', /^\d\|place\|0\|0$/, { timeout: 10_000 });
+      const night = Number((await attr(page, 'menorah'))!.split('|')[0]);
+      // Placing from the left is a slip: candles go in from the right.
+      if (n === 0) {
+        await tap(page, holderTap(0));
+        await expect.poll(() => spoken(page)).toContain(say('menorah.hint.from-right'));
+      }
+      for (let i = 0; i < night; i++) await tap(page, holderTap(HOLDERS - 1 - i));
+      await expect(g).toHaveAttribute('data-menorah', `${night}|shamash|${night}|0`);
+      await tap(page, SHAMASH_TAP);
+      await expect(g).toHaveAttribute('data-menorah', `${night}|light|${night}|0`);
+      // Lighting the rightmost first is a slip: the newest candle (leftmost) is lit first.
+      if (n === 0) {
+        await tap(page, holderTap(HOLDERS - 1));
+        await expect.poll(() => spoken(page)).toContain(say('menorah.hint.from-left'));
+        await expect(g).toHaveAttribute('data-menorah', `${night}|light|${night}|0`);
+      }
+      for (let h = HOLDERS - night; h < HOLDERS; h++) await tap(page, holderTap(h));
+      await expect(g).toHaveAttribute('data-menorah', new RegExp(`^${night}\\|(light|finished)\\|${night}\\|${night}$`));
+    }
+    await collectStar(page, 'menorah');
+  });
+
+  test('dreidel, Easy: spin, hear the letter, tap what it means, for all four letters', async ({ page }) => {
+    test.setTimeout(60_000);
+    await recordSpeech(page);
+    await openActivity(page, 'dreidel');
+    const g = page.locator('#game');
+    let slipped = false;
+
+    for (let spin = 0; spin < 4; spin++) {
+      await expect(g).toHaveAttribute('data-dreidel', /^spin\|/, { timeout: 10_000 });
+      await page.waitForTimeout(300); // cards from the last turn tidy away
+      await tap(page, DREIDEL);
+      await expect(g).toHaveAttribute('data-dreidel', /^move\|[a-z]+\|/, { timeout: 5_000 });
+      const [, letter, choiceList] = (await attr(page, 'dreidel'))!.split('|');
+      const choices = choiceList.split(',') as Move[];
+      const right = LETTER_MOVE[letter as Letter];
+      expect(choices).toContain(right);
+      await expect.poll(() => spoken(page)).toContain(say(`dreidel.letter.${letter}`));
+      await page.waitForTimeout(400); // the cards pop in
+
+      if (!slipped) {
+        // A wrong picture: Nubbin says what the letter means, and the turn waits.
+        slipped = true;
+        await tap(page, cardFor(choices.find((m) => m !== right)!, choices));
+        await expect.poll(() => spoken(page)).toContain(say(`dreidel.means.${letter}`));
+        await expect(g).toHaveAttribute('data-dreidel', new RegExp(`^move\\|${letter}\\|`));
+      }
+      await tap(page, cardFor(right, choices));
+    }
+    await expect(g).toHaveAttribute('data-dreidel', /^finished\|/);
+    await expect.poll(() => spoken(page)).toContain(say('dreidel.miracle'));
+    await collectStar(page, 'dreidel');
+  });
+
+  test('latkes, Easy: grate, mix, scoop three, flip each when golden, add a topping', async ({ page }) => {
+    test.setTimeout(60_000);
+    await recordSpeech(page);
+    await openActivity(page, 'latkes');
+    const g = page.locator('#game');
+    await expect.poll(() => spoken(page)).toContain(say('latkes.safe'));
+
+    // Out of order: a hint names the step to do now.
+    await tap(page, SPOON);
+    await expect.poll(() => spoken(page)).toContain(say('latkes.hint.now-grate'));
+
+    for (let i = 0; i < 3; i++) await tap(page, POTATO);
+    await expect(g).toHaveAttribute('data-latkes', /^mix\|/);
+    await tap(page, BOWL);
+    await expect(g).toHaveAttribute('data-latkes', /^scoop\|/);
+    for (let i = 0; i < 3; i++) await tap(page, SPOON);
+    await expect(g).toHaveAttribute('data-latkes', /^fry\|pale,pale,pale$/);
+
+    // (Flipping too early is a rule test: tests/unit/hanukkah.test.ts. Here the timing would be flaky.)
+    await expect(g).toHaveAttribute('data-latkes', 'fry|golden,golden,golden', { timeout: 8_000 });
+    for (let i = 0; i < 3; i++) await tap(page, latkeAt(i, 3));
+    await expect(g).toHaveAttribute('data-latkes', /^fry\|(flipped|cooked),(flipped|cooked),(flipped|cooked)$/);
+    await expect(g).toHaveAttribute('data-latkes', /^topping\|cooked,cooked,cooked$/, { timeout: 8_000 });
+    await tap(page, APPLESAUCE);
+    await collectStar(page, 'latkes');
+  });
+
+  test('coloring, Easy: tapping off the picture hints; coloring every part gives the star', async ({ page }) => {
+    test.setTimeout(60_000);
+    await recordSpeech(page);
+    await openActivity(page, 'coloring');
+    const g = page.locator('#game');
+    const total = DREIDEL_PAGE.regions.length;
+    await expect(g).toHaveAttribute('data-coloring', `night|0/${total}`);
+
+    // A corner of the paper, outside the picture.
+    await tap(page, pagePoint(-10, -10));
+    await expect.poll(() => spoken(page)).toContain(say('coloring.hint.tap-picture'));
+
+    const crayons = ['sun', 'portal', 'coral', 'leaf', 'lilac', 'night'] as const;
+    for (const [i, region] of DREIDEL_PAGE.regions.entries()) {
+      const c = crayons[i % crayons.length];
+      await tap(page, crayonAt(c));
+      await tap(page, pointIn(DREIDEL_PAGE, region.id));
+      await expect(g).toHaveAttribute('data-coloring', `${c}|${i + 1}/${total}`);
+    }
+    await collectStar(page, 'coloring');
+  });
+
+  test('closing an activity before the end gives no star; the world is still there', async ({ page }) => {
+    await openActivity(page, 'latkes');
+    const g = page.locator('#game');
+    await tap(page, POTATO);
+    await tap(page, CLOSE);
+    await expect(g).toHaveAttribute('data-activity', 'none');
+    await expectScene(page, 'world:hanukkah');
+    await page.waitForTimeout(800);
+    await expect(g).toHaveAttribute('data-stars', '0');
+  });
+});
