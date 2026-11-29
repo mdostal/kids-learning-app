@@ -8,7 +8,8 @@ import { COLOR, drawCrayon } from './shapes';
 import { tapZone } from './common';
 
 const CRAYON_AT = CRAYONS.map((_, i) => ({ x: i < 4 ? 120 : 220, y: 310 + (i % 4) * 125 }));
-const PICTURE = { x: 440, y: 190, w: 620, h: 560 };
+// Ends left of the close button (x 1031+) so its whole tap area stays free.
+const PICTURE = { x: 440, y: 190, w: 580, h: 560 };
 
 /** The coloring page: pick a crayon, tap a part of the picture to fill it. */
 export class ColoringView implements ActivityView {
