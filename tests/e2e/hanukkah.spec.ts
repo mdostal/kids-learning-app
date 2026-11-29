@@ -17,7 +17,7 @@ import {
   SPOON,
   type Pt,
 } from '../../src/scenes/activities/layout';
-import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
+import { ACTIVITY_BAR } from '../../src/core/layout';
 import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
 
 const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
@@ -33,8 +33,6 @@ const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
 };
 /** The activity kind each spot opens (data-activity is "<kind>:play", then "<kind>:done"). */
 const KIND: Record<keyof typeof STARS, string> = { menorah: 'menorah', dreidel: 'dreidel', latkes: 'latkes', coloring: 'hanukkah-coloring' };
-/** The big star the panel shows when an activity is done (ActivityScene.finish). */
-const END_STAR: Pt = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 40 };
 
 const tap = (page: Page, p: Pt) => tapDesign(page, p.x, p.y);
 const attr = (page: Page, name: string) => page.locator('#game').getAttribute(`data-${name}`);
@@ -57,11 +55,11 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
 }
 
-/** Tap the big star (the panel would also close by itself after the done line), back in the world: the star, saved on the device. */
+/** Wait for the done star and the panel closing itself, back in the world: the star, saved on the device. */
 async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> {
   const g = page.locator('#game');
   await expect(g).toHaveAttribute('data-activity', `${KIND[game]}:done`, { timeout: 15_000 });
-  await tap(page, END_STAR);
+  // The panel closes by itself after the done line. (Not tapping the star: it can race the close and land on a world star.)
   await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
