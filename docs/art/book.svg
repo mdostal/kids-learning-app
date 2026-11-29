@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="88" viewBox="0 0 96 88">
+  <!-- Sticker book button: a fat lilac book with a coral spine and a star on the cover. -->
+  <rect x="22" y="12" width="66" height="68" rx="10" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="10" y="8" width="70" height="70" rx="12" fill="#b99cff" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="10" y="8" width="18" height="70" rx="9" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M54 22 L59 33 L71 34 L62 42 L65 54 L54 48 L43 54 L46 42 L37 34 L49 33 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

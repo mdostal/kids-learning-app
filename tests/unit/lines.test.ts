@@ -14,7 +14,7 @@ import {
   type Voice,
 } from '../../src/core/lines';
 import { LINES } from '../../src/content';
-import { WORLDS } from '../../src/core/worlds';
+import { WORLDS, worldLines } from '../../src/core/worlds';
 
 const LINES_DIR = 'content/lines';
 
@@ -256,8 +256,8 @@ describe('the real lines files', () => {
       }
     };
     walk('src');
-    // Worlds name their lines as data (arriveLine, starLine).
-    for (const w of WORLDS) [w.arriveLine, w.starLine].forEach((id) => used.add(id));
+    // Worlds name their lines as data (arriveLine, starLine, ...).
+    for (const w of WORLDS) worldLines(w).forEach((id) => used.add(id));
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {

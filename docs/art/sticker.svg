@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker backing: a white bubbly circle. A prop or the star sits on top of it in the sticker book. -->
+  <path d="M64 6 Q74 6 80 13 Q90 9 98 16 Q104 24 110 30 Q118 38 115 48 Q122 56 122 64 Q122 72 115 80 Q118 90 110 98 Q104 104 98 112 Q90 119 80 115 Q72 122 64 122 Q56 122 48 115 Q38 119 30 112 Q24 104 18 98 Q10 90 13 80 Q6 72 6 64 Q6 56 13 48 Q10 38 18 30 Q24 24 30 16 Q38 9 48 13 Q54 6 64 6 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

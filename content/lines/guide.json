@@ -6,6 +6,9 @@
     "hello.2": { "text": "Hee hee, that tickles!" },
     "hello.3": { "text": "I like your tapping!" },
     "door.go": { "text": "Let's go through the door!" },
-    "home.back": { "text": "We're home again!" }
+    "home.back": { "text": "We're home again!" },
+    "book.open": { "text": "Here are all your stickers! Tap one!" },
+    "book.empty": { "text": "Your sticker book is empty. Find stars to get stickers!" },
+    "sticker.tap": { "text": "Ooh, shiny!" }
   }
 }

@@ -2,12 +2,18 @@ import type Phaser from 'phaser';
 import type { Navigator } from './core/navigation';
 import type { SoundGate } from './core/sound';
 import type { LinePlayer } from './core/lines';
+import type { Progress } from './core/progress';
+import type { ParentArea } from './parent/parentArea';
 
 export interface Services {
   nav: Navigator;
   sound: SoundGate;
   /** The one helper for spoken lines (content/lines/*.json). */
   lines: LinePlayer;
+  /** Stars, stickers and mode, saved on this device only. */
+  progress: Progress;
+  /** The grown-ups' area (DOM), behind the gate. */
+  parent: ParentArea;
 }
 
 const KEY = 'services';
@@ -24,6 +30,12 @@ export function services(scene: Phaser.Scene): Services {
 export function markScene(name: string): void {
   const el = document.getElementById('game');
   if (el) el.dataset.scene = name;
+}
+
+/** Sets a data attribute on the game element (used by the smoke tests and handy when debugging). */
+export function markState(key: string, value: string | number): void {
+  const el = document.getElementById('game');
+  if (el) el.dataset[key] = String(value);
 }
 
 /** Game event fired once, on the child's first tap (the moment sound may start). */
