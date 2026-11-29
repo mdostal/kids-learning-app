@@ -1,9 +1,11 @@
 import type Phaser from 'phaser';
+import basket from '../../docs/art/basket.svg?url';
 import book from '../../docs/art/book.svg?url';
 import bubble from '../../docs/art/bubble.svg?url';
 import bush from '../../docs/art/bush.svg?url';
 import close from '../../docs/art/close.svg?url';
 import cloud from '../../docs/art/cloud.svg?url';
+import corn from '../../docs/art/corn.svg?url';
 import door from '../../docs/art/door.svg?url';
 import firTree from '../../docs/art/fir-tree.svg?url';
 import flower from '../../docs/art/flower.svg?url';
@@ -11,6 +13,8 @@ import grownup from '../../docs/art/grownup.svg?url';
 import guideTalk from '../../docs/art/guide-talk.svg?url';
 import guide from '../../docs/art/guide.svg?url';
 import homeDoor from '../../docs/art/home-door.svg?url';
+import kinara from '../../docs/art/kinara.svg?url';
+import mkeka from '../../docs/art/mkeka.svg?url';
 import ornament from '../../docs/art/ornament.svg?url';
 import present from '../../docs/art/present.svg?url';
 import sled from '../../docs/art/sled.svg?url';
@@ -21,6 +25,7 @@ import star from '../../docs/art/star.svg?url';
 import stickerSlot from '../../docs/art/sticker-slot.svg?url';
 import sticker from '../../docs/art/sticker.svg?url';
 import tree from '../../docs/art/tree.svg?url';
+import unityCup from '../../docs/art/unity-cup.svg?url';
 
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
@@ -49,6 +54,11 @@ export const Tex = {
   Present: 'present',
   Snowman: 'snowman',
   Sled: 'sled',
+  Kinara: 'kinara',
+  Corn: 'corn',
+  Basket: 'basket',
+  UnityCup: 'unity-cup',
+  Mkeka: 'mkeka',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -76,6 +86,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Present]: { url: present, width: 120, height: 116 },
   [Tex.Snowman]: { url: snowman, width: 130, height: 180 },
   [Tex.Sled]: { url: sled, width: 110, height: 80 },
+  [Tex.Kinara]: { url: kinara, width: 240, height: 200 },
+  [Tex.Corn]: { url: corn, width: 80, height: 140 },
+  [Tex.Basket]: { url: basket, width: 150, height: 120 },
+  [Tex.UnityCup]: { url: unityCup, width: 100, height: 130 },
+  [Tex.Mkeka]: { url: mkeka, width: 180, height: 110 },
 };
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */

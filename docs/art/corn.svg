@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="140" viewBox="0 0 80 140">
+  <!-- Kwanzaa world: an ear of corn (muhindi) with green husks. Prop, and the corn counted on the harvest mat. -->
+  <path d="M40 6 Q62 16 62 60 Q62 104 40 116 Q18 104 18 60 Q18 16 40 6 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 30 L50 30 M27 48 L53 48 M26 66 L54 66 M28 84 L52 84 M32 100 L48 100 M40 12 L40 110" fill="none" stroke="#e0a100" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 134 Q14 120 8 70 Q20 96 40 110 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M40 134 Q66 120 72 70 Q60 96 40 110 Z" fill="#4a9e35" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="32" cy="24" r="4" fill="#ffffff"/>
+</svg>

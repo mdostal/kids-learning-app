@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="110" viewBox="0 0 180 110">
+  <!-- Kwanzaa world: the mkeka, a woven straw mat with red, black and green stripes. Sticker for the bead patterns. -->
+  <rect x="10" y="10" width="160" height="90" rx="14" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="30" y="16" width="20" height="78" fill="#d8403a"/>
+  <rect x="50" y="16" width="20" height="78" fill="#2a2420"/>
+  <rect x="70" y="16" width="20" height="78" fill="#2e8b4a"/>
+  <rect x="90" y="16" width="20" height="78" fill="#d8403a"/>
+  <rect x="110" y="16" width="20" height="78" fill="#2a2420"/>
+  <rect x="130" y="16" width="20" height="78" fill="#2e8b4a"/>
+  <rect x="30" y="16" width="120" height="78" fill="none" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M30 42 L150 42 M30 68 L150 68" fill="none" stroke="#fff3d6" stroke-width="4" stroke-dasharray="10 10"/>
+  <path d="M10 30 L2 30 M10 55 L2 55 M10 80 L2 80 M170 30 L178 30 M170 55 L178 55 M170 80 L178 80" fill="none" stroke="#c48a52" stroke-width="5" stroke-linecap="round"/>
+</svg>

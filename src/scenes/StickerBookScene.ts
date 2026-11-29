@@ -19,6 +19,11 @@ const STICKER_TEX: Record<StickerArt, string> = {
   present: Tex.Present,
   snowman: Tex.Snowman,
   sled: Tex.Sled,
+  kinara: Tex.Kinara,
+  corn: Tex.Corn,
+  basket: Tex.Basket,
+  'unity-cup': Tex.UnityCup,
+  mkeka: Tex.Mkeka,
 };
 
 const PAGE = { width: 1000, height: 660 };
