@@ -1,0 +1,23 @@
+import { buildCatalog, linesWithPrefix, type LineCatalog } from './core/lines';
+
+/** Every content/lines/*.json file, bundled at build time (so it works offline). */
+const files = import.meta.glob('../content/lines/*.json', { eager: true, import: 'default' });
+
+export const LINES: LineCatalog = buildCatalog(files);
+
+/**
+ * Name a line where the app speaks it: `lines.say(line('guide.welcome'))`.
+ * The unit tests scan src/ for line('...') and lineGroup('...') to check that
+ * every id exists and every line in content/lines is actually spoken.
+ */
+export function line(id: string): string {
+  if (!LINES.has(id)) throw new Error(`Unknown line id "${id}" (add it to content/lines/)`);
+  return id;
+}
+
+/** All variants that start with a prefix, e.g. lineGroup('guide.hello.') for a random pick. */
+export function lineGroup(prefix: string): string[] {
+  const ids = linesWithPrefix(LINES, prefix);
+  if (ids.length === 0) throw new Error(`No lines start with "${prefix}"`);
+  return ids;
+}

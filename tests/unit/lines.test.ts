@@ -1,0 +1,268 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  buildCatalog,
+  ClipVoice,
+  LinePlayer,
+  linesWithPrefix,
+  TtsVoice,
+  type Line,
+  type SpeakGate,
+  type SpeechLike,
+  type Voice,
+} from '../../src/core/lines';
+import { LINES } from '../../src/content';
+
+const LINES_DIR = 'content/lines';
+
+function fakeGate(unlocked = true, muted = false) {
+  const listeners = new Set<(m: boolean) => void>();
+  const gate = {
+    unlocked,
+    muted,
+    onMuteChange: (fn: (m: boolean) => void) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    setMuted(m: boolean) {
+      gate.muted = m;
+      listeners.forEach((fn) => fn(m));
+    },
+  };
+  return gate satisfies SpeakGate;
+}
+
+function fakeVoice() {
+  const voice = {
+    spoken: [] as string[],
+    cancels: 0,
+    pending: [] as (() => void)[],
+    speak: vi.fn((line: Line, onEnd: () => void) => {
+      voice.spoken.push(line.id);
+      voice.pending.push(onEnd);
+    }),
+    cancel: vi.fn(() => void voice.cancels++),
+    finishAll() {
+      voice.pending.splice(0).forEach((fn) => fn());
+    },
+  };
+  return voice satisfies Voice;
+}
+
+const catalog = buildCatalog({
+  '/content/lines/guide.json': { lines: { hi: { text: 'Hi!' }, 'hello.1': { text: 'One' }, 'hello.2': { text: 'Two' } } },
+  '/content/lines/worlds.json': { lines: { 'stub.arrive': { text: 'Sunny!', audio: 'voice/stub-arrive.mp3' } } },
+});
+
+describe('buildCatalog', () => {
+  it('names lines "<file>.<key>" and keeps text and audio', () => {
+    expect([...catalog.keys()].sort()).toEqual(['guide.hello.1', 'guide.hello.2', 'guide.hi', 'worlds.stub.arrive']);
+    expect(catalog.get('guide.hi')).toEqual({ id: 'guide.hi', text: 'Hi!' });
+    expect(catalog.get('worlds.stub.arrive')?.audio).toBe('voice/stub-arrive.mp3');
+  });
+
+  it('rejects empty text, bad keys, bad audio and missing "lines", listing every problem', () => {
+    let message = '';
+    try {
+      buildCatalog({
+        'a.json': { lines: { ok: { text: 'fine' }, empty: { text: '  ' }, 'Bad Key': { text: 'x' }, clip: { text: 'x', audio: 3 } } },
+        'b.json': { nope: {} },
+        'Weird File.json': { lines: {} },
+      });
+    } catch (e) {
+      message = (e as Error).message;
+    }
+    expect(message).toContain('a.empty: needs non-empty "text"');
+    expect(message).toContain('a.Bad Key: keys are lowercase');
+    expect(message).toContain('a.clip: "audio" must be a path');
+    expect(message).toContain('b.json: needs a "lines" object');
+    expect(message).toContain('Weird File.json');
+  });
+
+  it('linesWithPrefix finds a group of variants', () => {
+    expect(linesWithPrefix(catalog, 'guide.hello.')).toEqual(['guide.hello.1', 'guide.hello.2']);
+  });
+});
+
+describe('LinePlayer', () => {
+  it('stays silent before the first tap', () => {
+    const voice = fakeVoice();
+    const player = new LinePlayer(catalog, voice, fakeGate(false));
+    expect(player.say('guide.hi')).toBe(false);
+    expect(voice.speak).not.toHaveBeenCalled();
+  });
+
+  it('stays silent while muted, and muting stops the line being spoken', () => {
+    const voice = fakeVoice();
+    const gate = fakeGate();
+    const player = new LinePlayer(catalog, voice, gate);
+    expect(player.say('guide.hi')).toBe(true);
+    expect(player.speaking?.id).toBe('guide.hi');
+    gate.setMuted(true);
+    expect(voice.cancels).toBe(1);
+    expect(player.speaking).toBeNull();
+    expect(player.say('guide.hi')).toBe(false);
+    expect(voice.spoken).toEqual(['guide.hi']);
+  });
+
+  it('speaks through the voice and tells listeners when it starts and ends', () => {
+    const voice = fakeVoice();
+    const player = new LinePlayer(catalog, voice, fakeGate());
+    const events: string[] = [];
+    player.onSpeak((line, on) => events.push(`${line.id}:${on ? 'start' : 'end'}`));
+    player.say('guide.hi');
+    voice.finishAll();
+    expect(events).toEqual(['guide.hi:start', 'guide.hi:end']);
+    expect(player.speaking).toBeNull();
+  });
+
+  it('a new line interrupts the old one; the old one ending late changes nothing', () => {
+    const voice = fakeVoice();
+    const player = new LinePlayer(catalog, voice, fakeGate());
+    player.say('guide.hi');
+    player.say('guide.hello.1');
+    expect(voice.cancels).toBe(1);
+    voice.pending[0](); // the interrupted line's late "end"
+    expect(player.speaking?.id).toBe('guide.hello.1');
+  });
+
+  it('throws on an unknown line id, even before the first tap', () => {
+    const player = new LinePlayer(catalog, fakeVoice(), fakeGate(false));
+    expect(() => player.say('guide.nope')).toThrow(/Unknown line id "guide.nope"/);
+  });
+
+  it('sayOneOf picks a variant', () => {
+    const voice = fakeVoice();
+    const player = new LinePlayer(catalog, voice, fakeGate());
+    player.sayOneOf(['guide.hello.1', 'guide.hello.2'], () => 1);
+    expect(voice.spoken).toEqual(['guide.hello.2']);
+    expect(player.sayOneOf([])).toBe(false);
+  });
+
+  it('the voice can be swapped without changing callers', () => {
+    const a = fakeVoice();
+    const b = fakeVoice();
+    const player = new LinePlayer(catalog, a, fakeGate());
+    player.say('guide.hi');
+    player.setVoice(b);
+    expect(a.cancels).toBe(1);
+    player.say('guide.hi');
+    expect(b.spoken).toEqual(['guide.hi']);
+  });
+});
+
+describe('TtsVoice (placeholder)', () => {
+  function fakeSynth() {
+    const synth = { spoken: [] as SpeechSynthesisUtterance[], speak: vi.fn((u) => void synth.spoken.push(u)), cancel: vi.fn() };
+    return synth satisfies SpeechLike;
+  }
+  const utter = (text: string) => ({ text }) as unknown as SpeechSynthesisUtterance;
+
+  it('speaks the line text with a gentle rate and calls onEnd once', () => {
+    const synth = fakeSynth();
+    const onEnd = vi.fn();
+    new TtsVoice(synth, utter).speak({ id: 'x', text: 'Hello' }, onEnd);
+    const u = synth.spoken[0];
+    expect(u.text).toBe('Hello');
+    expect(u.rate).toBeLessThan(1);
+    u.onend?.({} as SpeechSynthesisEvent);
+    u.onerror?.({} as SpeechSynthesisErrorEvent);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('without speech support it just ends', () => {
+    const onEnd = vi.fn();
+    new TtsVoice(null, utter).speak({ id: 'x', text: 'Hello' }, onEnd);
+    expect(onEnd).toHaveBeenCalled();
+  });
+});
+
+describe('ClipVoice (recorded voice, later)', () => {
+  function fakeAudio(fail = false) {
+    const made: { src: string; paused: boolean; onended: (() => void) | null; onerror: (() => void) | null }[] = [];
+    const make = (src: string) => {
+      const a = {
+        src,
+        paused: false,
+        onended: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+        play: () => (fail ? Promise.reject(new Error('missing')) : Promise.resolve()),
+        pause: () => void (a.paused = true),
+      };
+      made.push(a);
+      return a;
+    };
+    return { made, make };
+  }
+
+  it('plays the recorded clip when the line has one', () => {
+    const tts = fakeVoice();
+    const audio = fakeAudio();
+    const onEnd = vi.fn();
+    new ClipVoice(tts, audio.make).speak({ id: 'x', text: 'Hi', audio: 'voice/x.mp3' }, onEnd);
+    expect(audio.made[0].src).toBe('voice/x.mp3');
+    expect(tts.speak).not.toHaveBeenCalled();
+    audio.made[0].onended?.();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to TTS for unrecorded lines and for broken clips', async () => {
+    const tts = fakeVoice();
+    const audio = fakeAudio(true);
+    const voice = new ClipVoice(tts, audio.make);
+    voice.speak({ id: 'a', text: 'A' }, () => {});
+    voice.speak({ id: 'b', text: 'B', audio: 'voice/b.mp3' }, () => {});
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(tts.spoken).toEqual(['a', 'b']);
+  });
+
+  it('cancel stops the clip and does not fall back to TTS', async () => {
+    const tts = fakeVoice();
+    const audio = fakeAudio(true);
+    const voice = new ClipVoice(tts, audio.make);
+    voice.speak({ id: 'b', text: 'B', audio: 'voice/b.mp3' }, () => {});
+    voice.cancel();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(audio.made[0].paused).toBe(true);
+    expect(tts.spoken).toEqual([]);
+  });
+});
+
+describe('the real lines files', () => {
+  it('every content/lines file loads into the catalog', () => {
+    const files = readdirSync(LINES_DIR).filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeGreaterThan(0);
+    const parsed = Object.fromEntries(files.map((f) => [f, JSON.parse(readFileSync(join(LINES_DIR, f), 'utf8'))]));
+    expect(buildCatalog(parsed).size).toBe(LINES.size);
+  });
+
+  it('every line id the app says exists, and every line is used', () => {
+    const used = new Set<string>();
+    const prefixes: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (p.endsWith('.ts')) {
+          const src = readFileSync(p, 'utf8');
+          for (const m of src.matchAll(/\bline\(\s*'([a-z0-9][a-z0-9.-]*)'\s*\)/g)) used.add(m[1]);
+          for (const m of src.matchAll(/\blineGroup\(\s*'([a-z0-9][a-z0-9.-]*)'\s*\)/g)) prefixes.push(m[1]);
+        }
+      }
+    };
+    walk('src');
+    for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
+    for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
+    for (const id of LINES.keys()) {
+      const covered = used.has(id) || prefixes.some((p) => id.startsWith(p));
+      expect(covered, `line "${id}" is in content/lines but never spoken`).toBe(true);
+    }
+  });
+
+  it('lines are short enough for little kids (20 words max)', () => {
+    for (const line of LINES.values()) expect(line.text.split(/\s+/).length, line.id).toBeLessThanOrEqual(20);
+  });
+});
