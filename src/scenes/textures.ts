@@ -118,7 +118,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Dreidel]: { url: dreidel, width: 200, height: 270 },
   [Tex.Flame]: { url: flame, width: 32, height: 48 },
   [Tex.Gelt]: { url: gelt, width: 64, height: 64 },
-  [Tex.Hand]: { url: hand, width: 130, height: 90 },
+  [Tex.Hand]: { url: hand, width: 140, height: 96 },
   [Tex.LatkePale]: { url: latkePale, width: 110, height: 74 },
   [Tex.LatkePlate]: { url: latkePlate, width: 150, height: 90 },
   [Tex.Latke]: { url: latke, width: 110, height: 74 },

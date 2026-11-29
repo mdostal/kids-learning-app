@@ -155,7 +155,7 @@ export class DreidelView implements ActivityView {
   /** Pictures, no words: an empty hand, a full hand, a hand with some coins, a coin going into the pot. */
   private cardPicture(move: Move): Phaser.GameObjects.Image[] {
     const add = this.host.add;
-    const hand = () => add.image(0, 30, Tex.Hand);
+    const hand = () => add.image(0, 28, Tex.Hand);
     const coin = (x: number, y: number) => add.image(x, y, Tex.Gelt).setScale(0.6);
     switch (move) {
       case 'nothing':
