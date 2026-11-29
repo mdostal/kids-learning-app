@@ -13,6 +13,9 @@ import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
 import { MazeView } from './MazeView';
 import { PresentsView } from './PresentsView';
+import { KinaraView } from './KinaraView';
+import { HarvestView } from './HarvestView';
+import { PatternView } from './PatternView';
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -42,6 +45,9 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   presents: (s) => new PresentsView(s),
   maze: (s) => new MazeView(s),
   coloring: (s) => new ColoringView(s),
+  kinara: (s) => new KinaraView(s),
+  harvest: (s) => new HarvestView(s),
+  pattern: (s) => new PatternView(s),
 };
 
 /**

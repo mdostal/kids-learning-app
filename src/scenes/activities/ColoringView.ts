@@ -1,13 +1,28 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
-import { CRAYONS, ColoringGame, regionPoint, type Crayon, type Shape } from '../../core/activities/coloring';
+import { COLORING_PAGES, ColoringGame, regionPoint, type Crayon, type Shape } from '../../core/activities/coloring';
 import { Palette } from '../../core/palette';
 import { Tones } from '../../core/sound';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { COLOR, drawCrayon } from './shapes';
 import { tapZone } from './common';
 
-const CRAYON_AT = CRAYONS.map((_, i) => ({ x: i < 4 ? 120 : 220, y: 310 + (i % 4) * 125 }));
+const crayonAt = (i: number) => ({ x: i < 4 ? 120 : 220, y: 310 + (i % 4) * 125 });
+type PageWorld = keyof typeof COLORING_PAGES;
+
+/** What the guide says on each world's page. */
+const LINES: Record<PageWorld, { intro: string; hint: string; done: string }> = {
+  christmas: {
+    intro: line('christmas.coloring.intro'),
+    hint: line('christmas.coloring.hint'),
+    done: line('christmas.coloring.done'),
+  },
+  kwanzaa: {
+    intro: line('kwanzaa.coloring.intro'),
+    hint: line('kwanzaa.coloring.hint'),
+    done: line('kwanzaa.coloring.done'),
+  },
+};
 // Ends left of the close button (x 1031+) so its whole tap area stays free.
 const PICTURE = { x: 440, y: 190, w: 580, h: 560 };
 
@@ -16,15 +31,20 @@ export class ColoringView implements ActivityView {
   private readonly game: ColoringGame;
   private readonly picture: Phaser.GameObjects.Graphics;
   private readonly crayons: Phaser.GameObjects.Graphics[] = [];
+  private readonly lines: (typeof LINES)[PageWorld];
+  private readonly crayonAt: { x: number; y: number }[];
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new ColoringGame(s.mode);
+    const world: PageWorld = s.launch.worldId in COLORING_PAGES ? (s.launch.worldId as PageWorld) : 'christmas';
+    this.lines = LINES[world];
+    this.game = new ColoringGame(s.mode, COLORING_PAGES[world]);
+    this.crayonAt = this.game.crayons.map((_, i) => crayonAt(i));
     const paper = s.add.graphics();
     paper.fillStyle(Palette.white, 1).fillRoundedRect(PICTURE.x, PICTURE.y, PICTURE.w, PICTURE.h, 20);
     paper.lineStyle(4, Palette.snowShade, 1).strokeRoundedRect(PICTURE.x, PICTURE.y, PICTURE.w, PICTURE.h, 20);
     this.picture = s.add.graphics();
-    CRAYONS.forEach((c, i) => {
-      const at = CRAYON_AT[i];
+    this.game.crayons.forEach((c, i) => {
+      const at = this.crayonAt[i];
       const g = s.add.graphics({ x: at.x, y: at.y });
       drawCrayon(g, 0, 0, COLOR[c]);
       this.crayons.push(g);
@@ -36,7 +56,7 @@ export class ColoringView implements ActivityView {
   }
 
   intro(): string[] {
-    return [line('christmas.coloring.intro')];
+    return [this.lines.intro];
   }
 
   private drawShape(g: Phaser.GameObjects.Graphics, s: Shape, fill: number): void {
@@ -68,7 +88,7 @@ export class ColoringView implements ActivityView {
 
   private markTarget(): void {
     if (!this.game.brush) {
-      this.s.setTarget(CRAYON_AT[0].x, CRAYON_AT[0].y);
+      this.s.setTarget(this.crayonAt[0].x, this.crayonAt[0].y);
       return;
     }
     const blank = this.game.nextBlank;
@@ -83,8 +103,8 @@ export class ColoringView implements ActivityView {
     this.game.pickColor(c);
     this.s.svc.sound.play(Tones.tap);
     this.crayons.forEach((g, i) => {
-      const on = CRAYONS[i] === c;
-      this.s.tweens.add({ targets: g, y: CRAYON_AT[i].y - (on ? 18 : 0), scale: on ? 1.15 : 1, duration: 140 });
+      const on = this.game.crayons[i] === c;
+      this.s.tweens.add({ targets: g, y: this.crayonAt[i].y - (on ? 18 : 0), scale: on ? 1.15 : 1, duration: 140 });
     });
     this.markTarget();
   }
@@ -93,12 +113,12 @@ export class ColoringView implements ActivityView {
     if (this.s.locked) return;
     const out = this.game.tapAt(x, y);
     this.s.feedback(out, {
-      say: line('christmas.coloring.hint'),
-      show: () => CRAYON_AT.forEach((at, i) => i < 4 && this.s.glow(at.x, at.y, 56)),
+      say: this.lines.hint,
+      show: () => this.crayonAt.forEach((at, i) => i < 4 && this.s.glow(at.x, at.y, 56)),
     });
     if (out.verdict !== 'right') return;
     this.drawPicture();
     this.markTarget();
-    if (out.done) this.s.finish(line('christmas.coloring.done'));
+    if (out.done) this.s.finish(this.lines.done);
   }
 }
