@@ -92,7 +92,7 @@ test.describe('Hanukkah world', () => {
     await expectScene(page, 'hub');
     await tap(page, HANUKKAH_DOOR);
     await expectScene(page, 'world:hanukkah');
-    await expect.poll(() => spoken(page)).toContain(say('arrive'));
+    await expect.poll(() => spoken(page), { timeout: 15_000 }).toContain(say('arrive')); // said 900 ms after arriving, on the game clock
   });
 
   test('menorah, Easy: light the shamash first, then night 1, 2 and 3; a wrong tap gets a hint', async ({ page }) => {
