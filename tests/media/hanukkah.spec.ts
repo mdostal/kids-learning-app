@@ -3,29 +3,33 @@ import { rename } from 'node:fs/promises';
 import { HOLDERS } from '../../src/core/hanukkah/menorah';
 import { LETTER_MOVE, type Letter, type Move } from '../../src/core/hanukkah/dreidel';
 import { DREIDEL_PAGE, inside, regionAt } from '../../src/core/hanukkah/coloring';
-import { APPLESAUCE, BOWL, cardFor, crayonAt, DREIDEL, holderTap, latkeAt, pagePoint, POTATO, SHAMASH_TAP, SPOON, STAR_AT, type Pt } from '../../src/scenes/activities/layout';
+import { APPLESAUCE, BOWL, cardFor, crayonAt, DREIDEL, holderTap, latkeAt, pagePoint, POTATO, SHAMASH_TAP, SPOON, type Pt } from '../../src/scenes/activities/layout';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { expectScene, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
-const DOOR: Pt = { x: 600, y: 520 };
+const DOOR: Pt = { x: 750, y: 520 };
 const STARS = { menorah: { x: 590, y: 470 }, dreidel: { x: 420, y: 750 }, latkes: { x: 810, y: 520 }, coloring: { x: 1010, y: 660 } };
+const KIND = { menorah: 'menorah', dreidel: 'dreidel', latkes: 'latkes', coloring: 'hanukkah-coloring' };
+/** The panel's big end star (ActivityScene.finish). */
+const END_STAR: Pt = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 40 };
 
 const tap = (page: Page, p: Pt) => tapDesign(page, p.x, p.y);
 const shot = (page: Page, name: string) => page.screenshot({ path: `${OUT}/${name}.png` });
 
 async function open(page: Page, game: keyof typeof STARS): Promise<void> {
   await tap(page, STARS[game]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', game, { timeout: 10_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
   await page.waitForTimeout(700);
 }
 
 async function collect(page: Page, game: keyof typeof STARS, name?: string): Promise<void> {
-  await expect(page.locator('#game')).toHaveAttribute('data-activity-done', '1', { timeout: 20_000 });
-  await page.waitForTimeout(700);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:done`, { timeout: 20_000 });
+  await page.waitForTimeout(900); // the star grows in
   if (name) await shot(page, name);
-  await tap(page, STAR_AT[game]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', 'none');
+  await tap(page, END_STAR);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await page.waitForTimeout(2600); // star flies to the counter, the surprise pops in, Nubbin dances
 }
 
@@ -64,7 +68,7 @@ test('capture the Hanukkah world and its four activities (Easy), at 1180x820', a
   await page.goto('./');
   await expectScene(page, 'hub');
   await page.waitForTimeout(800);
-  await shot(page, '10-hub-two-doors');
+  await shot(page, '10-hub-three-doors');
 
   await tap(page, DOOR);
   await expectScene(page, 'world:hanukkah');

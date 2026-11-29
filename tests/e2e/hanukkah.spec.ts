@@ -7,7 +7,6 @@ import {
   APPLESAUCE,
   BOWL,
   cardFor,
-  CLOSE,
   crayonAt,
   DREIDEL,
   holderTap,
@@ -16,22 +15,26 @@ import {
   POTATO,
   SHAMASH_TAP,
   SPOON,
-  STAR_AT,
   type Pt,
 } from '../../src/scenes/activities/layout';
+import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
 
 const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
 const say = (key: string) => lines[key].text;
 
 /** The Hanukkah door in the hub, and the four activity stars in the world (src/core/worlds.ts). */
-const HANUKKAH_DOOR: Pt = { x: 600, y: 520 };
+const HANUKKAH_DOOR: Pt = { x: 750, y: 520 };
 const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
   menorah: { x: 590, y: 470 },
   dreidel: { x: 420, y: 750 },
   latkes: { x: 810, y: 520 },
   coloring: { x: 1010, y: 660 },
 };
+/** The activity kind each spot opens (data-activity is "<kind>:play", then "<kind>:done"). */
+const KIND: Record<keyof typeof STARS, string> = { menorah: 'menorah', dreidel: 'dreidel', latkes: 'latkes', coloring: 'hanukkah-coloring' };
+/** The big star the panel shows when an activity is done (ActivityScene.finish). */
+const END_STAR: Pt = { x: GAME_WIDTH / 2, y: GAME_HEIGHT / 2 + 40 };
 
 const tap = (page: Page, p: Pt) => tapDesign(page, p.x, p.y);
 const attr = (page: Page, name: string) => page.locator('#game').getAttribute(`data-${name}`);
@@ -51,15 +54,15 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
   await tap(page, HANUKKAH_DOOR);
   await expectScene(page, 'world:hanukkah');
   await tap(page, STARS[game]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', game, { timeout: 10_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
 }
 
-/** Tap the big star, back in the world: the star, saved on the device. */
+/** Tap the big star (the panel would also close by itself after the done line), back in the world: the star, saved on the device. */
 async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> {
   const g = page.locator('#game');
-  await expect(g).toHaveAttribute('data-activity-done', '1', { timeout: 15_000 });
-  await tap(page, STAR_AT[game]);
-  await expect(g).toHaveAttribute('data-activity', 'none');
+  await expect(g).toHaveAttribute('data-activity', `${KIND[game]}:done`, { timeout: 15_000 });
+  await tap(page, END_STAR);
+  await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
   expect(saved.done).toEqual([`hanukkah/${game}`]);
@@ -233,11 +236,18 @@ test.describe('Hanukkah world', () => {
     await collectStar(page, 'coloring');
   });
 
-  test('closing an activity before the end gives no star; the world is still there', async ({ page }) => {
+  test('switching to Hard in the panel restarts the activity; closing before the end gives no star', async ({ page }) => {
+    await recordSpeech(page);
     await openActivity(page, 'latkes');
     const g = page.locator('#game');
     await tap(page, POTATO);
-    await tap(page, CLOSE);
+    await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
+    await expect(g).toHaveAttribute('data-mode', 'hard');
+    await expect(g).toHaveAttribute('data-latkes', /^grate\|/);
+    // The Hard line first, then the activity's own start (said by its start step, not cut off).
+    await expect.poll(() => spoken(page), { timeout: 10_000 }).toEqual(expect.arrayContaining([say('latkes.safe')]));
+    await tap(page, POTATO);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
     await expect(g).toHaveAttribute('data-activity', 'none');
     await expectScene(page, 'world:hanukkah');
     await page.waitForTimeout(800);
