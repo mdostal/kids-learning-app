@@ -64,6 +64,7 @@ export class MapScene extends Phaser.Scene {
 
     lines.say(line('guide.map.open'));
     markState('map', '1');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('map', '0'));
   }
 
   private addPlace(place: PlaceDef, here: boolean): void {

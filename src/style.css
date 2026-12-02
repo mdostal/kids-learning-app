@@ -99,3 +99,20 @@ html, body {
 #parent .p-sum { font-size: 34px; font-weight: 700; margin: 16px 0; }
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
+#parent h3 { margin: 14px 0 6px; font-size: 18px; }
+#parent .p-children, #parent .p-badges { flex-wrap: wrap; gap: 10px; }
+#parent .p-child { display: flex; flex-direction: column; align-items: center; padding: 6px 12px; min-width: 96px; }
+#parent .p-child span { font-size: 15px; }
+#parent .p-child img, #parent .p-badge img { width: 56px; height: 56px; pointer-events: none; }
+#parent .p-badge { padding: 4px; }
+#parent .p-child[aria-pressed="true"], #parent .p-badge[aria-pressed="true"] { background: #3cc7a8; }
+#parent .p-badge:disabled { opacity: 0.3; cursor: default; }
+#parent .p-add { background: #ffd34d; }
+#parent .p-name { font: inherit; min-height: 56px; width: min(320px, 70%); border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; }
+#parent .p-child-settings { border-top: 3px dashed #2b3a55; border-bottom: 3px dashed #2b3a55; margin: 16px 0; padding-bottom: 12px; }
+#parent .p-see, #parent .p-back { background: #ffffff; margin: 8px 0; }
+#parent .p-progress { width: min(860px, 94vw); }
+#parent .p-table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 6px 0 10px; }
+#parent .p-table th, #parent .p-table td { border-bottom: 2px solid #e8d9b5; padding: 6px 8px; text-align: left; }
+#parent .p-skills { list-style: none; margin: 0; padding: 0; text-align: left; }
+#parent .p-skills li { display: flex; flex-direction: column; margin: 8px 0; padding: 8px 12px; background: #ffffff; border-radius: 14px; }

@@ -100,7 +100,7 @@ describe('ParentArea: the grown-up gate', () => {
     unlock(s);
     button('Back to play').click();
     expect(s.area.isOpen).toBe(false);
-    expect(s.onClose).toHaveBeenCalledWith({ reset: false });
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: false });
     s.area.open();
     expect(q('.p-settings')).toBeNull();
     expect(q('.p-hold')).not.toBeNull();
@@ -127,11 +127,11 @@ describe('ParentArea: settings', () => {
   });
 
   it('sound on and off', () => {
-    expect(button('On').getAttribute('aria-pressed')).toBe('true');
-    button('Off').click();
+    expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    q('[data-sound="off"]')!.click();
     expect(s.sound.setMuted).toHaveBeenLastCalledWith(true);
-    expect(button('Off').getAttribute('aria-pressed')).toBe('true');
-    button('On').click();
+    expect(q('[data-sound="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    q('[data-sound="on"]')!.click();
     expect(s.sound.muted).toBe(false);
   });
 
@@ -142,9 +142,9 @@ describe('ParentArea: settings', () => {
     expect(s.progress.totalStars).toBe(2); // not yet
     button(/Tap again/).click();
     expect(s.progress.totalStars).toBe(0);
-    expect(q('.p-stars')!.textContent).toBe('0 stars earned so far.');
+    expect(q('.p-stars')!.textContent).toBe('Fox: 0 stars earned so far.');
     button('Back to play').click();
-    expect(s.onClose).toHaveBeenCalledWith({ reset: true });
+    expect(s.onClose).toHaveBeenCalledWith({ reset: true, changed: true });
   });
 
   it('the reset confirmation runs out if the grown-up waits', () => {
@@ -184,5 +184,113 @@ describe('ParentArea: My pictures', () => {
     const s = setup();
     unlock(s);
     expect(q('.p-picture-count')!.closest('section')!.hidden).toBe(true);
+  });
+});
+
+describe('ParentArea: children (plan section 3)', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+    unlock(s);
+  });
+
+  const pressed = (sel: string) => q(sel)!.getAttribute('aria-pressed');
+
+  it('starts with one child, the fox, and adds up to four with the next free animal', () => {
+    expect(document.querySelectorAll('#parent .p-child')).toHaveLength(1);
+    for (let i = 0; i < 3; i++) button('+ Add a child').click();
+    expect(s.progress.children.map((c) => c.badge)).toEqual(['fox', 'owl', 'bear', 'bunny']);
+    expect(button('+ Add a child')).toBeUndefined();
+    // The child just added is the one being set up (and now playing).
+    expect(s.progress.child.badge).toBe('bunny');
+    expect(pressed(`[data-child="${s.progress.child.id}"]`)).toBe('true');
+  });
+
+  it('a taken animal cannot be picked twice', () => {
+    button('+ Add a child').click(); // owl, now selected
+    expect((q('[data-badge="fox"]') as HTMLButtonElement).disabled).toBe(true);
+    q('[data-badge="cat"]')!.click();
+    expect(s.progress.child.badge).toBe('cat');
+    expect(pressed('[data-badge="cat"]')).toBe('true');
+  });
+
+  it('saves a name, band, letters, hand and fewer animations for the selected child only', () => {
+    button('+ Add a child').click();
+    const second = s.progress.child.id;
+    const name = q('.p-name') as HTMLInputElement;
+    name.value = 'Ada';
+    fire(name, 'change');
+    q('[data-band="c"]')!.click();
+    q('[data-style="cursive"]')!.click();
+    q('[data-hand="left"]')!.click();
+    q('[data-calm="on"]')!.click();
+    const saved = JSON.parse(s.store.data.get(PROGRESS_KEY)!).children;
+    expect(saved[1]).toMatchObject({ id: second, name: 'Ada', band: 'c', style: 'cursive', hand: 'left', calm: true });
+    expect(saved[0]).toMatchObject({ band: 'a', style: 'print', hand: 'right', calm: false });
+    expect(q('.p-child-settings h2')!.textContent).toBe("Ada's settings");
+  });
+
+  it('tapping a child makes them the player and tells the game something changed', () => {
+    button('+ Add a child').click();
+    const first = s.progress.children[0]!.id;
+    q(`[data-child="${first}"]`)!.click();
+    expect(s.progress.child.id).toBe(first);
+    button('Back to play').click();
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+  });
+
+  it('removing a child needs a second tap, and the last child cannot be removed', () => {
+    expect(button(/^Remove /)!.hidden).toBe(true);
+    button('+ Add a child').click();
+    button('Remove Owl').click();
+    expect(s.progress.children).toHaveLength(2);
+    button(/Tap again to remove Owl/).click();
+    expect(s.progress.children.map((c) => c.badge)).toEqual(['fox']);
+  });
+
+  it('shows the badge picture when the game gives one', () => {
+    s.area.close();
+    document.body.innerHTML = '<div id="game"></div>';
+    const area = new ParentArea(document.getElementById('game')!, {
+      progress: s.progress,
+      sound: s.sound,
+      now: () => s.clock.t,
+      rng: () => 0.3,
+      badgeUrl: (b) => `/art/badge-${b}.svg`,
+    });
+    area.open();
+    hold(s, HOLD_MS);
+    answerSum(true);
+    expect(q('[data-badge="owl"] img')!.getAttribute('src')).toBe('/art/badge-owl.svg');
+    expect(q('[data-badge="owl"]')!.getAttribute('aria-label')).toBe('Owl');
+  });
+});
+
+describe('ParentArea: Progress page', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+    unlock(s);
+  });
+
+  it('shows stars per place, levels and recent practice per skill, then goes back', () => {
+    s.progress.complete('christmas', 'tree');
+    s.progress.recordRound('christmas', 'count', 'count', 'first');
+    q('[data-view="progress"]')!.click();
+    expect(s.host.dataset.parent).toBe('progress');
+    const xmas = q('[data-area="christmas"]')!;
+    expect(xmas.textContent).toContain('1 of ');
+    expect(q('[data-area="letters"]')!.textContent).toContain('Not yet');
+    const skill = q('[data-skill="count"]')!.textContent!;
+    expect(skill).toContain('Counts things');
+    expect(skill).toContain('first level (1 of 2) in Count the cookies');
+    q('[data-view="settings"]')!.click();
+    expect(s.host.dataset.parent).toBe('settings');
+  });
+
+  it('says so when nothing has been played', () => {
+    q('[data-view="progress"]')!.click();
+    expect(q('.p-progress')!.textContent).toContain('Nothing played yet');
+    expect(document.querySelectorAll('#parent .p-skills li')).toHaveLength(0);
   });
 });

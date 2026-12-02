@@ -15,6 +15,7 @@ import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
+import { artUrl, badgeTex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
@@ -61,9 +62,12 @@ const parent = new ParentArea(document.getElementById('game')!, {
   sound,
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
-  onClose: ({ reset }) => {
-    if (!reset) return;
-    // Progress was erased: redraw the place so stars, stickers and surprises are gone.
+  badgeUrl: (badge) => artUrl(badgeTex(badge)),
+  onClose: ({ reset, changed }) => {
+    if (!reset && !changed) return;
+    // Progress was erased, or another child is playing, or a child's settings changed: redraw the
+    // place so its stars, stickers, levels and calm setting are that child's. An open game closes.
+    game.scene.stop(SceneKey.Map);
     game.scene.stop(SceneKey.Book);
     game.scene.stop(SceneKey.Activity);
     for (const key of [SceneKey.Hub, SceneKey.World]) {
