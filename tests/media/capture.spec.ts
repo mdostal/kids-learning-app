@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 import { rename, rm } from 'node:fs/promises';
-import { earnStar, expectScene, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
+import { earnStar, expectScene, openActivity, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
@@ -282,4 +282,102 @@ test('capture the Kwanzaa world and its four activities at 1180x820', async ({ b
   await context.close();
   if (video) await rename(await video.path(), `${OUT}/kwanzaa.webm`);
   await rm(`${OUT}/tmp-kwanzaa`, { recursive: true, force: true });
+});
+
+test('capture the Letter Garden and its six spelling activities at 1180x820', async ({ browser }) => {
+  test.setTimeout(420_000);
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true, recordVideo: { dir: `${OUT}/tmp-letters`, size: SIZE } });
+  await context.addInitScript(() => {
+    const synth = {
+      speak(u: SpeechSynthesisUtterance) {
+        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 900);
+      },
+      cancel() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  const page = await context.newPage();
+  const game = page.locator('#game');
+  const shot = (name: string) => page.screenshot({ path: `${OUT}/letters-${name}.png` });
+  const open = async (x: number, y: number, kind: string) => {
+    await openActivity(page, { x, y }, kind);
+    await page.waitForTimeout(1200);
+  };
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await page.waitForTimeout(800);
+  await tapDesign(page, 600, 700); // first tap: Nubbin says hello
+  await page.waitForTimeout(2500);
+  await tapSpot(page, SPOTS.hubDoor); // the coral Letter Garden door
+  await expectScene(page, 'world:letters');
+  await page.waitForTimeout(2200);
+  await shot('01-world');
+
+  // Find the letter (Easy): the sign shows the letter; a wrong flower gets a hint.
+  await open(190, 690, 'find-letter');
+  await shot('02-find-letter-easy');
+  await tapTargets(page, 30, 900);
+  await waitClosed(page);
+  await shot('03-world-star-earned');
+
+  // Spin the blocks (Easy): turn each block to its letter; a finished word gets the check and points.
+  await open(560, 520, 'spin-blocks');
+  await shot('04-spin-blocks-easy');
+  for (let i = 0; i < 20 && (await game.getAttribute('data-check')) !== 'shown'; i++) {
+    if (i === 1) await shot('05-spin-blocks-turning');
+    await tapTargets(page, 1, 350);
+  }
+  await page.waitForTimeout(700);
+  await shot('06-spin-blocks-check');
+  // Hard: every block carries the whole alphabet, and the word only shows for a moment at the top level.
+  await tapDesign(page, 330, 178);
+  await page.locator('#game[data-mode="hard"]').waitFor();
+  await page.waitForTimeout(1500);
+  await shot('07-spin-blocks-hard');
+  await tapDesign(page, 1075, 178); // close early, no star
+  await page.waitForTimeout(1200);
+
+  // Letter wheel (Hard spelling): no letters shown; pick each one from the whole alphabet.
+  await open(640, 720, 'letter-wheel');
+  await shot('08-letter-wheel');
+  const want = (await game.getAttribute('data-target'))!;
+  await tapDesign(page, want === '800,274' ? 1038 : 800, want === '800,274' ? 512 : 274); // a wrong letter (A or E): a gentle hint
+  await page.waitForTimeout(600);
+  await shot('09-letter-wheel-hint');
+  await tapTargets(page, 2, 600);
+  await shot('10-letter-wheel-filling');
+  await tapTargets(page, 200, 500);
+  await waitClosed(page);
+
+  // Picture and word: match each word card to its picture.
+  await open(800, 540, 'picture-word');
+  if ((await game.getAttribute('data-mode')) === 'hard') {
+    await tapDesign(page, 230, 178); // back to Easy (the mode is saved, so it is still Hard from the blocks)
+    await page.locator('#game[data-mode="easy"]').waitFor();
+    await page.waitForTimeout(1500);
+  }
+  await shot('11-picture-word');
+  await tapTargets(page, 3, 600);
+  await shot('12-picture-word-placed');
+  await tapTargets(page, 200, 500);
+  await waitClosed(page);
+
+  // Missing letter: pop the bubble that fills the gap.
+  await open(930, 700, 'missing-letter');
+  await shot('13-missing-letter');
+  await tapTargets(page, 200, 900);
+  await waitClosed(page);
+
+  // Holiday words: the same blocks, on a sign in the holiday world's door color, with what the word means.
+  await open(1060, 580, 'holiday-words');
+  await shot('14-holiday-words');
+  await tapTargets(page, 200, 500);
+  await waitClosed(page);
+  await page.waitForTimeout(1500);
+  await shot('15-all-stars');
+
+  const video = page.video();
+  await context.close();
+  if (video) await rename(await video.path(), `${OUT}/letters.webm`);
+  await rm(`${OUT}/tmp-letters`, { recursive: true, force: true });
 });

@@ -197,7 +197,8 @@ export class SpinBlocksView implements ActivityView {
     this.peekTimer?.remove();
     this.showWord();
     markState('target', '');
-    checkMark(this.s, 590, BLOCK_Y);
+    // On the picture's corner, so the locked blocks stay in view.
+    checkMark(this.s, PICTURE.x + 120, PICTURE.y + 70);
     const word = r.word.word;
     const ids = spelledLines(word);
     const meaning = this.holiday ? meaningLine(word) : undefined;

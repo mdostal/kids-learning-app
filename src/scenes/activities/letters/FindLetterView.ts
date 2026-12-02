@@ -47,7 +47,7 @@ export class FindLetterView implements ActivityView {
       post.fillStyle(Palette.woodDark, 1).fillRect(SIGN.x - 10, SIGN.y + 60, 20, 200);
       roundBox(post, SIGN.x, SIGN.y, 170, 160, Palette.cream, Palette.wood, 26);
       drawLetter(post, r.answer, SIGN.x, SIGN.y, 1.2);
-      const guide = this.s.add.image(SIGN.x + 20, SIGN.y + 250, Tex.Guide).setScale(0.6).setOrigin(0.5, 1);
+      const guide = this.s.add.image(SIGN.x - 95, SIGN.y + 250, Tex.Guide).setScale(0.6).setOrigin(0.5, 1);
       this.roundObjects.push(post, guide);
     }
     r.choices.forEach((letter, i) => {
