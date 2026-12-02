@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { rename, rm } from 'node:fs/promises';
 import { earnStar, expectScene, openActivity, passGate, SPOTS, tapDesign, tapSpot, enterPlace } from '../e2e/helpers';
 
@@ -320,8 +320,14 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
   await waitClosed(page);
   await shot('03-world-star-earned');
 
+  // Walk on to the next zone (the next sign waits while Nubbin is still walking in).
+  await expect(async () => {
+    await tapDesign(page, 1110, 795);
+    await expect(game).toHaveAttribute('data-scene', 'world:letters:block-bridge', { timeout: 1_500 });
+  }).toPass({ timeout: 15_000 });
+  await page.waitForTimeout(2200);
   // Spin the blocks (Easy): turn each block to its letter; a finished word gets the check and points.
-  await open(560, 520, 'spin-blocks');
+  await open(470, 640, 'spin-blocks');
   await shot('04-spin-blocks-easy');
   for (let i = 0; i < 20 && (await game.getAttribute('data-check')) !== 'shown'; i++) {
     if (i === 1) await shot('05-spin-blocks-turning');
@@ -338,7 +344,7 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
   await page.waitForTimeout(1200);
 
   // Letter wheel (Hard spelling): no letters shown; pick each one from the whole alphabet.
-  await open(640, 720, 'letter-wheel');
+  await open(820, 620, 'letter-wheel');
   await shot('08-letter-wheel');
   const want = (await game.getAttribute('data-target'))!;
   await tapDesign(page, want === '800,274' ? 1038 : 800, want === '800,274' ? 512 : 274); // a wrong letter (A or E): a gentle hint
@@ -349,8 +355,19 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
   await tapTargets(page, 200, 500);
   await waitClosed(page);
 
+  // Holiday words: the same blocks, on a sign in the holiday world's door color, with what the word means.
+  await open(640, 500, 'holiday-words');
+  await shot('14-holiday-words');
+  await tapTargets(page, 200, 500);
+  await waitClosed(page);
+  // Walk on to the next zone (the next sign waits while Nubbin is still walking in).
+  await expect(async () => {
+    await tapDesign(page, 1110, 795);
+    await expect(game).toHaveAttribute('data-scene', 'world:letters:picture-pond', { timeout: 1_500 });
+  }).toPass({ timeout: 15_000 });
+  await page.waitForTimeout(2200);
   // Picture and word: match each word card to its picture.
-  await open(800, 540, 'picture-word');
+  await open(300, 520, 'picture-word');
   if ((await game.getAttribute('data-mode')) === 'hard') {
     await tapDesign(page, 230, 178); // back to Easy (the mode is saved, so it is still Hard from the blocks)
     await page.locator('#game[data-mode="easy"]').waitFor();
@@ -363,18 +380,13 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
   await waitClosed(page);
 
   // Missing letter: pop the bubble that fills the gap.
-  await open(930, 700, 'missing-letter');
+  await open(560, 510, 'missing-letter');
   await shot('13-missing-letter');
   await tapTargets(page, 200, 900);
   await waitClosed(page);
 
-  // Holiday words: the same blocks, on a sign in the holiday world's door color, with what the word means.
-  await open(1060, 580, 'holiday-words');
-  await shot('14-holiday-words');
-  await tapTargets(page, 200, 500);
-  await waitClosed(page);
   await page.waitForTimeout(1500);
-  await shot('15-all-stars');
+  await shot('15-picture-pond-stars');
 
   const video = page.video();
   await context.close();

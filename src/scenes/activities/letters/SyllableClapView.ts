@@ -74,6 +74,8 @@ export class SyllableClapView implements ActivityView {
     this.drum.setScale((DRUM_SIZE / 160) * 0.94);
     this.s.time.delayedCall(90, () => this.drum.setScale(DRUM_SIZE / 160));
     markState('taps', this.game.taps);
+    // The target is what to tap next: once the beats are all tapped, nothing (wait for the check).
+    if (this.game.taps >= (this.game.current?.beats.length ?? 0)) this.s.clearTarget();
     this.settleTimer?.remove();
     this.settleTimer = this.s.time.delayedCall(SETTLE_MS, () => this.settle());
   }
@@ -91,6 +93,7 @@ export class SyllableClapView implements ActivityView {
     if (out.verdict === 'wrong') {
       this.s.shake(this.drum);
       this.s.time.delayedCall(500, () => this.lightDots(0));
+      this.s.setTarget(DRUM.x, DRUM.y);
       return;
     }
     if (out.verdict !== 'right') return;

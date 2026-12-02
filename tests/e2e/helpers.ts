@@ -71,7 +71,7 @@ export const SPOTS = {
   homeDoor: { x: 140, y: 540 },
   /** The Letter Garden's find-the-letter flower and missing-letter bubbles: quick activities that earn a star. */
   star1: { x: 190, y: 690 },
-  star2: { x: 930, y: 700 },
+  star2: { x: 560, y: 520 },
   book: { x: 72, y: 70 },
   bookClose: { x: 1070, y: 130 },
   map: { x: 350, y: 70 },
@@ -121,10 +121,11 @@ export async function openActivity(page: Page, spot: { x: number; y: number }, k
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 10_000 });
 }
 
-/** Earn a Letter Garden star by playing a quick activity (star1: find the letter, star2: missing letter). */
+/** Earn a Letter Garden star by playing a quick activity (star1: find the letter, star2: letter pairs). */
 export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPOTS.star2): Promise<void> {
-  await openActivity(page, spot, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
-  await playToEnd(page, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
+  const kind = spot === SPOTS.star1 ? 'find-letter' : 'letter-pairs';
+  await openActivity(page, spot, kind);
+  await playToEnd(page, kind);
 }
 
 /**
