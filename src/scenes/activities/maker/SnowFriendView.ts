@@ -2,36 +2,15 @@ import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board } from '../../../core/activities/maker/board';
 import { levelFor, snowLevel, SNOW_PIECES, stageArea } from '../../../core/activities/maker/levels';
-import { BALL_SIZES, SnowStack, SNOW_LEVELS, type Ball, type BallSize } from '../../../core/activities/maker/steps';
+import { BALL_SIZES, SnowStack, SNOW_LEVELS, type Ball } from '../../../core/activities/maker/steps';
 import { shuffle } from '../../../core/activities/rules';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { DecorateEngine } from './DecorateEngine';
-import { FRIEND_TAP_WIDTH, GROUND_TAP, groundAt } from './layout';
+import { BALL_R, friendX, FRIEND_TAP_WIDTH, GROUND_TAP, GROUND_SCALE, groundAt, SNOW_GROUND as GROUND, stackY } from './layout';
 import { drawSnowball, drawSnowYard } from './stages';
-
-/** Snowball radius on the stack. */
-export const BALL_R: Readonly<Record<BallSize, number>> = { big: 90, middle: 66, small: 46 };
-/** On the ground (in the tray column) the balls are shown smaller, still in size order. */
-const GROUND_SCALE = 0.6;
-const GROUND = 735;
-/** Balls overlap a little where they sit on each other. */
-const SQUASH = 16;
-
-/** Where friend f stands (one friend in the middle, two side by side). */
-export const friendX = (f: number, friends: number): number => (friends === 1 ? 470 : f === 0 ? 300 : 640);
-
-/** The centre of the ball at height i (0 = bottom) on a stack. */
-export function stackY(i: number): number {
-  let y = GROUND;
-  for (let k = 0; k <= i; k++) {
-    const r = BALL_R[BALL_SIZES[k]];
-    y -= k === 0 ? r : r + BALL_R[BALL_SIZES[k - 1]] - SQUASH;
-  }
-  return y;
-}
 
 /** Spots on the snow friend for the e2e tests (one friend, the lowest level). */
 export const SNOW_SPOTS = [

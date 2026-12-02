@@ -5,6 +5,7 @@
  * end-to-end tests can tap the same spots the scenes draw.
  */
 import { WINDOW, type MenorahLook } from '../../../core/activities/maker/levels';
+import { BALL_SIZES, type BallSize } from '../../../core/activities/maker/steps';
 import { HOLDERS } from '../../../core/hanukkah/menorah';
 import { holderTap, MENORAH, SHAMASH_TAP, type Pt } from '../layout';
 
@@ -82,3 +83,24 @@ export const groundAt = (slot: number): Pt => ({ x: (TRAY.left + TRAY.right) / 2
 export const GROUND_TAP = 120;
 /** L3: the tap area over each friend when asked which is taller. */
 export const FRIEND_TAP_WIDTH = 220;
+
+/** Snowball radius on the stack. */
+export const BALL_R: Readonly<Record<BallSize, number>> = { big: 90, middle: 66, small: 46 };
+/** On the ground (in the tray column) the balls are shown smaller, still in size order. */
+export const GROUND_SCALE = 0.6;
+export const SNOW_GROUND = 735;
+/** Balls overlap a little where they sit on each other. */
+const SQUASH = 16;
+
+/** Where friend f stands (one friend in the middle, two side by side). */
+export const friendX = (f: number, friends: number): number => (friends === 1 ? 470 : f === 0 ? 300 : 640);
+
+/** The centre of the ball at height i (0 = bottom) on a stack. */
+export function stackY(i: number): number {
+  let y = SNOW_GROUND;
+  for (let k = 0; k <= i; k++) {
+    const r = BALL_R[BALL_SIZES[k]];
+    y -= k === 0 ? r : r + BALL_R[BALL_SIZES[k - 1]] - SQUASH;
+  }
+  return y;
+}
