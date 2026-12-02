@@ -1,0 +1,33 @@
+{
+  "about": "Levels of the Counting Cove activities (docs/plan/activities.md section 5.3). Problems are generated from these numbers. Easy starts at level 1, Hard at the last level. answers: dots (pictures only), both (numeral with dots), numerals (numerals only).",
+  "count-tap": [
+    { "min": 1, "max": 5, "choices": 3, "answers": "dots", "messy": false, "rounds": 3 },
+    { "min": 1, "max": 10, "choices": 3, "answers": "both", "messy": false, "rounds": 3 },
+    { "min": 1, "max": 20, "choices": 4, "answers": "numerals", "messy": true, "rounds": 3 }
+  ],
+  "match-amount": [
+    { "min": 1, "max": 3, "buckets": 2, "rounds": 2 },
+    { "min": 1, "max": 5, "buckets": 3, "rounds": 2 },
+    { "min": 1, "max": 10, "buckets": 4, "rounds": 2 }
+  ],
+  "ten-frame": [
+    { "task": "make", "min": 1, "max": 5, "choices": 0, "rounds": 3 },
+    { "task": "make", "min": 6, "max": 10, "choices": 0, "rounds": 3 },
+    { "task": "fill", "min": 1, "max": 9, "choices": 3, "rounds": 3 }
+  ],
+  "hop-in": [
+    { "max": 5, "minLeft": 1, "choices": 3, "answers": "dots", "rounds": 3 },
+    { "max": 10, "minLeft": 1, "choices": 3, "answers": "both", "rounds": 3 },
+    { "max": 20, "minLeft": 1, "choices": 4, "answers": "numerals", "rounds": 3 }
+  ],
+  "fly-away": [
+    { "max": 5, "minLeft": 1, "choices": 3, "answers": "dots", "rounds": 3 },
+    { "max": 10, "minLeft": 1, "choices": 3, "answers": "both", "rounds": 3 },
+    { "max": 20, "minLeft": 0, "choices": 4, "answers": "numerals", "rounds": 3 }
+  ],
+  "more-or-less": [
+    { "min": 1, "max": 9, "minGap": 3, "maxGap": 8, "ask": "more", "same": 0, "rounds": 3 },
+    { "min": 3, "max": 10, "minGap": 1, "maxGap": 1, "ask": "more", "same": 0, "rounds": 3 },
+    { "min": 2, "max": 10, "minGap": 1, "maxGap": 3, "ask": "fewer", "same": 1, "rounds": 4 }
+  ]
+}
