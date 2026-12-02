@@ -21,6 +21,11 @@ import { PresentsView } from './PresentsView';
 import { KinaraView } from './KinaraView';
 import { HarvestView } from './HarvestView';
 import { PatternView } from './PatternView';
+import { FindLetterView } from './letters/FindLetterView';
+import { LetterWheelView } from './letters/LetterWheelView';
+import { MissingLetterView } from './letters/MissingLetterView';
+import { PictureWordView } from './letters/PictureWordView';
+import { SpinBlocksView } from './letters/SpinBlocksView';
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -71,6 +76,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   dreidel: (s) => new DreidelView(s),
   latkes: (s) => new LatkesView(s),
   'hanukkah-coloring': (s) => new HanukkahColoringView(s),
+  'find-letter': (s) => new FindLetterView(s),
+  'spin-blocks': (s) => new SpinBlocksView(s),
+  'letter-wheel': (s) => new LetterWheelView(s),
+  'picture-word': (s) => new PictureWordView(s),
+  'missing-letter': (s) => new MissingLetterView(s),
+  'holiday-words': (s) => new SpinBlocksView(s, true),
 };
 
 /**
