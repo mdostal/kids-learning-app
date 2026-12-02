@@ -11,12 +11,15 @@ export const parse = (s: string): Pt[] =>
   });
 
 /** Draw one line through design-pixel points with the mouse, like a finger pulling along. */
-export async function drag(page: Page, pts: Pt[], opts: { up?: boolean } = {}): Promise<void> {
+export async function drag(page: Page, pts: Pt[], opts: { up?: boolean; down?: boolean } = {}): Promise<void> {
   const box = (await page.locator('#game canvas').boundingBox())!;
   const at = (p: Pt) => ({ x: box.x + (p.x / DESIGN.width) * box.width, y: box.y + (p.y / DESIGN.height) * box.height });
   const first = at(pts[0]);
-  await page.mouse.move(first.x, first.y);
-  await page.mouse.down();
+  // down: false carries on a line whose finger is still down (from a drag with up: false).
+  if (opts.down !== false) {
+    await page.mouse.move(first.x, first.y);
+    await page.mouse.down();
+  }
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
     const b = pts[i];

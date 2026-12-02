@@ -70,7 +70,8 @@ test('capture Doodle Path and its six writing activities at 1180x820', async ({ 
   await drag(page, [road[0], half], { up: false });
   await page.waitForTimeout(300);
   await shot('04-warm-up-pulling');
-  await page.mouse.up();
+  // The ladybug waits where the finger is, so carry on from there.
+  await drag(page, [half, road[road.length - 1]], { down: false });
   await writeToEnd(page, 'warm-up-lines');
   await waitClosed(page);
 
