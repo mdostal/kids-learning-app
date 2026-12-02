@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "cake": a two-layer birthday cake with white frosting and three lit candles. -->
+  <ellipse cx="80" cy="142" rx="70" ry="10" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="20" y="96" width="120" height="46" rx="12" fill="#ff9fb0" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M20 108 Q20 96 32 96 H128 Q140 96 140 108 Q132 118 124 108 Q116 120 106 108 Q96 120 86 108 Q76 120 66 108 Q56 120 46 108 Q36 120 28 108 Q22 112 20 108 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="40" y="60" width="80" height="40" rx="10" fill="#b99cff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M40 70 Q40 60 50 60 H110 Q120 60 120 70 Q113 79 106 70 Q98 80 90 70 Q82 80 74 70 Q66 80 58 70 Q50 80 44 70 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="34" cy="128" r="3" fill="#4a8fe0"/>
+  <circle cx="64" cy="130" r="3" fill="#ffd34d"/>
+  <circle cx="96" cy="128" r="3" fill="#4a8fe0"/>
+  <circle cx="124" cy="130" r="3" fill="#ffd34d"/>
+  <circle cx="62" cy="88" r="3" fill="#e85d5d"/>
+  <circle cx="98" cy="88" r="3" fill="#e85d5d"/>
+  <rect x="53" y="34" width="10" height="28" rx="3" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="75" y="34" width="10" height="28" rx="3" fill="#3cc7a8" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="97" y="34" width="10" height="28" rx="3" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M58 12 Q66 22 58 30 Q50 22 58 12 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M80 10 Q88 20 80 30 Q72 20 80 10 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M102 12 Q110 22 102 30 Q94 22 102 12 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a pink flower whose yellow center shows a capital A in ink strokes. -->
+  <circle cx="98" cy="64" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="81" cy="93.4" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="47" cy="93.4" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="30" cy="64" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="47" cy="34.6" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="81" cy="34.6" r="20" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="64" cy="64" r="28" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M52 80 L64 47 L76 80 M57 69 H71" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

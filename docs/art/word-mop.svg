@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "mop": a leaning mop with a wooden handle and a floppy cream mop head. -->
+  <g transform="rotate(20 80 80)">
+    <rect x="73" y="6" width="14" height="86" rx="7" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+    <path d="M50 100 H110 Q124 118 122 140 Q120 154 108 148 Q102 156 94 150 Q86 158 78 151 Q70 157 62 150 Q50 156 44 146 Q34 136 50 100 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M64 108 Q56 126 62 144 M80 108 Q74 128 80 146 M96 108 Q90 126 98 144" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+    <rect x="50" y="84" width="60" height="20" rx="7" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+  </g>
+</svg>

@@ -88,3 +88,47 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
 | `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
 | `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |
+
+## Letter Garden (spelling)
+
+Word pictures for the spelling words in `content/words/` (each word's `picture` is one of these texture keys). Every picture is a single plain object a small child can name, drawn from scratch in the palette. Holiday words reuse the holiday worlds' art (`fir-tree`, `present`, `star`, `candle`, `gelt`, `corn`, `unity-cup`). Letters on screen are not art files: they are drawn from the stroke data in `content/letters/print.json` (`src/scenes/activities/letters/draw.ts`).
+
+| File | Use |
+| --- | --- |
+| `word-cat.svg` | "cat": an orange tabby cat sitting, facing front, with whiskers and a curly tail. |
+| `word-dog.svg` | "dog": a brown puppy sitting, with floppy ears and its tongue out. |
+| `word-sun.svg` | "sun": a round yellow sun with eight rays and a happy face. |
+| `word-hat.svg` | "hat": a red knitted winter hat with a cream pom-pom (also the Christmas word "hat"). |
+| `word-pig.svg` | "pig": a pink pig from the side, with a round snout and a curly tail. |
+| `word-bus.svg` | "bus": a yellow school bus from the side. |
+| `word-bed.svg` | "bed": a wooden bed with a pillow and a blue blanket. |
+| `word-fox.svg` | "fox": an orange fox sitting, with a bushy white-tipped tail. |
+| `word-hen.svg` | "hen": a brown hen with a red comb. |
+| `word-box.svg` | "box": a cardboard box with its flaps open. |
+| `word-bug.svg` | "bug": a red ladybug seen from above. |
+| `word-cup.svg` | "cup": a blue mug of cocoa. |
+| `word-map.svg` | "map": a folded treasure map with a dashed trail. |
+| `word-net.svg` | "net": a butterfly net. |
+| `word-pot.svg` | "pot": a red cooking pot with a lid. |
+| `word-web.svg` | "web": a round spider web with a tiny smiling spider. |
+| `word-jam.svg` | "jam": a jar of red jam with a strawberry label. |
+| `word-log.svg` | "log": a wooden log with tree rings on the cut end. |
+| `word-van.svg` | "van": a blue van from the side. |
+| `word-mop.svg` | "mop": a leaning mop with a floppy head. |
+| `word-pan.svg` | "pan": a frying pan with a fried egg (not the Hanukkah `pan.svg`). |
+| `word-pen.svg` | "pen": a blue pen with a cap and clip. |
+| `word-pin.svg` | "pin": a red push pin. |
+| `word-bag.svg` | "bag": an orange tote bag with a heart. |
+| `word-bog.svg` | "bog": a muddy puddle with reeds and cattails. |
+| `word-fish.svg` | "fish": a round orange fish. |
+| `word-duck.svg` | "duck": a yellow duck on a little wave. |
+| `word-drum.svg` | "drum": a red drum with two drumsticks. |
+| `word-ship.svg` | "ship": a wooden sailing ship on a wave. |
+| `word-cake.svg` | "cake": a birthday cake with three candles. |
+| `word-bell.svg` | "bell": a golden Christmas bell with a red bow (holiday word). |
+| `frog.svg` | A friendly green frog: word picture "frog" and the picture-word sticker. |
+| `letter-flower.svg` | Sticker (find the letter): a pink flower with a capital A in its center. |
+| `letter-block.svg` | Sticker (spin the blocks): a wooden toy block with a lowercase a. |
+| `letter-wheel.svg` | Sticker (letter wheel): a letter wheel with a ring of colored dots. |
+| `bubble-letter.svg` | Sticker (missing letter): a soap bubble with a lowercase b inside. |
+| `holiday-block.svg` | Sticker (holiday words): a toy block with a gift bow and a star. |

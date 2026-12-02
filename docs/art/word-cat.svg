@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Spelling word "cat": an orange tabby cat sitting, facing front, with whiskers and a curly tail. -->
+  <path d="M106 136 Q146 134 140 100 Q136 84 124 90" fill="none" stroke="#2b3a55" stroke-width="18" stroke-linecap="round"/>
+  <path d="M106 136 Q146 134 140 100 Q136 84 124 90" fill="none" stroke="#e6a33c" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="80" cy="118" rx="34" ry="32" fill="#e6a33c" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="66" cy="146" rx="11" ry="7" fill="#e6a33c" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="94" cy="146" rx="11" ry="7" fill="#e6a33c" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M42 62 L46 16 L76 40 Z" fill="#e6a33c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M118 62 L114 16 L84 40 Z" fill="#e6a33c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M50 46 L52 28 L64 38 Z M110 46 L108 28 L96 38 Z" fill="#ff9fb0"/>
+  <circle cx="80" cy="66" r="38" fill="#e6a33c" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M72 32 L72 42 M80 30 L80 42 M88 32 L88 42" fill="none" stroke="#b87420" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="58" cy="78" r="7" fill="#ff9fb0"/>
+  <circle cx="102" cy="78" r="7" fill="#ff9fb0"/>
+  <circle cx="66" cy="62" r="5.5" fill="#2b3a55"/>
+  <circle cx="94" cy="62" r="5.5" fill="#2b3a55"/>
+  <path d="M74 72 L86 72 L80 79 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M71 84 Q76 89 80 84 Q84 89 89 84" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 72 L24 66 M54 80 L24 84 M106 72 L136 66 M106 80 L136 84" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="58" cy="46" r="5" fill="#ffffff"/>
+</svg>

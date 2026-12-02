@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="140" viewBox="0 0 180 140">
+  <!-- Spelling word "map": a folded treasure map in three panels, with a dashed trail from a tree past a hill to a red spot. -->
+  <path d="M12 26 L64 14 L64 118 L12 130 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M64 14 L116 26 L116 130 L64 118 Z" fill="#f4dc8c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M116 26 L168 14 L168 118 L116 130 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M26 104 Q44 72 60 86 Q78 102 88 74 Q98 48 126 62 Q144 70 146 50" fill="none" stroke="#a0643a" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 9"/>
+  <path d="M36 66 L36 54" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="36" cy="44" r="11" fill="#6fd14f" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M76 58 L90 36 L104 58 Z" fill="#8fd16a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="140" cy="100" rx="14" ry="8" fill="#7cc8ff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="148" cy="40" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="24" cy="108" r="5" fill="#e85d5d"/>
+</svg>

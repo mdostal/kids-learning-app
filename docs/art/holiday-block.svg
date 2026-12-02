@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a wooden toy block with a red gift bow on top and a yellow star on its front face. -->
+  <path d="M12 52 L36 28 H106 L82 52 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M82 52 L106 28 V98 L82 122 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="12" y="52" width="70" height="70" rx="6" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="22" y="62" width="50" height="50" rx="8" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M47 68 L51.7 80.5 L65.1 81.1 L54.6 89.5 L58.2 102.4 L47 95 L35.8 102.4 L39.4 89.5 L28.9 81.1 L42.3 80.5 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 38 Q40 16 32 24 Q26 38 54 42 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 38 Q80 16 88 24 Q94 38 66 42 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="39" r="6" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+</svg>

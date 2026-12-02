@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "log": a wooden log lying on its side, tree rings on the cut end. -->
+  <path d="M34 42 H120 V126 H34 Q8 126 8 84 Q8 42 34 42 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 62 Q56 58 84 64" fill="none" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M26 104 Q50 110 92 104" fill="none" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M50 84 H76" fill="none" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="120" cy="84" rx="32" ry="42" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="120" cy="84" rx="21" ry="28" fill="none" stroke="#c48a52" stroke-width="5"/>
+  <ellipse cx="120" cy="84" rx="10" ry="14" fill="none" stroke="#c48a52" stroke-width="5"/>
+  <circle cx="120" cy="84" r="3" fill="#c48a52"/>
+  <circle cx="22" cy="64" r="5" fill="#ffffff"/>
+</svg>

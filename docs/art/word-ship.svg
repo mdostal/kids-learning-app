@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "ship": a wooden sailing ship with white sails and a red flag, on a blue wave. -->
+  <rect x="76" y="14" width="8" height="94" rx="3" fill="#7a4a2a" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M84 12 L106 19 L84 26 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M88 30 Q126 62 130 98 H88 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M72 40 Q46 70 38 98 H72 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M16 102 H144 Q136 134 112 136 H48 Q24 134 16 102 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="54" cy="116" r="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="80" cy="116" r="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="106" cy="116" r="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M8 132 Q24 120 40 132 Q56 144 72 132 Q88 120 104 132 Q120 144 136 132 Q144 126 152 130 V150 H8 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="100" cy="46" r="4" fill="#ffffff"/>
+</svg>
