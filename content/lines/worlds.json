@@ -4,6 +4,10 @@
     "letters.arrive": { "text": "Welcome to the Letter Garden! Letters grow here. Tap a star to play." },
     "letters.star": { "text": "You got a star! A new letter sticker for your book!" },
     "letters.again": { "text": "You played it again! That star is already yours." },
-    "letters.all": { "text": "You got every star in the Letter Garden! Look, the flowers are blooming!" }
+    "letters.all": { "text": "You got every star in the Letter Garden! Look, the flowers are blooming!" },
+    "numbers.arrive": { "text": "Welcome to Counting Cove! Crabs, fish and frogs love to be counted. Tap a star to play." },
+    "numbers.star": { "text": "You got a star! A new sea sticker for your book!" },
+    "numbers.again": { "text": "You played it again! That star is already yours." },
+    "numbers.all": { "text": "You got every star in Counting Cove! Listen to the waves cheer!" }
   }
 }
