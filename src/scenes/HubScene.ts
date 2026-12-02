@@ -6,7 +6,7 @@ import { HUB, SceneKey } from '../core/worlds';
 import type { Point } from '../core/walk';
 import { Tones } from '../core/sound';
 import { line } from '../content';
-import { FIRST_TAP } from '../services';
+import { FIRST_TAP, markState } from '../services';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -61,7 +61,9 @@ export class HubScene extends WalkScene {
     this.game.events.once(FIRST_TAP, welcome);
     this.events.once('shutdown', () => this.game.events.off(FIRST_TAP, welcome));
 
-    if (isWinterSeason(new Date())) this.addWinter();
+    const winter = isWinterSeason(new Date());
+    markState('season', winter ? 'winter' : 'none');
+    if (winter) this.addWinter();
     for (const place of PLACES) {
       if (isOpen(place)) this.addOpenDoor(place);
       else this.addClosedDoor(place);
