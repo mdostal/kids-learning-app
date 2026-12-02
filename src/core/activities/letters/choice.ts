@@ -4,7 +4,7 @@
  * round; a wrong one climbs the hint ladder and never takes anything away.
  */
 
-import { Activity, IGNORED, type Outcome } from "../rules";
+import { Activity, IGNORED, type Outcome } from '../rules';
 
 export interface ChoiceRound {
   answer: string;
@@ -12,9 +12,7 @@ export interface ChoiceRound {
   choices: string[];
 }
 
-export abstract class ChoiceGame<
-  R extends ChoiceRound = ChoiceRound,
-> extends Activity {
+export abstract class ChoiceGame<R extends ChoiceRound = ChoiceRound> extends Activity {
   rounds: R[] = [];
   round = 0;
 

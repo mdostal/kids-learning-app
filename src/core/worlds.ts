@@ -1,31 +1,17 @@
-import { Palette } from "./palette";
+import { Palette } from './palette';
 
 /** Scene keys used by Phaser. Kept here so logic and tests don't need Phaser. */
 export const SceneKey = {
-  Boot: "boot",
-  Hub: "hub",
-  World: "world",
-  Activity: "activity",
-  Ui: "ui",
-  Book: "book",
+  Boot: 'boot',
+  Hub: 'hub',
+  World: 'world',
+  Activity: 'activity',
+  Ui: 'ui',
+  Book: 'book',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt =
-  | "tree"
-  | "bush"
-  | "flower"
-  | "fir-tree"
-  | "snowman"
-  | "present"
-  | "kinara"
-  | "corn"
-  | "basket"
-  | "mkeka"
-  | "menorah-lit"
-  | "dreidel"
-  | "gelt"
-  | "latke-plate";
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -37,73 +23,36 @@ export interface Prop {
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
 export type StickerArt =
-  | "star"
-  | "flower"
-  | "tree"
-  | "bush"
-  | "door"
-  | "home-door"
-  | "fir-tree"
-  | "ornament"
-  | "present"
-  | "snowman"
-  | "sled"
-  | "menorah-lit"
-  | "dreidel"
-  | "latke-plate"
-  | "crayon"
-  | "kinara"
-  | "corn"
-  | "basket"
-  | "unity-cup"
-  | "mkeka"
-  | "letter-flower"
-  | "letter-block"
-  | "letter-wheel"
-  | "frog"
-  | "bubble-letter"
-  | "holiday-block";
+  | 'star'
+  | 'flower'
+  | 'tree'
+  | 'bush'
+  | 'door'
+  | 'home-door'
+  | 'fir-tree'
+  | 'ornament'
+  | 'present'
+  | 'snowman'
+  | 'sled'
+  | 'menorah-lit'
+  | 'dreidel'
+  | 'latke-plate'
+  | 'crayon'
+  | 'kinara'
+  | 'corn'
+  | 'basket'
+  | 'unity-cup'
+  | 'mkeka'
+  | 'letter-flower'
+  | 'letter-block'
+  | 'letter-wheel'
+  | 'frog'
+  | 'bubble-letter'
+  | 'holiday-block';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind =
-  | "decorate"
-  | "count"
-  | "presents"
-  | "maze"
-  | "coloring"
-  | "menorah"
-  | "dreidel"
-  | "latkes"
-  | "hanukkah-coloring"
-  | "kinara"
-  | "harvest"
-  | "pattern"
-  | "find-letter"
-  | "spin-blocks"
-  | "letter-wheel"
-  | "picture-word"
-  | "missing-letter"
-  | "holiday-words";
-export const ACTIVITY_KINDS: readonly ActivityKind[] = [
-  "decorate",
-  "count",
-  "presents",
-  "maze",
-  "coloring",
-  "menorah",
-  "dreidel",
-  "latkes",
-  "hanukkah-coloring",
-  "kinara",
-  "harvest",
-  "pattern",
-  "find-letter",
-  "spin-blocks",
-  "letter-wheel",
-  "picture-word",
-  "missing-letter",
-  "holiday-words",
-];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -163,14 +112,14 @@ export const HUB = {
   sky: Palette.sky,
   ground: Palette.grass,
   props: [
-    { art: "tree", x: 50, y: 470, scale: 0.7 },
-    { art: "tree", x: 1080, y: 455, scale: 0.75 },
-    { art: "bush", x: 330, y: 470 },
-    { art: "bush", x: 700, y: 462, scale: 0.8 },
-    { art: "flower", x: 250, y: 760 },
-    { art: "flower", x: 290, y: 775, scale: 0.8 },
-    { art: "flower", x: 1060, y: 770 },
-    { art: "flower", x: 600, y: 790, scale: 0.9 },
+    { art: 'tree', x: 50, y: 470, scale: 0.7 },
+    { art: 'tree', x: 1080, y: 455, scale: 0.75 },
+    { art: 'bush', x: 330, y: 470 },
+    { art: 'bush', x: 700, y: 462, scale: 0.8 },
+    { art: 'flower', x: 250, y: 760 },
+    { art: 'flower', x: 290, y: 775, scale: 0.8 },
+    { art: 'flower', x: 1060, y: 770 },
+    { art: 'flower', x: 600, y: 790, scale: 0.9 },
   ] satisfies Prop[],
 } as const;
 
@@ -181,92 +130,92 @@ export const HUB = {
 export const WORLDS: readonly WorldDef[] = [
   {
     // The Letter Garden (spelling, PANT-1548): letters grow on flowers. It took the first door, where the stub world was.
-    id: "letters",
+    id: 'letters',
     sky: Palette.sky,
     ground: Palette.grassLight,
     door: Palette.coral,
     doorX: 940,
     doorY: 600,
     props: [
-      { art: "tree", x: 1060, y: 470, scale: 0.85 },
-      { art: "bush", x: 420, y: 466 },
-      { art: "flower", x: 120, y: 790 },
-      { art: "flower", x: 470, y: 790, scale: 0.8 },
-      { art: "flower", x: 1110, y: 785, scale: 0.9 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.85 },
+      { art: 'bush', x: 420, y: 466 },
+      { art: 'flower', x: 120, y: 790 },
+      { art: 'flower', x: 470, y: 790, scale: 0.8 },
+      { art: 'flower', x: 1110, y: 785, scale: 0.9 },
     ],
     // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
     activities: [
       {
-        id: "find-letter",
-        kind: "find-letter",
+        id: 'find-letter',
+        kind: 'find-letter',
         x: 190,
         y: 690,
         standAt: { x: 300, y: 730 },
-        sticker: "letter-flower",
+        sticker: 'letter-flower',
         surprise: [
-          { art: "flower", x: 160, y: 560, scale: 0.9 },
-          { art: "flower", x: 200, y: 575 },
+          { art: 'flower', x: 160, y: 560, scale: 0.9 },
+          { art: 'flower', x: 200, y: 575 },
         ],
       },
       {
-        id: "spin-blocks",
-        kind: "spin-blocks",
+        id: 'spin-blocks',
+        kind: 'spin-blocks',
         x: 560,
         y: 520,
         standAt: { x: 500, y: 640 },
-        sticker: "letter-block",
-        surprise: [{ art: "bush", x: 640, y: 470, scale: 0.8 }],
+        sticker: 'letter-block',
+        surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
       },
       {
-        id: "letter-wheel",
-        kind: "letter-wheel",
+        id: 'letter-wheel',
+        kind: 'letter-wheel',
         x: 640,
         y: 720,
         standAt: { x: 540, y: 750 },
-        sticker: "letter-wheel",
+        sticker: 'letter-wheel',
         surprise: [
-          { art: "flower", x: 700, y: 790, scale: 0.9 },
-          { art: "flower", x: 740, y: 780 },
+          { art: 'flower', x: 700, y: 790, scale: 0.9 },
+          { art: 'flower', x: 740, y: 780 },
         ],
       },
       {
-        id: "picture-word",
-        kind: "picture-word",
+        id: 'picture-word',
+        kind: 'picture-word',
         x: 800,
         y: 540,
         standAt: { x: 720, y: 650 },
-        sticker: "frog",
-        surprise: [{ art: "tree", x: 820, y: 455, scale: 0.6 }],
+        sticker: 'frog',
+        surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
       },
       {
-        id: "missing-letter",
-        kind: "missing-letter",
+        id: 'missing-letter',
+        kind: 'missing-letter',
         x: 930,
         y: 700,
         standAt: { x: 830, y: 740 },
-        sticker: "bubble-letter",
+        sticker: 'bubble-letter',
         surprise: [
-          { art: "flower", x: 880, y: 560, scale: 0.8 },
-          { art: "flower", x: 920, y: 570 },
+          { art: 'flower', x: 880, y: 560, scale: 0.8 },
+          { art: 'flower', x: 920, y: 570 },
         ],
       },
       {
-        id: "holiday-words",
-        kind: "holiday-words",
+        id: 'holiday-words',
+        kind: 'holiday-words',
         x: 1060,
         y: 580,
         standAt: { x: 960, y: 660 },
-        sticker: "holiday-block",
-        surprise: [{ art: "present", x: 300, y: 470, scale: 0.6 }],
+        sticker: 'holiday-block',
+        surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
       },
     ],
-    arriveLine: "worlds.letters.arrive",
-    starLine: "worlds.letters.star",
-    againLine: "worlds.letters.again",
-    allDoneLine: "worlds.letters.all",
+    arriveLine: 'worlds.letters.arrive',
+    starLine: 'worlds.letters.star',
+    againLine: 'worlds.letters.again',
+    allDoneLine: 'worlds.letters.all',
   },
   {
-    id: "christmas",
+    id: 'christmas',
     sky: Palette.winterSky,
     ground: Palette.snow,
     hill: Palette.snowShade,
@@ -275,68 +224,68 @@ export const WORLDS: readonly WorldDef[] = [
     doorX: 460,
     doorY: 600,
     props: [
-      { art: "fir-tree", x: 1060, y: 470, scale: 0.42 },
-      { art: "fir-tree", x: 460, y: 455, scale: 0.3 },
-      { art: "fir-tree", x: 300, y: 450, scale: 0.24 },
+      { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
+      { art: 'fir-tree', x: 460, y: 455, scale: 0.3 },
+      { art: 'fir-tree', x: 300, y: 450, scale: 0.24 },
     ],
     activities: [
       {
-        id: "tree",
-        kind: "decorate",
+        id: 'tree',
+        kind: 'decorate',
         x: 220,
         y: 690,
         standAt: { x: 340, y: 720 },
-        sticker: "fir-tree",
-        surprise: [{ art: "fir-tree", x: 640, y: 450, scale: 0.26 }],
+        sticker: 'fir-tree',
+        surprise: [{ art: 'fir-tree', x: 640, y: 450, scale: 0.26 }],
       },
       {
-        id: "count",
-        kind: "count",
+        id: 'count',
+        kind: 'count',
         x: 540,
         y: 660,
         standAt: { x: 420, y: 720 },
-        sticker: "ornament",
-        surprise: [{ art: "present", x: 600, y: 470, scale: 0.6 }],
+        sticker: 'ornament',
+        surprise: [{ art: 'present', x: 600, y: 470, scale: 0.6 }],
       },
       {
-        id: "presents",
-        kind: "presents",
+        id: 'presents',
+        kind: 'presents',
         x: 720,
         y: 540,
         standAt: { x: 600, y: 640 },
-        sticker: "present",
+        sticker: 'present',
         surprise: [
-          { art: "present", x: 1000, y: 480, scale: 0.7 },
-          { art: "present", x: 1100, y: 490, scale: 0.55 },
+          { art: 'present', x: 1000, y: 480, scale: 0.7 },
+          { art: 'present', x: 1100, y: 490, scale: 0.55 },
         ],
       },
       {
-        id: "maze",
-        kind: "maze",
+        id: 'maze',
+        kind: 'maze',
         x: 900,
         y: 650,
         standAt: { x: 780, y: 720 },
-        sticker: "sled",
-        surprise: [{ art: "snowman", x: 820, y: 470, scale: 0.8 }],
+        sticker: 'sled',
+        surprise: [{ art: 'snowman', x: 820, y: 470, scale: 0.8 }],
       },
       {
-        id: "coloring",
-        kind: "coloring",
+        id: 'coloring',
+        kind: 'coloring',
         x: 1040,
         y: 560,
         standAt: { x: 920, y: 650 },
-        sticker: "snowman",
-        surprise: [{ art: "snowman", x: 230, y: 470, scale: 0.65 }],
+        sticker: 'snowman',
+        surprise: [{ art: 'snowman', x: 230, y: 470, scale: 0.65 }],
       },
     ],
-    arriveLine: "christmas.arrive",
-    starLine: "christmas.star",
-    againLine: "christmas.again",
-    allDoneLine: "christmas.all",
+    arriveLine: 'christmas.arrive',
+    starLine: 'christmas.star',
+    againLine: 'christmas.again',
+    allDoneLine: 'christmas.all',
   },
   {
     // Hanukkah: facts and sources in docs/sources.md. A night sky, because the candles are lit after dark.
-    id: "hanukkah",
+    id: 'hanukkah',
     sky: Palette.night,
     ground: Palette.lilac,
     hill: Palette.nightHigh,
@@ -345,63 +294,63 @@ export const WORLDS: readonly WorldDef[] = [
     doorX: 710,
     doorY: 600,
     props: [
-      { art: "bush", x: 1060, y: 466 },
-      { art: "bush", x: 430, y: 462, scale: 0.8 },
-      { art: "gelt", x: 640, y: 790, scale: 0.8 },
+      { art: 'bush', x: 1060, y: 466 },
+      { art: 'bush', x: 430, y: 462, scale: 0.8 },
+      { art: 'gelt', x: 640, y: 790, scale: 0.8 },
     ],
     // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
     activities: [
       {
-        id: "menorah",
-        kind: "menorah",
+        id: 'menorah',
+        kind: 'menorah',
         x: 590,
         y: 470,
         standAt: { x: 540, y: 620 },
-        sticker: "menorah-lit",
-        surprise: [{ art: "menorah-lit", x: 200, y: 470, scale: 0.9 }],
+        sticker: 'menorah-lit',
+        surprise: [{ art: 'menorah-lit', x: 200, y: 470, scale: 0.9 }],
       },
       {
-        id: "dreidel",
-        kind: "dreidel",
+        id: 'dreidel',
+        kind: 'dreidel',
         x: 420,
         y: 750,
         standAt: { x: 520, y: 740 },
-        sticker: "dreidel",
+        sticker: 'dreidel',
         surprise: [
-          { art: "dreidel", x: 290, y: 770, scale: 0.4 },
-          { art: "gelt", x: 240, y: 778, scale: 0.7 },
-          { art: "gelt", x: 335, y: 782, scale: 0.6 },
+          { art: 'dreidel', x: 290, y: 770, scale: 0.4 },
+          { art: 'gelt', x: 240, y: 778, scale: 0.7 },
+          { art: 'gelt', x: 335, y: 782, scale: 0.6 },
         ],
       },
       {
-        id: "latkes",
-        kind: "latkes",
+        id: 'latkes',
+        kind: 'latkes',
         x: 810,
         y: 520,
         standAt: { x: 760, y: 640 },
-        sticker: "latke-plate",
-        surprise: [{ art: "latke-plate", x: 900, y: 470, scale: 0.9 }],
+        sticker: 'latke-plate',
+        surprise: [{ art: 'latke-plate', x: 900, y: 470, scale: 0.9 }],
       },
       {
-        id: "coloring",
-        kind: "hanukkah-coloring",
+        id: 'coloring',
+        kind: 'hanukkah-coloring',
         x: 1010,
         y: 660,
         standAt: { x: 930, y: 730 },
-        sticker: "crayon",
+        sticker: 'crayon',
         surprise: [
-          { art: "gelt", x: 1110, y: 790 },
-          { art: "gelt", x: 880, y: 795, scale: 0.8 },
+          { art: 'gelt', x: 1110, y: 790 },
+          { art: 'gelt', x: 880, y: 795, scale: 0.8 },
         ],
       },
     ],
-    arriveLine: "hanukkah.arrive",
-    starLine: "hanukkah.star",
-    againLine: "hanukkah.again",
-    allDoneLine: "hanukkah.all",
+    arriveLine: 'hanukkah.arrive',
+    starLine: 'hanukkah.star',
+    againLine: 'hanukkah.again',
+    allDoneLine: 'hanukkah.all',
   },
   {
-    id: "kwanzaa",
+    id: 'kwanzaa',
     sky: Palette.harvestSky,
     ground: Palette.earth,
     hill: Palette.earthDark,
@@ -409,55 +358,55 @@ export const WORLDS: readonly WorldDef[] = [
     doorX: 200,
     doorY: 600,
     props: [
-      { art: "tree", x: 1070, y: 465, scale: 0.8 },
-      { art: "bush", x: 470, y: 465, scale: 0.8 },
-      { art: "mkeka", x: 300, y: 470, scale: 0.7 },
+      { art: 'tree', x: 1070, y: 465, scale: 0.8 },
+      { art: 'bush', x: 470, y: 465, scale: 0.8 },
+      { art: 'mkeka', x: 300, y: 470, scale: 0.7 },
     ],
     activities: [
       {
-        id: "kinara",
-        kind: "kinara",
+        id: 'kinara',
+        kind: 'kinara',
         x: 240,
         y: 670,
         standAt: { x: 360, y: 720 },
-        sticker: "kinara",
-        surprise: [{ art: "kinara", x: 300, y: 440, scale: 0.4 }],
+        sticker: 'kinara',
+        surprise: [{ art: 'kinara', x: 300, y: 440, scale: 0.4 }],
       },
       {
-        id: "harvest",
-        kind: "harvest",
+        id: 'harvest',
+        kind: 'harvest',
         x: 520,
         y: 640,
         standAt: { x: 420, y: 720 },
-        sticker: "basket",
+        sticker: 'basket',
         surprise: [
-          { art: "basket", x: 620, y: 470, scale: 0.6 },
-          { art: "corn", x: 700, y: 465, scale: 0.45 },
+          { art: 'basket', x: 620, y: 470, scale: 0.6 },
+          { art: 'corn', x: 700, y: 465, scale: 0.45 },
         ],
       },
       {
-        id: "pattern",
-        kind: "pattern",
+        id: 'pattern',
+        kind: 'pattern',
         x: 780,
         y: 560,
         standAt: { x: 660, y: 650 },
-        sticker: "mkeka",
-        surprise: [{ art: "mkeka", x: 880, y: 475, scale: 0.6 }],
+        sticker: 'mkeka',
+        surprise: [{ art: 'mkeka', x: 880, y: 475, scale: 0.6 }],
       },
       {
-        id: "coloring",
-        kind: "coloring",
+        id: 'coloring',
+        kind: 'coloring',
         x: 1000,
         y: 650,
         standAt: { x: 880, y: 720 },
-        sticker: "unity-cup",
-        surprise: [{ art: "corn", x: 980, y: 465, scale: 0.45 }],
+        sticker: 'unity-cup',
+        surprise: [{ art: 'corn', x: 980, y: 465, scale: 0.45 }],
       },
     ],
-    arriveLine: "kwanzaa.arrive",
-    starLine: "kwanzaa.star",
-    againLine: "kwanzaa.again",
-    allDoneLine: "kwanzaa.all",
+    arriveLine: 'kwanzaa.arrive',
+    starLine: 'kwanzaa.star',
+    againLine: 'kwanzaa.again',
+    allDoneLine: 'kwanzaa.all',
   },
 ];
 
@@ -468,9 +417,7 @@ export interface StickerSlot {
 }
 
 /** Every sticker the book has room for: one per activity, world by world. */
-export function stickerSlots(
-  worlds: readonly WorldDef[] = WORLDS,
-): StickerSlot[] {
+export function stickerSlots(worlds: readonly WorldDef[] = WORLDS): StickerSlot[] {
   return worlds.flatMap((w) =>
     w.activities.map((a) => ({
       worldId: w.id,

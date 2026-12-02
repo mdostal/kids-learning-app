@@ -1,188 +1,188 @@
-import type Phaser from "phaser";
-import basket from "../../docs/art/basket.svg?url";
-import book from "../../docs/art/book.svg?url";
-import bubble from "../../docs/art/bubble.svg?url";
-import bush from "../../docs/art/bush.svg?url";
-import close from "../../docs/art/close.svg?url";
-import cloud from "../../docs/art/cloud.svg?url";
-import corn from "../../docs/art/corn.svg?url";
-import door from "../../docs/art/door.svg?url";
-import firTree from "../../docs/art/fir-tree.svg?url";
-import flower from "../../docs/art/flower.svg?url";
-import grownup from "../../docs/art/grownup.svg?url";
-import guideTalk from "../../docs/art/guide-talk.svg?url";
-import guide from "../../docs/art/guide.svg?url";
-import homeDoor from "../../docs/art/home-door.svg?url";
-import kinara from "../../docs/art/kinara.svg?url";
-import mkeka from "../../docs/art/mkeka.svg?url";
-import ornament from "../../docs/art/ornament.svg?url";
-import present from "../../docs/art/present.svg?url";
-import sled from "../../docs/art/sled.svg?url";
-import snowman from "../../docs/art/snowman.svg?url";
-import speakerOff from "../../docs/art/speaker-off.svg?url";
-import speaker from "../../docs/art/speaker.svg?url";
-import star from "../../docs/art/star.svg?url";
-import stickerSlot from "../../docs/art/sticker-slot.svg?url";
-import sticker from "../../docs/art/sticker.svg?url";
-import tree from "../../docs/art/tree.svg?url";
-import unityCup from "../../docs/art/unity-cup.svg?url";
+import type Phaser from 'phaser';
+import basket from '../../docs/art/basket.svg?url';
+import book from '../../docs/art/book.svg?url';
+import bubble from '../../docs/art/bubble.svg?url';
+import bush from '../../docs/art/bush.svg?url';
+import close from '../../docs/art/close.svg?url';
+import cloud from '../../docs/art/cloud.svg?url';
+import corn from '../../docs/art/corn.svg?url';
+import door from '../../docs/art/door.svg?url';
+import firTree from '../../docs/art/fir-tree.svg?url';
+import flower from '../../docs/art/flower.svg?url';
+import grownup from '../../docs/art/grownup.svg?url';
+import guideTalk from '../../docs/art/guide-talk.svg?url';
+import guide from '../../docs/art/guide.svg?url';
+import homeDoor from '../../docs/art/home-door.svg?url';
+import kinara from '../../docs/art/kinara.svg?url';
+import mkeka from '../../docs/art/mkeka.svg?url';
+import ornament from '../../docs/art/ornament.svg?url';
+import present from '../../docs/art/present.svg?url';
+import sled from '../../docs/art/sled.svg?url';
+import snowman from '../../docs/art/snowman.svg?url';
+import speakerOff from '../../docs/art/speaker-off.svg?url';
+import speaker from '../../docs/art/speaker.svg?url';
+import star from '../../docs/art/star.svg?url';
+import stickerSlot from '../../docs/art/sticker-slot.svg?url';
+import sticker from '../../docs/art/sticker.svg?url';
+import tree from '../../docs/art/tree.svg?url';
+import unityCup from '../../docs/art/unity-cup.svg?url';
 
 // Hanukkah world (docs/sources.md has the facts behind them).
-import applesauce from "../../docs/art/applesauce.svg?url";
-import arrow from "../../docs/art/arrow.svg?url";
-import bowl from "../../docs/art/bowl.svg?url";
-import candle from "../../docs/art/candle.svg?url";
-import crayon from "../../docs/art/crayon.svg?url";
-import dreidel from "../../docs/art/dreidel.svg?url";
-import flame from "../../docs/art/flame.svg?url";
-import gelt from "../../docs/art/gelt.svg?url";
-import hand from "../../docs/art/hand.svg?url";
-import latkePale from "../../docs/art/latke-pale.svg?url";
-import latkePlate from "../../docs/art/latke-plate.svg?url";
-import latke from "../../docs/art/latke.svg?url";
-import letterGimel from "../../docs/art/letter-gimel.svg?url";
-import letterHei from "../../docs/art/letter-hei.svg?url";
-import letterNun from "../../docs/art/letter-nun.svg?url";
-import letterShin from "../../docs/art/letter-shin.svg?url";
-import menorahLit from "../../docs/art/menorah-lit.svg?url";
-import menorah from "../../docs/art/menorah.svg?url";
-import pan from "../../docs/art/pan.svg?url";
-import potato from "../../docs/art/potato.svg?url";
-import shamash from "../../docs/art/shamash.svg?url";
-import shreds from "../../docs/art/shreds.svg?url";
-import sourCream from "../../docs/art/sour-cream.svg?url";
-import spoon from "../../docs/art/spoon.svg?url";
+import applesauce from '../../docs/art/applesauce.svg?url';
+import arrow from '../../docs/art/arrow.svg?url';
+import bowl from '../../docs/art/bowl.svg?url';
+import candle from '../../docs/art/candle.svg?url';
+import crayon from '../../docs/art/crayon.svg?url';
+import dreidel from '../../docs/art/dreidel.svg?url';
+import flame from '../../docs/art/flame.svg?url';
+import gelt from '../../docs/art/gelt.svg?url';
+import hand from '../../docs/art/hand.svg?url';
+import latkePale from '../../docs/art/latke-pale.svg?url';
+import latkePlate from '../../docs/art/latke-plate.svg?url';
+import latke from '../../docs/art/latke.svg?url';
+import letterGimel from '../../docs/art/letter-gimel.svg?url';
+import letterHei from '../../docs/art/letter-hei.svg?url';
+import letterNun from '../../docs/art/letter-nun.svg?url';
+import letterShin from '../../docs/art/letter-shin.svg?url';
+import menorahLit from '../../docs/art/menorah-lit.svg?url';
+import menorah from '../../docs/art/menorah.svg?url';
+import pan from '../../docs/art/pan.svg?url';
+import potato from '../../docs/art/potato.svg?url';
+import shamash from '../../docs/art/shamash.svg?url';
+import shreds from '../../docs/art/shreds.svg?url';
+import sourCream from '../../docs/art/sour-cream.svg?url';
+import spoon from '../../docs/art/spoon.svg?url';
 
 // Letter Garden: spelling word pictures and stickers (PANT-1548).
-import wordBag from "../../docs/art/word-bag.svg?url";
-import wordBed from "../../docs/art/word-bed.svg?url";
-import wordBog from "../../docs/art/word-bog.svg?url";
-import wordBox from "../../docs/art/word-box.svg?url";
-import wordBug from "../../docs/art/word-bug.svg?url";
-import wordBus from "../../docs/art/word-bus.svg?url";
-import wordCake from "../../docs/art/word-cake.svg?url";
-import wordCat from "../../docs/art/word-cat.svg?url";
-import wordCup from "../../docs/art/word-cup.svg?url";
-import wordDog from "../../docs/art/word-dog.svg?url";
-import wordDrum from "../../docs/art/word-drum.svg?url";
-import wordDuck from "../../docs/art/word-duck.svg?url";
-import wordFish from "../../docs/art/word-fish.svg?url";
-import wordFox from "../../docs/art/word-fox.svg?url";
-import wordHat from "../../docs/art/word-hat.svg?url";
-import wordHen from "../../docs/art/word-hen.svg?url";
-import wordJam from "../../docs/art/word-jam.svg?url";
-import wordLog from "../../docs/art/word-log.svg?url";
-import wordMap from "../../docs/art/word-map.svg?url";
-import wordMop from "../../docs/art/word-mop.svg?url";
-import wordNet from "../../docs/art/word-net.svg?url";
-import wordPan from "../../docs/art/word-pan.svg?url";
-import wordPen from "../../docs/art/word-pen.svg?url";
-import wordPig from "../../docs/art/word-pig.svg?url";
-import wordPin from "../../docs/art/word-pin.svg?url";
-import wordPot from "../../docs/art/word-pot.svg?url";
-import wordShip from "../../docs/art/word-ship.svg?url";
-import wordSun from "../../docs/art/word-sun.svg?url";
-import wordVan from "../../docs/art/word-van.svg?url";
-import wordWeb from "../../docs/art/word-web.svg?url";
-import frog from "../../docs/art/frog.svg?url";
-import letterFlower from "../../docs/art/letter-flower.svg?url";
-import letterBlock from "../../docs/art/letter-block.svg?url";
-import letterWheel from "../../docs/art/letter-wheel.svg?url";
-import bubbleLetter from "../../docs/art/bubble-letter.svg?url";
-import holidayBlock from "../../docs/art/holiday-block.svg?url";
+import wordBag from '../../docs/art/word-bag.svg?url';
+import wordBed from '../../docs/art/word-bed.svg?url';
+import wordBog from '../../docs/art/word-bog.svg?url';
+import wordBox from '../../docs/art/word-box.svg?url';
+import wordBug from '../../docs/art/word-bug.svg?url';
+import wordBus from '../../docs/art/word-bus.svg?url';
+import wordCake from '../../docs/art/word-cake.svg?url';
+import wordCat from '../../docs/art/word-cat.svg?url';
+import wordCup from '../../docs/art/word-cup.svg?url';
+import wordDog from '../../docs/art/word-dog.svg?url';
+import wordDrum from '../../docs/art/word-drum.svg?url';
+import wordDuck from '../../docs/art/word-duck.svg?url';
+import wordFish from '../../docs/art/word-fish.svg?url';
+import wordFox from '../../docs/art/word-fox.svg?url';
+import wordHat from '../../docs/art/word-hat.svg?url';
+import wordHen from '../../docs/art/word-hen.svg?url';
+import wordJam from '../../docs/art/word-jam.svg?url';
+import wordLog from '../../docs/art/word-log.svg?url';
+import wordMap from '../../docs/art/word-map.svg?url';
+import wordMop from '../../docs/art/word-mop.svg?url';
+import wordNet from '../../docs/art/word-net.svg?url';
+import wordPan from '../../docs/art/word-pan.svg?url';
+import wordPen from '../../docs/art/word-pen.svg?url';
+import wordPig from '../../docs/art/word-pig.svg?url';
+import wordPin from '../../docs/art/word-pin.svg?url';
+import wordPot from '../../docs/art/word-pot.svg?url';
+import wordShip from '../../docs/art/word-ship.svg?url';
+import wordSun from '../../docs/art/word-sun.svg?url';
+import wordVan from '../../docs/art/word-van.svg?url';
+import wordWeb from '../../docs/art/word-web.svg?url';
+import frog from '../../docs/art/frog.svg?url';
+import letterFlower from '../../docs/art/letter-flower.svg?url';
+import letterBlock from '../../docs/art/letter-block.svg?url';
+import letterWheel from '../../docs/art/letter-wheel.svg?url';
+import bubbleLetter from '../../docs/art/bubble-letter.svg?url';
+import holidayBlock from '../../docs/art/holiday-block.svg?url';
 
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
  * the app loads those exact SVG files, so the docs and the game can't drift apart.
  */
 export const Tex = {
-  Guide: "guide",
-  GuideTalk: "guide-talk",
-  Bubble: "bubble",
-  Door: "door",
-  HomeDoor: "home-door",
-  Star: "star",
-  Speaker: "speaker",
-  SpeakerOff: "speaker-off",
-  Cloud: "cloud",
-  Tree: "tree",
-  Bush: "bush",
-  Flower: "flower",
-  Book: "book",
-  Close: "close",
-  GrownUp: "grownup",
-  Sticker: "sticker",
-  StickerSlot: "sticker-slot",
-  Applesauce: "applesauce",
-  Arrow: "arrow",
-  Bowl: "bowl",
-  Candle: "candle",
-  Crayon: "crayon",
-  Dreidel: "dreidel",
-  Flame: "flame",
-  Gelt: "gelt",
-  Hand: "hand",
-  LatkePale: "latke-pale",
-  LatkePlate: "latke-plate",
-  Latke: "latke",
-  LetterGimel: "letter-gimel",
-  LetterHei: "letter-hei",
-  LetterNun: "letter-nun",
-  LetterShin: "letter-shin",
-  MenorahLit: "menorah-lit",
-  Menorah: "menorah",
-  Pan: "pan",
-  Potato: "potato",
-  Shamash: "shamash",
-  Shreds: "shreds",
-  SourCream: "sour-cream",
-  Spoon: "spoon",
-  FirTree: "fir-tree",
-  Ornament: "ornament",
-  Present: "present",
-  Snowman: "snowman",
-  Sled: "sled",
-  Kinara: "kinara",
-  Corn: "corn",
-  Basket: "basket",
-  UnityCup: "unity-cup",
-  Mkeka: "mkeka",
-  WordBag: "word-bag",
-  WordBed: "word-bed",
-  WordBog: "word-bog",
-  WordBox: "word-box",
-  WordBug: "word-bug",
-  WordBus: "word-bus",
-  WordCake: "word-cake",
-  WordCat: "word-cat",
-  WordCup: "word-cup",
-  WordDog: "word-dog",
-  WordDrum: "word-drum",
-  WordDuck: "word-duck",
-  WordFish: "word-fish",
-  WordFox: "word-fox",
-  WordHat: "word-hat",
-  WordHen: "word-hen",
-  WordJam: "word-jam",
-  WordLog: "word-log",
-  WordMap: "word-map",
-  WordMop: "word-mop",
-  WordNet: "word-net",
-  WordPan: "word-pan",
-  WordPen: "word-pen",
-  WordPig: "word-pig",
-  WordPin: "word-pin",
-  WordPot: "word-pot",
-  WordShip: "word-ship",
-  WordSun: "word-sun",
-  WordVan: "word-van",
-  WordWeb: "word-web",
-  Frog: "frog",
-  LetterFlower: "letter-flower",
-  LetterBlock: "letter-block",
-  LetterWheel: "letter-wheel",
-  BubbleLetter: "bubble-letter",
-  HolidayBlock: "holiday-block",
+  Guide: 'guide',
+  GuideTalk: 'guide-talk',
+  Bubble: 'bubble',
+  Door: 'door',
+  HomeDoor: 'home-door',
+  Star: 'star',
+  Speaker: 'speaker',
+  SpeakerOff: 'speaker-off',
+  Cloud: 'cloud',
+  Tree: 'tree',
+  Bush: 'bush',
+  Flower: 'flower',
+  Book: 'book',
+  Close: 'close',
+  GrownUp: 'grownup',
+  Sticker: 'sticker',
+  StickerSlot: 'sticker-slot',
+  Applesauce: 'applesauce',
+  Arrow: 'arrow',
+  Bowl: 'bowl',
+  Candle: 'candle',
+  Crayon: 'crayon',
+  Dreidel: 'dreidel',
+  Flame: 'flame',
+  Gelt: 'gelt',
+  Hand: 'hand',
+  LatkePale: 'latke-pale',
+  LatkePlate: 'latke-plate',
+  Latke: 'latke',
+  LetterGimel: 'letter-gimel',
+  LetterHei: 'letter-hei',
+  LetterNun: 'letter-nun',
+  LetterShin: 'letter-shin',
+  MenorahLit: 'menorah-lit',
+  Menorah: 'menorah',
+  Pan: 'pan',
+  Potato: 'potato',
+  Shamash: 'shamash',
+  Shreds: 'shreds',
+  SourCream: 'sour-cream',
+  Spoon: 'spoon',
+  FirTree: 'fir-tree',
+  Ornament: 'ornament',
+  Present: 'present',
+  Snowman: 'snowman',
+  Sled: 'sled',
+  Kinara: 'kinara',
+  Corn: 'corn',
+  Basket: 'basket',
+  UnityCup: 'unity-cup',
+  Mkeka: 'mkeka',
+  WordBag: 'word-bag',
+  WordBed: 'word-bed',
+  WordBog: 'word-bog',
+  WordBox: 'word-box',
+  WordBug: 'word-bug',
+  WordBus: 'word-bus',
+  WordCake: 'word-cake',
+  WordCat: 'word-cat',
+  WordCup: 'word-cup',
+  WordDog: 'word-dog',
+  WordDrum: 'word-drum',
+  WordDuck: 'word-duck',
+  WordFish: 'word-fish',
+  WordFox: 'word-fox',
+  WordHat: 'word-hat',
+  WordHen: 'word-hen',
+  WordJam: 'word-jam',
+  WordLog: 'word-log',
+  WordMap: 'word-map',
+  WordMop: 'word-mop',
+  WordNet: 'word-net',
+  WordPan: 'word-pan',
+  WordPen: 'word-pen',
+  WordPig: 'word-pig',
+  WordPin: 'word-pin',
+  WordPot: 'word-pot',
+  WordShip: 'word-ship',
+  WordSun: 'word-sun',
+  WordVan: 'word-van',
+  WordWeb: 'word-web',
+  Frog: 'frog',
+  LetterFlower: 'letter-flower',
+  LetterBlock: 'letter-block',
+  LetterWheel: 'letter-wheel',
+  BubbleLetter: 'bubble-letter',
+  HolidayBlock: 'holiday-block',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -279,8 +279,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */
 export function loadArt(scene: Phaser.Scene): void {
-  for (const [key, a] of Object.entries(ART))
-    scene.load.svg(key, a.url, { width: a.width, height: a.height });
+  for (const [key, a] of Object.entries(ART)) scene.load.svg(key, a.url, { width: a.width, height: a.height });
 }
 
 /** A texture's size in design pixels. */

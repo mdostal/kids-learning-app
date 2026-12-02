@@ -4,11 +4,11 @@
  * Easy starts at level 1 and Hard at the last level.
  */
 
-import cvc from "../../../../content/words/cvc.json";
-import four from "../../../../content/words/four.json";
-import holiday from "../../../../content/words/holiday.json";
-import levels from "../../../../content/letters/levels.json";
-import type { Mode } from "../../progress";
+import cvc from '../../../../content/words/cvc.json';
+import four from '../../../../content/words/four.json';
+import holiday from '../../../../content/words/holiday.json';
+import levels from '../../../../content/letters/levels.json';
+import type { Mode } from '../../progress';
 
 export interface Word {
   word: string;
@@ -16,7 +16,7 @@ export interface Word {
   picture: string;
 }
 
-export type HolidayWorld = "christmas" | "hanukkah" | "kwanzaa";
+export type HolidayWorld = 'christmas' | 'hanukkah' | 'kwanzaa';
 
 export interface HolidayWord extends Word {
   world: HolidayWorld;
@@ -25,37 +25,27 @@ export interface HolidayWord extends Word {
 
 export const CVC_WORDS: readonly Word[] = cvc.words;
 export const FOUR_WORDS: readonly Word[] = four.words;
-export const HOLIDAY_WORDS: readonly HolidayWord[] =
-  holiday.words as HolidayWord[];
+export const HOLIDAY_WORDS: readonly HolidayWord[] = holiday.words as HolidayWord[];
 
 export const WORD_LISTS = { cvc: CVC_WORDS, four: FOUR_WORDS } as const;
 export type WordListName = keyof typeof WORD_LISTS;
 
 /** Every spelling word the app knows (to keep distractors from making a real word). */
-export const ALL_WORDS: ReadonlySet<string> = new Set(
-  [...CVC_WORDS, ...FOUR_WORDS, ...HOLIDAY_WORDS].map((w) => w.word),
-);
+export const ALL_WORDS: ReadonlySet<string> = new Set([...CVC_WORDS, ...FOUR_WORDS, ...HOLIDAY_WORDS].map((w) => w.word));
 
-export const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
-export const VOWELS = ["a", "e", "i", "o", "u"];
+export const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+export const VOWELS = ['a', 'e', 'i', 'o', 'u'];
 
 export const LEVELS = levels;
-export type LetterActivity = Exclude<keyof typeof levels, "about">;
+export type LetterActivity = Exclude<keyof typeof levels, 'about'>;
 
 /** Easy plays the first level, Hard the last (the child can switch in the panel). */
 export function levelIndex(mode: Mode, count: number): number {
-  return mode === "easy" ? 0 : count - 1;
+  return mode === 'easy' ? 0 : count - 1;
 }
 
-export function levelFor<K extends LetterActivity>(
-  activity: K,
-  mode: Mode,
-  level?: number,
-): (typeof levels)[K][number] {
+export function levelFor<K extends LetterActivity>(activity: K, mode: Mode, level?: number): (typeof levels)[K][number] {
   const all = levels[activity] as (typeof levels)[K];
-  const i =
-    level === undefined
-      ? levelIndex(mode, all.length)
-      : Math.min(all.length, Math.max(1, level)) - 1;
+  const i = level === undefined ? levelIndex(mode, all.length) : Math.min(all.length, Math.max(1, level)) - 1;
   return all[i] as (typeof levels)[K][number];
 }

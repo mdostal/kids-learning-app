@@ -14,9 +14,9 @@
  * the word.
  */
 
-import type { Mode } from "../../progress";
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from "../rules";
-import { ALPHABET, levelFor, WORD_LISTS, type Word } from "./words";
+import type { Mode } from '../../progress';
+import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { ALPHABET, levelFor, WORD_LISTS, type Word } from './words';
 
 export interface SpinBlock {
   target: string;
@@ -45,11 +45,7 @@ export interface SpinResult {
 }
 
 /** A block for one letter: the right letter plus others, never starting on the right one. */
-export function makeBlock(
-  rng: Rng,
-  target: string,
-  choices: number,
-): SpinBlock {
+export function makeBlock(rng: Rng, target: string, choices: number): SpinBlock {
   const ring =
     choices >= ALPHABET.length
       ? [...ALPHABET]
@@ -81,9 +77,7 @@ export class SpinGame<W extends Word = Word> extends Activity {
       .slice(0, config.rounds)
       .map((word) => ({
         word,
-        blocks: word.word
-          .split("")
-          .map((l) => makeBlock(rng, l, config.choices)),
+        blocks: word.word.split('').map((l) => makeBlock(rng, l, config.choices)),
       }));
   }
 
@@ -94,25 +88,21 @@ export class SpinGame<W extends Word = Word> extends Activity {
   /** The letter block i shows. */
   letter(i: number): string {
     const b = this.current?.blocks[i];
-    return b ? b.ring[b.face] : "";
+    return b ? b.ring[b.face] : '';
   }
 
   /** Turn block i one letter forward (+1) or back (-1). */
   spin(i: number, dir: 1 | -1 = 1): SpinResult {
     const r = this.current;
     const b = r?.blocks[i];
-    if (this.done || !r || !b || b.locked)
-      return { letter: this.letter(i), out: IGNORED };
+    if (this.done || !r || !b || b.locked) return { letter: this.letter(i), out: IGNORED };
     b.face = (b.face + dir + b.ring.length) % b.ring.length;
     const letter = b.ring[b.face];
     if (letter !== b.target) return { letter, out: IGNORED };
     b.locked = true;
     const roundDone = r.blocks.every((x) => x.locked);
     if (roundDone) this.round++;
-    const out = this.right(
-      roundDone,
-      roundDone && this.round >= this.rounds.length,
-    );
+    const out = this.right(roundDone, roundDone && this.round >= this.rounds.length);
     // Each letter gets its own hint ladder.
     this.hints.reset();
     return { letter, out };
@@ -121,15 +111,14 @@ export class SpinGame<W extends Word = Word> extends Activity {
   /** Block i has rested on a wrong letter: give a hint. */
   settle(i: number): Outcome {
     const b = this.current?.blocks[i];
-    if (this.done || !b || b.locked || b.ring[b.face] === b.target)
-      return IGNORED;
+    if (this.done || !b || b.locked || b.ring[b.face] === b.target) return IGNORED;
     return this.wrong();
   }
 }
 
 export class SpinBlocks extends SpinGame {
   constructor(mode: Mode, rng: Rng, level?: number) {
-    const c = levelFor("spin-blocks", mode, level);
+    const c = levelFor('spin-blocks', mode, level);
     super(mode, rng, WORD_LISTS[c.words as keyof typeof WORD_LISTS], c);
   }
 }

@@ -7,31 +7,31 @@
  * Never the same letter twice in a row; look-alikes only from L3.
  */
 
-import type { Mode } from "../../progress";
-import { UPPER } from "../../letters/strokes";
-import { shuffle, type Rng } from "../rules";
-import { ChoiceGame } from "./choice";
-import { levelFor } from "./words";
+import type { Mode } from '../../progress';
+import { UPPER } from '../../letters/strokes';
+import { shuffle, type Rng } from '../rules';
+import { ChoiceGame } from './choice';
+import { levelFor } from './words';
 
 /** Capitals that are easy to mix up, in pairs. */
 export const LOOK_ALIKE: Readonly<Record<string, string>> = {
-  E: "F",
-  F: "E",
-  O: "Q",
-  Q: "O",
-  M: "W",
-  W: "M",
+  E: 'F',
+  F: 'E',
+  O: 'Q',
+  Q: 'O',
+  M: 'W',
+  W: 'M',
 };
 
 export class FindLetter extends ChoiceGame {
-  readonly config: ReturnType<typeof levelFor<"find-letter">>;
+  readonly config: ReturnType<typeof levelFor<'find-letter'>>;
 
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
-    const c = (this.config = levelFor("find-letter", mode, level));
+    const c = (this.config = levelFor('find-letter', mode, level));
     // Look-alike letters are asked about in Hard, so the pair actually shows up.
     const pairs = c.lookAlikes
-      ? shuffle(rng, ["E", "O", "M"])
+      ? shuffle(rng, ['E', 'O', 'M'])
           .slice(0, Math.min(2, c.rounds))
           .map((l) => (rng() < 0.5 ? l : LOOK_ALIKE[l]))
       : [];

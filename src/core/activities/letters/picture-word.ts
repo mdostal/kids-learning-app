@@ -6,9 +6,9 @@
  * L2: the same, not spoken. L3: words differ only in the middle letter (pan, pen, pin).
  */
 
-import type { Mode } from "../../progress";
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from "../rules";
-import { CVC_WORDS, levelFor, type Word } from "./words";
+import type { Mode } from '../../progress';
+import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { CVC_WORDS, levelFor, type Word } from './words';
 
 export interface MatchRound {
   /** Word cards, in the order shown. */
@@ -39,7 +39,7 @@ export class PictureWord extends Activity {
 
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
-    const c = levelFor("picture-word", mode, level);
+    const c = levelFor('picture-word', mode, level);
     this.spoken = c.spoken;
     const used = new Set<string>();
     const groups = (c as { groups?: string[][] }).groups;
@@ -62,13 +62,8 @@ export class PictureWord extends Activity {
   /** Put a word card on a picture. */
   place(card: string, picture: string): Outcome {
     const r = this.current;
-    if (this.done || !r || r.placed.has(card) || r.placed.has(picture))
-      return IGNORED;
-    if (
-      !r.cards.some((w) => w.word === card) ||
-      !r.pictures.some((w) => w.word === picture)
-    )
-      return IGNORED;
+    if (this.done || !r || r.placed.has(card) || r.placed.has(picture)) return IGNORED;
+    if (!r.cards.some((w) => w.word === card) || !r.pictures.some((w) => w.word === picture)) return IGNORED;
     if (card !== picture) return this.wrong();
     r.placed.add(card);
     const roundDone = r.placed.size === r.cards.length;

@@ -7,9 +7,9 @@
  * A wrong letter never fills a block.
  */
 
-import type { Mode } from "../../progress";
-import { Activity, IGNORED, shuffle, type Outcome, type Rng } from "../rules";
-import { ALPHABET, levelFor, WORD_LISTS, type Word } from "./words";
+import type { Mode } from '../../progress';
+import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
+import { ALPHABET, levelFor, WORD_LISTS, type Word } from './words';
 
 export interface WheelRound {
   word: Word;
@@ -24,7 +24,7 @@ export class LetterWheel extends Activity {
 
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
-    const c = levelFor("letter-wheel", mode, level);
+    const c = levelFor('letter-wheel', mode, level);
     this.sayAgain = c.sayAgain;
     this.rounds = shuffle(rng, WORD_LISTS[c.words as keyof typeof WORD_LISTS])
       .slice(0, c.rounds)
@@ -38,7 +38,7 @@ export class LetterWheel extends Activity {
   /** The letter to find next. */
   get next(): string {
     const r = this.current;
-    return r ? r.word.word[r.filled] : "";
+    return r ? r.word.word[r.filled] : '';
   }
 
   pick(letter: string): Outcome {
@@ -48,10 +48,7 @@ export class LetterWheel extends Activity {
     r.filled++;
     const roundDone = r.filled === r.word.word.length;
     if (roundDone) this.round++;
-    const out = this.right(
-      roundDone,
-      roundDone && this.round >= this.rounds.length,
-    );
+    const out = this.right(roundDone, roundDone && this.round >= this.rounds.length);
     this.hints.reset();
     return out;
   }

@@ -7,14 +7,14 @@
  * block. L3 (Hard): as L2, and the word is only shown for a moment.
  */
 
-import type { Mode } from "../../progress";
-import type { Rng } from "../rules";
-import { SpinGame } from "./spin-blocks";
-import { HOLIDAY_WORDS, levelFor, type HolidayWord } from "./words";
+import type { Mode } from '../../progress';
+import type { Rng } from '../rules';
+import { SpinGame } from './spin-blocks';
+import { HOLIDAY_WORDS, levelFor, type HolidayWord } from './words';
 
 export class HolidayWords extends SpinGame<HolidayWord> {
   constructor(mode: Mode, rng: Rng, level?: number) {
-    const c = levelFor("holiday-words", mode, level);
+    const c = levelFor('holiday-words', mode, level);
     super(
       mode,
       rng,
