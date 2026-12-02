@@ -7,12 +7,12 @@
  * that are not built yet. A place without a world is closed ("coming soon").
  */
 
-import { GAME_WIDTH } from "./layout";
-import { Palette } from "./palette";
-import { allActivities, findWorld } from "./worlds";
+import { GAME_WIDTH } from './layout';
+import { Palette } from './palette';
+import { allActivities, findWorld } from './worlds';
 
-export type Lane = "winter" | "learning";
-export const LANES: readonly Lane[] = ["winter", "learning"];
+export type Lane = 'winter' | 'learning';
+export const LANES: readonly Lane[] = ['winter', 'learning'];
 
 export interface PlaceDef {
   /** The world id (docs/plan/activities.md places table). */
@@ -37,84 +37,19 @@ export const LEARNING_LANE_X = GAME_WIDTH;
 export const CLOSED_DOOR = { scale: 0.8, gap: 140, glowWidth: 130 } as const;
 /** Room an open door's wider glow and star row needs on each side, beyond a closed door's (Counting Cove, door 2, is open). */
 const OPEN_ROOM = 32;
-const learningDoor = (i: number) =>
-  LEARNING_LANE_X +
-  140 +
-  (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap) +
-  (i >= 2 ? OPEN_ROOM : 0) +
-  (i >= 3 ? OPEN_ROOM : 0);
+const learningDoor = (i: number) => LEARNING_LANE_X + 140 + (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap) + (i >= 2 ? OPEN_ROOM : 0) + (i >= 3 ? OPEN_ROOM : 0);
 
 export const PLACES: readonly PlaceDef[] = [
-  {
-    id: "kwanzaa",
-    name: "Kwanzaa world",
-    lane: "winter",
-    color: Palette.kwanzaaGreen,
-    doorX: 230,
-  },
-  {
-    id: "christmas",
-    name: "Christmas world",
-    lane: "winter",
-    color: Palette.berry,
-    doorX: 590,
-  },
-  {
-    id: "hanukkah",
-    name: "Hanukkah world",
-    lane: "winter",
-    color: Palette.gold,
-    doorX: 950,
-  },
-  {
-    id: "letters",
-    name: "Letter Garden",
-    lane: "learning",
-    color: Palette.coral,
-    doorX: learningDoor(0),
-  },
-  {
-    id: "writing",
-    name: "Doodle Path",
-    lane: "learning",
-    color: Palette.lilac,
-    doorX: learningDoor(1),
-  },
-  {
-    id: "numbers",
-    name: "Counting Cove",
-    lane: "learning",
-    color: Palette.blue,
-    doorX: learningDoor(2),
-  },
-  {
-    id: "woods",
-    name: "Whisper Woods",
-    lane: "learning",
-    color: Palette.leafDark,
-    doorX: learningDoor(3),
-  },
-  {
-    id: "shore",
-    name: "Shell Shore",
-    lane: "learning",
-    color: Palette.potato,
-    doorX: learningDoor(4),
-  },
-  {
-    id: "maker",
-    name: "Maker Barn",
-    lane: "learning",
-    color: Palette.wood,
-    doorX: learningDoor(5),
-  },
-  {
-    id: "calm",
-    name: "Cloud Meadow",
-    lane: "learning",
-    color: Palette.portal,
-    doorX: learningDoor(6),
-  },
+  { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, doorX: 230 },
+  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, doorX: 590 },
+  { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, doorX: 950 },
+  { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, doorX: learningDoor(0) },
+  { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac, doorX: learningDoor(1) },
+  { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue, doorX: learningDoor(2) },
+  { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark, doorX: learningDoor(3) },
+  { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato, doorX: learningDoor(4) },
+  { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood, doorX: learningDoor(5) },
+  { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal, doorX: learningDoor(6) },
 ];
 
 export function findPlace(id: string): PlaceDef | undefined {
@@ -149,9 +84,7 @@ export function isWinterSeason(d: Date): boolean {
 
 /** Where Nubbin starts in the hub on a fresh launch: the middle of the lane for the season. */
 export function hubStart(d: Date): { x: number; y: number } {
-  const x = isWinterSeason(d)
-    ? GAME_WIDTH / 2 - 200
-    : LEARNING_LANE_X + GAME_WIDTH / 2 - 200;
+  const x = isWinterSeason(d) ? GAME_WIDTH / 2 - 200 : LEARNING_LANE_X + GAME_WIDTH / 2 - 200;
   return { x, y: 680 };
 }
 
@@ -174,10 +107,7 @@ export function mapSpot(id: string): { x: number; y: number } {
   if (!p) throw new Error(`Unknown place "${id}"`);
   const row = PLACES.filter((q) => q.lane === p.lane);
   const i = row.indexOf(p);
-  return {
-    x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane],
-    y: MAP.rows[p.lane],
-  };
+  return { x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane], y: MAP.rows[p.lane] };
 }
 
 /** Star dot `i` of `total` under a map spot, relative to the spot's centre (rows of six, centred). */
@@ -185,8 +115,5 @@ export function mapDotAt(i: number, total: number): { dx: number; dy: number } {
   const { r, gap, perRow } = MAP.dot;
   const row = Math.floor(i / perRow);
   const inRow = Math.min(perRow, total - row * perRow);
-  return {
-    dx: ((i % perRow) - (inRow - 1) / 2) * gap,
-    dy: MAP.radius + 20 + r + row * gap,
-  };
+  return { dx: ((i % perRow) - (inRow - 1) / 2) * gap, dy: MAP.radius + 20 + r + row * gap };
 }
