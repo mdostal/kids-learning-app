@@ -1,0 +1,42 @@
+{
+  "about": "Levels of the Cloud Meadow activities (docs/plan/activities.md section 5.6). Easy starts at level 1, Hard at the last level. target is the smallest touch size in px for the level's band (A 96, B 80, C 64). Coloring pages are in src/core/activities/calm/pages.ts; dot pictures in dots.ts.",
+  "coloring": [
+    { "target": 96, "pages": ["balloon", "fish", "house", "apple", "boat", "caterpillar", "cloud-sun"] },
+    { "target": 80, "pages": ["flower", "car", "rocket", "turtle", "train", "snail", "owl"] },
+    { "target": 64, "pages": ["butterfly", "castle", "robot", "bus", "garden", "beach"] }
+  ],
+  "free-draw": [
+    { "target": 96, "sizes": [8, 18, 34], "maxMarks": 300, "maxPoints": 800 }
+  ],
+  "mazes": [
+    {
+      "target": 96,
+      "cell": 104,
+      "rounds": 2,
+      "mazes": [
+        ["S....", "####.", "####G"],
+        ["S###", ".###", ".###", "...G"]
+      ]
+    },
+    {
+      "target": 80,
+      "cell": 84,
+      "rounds": 2,
+      "mazes": [
+        ["S..#....", "##.#.##.", "##...#G."],
+        ["S.....##", "#####.##", "#.....##", "#.######", "#......G"]
+      ]
+    },
+    { "target": 64, "cell": 64, "rounds": 2, "generate": { "cols": 15, "rows": 7 } }
+  ],
+  "dot-to-dot": [
+    { "target": 96, "rounds": [{ "labels": "ones", "dots": 10 }, { "labels": "ones", "dots": 10 }] },
+    { "target": 80, "rounds": [{ "labels": "ones", "dots": 20 }, { "labels": "ones", "dots": 20 }] },
+    { "target": 64, "rounds": [{ "labels": "twos", "dots": 10 }, { "labels": "letters", "dots": 26 }] }
+  ],
+  "memory": [
+    { "target": 96, "cards": 6, "cols": 3 },
+    { "target": 80, "cards": 12, "cols": 6 },
+    { "target": 64, "cards": 16, "cols": 8 }
+  ]
+}

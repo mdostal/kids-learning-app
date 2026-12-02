@@ -11,6 +11,24 @@
 
 import type { Piece } from './activities/maker/board';
 
+/** One free-draw mark: a brush stroke (points as a flat x, y list) or a stamp. */
+export interface PaintMark {
+  kind: 'stroke' | 'stamp';
+  /** Brush (crayon, marker, glitter, eraser) or stamp name. */
+  tool: string;
+  color: string;
+  /** Stroke width at each point (a pen's pressure can change it), or the stamp size. */
+  widths: number[];
+  points: number[];
+}
+
+/** A coloring page's fills, or a drawing's marks (Cloud Meadow, PANT-1550). */
+export interface Painting {
+  page?: string;
+  fills?: Record<string, string>;
+  marks?: PaintMark[];
+}
+
 export const MAX_PICTURES = 30;
 /** One child per device until child profiles arrive (plan section 3, K4). */
 export const CHILD = 'child-1';
@@ -23,6 +41,8 @@ export interface SavedPicture {
   /** Scene settings the view needs to redraw it (background, menorah look, night). */
   scene: Record<string, string | number>;
   pieces: Piece[];
+  /** A coloring page or a drawing (pictures from the paint engine). */
+  paint?: Painting;
   /** Milliseconds since 1970 (for the order; never shown with a time). */
   createdAt: number;
 }
@@ -43,6 +63,31 @@ function validPiece(v: unknown): v is Piece {
   return !!p && isNum(p.uid) && typeof p.kind === 'string' && isNum(p.x) && isNum(p.y) && isNum(p.scale) && isNum(p.angle);
 }
 
+function validMark(v: unknown): v is PaintMark {
+  const m = v as PaintMark;
+  return (
+    !!m &&
+    (m.kind === 'stroke' || m.kind === 'stamp') &&
+    typeof m.tool === 'string' &&
+    typeof m.color === 'string' &&
+    Array.isArray(m.points) &&
+    m.points.length >= 2 &&
+    m.points.length % 2 === 0 &&
+    m.points.every(isNum) &&
+    Array.isArray(m.widths) &&
+    m.widths.length >= 1 &&
+    m.widths.every(isNum)
+  );
+}
+
+function validPaint(v: unknown): v is Painting {
+  const p = v as Painting;
+  if (!p || typeof p !== 'object') return false;
+  if (p.page !== undefined && typeof p.page !== 'string') return false;
+  if (p.fills !== undefined && (typeof p.fills !== 'object' || !p.fills || !Object.values(p.fills).every((c) => typeof c === 'string'))) return false;
+  return p.marks === undefined || (Array.isArray(p.marks) && p.marks.every(validMark));
+}
+
 /** Bad records (an old version, a broken write) are skipped, never shown half-drawn. */
 export function validPicture(v: unknown): v is SavedPicture {
   const p = v as SavedPicture;
@@ -56,7 +101,8 @@ export function validPicture(v: unknown): v is SavedPicture {
     typeof p.scene === 'object' &&
     Object.values(p.scene).every((s) => typeof s === 'string' || isNum(s)) &&
     Array.isArray(p.pieces) &&
-    p.pieces.every(validPiece)
+    p.pieces.every(validPiece) &&
+    (p.paint === undefined || validPaint(p.paint))
   );
 }
 
@@ -92,7 +138,7 @@ export class Pictures {
   }
 
   /** Save a scene. A full shelf saves nothing (a grown-up chooses what to remove). */
-  async save(activity: string, scene: Record<string, string | number>, pieces: readonly Piece[]): Promise<SaveResult> {
+  async save(activity: string, scene: Record<string, string | number>, pieces: readonly Piece[], paint?: Painting): Promise<SaveResult> {
     if (await this.isFull()) return { ok: false, reason: 'full' };
     const createdAt = this.now();
     const picture: SavedPicture = {
@@ -101,6 +147,7 @@ export class Pictures {
       activity,
       scene: { ...scene },
       pieces: pieces.map((p) => ({ ...p })),
+      ...(paint ? { paint: structuredClone(paint) } : {}),
       createdAt,
     };
     await this.backend.put(picture);
