@@ -77,3 +77,19 @@ All read 2026-11-29. The main source is the Official Kwanzaa Website (Maulana Ka
 - Swahili words the child hears: Habari gani, Umoja, Kujichagulia, Ujima, Ujamaa, Nia, Kuumba, Imani, Mazao. The placeholder voice is the browser's English TTS, so pronunciation is approximate until real voices are recorded (README, Content and voice). A Swahili speaker should check the recordings.
 - Bead color words (`kwanzaa.pattern.red/black/green`): spoken only in the count-along hint. Each bead also has its own shape (red circle, black square, green triangle), so the game works without telling colors apart.
 - Crayon colors (Kwanzaa coloring page): red, black, green, yellow, orange, brown, purple, blue. In Easy the candles come already colored red, black and green; in Hard the child colors them (any color is right, as on every coloring page).
+
+## Letter Garden holiday words (PANT-1548)
+
+Each holiday word's meaning line (`content/lines/words.json`) restates a fact already sourced above. It adds nothing new.
+
+| Line | What the child hears | Source |
+| --- | --- | --- |
+| `words.meaning.fir` | A fir is an evergreen tree, so it stays green all winter. Lots of families decorate one. | Christmas world: `christmas.tree.done` row ([Wikipedia: Christmas tree](https://en.wikipedia.org/wiki/Christmas_tree), fir named as a usual tree). |
+| `words.meaning.hat` | A warm hat keeps your head cozy on a snowy Christmas day. | No holiday fact (everyday winter clothing). |
+| `words.meaning.gift` | At Christmas, people give gifts to show they care. | Christmas world: `christmas.presents.done` row. |
+| `words.meaning.star` | Lots of families put a star on top of their Christmas tree. | Christmas world: tree-topper picture row. |
+| `words.meaning.sled` | In the snowy Christmas world, you ride a sled through the maze! | About this app's maze (`christmas.maze.*`), not a holiday fact. |
+| `words.meaning.candle` | On Hanukkah, one more candle is lit each night, for eight nights. | Hanukkah world: eight nights row ([Chabad](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm)). |
+| `words.meaning.gelt` | Gelt are chocolate coins. At Hanukkah, children play the dreidel game for gelt. | Hanukkah world: dreidel pieces row (My Jewish Learning, Chabad). |
+| `words.meaning.corn` | At Kwanzaa, each ear of corn stands for a child. | Kwanzaa world: `kwanzaa.harvest.ask.corn` row. |
+| `words.meaning.cup` | This is the unity cup, kikombe cha umoja, one of the symbols of Kwanzaa. | Kwanzaa world: symbols picture row ([Official Kwanzaa Website: The Symbols](https://officialkwanzaawebsite.org/the-symbols.html)). |
