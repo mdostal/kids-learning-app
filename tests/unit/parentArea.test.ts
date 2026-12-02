@@ -135,6 +135,17 @@ describe('ParentArea: settings', () => {
     expect(s.sound.muted).toBe(false);
   });
 
+  it('the privacy policy is inside the parent area, folded, behind the gate', () => {
+    const s = setup();
+    s.area.open();
+    expect(q('.p-privacy')).toBeNull();
+    unlock(s);
+    const details = q('.p-privacy') as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')!.textContent).toBe('Privacy policy');
+    expect(details.textContent).toContain('This app collects nothing.');
+  });
+
   it('reset progress needs a second tap, then erases stars and tells the game', () => {
     s.progress.complete('stub', 'star-1');
     s.progress.complete('stub', 'star-2');

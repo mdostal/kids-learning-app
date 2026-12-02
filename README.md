@@ -11,7 +11,7 @@ The reference is the *feel* of hub-world learning apps: walk around, go through 
 ## Platform and stack (recommendation, change only with a reason in docs/decisions.md)
 
 - TypeScript, Vite, Phaser 3 for the worlds and games. Plain DOM/CSS only for parent screens.
-- Installable PWA first (works offline), then wrapped with Capacitor for iPad and Android tablets.
+- Installable PWA first (works offline), then wrapped with Capacitor for iPad and Android tablets. Done (PANT-1551): Android builds on dragon (docs/android.md), the iPad path is in docs/ios.md, the store checklist in docs/store.md.
 - Landscape, touch first, big targets (at least 64 px), no reading needed to play: every instruction is spoken and shown as a picture.
 - Runs and is tested on dragon (under /pantheon) through Pantheon. Never build or test on the founder's Mac.
 

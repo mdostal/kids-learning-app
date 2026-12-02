@@ -8,6 +8,7 @@ import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
+import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { MapScene } from './scenes/MapScene';
@@ -51,7 +52,7 @@ const nav = new Navigator((place) => {
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone });
   else game.scene.start(SceneKey.Hub, { at: place.at });
 });
-const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
+const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
@@ -89,4 +90,5 @@ window.addEventListener(
   { capture: true },
 );
 
-if (import.meta.env.PROD) registerServiceWorker();
+// In the tablet apps the files are already on the device, so no service worker there.
+if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();
