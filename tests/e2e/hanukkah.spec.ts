@@ -62,7 +62,7 @@ async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> 
   await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-  expect(saved.done).toEqual([`hanukkah/${game}`]);
+  expect(saved.children[0].done).toEqual([`hanukkah/${game}`]);
 }
 
 /** A point well inside a coloring region (and not inside any region listed before it). */

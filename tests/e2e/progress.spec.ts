@@ -102,6 +102,7 @@ test.describe('grown-up gate and parent area', () => {
   });
 
   test('reset progress erases stars after a second tap', async ({ page }) => {
+    test.slow(); // the walk through the map plus a full game runs close to 30 s on a loaded machine
     await page.goto('./');
     await expectScene(page, 'hub');
     const game = page.locator('#game');

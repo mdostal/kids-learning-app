@@ -63,7 +63,7 @@ test.describe('Christmas world', () => {
       expect(said.some((s) => s.includes(words)), words).toBe(true);
     expect(said.some((s) => s.includes('every Christmas star'))).toBe(false);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.done).toHaveLength(5);
+    expect(saved.children[0].done).toHaveLength(5);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '5');
   });
@@ -97,7 +97,7 @@ test.describe('Christmas world', () => {
     await expect(game).toHaveAttribute('data-mode', 'hard');
     await expect(game).toHaveAttribute('data-activity', 'maze:play');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.mode).toBe('hard');
+    expect(saved.children[0].mode).toBe('hard');
 
     // Tapping a fir tree (not next to the sled) is a gentle hint, never a failure.
     await tapDesign(page, 590, 515);

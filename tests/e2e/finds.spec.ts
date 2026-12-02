@@ -160,7 +160,7 @@ test.describe('Holiday finds', () => {
 
 /** The sticker book's page tabs (src/scenes/StickerBookScene.ts: page left 90, top 110). */
 const BOOK_TAB = { stickers: { x: 160, y: 170 }, finds: { x: 290, y: 170 } } as const;
-const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { finds?: string[] }).finds ?? []);
+const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { finds: string[] }[] }).children?.[0]?.finds ?? []);
 
 test.describe('My finds shelf', () => {
   test('a coin picked up in the gelt hunt goes on the shelf, stays after a reload, and a dreidel never does', async ({ page }) => {

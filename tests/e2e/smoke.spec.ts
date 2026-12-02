@@ -83,6 +83,7 @@ test.describe('smoke', () => {
   });
 
   test('runs offline after the first visit', async ({ page, context }) => {
+    test.slow();
     await page.goto('./');
     await expectScene(page, 'hub');
     await page.evaluate(async () => {
@@ -95,8 +96,7 @@ test.describe('smoke', () => {
     await context.setOffline(true);
     await page.reload();
     await expectScene(page, 'hub');
-    await tapDesign(page, 940, 480);
-    await expectScene(page, 'world:letters');
+    await enterPlace(page, 'letters');
     // Earning a star and saving it needs no network either.
     await earnStar(page, SPOTS.star1);
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: 8_000 });

@@ -64,7 +64,7 @@ test.describe('Kwanzaa world', () => {
       expect(said.some((s) => s.includes(words)), words).toBe(true);
     expect(said.some((s) => s.includes('every Kwanzaa star'))).toBe(false);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.done).toHaveLength(4);
+    expect(saved.children[0].done).toHaveLength(4);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '4');
   });

@@ -64,7 +64,7 @@ test.describe('Letter Garden', () => {
     for (const words of ['Letter Garden', 'Letters are growing', 'Spin each block', 'You spelled it'])
       expect(said.some((s) => s.toLowerCase().includes(words.toLowerCase())), words).toBe(true);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.done).toHaveLength(6);
+    expect(saved.children[0].done).toHaveLength(6);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '6');
   });
