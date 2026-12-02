@@ -9,6 +9,7 @@
  */
 
 import letterLevels from '../../content/letters/levels.json';
+import numberLevels from '../../content/numbers/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
@@ -28,6 +29,11 @@ export const SKILLS: Record<string, SkillDef> = {
   'read-cvc': { id: 'read-cvc', label: 'Reads three-letter words' },
   'spell-words': { id: 'spell-words', label: 'Spells longer words' },
   count: { id: 'count', label: 'Counts things' },
+  numerals: { id: 'numerals', label: 'Matches numbers to amounts' },
+  'ten-frame': { id: 'ten-frame', label: 'Makes numbers to ten' },
+  add: { id: 'add', label: 'Adds by counting on' },
+  subtract: { id: 'subtract', label: 'Takes away by counting back' },
+  compare: { id: 'compare', label: 'Compares amounts' },
   'one-to-one': { id: 'one-to-one', label: 'Matches one to one' },
   colors: { id: 'colors', label: 'Knows colors' },
   sorting: { id: 'sorting', label: 'Sorts things into groups' },
@@ -46,6 +52,7 @@ export interface KindDef {
 }
 
 const L = letterLevels;
+const N = numberLevels;
 
 export const KINDS: Record<ActivityKind, KindDef> = {
   decorate: { skill: 'colors', levels: 2, name: 'Decorate the tree' },
@@ -78,6 +85,12 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'picture-word': { skill: 'read-cvc', levels: L['picture-word'].length, name: 'Picture and word' },
   'missing-letter': { skill: 'spell-cvc', levels: L['missing-letter'].length, name: 'Missing letter' },
   'holiday-words': { skill: 'spell-words', levels: L['holiday-words'].length, name: 'Holiday words' },
+  'count-tap': { skill: 'count', levels: N['count-tap'].length, name: 'Count and tap' },
+  'match-amount': { skill: 'numerals', levels: N['match-amount'].length, name: 'Match the amount' },
+  'ten-frame': { skill: 'ten-frame', levels: N['ten-frame'].length, name: 'Ten-frame boats' },
+  'hop-in': { skill: 'add', levels: N['hop-in'].length, name: 'Hop in' },
+  'fly-away': { skill: 'subtract', levels: N['fly-away'].length, name: 'Fly away' },
+  'more-or-less': { skill: 'compare', levels: N['more-or-less'].length, name: 'More or less' },
 };
 
 /** How a round went: right first time, right after the spoken hint, or it needed the glow. */

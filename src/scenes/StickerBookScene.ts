@@ -38,6 +38,8 @@ const CELL = 140;
 const ROW_SPAN = PAGE.width - 190 - 80;
 /** The art inside a sticker fits this box (the sticker backing is 128 px). */
 const ART_BOX = 84;
+/** Rows sit one cell apart, closer (and their stickers smaller) when more worlds must fit on the page. */
+const ROW_STEP = Math.min(CELL + 10, (PAGE.height - 170 - 90) / Math.max(1, WORLDS.length - 1));
 
 /** Scenes the book opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -147,12 +149,12 @@ export class StickerBookScene extends Phaser.Scene {
     const slots = stickerSlots();
     let earned = 0;
     WORLDS.forEach((world, row) => {
-      const y = top + 170 + row * (CELL + 10);
+      const y = top + 170 + row * ROW_STEP;
       // The world's door color starts its row, the same color as its door in the hub.
-      add(this.add.circle(left + 70, y, 30, world.door).setStrokeStyle(6, Palette.white));
+      add(this.add.circle(left + 70, y, Math.min(30, ROW_STEP / 3), world.door).setStrokeStyle(6, Palette.white));
       const inRow = slots.filter((s) => s.worldId === world.id);
       const step = inRow.length > 1 ? Math.min(CELL, ROW_SPAN / (inRow.length - 1)) : CELL;
-      const size = step / CELL;
+      const size = Math.min(step, ROW_STEP - 10) / CELL;
       inRow.forEach((slot, col) => {
         const x = left + 190 + col * step;
         if (!progress.isDone(slot.worldId, slot.activityId)) {

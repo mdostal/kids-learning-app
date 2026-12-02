@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Counting Cove: a blue sand bucket with a handle, open at the top. Shells sit in front of it in match the amount; also its sticker. -->
+  <path d="M30 60 Q100 -20 170 60" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <path d="M30 60 Q100 -20 170 60" fill="none" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 60 H180 L160 188 H40 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="60" rx="80" ry="16" fill="#d9f2ff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M28 108 H172" fill="none" stroke="#ffd34d" stroke-width="10"/>
+  <circle cx="28" cy="62" r="7" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="172" cy="62" r="7" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+</svg>

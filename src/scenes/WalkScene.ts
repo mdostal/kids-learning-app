@@ -36,6 +36,9 @@ const PROP_TEX: Record<PropArt, string> = {
   apple: Tex.Apple,
   wheat: Tex.Wheat,
   carrot: Tex.Carrot,
+  'rock-pool': Tex.RockPool,
+  shell: Tex.Shell,
+  dock: Tex.Dock,
 };
 
 /** Little stars in a night sky (design px), placed by hand so they miss the HUD and the moon. */

@@ -35,7 +35,9 @@ export const LEARNING_LANE_X = GAME_WIDTH;
 
 /** Closed doors are drawn smaller (this scale) and closer together, so all seven fit on Learning Lane. */
 export const CLOSED_DOOR = { scale: 0.8, gap: 140, glowWidth: 130 } as const;
-const learningDoor = (i: number) => LEARNING_LANE_X + 140 + (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap);
+/** Room an open door's wider glow and star row needs on each side, beyond a closed door's (Counting Cove, door 2, is open). */
+const OPEN_ROOM = 32;
+const learningDoor = (i: number) => LEARNING_LANE_X + 140 + (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap) + (i >= 2 ? OPEN_ROOM : 0) + (i >= 3 ? OPEN_ROOM : 0);
 
 export const PLACES: readonly PlaceDef[] = [
   { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, doorX: 230 },

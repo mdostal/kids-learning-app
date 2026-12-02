@@ -33,6 +33,11 @@ import { LetterWheelView } from './letters/LetterWheelView';
 import { MissingLetterView } from './letters/MissingLetterView';
 import { PictureWordView } from './letters/PictureWordView';
 import { SpinBlocksView } from './letters/SpinBlocksView';
+import { CountTapView } from './numbers/CountTapView';
+import { HopView } from './numbers/HopView';
+import { MatchAmountView } from './numbers/MatchAmountView';
+import { MoreOrLessView } from './numbers/MoreOrLessView';
+import { TenFrameView } from './numbers/TenFrameView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -102,6 +107,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'kwanzaa-table': (s) => new KwanzaaTableView(s),
   'snow-friend': (s) => new SnowFriendView(s),
   'sticker-scene': (s) => new StickerSceneView(s),
+  'count-tap': (s) => new CountTapView(s),
+  'match-amount': (s) => new MatchAmountView(s),
+  'ten-frame': (s) => new TenFrameView(s),
+  'hop-in': (s) => new HopView(s, 'add'),
+  'fly-away': (s) => new HopView(s, 'take'),
+  'more-or-less': (s) => new MoreOrLessView(s),
 };
 
 /**

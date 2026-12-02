@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="88" viewBox="0 0 96 88">
+  <!-- Counting Cove: a scallop shell. Shells in the match-the-amount buckets and on the beach. -->
+  <path d="M38 72 H58 L62 84 H34 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 74 L8 40 Q14 6 48 6 Q82 6 88 40 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 74 L24 18 M48 74 L48 10 M48 74 L72 18 M48 74 L12 36 M48 74 L84 36" fill="none" stroke="#ff9fb0" stroke-width="5" stroke-linecap="round"/>
+</svg>
