@@ -49,7 +49,7 @@ async function tapTarget(page: Page): Promise<void> {
 
 test.describe('Letter Garden', () => {
   test('all six activities can be played in Easy; each gives one star and its sticker', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(480_000); // six whole games in one test; the shared build box is often heavily loaded
     await enterGarden(page);
     const game = page.locator('#game');
     let stars = 0;

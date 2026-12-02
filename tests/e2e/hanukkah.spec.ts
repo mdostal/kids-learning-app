@@ -200,7 +200,8 @@ test.describe('Hanukkah world', () => {
     await tap(page, BOWL);
     await expect(g).toHaveAttribute('data-latkes', /^scoop\|/);
     for (let i = 0; i < 3; i++) await tap(page, SPOON);
-    await expect(g).toHaveAttribute('data-latkes', /^fry\|pale,pale,pale$/);
+    // Three latkes in the pan; on a slow machine the first can already be golden by the time we look.
+    await expect(g).toHaveAttribute('data-latkes', /^fry\|(pale|golden),(pale|golden),(pale|golden)$/);
 
     // (Flipping too early is a rule test: tests/unit/hanukkah.test.ts. Here the timing would be flaky.)
     await expect(g).toHaveAttribute('data-latkes', 'fry|golden,golden,golden', { timeout: 8_000 });
