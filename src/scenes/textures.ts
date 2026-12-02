@@ -56,7 +56,6 @@ import spoon from "../../docs/art/spoon.svg?url";
 // Letter Garden: spelling word pictures and stickers (PANT-1548).
 import wordBag from "../../docs/art/word-bag.svg?url";
 import wordBed from "../../docs/art/word-bed.svg?url";
-import wordBell from "../../docs/art/word-bell.svg?url";
 import wordBog from "../../docs/art/word-bog.svg?url";
 import wordBox from "../../docs/art/word-box.svg?url";
 import wordBug from "../../docs/art/word-bug.svg?url";
@@ -150,7 +149,6 @@ export const Tex = {
   Mkeka: "mkeka",
   WordBag: "word-bag",
   WordBed: "word-bed",
-  WordBell: "word-bell",
   WordBog: "word-bog",
   WordBox: "word-box",
   WordBug: "word-bug",
@@ -243,7 +241,6 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Mkeka]: { url: mkeka, width: 180, height: 110 },
   [Tex.WordBag]: { url: wordBag, width: 160, height: 160 },
   [Tex.WordBed]: { url: wordBed, width: 160, height: 124 },
-  [Tex.WordBell]: { url: wordBell, width: 160, height: 160 },
   [Tex.WordBog]: { url: wordBog, width: 160, height: 160 },
   [Tex.WordBox]: { url: wordBox, width: 160, height: 152 },
   [Tex.WordBug]: { url: wordBug, width: 160, height: 160 },

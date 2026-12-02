@@ -125,7 +125,6 @@ Word pictures for the spelling words in `content/words/` (each word's `picture` 
 | `word-drum.svg` | "drum": a red drum with two drumsticks. |
 | `word-ship.svg` | "ship": a wooden sailing ship on a wave. |
 | `word-cake.svg` | "cake": a birthday cake with three candles. |
-| `word-bell.svg` | "bell": a golden Christmas bell with a red bow (holiday word). |
 | `frog.svg` | A friendly green frog: word picture "frog" and the picture-word sticker. |
 | `letter-flower.svg` | Sticker (find the letter): a pink flower with a capital A in its center. |
 | `letter-block.svg` | Sticker (spin the blocks): a wooden toy block with a lowercase a. |

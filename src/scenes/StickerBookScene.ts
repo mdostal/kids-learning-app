@@ -28,6 +28,12 @@ const STICKER_TEX: Record<StickerArt, string> = {
   dreidel: Tex.Dreidel,
   'latke-plate': Tex.LatkePlate,
   crayon: Tex.Crayon,
+  'letter-flower': Tex.LetterFlower,
+  'letter-block': Tex.LetterBlock,
+  'letter-wheel': Tex.LetterWheel,
+  frog: Tex.Frog,
+  'bubble-letter': Tex.BubbleLetter,
+  'holiday-block': Tex.HolidayBlock,
 };
 
 const PAGE = { width: 1000, height: 660 };
