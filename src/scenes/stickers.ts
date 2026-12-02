@@ -47,4 +47,9 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'frog-log': Tex.FrogLog,
   bird: Tex.Bird,
   'fish-net': Tex.FishNet,
+  'crayon-box': Tex.CrayonBox,
+  paintbrush: Tex.Paintbrush,
+  maze: Tex.Maze,
+  'dot-picture': Tex.DotPicture,
+  cards: Tex.Cards,
 };

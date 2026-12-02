@@ -10,6 +10,7 @@
 
 import letterLevels from '../../content/letters/levels.json';
 import numberLevels from '../../content/numbers/levels.json';
+import calmLevels from '../../content/calm/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
@@ -41,6 +42,8 @@ export const SKILLS: Record<string, SkillDef> = {
   patterns: { id: 'patterns', label: 'Continues patterns' },
   planning: { id: 'planning', label: 'Plans a path' },
   create: { id: 'create', label: 'Makes and decorates' },
+  'number-order': { id: 'number-order', label: 'Puts numbers and letters in order' },
+  memory: { id: 'memory', label: 'Remembers where things are' },
 };
 
 export interface KindDef {
@@ -53,6 +56,7 @@ export interface KindDef {
 
 const L = letterLevels;
 const N = numberLevels;
+const C = calmLevels;
 
 export const KINDS: Record<ActivityKind, KindDef> = {
   decorate: { skill: 'colors', levels: 2, name: 'Decorate the tree' },
@@ -91,6 +95,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'hop-in': { skill: 'add', levels: N['hop-in'].length, name: 'Hop in' },
   'fly-away': { skill: 'subtract', levels: N['fly-away'].length, name: 'Fly away' },
   'more-or-less': { skill: 'compare', levels: N['more-or-less'].length, name: 'More or less' },
+  'calm-coloring': { skill: 'create', levels: C.coloring.length, name: 'Tap to color' },
+  'free-draw': { skill: 'create', levels: C['free-draw'].length, name: 'Free draw' },
+  'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
+  'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
+  memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
 };
 
 /** How a round went: right first time, right after the spoken hint, or it needed the glow. */

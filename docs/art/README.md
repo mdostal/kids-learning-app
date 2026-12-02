@@ -182,3 +182,15 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `frog-log.svg` | Sticker (hop in): two little frogs on a floating log. |
 | `rock-pool.svg` | Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish (220 x 120). |
 | `dock.svg` | Counting Cove scenery (Hop Dock): a wooden dock on posts at the water's edge, with a coiled rope (320 x 140). |
+
+## Cloud Meadow (story K17)
+
+Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot and memory. The coloring pages, the free-draw tools, the maze walls and the dot pictures are drawn in code from palette colors (the paint engine, `src/core/activities/paint.ts`). Memory cards show stickers already in the book, so the files below are the five new stickers.
+
+| File | Use |
+| --- | --- |
+| `crayon-box.svg` | Sticker (tap to color): an open coral crayon box with five crayon tips (128 x 128). |
+| `paintbrush.svg` | Sticker (free draw): a paintbrush with a blue tip over a red and yellow swoosh (128 x 128). |
+| `maze.svg` | Sticker (mazes): a little square maze with a dotted path from Nubbin's green dot to a star (128 x 128). |
+| `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
+| `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
