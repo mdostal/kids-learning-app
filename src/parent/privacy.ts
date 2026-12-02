@@ -1,0 +1,83 @@
+/**
+ * The privacy policy, shown in the parent area (behind the grown-up gate) and published as
+ * public/privacy.html for the store listings (docs/store.md). A unit test keeps the two the same.
+ */
+
+export const PRIVACY_UPDATED = '2026-12-02';
+
+export interface PolicyPart {
+  readonly heading: string;
+  readonly text: readonly string[];
+}
+
+export const PRIVACY_POLICY: readonly PolicyPart[] = [
+  {
+    heading: 'In short',
+    text: [
+      'This app collects nothing. It is free, with no accounts, no sign-up, no ads, no purchases, no analytics and no tracking. Nothing about your child or your family leaves the device.',
+    ],
+  },
+  {
+    heading: 'What stays on the device',
+    text: [
+      "Stars, levels and settings for each child, the animal badge and the optional first name a grown-up types, and the pictures saved in the app. They are kept in the app's own storage on this tablet and are never sent anywhere.",
+      'Reset progress in this area clears a child\'s stars. Removing a child or deleting the app removes everything it kept.',
+      "If you back up the whole tablet (for example with your Google or iCloud backup), that backup can include the app's storage. That is your own backup, controlled by your device settings; we never see it.",
+    ],
+  },
+  {
+    heading: 'Voice',
+    text: [
+      "The guide's voice comes from the text to speech built into the tablet. The app only gives it the guide's own fixed lines, never anything a child or grown-up typed.",
+    ],
+  },
+  {
+    heading: 'Permissions and links',
+    text: [
+      'The app asks for no camera, microphone, location, contacts or photos. Its in-game camera only saves a picture of what the child made, inside the app.',
+      "The app makes no network requests. On Android the app framework's standard network permission is listed, but the app does not use it.",
+      'There are no links out of the app, no chat and no ads in any screen.',
+    ],
+  },
+  {
+    heading: 'Children',
+    text: [
+      "The app is made for young children. Because it collects no personal information, there is nothing to review or delete on our side. This follows the US Children's Online Privacy Protection Act (COPPA) and the app stores' rules for kids' apps.",
+    ],
+  },
+  {
+    heading: 'Changes and questions',
+    text: [
+      "If this policy changes, the new version comes with an app update and shows the date it was updated. For questions, use the developer contact on the app's store page.",
+    ],
+  },
+];
+
+function escape(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * public/privacy.html, the page the store listings link to. Regenerate it after editing the
+ * policy: UPDATE_PRIVACY=1 npx vitest run tests/unit/privacy.test.ts
+ */
+export function privacyPage(appName: string): string {
+  const body = PRIVACY_POLICY.map(
+    (part) => `  <h2>${escape(part.heading)}</h2>\n${part.text.map((t) => `  <p>${escape(t)}</p>`).join('\n')}`,
+  ).join('\n');
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escape(appName)}: privacy policy</title>
+  <style>body{font-family:system-ui,sans-serif;max-width:40em;margin:2em auto;padding:0 1em;line-height:1.5;color:#23354d}</style>
+</head>
+<body>
+  <h1>${escape(appName)}: privacy policy</h1>
+  <p>Updated ${PRIVACY_UPDATED}.</p>
+${body}
+</body>
+</html>
+`;
+}

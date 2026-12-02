@@ -11,6 +11,7 @@ import { BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type 
 import { childReport, dayWords } from '../core/report';
 import { BANDS, type Band } from '../core/skills';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
+import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 
 export interface SoundSetting {
   readonly muted: boolean;
@@ -87,6 +88,20 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids);
   return node;
+}
+
+/** The privacy policy, folded until a grown-up opens it (the stores ask for it inside the app). */
+function privacySection(): HTMLElement {
+  const details = el(
+    'details',
+    { className: 'p-privacy' },
+    el('summary', { textContent: 'Privacy policy' }),
+    el('p', { className: 'p-help', textContent: `Updated ${PRIVACY_UPDATED}.` }),
+  );
+  for (const part of PRIVACY_POLICY) {
+    details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
+  }
+  return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
 }
 
 export class ParentArea {
@@ -406,6 +421,7 @@ export class ParentArea {
           }),
         ),
         this.picturesSection(),
+        privacySection(),
         this.closeButton('Back to play'),
       ),
     );
