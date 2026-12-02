@@ -74,8 +74,14 @@ const PICTURE_NAME: Record<string, string> = {
   'christmas/sticker-scene': 'Sticker scene',
   'hanukkah/window': 'Hanukkah window',
   'kwanzaa/table': 'Kwanzaa table',
+  'calm/coloring': 'Coloring page',
+  'calm/free-draw': 'Drawing',
 };
-const pictureName = (p: SavedPicture): string => PICTURE_NAME[p.activity] ?? 'Picture';
+/** A coloring page also names its page ("Coloring page: Fish"). */
+const pictureName = (p: SavedPicture): string => {
+  const base = PICTURE_NAME[p.activity] ?? 'Picture';
+  return typeof p.scene.name === 'string' ? `${base}: ${p.scene.name}` : base;
+};
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
   const node = Object.assign(document.createElement(tag), props);

@@ -1,6 +1,7 @@
 import { DONE, IGNORED, RIGHT, Score, wrong, type Feedback } from '../activity';
 import { MIN_TOUCH_TARGET } from '../layout';
 import type { Mode } from '../progress';
+import { FillPage, inPoly, pointsRegion, type PaintRegion } from '../activities/paint';
 
 /**
  * A coloring page: pick a crayon, tap a part of the picture to fill it. Any
@@ -117,15 +118,14 @@ export function bounds(points: readonly Point[]): { x: number; y: number; width:
   return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }
 
-/** Even-odd point-in-polygon test. */
+/** Even-odd point-in-polygon test (the paint engine's, src/core/activities/paint.ts). */
 export function inside(p: Point, poly: readonly Point[]): boolean {
-  let hit = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i];
-    const [xj, yj] = poly[j];
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
+  return inPoly(poly.flat(), p[0], p[1]);
+}
+
+/** A Hanukkah page in the shared paint format (its parts as polygon shapes). */
+export function paintRegions(page: ColoringPage): PaintRegion<Crayon>[] {
+  return page.regions.map((r) => pointsRegion(r.id, r.points) as PaintRegion<Crayon>);
 }
 
 export function regionAt(page: ColoringPage, p: Point): Region | undefined {
@@ -143,10 +143,16 @@ export class Coloring {
   readonly score = new Score();
   readonly page: ColoringPage;
   crayon: Crayon = CRAYONS[0];
-  fills = new Map<string, Crayon>();
+  /** The fills, kept by the shared paint engine. */
+  readonly paint: FillPage<Crayon>;
 
   constructor(readonly mode: Mode) {
     this.page = pageFor(mode);
+    this.paint = new FillPage(paintRegions(this.page));
+  }
+
+  get fills(): ReadonlyMap<string, Crayon> {
+    return this.paint.fills;
   }
 
   pick(c: Crayon): void {
@@ -161,12 +167,9 @@ export class Coloring {
   }
 
   fill(regionId: string): Feedback<ColoringHint> {
-    if (!this.page.regions.some((r) => r.id === regionId)) return IGNORED;
-    const before = this.fills.get(regionId);
-    if (before === this.crayon) return IGNORED;
-    this.fills.set(regionId, this.crayon);
+    const result = this.paint.fill(regionId, this.crayon);
     // Recoloring a part is always allowed and fun, but only a part's first color scores.
-    if (before || this.score.done) return IGNORED;
-    return this.score.apply(this.fills.size === this.page.regions.length ? DONE : RIGHT);
+    if (result !== 'first' || this.score.done) return IGNORED;
+    return this.score.apply(this.paint.complete ? DONE : RIGHT);
   }
 }

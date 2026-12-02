@@ -60,6 +60,7 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 ## Phase 3: More play
 
 - Mazes (finger-trace), coloring (tap-fill and free draw, save to the device), matching and memory, shape sorting, simple patterns.
+- *Cloud Meadow built (PANT-1550): the calm door on Learning Lane opens onto Crayon Hill, with tap to color (a 20-page picture book), free draw (crayon, marker, glitter, eraser, stamps, undo, a clear that asks first), finger-trace mazes, dot to dot (ones, twos, letters) and memory match. Finished pages and drawings go to My pictures on this device only. Levels are JSON in `content/calm/levels.json`; see docs/dev.md.*
 
 ## Content and voice
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Cloud Meadow: an open box of crayons, five tips poking out. Tap to color's sticker. -->
+  <path d="M28 52 L28 30 L34 18 L40 30 L40 52 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M44 52 L44 24 L50 12 L56 24 L56 52 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 52 L60 20 L66 8 L72 20 L72 52 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M76 52 L76 24 L82 12 L88 24 L88 52 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M92 52 L92 30 L98 18 L104 30 L104 52 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="18" y="48" width="92" height="70" rx="10" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M18 66 Q64 80 110 66" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="94" r="14" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M57 94 Q64 102 71 94" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+</svg>

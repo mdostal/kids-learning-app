@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -323,6 +323,77 @@ export const WORLDS: readonly WorldDef[] = [
         arriveLine: 'cove.zone.hop-dock',
       },
     ],
+  },
+  {
+    // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
+    id: 'calm',
+    sky: Palette.portalLight,
+    ground: Palette.grassLight,
+    hill: Palette.lilac,
+    door: Palette.portal,
+    props: [
+      { art: 'tree', x: 1090, y: 470, scale: 0.8 },
+      { art: 'bush', x: 110, y: 480, scale: 0.8 },
+      { art: 'flower', x: 400, y: 795 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // CA-01.
+        id: 'coloring',
+        kind: 'calm-coloring',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'crayon-box',
+        surprise: [{ art: 'flower', x: 260, y: 480, scale: 0.8 }],
+      },
+      {
+        // CA-02.
+        id: 'free-draw',
+        kind: 'free-draw',
+        x: 520,
+        y: 520,
+        standAt: { x: 470, y: 640 },
+        sticker: 'paintbrush',
+        surprise: [{ art: 'flower', x: 660, y: 470, scale: 0.7 }],
+      },
+      {
+        // CA-03.
+        id: 'mazes',
+        kind: 'calm-maze',
+        x: 760,
+        y: 540,
+        standAt: { x: 690, y: 650 },
+        sticker: 'maze',
+        surprise: [{ art: 'bush', x: 880, y: 470, scale: 0.6 }],
+      },
+      {
+        // CA-04.
+        id: 'dot-to-dot',
+        kind: 'dot-to-dot',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'dot-picture',
+        surprise: [{ art: 'flower', x: 760, y: 800, scale: 0.8 }],
+      },
+      {
+        // CA-09.
+        id: 'memory',
+        kind: 'memory',
+        x: 1000,
+        y: 540,
+        standAt: { x: 940, y: 650 },
+        sticker: 'cards',
+        surprise: [{ art: 'tree', x: 420, y: 470, scale: 0.6 }],
+      },
+    ],
+    arriveLine: 'worlds.calm.arrive',
+    starLine: 'worlds.calm.star',
+    againLine: 'worlds.calm.again',
+    allDoneLine: 'worlds.calm.all',
   },
   {
     id: 'christmas',

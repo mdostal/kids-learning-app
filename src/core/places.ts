@@ -7,7 +7,7 @@
  * that are not built yet. A place without a world is closed ("coming soon").
  */
 
-import { GAME_WIDTH } from './layout';
+import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR } from './layout';
 import { Palette } from './palette';
 import { allActivities, findWorld } from './worlds';
 
@@ -33,23 +33,44 @@ export const HUB_DOOR_Y = 600;
 /** Where Learning Lane starts. */
 export const LEARNING_LANE_X = GAME_WIDTH;
 
-/** Closed doors are drawn smaller (this scale) and closer together, so all seven fit on Learning Lane. */
-export const CLOSED_DOOR = { scale: 0.8, gap: 140, glowWidth: 130 } as const;
-/** Room an open door's wider glow and star row needs on each side, beyond a closed door's (Counting Cove, door 2, is open). */
-const OPEN_ROOM = 32;
-const learningDoor = (i: number) => LEARNING_LANE_X + 140 + (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap) + (i >= 2 ? OPEN_ROOM : 0) + (i >= 3 ? OPEN_ROOM : 0);
+/** Closed doors are drawn smaller (this scale), so all seven doors fit on Learning Lane. */
+export const CLOSED_DOOR = { scale: 0.7, glowWidth: 114 } as const;
+/** Learning Lane's first door, from the lane's left edge. */
+const LANE_START = 120;
+/** Space between two neighbouring doors' glows (or star rows). */
+const DOOR_SPACE = 10;
+
+type PlaceSpec = Omit<PlaceDef, 'doorX'>;
+
+/** Half the room a door takes: its glow, or its star row when that is wider. Closed doors have no stars. */
+function doorHalf(id: string): number {
+  const w = findWorld(id);
+  if (!w) return CLOSED_DOOR.glowWidth / 2;
+  return Math.max(HUB_DOOR.glowWidth / 2, doorStarsHalfWidth(allActivities(w).length));
+}
+
+/** Learning Lane's doors in a row from the left, each as close to the last as its glow and stars allow. */
+function packLane(specs: readonly PlaceSpec[]): PlaceDef[] {
+  let x = LEARNING_LANE_X + LANE_START;
+  return specs.map((p, i) => {
+    if (i > 0) x += doorHalf(specs[i - 1].id) + DOOR_SPACE + doorHalf(p.id);
+    return { ...p, doorX: x };
+  });
+}
 
 export const PLACES: readonly PlaceDef[] = [
   { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, doorX: 230 },
   { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, doorX: 590 },
   { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, doorX: 950 },
-  { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, doorX: learningDoor(0) },
-  { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac, doorX: learningDoor(1) },
-  { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue, doorX: learningDoor(2) },
-  { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark, doorX: learningDoor(3) },
-  { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato, doorX: learningDoor(4) },
-  { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood, doorX: learningDoor(5) },
-  { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal, doorX: learningDoor(6) },
+  ...packLane([
+    { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral },
+    { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac },
+    { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue },
+    { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark },
+    { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato },
+    { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood },
+    { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal },
+  ]),
 ];
 
 export function findPlace(id: string): PlaceDef | undefined {

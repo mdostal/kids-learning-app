@@ -142,6 +142,13 @@ import frogLog from '../../docs/art/frog-log.svg?url';
 import rockPool from '../../docs/art/rock-pool.svg?url';
 import dock from '../../docs/art/dock.svg?url';
 
+// Cloud Meadow stickers (story K17).
+import crayonBox from '../../docs/art/crayon-box.svg?url';
+import paintbrush from '../../docs/art/paintbrush.svg?url';
+import mazeSticker from '../../docs/art/maze.svg?url';
+import dotPicture from '../../docs/art/dot-picture.svg?url';
+import cards from '../../docs/art/cards.svg?url';
+
 // Children and the two-screen hub (story K4).
 import badgeFox from '../../docs/art/badge-fox.svg?url';
 import badgeOwl from '../../docs/art/badge-owl.svg?url';
@@ -303,6 +310,11 @@ export const Tex = {
   FrogLog: 'frog-log',
   RockPool: 'rock-pool',
   Dock: 'dock',
+  CrayonBox: 'crayon-box',
+  Paintbrush: 'paintbrush',
+  Maze: 'maze',
+  DotPicture: 'dot-picture',
+  Cards: 'cards',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -452,6 +464,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.FrogLog]: { url: frogLog, width: 160, height: 160 },
   [Tex.RockPool]: { url: rockPool, width: 220, height: 120 },
   [Tex.Dock]: { url: dock, width: 320, height: 140 },
+  [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
+  [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
+  [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
+  [Tex.DotPicture]: { url: dotPicture, width: 128, height: 128 },
+  [Tex.Cards]: { url: cards, width: 128, height: 128 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
