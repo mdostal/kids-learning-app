@@ -106,7 +106,6 @@ export class DecorateEngine {
     private readonly o: EngineOptions,
   ) {
     this.board = o.board;
-    s.input.addPointer(1);
 
     // The scene: a tap here places the selected tray piece.
     const stage = s.add.zone(STAGE.left, STAGE.top, STAGE.right - STAGE.left, STAGE.bottom - STAGE.top).setOrigin(0).setName('decorate-stage');
