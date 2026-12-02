@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
@@ -222,5 +223,55 @@ test.describe('Letter Garden', () => {
     await expectScene(page, 'world:letters:block-bridge');
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-stars', '0');
+  });
+  test('letter sounds: a wrong card gets the sound again and no point; Hard is level 1 too until the sounds are recorded', async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'letter-sounds');
+    await expect(game).toHaveAttribute('data-level', '1');
+    const target = await attr(page, 'target');
+    // Card spots for two or three cards (src/scenes/activities/letters/layout.ts soundCardAt); tap one that isn't the answer.
+    for (const x of [610, 830, 500, 720, 940]) {
+      if (target.startsWith(`${x},`)) continue;
+      await tapDesign(page, x, 490);
+      if ((await attr(page, 'hint')) === 'say') break;
+      await page.waitForTimeout(300);
+    }
+    await expect(game).toHaveAttribute('data-hint', 'say');
+    await expect(game).toHaveAttribute('data-target', target);
+    const sound = await attr(page, 'letter');
+    const phoneme = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
+    await expect.poll(async () => (await spoken(page)).filter((s) => s === phoneme).length, { timeout: 8_000 }).toBeGreaterThanOrEqual(2); // asked, then again
+    // Founder question 2: bare sounds wait for a recorded voice, so there is one level and Hard is that level too.
+    await tapDesign(page, HARD.x, HARD.y);
+    await page.waitForTimeout(800);
+    await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
+    await expect(game).toHaveAttribute('data-level', '1');
+  });
+
+  test('syllable clap: one tap too many is checked when the taps stop, and the word is clapped again', async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'syllable-clap');
+    const beats = Number(await attr(page, 'beats'));
+    expect(beats).toBeGreaterThanOrEqual(1);
+    for (let i = 0; i <= beats; i++) {
+      await tapDesign(page, 590, 650);
+      await page.waitForTimeout(150);
+    }
+    await expect(game).toHaveAttribute('data-taps', String(beats + 1));
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-taps', '0');
+    await expect(game).toHaveAttribute('data-target', '590,650'); // tap the drum again
+  });
+
+  test('blend it: the robot says the word sound by sound', async ({ page }) => {
+    await enterGarden(page);
+    await open(page, 'blend-it');
+    await page.waitForTimeout(500);
+    const before = (await spoken(page)).length;
+    await tapDesign(page, 220, 480);
+    // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
+    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
   });
 });
