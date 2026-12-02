@@ -134,7 +134,7 @@ test.describe('grown-ups: children and the Progress page', () => {
           badge: 'bear',
           name: 'Ada',
           done: ['letters/find-letter'],
-          skills: { 'letters/find-letter': { level: 1, best: 1, rounds: ['clean', 'clean'], since: 0, day: '2026-12-01' } },
+          skills: { 'letters/find-letter': { level: 1, best: 1, rounds: ['first', 'first'], since: 0, day: '2026-12-01' } },
         },
         { id: 'c2', badge: 'duck', done: [] },
       ],
