@@ -7,6 +7,7 @@ import { pathLength, resample, type Point } from '../../src/core/activities/writ
 import { PrintUpper, SHAPE_BECOMES, TraceNumbers, TraceShapes, UPPER_SETS, type TraceActivity } from '../../src/core/activities/writing/tracing';
 import { WarmUpLines } from '../../src/core/activities/writing/warmup';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
+import { kindSkills } from '../../src/core/skills';
 
 const ACTS = Object.keys(levels).filter((k) => k !== 'about') as WritingActivity[];
 const reversed = (s: Point[]): Point[] => [...s].reverse();
@@ -233,6 +234,10 @@ describe('WR-03 to WR-05 Print capitals', () => {
 });
 
 describe('WR-06 Trace numbers', () => {
+  it('feeds both the writing-numerals skill and the numerals skill', () => {
+    expect(kindSkills('trace-numbers')).toEqual(expect.arrayContaining(['write-numerals', 'numerals']));
+  });
+
   it('L1 traces 0 to 5, L2 0 to 9, L3 writes two numerals freely then traces 10 to 20', () => {
     for (let seed = 1; seed < 20; seed++) {
       for (const it of new TraceNumbers('easy', seededRng(seed), 1).items) expect('012345').toContain(it.label);
