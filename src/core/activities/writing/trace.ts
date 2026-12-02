@@ -160,6 +160,17 @@ export class PathFollower {
   /** The finger is at p. True when p is inside the corridor near the progress point (the line grows). */
   feed(p: Point): boolean {
     const ahead = this.corridor * 1.5;
+    // A sharp corner (the V of an N, the point of an A) cut inside the corridor: the finger is
+    // still near where the line got to, but the path has gone round the corner and on, past
+    // the usual look-ahead, and the stroke before the corner is nearer. Let the progress catch
+    // up, a little way only: a finger that cuts across the page is far from the progress point.
+    if (dist(p, this.point) <= ahead) {
+      const corner = project(this.path, p, this.progress + ahead, this.progress + this.corridor * 3);
+      if (corner.dist <= this.corridor) {
+        this.progress = corner.at;
+        return true;
+      }
+    }
     const near = project(this.path, p, this.progress - this.corridor, this.progress + ahead);
     if (near.dist > this.corridor) return false;
     this.progress = Math.max(this.progress, near.at);

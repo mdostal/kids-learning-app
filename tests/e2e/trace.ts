@@ -23,8 +23,9 @@ export async function drag(page: Page, pts: Pt[], opts: { up?: boolean; down?: b
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
     const b = pts[i];
-    // Small steps, so a long gap between two marked points still reads as a smooth line.
-    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 12));
+    // A move every ~28 px: the engine fills the gaps a fast finger leaves (densify in src/core/activities/writing/trace.ts),
+    // and every move costs a rendered frame, which is slow on a loaded headless box.
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 28));
     for (let k = 1; k <= steps; k++) {
       const p = at({ x: a.x + ((b.x - a.x) * k) / steps, y: a.y + ((b.y - a.y) * k) / steps });
       await page.mouse.move(p.x, p.y);

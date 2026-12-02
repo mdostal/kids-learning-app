@@ -3,6 +3,7 @@ import { letterStrokes } from '../../src/core/letters/strokes';
 import {
   checkStroke,
   checkTrace,
+  densify,
   freeMatch,
   isClosed,
   PathFollower,
@@ -95,6 +96,30 @@ describe('PathFollower: live tracing', () => {
     const f = new PathFollower(path, 40);
     expect(f.feed({ x: 300, y: 0 })).toBe(false);
     expect(f.progress).toBe(0);
+  });
+
+  // N: up, down the diagonal, up again. A quick finger cuts the two sharp corners inside the corridor.
+  const n = [{ x: 500, y: 720 }, { x: 500, y: 370 }, { x: 680, y: 720 }, { x: 680, y: 370 }];
+  const cut = densify(
+    [500, 720, 500, 422, 522, 412, 567, 501, 613, 589, 658, 678, 680, 668, 680, 370].flatMap((v, i, a) => (i % 2 ? [] : [{ x: v, y: a[i + 1] }])),
+    8,
+  );
+
+  it('follows a sharp corner cut inside the corridor (the points of N), at every level', () => {
+    for (const corridor of [50, 42, 34]) {
+      const f = new PathFollower(n, corridor);
+      f.feedAll(cut);
+      expect(f.share, `corridor ${corridor}`).toBeGreaterThan(0.97);
+    }
+  });
+
+  it('still does not jump across the page to a later part of the letter', () => {
+    const f = new PathFollower(n, 42);
+    f.feedAll([{ x: 500, y: 720 }, { x: 500, y: 600 }]);
+    const at = f.progress;
+    // The last upstroke, beside the first one: not reachable from here.
+    expect(f.feed({ x: 680, y: 600 })).toBe(false);
+    expect(f.progress).toBe(at);
   });
 });
 
