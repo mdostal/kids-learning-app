@@ -77,6 +77,8 @@ export interface CollectSpec<K extends string> {
   /** Extra lines after a right item (the dreidel letter's meaning). */
   afterRight?(f: Find<K>): string[];
   done: string;
+  /** Which "My finds" shelf item a collected find is (src/core/finds.ts); null for none. */
+  shelf(f: Find<K>): string | null;
   /** Called after the panel is built (the corn picture hides itself here). */
   ready?(view: CollectView<K>): void;
   /** A tap on bin `i` in the in-turn style (the corn picture peeks). */
@@ -296,6 +298,9 @@ export class CollectView<K extends string> implements ActivityView {
   private landed(f: Find<K>, i: number, c: Phaser.GameObjects.Container, roundDone: boolean, done: boolean): void {
     const bin = this.game.bins[i];
     const slot = this.slotPts[i][bin.got - f.value];
+    // The first one of its kind also goes on the "My finds" shelf in the sticker book.
+    const shelfId = this.spec.shelf(f);
+    if (shelfId) this.s.svc.progress.addFind(shelfId);
     this.zones.get(f.id)?.destroy();
     this.zones.delete(f.id);
     const cover = this.covers.get(f.id);

@@ -9,6 +9,9 @@
     "home.back": { "text": "We're home again!" },
     "book.open": { "text": "Here are all your stickers! Tap one!" },
     "book.empty": { "text": "Your sticker book is empty. Find stars to get stickers!" },
-    "sticker.tap": { "text": "Ooh, shiny!" }
+    "sticker.tap": { "text": "Ooh, shiny!" },
+    "finds.open": { "text": "Here is everything you found! Tap one!" },
+    "finds.empty": { "text": "Your shelf is empty. Walk around in the holiday places and pick things up!" },
+    "finds.tap": { "text": "You found that one!" }
   }
 }
