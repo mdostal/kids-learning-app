@@ -20,14 +20,14 @@ const said = (id: string): string => {
 type Pt = { x: number; y: number };
 /** The arrow signs at the bottom corners of a zone (src/scenes/WorldScene.ts ZONE_SIGN). */
 const SIGN = { next: { x: 1110, y: 795 }, back: { x: 70, y: 795 } } as const;
-/** Both zone-2 spots sit at the same places in every world. */
+/** Both zone-2 spots sit at the same places in every world; `first` is the first zone's activities (src/core/worlds.ts). */
 const FIRST: Pt = { x: 470, y: 640 };
 const SECOND: Pt = { x: 820, y: 620 };
 
 const WORLDS = {
-  christmas: { door: { x: 460, y: 480 }, zone: 'gingerbread-lane', spots: { 'ornament-hunt': FIRST, 'wreath-walk': SECOND } },
-  hanukkah: { door: { x: 710, y: 520 }, zone: 'window-street', spots: { 'gelt-hunt': FIRST, 'dreidel-letters': SECOND } },
-  kwanzaa: { door: { x: 200, y: 480 }, zone: 'harvest-yard', spots: { 'harvest-walk': FIRST, 'corn-for-each': SECOND } },
+  christmas: { door: { x: 460, y: 480 }, zone: 'gingerbread-lane', first: ['tree', 'count', 'presents', 'maze', 'coloring'], spots: { 'ornament-hunt': FIRST, 'wreath-walk': SECOND } },
+  hanukkah: { door: { x: 710, y: 520 }, zone: 'window-street', first: ['menorah', 'dreidel', 'latkes', 'coloring'], spots: { 'gelt-hunt': FIRST, 'dreidel-letters': SECOND } },
+  kwanzaa: { door: { x: 200, y: 480 }, zone: 'harvest-yard', first: ['kinara', 'harvest', 'pattern', 'coloring'], spots: { 'harvest-walk': FIRST, 'corn-for-each': SECOND } },
 } as const;
 type WorldId = keyof typeof WORLDS;
 
@@ -64,11 +64,17 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
 
 test.describe('Holiday finds', () => {
   for (const world of Object.keys(WORLDS) as WorldId[]) {
-    test(`${world}: both finds play to their star in Easy`, async ({ page }) => {
+    test(`${world}: both finds play to their star in Easy, and the last star is "every star"`, async ({ page }) => {
       test.setTimeout(150_000);
+      // The first zone's activities are already done, so the finds give the world's last two stars.
+      const firstZone = WORLDS[world].first.map((id) => `${world}/${id}`);
+      await page.addInitScript((done) => {
+        if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: 'easy', done }));
+      }, firstZone);
       await enterZone(page, world);
       const game = page.locator('#game');
-      let stars = 0;
+      let stars = firstZone.length;
+      await expect(game).toHaveAttribute('data-stars', String(stars));
       for (const [kind, at] of Object.entries(WORLDS[world].spots)) {
         await open(page, at, kind);
         await expect(game).toHaveAttribute('data-mode', 'easy');
@@ -83,6 +89,8 @@ test.describe('Holiday finds', () => {
         expect(heard, `${kind} intro`).toContain(said(`${world}.${kind}.intro`));
         expect(heard, `${kind} done`).toContain(said(`${world}.${kind}.done`));
       }
+      expect(heard, 'star line after the first find').toContain(said(`${world}.star`));
+      await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said(`${world}.all`));
     });
   }
 

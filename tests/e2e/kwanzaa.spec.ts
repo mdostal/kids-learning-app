@@ -61,8 +61,9 @@ test.describe('Kwanzaa world', () => {
       await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
     }
     const said = await spoken(page);
-    for (const words of ['Habari gani', 'light the kinara', 'Day one is Umoja', 'Day seven is Imani', 'ears of corn', 'bead pattern', 'Coloring time', 'every Kwanzaa star'])
+    for (const words of ['Habari gani', 'light the kinara', 'Day one is Umoja', 'Day seven is Imani', 'ears of corn', 'bead pattern', 'Coloring time', 'A new Kwanzaa sticker'])
       expect(said.some((s) => s.includes(words)), words).toBe(true);
+    expect(said.some((s) => s.includes('every Kwanzaa star'))).toBe(false);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
     expect(saved.done).toHaveLength(4);
     await tapSpot(page, SPOTS.book);
