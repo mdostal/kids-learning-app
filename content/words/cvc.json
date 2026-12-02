@@ -1,0 +1,30 @@
+{
+  "about": "Level 1 spelling words: 3-letter words (consonant, short vowel, consonant), each with its picture (a docs/art texture key). The spoken word is the line words.<word> in content/lines/words.json.",
+  "words": [
+    { "word": "cat", "picture": "word-cat" },
+    { "word": "dog", "picture": "word-dog" },
+    { "word": "sun", "picture": "word-sun" },
+    { "word": "hat", "picture": "word-hat" },
+    { "word": "pig", "picture": "word-pig" },
+    { "word": "bus", "picture": "word-bus" },
+    { "word": "bed", "picture": "word-bed" },
+    { "word": "fox", "picture": "word-fox" },
+    { "word": "hen", "picture": "word-hen" },
+    { "word": "box", "picture": "word-box" },
+    { "word": "bug", "picture": "word-bug" },
+    { "word": "cup", "picture": "word-cup" },
+    { "word": "map", "picture": "word-map" },
+    { "word": "net", "picture": "word-net" },
+    { "word": "pot", "picture": "word-pot" },
+    { "word": "web", "picture": "word-web" },
+    { "word": "jam", "picture": "word-jam" },
+    { "word": "log", "picture": "word-log" },
+    { "word": "van", "picture": "word-van" },
+    { "word": "mop", "picture": "word-mop" },
+    { "word": "pan", "picture": "word-pan" },
+    { "word": "pen", "picture": "word-pen" },
+    { "word": "pin", "picture": "word-pin" },
+    { "word": "bag", "picture": "word-bag" },
+    { "word": "bog", "picture": "word-bog" }
+  ]
+}
