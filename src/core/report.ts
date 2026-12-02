@@ -7,7 +7,7 @@
 
 import { isOpen, PLACES } from './places';
 import { activityKey, type Child } from './progress';
-import { KINDS, levelWords, SKILLS } from './skills';
+import { KINDS, kindSkills, levelWords, SKILLS } from './skills';
 import { allActivities, findWorld, type ActivityKind } from './worlds';
 
 export interface AreaReport {
@@ -85,7 +85,7 @@ export function childReport(child: Child): ChildReport {
   const skills: SkillReport[] = [];
   for (const skill of Object.values(SKILLS)) {
     // Newest first; on the same day, the order the activities were first played (stable sort keeps it).
-    const mine = played.filter((p) => KINDS[p.kind].skill === skill.id).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
+    const mine = played.filter((p) => kindSkills(p.kind).includes(skill.id)).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0));
     const latest = mine[0];
     if (!latest) continue;
     skills.push({

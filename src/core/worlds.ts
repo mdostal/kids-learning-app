@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -394,6 +394,87 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'worlds.calm.star',
     againLine: 'worlds.calm.again',
     allDoneLine: 'worlds.calm.all',
+  },
+  {
+    // Doodle Path (writing, PANT-1661): Big Letters, a lilac path under a clear sky, where lines and shapes become letters and numbers.
+    id: 'writing',
+    sky: Palette.sky,
+    ground: Palette.grass,
+    hill: Palette.lilac,
+    door: Palette.lilac,
+    props: [
+      { art: 'tree', x: 1100, y: 470, scale: 0.7 },
+      { art: 'bush', x: 90, y: 480, scale: 0.7 },
+      { art: 'flower', x: 420, y: 800 },
+      { art: 'flower', x: 1080, y: 790, scale: 0.8 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // WR-01.
+        id: 'warm-up-lines',
+        kind: 'warm-up-lines',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'ladybug',
+        surprise: [{ art: 'flower', x: 250, y: 480, scale: 0.8 }],
+      },
+      {
+        // WR-02.
+        id: 'trace-shapes',
+        kind: 'trace-shapes',
+        x: 230,
+        y: 520,
+        standAt: { x: 290, y: 630 },
+        sticker: 'sun-shape',
+        surprise: [{ art: 'bush', x: 340, y: 470, scale: 0.6 }],
+      },
+      {
+        // WR-03.
+        id: 'print-upper-lines',
+        kind: 'print-upper-lines',
+        x: 560,
+        y: 520,
+        standAt: { x: 510, y: 640 },
+        sticker: 'banner',
+        surprise: [{ art: 'flower', x: 680, y: 470, scale: 0.7 }],
+      },
+      {
+        // WR-04.
+        id: 'print-upper-slants',
+        kind: 'print-upper-slants',
+        x: 780,
+        y: 540,
+        standAt: { x: 710, y: 650 },
+        sticker: 'kite',
+        surprise: [{ art: 'tree', x: 880, y: 470, scale: 0.5 }],
+      },
+      {
+        // WR-05.
+        id: 'print-upper-curves',
+        kind: 'print-upper-curves',
+        x: 1000,
+        y: 540,
+        standAt: { x: 940, y: 650 },
+        sticker: 'rainbow',
+        surprise: [{ art: 'flower', x: 960, y: 470, scale: 0.7 }],
+      },
+      {
+        // WR-06.
+        id: 'trace-numbers',
+        kind: 'trace-numbers',
+        x: 930,
+        y: 710,
+        standAt: { x: 830, y: 745 },
+        sticker: 'fishbowl',
+        surprise: [{ art: 'flower', x: 740, y: 800, scale: 0.8 }],
+      },
+    ],
+    arriveLine: 'worlds.writing.arrive',
+    starLine: 'worlds.writing.star',
+    againLine: 'worlds.writing.again',
+    allDoneLine: 'worlds.writing.all',
   },
   {
     id: 'christmas',

@@ -194,3 +194,17 @@ Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot a
 | `maze.svg` | Sticker (mazes): a little square maze with a dotted path from Nubbin's green dot to a star (128 x 128). |
 | `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
 | `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
+
+## Doodle Path (story K6)
+
+Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and numerals. Letters and numerals are drawn in code from our own stroke data (`content/letters/print.json`), never from a font; the warm-up paths, the shape-to-object changes (circle to sun, cross to twinkle, square to present, triangle to sailboat), the banner flags and the handwriting lines are drawn in code from palette colors too. The fish that swim into the bowl reuse `word-fish.svg`.
+
+| File | Use |
+| --- | --- |
+| `ladybug.svg` | Sticker (warm-up lines), and the ladybug that walks the traced path: a round red ladybug from above (128 x 128). |
+| `bug-home.svg` | The ladybug's home at the end of each warm-up path: a leaf-roofed little house with a door (160 x 160). |
+| `sun-shape.svg` | Sticker (trace shapes): a traced circle turned into a smiling sun (128 x 128). |
+| `banner.svg` | Sticker (capitals with lines): three pennant flags on a string (128 x 128). |
+| `kite.svg` | Sticker (capitals with slants): a diamond kite with a bow tail (128 x 128). |
+| `rainbow.svg` | Sticker (capitals with curves): a rainbow on two clouds (128 x 128). |
+| `fishbowl.svg` | Sticker (trace numbers), and, bigger, the bowl the fish swim into: a round glass bowl with one fish (128 x 128). |
