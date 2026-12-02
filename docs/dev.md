@@ -20,6 +20,9 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Lint + types + all tests | `npm run check` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
+| Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
+| Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
+| Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
 
 The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16.
 
@@ -80,4 +83,8 @@ The unit tests fail if a line id used in `src/` is missing, if a line in `conten
 
 ## Installing on a tablet
 
-Serve the build over HTTPS (service workers need a secure origin, except on `localhost`), open it in Safari or Chrome, then "Add to Home Screen". It opens fullscreen in landscape and works offline from then on. Capacitor wrapping comes later (README).
+- **Android app:** `bash scripts/android-build.sh` on dragon builds `build/android/kids-learning-app-debug.apk`; install it with `adb install -r` or by opening the file on the tablet. Release builds, signing and Play: docs/android.md.
+- **iPad app:** needs a Mac with Xcode and the founder's Apple account; the two paths (his Mac, or CI with an App Store Connect API key) are in docs/ios.md.
+- **PWA:** serve the build over HTTPS (service workers need a secure origin, except on `localhost`), open it in Safari or Chrome, then "Add to Home Screen". It opens fullscreen in landscape and works offline from then on.
+
+Store listings, the kids-category checklist and the privacy policy: docs/store.md. The native projects are `android/` and `ios/` (Capacitor 8, `capacitor.config.ts`); `npx cap sync` copies `dist/` into them. `src/native.ts` is the only code that knows it runs in the app (native speech; no service worker there).

@@ -51,7 +51,7 @@ echo "JAVA_HOME=$JAVA_HOME ($(java_major "$JAVA_HOME"))"
 
 if [[ "$mode" == release ]]; then
   for v in KLA_UPLOAD_KEYSTORE KLA_UPLOAD_KEYSTORE_PASSWORD KLA_UPLOAD_KEY_ALIAS KLA_UPLOAD_KEY_PASSWORD; do
-    [[ -n "${!v:-}" ]] || { echo "release needs $v (docs/android.md, Signing)" >&2; exit 1; }
+    [[ -n "${!v:-}" ]] || { echo "release needs $v (docs/android.md, Release signing)" >&2; exit 1; }
   done
 fi
 
