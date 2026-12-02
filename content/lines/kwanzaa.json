@@ -31,6 +31,18 @@
     "pattern.done": { "text": "Beautiful beads! Black is for the people, red for their struggle, green for hope." },
     "coloring.intro": { "text": "Coloring time! The kinara candles are red, black and green. Tap a crayon, then the picture." },
     "coloring.hint": { "text": "First tap a crayon. Then tap a white part of the picture." },
-    "coloring.done": { "text": "What a beautiful picture! Kwanzaa runs from December 26 to January 1." }
+    "coloring.done": { "text": "What a beautiful picture! Kwanzaa runs from December 26 to January 1." },
+    "harvest-walk.intro": { "text": "Let's gather the mazao, the harvest! Tap one and I'll pick it." },
+    "harvest-walk.ask.fruit": { "text": "Find the fruit, like apples and bananas!" },
+    "harvest-walk.sort": { "text": "Tap something to pick it up, then tap the basket it goes in." },
+    "harvest-walk.again": { "text": "Look again. Fruit is sweet, like apples and bananas." },
+    "harvest-walk.is.fruit": { "text": "That's a fruit! It goes in the basket with the apple." },
+    "harvest-walk.is.vegetable": { "text": "That's a vegetable! It goes in the basket with the carrot." },
+    "harvest-walk.is.grain": { "text": "That's grain! It goes in the basket with the wheat." },
+    "harvest-walk.done": { "text": "Great sorting! Mazao, the crops, remind us of the harvest and of working together." },
+    "corn-for-each.intro": { "text": "Look at this family! Find one ear of corn for each child." },
+    "corn-for-each.remember": { "text": "How many children were there? Find one ear of corn for each. Tap the picture to peek." },
+    "corn-for-each.again": { "text": "That's fruit. Find an ear of corn, one for each child." },
+    "corn-for-each.done": { "text": "One for each child! At Kwanzaa, each ear of corn stands for a child." }
   }
 }

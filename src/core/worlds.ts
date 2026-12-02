@@ -25,8 +25,8 @@ export interface Prop {
 export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -270,6 +270,7 @@ export const WORLDS: readonly WorldDef[] = [
         activities: [
           {
             id: 'ornament-hunt',
+            kind: 'ornament-hunt',
             x: 470,
             y: 640,
             standAt: { x: 370, y: 720 },
@@ -278,6 +279,7 @@ export const WORLDS: readonly WorldDef[] = [
           },
           {
             id: 'wreath-walk',
+            kind: 'wreath-walk',
             x: 820,
             y: 620,
             standAt: { x: 710, y: 710 },
@@ -370,6 +372,7 @@ export const WORLDS: readonly WorldDef[] = [
         activities: [
           {
             id: 'gelt-hunt',
+            kind: 'gelt-hunt',
             x: 470,
             y: 650,
             standAt: { x: 370, y: 720 },
@@ -381,6 +384,7 @@ export const WORLDS: readonly WorldDef[] = [
           },
           {
             id: 'dreidel-letters',
+            kind: 'dreidel-letters',
             x: 820,
             y: 620,
             standAt: { x: 710, y: 710 },
@@ -465,6 +469,7 @@ export const WORLDS: readonly WorldDef[] = [
         activities: [
           {
             id: 'harvest-walk',
+            kind: 'harvest-walk',
             x: 470,
             y: 640,
             standAt: { x: 370, y: 720 },
@@ -477,6 +482,7 @@ export const WORLDS: readonly WorldDef[] = [
           },
           {
             id: 'corn-for-each',
+            kind: 'corn-for-each',
             x: 820,
             y: 620,
             standAt: { x: 710, y: 710 },

@@ -21,6 +21,7 @@ import { PresentsView } from './PresentsView';
 import { KinaraView } from './KinaraView';
 import { HarvestView } from './HarvestView';
 import { PatternView } from './PatternView';
+import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -71,6 +72,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   dreidel: (s) => new DreidelView(s),
   latkes: (s) => new LatkesView(s),
   'hanukkah-coloring': (s) => new HanukkahColoringView(s),
+  'ornament-hunt': ornamentHuntView,
+  'wreath-walk': wreathWalkView,
+  'gelt-hunt': geltHuntView,
+  'dreidel-letters': dreidelLettersView,
+  'harvest-walk': harvestWalkView,
+  'corn-for-each': cornForEachView,
 };
 
 /**
