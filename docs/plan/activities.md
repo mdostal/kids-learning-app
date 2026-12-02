@@ -115,8 +115,8 @@ The names are working names; the founder can rename any of them (README: names c
 flowchart LR
   subgraph HUB["Hub (two screens, camera follows Nubbin)"]
     direction LR
-    WL["Winter Lane<br/>hub tree (BD-10), daily finds (CO-07)"]
-    LL["Learning Lane"]
+    WL["Winter Lane<br/>daily finds (CO-07)"]
+    LL["Learning Lane<br/>season tree (BD-10)"]
     WL --- LL
   end
   WL --> KW["Kwanzaa<br/>+ Harvest Yard"]
@@ -1262,3 +1262,69 @@ No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, m
 - **Reward:** sticker `puzzle-piece`.
 - **Lines:** `.intro`, `.done`.
 - **Story:** K16.
+
+## 6. Build plan
+
+There are 18 stories: one foundation story (K4) with no activities, and 17 stories of 4 to 7 activities each (100 in total). Following the README, each story is one PR to `main` and comes with its own tests: unit tests for rules and generators, a Playwright run through each activity, and an art test for new SVGs. Each story also adds its own spoken lines and sources.
+
+The holiday stories come first so they can ship by **12/10**. They only need the zone and walk engines, not profiles. PANT-1644 (Vercel deploy) must be unblocked for the 12/10 date to mean anything to families.
+
+| Story | Name | Activities | Count | Depends on | Stage |
+| --- | --- | --- | --- | --- | --- |
+| K1 | Holiday finds: zones and the walk-and-collect engine | CO-01 to CO-06 | 6 | none | 1 (12/10) |
+| K2 | Holiday decorating: the decorate engine | BD-01 to BD-05, BD-08 (Snow Yard zone) | 6 | K1 | 1 (12/10) |
+| K3 | Letter Garden opens: spin blocks (= **PANT-1548**) | SP-01, SP-06 to SP-09, SP-20 | 6 | none | 1 (12/10) |
+| K4 | Foundation: child profiles, progress v2, skills and adapting, Progress page, two-screen hub, map button | (none) | 0 | K1 | 2 |
+| K5 | Counting Cove opens: counting, adding, taking away (= **PANT-1549**) | MA-01, MA-02, MA-04 to MA-06, MA-10 | 6 | K4 | 3 |
+| K6 | Doodle Path opens: the trace engine, print capitals, numerals | WR-01 to WR-06 | 6 | K4 | 3 |
+| K10 | Letter sounds and phonics | SP-02 to SP-05, SP-10, SP-15, SP-16 | 7 | K3, K4 | 3 |
+| K14 | Finds everywhere: daily finds, critters, Whisper Woods and Shell Shore | CO-07, CO-08, CO-10 to CO-13, CO-18 | 7 | K1, K4 | 3 |
+| K17 | Cloud Meadow opens: coloring, drawing, mazes (= **PANT-1550**) | CA-01 to CA-04, CA-09 | 5 | K4 | 3 |
+| K7 | Print lowercase and free writing | WR-07 to WR-12 | 6 | K6 | 4 |
+| K8 | Cursive | WR-13 to WR-17 | 5 | K6, K4 | 4 |
+| K11 | Words: families, sight words, bigger spelling | SP-11 to SP-13, SP-17, SP-19 | 5 | K10 | 4 |
+| K12 | Number sense: bonds, number line, comparing | MA-03, MA-07 to MA-09, MA-11, MA-12, MA-16 | 7 | K5 | 4 |
+| K13 | Shape Shop: shapes, patterns, coins, measuring | MA-13 to MA-15, MA-17 to MA-20 | 7 | K5 | 4 |
+| K15 | Learning walks: letters, sounds and maps while exploring | CO-09, CO-14 to CO-17, CO-19, CO-20 | 7 | K14, K10 | 4 |
+| K16 | Maker Barn: building, my room, quilts, season tree, jigsaw | BD-06, BD-07, BD-09, BD-10, CA-10 | 5 | K2, K4 | 4 |
+| K18 | Music Pond and breathing | CA-05 to CA-08 | 4 | K4 | 4 |
+| K9 | Writing words: words, my name, sentences, cards, spelling bee | SP-14, SP-18, WR-18 to WR-20 | 5 | K7, K8, K11 | 5 |
+
+Total: 6+6+6+6+6+7+7+5+6+5+5+7+7+7+5+4+5 = **100**.
+
+```mermaid title="Story dependencies"
+flowchart LR
+  K1 --> K2
+  K1 --> K4
+  K1 --> K14
+  K3 --> K10
+  K4 --> K5 & K6 & K10 & K14 & K17 & K8 & K16 & K18
+  K2 --> K16
+  K5 --> K12 & K13
+  K6 --> K7 & K8
+  K10 --> K11 & K15
+  K14 --> K15
+  K7 --> K9
+  K8 --> K9
+  K11 --> K9
+```
+
+Notes:
+
+- **K3 before K4.** The Letter Garden opens in the old stub door with 6 spots in one zone, so it needs neither zones nor profiles. K10 adds its other zones once K4 lands.
+- **K4 owns** the decisions in sections 2 and 3: zones (the zone code itself comes with K1), the two-screen hub, progress v2 with v1 migration, skill records, adaptive levels and the Progress page. It records them in `docs/decisions.md`.
+- **Engines arrive with their first user:** choice and spin blocks in K3, walk in K1, decorate in K2, hop counting in K5, trace in K6, paint in K17 (it merges the existing coloring), tune in K18.
+- **Folded tickets:** PANT-1548 is K3, PANT-1549 is K5 and PANT-1550 is K17. Shape sorting moves from PANT-1550 to MA-14 in K13.
+- **Out of scope:** tablet builds (PANT-1551) and the Vercel deploy (PANT-1644) are separate tickets.
+
+## 7. Open questions for the founder
+
+None of these block stage 1.
+
+1. **Names.** Should the world names (Letter Garden, Doodle Path, Counting Cove, Whisper Woods, Shell Shore, Maker Barn, Cloud Meadow) stay or change? The README leaves naming for later.
+2. **Voice.** Letter sounds (SP-03, SP-04, SP-16) sound poor with the device's text-to-speech. Can we record a human voice for about 60 short sounds, and whose voice would it be? Until we know, those activities use TTS and stay at their lowest level of phonics difficulty.
+3. **Money.** Which currency should the play coins use? The plan shows generic coins with cents, kept in config.
+4. **Cursive model.** Which cursive style should we teach? The plan uses a plain, modern school cursive drawn by us. Should the uppercase letters be the simple style or the traditional loopy one?
+5. **Child names.** The optional first name is used only on the device, for WR-19. Is storing it locally acceptable, or should WR-19 use letters chosen by a grown-up without saving them?
+6. **Christmas content.** The plan keeps Christmas secular (trees, wreaths, gingerbread, snow), like the current world. Should a nativity scene be added?
+7. **Order after 12/10.** Stages 3 to 5 lead with reading and math. Should writing or collection come first instead?
