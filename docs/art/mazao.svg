@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="120" viewBox="0 0 150 120">
+  <!-- Sticker: a wooden crate of the harvest (mazao): a carrot, greens, an apple and wheat. -->
+  <path d="M30 60 Q24 20 34 8" fill="none" stroke="#c9971a" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="34" cy="16" rx="7" ry="12" fill="#f2c230" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M60 60 L52 18 Q60 12 68 18 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M90 62 Q72 40 84 22 Q100 36 90 62 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="116" cy="46" r="18" fill="#d8403a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="10" y="56" width="130" height="58" rx="10" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M18 76 L132 76 M18 94 L132 94" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+</svg>

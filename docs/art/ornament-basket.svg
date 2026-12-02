@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <!-- Sticker: a basket full of ornaments (ornament hunt). -->
+  <circle cx="44" cy="56" r="20" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="74" cy="46" r="20" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="102" cy="58" r="20" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="66" y="18" width="16" height="10" rx="3" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M8 66 L132 66 L116 124 L24 124 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M16 86 L124 86 M20 106 L120 106" fill="none" stroke="#a0643a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="68" cy="40" r="5" fill="#ffffff"/>
+</svg>

@@ -1,7 +1,8 @@
 {
   "$comment": "Spoken lines for the Hanukkah world and its four activities. Facts and sources: docs/sources.md. Kids never see this text; it is only spoken.",
   "lines": {
-    "arrive": { "text": "Welcome to Hanukkah, the festival of lights! Let's find four stars." },
+    "arrive": { "text": "Welcome to Hanukkah, the festival of lights! Tap a star to play." },
+    "zone.window-street": { "text": "This is Window Street. See the menorahs shining in the windows? Tap a star to play." },
     "star": { "text": "A Hanukkah star for you! A new sticker for your book!" },
     "again": { "text": "You did it again! That star is already yours." },
     "all": { "text": "You found every Hanukkah star! Happy Hanukkah!" },

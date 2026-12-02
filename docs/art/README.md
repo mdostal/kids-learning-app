@@ -88,3 +88,20 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
 | `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
 | `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |
+
+## Zones and holiday finds (walk-and-collect)
+
+Each holiday world has a second zone, joined to the first by an arrow-sign path. The finds activities are walk-and-collect: Nubbin walks to each thing the child taps and it flies into a basket or pouch.
+
+| File | Use |
+| --- | --- |
+| `arrow-sign.svg` | The path sign at a zone's edge: a wooden post with a fat arrow (flipped to point back). No words. |
+| `gingerbread-house.svg`, `lamp-post.svg` | Gingerbread Lane (Christmas zone 2) props. The lamp post also stands on Window Street. |
+| `window-house.svg` | Window Street (Hanukkah zone 2): a house with a lit menorah in its front window. |
+| `fence.svg` | Harvest Yard (Kwanzaa zone 2): a low garden fence. |
+| `collect-basket.svg` | The empty basket found things fly into. |
+| `pinecone.svg`, `holly.svg`, `wreath.svg` | Wreath walk: the pinecones and holly to collect, and the wreath they go on (also its sticker). |
+| `pouch.svg` | Gelt hunt: the cloth pouch coins fly into (also its sticker). |
+| `apple.svg`, `banana.svg`, `carrot.svg`, `greens.svg`, `wheat.svg` | Harvest walk: fruit, vegetables and a grain to sort into baskets. |
+| `child-a.svg`, `child-b.svg`, `child-c.svg`, `child-d.svg`, `parent-a.svg`, `parent-b.svg` | Corn for each child: simple family figures in palette skin tones. Original shapes, no real people. |
+| `ornament-basket.svg`, `dreidel-letters.svg`, `mazao.svg`, `muhindi.svg` | Stickers for the ornament hunt, dreidel letter hunt, harvest walk and corn for each child. |

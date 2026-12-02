@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="80" viewBox="0 0 110 80">
+  <!-- Kwanzaa world: a yellow banana (a fruit). -->
+  <path d="M10 22 Q20 66 60 70 Q92 70 102 44 Q86 54 60 52 Q30 48 22 18 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M8 22 L14 10 L24 16" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 40 Q50 58 84 56" fill="none" stroke="#e0a100" stroke-width="4" stroke-linecap="round"/>
+</svg>

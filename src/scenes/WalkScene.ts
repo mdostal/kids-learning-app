@@ -25,6 +25,17 @@ const PROP_TEX: Record<PropArt, string> = {
   dreidel: Tex.Dreidel,
   gelt: Tex.Gelt,
   'latke-plate': Tex.LatkePlate,
+  'gingerbread-house': Tex.GingerbreadHouse,
+  'lamp-post': Tex.LampPost,
+  'window-house': Tex.WindowHouse,
+  fence: Tex.Fence,
+  wreath: Tex.Wreath,
+  pinecone: Tex.Pinecone,
+  holly: Tex.Holly,
+  pouch: Tex.Pouch,
+  apple: Tex.Apple,
+  wheat: Tex.Wheat,
+  carrot: Tex.Carrot,
 };
 
 /** Little stars in a night sky (design px), placed by hand so they miss the HUD and the moon. */
@@ -69,6 +80,11 @@ export abstract class WalkScene extends Phaser.Scene {
   protected abstract colors(): PlaceLook;
   protected abstract props(): readonly Prop[];
   protected abstract buildPlace(): void;
+
+  /** Where Nubbin stands when the place opens; null for the usual spot. */
+  protected guideStart(): Point | null {
+    return null;
+  }
 
   create(): void {
     this.svc = services(this);
@@ -166,7 +182,8 @@ export abstract class WalkScene extends Phaser.Scene {
 
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
   private addGuide(): void {
-    this.guide = this.add.image(GAME_WIDTH / 2 - 200, 640, Tex.Guide).setOrigin(0.5, 0.92).setDepth(10).setName('guide');
+    const start = this.guideStart() ?? { x: GAME_WIDTH / 2 - 200, y: 640 };
+    this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, 0.92).setDepth(10).setName('guide');
     this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
     this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum

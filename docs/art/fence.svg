@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="90" viewBox="0 0 220 90">
+  <!-- Harvest Yard: a low wooden garden fence. -->
+  <rect x="6" y="34" width="208" height="14" rx="6" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="6" y="62" width="208" height="14" rx="6" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M20 86 L20 20 L32 8 L44 20 L44 86 Z M98 86 L98 20 L110 8 L122 20 L122 86 Z M176 86 L176 20 L188 8 L200 20 L200 86 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

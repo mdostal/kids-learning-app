@@ -28,10 +28,18 @@ const STICKER_TEX: Record<StickerArt, string> = {
   dreidel: Tex.Dreidel,
   'latke-plate': Tex.LatkePlate,
   crayon: Tex.Crayon,
+  'ornament-basket': Tex.OrnamentBasket,
+  wreath: Tex.Wreath,
+  pouch: Tex.Pouch,
+  'dreidel-letters': Tex.DreidelLetters,
+  mazao: Tex.Mazao,
+  muhindi: Tex.Muhindi,
 };
 
 const PAGE = { width: 1000, height: 660 };
 const CELL = 140;
+/** A row's stickers fit between its color dot and the page's right edge; long rows squeeze together and shrink a little. */
+const ROW_SPAN = PAGE.width - 190 - 80;
 /** The art inside a sticker fits this box (the sticker backing is 128 px). */
 const ART_BOX = 84;
 
@@ -80,30 +88,32 @@ export class StickerBookScene extends Phaser.Scene {
       const y = top + 170 + row * (CELL + 10);
       // The world's door color starts its row, the same color as its door in the hub.
       this.add.circle(left + 70, y, 30, world.door).setStrokeStyle(6, Palette.white);
-      slots
-        .filter((s) => s.worldId === world.id)
-        .forEach((slot, col) => {
-          const x = left + 190 + col * CELL;
-          if (!progress.isDone(slot.worldId, slot.activityId)) {
-            this.add.image(x, y, Tex.StickerSlot).setName(`slot-${slot.worldId}-${slot.activityId}`);
-            return;
-          }
-          earned++;
-          const texKey = STICKER_TEX[slot.art];
-          const { width, height } = artSize(texKey);
-          const art = this.add.image(0, 0, texKey).setScale(Math.min(ART_BOX / width, ART_BOX / height));
-          const sticker = this.add
-            .container(x, y, [this.add.image(0, 0, Tex.Sticker), art])
-            .setSize(128, 128)
-            .setAngle(col % 2 ? 4 : -4)
-            .setName(`sticker-${slot.worldId}-${slot.activityId}`)
-            .setInteractive({ useHandCursor: true });
-          sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-            sound.play(Tones.sparkle);
-            lines.say(line('guide.sticker.tap'));
-            this.tweens.add({ targets: sticker, angle: { from: -12, to: 12 }, scale: 1.15, duration: 120, yoyo: true, repeat: 1 });
-          });
+      const inRow = slots.filter((s) => s.worldId === world.id);
+      const step = inRow.length > 1 ? Math.min(CELL, ROW_SPAN / (inRow.length - 1)) : CELL;
+      const size = step / CELL;
+      inRow.forEach((slot, col) => {
+        const x = left + 190 + col * step;
+        if (!progress.isDone(slot.worldId, slot.activityId)) {
+          this.add.image(x, y, Tex.StickerSlot).setScale(size).setName(`slot-${slot.worldId}-${slot.activityId}`);
+          return;
+        }
+        earned++;
+        const texKey = STICKER_TEX[slot.art];
+        const { width, height } = artSize(texKey);
+        const art = this.add.image(0, 0, texKey).setScale(Math.min(ART_BOX / width, ART_BOX / height));
+        const sticker = this.add
+          .container(x, y, [this.add.image(0, 0, Tex.Sticker), art])
+          .setSize(128, 128)
+          .setAngle(col % 2 ? 4 : -4)
+          .setScale(size)
+          .setName(`sticker-${slot.worldId}-${slot.activityId}`)
+          .setInteractive({ useHandCursor: true });
+        sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+          sound.play(Tones.sparkle);
+          lines.say(line('guide.sticker.tap'));
+          this.tweens.add({ targets: sticker, angle: { from: -12, to: 12 }, scale: 1.15, duration: 120, yoyo: true, repeat: 1 });
         });
+      });
     });
 
     const closeBtn = this.add

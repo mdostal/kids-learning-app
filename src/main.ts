@@ -38,7 +38,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone });
   else game.scene.start(SceneKey.Hub);
 });
 const lines = new LinePlayer(LINES, createBrowserVoice(), sound);

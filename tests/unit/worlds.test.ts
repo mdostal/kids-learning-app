@@ -1,23 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_HEIGHT, GAME_WIDTH, HUD, WALK_AREA } from '../../src/core/layout';
 import { activityKey } from '../../src/core/progress';
-import { stickerSlots, WORLDS } from '../../src/core/worlds';
+import { allActivities, MAX_ZONES, stickerSlots, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const inWalkArea = (p: { x: number; y: number }) =>
   p.x >= WALK_AREA.x && p.x <= WALK_AREA.x + WALK_AREA.width && p.y >= WALK_AREA.y && p.y <= WALK_AREA.y + WALK_AREA.height;
 
 describe('worlds: activity spots', () => {
-  it.each(WORLDS.map((w) => [w.id, w] as const))('%s has 3 to 6 activities with unique, saveable ids', (_id, w) => {
-    expect(w.activities.length).toBeGreaterThanOrEqual(3);
-    expect(w.activities.length).toBeLessThanOrEqual(6);
-    const ids = w.activities.map((a) => a.id);
+  it.each(WORLDS.map((w) => [w.id, w] as const))('%s keeps 3 to 6 spots on each screen, with unique, saveable ids', (_id, w) => {
+    const [first, ...more] = zonesOf(w);
+    expect(first!.activities.length).toBeGreaterThanOrEqual(3);
+    expect(first!.activities.length).toBeLessThanOrEqual(6);
+    // A new zone opens with its K1 finds (2 spots); K2 adds its decorating spot, reaching the plan's 3.
+    for (const z of more) {
+      expect(z.activities.length, `${w.id}/${z.id}`).toBeGreaterThanOrEqual(2);
+      expect(z.activities.length, `${w.id}/${z.id}`).toBeLessThanOrEqual(6);
+    }
+    const ids = allActivities(w).map((a) => a.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(() => activityKey(w.id, id)).not.toThrow();
   });
 
   it('every spot is on screen, below the top buttons, and its stand point is walkable ground', () => {
     for (const w of WORLDS)
-      for (const a of w.activities) {
+      for (const a of allActivities(w)) {
         expect(a.x).toBeGreaterThan(60);
         expect(a.x).toBeLessThan(GAME_WIDTH - 60);
         expect(a.y).toBeGreaterThan(HUD.book.y + 150);
@@ -28,8 +34,26 @@ describe('worlds: activity spots', () => {
 
   it('the sticker book has exactly one slot per activity', () => {
     const slots = stickerSlots();
-    expect(slots.length).toBe(WORLDS.reduce((n, w) => n + w.activities.length, 0));
+    expect(slots.length).toBe(WORLDS.reduce((n, w) => n + allActivities(w).length, 0));
     expect(new Set(slots.map((s) => `${s.worldId}/${s.activityId}`)).size).toBe(slots.length);
+  });
+
+  it('a world has at most four zones, with unique ids, and the holiday worlds each have a second one', () => {
+    for (const w of WORLDS) {
+      const ids = zonesOf(w).map((z) => z.id);
+      expect(ids.length).toBeLessThanOrEqual(MAX_ZONES);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+    const second = (id: string) => zonesOf(WORLDS.find((w) => w.id === id)!)[1]?.id;
+    expect([second('christmas'), second('hanukkah'), second('kwanzaa')]).toEqual(['gingerbread-lane', 'window-street', 'harvest-yard']);
+  });
+
+  it('spots keep clear of the arrow signs at the bottom corners (zone paths)', () => {
+    for (const w of WORLDS)
+      for (const a of allActivities(w)) {
+        const nearCorner = a.y > 620 && (a.x < 160 || a.x > GAME_WIDTH - 160);
+        expect(nearCorner, `${w.id}/${a.id}`).toBe(false);
+      }
   });
 
   it('world ids are unique', () => {
