@@ -3,41 +3,13 @@ import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { Palette } from '../core/palette';
 import { Tones } from '../core/sound';
-import { SceneKey, stickerSlots, WORLDS, type StickerArt } from '../core/worlds';
+import { SceneKey, stickerSlots, WORLDS } from '../core/worlds';
 import { SHELF } from '../core/finds';
 import type { XmasColor } from '../core/activities/rules';
 import { COLOR, drawOrnament } from './activities/shapes';
 import { markState, services } from '../services';
 import { artSize, Tex } from './textures';
-
-const STICKER_TEX: Record<StickerArt, string> = {
-  star: Tex.Star,
-  flower: Tex.Flower,
-  tree: Tex.Tree,
-  bush: Tex.Bush,
-  door: Tex.Door,
-  'home-door': Tex.HomeDoor,
-  'fir-tree': Tex.FirTree,
-  ornament: Tex.Ornament,
-  present: Tex.Present,
-  snowman: Tex.Snowman,
-  sled: Tex.Sled,
-  kinara: Tex.Kinara,
-  corn: Tex.Corn,
-  basket: Tex.Basket,
-  'unity-cup': Tex.UnityCup,
-  mkeka: Tex.Mkeka,
-  'menorah-lit': Tex.MenorahLit,
-  dreidel: Tex.Dreidel,
-  'latke-plate': Tex.LatkePlate,
-  crayon: Tex.Crayon,
-  'ornament-basket': Tex.OrnamentBasket,
-  wreath: Tex.Wreath,
-  pouch: Tex.Pouch,
-  'dreidel-letters': Tex.DreidelLetters,
-  mazao: Tex.Mazao,
-  muhindi: Tex.Muhindi,
-};
+import { STICKER_TEX } from './stickers';
 
 const PAGE = { width: 1000, height: 660 };
 type BookPage = 'stickers' | 'finds';
