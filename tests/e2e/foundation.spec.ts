@@ -90,7 +90,7 @@ test.describe('picture map', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
-    const at = mapSpot('writing');
+    const at = mapSpot('woods');
     await tapDesign(page, at.x, at.y);
     await expect(game(page)).toHaveAttribute('data-map', '0');
     await page.waitForTimeout(2500);

@@ -56,6 +56,7 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 - **Adding and taking away:** animated counting. Objects hop in (add) or fly away (subtract) while the guide counts out loud. The child answers by tapping a number or dragging the right number of objects. Easy is to 5 with pictures; Hard is to 20 and number-only answers.
 - *Adding and taking away built (PANT-1549): the Counting Cove door on Learning Lane opens. Tide Pools has count and tap, match the amount, ten-frame boats and more or less; the Hop Dock has hop in (frogs hop onto a log) and fly away (birds fly off a wire) on one hop-counting engine. Levels are JSON in `content/numbers/levels.json`; see docs/dev.md.*
 - Word and number lists grow by level; data-driven (JSON), not hard-coded.
+- *Doodle Path built (PANT-1661): the writing door on Learning Lane opens onto Big Letters, with warm-up lines (pull the ladybug home along a path), trace shapes (a circle becomes a sun, a cross a twinkle, a square a present, a triangle a sailboat), print capitals in three sets (straight lines L T I E F H stamp onto a banner, slants A K M N V W X Y Z, curves B C D G J O P Q R S U with C and O counterclockwise) and trace numbers 0 to 9 (fish swim into a bowl while Nubbin counts). Free writing at the top level never plays a wrong sound: the model fades in under the child's letter and shows the way once. Levels are JSON in `content/writing/levels.json`; see docs/dev.md.*
 
 ## Phase 3: More play
 

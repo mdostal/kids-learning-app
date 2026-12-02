@@ -1,0 +1,132 @@
+/**
+ * Where the Doodle Path's paths, shapes and letters sit on the screen, in
+ * design pixels (1180 x 820, inside the activity panel x 60-1120, y 230-790).
+ * Rules check a child's line against these points, views draw them, and the
+ * end-to-end tests drag along them, so all three agree. No Phaser here.
+ */
+
+import { glyphWidth, letterStrokes, LETTER_LINES } from '../../letters/strokes';
+import type { Point } from './trace';
+
+/** The warm-up paths run between these, leaving room for the ladybug and its home. */
+export const PATH_BOX = { left: 180, top: 320, right: 1000, bottom: 740 } as const;
+
+export const PATH_NAMES = ['straight', 'slope-down', 'slope-up', 'hill', 'wave', 'slant', 'valley', 'zigzag', 'loops', 'spring', 'loop-wave'] as const;
+export type PathName = (typeof PATH_NAMES)[number];
+
+/** A line of loops (a prolate cycloid), stretched to fill the unit box's width and the middle of its height. */
+function loopy(loops: number, b: number): Point[] {
+  const n = loops * 40;
+  const raw = Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i / n) * loops * 2 * Math.PI;
+    return { x: a - b * Math.sin(a), y: -b * Math.cos(a) };
+  });
+  const xs = raw.map((p) => p.x);
+  const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
+  return raw.map((p) => ({ x: (p.x - lo) / (hi - lo), y: 0.5 + (0.3 * p.y) / b }));
+}
+
+/** A path in a unit box: x and y from 0 to 1 (y down). */
+function unitPath(name: PathName): Point[] {
+  const fn = (n: number, f: (t: number) => Point): Point[] => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const zig = (teeth: number): Point[] => Array.from({ length: teeth * 2 + 1 }, (_, i) => ({ x: i / (teeth * 2), y: i % 2 === 0 ? 0.75 : 0.25 }));
+  switch (name) {
+    case 'straight':
+      return [{ x: 0, y: 0.5 }, { x: 1, y: 0.5 }];
+    case 'slope-down':
+      return [{ x: 0, y: 0.2 }, { x: 1, y: 0.8 }];
+    case 'slope-up':
+      return [{ x: 0, y: 0.8 }, { x: 1, y: 0.2 }];
+    case 'hill':
+      return fn(40, (t) => ({ x: t, y: 0.8 - 0.6 * Math.sin(Math.PI * t) }));
+    case 'wave':
+      return fn(60, (t) => ({ x: t, y: 0.5 - 0.3 * Math.sin(3 * Math.PI * t) }));
+    case 'slant':
+      return [{ x: 0, y: 0.1 }, { x: 0.45, y: 0.9 }, { x: 1, y: 0.9 }];
+    case 'valley':
+      return fn(40, (t) => ({ x: t, y: 0.2 + 0.6 * Math.sin(Math.PI * t) }));
+    case 'zigzag':
+      return zig(3);
+    case 'spring':
+      return zig(5);
+    case 'loops':
+      return loopy(3, 2.2);
+    case 'loop-wave':
+      return loopy(2, 1.8);
+  }
+}
+
+/** A warm-up path in screen pixels, from the ladybug (first point) to its home (last point). */
+export function warmUpPath(name: PathName): Point[] {
+  const { left, top, right, bottom } = PATH_BOX;
+  return unitPath(name).map((p) => ({ x: Math.round(left + p.x * (right - left)), y: Math.round(top + p.y * (bottom - top)) }));
+}
+
+export const SHAPES = ['circle', 'cross', 'square', 'triangle'] as const;
+export type ShapeName = (typeof SHAPES)[number];
+
+/** A shape's strokes, in writing order, centred on c, `size` across. Circles start at the top and go counterclockwise. */
+export function shapeStrokes(name: ShapeName, c: Point, size: number): Point[][] {
+  const h = size / 2;
+  switch (name) {
+    case 'circle':
+      return [Array.from({ length: 61 }, (_, i) => {
+        const a = -Math.PI / 2 - (i / 60) * 2 * Math.PI;
+        return { x: c.x + h * Math.cos(a), y: c.y + h * Math.sin(a) };
+      })];
+    case 'cross':
+      return [
+        [{ x: c.x, y: c.y - h }, { x: c.x, y: c.y + h }],
+        [{ x: c.x - h, y: c.y }, { x: c.x + h, y: c.y }],
+      ];
+    case 'square':
+      return [[{ x: c.x - h, y: c.y - h }, { x: c.x - h, y: c.y + h }, { x: c.x + h, y: c.y + h }, { x: c.x + h, y: c.y - h }, { x: c.x - h, y: c.y - h }]];
+    case 'triangle':
+      return [[{ x: c.x, y: c.y - h }, { x: c.x - h, y: c.y + h * 0.8 }, { x: c.x + h, y: c.y + h * 0.8 }, { x: c.x, y: c.y - h }]];
+  }
+}
+
+/** Where a traced shape sits; at L3 the shape is drawn again, with no model, on the right. */
+export const SHAPE_AT: Point = { x: 440, y: 520 };
+export const SHAPE_AGAIN_AT: Point = { x: 850, y: 520 };
+
+/** The letter (or number) the child traces sits here, its ink centred. */
+export const LETTER_AT: Point = { x: 590, y: 545 };
+/** Numbers sit left of the fish bowl. */
+export const NUMBER_AT: Point = { x: 470, y: 545 };
+export const BOWL_AT: Point = { x: 930, y: 580 };
+/** Finished letters stamp onto the banner across the top of the panel. */
+export const BANNER_Y = 268;
+export const bannerSlot = (i: number, n: number): Point => ({ x: Math.round(590 + (i - (n - 1) / 2) * 90), y: BANNER_Y });
+
+/** Space between the digits of a two-digit number, in grid units. */
+const DIGIT_GAP = 10;
+
+/** The grid width of a glyph or a run of glyphs ("13"). */
+export function textWidth(text: string): number {
+  return [...text].reduce((w, ch) => w + glyphWidth(ch), 0) + DIGIT_GAP * (text.length - 1);
+}
+
+/** Where the letter grid's top-left lands so the ink is centred on c, at `k` pixels per grid unit. */
+export function glyphOrigin(text: string, c: Point, k: number): Point {
+  const inkMid = (LETTER_LINES.top + LETTER_LINES.base) / 2;
+  return { x: c.x - (textWidth(text) * k) / 2, y: c.y - inkMid * k };
+}
+
+/** A glyph's strokes (or a run of glyphs, left to right), in screen pixels. */
+export function glyphStrokes(text: string, c: Point, k: number): Point[][] {
+  const o = glyphOrigin(text, c, k);
+  const out: Point[][] = [];
+  let x = 0;
+  for (const ch of text) {
+    for (const s of letterStrokes(ch)) out.push(s.map((p) => ({ x: o.x + (x + p.x) * k, y: o.y + p.y * k })));
+    x += glyphWidth(ch) + DIGIT_GAP;
+  }
+  return out;
+}
+
+/** The handwriting lines (top, middle, base) under a letter, in screen y. */
+export function writingLines(c: Point, k: number): { top: number; mid: number; base: number } {
+  const o = glyphOrigin('I', c, k);
+  return { top: o.y + LETTER_LINES.top * k, mid: o.y + LETTER_LINES.mid * k, base: o.y + LETTER_LINES.base * k };
+}

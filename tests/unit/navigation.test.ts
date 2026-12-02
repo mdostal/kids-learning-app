@@ -70,8 +70,8 @@ describe('Navigator: the map', () => {
     const nav = new Navigator((p) => started.push(p));
     nav.enterWorld('christmas');
     nav.arrived();
-    expect(nav.jumpTo('writing')).toBe(true);
-    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'writing' });
+    expect(nav.jumpTo('woods')).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'woods' });
   });
 
   it('ignores unknown places, the world the child is in, and double taps', () => {

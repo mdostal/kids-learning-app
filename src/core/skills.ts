@@ -11,6 +11,7 @@
 import letterLevels from '../../content/letters/levels.json';
 import numberLevels from '../../content/numbers/levels.json';
 import calmLevels from '../../content/calm/levels.json';
+import writingLevels from '../../content/writing/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
@@ -44,6 +45,9 @@ export const SKILLS: Record<string, SkillDef> = {
   create: { id: 'create', label: 'Makes and decorates' },
   'number-order': { id: 'number-order', label: 'Puts numbers and letters in order' },
   memory: { id: 'memory', label: 'Remembers where things are' },
+  'pre-writing': { id: 'pre-writing', label: 'Controls a pencil line' },
+  'print-upper': { id: 'print-upper', label: 'Writes capital letters' },
+  'write-numerals': { id: 'write-numerals', label: 'Writes numbers' },
 };
 
 export interface KindDef {
@@ -52,11 +56,20 @@ export interface KindDef {
   levels: number;
   /** Its name for grown-ups (the catalog title). */
   name: string;
+  /** A second skill it feeds (a skill can be fed by two areas: trace numbers also feeds numerals). */
+  also?: keyof typeof SKILLS;
+}
+
+/** Every skill an activity kind feeds, its own first. */
+export function kindSkills(kind: ActivityKind): string[] {
+  const def = KINDS[kind];
+  return def.also ? [def.skill, def.also] : [def.skill];
 }
 
 const L = letterLevels;
 const N = numberLevels;
 const C = calmLevels;
+const W = writingLevels;
 
 export const KINDS: Record<ActivityKind, KindDef> = {
   decorate: { skill: 'colors', levels: 2, name: 'Decorate the tree' },
@@ -100,6 +113,12 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
   'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
   memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
+  'warm-up-lines': { skill: 'pre-writing', levels: W['warm-up-lines'].length, name: 'Warm-up lines' },
+  'trace-shapes': { skill: 'pre-writing', levels: W['trace-shapes'].length, name: 'Trace shapes' },
+  'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
+  'print-upper-slants': { skill: 'print-upper', levels: W['print-upper-slants'].length, name: 'Capitals with slants' },
+  'print-upper-curves': { skill: 'print-upper', levels: W['print-upper-curves'].length, name: 'Capitals with curves' },
+  'trace-numbers': { skill: 'write-numerals', also: 'numerals', levels: W['trace-numbers'].length, name: 'Trace numbers' },
 };
 
 /** How a round went: right first time, right after the spoken hint, or it needed the glow. */

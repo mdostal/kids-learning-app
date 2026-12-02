@@ -8,9 +8,9 @@ const glowWidth = (p: PlaceDef) => (isOpen(p) ? HUB_DOOR.glowWidth : CLOSED_DOOR
 const half = (p: PlaceDef) => Math.max(glowWidth(p) / 2, isOpen(p) ? doorStarsHalfWidth(starTotal(p)) : 0);
 
 describe('places (plan section 2)', () => {
-  it('lists every built world, plus the four places still to come', () => {
+  it('lists every built world, plus the three places still to come', () => {
     for (const w of WORLDS) expect(findPlace(w.id), w.id).toBeDefined();
-    expect(PLACES.filter((p) => !isOpen(p)).map((p) => p.id)).toEqual(['writing', 'woods', 'shore', 'maker']);
+    expect(PLACES.filter((p) => !isOpen(p)).map((p) => p.id)).toEqual(['woods', 'shore', 'maker']);
   });
 
   it('puts the three holiday doors on Winter Lane (Kwanzaa first) and the Letter Garden first on Learning Lane', () => {
@@ -42,7 +42,7 @@ describe('places (plan section 2)', () => {
 
   it('counts one star per activity in a built place, none in a closed one', () => {
     for (const w of WORLDS) expect(starTotal(findPlace(w.id)!)).toBe(allActivities(w).length);
-    expect(starTotal(findPlace('writing')!)).toBe(0);
+    expect(starTotal(findPlace('woods')!)).toBe(0);
   });
 
   it('stands Nubbin in front of the door', () => {

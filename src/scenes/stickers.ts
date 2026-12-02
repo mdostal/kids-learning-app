@@ -52,4 +52,10 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   maze: Tex.Maze,
   'dot-picture': Tex.DotPicture,
   cards: Tex.Cards,
+  ladybug: Tex.Ladybug,
+  'sun-shape': Tex.SunShape,
+  banner: Tex.Banner,
+  kite: Tex.Kite,
+  rainbow: Tex.Rainbow,
+  fishbowl: Tex.Fishbowl,
 };

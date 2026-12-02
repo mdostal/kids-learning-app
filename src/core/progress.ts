@@ -14,7 +14,7 @@
 
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
-import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, ROUND_RESULTS, type Band, type RoundResult } from './skills';
+import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
 
 export const PROGRESS_KEY = 'kla.progress';
@@ -414,13 +414,13 @@ export class Progress {
     return rec;
   }
 
-  /** The highest level the child reached in any activity with this kind's skill. */
+  /** The highest level the child reached in any activity that feeds this kind's skill. */
   private bestInSkill(kind: ActivityKind): number {
     const skill = KINDS[kind].skill;
     let best = 0;
     for (const [key, rec] of Object.entries(this.me.skills)) {
       const k = this.kindOf(key);
-      if (k && KINDS[k].skill === skill) best = Math.max(best, rec.best);
+      if (k && kindSkills(k).includes(skill)) best = Math.max(best, rec.best);
     }
     return best;
   }

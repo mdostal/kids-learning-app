@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path: a string of pennant flags, each with a big dot stamped on it. Capitals with lines' sticker. -->
+  <path d="M8 30 Q64 52 120 30" fill="none" stroke="#a0643a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M14 33 L40 41 L24 84 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M50 43 L78 43 L64 92 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M88 41 L114 33 L104 84 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="26" cy="52" r="5" fill="#ffffff"/>
+  <circle cx="64" cy="56" r="5" fill="#ffffff"/>
+  <circle cx="102" cy="52" r="5" fill="#ffffff"/>
+  <circle cx="8" cy="30" r="5" fill="#2b3a55"/>
+  <circle cx="120" cy="30" r="5" fill="#2b3a55"/>
+</svg>

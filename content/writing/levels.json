@@ -1,0 +1,33 @@
+{
+  "about": "Levels of the Doodle Path activities (docs/plan/activities.md section 5.2). Easy starts at level 1, Hard at the last level. Sizes are design pixels (1180 x 820). target is the smallest touch size for the level's band (A 96, B 80, C 64). corridor is half the corridor's width and start the radius of the start dot's catch area; both are at least half the target and tighten level by level. cover is the share of each stroke to trace. scale is pixels per letter-grid unit (5 draws a capital 350 px tall). model is how the model letter is drawn (solid or dotted); lead makes the star slide along each stroke before the child traces it. free is free writing: radius (in units of the letter's size) and fit (share of points that must match).",
+  "warm-up-lines": [
+    { "target": 96, "corridor": 56, "start": 56, "rounds": 3, "paths": ["straight", "slope-down", "slope-up"] },
+    { "target": 80, "corridor": 46, "start": 48, "rounds": 3, "paths": ["hill", "wave", "slant", "valley"] },
+    { "target": 64, "corridor": 36, "start": 40, "rounds": 3, "paths": ["zigzag", "loops", "spring", "loop-wave"] }
+  ],
+  "trace-shapes": [
+    { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "size": 300, "rounds": 2, "shapes": ["circle", "cross"], "again": false },
+    { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "size": 300, "rounds": 2, "shapes": ["square", "triangle"], "again": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "size": 280, "rounds": 2, "shapes": ["circle", "cross", "square", "triangle"], "again": true, "free": { "radius": 0.16, "fit": 0.8 } }
+  ],
+  "print-upper-lines": [
+    { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "scale": 5, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 4, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-upper-slants": [
+    { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "scale": 5, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 4, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-upper-curves": [
+    { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "scale": 5, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 4, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "trace-numbers": [
+    { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "scale": 5, "rounds": 3, "digits": "012345", "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "scale": 4, "rounds": 4, "digits": "0123456789", "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 4, "rounds": 2, "digits": "0123456789", "teens": 1, "model": "solid", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ]
+}

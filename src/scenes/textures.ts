@@ -149,6 +149,15 @@ import mazeSticker from '../../docs/art/maze.svg?url';
 import dotPicture from '../../docs/art/dot-picture.svg?url';
 import cards from '../../docs/art/cards.svg?url';
 
+// Doodle Path (story K6).
+import ladybug from '../../docs/art/ladybug.svg?url';
+import bugHome from '../../docs/art/bug-home.svg?url';
+import sunShape from '../../docs/art/sun-shape.svg?url';
+import banner from '../../docs/art/banner.svg?url';
+import kite from '../../docs/art/kite.svg?url';
+import rainbow from '../../docs/art/rainbow.svg?url';
+import fishbowl from '../../docs/art/fishbowl.svg?url';
+
 // Children and the two-screen hub (story K4).
 import badgeFox from '../../docs/art/badge-fox.svg?url';
 import badgeOwl from '../../docs/art/badge-owl.svg?url';
@@ -315,6 +324,15 @@ export const Tex = {
   Maze: 'maze',
   DotPicture: 'dot-picture',
   Cards: 'cards',
+  Ladybug: 'ladybug',
+  BugHome: 'bug-home',
+  SunShape: 'sun-shape',
+  Banner: 'banner',
+  Kite: 'kite',
+  Rainbow: 'rainbow',
+  Fishbowl: 'fishbowl',
+  /** The same bowl drawn big for trace numbers (WR-06). */
+  BigFishbowl: 'big-fishbowl',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -469,6 +487,14 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
   [Tex.DotPicture]: { url: dotPicture, width: 128, height: 128 },
   [Tex.Cards]: { url: cards, width: 128, height: 128 },
+  [Tex.Ladybug]: { url: ladybug, width: 128, height: 128 },
+  [Tex.BugHome]: { url: bugHome, width: 160, height: 160 },
+  [Tex.SunShape]: { url: sunShape, width: 128, height: 128 },
+  [Tex.Banner]: { url: banner, width: 128, height: 128 },
+  [Tex.Kite]: { url: kite, width: 128, height: 128 },
+  [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
+  [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
+  [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
