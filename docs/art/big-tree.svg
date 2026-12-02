@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="150" viewBox="0 0 130 150">
+  <!-- Our own design. Trim the big tree (BD-01): a fir tree with a star on top, a garland and round ornaments. Its sticker. -->
+  <rect x="54" y="118" width="22" height="26" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M65 22 L118 122 L12 122 Z" fill="#2f9a62" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 76 Q65 90 92 72 M28 104 Q66 120 104 100" fill="none" stroke="#ffd34d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="58" cy="60" r="7" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="80" cy="92" r="7" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="46" cy="96" r="7" fill="#b99cff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="92" cy="112" r="6" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M65 4 L71 16 L84 17 L74 25 L77 38 L65 31 L53 38 L56 25 L46 17 L59 16 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

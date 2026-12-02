@@ -105,3 +105,17 @@ Each holiday world has a second zone, joined to the first by an arrow-sign path.
 | `apple.svg`, `banana.svg`, `carrot.svg`, `greens.svg`, `wheat.svg` | Harvest walk: fruit, vegetables and a grain to sort into baskets. |
 | `child-a.svg`, `child-b.svg`, `child-c.svg`, `child-d.svg`, `parent-a.svg`, `parent-b.svg` | Corn for each child: simple family figures in palette skin tones. Original shapes, no real people. |
 | `ornament-basket.svg`, `dreidel-letters.svg`, `mazao.svg`, `muhindi.svg` | Stickers for the ornament hunt, dreidel letter hunt, harvest walk and corn for each child. |
+
+## Holiday decorating (story K2)
+
+The decorate activities (plan 5.5) put pieces on a scene. The scenes and most pieces are drawn in palette colors with the ink outline (`src/scenes/activities/maker/`), like the ornaments; the files here are the stickers, one Kwanzaa gift and the toolbar buttons. All are our own designs.
+
+| File | Use |
+| --- | --- |
+| `big-tree.svg` | Trim the big tree (BD-01) sticker: a fir with a star, a garland and ornaments. |
+| `window.svg` | Hanukkah window (BD-03) sticker: a night window with a lit menorah and paper stars. |
+| `kwanzaa-table.svg` | Kwanzaa table (BD-04) sticker: the mat, the kinara with seven candles, corn and the unity cup. |
+| `scene-frame.svg` | Sticker scene (BD-05) sticker, and the My pictures button and book tab: a picture frame. |
+| `snow-friend.svg` | Snow friend (BD-08) sticker: three snowballs, biggest at the bottom, with a hat and scarf. |
+| `zawadi.svg` | Kwanzaa table piece: zawadi, a wrapped gift and a hand-made book. |
+| `camera.svg`, `undo.svg`, `done.svg`, `grow.svg`, `shrink.svg`, `turn.svg` | Decorate toolbar buttons (88 x 88, no words): save to My pictures, undo, done (dimmed until five pieces), bigger, smaller, turn. |
