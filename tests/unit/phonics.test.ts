@@ -128,7 +128,7 @@ describe('SP-05 ABC train', () => {
       while (!g.done) {
         const r = g.current!;
         const gap = g.nextGap!;
-        const wrongCar = r.gaps.find((x) => x !== gap);
+        const wrongCar = r.gaps.find((x) => x !== gap && !r.filled.has(x));
         if (wrongCar !== undefined) expect(g.place(r.run[gap], wrongCar).verdict).toBe('wrong');
         expect(g.place(r.run[gap], gap).verdict).toBe('right');
       }

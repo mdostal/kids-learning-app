@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Letter Garden: a round buzzy bee with see-through wings, smiling. Letter sounds' sticker and the bee that says the sound. -->
+  <ellipse cx="50" cy="38" rx="20" ry="26" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5" transform="rotate(-20 50 38)"/>
+  <ellipse cx="80" cy="38" rx="20" ry="26" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5" transform="rotate(20 80 38)"/>
+  <ellipse cx="64" cy="80" rx="44" ry="34" fill="#ffd34d" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M52 48 Q44 80 52 112 M76 48 Q84 80 76 112" fill="none" stroke="#2b3a55" stroke-width="10"/>
+  <path d="M108 80 L122 80" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="34" cy="74" r="5" fill="#2b3a55"/>
+  <circle cx="26" cy="88" r="5" fill="#ff9fb0"/>
+  <path d="M28 96 Q36 102 42 94" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+</svg>
