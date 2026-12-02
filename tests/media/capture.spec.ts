@@ -327,7 +327,7 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
     if (i === 1) await shot('05-spin-blocks-turning');
     await tapTargets(page, 1, 350);
   }
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(300);
   await shot('06-spin-blocks-check');
   // Hard: every block carries the whole alphabet, and the word only shows for a moment at the top level.
   await tapDesign(page, 330, 178);

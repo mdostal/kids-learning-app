@@ -144,12 +144,20 @@ export class SpinBlocksView implements ActivityView {
     // A quick flip to the next letter.
     this.s.tweens.killTweensOf(v.box);
     v.box.setScale(1);
+    const locked = out.verdict === 'right';
     this.s.tweens.add({
       targets: v.box,
       scaleY: 0,
       duration: 70,
       yoyo: true,
       onYoyo: () => this.drawBlock(i, v),
+      // The lock pop starts only once the flip is over: pop() scales from the current
+      // size, so starting it mid-flip (a slow frame) could leave the block flat.
+      onComplete: () => {
+        if (!locked) return;
+        v.box.setScale(1);
+        this.s.pop(v.box);
+      },
     });
     this.settleTimer?.remove();
     this.settleTimer = null;
@@ -159,7 +167,6 @@ export class SpinBlocksView implements ActivityView {
       return;
     }
     this.s.feedback(out, { say: '', show: () => {} });
-    this.s.time.delayedCall(150, () => this.s.pop(v.box));
     this.points.set(this.game.points);
     if (!out.roundDone) {
       this.s.say(nameLine(letter));
