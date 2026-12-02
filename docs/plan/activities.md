@@ -1052,3 +1052,213 @@ All use the walk-and-collect engine: tap an item, Nubbin walks to it, it flies i
 - **Assets:** map, chest, digging animation.
 - **A11y:** left and right are always shown with a hand picture as well.
 - **Story:** K15.
+
+### 5.5 Build and decorate (10)
+
+All use the decorate engine: a tray of pieces, drag onto the scene, pinch or two buttons to resize and turn, an undo arrow, and a camera button that saves the scene to My pictures. No wrong answers; the star comes when the child taps "done" after placing at least five pieces. L2 and L3 add gentle goals ("put three stars at the top") that are spoken but optional.
+
+#### BD-01 `christmas/trim-the-tree` Trim the big tree
+- **Where:** Christmas world, Gingerbread Lane. **Ages:** A, B, C. **Skill:** `create`, `position`. **Mechanic:** decorate.
+- **Goal:** free decorating; position words (top, bottom, next to).
+- **Play:** a big tree with lights, garland, ornaments and a topper; the ornaments collected in CO-01 are in the tray first. Unlike the existing `christmas/tree` (one ornament per tap), pieces go anywhere.
+- **Levels:** L1 free; L2 "put the star on top", "a red one at the bottom"; L3 make a pattern along the garland.
+- **Reward:** sticker `big-tree`; the picture goes to My pictures.
+- **Lines:** `maker.tree.intro`, `.goal.*`, `.done`.
+- **Assets:** big tree, garland, lights, toppers (star, angel-free generic topper set).
+- **Accept:** pieces snap only to the tree; a saved picture reopens with the same pieces in place.
+- **Story:** K2.
+
+#### BD-02 `christmas/gingerbread-house` Gingerbread house
+- **Where:** Gingerbread Lane. **Ages:** A, B, C. **Skill:** `create`, `shapes`. **Mechanic:** decorate.
+- **Goal:** build from shapes, then decorate.
+- **Play:** build walls and roof from shape pieces (squares and triangles), then add icing, sweets and a door.
+- **Levels:** L1 the house is built, decorate only; L2 build from three pieces, then decorate; L3 a picture card to copy.
+- **Reward:** sticker `gingerbread-house`.
+- **Lines:** `.intro`, shape lines, `.done`.
+- **Assets:** house pieces, sweets.
+- **Story:** K2.
+
+#### BD-03 `hanukkah/window` Hanukkah window
+- **Where:** Hanukkah world, Window Street. **Ages:** A, B, C. **Skill:** `create`, `count`. **Mechanic:** decorate.
+- **Goal:** decorate a window for Hanukkah; learn the custom of placing the menorah where it can be seen.
+- **Play:** choose a menorah for the window, set the candles for tonight (count from the night picker), add blue-and-white paper decorations, dreidels and gelt.
+- **Levels:** L1 free; L2 "set the candles for night 3" (shamash plus 3); L3 candles placed right to left, lit left to right, as in the existing menorah activity.
+- **Reward:** sticker `window`.
+- **Lines:** `.intro`, `.goal.night.<n>`, `.done` (the sourced window custom).
+- **Assets:** window frame, decorations.
+- **Accept:** candle rules reuse `src/core/activities/menorah.ts` rules and sources; nothing from other holidays in the tray.
+- **Story:** K2.
+
+#### BD-04 `kwanzaa/table` Kwanzaa table
+- **Where:** Kwanzaa world, Harvest Yard. **Ages:** A, B, C. **Skill:** `create`, `culture`. **Mechanic:** decorate.
+- **Goal:** set a Kwanzaa table with its seven symbols.
+- **Play:** lay the mkeka, then place the kinara, candles (mishumaa saba), mazao, muhindi, the unity cup (kikombe cha umoja) and gifts (zawadi); each says its name when placed; then decorate with kente-inspired cloth patterns of our own.
+- **Levels:** L1 free, symbols named when placed; L2 "place the unity cup"; L3 all seven symbols placed, each named by the child picking the right label.
+- **Reward:** sticker `kwanzaa-table`.
+- **Lines:** `.intro`, `.symbol.<name>`, `.done`.
+- **Assets:** symbols (existing kinara, corn, basket; new cup, gifts, cloth patterns).
+- **Accept:** symbol names and meanings match `docs/sources.md`; patterns are original, not copied from real kente designs.
+- **Story:** K2.
+
+#### BD-05 `maker/sticker-scene` Sticker scene
+- **Where:** Maker Barn, Workbench. **Ages:** A, B, C. **Skill:** `create`, `story`. **Mechanic:** decorate.
+- **Goal:** make a scene and tell a story about it.
+- **Play:** pick a background (snow, beach, woods, space), then place every sticker earned so far; a "tell it" button records nothing but plays a prompt ("Who lives here? What happens next?") to talk with a grown-up.
+- **Levels:** one level (earned stickers are the progression).
+- **Reward:** sticker `scene-frame`.
+- **Lines:** `maker.scene.intro`, `.prompt.*`.
+- **Accept:** only stickers already earned show; no audio is ever recorded.
+- **Story:** K2.
+
+#### BD-06 `maker/build-house` Build a house
+- **Where:** Workbench. **Ages:** A, B. **Skill:** `shapes`, `position`. **Mechanic:** decorate.
+- **Goal:** build with shapes; copy a design.
+- **Play:** build a house from shape blocks, then add windows, a door, a chimney and a garden.
+- **Levels:** L1 free; L2 copy a simple picture card; L3 copy a card with position words ("the door under the round window").
+- **Reward:** sticker `block-house`.
+- **Lines:** `.intro`, `.goal.*`, `.done`.
+- **Story:** K16.
+
+#### BD-07 `maker/my-room` My room
+- **Where:** Workbench. **Ages:** A, B, C. **Skill:** `create`, `position`. **Mechanic:** decorate.
+- **Goal:** arrange a room; position words.
+- **Play:** furnish a room with a bed, rug, shelves, lamp and pets; it becomes Nubbin's room in the hub (visible through a window).
+- **Levels:** L1 free; L2 "put the lamp next to the bed"; L3 three-step directions.
+- **Reward:** sticker `my-room`.
+- **Lines:** `.intro`, `.goal.*`, `.done`.
+- **Accept:** one room per child, saved in the profile.
+- **Story:** K16.
+
+#### BD-08 `maker/snow-friend` Snow friend
+- **Where:** Maker Barn, Snow Yard. **Ages:** A, B. **Skill:** `size`, `create`. **Mechanic:** decorate.
+- **Goal:** order by size; dress up a snow friend.
+- **Play:** roll three snowballs and stack them biggest to smallest, then add a face, hat, scarf and arms.
+- **Levels:** L1 stack the big one first with a glow; L2 no glow; L3 build two friends of different heights and say which is taller.
+- **Reward:** sticker `snow-friend`.
+- **Lines:** `.intro`, `.again` (size hint), `.done`.
+- **Assets:** Snow Yard zone, snowballs, clothes.
+- **Accept:** stacking order is checked; dressing up has no wrong answers.
+- **Story:** K2.
+
+#### BD-09 `maker/pattern-quilt` Pattern quilt
+- **Where:** Workbench. **Ages:** B, C. **Skill:** `patterns`, `symmetry`. **Mechanic:** decorate.
+- **Goal:** make patterns and mirror images.
+- **Play:** fill a quilt grid with colored squares; L3 turns on a mirror line so the other half copies itself.
+- **Levels:** L1 4 by 4 free; L2 copy a repeating row pattern; L3 mirror (symmetry) and 6 by 6.
+- **Reward:** sticker `quilt`.
+- **Lines:** `.intro`, `.goal.*`, `.done`.
+- **A11y:** squares carry pattern marks as well as colors.
+- **Story:** K16.
+
+#### BD-10 `hub/season-tree` Seasonal hub tree
+- **Where:** hub, Learning Lane. **Ages:** A, B, C. **Skill:** `seasons`, `create`. **Mechanic:** decorate.
+- **Goal:** notice the seasons; a decoration that changes all year.
+- **Play:** the big hub tree is decorated with things that fit the current season (snowflakes, blossoms, sun, leaves); the season follows the device date and can be changed in the grown-up area.
+- **Levels:** one level per season.
+- **Reward:** sticker `season-badge` per season decorated.
+- **Lines:** `.intro.<season>`, `.done`.
+- **Accept:** in December the Winter Lane tree stays the Christmas world's tree; the seasonal tree is on Learning Lane.
+- **Story:** K16.
+
+### 5.6 Calm and creative (10): Cloud Meadow
+
+No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, memory match). Soft music that can be turned off. Every calm activity can be opened from the grown-up area's "quiet time" list.
+
+#### CA-01 `calm/coloring` Tap to color
+- **Where:** Cloud Meadow, Crayon Hill. **Ages:** A, B, C. **Skill:** `create`. **Mechanic:** paint (tap-fill).
+- **Goal:** calm coloring (PANT-1550).
+- **Play:** tap a color, tap an area to fill it; a picture book of 20 pages (animals, vehicles, the worlds' scenes) beside the holiday coloring pages that exist.
+- **Levels:** L1 big areas; L2 medium; L3 detailed pages.
+- **Reward:** sticker `crayon-box`; each finished page goes to My pictures.
+- **Lines:** `calm.coloring.intro`, `.done`.
+- **Accept:** shares the fill engine and page format of the existing world coloring (PANT-1544 and later).
+- **Story:** K17.
+
+#### CA-02 `calm/free-draw` Free draw
+- **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `create`. **Mechanic:** paint.
+- **Goal:** draw anything (PANT-1550).
+- **Play:** crayon, marker and glitter brushes, three sizes, a stamp tray, an eraser and a clear button that asks "are you sure?" with pictures.
+- **Levels:** one level.
+- **Reward:** sticker `paintbrush`.
+- **Accept:** works with finger, mouse and Apple Pencil (pressure changes width only when a pen is used); saves to My pictures.
+- **Story:** K17.
+
+#### CA-03 `calm/mazes` Mazes
+- **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `planning`, `fine-motor`. **Mechanic:** trace.
+- **Goal:** plan a path (PANT-1550).
+- **Play:** draw a path with a finger from Nubbin to a friend; walls stop the line gently.
+- **Levels:** L1 wide paths, one turn; L2 several turns; L3 dead ends and generated mazes.
+- **Reward:** sticker `maze`.
+- **Lines:** `.intro`, `.done`.
+- **Accept:** generated mazes (seeded) always have exactly one path; reuses the existing Christmas maze engine.
+- **Story:** K17.
+
+#### CA-04 `calm/dot-to-dot` Dot to dot
+- **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `number-order`, `letter-order`. **Mechanic:** trace.
+- **Goal:** count in order to reveal a picture.
+- **Play:** join numbered dots in order; the picture colors itself in when done.
+- **Levels:** L1 1 to 10; L2 1 to 20; L3 by 2s, or letters a to z.
+- **Reward:** sticker `dot-picture`.
+- **Lines:** `.intro`, `.again` (the next dot glows), `.done`.
+- **Story:** K17.
+
+#### CA-05 `calm/xylophone` Rainbow xylophone
+- **Where:** Cloud Meadow, Music Pond. **Ages:** A, B, C. **Skill:** `music`. **Mechanic:** tune.
+- **Goal:** free play with notes; echo short tunes.
+- **Play:** eight colored bars play a scale; "echo" mode plays a short tune for the child to copy.
+- **Levels:** L1 free play; L2 echo two notes; L3 echo four notes.
+- **Reward:** sticker `xylophone`.
+- **Lines:** `calm.music.intro`, `.echo`, `.done`.
+- **Assets:** sounds made by us (synthesized in code), no sampled recordings.
+- **A11y:** bars carry numbers and shapes as well as colors.
+- **Story:** K18.
+
+#### CA-06 `calm/sound-match` Sound match
+- **Where:** Music Pond. **Ages:** A, B. **Skill:** `listening`. **Mechanic:** choice.
+- **Goal:** careful listening.
+- **Play:** hear an animal or thing sound, then tap its picture; L3 pairs two cards with the same sound.
+- **Levels:** L1 two pictures; L2 four; L3 sound memory pairs.
+- **Reward:** sticker `ear`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** sounds from public domain or CC0 libraries, each recorded in `docs/sources.md`, or made by us.
+- **A11y:** captions for every sound (a picture caption for band A).
+- **Story:** K18.
+
+#### CA-07 `calm/rhythm` Rhythm drums
+- **Where:** Music Pond. **Ages:** A, B, C. **Skill:** `rhythm`. **Mechanic:** tune.
+- **Goal:** keep a beat and copy rhythms.
+- **Play:** tap a drum along with a bouncing frog; then copy a short rhythm.
+- **Levels:** L1 tap along freely (any tap counts); L2 copy 3 beats; L3 copy rhythms with long and short beats.
+- **Reward:** sticker `drum`.
+- **Lines:** `.intro`, `.done`.
+- **Accept:** timing windows are wide (±250 ms) and widen further at the slow-tempo setting.
+- **Story:** K18.
+
+#### CA-08 `calm/breathing` Breathing buddy
+- **Where:** Cloud Meadow. **Ages:** A, B, C. **Skill:** `calm`. **Mechanic:** tune (guided).
+- **Goal:** calm down with slow breathing.
+- **Play:** Nubbin's balloon grows as Nubbin says "breathe in" and shrinks for "breathe out"; five breaths; also reachable from a cloud button on the hub.
+- **Levels:** one level; the grown-up can set 3, 5 or 10 breaths.
+- **Reward:** sticker `cloud` (first time only; no streaks).
+- **Lines:** `calm.breathe.in`, `.out`, `.done`.
+- **A11y:** no flashing; the balloon motion is slow and respects fewer animations.
+- **Story:** K18.
+
+#### CA-09 `calm/memory` Memory match
+- **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `memory`. **Mechanic:** choice.
+- **Goal:** visual memory (PANT-1550).
+- **Play:** turn cards two at a time to find pairs.
+- **Levels:** L1 6 cards; L2 12; L3 16, or pairs of a picture and its word.
+- **Reward:** sticker `cards`.
+- **Lines:** `.intro`, `.match`, `.done`.
+- **Accept:** layouts are seeded and solvable; no move counter shown to the child.
+- **Story:** K17.
+
+#### CA-10 `calm/jigsaw` Jigsaw
+- **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `spatial`. **Mechanic:** drag.
+- **Goal:** spatial reasoning.
+- **Play:** drag pieces onto a faint outline of the picture; pieces snap when close; pictures come from the worlds and from the child's own My pictures.
+- **Levels:** L1 4 pieces; L2 9; L3 16, no outline.
+- **Reward:** sticker `puzzle-piece`.
+- **Lines:** `.intro`, `.done`.
+- **Story:** K16.
