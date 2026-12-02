@@ -165,7 +165,7 @@ export class DotToDot extends Activity {
     if (i !== this.joined) return this.wrong();
     this.joined++;
     const finished = this.joined === r.dots.length;
-    return this.right(true, finished && this.round === this.rounds.length - 1);
+    return this.right(finished, finished && this.round === this.rounds.length - 1);
   }
 
   /** After a picture colors itself in: the next picture. */

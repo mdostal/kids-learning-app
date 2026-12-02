@@ -165,6 +165,6 @@ export class DotToDotView implements ActivityView {
     g.setAlpha(0);
     this.s.tweens.add({ targets: g, alpha: 1, duration: 500 });
     this.lines.clear();
-    markState('picture-done', round.picture.id);
+    markState('pictureDone', round.picture.id);
   }
 }

@@ -303,12 +303,16 @@ describe('CA-04 dot to dot', () => {
     const g = new DotToDot('easy', seededRng(2));
     checkLadder(g.tap(3), g.tap(5));
     expect(g.next).toBe(0);
-    expect(g.tap(0)).toMatchObject({ verdict: 'right', done: false });
+    expect(g.tap(0)).toMatchObject({ verdict: 'right', roundDone: false, done: false });
     expect(g.tap(0).verdict).toBe('ignored');
     expect(g.tap(99).verdict).toBe('ignored');
     let out: Outcome | undefined;
     for (let r = 0; r < g.rounds.length; r++) {
-      while (!g.pictureDone) out = g.tap(g.next);
+      while (!g.pictureDone) {
+        out = g.tap(g.next);
+        // Only the dot that closes the picture ends the round.
+        expect(out.roundDone).toBe(g.pictureDone);
+      }
       expect(out!.done).toBe(r === g.rounds.length - 1);
       g.nextRound();
     }
