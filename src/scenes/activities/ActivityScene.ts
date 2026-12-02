@@ -333,6 +333,11 @@ export class ActivityScene extends Phaser.Scene {
     markState('target', `${Math.round(x)},${Math.round(y)}`);
   }
 
+  /** Nothing to point at (for instance while the last item flies to its basket). */
+  clearTarget(): void {
+    markState('target', '');
+  }
+
   /** The activity is done: a big star, the fact line, then back to the world for the reward. */
   finish(doneLine: string): void {
     if (this.finished) return;

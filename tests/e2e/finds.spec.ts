@@ -1,0 +1,149 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { CollectGame } from '../../src/core/activities/finds/collect';
+import { dailyRng } from '../../src/core/activities/finds/daily';
+import { geltHunt } from '../../src/core/activities/finds/holiday';
+import { ACTIVITY_BAR } from '../../src/core/layout';
+import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+
+/*
+ * The holiday finds (story K1): each world's second zone and its two
+ * walk-and-collect activities (src/core/worlds.ts, src/scenes/activities/FindsViews.ts).
+ */
+
+/** A spoken line by its full id ("hanukkah.gelt-hunt.hint"); the files key lines without the world prefix. */
+const said = (id: string): string => {
+  const [file, ...rest] = id.split('.');
+  return (JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>)[rest.join('.')].text;
+};
+
+type Pt = { x: number; y: number };
+/** The arrow signs at the bottom corners of a zone (src/scenes/WorldScene.ts ZONE_SIGN). */
+const SIGN = { next: { x: 1110, y: 795 }, back: { x: 70, y: 795 } } as const;
+/** Both zone-2 spots sit at the same places in every world. */
+const FIRST: Pt = { x: 470, y: 640 };
+const SECOND: Pt = { x: 820, y: 620 };
+
+const WORLDS = {
+  christmas: { door: { x: 460, y: 480 }, zone: 'gingerbread-lane', spots: { 'ornament-hunt': FIRST, 'wreath-walk': SECOND } },
+  hanukkah: { door: { x: 710, y: 520 }, zone: 'window-street', spots: { 'gelt-hunt': FIRST, 'dreidel-letters': SECOND } },
+  kwanzaa: { door: { x: 200, y: 480 }, zone: 'harvest-yard', spots: { 'harvest-walk': FIRST, 'corn-for-each': SECOND } },
+} as const;
+type WorldId = keyof typeof WORLDS;
+
+/** From the hub, through the world's door and along the path to its second zone. */
+async function enterZone(page: Page, world: WorldId): Promise<void> {
+  await recordSpeech(page);
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await tapDesign(page, WORLDS[world].door.x, WORLDS[world].door.y);
+  await expectScene(page, `world:${world}`);
+  await tapDesign(page, SIGN.next.x, SIGN.next.y);
+  await expectScene(page, `world:${world}:${WORLDS[world].zone}`);
+}
+
+async function open(page: Page, at: Pt, kind: string): Promise<void> {
+  await tapDesign(page, at.x, at.y);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 10_000 });
+}
+
+/** Play an open activity to the end by tapping what the game marks in data-target (an item, or the basket for a held one). */
+async function playToEnd(page: Page, kind: string): Promise<void> {
+  const game = page.locator('#game');
+  for (let i = 0; i < 90; i++) {
+    if ((await game.getAttribute('data-activity')) !== `${kind}:play`) break;
+    const target = await game.getAttribute('data-target');
+    if (target) {
+      const [x, y] = target.split(',').map(Number);
+      await tapDesign(page, x, y);
+    }
+    await page.waitForTimeout(450);
+  }
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+}
+
+test.describe('Holiday finds', () => {
+  for (const world of Object.keys(WORLDS) as WorldId[]) {
+    test(`${world}: both finds play to their star in Easy`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await enterZone(page, world);
+      const game = page.locator('#game');
+      let stars = 0;
+      for (const [kind, at] of Object.entries(WORLDS[world].spots)) {
+        await open(page, at, kind);
+        await expect(game).toHaveAttribute('data-mode', 'easy');
+        await playToEnd(page, kind);
+        stars++;
+        await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+        // Back in the zone it was opened from.
+        await expectScene(page, `world:${world}:${WORLDS[world].zone}`);
+      }
+      const heard = await spoken(page);
+            for (const kind of Object.keys(WORLDS[world].spots)) {
+        expect(heard, `${kind} intro`).toContain(said(`${world}.${kind}.intro`));
+        expect(heard, `${kind} done`).toContain(said(`${world}.${kind}.done`));
+      }
+    });
+  }
+
+  test('the zone signs walk to the next zone and back', async ({ page }) => {
+    await enterZone(page, 'christmas');
+    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('christmas.zone.gingerbread-lane'));
+    await tapDesign(page, SIGN.back.x, SIGN.back.y);
+    await expectScene(page, 'world:christmas');
+  });
+
+  test('the same day lays the field out the same way, and a dreidel is not gelt', async ({ page }) => {
+    await enterZone(page, 'hanukkah');
+    const game = page.locator('#game');
+    await open(page, FIRST, 'gelt-hunt');
+    // Today's layout, worked out the way the game does it: the coins come first, then the dreidel.
+    const today = new CollectGame('easy', geltHunt(0), dailyRng('hanukkah/gelt-hunt'));
+    const dreidel = today.finds.find((f) => f.kind === 'dreidel')!;
+    const coin = today.next();
+    expect(coin && 'find' in coin).toBe(true);
+    await expect(game).toHaveAttribute('data-target', new RegExp(`^${'find' in coin! ? `${coin.find.at.x},${coin.find.at.y}` : ''}`));
+    await tapDesign(page, dreidel.at.x, dreidel.at.y);
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    expect(await spoken(page)).toContain(said('hanukkah.gelt-hunt.hint'));
+    await page.waitForTimeout(600);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await page.waitForTimeout(600);
+    await expect(game).toHaveAttribute('data-stars', '0');
+  });
+
+  test('Hard: the harvest is sorted into three baskets, and the corn family hides after a look', async ({ page }) => {
+    test.setTimeout(150_000);
+    await enterZone(page, 'kwanzaa');
+    const game = page.locator('#game');
+    for (const kind of ['harvest-walk', 'corn-for-each'] as const) {
+      await open(page, WORLDS.kwanzaa.spots[kind], kind);
+      await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
+      await expect(game).toHaveAttribute('data-mode', 'hard');
+      await expect(game).toHaveAttribute('data-activity', `${kind}:play`);
+      if (kind === 'corn-for-each') {
+        await expect.poll(async () => (await spoken(page)).includes(said('kwanzaa.corn-for-each.remember')), { timeout: 10_000 }).toBe(true);
+      }
+      await playToEnd(page, kind);
+    }
+    expect(await spoken(page)).toContain(said('kwanzaa.harvest-walk.sort'));
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+  });
+
+  test('Hard: ornaments by number and pinecones in pairs', async ({ page }) => {
+    test.setTimeout(150_000);
+    const game = page.locator('#game');
+    await enterZone(page, 'christmas');
+    for (const kind of ['ornament-hunt', 'wreath-walk'] as const) {
+      await open(page, WORLDS.christmas.spots[kind], kind);
+      await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
+      await expect(game).toHaveAttribute('data-mode', 'hard');
+      await playToEnd(page, kind);
+    }
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    const heard = await spoken(page);
+    expect(heard).toContain(said('christmas.wreath-walk.ask.pairs'));
+    expect(heard).toContain(said('numbers.10'));
+  });
+});

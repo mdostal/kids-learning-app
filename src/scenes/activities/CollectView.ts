@@ -313,6 +313,7 @@ export class CollectView<K extends string> implements ActivityView {
     });
     const lines = [...(this.spec.count ? [NUMBER[bin.got]] : []), ...(this.spec.afterRight?.(f) ?? [])];
     if (done) {
+      this.s.clearTarget();
       this.sayAll(lines, () => this.s.finish(this.spec.done));
       return;
     }
@@ -362,5 +363,6 @@ export class CollectView<K extends string> implements ActivityView {
     });
     const p = this.nextPoint();
     if (p) this.s.setTarget(p.x, p.y);
+    else this.s.clearTarget();
   }
 }
