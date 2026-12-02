@@ -61,8 +61,11 @@ async function walkTo(page: Page, a: Spot): Promise<void> {
 }
 
 async function open(page: Page, a: Spot): Promise<void> {
-  await tapDesign(page, a.at.x, a.at.y);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 10_000 });
+  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
+  await expect(async () => {
+    await tapDesign(page, a.at.x, a.at.y);
+    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Tap data-target until the panel closes (pieces from the tray, spots in the scene, then done). */
