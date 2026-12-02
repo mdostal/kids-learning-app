@@ -74,10 +74,13 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-hint', /.+/);
     await expect(game).toHaveAttribute('data-activity', 'trace-numbers:play');
     await expect(game).toHaveAttribute('data-item', first!);
-    // Now write it well: every stroke of the numeral, in order.
+    // Now write it well: every stroke of the numeral, in order. Lines drawn while the model still
+    // plays are dropped (up to ~4 s, longer on a loaded box), so write it again until it is taken.
     await page.waitForTimeout(2500);
-    for (const stroke of (await game.getAttribute('data-trace'))!.split('|')) await drag(page, parse(stroke));
-    await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.yes')), { timeout: 10_000 }).toBe(true);
+    await expect(async () => {
+      for (const stroke of (await game.getAttribute('data-trace'))!.split('|')) await drag(page, parse(stroke));
+      await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.yes')), { timeout: 8_000 }).toBe(true);
+    }).toPass({ timeout: 60_000 });
   });
 
   for (const [kind, at] of Object.entries(BIG_LETTERS)) {
