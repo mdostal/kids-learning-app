@@ -8,6 +8,8 @@ export const SceneKey = {
   Activity: 'activity',
   Ui: 'ui',
   Book: 'book',
+  Map: 'map',
+  Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 

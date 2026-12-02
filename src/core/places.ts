@@ -85,3 +85,33 @@ export function hubStart(d: Date): { x: number; y: number } {
   const x = isWinterSeason(d) ? GAME_WIDTH / 2 - 200 : LEARNING_LANE_X + GAME_WIDTH / 2 - 200;
   return { x, y: 680 };
 }
+
+/**
+ * The picture map (HUD map button): one row per lane on a page, each place a
+ * circle in its color with dots for its stars under it (no numbers). Screen
+ * coordinates; the e2e helpers tap these.
+ */
+export const MAP = {
+  page: { x: 590, y: 440, width: 1000, height: 660 },
+  rows: { winter: 300, learning: 570 } as Record<Lane, number>,
+  gap: { winter: 200, learning: 135 } as Record<Lane, number>,
+  radius: 56,
+  dot: { r: 8, gap: 20, perRow: 6 },
+} as const;
+
+/** Where a place sits on the map: its lane's row, spread evenly around the middle. */
+export function mapSpot(id: string): { x: number; y: number } {
+  const p = findPlace(id);
+  if (!p) throw new Error(`Unknown place "${id}"`);
+  const row = PLACES.filter((q) => q.lane === p.lane);
+  const i = row.indexOf(p);
+  return { x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane], y: MAP.rows[p.lane] };
+}
+
+/** Star dot `i` of `total` under a map spot, relative to the spot's centre (rows of six, centred). */
+export function mapDotAt(i: number, total: number): { dx: number; dy: number } {
+  const { r, gap, perRow } = MAP.dot;
+  const row = Math.floor(i / perRow);
+  const inRow = Math.min(perRow, total - row * perRow);
+  return { dx: ((i % perRow) - (inRow - 1) / 2) * gap, dy: MAP.radius + 20 + r + row * gap };
+}

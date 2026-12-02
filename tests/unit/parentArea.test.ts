@@ -120,7 +120,7 @@ describe('ParentArea: settings', () => {
     button('Hard').click();
     expect(s.progress.mode).toBe('hard');
     expect(button('Hard').getAttribute('aria-pressed')).toBe('true');
-    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).mode).toBe('hard');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].mode).toBe('hard');
     expect(new Progress(s.store).mode).toBe('hard');
     button('Easy').click();
     expect(s.progress.mode).toBe('easy');

@@ -10,8 +10,10 @@ import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
+import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
+import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, setServices } from './services';
@@ -35,8 +37,9 @@ const game = new Phaser.Game({
   // real speed: Nubbin crawled to a door. Steps are still capped at 1/5 s (fps.min), so a long
   // pause never makes anything jump.
   fps: { panicMax: 0 },
-  // The activity panel draws over the world; the UI scene is last so it always draws on top.
-  scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, UiScene],
+  // The activity panel draws over the world; the UI scene draws on top of play, and only the
+  // launch badge picker ("who is playing?") draws over the UI.
+  scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
 });
 
 const sound = createBrowserSoundGate();
@@ -45,7 +48,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone });
-  else game.scene.start(SceneKey.Hub);
+  else game.scene.start(SceneKey.Hub, { at: place.at });
 });
 const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
