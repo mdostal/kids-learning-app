@@ -5,7 +5,7 @@ import { clampToArea, distance, stepToward, type Point } from '../core/walk';
 import { Palette } from '../core/palette';
 import type { Prop, PropArt } from '../core/worlds';
 import { lineGroup } from '../content';
-import { markScene, services, type Services } from '../services';
+import { markScene, markState, services, type Services } from '../services';
 import { Tex } from './textures';
 
 const WALK_SPEED = 360; // design px per second
@@ -81,6 +81,21 @@ export abstract class WalkScene extends Phaser.Scene {
   protected abstract props(): readonly Prop[];
   protected abstract buildPlace(): void;
 
+  /** How wide the place is; wider than the screen means the camera follows Nubbin (the hub). */
+  protected placeWidth(): number {
+    return GAME_WIDTH;
+  }
+
+  /** The ground Nubbin can walk on. */
+  protected get walkArea() {
+    return { ...WALK_AREA, width: this.placeWidth() - 2 * WALK_AREA.x };
+  }
+
+  /** Fewer animations for this child (grown-up setting): no falling snow, no pulsing glows. */
+  protected get calm(): boolean {
+    return this.svc.progress.child.calm;
+  }
+
   /** Where Nubbin stands when the place opens; null for the usual spot. */
   protected guideStart(): Point | null {
     return null;
@@ -96,6 +111,7 @@ export abstract class WalkScene extends Phaser.Scene {
     this.drawBackground();
     this.buildPlace();
     this.addGuide();
+    this.followGuide();
 
     // Tap or drag on open ground moves the guide.
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
@@ -116,12 +132,32 @@ export abstract class WalkScene extends Phaser.Scene {
   }
 
   /**
+   * A place wider than the screen: the camera follows Nubbin, but only once
+   * Nubbin nears the edge of the screen (a wide dead zone), so short walks
+   * keep everything still and the doors stay where the child tapped them.
+   */
+  private followGuide(): void {
+    const cam = this.cameras.main;
+    const width = this.placeWidth();
+    cam.setBounds(0, 0, width, GAME_HEIGHT);
+    if (width <= GAME_WIDTH) return;
+    cam.startFollow(this.guide, true, this.calm ? 1 : 0.12, 1);
+    cam.setDeadzone(GAME_WIDTH - 600, GAME_HEIGHT);
+    cam.centerOn(this.guide.x, GAME_HEIGHT / 2);
+    markState('scroll', Math.round(cam.scrollX));
+    const track = () => markState('scroll', Math.round(cam.scrollX));
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, track);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, track));
+  }
+
+  /**
    * The default world style (docs/art/README.md): flat sky, soft clouds, two
    * rounded hills, props from docs/art. A night world gets a moon and stars.
    */
   private drawBackground(): void {
     const { sky, ground, hill, snow, night = false } = this.colors();
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
+    const width = this.placeWidth();
+    this.add.rectangle(0, 0, width, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
     if (night) {
       // A crescent moon: a pale disc with a sky-colored disc over one side.
       this.add.circle(GAME_WIDTH - 230, 110, 46, Palette.star).setDepth(-9.5);
@@ -135,19 +171,23 @@ export abstract class WalkScene extends Phaser.Scene {
       this.add.image(220, 120, Tex.Cloud).setDepth(-9);
       this.add.image(760, 90, Tex.Cloud).setScale(0.8).setDepth(-9);
     }
-    this.add.ellipse(260, 520, 900, 300, hill ?? Palette.grassDark).setDepth(-8.5);
-    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
+    for (let x = 0; x < width; x += GAME_WIDTH) {
+      this.add.ellipse(x + 260, 520, 900, 300, hill ?? Palette.grassDark).setDepth(-8.5);
+      this.add.ellipse(x + GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, ground).setDepth(-8);
+    }
     for (const p of this.props()) this.addProp(p);
-    if (snow) this.addSnow();
+    if (snow) this.addSnow(0, width);
   }
 
-  /** Soft snowflakes drifting down behind the guide (white dots, palette colors only). */
-  private addSnow(): void {
-    for (let i = 0; i < 28; i++) {
-      const x = Phaser.Math.Between(0, GAME_WIDTH);
+  /** Soft snowflakes drifting down behind the guide (white dots, palette colors only), between `left` and `right`. */
+  protected addSnow(left: number, right: number): void {
+    if (this.calm) return;
+    const count = Math.round((28 * (right - left)) / GAME_WIDTH);
+    for (let i = 0; i < count; i++) {
+      const x = Phaser.Math.Between(left, right);
       const flake = this.add.circle(x, Phaser.Math.Between(-40, GAME_HEIGHT), Phaser.Math.Between(4, 9), Palette.white, 0.9).setDepth(-4);
       const fall = () => {
-        flake.setPosition(Phaser.Math.Between(0, GAME_WIDTH), -20);
+        flake.setPosition(Phaser.Math.Between(left, right), -20);
         this.tweens.add({ targets: flake, y: GAME_HEIGHT + 20, x: flake.x + Phaser.Math.Between(-60, 60), duration: Phaser.Math.Between(7000, 12000), onComplete: fall });
       };
       this.tweens.add({
@@ -238,7 +278,7 @@ export abstract class WalkScene extends Phaser.Scene {
 
   protected walkTo(p: Point, onArrive?: () => void): void {
     if (this.leaving) return;
-    this.target = clampToArea(p, WALK_AREA);
+    this.target = clampToArea(p, this.walkArea);
     this.onArrive = onArrive ?? null;
   }
 
@@ -258,7 +298,7 @@ export abstract class WalkScene extends Phaser.Scene {
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: img, scale: img.scale * 1.08, duration: 90, yoyo: true });
       const here = { x: this.guide.x, y: this.guide.y };
-      const stand = clampToArea(standAt, WALK_AREA);
+      const stand = clampToArea(standAt, this.walkArea);
       if (distance(here, stand) < 4) action();
       else this.walkTo(stand, action);
     });

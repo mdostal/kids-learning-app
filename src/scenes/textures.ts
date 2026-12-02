@@ -130,6 +130,18 @@ import letterWheel from '../../docs/art/letter-wheel.svg?url';
 import bubbleLetter from '../../docs/art/bubble-letter.svg?url';
 import holidayBlock from '../../docs/art/holiday-block.svg?url';
 
+// Children and the two-screen hub (story K4).
+import badgeFox from '../../docs/art/badge-fox.svg?url';
+import badgeOwl from '../../docs/art/badge-owl.svg?url';
+import badgeBear from '../../docs/art/badge-bear.svg?url';
+import badgeBunny from '../../docs/art/badge-bunny.svg?url';
+import badgeHedgehog from '../../docs/art/badge-hedgehog.svg?url';
+import badgeTurtle from '../../docs/art/badge-turtle.svg?url';
+import badgeCat from '../../docs/art/badge-cat.svg?url';
+import badgeDuck from '../../docs/art/badge-duck.svg?url';
+import doorClosed from '../../docs/art/door-closed.svg?url';
+import mapButton from '../../docs/art/map.svg?url';
+
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
  * the app loads those exact SVG files, so the docs and the game can't drift apart.
@@ -259,6 +271,16 @@ export const Tex = {
   Undo: 'undo',
   Window: 'window',
   Zawadi: 'zawadi',
+  BadgeFox: 'badge-fox',
+  BadgeOwl: 'badge-owl',
+  BadgeBear: 'badge-bear',
+  BadgeBunny: 'badge-bunny',
+  BadgeHedgehog: 'badge-hedgehog',
+  BadgeTurtle: 'badge-turtle',
+  BadgeCat: 'badge-cat',
+  BadgeDuck: 'badge-duck',
+  DoorClosed: 'door-closed',
+  Map: 'map',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -388,7 +410,29 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Undo]: { url: undo, width: 88, height: 88 },
   [Tex.Window]: { url: windowArt, width: 140, height: 130 },
   [Tex.Zawadi]: { url: zawadi, width: 100, height: 100 },
+  [Tex.BadgeFox]: { url: badgeFox, width: 120, height: 120 },
+  [Tex.BadgeOwl]: { url: badgeOwl, width: 120, height: 120 },
+  [Tex.BadgeBear]: { url: badgeBear, width: 120, height: 120 },
+  [Tex.BadgeBunny]: { url: badgeBunny, width: 120, height: 120 },
+  [Tex.BadgeHedgehog]: { url: badgeHedgehog, width: 120, height: 120 },
+  [Tex.BadgeTurtle]: { url: badgeTurtle, width: 120, height: 120 },
+  [Tex.BadgeCat]: { url: badgeCat, width: 120, height: 120 },
+  [Tex.BadgeDuck]: { url: badgeDuck, width: 120, height: 120 },
+  [Tex.DoorClosed]: { url: doorClosed, width: 160, height: 220 },
+  [Tex.Map]: { url: mapButton, width: 96, height: 88 },
 };
+
+/** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
+export function badgeTex(badge: string): string {
+  return `badge-${badge}`;
+}
+
+/** A docs/art file's URL by texture key (the parent area shows badges as plain <img>). */
+export function artUrl(key: string): string {
+  const a = ART[key];
+  if (!a) throw new Error(`No art for texture "${key}"`);
+  return a.url;
+}
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */
 export function loadArt(scene: Phaser.Scene): void {

@@ -12,6 +12,9 @@
     "sticker.tap": { "text": "Ooh, shiny!" },
     "finds.open": { "text": "Here is everything you found! Tap one!" },
     "finds.empty": { "text": "Your shelf is empty. Walk around in the holiday places and pick things up!" },
-    "finds.tap": { "text": "You found that one!" }
+    "finds.tap": { "text": "You found that one!" },
+    "door.soon": { "text": "This door isn't open yet. It's coming soon!" },
+    "map.open": { "text": "Where shall we go? Tap a place!" },
+    "who.pick": { "text": "Who is playing? Tap your animal!" }
   }
 }

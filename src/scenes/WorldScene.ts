@@ -101,13 +101,7 @@ export class WorldScene extends WalkScene {
   private addZoneSign(side: 'next' | 'back', toZone: number): void {
     const at = ZONE_SIGN[side];
     const glow = this.add.ellipse(at.x, at.y - 70, 150, 170, this.world.door, 0.45).setDepth(0);
-    this.tweens.add({
-      targets: glow,
-      alpha: 0.15,
-      duration: 900,
-      yoyo: true,
-      repeat: -1,
-    });
+    if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.15, duration: 900, yoyo: true, repeat: -1 });
     const sign = this.add
       .image(at.x, at.y, Tex.ArrowSign)
       .setOrigin(0.5, 1)
@@ -125,9 +119,9 @@ export class WorldScene extends WalkScene {
   private addActivity(spot: ActivitySpot): void {
     const { progress } = this.svc;
     const star = this.add.image(spot.x, spot.y, Tex.Star).setDepth(1).setName(`activity-${spot.id}`);
-    const bob = this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const bob = this.calm ? null : this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.showDone.set(spot.id, () => {
-      bob.stop();
+      bob?.stop();
       star.setY(spot.y).setScale(0.8);
     });
     // Surprises already earned are simply there when the child comes back.

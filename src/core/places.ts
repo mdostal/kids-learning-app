@@ -1,0 +1,87 @@
+/**
+ * Every place a child can go from the hub (docs/plan/activities.md section 2):
+ * the hub's doors, the map and the grown-ups' Progress page all read this one list.
+ *
+ * The hub is two screens wide. Winter Lane (left) holds the three holiday
+ * worlds; Learning Lane (right) holds the Letter Garden and the doors of places
+ * that are not built yet. A place without a world is closed ("coming soon").
+ */
+
+import { GAME_WIDTH } from './layout';
+import { Palette } from './palette';
+import { allActivities, findWorld } from './worlds';
+
+export type Lane = 'winter' | 'learning';
+export const LANES: readonly Lane[] = ['winter', 'learning'];
+
+export interface PlaceDef {
+  /** The world id (docs/plan/activities.md places table). */
+  id: string;
+  /** Working name, for grown-ups only (kids see color and picture, never words). */
+  name: string;
+  lane: Lane;
+  /** The color glowing behind its door and filling its spot on the map. */
+  color: number;
+  /** Door position in the hub (hub coordinates; the door's bottom edge). */
+  doorX: number;
+}
+
+/** The hub is this many design pixels wide (two screens). */
+export const HUB_WIDTH = GAME_WIDTH * 2;
+/** Doors stand on this line in the hub. */
+export const HUB_DOOR_Y = 600;
+/** Where Learning Lane starts. */
+export const LEARNING_LANE_X = GAME_WIDTH;
+
+/** Closed doors are drawn smaller (this scale) and closer together, so all seven fit on Learning Lane. */
+export const CLOSED_DOOR = { scale: 0.8, gap: 140, glowWidth: 130 } as const;
+const learningDoor = (i: number) => LEARNING_LANE_X + 140 + (i === 0 ? 0 : 60 + i * CLOSED_DOOR.gap);
+
+export const PLACES: readonly PlaceDef[] = [
+  { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, doorX: 230 },
+  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, doorX: 590 },
+  { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, doorX: 950 },
+  { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, doorX: learningDoor(0) },
+  { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac, doorX: learningDoor(1) },
+  { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue, doorX: learningDoor(2) },
+  { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark, doorX: learningDoor(3) },
+  { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato, doorX: learningDoor(4) },
+  { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood, doorX: learningDoor(5) },
+  { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal, doorX: learningDoor(6) },
+];
+
+export function findPlace(id: string): PlaceDef | undefined {
+  return PLACES.find((p) => p.id === id);
+}
+
+/** A place is open when its world is built. */
+export function isOpen(p: PlaceDef): boolean {
+  return findWorld(p.id) !== undefined;
+}
+
+/** How many stars a place holds (one per activity, all zones); 0 while it is closed. */
+export function starTotal(p: PlaceDef): number {
+  const w = findWorld(p.id);
+  return w ? allActivities(w).length : 0;
+}
+
+/** Where Nubbin stands in front of a place's door. */
+export function doorStand(p: PlaceDef): { x: number; y: number } {
+  return { x: p.doorX, y: HUB_DOOR_Y + 40 };
+}
+
+/**
+ * Winter season (plan section 2): from Dec 1 to Jan 6 by the device's own date,
+ * Winter Lane shows snow and lights and Nubbin starts there. The rest of the
+ * year Nubbin starts in Learning Lane.
+ */
+export function isWinterSeason(d: Date): boolean {
+  const m = d.getMonth();
+  return m === 11 || (m === 0 && d.getDate() <= 6);
+}
+
+/** Where Nubbin starts in the hub on a fresh launch: the middle of the lane for the season. */
+export function hubStart(d: Date): { x: number; y: number } {
+  const x = isWinterSeason(d) ? GAME_WIDTH / 2 - 200 : LEARNING_LANE_X + GAME_WIDTH / 2 - 200;
+  return { x, y: 680 };
+}

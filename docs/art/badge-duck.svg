@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Child badge: a duck, a round yellow face with an orange bill. Picked once per child, so each child can find their own picture without reading. -->
+  <circle cx="60" cy="60" r="55" fill="#9fdaff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M60 22 C56 14 64 10 66 20" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="60" cy="58" r="34" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="46" cy="52" r="5" fill="#2b3a55"/>
+  <circle cx="74" cy="52" r="5" fill="#2b3a55"/>
+  <ellipse cx="60" cy="76" rx="22" ry="10" fill="#ffb23f" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M40 76 L80 76" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="38" cy="66" r="5" fill="#ff9fb0"/>
+  <circle cx="82" cy="66" r="5" fill="#ff9fb0"/>
+</svg>

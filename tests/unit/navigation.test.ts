@@ -17,7 +17,7 @@ describe('Navigator', () => {
     expect(nav.place).toEqual({ scene: SceneKey.World, worldId, zone: 0 });
     nav.arrived();
     expect(nav.goHome()).toBe(true);
-    expect(started).toEqual([{ scene: SceneKey.World, worldId, zone: 0 }, { scene: SceneKey.Hub }]);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId, zone: 0 }, { scene: SceneKey.Hub, at: worldId }]);
   });
 
   it('ignores unknown worlds', () => {
@@ -46,6 +46,43 @@ describe('Navigator', () => {
   it('has at least one world, each with a unique id', () => {
     expect(WORLDS.length).toBeGreaterThan(0);
     expect(new Set(WORLDS.map((w) => w.id)).size).toBe(WORLDS.length);
+  });
+});
+
+describe('Navigator: the map', () => {
+  it('in the hub, the map is the scene\'s job (it walks Nubbin to the door)', () => {
+    const start = vi.fn();
+    expect(new Navigator(start).jumpTo('christmas')).toBe(false);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('from a world, a built place opens straight away', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    nav.enterWorld('christmas');
+    nav.arrived();
+    expect(nav.jumpTo('letters')).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'letters', zone: 0 });
+  });
+
+  it('from a world, a place still to come takes the child to its door in the hub', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    nav.enterWorld('christmas');
+    nav.arrived();
+    expect(nav.jumpTo('numbers')).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'numbers' });
+  });
+
+  it('ignores unknown places, the world the child is in, and double taps', () => {
+    const start = vi.fn();
+    const nav = new Navigator(start);
+    nav.enterWorld('christmas');
+    expect(nav.jumpTo('letters')).toBe(false); // still busy
+    nav.arrived();
+    expect(nav.jumpTo('nope')).toBe(false);
+    expect(nav.jumpTo('christmas')).toBe(false);
+    expect(start).toHaveBeenCalledTimes(1);
   });
 });
 

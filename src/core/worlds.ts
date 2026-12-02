@@ -80,11 +80,8 @@ export interface WorldDef {
   snow?: boolean;
   /** A night sky: a moon and little stars instead of the sun and clouds. */
   night?: boolean;
-  /** Glow behind this world's door in the hub, so worlds read by color, not words. */
+  /** Glow behind this world's door in the hub (its door position is in places.ts), so worlds read by color, not words. */
   door: number;
-  /** Where the world's door stands in the hub, in design pixels. */
-  doorX: number;
-  doorY: number;
   props: readonly Prop[];
   /** 3 to 6 activity spots (README Structure). */
   activities: readonly ActivitySpot[];
@@ -129,6 +126,12 @@ export const HUB = {
     { art: 'flower', x: 290, y: 775, scale: 0.8 },
     { art: 'flower', x: 1060, y: 770 },
     { art: 'flower', x: 600, y: 790, scale: 0.9 },
+    // Learning Lane, the hub's second screen (doors in src/core/places.ts).
+    { art: 'tree', x: 2310, y: 460, scale: 0.7 },
+    { art: 'flower', x: 1420, y: 770 },
+    { art: 'flower', x: 1700, y: 790, scale: 0.85 },
+    { art: 'flower', x: 1990, y: 765 },
+    { art: 'flower', x: 2280, y: 785, scale: 0.9 },
   ] satisfies Prop[],
 } as const;
 
@@ -143,8 +146,6 @@ export const WORLDS: readonly WorldDef[] = [
     sky: Palette.sky,
     ground: Palette.grassLight,
     door: Palette.coral,
-    doorX: 940,
-    doorY: 600,
     props: [
       { art: 'tree', x: 1060, y: 470, scale: 0.85 },
       { art: 'bush', x: 420, y: 466 },
@@ -230,8 +231,6 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.snowShade,
     snow: true,
     door: Palette.berry,
-    doorX: 460,
-    doorY: 600,
     props: [
       { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
       { art: 'fir-tree', x: 460, y: 455, scale: 0.3 },
@@ -395,8 +394,6 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.nightHigh,
     night: true,
     door: Palette.gold,
-    doorX: 710,
-    doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },
       { art: 'bush', x: 430, y: 462, scale: 0.8 },
@@ -508,8 +505,6 @@ export const WORLDS: readonly WorldDef[] = [
     ground: Palette.earth,
     hill: Palette.earthDark,
     door: Palette.kwanzaaGreen,
-    doorX: 200,
-    doorY: 600,
     props: [
       { art: 'tree', x: 1070, y: 465, scale: 0.8 },
       { art: 'bush', x: 470, y: 465, scale: 0.8 },

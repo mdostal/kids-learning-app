@@ -162,3 +162,13 @@ The decorate activities (plan 5.5) put pieces on a scene. The scenes and most pi
 | `snow-friend.svg` | Snow friend (BD-08) sticker: three snowballs, biggest at the bottom, with a hat and scarf. |
 | `zawadi.svg` | Kwanzaa table piece: zawadi, a wrapped gift and a hand-made book. |
 | `camera.svg`, `undo.svg`, `done.svg`, `grow.svg`, `shrink.svg`, `turn.svg` | Decorate toolbar buttons (88 x 88, no words): save to My pictures, undo, done (dimmed until five pieces), bigger, smaller, turn. |
+
+## Children, the two-screen hub and the map (story K4)
+
+Up to four children share the tablet (plan section 3). Each picks an animal badge once, so a child who can't read finds their own picture on the badge picker at launch. The badges are all our own designs, one per child, from the same palette and ink outline.
+
+| File | Use |
+| --- | --- |
+| `badge-fox.svg`, `badge-owl.svg`, `badge-bear.svg`, `badge-bunny.svg`, `badge-hedgehog.svg`, `badge-turtle.svg`, `badge-cat.svg`, `badge-duck.svg` | Child badges (120 x 120): the badge picker, the grown-ups' child list and the Progress page. |
+| `door-closed.svg` | A Learning Lane door that is not open yet: a shut plank door in a wooden arch with a little sprout sign ("coming soon", no words). Drawn smaller than an open door. |
+| `map.svg` | The map button (top bar, 96 x 88): a folded map with a dotted path and a red spot. |
