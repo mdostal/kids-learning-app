@@ -6,6 +6,7 @@
 
 import { GrownUpGate, type Rng } from '../core/gate';
 import { MODES, type Mode, type Progress } from '../core/progress';
+import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 
 export interface SoundSetting {
   readonly muted: boolean;
@@ -23,6 +24,8 @@ export interface ParentAreaDeps {
   /** Called when the area closes; `reset` is true if progress was reset while it was open. */
   onClose?: (result: { reset: boolean }) => void;
   onOpen?: () => void;
+  /** Saved decorating pictures; grown-ups can remove them to make room. */
+  pictures?: Pictures;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard' };
@@ -31,6 +34,17 @@ const MODE_HELP: Record<Mode, string> = {
   hard: 'Hard: no letters to copy, numbers up to 20.',
 };
 const CONFIRM_MS = 4000;
+
+/** Names for the saved pictures list ("world/activity" to words). */
+const PICTURE_NAME: Record<string, string> = {
+  'christmas/trim-the-tree': 'Big tree',
+  'christmas/gingerbread-house': 'Gingerbread house',
+  'christmas/snow-friend': 'Snow friend',
+  'christmas/sticker-scene': 'Sticker scene',
+  'hanukkah/window': 'Hanukkah window',
+  'kwanzaa/table': 'Kwanzaa table',
+};
+const pictureName = (p: SavedPicture): string => PICTURE_NAME[p.activity] ?? 'Picture';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
   const node = Object.assign(document.createElement(tag), props);
@@ -240,8 +254,37 @@ export class ParentArea {
             textContent: 'Progress is saved on this device only. Nothing is sent anywhere: no accounts, no ads, no tracking.',
           }),
         ),
+        this.picturesSection(),
         this.closeButton('Back to play'),
       ),
     );
+  }
+
+  /** My pictures: how many are saved, and a remove button for each (filled in when the list loads). */
+  private picturesSection(): HTMLElement {
+    const list = el('ul', { className: 'p-pictures' });
+    const help = el('p', { className: 'p-help p-picture-count', textContent: 'Loading…' });
+    const section = el('section', {}, el('h2', { textContent: 'My pictures' }), help, list);
+    const pictures = this.deps.pictures;
+    if (!pictures) {
+      section.hidden = true;
+      return section;
+    }
+    const fill = (all: SavedPicture[]) => {
+      help.textContent = `${all.length} of ${MAX_PICTURES} saved. ${all.length >= MAX_PICTURES ? 'Full: remove some to make room for new ones.' : 'Saved on this device only.'}`;
+      list.replaceChildren(
+        ...all.map((p, i) => {
+          const remove = el('button', { type: 'button', className: 'p-remove', textContent: 'Remove' });
+          remove.dataset.picture = p.id;
+          remove.addEventListener('click', () => {
+            remove.disabled = true;
+            void pictures.remove(p.id).then(() => pictures.list().then(fill));
+          });
+          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), remove);
+        }),
+      );
+    };
+    void pictures.list().then(fill);
+    return section;
   }
 }

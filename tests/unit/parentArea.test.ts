@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { ParentArea } from '../../src/parent/parentArea';
+import { memoryBackend, Pictures } from '../../src/core/pictures';
 
 function memoryStore() {
   const data = new Map<string, string>();
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-function setup() {
+function setup(pictures?: Pictures) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -16,7 +17,7 @@ function setup() {
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose });
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures });
   return { host, store, progress, sound, clock, onClose, area };
 }
 
@@ -160,5 +161,28 @@ describe('ParentArea: settings', () => {
     s.host.addEventListener('pointerdown', reached);
     fire(button('Hard'), 'pointerdown');
     expect(reached).not.toHaveBeenCalled();
+  });
+});
+
+describe('ParentArea: My pictures', () => {
+  it('lists saved pictures and removes one', async () => {
+    let t = 1;
+    const pictures = new Pictures(memoryBackend(), () => t++);
+    await pictures.save('christmas/trim-the-tree', {}, []);
+    await pictures.save('kwanzaa/table', {}, []);
+    const s = setup(pictures);
+    unlock(s);
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
+    expect(q('.p-picture-count')!.textContent).toContain('2 of 30');
+    expect(q('.p-pictures')!.textContent).toContain('Kwanzaa table');
+    document.querySelector<HTMLButtonElement>('#parent .p-remove')!.click();
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(1));
+    expect(await pictures.count()).toBe(1);
+  });
+
+  it('hides the section without a picture store', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-picture-count')!.closest('section')!.hidden).toBe(true);
   });
 });
