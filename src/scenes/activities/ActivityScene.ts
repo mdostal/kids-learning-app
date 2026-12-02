@@ -37,6 +37,11 @@ import { CountTapView } from './numbers/CountTapView';
 import { HopView } from './numbers/HopView';
 import { MatchAmountView } from './numbers/MatchAmountView';
 import { MoreOrLessView } from './numbers/MoreOrLessView';
+import { CalmColoringView } from './calm/CalmColoringView';
+import { DotToDotView } from './calm/DotToDotView';
+import { FreeDrawView } from './calm/FreeDrawView';
+import { MazeTraceView } from './calm/MazeTraceView';
+import { MemoryView } from './calm/MemoryView';
 import { TenFrameView } from './numbers/TenFrameView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
@@ -113,6 +118,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'hop-in': (s) => new HopView(s, 'add'),
   'fly-away': (s) => new HopView(s, 'take'),
   'more-or-less': (s) => new MoreOrLessView(s),
+  'calm-coloring': (s) => new CalmColoringView(s),
+  'free-draw': (s) => new FreeDrawView(s),
+  'calm-maze': (s) => new MazeTraceView(s),
+  'dot-to-dot': (s) => new DotToDotView(s),
+  memory: (s) => new MemoryView(s),
 };
 
 /**
