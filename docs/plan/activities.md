@@ -1269,26 +1269,26 @@ There are 18 stories: one foundation story (K4) with no activities, and 17 stori
 
 The holiday stories come first so they can ship by **12/10**. They only need the zone and walk engines, not profiles. PANT-1644 (Vercel deploy) must be unblocked for the 12/10 date to mean anything to families.
 
-| Story | Name | Activities | Count | Depends on | Stage |
-| --- | --- | --- | --- | --- | --- |
-| K1 | Holiday finds: zones and the walk-and-collect engine | CO-01 to CO-06 | 6 | none | 1 (12/10) |
-| K2 | Holiday decorating: the decorate engine | BD-01 to BD-05, BD-08 (Snow Yard zone) | 6 | K1 | 1 (12/10) |
-| K3 | Letter Garden opens: spin blocks (= **PANT-1548**) | SP-01, SP-06 to SP-09, SP-20 | 6 | none | 1 (12/10) |
-| K4 | Foundation: child profiles, progress v2, skills and adapting, Progress page, two-screen hub, map button | (none) | 0 | K1 | 2 |
-| K5 | Counting Cove opens: counting, adding, taking away (= **PANT-1549**) | MA-01, MA-02, MA-04 to MA-06, MA-10 | 6 | K4 | 3 |
-| K6 | Doodle Path opens: the trace engine, print capitals, numerals | WR-01 to WR-06 | 6 | K4 | 3 |
-| K10 | Letter sounds and phonics | SP-02 to SP-05, SP-10, SP-15, SP-16 | 7 | K3, K4 | 3 |
-| K14 | Finds everywhere: daily finds, critters, Whisper Woods and Shell Shore | CO-07, CO-08, CO-10 to CO-13, CO-18 | 7 | K1, K4 | 3 |
-| K17 | Cloud Meadow opens: coloring, drawing, mazes (= **PANT-1550**) | CA-01 to CA-04, CA-09 | 5 | K4 | 3 |
-| K7 | Print lowercase and free writing | WR-07 to WR-12 | 6 | K6 | 4 |
-| K8 | Cursive | WR-13 to WR-17 | 5 | K6, K4 | 4 |
-| K11 | Words: families, sight words, bigger spelling | SP-11 to SP-13, SP-17, SP-19 | 5 | K10 | 4 |
-| K12 | Number sense: bonds, number line, comparing | MA-03, MA-07 to MA-09, MA-11, MA-12, MA-16 | 7 | K5 | 4 |
-| K13 | Shape Shop: shapes, patterns, coins, measuring | MA-13 to MA-15, MA-17 to MA-20 | 7 | K5 | 4 |
-| K15 | Learning walks: letters, sounds and maps while exploring | CO-09, CO-14 to CO-17, CO-19, CO-20 | 7 | K14, K10 | 4 |
-| K16 | Maker Barn: building, my room, quilts, season tree, jigsaw | BD-06, BD-07, BD-09, BD-10, CA-10 | 5 | K2, K4 | 4 |
-| K18 | Music Pond and breathing | CA-05 to CA-08 | 4 | K4 | 4 |
-| K9 | Writing words: words, my name, sentences, cards, spelling bee | SP-14, SP-18, WR-18 to WR-20 | 5 | K7, K8, K11 | 5 |
+| Story | Ticket | Name | Activities | Count | Depends on | Stage |
+| --- | --- | --- | --- | --- | --- | --- |
+| K1 | PANT-1658 | Holiday finds: zones and the walk-and-collect engine | CO-01 to CO-06 | 6 | none | 1 (12/10) |
+| K2 | PANT-1659 | Holiday decorating: the decorate engine | BD-01 to BD-05, BD-08 (Snow Yard zone) | 6 | K1 | 1 (12/10) |
+| K3 | PANT-1548 | Letter Garden opens: spin blocks (= **PANT-1548**) | SP-01, SP-06 to SP-09, SP-20 | 6 | none | 1 (12/10) |
+| K4 | PANT-1660 | Foundation: child profiles, progress v2, skills and adapting, Progress page, two-screen hub, map button | (none) | 0 | K1 | 2 |
+| K5 | PANT-1549 | Counting Cove opens: counting, adding, taking away (= **PANT-1549**) | MA-01, MA-02, MA-04 to MA-06, MA-10 | 6 | K4 | 3 |
+| K6 | PANT-1661 | Doodle Path opens: the trace engine, print capitals, numerals | WR-01 to WR-06 | 6 | K4 | 3 |
+| K10 | PANT-1662 | Letter sounds and phonics | SP-02 to SP-05, SP-10, SP-15, SP-16 | 7 | K3, K4 | 3 |
+| K14 | PANT-1663 | Finds everywhere: daily finds, critters, Whisper Woods and Shell Shore | CO-07, CO-08, CO-10 to CO-13, CO-18 | 7 | K1, K4 | 3 |
+| K17 | PANT-1550 | Cloud Meadow opens: coloring, drawing, mazes (= **PANT-1550**) | CA-01 to CA-04, CA-09 | 5 | K4 | 3 |
+| K7 | PANT-1664 | Print lowercase and free writing | WR-07 to WR-12 | 6 | K6 | 4 |
+| K8 | PANT-1665 | Cursive | WR-13 to WR-17 | 5 | K6, K4 | 4 |
+| K11 | PANT-1666 | Words: families, sight words, bigger spelling | SP-11 to SP-13, SP-17, SP-19 | 5 | K10 | 4 |
+| K12 | PANT-1667 | Number sense: bonds, number line, comparing | MA-03, MA-07 to MA-09, MA-11, MA-12, MA-16 | 7 | K5 | 4 |
+| K13 | PANT-1668 | Shape Shop: shapes, patterns, coins, measuring | MA-13 to MA-15, MA-17 to MA-20 | 7 | K5 | 4 |
+| K15 | PANT-1669 | Learning walks: letters, sounds and maps while exploring | CO-09, CO-14 to CO-17, CO-19, CO-20 | 7 | K14, K10 | 4 |
+| K16 | PANT-1670 | Maker Barn: building, my room, quilts, season tree, jigsaw | BD-06, BD-07, BD-09, BD-10, CA-10 | 5 | K2, K4 | 4 |
+| K18 | PANT-1671 | Music Pond and breathing | CA-05 to CA-08 | 4 | K4 | 4 |
+| K9 | PANT-1672 | Writing words: words, my name, sentences, cards, spelling bee | SP-14, SP-18, WR-18 to WR-20 | 5 | K7, K8, K11 | 5 |
 
 Total: K1 to K3 18, K5 to K9 28, K10 to K13 26, K14 to K18 28 = **100**.
 
@@ -1308,6 +1308,8 @@ flowchart LR
   K8 --> K9
   K11 --> K9
 ```
+
+Epic: PANT-1656.
 
 Notes:
 
