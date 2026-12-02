@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Letter Garden (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const GARDEN = {
@@ -34,7 +34,7 @@ async function enterGarden(page: Page): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapSpot(page, SPOTS.hubDoor);
+  await enterPlace(page, 'letters');
   await expectScene(page, 'world:letters');
 }
 

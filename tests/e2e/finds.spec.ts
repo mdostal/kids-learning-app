@@ -4,7 +4,7 @@ import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot } from './helpers';
+import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /*
  * The holiday finds (story K1): each world's second zone and its two
@@ -28,9 +28,9 @@ const FIRST: Pt = { x: 470, y: 640 };
 const SECOND: Pt = { x: 820, y: 620 };
 
 const WORLDS = {
-  christmas: { door: { x: 460, y: 480 }, zone: 'gingerbread-lane', first: ['tree', 'count', 'presents', 'maze', 'coloring'], decorate: ['trim-the-tree', 'gingerbread-house', 'snow-friend', 'sticker-scene'], spots: { 'ornament-hunt': FIRST, 'wreath-walk': SECOND } },
-  hanukkah: { door: { x: 710, y: 520 }, zone: 'window-street', first: ['menorah', 'dreidel', 'latkes', 'coloring'], decorate: ['window'], spots: { 'gelt-hunt': FIRST, 'dreidel-letters': SECOND } },
-  kwanzaa: { door: { x: 200, y: 480 }, zone: 'harvest-yard', first: ['kinara', 'harvest', 'pattern', 'coloring'], decorate: ['table'], spots: { 'harvest-walk': FIRST, 'corn-for-each': SECOND } },
+  christmas: { zone: 'gingerbread-lane', first: ['tree', 'count', 'presents', 'maze', 'coloring'], decorate: ['trim-the-tree', 'gingerbread-house', 'snow-friend', 'sticker-scene'], spots: { 'ornament-hunt': FIRST, 'wreath-walk': SECOND } },
+  hanukkah: { zone: 'window-street', first: ['menorah', 'dreidel', 'latkes', 'coloring'], decorate: ['window'], spots: { 'gelt-hunt': FIRST, 'dreidel-letters': SECOND } },
+  kwanzaa: { zone: 'harvest-yard', first: ['kinara', 'harvest', 'pattern', 'coloring'], decorate: ['table'], spots: { 'harvest-walk': FIRST, 'corn-for-each': SECOND } },
 } as const;
 type WorldId = keyof typeof WORLDS;
 
@@ -39,7 +39,7 @@ async function enterZone(page: Page, world: WorldId): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapDesign(page, WORLDS[world].door.x, WORLDS[world].door.y);
+  await enterPlace(page, world);
   await expectScene(page, `world:${world}`);
   await tapDesign(page, SIGN.next.x, SIGN.next.y);
   await expectScene(page, `world:${world}:${WORLDS[world].zone}`);

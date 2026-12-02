@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, tapDesign } from '../e2e/helpers';
+import { expectScene, tapDesign, enterPlace } from '../e2e/helpers';
 
 /* PR screenshots for holiday decorating (PANT-1659): the decorate engine and its six activities, at 1180x820. */
 
@@ -13,7 +13,6 @@ const TOOL_CAMERA: Pt = { x: 545, y: 178 };
 interface Act {
   name: string;
   world: 'christmas' | 'hanukkah' | 'kwanzaa';
-  door: Pt;
   zones: number;
   zone: string;
   at: Pt;
@@ -25,12 +24,12 @@ interface Act {
 }
 
 const ACTS: Act[] = [
-  { name: 'bd01-trim-the-tree', world: 'christmas', door: { x: 460, y: 480 }, zones: 1, zone: 'gingerbread-lane', at: { x: 250, y: 530 }, kind: 'trim-tree', moves: 4, hardMoves: 4 },
-  { name: 'bd02-gingerbread-house', world: 'christmas', door: { x: 460, y: 480 }, zones: 1, zone: 'gingerbread-lane', at: { x: 1010, y: 530 }, kind: 'gingerbread', moves: 4, hardMoves: 2 },
-  { name: 'bd03-hanukkah-window', world: 'hanukkah', door: { x: 710, y: 520 }, zones: 1, zone: 'window-street', at: { x: 250, y: 530 }, kind: 'hanukkah-window', moves: 5, hardMoves: 4 },
-  { name: 'bd04-kwanzaa-table', world: 'kwanzaa', door: { x: 200, y: 480 }, zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 530 }, kind: 'kwanzaa-table', moves: 4, hardMoves: 3 },
-  { name: 'bd05-sticker-scene', world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 820, y: 620 }, kind: 'sticker-scene', moves: 5, hardMoves: 1 },
-  { name: 'bd08-snow-friend', world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 470, y: 640 }, kind: 'snow-friend', moves: 7, hardMoves: 5 },
+  { name: 'bd01-trim-the-tree', world: 'christmas', zones: 1, zone: 'gingerbread-lane', at: { x: 250, y: 530 }, kind: 'trim-tree', moves: 4, hardMoves: 4 },
+  { name: 'bd02-gingerbread-house', world: 'christmas', zones: 1, zone: 'gingerbread-lane', at: { x: 1010, y: 530 }, kind: 'gingerbread', moves: 4, hardMoves: 2 },
+  { name: 'bd03-hanukkah-window', world: 'hanukkah', zones: 1, zone: 'window-street', at: { x: 250, y: 530 }, kind: 'hanukkah-window', moves: 5, hardMoves: 4 },
+  { name: 'bd04-kwanzaa-table', world: 'kwanzaa', zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 530 }, kind: 'kwanzaa-table', moves: 4, hardMoves: 3 },
+  { name: 'bd05-sticker-scene', world: 'christmas', zones: 2, zone: 'snow-yard', at: { x: 820, y: 620 }, kind: 'sticker-scene', moves: 5, hardMoves: 1 },
+  { name: 'bd08-snow-friend', world: 'christmas', zones: 2, zone: 'snow-yard', at: { x: 470, y: 640 }, kind: 'snow-friend', moves: 7, hardMoves: 5 },
 ];
 
 const shot = (page: Page, name: string) => page.screenshot({ path: `${OUT}/decorate-${name}.png` });
@@ -55,7 +54,7 @@ async function walkTo(page: Page, a: Act): Promise<void> {
   await page.goto('./');
   await expectScene(page, 'hub');
   await page.waitForTimeout(600);
-  await tapDesign(page, a.door.x, a.door.y);
+  await enterPlace(page, a.world);
   await expectScene(page, `world:${a.world}`);
   const game = page.locator('#game');
   for (let i = 0; i < a.zones; i++) {

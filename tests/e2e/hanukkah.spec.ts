@@ -18,13 +18,12 @@ import {
   type Pt,
 } from '../../src/scenes/activities/layout';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace } from './helpers';
 
 const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
 const say = (key: string) => lines[key].text;
 
-/** The Hanukkah door in the hub, and the four activity stars in the world (src/core/worlds.ts). */
-const HANUKKAH_DOOR: Pt = { x: 710, y: 520 };
+/** The four activity stars in the Hanukkah world (src/core/worlds.ts). */
 const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
   menorah: { x: 590, y: 470 },
   dreidel: { x: 420, y: 750 },
@@ -49,7 +48,7 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
     await setMode(page, 'hard');
     await expectScene(page, 'hub');
   }
-  await tap(page, HANUKKAH_DOOR);
+  await enterPlace(page, 'hanukkah');
   await expectScene(page, 'world:hanukkah');
   await tap(page, STARS[game]);
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
@@ -91,7 +90,7 @@ test.describe('Hanukkah world', () => {
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
-    await tap(page, HANUKKAH_DOOR);
+    await enterPlace(page, 'hanukkah');
     await expectScene(page, 'world:hanukkah');
     await expect.poll(() => spoken(page), { timeout: 15_000 }).toContain(say('arrive')); // said 900 ms after arriving, on the game clock
   });

@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 import { rename, rm } from 'node:fs/promises';
-import { earnStar, expectScene, openActivity, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
+import { earnStar, expectScene, openActivity, passGate, SPOTS, tapDesign, tapSpot, enterPlace } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
@@ -34,7 +34,7 @@ test('capture the default look: hub, guide, world stars, sticker book, grown-ups
   await page.screenshot({ path: `${OUT}/03-hub-muted.png` });
   await tapDesign(page, 1116, 64); // mute off
 
-  await tapSpot(page, SPOTS.hubDoor);
+  await enterPlace(page, 'letters');
   await expectScene(page, 'world:letters');
   await page.waitForTimeout(1800);
   await page.screenshot({ path: `${OUT}/04-world.png` });
@@ -111,7 +111,7 @@ test('capture the Christmas world and its five activities at 1180x820', async ({
   await page.goto('./');
   await expectScene(page, 'hub');
   await page.waitForTimeout(800);
-  await tapDesign(page, 460, 480); // the red Christmas door
+  await enterPlace(page, 'christmas');
   await expectScene(page, 'world:christmas');
   await page.waitForTimeout(2200);
   await page.screenshot({ path: `${OUT}/christmas-01-world.png` });
@@ -212,7 +212,7 @@ test('capture the Kwanzaa world and its four activities at 1180x820', async ({ b
   await expectScene(page, 'hub');
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/kwanzaa-01-hub-door.png` });
-  await tapDesign(page, 200, 480); // the green Kwanzaa door
+  await enterPlace(page, 'kwanzaa');
   await expectScene(page, 'world:kwanzaa');
   await page.waitForTimeout(2200);
   await page.screenshot({ path: `${OUT}/kwanzaa-02-world.png` });
@@ -308,7 +308,7 @@ test('capture the Letter Garden and its six spelling activities at 1180x820', as
   await page.waitForTimeout(800);
   await tapDesign(page, 600, 700); // first tap: Nubbin says hello
   await page.waitForTimeout(2500);
-  await tapSpot(page, SPOTS.hubDoor); // the coral Letter Garden door
+  await enterPlace(page, 'letters');
   await expectScene(page, 'world:letters');
   await page.waitForTimeout(2200);
   await shot('01-world');

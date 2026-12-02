@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Kwanzaa world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const KWANZAA = {
-  door: { x: 200, y: 480 },
   kinara: { x: 240, y: 670 },
   harvest: { x: 520, y: 640 },
   pattern: { x: 780, y: 560 },
@@ -23,7 +22,7 @@ async function enterKwanzaa(page: Page): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapSpot(page, KWANZAA.door);
+  await enterPlace(page, 'kwanzaa');
   await expectScene(page, 'world:kwanzaa');
 }
 

@@ -4,11 +4,10 @@ import { HOLDERS } from '../../src/core/hanukkah/menorah';
 import { LETTER_MOVE, type Letter, type Move } from '../../src/core/hanukkah/dreidel';
 import { DREIDEL_PAGE, inside, regionAt } from '../../src/core/hanukkah/coloring';
 import { APPLESAUCE, BOWL, cardFor, crayonAt, DREIDEL, holderTap, latkeAt, pagePoint, POTATO, SHAMASH_TAP, SPOON, type Pt } from '../../src/scenes/activities/layout';
-import { expectScene, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
+import { expectScene, SPOTS, tapDesign, tapSpot, enterPlace } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
-const DOOR: Pt = { x: 710, y: 520 };
 const STARS = { menorah: { x: 590, y: 470 }, dreidel: { x: 420, y: 750 }, latkes: { x: 810, y: 520 }, coloring: { x: 1010, y: 660 } };
 const KIND = { menorah: 'menorah', dreidel: 'dreidel', latkes: 'latkes', coloring: 'hanukkah-coloring' };
 
@@ -67,7 +66,7 @@ test('capture the Hanukkah world and its four activities (Easy), at 1180x820', a
   await page.waitForTimeout(800);
   await shot(page, '10-hub-three-doors');
 
-  await tap(page, DOOR);
+  await enterPlace(page, 'hanukkah');
   await expectScene(page, 'world:hanukkah');
   await page.waitForTimeout(2000);
   await shot(page, '11-hanukkah-world');

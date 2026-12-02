@@ -54,13 +54,14 @@ export async function spoken(page: Page): Promise<string[]> {
 
 /** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
 export const SPOTS = {
-  hubDoor: { x: 940, y: 480 },
   homeDoor: { x: 140, y: 540 },
   /** The Letter Garden's find-the-letter flower and missing-letter bubbles: quick activities that earn a star. */
   star1: { x: 190, y: 690 },
   star2: { x: 930, y: 700 },
   book: { x: 72, y: 70 },
   bookClose: { x: 1070, y: 130 },
+  map: { x: 350, y: 70 },
+  mapClose: { x: 1066, y: 134 },
   grownUp: { x: 1010, y: 64 },
   mute: { x: 1116, y: 64 },
 } as const;
@@ -110,4 +111,35 @@ export async function openActivity(page: Page, spot: { x: number; y: number }, k
 export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPOTS.star2): Promise<void> {
   await openActivity(page, spot, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
   await playToEnd(page, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
+}
+
+/**
+ * Each place's spot on the picture map (src/core/places.ts MAP and mapSpot, copied: places.ts
+ * pulls in modules that read JSON Playwright can't import). Winter Lane on the top row, Learning Lane below.
+ */
+const WINTER = ['kwanzaa', 'christmas', 'hanukkah'] as const;
+const LEARNING = ['letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'calm'] as const;
+export type PlaceId = (typeof WINTER)[number] | (typeof LEARNING)[number];
+export function mapSpot(id: PlaceId): { x: number; y: number } {
+  const w = WINTER.indexOf(id as (typeof WINTER)[number]);
+  if (w >= 0) return { x: 590 + (w - 1) * 200, y: 300 };
+  const l = LEARNING.indexOf(id as (typeof LEARNING)[number]);
+  return { x: 590 + (l - 3) * 135, y: 570 };
+}
+
+/** Open the picture map from the top bar. */
+export async function openMap(page: Page): Promise<void> {
+  await tapSpot(page, SPOTS.map);
+  await expect(page.locator('#game')).toHaveAttribute('data-map', '1');
+}
+
+/**
+ * Go into a world the way a child would from anywhere (the hub is two screens wide and Nubbin
+ * starts in a different lane in winter): open the map and tap the place.
+ */
+export async function enterPlace(page: Page, id: PlaceId): Promise<void> {
+  await openMap(page);
+  await tapDesign(page, mapSpot(id).x, mapSpot(id).y);
+  await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
+  await expectScene(page, `world:${id}`);
 }
