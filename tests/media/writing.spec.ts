@@ -42,14 +42,17 @@ test('capture Doodle Path and its six writing activities at 1180x820', async ({ 
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   });
-  // In summer the hub opens on Learning Lane, where the Doodle Path door now stands open.
-  const summer = await context.newPage();
+  // In summer the hub opens on Learning Lane, where the Doodle Path door now stands open. The
+  // fixed clock is set on a context of its own: Playwright's clock belongs to the whole context, and
+  // a frozen Date.now() stops every Phaser tween (their manager times itself with it).
+  const summerContext = await browser.newContext({ viewport: SIZE, hasTouch: true });
+  const summer = await summerContext.newPage();
   await summer.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
   await summer.goto('./');
   await expectScene(summer, 'hub');
   await summer.waitForTimeout(2500);
   await summer.screenshot({ path: `${OUT}/writing-01-hub-learning-lane.png` });
-  await summer.close();
+  await summerContext.close();
 
   const page = await context.newPage();
   const shot = (name: string) => page.screenshot({ path: `${OUT}/writing-${name}.png` });
