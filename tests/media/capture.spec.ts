@@ -284,7 +284,7 @@ test('capture the Kwanzaa world and its four activities at 1180x820', async ({ b
   await rm(`${OUT}/tmp-kwanzaa`, { recursive: true, force: true });
 });
 
-test('capture the Letter Garden and its six spelling activities at 1180x820', async ({ browser }) => {
+test('capture the Letter Garden and its spelling activities across its zones at 1180x820', async ({ browser }) => {
   test.setTimeout(420_000);
   const context = await browser.newContext({ viewport: SIZE, hasTouch: true, recordVideo: { dir: `${OUT}/tmp-letters`, size: SIZE } });
   await context.addInitScript(() => {
