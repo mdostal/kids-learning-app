@@ -98,3 +98,31 @@ Read 2026-12-02. The facts the six walk-and-collect finds say, in each world's s
 - **Gelt is both money and chocolate.** The game shows chocolate coins and says so, the version children most often get; it doesn't say real money is wrong.
 - **Fruit, vegetable or grain** (Hard harvest sort) uses only items that sit clearly in one group (apple and banana, carrot and greens, wheat). Corn and tomatoes are left out of the sort, so no item sits on the botany-versus-kitchen line.
 - **The corn family** is drawn with varied skin and hair; the game asks only how many children there are.
+
+## Holiday decorating (PANT-1659)
+
+Read 2026-12-02. The facts the six decorating activities say or show. Facts already checked above (the menorah's nine lights and night order, the seven candles, mazao and muhindi, the Christmas tree) are not repeated; rows that reuse them point back.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `maker.window.custom`, `maker.window.done`, `hanukkah.zone.window-street` | The menorah stands in the window so people outside can see its light. | [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) ("placed in a doorway or window"); [Chabad: How to Light the Menorah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/603798/jewish/How-to-Light-the-Chanukah-Menorah.htm) ("on a windowsill facing a public thoroughfare"); [Wikipedia: Hanukkah](https://en.wikipedia.org/wiki/Hanukkah) ("lamps are set up at a prominent window or near the door leading to the street", so passers-by see them). |
+| `maker.window.goal.night.1` to `8` | Night n: n candles, then light the shamash. | As for the menorah rows above (Hanukkah world). |
+| `maker.window.decorate` | Dreidels, gelt and blue and white paper. | Dreidel and gelt: as above ([Wikipedia: Hanukkah](https://en.wikipedia.org/wiki/Hanukkah): "playing the game of dreidel", "Hanukkah gelt is often given to children"). Blue and white: [TIME: Why Are Blue and White the Colors of Hanukkah?](https://time.com/5458247/hanukkah-colors-blue-white/) (a modern, mostly American decorating custom, not a religious rule; so the game offers it as decoration and says nothing about its meaning). |
+| `maker.table.intro`, `maker.table.more` | The mkeka goes down first, then the other symbols on it. | [Official Kwanzaa Website: The Celebration](https://officialkwanzaawebsite.org/the-celebration.html) ("the mkeka (mat) is placed down and all of the other symbols are placed on it or immediately next to it"). |
+| `maker.table.symbol.mkeka` | The mat is the foundation we build on. | [Official Kwanzaa Website: The Symbols](https://officialkwanzaawebsite.org/the-symbols.html) ("symbolic of our tradition and history and therefore, the foundation on which we build"). |
+| `maker.table.symbol.kinara` | The kinara stands for our roots, the people who came before us. | Same page ("symbolic of our roots, our parent people -- continental Africans"). Shortened for small children; see the note below. |
+| `maker.table.symbol.mishumaa` | Seven candles, one for each of the seven principles. | Same page (the Nguzo Saba); as for `kwanzaa.kinara.done`. |
+| `maker.table.symbol.mazao` | The crops stand for the rewards of working together. | Same page ("the rewards of productive and collective labor"). |
+| `maker.table.symbol.muhindi` | The corn stands for children and the future. | Same page ("our children and our future which they embody"). |
+| `maker.table.symbol.kikombe`, `maker.table.goal.unity-cup` | The unity cup stands for staying together. | Same page ("the foundational principle and practice of unity"). |
+| `maker.table.symbol.zawadi` | Gifts honor parents' love and work, and promises children keep. | Same page ("the labor and love of parents and the commitments made and kept by the children"). |
+| `maker.table.done`, `maker.table.decorate` | All seven symbols are on the table. | Same page: seven primary symbols (mazao, mkeka, kinara, muhindi, kikombe cha umoja, mishumaa saba, zawadi). |
+| (BD-02 activity) | Decorating a gingerbread house with sweets and icing is a Christmas custom. | [Wikipedia: Gingerbread house](https://en.wikipedia.org/wiki/Gingerbread_house) ("covered with a variety of candies and icing"; "popular Christmas decorations"). |
+| `maker.tree.*` | A star on top, ornaments and garlands on the tree. | As for the Christmas tree rows above. |
+
+### Notes
+
+- **The kinara's meaning** is "our parent people, continental Africans" on the official page. The line says "our roots, the people who came before us", which a 3 to 6 year old can follow; the fact checker may prefer to name Africa.
+- **The table's cloth patterns** are our own stripes and blocks in red, black and green (the official page: "a table is then spread with a beautiful piece of African cloth"). They are not copies of any real kente or other named cloth.
+- **The window** shows the menorah from the menorah activity. In L2 and L3 Nubbin names a night (picked at random: nights 2 to 5, then 4 to 8) and the child puts in that many candles and lights the shamash; L3 asks for the real order, as the menorah activity's Hard does.
+- **The snow friend and the sticker scene** say no holiday facts. The sticker scene's talking button only gives an idea to tell a grown-up; nothing is recorded (README kids-safety rules).
