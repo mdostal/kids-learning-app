@@ -71,7 +71,7 @@ export class Pictures {
 
   /** This child's pictures, newest first; `activity` narrows to one activity. */
   async list(activity?: string): Promise<SavedPicture[]> {
-    let raw: unknown[] = [];
+    let raw: unknown[];
     try {
       raw = await this.backend.all();
     } catch {
