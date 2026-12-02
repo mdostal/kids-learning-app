@@ -48,13 +48,15 @@ export const DOT_PICTURES: readonly DotPicture[] = (<DotPicture[]>[
     outline: curve(48, (t) => {
       const x = 16 * Math.sin(t) ** 3;
       const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      return [490 + x * 26, 230 - y * 18];
+      return [490 + x * 28, 235 - y * 14.5];
     }),
   },
-  { id: 'house', color: 'orange', outline: [490, 10, 900, 220, 830, 220, 830, 490, 150, 490, 150, 220, 80, 220] },
+  { id: 'house', color: 'orange', outline: [490, 10, 950, 210, 950, 490, 30, 490, 30, 210] },
   { id: 'fish', color: 'blue', outline: [60, 250, 230, 70, 520, 30, 720, 130, 950, 20, 900, 250, 950, 480, 720, 370, 520, 470, 230, 430] },
-  { id: 'boat', color: 'purple', outline: [470, 10, 470, 300, 950, 300, 800, 490, 180, 490, 30, 300, 420, 300, 140, 280] },
-  { id: 'bus', color: 'yellow', outline: [40, 40, 940, 40, 940, 400, 830, 400, 830, 480, 690, 480, 690, 400, 290, 400, 290, 480, 150, 480, 150, 400, 40, 400] },
+  { id: 'boat', color: 'purple', outline: [470, 10, 820, 300, 950, 300, 800, 490, 180, 490, 30, 300, 470, 300] },
+  { id: 'bus', color: 'yellow', outline: [30, 30, 760, 30, 950, 200, 950, 470, 30, 470] },
+  { id: 'present', color: 'pink', outline: [10, 10, 970, 10, 970, 490, 10, 490] },
+  { id: 'balloon', color: 'red', outline: curve(64, (t) => [490 + 470 * Math.sin(t), 250 - 240 * Math.cos(t)]) },
   { id: 'kite', color: 'green', outline: [490, 10, 900, 220, 490, 490, 80, 220] },
 ]).map((p) => ({ ...p, outline: fit(p.outline) }));
 
@@ -66,7 +68,13 @@ export function dotLabel(labels: DotLabels, i: number): string {
   return String(labels === 'twos' ? 2 * (i + 1) : i + 1);
 }
 
-/** n points spread evenly along a closed outline, starting at its first corner. */
+/**
+ * n points along a closed outline, starting at its first corner. When there
+ * are at least as many dots as corners, every corner gets a dot (so the
+ * shape reads clearly and no two dots bunch up round a corner) and the rest
+ * go where the gaps are longest. Curves (more corners than dots) get dots
+ * spread evenly along their length.
+ */
 export function spreadDots(outline: readonly number[], n: number): { x: number; y: number }[] {
   const pts: [number, number][] = [];
   for (let i = 0; i < outline.length; i += 2) pts.push([outline[i], outline[i + 1]]);
@@ -74,6 +82,18 @@ export function spreadDots(outline: readonly number[], n: number): { x: number; 
     const q = pts[(i + 1) % pts.length];
     return { p, q, len: Math.hypot(q[0] - p[0], q[1] - p[1]) };
   });
+  const at = (s: (typeof segs)[number], t: number) => ({ x: Math.round(s.p[0] + (s.q[0] - s.p[0]) * t), y: Math.round(s.p[1] + (s.q[1] - s.p[1]) * t) });
+  if (n >= pts.length) {
+    const parts = segs.map(() => 1);
+    for (let k = pts.length; k < n; k++) {
+      let best = 0;
+      segs.forEach((s, i) => {
+        if (s.len / parts[i] > segs[best].len / parts[best]) best = i;
+      });
+      parts[best]++;
+    }
+    return segs.flatMap((s, i) => Array.from({ length: parts[i] }, (_, j) => at(s, j / parts[i])));
+  }
   const total = segs.reduce((a, s) => a + s.len, 0);
   const out: { x: number; y: number }[] = [];
   let seg = 0;
@@ -82,8 +102,7 @@ export function spreadDots(outline: readonly number[], n: number): { x: number; 
     const d = (k * total) / n;
     while (seg < segs.length - 1 && before + segs[seg].len < d) before += segs[seg++].len;
     const s = segs[seg];
-    const t = s.len === 0 ? 0 : (d - before) / s.len;
-    out.push({ x: Math.round(s.p[0] + (s.q[0] - s.p[0]) * t), y: Math.round(s.p[1] + (s.q[1] - s.p[1]) * t) });
+    out.push(at(s, s.len === 0 ? 0 : (d - before) / s.len));
   }
   return out;
 }
