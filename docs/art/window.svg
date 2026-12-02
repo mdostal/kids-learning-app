@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="130" viewBox="0 0 140 130">
+  <!-- Our own design. Hanukkah window (BD-03): a night window with a lit menorah on the sill and blue and white paper stars. Its sticker. -->
+  <rect x="10" y="8" width="120" height="104" rx="12" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="22" y="20" width="96" height="80" rx="6" fill="#2f3f7a" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M34 34 L38 42 L46 42 L40 48 L42 56 L34 51 L26 56 L28 48 L22 42 L30 42 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M106 32 L109 38 L116 39 L111 44 L112 51 L106 47 L100 51 L101 44 L96 39 L103 38 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 76 Q40 92 70 92 Q100 92 100 76 M70 64 L70 100 M56 100 L84 100" fill="none" stroke="#f2c230" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 76 L40 66 M50 82 L50 70 M60 86 L60 72 M80 86 L80 72 M90 82 L90 70 M100 76 L100 66" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="70" cy="56" r="5" fill="#ffb23f" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="100" cy="60" r="4" fill="#ffb23f" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="90" cy="64" r="4" fill="#ffb23f" stroke="#2b3a55" stroke-width="3"/>
+  <rect x="4" y="108" width="132" height="16" rx="6" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5"/>
+</svg>

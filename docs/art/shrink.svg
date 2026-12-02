@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <!-- Our own design. Decorate toolbar: make the chosen piece smaller (a small dot and a minus). -->
+  <circle cx="44" cy="44" r="40" fill="#b99cff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="44" cy="44" r="14" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M36 44 L52 44" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+</svg>

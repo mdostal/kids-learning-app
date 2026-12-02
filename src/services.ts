@@ -4,6 +4,7 @@ import type { SoundGate } from './core/sound';
 import type { LinePlayer } from './core/lines';
 import type { Progress } from './core/progress';
 import type { ParentArea } from './parent/parentArea';
+import type { Pictures } from './core/pictures';
 
 export interface Services {
   nav: Navigator;
@@ -14,6 +15,8 @@ export interface Services {
   progress: Progress;
   /** The grown-ups' area (DOM), behind the gate. */
   parent: ParentArea;
+  /** Saved decorating pictures (My pictures), on this device only. */
+  pictures: Pictures;
 }
 
 const KEY = 'services';

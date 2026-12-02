@@ -1,0 +1,227 @@
+{
+  "$comment": "Spoken lines for the build and decorate activities (plan 5.5, story K2). Kwanzaa and Hanukkah facts are checked in docs/sources.md. 20 words max per line.",
+  "lines": {
+    "ready": {
+      "text": "That looks wonderful! Tap the green done button when you're finished."
+    },
+    "more": {
+      "text": "Add a few more pieces first, then tap done."
+    },
+    "saved": {
+      "text": "Click! Your picture is saved in My pictures."
+    },
+    "full": {
+      "text": "My pictures is full. Ask a grown-up to make room for new ones."
+    },
+    "reopen": {
+      "text": "Here is a picture you made before. You can keep decorating it."
+    },
+    "no-pictures": {
+      "text": "No saved pictures here yet. Tap the camera to save one!"
+    },
+    "goal-yes": {
+      "text": "You did it, just like I asked!"
+    },
+    "tree.intro": {
+      "text": "Let's trim the big tree! Drag pieces from the tray onto the branches."
+    },
+    "tree.found": {
+      "text": "The ornaments you found in the hunt are first in the tray!"
+    },
+    "tree.goal.star-top": {
+      "text": "Can you put the star on the very top of the tree?"
+    },
+    "tree.goal.red-bottom": {
+      "text": "Now put a red ornament down near the bottom."
+    },
+    "tree.goal.pattern": {
+      "text": "Make a pattern along a garland: one color, then another, then the first again."
+    },
+    "tree.done": {
+      "text": "What a beautiful tree! Ornaments on the top, the middle and the bottom."
+    },
+    "house.intro": {
+      "text": "Let's decorate the gingerbread house! Drag sweets onto the walls and the roof."
+    },
+    "house.intro-hard": {
+      "text": "Let's build a gingerbread house from shapes, then decorate it!"
+    },
+    "house.ask.square": {
+      "text": "First the walls. Tap the square."
+    },
+    "house.ask.triangle": {
+      "text": "Now the roof. Tap the triangle, the shape with three sides."
+    },
+    "house.ask.rectangle": {
+      "text": "Now the door. Tap the tall rectangle."
+    },
+    "house.again.square": {
+      "text": "A square has four sides, all the same length. Find the square."
+    },
+    "house.again.triangle": {
+      "text": "A triangle has three sides and three corners. Find the triangle."
+    },
+    "house.again.rectangle": {
+      "text": "A door is a rectangle, taller than it is wide."
+    },
+    "house.built": {
+      "text": "The house is built! Now drag sweets onto it."
+    },
+    "house.card": {
+      "text": "Look at the picture card. Can you put those sweets on your house too?"
+    },
+    "house.done": {
+      "text": "Yum! A square for walls, a triangle for the roof, and lots of sweets."
+    },
+    "window.intro": {
+      "text": "Let's make a Hanukkah window! Tap a menorah to stand in the window."
+    },
+    "window.custom": {
+      "text": "We put the menorah in the window so everyone outside can see its light."
+    },
+    "window.decorate": {
+      "text": "Now decorate the window with dreidels, gelt and blue and white paper."
+    },
+    "window.done": {
+      "text": "Your window shines! A menorah in the window shares the Hanukkah light."
+    },
+    "table.intro": {
+      "text": "Let's set the Kwanzaa table! First drag the mkeka, the mat, onto the table."
+    },
+    "table.intro-hard": {
+      "text": "Let's set the Kwanzaa table! Listen, and put out each thing I name."
+    },
+    "table.more": {
+      "text": "Now put the other Kwanzaa symbols on the mat."
+    },
+    "table.decorate": {
+      "text": "All seven symbols are on the table! Add our cloth patterns to make it beautiful."
+    },
+    "table.goal.unity-cup": {
+      "text": "Can you put the unity cup, the kikombe cha umoja, on the table?"
+    },
+    "table.done": {
+      "text": "Your table has all the Kwanzaa symbols, from the mkeka to the zawadi."
+    },
+    "scene.intro": {
+      "text": "Let's make a sticker scene! Pick a place: snow, beach, woods or space."
+    },
+    "scene.stickers": {
+      "text": "Now drag your stickers into the scene."
+    },
+    "scene.empty": {
+      "text": "You'll earn stickers by playing. For now, here are some stars to place!"
+    },
+    "scene.tell": {
+      "text": "Tap the talking button when you want an idea for your story."
+    },
+    "scene.prompt.who": {
+      "text": "Who lives here? Tell a grown-up all about them."
+    },
+    "scene.prompt.next": {
+      "text": "What happens next in your scene?"
+    },
+    "scene.prompt.name": {
+      "text": "Can you give everyone in your scene a name?"
+    },
+    "scene.prompt.weather": {
+      "text": "What is the weather like in your scene today?"
+    },
+    "scene.done": {
+      "text": "What a scene! You made a place and filled it with friends for your story."
+    },
+    "snow.intro": {
+      "text": "Let's build a snow friend! Put the biggest snowball down first."
+    },
+    "snow.intro-hard": {
+      "text": "Let's build two snow friends, one tall and one short! Biggest snowball first."
+    },
+    "snow.next": {
+      "text": "Now the next biggest one on top."
+    },
+    "snow.again": {
+      "text": "Look for the biggest snowball still on the ground. Big ones go at the bottom."
+    },
+    "snow.friend2": {
+      "text": "Now the second friend. The biggest snowball first again!"
+    },
+    "snow.taller": {
+      "text": "Which friend is taller? Tap the taller one."
+    },
+    "snow.again-taller": {
+      "text": "The taller one's head is higher up. Look at the tops."
+    },
+    "snow.dress": {
+      "text": "Now dress up your snow friend: a hat, a scarf, a nose and more!"
+    },
+    "snow.done": {
+      "text": "Your snow friend is ready! Big on the bottom, small on top."
+    },
+    "table.symbol.mkeka": {
+      "text": "The mkeka, the mat. It is the foundation we build on."
+    },
+    "table.ask.mkeka": {
+      "text": "Find the mkeka, the mat."
+    },
+    "table.symbol.kinara": {
+      "text": "The kinara holds the candles. It stands for our roots, the people who came before us."
+    },
+    "table.ask.kinara": {
+      "text": "Find the kinara, the candle holder."
+    },
+    "table.symbol.mishumaa": {
+      "text": "The mishumaa saba, seven candles, one for each of the seven principles."
+    },
+    "table.ask.mishumaa": {
+      "text": "Find the mishumaa saba, the seven candles."
+    },
+    "table.symbol.mazao": {
+      "text": "Mazao, the crops. They stand for the rewards of working together."
+    },
+    "table.ask.mazao": {
+      "text": "Find the mazao, the crops."
+    },
+    "table.symbol.muhindi": {
+      "text": "Muhindi, corn. The corn stands for children and the future."
+    },
+    "table.ask.muhindi": {
+      "text": "Find the muhindi, the corn."
+    },
+    "table.symbol.kikombe": {
+      "text": "The kikombe cha umoja, the unity cup. It stands for staying together."
+    },
+    "table.ask.kikombe": {
+      "text": "Find the kikombe cha umoja, the unity cup."
+    },
+    "table.symbol.zawadi": {
+      "text": "Zawadi, gifts. They honor parents' love and work, and promises children keep."
+    },
+    "table.ask.zawadi": {
+      "text": "Find the zawadi, the gifts."
+    },
+    "window.goal.night.1": {
+      "text": "It's night one. Put in one candle, then light the shamash."
+    },
+    "window.goal.night.2": {
+      "text": "It's night two. Put in two candles, then light the shamash."
+    },
+    "window.goal.night.3": {
+      "text": "It's night three. Put in three candles, then light the shamash."
+    },
+    "window.goal.night.4": {
+      "text": "It's night four. Put in four candles, then light the shamash."
+    },
+    "window.goal.night.5": {
+      "text": "It's night five. Put in five candles, then light the shamash."
+    },
+    "window.goal.night.6": {
+      "text": "It's night six. Put in six candles, then light the shamash."
+    },
+    "window.goal.night.7": {
+      "text": "It's night seven. Put in seven candles, then light the shamash."
+    },
+    "window.goal.night.8": {
+      "text": "It's night eight. Put in eight candles, then light the shamash."
+    }
+  }
+}

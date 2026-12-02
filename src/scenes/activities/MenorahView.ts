@@ -7,7 +7,8 @@ import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { CANDLE_HEIGHT, CUP_Y, holderTap, holderX, MENORAH, nightDot, SHAMASH_CUP_Y, SHAMASH_TAP, SHAMASH_X } from './layout';
 
-const HINT: Readonly<Record<MenorahHint, string>> = {
+/** The menorah hint lines (also used by the Hanukkah window, BD-03). */
+export const HINT: Readonly<Record<MenorahHint, string>> = {
   'shamash-first': line('hanukkah.menorah.hint.shamash-first'),
   'place-first': line('hanukkah.menorah.hint.place-first'),
   'from-right': line('hanukkah.menorah.hint.from-right'),

@@ -75,6 +75,8 @@ html, body {
 #parent .p-reset { background: #ffffff; margin: 8px 0; }
 #parent .p-confirm { background: #e85d5d; color: #ffffff; }
 #parent .p-close { margin-top: 22px; background: #ffd34d; }
+#parent .p-pictures { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+#parent .p-pictures li { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 6px 0; }
 #parent .p-hold {
   position: relative;
   display: block;

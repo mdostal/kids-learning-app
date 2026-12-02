@@ -78,6 +78,20 @@ import wheat from '../../docs/art/wheat.svg?url';
 import windowHouse from '../../docs/art/window-house.svg?url';
 import wreath from '../../docs/art/wreath.svg?url';
 
+// Holiday decorating (story K2): stickers, a Kwanzaa gift and the decorate toolbar.
+import bigTree from '../../docs/art/big-tree.svg?url';
+import camera from '../../docs/art/camera.svg?url';
+import doneButton from '../../docs/art/done.svg?url';
+import grow from '../../docs/art/grow.svg?url';
+import kwanzaaTable from '../../docs/art/kwanzaa-table.svg?url';
+import sceneFrame from '../../docs/art/scene-frame.svg?url';
+import shrink from '../../docs/art/shrink.svg?url';
+import snowFriend from '../../docs/art/snow-friend.svg?url';
+import turn from '../../docs/art/turn.svg?url';
+import undo from '../../docs/art/undo.svg?url';
+import windowArt from '../../docs/art/window.svg?url';
+import zawadi from '../../docs/art/zawadi.svg?url';
+
 // Letter Garden: spelling word pictures and stickers (PANT-1548).
 import wordBag from '../../docs/art/word-bag.svg?url';
 import wordBed from '../../docs/art/word-bed.svg?url';
@@ -233,6 +247,18 @@ export const Tex = {
   Wheat: 'wheat',
   WindowHouse: 'window-house',
   Wreath: 'wreath',
+  BigTree: 'big-tree',
+  Camera: 'camera',
+  Done: 'done',
+  Grow: 'grow',
+  KwanzaaTable: 'kwanzaa-table',
+  SceneFrame: 'scene-frame',
+  Shrink: 'shrink',
+  SnowFriend: 'snow-friend',
+  Turn: 'turn',
+  Undo: 'undo',
+  Window: 'window',
+  Zawadi: 'zawadi',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -350,6 +376,18 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Wheat]: { url: wheat, width: 70, height: 140 },
   [Tex.WindowHouse]: { url: windowHouse, width: 220, height: 200 },
   [Tex.Wreath]: { url: wreath, width: 150, height: 150 },
+  [Tex.BigTree]: { url: bigTree, width: 130, height: 150 },
+  [Tex.Camera]: { url: camera, width: 88, height: 88 },
+  [Tex.Done]: { url: doneButton, width: 88, height: 88 },
+  [Tex.Grow]: { url: grow, width: 88, height: 88 },
+  [Tex.KwanzaaTable]: { url: kwanzaaTable, width: 150, height: 120 },
+  [Tex.SceneFrame]: { url: sceneFrame, width: 130, height: 120 },
+  [Tex.Shrink]: { url: shrink, width: 88, height: 88 },
+  [Tex.SnowFriend]: { url: snowFriend, width: 120, height: 170 },
+  [Tex.Turn]: { url: turn, width: 88, height: 88 },
+  [Tex.Undo]: { url: undo, width: 88, height: 88 },
+  [Tex.Window]: { url: windowArt, width: 140, height: 130 },
+  [Tex.Zawadi]: { url: zawadi, width: 100, height: 100 },
 };
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */

@@ -5,6 +5,7 @@ import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { ParentArea } from './parent/parentArea';
+import { devicePictures } from './core/pictures';
 import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { BootScene } from './scenes/BootScene';
@@ -49,8 +50,11 @@ const nav = new Navigator((place) => {
 const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
+// Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
+const pictures = devicePictures();
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
+  pictures,
   sound,
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
@@ -65,7 +69,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent });
+setServices(game, { nav, sound, lines, progress, parent, pictures });
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(

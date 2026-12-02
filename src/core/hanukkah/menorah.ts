@@ -31,6 +31,19 @@ export type MenorahHint =
 
 export type MenorahPhase = 'place' | 'shamash' | 'light' | 'finished';
 
+/**
+ * Other activities reuse these rules (the Hanukkah window, BD-03) with their
+ * own nights and steps. Without options the mode decides, as described above.
+ */
+export interface MenorahOptions {
+  /** The nights to light, in order (default: nightsFor(mode)). */
+  nights?: readonly number[];
+  /** The child puts the candles in (default: Hard only). */
+  place?: boolean;
+  /** Candles go in from the right and are lit from the left (default: Hard only). */
+  ordered?: boolean;
+}
+
 export function nightsFor(mode: Mode, rng: Rng): number[] {
   if (mode === 'easy') return [1, 2, 3];
   return shuffle([4, 5, 6, 7, 8], rng)
@@ -53,12 +66,21 @@ export class Menorah {
   /** Holders with a candle in them tonight. */
   placed = new Set<number>();
   lit = new Set<number>();
+  /** The child puts the candles in. */
+  readonly placing: boolean;
+  /** Right to left in, left to right lit. */
+  readonly ordered: boolean;
 
   constructor(
     readonly mode: Mode,
     rng: Rng = Math.random,
+    options: MenorahOptions = {},
   ) {
-    this.nights = nightsFor(mode, rng);
+    this.nights = options.nights ? [...options.nights] : nightsFor(mode, rng);
+    for (const n of this.nights) holdersForNight(n);
+    if (this.nights.length === 0) throw new Error('A menorah needs at least one night');
+    this.placing = options.place ?? mode === 'hard';
+    this.ordered = options.ordered ?? mode === 'hard';
     this.startNight();
   }
 
@@ -71,15 +93,16 @@ export class Menorah {
     return this.nightIndex + 1;
   }
 
-  /** The holder the child should fill next in Hard (rightmost empty one). */
+  /** The holder the child should fill next (the rightmost empty one; in any order it is just a suggestion). */
   get nextHolder(): number | null {
     if (this.phase !== 'place') return null;
-    return HOLDERS - 1 - this.placed.size;
+    for (let h = HOLDERS - 1; h >= 0; h--) if (!this.placed.has(h)) return h;
+    return null;
   }
 
-  /** The candle to light next in Hard (leftmost unlit), or null in Easy / other phases. */
+  /** The candle to light next when the order matters (leftmost unlit), otherwise null. */
   get nextCandle(): number | null {
-    if (this.phase !== 'light' || this.mode === 'easy') return null;
+    if (this.phase !== 'light' || !this.ordered) return null;
     return [...this.placed].sort((a, b) => a - b).find((h) => !this.lit.has(h)) ?? null;
   }
 
@@ -102,7 +125,7 @@ export class Menorah {
     if (this.phase === 'finished' || this.nightComplete) return IGNORED;
     if (this.phase === 'place') {
       if (this.placed.has(h)) return IGNORED;
-      if (h !== this.nextHolder) return this.score.apply(wrong('from-right'));
+      if (this.ordered && h !== this.nextHolder) return this.score.apply(wrong('from-right'));
       this.placed.add(h);
       if (this.placed.size === this.night) this.phase = 'shamash';
       return this.score.apply(RIGHT);
@@ -110,7 +133,7 @@ export class Menorah {
     if (!this.placed.has(h)) return this.score.apply(wrong('no-candle'));
     if (this.lit.has(h)) return IGNORED;
     if (this.phase === 'shamash') return this.score.apply(wrong('shamash-first'));
-    if (this.mode === 'hard' && h !== this.nextCandle) return this.score.apply(wrong('from-left'));
+    if (this.ordered && h !== this.nextCandle) return this.score.apply(wrong('from-left'));
     this.lit.add(h);
     if (this.lit.size < this.night) return this.score.apply(RIGHT);
     if (this.nightIndex === this.nights.length - 1) {
@@ -131,7 +154,7 @@ export class Menorah {
   private startNight(): void {
     this.shamashLit = false;
     this.lit = new Set();
-    if (this.mode === 'easy') {
+    if (!this.placing) {
       this.placed = new Set(holdersForNight(this.night));
       this.phase = 'shamash';
     } else {
