@@ -14,21 +14,14 @@
  */
 
 import type { Mode } from '../progress';
+import { FillPage, starPoints, type PaintRegion } from './paint';
 import { Activity, IGNORED, type Outcome } from './rules';
 
-export type Shape =
-  | { kind: 'poly'; points: readonly number[] }
-  | { kind: 'circle'; cx: number; cy: number; r: number }
-  | { kind: 'rect'; x: number; y: number; w: number; h: number };
+export type { Shape } from './paint';
+export { regionPoint, shapeCenter, shapeContains, starPoints } from './paint';
 
-export interface Region {
-  id: string;
-  shape: Shape;
-  /** Where to point or tap for this part, when its shape centre is covered by a part on top. */
-  point?: { x: number; y: number };
-  /** Already colored when the page opens (not a part to color, taps go through it). */
-  preset?: Crayon;
-}
+/** A part of a coloring page (the paint engine's page format, src/core/activities/paint.ts). */
+export type Region = PaintRegion<Crayon>;
 
 export type Crayon = 'red' | 'blue' | 'yellow' | 'purple' | 'orange' | 'green' | 'brown' | 'white' | 'black';
 
@@ -36,17 +29,6 @@ export type Crayon = 'red' | 'blue' | 'yellow' | 'purple' | 'orange' | 'green' |
 export const CRAYONS: readonly Crayon[] = ['red', 'blue', 'yellow', 'purple', 'orange', 'green', 'brown', 'white'];
 /** The Kwanzaa crayon box has black (for the middle candle) instead of white. */
 export const KWANZAA_CRAYONS: readonly Crayon[] = ['red', 'black', 'green', 'yellow', 'orange', 'brown', 'purple', 'blue'];
-
-/** A five-point star around (cx, cy), as polygon points. */
-export function starPoints(cx: number, cy: number, outer: number, inner: number): number[] {
-  const pts: number[] = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    pts.push(Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a)));
-  }
-  return pts;
-}
 
 const TRUNK: Region = { id: 'trunk', shape: { kind: 'rect', x: 630, y: 630, w: 60, h: 80 } };
 const STAR: Region = { id: 'star', shape: { kind: 'poly', points: starPoints(660, 240, 50, 22) } };
@@ -139,61 +121,21 @@ export const COLORING_PAGES: Record<'christmas' | 'kwanzaa', ColoringPage> = {
   kwanzaa: { pages: KWANZAA_PAGES, crayons: KWANZAA_CRAYONS },
 };
 
-/** Point-in-polygon by ray casting. */
-function inPoly(points: readonly number[], x: number, y: number): boolean {
-  let inside = false;
-  for (let i = 0, j = points.length - 2; i < points.length; j = i, i += 2) {
-    const [xi, yi, xj, yj] = [points[i], points[i + 1], points[j], points[j + 1]];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-export function shapeContains(s: Shape, x: number, y: number): boolean {
-  switch (s.kind) {
-    case 'circle':
-      return (x - s.cx) ** 2 + (y - s.cy) ** 2 <= s.r ** 2;
-    case 'rect':
-      return x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h;
-    case 'poly':
-      return inPoly(s.points, x, y);
-  }
-}
-
-/** A point well inside a shape (where "show me" points, and where tests tap). */
-export function shapeCenter(s: Shape): { x: number; y: number } {
-  switch (s.kind) {
-    case 'circle':
-      return { x: s.cx, y: s.cy };
-    case 'rect':
-      return { x: s.x + s.w / 2, y: s.y + s.h / 2 };
-    case 'poly': {
-      // Bounding-box centre, nudged down for the triangle tiers so it stays inside.
-      const xs = s.points.filter((_, i) => i % 2 === 0);
-      const ys = s.points.filter((_, i) => i % 2 === 1);
-      const x = (Math.min(...xs) + Math.max(...xs)) / 2;
-      const y = Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * 0.62;
-      return { x: Math.round(x), y: Math.round(y) };
-    }
-  }
-}
-
-/** The point inside a part that "show me" points at (and tests tap). */
-export function regionPoint(r: Region): { x: number; y: number } {
-  return r.point ?? shapeCenter(r.shape);
-}
-
 export class ColoringGame extends Activity {
   readonly regions: readonly Region[];
   readonly crayons: readonly Crayon[];
-  readonly fills = new Map<string, Crayon>();
+  readonly page: FillPage<Crayon>;
   brush: Crayon | null = null;
 
   constructor(mode: Mode, page: ColoringPage = COLORING_PAGES.christmas) {
     super(mode);
     this.regions = page.pages[mode];
     this.crayons = page.crayons;
-    for (const r of this.regions) if (r.preset) this.fills.set(r.id, r.preset);
+    this.page = new FillPage(this.regions);
+  }
+
+  get fills(): ReadonlyMap<string, Crayon> {
+    return this.page.fills;
   }
 
   pickColor(c: Crayon): void {
@@ -202,16 +144,12 @@ export class ColoringGame extends Activity {
 
   /** The topmost part to color under a point (pre-colored parts let the tap through). */
   regionAt(x: number, y: number): Region | undefined {
-    for (let i = this.regions.length - 1; i >= 0; i--) {
-      const r = this.regions[i];
-      if (!r.preset && shapeContains(r.shape, x, y)) return r;
-    }
-    return undefined;
+    return this.page.regionAt(x, y);
   }
 
   /** First part still white (what "show me" points at). */
   get nextBlank(): Region | undefined {
-    return this.regions.find((r) => !this.fills.has(r.id));
+    return this.page.nextBlank;
   }
 
   /**
@@ -223,10 +161,8 @@ export class ColoringGame extends Activity {
     const region = this.regionAt(x, y);
     if (!region) return IGNORED;
     if (!this.brush) return this.wrong();
-    const first = !this.fills.has(region.id);
-    this.fills.set(region.id, this.brush);
-    if (!first) return { verdict: 'right', hint: 'none', done: false, roundDone: false };
-    const allDone = !this.done && this.fills.size === this.regions.length;
-    return this.right(true, allDone);
+    const result = this.page.fill(region.id, this.brush);
+    if (result !== 'first') return { verdict: 'right', hint: 'none', done: false, roundDone: false };
+    return this.right(true, !this.done && this.page.complete);
   }
 }
