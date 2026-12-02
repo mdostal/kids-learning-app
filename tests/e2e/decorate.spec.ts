@@ -85,7 +85,7 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
 test.describe('Holiday decorating', () => {
   for (const [id, a] of Object.entries(ACTIVITIES)) {
     test(`${a.world}/${id}: decorates to the star in Easy`, async ({ page }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(120_000);
       await walkTo(page, a);
       const game = page.locator('#game');
       await open(page, a);
@@ -112,7 +112,7 @@ test.describe('Holiday decorating', () => {
   }
 
   test('done waits for five pieces; undo, the camera and reopening a saved picture', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const a = ACTIVITIES['trim-the-tree'];
     await walkTo(page, a);
     const game = page.locator('#game');

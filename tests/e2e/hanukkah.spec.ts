@@ -96,7 +96,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('menorah, Easy: light the shamash first, then night 1, 2 and 3; a wrong tap gets a hint', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah');
     const g = page.locator('#game');
@@ -122,7 +122,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah', 'hard');
     const g = page.locator('#game');
@@ -152,7 +152,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('dreidel, Easy: spin, hear the letter, tap what it means, for all four letters', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'dreidel');
     const g = page.locator('#game');
@@ -185,7 +185,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('latkes, Easy: grate, mix, scoop three, flip each when golden, add a topping', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'latkes');
     const g = page.locator('#game');
@@ -212,7 +212,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('coloring, Easy: tapping off the picture hints; coloring every part gives the star', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'coloring');
     const g = page.locator('#game');

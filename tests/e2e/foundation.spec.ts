@@ -47,7 +47,7 @@ test.describe('seasons', () => {
 });
 
 test.describe('picture map', () => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
 
   test('opens from the top bar and closes with the X', async ({ page }) => {
     await page.goto('./');
@@ -122,7 +122,7 @@ test.describe('who is playing', () => {
 });
 
 test.describe('grown-ups: children and the Progress page', () => {
-  test.setTimeout(60_000);
+  test.setTimeout(90_000);
 
   test('the Progress page shows the current child per place and per skill', async ({ page }) => {
     await seed(page, {

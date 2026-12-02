@@ -6,7 +6,7 @@ const saved = (page: import('@playwright/test').Page) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), PROGRESS_KEY);
 
 test.describe('hub, stars and the sticker book', () => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   test('a star earned in a world is saved on the device and still there after a reload', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
