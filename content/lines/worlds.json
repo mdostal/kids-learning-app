@@ -8,6 +8,10 @@
     "numbers.arrive": { "text": "Welcome to Counting Cove! Crabs, fish and frogs love to be counted. Tap a star to play." },
     "numbers.star": { "text": "You got a star! A new sea sticker for your book!" },
     "numbers.again": { "text": "You played it again! That star is already yours." },
-    "numbers.all": { "text": "You got every star in Counting Cove! Listen to the waves cheer!" }
+    "numbers.all": { "text": "You got every star in Counting Cove! Listen to the waves cheer!" },
+    "calm.arrive": { "text": "Welcome to Cloud Meadow! This is Crayon Hill, a quiet place to color and draw. Tap a star to play." },
+    "calm.star": { "text": "You got a star! A new crayon sticker for your book!" },
+    "calm.again": { "text": "You played it again! That star is already yours." },
+    "calm.all": { "text": "You got every star in Cloud Meadow! The whole hill is full of color!" }
   }
 }

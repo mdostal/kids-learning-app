@@ -325,6 +325,77 @@ export const WORLDS: readonly WorldDef[] = [
     ],
   },
   {
+    // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
+    id: 'calm',
+    sky: Palette.portalLight,
+    ground: Palette.grassLight,
+    hill: Palette.lilac,
+    door: Palette.portal,
+    props: [
+      { art: 'tree', x: 1090, y: 470, scale: 0.8 },
+      { art: 'bush', x: 110, y: 480, scale: 0.8 },
+      { art: 'flower', x: 400, y: 795 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // CA-01.
+        id: 'coloring',
+        kind: 'calm-coloring',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'crayon-box',
+        surprise: [{ art: 'flower', x: 260, y: 480, scale: 0.8 }],
+      },
+      {
+        // CA-02.
+        id: 'free-draw',
+        kind: 'free-draw',
+        x: 520,
+        y: 520,
+        standAt: { x: 470, y: 640 },
+        sticker: 'paintbrush',
+        surprise: [{ art: 'flower', x: 660, y: 470, scale: 0.7 }],
+      },
+      {
+        // CA-03.
+        id: 'mazes',
+        kind: 'calm-maze',
+        x: 760,
+        y: 540,
+        standAt: { x: 690, y: 650 },
+        sticker: 'maze',
+        surprise: [{ art: 'bush', x: 880, y: 470, scale: 0.6 }],
+      },
+      {
+        // CA-04.
+        id: 'dot-to-dot',
+        kind: 'dot-to-dot',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'dot-picture',
+        surprise: [{ art: 'flower', x: 760, y: 800, scale: 0.8 }],
+      },
+      {
+        // CA-09.
+        id: 'memory',
+        kind: 'memory',
+        x: 1000,
+        y: 540,
+        standAt: { x: 940, y: 650 },
+        sticker: 'cards',
+        surprise: [{ art: 'tree', x: 420, y: 470, scale: 0.6 }],
+      },
+    ],
+    arriveLine: 'worlds.calm.arrive',
+    starLine: 'worlds.calm.star',
+    againLine: 'worlds.calm.again',
+    allDoneLine: 'worlds.calm.all',
+  },
+  {
     id: 'christmas',
     sky: Palette.winterSky,
     ground: Palette.snow,
