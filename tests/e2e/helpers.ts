@@ -56,8 +56,9 @@ export async function spoken(page: Page): Promise<string[]> {
 export const SPOTS = {
   hubDoor: { x: 940, y: 480 },
   homeDoor: { x: 140, y: 540 },
-  star1: { x: 480, y: 540 },
-  star2: { x: 760, y: 520 },
+  /** The Letter Garden's find-the-letter flower and missing-letter bubbles: quick activities that earn a star. */
+  star1: { x: 190, y: 690 },
+  star2: { x: 930, y: 700 },
   book: { x: 72, y: 70 },
   bookClose: { x: 1070, y: 130 },
   grownUp: { x: 1010, y: 64 },
@@ -82,4 +83,31 @@ export async function passGate(page: Page): Promise<void> {
   const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(text)!;
   await page.locator('#parent .p-choice', { hasText: new RegExp(`^${Number(a) + Number(b)}$`) }).click();
   await expect(game).toHaveAttribute('data-parent', 'settings');
+}
+
+/** Play an open activity to the end by tapping the right answer the game marks in data-target. */
+export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promise<void> {
+  const game = page.locator('#game');
+  for (let i = 0; i < maxTaps; i++) {
+    if ((await game.getAttribute('data-activity')) !== `${kind}:play`) break;
+    const target = await game.getAttribute('data-target');
+    if (target) {
+      const [x, y] = target.split(',').map(Number);
+      await tapDesign(page, x, y);
+    }
+    await page.waitForTimeout(450);
+  }
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+}
+
+/** Open an activity spot in a world and wait for it to start. */
+export async function openActivity(page: Page, spot: { x: number; y: number }, kind: string): Promise<void> {
+  await tapSpot(page, spot);
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 10_000 });
+}
+
+/** Earn a Letter Garden star by playing a quick activity (star1: find the letter, star2: missing letter). */
+export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPOTS.star2): Promise<void> {
+  await openActivity(page, spot, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
+  await playToEnd(page, spot === SPOTS.star1 ? 'find-letter' : 'missing-letter');
 }

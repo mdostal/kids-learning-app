@@ -11,8 +11,8 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activit
  * A world behind a door, with its activity spots. Finishing a spot gives a star
  * (saved on the device), its sticker, and a surprise that stays in the world.
  * A spot with an activity kind opens the activity panel (ActivityScene) over
- * the world; finishing it reports back here. Spots without one (the stub
- * world) are placeholders: tapping the star finishes it.
+ * the world; finishing it reports back here. A spot without one is a
+ * placeholder: tapping the star finishes it.
  */
 export class WorldScene extends WalkScene {
   private world: WorldDef = WORLDS[0];

@@ -1,12 +1,12 @@
 import { test } from '@playwright/test';
 import { rename, rm } from 'node:fs/promises';
-import { expectScene, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
+import { earnStar, expectScene, passGate, SPOTS, tapDesign, tapSpot } from '../e2e/helpers';
 
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
 
 test('capture the default look: hub, guide, world stars, sticker book, grown-ups area, at 1180x820', async ({ browser }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   const context = await browser.newContext({ viewport: SIZE, hasTouch: true, recordVideo: { dir: `${OUT}/tmp`, size: SIZE } });
   // Headless Chromium has no voices; a stand-in "speaks" each line for 1.6 s so the talking guide shows up.
   await context.addInitScript(() => {
@@ -35,15 +35,15 @@ test('capture the default look: hub, guide, world stars, sticker book, grown-ups
   await tapDesign(page, 1116, 64); // mute off
 
   await tapSpot(page, SPOTS.hubDoor);
-  await expectScene(page, 'world:stub');
+  await expectScene(page, 'world:letters');
   await page.waitForTimeout(1800);
   await page.screenshot({ path: `${OUT}/04-world.png` });
 
-  await tapSpot(page, SPOTS.star1); // Nubbin walks over: star, sticker, surprise flowers, a dance
+  await earnStar(page, SPOTS.star1); // find the letter, then: star, sticker, surprise flowers, a dance
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}/05-world-star-earned.png` });
   await page.waitForTimeout(1500);
-  await tapSpot(page, SPOTS.star2);
+  await earnStar(page, SPOTS.star2);
   await page.waitForTimeout(3000);
 
   await tapSpot(page, SPOTS.book);

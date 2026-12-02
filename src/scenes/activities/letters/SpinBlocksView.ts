@@ -78,6 +78,7 @@ export class SpinBlocksView implements ActivityView {
     const word = r.word.word;
     markState('word', word);
     markState('check', 'none');
+    markState('ring', r.blocks[0]?.ring.length ?? 0);
 
     const pic = addPicture(this.s, r.word.picture, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height);
     const picZone = tapZone(this.s, PICTURE.x, PICTURE.y, PICTURE_BOX.width, PICTURE_BOX.height, () => {
@@ -246,5 +247,6 @@ export class SpinBlocksView implements ActivityView {
     const at = blockAt(i, r.blocks.length);
     this.s.setTarget(at.x, at.y + (back ? -30 : 30));
     markState('block', i);
+    markState('steps', back ? n - forward : forward);
   }
 }
