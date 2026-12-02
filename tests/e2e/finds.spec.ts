@@ -4,7 +4,7 @@ import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot } from './helpers';
 
 /*
  * The holiday finds (story K1): each world's second zone and its two
@@ -152,5 +152,56 @@ test.describe('Holiday finds', () => {
     const heard = await spoken(page);
     expect(heard).toContain(said('christmas.wreath-walk.ask.pairs'));
     expect(heard).toContain(said('numbers.10'));
+  });
+});
+
+/** The sticker book's page tabs (src/scenes/StickerBookScene.ts: page left 90, top 110). */
+const BOOK_TAB = { stickers: { x: 160, y: 170 }, finds: { x: 290, y: 170 } } as const;
+const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { finds?: string[] }).finds ?? []);
+
+test.describe('My finds shelf', () => {
+  test('a coin picked up in the gelt hunt goes on the shelf, stays after a reload, and a dreidel never does', async ({ page }) => {
+    await enterZone(page, 'hanukkah');
+    const game = page.locator('#game');
+    await open(page, FIRST, 'gelt-hunt');
+    // The dreidel is not gelt: tapping it adds nothing.
+    const today = new CollectGame('easy', geltHunt(0), dailyRng('hanukkah/gelt-hunt'));
+    const dreidel = today.finds.find((f) => f.kind === 'dreidel')!;
+    await tapDesign(page, dreidel.at.x, dreidel.at.y);
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    // One coin, then stop before the star.
+    const [x, y] = (await game.getAttribute('data-target'))!.split(',').map(Number);
+    await tapDesign(page, x, y);
+    await expect.poll(() => savedFinds(page), { timeout: 10_000 }).toEqual(['gelt']);
+    await page.waitForTimeout(600);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+
+    await page.reload();
+    await expectScene(page, 'hub');
+    await tapSpot(page, SPOTS.book);
+    await expect(game).toHaveAttribute('data-book', 'open');
+    await expect(game).toHaveAttribute('data-book-page', 'stickers');
+    await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
+    await expect(game).toHaveAttribute('data-book-page', 'finds');
+    await expect(game).toHaveAttribute('data-finds', '1');
+    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('guide.finds.open'));
+    await tapDesign(page, BOOK_TAB.stickers.x, BOOK_TAB.stickers.y);
+    await expect(game).toHaveAttribute('data-book-page', 'stickers');
+    await tapSpot(page, SPOTS.bookClose);
+    await expect(game).toHaveAttribute('data-book', 'closed');
+    expect(await savedFinds(page)).toEqual(['gelt']);
+  });
+
+  test('a fresh shelf is empty and says so', async ({ page }) => {
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    const game = page.locator('#game');
+    await tapSpot(page, SPOTS.book);
+    await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
+    await expect(game).toHaveAttribute('data-book-page', 'finds');
+    await expect(game).toHaveAttribute('data-finds', '0');
+    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('guide.finds.empty'));
   });
 });

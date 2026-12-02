@@ -32,3 +32,32 @@ export const FIND_IDS: readonly string[] = SHELF.flatMap((r) => r.items);
 export function isFindId(id: string): boolean {
   return FIND_IDS.includes(id);
 }
+
+/** The produce pictures' shelf items, in the order of their pictures (FindsViews PRODUCE_TEX). */
+const PRODUCE_SHELF: Record<string, readonly string[]> = { fruit: ['apple', 'banana'], vegetable: ['carrot', 'greens'], grain: ['wheat'] };
+
+/**
+ * Which shelf item a find collected into a basket is, by activity, its kind and
+ * which of its pictures it shows; null when it has none (a dreidel among the
+ * gelt, fruit among the corn).
+ */
+export function shelfItem(activity: string, kind: string, look = 0): string | null {
+  switch (activity) {
+    case 'ornament-hunt':
+      return `ornament-${kind}`;
+    case 'wreath-walk':
+      return kind;
+    case 'gelt-hunt':
+      return kind === 'gelt' ? 'gelt' : null;
+    case 'dreidel-letters':
+      return `letter-${kind}`;
+    case 'harvest-walk': {
+      const row = PRODUCE_SHELF[kind];
+      return row ? row[look % row.length] : null;
+    }
+    case 'corn-for-each':
+      return kind === 'corn' ? 'corn' : null;
+    default:
+      return null;
+  }
+}

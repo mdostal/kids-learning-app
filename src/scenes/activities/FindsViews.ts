@@ -24,6 +24,7 @@ import { Tex } from '../textures';
 import type { ActivityScene } from './ActivityScene';
 import { CollectView, fit, type Rect } from './CollectView';
 import { COLOR, drawOrnament } from './shapes';
+import { shelfItem } from '../../core/finds';
 
 /*
  * The six holiday finds (plan 5.4, CO-01 to CO-06): each is the walk-and-collect
@@ -86,7 +87,7 @@ export function ornamentHuntView(s: ActivityScene): CollectView<XmasColor> {
     hint: (_f, want) => COLOR_HINT[want ?? 'red'],
     count: ORNAMENT_LEVELS[level].spare > 0,
     done: line('christmas.ornament-hunt.done'),
-    shelf: (f) => `ornament-${f.kind}`,
+    shelf: (f) => shelfItem('ornament-hunt', f.kind, f.look),
   });
 }
 
@@ -120,7 +121,7 @@ export function wreathWalkView(s: ActivityScene): CollectView<WreathPart> {
     perRow: 5,
     count: true,
     done: line('christmas.wreath-walk.done'),
-    shelf: (f) => f.kind,
+    shelf: (f) => shelfItem('wreath-walk', f.kind, f.look),
   });
 }
 
@@ -140,7 +141,7 @@ export function geltHuntView(s: ActivityScene): CollectView<GeltFind> {
     hint: () => line('hanukkah.gelt-hunt.hint'),
     count: true,
     done: line('hanukkah.gelt-hunt.done'),
-    shelf: (f) => (f.kind === 'gelt' ? 'gelt' : null),
+    shelf: (f) => shelfItem('gelt-hunt', f.kind, f.look),
   });
 }
 
@@ -194,14 +195,12 @@ export function dreidelLettersView(s: ActivityScene): CollectView<DreidelLetter>
     hint: (_f, want) => LETTER_HINT[want ?? 'nun'],
     afterRight: (f) => (l.means ? [LETTER_NAME[f.kind], LETTER_MEANS[f.kind]] : [LETTER_NAME[f.kind]]),
     done: line('hanukkah.dreidel-letters.done'),
-    shelf: (f) => `letter-${f.kind}`,
+    shelf: (f) => shelfItem('dreidel-letters', f.kind, f.look),
   });
 }
 
 // CO-05 Harvest walk.
 const PRODUCE_TEX: Record<Produce, readonly TexKey[]> = { fruit: [Tex.Apple, Tex.Banana], vegetable: [Tex.Carrot, Tex.Greens], grain: [Tex.Wheat] };
-/** The shelf item for each produce picture (same order as PRODUCE_TEX). */
-const PRODUCE_SHELF: Record<Produce, readonly string[]> = { fruit: ['apple', 'banana'], vegetable: ['carrot', 'greens'], grain: ['wheat'] };
 const PRODUCE_IS: Record<Produce, string> = {
   fruit: line('kwanzaa.harvest-walk.is.fruit'),
   vegetable: line('kwanzaa.harvest-walk.is.vegetable'),
@@ -226,7 +225,7 @@ export function harvestWalkView(s: ActivityScene): CollectView<Produce> {
     ask: () => [line('kwanzaa.harvest-walk.ask.fruit')],
     hint: (f, want) => (want ? line('kwanzaa.harvest-walk.again') : PRODUCE_IS[f.kind]),
     done: line('kwanzaa.harvest-walk.done'),
-    shelf: (f) => PRODUCE_SHELF[f.kind][f.look % PRODUCE_SHELF[f.kind].length],
+    shelf: (f) => shelfItem('harvest-walk', f.kind, f.look),
   });
 }
 
@@ -278,7 +277,7 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
     hint: () => line('kwanzaa.corn-for-each.again'),
     count: true,
     done: line('kwanzaa.corn-for-each.done'),
-    shelf: (f) => (f.kind === 'corn' ? 'corn' : null),
+    shelf: (f) => shelfItem('corn-for-each', f.kind, f.look),
     ready: (view) => {
       if (!setup.hide) return;
       // L3: a cloth covers the children after a look; tapping the picture peeks.

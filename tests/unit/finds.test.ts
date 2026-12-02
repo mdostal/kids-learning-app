@@ -18,6 +18,8 @@ import {
   WREATH_LEVELS,
   wreathWalk,
 } from '../../src/core/activities/finds/holiday';
+import { FIND_IDS, SHELF, shelfItem } from '../../src/core/finds';
+import { WORLDS } from '../../src/core/worlds';
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 const spotsOf = (g: CollectGame<string>) => g.finds.map((f) => `${f.at.x},${f.at.y}`).join(' ');
@@ -249,5 +251,45 @@ describe('holiday finds: levels', () => {
     expect(c.hide).toBe(true);
     expect(c.bins[0].need).toBe(c.children);
     expect(c.finds.filter((f) => f.kind === 'corn').length).toBeGreaterThan(c.children);
+  });
+});
+
+describe('the "My finds" shelf', () => {
+  const games: [string, number, (level: number, seed: number) => CollectSetup<string>][] = [
+    ['ornament-hunt', ORNAMENT_LEVELS.length, (l, s) => ornamentHunt(l, seededRng(s))],
+    ['wreath-walk', WREATH_LEVELS.length, (l) => wreathWalk(l)],
+    ['gelt-hunt', GELT_LEVELS.length, (l) => geltHunt(l)],
+    ['dreidel-letters', LETTER_LEVELS.length, (l, s) => dreidelLetters(l, seededRng(s))],
+    ['harvest-walk', HARVEST_WALK_LEVELS.length, (l) => harvestWalk(l)],
+    ['corn-for-each', CORN_LEVELS.length, (l, s) => cornForEach(l, seededRng(s))],
+  ];
+
+  it('has one shelf per holiday world, and each item once', () => {
+    for (const row of SHELF) expect(WORLDS.map((w) => w.id)).toContain(row.worldId);
+    expect(new Set(FIND_IDS).size).toBe(FIND_IDS.length);
+  });
+
+  it('everything a hunt puts in a basket has a place on the shelf, and every place can be filled', () => {
+    const reached = new Set<string>();
+    for (const [activity, levels, make] of games)
+      for (let l = 0; l < levels; l++)
+        for (let seed = 1; seed <= 20; seed++) {
+          const setup = make(l, seed);
+          const wanted = new Set(setup.bins.map((b) => b.kind));
+          for (const f of setup.finds) {
+            if (!wanted.has(f.kind)) continue;
+            const id = shelfItem(activity, f.kind, f.look ?? 0);
+            if (id === null) continue;
+            expect(FIND_IDS, `${activity} ${f.kind}`).toContain(id);
+            reached.add(id);
+          }
+        }
+    expect([...reached].sort()).toEqual([...FIND_IDS].sort());
+  });
+
+  it('a dreidel is not gelt, and fruit is not corn', () => {
+    expect(shelfItem('gelt-hunt', 'dreidel')).toBeNull();
+    expect(shelfItem('corn-for-each', 'fruit')).toBeNull();
+    expect(shelfItem('harvest-walk', 'fruit', 1)).toBe('banana');
   });
 });
