@@ -24,7 +24,11 @@ const FAMILY = {
   ],
 };
 
-async function open(browser: Browser, date: string, data?: unknown): Promise<Page> {
+/**
+ * Open the game in a fresh context. `date` fixes the device date (for the season); leave it out when the
+ * capture needs tweens, because Phaser times its tweens with Date.now, which a fixed clock stops.
+ */
+async function open(browser: Browser, date: string | null, data?: unknown): Promise<Page> {
   const context = await browser.newContext({ viewport: SIZE, hasTouch: true });
   await context.addInitScript(() => {
     Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} }, configurable: true });
@@ -35,7 +39,7 @@ async function open(browser: Browser, date: string, data?: unknown): Promise<Pag
     }, JSON.stringify(data));
   }
   const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(date));
+  if (date) await page.clock.setFixedTime(new Date(date));
   await page.goto('./');
   return page;
 }
@@ -58,7 +62,7 @@ test('capture K4: two-lane hub, map, badge picker, children and the Progress pag
   await page.context().close();
 
   // Three children: the picker at launch, then the map with Ada's stars.
-  page = await open(browser, '2026-12-10T10:00:00', FAMILY);
+  page = await open(browser, null, FAMILY);
   await page.locator('#game[data-who="1"]').waitFor({ timeout: 10_000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/k4-03-who-is-playing.png` });
