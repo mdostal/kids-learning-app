@@ -49,7 +49,7 @@ export class SpinBlocksView implements ActivityView {
     private readonly s: ActivityScene,
     private readonly holiday = false,
   ) {
-    this.game = holiday ? new HolidayWords(s.mode, s.rng) : new SpinBlocks(s.mode, s.rng);
+    this.game = holiday ? new HolidayWords(s.mode, s.rng, s.level + 1) : new SpinBlocks(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     this.showRound();
   }

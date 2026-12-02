@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board } from '../../../core/activities/maker/board';
-import { levelFor, snowLevel, SNOW_PIECES, stageArea } from '../../../core/activities/maker/levels';
-import { BALL_SIZES, SnowStack, SNOW_LEVELS, type Ball } from '../../../core/activities/maker/steps';
+import { snowLevel, SNOW_PIECES, stageArea } from '../../../core/activities/maker/levels';
+import { BALL_SIZES, SnowStack, type Ball } from '../../../core/activities/maker/steps';
 import { shuffle } from '../../../core/activities/rules';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
@@ -38,7 +38,7 @@ export class SnowFriendView implements ActivityView {
   private slots: Ball[] = [];
 
   constructor(private readonly s: ActivityScene) {
-    this.stack = new SnowStack(s.mode, snowLevel(levelFor(s.mode, SNOW_LEVELS.length)), s.rng);
+    this.stack = new SnowStack(s.mode, snowLevel(s.level), s.rng);
     this.yard = s.add.graphics().setDepth(0);
     drawSnowYard(this.yard);
     this.balls = s.add.graphics().setDepth(3);

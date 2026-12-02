@@ -1,6 +1,6 @@
 import { line } from '../../../content';
 import { Board, type Goal } from '../../../core/activities/maker/board';
-import { levelFor, treeArea, treeTray, TREE_LEVELS } from '../../../core/activities/maker/levels';
+import { treeArea, treeTray, TREE_LEVELS } from '../../../core/activities/maker/levels';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { DecorateEngine } from './DecorateEngine';
 import { drawTreeStage } from './stages';
@@ -32,7 +32,7 @@ export class TrimTreeView implements ActivityView {
 
   constructor(s: ActivityScene) {
     drawTreeStage(s.add.graphics().setDepth(0));
-    const goals: readonly Goal[] = TREE_LEVELS[levelFor(s.mode, TREE_LEVELS.length)];
+    const goals: readonly Goal[] = TREE_LEVELS[s.level];
     const tray = treeTray((c) => s.svc.progress.hasFind(`ornament-${c}`));
     this.found = tray.some((t) => t.collected);
     this.engine = new DecorateEngine(s, {

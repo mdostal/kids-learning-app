@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board } from '../../../core/activities/maker/board';
-import { cardGoal, houseArea, houseCard, HOUSE_LEVELS, levelFor, SWEETS, type Sweet } from '../../../core/activities/maker/levels';
+import { cardGoal, houseArea, houseCard, HOUSE_LEVELS, SWEETS, type Sweet } from '../../../core/activities/maker/levels';
 import { ShapeBuild, type HouseShape } from '../../../core/activities/maker/steps';
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
@@ -47,7 +47,7 @@ export class GingerbreadView implements ActivityView {
   private engine: DecorateEngine | null = null;
 
   constructor(private readonly s: ActivityScene) {
-    const level = HOUSE_LEVELS[levelFor(s.mode, HOUSE_LEVELS.length)];
+    const level = HOUSE_LEVELS[s.level];
     this.stage = s.add.graphics().setDepth(0);
     this.card = houseCard(level, s.rng);
     this.build = level.build ? new ShapeBuild(s.mode, s.rng) : null;

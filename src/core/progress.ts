@@ -95,7 +95,7 @@ const KEY_RE = /^[a-z0-9-]+\/[a-z0-9-]+$/;
 const ID_RE = /^c[1-9]$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Letters (any language), spaces, hyphens and apostrophes. */
-const NAME_RE = /^[\p{L}][\p{L} '\-]*$/u;
+const NAME_RE = /^[\p{L}][\p{L} '-]*$/u;
 
 /** A name as a grown-up typed it, tidied; undefined when empty or not a name. */
 export function cleanName(raw: unknown): string | undefined {

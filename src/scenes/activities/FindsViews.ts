@@ -2,17 +2,13 @@ import { line } from '../../content';
 import type { XmasColor } from '../../core/activities/rules';
 import { shuffle } from '../../core/activities/rules';
 import {
-  CORN_LEVELS,
   cornForEach,
   dreidelLetters,
-  GELT_LEVELS,
   geltHunt,
-  HARVEST_WALK_LEVELS,
   harvestWalk,
   LETTER_LEVELS,
   ORNAMENT_LEVELS,
   ornamentHunt,
-  startLevel,
   WREATH_LEVELS,
   wreathWalk,
   type DreidelLetter,
@@ -69,7 +65,7 @@ const COLOR_HINT: Record<XmasColor, string> = {
 };
 
 export function ornamentHuntView(s: ActivityScene): CollectView<XmasColor> {
-  const level = startLevel(s.mode, ORNAMENT_LEVELS.length);
+  const level = s.level;
   const setup = ornamentHunt(level, s.rng);
   return new CollectView(s, {
     setup,
@@ -102,7 +98,7 @@ function countLine(n: number): string {
 // CO-02 Wreath walk.
 type WreathPart = 'pinecone' | 'holly';
 export function wreathWalkView(s: ActivityScene): CollectView<WreathPart> {
-  const level = startLevel(s.mode, WREATH_LEVELS.length);
+  const level = s.level;
   const setup = wreathWalk(level);
   const pairs = WREATH_LEVELS[level].pairs;
   const part = (kind: WreathPart, size: number) => fit(s.add.image(0, 0, kind === 'pinecone' ? Tex.Pinecone : Tex.Holly), size);
@@ -128,7 +124,7 @@ export function wreathWalkView(s: ActivityScene): CollectView<WreathPart> {
 // CO-03 Gelt hunt.
 type GeltFind = 'gelt' | 'dreidel';
 export function geltHuntView(s: ActivityScene): CollectView<GeltFind> {
-  const level = startLevel(s.mode, GELT_LEVELS.length);
+  const level = s.level;
   return new CollectView(s, {
     setup: geltHunt(level),
     ground: Palette.lilac,
@@ -167,7 +163,7 @@ const LETTER_MEANS: Record<DreidelLetter, string> = {
 };
 
 export function dreidelLettersView(s: ActivityScene): CollectView<DreidelLetter> {
-  const level = startLevel(s.mode, LETTER_LEVELS.length);
+  const level = s.level;
   const l = LETTER_LEVELS[level];
   const setup = dreidelLetters(level, s.rng);
   const slot = (r: Rect): FieldPoint => ({ x: r.x + r.w - 70, y: r.y + r.h / 2 });
@@ -208,7 +204,7 @@ const PRODUCE_IS: Record<Produce, string> = {
 };
 
 export function harvestWalkView(s: ActivityScene): CollectView<Produce> {
-  const level = startLevel(s.mode, HARVEST_WALK_LEVELS.length);
+  const level = s.level;
   const setup = harvestWalk(level);
   const produce = (kind: Produce, look: number, size: number) => fit(s.add.image(0, 0, PRODUCE_TEX[kind][look % PRODUCE_TEX[kind].length]), size);
   return new CollectView(s, {
@@ -237,7 +233,7 @@ const PARENTS = [Tex.ParentA, Tex.ParentB] as const;
 const LOOK_MS = 3500;
 
 export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
-  const level = startLevel(s.mode, CORN_LEVELS.length);
+  const level = s.level;
   const setup = cornForEach(level, s.rng);
   const order = shuffle(s.rng, CHILDREN);
   const kids = Array.from({ length: setup.children }, (_, i) => order[i % order.length]);

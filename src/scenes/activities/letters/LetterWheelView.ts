@@ -24,7 +24,7 @@ export class LetterWheelView implements ActivityView {
   private readonly bubbles = new Map<string, Phaser.GameObjects.Graphics>();
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new LetterWheel(s.mode, s.rng);
+    this.game = new LetterWheel(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     const wheel = s.add.graphics();
     wheel.fillStyle(Palette.grassLight, 1).fillCircle(WHEEL.x, WHEEL.y, 285);
