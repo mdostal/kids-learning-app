@@ -27,6 +27,7 @@ const GLYPHS = print.glyphs as unknown as Record<string, GlyphData>;
 
 export const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 export const LOWER = 'abcdefghijklmnopqrstuvwxyz'.split('');
+export const DIGITS = '0123456789'.split('');
 
 export function hasGlyph(ch: string): boolean {
   return ch in GLYPHS;
