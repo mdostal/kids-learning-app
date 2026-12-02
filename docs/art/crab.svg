@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="140" viewBox="0 0 160 140">
+  <!-- Counting Cove: a little round crab, front view, claws up. Counted in count-and-tap; also its sticker. -->
+  <path d="M40 100 L14 118 M44 108 L24 132 M120 100 L146 118 M116 108 L136 132" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <path d="M40 100 L14 118 M44 108 L24 132 M120 100 L146 118 M116 108 L136 132" fill="none" stroke="#e85d5d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M44 74 L26 46 M116 74 L134 46" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M10 40 Q8 14 30 14 Q44 16 40 30 L28 32 Q36 40 26 50 Q12 52 10 40 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M150 40 Q152 14 130 14 Q116 16 120 30 L132 32 Q124 40 134 50 Q148 52 150 40 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="80" cy="92" rx="52" ry="36" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M64 60 L60 40 M96 60 L100 40" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="60" cy="36" r="12" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="100" cy="36" r="12" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="61" cy="38" r="5" fill="#2b3a55"/>
+  <circle cx="99" cy="38" r="5" fill="#2b3a55"/>
+  <path d="M64 98 Q80 112 96 98" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="50" cy="94" r="7" fill="#ff9fb0"/>
+  <circle cx="110" cy="94" r="7" fill="#ff9fb0"/>
+</svg>

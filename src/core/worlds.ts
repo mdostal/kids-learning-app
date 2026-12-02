@@ -13,7 +13,7 @@ export const SceneKey = {
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -225,6 +225,104 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'worlds.letters.star',
     againLine: 'worlds.letters.again',
     allDoneLine: 'worlds.letters.all',
+  },
+  {
+    // Counting Cove (numbers, PANT-1549): a sandy beach by the sea, crabs in the tide pools, frogs and birds by the dock.
+    id: 'numbers',
+    sky: Palette.sky,
+    ground: Palette.potato,
+    hill: Palette.blue,
+    door: Palette.blue,
+    props: [
+      { art: 'rock-pool', x: 1040, y: 480, scale: 0.8 },
+      { art: 'shell', x: 120, y: 790 },
+      { art: 'shell', x: 480, y: 795, scale: 0.8 },
+      { art: 'shell', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // MA-01.
+        id: 'count-tap',
+        kind: 'count-tap',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'crab',
+        surprise: [{ art: 'shell', x: 260, y: 480, scale: 0.9 }],
+      },
+      {
+        // MA-02.
+        id: 'match-amount',
+        kind: 'match-amount',
+        x: 560,
+        y: 520,
+        standAt: { x: 500, y: 640 },
+        sticker: 'bucket',
+        surprise: [{ art: 'shell', x: 700, y: 470, scale: 0.8 }],
+      },
+      {
+        // MA-04.
+        id: 'ten-frame',
+        kind: 'ten-frame',
+        x: 800,
+        y: 540,
+        standAt: { x: 720, y: 650 },
+        sticker: 'ten-boat',
+        surprise: [{ art: 'rock-pool', x: 160, y: 470, scale: 0.6 }],
+      },
+      {
+        // MA-10.
+        id: 'more-or-less',
+        kind: 'more-or-less',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'fish-net',
+        surprise: [{ art: 'shell', x: 900, y: 475, scale: 0.7 }],
+      },
+    ],
+    arriveLine: 'worlds.numbers.arrive',
+    starLine: 'worlds.numbers.star',
+    againLine: 'worlds.numbers.again',
+    allDoneLine: 'worlds.numbers.all',
+    zones: [
+      {
+        // Hop Dock. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'hop-dock',
+        sky: Palette.sky,
+        ground: Palette.potato,
+        hill: Palette.blue,
+        props: [
+          { art: 'dock', x: 600, y: 480 },
+          { art: 'rock-pool', x: 1060, y: 480, scale: 0.6 },
+          { art: 'shell', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // MA-05.
+            id: 'hop-in',
+            kind: 'hop-in',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'frog-log',
+            surprise: [{ art: 'shell', x: 260, y: 470, scale: 0.7 }],
+          },
+          {
+            // MA-06.
+            id: 'fly-away',
+            kind: 'fly-away',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'bird',
+            surprise: [{ art: 'shell', x: 860, y: 470, scale: 0.7 }],
+          },
+        ],
+        arriveLine: 'cove.zone.hop-dock',
+      },
+    ],
   },
   {
     id: 'christmas',

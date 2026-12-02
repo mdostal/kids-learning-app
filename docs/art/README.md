@@ -172,3 +172,13 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `badge-fox.svg`, `badge-owl.svg`, `badge-bear.svg`, `badge-bunny.svg`, `badge-hedgehog.svg`, `badge-turtle.svg`, `badge-cat.svg`, `badge-duck.svg` | Child badges (120 x 120): the badge picker, the grown-ups' child list and the Progress page. |
 | `door-closed.svg` | A Learning Lane door that is not open yet: a shut plank door in a wooden arch with a little sprout sign ("coming soon", no words). Drawn smaller than an open door. |
 | `map.svg` | The map button (top bar, 96 x 88): a folded map with a dotted path and a red spot. |
+| `crab.svg` | Counting Cove: a little round coral crab, claws up (160 x 140). Counted in count and tap; also its sticker. |
+| `shell.svg` | Counting Cove: a cream scallop shell with pink ridges (96 x 88). Shells in the match-the-amount buckets. |
+| `bucket.svg` | Counting Cove: a blue sand bucket with a handle (200 x 200). The match-the-amount buckets; also its sticker. |
+| `passenger.svg` | Counting Cove: a round little grey sea pup (100 x 100), one passenger in a ten-frame boat seat. |
+| `ten-boat.svg` | Sticker (ten-frame boats): a sailboat with two rows of five round seats. |
+| `bird.svg` | Counting Cove: a round little blue bird perched, facing left (120 x 120). Birds on the wire in fly away; also its sticker. |
+| `fish-net.svg` | Sticker (more or less): a round fishing net on a pole with two little fish. |
+| `frog-log.svg` | Sticker (hop in): two little frogs on a floating log. |
+| `rock-pool.svg` | Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish (220 x 120). |
+| `dock.svg` | Counting Cove scenery (Hop Dock): a wooden dock on posts at the water's edge, with a coiled rope (320 x 140). |

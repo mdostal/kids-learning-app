@@ -130,6 +130,18 @@ import letterWheel from '../../docs/art/letter-wheel.svg?url';
 import bubbleLetter from '../../docs/art/bubble-letter.svg?url';
 import holidayBlock from '../../docs/art/holiday-block.svg?url';
 
+// Counting Cove (story K5).
+import crab from '../../docs/art/crab.svg?url';
+import shell from '../../docs/art/shell.svg?url';
+import bucket from '../../docs/art/bucket.svg?url';
+import passenger from '../../docs/art/passenger.svg?url';
+import tenBoat from '../../docs/art/ten-boat.svg?url';
+import bird from '../../docs/art/bird.svg?url';
+import fishNet from '../../docs/art/fish-net.svg?url';
+import frogLog from '../../docs/art/frog-log.svg?url';
+import rockPool from '../../docs/art/rock-pool.svg?url';
+import dock from '../../docs/art/dock.svg?url';
+
 // Children and the two-screen hub (story K4).
 import badgeFox from '../../docs/art/badge-fox.svg?url';
 import badgeOwl from '../../docs/art/badge-owl.svg?url';
@@ -281,6 +293,16 @@ export const Tex = {
   BadgeDuck: 'badge-duck',
   DoorClosed: 'door-closed',
   Map: 'map',
+  Crab: 'crab',
+  Shell: 'shell',
+  Bucket: 'bucket',
+  Passenger: 'passenger',
+  TenBoat: 'ten-boat',
+  Bird: 'bird',
+  FishNet: 'fish-net',
+  FrogLog: 'frog-log',
+  RockPool: 'rock-pool',
+  Dock: 'dock',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -420,6 +442,16 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.BadgeDuck]: { url: badgeDuck, width: 120, height: 120 },
   [Tex.DoorClosed]: { url: doorClosed, width: 160, height: 220 },
   [Tex.Map]: { url: mapButton, width: 96, height: 88 },
+  [Tex.Crab]: { url: crab, width: 160, height: 140 },
+  [Tex.Shell]: { url: shell, width: 96, height: 88 },
+  [Tex.Bucket]: { url: bucket, width: 200, height: 200 },
+  [Tex.Passenger]: { url: passenger, width: 100, height: 100 },
+  [Tex.TenBoat]: { url: tenBoat, width: 160, height: 160 },
+  [Tex.Bird]: { url: bird, width: 120, height: 120 },
+  [Tex.FishNet]: { url: fishNet, width: 160, height: 160 },
+  [Tex.FrogLog]: { url: frogLog, width: 160, height: 160 },
+  [Tex.RockPool]: { url: rockPool, width: 220, height: 120 },
+  [Tex.Dock]: { url: dock, width: 320, height: 140 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
