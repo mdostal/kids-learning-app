@@ -1290,7 +1290,7 @@ The holiday stories come first so they can ship by **12/10**. They only need the
 | K18 | Music Pond and breathing | CA-05 to CA-08 | 4 | K4 | 4 |
 | K9 | Writing words: words, my name, sentences, cards, spelling bee | SP-14, SP-18, WR-18 to WR-20 | 5 | K7, K8, K11 | 5 |
 
-Total: 6+6+6+6+6+7+7+5+6+5+5+7+7+7+5+4+5 = **100**.
+Total: K1 to K3 18, K5 to K9 28, K10 to K13 26, K14 to K18 28 = **100**.
 
 ```mermaid title="Story dependencies"
 flowchart LR
@@ -1312,7 +1312,7 @@ flowchart LR
 Notes:
 
 - **K3 before K4.** The Letter Garden opens in the old stub door with 6 spots in one zone, so it needs neither zones nor profiles. K10 adds its other zones once K4 lands.
-- **K4 owns** the decisions in sections 2 and 3: zones (the zone code itself comes with K1), the two-screen hub, progress v2 with v1 migration, skill records, adaptive levels and the Progress page. It records them in `docs/decisions.md`.
+- **Zones are built in K1** (holiday worlds get their second zone). **K4 owns** the rest of sections 2 and 3: the two-screen hub, progress v2 with v1 migration, skill records, adaptive levels and the Progress page. It records them in `docs/decisions.md`.
 - **Engines arrive with their first user:** choice and spin blocks in K3, walk in K1, decorate in K2, hop counting in K5, trace in K6, paint in K17 (it merges the existing coloring), tune in K18.
 - **Folded tickets:** PANT-1548 is K3, PANT-1549 is K5 and PANT-1550 is K17. Shape sorting moves from PANT-1550 to MA-14 in K13.
 - **Out of scope:** tablet builds (PANT-1551) and the Vercel deploy (PANT-1644) are separate tickets.
