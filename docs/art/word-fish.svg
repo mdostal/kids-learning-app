@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "fish": a round orange fish with a yellow fin and tail, swimming left. -->
+  <path d="M116 80 L150 46 Q156 80 150 114 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M56 46 Q76 18 100 46 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="70" cy="80" rx="56" ry="40" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M60 58 Q68 80 60 102" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 112 Q86 124 98 108 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="40" cy="70" r="11" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="38" cy="70" r="5" fill="#2b3a55"/>
+  <path d="M22 88 Q28 94 36 90" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+</svg>

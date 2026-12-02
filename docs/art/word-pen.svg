@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "pen": a blue pen with a dark cap and clip, lying on a slant. -->
+  <g transform="rotate(-40 80 80)">
+    <path d="M32 67 L8 80 L32 93 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M15 76 L6 80 L15 84 Z" fill="#2b3a55" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="28" y="66" width="18" height="28" rx="5" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+    <rect x="44" y="66" width="76" height="28" rx="6" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+    <rect x="112" y="63" width="42" height="34" rx="10" fill="#2f3f7a" stroke="#2b3a55" stroke-width="5"/>
+    <rect x="116" y="55" width="34" height="9" rx="4" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+    <circle cx="56" cy="74" r="3" fill="#ffffff"/>
+  </g>
+</svg>

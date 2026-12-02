@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "bag": an orange tote bag with a yellow handle and a heart on the front. -->
+  <path d="M48 66 Q48 14 80 14 Q112 14 112 66" fill="none" stroke="#2b3a55" stroke-width="16" stroke-linecap="round"/>
+  <path d="M48 66 Q48 14 80 14 Q112 14 112 66" fill="none" stroke="#ffd34d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M24 60 H136 L146 138 Q148 150 134 150 H26 Q12 150 14 138 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M80 128 Q58 112 60 98 Q64 88 80 96 Q96 88 100 98 Q102 112 80 128 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="36" cy="76" r="5" fill="#ffffff"/>
+</svg>

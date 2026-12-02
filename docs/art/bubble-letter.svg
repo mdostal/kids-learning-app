@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a light blue soap bubble with a lowercase b drawn inside. -->
+  <circle cx="64" cy="64" r="54" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M30 88 Q24 64 34 46" fill="none" stroke="#9fdaff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M51 34 V92" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="64" cy="79" r="13" fill="none" stroke="#2b3a55" stroke-width="7"/>
+  <circle cx="40" cy="38" r="6" fill="#ffffff"/>
+</svg>

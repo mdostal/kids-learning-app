@@ -1,0 +1,14 @@
+{
+  "about": "Holiday words (SP-20), each from one holiday world, with a one-line meaning (line words.meaning.<word>). Facts and sources: docs/sources.md. A round only shows its own world's sign and colors, never a mix.",
+  "words": [
+    { "word": "fir", "picture": "fir-tree", "world": "christmas", "level": 1 },
+    { "word": "hat", "picture": "word-hat", "world": "christmas", "level": 1 },
+    { "word": "gift", "picture": "present", "world": "christmas", "level": 1 },
+    { "word": "star", "picture": "star", "world": "christmas", "level": 2 },
+    { "word": "sled", "picture": "sled", "world": "christmas", "level": 2 },
+    { "word": "candle", "picture": "candle", "world": "hanukkah", "level": 2 },
+    { "word": "gelt", "picture": "gelt", "world": "hanukkah", "level": 2 },
+    { "word": "corn", "picture": "corn", "world": "kwanzaa", "level": 2 },
+    { "word": "cup", "picture": "unity-cup", "world": "kwanzaa", "level": 2 }
+  ]
+}

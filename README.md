@@ -49,6 +49,7 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 
 - **Spelling, Easy:** show an object (picture plus spoken word, e.g. "cat"). Under it, one spinning block per letter. The child spins each block to find the right letter. Right letters lock in with a sound; a full word gives the check and points.
 - **Spelling, Hard:** same object, no letters shown on the blocks to copy from. The child picks letters from a full alphabet wheel to spell it.
+- *Spelling built (PANT-1548): the Letter Garden door in the hub (it replaced the stub world) has six activities: find the letter, spin blocks (Easy), the letter wheel (Hard), picture and word, missing letter, and holiday words. Word lists and levels are JSON in `content/words/` and `content/letters/`; see docs/dev.md.*
 - **Adding and taking away:** animated counting. Objects hop in (add) or fly away (subtract) while the guide counts out loud. The child answers by tapping a number or dragging the right number of objects. Easy is to 5 with pictures; Hard is to 20 and number-only answers.
 - Word and number lists grow by level; data-driven (JSON), not hard-coded.
 

@@ -78,6 +78,44 @@ import wheat from '../../docs/art/wheat.svg?url';
 import windowHouse from '../../docs/art/window-house.svg?url';
 import wreath from '../../docs/art/wreath.svg?url';
 
+// Letter Garden: spelling word pictures and stickers (PANT-1548).
+import wordBag from '../../docs/art/word-bag.svg?url';
+import wordBed from '../../docs/art/word-bed.svg?url';
+import wordBog from '../../docs/art/word-bog.svg?url';
+import wordBox from '../../docs/art/word-box.svg?url';
+import wordBug from '../../docs/art/word-bug.svg?url';
+import wordBus from '../../docs/art/word-bus.svg?url';
+import wordCake from '../../docs/art/word-cake.svg?url';
+import wordCat from '../../docs/art/word-cat.svg?url';
+import wordCup from '../../docs/art/word-cup.svg?url';
+import wordDog from '../../docs/art/word-dog.svg?url';
+import wordDrum from '../../docs/art/word-drum.svg?url';
+import wordDuck from '../../docs/art/word-duck.svg?url';
+import wordFish from '../../docs/art/word-fish.svg?url';
+import wordFox from '../../docs/art/word-fox.svg?url';
+import wordHat from '../../docs/art/word-hat.svg?url';
+import wordHen from '../../docs/art/word-hen.svg?url';
+import wordJam from '../../docs/art/word-jam.svg?url';
+import wordLog from '../../docs/art/word-log.svg?url';
+import wordMap from '../../docs/art/word-map.svg?url';
+import wordMop from '../../docs/art/word-mop.svg?url';
+import wordNet from '../../docs/art/word-net.svg?url';
+import wordPan from '../../docs/art/word-pan.svg?url';
+import wordPen from '../../docs/art/word-pen.svg?url';
+import wordPig from '../../docs/art/word-pig.svg?url';
+import wordPin from '../../docs/art/word-pin.svg?url';
+import wordPot from '../../docs/art/word-pot.svg?url';
+import wordShip from '../../docs/art/word-ship.svg?url';
+import wordSun from '../../docs/art/word-sun.svg?url';
+import wordVan from '../../docs/art/word-van.svg?url';
+import wordWeb from '../../docs/art/word-web.svg?url';
+import frog from '../../docs/art/frog.svg?url';
+import letterFlower from '../../docs/art/letter-flower.svg?url';
+import letterBlock from '../../docs/art/letter-block.svg?url';
+import letterWheel from '../../docs/art/letter-wheel.svg?url';
+import bubbleLetter from '../../docs/art/bubble-letter.svg?url';
+import holidayBlock from '../../docs/art/holiday-block.svg?url';
+
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
  * the app loads those exact SVG files, so the docs and the game can't drift apart.
@@ -134,6 +172,42 @@ export const Tex = {
   Basket: 'basket',
   UnityCup: 'unity-cup',
   Mkeka: 'mkeka',
+  WordBag: 'word-bag',
+  WordBed: 'word-bed',
+  WordBog: 'word-bog',
+  WordBox: 'word-box',
+  WordBug: 'word-bug',
+  WordBus: 'word-bus',
+  WordCake: 'word-cake',
+  WordCat: 'word-cat',
+  WordCup: 'word-cup',
+  WordDog: 'word-dog',
+  WordDrum: 'word-drum',
+  WordDuck: 'word-duck',
+  WordFish: 'word-fish',
+  WordFox: 'word-fox',
+  WordHat: 'word-hat',
+  WordHen: 'word-hen',
+  WordJam: 'word-jam',
+  WordLog: 'word-log',
+  WordMap: 'word-map',
+  WordMop: 'word-mop',
+  WordNet: 'word-net',
+  WordPan: 'word-pan',
+  WordPen: 'word-pen',
+  WordPig: 'word-pig',
+  WordPin: 'word-pin',
+  WordPot: 'word-pot',
+  WordShip: 'word-ship',
+  WordSun: 'word-sun',
+  WordVan: 'word-van',
+  WordWeb: 'word-web',
+  Frog: 'frog',
+  LetterFlower: 'letter-flower',
+  LetterBlock: 'letter-block',
+  LetterWheel: 'letter-wheel',
+  BubbleLetter: 'bubble-letter',
+  HolidayBlock: 'holiday-block',
   Apple: 'apple',
   ArrowSign: 'arrow-sign',
   Banana: 'banana',
@@ -215,6 +289,42 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Basket]: { url: basket, width: 150, height: 120 },
   [Tex.UnityCup]: { url: unityCup, width: 100, height: 130 },
   [Tex.Mkeka]: { url: mkeka, width: 180, height: 110 },
+  [Tex.WordBag]: { url: wordBag, width: 160, height: 160 },
+  [Tex.WordBed]: { url: wordBed, width: 160, height: 124 },
+  [Tex.WordBog]: { url: wordBog, width: 160, height: 160 },
+  [Tex.WordBox]: { url: wordBox, width: 160, height: 152 },
+  [Tex.WordBug]: { url: wordBug, width: 160, height: 160 },
+  [Tex.WordBus]: { url: wordBus, width: 200, height: 128 },
+  [Tex.WordCake]: { url: wordCake, width: 160, height: 160 },
+  [Tex.WordCat]: { url: wordCat, width: 160, height: 160 },
+  [Tex.WordCup]: { url: wordCup, width: 160, height: 150 },
+  [Tex.WordDog]: { url: wordDog, width: 160, height: 160 },
+  [Tex.WordDrum]: { url: wordDrum, width: 160, height: 160 },
+  [Tex.WordDuck]: { url: wordDuck, width: 160, height: 160 },
+  [Tex.WordFish]: { url: wordFish, width: 160, height: 160 },
+  [Tex.WordFox]: { url: wordFox, width: 160, height: 160 },
+  [Tex.WordHat]: { url: wordHat, width: 160, height: 160 },
+  [Tex.WordHen]: { url: wordHen, width: 160, height: 160 },
+  [Tex.WordJam]: { url: wordJam, width: 160, height: 160 },
+  [Tex.WordLog]: { url: wordLog, width: 160, height: 160 },
+  [Tex.WordMap]: { url: wordMap, width: 180, height: 140 },
+  [Tex.WordMop]: { url: wordMop, width: 160, height: 160 },
+  [Tex.WordNet]: { url: wordNet, width: 160, height: 160 },
+  [Tex.WordPan]: { url: wordPan, width: 160, height: 160 },
+  [Tex.WordPen]: { url: wordPen, width: 160, height: 160 },
+  [Tex.WordPig]: { url: wordPig, width: 160, height: 128 },
+  [Tex.WordPin]: { url: wordPin, width: 160, height: 160 },
+  [Tex.WordPot]: { url: wordPot, width: 160, height: 140 },
+  [Tex.WordShip]: { url: wordShip, width: 160, height: 160 },
+  [Tex.WordSun]: { url: wordSun, width: 160, height: 160 },
+  [Tex.WordVan]: { url: wordVan, width: 160, height: 160 },
+  [Tex.WordWeb]: { url: wordWeb, width: 160, height: 160 },
+  [Tex.Frog]: { url: frog, width: 160, height: 160 },
+  [Tex.LetterFlower]: { url: letterFlower, width: 128, height: 128 },
+  [Tex.LetterBlock]: { url: letterBlock, width: 128, height: 128 },
+  [Tex.LetterWheel]: { url: letterWheel, width: 128, height: 128 },
+  [Tex.BubbleLetter]: { url: bubbleLetter, width: 128, height: 128 },
+  [Tex.HolidayBlock]: { url: holidayBlock, width: 128, height: 128 },
   [Tex.Apple]: { url: apple, width: 80, height: 86 },
   [Tex.ArrowSign]: { url: arrowSign, width: 110, height: 150 },
   [Tex.Banana]: { url: banana, width: 110, height: 80 },

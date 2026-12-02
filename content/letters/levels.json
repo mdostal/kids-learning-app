@@ -1,0 +1,126 @@
+{
+  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level.",
+  "find-letter": [
+    {
+      "flowers": 3,
+      "sign": true,
+      "lookAlikes": false,
+      "rounds": 4
+    },
+    {
+      "flowers": 4,
+      "sign": false,
+      "lookAlikes": false,
+      "rounds": 4
+    },
+    {
+      "flowers": 6,
+      "sign": false,
+      "lookAlikes": true,
+      "rounds": 4
+    }
+  ],
+  "spin-blocks": [
+    {
+      "words": "cvc",
+      "choices": 3,
+      "peek": false,
+      "rounds": 3
+    },
+    {
+      "words": "cvc",
+      "choices": 26,
+      "peek": false,
+      "rounds": 3
+    },
+    {
+      "words": "cvc",
+      "choices": 26,
+      "peek": true,
+      "rounds": 3
+    }
+  ],
+  "letter-wheel": [
+    {
+      "words": "cvc",
+      "sayAgain": true,
+      "rounds": 3
+    },
+    {
+      "words": "cvc",
+      "sayAgain": false,
+      "rounds": 3
+    },
+    {
+      "words": "four",
+      "sayAgain": false,
+      "rounds": 3
+    }
+  ],
+  "picture-word": [
+    {
+      "spoken": true,
+      "differ": "first",
+      "rounds": 2
+    },
+    {
+      "spoken": false,
+      "differ": "first",
+      "rounds": 2
+    },
+    {
+      "spoken": false,
+      "differ": "middle",
+      "rounds": 2,
+      "groups": [
+        [
+          "pan",
+          "pen",
+          "pin"
+        ],
+        [
+          "bag",
+          "bug",
+          "bog"
+        ]
+      ]
+    }
+  ],
+  "missing-letter": [
+    {
+      "gap": "first",
+      "bubbles": 3,
+      "rounds": 3
+    },
+    {
+      "gap": "last",
+      "bubbles": 3,
+      "rounds": 3
+    },
+    {
+      "gap": "middle",
+      "bubbles": 3,
+      "rounds": 3
+    }
+  ],
+  "holiday-words": [
+    {
+      "level": 1,
+      "choices": 3,
+      "peek": false,
+      "rounds": 3
+    },
+    {
+      "level": 2,
+      "choices": 4,
+      "peek": false,
+      "rounds": 3
+    },
+    {
+      "level": 2,
+      "choices": 4,
+      "peek": true,
+      "rounds": 3
+    }
+  ]
+}

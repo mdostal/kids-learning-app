@@ -238,7 +238,7 @@ describe('Kwanzaa coloring page', () => {
   });
 });
 
-describe('hub doors (three worlds and the stub)', () => {
+describe('hub doors (three holiday worlds and the Letter Garden)', () => {
   const doors = [...WORLDS].sort((a, b) => a.doorX - b.doorX);
   const half = (w: WorldDef) => doorStarsHalfWidth(allActivities(w).length);
 

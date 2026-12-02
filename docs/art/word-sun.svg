@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Spelling word "sun": a round yellow sun with eight rays and a happy face (no outline, like the scene sun). -->
+  <path d="M130 80 L146 80 M115.4 115.4 L126.7 126.7 M80 130 L80 146 M44.6 115.4 L33.3 126.7 M30 80 L14 80 M44.6 44.6 L33.3 33.3 M80 30 L80 14 M115.4 44.6 L126.7 33.3" fill="none" stroke="#ffd34d" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="80" cy="80" r="42" fill="#ffd34d"/>
+  <circle cx="58" cy="90" r="7" fill="#ff9fb0"/>
+  <circle cx="102" cy="90" r="7" fill="#ff9fb0"/>
+  <circle cx="66" cy="74" r="5.5" fill="#2b3a55"/>
+  <circle cx="94" cy="74" r="5.5" fill="#2b3a55"/>
+  <path d="M66 94 Q80 108 94 94" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="62" cy="58" r="5" fill="#ffffff"/>
+</svg>

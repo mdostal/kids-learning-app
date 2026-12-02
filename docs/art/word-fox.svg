@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Spelling word "fox": an orange fox sitting, facing front, with pointy ears, white cheeks and a bushy white-tipped tail. -->
+  <path d="M96 146 Q150 146 148 100 Q146 74 126 78 Q132 112 96 120 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M147 96 Q144 76 127 79 Q129 90 133 98 Q140 100 147 96 Z" fill="#fff3d6"/>
+  <ellipse cx="76" cy="122" rx="30" ry="28" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="76" cy="124" rx="14" ry="18" fill="#fff3d6"/>
+  <ellipse cx="64" cy="148" rx="10" ry="6" fill="#2a2420" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="88" cy="148" rx="10" ry="6" fill="#2a2420" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M32 56 L40 10 L68 40 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M120 56 L112 10 L84 40 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M42 42 L44 24 L56 36 Z M110 42 L108 24 L96 36 Z" fill="#2a2420"/>
+  <path d="M24 50 Q76 26 128 50 Q122 84 76 106 Q30 84 24 50 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 60 Q50 64 76 78 Q102 64 122 60 Q114 86 76 104 Q38 86 30 60 Z" fill="#fff3d6"/>
+  <circle cx="60" cy="58" r="5.5" fill="#2b3a55"/>
+  <circle cx="92" cy="58" r="5.5" fill="#2b3a55"/>
+  <ellipse cx="76" cy="98" rx="8" ry="6" fill="#2b3a55"/>
+  <circle cx="50" cy="44" r="4.5" fill="#ffffff"/>
+</svg>
