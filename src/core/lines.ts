@@ -256,8 +256,49 @@ export class ClipVoice implements Voice {
   }
 }
 
+/** The part of a native text-to-speech plugin NativeTtsVoice uses (the Capacitor TTS plugin's shape). */
+export interface NativeSpeaker {
+  speak(options: { text: string; lang: string; rate: number; pitch: number; volume: number; category: string }): Promise<void>;
+  stop(): Promise<void>;
+}
+
+/**
+ * Placeholder voice for the tablet builds: the device's own text to speech through a
+ * native plugin. Android's WebView has no speechSynthesis, so without this the
+ * Android app would be silent. Speech is made on the device; nothing is sent anywhere.
+ */
+export class NativeTtsVoice implements Voice {
+  /** onEnd of the line being spoken, so a cancel can end it right away. */
+  private pending: (() => void) | null = null;
+
+  constructor(private readonly speaker: NativeSpeaker) {}
+
+  speak(line: Line, onEnd: () => void): void {
+    let done = false;
+    const finish = () => {
+      if (this.pending === finish) this.pending = null;
+      if (done) return;
+      done = true;
+      onEnd();
+    };
+    this.pending = finish;
+    // 'ambient' on iOS: follows the silent switch and mixes with other audio, like the web voice.
+    this.speaker
+      .speak({ text: line.text, lang: 'en-US', rate: 0.9, pitch: 1.25, volume: 1, category: 'ambient' })
+      .then(finish, finish);
+  }
+
+  cancel(): void {
+    const pending = this.pending;
+    this.pending = null;
+    this.speaker.stop().catch(() => undefined);
+    pending?.();
+  }
+}
+
 /** Browser wiring: placeholder TTS, wrapped so recorded clips win once they exist. */
-export function createBrowserVoice(): Voice {
+export function createBrowserVoice(native: NativeSpeaker | null = null): Voice {
+  if (native) return new ClipVoice(new NativeTtsVoice(native), (src) => new Audio(src));
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
   const tts = new TtsVoice(synth, (text) => new SpeechSynthesisUtterance(text));
   return new ClipVoice(tts, (src) => new Audio(src));
