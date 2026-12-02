@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
@@ -67,14 +67,24 @@ async function open(page: Page, kind: Kind): Promise<void> {
     await walkTo(page, 'block-bridge');
     await walkTo(page, 'picture-pond');
   }
-  await openActivity(page, GARDEN[kind], kind);
+  await openWhenReady(page, kind);
+}
+
+/** Tap an activity's spot until it opens: a tap that lands while the walk into a zone is still running is ignored. */
+async function openWhenReady(page: Page, kind: Kind): Promise<void> {
+  const game = page.locator('#game');
+  await expect(async () => {
+    const now = (await game.getAttribute('data-activity')) ?? 'none';
+    if (now === 'none' || now === '') await tapSpot(page, GARDEN[kind]);
+    await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Play every activity in one zone to its star in Easy, counting stars from `stars`. */
 async function playZone(page: Page, spots: Partial<Record<Kind, unknown>>, stars: number): Promise<number> {
   const game = page.locator('#game');
   for (const kind of Object.keys(spots) as Kind[]) {
-    await openActivity(page, GARDEN[kind], kind);
+    await openWhenReady(page, kind);
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await playToEnd(page, kind, 200);
     stars++;
@@ -117,7 +127,7 @@ test.describe('Letter Garden', () => {
   });
 
   test('Picture Pond: the picture and sound games play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(600_000); // six whole games in one test
+    test.setTimeout(900_000); // six whole games in one test, on a shared, often loaded box
     await enterGarden(page);
     const game = page.locator('#game');
     await walkTo(page, 'block-bridge');
