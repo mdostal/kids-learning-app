@@ -8,20 +8,17 @@ import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { DecorateEngine, TRAY } from './DecorateEngine';
+import { DecorateEngine } from './DecorateEngine';
+import { FRIEND_TAP_WIDTH, GROUND_TAP, groundAt } from './layout';
 import { drawSnowball, drawSnowYard } from './stages';
 
 /** Snowball radius on the stack. */
 export const BALL_R: Readonly<Record<BallSize, number>> = { big: 90, middle: 66, small: 46 };
 /** On the ground (in the tray column) the balls are shown smaller, still in size order. */
 const GROUND_SCALE = 0.6;
-export const GROUND_TAP = 120;
 const GROUND = 735;
 /** Balls overlap a little where they sit on each other. */
 const SQUASH = 16;
-
-/** Where a ball waits on the ground: slots one above the other in the tray column. */
-export const groundAt = (slot: number): { x: number; y: number } => ({ x: (TRAY.left + TRAY.right) / 2, y: 330 + slot * 140 });
 
 /** Where friend f stands (one friend in the middle, two side by side). */
 export const friendX = (f: number, friends: number): number => (friends === 1 ? 470 : f === 0 ? 300 : 640);
@@ -150,7 +147,7 @@ export class SnowFriendView implements ActivityView {
     this.stack.friends.forEach((balls, f) => {
       const top = stackY(balls - 1) - BALL_R[BALL_SIZES[balls - 1]];
       const h = GROUND - top;
-      this.tallerZones.push(tapZone(this.s, friendX(f, n), top + h / 2, 220, h, () => this.pickTaller(f)).setDepth(20).setName(`friend-${f}`));
+      this.tallerZones.push(tapZone(this.s, friendX(f, n), top + h / 2, FRIEND_TAP_WIDTH, h, () => this.pickTaller(f)).setDepth(20).setName(`friend-${f}`));
     });
     const t = this.stack.taller;
     this.s.setTarget(friendX(t, n), stackY(1));

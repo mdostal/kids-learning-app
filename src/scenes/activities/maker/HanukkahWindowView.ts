@@ -1,16 +1,17 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board } from '../../../core/activities/maker/board';
-import { levelFor, MENORAH_LOOKS, windowArea, windowNight, WINDOW, WINDOW_LEVELS, WINDOW_PIECES, type MenorahLook } from '../../../core/activities/maker/levels';
+import { levelFor, MENORAH_LOOKS, windowArea, windowNight, WINDOW_LEVELS, WINDOW_PIECES, type MenorahLook } from '../../../core/activities/maker/levels';
 import { HOLDERS, holdersForNight, Menorah } from '../../../core/hanukkah/menorah';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { CANDLE_HEIGHT, CUP_Y, holderTap, holderX, MENORAH, SHAMASH_CUP_Y, SHAMASH_TAP, SHAMASH_X } from '../layout';
+import { CANDLE_HEIGHT, CUP_Y, holderX, SHAMASH_CUP_Y, SHAMASH_X } from '../layout';
 import { COUNT, HINT } from '../MenorahView';
-import { DecorateEngine, TRAY } from './DecorateEngine';
+import { DecorateEngine } from './DecorateEngine';
+import { LOOK_AT, LOOK_SIZE, onSill, WINDOW_MENORAH, WINDOW_SHAMASH_TAP, WINDOW_TAP_SIZE, windowHolderTap } from './layout';
 import { drawWindowStage } from './stages';
 
 const GOAL_NIGHT: Readonly<Record<number, string>> = {
@@ -23,30 +24,6 @@ const GOAL_NIGHT: Readonly<Record<number, string>> = {
   7: line('maker.window.goal.night.7'),
   8: line('maker.window.goal.night.8'),
 };
-
-/**
- * The menorah stands on the sill at 0.8 of its size in the menorah activity,
- * so its holders stay 64 px apart (the smallest touch target).
- */
-export const WINDOW_MENORAH = { x: 470, bottom: WINDOW.sill - 68, scale: 0.8 } as const;
-const MENORAH_Y = WINDOW_MENORAH.bottom - (300 * WINDOW_MENORAH.scale) / 2;
-
-/** A point of the menorah activity's layout, moved onto the window sill. */
-function onSill(x: number, y: number): { x: number; y: number } {
-  return { x: WINDOW_MENORAH.x + (x - MENORAH.x) * WINDOW_MENORAH.scale, y: MENORAH_Y + (y - MENORAH.y) * WINDOW_MENORAH.scale };
-}
-
-/** Where to tap a holder or the shamash on the sill, and how big. */
-export const windowHolderTap = (h: number) => onSill(holderTap(h).x, holderTap(h).y - 10);
-export const WINDOW_SHAMASH_TAP = onSill(SHAMASH_TAP.x, SHAMASH_TAP.y - 10);
-export const WINDOW_TAP_SIZE = { width: 80 * WINDOW_MENORAH.scale, height: 200 * WINDOW_MENORAH.scale } as const;
-
-/** The two menorah buttons, in the tray column. */
-export const LOOK_AT: Readonly<Record<MenorahLook, { x: number; y: number }>> = {
-  gold: { x: (TRAY.left + TRAY.right) / 2, y: 360 },
-  silver: { x: (TRAY.left + TRAY.right) / 2, y: 540 },
-};
-export const LOOK_SIZE = { width: 200, height: 150 } as const;
 
 /** Spots on the glass for the e2e tests, clear of the menorah's candles. */
 export const WINDOW_SPOTS = [

@@ -6,7 +6,8 @@ import { ShapeBuild, type HouseShape } from '../../../core/activities/maker/step
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { DecorateEngine, TRAY } from './DecorateEngine';
+import { DecorateEngine } from './DecorateEngine';
+import { SHAPE_BUTTON, shapeAt } from './layout';
 import { makePiece } from './pieces';
 import { drawHouseStage } from './stages';
 
@@ -31,11 +32,6 @@ export const HOUSE_SPOTS = [
   { x: 570, y: 650 },
   { x: 470, y: 470 },
 ] as const;
-
-/** Where the shape buttons sit while building (in the tray column). */
-export function shapeAt(i: number): { x: number; y: number } {
-  return { x: TRAY.cols[i % 2], y: TRAY.rows[Math.floor(i / 2)] + 60 };
-}
 
 /**
  * BD-02 Gingerbread house. L1 decorates a finished house. L2 and L3 build it
@@ -64,7 +60,7 @@ export class GingerbreadView implements ActivityView {
         bg.lineStyle(3, Palette.snowShade, 1).strokeRoundedRect(at.x - 50, at.y - 50, 100, 100, 18);
         const view = makePiece(s, shape, at.x, at.y).setDepth(31).setScale(0.8);
         this.shapeViews.set(shape, view);
-        this.buttons.push(bg, view, tapZone(s, at.x, at.y, 100, 100, () => this.choose(shape)).setDepth(33).setName(`shape-${shape}`));
+        this.buttons.push(bg, view, tapZone(s, at.x, at.y, SHAPE_BUTTON, SHAPE_BUTTON, () => this.choose(shape)).setDepth(33).setName(`shape-${shape}`));
       });
       this.aim();
     } else this.decorate();

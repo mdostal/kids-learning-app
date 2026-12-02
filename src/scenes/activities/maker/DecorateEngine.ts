@@ -9,7 +9,10 @@ import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
 import { tapZone } from '../common';
+import { DONE_AT, PAGE_AT, PAGE_TAP, PICTURES_SCALE, TOOLS, TRAY, TRAY_CARD } from './layout';
 import { makePiece, pieceBox } from './pieces';
+
+export { DONE_AT, TOOLS, TRAY } from './layout';
 
 /**
  * The decorate engine's screen (plan 5.5, story K2): the scene on the left,
@@ -55,13 +58,8 @@ export interface EngineOptions {
   spots: readonly { x: number; y: number }[];
 }
 
-export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [945, 1055], rows: [295, 400, 505, 610] } as const;
 const PER_PAGE = TRAY.cols.length * TRAY.rows.length;
 const TRAY_BOX = 84;
-export const DONE_AT = { x: 1000, y: 738 } as const;
-export const PAGE_AT = { prev: { x: 915, y: 738 }, next: { x: 1085, y: 738 } } as const;
-/** Toolbar in the panel's top bar (after Easy / Hard, before close). */
-export const TOOLS = { undo: 450, camera: 545, pictures: 640, shrink: 760, grow: 850, turn: 940, y: 178 } as const;
 const DRAG_START = 14;
 
 interface Pending {
@@ -125,8 +123,8 @@ export class DecorateEngine {
     bg.lineStyle(5, Palette.woodDark, 1).strokeRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + 100, 28);
     this.prev = this.arrow(PAGE_AT.prev.x, PAGE_AT.prev.y, -1);
     this.next = this.arrow(PAGE_AT.next.x, PAGE_AT.next.y, 1);
-    tapZone(s, PAGE_AT.prev.x, PAGE_AT.prev.y, 70, 70, () => this.turnPage(-1)).setDepth(31).setName('tray-prev');
-    tapZone(s, PAGE_AT.next.x, PAGE_AT.next.y, 70, 70, () => this.turnPage(1)).setDepth(31).setName('tray-next');
+    tapZone(s, PAGE_AT.prev.x, PAGE_AT.prev.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(-1)).setDepth(31).setName('tray-prev');
+    tapZone(s, PAGE_AT.next.x, PAGE_AT.next.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(1)).setDepth(31).setName('tray-next');
 
     this.done = s.add.image(DONE_AT.x, DONE_AT.y, Tex.Done).setDepth(32).setName('decorate-done');
     this.done.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.tapDone());
@@ -148,7 +146,7 @@ export class DecorateEngine {
       grow: tool('grow', Tex.Grow, () => this.transformSelected((uid) => this.board.grow(uid))),
       turn: tool('turn', Tex.Turn, () => this.transformSelected((uid) => this.board.turn(uid))),
     };
-    this.tools.pictures.setScale(0.68);
+    this.tools.pictures.setScale(PICTURES_SCALE);
 
     this.ring = s.add.graphics().setDepth(29);
 
@@ -219,7 +217,7 @@ export class DecorateEngine {
       piece.setScale(Math.min(1, TRAY_BOX / pieceBox(item.kind)));
       this.trayObjects.push(card, piece);
       if (item.marked) this.trayObjects.push(this.s.add.image(x + 34, y - 34, Tex.Star).setScale(0.2).setDepth(32));
-      const zone = tapZone(this.s, x, y, 96, 96, (p) => this.pressTray(item.kind, p)).setDepth(33).setName(`tray-${item.kind}`);
+      const zone = tapZone(this.s, x, y, TRAY_CARD, TRAY_CARD, (p) => this.pressTray(item.kind, p)).setDepth(33).setName(`tray-${item.kind}`);
       this.trayObjects.push(zone);
     });
   }

@@ -7,7 +7,8 @@ import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { DecorateEngine, TRAY } from './DecorateEngine';
+import { DecorateEngine } from './DecorateEngine';
+import { SYMBOL_BUTTON, symbolAt } from './layout';
 import { makePiece, pieceBox } from './pieces';
 import { drawTableStage } from './stages';
 
@@ -51,12 +52,6 @@ export const TABLE_SPOTS = [
   { x: 200, y: 680 },
   { x: 740, y: 680 },
 ] as const;
-
-/** The symbol buttons while Nubbin names them (L3), in the tray column. */
-export function symbolAt(i: number): { x: number; y: number } {
-  return { x: TRAY.cols[i % 2], y: TRAY.rows[0] + Math.floor(i / 2) * 105 };
-}
-export const SYMBOL_BUTTON = 96;
 
 /**
  * BD-04 Kwanzaa table. Set the table with the seven symbols, the mkeka (the

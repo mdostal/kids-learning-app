@@ -8,7 +8,8 @@ import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { DecorateEngine, TRAY } from './DecorateEngine';
+import { DecorateEngine } from './DecorateEngine';
+import { BACKDROP_AT, BACKDROP_SIZE, TELL_AT, TELL_SIZE } from './layout';
 import { stickerKind } from './pieces';
 import { drawBackdrop } from './stages';
 
@@ -19,13 +20,7 @@ const PROMPT: Readonly<Record<(typeof SCENE_PROMPTS)[number], string>> = {
   weather: line('maker.scene.prompt.weather'),
 };
 
-/** The four place buttons, one above the other in the tray column. */
-export const BACKDROP_AT = (i: number): { x: number; y: number } => ({ x: (TRAY.left + TRAY.right) / 2, y: 300 + i * 112 });
-export const BACKDROP_SIZE = { width: 190, height: 104 } as const;
 const PREVIEW = 0.17;
-/** The talking button (an idea for the story; nothing is recorded), bottom left of the scene. */
-export const TELL_AT = { x: 130, y: 720 } as const;
-export const TELL_SIZE = 96;
 
 /** Spots in the scene for the e2e tests, clear of the talking button. */
 export const SCENE_SPOTS = [
