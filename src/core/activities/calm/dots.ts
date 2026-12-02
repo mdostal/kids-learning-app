@@ -20,7 +20,7 @@ import { calmLevel } from './levels';
 import type { PaintColor } from './pages';
 
 /** Dots and outlines are laid out in this box; the view puts it on screen. */
-export const DOT_FRAME = { w: 980, h: 500 } as const;
+export const DOT_FRAME = { w: 980, h: 460 } as const;
 
 export interface DotPicture {
   id: string;
@@ -37,7 +37,10 @@ function curve(n: number, f: (t: number) => [number, number]): number[] {
   return out;
 }
 
-export const DOT_PICTURES: readonly DotPicture[] = [
+/** Outlines are drawn on a 980 x 500 sketch, then fitted to the frame's height. */
+const fit = (pts: readonly number[]): number[] => pts.map((v, i) => (i % 2 === 1 ? Math.round((v * DOT_FRAME.h) / 500) : v));
+
+export const DOT_PICTURES: readonly DotPicture[] = (<DotPicture[]>[
   { id: 'star', color: 'yellow', outline: starPoints(490, 265, 245, 120) },
   {
     id: 'heart',
@@ -53,7 +56,7 @@ export const DOT_PICTURES: readonly DotPicture[] = [
   { id: 'boat', color: 'purple', outline: [470, 10, 470, 300, 950, 300, 800, 490, 180, 490, 30, 300, 420, 300, 140, 280] },
   { id: 'bus', color: 'yellow', outline: [40, 40, 940, 40, 940, 400, 830, 400, 830, 480, 690, 480, 690, 400, 290, 400, 290, 480, 150, 480, 150, 400, 40, 400] },
   { id: 'kite', color: 'green', outline: [490, 10, 900, 220, 490, 490, 80, 220] },
-];
+]).map((p) => ({ ...p, outline: fit(p.outline) }));
 
 export type DotLabels = 'ones' | 'twos' | 'letters';
 
