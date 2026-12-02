@@ -636,3 +636,419 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Assets:** card fronts (winter, flowers, animals; one plain card per holiday world, drawn to that holiday's own symbols).
 - **Accept:** saving the card to the tablet's photos is behind the grown-up gate; inside the app it saves to IndexedDB only.
 - **Story:** K9.
+
+### 5.3 Math, several ways (20): Counting Cove
+
+Problems are generated from config (`content/numbers/*.json`: ranges, which operations, how many choices per level), never hard-coded. Numbers are always spoken. Pictures before numerals for band A.
+
+#### MA-01 `numbers/count-tap` Count and tap
+- **Where:** Counting Cove, Tide Pools. **Ages:** A, B. **Skill:** `count`. **Mechanic:** tap.
+- **Goal:** count a group and say how many.
+- **Play:** crabs scuttle onto a rock; tap each crab to count it (it waves and Nubbin says the number); then tap the answer.
+- **Levels:** L1 1 to 5, answers as dot cards; L2 1 to 10, numerals with dots; L3 1 to 20, numerals only, crabs in a messy group.
+- **Reward:** sticker `crab`.
+- **Lines:** `.intro`, `.ask`, `.again` ("Let's count together"), `.done`.
+- **Assets:** crab, rock pool.
+- **Accept:** a counted crab can't be counted twice; the answer choices always include the right one once.
+- **Story:** K5.
+
+#### MA-02 `numbers/match-amount` Match the amount
+- **Where:** Tide Pools. **Ages:** A. **Skill:** `numerals`. **Mechanic:** drag.
+- **Goal:** link a numeral to a quantity.
+- **Play:** drag each numeral flag to the bucket with that many shells.
+- **Levels:** L1 1 to 3, two buckets; L2 1 to 5, three buckets; L3 1 to 10, four buckets.
+- **Reward:** sticker `bucket`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** buckets, flags.
+- **Story:** K5.
+
+#### MA-03 `numbers/quick-look` Quick look
+- **Where:** Tide Pools. **Ages:** B. **Skill:** `subitize`. **Mechanic:** tap.
+- **Goal:** see small amounts without counting.
+- **Play:** a dot pattern on a turtle shell shows, then the turtle tucks in; tap how many it had. Tap the turtle to peek again.
+- **Levels:** L1 1 to 4 in dice patterns; L2 1 to 6 scattered; L3 5 to 10 as two groups (5 and 3).
+- **Reward:** sticker `turtle`.
+- **Lines:** `.intro`, `.peek`, `.again`, `.done`.
+- **Assets:** turtle.
+- **A11y:** the peek is unlimited; the look time is long (2 s) and doubles in fewer-animations mode.
+- **Story:** K12.
+
+#### MA-04 `numbers/ten-frame` Ten-frame boats
+- **Where:** Tide Pools. **Ages:** A, B. **Skill:** `ten-frame`. **Mechanic:** tap.
+- **Goal:** see numbers as parts of 5 and 10.
+- **Play:** a boat has ten seats in two rows of five; seat the number of passengers Nubbin asks for by tapping seats.
+- **Levels:** L1 make 1 to 5; L2 make 6 to 10; L3 "how many more to fill the boat?"
+- **Reward:** sticker `ten-boat`.
+- **Lines:** `.intro`, `.ask.<n>`, `.again`, `.done`.
+- **Assets:** boat with ten seats, passengers (round animal friends, original).
+- **Accept:** seats fill left to right, top row first (a standard ten-frame).
+- **Story:** K5.
+
+#### MA-05 `numbers/hop-in` Hop in (adding)
+- **Where:** Hop Dock. **Ages:** A, B. **Skill:** `add`. **Mechanic:** tap or drag.
+- **Goal:** adding as "more join in" (README Phase 2, PANT-1549).
+- **Play:** frogs sit on a log; more frogs hop on one by one while Nubbin counts; the child answers how many now, by tapping a number or dragging that many frogs.
+- **Levels:** L1 sums to 5 with pictures; L2 sums to 10; L3 sums to 20, number-only answers (README Hard).
+- **Reward:** sticker `frog-log`.
+- **Lines:** `.intro`, `.story` ("Three frogs. Two more hop on!"), `.again`, `.done`.
+- **Assets:** frogs, log.
+- **Accept:** PANT-1549's acceptance: generation in range, right/wrong/hint, points.
+- **Story:** K5.
+
+#### MA-06 `numbers/fly-away` Fly away (taking away)
+- **Where:** Hop Dock. **Ages:** A, B. **Skill:** `subtract`. **Mechanic:** tap or drag.
+- **Goal:** taking away as "some leave" (PANT-1549).
+- **Play:** birds on a wire; some fly away while Nubbin counts; how many are left?
+- **Levels:** L1 within 5 with pictures; L2 within 10; L3 within 20, number-only.
+- **Reward:** sticker `bird`.
+- **Lines:** `.intro`, `.story`, `.again`, `.done`.
+- **Assets:** birds, wire.
+- **Accept:** as MA-05; never a negative answer.
+- **Story:** K5.
+
+#### MA-07 `numbers/make-ten` Make five, make ten
+- **Where:** Hop Dock. **Ages:** B. **Skill:** `number-bonds`. **Mechanic:** drag.
+- **Goal:** know the pairs that make 5 and 10.
+- **Play:** two baskets on a balance; drag apples into the empty basket until it balances at 5 (then 10).
+- **Levels:** L1 make 5 with pictures; L2 make 10; L3 "what number goes with 7 to make 10?" numerals only.
+- **Reward:** sticker `apple-basket`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** balance with baskets, apples.
+- **Story:** K12.
+
+#### MA-08 `numbers/number-line` Number line jumps
+- **Where:** Number Pier. **Ages:** B, C. **Skill:** `number-line`. **Mechanic:** tap.
+- **Goal:** add and take away as jumps on a number line.
+- **Play:** a frog stands on a numbered plank; Nubbin says "jump 3 forward"; tap the plank where it lands (the frog jumps, counting).
+- **Levels:** L1 0 to 10, forward; L2 0 to 10, forward and back; L3 0 to 20, two jumps.
+- **Reward:** sticker `pier`.
+- **Lines:** `.intro`, `.ask.forward.<n>`, `.ask.back.<n>`, `.again`, `.done`.
+- **Assets:** pier planks with numerals.
+- **Story:** K12.
+
+#### MA-09 `numbers/missing-number` Missing numbers
+- **Where:** Number Pier. **Ages:** B. **Skill:** `number-order`. **Mechanic:** drag.
+- **Goal:** know what comes before, after and between.
+- **Play:** some planks are missing numbers; drag the right number buoy into each gap.
+- **Levels:** L1 one gap in 1 to 10; L2 two gaps in 1 to 20; L3 counting back (10, 9, _, 7).
+- **Reward:** sticker `buoy`.
+- **Lines:** `.intro`, `.again` ("What comes after 4?"), `.done`.
+- **Story:** K12.
+
+#### MA-10 `numbers/more-or-less` More or less
+- **Where:** Tide Pools. **Ages:** A. **Skill:** `compare`. **Mechanic:** tap.
+- **Goal:** compare two groups.
+- **Play:** two nets of fish; Nubbin asks which has more (or fewer); tap that net.
+- **Levels:** L1 very different amounts (2 and 6); L2 close amounts (5 and 6); L3 "fewer" questions and "the same" as a third choice.
+- **Reward:** sticker `fish-net`.
+- **Lines:** `.intro`, `.ask.more`, `.ask.fewer`, `.ask.same`, `.again` (lines the fish up one to one), `.done`.
+- **Assets:** nets.
+- **A11y:** the hint lines up the two groups side by side so the difference is seen.
+- **Story:** K5.
+
+#### MA-11 `numbers/hungry-fish` Bigger number
+- **Where:** Number Pier. **Ages:** C. **Skill:** `compare-numerals`. **Mechanic:** tap.
+- **Goal:** compare numerals and meet the >, < and = signs.
+- **Play:** a hungry fish always swims to the bigger number; tap the number it wants; at L3 the fish becomes the sign between the numbers.
+- **Levels:** L1 numbers to 10; L2 numbers to 20; L3 to 100 with the signs shown.
+- **Reward:** sticker `hungry-fish`.
+- **Lines:** `.intro`, `.again`, `.signs` (explains > and <), `.done`.
+- **Assets:** fish (our own design).
+- **Story:** K12.
+
+#### MA-12 `numbers/order-numbers` Small to big
+- **Where:** Number Pier. **Ages:** B. **Skill:** `number-order`. **Mechanic:** drag.
+- **Goal:** put numbers in order.
+- **Play:** seals hold number balls; drag them into a row from smallest to biggest; they clap in order.
+- **Levels:** L1 three numbers to 10; L2 four numbers to 20; L3 five numbers, biggest to smallest.
+- **Reward:** sticker `seal`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Story:** K12.
+
+#### MA-13 `numbers/shape-hunt` Find the shape
+- **Where:** Shape Shop. **Ages:** A. **Skill:** `shapes`. **Mechanic:** tap.
+- **Goal:** name circles, squares, triangles, rectangles, then ovals, stars, hearts.
+- **Play:** a shop shelf full of things; Nubbin asks for "something shaped like a circle"; tap it.
+- **Levels:** L1 circle, square, triangle; L2 add rectangle, oval; L3 add star, heart, diamond, turned shapes.
+- **Reward:** sticker `shop-awning`.
+- **Lines:** shape lines (shared), `.intro`, `.again`, `.done`.
+- **Assets:** shop items drawn from simple shapes.
+- **Accept:** turned and stretched shapes count from L3 (a turned square is still a square).
+- **Story:** K13.
+
+#### MA-14 `numbers/shape-sort` Shape sorting
+- **Where:** Shape Shop. **Ages:** A, B. **Skill:** `shapes`. **Mechanic:** drag.
+- **Goal:** sort shapes by kind, then by number of sides and corners (PANT-1550's shape sorting).
+- **Play:** drag blocks into the right hole of a sorter box.
+- **Levels:** L1 three holes; L2 four holes, mixed sizes and colors; L3 sort into "3 sides", "4 sides", "no corners".
+- **Reward:** sticker `sorter-box`.
+- **Lines:** `.intro`, `.again`, `.sides.<n>`, `.done`.
+- **Assets:** sorter box, blocks.
+- **Story:** K13.
+
+#### MA-15 `numbers/patterns` What comes next?
+- **Where:** Shape Shop. **Ages:** A, B. **Skill:** `patterns`. **Mechanic:** drag.
+- **Goal:** continue and make patterns with shapes, colors and sounds.
+- **Play:** a bead string with a gap at the end; drag the bead that comes next; L3 adds sound patterns (clap, stomp).
+- **Levels:** L1 AB; L2 ABC and AAB; L3 ABB and AABB, the gap anywhere, plus sound patterns.
+- **Reward:** sticker `bead-string`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** beads (shape plus color, as the Kwanzaa beads).
+- **Accept:** reuses the Kwanzaa pattern rules (`src/core/activities/pattern.ts`) generalized to any bead set.
+- **Story:** K13.
+
+#### MA-16 `numbers/skip-count` Skip counting
+- **Where:** Number Pier. **Ages:** C. **Skill:** `skip-count`. **Mechanic:** tap.
+- **Goal:** count by 2s, 5s and 10s.
+- **Play:** stepping stones across the water; tap the stones in the skip order (2, 4, 6) to cross.
+- **Levels:** L1 by 10s to 100; L2 by 5s to 50; L3 by 2s to 20.
+- **Reward:** sticker `stepping-stones`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Story:** K12.
+
+#### MA-17 `numbers/coins` Play coins
+- **Where:** Shape Shop. **Ages:** B, C. **Skill:** `money`. **Mechanic:** drag.
+- **Goal:** know coin values and count small amounts.
+- **Play:** a toy costs a few cents; drag play coins to the counter to pay exactly.
+- **Levels:** L1 only 1-cent coins, prices to 10; L2 1 and 5; L3 1, 5, 10 and 25, prices to 50.
+- **Reward:** sticker `piggy-coin`.
+- **Lines:** `.intro`, `.price.<n>`, `.again`, `.done`.
+- **Assets:** play coins in our own design: four sizes and colors with a big numeral and a matching number of dots, not copies of real coins.
+- **Accept:** the coin values and the currency word are config, so other currencies can come later; see the open question in section 7.
+- **Story:** K13.
+
+#### MA-18 `numbers/shop-change` Shopkeeper
+- **Where:** Shape Shop. **Ages:** C. **Skill:** `money`. **Mechanic:** tap.
+- **Goal:** add two prices and give change by counting up.
+- **Play:** a customer buys two things; tap the total, then count up the change from their coins.
+- **Levels:** L1 add two prices to 10; L2 to 20; L3 give change from 25 or 50.
+- **Reward:** sticker `shop-bell`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** customers (round animal friends from MA-04).
+- **Story:** K13.
+
+#### MA-19 `numbers/measure` Measuring
+- **Where:** Shape Shop. **Ages:** A, B. **Skill:** `measure`. **Mechanic:** tap and drag.
+- **Goal:** compare length and height, then measure with units.
+- **Play:** which ribbon is longer, which plant is taller; at L3 line up blocks to measure a ribbon and tap how many blocks.
+- **Levels:** L1 longer or shorter of two; L2 order three by height; L3 measure with blocks (1 to 10).
+- **Reward:** sticker `ruler-ribbon`.
+- **Lines:** `.intro`, `.ask.longer`, `.ask.shorter`, `.ask.taller`, `.again`, `.done`.
+- **Accept:** at L3 the blocks must start at the end of the ribbon and have no gaps.
+- **Story:** K13.
+
+#### MA-20 `numbers/balance` Heavier or lighter
+- **Where:** Shape Shop. **Ages:** B, C. **Skill:** `measure`. **Mechanic:** drag.
+- **Goal:** compare weight with a balance and make it level.
+- **Play:** put things on the balance and see which side goes down; L3 makes both sides equal with number weights (4 + 3 = 7).
+- **Levels:** L1 heavier or lighter of two; L2 order three; L3 balance with number weights.
+- **Reward:** sticker `balance`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** balance (shared with MA-07).
+- **Story:** K13.
+
+### 5.4 Collection and exploration (20)
+
+All use the walk-and-collect engine: tap an item, Nubbin walks to it, it flies into the basket with a sound. A picture checklist in the corner shows what is left. Found items go on the "My finds" shelf. No time limit.
+
+#### CO-01 `christmas/ornament-hunt` Ornament hunt
+- **Where:** Christmas world, Gingerbread Lane. **Ages:** A. **Skill:** `colors`. **Mechanic:** walk-and-collect.
+- **Goal:** find and sort by color while exploring.
+- **Play:** ornaments have rolled into the snow around the lane; collect the color the basket shows and Nubbin says, then hang them on the big tree.
+- **Levels:** L1 5 ornaments, one color; L2 8, two colors into two baskets; L3 10, collect a counted number of each ("3 red, 4 blue").
+- **Reward:** sticker `ornament-basket`.
+- **Lines:** `christmas.ornament-hunt.intro`, `.ask.<color>`, `.again`, `.done`.
+- **Assets:** Gingerbread Lane zone, ornaments (existing), basket.
+- **Accept:** ornament spots change daily (daily spawn seed); the wrong color goes back with a hint, never into the basket.
+- **Story:** K1.
+
+#### CO-02 `christmas/wreath-walk` Wreath walk
+- **Where:** Gingerbread Lane. **Ages:** A, B. **Skill:** `count`. **Mechanic:** walk-and-collect.
+- **Goal:** count while collecting.
+- **Play:** collect pinecones and holly leaves for a wreath; the wreath shows empty spots for how many are needed.
+- **Levels:** L1 4 pinecones; L2 6 pinecones and 3 holly; L3 "collect 10, in twos".
+- **Reward:** sticker `wreath`.
+- **Lines:** `.intro`, `.count.<n>`, `.done` (a fact about evergreen wreaths, sourced).
+- **Assets:** pinecone, holly, wreath.
+- **Accept:** Christmas facts sourced in `docs/sources.md`.
+- **Story:** K1.
+
+#### CO-03 `hanukkah/gelt-hunt` Gelt hunt
+- **Where:** Hanukkah world, Window Street. **Ages:** A. **Skill:** `count`. **Mechanic:** walk-and-collect.
+- **Goal:** count found coins.
+- **Play:** chocolate coins (gelt) hide behind things on Window Street; find them and count them into a pouch; Nubbin says gelt is a Hanukkah treat.
+- **Levels:** L1 5 coins, easy to see; L2 8, some peeking out; L3 12, count them out in fives.
+- **Reward:** sticker `gelt-pouch`.
+- **Lines:** `hanukkah.gelt-hunt.intro`, `.count.<n>`, `.done`.
+- **Assets:** Window Street zone, gelt (existing), pouch.
+- **Accept:** facts follow the existing Hanukkah sources; nothing from other holidays in this world.
+- **Story:** K1.
+
+#### CO-04 `hanukkah/dreidel-letters` Dreidel letter hunt
+- **Where:** Window Street. **Ages:** B. **Skill:** `letter-shapes`. **Mechanic:** walk-and-collect.
+- **Goal:** recognize the four dreidel letters (nun, gimel, hei, shin) by shape and name.
+- **Play:** the four letters hide along the street; find the one Nubbin names and put it on its side of a big dreidel.
+- **Levels:** L1 find the letter that matches the one shown; L2 find by name only; L3 find in the order the dreidel game uses them, saying what each one means in the game.
+- **Reward:** sticker `dreidel-letters`.
+- **Lines:** reuses the dreidel letter lines, `.intro`, `.done`.
+- **Assets:** existing letter SVGs.
+- **Accept:** letter names and meanings match `docs/sources.md` (PANT-1546).
+- **Story:** K1.
+
+#### CO-05 `kwanzaa/harvest-walk` Harvest walk
+- **Where:** Kwanzaa world, Harvest Yard. **Ages:** A. **Skill:** `sorting`. **Mechanic:** walk-and-collect.
+- **Goal:** sort by kind while collecting the harvest (mazao).
+- **Play:** fruit and vegetables grow around the yard; collect them into the right basket (fruit or vegetables); Nubbin says mazao remind us of the harvest and working together.
+- **Levels:** L1 one kind, 5 items; L2 two baskets; L3 three baskets (fruit, vegetables, grains).
+- **Reward:** sticker `mazao`.
+- **Lines:** `kwanzaa.harvest-walk.intro`, `.ask.<kind>`, `.again`, `.done`.
+- **Assets:** Harvest Yard zone, produce, baskets (existing basket).
+- **Accept:** facts follow the existing Kwanzaa sources.
+- **Story:** K1.
+
+#### CO-06 `kwanzaa/corn-for-each` Corn for each child
+- **Where:** Harvest Yard. **Ages:** A, B. **Skill:** `one-to-one`. **Mechanic:** walk-and-collect.
+- **Goal:** one-to-one matching; learn that each ear of corn (muhindi) stands for a child.
+- **Play:** a family picture shows some children; collect one ear of corn for each child and lay it on the mkeka.
+- **Levels:** L1 2 to 3 children; L2 4 to 6; L3 the family picture hides after a look ("how many children were there?").
+- **Reward:** sticker `muhindi`.
+- **Lines:** `.intro`, `.again`, `.done` (reuses the sourced muhindi fact).
+- **Assets:** family pictures (several original families), corn (existing).
+- **Story:** K1.
+
+#### CO-07 `hub/daily-finds` Daily finds
+- **Where:** hub, both lanes. **Ages:** A, B, C. **Skill:** `explore`. **Mechanic:** walk-and-collect.
+- **Goal:** explore and notice; a reason to come back each day.
+- **Play:** three new things appear in the hub each day (a butterfly, a shiny pebble, a feather, ...); find them for the My finds shelf.
+- **Levels:** L1 in plain sight; L2 one tucked behind something; L3 a picture clue shows where.
+- **Reward:** sticker `magnifier` (first time); afterwards each find is a shelf item.
+- **Lines:** `finds.daily.intro`, `.found.<item>`, `.all`.
+- **Assets:** 30 find items.
+- **Accept:** same items for the same day and child; new set the next day; no network.
+- **Story:** K14.
+
+#### CO-08 `hub/peekaboo` Peek-a-boo critters
+- **Where:** one critter hidden in every zone of every world. **Ages:** A, B, C. **Skill:** `explore`. **Mechanic:** walk-and-collect.
+- **Goal:** look closely; reward wandering.
+- **Play:** a tiny shy critter peeks out somewhere in each zone; tap it and it joins the parade on the My finds shelf.
+- **Levels:** one level; a picture map of zones shows which still have a critter (filled or empty dot).
+- **Reward:** sticker `critter-parade` when all are found.
+- **Lines:** `finds.peekaboo.found`, `.all`.
+- **Assets:** one critter per zone (about 25), original.
+- **Accept:** the star comes when all critters in worlds already built are found; adding a world adds critters without taking the star away.
+- **Story:** K14.
+
+#### CO-09 `woods/letter-leaves` Letter leaves
+- **Where:** Whisper Woods, Leafy Trail. **Ages:** B. **Skill:** `spell-cvc`. **Mechanic:** walk-and-collect.
+- **Goal:** spell a word by collecting its letters in order.
+- **Play:** a picture on a sign ("sun"); leaves with letters fall around the trail; collect s, u, n in order.
+- **Levels:** L1 3-letter words, only the needed letters fall; L2 two extra letters; L3 4-letter words, no picture until the end.
+- **Reward:** sticker `letter-leaf`.
+- **Lines:** `.intro`, word lines, `.again`, `.done`.
+- **Assets:** Leafy Trail zone, leaves with letters.
+- **Story:** K15.
+
+#### CO-10 `woods/firefly-numbers` Firefly numbers
+- **Where:** Firefly Glen. **Ages:** A, B. **Skill:** `number-order`. **Mechanic:** walk-and-collect.
+- **Goal:** count in order.
+- **Play:** fireflies with numbers glow in the evening glen; catch them in order into a jar, which lights up brighter.
+- **Levels:** L1 1 to 5; L2 1 to 10; L3 1 to 20, or by 2s.
+- **Reward:** sticker `firefly-jar`.
+- **Lines:** `.intro`, `.again` ("What comes after 3?"), `.done`; fireflies are let go at the end.
+- **Assets:** Firefly Glen zone, fireflies, jar.
+- **Story:** K14.
+
+#### CO-11 `woods/leaf-sort` Leaf collector
+- **Where:** Leafy Trail. **Ages:** A. **Skill:** `sorting`. **Mechanic:** walk-and-collect.
+- **Goal:** sort by shape and color.
+- **Play:** collect leaves into baskets marked by leaf shape (round, pointy, three-part); L3 by shape and color.
+- **Levels:** L1 two baskets; L2 three; L3 two features at once.
+- **Reward:** sticker `leaf-basket`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Story:** K14.
+
+#### CO-12 `shore/shell-sort` Shell sizes
+- **Where:** Shell Shore, Sandy Bay. **Ages:** A. **Skill:** `size`. **Mechanic:** walk-and-collect.
+- **Goal:** compare and sort by size.
+- **Play:** collect shells into small, medium and large buckets.
+- **Levels:** L1 small and large; L2 three sizes; L3 order 5 shells smallest to largest.
+- **Reward:** sticker `shell`.
+- **Lines:** `.intro`, `.again`, `.done`.
+- **Assets:** Sandy Bay zone, shells.
+- **Story:** K14.
+
+#### CO-13 `shore/tide-pool-count` Tide pool count
+- **Where:** Tide Rocks. **Ages:** A, B. **Skill:** `count`. **Mechanic:** walk-and-collect.
+- **Goal:** count and tally different kinds.
+- **Play:** visit three pools; count the starfish, crabs and snails; a picture tally fills in (no collecting live animals: the child "spots" them and a photo goes in the field book).
+- **Levels:** L1 one kind; L2 two kinds; L3 three kinds and "which pool had the most?"
+- **Reward:** sticker `field-book`.
+- **Lines:** `.intro`, `.again`, `.done` (a gentle "we look and leave them in their home").
+- **Assets:** Tide Rocks zone, pool creatures.
+- **Story:** K14.
+
+#### CO-14 `woods/shape-hunt` Shape walk
+- **Where:** Leafy Trail. **Ages:** A, B. **Skill:** `shapes`. **Mechanic:** walk-and-collect.
+- **Goal:** see shapes in the world.
+- **Play:** find things shaped like the shape on the sign (round: a wheel, a sun, a pebble).
+- **Levels:** L1 circle or square; L2 triangle or rectangle; L3 two shapes at once.
+- **Reward:** sticker `shape-sign`.
+- **Lines:** shape lines (shared), `.intro`, `.done`.
+- **Story:** K15.
+
+#### CO-15 `shore/rhyme-basket` Rhyme basket
+- **Where:** Sandy Bay. **Ages:** B. **Skill:** `rhyme`. **Mechanic:** walk-and-collect.
+- **Goal:** hear rhymes while exploring.
+- **Play:** collect only the things that rhyme with the word on the basket (cat: hat, bat, mat).
+- **Levels:** L1 two rhyming items among four; L2 three among six; L3 two baskets with different rhymes.
+- **Reward:** sticker `rhyme-basket`.
+- **Lines:** `.intro`, word lines, `.again`, `.done`.
+- **Story:** K15.
+
+#### CO-16 `woods/first-sound-hunt` Sound hunt
+- **Where:** Leafy Trail. **Ages:** B. **Skill:** `initial-sound`. **Mechanic:** walk-and-collect.
+- **Goal:** hear first sounds.
+- **Play:** collect things that start with the sound Nubbin says ("b": ball, bee, boat).
+- **Levels:** L1 continuous sounds; L2 stop sounds; L3 two sounds into two baskets.
+- **Reward:** sticker `sound-basket`.
+- **Lines:** shared letter sounds, `.intro`, `.again`, `.done`.
+- **Story:** K15.
+
+#### CO-17 `woods/scavenger-list` Scavenger hunt
+- **Where:** across Whisper Woods and Shell Shore. **Ages:** B. **Skill:** `explore`. **Mechanic:** walk-and-collect.
+- **Goal:** follow a picture list across zones (planning and memory).
+- **Play:** a picture list of four things in different zones; tick each off by finding it.
+- **Levels:** L1 four things in one zone; L2 across two zones; L3 six things across all four zones, the list shown at the start and on tap.
+- **Reward:** sticker `checklist`.
+- **Lines:** `.intro`, `.found.<item>`, `.done`.
+- **Story:** K15.
+
+#### CO-18 `shore/color-hunt` Color hunt
+- **Where:** Sandy Bay. **Ages:** A. **Skill:** `colors`. **Mechanic:** walk-and-collect.
+- **Goal:** name colors.
+- **Play:** collect everything of one color into the bucket (a red ball, a red crab, a red flag).
+- **Levels:** L1 one color, primary colors; L2 secondary colors; L3 two colors into two buckets.
+- **Reward:** sticker `color-bucket`.
+- **Lines:** shared color lines, `.intro`, `.done`.
+- **A11y:** items of a color share a pattern mark too, for color-blind players.
+- **Story:** K14.
+
+#### CO-19 `woods/season-sort` Four seasons
+- **Where:** Leafy Trail. **Ages:** B. **Skill:** `seasons`. **Mechanic:** walk-and-collect.
+- **Goal:** know what goes with each season.
+- **Play:** collect things (a snow hat, a blossom, a sun hat, an orange leaf) and put each in its season's tree.
+- **Levels:** L1 winter or summer; L2 four seasons; L3 order the seasons around the year.
+- **Reward:** sticker `season-tree`.
+- **Lines:** `.intro`, `.season.<name>`, `.again`, `.done`.
+- **Story:** K15.
+
+#### CO-20 `shore/treasure-map` Treasure map
+- **Where:** Shell Shore, both zones. **Ages:** B, C. **Skill:** `directions`. **Mechanic:** walk-and-collect.
+- **Goal:** read a simple map and follow directions (left, right, up, down, next to, behind).
+- **Play:** a picture map shows where the treasure is; walk there and dig. L3 gives spoken directions only.
+- **Levels:** L1 the map has an X next to a big landmark; L2 two steps ("go to the boat, then the palm"); L3 spoken steps with left and right.
+- **Reward:** sticker `treasure-chest`.
+- **Lines:** `.intro`, `.step.*`, `.again`, `.done`.
+- **Assets:** map, chest, digging animation.
+- **A11y:** left and right are always shown with a hand picture as well.
+- **Story:** K15.
