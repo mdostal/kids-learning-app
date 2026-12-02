@@ -202,7 +202,7 @@ export class ParentArea {
     const reset = el('button', {
       type: 'button',
       className: `p-reset${confirming ? ' p-confirm' : ''}`,
-      textContent: confirming ? 'Tap again to erase all stars and stickers' : 'Reset progress',
+      textContent: confirming ? 'Tap again to erase all stars, stickers and finds' : 'Reset progress',
     });
     reset.addEventListener('click', () => {
       if (this.now() < this.confirmUntil) {

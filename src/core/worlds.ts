@@ -11,7 +11,7 @@ export const SceneKey = {
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -22,11 +22,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -46,6 +46,28 @@ export interface ActivitySpot {
   /** Decorations that appear in the world once this activity is finished. */
   surprise: readonly Prop[];
 }
+
+/**
+ * A zone is one screen of a world (docs/plan/activities.md section 2). The
+ * first zone is the world itself; up to three more sit to the right, joined by
+ * a path with an arrow sign at the screen's edge. Each zone keeps 3 to 6 spots.
+ */
+export interface ZoneDef {
+  /** Lowercase words joined by "-" (the first zone is "main"). */
+  id: string;
+  sky: number;
+  ground: number;
+  hill?: number;
+  snow?: boolean;
+  night?: boolean;
+  props: readonly Prop[];
+  activities: readonly ActivitySpot[];
+  /** Said when Nubbin walks into this zone. */
+  arriveLine: string;
+}
+
+/** Most zones a world can have (the first one included). */
+export const MAX_ZONES = 4;
 
 export interface WorldDef {
   id: string;
@@ -74,11 +96,24 @@ export interface WorldDef {
   againLine: string;
   /** Every star in this world is found. */
   allDoneLine: string;
+  /** More screens to the right of the first, in walking order (at most MAX_ZONES - 1). */
+  zones?: readonly ZoneDef[];
+}
+
+/** Every zone of a world, the world's own first screen included. */
+export function zonesOf(w: WorldDef): ZoneDef[] {
+  const { sky, ground, hill, snow, night, props, activities, arriveLine } = w;
+  return [{ id: 'main', sky, ground, hill, snow, night, props, activities, arriveLine }, ...(w.zones ?? [])];
+}
+
+/** Every activity in a world, zone by zone (stars, stickers and "all done" count these). */
+export function allActivities(w: WorldDef): ActivitySpot[] {
+  return zonesOf(w).flatMap((z) => z.activities);
 }
 
 /** The line ids a world names as data (so the line tests can check them). */
 export function worldLines(w: WorldDef): string[] {
-  return [w.arriveLine, w.starLine, w.againLine, w.allDoneLine];
+  return [w.arriveLine, w.starLine, w.againLine, w.allDoneLine, ...(w.zones ?? []).map((z) => z.arriveLine)];
 }
 
 /** The hub uses the same default look as every world. */
@@ -218,6 +253,43 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'christmas.star',
     againLine: 'christmas.again',
     allDoneLine: 'christmas.all',
+    zones: [
+      {
+        // Zone 2. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'gingerbread-lane',
+        sky: Palette.winterSky,
+        ground: Palette.snow,
+        hill: Palette.snowShade,
+        snow: true,
+        props: [
+          { art: 'gingerbread-house', x: 290, y: 470, scale: 0.9 },
+          { art: 'lamp-post', x: 560, y: 470, scale: 0.8 },
+          { art: 'gingerbread-house', x: 840, y: 465, scale: 0.75 },
+          { art: 'fir-tree', x: 1070, y: 470, scale: 0.3 },
+        ],
+        activities: [
+          {
+            id: 'ornament-hunt',
+            kind: 'ornament-hunt',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'ornament-basket',
+            surprise: [{ art: 'fir-tree', x: 700, y: 455, scale: 0.26 }],
+          },
+          {
+            id: 'wreath-walk',
+            kind: 'wreath-walk',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'wreath',
+            surprise: [{ art: 'wreath', x: 290, y: 400, scale: 0.4 }],
+          },
+        ],
+        arriveLine: 'christmas.zone.gingerbread-lane',
+      },
+    ],
   },
   {
     // Hanukkah: facts and sources in docs/sources.md. A night sky, because the candles are lit after dark.
@@ -274,8 +346,9 @@ export const WORLDS: readonly WorldDef[] = [
         y: 660,
         standAt: { x: 930, y: 730 },
         sticker: 'crayon',
+        // Kept clear of the arrow sign in the bottom right corner (zone path).
         surprise: [
-          { art: 'gelt', x: 1110, y: 790 },
+          { art: 'gelt', x: 990, y: 790 },
           { art: 'gelt', x: 880, y: 795, scale: 0.8 },
         ],
       },
@@ -284,6 +357,44 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'hanukkah.star',
     againLine: 'hanukkah.again',
     allDoneLine: 'hanukkah.all',
+    zones: [
+      {
+        id: 'window-street',
+        sky: Palette.night,
+        ground: Palette.lilac,
+        hill: Palette.nightHigh,
+        night: true,
+        props: [
+          { art: 'window-house', x: 290, y: 470, scale: 0.85 },
+          { art: 'lamp-post', x: 580, y: 470, scale: 0.8 },
+          { art: 'window-house', x: 860, y: 466, scale: 0.7 },
+        ],
+        activities: [
+          {
+            id: 'gelt-hunt',
+            kind: 'gelt-hunt',
+            x: 470,
+            y: 650,
+            standAt: { x: 370, y: 720 },
+            sticker: 'pouch',
+            surprise: [
+              { art: 'pouch', x: 680, y: 470, scale: 0.5 },
+              { art: 'gelt', x: 740, y: 470, scale: 0.6 },
+            ],
+          },
+          {
+            id: 'dreidel-letters',
+            kind: 'dreidel-letters',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'dreidel-letters',
+            surprise: [{ art: 'dreidel', x: 1060, y: 470, scale: 0.35 }],
+          },
+        ],
+        arriveLine: 'hanukkah.zone.window-street',
+      },
+    ],
   },
   {
     id: 'kwanzaa',
@@ -343,6 +454,48 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'kwanzaa.star',
     againLine: 'kwanzaa.again',
     allDoneLine: 'kwanzaa.all',
+    zones: [
+      {
+        id: 'harvest-yard',
+        sky: Palette.harvestSky,
+        ground: Palette.earth,
+        hill: Palette.earthDark,
+        props: [
+          { art: 'fence', x: 280, y: 470, scale: 0.9 },
+          { art: 'tree', x: 560, y: 465, scale: 0.7 },
+          { art: 'fence', x: 860, y: 470, scale: 0.9 },
+          { art: 'basket', x: 1070, y: 470, scale: 0.6 },
+        ],
+        activities: [
+          {
+            id: 'harvest-walk',
+            kind: 'harvest-walk',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'mazao',
+            surprise: [
+              { art: 'carrot', x: 700, y: 468, scale: 0.5 },
+              { art: 'apple', x: 750, y: 468, scale: 0.5 },
+              { art: 'wheat', x: 800, y: 468, scale: 0.5 },
+            ],
+          },
+          {
+            id: 'corn-for-each',
+            kind: 'corn-for-each',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'muhindi',
+            surprise: [
+              { art: 'mkeka', x: 420, y: 470, scale: 0.5 },
+              { art: 'corn', x: 420, y: 452, scale: 0.35 },
+            ],
+          },
+        ],
+        arriveLine: 'kwanzaa.zone.harvest-yard',
+      },
+    ],
   },
 ];
 
@@ -354,7 +507,7 @@ export interface StickerSlot {
 
 /** Every sticker the book has room for: one per activity, world by world. */
 export function stickerSlots(worlds: readonly WorldDef[] = WORLDS): StickerSlot[] {
-  return worlds.flatMap((w) => w.activities.map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
+  return worlds.flatMap((w) => allActivities(w).map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
 }
 
 export function findWorld(id: string): WorldDef | undefined {

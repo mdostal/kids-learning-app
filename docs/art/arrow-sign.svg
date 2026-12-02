@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="150" viewBox="0 0 110 150">
+  <!-- Zone path sign: a wooden post with a fat arrow board. Walk to it to go to the next zone (no words). -->
+  <rect x="47" y="60" width="16" height="86" rx="6" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="6" y="14" width="98" height="58" rx="14" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M18 36 L58 36 L58 22 L92 43 L58 64 L58 50 L18 50 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

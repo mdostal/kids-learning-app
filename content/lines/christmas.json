@@ -2,6 +2,7 @@
   "$comment": "Spoken lines for the Christmas world and its five activities. Facts are checked in docs/sources.md. 20 words max per line.",
   "lines": {
     "arrive": { "text": "Brrr, it's snowy here! It's Christmas! Tap a star to play." },
+    "zone.gingerbread-lane": { "text": "Welcome to Gingerbread Lane! The houses look yummy. Tap a star to play." },
     "star": { "text": "You got a star! A new Christmas sticker for your book!" },
     "again": { "text": "You played it again! That star is already yours. Sparkle sparkle!" },
     "all": { "text": "You got every Christmas star! Look, presents everywhere!" },
@@ -31,6 +32,20 @@
     "maze.done": { "text": "Whee! The sled found the present!" },
     "coloring.intro": { "text": "Coloring time! Tap a crayon, then tap the picture." },
     "coloring.hint": { "text": "Pick a crayon first, then tap the picture." },
-    "coloring.done": { "text": "Beautiful! In some places, like Australia, Christmas comes in summer!" }
+    "coloring.done": { "text": "Beautiful! In some places, like Australia, Christmas comes in summer!" },
+    "ornament-hunt.intro": { "text": "Oh no, the ornaments rolled into the snow! Tap one, and I'll walk over and get it." },
+    "ornament-hunt.ask.red": { "text": "Find the red ornaments for the basket!" },
+    "ornament-hunt.ask.blue": { "text": "Find the blue ornaments for the basket!" },
+    "ornament-hunt.ask.yellow": { "text": "Find the yellow ornaments for the basket!" },
+    "ornament-hunt.ask.purple": { "text": "Find the purple ornaments for the basket!" },
+    "ornament-hunt.ask.orange": { "text": "Find the orange ornaments for the basket!" },
+    "ornament-hunt.done": { "text": "You found them all! Now they can hang on the big Christmas tree." },
+    "wreath-walk.intro": { "text": "Let's make a wreath! The dots show how many we need." },
+    "wreath-walk.ask.pinecone": { "text": "Find pinecones for the wreath!" },
+    "wreath-walk.ask.holly": { "text": "Now find holly, with green leaves and red berries!" },
+    "wreath-walk.ask.pairs": { "text": "Find ten pinecones. They come in twos, so count by twos!" },
+    "wreath-walk.hint.pinecone": { "text": "Look again. A pinecone is brown and bumpy." },
+    "wreath-walk.hint.holly": { "text": "Look again. Holly has green leaves and red berries." },
+    "wreath-walk.done": { "text": "What a wreath! Many families hang a wreath of evergreen branches at Christmas." }
   }
 }

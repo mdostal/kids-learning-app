@@ -77,3 +77,24 @@ All read 2026-11-29. The main source is the Official Kwanzaa Website (Maulana Ka
 - Swahili words the child hears: Habari gani, Umoja, Kujichagulia, Ujima, Ujamaa, Nia, Kuumba, Imani, Mazao. The placeholder voice is the browser's English TTS, so pronunciation is approximate until real voices are recorded (README, Content and voice). A Swahili speaker should check the recordings.
 - Bead color words (`kwanzaa.pattern.red/black/green`): spoken only in the count-along hint. Each bead also has its own shape (red circle, black square, green triangle), so the game works without telling colors apart.
 - Crayon colors (Kwanzaa coloring page): red, black, green, yellow, orange, brown, purple, blue. In Easy the candles come already colored red, black and green; in Hard the child colors them (any color is right, as on every coloring page).
+
+## Holiday finds (PANT-1658)
+
+Read 2026-12-02. The facts the six walk-and-collect finds say, in each world's second zone. Facts already checked above (the dreidel letters and their game meanings, what the letters stand for, muhindi and mazao) are not repeated; the lines that reuse them point back to those rows.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `christmas.wreath-walk.done` | Many families hang a wreath of evergreen branches at Christmas. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath) ("constructed of evergreens"; "Christmas wreaths are often hung on doors or walls"). |
+| `christmas.wreath-walk.hint.holly` | Holly has green leaves and red berries. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath), note on holly ("with its green leaves, its prickly points, and its red berries"). The religious meaning in that note is not said. |
+| `christmas.ornament-hunt.done` | The ornaments hang on the Christmas tree. | As for `christmas.count.done` above. |
+| `hanukkah.zone.window-street` | Menorahs shine in the windows. | [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (the menorah is "placed in a doorway or window"). |
+| `hanukkah.gelt-hunt.intro`, `hanukkah.gelt-hunt.done` | Chocolate coins, called gelt, are a Hanukkah treat. | [Wikipedia: Hanukkah gelt](https://en.wikipedia.org/wiki/Hanukkah_gelt) (chocolate coins in gold foil; "Parents often give children chocolate gelt to play dreidel with"); [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (gelt, gifts of money, given to children). |
+| `hanukkah.dreidel-letters.means.*`, `hanukkah.dreidel-letters.done` | What each letter means in the game, and that they stand for "a great miracle happened there". | As for the dreidel rows above (My Jewish Learning). |
+| `kwanzaa.corn-for-each.done`, `kwanzaa.corn-for-each.intro` | Each ear of corn stands for a child; one for each child in the family. | As for `kwanzaa.harvest.ask.corn` above (Official Kwanzaa Website: The Symbols; National Geographic Kids). |
+| `kwanzaa.harvest-walk.intro`, `kwanzaa.harvest-walk.done` | Mazao, the crops, remind us of the harvest and of working together. | As for `kwanzaa.harvest.done` above. |
+
+### Notes
+
+- **Gelt is both money and chocolate.** The game shows chocolate coins and says so, the version children most often get; it doesn't say real money is wrong.
+- **Fruit, vegetable or grain** (Hard harvest sort) uses only items that sit clearly in one group (apple and banana, carrot and greens, wheat). Corn and tomatoes are left out of the sort, so no item sits on the botany-versus-kitchen line.
+- **The corn family** is drawn with varied skin and hair; the game asks only how many children there are.

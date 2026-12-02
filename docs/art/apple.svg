@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="86" viewBox="0 0 80 86">
+  <!-- Kwanzaa world: a round red apple (a fruit). -->
+  <path d="M40 22 Q40 10 48 4" fill="none" stroke="#7a4a2a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M42 18 Q58 4 68 14 Q56 24 42 18 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 26 Q60 12 72 34 Q80 62 58 80 Q48 86 40 80 Q32 86 22 80 Q0 62 8 34 Q20 12 40 26 Z" fill="#d8403a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="24" cy="40" r="5" fill="#ffffff"/>
+</svg>

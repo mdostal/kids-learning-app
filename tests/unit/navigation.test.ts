@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Navigator, type Place } from '../../src/core/navigation';
-import { SceneKey, WORLDS } from '../../src/core/worlds';
+import { SceneKey, WORLDS, zonesOf } from '../../src/core/worlds';
 
 describe('Navigator', () => {
   const worldId = WORLDS[0].id;
@@ -14,10 +14,10 @@ describe('Navigator', () => {
     const started: Place[] = [];
     const nav = new Navigator((p) => started.push(p));
     expect(nav.enterWorld(worldId)).toBe(true);
-    expect(nav.place).toEqual({ scene: SceneKey.World, worldId });
+    expect(nav.place).toEqual({ scene: SceneKey.World, worldId, zone: 0 });
     nav.arrived();
     expect(nav.goHome()).toBe(true);
-    expect(started).toEqual([{ scene: SceneKey.World, worldId }, { scene: SceneKey.Hub }]);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId, zone: 0 }, { scene: SceneKey.Hub }]);
   });
 
   it('ignores unknown worlds', () => {
@@ -46,5 +46,52 @@ describe('Navigator', () => {
   it('has at least one world, each with a unique id', () => {
     expect(WORLDS.length).toBeGreaterThan(0);
     expect(new Set(WORLDS.map((w) => w.id)).size).toBe(WORLDS.length);
+  });
+});
+
+describe('Navigator: zones', () => {
+  const zoned = WORLDS.find((w) => zonesOf(w).length > 1)!;
+  const flat = WORLDS.find((w) => zonesOf(w).length === 1)!;
+
+  it('walks the path to the next zone and back, one zone at a time', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    nav.enterWorld(zoned.id);
+    nav.arrived();
+    expect(nav.goZone(2)).toBe(false); // not a neighbour
+    expect(nav.goZone(1)).toBe(true);
+    expect(nav.place).toEqual({ scene: SceneKey.World, worldId: zoned.id, zone: 1 });
+    nav.arrived();
+    expect(nav.goZone(0)).toBe(true);
+    nav.arrived();
+    expect(nav.goHome()).toBe(true);
+    expect(started.map((p) => (p.scene === SceneKey.World ? p.zone : 'hub'))).toEqual([0, 1, 0, 'hub']);
+  });
+
+  it('ignores zones that do not exist, zones from the hub, and double taps', () => {
+    const start = vi.fn();
+    const nav = new Navigator(start);
+    expect(nav.goZone(1)).toBe(false); // in the hub
+    nav.enterWorld(flat.id);
+    nav.arrived();
+    expect(nav.goZone(1)).toBe(false);
+    expect(nav.goZone(-1)).toBe(false);
+    nav.goHome();
+    nav.arrived();
+    nav.enterWorld(zoned.id);
+    expect(nav.goZone(1)).toBe(false); // still walking in
+    expect(start).toHaveBeenCalledTimes(3);
+  });
+
+  it('enters a world at its first zone again', () => {
+    const nav = new Navigator(() => {});
+    nav.enterWorld(zoned.id);
+    nav.arrived();
+    nav.goZone(1);
+    nav.arrived();
+    nav.goHome();
+    nav.arrived();
+    nav.enterWorld(zoned.id);
+    expect(nav.place).toEqual({ scene: SceneKey.World, worldId: zoned.id, zone: 0 });
   });
 });

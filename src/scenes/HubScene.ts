@@ -1,5 +1,5 @@
-import { HUB_DOOR } from '../core/layout';
-import { HUB, SceneKey, WORLDS } from '../core/worlds';
+import { doorStarAt, HUB_DOOR } from '../core/layout';
+import { allActivities, HUB, SceneKey, WORLDS } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { FIRST_TAP } from '../services';
@@ -41,17 +41,17 @@ export class HubScene extends WalkScene {
         this.leave(() => this.svc.nav.enterWorld(world.id));
       });
       door.setName(`door-${world.id}`);
-      this.addDoorStars(world.id, world.activities.length, world.doorX, world.doorY - 250);
+      this.addDoorStars(world.id, allActivities(world).length, world.doorX, world.doorY - 250);
     }
   }
 
-  /** A row of small stars over a door: bright for each one found in that world, faint for the rest. */
+  /** Small stars over a door: bright for each one found in that world, faint for the rest. */
   private addDoorStars(worldId: string, total: number, x: number, y: number): void {
     const found = this.svc.progress.starsIn(worldId);
-    const gap = HUB_DOOR.starGap;
     for (let i = 0; i < total; i++) {
+      const at = doorStarAt(i, total);
       this.add
-        .image(x + (i - (total - 1) / 2) * gap, y, Tex.Star)
+        .image(x + at.dx, y + at.dy, Tex.Star)
         .setScale(0.32)
         .setAlpha(i < found ? 1 : 0.3)
         .setDepth(2)

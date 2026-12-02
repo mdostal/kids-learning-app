@@ -29,6 +29,11 @@ const game = new Phaser.Game({
   // We drive sound ourselves (only after the first tap), so Phaser's audio stays off.
   audio: { noAudio: true },
   render: { antialias: true },
+  // Phaser caps each frame's step at 1/60 s for the first `panicMax` frames after boot and after
+  // every return to the tab. On a slow tablet (10 fps) that made the first 12 s run at a sixth of
+  // real speed: Nubbin crawled to a door. Steps are still capped at 1/5 s (fps.min), so a long
+  // pause never makes anything jump.
+  fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene is last so it always draws on top.
   scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, UiScene],
 });
@@ -38,7 +43,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone });
   else game.scene.start(SceneKey.Hub);
 });
 const lines = new LinePlayer(LINES, createBrowserVoice(), sound);
