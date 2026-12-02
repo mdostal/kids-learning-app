@@ -32,19 +32,33 @@ export async function expectScene(page: Page, scene: string): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 10_000 });
 }
 
-/** Replaces speech synthesis with a recorder so tests can check what the guide says, and when. */
-export async function recordSpeech(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __spoken: string[] };
+/**
+ * Replaces speech synthesis with a recorder so tests can check what the guide says, and when.
+ * Each utterance ends after 300 ms, or with `hold` it lasts until the test calls `endSpeech`
+ * (a timed end can pass before a check on a loaded machine sees the guide speaking).
+ */
+export async function recordSpeech(page: Page, opts: { hold?: boolean } = {}): Promise<void> {
+  await page.addInitScript((hold) => {
+    const w = window as unknown as { __spoken: string[]; __held: SpeechSynthesisUtterance[] };
     w.__spoken = [];
+    w.__held = [];
     const synth = {
       speak(u: SpeechSynthesisUtterance) {
         w.__spoken.push(u.text);
-        setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 300);
+        if (hold) w.__held.push(u);
+        else setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 300);
       },
       cancel() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  }, opts.hold ?? false);
+}
+
+/** Ends every utterance held by `recordSpeech(page, { hold: true })`. */
+export async function endSpeech(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __held: SpeechSynthesisUtterance[] };
+    w.__held.splice(0).forEach((u) => u.onend?.(new Event('end') as SpeechSynthesisEvent));
   });
 }
 

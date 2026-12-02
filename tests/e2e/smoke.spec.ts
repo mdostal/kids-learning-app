@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { audioContexts, countAudioContexts, earnStar, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
+import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
 const worldLines = JSON.parse(readFileSync('content/lines/worlds.json', 'utf8')).lines;
@@ -46,7 +46,7 @@ test.describe('smoke', () => {
   });
 
   test('the guide speaks lines from content/lines, only after the first tap, and never while muted', async ({ page }) => {
-    await recordSpeech(page);
+    await recordSpeech(page, { hold: true });
     await page.goto('./');
     await expectScene(page, 'hub');
     await page.waitForTimeout(500);
@@ -55,6 +55,7 @@ test.describe('smoke', () => {
     await tapDesign(page, 400, 700); // first tap: welcome
     await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text]);
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '1');
+    await endSpeech(page);
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '0');
 
     await enterPlace(page, 'letters');
