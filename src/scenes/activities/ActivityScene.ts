@@ -22,6 +22,10 @@ import { KinaraView } from './KinaraView';
 import { HarvestView } from './HarvestView';
 import { PatternView } from './PatternView';
 import { GingerbreadView } from './maker/GingerbreadView';
+import { HanukkahWindowView } from './maker/HanukkahWindowView';
+import { KwanzaaTableView } from './maker/KwanzaaTableView';
+import { SnowFriendView } from './maker/SnowFriendView';
+import { StickerSceneView } from './maker/StickerSceneView';
 import { TrimTreeView } from './maker/TrimTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
@@ -82,6 +86,10 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'corn-for-each': cornForEachView,
   'trim-tree': (s) => new TrimTreeView(s),
   gingerbread: (s) => new GingerbreadView(s),
+  'hanukkah-window': (s) => new HanukkahWindowView(s),
+  'kwanzaa-table': (s) => new KwanzaaTableView(s),
+  'snow-friend': (s) => new SnowFriendView(s),
+  'sticker-scene': (s) => new StickerSceneView(s),
 };
 
 /**

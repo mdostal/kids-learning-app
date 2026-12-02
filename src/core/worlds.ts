@@ -25,8 +25,8 @@ export interface Prop {
 export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -310,6 +310,43 @@ export const WORLDS: readonly WorldDef[] = [
         ],
         arriveLine: 'christmas.zone.gingerbread-lane',
       },
+      {
+        // Zone 3 (story K2, plan 5.5): the snow friend (BD-08) and the sticker scene (BD-05).
+        // The same spot layout as Gingerbread Lane, clear of the back sign and of Nubbin.
+        id: 'snow-yard',
+        sky: Palette.winterSky,
+        ground: Palette.snow,
+        hill: Palette.snowShade,
+        snow: true,
+        props: [
+          { art: 'fir-tree', x: 150, y: 470, scale: 0.3 },
+          { art: 'snowman', x: 640, y: 470, scale: 0.7 },
+          { art: 'fence', x: 960, y: 470, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // BD-08.
+            id: 'snow-friend',
+            kind: 'snow-friend',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'snow-friend',
+            surprise: [{ art: 'snowman', x: 330, y: 465, scale: 0.5 }],
+          },
+          {
+            // BD-05.
+            id: 'sticker-scene',
+            kind: 'sticker-scene',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'scene-frame',
+            surprise: [{ art: 'present', x: 1080, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'christmas.zone.snow-yard',
+      },
     ],
   },
   {
@@ -412,6 +449,16 @@ export const WORLDS: readonly WorldDef[] = [
             sticker: 'dreidel-letters',
             surprise: [{ art: 'dreidel', x: 1060, y: 470, scale: 0.35 }],
           },
+          {
+            // BD-03, story K2 (plan 5.5).
+            id: 'window',
+            kind: 'hanukkah-window',
+            x: 250,
+            y: 530,
+            standAt: { x: 250, y: 740 },
+            sticker: 'window',
+            surprise: [{ art: 'menorah-lit', x: 430, y: 470, scale: 0.45 }],
+          },
         ],
         arriveLine: 'hanukkah.zone.window-street',
       },
@@ -512,6 +559,16 @@ export const WORLDS: readonly WorldDef[] = [
               { art: 'mkeka', x: 420, y: 470, scale: 0.5 },
               { art: 'corn', x: 420, y: 452, scale: 0.35 },
             ],
+          },
+          {
+            // BD-04, story K2 (plan 5.5).
+            id: 'table',
+            kind: 'kwanzaa-table',
+            x: 1010,
+            y: 530,
+            standAt: { x: 1010, y: 740 },
+            sticker: 'kwanzaa-table',
+            surprise: [{ art: 'kinara', x: 200, y: 440, scale: 0.35 }],
           },
         ],
         arriveLine: 'kwanzaa.zone.harvest-yard',

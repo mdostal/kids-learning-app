@@ -182,6 +182,12 @@ export class Board extends Activity {
     this.nextUid = Math.max(this.nextUid, ...this.list.map((p) => p.uid + 1));
   }
 
+  /** Pieces the scene starts with (BD-04 L3's symbols): undo never takes them back. */
+  setUp(items: readonly { kind: string; x: number; y: number }[]): void {
+    this.list = items.filter((i) => this.area(i.x, i.y)).slice(0, MAX_PIECES).map((i) => ({ uid: this.nextUid++, kind: i.kind, x: i.x, y: i.y, scale: 1, angle: 0 }));
+    this.history = [];
+  }
+
   /** Goals met for the first time since the last call (to praise each once). */
   newlyMet(): Goal[] {
     const fresh = this.goals.filter((g) => !this.metGoals.has(g.id) && g.met(this.list));

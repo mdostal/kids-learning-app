@@ -159,6 +159,13 @@ export const BACKDROPS = ['snow', 'beach', 'woods', 'space'] as const;
 export type Backdrop = (typeof BACKDROPS)[number];
 /** The "tell it" prompts (nothing is ever recorded). */
 export const SCENE_PROMPTS = ['who', 'next', 'name', 'weather'] as const;
+/** Pieces for a child with no stickers yet: stars and other little shapes to place. */
+export const SCENE_STARTERS = ['topper-star', 'star-blue', 'star-white', 'snowflake', 'light'] as const;
+/** The scene tray: the stickers the child earned (each once), or the starters while there are none. */
+export function sceneTray(earned: readonly string[]): { kinds: string[]; earned: boolean } {
+  const kinds = [...new Set(earned)];
+  return kinds.length ? { kinds, earned: true } : { kinds: [...SCENE_STARTERS], earned: false };
+}
 
 // BD-08 Snow friend ------------------------------------------------------------
 

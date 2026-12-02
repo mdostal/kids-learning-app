@@ -3,6 +3,7 @@
   "lines": {
     "arrive": { "text": "Brrr, it's snowy here! It's Christmas! Tap a star to play." },
     "zone.gingerbread-lane": { "text": "Welcome to Gingerbread Lane! The houses look yummy. Tap a star to play." },
+    "zone.snow-yard": { "text": "Welcome to the Snow Yard! Let's build in the snow. Tap a star to play." },
     "star": { "text": "You got a star! A new Christmas sticker for your book!" },
     "again": { "text": "You played it again! That star is already yours. Sparkle sparkle!" },
     "all": { "text": "You got every Christmas star! Look, presents everywhere!" },

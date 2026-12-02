@@ -38,8 +38,8 @@ const ACTIVITIES: Record<string, Spot> = {
   'gingerbread-house': { world: 'christmas', door: { x: 460, y: 480 }, zones: 1, zone: 'gingerbread-lane', at: { x: 1010, y: 530 }, kind: 'gingerbread', intro: 'maker.house.intro', done: 'maker.house.done' },
   'snow-friend': { world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 470, y: 640 }, kind: 'snow-friend', intro: 'maker.snow.intro', done: 'maker.snow.done' },
   'sticker-scene': { world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 820, y: 620 }, kind: 'sticker-scene', intro: 'maker.scene.intro', done: 'maker.scene.done' },
-  window: { world: 'hanukkah', door: { x: 710, y: 520 }, zones: 1, zone: 'window-street', at: { x: 1010, y: 560 }, kind: 'hanukkah-window', intro: 'maker.window.intro', done: 'maker.window.done' },
-  table: { world: 'kwanzaa', door: { x: 200, y: 480 }, zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 560 }, kind: 'kwanzaa-table', intro: 'maker.table.intro', done: 'maker.table.done' },
+  window: { world: 'hanukkah', door: { x: 710, y: 520 }, zones: 1, zone: 'window-street', at: { x: 250, y: 530 }, kind: 'hanukkah-window', intro: 'maker.window.intro', done: 'maker.window.done' },
+  table: { world: 'kwanzaa', door: { x: 200, y: 480 }, zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 530 }, kind: 'kwanzaa-table', intro: 'maker.table.intro', done: 'maker.table.done' },
 };
 
 async function walkTo(page: Page, a: Spot): Promise<void> {

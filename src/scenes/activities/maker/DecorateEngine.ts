@@ -44,6 +44,13 @@ export interface EngineOptions {
   doneLine: string;
   /** The line asking for a goal (L2, L3). */
   goalLine?: (goal: Goal) => string;
+  /**
+   * Background pieces (a mat, a cloth): drawn under the others, and with a
+   * tray piece chosen a tap on them places it on top instead of picking them up.
+   */
+  under?: readonly string[];
+  /** After every change to the pieces (the view's own follow-up lines). */
+  onChange?: () => void;
   /** Free spots inside the area for the e2e tests to drop pieces on, in order. */
   spots: readonly { x: number; y: number }[];
 }
@@ -259,6 +266,7 @@ export class DecorateEngine {
     if (!piece) return;
     // A second finger on the selected piece starts a pinch.
     if (this.dragging && this.dragging.uid === uid && this.dragging.pointer !== p.id) return this.startPinch(uid);
+    if (this.selectedKind && this.o.under?.includes(piece.kind)) return this.placeAt(this.selectedKind, p.x, p.y);
     if (this.selectedKind) this.select(null, uid);
     else {
       this.selectedUid = uid;
@@ -428,6 +436,7 @@ export class DecorateEngine {
       this.s.say(line('maker.ready'));
       this.s.pop(this.done);
     }
+    this.o.onChange?.();
   }
 
   /** Make the piece views match the board (after undo or a reopened picture too). */
@@ -448,7 +457,7 @@ export class DecorateEngine {
         view.setName(`piece-${p.kind}`);
         this.views.set(p.uid, view);
       }
-      this.place(view, p, 10 + i * 0.01);
+      this.place(view, p, (this.o.under?.includes(p.kind) ? 5 : 10) + i * 0.01);
     });
     this.drawRing();
     const canSize = this.selectedUid !== null && !this.finished;
