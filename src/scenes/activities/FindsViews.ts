@@ -184,6 +184,8 @@ export function dreidelLettersView(s: ActivityScene): CollectView<DreidelLetter>
       if (l.show) fit(s.add.image(p.x, p.y, LETTER_TEX[setup.bins[i].kind]), 70).setAlpha(0.35);
     },
     slots: (_i, r) => [slot(r)],
+    slotSize: 72,
+    slotDots: false,
     intro: [line('hanukkah.dreidel-letters.intro')],
     ask: (i) => [line('hanukkah.dreidel-letters.find'), LETTER_NAME[setup.bins[i].kind]],
     hint: (_f, want) => LETTER_HINT[want ?? 'nun'],
@@ -234,12 +236,16 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
   const order = shuffle(s.rng, CHILDREN);
   const kids = Array.from({ length: setup.children }, (_, i) => order[i % order.length]);
   const parents = s.rng() < 0.5 ? [...PARENTS] : [PARENTS[Math.floor(s.rng() * 2)]];
-  // Children stand in rows of three; the corn lies at each child's feet, on the mkeka.
-  const kidAt = (k: number, r: Rect): FieldPoint => {
-    const row = Math.floor(k / 3);
-    const inRow = row === 0 ? Math.min(3, setup.children) : setup.children - 3;
-    return { x: r.x + r.w / 2 + ((k % 3) - (inRow - 1) / 2) * 70, y: r.y + 330 + row * 150 };
+  // The parents at the back, the children in rows of three in front, and the mkeka below
+  // where each child's ear of corn is laid, in the same place as the child stands.
+  const rows = Math.ceil(setup.children / 3);
+  const column = (k: number, r: Rect): number => {
+    const inRow = Math.floor(k / 3) === 0 ? Math.min(3, setup.children) : setup.children - 3;
+    return r.x + r.w / 2 + ((k % 3) - (inRow - 1) / 2) * 68;
   };
+  const kidAt = (k: number, r: Rect): FieldPoint => ({ x: column(k, r), y: r.y + 280 + Math.floor(k / 3) * 100 });
+  const matAt = (r: Rect): FieldPoint => ({ x: r.x + r.w / 2, y: r.y + r.h - 78 });
+  const slotAt = (k: number, r: Rect): FieldPoint => ({ x: column(k, r), y: matAt(r).y + (rows === 1 ? 0 : Math.floor(k / 3) === 0 ? -28 : 28) });
   let cover: Phaser.GameObjects.Graphics | null = null;
   let peeking = false;
   const corn = (size: number) => fit(s.add.image(0, 0, Tex.Corn), size);
@@ -251,14 +257,16 @@ export function cornForEachView(s: ActivityScene): CollectView<CornFind> {
     item: (kind, _look, size) => [kind === 'corn' ? corn(size) : fruit(size)],
     binArt: (_i, r) => {
       const c = centre(r);
-      parents.forEach((p, k) => s.add.image(c.x + (k - (parents.length - 1) / 2) * 90, r.y + 200, p).setOrigin(0.5, 1).setScale(0.8));
-      s.add.image(c.x, r.y + r.h - 70, Tex.Mkeka).setScale(1.15, 1.2);
+      parents.forEach((p, k) => s.add.image(c.x + (k - (parents.length - 1) / 2) * 84, r.y + 172, p).setOrigin(0.5, 1).setScale(0.7));
+      const m = matAt(r);
+      s.add.image(m.x, m.y, Tex.Mkeka).setScale(1.2);
       kids.forEach((t, k) => {
         const at = kidAt(k, r);
         s.add.image(at.x, at.y, t).setOrigin(0.5, 1).setScale(0.62);
       });
     },
-    slots: (_i, r) => kids.map((_, k) => ({ x: kidAt(k, r).x, y: kidAt(k, r).y + 24 })),
+    tall: true,
+    slots: (_i, r) => kids.map((_, k) => slotAt(k, r)),
     intro: [line('kwanzaa.corn-for-each.intro')],
     hint: () => line('kwanzaa.corn-for-each.again'),
     count: true,

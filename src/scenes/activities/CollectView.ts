@@ -33,9 +33,10 @@ export interface Rect {
 }
 
 /** Where bin `i` of `n` sits (a card in the right column). */
-export function binRect(i: number, n: number): Rect {
+export function binRect(i: number, n: number, tall = false): Rect {
   const c = BIN_COLUMN;
-  const h = Math.min(260, (c.bottom - c.top - (n - 1) * c.gap) / n);
+  const room = (c.bottom - c.top - (n - 1) * c.gap) / n;
+  const h = tall ? room : Math.min(260, room);
   return { x: c.left, y: c.top + i * (h + c.gap), w: c.right - c.left, h };
 }
 
@@ -60,6 +61,11 @@ export interface CollectSpec<K extends string> {
   slots?(i: number, card: Rect): FieldPoint[];
   /** Dots per row in the default slots (5: count in fives). */
   perRow?: number;
+  /** The cards fill the whole column (the corn family picture). */
+  tall?: boolean;
+  /** How big an item shows once it is in its bin (default 36), and whether its slot gets a dot (default true). */
+  slotSize?: number;
+  slotDots?: boolean;
   /** What Nubbin says to start. */
   intro: string[];
   /** In turn: what to say when bin `i` becomes the one to fill (the guide button repeats the last line). */
@@ -106,7 +112,7 @@ export class CollectView<K extends string> implements ActivityView {
     readonly spec: CollectSpec<K>,
   ) {
     this.game = new CollectGame(s.mode, spec.setup, dailyRng(`${s.launch.worldId}/${s.launch.activityId}`));
-    this.cards = this.game.bins.map((_, i) => binRect(i, this.game.bins.length));
+    this.cards = this.game.bins.map((_, i) => binRect(i, this.game.bins.length, spec.tall));
     this.drawField();
     this.drawBins();
     for (const f of this.game.finds) this.placeFind(f);
@@ -115,6 +121,10 @@ export class CollectView<K extends string> implements ActivityView {
     if (last) s.setInstruction(last);
     this.refresh();
     spec.ready?.(this);
+  }
+
+  private get miniSize(): number {
+    return this.spec.slotSize ?? MINI_SIZE;
   }
 
   intro(): string[] {
@@ -161,7 +171,7 @@ export class CollectView<K extends string> implements ActivityView {
       const art = this.spec.slots ? r : { ...r, h: r.h - this.dotsHeight(bin.need) };
       this.spec.binArt(i, art);
       const dots = this.s.add.graphics().setDepth(2);
-      for (const p of pts) {
+      for (const p of this.spec.slotDots === false ? [] : pts) {
         dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
         dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
       }
@@ -296,7 +306,7 @@ export class CollectView<K extends string> implements ActivityView {
       targets: c,
       x: slot.x,
       y: slot.y,
-      scale: MINI_SIZE / ITEM_SIZE,
+      scale: this.miniSize / ITEM_SIZE,
       duration: 420,
       ease: 'Quad.easeInOut',
       onComplete: () => {
@@ -304,7 +314,7 @@ export class CollectView<K extends string> implements ActivityView {
         // A pair fills two dots: the second one gets its own little copy.
         for (let k = 1; k < f.value; k++) {
           const p = this.slotPts[i][bin.got - f.value + k];
-          this.s.add.container(p.x, p.y, this.spec.item(f.kind, f.look, MINI_SIZE)).setDepth(7);
+          this.s.add.container(p.x, p.y, this.spec.item(f.kind, f.look, this.miniSize)).setDepth(7);
         }
         this.s.pop(c);
         if (!done) this.s.locked = false;

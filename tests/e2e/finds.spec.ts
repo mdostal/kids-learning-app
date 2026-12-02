@@ -79,7 +79,7 @@ test.describe('Holiday finds', () => {
         await expectScene(page, `world:${world}:${WORLDS[world].zone}`);
       }
       const heard = await spoken(page);
-            for (const kind of Object.keys(WORLDS[world].spots)) {
+      for (const kind of Object.keys(WORLDS[world].spots)) {
         expect(heard, `${kind} intro`).toContain(said(`${world}.${kind}.intro`));
         expect(heard, `${kind} done`).toContain(said(`${world}.${kind}.done`));
       }
@@ -122,12 +122,11 @@ test.describe('Holiday finds', () => {
       await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
       await expect(game).toHaveAttribute('data-mode', 'hard');
       await expect(game).toHaveAttribute('data-activity', `${kind}:play`);
-      if (kind === 'corn-for-each') {
-        await expect.poll(async () => (await spoken(page)).includes(said('kwanzaa.corn-for-each.remember')), { timeout: 10_000 }).toBe(true);
-      }
+      // The how-to line comes second in the intro; wait for it before playing (a tap stops the speech).
+      const howTo = kind === 'corn-for-each' ? 'kwanzaa.corn-for-each.remember' : 'kwanzaa.harvest-walk.sort';
+      await expect.poll(async () => (await spoken(page)).includes(said(howTo)), { timeout: 10_000 }).toBe(true);
       await playToEnd(page, kind);
     }
-    expect(await spoken(page)).toContain(said('kwanzaa.harvest-walk.sort'));
     await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
   });
 
