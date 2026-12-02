@@ -41,7 +41,7 @@ export const HUD = {
  * activity, in every zone) sit this far apart, at most `perRow` to a row; more
  * rows stack upwards `rowGap` apart.
  */
-export const HUB_DOOR = { glowWidth: 210, starGap: 46, starWidth: 40, perRow: 4, rowGap: 40 } as const;
+export const HUB_DOOR = { glowWidth: 196, starGap: 46, starWidth: 40, perRow: 4, rowGap: 40 } as const;
 
 /** Where door star `i` of `total` sits, relative to the bottom row's centre. Rows fill bottom up, each one centred. */
 export function doorStarAt(i: number, total: number): { dx: number; dy: number } {

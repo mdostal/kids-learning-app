@@ -34,7 +34,7 @@ export const HUB_DOOR_Y = 600;
 export const LEARNING_LANE_X = GAME_WIDTH;
 
 /** Closed doors are drawn smaller (this scale), so all seven doors fit on Learning Lane. */
-export const CLOSED_DOOR = { scale: 0.7, glowWidth: 114 } as const;
+export const CLOSED_DOOR = { scale: 0.6, glowWidth: 100 } as const;
 /** Learning Lane's first door, from the lane's left edge. */
 const LANE_START = 120;
 /** Space between two neighbouring doors' glows (or star rows). */

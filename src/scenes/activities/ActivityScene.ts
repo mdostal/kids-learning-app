@@ -43,6 +43,10 @@ import { FreeDrawView } from './calm/FreeDrawView';
 import { MazeTraceView } from './calm/MazeTraceView';
 import { MemoryView } from './calm/MemoryView';
 import { TenFrameView } from './numbers/TenFrameView';
+import { PrintUpperView } from './writing/PrintUpperView';
+import { TraceNumbersView } from './writing/TraceNumbersView';
+import { TraceShapesView } from './writing/TraceShapesView';
+import { WarmUpLinesView } from './writing/WarmUpLinesView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -123,6 +127,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'calm-maze': (s) => new MazeTraceView(s),
   'dot-to-dot': (s) => new DotToDotView(s),
   memory: (s) => new MemoryView(s),
+  'warm-up-lines': (s) => new WarmUpLinesView(s),
+  'trace-shapes': (s) => new TraceShapesView(s),
+  'print-upper-lines': (s) => new PrintUpperView(s, 'print-upper-lines'),
+  'print-upper-slants': (s) => new PrintUpperView(s, 'print-upper-slants'),
+  'print-upper-curves': (s) => new PrintUpperView(s, 'print-upper-curves'),
+  'trace-numbers': (s) => new TraceNumbersView(s),
 };
 
 /**
