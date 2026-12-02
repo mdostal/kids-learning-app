@@ -1,0 +1,13 @@
+{
+  "about": "Level 3 spelling words: 4-letter words with pictures.",
+  "words": [
+    { "word": "fish", "picture": "word-fish" },
+    { "word": "duck", "picture": "word-duck" },
+    { "word": "frog", "picture": "frog" },
+    { "word": "drum", "picture": "word-drum" },
+    { "word": "ship", "picture": "word-ship" },
+    { "word": "cake", "picture": "word-cake" },
+    { "word": "star", "picture": "star" },
+    { "word": "tree", "picture": "tree" }
+  ]
+}

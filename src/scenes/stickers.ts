@@ -35,4 +35,10 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'kwanzaa-table': Tex.KwanzaaTable,
   'scene-frame': Tex.SceneFrame,
   'snow-friend': Tex.SnowFriend,
+  'letter-flower': Tex.LetterFlower,
+  'letter-block': Tex.LetterBlock,
+  'letter-wheel': Tex.LetterWheel,
+  frog: Tex.Frog,
+  'bubble-letter': Tex.BubbleLetter,
+  'holiday-block': Tex.HolidayBlock,
 };

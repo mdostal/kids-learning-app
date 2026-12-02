@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "duck": a yellow duck with an orange beak, floating on a little wave. -->
+  <path d="M30 110 Q30 80 64 82 H100 Q128 82 148 66 Q154 104 134 130 Q118 146 86 146 Q40 146 30 110 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M80 104 Q100 92 124 100 Q118 124 92 122 Q80 118 80 104 Z" fill="#f2c230" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="54" r="32" fill="#ffd34d" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M32 56 Q14 52 12 63 Q16 74 34 68 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="56" cy="46" r="6" fill="#2b3a55"/>
+  <circle cx="58" cy="44" r="2" fill="#ffffff"/>
+  <circle cx="72" cy="62" r="6" fill="#ff9fb0"/>
+  <path d="M10 146 Q30 136 50 146 Q70 156 90 146 Q110 136 130 146 Q140 152 150 146" fill="none" stroke="#4a8fe0" stroke-width="6" stroke-linecap="round"/>
+</svg>

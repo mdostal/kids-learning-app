@@ -22,11 +22,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -133,57 +133,95 @@ export const HUB = {
 } as const;
 
 /**
- * Worlds reachable from the hub: the first stub world and the holiday worlds.
+ * Worlds reachable from the hub: the Letter Garden and the holiday worlds.
  * Holiday facts and words are checked and listed in docs/sources.md.
  */
 export const WORLDS: readonly WorldDef[] = [
   {
-    id: 'stub',
-    sky: Palette.cream,
+    // The Letter Garden (spelling, PANT-1548): letters grow on flowers. It took the first door, where the stub world was.
+    id: 'letters',
+    sky: Palette.sky,
     ground: Palette.grassLight,
     door: Palette.coral,
     doorX: 940,
     doorY: 600,
     props: [
-      { art: 'tree', x: 1050, y: 470, scale: 0.85 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.85 },
       { art: 'bush', x: 420, y: 466 },
-      { art: 'flower', x: 560, y: 770 },
-      { art: 'flower', x: 980, y: 780, scale: 0.8 },
+      { art: 'flower', x: 120, y: 790 },
+      { art: 'flower', x: 470, y: 790, scale: 0.8 },
+      { art: 'flower', x: 1110, y: 785, scale: 0.9 },
     ],
-    // Placeholder activities: tapping the star finishes it. Real activities come with the holiday worlds.
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
     activities: [
       {
-        id: 'star-1',
-        x: 480,
-        y: 540,
-        standAt: { x: 420, y: 650 },
-        sticker: 'flower',
+        id: 'find-letter',
+        kind: 'find-letter',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'letter-flower',
         surprise: [
-          { art: 'flower', x: 360, y: 560, scale: 0.9 },
-          { art: 'flower', x: 400, y: 575 },
+          { art: 'flower', x: 160, y: 560, scale: 0.9 },
+          { art: 'flower', x: 200, y: 575 },
         ],
       },
       {
-        id: 'star-2',
-        x: 760,
+        id: 'spin-blocks',
+        kind: 'spin-blocks',
+        x: 560,
         y: 520,
-        standAt: { x: 700, y: 640 },
-        sticker: 'bush',
+        standAt: { x: 500, y: 640 },
+        sticker: 'letter-block',
         surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
       },
       {
-        id: 'star-3',
-        x: 1000,
-        y: 640,
-        standAt: { x: 900, y: 720 },
-        sticker: 'tree',
+        id: 'letter-wheel',
+        kind: 'letter-wheel',
+        x: 640,
+        y: 720,
+        standAt: { x: 540, y: 750 },
+        sticker: 'letter-wheel',
+        surprise: [
+          { art: 'flower', x: 700, y: 790, scale: 0.9 },
+          { art: 'flower', x: 740, y: 780 },
+        ],
+      },
+      {
+        id: 'picture-word',
+        kind: 'picture-word',
+        x: 800,
+        y: 540,
+        standAt: { x: 720, y: 650 },
+        sticker: 'frog',
         surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
       },
+      {
+        id: 'missing-letter',
+        kind: 'missing-letter',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'bubble-letter',
+        surprise: [
+          { art: 'flower', x: 880, y: 560, scale: 0.8 },
+          { art: 'flower', x: 920, y: 570 },
+        ],
+      },
+      {
+        id: 'holiday-words',
+        kind: 'holiday-words',
+        x: 1060,
+        y: 580,
+        standAt: { x: 960, y: 660 },
+        sticker: 'holiday-block',
+        surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
+      },
     ],
-    arriveLine: 'worlds.stub.arrive',
-    starLine: 'worlds.stub.star',
-    againLine: 'worlds.stub.again',
-    allDoneLine: 'worlds.stub.all',
+    arriveLine: 'worlds.letters.arrive',
+    starLine: 'worlds.letters.star',
+    againLine: 'worlds.letters.again',
+    allDoneLine: 'worlds.letters.all',
   },
   {
     id: 'christmas',
