@@ -286,6 +286,26 @@ export const WORLDS: readonly WorldDef[] = [
             sticker: 'wreath',
             surprise: [{ art: 'wreath', x: 290, y: 400, scale: 0.4 }],
           },
+          {
+            // BD-01, story K2 (plan 5.5).
+            id: 'trim-the-tree',
+            kind: 'trim-tree',
+            x: 250,
+            y: 570,
+            standAt: { x: 300, y: 660 },
+            sticker: 'big-tree',
+            surprise: [{ art: 'fir-tree', x: 1000, y: 455, scale: 0.24 }],
+          },
+          {
+            // BD-02.
+            id: 'gingerbread-house',
+            kind: 'gingerbread',
+            x: 1010,
+            y: 560,
+            standAt: { x: 900, y: 660 },
+            sticker: 'gingerbread-house',
+            surprise: [{ art: 'gingerbread-house', x: 560, y: 460, scale: 0.5 }],
+          },
         ],
         arriveLine: 'christmas.zone.gingerbread-lane',
       },
