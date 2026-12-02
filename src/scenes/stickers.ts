@@ -58,4 +58,11 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   kite: Tex.Kite,
   rainbow: Tex.Rainbow,
   fishbowl: Tex.Fishbowl,
+  'seed-pot': Tex.SeedPot,
+  bee: Tex.Bee,
+  'lily-pad': Tex.LilyPad,
+  train: Tex.Train,
+  drum: Tex.WordDrum,
+  'drum-sticks': Tex.DrumSticks,
+  robot: Tex.Robot,
 };

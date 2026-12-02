@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Letter Garden: two crossed wooden drumsticks with little music notes. Syllable clap's sticker. -->
+  <path d="M18 112 L92 30 M110 112 L36 30" fill="none" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/>
+  <path d="M18 112 L92 30 M110 112 L36 30" fill="none" stroke="#a0643a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="94" cy="28" r="11" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="34" cy="28" r="11" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M60 22 V6 L72 10" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="56" cy="22" rx="6" ry="5" fill="#b99cff" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M112 64 V48 L122 52" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="108" cy="64" rx="6" ry="5" fill="#ff8a5c" stroke="#2b3a55" stroke-width="3"/>
+</svg>
