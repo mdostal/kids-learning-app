@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board, type Goal } from '../../../core/activities/maker/board';
-import { levelFor, tableArea, TABLE_DECOR, TABLE_LEVELS } from '../../../core/activities/maker/levels';
+import { tableArea, TABLE_DECOR, TABLE_LEVELS } from '../../../core/activities/maker/levels';
 import { KWANZAA_SYMBOLS, SymbolOrder, type KwanzaaSymbol } from '../../../core/activities/maker/steps';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
@@ -69,7 +69,7 @@ export class KwanzaaTableView implements ActivityView {
   private saidMore = false;
 
   constructor(private readonly s: ActivityScene) {
-    const level = TABLE_LEVELS[levelFor(s.mode, TABLE_LEVELS.length)];
+    const level = TABLE_LEVELS[s.level];
     this.goals = level.goals;
     drawTableStage(s.add.graphics().setDepth(0));
     if (level.named) {

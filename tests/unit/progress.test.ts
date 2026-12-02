@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { parseProgress, Progress, PROGRESS_KEY, type ProgressData } from '../../src/core/progress';
+import { cleanName, dayOf, freshProgress, newChild, parseProgress, Progress, PROGRESS_KEY, type ProgressData } from '../../src/core/progress';
 import type { KeyValueStore } from '../../src/core/sound';
 
 function memoryStore(init: Record<string, string> = {}) {
@@ -12,13 +12,19 @@ function memoryStore(init: Record<string, string> = {}) {
 }
 
 const saved = (store: ReturnType<typeof memoryStore>) => JSON.parse(store.data.get(PROGRESS_KEY)!) as ProgressData;
+const first = (store: ReturnType<typeof memoryStore>) => saved(store).children[0];
 
 describe('Progress: save and load on the device', () => {
-  it('starts fresh: Easy mode, no stars', () => {
+  it('starts fresh: one child, Easy mode, no stars', () => {
     const p = new Progress(memoryStore());
     expect(p.mode).toBe('easy');
     expect(p.totalStars).toBe(0);
-    expect(p.snapshot()).toEqual({ v: 1, mode: 'easy', done: [], finds: [] });
+    expect(p.snapshot()).toEqual(freshProgress());
+    expect(p.snapshot()).toEqual({
+      v: 2,
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, done: [], skills: {}, finds: [] }],
+      current: 'c1',
+    });
   });
 
   it('finishing an activity saves a star right away, once', () => {
@@ -27,16 +33,16 @@ describe('Progress: save and load on the device', () => {
     expect(p.complete('stub', 'star-1')).toBe(true);
     expect(p.complete('stub', 'star-1')).toBe(false);
     expect(p.isDone('stub', 'star-1')).toBe(true);
-    expect(saved(store).done).toEqual(['stub/star-1']);
+    expect(first(store).done).toEqual(['stub/star-1']);
   });
 
   it('a new session (app reopened) loads what was saved', () => {
     const store = memoryStore();
-    const first = new Progress(store);
-    first.complete('stub', 'star-1');
-    first.complete('stub', 'star-3');
-    first.complete('other', 'a');
-    first.setMode('hard');
+    const one = new Progress(store);
+    one.complete('stub', 'star-1');
+    one.complete('stub', 'star-3');
+    one.complete('other', 'a');
+    one.setMode('hard');
 
     const again = new Progress(store);
     expect(again.mode).toBe('hard');
@@ -47,14 +53,15 @@ describe('Progress: save and load on the device', () => {
     expect(again.isDone('stub', 'star-2')).toBe(false);
   });
 
-  it('reset clears stars and stickers but keeps the mode', () => {
+  it('reset clears stars, stickers and levels but keeps the settings', () => {
     const store = memoryStore();
     const p = new Progress(store);
     p.setMode('hard');
     p.complete('stub', 'star-1');
+    p.recordRound('letters', 'find-letter', 'find-letter', 'first');
     p.reset();
     expect(p.totalStars).toBe(0);
-    expect(saved(store)).toEqual({ v: 1, mode: 'hard', done: [], finds: [] });
+    expect(first(store)).toMatchObject({ mode: 'hard', done: [], finds: [], skills: {} });
     expect(new Progress(store).totalStars).toBe(0);
   });
 
@@ -97,11 +104,11 @@ describe('Progress: save and load on the device', () => {
     expect(p.addFind('a-dragon')).toBe(false); // not on the shelf
     expect(p.hasFind('pinecone')).toBe(true);
     expect(p.findCount).toBe(1);
-    expect(saved(store).finds).toEqual(['pinecone']);
+    expect(first(store).finds).toEqual(['pinecone']);
     expect(new Progress(store).hasFind('pinecone')).toBe(true);
     p.reset();
     expect(p.findCount).toBe(0);
-    expect(saved(store).finds).toEqual([]);
+    expect(first(store).finds).toEqual([]);
   });
 
   it('reset with only finds saved still clears them', () => {
@@ -120,6 +127,146 @@ describe('Progress: save and load on the device', () => {
   });
 });
 
+describe('Progress: up to four children', () => {
+  it('adds children with their own badge, settings, stars and finds', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    p.complete('letters', 'find-letter');
+    const id = p.addChild('owl', { name: '  Ada  ', band: 'b', style: 'cursive', hand: 'left', calm: true })!;
+    expect(id).toBe('c2');
+    expect(p.child.id).toBe('c1'); // adding does not switch
+    expect(p.selectChild(id)).toBe(true);
+    expect(p.child).toMatchObject({ badge: 'owl', name: 'Ada', band: 'b', style: 'cursive', hand: 'left', calm: true });
+    expect(p.totalStars).toBe(0); // each child has their own stars
+    p.addFind('gelt');
+    expect(new Progress(store).child.id).toBe('c2'); // the current child is remembered
+    p.selectChild('c1');
+    expect(p.totalStars).toBe(1);
+    expect(p.hasFind('gelt')).toBe(false);
+  });
+
+  it('allows at most four children, each with a different badge', () => {
+    const p = new Progress(memoryStore());
+    expect(p.addChild('fox')).toBeNull(); // the first child has the fox
+    expect(p.addChild('owl')).toBe('c2');
+    expect(p.addChild('bear')).toBe('c3');
+    expect(p.addChild('cat')).toBe('c4');
+    expect(p.addChild('duck')).toBeNull();
+    expect(p.children).toHaveLength(4);
+    expect(p.freeBadges()).toEqual(['bunny', 'hedgehog', 'turtle', 'duck']);
+    p.updateChild('c2', { badge: 'bear' }); // taken: ignored
+    expect(p.children[1].badge).toBe('owl');
+  });
+
+  it('removes a child (never the last one) and falls back to the first', () => {
+    const p = new Progress(memoryStore());
+    expect(p.removeChild('c1')).toBe(false);
+    const id = p.addChild('owl')!;
+    p.selectChild(id);
+    expect(p.removeChild(id)).toBe(true);
+    expect(p.child.id).toBe('c1');
+    expect(p.addChild('bear')).toBe('c2'); // ids are reused
+    expect(p.selectChild('c9')).toBe(false);
+  });
+
+  it('tidies names and drops anything that is not a name', () => {
+    expect(cleanName('  Mia   Rose ')).toBe('Mia Rose');
+    expect(cleanName("Zoë O'Neil-Smith")).toBe("Zoë O'Neil-Smith");
+    expect(cleanName('')).toBeUndefined();
+    expect(cleanName('<script>')).toBeUndefined();
+    expect(cleanName('a'.repeat(40))).toHaveLength(20);
+    const p = new Progress(memoryStore());
+    p.updateChild('c1', { name: 'Sam' });
+    expect(p.child.name).toBe('Sam');
+    p.updateChild('c1', { name: '' });
+    expect(p.child.name).toBeUndefined();
+  });
+});
+
+describe('Progress: skill records and the adapting rule', () => {
+  const day = new Date(2026, 11, 2, 15, 30);
+  const make = (store = memoryStore()) => new Progress(store, () => day);
+
+  it('keeps the level, the last 10 rounds and the day (only the day) per activity', () => {
+    const store = memoryStore();
+    const p = make(store);
+    for (let i = 0; i < 12; i++) p.recordRound('letters', 'find-letter', 'find-letter', i % 2 ? 'hint' : 'glow');
+    const rec = first(store).skills['letters/find-letter'];
+    expect(rec.rounds).toHaveLength(10);
+    expect(rec.day).toBe('2026-12-02');
+    expect(dayOf(day)).toBe('2026-12-02');
+  });
+
+  it('goes up when 4 of the last 5 rounds were right first time, and says so', () => {
+    const p = make();
+    const r = () => p.recordRound('letters', 'find-letter', 'find-letter', 'first');
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(0);
+    p.recordRound('letters', 'find-letter', 'find-letter', 'glow');
+    expect([r(), r(), r()]).toEqual([null, null, null]);
+    expect(r()).toBe('up'); // glow, first, first, first, first
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(1);
+    // The window starts again at the new level: one more good round is not enough.
+    expect(r()).toBeNull();
+    expect([r(), r(), r()]).toEqual([null, null, 'up']);
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(2);
+    // No higher level: stays at the top.
+    expect([r(), r(), r(), r(), r()].every((x) => x === null)).toBe(true);
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(2);
+  });
+
+  it('goes down quietly when 3 of the last 5 needed the glow, never below the first level', () => {
+    const p = make();
+    p.setLevel('letters', 'spin-blocks', 'spin-blocks', 2);
+    const r = (x: 'first' | 'hint' | 'glow') => p.recordRound('letters', 'spin-blocks', 'spin-blocks', x);
+    expect([r('glow'), r('hint'), r('glow')]).toEqual([null, null, null]);
+    expect(r('glow')).toBe('down');
+    expect(p.levelOf('letters', 'spin-blocks', 'spin-blocks')).toBe(1);
+    expect([r('glow'), r('glow'), r('glow')]).toEqual([null, null, 'down']);
+    expect([r('glow'), r('glow'), r('glow')]).toEqual([null, null, null]);
+    expect(p.levelOf('letters', 'spin-blocks', 'spin-blocks')).toBe(0);
+  });
+
+  it('starts a new activity at the band level, or the best level in the same skill', () => {
+    const p = make();
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(0); // band A
+    p.updateChild('c1', { band: 'b' });
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(1); // band B: the middle of 3
+    expect(p.levelOf('christmas', 'count', 'count')).toBe(0); // the middle of 2, rounded down
+    p.updateChild('c1', { band: 'c' });
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2);
+    expect(p.levelOf('christmas', 'count', 'count')).toBe(1);
+
+    p.updateChild('c1', { band: 'a' });
+    p.setLevel('letters', 'spin-blocks', 'spin-blocks', 2); // spell-cvc
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2); // spell-cvc too
+    expect(p.levelOf('letters', 'missing-letter', 'missing-letter')).toBe(2);
+    expect(p.levelOf('letters', 'picture-word', 'picture-word')).toBe(0); // read-cvc: another skill
+  });
+
+  it("starts new activities at the top with Hard as the child's default", () => {
+    const p = make();
+    p.setMode('hard');
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(2);
+    expect(p.levelOf('christmas', 'count', 'count')).toBe(1);
+  });
+
+  it('the Easy and Hard buttons jump to the lowest and the highest level', () => {
+    const p = make();
+    p.setLevel('christmas', 'ornament-hunt', 'ornament-hunt', 99);
+    expect(p.levelOf('christmas', 'ornament-hunt', 'ornament-hunt')).toBe(2);
+    p.setLevel('christmas', 'ornament-hunt', 'ornament-hunt', -3);
+    expect(p.levelOf('christmas', 'ornament-hunt', 'ornament-hunt')).toBe(0);
+    expect(p.skillOf('christmas', 'ornament-hunt')).toMatchObject({ level: 0, best: 2 });
+  });
+
+  it('skill records belong to one child', () => {
+    const p = make();
+    p.setLevel('letters', 'find-letter', 'find-letter', 2);
+    p.selectChild(p.addChild('owl')!);
+    expect(p.levelOf('letters', 'find-letter', 'find-letter')).toBe(0);
+  });
+});
+
 describe('parseProgress: broken or old data never breaks the app', () => {
   it.each([
     ['nothing saved', null],
@@ -127,37 +274,58 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     ['an array', '[1,2]'],
     ['a number', '7'],
     ['another version', JSON.stringify({ v: 99, mode: 'hard', done: ['stub/star-1'] })],
+    ['version 2 without children', JSON.stringify({ v: 2, children: [], current: 'c1' })],
+    ['version 2 with only broken children', JSON.stringify({ v: 2, children: [{ id: 'x', badge: 'dragon' }, 5], current: 'x' })],
   ])('%s loads as a fresh start', (_name, raw) => {
-    expect(parseProgress(raw)).toEqual({
-      v: 1,
-      mode: 'easy',
-      done: [],
-      finds: [],
-    });
+    expect(parseProgress(raw)).toEqual(freshProgress());
   });
 
-  it('loads a save from before the shelf with no finds, and drops unknown or repeated finds', () => {
-    expect(parseProgress(JSON.stringify({ v: 1, mode: 'hard', done: ['stub/star-1'] }))).toEqual({ v: 1, mode: 'hard', done: ['stub/star-1'], finds: [] });
-    const raw = JSON.stringify({
-      v: 1,
-      mode: 'easy',
-      done: [],
-      finds: ['gelt', 'gelt', 'unicorn', 7, 'letter-shin'],
+  it('turns a version 1 save into the first child, keeping stars, finds and mode', () => {
+    const raw = JSON.stringify({ v: 1, mode: 'hard', done: ['letters/find-letter', 'christmas/tree'], finds: ['gelt', 'gelt', 'unicorn'] });
+    const p = new Progress(memoryStore({ [PROGRESS_KEY]: raw }));
+    expect(p.snapshot()).toEqual({
+      v: 2,
+      children: [{ ...newChild('c1', 'fox'), mode: 'hard', done: ['letters/find-letter', 'christmas/tree'], finds: ['gelt'] }],
+      current: 'c1',
     });
-    expect(parseProgress(raw).finds).toEqual(['gelt', 'letter-shin']);
+    expect(p.totalStars).toBe(2);
   });
 
-  it('keeps the good parts and drops the bad ones', () => {
+  it('loads a version 1 save from before the shelf, dropping bad parts', () => {
+    const raw = JSON.stringify({ v: 1, mode: 'sideways', done: ['stub/star-1', 'stub/star-1', 42, 'no slash', 'stub/star-2'] });
+    expect(parseProgress(raw).children[0]).toMatchObject({ mode: 'easy', done: ['stub/star-1', 'stub/star-2'], finds: [] });
+  });
+
+  it('keeps the good parts of a version 2 save and drops the bad ones', () => {
     const raw = JSON.stringify({
-      v: 1,
-      mode: 'sideways',
-      done: ['stub/star-1', 'stub/star-1', 42, 'no slash', 'stub/star-2'],
+      v: 2,
+      children: [
+        { id: 'c1', badge: 'owl', name: 'Ada', band: 'z', style: 'cursive', mode: 'hard', hand: 'left', calm: true, done: ['a/b', 'a/b', 'bad'], finds: ['gelt', 'nope'], skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'oops', 'glow'], since: 9, day: '2026-12-01' }, 'Bad Key': { level: 1 }, 'a/c': { level: -1 } } },
+        { id: 'c2', badge: 'owl' }, // same badge: dropped
+        { id: 'c1', badge: 'cat' }, // same id: dropped
+        { id: 'c3', badge: 'cat', name: '<b>' },
+        { id: 'c4', badge: 'duck' },
+        { id: 'c5', badge: 'bear' },
+        { id: 'c6', badge: 'fox' }, // a fifth child: dropped
+      ],
+      current: 'c7',
     });
-    expect(parseProgress(raw)).toEqual({
-      v: 1,
-      mode: 'easy',
-      done: ['stub/star-1', 'stub/star-2'],
-      finds: [],
+    const data = parseProgress(raw);
+    expect(data.current).toBe('c1'); // unknown current: the first child
+    expect(data.children.map((c) => c.id)).toEqual(['c1', 'c3', 'c4', 'c5']);
+    expect(data.children[0]).toEqual({
+      id: 'c1',
+      badge: 'owl',
+      name: 'Ada',
+      band: 'a',
+      style: 'cursive',
+      mode: 'hard',
+      hand: 'left',
+      calm: true,
+      done: ['a/b'],
+      finds: ['gelt'],
+      skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
     });
+    expect(data.children[1].name).toBeUndefined();
   });
 });

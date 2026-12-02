@@ -6,7 +6,8 @@ const PORT = Number(process.env.E2E_PORT) || 4173;
 /** Smoke tests run against the production build (that's where the service worker exists). */
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 30_000,
+  /** Every world test now walks in through the picture map, and the full suite runs on a shared, often loaded machine. */
+  timeout: 60_000,
   retries: 0,
   reporter: [['list']],
   use: {

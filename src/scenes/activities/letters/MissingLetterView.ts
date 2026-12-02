@@ -20,7 +20,7 @@ export class MissingLetterView implements ActivityView {
   private bubbleXY = new Map<string, { x: number; y: number }>();
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new MissingLetter(s.mode, s.rng);
+    this.game = new MissingLetter(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     this.showRound();
   }

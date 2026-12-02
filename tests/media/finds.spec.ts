@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, tapDesign } from '../e2e/helpers';
+import { expectScene, tapDesign, enterPlace, type PlaceId } from '../e2e/helpers';
 
 /* PR screenshots for the holiday finds (PANT-1658): the zones and the six walk-and-collect activities, at 1180x820. */
 
@@ -11,9 +11,9 @@ const NEXT: Pt = { x: 1110, y: 795 };
 const FIRST: Pt = { x: 470, y: 640 };
 const SECOND: Pt = { x: 820, y: 620 };
 const WORLDS = {
-  christmas: { door: { x: 460, y: 480 }, zone: 'gingerbread-lane', finds: ['ornament-hunt', 'wreath-walk'] },
-  hanukkah: { door: { x: 710, y: 520 }, zone: 'window-street', finds: ['gelt-hunt', 'dreidel-letters'] },
-  kwanzaa: { door: { x: 200, y: 480 }, zone: 'harvest-yard', finds: ['harvest-walk', 'corn-for-each'] },
+  christmas: { zone: 'gingerbread-lane', finds: ['ornament-hunt', 'wreath-walk'] },
+  hanukkah: { zone: 'window-street', finds: ['gelt-hunt', 'dreidel-letters'] },
+  kwanzaa: { zone: 'harvest-yard', finds: ['harvest-walk', 'corn-for-each'] },
 } as const;
 
 const tap = (page: Page, p: Pt) => tapDesign(page, p.x, p.y);
@@ -80,7 +80,7 @@ test('capture the holiday finds at 1180x820', async ({ browser }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
     await page.waitForTimeout(600);
-    await tap(page, w.door);
+    await enterPlace(page, world as PlaceId);
     await expectScene(page, `world:${world}`);
     await page.waitForTimeout(1500);
     await shot(page, `${world}-01-zone-sign`);

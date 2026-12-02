@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="88" viewBox="0 0 96 88">
+  <!-- Map button: a folded paper map in three panels with a dotted path and a red spot. -->
+  <path d="M8 18 L34 8 L62 18 L88 8 L88 72 L62 82 L34 72 L8 82 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M34 8 L34 72 M62 18 L62 82" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M34 8 L62 18 L62 82 L34 72 Z" fill="#b5e48c"/>
+  <path d="M34 8 L34 72 M62 18 L62 82 M8 18 L34 8 L62 18 L88 8" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M18 64 C26 50 40 58 48 44 C54 34 64 40 72 30" fill="none" stroke="#4a8fe0" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+  <circle cx="74" cy="28" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+</svg>

@@ -1,19 +1,45 @@
-import { doorStarAt, HUB_DOOR } from '../core/layout';
-import { allActivities, HUB, SceneKey, WORLDS } from '../core/worlds';
+import Phaser from 'phaser';
+import { doorStarAt, GAME_WIDTH, HUB_DOOR } from '../core/layout';
+import { Palette } from '../core/palette';
+import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, PLACES, starTotal, type PlaceDef } from '../core/places';
+import { HUB, SceneKey } from '../core/worlds';
+import type { Point } from '../core/walk';
 import { Tones } from '../core/sound';
 import { line } from '../content';
-import { FIRST_TAP } from '../services';
+import { FIRST_TAP, markState } from '../services';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
-/** The hub: a small walkable place with a door for each world. */
+/** Lights strung over Winter Lane in the winter season: two swags between three posts. */
+const LIGHT_SWAGS: readonly [Point, Point, Point][] = [
+  [{ x: 40, y: 240 }, { x: 315, y: 290 }, { x: 590, y: 240 }],
+  [{ x: 590, y: 240 }, { x: 865, y: 290 }, { x: 1140, y: 240 }],
+];
+const LIGHT_COLORS = [Palette.berry, Palette.gold, Palette.kwanzaaGreen, Palette.blue, Palette.flame];
+
+/**
+ * The hub: two screens wide (plan section 2). Winter Lane on the left holds the
+ * three holiday doors; Learning Lane on the right holds the Letter Garden and
+ * the shut doors of places still to come. The camera follows Nubbin.
+ */
 export class HubScene extends WalkScene {
+  /** The place whose door Nubbin comes out in front of (from a world, or from the map). */
+  private at: string | undefined;
+
   constructor() {
     super(SceneKey.Hub);
   }
 
+  init(data: { at?: string } = {}): void {
+    this.at = data.at;
+  }
+
   protected sceneName(): string {
     return 'hub';
+  }
+
+  protected placeWidth(): number {
+    return HUB_WIDTH;
   }
 
   protected colors() {
@@ -24,25 +50,82 @@ export class HubScene extends WalkScene {
     return HUB.props;
   }
 
+  protected guideStart(): Point {
+    const place = this.at ? findPlace(this.at) : undefined;
+    return place ? doorStand(place) : hubStart(new Date());
+  }
+
   protected buildPlace(): void {
     // Nubbin says hello on the child's very first tap (sound may not start any earlier).
     const welcome = () => this.say(line('guide.welcome'));
     this.game.events.once(FIRST_TAP, welcome);
     this.events.once('shutdown', () => this.game.events.off(FIRST_TAP, welcome));
 
-    for (const world of WORLDS) {
-      // Colored glow behind the door so each world reads by color, not by words.
-      const glow = this.add.ellipse(world.doorX, world.doorY - 100, HUB_DOOR.glowWidth, 250, world.door, 0.5).setDepth(0);
-      const door = this.add.image(world.doorX, world.doorY, Tex.Door).setOrigin(0.5, 1).setDepth(1);
-      this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
-      this.addSpot(door, { x: world.doorX, y: world.doorY + 40 }, () => {
-        this.svc.sound.play(Tones.door);
-        this.say(line('guide.door.go'));
-        this.leave(() => this.svc.nav.enterWorld(world.id));
-      });
-      door.setName(`door-${world.id}`);
-      this.addDoorStars(world.id, allActivities(world).length, world.doorX, world.doorY - 250);
+    const winter = isWinterSeason(new Date());
+    markState('season', winter ? 'winter' : 'none');
+    if (winter) this.addWinter();
+    for (const place of PLACES) {
+      if (isOpen(place)) this.addOpenDoor(place);
+      else this.addClosedDoor(place);
     }
+
+    // Brought here by the map to a door that isn't open yet: say so once the place is showing.
+    const arrivedAt = this.at ? findPlace(this.at) : undefined;
+    if (arrivedAt && !isOpen(arrivedAt)) this.time.delayedCall(300, () => this.say(line('guide.door.soon')));
+  }
+
+  /**
+   * The map, in the hub: Nubbin walks to the place's door, then goes in (or
+   * says it is coming soon). A door more than a screen away is a jump: a quick
+   * fade, and Nubbin is there.
+   */
+  goToPlace(id: string): void {
+    const place = findPlace(id);
+    if (!place) return;
+    const stand = doorStand(place);
+    const arrive = () => this.useDoor(place);
+    if (Math.abs(stand.x - this.guide.x) <= GAME_WIDTH) {
+      this.walkTo(stand, arrive);
+      return;
+    }
+    const cam = this.cameras.main;
+    cam.fadeOut(200, 255, 255, 255);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.guide.setPosition(stand.x, stand.y);
+      cam.centerOn(stand.x, cam.height / 2);
+      cam.fadeIn(200, 255, 255, 255);
+      arrive();
+    });
+  }
+
+  private useDoor(place: PlaceDef): void {
+    if (!isOpen(place)) {
+      this.say(line('guide.door.soon'));
+      this.tweens.add({ targets: this.guide, angle: { from: -8, to: 8 }, duration: 120, yoyo: true, repeat: 1, onComplete: () => this.guide.setAngle(0) });
+      return;
+    }
+    this.svc.sound.play(Tones.door);
+    this.say(line('guide.door.go'));
+    this.leave(() => this.svc.nav.enterWorld(place.id));
+  }
+
+  /** A built world's door: colored glow, the portal door, and its stars. */
+  private addOpenDoor(place: PlaceDef): void {
+    // Colored glow behind the door so each world reads by color, not by words.
+    const glow = this.add.ellipse(place.doorX, HUB_DOOR_Y - 100, HUB_DOOR.glowWidth, 250, place.color, 0.5).setDepth(0);
+    const door = this.add.image(place.doorX, HUB_DOOR_Y, Tex.Door).setOrigin(0.5, 1).setDepth(1);
+    if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
+    this.addSpot(door, doorStand(place), () => this.useDoor(place));
+    door.setName(`door-${place.id}`);
+    this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
+  }
+
+  /** A place not built yet: a smaller shut door with a still, faint glow in its color. Tapping it says "coming soon". */
+  private addClosedDoor(place: PlaceDef): void {
+    this.add.ellipse(place.doorX, HUB_DOOR_Y - 80, CLOSED_DOOR.glowWidth, 200, place.color, 0.35).setDepth(0);
+    const door = this.add.image(place.doorX, HUB_DOOR_Y, Tex.DoorClosed).setOrigin(0.5, 1).setScale(CLOSED_DOOR.scale).setDepth(1);
+    this.addSpot(door, doorStand(place), () => this.useDoor(place));
+    door.setName(`door-${place.id}`);
   }
 
   /** Small stars over a door: bright for each one found in that world, faint for the rest. */
@@ -56,6 +139,24 @@ export class HubScene extends WalkScene {
         .setAlpha(i < found ? 1 : 0.3)
         .setDepth(2)
         .setName(`door-star-${worldId}-${i}`);
+    }
+  }
+
+  /** Dec 1 to Jan 6: snow on Winter Lane's ground, snow falling, and strings of lights. */
+  private addWinter(): void {
+    this.add.ellipse(GAME_WIDTH / 2, 900, 1500, 820, Palette.snow).setDepth(-7.9);
+    this.addSnow(0, GAME_WIDTH);
+    const string = this.add.graphics().setDepth(-6);
+    string.lineStyle(4, Palette.ink, 1);
+    let n = 0;
+    for (const [a, c, b] of LIGHT_SWAGS) {
+      const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(a.x, a.y), new Phaser.Math.Vector2(c.x, c.y), new Phaser.Math.Vector2(b.x, b.y));
+      curve.draw(string, 32);
+      for (const p of curve.getSpacedPoints(10).slice(1, -1)) {
+        const bulb = this.add.circle(p.x, p.y + 10, 9, LIGHT_COLORS[n % LIGHT_COLORS.length]).setStrokeStyle(3, Palette.ink).setDepth(-5.9);
+        if (!this.calm) this.tweens.add({ targets: bulb, alpha: 0.45, duration: 700 + (n % 3) * 250, delay: (n % 4) * 180, yoyo: true, repeat: -1 });
+        n++;
+      }
     }
   }
 }

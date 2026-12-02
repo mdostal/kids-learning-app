@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Letter Garden (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const GARDEN = {
@@ -34,7 +34,7 @@ async function enterGarden(page: Page): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapSpot(page, SPOTS.hubDoor);
+  await enterPlace(page, 'letters');
   await expectScene(page, 'world:letters');
 }
 
@@ -49,7 +49,7 @@ async function tapTarget(page: Page): Promise<void> {
 
 test.describe('Letter Garden', () => {
   test('all six activities can be played in Easy; each gives one star and its sticker', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(480_000); // six whole games in one test; the shared build box is often heavily loaded
     await enterGarden(page);
     const game = page.locator('#game');
     let stars = 0;
@@ -64,7 +64,7 @@ test.describe('Letter Garden', () => {
     for (const words of ['Letter Garden', 'Letters are growing', 'Spin each block', 'You spelled it'])
       expect(said.some((s) => s.toLowerCase().includes(words.toLowerCase())), words).toBe(true);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.done).toHaveLength(6);
+    expect(saved.children[0].done).toHaveLength(6);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '6');
   });

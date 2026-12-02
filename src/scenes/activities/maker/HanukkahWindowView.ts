@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Board } from '../../../core/activities/maker/board';
-import { levelFor, MENORAH_LOOKS, windowArea, windowNight, WINDOW_LEVELS, WINDOW_PIECES, type MenorahLook } from '../../../core/activities/maker/levels';
+import { MENORAH_LOOKS, windowArea, windowNight, WINDOW_LEVELS, WINDOW_PIECES, type MenorahLook } from '../../../core/activities/maker/levels';
 import { HOLDERS, holdersForNight, Menorah } from '../../../core/hanukkah/menorah';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
@@ -55,7 +55,7 @@ export class HanukkahWindowView implements ActivityView {
   private rules: Menorah | null = null;
 
   constructor(private readonly s: ActivityScene) {
-    this.level = WINDOW_LEVELS[levelFor(s.mode, WINDOW_LEVELS.length)];
+    this.level = WINDOW_LEVELS[s.level];
     this.night = windowNight(this.level, s.rng);
     drawWindowStage(s.add.graphics().setDepth(0));
 

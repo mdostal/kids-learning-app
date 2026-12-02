@@ -28,6 +28,8 @@ export const HUD = {
   book: { x: 72, y: 70 },
   /** Star counter next to it; earned stars fly here. */
   stars: { x: 168, y: 70 },
+  /** The map button, after the star counter (room for a three-digit count). */
+  map: { x: 350, y: 70 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },

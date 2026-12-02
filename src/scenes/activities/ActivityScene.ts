@@ -3,7 +3,8 @@ import type { Feedback } from '../../core/activity';
 import { line, lineGroup } from '../../content';
 import { ACTIVITY_BAR, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Palette } from '../../core/palette';
-import type { Mode } from '../../core/progress';
+import type { Mode, RoundResult } from '../../core/progress';
+import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { SceneKey, type ActivityKind } from '../../core/worlds';
@@ -122,12 +123,29 @@ export class ActivityScene extends Phaser.Scene {
   private instruction: string | null = null;
   private then: ThenChain | null = null;
   private finished = false;
+  /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
+  level = 0;
+  /** How the round being played is going: null until the child answers, then the worst so far. */
+  private round: RoundResult | null = null;
+  /** The skill record just went up: Nubbin cheers with the done line. */
+  private wentUp = false;
 
   constructor() {
     super(SceneKey.Activity);
   }
 
+  /** How many levels this activity has. */
+  get levels(): number {
+    return KINDS[this.launch.kind].levels;
+  }
+
+  /**
+   * Easy at the lowest level, Hard at the highest; in between, the child's
+   * default. Activities without level tables play their Easy or Hard rules by this.
+   */
   get mode(): Mode {
+    if (this.level <= 0) return 'easy';
+    if (this.level >= this.levels - 1) return 'hard';
     return this.svc.progress.mode;
   }
 
@@ -137,10 +155,13 @@ export class ActivityScene extends Phaser.Scene {
     this.instruction = null;
     this.then = null;
     this.finished = false;
+    this.round = null;
+    this.wentUp = false;
   }
 
   create(): void {
     this.svc = services(this);
+    this.level = this.svc.progress.levelOf(this.launch.worldId, this.launch.activityId, this.launch.kind);
     // Dim the world and catch every tap so nothing reaches it.
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.4).setOrigin(0).setInteractive();
     const p = ACTIVITY_PANEL;
@@ -165,6 +186,7 @@ export class ActivityScene extends Phaser.Scene {
 
     markState('activity', `${this.launch.kind}:play`);
     markState('mode', this.mode);
+    markState('level', String(this.level + 1));
     markState('hint', 'none');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.chain++;
@@ -189,7 +211,7 @@ export class ActivityScene extends Phaser.Scene {
 
     for (const mode of ['easy', 'hard'] as const) {
       const at = b[mode];
-      const on = this.mode === mode;
+      const on = mode === 'easy' ? this.level === 0 : this.level === this.levels - 1;
       const g = this.add.graphics();
       g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
       g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
@@ -201,8 +223,11 @@ export class ActivityScene extends Phaser.Scene {
           .setAlpha(on ? 1 : 0.5);
       const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
       zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        if (this.mode === mode) return;
+        if (on) return;
         this.svc.sound.play(Tones.tap);
+        // Easy goes to the lowest level and Hard to the highest; new activities follow the pick too.
+        const { worldId, activityId, kind } = this.launch;
+        this.svc.progress.setLevel(worldId, activityId, kind, mode === 'easy' ? 0 : this.levels - 1);
         this.svc.progress.setMode(mode);
         this.scene.restart({ ...this.launch, switched: true });
       });
@@ -298,6 +323,7 @@ export class ActivityScene extends Phaser.Scene {
    */
   react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
     if (fb.kind === 'wrong') {
+      this.noteRound('hint');
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
@@ -305,6 +331,8 @@ export class ActivityScene extends Phaser.Scene {
     } else if (fb.kind === 'right' || fb.kind === 'done') {
       this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
+      this.noteRound('first');
+      if (fb.kind === 'done') this.endRound();
     }
     return fb;
   }
@@ -331,8 +359,11 @@ export class ActivityScene extends Phaser.Scene {
     if (out.verdict === 'right') {
       this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
+      this.noteRound('first');
+      if (out.roundDone) this.endRound();
       return;
     }
+    this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
     this.say(hint.say);
@@ -341,6 +372,8 @@ export class ActivityScene extends Phaser.Scene {
 
   /** A pulsing golden ring: "here it is". */
   glow(x: number, y: number, r: number): void {
+    // The answer had to be shown: the round counts as "needed the glow".
+    if (this.round !== null) this.noteRound('glow');
     const ring = this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
   }
@@ -364,6 +397,7 @@ export class ActivityScene extends Phaser.Scene {
   /** The activity is done: a big star, the fact line, then back to the world for the reward. */
   finish(doneLine: string): void {
     if (this.finished) return;
+    this.endRound();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
@@ -378,8 +412,29 @@ export class ActivityScene extends Phaser.Scene {
       this.closePanel(true);
     };
     star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
-    this.time.delayedCall(600, () => this.sayChain([doneLine], () => this.time.delayedCall(500, done)));
+    const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
+    this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
     this.time.delayedCall(12_000, done);
+  }
+
+  /** Note an answer in the round being played; the worst one counts (first, then hint, then glow). */
+  noteRound(result: RoundResult): void {
+    const rank = { first: 0, hint: 1, glow: 2 } as const;
+    if (this.round === null || rank[result] > rank[this.round]) this.round = result;
+  }
+
+  /**
+   * A round ended: save how it went in the child's skill record, which may
+   * move the level for the next time this activity opens. Going up gets a
+   * cheer; going down is never mentioned.
+   */
+  endRound(): void {
+    if (this.round === null || this.finished) return;
+    const { worldId, activityId, kind } = this.launch;
+    const step = this.svc.progress.recordRound(worldId, activityId, kind, this.round);
+    this.round = null;
+    if (step === 'up') this.wentUp = true;
+    markState('round', step ?? 'stay');
   }
 
   /** Back to the world; with `earned`, the world gives the star, sticker and surprise. */

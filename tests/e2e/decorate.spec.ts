@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace } from './helpers';
 
 /*
  * Holiday decorating (story K2, plan 5.5): the decorate engine and its six
@@ -23,7 +23,6 @@ const DONE: Pt = { x: 1000, y: 738 };
 
 interface Spot {
   world: 'christmas' | 'hanukkah' | 'kwanzaa';
-  door: Pt;
   /** Zone screens to walk right through (1 = the second zone). */
   zones: number;
   zone: string;
@@ -34,19 +33,19 @@ interface Spot {
 }
 
 const ACTIVITIES: Record<string, Spot> = {
-  'trim-the-tree': { world: 'christmas', door: { x: 460, y: 480 }, zones: 1, zone: 'gingerbread-lane', at: { x: 250, y: 530 }, kind: 'trim-tree', intro: 'maker.tree.intro', done: 'maker.tree.done' },
-  'gingerbread-house': { world: 'christmas', door: { x: 460, y: 480 }, zones: 1, zone: 'gingerbread-lane', at: { x: 1010, y: 530 }, kind: 'gingerbread', intro: 'maker.house.intro', done: 'maker.house.done' },
-  'snow-friend': { world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 470, y: 640 }, kind: 'snow-friend', intro: 'maker.snow.intro', done: 'maker.snow.done' },
-  'sticker-scene': { world: 'christmas', door: { x: 460, y: 480 }, zones: 2, zone: 'snow-yard', at: { x: 820, y: 620 }, kind: 'sticker-scene', intro: 'maker.scene.intro', done: 'maker.scene.done' },
-  window: { world: 'hanukkah', door: { x: 710, y: 520 }, zones: 1, zone: 'window-street', at: { x: 250, y: 530 }, kind: 'hanukkah-window', intro: 'maker.window.intro', done: 'maker.window.done' },
-  table: { world: 'kwanzaa', door: { x: 200, y: 480 }, zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 530 }, kind: 'kwanzaa-table', intro: 'maker.table.intro', done: 'maker.table.done' },
+  'trim-the-tree': { world: 'christmas', zones: 1, zone: 'gingerbread-lane', at: { x: 250, y: 530 }, kind: 'trim-tree', intro: 'maker.tree.intro', done: 'maker.tree.done' },
+  'gingerbread-house': { world: 'christmas', zones: 1, zone: 'gingerbread-lane', at: { x: 1010, y: 530 }, kind: 'gingerbread', intro: 'maker.house.intro', done: 'maker.house.done' },
+  'snow-friend': { world: 'christmas', zones: 2, zone: 'snow-yard', at: { x: 470, y: 640 }, kind: 'snow-friend', intro: 'maker.snow.intro', done: 'maker.snow.done' },
+  'sticker-scene': { world: 'christmas', zones: 2, zone: 'snow-yard', at: { x: 820, y: 620 }, kind: 'sticker-scene', intro: 'maker.scene.intro', done: 'maker.scene.done' },
+  window: { world: 'hanukkah', zones: 1, zone: 'window-street', at: { x: 250, y: 530 }, kind: 'hanukkah-window', intro: 'maker.window.intro', done: 'maker.window.done' },
+  table: { world: 'kwanzaa', zones: 1, zone: 'harvest-yard', at: { x: 1010, y: 530 }, kind: 'kwanzaa-table', intro: 'maker.table.intro', done: 'maker.table.done' },
 };
 
 async function walkTo(page: Page, a: Spot): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapDesign(page, a.door.x, a.door.y);
+  await enterPlace(page, a.world);
   await expectScene(page, `world:${a.world}`);
   const game = page.locator('#game');
   for (let i = 0; i < a.zones; i++) {
@@ -86,7 +85,7 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
 test.describe('Holiday decorating', () => {
   for (const [id, a] of Object.entries(ACTIVITIES)) {
     test(`${a.world}/${id}: decorates to the star in Easy`, async ({ page }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(120_000);
       await walkTo(page, a);
       const game = page.locator('#game');
       await open(page, a);
@@ -113,7 +112,7 @@ test.describe('Holiday decorating', () => {
   }
 
   test('done waits for five pieces; undo, the camera and reopening a saved picture', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     const a = ACTIVITIES['trim-the-tree'];
     await walkTo(page, a);
     const game = page.locator('#game');

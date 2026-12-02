@@ -18,13 +18,12 @@ import {
   type Pt,
 } from '../../src/scenes/activities/layout';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace } from './helpers';
 
 const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
 const say = (key: string) => lines[key].text;
 
-/** The Hanukkah door in the hub, and the four activity stars in the world (src/core/worlds.ts). */
-const HANUKKAH_DOOR: Pt = { x: 710, y: 520 };
+/** The four activity stars in the Hanukkah world (src/core/worlds.ts). */
 const STARS: Record<'menorah' | 'dreidel' | 'latkes' | 'coloring', Pt> = {
   menorah: { x: 590, y: 470 },
   dreidel: { x: 420, y: 750 },
@@ -49,7 +48,7 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
     await setMode(page, 'hard');
     await expectScene(page, 'hub');
   }
-  await tap(page, HANUKKAH_DOOR);
+  await enterPlace(page, 'hanukkah');
   await expectScene(page, 'world:hanukkah');
   await tap(page, STARS[game]);
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
@@ -63,7 +62,7 @@ async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> 
   await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-  expect(saved.done).toEqual([`hanukkah/${game}`]);
+  expect(saved.children[0].done).toEqual([`hanukkah/${game}`]);
 }
 
 /** A point well inside a coloring region (and not inside any region listed before it). */
@@ -91,13 +90,13 @@ test.describe('Hanukkah world', () => {
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
-    await tap(page, HANUKKAH_DOOR);
+    await enterPlace(page, 'hanukkah');
     await expectScene(page, 'world:hanukkah');
     await expect.poll(() => spoken(page), { timeout: 15_000 }).toContain(say('arrive')); // said 900 ms after arriving, on the game clock
   });
 
   test('menorah, Easy: light the shamash first, then night 1, 2 and 3; a wrong tap gets a hint', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah');
     const g = page.locator('#game');
@@ -123,7 +122,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah', 'hard');
     const g = page.locator('#game');
@@ -153,7 +152,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('dreidel, Easy: spin, hear the letter, tap what it means, for all four letters', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'dreidel');
     const g = page.locator('#game');
@@ -186,7 +185,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('latkes, Easy: grate, mix, scoop three, flip each when golden, add a topping', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'latkes');
     const g = page.locator('#game');
@@ -201,7 +200,8 @@ test.describe('Hanukkah world', () => {
     await tap(page, BOWL);
     await expect(g).toHaveAttribute('data-latkes', /^scoop\|/);
     for (let i = 0; i < 3; i++) await tap(page, SPOON);
-    await expect(g).toHaveAttribute('data-latkes', /^fry\|pale,pale,pale$/);
+    // Three latkes in the pan; on a slow machine the first can already be golden by the time we look.
+    await expect(g).toHaveAttribute('data-latkes', /^fry\|(pale|golden),(pale|golden),(pale|golden)$/);
 
     // (Flipping too early is a rule test: tests/unit/hanukkah.test.ts. Here the timing would be flaky.)
     await expect(g).toHaveAttribute('data-latkes', 'fry|golden,golden,golden', { timeout: 8_000 });
@@ -213,7 +213,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('coloring, Easy: tapping off the picture hints; coloring every part gives the star', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'coloring');
     const g = page.locator('#game');

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { audioContexts, countAudioContexts, earnStar, expectScene, recordSpeech, spoken, SPOTS, tapDesign } from './helpers';
+import { audioContexts, countAudioContexts, earnStar, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
 const worldLines = JSON.parse(readFileSync('content/lines/worlds.json', 'utf8')).lines;
@@ -40,8 +40,7 @@ test.describe('smoke', () => {
   test('walk through the door into the Letter Garden and back home', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
-    await tapDesign(page, 940, 480); // the door
-    await expectScene(page, 'world:letters');
+    await enterPlace(page, 'letters');
     await tapDesign(page, 140, 540); // the home door
     await expectScene(page, 'hub');
   });
@@ -58,9 +57,8 @@ test.describe('smoke', () => {
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '1');
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '0');
 
-    await tapDesign(page, 940, 480); // the door
-    await expectScene(page, 'world:letters');
-    await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
+    await enterPlace(page, 'letters');
+    await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text, guideLines['map.open'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
 
     await tapDesign(page, 1116, 64); // mute
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
@@ -85,6 +83,7 @@ test.describe('smoke', () => {
   });
 
   test('runs offline after the first visit', async ({ page, context }) => {
+    test.slow();
     await page.goto('./');
     await expectScene(page, 'hub');
     await page.evaluate(async () => {
@@ -97,8 +96,7 @@ test.describe('smoke', () => {
     await context.setOffline(true);
     await page.reload();
     await expectScene(page, 'hub');
-    await tapDesign(page, 940, 480);
-    await expectScene(page, 'world:letters');
+    await enterPlace(page, 'letters');
     // Earning a star and saving it needs no network either.
     await earnStar(page, SPOTS.star1);
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: 8_000 });

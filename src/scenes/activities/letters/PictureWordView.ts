@@ -29,7 +29,7 @@ export class PictureWordView implements ActivityView {
   private selected: Card | null = null;
 
   constructor(private readonly s: ActivityScene) {
-    this.game = new PictureWord(s.mode, s.rng);
+    this.game = new PictureWord(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.input.dragDistanceThreshold = 12;
     s.input.on(Phaser.Input.Events.DRAG, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container, x: number, y: number) => {

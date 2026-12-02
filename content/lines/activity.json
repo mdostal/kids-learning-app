@@ -6,6 +6,7 @@
     "yes.1": { "text": "Yes!" },
     "yes.2": { "text": "You got it!" },
     "yes.3": { "text": "Great job!" },
-    "yes.4": { "text": "Hooray!" }
+    "yes.4": { "text": "Hooray!" },
+    "level-up": { "text": "You're getting so good at this!" }
   }
 }
