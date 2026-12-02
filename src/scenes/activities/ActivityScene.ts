@@ -21,6 +21,8 @@ import { PresentsView } from './PresentsView';
 import { KinaraView } from './KinaraView';
 import { HarvestView } from './HarvestView';
 import { PatternView } from './PatternView';
+import { GingerbreadView } from './maker/GingerbreadView';
+import { TrimTreeView } from './maker/TrimTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -78,6 +80,8 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'dreidel-letters': dreidelLettersView,
   'harvest-walk': harvestWalkView,
   'corn-for-each': cornForEachView,
+  'trim-tree': (s) => new TrimTreeView(s),
+  gingerbread: (s) => new GingerbreadView(s),
 };
 
 /**

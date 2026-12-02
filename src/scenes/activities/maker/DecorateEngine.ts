@@ -479,9 +479,14 @@ export class DecorateEngine {
   updateTarget(): void {
     if (this.finished) return this.s.clearTarget();
     if (this.board.count >= Math.max(MIN_PIECES, this.board.minPieces)) return this.s.setTarget(DONE_AT.x, DONE_AT.y);
-    const onPage = this.o.tray.findIndex((_, i) => Math.floor(i / PER_PAGE) === this.page);
     if (!this.selectedKind) {
-      const at = this.trayPos(Math.max(0, onPage));
+      // The smallest piece on this page, so test pieces never cover the next spot.
+      let best = -1;
+      this.o.tray.forEach((item, i) => {
+        if (Math.floor(i / PER_PAGE) !== this.page) return;
+        if (best < 0 || pieceBox(item.kind) < pieceBox(this.o.tray[best].kind)) best = i;
+      });
+      const at = this.trayPos(Math.max(0, best));
       return this.s.setTarget(at.x, at.y);
     }
     const spot = this.o.spots[this.board.count % this.o.spots.length];

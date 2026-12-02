@@ -25,8 +25,8 @@ export interface Prop {
 export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
