@@ -21,6 +21,8 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
 
+The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16.
+
 The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E2E_PORT=4391` or any free port if 4173 is taken, e.g. `E2E_PORT=4391 npm run test:e2e`) and check, at tablet landscape size (1180x820) with touch input:
 
 - the hub loads with no errors and no audio created before the first tap;
