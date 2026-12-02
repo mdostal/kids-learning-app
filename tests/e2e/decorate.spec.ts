@@ -48,9 +48,14 @@ async function walkTo(page: Page, a: Spot): Promise<void> {
   await expectScene(page, 'hub');
   await tapDesign(page, a.door.x, a.door.y);
   await expectScene(page, `world:${a.world}`);
+  const game = page.locator('#game');
   for (let i = 0; i < a.zones; i++) {
-    await page.waitForTimeout(300);
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    const before = await game.getAttribute('data-scene');
+    // Tap the next sign until the walk starts (it waits while Nubbin is still walking in).
+    await expect(async () => {
+      await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+      await expect(game).not.toHaveAttribute('data-scene', before!, { timeout: 1_500 });
+    }).toPass({ timeout: 15_000 });
   }
   await expectScene(page, `world:${a.world}:${a.zone}`);
 }
