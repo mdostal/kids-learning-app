@@ -12,6 +12,7 @@
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
             android:name=".MainActivity"
+            android:screenOrientation="sensorLandscape"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
@@ -35,7 +36,9 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
+    <!-- Permissions. The app loads only its own bundled files and never contacts a server
+         (README kids-safety rules); INTERNET is Capacitor's default and is kept because the
+         web view's local server is untested without it. No other permission is requested. -->
 
     <uses-permission android:name="android.permission.INTERNET" />
 </manifest>
