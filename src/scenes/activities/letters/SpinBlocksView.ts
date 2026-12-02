@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { HolidayWords } from '../../../core/activities/letters/holiday-words';
-import { SpinBlocks, type SpinGame } from '../../../core/activities/letters/spin-blocks';
+import { type SpinBlock, SpinBlocks, type SpinGame } from '../../../core/activities/letters/spin-blocks';
 import type { HolidayWord, Word } from '../../../core/activities/letters/words';
 import { Palette } from '../../../core/palette';
 import { Tones } from '../../../core/sound';
@@ -119,8 +119,8 @@ export class SpinBlocksView implements ActivityView {
     this.updateTarget();
   }
 
-  private drawBlock(i: number, v: BlockView): void {
-    const b = this.game.current?.blocks[i];
+  private drawBlock(i: number, v: BlockView, block?: SpinBlock): void {
+    const b = block ?? this.game.current?.blocks[i];
     if (!b) return;
     const h = v.size / 2;
     v.bg.clear();
@@ -138,6 +138,8 @@ export class SpinBlocksView implements ActivityView {
   private tapBlock(i: number, dir: 1 | -1): void {
     if (this.s.locked) return;
     const v = this.blocks[i];
+    // Keep this round's block: locking the last one moves the game on to the next word.
+    const block = this.game.current?.blocks[i];
     const { letter, out } = this.game.spin(i, dir);
     if (out.verdict === 'ignored' && this.game.current?.blocks[i]?.locked) return;
     this.s.svc.sound.play(Tones.tap);
@@ -150,7 +152,7 @@ export class SpinBlocksView implements ActivityView {
       scaleY: 0,
       duration: 70,
       yoyo: true,
-      onYoyo: () => this.drawBlock(i, v),
+      onYoyo: () => this.drawBlock(i, v, block),
       // The lock pop starts only once the flip is over: pop() scales from the current
       // size, so starting it mid-flip (a slow frame) could leave the block flat.
       onComplete: () => {
