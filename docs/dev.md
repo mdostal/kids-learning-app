@@ -68,3 +68,14 @@ The unit tests fail if a line id used in `src/` is missing, if a line in `conten
 ## Installing on a tablet
 
 Serve the build over HTTPS (service workers need a secure origin, except on `localhost`), open it in Safari or Chrome, then "Add to Home Screen". It opens fullscreen in landscape and works offline from then on. Capacitor wrapping comes later (README).
+
+## Hosting (Vercel)
+
+The app is hosted on Vercel in a project under the founder's personal account (his decision, PANT-1644), using Vercel's GitHub integration:
+
+- every pull request gets its own preview URL (Vercel comments it on the PR);
+- every merge to `main` deploys production.
+
+`vercel.json` holds the settings: `npm ci`, `npm run build`, output `dist/`. Every path sends `X-Robots-Tag: noindex`, `sw.js` is never cached (so a new deploy reaches the tablet on its next launch) and the hashed files in `assets/` are cached forever. `index.html` also carries a robots `noindex` meta and `public/robots.txt` disallows everything. `tests/unit/deploy.test.ts` checks all three. The app stays unlisted until the founder says it is public; then remove those three and the test.
+
+One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
