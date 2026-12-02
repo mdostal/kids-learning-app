@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { blockAt, wheelAt } from '../../src/scenes/activities/letters/layout';
 import { expectScene, openActivity, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 
 /** Design-pixel spots in the Letter Garden (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
@@ -13,6 +12,22 @@ const GARDEN = {
 } as const;
 type Kind = keyof typeof GARDEN;
 const HARD = { x: 330, y: 178 };
+const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+
+/** Letter spots on the wheel and the spin blocks (copied from src/scenes/activities/letters/layout.ts, which reads JSON Playwright can't import). */
+function wheelAt(letter: string): { x: number; y: number } {
+  const i = ALPHABET.indexOf(letter);
+  const outer = i < 16;
+  const n = outer ? 16 : 10;
+  const j = outer ? i : i - 16;
+  const r = outer ? 238 : 148;
+  const a = -Math.PI / 2 + (j * 2 * Math.PI) / n;
+  return { x: 800 + r * Math.cos(a), y: 512 + r * Math.sin(a) };
+}
+function blockAt(i: number, n: number): { x: number; y: number } {
+  const size = Math.min(130, (1000 - (n - 1) * 20) / n);
+  return { x: 590 + (i - (n - 1) / 2) * (size + 20), y: 655 };
+}
 const CLOSE = { x: 1075, y: 178 };
 
 async function enterGarden(page: Page): Promise<void> {
@@ -96,7 +111,7 @@ test.describe('Letter Garden', () => {
     await tapTarget(page);
     await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
     await expect(game).toHaveAttribute('data-points', before);
-    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 6_000 });
+    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 8_000 });
     expect((await spoken(page)).some((s) => /sign/i.test(s))).toBe(true);
   });
 
@@ -117,7 +132,7 @@ test.describe('Letter Garden', () => {
     await open(page, 'letter-wheel');
     const word = await attr(page, 'word');
     const target = await attr(page, 'target');
-    const right = [...'abcdefghijklmnopqrstuvwxyz'].find((l) => {
+    const right = [...ALPHABET].find((l) => {
       const at = wheelAt(l);
       return `${Math.round(at.x)},${Math.round(at.y)}` === target;
     })!;

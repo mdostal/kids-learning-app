@@ -169,7 +169,7 @@ export class SpinBlocksView implements ActivityView {
     this.wordDone();
   }
 
-  /** The block rested on a wrong letter: its sound, then the letter glows on the sign. */
+  /** The block rested on a wrong letter: its sound; if it stays there, the letter glows on the sign. */
   private settle(i: number): void {
     if (this.s.locked) return;
     const target = this.game.current?.blocks[i]?.target;
@@ -185,6 +185,8 @@ export class SpinBlocksView implements ActivityView {
       },
     });
     this.s.shake(this.blocks[i].box);
+    // Still stuck after the sound? Wait a little longer, then show the letter on the sign.
+    if (out.hint === 'say') this.settleTimer = this.s.time.delayedCall(SETTLE_MS * 2, () => this.settle(i));
   }
 
   /** Every block locked: check mark, the word said and spelled, then the next word or the star. */
