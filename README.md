@@ -40,6 +40,7 @@ Three separate worlds, each about its own holiday, accurate and respectful, so a
 - **Christmas world:** decorate a tree, count ornaments, wrap and match presents, a snowy maze, a coloring page. Built in PANT-1545 (see docs/dev.md, facts in docs/sources.md).
 - **Hanukkah world:** light the menorah one candle per night (counting 1 to 8 plus the shamash), spin the dreidel (the letters nun, gimel, hei, shin and what they mean in the game), make latkes, a coloring page. *Built (PANT-1546): four activities, each with Easy and Hard; facts and sources in docs/sources.md.*
 - **Kwanzaa world:** the seven principles as seven candles on the kinara (three red, one black, three green), the harvest basket (mazao) and ear of corn (muhindi) counting, a pattern-making game, a coloring page. Built in PANT-1547 (see docs/dev.md, facts in docs/sources.md).
+- **Holiday finds (PANT-1658):** each world has a second zone (Gingerbread Lane, Window Street, Harvest Yard) with walk-and-collect finds: Nubbin walks to what the child taps and collects it. Christmas: ornament hunt, wreath walk. Hanukkah: gelt hunt, dreidel letter hunt. Kwanzaa: harvest walk, corn for each child. The field changes every day (see docs/plan/activities.md, CO-01 to CO-06).
 - A **"winter around the world"** door can come later for other celebrations.
 
 Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable PWA of the hub plus the three worlds by Dec 10, polished by Dec 20.
