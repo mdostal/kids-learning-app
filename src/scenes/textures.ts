@@ -52,6 +52,31 @@ import shamash from '../../docs/art/shamash.svg?url';
 import shreds from '../../docs/art/shreds.svg?url';
 import sourCream from '../../docs/art/sour-cream.svg?url';
 import spoon from '../../docs/art/spoon.svg?url';
+import apple from '../../docs/art/apple.svg?url';
+import arrowSign from '../../docs/art/arrow-sign.svg?url';
+import banana from '../../docs/art/banana.svg?url';
+import carrot from '../../docs/art/carrot.svg?url';
+import childA from '../../docs/art/child-a.svg?url';
+import childB from '../../docs/art/child-b.svg?url';
+import childC from '../../docs/art/child-c.svg?url';
+import childD from '../../docs/art/child-d.svg?url';
+import collectBasket from '../../docs/art/collect-basket.svg?url';
+import dreidelLetters from '../../docs/art/dreidel-letters.svg?url';
+import fence from '../../docs/art/fence.svg?url';
+import gingerbreadHouse from '../../docs/art/gingerbread-house.svg?url';
+import greens from '../../docs/art/greens.svg?url';
+import holly from '../../docs/art/holly.svg?url';
+import lampPost from '../../docs/art/lamp-post.svg?url';
+import mazao from '../../docs/art/mazao.svg?url';
+import muhindi from '../../docs/art/muhindi.svg?url';
+import ornamentBasket from '../../docs/art/ornament-basket.svg?url';
+import parentA from '../../docs/art/parent-a.svg?url';
+import parentB from '../../docs/art/parent-b.svg?url';
+import pinecone from '../../docs/art/pinecone.svg?url';
+import pouch from '../../docs/art/pouch.svg?url';
+import wheat from '../../docs/art/wheat.svg?url';
+import windowHouse from '../../docs/art/window-house.svg?url';
+import wreath from '../../docs/art/wreath.svg?url';
 
 // Letter Garden: spelling word pictures and stickers (PANT-1548).
 import wordBag from '../../docs/art/word-bag.svg?url';
@@ -183,6 +208,31 @@ export const Tex = {
   LetterWheel: 'letter-wheel',
   BubbleLetter: 'bubble-letter',
   HolidayBlock: 'holiday-block',
+  Apple: 'apple',
+  ArrowSign: 'arrow-sign',
+  Banana: 'banana',
+  Carrot: 'carrot',
+  ChildA: 'child-a',
+  ChildB: 'child-b',
+  ChildC: 'child-c',
+  ChildD: 'child-d',
+  CollectBasket: 'collect-basket',
+  DreidelLetters: 'dreidel-letters',
+  Fence: 'fence',
+  GingerbreadHouse: 'gingerbread-house',
+  Greens: 'greens',
+  Holly: 'holly',
+  LampPost: 'lamp-post',
+  Mazao: 'mazao',
+  Muhindi: 'muhindi',
+  OrnamentBasket: 'ornament-basket',
+  ParentA: 'parent-a',
+  ParentB: 'parent-b',
+  Pinecone: 'pinecone',
+  Pouch: 'pouch',
+  Wheat: 'wheat',
+  WindowHouse: 'window-house',
+  Wreath: 'wreath',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -275,6 +325,31 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.LetterWheel]: { url: letterWheel, width: 128, height: 128 },
   [Tex.BubbleLetter]: { url: bubbleLetter, width: 128, height: 128 },
   [Tex.HolidayBlock]: { url: holidayBlock, width: 128, height: 128 },
+  [Tex.Apple]: { url: apple, width: 80, height: 86 },
+  [Tex.ArrowSign]: { url: arrowSign, width: 110, height: 150 },
+  [Tex.Banana]: { url: banana, width: 110, height: 80 },
+  [Tex.Carrot]: { url: carrot, width: 70, height: 130 },
+  [Tex.ChildA]: { url: childA, width: 90, height: 150 },
+  [Tex.ChildB]: { url: childB, width: 90, height: 150 },
+  [Tex.ChildC]: { url: childC, width: 90, height: 150 },
+  [Tex.ChildD]: { url: childD, width: 90, height: 150 },
+  [Tex.CollectBasket]: { url: collectBasket, width: 150, height: 110 },
+  [Tex.DreidelLetters]: { url: dreidelLetters, width: 130, height: 140 },
+  [Tex.Fence]: { url: fence, width: 220, height: 90 },
+  [Tex.GingerbreadHouse]: { url: gingerbreadHouse, width: 200, height: 180 },
+  [Tex.Greens]: { url: greens, width: 100, height: 100 },
+  [Tex.Holly]: { url: holly, width: 90, height: 80 },
+  [Tex.LampPost]: { url: lampPost, width: 60, height: 200 },
+  [Tex.Mazao]: { url: mazao, width: 150, height: 120 },
+  [Tex.Muhindi]: { url: muhindi, width: 140, height: 140 },
+  [Tex.OrnamentBasket]: { url: ornamentBasket, width: 140, height: 130 },
+  [Tex.ParentA]: { url: parentA, width: 110, height: 210 },
+  [Tex.ParentB]: { url: parentB, width: 110, height: 210 },
+  [Tex.Pinecone]: { url: pinecone, width: 70, height: 90 },
+  [Tex.Pouch]: { url: pouch, width: 140, height: 140 },
+  [Tex.Wheat]: { url: wheat, width: 70, height: 140 },
+  [Tex.WindowHouse]: { url: windowHouse, width: 220, height: 200 },
+  [Tex.Wreath]: { url: wreath, width: 150, height: 150 },
 };
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */

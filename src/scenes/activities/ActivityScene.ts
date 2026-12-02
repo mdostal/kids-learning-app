@@ -26,6 +26,7 @@ import { LetterWheelView } from './letters/LetterWheelView';
 import { MissingLetterView } from './letters/MissingLetterView';
 import { PictureWordView } from './letters/PictureWordView';
 import { SpinBlocksView } from './letters/SpinBlocksView';
+import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -82,6 +83,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'picture-word': (s) => new PictureWordView(s),
   'missing-letter': (s) => new MissingLetterView(s),
   'holiday-words': (s) => new SpinBlocksView(s, true),
+  'ornament-hunt': ornamentHuntView,
+  'wreath-walk': wreathWalkView,
+  'gelt-hunt': geltHuntView,
+  'dreidel-letters': dreidelLettersView,
+  'harvest-walk': harvestWalkView,
+  'corn-for-each': cornForEachView,
 };
 
 /**
@@ -335,6 +342,11 @@ export class ActivityScene extends Phaser.Scene {
   /** Where the right answer is right now (for the e2e tests, and handy when debugging). */
   setTarget(x: number, y: number): void {
     markState('target', `${Math.round(x)},${Math.round(y)}`);
+  }
+
+  /** Nothing to point at (for instance while the last item flies to its basket). */
+  clearTarget(): void {
+    markState('target', '');
   }
 
   /** The activity is done: a big star, the fact line, then back to the world for the reward. */

@@ -1,7 +1,8 @@
 {
   "$comment": "Spoken lines for the Hanukkah world and its four activities. Facts and sources: docs/sources.md. Kids never see this text; it is only spoken.",
   "lines": {
-    "arrive": { "text": "Welcome to Hanukkah, the festival of lights! Let's find four stars." },
+    "arrive": { "text": "Welcome to Hanukkah, the festival of lights! Tap a star to play." },
+    "zone.window-street": { "text": "This is Window Street. See the menorahs shining in the windows? Tap a star to play." },
     "star": { "text": "A Hanukkah star for you! A new sticker for your book!" },
     "again": { "text": "You did it again! That star is already yours." },
     "all": { "text": "You found every Hanukkah star! Happy Hanukkah!" },
@@ -67,6 +68,20 @@
 
     "coloring.start": { "text": "Pick a crayon, then tap the picture to color it." },
     "coloring.hint.tap-picture": { "text": "Tap inside the picture to color it." },
-    "coloring.done": { "text": "What a beautiful picture! You can keep coloring if you like." }
+    "coloring.done": { "text": "What a beautiful picture! You can keep coloring if you like." },
+    "gelt-hunt.intro": { "text": "Chocolate coins are hiding on Window Street! Find them and count them into the pouch." },
+    "gelt-hunt.hint": { "text": "That's a dreidel. Look for the shiny gold coins!" },
+    "gelt-hunt.done": { "text": "You found all the gelt! Chocolate coins, called gelt, are a Hanukkah treat." },
+    "dreidel-letters.intro": { "text": "The dreidel's letters are hiding! Find the letter I say, and it goes on the dreidel." },
+    "dreidel-letters.find": { "text": "Find this letter:" },
+    "dreidel-letters.hint.nun": { "text": "Look again. Nun is a short line with a bend at the bottom." },
+    "dreidel-letters.hint.gimel": { "text": "Look again. Gimel has a little foot sticking out." },
+    "dreidel-letters.hint.hei": { "text": "Look again. Hei looks like a little door with a gap." },
+    "dreidel-letters.hint.shin": { "text": "Look again. Shin has three arms, like a crown." },
+    "dreidel-letters.means.nun": { "text": "In the dreidel game, nun means nothing happens." },
+    "dreidel-letters.means.gimel": { "text": "In the dreidel game, gimel means you take the whole pot." },
+    "dreidel-letters.means.hei": { "text": "In the dreidel game, hei means you take half the pot." },
+    "dreidel-letters.means.shin": { "text": "In the dreidel game, shin means you put one in." },
+    "dreidel-letters.done": { "text": "All four letters! They stand for words that mean: a great miracle happened there." }
   }
 }

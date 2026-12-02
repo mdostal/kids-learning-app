@@ -59,9 +59,10 @@ test.describe('Christmas world', () => {
       await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
     }
     const said = await spoken(page);
-    // Spoken instructions for each activity, and the "every star" line at the end.
-    for (const words of ['decorate the tree', 'How many ornaments', 'same paper', 'Help the sled', 'Coloring time', 'every Christmas star'])
+    // Spoken instructions for each activity, and the star line ("every star" waits for the finds in the next zone, tests/e2e/finds.spec.ts).
+    for (const words of ['decorate the tree', 'How many ornaments', 'same paper', 'Help the sled', 'Coloring time', 'A new Christmas sticker'])
       expect(said.some((s) => s.includes(words)), words).toBe(true);
+    expect(said.some((s) => s.includes('every Christmas star'))).toBe(false);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
     expect(saved.done).toHaveLength(5);
     await tapSpot(page, SPOTS.book);

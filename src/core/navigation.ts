@@ -1,6 +1,6 @@
-import { findWorld, SceneKey } from './worlds';
+import { findWorld, SceneKey, zonesOf } from './worlds';
 
-export type Place = { scene: typeof SceneKey.Hub } | { scene: typeof SceneKey.World; worldId: string };
+export type Place = { scene: typeof SceneKey.Hub } | { scene: typeof SceneKey.World; worldId: string; zone: number };
 
 export type SceneStarter = (place: Place) => void;
 
@@ -22,7 +22,19 @@ export class Navigator {
   enterWorld(worldId: string): boolean {
     if (this.busy || !findWorld(worldId)) return false;
     if (this.current.scene === SceneKey.World && this.current.worldId === worldId) return false;
-    return this.go({ scene: SceneKey.World, worldId });
+    return this.go({ scene: SceneKey.World, worldId, zone: 0 });
+  }
+
+  /**
+   * Walk along the path to another zone of the world the child is in (the arrow
+   * signs). Only a neighbouring zone that exists; returns false otherwise.
+   */
+  goZone(zone: number): boolean {
+    const here = this.current;
+    if (this.busy || here.scene !== SceneKey.World) return false;
+    const world = findWorld(here.worldId);
+    if (!world || zone < 0 || zone >= zonesOf(world).length || Math.abs(zone - here.zone) !== 1) return false;
+    return this.go({ scene: SceneKey.World, worldId: here.worldId, zone });
   }
 
   /** Back to the hub from anywhere. */

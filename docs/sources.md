@@ -93,3 +93,24 @@ Each holiday word's meaning line (`content/lines/words.json`) restates a fact al
 | `words.meaning.gelt` | Gelt are chocolate coins. At Hanukkah, children play the dreidel game for gelt. | Hanukkah world: dreidel pieces row (My Jewish Learning, Chabad). |
 | `words.meaning.corn` | At Kwanzaa, each ear of corn stands for a child. | Kwanzaa world: `kwanzaa.harvest.ask.corn` row. |
 | `words.meaning.cup` | This is the unity cup, kikombe cha umoja, one of the symbols of Kwanzaa. | Kwanzaa world: symbols picture row ([Official Kwanzaa Website: The Symbols](https://officialkwanzaawebsite.org/the-symbols.html)). |
+
+## Holiday finds (PANT-1658)
+
+Read 2026-12-02. The facts the six walk-and-collect finds say, in each world's second zone. Facts already checked above (the dreidel letters and their game meanings, what the letters stand for, muhindi and mazao) are not repeated; the lines that reuse them point back to those rows.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `christmas.wreath-walk.done` | Many families hang a wreath of evergreen branches at Christmas. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath) ("constructed of evergreens"; "Christmas wreaths are often hung on doors or walls"). |
+| `christmas.wreath-walk.hint.holly` | Holly has green leaves and red berries. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath), note on holly ("with its green leaves, its prickly points, and its red berries"). The religious meaning in that note is not said. |
+| `christmas.ornament-hunt.done` | The ornaments hang on the Christmas tree. | As for `christmas.count.done` above. |
+| `hanukkah.zone.window-street` | Menorahs shine in the windows. | [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (the menorah is "placed in a doorway or window"). |
+| `hanukkah.gelt-hunt.intro`, `hanukkah.gelt-hunt.done` | Chocolate coins, called gelt, are a Hanukkah treat. | [Wikipedia: Hanukkah gelt](https://en.wikipedia.org/wiki/Hanukkah_gelt) (chocolate coins in gold foil; "Parents often give children chocolate gelt to play dreidel with"); [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (gelt, gifts of money, given to children). |
+| `hanukkah.dreidel-letters.means.*`, `hanukkah.dreidel-letters.done` | What each letter means in the game, and that they stand for "a great miracle happened there". | As for the dreidel rows above (My Jewish Learning). |
+| `kwanzaa.corn-for-each.done`, `kwanzaa.corn-for-each.intro` | Each ear of corn stands for a child; one for each child in the family. | As for `kwanzaa.harvest.ask.corn` above (Official Kwanzaa Website: The Symbols; National Geographic Kids). |
+| `kwanzaa.harvest-walk.intro`, `kwanzaa.harvest-walk.done` | Mazao, the crops, remind us of the harvest and of working together. | As for `kwanzaa.harvest.done` above. |
+
+### Notes
+
+- **Gelt is both money and chocolate.** The game shows chocolate coins and says so, the version children most often get; it doesn't say real money is wrong.
+- **Fruit, vegetable or grain** (Hard harvest sort) uses only items that sit clearly in one group (apple and banana, carrot and greens, wheat). Corn and tomatoes are left out of the sort, so no item sits on the botany-versus-kitchen line.
+- **The corn family** is drawn with varied skin and hair; the game asks only how many children there are.

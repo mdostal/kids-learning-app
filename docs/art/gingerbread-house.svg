@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="180" viewBox="0 0 200 180">
+  <!-- Gingerbread Lane: a gingerbread house with icing on the roof and candy buttons. -->
+  <rect x="30" y="76" width="140" height="98" rx="10" fill="#c48a52" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M14 84 L100 12 L186 84 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 78 Q44 92 58 78 Q72 92 86 78 Q100 92 114 78 Q128 92 142 78 Q156 92 170 78" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <rect x="80" y="112" width="40" height="62" rx="18" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="42" y="102" width="28" height="28" rx="6" fill="#fff6b0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="130" y="102" width="28" height="28" rx="6" fill="#fff6b0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="56" cy="150" r="7" fill="#6fd14f" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="144" cy="150" r="7" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="100" cy="50" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+</svg>

@@ -87,7 +87,7 @@ function pointIn(page: ColoringPage, id: string): Pt {
 }
 
 test.describe('Hanukkah world', () => {
-  test('the hub has a door to the Hanukkah world at night, with four stars to find', async ({ page }) => {
+  test('the hub has a door to the Hanukkah world at night, with stars to find', async ({ page }) => {
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');

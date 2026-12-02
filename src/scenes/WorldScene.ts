@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { findWorld, SceneKey, WORLDS, type ActivitySpot, type WorldDef } from '../core/worlds';
+import { allActivities, findWorld, SceneKey, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
-import { HUD } from '../core/layout';
+import { GAME_WIDTH, HUD } from '../core/layout';
+import type { Point } from '../core/walk';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
@@ -14,45 +15,75 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activit
  * the world; finishing it reports back here. A spot without one is a
  * placeholder: tapping the star finishes it.
  */
+/** The arrow signs on a zone's edges (bottom centre), and where Nubbin stands to use them. */
+export const ZONE_SIGN = {
+  next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
+  back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
+} as const;
+
+/** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
+const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
+
+/** The zone shown last, so the next one knows which edge Nubbin walked in from. */
+let lastZone: { worldId: string; zone: number } | null = null;
+
 export class WorldScene extends WalkScene {
   private world: WorldDef = WORLDS[0];
+  private zoneIndex = 0;
+  private zone!: ZoneDef;
+  private enterAt: Point | null = null;
 
   constructor() {
     super(SceneKey.World);
   }
 
-  init(data: { worldId?: string }): void {
+  init(data: { worldId?: string; zone?: number }): void {
     this.world = (data.worldId && findWorld(data.worldId)) || WORLDS[0];
+    const zones = zonesOf(this.world);
+    this.zoneIndex = Math.min(Math.max(data.zone ?? 0, 0), zones.length - 1);
+    this.zone = zones[this.zoneIndex];
+    const prev = lastZone?.worldId === this.world.id ? lastZone.zone : null;
+    this.enterAt = prev === null || prev === this.zoneIndex ? null : prev < this.zoneIndex ? ENTER_AT.fromLeft : ENTER_AT.fromRight;
+    lastZone = { worldId: this.world.id, zone: this.zoneIndex };
     this.showDone.clear();
   }
 
   protected sceneName(): string {
-    return `world:${this.world.id}`;
+    return this.zoneIndex === 0 ? `world:${this.world.id}` : `world:${this.world.id}:${this.zone.id}`;
   }
 
   protected colors() {
-    const { sky, ground, hill, snow, night } = this.world;
+    const { sky, ground, hill, snow, night } = this.zone;
     return { sky, ground, hill, snow, night };
   }
 
   protected props() {
-    return this.world.props;
+    return this.zone.props;
+  }
+
+  protected guideStart(): Point | null {
+    return this.enterAt;
   }
 
   protected buildPlace(): void {
-    const home = this.add.image(140, 620, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1).setName('home');
-    this.addSpot(home, { x: 170, y: 660 }, () => {
-      this.svc.sound.play(Tones.door);
-      this.say(line('guide.home.back'));
-      this.leave(() => this.svc.nav.goHome());
-    });
+    if (this.zoneIndex === 0) {
+      const home = this.add.image(140, 620, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1).setName('home');
+      this.addSpot(home, { x: 170, y: 660 }, () => {
+        this.svc.sound.play(Tones.door);
+        this.say(line('guide.home.back'));
+        this.leave(() => this.svc.nav.goHome());
+      });
+    } else {
+      this.addZoneSign('back', this.zoneIndex - 1);
+    }
+    if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
 
-    for (const spot of this.world.activities) this.addActivity(spot);
+    for (const spot of this.zone.activities) this.addActivity(spot);
 
     // A finished activity panel reports back; the reward happens here in the world.
     const onDone = (d: ActivityDone) => {
       if (d.worldId !== this.world.id) return;
-      const spot = this.world.activities.find((a) => a.id === d.activityId);
+      const spot = this.zone.activities.find((a) => a.id === d.activityId);
       const star = spot && this.children.getByName(`activity-${spot.id}`);
       if (spot && star) this.reward(spot, star as Phaser.GameObjects.Image);
     };
@@ -60,7 +91,33 @@ export class WorldScene extends WalkScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
 
     // Let the door's line finish first, then Nubbin introduces the new place.
-    this.time.delayedCall(900, () => this.say(this.world.arriveLine));
+    this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => this.say(this.zone.arriveLine));
+  }
+
+  /**
+   * A big arrow sign at the screen's edge (no words): walk to it to follow the
+   * path to the next zone (or back). It glows in the world's color so the way on is easy to see.
+   */
+  private addZoneSign(side: 'next' | 'back', toZone: number): void {
+    const at = ZONE_SIGN[side];
+    const glow = this.add.ellipse(at.x, at.y - 70, 150, 170, this.world.door, 0.45).setDepth(0);
+    this.tweens.add({
+      targets: glow,
+      alpha: 0.15,
+      duration: 900,
+      yoyo: true,
+      repeat: -1,
+    });
+    const sign = this.add
+      .image(at.x, at.y, Tex.ArrowSign)
+      .setOrigin(0.5, 1)
+      .setDepth(1)
+      .setFlipX(side === 'back')
+      .setName(`zone-${side}`);
+    this.addSpot(sign, at.standAt, () => {
+      this.svc.sound.play(Tones.door);
+      this.leave(() => this.svc.nav.goZone(toZone));
+    });
   }
 
   private readonly showDone = new Map<string, () => void>();
@@ -104,7 +161,7 @@ export class WorldScene extends WalkScene {
     this.flyStarToCounter(star);
     this.popSurprise(spot);
     this.dance();
-    const allDone = this.world.activities.every((a) => progress.isDone(this.world.id, a.id));
+    const allDone = allActivities(this.world).every((a) => progress.isDone(this.world.id, a.id));
     this.say(allDone ? this.world.allDoneLine : this.world.starLine);
   }
 

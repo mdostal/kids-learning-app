@@ -18,7 +18,7 @@ describe('Progress: save and load on the device', () => {
     const p = new Progress(memoryStore());
     expect(p.mode).toBe('easy');
     expect(p.totalStars).toBe(0);
-    expect(p.snapshot()).toEqual({ v: 1, mode: 'easy', done: [] });
+    expect(p.snapshot()).toEqual({ v: 1, mode: 'easy', done: [], finds: [] });
   });
 
   it('finishing an activity saves a star right away, once', () => {
@@ -54,7 +54,7 @@ describe('Progress: save and load on the device', () => {
     p.complete('stub', 'star-1');
     p.reset();
     expect(p.totalStars).toBe(0);
-    expect(saved(store)).toEqual({ v: 1, mode: 'hard', done: [] });
+    expect(saved(store)).toEqual({ v: 1, mode: 'hard', done: [], finds: [] });
     expect(new Progress(store).totalStars).toBe(0);
   });
 
@@ -89,6 +89,32 @@ describe('Progress: save and load on the device', () => {
     expect(full.totalStars).toBe(1);
   });
 
+  it('puts each kind of find on the shelf once, saves it, and reset clears it', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    expect(p.addFind('pinecone')).toBe(true);
+    expect(p.addFind('pinecone')).toBe(false);
+    expect(p.addFind('a-dragon')).toBe(false); // not on the shelf
+    expect(p.hasFind('pinecone')).toBe(true);
+    expect(p.findCount).toBe(1);
+    expect(saved(store).finds).toEqual(['pinecone']);
+    expect(new Progress(store).hasFind('pinecone')).toBe(true);
+    p.reset();
+    expect(p.findCount).toBe(0);
+    expect(saved(store).finds).toEqual([]);
+  });
+
+  it('reset with only finds saved still clears them', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    p.addFind('gelt');
+    const fn = vi.fn();
+    p.onChange(fn);
+    p.reset();
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(p.findCount).toBe(0);
+  });
+
   it('rejects bad activity ids instead of saving junk', () => {
     expect(() => new Progress(memoryStore()).complete('Stub World', 'x')).toThrow(/Bad activity key/);
   });
@@ -102,11 +128,36 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     ['a number', '7'],
     ['another version', JSON.stringify({ v: 99, mode: 'hard', done: ['stub/star-1'] })],
   ])('%s loads as a fresh start', (_name, raw) => {
-    expect(parseProgress(raw)).toEqual({ v: 1, mode: 'easy', done: [] });
+    expect(parseProgress(raw)).toEqual({
+      v: 1,
+      mode: 'easy',
+      done: [],
+      finds: [],
+    });
+  });
+
+  it('loads a save from before the shelf with no finds, and drops unknown or repeated finds', () => {
+    expect(parseProgress(JSON.stringify({ v: 1, mode: 'hard', done: ['stub/star-1'] }))).toEqual({ v: 1, mode: 'hard', done: ['stub/star-1'], finds: [] });
+    const raw = JSON.stringify({
+      v: 1,
+      mode: 'easy',
+      done: [],
+      finds: ['gelt', 'gelt', 'unicorn', 7, 'letter-shin'],
+    });
+    expect(parseProgress(raw).finds).toEqual(['gelt', 'letter-shin']);
   });
 
   it('keeps the good parts and drops the bad ones', () => {
-    const raw = JSON.stringify({ v: 1, mode: 'sideways', done: ['stub/star-1', 'stub/star-1', 42, 'no slash', 'stub/star-2'] });
-    expect(parseProgress(raw)).toEqual({ v: 1, mode: 'easy', done: ['stub/star-1', 'stub/star-2'] });
+    const raw = JSON.stringify({
+      v: 1,
+      mode: 'sideways',
+      done: ['stub/star-1', 'stub/star-1', 42, 'no slash', 'stub/star-2'],
+    });
+    expect(parseProgress(raw)).toEqual({
+      v: 1,
+      mode: 'easy',
+      done: ['stub/star-1', 'stub/star-2'],
+      finds: [],
+    });
   });
 });

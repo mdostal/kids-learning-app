@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
+  <!-- Hanukkah world: a cloth pouch for gelt, a coin peeking out (also the gelt-pouch sticker). -->
+  <circle cx="92" cy="40" r="20" fill="#f2c230" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M30 50 Q20 70 22 96 Q26 130 70 132 Q114 130 118 96 Q120 70 110 50 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M28 50 Q70 64 112 50" fill="none" stroke="#fff6b0" stroke-width="8" stroke-linecap="round"/>
+  <path d="M48 48 Q40 30 52 22 M92 48 Q102 32 112 36" fill="none" stroke="#fff6b0" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="50" cy="84" r="5" fill="#ffffff"/>
+</svg>
