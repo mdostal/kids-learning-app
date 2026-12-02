@@ -14,15 +14,13 @@ const config: CapacitorConfig = {
   // Kids-safety: the app never loads anything from the network. No remote server URL,
   // no navigation away from the bundled files.
   android: {
-    // No mixed content, no WebView debugging in release builds.
+    // No mixed content. Web view debugging stays Capacitor's default: on in debug builds, off in release.
     allowMixedContent: false,
-    webContentsDebuggingEnabled: false,
   },
   ios: {
     contentInset: 'never',
     // No link previews (long-press) in kid screens.
     allowsLinkPreview: false,
-    webContentsDebuggingEnabled: false,
   },
   plugins: {},
 };
