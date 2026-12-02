@@ -126,3 +126,22 @@ test('capture the holiday finds at 1180x820', async ({ browser }) => {
     await context.close();
   }
 });
+
+test('capture the My finds shelf at 1180x820', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: SIZE, hasTouch: true });
+  // Some of each world found, some still to find.
+  await context.addInitScript(() => {
+    const finds = ['ornament-red', 'ornament-blue', 'ornament-purple', 'pinecone', 'gelt', 'letter-nun', 'letter-shin', 'apple', 'carrot', 'wheat', 'corn'];
+    localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: 'easy', done: ['christmas/tree'], finds }));
+  });
+  const page = await context.newPage();
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await tap(page, { x: 72, y: 70 });
+  await expect(page.locator('#game')).toHaveAttribute('data-book', 'open');
+  await tap(page, { x: 290, y: 170 });
+  await expect(page.locator('#game')).toHaveAttribute('data-finds', '11');
+  await page.waitForTimeout(600);
+  await shot(page, 'shelf');
+  await context.close();
+});
