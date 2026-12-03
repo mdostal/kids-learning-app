@@ -50,9 +50,32 @@ test.describe('Christmas world', () => {
     const game = page.locator('#game');
     await open(page, 'count');
     await expect(game).toHaveAttribute('data-count-note', '?');
-    const [x, y] = (await game.getAttribute('data-target'))!.split(',').map(Number);
-    await tapDesign(page, x, y);
-    await expect(game).toHaveAttribute('data-count-note', /^\d+:found$/);
+    // The cards on screen ("number:x,y"); the right one sits where the target is.
+    const cards = ((await game.getAttribute('data-count-cards')) ?? '').split(' ').map((c) => {
+      const [k, at] = c.split(':');
+      const [x, y] = at!.split(',').map(Number);
+      return { k: Number(k), x: x!, y: y! };
+    });
+    const [tx, ty] = (await game.getAttribute('data-target'))!.split(',').map(Number);
+    const right = cards.find((c) => c.x === tx && c.y === ty)!;
+    const wrong = cards.find((c) => c.k !== right.k)!;
+    expect(right).toBeDefined();
+
+    // Wrong taps bring "let's count together": the box counts 1, 2, 3... up to the answer, then asks again.
+    const seen = new Set<string>();
+    for (let tap = 0; tap < 3 && !seen.has(String(right.k)); tap++) {
+      await tapDesign(page, wrong.x, wrong.y);
+      for (let i = 0; i < 60 && !seen.has(String(right.k)); i++) {
+        seen.add((await game.getAttribute('data-count-note')) ?? '');
+        await page.waitForTimeout(250);
+      }
+    }
+    for (let n = 1; n <= right.k; n++) expect([...seen]).toContain(String(n));
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 10_000 });
+
+    // The right card puts its own number in the box.
+    await tapDesign(page, right.x, right.y);
+    await expect(game).toHaveAttribute('data-count-note', `${right.k}:found`);
     // The next tree asks again.
     await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 5_000 });
   });

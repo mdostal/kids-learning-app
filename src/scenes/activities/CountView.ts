@@ -8,6 +8,7 @@ import { markState } from '../../services';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { COLOR, drawOrnament } from './shapes';
 import { numberStyle, tapZone } from './common';
+import { isCalm } from './numbers/kit';
 
 const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -96,6 +97,7 @@ export class CountView implements ActivityView {
       this.roundObjects.push(g, text, zone);
     });
     this.addNote();
+    markState('countCards', r.choices.map((k) => `${k}:${this.buttons.get(k)!.x},${this.buttons.get(k)!.y}`).join(' '));
     const at = this.buttons.get(r.n)!;
     this.s.setTarget(at.x, at.y);
   }
@@ -108,7 +110,7 @@ export class CountView implements ActivityView {
     card.lineStyle(6, Palette.ink, 1).strokeRoundedRect(x - w / 2, y - h / 2, w, h, 26);
     drawOrnament(card, x - 62, y + 6, 24, COLOR[XMAS_COLORS[0]]);
     // Two short bars: "is".
-    card.fillStyle(Palette.ink, 1).fillRoundedRect(x - 20, y - 12, 30, 8, 4).fillRoundedRect(x - 20, y + 6, 30, 8, 4);
+    card.fillStyle(Palette.ink, 1).fillRoundedRect(x - 28, y - 12, 30, 8, 4).fillRoundedRect(x - 28, y + 6, 30, 8, 4);
     this.noteBox = this.s.add.graphics();
     this.noteText = this.s.add.text(box.x, y, '?', numberStyle(60)).setOrigin(0.5);
     this.roundObjects.push(card, this.noteBox, this.noteText);
@@ -135,6 +137,8 @@ export class CountView implements ActivityView {
       }
     }
     text.setText(n === null ? '?' : String(n));
+    // Two digits (Hard counts to 10) are drawn smaller so they stay inside the box.
+    text.setFontSize(n !== null && n >= 10 ? 44 : 60);
     text.setAlpha(n === null ? 0.55 : 1);
     markState('countNote', n === null ? '?' : `${n}${found ? ':found' : ''}`);
   }
@@ -155,7 +159,7 @@ export class CountView implements ActivityView {
     // The right card's number lands in the box above the tree.
     this.clearNoteTimers();
     this.setNote(n, true);
-    if (this.noteText) this.s.tweens.add({ targets: this.noteText, scale: 1.35, duration: 180, yoyo: true });
+    if (this.noteText && !isCalm(this.s)) this.s.tweens.add({ targets: this.noteText, scale: n >= 10 ? 1.15 : 1.35, duration: 180, yoyo: true });
     if (out.done) {
       this.s.finish(line('christmas.count.done'));
       return;
@@ -174,6 +178,7 @@ export class CountView implements ActivityView {
     for (let i = 1; i <= n; i++) ids.push(NUMBER[i]);
     this.s.sayChain(ids);
     this.clearNoteTimers();
+    this.setNote(null); // a count that was cut short starts again from the question mark
     this.ornaments.forEach((g, i) => {
       this.s.tweens.add({ targets: g, y: g.y - 24, duration: 200, yoyo: true, delay: 1500 + i * 800 });
       // The box counts up with the guide: 1, 2, 3...
