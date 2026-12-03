@@ -165,6 +165,10 @@ import paintbrush from '../../docs/art/paintbrush.svg?url';
 import mazeSticker from '../../docs/art/maze.svg?url';
 import dotPicture from '../../docs/art/dot-picture.svg?url';
 import cards from '../../docs/art/cards.svg?url';
+import xylophone from '../../docs/art/xylophone.svg?url';
+import ear from '../../docs/art/ear.svg?url';
+import frogDrum from '../../docs/art/frog-drum.svg?url';
+import breathCloud from '../../docs/art/breath-cloud.svg?url';
 
 // Doodle Path (story K6).
 import ladybug from '../../docs/art/ladybug.svg?url';
@@ -429,6 +433,10 @@ export const Tex = {
   Maze: 'maze',
   DotPicture: 'dot-picture',
   Cards: 'cards',
+  Xylophone: 'xylophone',
+  Ear: 'ear',
+  FrogDrum: 'frog-drum',
+  BreathCloud: 'breath-cloud',
   Ladybug: 'ladybug',
   BugHome: 'bug-home',
   SunShape: 'sun-shape',
@@ -684,6 +692,10 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
   [Tex.DotPicture]: { url: dotPicture, width: 128, height: 128 },
   [Tex.Cards]: { url: cards, width: 128, height: 128 },
+  [Tex.Xylophone]: { url: xylophone, width: 128, height: 128 },
+  [Tex.Ear]: { url: ear, width: 128, height: 128 },
+  [Tex.FrogDrum]: { url: frogDrum, width: 128, height: 128 },
+  [Tex.BreathCloud]: { url: breathCloud, width: 128, height: 128 },
   [Tex.Ladybug]: { url: ladybug, width: 128, height: 128 },
   [Tex.BugHome]: { url: bugHome, width: 160, height: 160 },
   [Tex.SunShape]: { url: sunShape, width: 128, height: 128 },

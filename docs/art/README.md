@@ -218,6 +218,17 @@ Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot a
 | `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
 | `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
 
+### Music Pond (story K18)
+
+Cloud Meadow's second zone. The xylophone bars, the drum, the frog, the balloon and the sound captions are drawn in code from palette colors; the sound-match pictures reuse pictures already here (`word-cat.svg`, `frog.svg`, `bird.svg`, `bee.svg`, `train.svg` and others). Every sound is synthesized in code (`src/core/tune.ts`), so there are no sound files. The files below are the four new stickers.
+
+| File | Use |
+| --- | --- |
+| `xylophone.svg` | Sticker (rainbow xylophone): five rainbow bars on wooden rails, with a lilac mallet (128 x 128). |
+| `ear.svg` | Sticker (sound match): a round ear listening to blue sound waves (128 x 128). |
+| `frog-drum.svg` | Sticker (rhythm drums): a little green frog on top of a red drum (128 x 128). Named `frog-drum` because `drum` is already the Picture Pond sticker. |
+| `breath-cloud.svg` | Sticker (breathing buddy): a sleepy sky-blue cloud breathing out a puff (128 x 128). Blue, not white, so it shows on the sticker backing. |
+
 ## Doodle Path (story K6)
 
 Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letters come from our own `content/letters/cursive.json`, a plain modern school cursive, never a font): warm-up lines, shapes, capitals and numerals. Letters and numerals are drawn in code from our own stroke data (`content/letters/print.json`), never from a font; the warm-up paths, the shape-to-object changes (circle to sun, cross to twinkle, square to present, triangle to sailboat), the banner flags and the handwriting lines are drawn in code from palette colors too. The fish that swim into the bowl reuse `word-fish.svg`.
