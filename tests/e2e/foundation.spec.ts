@@ -85,16 +85,14 @@ test.describe('picture map', () => {
     await expectScene(page, 'world:kwanzaa');
   });
 
-  test('a closed place keeps you in the hub', async ({ page }) => {
+  test('the map opens the Maker Barn, the last place to open (K16)', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
     const at = mapSpot('maker');
     await tapDesign(page, at.x, at.y);
-    await expect(game(page)).toHaveAttribute('data-map', '0');
-    await page.waitForTimeout(2500);
-    await expectScene(page, 'hub');
+    await expectScene(page, 'world:maker');
   });
 });
 

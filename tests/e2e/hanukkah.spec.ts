@@ -57,10 +57,10 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
 /** Wait for the done star and the panel closing itself, back in the world: the star, saved on the device. */
 async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> {
   const g = page.locator('#game');
-  // The done panel can come and go between two checks on a loaded box (it closes after the done line), so
-  // accept it already closed: the star and the saved progress below prove the game was finished.
-  await expect(g).toHaveAttribute('data-activity', new RegExp(`^(${KIND[game]}:done|none)$`), { timeout: 15_000 });
   // The panel closes by itself after the done line. (Not tapping the star: it can race the close and land on a world star.)
+  // `:done` lasts only as long as that line, so by the time the test looks the panel may already be shut: accept either.
+  // The star and the saved "done" below prove the game was finished, not closed early.
+  await expect(g).toHaveAttribute('data-activity', new RegExp(`^(${KIND[game]}:done|none)$`), { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
@@ -119,8 +119,10 @@ test.describe('Hanukkah world', () => {
         await expect(g).toHaveAttribute('data-menorah', new RegExp(`^${night}\\|(light|finished)\\|${night}\\|${i + 1}$`));
       }
     }
-    await expect.poll(() => spoken(page)).toEqual(expect.arrayContaining([say('count.3'), say('menorah.done')]));
+    // Collect first: the done state lasts only as long as the done line (300 ms with the stand-in voice),
+    // so polling for the line first can miss it.
     await collectStar(page, 'menorah');
+    expect(await spoken(page)).toEqual(expect.arrayContaining([say('count.3'), say('menorah.done')]));
   });
 
   test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {

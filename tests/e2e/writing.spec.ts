@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
- * Doodle Path (story K6): six writing activities in Big Letters. Each plays
- * to its star at the lowest level by drawing along the stroke the game marks
- * in data-trace (one test each), and closing early gives no star.
+ * Doodle Path (stories K6 and K7): six writing activities in Big Letters, five
+ * in Little Letters and one on Paper Porch. Each plays to its star at the
+ * lowest level by drawing along the stroke the game marks in data-trace (one
+ * test each), and closing early gives no star.
  */
 
 /** Activity spots (src/core/worlds.ts, writing world). */
@@ -20,6 +21,30 @@ const BIG_LETTERS = {
   'trace-numbers': { x: 930, y: 710 },
 } as const;
 
+/** The next zones along the path, and their spots (src/core/worlds.ts). */
+const ZONES = {
+  'little-letters': {
+    'print-lower-c': { x: 290, y: 540 },
+    'print-lower-down': { x: 490, y: 520 },
+    'print-lower-humps': { x: 690, y: 540 },
+    'print-lower-rest': { x: 890, y: 540 },
+    'letter-partners': { x: 850, y: 700 },
+  },
+  'paper-porch': {
+    'free-letters': { x: 590, y: 560 },
+  },
+} as const;
+type ZoneId = keyof typeof ZONES;
+
+/** Every spot with the zones walked through to reach it. */
+const ALL: { kind: string; at: { x: number; y: number }; zones: ZoneId[] }[] = [
+  ...Object.entries(BIG_LETTERS).map(([kind, at]) => ({ kind, at, zones: [] as ZoneId[] })),
+  ...Object.entries(ZONES['little-letters']).map(([kind, at]) => ({ kind, at, zones: ['little-letters'] as ZoneId[] })),
+  ...Object.entries(ZONES['paper-porch']).map(([kind, at]) => ({ kind, at, zones: ['little-letters', 'paper-porch'] as ZoneId[] })),
+];
+
+/** The arrow sign in the bottom right corner: on to the next zone. */
+
 const said = (id: string): string => {
   const [file, ...rest] = id.split('.');
   return (JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>)[rest.join('.')].text;
@@ -31,6 +56,11 @@ async function enterPath(page: Page): Promise<void> {
   await expectScene(page, 'hub');
   await enterPlace(page, 'writing');
   await expectScene(page, 'world:writing');
+}
+
+/** Walk along the path to a zone, through the ones before it. */
+async function walkTo(page: Page, zones: readonly ZoneId[]): Promise<void> {
+  for (const zone of zones) await walkToZone(page, `world:writing:${zone}`);
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
@@ -83,17 +113,44 @@ test.describe('Doodle Path', () => {
     }).toPass({ timeout: 60_000 });
   });
 
-  for (const [kind, at] of Object.entries(BIG_LETTERS)) {
+  test('WR-12: three not-yet tries are never a wrong sound; the model writes itself and the letter counts', async ({ page }) => {
+    test.setTimeout(150_000);
+    await enterPath(page);
+    await walkTo(page, ['little-letters', 'paper-porch']);
+    const game = page.locator('#game');
+    await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
+    await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
+    const first = await game.getAttribute('data-item');
+    const heard = (id: string) => async () => (await spoken(page)).filter((t) => t === said(id)).length;
+    for (let i = 1; i <= 2; i++) {
+      // A little scribble in the corner is not the letter; wait out the model each time.
+      await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
+      await expect.poll(heard('writing.free-letters.again'), { timeout: 8_000 }).toBe(i);
+      await expect(game).toHaveAttribute('data-item', first!);
+      await page.waitForTimeout(4500);
+    }
+    await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
+    await expect.poll(heard('writing.free-letters.model'), { timeout: 8_000 }).toBe(1);
+    await expect(game).toHaveAttribute('data-hint', 'show');
+    // After the model the letter counts and the next one is asked for.
+    await expect(game).not.toHaveAttribute('data-item', first!, { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-activity', 'free-letters:play');
+    expect(await spoken(page)).not.toContain(said('writing.trace.again.path'));
+  });
+
+  for (const { kind, at, zones } of ALL) {
     test(`${kind}: plays to its star in Easy`, async ({ page }) => {
       test.setTimeout(240_000);
       await enterPath(page);
+      await walkTo(page, zones);
       const game = page.locator('#game');
       await open(page, at, kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       const heard = await spoken(page);
-      for (const id of ['worlds.writing.arrive', `writing.${kind}.done`, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
+      const zoneLines = zones.map((z) => `writing.zone.${z}`);
+      for (const id of ['worlds.writing.arrive', ...zoneLines, `writing.${kind}.done`, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
         expect(heard, id).toContain(said(id));
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
       expect(saved.children[0].done).toHaveLength(1);
@@ -102,9 +159,10 @@ test.describe('Doodle Path', () => {
     });
   }
 
-  for (const [kind, at] of Object.entries(BIG_LETTERS)) {
+  for (const { kind, at, zones } of ALL) {
     test(`${kind}: closing early gives no star`, async ({ page }) => {
       await enterPath(page);
+      await walkTo(page, zones);
       const game = page.locator('#game');
       await open(page, at, kind);
       await page.waitForTimeout(500);

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 
 /*
  * Counting Cove (stories K5 and K12, plan 5.3): thirteen counting and number
@@ -29,7 +29,6 @@ const NUMBER_PIER = {
   'order-numbers': { x: 430, y: 730 },
   'skip-count': { x: 790, y: 730 },
 } as const;
-const SIGN_NEXT = { x: 1110, y: 795 };
 
 const said = (id: string): string => {
   const [file, ...rest] = id.split('.');
@@ -44,22 +43,11 @@ async function enterCove(page: Page): Promise<void> {
   await expectScene(page, 'world:numbers');
 }
 
-async function walkTo(page: Page, zone: string): Promise<void> {
-  const game = page.locator('#game');
-  const from = await game.getAttribute('data-scene');
-  // Tap the next sign until the walk starts (it waits while Nubbin is still walking in). Only tap
-  // while still in the zone we started in: the new zone has a next sign in the same place.
-  await expect(async () => {
-    if ((await game.getAttribute('data-scene')) === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(game).toHaveAttribute('data-scene', `world:numbers:${zone}`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
-}
-
-const walkToDock = (page: Page): Promise<void> => walkTo(page, 'hop-dock');
+const walkToDock = (page: Page): Promise<void> => walkToZone(page, 'world:numbers:hop-dock');
 
 async function walkToPier(page: Page): Promise<void> {
   await walkToDock(page);
-  await walkTo(page, 'number-pier');
+  await walkToZone(page, 'world:numbers:number-pier');
 }
 
 async function playAll(page: Page, spots: Record<string, { x: number; y: number }>, stars: number): Promise<number> {

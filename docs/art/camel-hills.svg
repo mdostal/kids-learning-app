@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path: three rolling green hills, hump after hump like n and m, under a small sun. Little letters: humps' sticker. -->
+  <rect x="6" y="18" width="116" height="100" rx="18" fill="#bfe8ff" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="98" cy="40" r="12" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M9 100 Q9 54 34 54 Q58 54 58 92 Q58 66 78 66 Q100 66 100 96 Q104 80 119 82 L119 104 Q119 115 108 115 L20 115 Q9 115 9 104 Z" fill="#8fd16a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M22 70 Q30 62 40 64 M68 78 Q74 72 82 74" fill="none" stroke="#b5e48c" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="30" cy="96" r="4" fill="#ff9fb0"/>
+  <circle cx="82" cy="100" r="4" fill="#fff3d6"/>
+</svg>
