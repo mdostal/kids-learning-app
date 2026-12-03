@@ -7,7 +7,7 @@
  */
 
 import { GrownUpGate, type Rng } from '../core/gate';
-import { BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
+import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
 import { childReport, dayWords } from '../core/report';
 import { BANDS, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
@@ -50,16 +50,6 @@ const MODE_HELP: Record<Mode, string> = {
 };
 const CONFIRM_MS = 4000;
 
-const BADGE_NAME: Record<Badge, string> = {
-  fox: 'Fox',
-  owl: 'Owl',
-  bear: 'Bear',
-  bunny: 'Bunny',
-  hedgehog: 'Hedgehog',
-  turtle: 'Turtle',
-  cat: 'Cat',
-  duck: 'Duck',
-};
 const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)' };
 const BAND_HELP: Record<Band, string> = {
   a: 'Band A: no reading. Every choice is a picture, a shape or a sound.',

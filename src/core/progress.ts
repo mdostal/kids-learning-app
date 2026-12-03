@@ -34,6 +34,17 @@ export type { Band, RoundResult };
 /** Eight original animal badges (docs/art/badge-*.svg): a child picks theirs with one tap, no reading. */
 export const BADGES = ['fox', 'owl', 'bear', 'bunny', 'hedgehog', 'turtle', 'cat', 'duck'] as const;
 export type Badge = (typeof BADGES)[number];
+/** Each badge animal's name: what a child with no name set is called (the grown-up page, WR-19). */
+export const BADGE_NAME: Record<Badge, string> = {
+  fox: 'Fox',
+  owl: 'Owl',
+  bear: 'Bear',
+  bunny: 'Bunny',
+  hedgehog: 'Hedgehog',
+  turtle: 'Turtle',
+  cat: 'Cat',
+  duck: 'Duck',
+};
 export const MAX_CHILDREN = 4;
 export const MAX_NAME = 20;
 

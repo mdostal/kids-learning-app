@@ -278,7 +278,7 @@ export function lettersUpTo(set: PrintSet): string {
 export const styleOf = (set: LetterSet): LetterStyle => (set in CURSIVE_SETS ? 'cursive' : 'print');
 
 /** A letter (or a cursive word) item centred on `at`: traced or free, on handwriting lines when `lined`. */
-function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: ModelLook, lined: boolean, style: LetterStyle = 'print'): TraceItem {
+export function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: ModelLook, lined: boolean, style: LetterStyle = 'print'): TraceItem {
   const item: TraceItem = { label: ch, kind, strokes: glyphStrokes(ch, at, k, style), model, at };
   if (lined) item.lines = linesUnder(ch, at, k, style);
   return item;
