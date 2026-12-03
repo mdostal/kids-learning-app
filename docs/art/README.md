@@ -261,6 +261,13 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | --- | --- |
 | `firefly-jar.svg` | Sticker: a round glass jar with a wooden lid and three glowing fireflies inside (128 x 128). |
 | `leaf-basket.svg` | Sticker: a woven basket with three leaves poking out, one round, one pointy, one three-part (128 x 128). |
+| `letter-leaf.svg` | Sticker (learning walks, K15): a big round green leaf on its stem with a cream circle showing the letter A. (128 x 128). |
+| `shape-sign.svg` | Sticker (learning walks, K15): a wooden trail sign on a post with a red circle, a blue square and a yellow triangle. (128 x 128). |
+| `rhyme-basket.svg` | Sticker (learning walks, K15): a beach basket with a coral rim and two matching lilac music notes above it, for words that sound alike. (128 x 128). |
+| `sound-basket.svg` | Sticker (learning walks, K15): a woven basket with an ear shape and blue sound waves over it. (128 x 128). |
+| `checklist.svg` | Sticker (learning walks, K15): a clipboard list with three ticked boxes. (128 x 128). |
+| `season-tree.svg` | Sticker (learning walks, K15): a round tree in four quarters: pink blossom, summer green, orange fall and snowy white. (128 x 128). |
+| `treasure-chest.svg` | Sticker (learning walks, K15): an open wooden chest with gold coins and a pink shell inside. (128 x 128). |
 | `field-book.svg` | Sticker: an open field notebook with a starfish drawing and a crab drawing (128 x 128). |
 | `color-bucket.svg` | Sticker: a sand bucket holding a red ball, a blue flag and a yellow star (128 x 128). |
 | `magnifier.svg` | Sticker: a magnifying glass with a wood handle, silver rim and sky-blue lens (128 x 128). |

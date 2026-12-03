@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker (treasure map): an open wooden chest with gold coins and a shell inside. -->
+  <path d="M14 56 Q14 20 64 20 Q114 20 114 56 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round" transform="rotate(-12 14 56)"/>
+  <circle cx="38" cy="58" r="10" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="60" cy="52" r="10" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="84" cy="56" r="10" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M96 64 Q100 44 110 62 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="12" y="62" width="104" height="58" rx="8" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M20 82 H108 M20 102 H108" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/>
+  <rect x="12" y="62" width="14" height="58" fill="#c9971a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="102" y="62" width="14" height="58" fill="#c9971a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="54" y="74" width="20" height="24" rx="4" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="64" cy="84" r="3" fill="#2b3a55"/>
+</svg>

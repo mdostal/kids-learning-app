@@ -15,6 +15,15 @@ import writingLevels from '../../content/writing/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore';
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
+import {
+  LETTER_LEAF_LEVELS,
+  RHYME_LEVELS,
+  SCAVENGER_LEVELS,
+  SEASON_SORT_LEVELS,
+  SHAPE_WALK_LEVELS,
+  SOUND_HUNT_LEVELS,
+  TREASURE_LEVELS,
+} from './activities/finds/walks';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
 import { BLOCK_HOUSE_LEVELS } from './activities/maker/house';
@@ -89,6 +98,8 @@ export const SKILLS: Record<string, SkillDef> = {
   'skip-count': { id: 'skip-count', label: 'Skip counts' },
   money: { id: 'money', label: 'Pays and counts with coins' },
   measure: { id: 'measure', label: 'Measures length and weight' },
+  explore: { id: 'explore', label: 'Finds things from a list' },
+  directions: { id: 'directions', label: 'Follows a map and left and right' },
 };
 
 export interface KindDef {
@@ -210,6 +221,13 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'shell-sort': { skill: 'size', levels: SHELL_LEVELS.length, name: 'Shell sizes' },
   'tide-pool-count': { skill: 'count', levels: TIDE_LEVELS.length, name: 'Tide pool count' },
   'color-hunt': { skill: 'colors', levels: HUNT_LEVELS.length, name: 'Color hunt' },
+  'letter-leaves': { skill: 'spell-cvc', levels: LETTER_LEAF_LEVELS.length, name: 'Letter leaves' },
+  'shape-walk': { skill: 'shapes', levels: SHAPE_WALK_LEVELS.length, name: 'Shape walk' },
+  'rhyme-basket': { skill: 'rhyme', levels: RHYME_LEVELS.length, name: 'Rhyme basket' },
+  'first-sound-hunt': { skill: 'initial-sound', levels: SOUND_HUNT_LEVELS.length, name: 'Sound hunt' },
+  'scavenger-list': { skill: 'explore', levels: SCAVENGER_LEVELS.length, name: 'Scavenger hunt' },
+  'season-sort': { skill: 'seasons', levels: SEASON_SORT_LEVELS.length, name: 'Four seasons' },
+  'treasure-map': { skill: 'directions', levels: TREASURE_LEVELS.length, name: 'Treasure map' },
   'trace-numbers': { skill: 'write-numerals', also: 'numerals', levels: W['trace-numbers'].length, name: 'Trace numbers' },
 };
 

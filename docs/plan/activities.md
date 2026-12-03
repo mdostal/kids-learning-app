@@ -987,7 +987,7 @@ All use the walk-and-collect engine: tap an item, Nubbin walks to it, it flies i
 - **Assets:** Tide Rocks zone, pool creatures.
 - **Story:** K14.
 
-#### CO-14 `woods/shape-hunt` Shape walk
+#### CO-14 `woods/shape-walk` Shape walk
 - **Where:** Leafy Trail. **Ages:** A, B. **Skill:** `shapes`. **Mechanic:** walk-and-collect.
 - **Goal:** see shapes in the world.
 - **Play:** find things shaped like the shape on the sign (round: a wheel, a sun, a pebble).

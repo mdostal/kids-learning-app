@@ -22,7 +22,7 @@ import { COLOR } from './shapes';
 const INK = Palette.ink;
 
 // Line families looked up by key. Each caller passes lineGroup('<prefix>') with a literal prefix, which marks the whole family as spoken for the line test.
-function family(prefix: string, group: readonly string[]): (key: string | number) => string {
+export function family(prefix: string, group: readonly string[]): (key: string | number) => string {
   const ids = new Set(group);
   return (key) => {
     const id = `${prefix}${key}`;

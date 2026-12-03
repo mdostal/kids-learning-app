@@ -164,6 +164,22 @@ Written 2026-12-03. The nature facts Whisper Woods, Shell Shore and the hub's fi
 - **Color hunt** gives every color its own mark (a dot, a stripe, a ring and so on) as well as its color, so a child who can't tell two colors apart can still match them. It says no facts.
 - **Nothing is taken from the tide pools**: the child "takes a picture" for the field book, and the shelf gets the photo.
 
+## Learning walks (PANT-1669)
+
+Written 2026-12-03. The few facts the learning walks say. They are everyday facts for small children; they have **not been re-read for this PR** (left for the fact check).
+
+| Line | What the child hears | To check against |
+|---|---|---|
+| `woods.season-sort.is.*`, `woods.season-sort.done` | Flowers bloom in spring, shells at the beach in summer, acorns and apples in the fall, snowmen and sleds in winter; the seasons go around every year. | [Wikipedia: Season](https://en.wikipedia.org/wiki/Season) (temperate seasons), [Wikipedia: Acorn](https://en.wikipedia.org/wiki/Acorn) (oaks drop acorns in autumn). |
+| `woods.shape-walk.done` | Wheels are round, and doors are rectangles. | Everyday shapes; no source needed. |
+| `shore.rhyme-basket.intro`, `.done` | Rhymes sound the same at the end, like dog and log. | [Wikipedia: Rhyme](https://en.wikipedia.org/wiki/Rhyme). |
+
+### Notes
+
+- **Seasons are the temperate, northern ones** (snow in winter, beach in summer). A child near the equator or in the southern hemisphere has different weather in those months; the activity names the seasons, not months, so nothing it says is wrong there, but the pictures fit a northern temperate year.
+- **The scavenger list and treasure map** say no facts; the treasure is a toy chest and nothing is dug up from a real beach.
+- **All pictures are our own drawings** (the season things, shape things, landmarks and the chest), drawn in code or as SVGs in `docs/art/`.
+
 ## Sight words (PANT-1666)
 
 Written 2026-12-03. Sight word pop (SP-12) and sight word memory (SP-13) use the Dolch pre-primer (40 words) and primer (52 words) lists, in `content/words/sight.json`.

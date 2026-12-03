@@ -43,6 +43,14 @@ const SHELF_TEX: Record<string, string> = {
   starfish: Tex.Starfish,
   crab: Tex.Crab,
   snail: Tex.Snail,
+  // The learning walks (K15) shelve their sticker's picture.
+  'letter-leaf': Tex.LetterLeaf,
+  'shape-sign': Tex.ShapeSign,
+  'sound-basket': Tex.SoundBasket,
+  'season-tree': Tex.SeasonTree,
+  checklist: Tex.Checklist,
+  'rhyme-basket': Tex.RhymeBasket,
+  'treasure-chest': Tex.TreasureChest,
   // The hub's daily finds: each one's picture has the item's own name.
   ...Object.fromEntries(DAILY_ITEMS.map((item) => [`daily-${item}`, item])),
 };

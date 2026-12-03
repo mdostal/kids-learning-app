@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker (letter leaves): a big round leaf on its stem with a letter A on it. -->
+  <path d="M64 118 V96" fill="none" stroke="#7a4a2a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M64 100 Q14 92 16 50 Q22 14 64 8 Q106 14 112 50 Q114 92 64 100 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M64 94 V22 M64 70 L40 52 M64 70 L88 52 M64 46 L46 32 M64 46 L82 32" fill="none" stroke="#4a9e35" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="58" r="30" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M50 76 L64 38 L78 76 M55 64 H73" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

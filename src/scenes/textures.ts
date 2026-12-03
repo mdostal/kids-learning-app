@@ -244,6 +244,13 @@ import mapButton from '../../docs/art/map.svg?url';
 // Whisper Woods, Shell Shore and the hub's finds (K14).
 import fireflyJar from '../../docs/art/firefly-jar.svg?url';
 import leafBasket from '../../docs/art/leaf-basket.svg?url';
+import letterLeaf from '../../docs/art/letter-leaf.svg?url';
+import shapeSign from '../../docs/art/shape-sign.svg?url';
+import rhymeBasket from '../../docs/art/rhyme-basket.svg?url';
+import soundBasket from '../../docs/art/sound-basket.svg?url';
+import checklist from '../../docs/art/checklist.svg?url';
+import seasonTree from '../../docs/art/season-tree.svg?url';
+import treasureChest from '../../docs/art/treasure-chest.svg?url';
 import fieldBook from '../../docs/art/field-book.svg?url';
 import colorBucket from '../../docs/art/color-bucket.svg?url';
 import magnifier from '../../docs/art/magnifier.svg?url';
@@ -497,6 +504,13 @@ export const Tex = {
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   FireflyJar: 'firefly-jar',
   LeafBasket: 'leaf-basket',
+  LetterLeaf: 'letter-leaf',
+  ShapeSign: 'shape-sign',
+  RhymeBasket: 'rhyme-basket',
+  SoundBasket: 'sound-basket',
+  Checklist: 'checklist',
+  SeasonTree: 'season-tree',
+  TreasureChest: 'treasure-chest',
   FieldBook: 'field-book',
   ColorBucket: 'color-bucket',
   Magnifier: 'magnifier',
@@ -754,6 +768,13 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   [Tex.FireflyJar]: { url: fireflyJar, width: 128, height: 128 },
   [Tex.LeafBasket]: { url: leafBasket, width: 128, height: 128 },
+  [Tex.LetterLeaf]: { url: letterLeaf, width: 128, height: 128 },
+  [Tex.ShapeSign]: { url: shapeSign, width: 128, height: 128 },
+  [Tex.RhymeBasket]: { url: rhymeBasket, width: 128, height: 128 },
+  [Tex.SoundBasket]: { url: soundBasket, width: 128, height: 128 },
+  [Tex.Checklist]: { url: checklist, width: 128, height: 128 },
+  [Tex.SeasonTree]: { url: seasonTree, width: 128, height: 128 },
+  [Tex.TreasureChest]: { url: treasureChest, width: 128, height: 128 },
   [Tex.FieldBook]: { url: fieldBook, width: 128, height: 128 },
   [Tex.ColorBucket]: { url: colorBucket, width: 128, height: 128 },
   [Tex.Magnifier]: { url: magnifier, width: 128, height: 128 },

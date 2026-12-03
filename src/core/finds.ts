@@ -43,6 +43,15 @@ export const SHELF: readonly ShelfRow[] = [
     worldId: 'shore',
     items: ['toy-ball', 'toy-flag', 'toy-spade'],
   },
+  // The learning walks (K15): one keepsake for each.
+  {
+    worldId: 'woods',
+    items: ['letter-leaf', 'shape-sign', 'sound-basket', 'season-tree', 'checklist'],
+  },
+  {
+    worldId: 'shore',
+    items: ['rhyme-basket', 'treasure-chest'],
+  },
 ];
 
 /** The hub's daily finds, in the order of DAILY_ITEMS (a shelf page of their own). */
@@ -92,6 +101,21 @@ export function shelfItem(activity: string, kind: string, look = 0): string | nu
       return kind;
     case 'color-hunt':
       return `toy-${HUNT_THINGS[look % HUNT_THINGS.length]}`;
+    // The learning walks (K15) keep one thing each, whatever went in the basket.
+    case 'letter-leaves':
+      return 'letter-leaf';
+    case 'shape-walk':
+      return 'shape-sign';
+    case 'first-sound-hunt':
+      return 'sound-basket';
+    case 'season-sort':
+      return 'season-tree';
+    case 'scavenger-list':
+      return 'checklist';
+    case 'rhyme-basket':
+      return 'rhyme-basket';
+    case 'treasure-map':
+      return 'treasure-chest';
     default:
       return null;
   }
