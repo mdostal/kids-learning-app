@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
+import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
@@ -173,6 +173,18 @@ test.describe('Doodle Path', () => {
     await open(page, ZONES['paper-porch']['my-name'], 'my-name');
     await writeToEnd(page, 'my-name');
     await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    // Saving the card as an image is a grown-up action, behind the gate: drawn on the device as a PNG.
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    const save = page.locator('#parent .p-card-save');
+    await expect(save).toHaveCount(1);
+    const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+    expect(download.suggestedFilename()).toBe('card.png');
+    const file = test.info().outputPath('card.png');
+    await download.saveAs(file);
+    const png = readFileSync(file);
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect(png.length).toBeGreaterThan(5_000);
   });
 
   for (const { kind, at, zones } of ALL) {
