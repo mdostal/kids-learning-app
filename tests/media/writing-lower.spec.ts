@@ -129,7 +129,7 @@ test('capture Paper Porch and free writing at 1180x820', async ({ browser }) => 
   const context = await recorded(browser, dir);
   const page = await context.newPage();
   const shot = (name: string) => page.screenshot({ path: `${OUT}/writing-lower-${name}.png` });
-  await walkTo(page, ['little-letters', 'paper-porch']);
+  await walkTo(page, ['little-letters', 'loop-lane', 'paper-porch']);
   await shot('10-paper-porch');
 
   // Write it yourself: a tiny model in the corner at level 1; a not-yet shows the model, no wrong sound.

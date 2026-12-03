@@ -5,8 +5,8 @@ import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpo
 import { drag, parse, writeToEnd } from './trace';
 
 /*
- * Doodle Path (stories K6 and K7): six writing activities in Big Letters, five
- * in Little Letters and one on Paper Porch. Each plays to its star at the
+ * Doodle Path (stories K6, K7 and K8): six writing activities in Big Letters,
+ * five in Little Letters, five cursive ones in Loop Lane and one on Paper Porch. Each plays to its star at the
  * lowest level by drawing along the stroke the game marks in data-trace (one
  * test each), and closing early gives no star.
  */
@@ -30,6 +30,13 @@ const ZONES = {
     'print-lower-rest': { x: 890, y: 540 },
     'letter-partners': { x: 850, y: 700 },
   },
+  'loop-lane': {
+    'cursive-warm-up': { x: 290, y: 540 },
+    'cursive-lower-1': { x: 490, y: 520 },
+    'cursive-lower-2': { x: 690, y: 540 },
+    'cursive-upper': { x: 890, y: 540 },
+    'cursive-joins': { x: 850, y: 700 },
+  },
   'paper-porch': {
     'free-letters': { x: 590, y: 560 },
   },
@@ -40,7 +47,8 @@ type ZoneId = keyof typeof ZONES;
 const ALL: { kind: string; at: { x: number; y: number }; zones: ZoneId[] }[] = [
   ...Object.entries(BIG_LETTERS).map(([kind, at]) => ({ kind, at, zones: [] as ZoneId[] })),
   ...Object.entries(ZONES['little-letters']).map(([kind, at]) => ({ kind, at, zones: ['little-letters'] as ZoneId[] })),
-  ...Object.entries(ZONES['paper-porch']).map(([kind, at]) => ({ kind, at, zones: ['little-letters', 'paper-porch'] as ZoneId[] })),
+  ...Object.entries(ZONES['loop-lane']).map(([kind, at]) => ({ kind, at, zones: ['little-letters', 'loop-lane'] as ZoneId[] })),
+  ...Object.entries(ZONES['paper-porch']).map(([kind, at]) => ({ kind, at, zones: ['little-letters', 'loop-lane', 'paper-porch'] as ZoneId[] })),
 ];
 
 /** The arrow sign in the bottom right corner: on to the next zone. */
@@ -116,7 +124,7 @@ test.describe('Doodle Path', () => {
   test('WR-12: three not-yet tries are never a wrong sound; the model writes itself and the letter counts', async ({ page }) => {
     test.setTimeout(150_000);
     await enterPath(page);
-    await walkTo(page, ['little-letters', 'paper-porch']);
+    await walkTo(page, ['little-letters', 'loop-lane', 'paper-porch']);
     const game = page.locator('#game');
     await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });

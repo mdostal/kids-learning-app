@@ -22,6 +22,9 @@ import { dist, PathFollower, type Point, type Tolerance } from './trace';
 /** How much of the path counts as home. */
 const HOME = 0.97;
 
+/** The two warm-ups: WR-01's lines and WR-13's cursive moves share one engine. */
+export type WarmUpActivity = 'warm-up-lines' | 'cursive-warm-up';
+
 export class WarmUpLines extends Activity {
   readonly config: ReturnType<typeof writingLevel<'warm-up-lines'>>;
   readonly tolerance: Tolerance;
@@ -32,9 +35,9 @@ export class WarmUpLines extends Activity {
   /** A finger is down on the bug and moving it. */
   tracing = false;
 
-  constructor(mode: Mode, rng: Rng, level?: number) {
+  constructor(mode: Mode, rng: Rng, level?: number, activity: WarmUpActivity = 'warm-up-lines') {
     super(mode);
-    const c = (this.config = writingLevel('warm-up-lines', mode, level));
+    const c = (this.config = writingLevel(activity, mode, level) as ReturnType<typeof writingLevel<'warm-up-lines'>>);
     this.tolerance = toleranceOf(c);
     this.names = shuffle(rng, c.paths as PathName[]).slice(0, c.rounds);
     this.paths = this.names.map((n) => warmUpPath(n));
@@ -93,5 +96,19 @@ export class WarmUpLines extends Activity {
     this.follower = new PathFollower(this.path, this.config.corridor);
     this.tracing = false;
     return true;
+  }
+}
+
+/**
+ * WR-13 Cursive warm-up (docs/plan/activities.md 5.2): fly the kite along the
+ * cursive moves; its ribbon fills the path behind it. Lifting the finger
+ * pauses the kite where it is, and putting it back down on the kite carries
+ * on from there (the same engine as WR-01).
+ * L1 one move, wide (an undercurve, an overcurve, a loop); L2 two of a move
+ * joined; L3 a row of moves, narrower (content/writing/levels.json).
+ */
+export class CursiveWarmUp extends WarmUpLines {
+  constructor(mode: Mode, rng: Rng, level?: number) {
+    super(mode, rng, level, 'cursive-warm-up');
   }
 }

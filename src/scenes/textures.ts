@@ -180,6 +180,11 @@ import camelHills from '../../docs/art/camel-hills.svg?url';
 import zigzagRibbon from '../../docs/art/zigzag-ribbon.svg?url';
 import twoHearts from '../../docs/art/two-hearts.svg?url';
 import pencil from '../../docs/art/pencil.svg?url';
+import loopRibbon from '../../docs/art/loop-ribbon.svg?url';
+import quill from '../../docs/art/quill.svg?url';
+import inkPot from '../../docs/art/ink-pot.svg?url';
+import crown from '../../docs/art/crown.svg?url';
+import joinCaterpillar from '../../docs/art/join-caterpillar.svg?url';
 
 // Letter sounds and phonics (story K10).
 import seedPot from '../../docs/art/seed-pot.svg?url';
@@ -438,6 +443,11 @@ export const Tex = {
   ZigzagRibbon: 'zigzag-ribbon',
   TwoHearts: 'two-hearts',
   Pencil: 'pencil',
+  LoopRibbon: 'loop-ribbon',
+  Quill: 'quill',
+  InkPot: 'ink-pot',
+  Crown: 'crown',
+  JoinCaterpillar: 'join-caterpillar',
   SeedPot: 'seed-pot',
   Bee: 'bee',
   LilyPad: 'lily-pad',
@@ -687,6 +697,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },
   [Tex.TwoHearts]: { url: twoHearts, width: 128, height: 128 },
   [Tex.Pencil]: { url: pencil, width: 128, height: 128 },
+  [Tex.LoopRibbon]: { url: loopRibbon, width: 128, height: 128 },
+  [Tex.Quill]: { url: quill, width: 128, height: 128 },
+  [Tex.InkPot]: { url: inkPot, width: 128, height: 128 },
+  [Tex.Crown]: { url: crown, width: 128, height: 128 },
+  [Tex.JoinCaterpillar]: { url: joinCaterpillar, width: 128, height: 128 },
   [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
   [Tex.Bee]: { url: bee, width: 128, height: 128 },
   [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
