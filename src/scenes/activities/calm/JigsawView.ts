@@ -156,7 +156,7 @@ export class JigsawView implements ActivityView {
     for (const piece of this.game.pieces) {
       const img = s.add.image(0, 0, this.key, `p${piece.id}`);
       const edge = s.add.graphics().lineStyle(4, Palette.ink, 0.8).strokeRect(-cell / 2, -cell / 2, cell, cell);
-      const view = s.add.container(piece.x, piece.y, [img, edge]).setSize(cell, cell).setDepth(10).setName(`jigsaw-piece-${piece.id}`);
+      const view = s.add.container(piece.x, piece.y, [img, edge]).setSize(cell, cell).setDepth(10).setScale(this.game.looseScale).setName(`jigsaw-piece-${piece.id}`);
       const pv = { piece, view };
       view.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => this.press(pv, p));
       this.views.push(pv);
@@ -217,6 +217,8 @@ export class JigsawView implements ActivityView {
       },
     });
     const to = { x: pv.piece.x, y: pv.piece.y };
+    // Full size once placed (set at once, so the pop below starts from it).
+    pv.view.setScale(pv.piece.placed ? 1 : this.game.looseScale);
     if (calm) pv.view.setPosition(to.x, to.y);
     else this.s.tweens.add({ targets: pv.view, x: to.x, y: to.y, duration: 160, ease: 'Sine.easeOut' });
     if (out.verdict === 'right') {
@@ -237,7 +239,7 @@ export class JigsawView implements ActivityView {
     this.ring.clear();
     const v = this.selected?.view;
     if (!v) return;
-    const half = this.game.cell / 2 + 8;
+    const half = (this.game.cell * v.scale) / 2 + 8;
     this.ring.lineStyle(8, Palette.sun, 1).strokeRect(v.x - half, v.y - half, half * 2, half * 2);
   }
 

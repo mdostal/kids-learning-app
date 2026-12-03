@@ -89,9 +89,9 @@ export const NUBBIN_CORNER = {
   /** The window in the house wall (its centre), showing the room at a quarter size. */
   window: { x: LANE_END + 170, y: HUB_DOOR_Y - 130, width: 200, height: 135 },
   /** The seasonal tree: the bottom of its trunk. */
-  tree: { x: LANE_END + 480, y: HUB_DOOR_Y },
+  tree: { x: LANE_END + 510, y: HUB_DOOR_Y },
 } as const;
-const CORNER_WIDTH = 700;
+const CORNER_WIDTH = 720;
 
 /**
  * The hub is two screens wide, or wider when Learning Lane's packed doors and

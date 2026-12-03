@@ -31,7 +31,9 @@ export const JIGSAW_LEVELS: readonly JigsawLevel[] = [
 
 /** The picture's place on the left of the panel; loose pieces lie on the right. */
 export const JIGSAW_BOARD = { x: 110, y: 260, size: 480 } as const;
-export const LOOSE_AREA = { left: 660, top: 260, right: 1110, bottom: 760 } as const;
+export const LOOSE_AREA = { left: 614, top: 260, right: 1120, bottom: 760 } as const;
+/** Loose pieces lie at least this far apart (and from the board), README: 24 px between targets. */
+export const LOOSE_GAP = 24;
 
 /** A piece snaps in within this share of a cell from its place. */
 export const SNAP = 0.4;
@@ -47,6 +49,8 @@ export interface JigsawPiece {
 export class Jigsaw extends Activity {
   readonly grid: number;
   readonly cell: number;
+  /** Loose pieces are shown at this share of their size, so they lie LOOSE_GAP apart; placed ones are full size. */
+  readonly looseScale: number;
   readonly pieces: JigsawPiece[];
 
   constructor(mode: Mode, rng: Rng, readonly level: JigsawLevel) {
@@ -58,7 +62,8 @@ export class Jigsaw extends Activity {
     const cols = this.grid;
     const slotW = (LOOSE_AREA.right - LOOSE_AREA.left) / cols;
     const slotH = (LOOSE_AREA.bottom - LOOSE_AREA.top) / this.grid;
-    const jitter = Math.max(0, Math.floor((Math.min(slotW, slotH) - this.cell) / 2));
+    this.looseScale = Math.min(1, (Math.min(slotW, slotH) - LOOSE_GAP) / this.cell);
+    const jitter = Math.max(0, Math.floor((Math.min(slotW, slotH) - LOOSE_GAP - this.cell * this.looseScale) / 2));
     const order = shuffle(rng, Array.from({ length: n }, (_, i) => i));
     this.pieces = order.map((id, slot) => ({
       id,
