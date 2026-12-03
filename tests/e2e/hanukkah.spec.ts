@@ -117,8 +117,9 @@ test.describe('Hanukkah world', () => {
         await expect(g).toHaveAttribute('data-menorah', new RegExp(`^${night}\\|(light|finished)\\|${night}\\|${i + 1}$`));
       }
     }
-    await expect.poll(() => spoken(page)).toEqual(expect.arrayContaining([say('count.3'), say('menorah.done')]));
+    // The panel closes ~1 s after the done line, so catch the done state first and check what was said after.
     await collectStar(page, 'menorah');
+    expect(await spoken(page)).toEqual(expect.arrayContaining([say('count.3'), say('menorah.done')]));
   });
 
   test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {
