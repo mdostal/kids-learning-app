@@ -60,6 +60,13 @@ import childA from '../../docs/art/child-a.svg?url';
 import childB from '../../docs/art/child-b.svg?url';
 import childC from '../../docs/art/child-c.svg?url';
 import childD from '../../docs/art/child-d.svg?url';
+import turtle from '../../docs/art/turtle.svg?url';
+import appleBasket from '../../docs/art/apple-basket.svg?url';
+import pier from '../../docs/art/pier.svg?url';
+import buoy from '../../docs/art/buoy.svg?url';
+import hungryFish from '../../docs/art/hungry-fish.svg?url';
+import seal from '../../docs/art/seal.svg?url';
+import steppingStones from '../../docs/art/stepping-stones.svg?url';
 import collectBasket from '../../docs/art/collect-basket.svg?url';
 import dreidelLetters from '../../docs/art/dreidel-letters.svg?url';
 import fence from '../../docs/art/fence.svg?url';
@@ -409,6 +416,13 @@ export const Tex = {
   CritterOwlet: 'critter-owlet',
   CritterLizard: 'critter-lizard',
   CritterBat: 'critter-bat',
+  Turtle: 'turtle',
+  AppleBasket: 'apple-basket',
+  Pier: 'pier',
+  Buoy: 'buoy',
+  HungryFish: 'hungry-fish',
+  Seal: 'seal',
+  SteppingStones: 'stepping-stones',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -608,6 +622,13 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.CritterOwlet]: { url: critterOwlet, width: 96, height: 96 },
   [Tex.CritterLizard]: { url: critterLizard, width: 96, height: 96 },
   [Tex.CritterBat]: { url: critterBat, width: 96, height: 96 },
+  [Tex.Turtle]: { url: turtle, width: 200, height: 140 },
+  [Tex.AppleBasket]: { url: appleBasket, width: 160, height: 160 },
+  [Tex.Pier]: { url: pier, width: 160, height: 160 },
+  [Tex.Buoy]: { url: buoy, width: 120, height: 120 },
+  [Tex.HungryFish]: { url: hungryFish, width: 180, height: 130 },
+  [Tex.Seal]: { url: seal, width: 160, height: 150 },
+  [Tex.SteppingStones]: { url: steppingStones, width: 160, height: 160 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
