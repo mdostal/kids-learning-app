@@ -1,0 +1,25 @@
+{
+  "$comment": "Spoken lines for home base in the lantern look (src/scenes/lantern). The guide here is the Lantern Sprite (a working name; it does not say its name until the naming pass). Kids hear these; the only words they see are the short ones under the signs.",
+  "lines": {
+    "welcome": { "text": "Hello! Tap a sign, and we'll walk there together!" },
+    "home.back": { "text": "We're home again!" },
+    "hello.1": { "text": "Hee hee, that tickles!" },
+    "hello.2": { "text": "Hello, friend!" },
+    "hello.3": { "text": "Whee! Lift me up and let me dangle!" },
+    "friend.bramble": { "text": "That's Bramble the fox! Hello, Bramble!" },
+    "soon": { "text": "That path isn't open yet. It's coming soon!" },
+    "stay": { "text": "Okay! Let's look around some more." },
+    "go": { "text": "Here we go!" },
+    "ask.any": { "text": "Shall we go in?" },
+    "ask.christmas": { "text": "The Christmas house! Shall we go in?" },
+    "ask.hanukkah": { "text": "The Hanukkah house! Shall we go in?" },
+    "ask.kwanzaa": { "text": "The Kwanzaa house! Shall we go in?" },
+    "ask.letters": { "text": "Letters! This way to the Letter Garden. Shall we go?" },
+    "ask.writing": { "text": "Writing! This way to the Doodle Path. Shall we go?" },
+    "ask.numbers": { "text": "Counting! This way to Counting Cove. Shall we go?" },
+    "ask.woods": { "text": "The woods! Bramble lives in there. Shall we go?" },
+    "ask.shore": { "text": "The shore! Shells and waves. Shall we go?" },
+    "ask.maker": { "text": "Making! This way to the Maker Barn. Shall we go?" },
+    "ask.calm": { "text": "Clouds! A quiet place to rest. Shall we go?" }
+  }
+}

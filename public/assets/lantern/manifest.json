@@ -1,0 +1,344 @@
+{
+  "$comment": "Where every painted file in this folder came from. tests/unit/lantern.test.ts fails if a file is missing here. approved_by is the person who said it can ship; null means not signed off yet.",
+  "files": {
+    "characters/bramble/armL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/armR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/body.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/earL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/earR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/head.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/legL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/legR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/bramble/tail.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/armL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/armR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/body.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/earL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/earR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/head.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/legL.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/legR.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/scarf.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "characters/lantern/tail.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "approved_by": null
+    },
+    "faces/eye_closed.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/eye_half.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/eye_happy.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/eye_open.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/eye_wide.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/mouth_A.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/mouth_E.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/mouth_M.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/mouth_O.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "faces/mouth_rest.png": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "shared face stickers",
+      "approved_by": null
+    },
+    "signs/calm.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a soft white cloud with a tiny sleepy smile. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/canyon.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a smiling orange sun over a sand-colored rock arch. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/christmas.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a green Christmas tree with a gold star on top and red baubles. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/hanukkah.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a golden menorah with nine lit candles on a deep blue background. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/kwanzaa.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a wooden kinara candle holder with three red candles, one black candle in the middle and three green candles. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/letters.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a toy alphabet block showing a big capital letter A. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/maker.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a toy hammer crossed with a paintbrush. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/numbers.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: three big round counting dots in a row, red, yellow and blue. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/shore.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a pink spiral seashell with a small blue wave. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/woods.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a green pine tree with a little orange fox tail peeking out. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "signs/writing.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a fat yellow pencil drawing a curly line. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "approved_by": null
+    },
+    "worlds/winter-isometric-map.jpg": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-02",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "used as generated",
+      "approved_by": null
+    }
+  }
+}

@@ -1,0 +1,179 @@
+/**
+ * Home base in the lantern look: one painted map, trails between its
+ * landmarks, and a signpost for every place a child can go.
+ *
+ * Pure data and maths (no Phaser). Points are in the painting's own pixels
+ * (`HOME_MAP.image`); the scene scales them with `toScreen`.
+ *
+ * A child taps a sign, the guide walks the trail to it, and a card asks
+ * "go in?" before anything changes. Places keep the ids from `places.ts`, so
+ * stars and progress carry over from the classic look.
+ */
+
+import { GAME_HEIGHT } from '../layout';
+
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+export const HOME_MAP = {
+  /** Texture key and size of the painting. */
+  texture: 'lantern.world.home-winter',
+  image: { width: 1376, height: 768 },
+  /**
+   * The painting is shown larger than the screen, so the camera pans both ways
+   * as the guide walks: there is room between the signs, and more to find down
+   * each trail.
+   */
+  scale: (GAME_HEIGHT / 768) * 1.45,
+} as const;
+
+export function toScreen(p: Pt): Pt {
+  return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
+}
+
+export const HOME_MAP_WIDTH = HOME_MAP.image.width * HOME_MAP.scale;
+export const HOME_MAP_HEIGHT = HOME_MAP.image.height * HOME_MAP.scale;
+
+/** Trail junctions. The guide only ever walks from one of these to a neighbour. */
+export const TRAIL_NODES = {
+  plaza: { x: 765, y: 500 },
+  plazaN: { x: 745, y: 378 },
+  plazaNE: { x: 895, y: 400 },
+  plazaE: { x: 985, y: 490 },
+  plazaSE: { x: 935, y: 590 },
+  plazaS: { x: 765, y: 632 },
+  plazaSW: { x: 590, y: 602 },
+  plazaW: { x: 545, y: 495 },
+  plazaNW: { x: 600, y: 395 },
+  hanukkah: { x: 745, y: 322 },
+  christmas: { x: 540, y: 455 },
+  kwanzaa: { x: 1032, y: 486 },
+  woods: { x: 582, y: 322 },
+  canyonBend: { x: 985, y: 315 },
+  canyon: { x: 1070, y: 232 },
+  shoreBend: { x: 1030, y: 606 },
+  maker: { x: 1150, y: 585 },
+  shore: { x: 1255, y: 700 },
+  letters: { x: 552, y: 690 },
+  numbers: { x: 770, y: 705 },
+  writing: { x: 395, y: 565 },
+  calm: { x: 205, y: 520 },
+} as const satisfies Record<string, Pt>;
+
+export type TrailNode = keyof typeof TRAIL_NODES;
+
+const RING: readonly TrailNode[] = ['plazaN', 'plazaNE', 'plazaE', 'plazaSE', 'plazaS', 'plazaSW', 'plazaW', 'plazaNW'];
+
+export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
+  ...RING.map((node, i) => [node, RING[(i + 1) % RING.length]!] as const),
+  ...RING.map((node) => ['plaza', node] as const),
+  ['plazaN', 'hanukkah'],
+  ['plazaW', 'christmas'],
+  ['plazaNW', 'christmas'],
+  ['plazaE', 'kwanzaa'],
+  ['plazaNW', 'woods'],
+  ['plazaNE', 'canyonBend'],
+  ['canyonBend', 'canyon'],
+  ['plazaSE', 'shoreBend'],
+  ['shoreBend', 'maker'],
+  ['shoreBend', 'shore'],
+  ['maker', 'shore'],
+  ['plazaSW', 'letters'],
+  ['plazaS', 'numbers'],
+  ['plazaW', 'writing'],
+  ['plazaSW', 'writing'],
+  ['writing', 'calm'],
+];
+
+export interface HomeSpot {
+  /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
+  id: TrailNode;
+  /** The place in `places.ts` this sign leads to; none for somewhere still to come. */
+  placeId?: string;
+  /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
+  word: string;
+  /** Where the signpost's foot stands. */
+  sign: Pt;
+}
+
+export const HOME_SPOTS: readonly HomeSpot[] = [
+  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 440, y: 535 } },
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 852, y: 372 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1008, y: 566 } },
+  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: 485, y: 715 } },
+  { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: 330, y: 590 } },
+  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 845, y: 728 } },
+  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 585, y: 272 } },
+  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
+  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 140, y: 545 } },
+  { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
+];
+
+/** Where the guide stands on a fresh launch. */
+export const HOME_START: TrailNode = 'plaza';
+
+export function findSpot(id: string): HomeSpot | undefined {
+  return HOME_SPOTS.find((s) => s.id === id);
+}
+
+export function spotForPlace(placeId: string): HomeSpot | undefined {
+  return HOME_SPOTS.find((s) => s.placeId === placeId);
+}
+
+function dist(a: Pt, b: Pt): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+export function nearestNode(p: Pt): TrailNode {
+  let best: TrailNode = HOME_START;
+  for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) {
+    if (dist(p, TRAIL_NODES[id]) < dist(p, TRAIL_NODES[best])) best = id;
+  }
+  return best;
+}
+
+function neighbours(node: TrailNode): TrailNode[] {
+  return TRAIL_EDGES.flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
+}
+
+/** The shortest way along the trails between two junctions, both ends included. */
+export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
+  const cost = new Map<TrailNode, number>([[from, 0]]);
+  const via = new Map<TrailNode, TrailNode>();
+  const open = new Set<TrailNode>([from]);
+  while (open.size > 0) {
+    let here: TrailNode | undefined;
+    for (const n of open) if (here === undefined || cost.get(n)! < cost.get(here)!) here = n;
+    if (here === undefined || here === to) break;
+    open.delete(here);
+    for (const next of neighbours(here)) {
+      const c = cost.get(here)! + dist(TRAIL_NODES[here], TRAIL_NODES[next]);
+      if (c < (cost.get(next) ?? Infinity)) {
+        cost.set(next, c);
+        via.set(next, here);
+        open.add(next);
+      }
+    }
+  }
+  const path: TrailNode[] = [to];
+  while (path[0] !== from) {
+    const prev = via.get(path[0]!);
+    if (prev === undefined) return [from];
+    path.unshift(prev);
+  }
+  return path;
+}
+
+/**
+ * The points to walk through to reach a junction from wherever the guide is
+ * standing (it may have been carried off the trail). The first junction is
+ * skipped when walking to it would mean doubling back.
+ */
+export function walkTo(from: Pt, to: TrailNode): Pt[] {
+  const path = trailBetween(nearestNode(from), to).map((n) => TRAIL_NODES[n]);
+  if (path.length >= 2 && dist(from, path[1]!) <= dist(path[0]!, path[1]!)) path.shift();
+  return path;
+}
