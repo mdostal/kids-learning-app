@@ -20,7 +20,7 @@ interface TrayCoin {
  * Play coins (MA-17): a toy with a price tag; pay exactly by dragging coins
  * from the tray to the counter, or tapping them. The counter adds up what is
  * on it. A coin that pays too much bounces back; tap a coin on the counter to
- * take it back. The coins are our own design, values from config.
+ * take it back (the last one first). The coins are our own design, values from config.
  */
 export class CoinsView implements ActivityView {
   private readonly game: Coins;
@@ -132,6 +132,8 @@ export class CoinsView implements ActivityView {
     this.roundObjects.push(coin);
     this.s.tweens.add({ targets: coin, x: spot.x, y: spot.y, scale: 0.8, duration: 240, ease: 'Quad.easeOut' });
     if (!out.roundDone) {
+      // Only the last coin paid can be taken back, so the counter's targets never overlap.
+      this.paid.forEach((p) => p.disableInteractive());
       coin.setSize(COIN_TAP.width * 0.8, COIN_TAP.height * 0.8).setInteractive({ useHandCursor: true });
       coin.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.takeBack(coin));
       this.showTotal();
@@ -168,12 +170,9 @@ export class CoinsView implements ActivityView {
     if (i < 0 || !this.game.takeBack(i)) return;
     this.paid.splice(i, 1);
     coin.destroy();
-    // The rest slide together so the counter stays tidy.
-    this.paid.forEach((p, k) => {
-      const at = paidAt(k);
-      p.setDepth(10 + k);
-      this.s.tweens.add({ targets: p, x: at.x, y: at.y, duration: 160 });
-    });
+    // The coin before it can be taken back next.
+    const last = this.paid[this.paid.length - 1];
+    if (last) last.setInteractive({ useHandCursor: true });
     this.showTotal();
     this.updateTarget();
   }

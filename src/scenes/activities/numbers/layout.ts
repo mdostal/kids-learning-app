@@ -190,6 +190,8 @@ export const blockAt = (i: number, n: number): Pt => rowAt(i, n, 160, 680);
 export const BEAD_STRING_Y = 400;
 export const BEAD_SIZE = 84;
 export const beadAt = (i: number, n: number): Pt => rowAt(i, n, Math.min(116, 960 / n), BEAD_STRING_Y);
+/** L3's string beads replay their sound when tapped: as wide as fits with 24 px between them. */
+export const beadTapWidth = (n: number): number => Math.min(BEAD_SIZE + 20, Math.min(116, 960 / n) - 24);
 export const BEAD_CHOICE = { width: 150, height: 150 };
 export const beadChoiceAt = (i: number, n: number): Pt => rowAt(i, n, 200, 660);
 

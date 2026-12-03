@@ -24,6 +24,10 @@ import {
   weightOf,
   WEIGHTS,
 } from '../../src/core/activities/numbers/shop';
+import { ACTIVITY_AREA } from '../../src/core/layout';
+import { KINDS, SKILLS } from '../../src/core/skills';
+import { allActivities, WORLDS, zonesOf } from '../../src/core/worlds';
+import * as L from '../../src/scenes/activities/numbers/layout';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
@@ -329,5 +333,94 @@ describe('MA-20 heavier or lighter', () => {
     while (!g.done) g.weigh(g.answer);
     expect(g.points).toBe(g.rounds.length);
     expect(g.weigh(5).verdict).toBe('ignored');
+  });
+});
+
+describe('Shape Shop in Counting Cove', () => {
+  const KINDS7 = ['shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance'] as const;
+
+  it("each kind feeds the catalog's skill and plays every level", () => {
+    const skill = { 'shape-hunt': 'shapes', 'shape-sort': 'shapes', patterns: 'patterns', coins: 'money', 'shop-change': 'money', measure: 'measure', balance: 'measure' };
+    for (const k of KINDS7) {
+      expect(KINDS[k].skill).toBe(skill[k]);
+      expect(SKILLS[KINDS[k].skill]).toBeTruthy();
+      expect(KINDS[k].levels).toBe(NUMBER_LEVELS[k].length);
+    }
+  });
+
+  it('Counting Cove has one spot for each: six in the new Shape Shop, heavier or lighter on Hop Dock', () => {
+    const cove = WORLDS.find((w) => w.id === 'numbers')!;
+    const kinds = allActivities(cove).map((a) => a.kind);
+    for (const k of KINDS7) expect(kinds.filter((x) => x === k)).toHaveLength(1);
+    const zones = zonesOf(cove);
+    expect(zones.find((z) => z.id === 'shape-shop')!.activities.map((a) => a.kind)).toEqual(['shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure']);
+    expect(zones.find((z) => z.id === 'hop-dock')!.activities.map((a) => a.kind)).toContain('balance');
+  });
+});
+
+/** Targets for a band: at least `min` px, always 24 px apart and inside the panel. */
+function checkTargets(boxes: L.Box[], min: number): void {
+  for (const b of boxes) {
+    expect(b.width).toBeGreaterThanOrEqual(min);
+    expect(b.height).toBeGreaterThanOrEqual(min);
+    expect(b.x - b.width / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(b.x + b.width / 2).toBeLessThanOrEqual(ACTIVITY_AREA.right);
+    expect(b.y - b.height / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.top);
+    expect(b.y + b.height / 2).toBeLessThanOrEqual(ACTIVITY_AREA.bottom);
+  }
+  for (let i = 0; i < boxes.length; i++)
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const gapX = Math.abs(a.x - b.x) - (a.width + b.width) / 2;
+      const gapY = Math.abs(a.y - b.y) - (a.height + b.height) / 2;
+      expect(Math.max(gapX, gapY), `targets ${i} and ${j}`).toBeGreaterThanOrEqual(24);
+    }
+}
+const box = (p: L.Pt, size: { width: number; height: number }): L.Box => ({ ...p, ...size });
+const row = (n: number, at: (i: number, n: number) => L.Pt, size: { width: number; height: number }) => Array.from({ length: n }, (_, i) => box(at(i, n), size));
+const choices = (n: number, y?: number) => Array.from({ length: n }, (_, i) => box(L.choiceAt(i, n, y), L.CHOICE));
+/** Section 1: band A targets at least 96 px, band B 80, band C 64. Levels 1, 2 and 3 serve the activity's youngest band first. */
+const A = 96;
+const B = 80;
+const C = 64;
+
+describe('Shape Shop layout (targets per band)', () => {
+  it('find the shape: 3 or 4 things on the shelf', () => {
+    checkTargets(row(3, L.shelfAt, L.SHELF_ITEM), A);
+    checkTargets(row(4, L.shelfAt, L.SHELF_ITEM), A);
+  });
+
+  it('shape sorting: every hole and every block (3 holes and 3 blocks, 4 and 5, 3 and 6)', () => {
+    for (const [holes, blocks] of [[3, 3], [4, 5], [3, 6]]) checkTargets([...row(holes, L.holeAt, L.HOLE), ...row(blocks, L.blockAt, L.BLOCK)], A);
+  });
+
+  it('what comes next: 3 or 4 beads to pick; at L3 the string beads replay their sound', () => {
+    checkTargets(row(3, L.beadChoiceAt, L.BEAD_CHOICE), A);
+    checkTargets(row(4, L.beadChoiceAt, L.BEAD_CHOICE), A);
+    const n = NUMBER_LEVELS.patterns[2].length;
+    const tap = { width: L.beadTapWidth(n), height: L.BEAD_SIZE + 20 };
+    checkTargets([...row(n, L.beadAt, tap), ...row(4, L.beadChoiceAt, L.BEAD_CHOICE)], C);
+  });
+
+  it('play coins: up to four tray coins, and the last coin paid (the only one that goes back)', () => {
+    for (let k = 0; k < 24; k++) checkTargets([...row(4, L.trayAt, L.COIN_TAP), box(L.paidAt(k), { width: L.COIN_TAP.width * 0.8, height: L.COIN_TAP.height * 0.8 })], B);
+  });
+
+  it('shopkeeper: 3 or 4 number buttons', () => {
+    checkTargets(choices(3), B);
+    checkTargets(choices(4), C);
+  });
+
+  it('measuring: two ribbons of 2 to 10, three plants of 2 to 10, the block pile and its answers', () => {
+    for (const [a, b] of [[2, 10], [10, 2], [2, 3]]) checkTargets([L.ribbonBox(0, a), L.ribbonBox(1, b)], A);
+    checkTargets([L.plantBox(0, 3, 2), L.plantBox(1, 3, 10), L.plantBox(2, 3, 6)], B);
+    checkTargets([L.BLOCK_PILE, ...choices(3, L.MEASURE_CHOICE_Y)], C);
+  });
+
+  it('heavier or lighter: the two pans, the three things to order, and the weight answers', () => {
+    checkTargets([box(L.PANS.left, L.PAN_THING), box(L.PANS.right, L.PAN_THING)], B);
+    checkTargets(row(3, L.orderThingAt, L.PAN_THING), B);
+    checkTargets(choices(4, L.WEIGHT_CHOICE_Y), C);
   });
 });

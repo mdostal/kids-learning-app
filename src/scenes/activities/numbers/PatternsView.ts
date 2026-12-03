@@ -6,7 +6,7 @@ import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
-import { BEAD_CHOICE, BEAD_SIZE, BEAD_STRING_Y, beadAt, beadChoiceAt, type Pt } from './layout';
+import { BEAD_CHOICE, BEAD_SIZE, BEAD_STRING_Y, beadAt, beadChoiceAt, beadTapWidth, type Pt } from './layout';
 import { beadLine, drawBead, drawHole, isSoundBead, playBead } from './shop-kit';
 
 interface Choice {
@@ -73,7 +73,7 @@ export class PatternsView implements ActivityView {
       r.beads.forEach((b, i) => {
         if (i === r.gap) return;
         const at = beadAt(i, n);
-        this.roundObjects.push(tapZone(this.s, at.x, at.y, Math.min(BEAD_SIZE + 20, 960 / n), BEAD_SIZE + 20, () => playBead(this.s, b)).setName(`bead-${i}`));
+        this.roundObjects.push(tapZone(this.s, at.x, at.y, beadTapWidth(n), BEAD_SIZE + 20, () => playBead(this.s, b)).setName(`bead-${i}`));
       });
     }
     this.choices = r.choices.map((bead, i) => {
