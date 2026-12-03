@@ -46,6 +46,7 @@ export class PrintLettersView implements ActivityView {
     s.setInstruction(this.lines.intro);
     this.banner = s.add.graphics().setDepth(3);
     this.drawBanner();
+    this.addPicture();
     this.runner = new TraceRunner(s, this.a, {
       lead: Boolean(this.a.config.lead),
       doneLine: this.lines.done,
@@ -78,12 +79,28 @@ export class PrintLettersView implements ActivityView {
       const pts = [new Phaser.Math.Vector2(c.x - 40, BANNER_Y - 34), new Phaser.Math.Vector2(c.x + 40, BANNER_Y - 34), new Phaser.Math.Vector2(c.x, BANNER_Y + 46)];
       g.fillStyle(FLAGS[i % FLAGS.length], 1).lineStyle(4, Palette.ink, 1).fillPoints(pts, true).strokePoints(pts, true);
     }
-    this.a.banner.forEach((ch, i) => this.drawLetter(g, ch, i, n));
+    const done = this.a.banner;
+    done.forEach((ch, i) => this.drawLetter(g, ch, i, n));
+    // The word to come, faint on its flags, so the child sees what the letters are building.
+    const word = this.a.word;
+    if (word) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(g, ch, i, n, 0.22));
   }
 
-  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number): void {
+  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number, alpha = 1): void {
     const c = bannerSlot(i, n);
-    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42)) drawLine(g, st, 7, Palette.ink);
+    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42)) drawLine(g, st, 7, Palette.ink, alpha);
+  }
+
+  /** A picture of the word at the end of the banner, when the art set has one (cat, dog, sun...). */
+  private addPicture(): void {
+    const word = this.a.word;
+    const key = word ? `word-${word.toLowerCase()}` : '';
+    if (!word || !this.s.textures.exists(key)) return;
+    const last = bannerSlot(this.letters - 1, this.letters);
+    this.s.add
+      .image(last.x + 130, BANNER_Y, key)
+      .setDisplaySize(96, 96)
+      .setDepth(3);
   }
 
   /** The finished letter shrinks up onto its flag. */

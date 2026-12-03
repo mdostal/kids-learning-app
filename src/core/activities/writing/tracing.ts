@@ -184,6 +184,54 @@ export type LowerSet = keyof typeof LOWER_SETS;
 export type PrintSet = UpperSet | LowerSet;
 const PRINT_SETS: Record<PrintSet, string> = { ...UPPER_SETS, ...LOWER_SETS };
 
+/**
+ * Real words to trace, so the banner spells something a child can say
+ * (founder playtest: "ITF" is not a word). Rules, checked by the unit tests:
+ * a word uses only letters taught up to its set (sets are learnt in the order
+ * listed here, capitals and small letters apart), at least one letter of its
+ * own set, and no letter twice, so each flag of the banner is one letter.
+ * A level traces a word as long as its rounds; when a set has no word of that
+ * length, the level falls back to letters of the set in a random order.
+ */
+export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
+  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'HIT', 'ELF', 'LIT', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
+  'print-upper-slants': [
+    ...['WE', 'ME', 'MY', 'AN', 'AM', 'AX'],
+    ...['HEN', 'NET', 'VAN', 'HAT', 'MAT', 'ANT', 'YAK', 'WAX', 'MAN', 'KIT', 'MIX', 'WIN', 'YAM'],
+    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN'],
+  ],
+  'print-upper-curves': [
+    ...['GO', 'UP', 'SO', 'DO', 'US', 'BE'],
+    ...['DOG', 'CAT', 'BUS', 'CUP', 'PIG', 'SUN', 'BED', 'BOX', 'BUG', 'JAM', 'LOG', 'MAP', 'MOP', 'PAN', 'PEN', 'PIN', 'POT', 'FOX', 'WEB'],
+    ...['DUCK', 'FISH', 'SHIP', 'CAKE', 'DRUM', 'FROG', 'BIRD', 'STAR', 'BOAT', 'JUMP'],
+  ],
+  'print-lower-c': ['do', 'go', 'dog', 'cod', 'cog', 'ago'],
+  'print-lower-down': [
+    ...['it', 'if', 'to', 'at'],
+    ...['cat', 'dot', 'kid', 'lad', 'tug', 'yak', 'jog', 'dig', 'fit', 'toy', 'fig', 'jug', 'lid', 'cut', 'fly'],
+    ...['duck', 'gift', 'jail', 'tail', 'fold', 'gold', 'lady', 'foal'],
+  ],
+  'print-lower-humps': [
+    ...['in', 'on', 'an', 'am', 'up', 'my', 'hi', 'no'],
+    ...['hat', 'man', 'map', 'mop', 'pan', 'pin', 'pot', 'pig', 'bug', 'bat', 'hop', 'ram', 'nap', 'bun', 'hut', 'mud', 'nut', 'run'],
+    ...['lamb', 'drum', 'barn', 'palm', 'plum', 'frog', 'bird', 'crab', 'pond', 'park', 'boat', 'hand', 'milk'],
+  ],
+  'print-lower-rest': [
+    ...['we', 'so', 'us', 'me', 'be', 'he'],
+    ...['bed', 'box', 'bus', 'fox', 'hen', 'net', 'pen', 'sun', 'van', 'web', 'wax', 'zip', 'six', 'vet', 'yes', 'saw'],
+    ...['cake', 'fish', 'ship', 'star', 'nest', 'vest', 'wave', 'zero', 'exit'],
+  ],
+};
+
+/** The letters a child has met by the time they reach `set`: its own and every earlier set of the same case. */
+export function lettersUpTo(set: PrintSet): string {
+  const order = (set in LOWER_SETS ? Object.keys(LOWER_SETS) : Object.keys(UPPER_SETS)) as PrintSet[];
+  return order
+    .slice(0, order.indexOf(set) + 1)
+    .map((s) => PRINT_SETS[s])
+    .join('');
+}
+
 /** A letter item centred on `at`: traced or free, on handwriting lines when `lined`. */
 function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: ModelLook, lined: boolean): TraceItem {
   const item: TraceItem = { label: ch, kind, strokes: glyphStrokes(ch, at, k), model, at };
@@ -192,8 +240,8 @@ function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: Mod
 }
 
 /**
- * Print letters, one set: trace a letter stroke by stroke; each finished
- * letter stamps onto a banner. L1 big model and wide corridor, the star
+ * Print letters, one set: trace the letters of a real word stroke by stroke;
+ * each finished letter stamps onto a banner, which ends up spelling the word. L1 big model and wide corridor, the star
  * leads; L2 normal corridor; L3 dotted model, then once on the lines with no
  * model. Small letters sit on handwriting lines from L1.
  */
@@ -208,7 +256,9 @@ export class PrintLetters<S extends PrintSet = PrintSet> extends TraceActivity {
   ) {
     const c = writingLevel(set, mode, level);
     const lined = set in LOWER_SETS;
-    const letters = shuffle(rng, [...PRINT_SETS[set]]).slice(0, c.rounds);
+    const words = TRACE_WORDS[set].filter((w) => w.length === c.rounds);
+    const word = words.length > 0 ? words[randInt(rng, 0, words.length - 1)]! : null;
+    const letters = word ? [...word] : shuffle(rng, [...PRINT_SETS[set]]).slice(0, c.rounds);
     const items: TraceItem[] = [];
     for (const ch of letters) {
       items.push(letterItem(ch, 'trace', LETTER_AT, c.scale, c.model as ModelLook, lined));
@@ -216,7 +266,11 @@ export class PrintLetters<S extends PrintSet = PrintSet> extends TraceActivity {
     }
     super(mode, c, items);
     this.config = c;
+    this.word = word;
   }
+
+  /** The word this round spells on the banner; null when the set has no word of this length. */
+  readonly word: string | null;
 
   /** The letters on the banner so far: one per letter whose last item is finished. */
   get banner(): string[] {

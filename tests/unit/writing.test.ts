@@ -8,10 +8,13 @@ import {
   FIRST_LETTERS,
   FreeLetters,
   LetterPartners,
+  lettersUpTo,
   LOWER_SETS,
+  PrintLetters,
   PrintLower,
   PrintUpper,
   SHAPE_BECOMES,
+  TRACE_WORDS,
   tracedLetters,
   TraceNumbers,
   TraceShapes,
@@ -197,7 +200,8 @@ describe('WR-03 to WR-05 Print capitals', () => {
     for (const set of Object.keys(UPPER_SETS) as (keyof typeof UPPER_SETS)[])
       for (const level of [1, 2, 3]) {
         const a = new PrintUpper(set, 'easy', seededRng(11), level);
-        for (const it of a.items) expect(UPPER_SETS[set]).toContain(it.label);
+        for (const it of a.items) expect(lettersUpTo(set)).toContain(it.label);
+        expect(a.items.some((it) => UPPER_SETS[set].includes(it.label))).toBe(true);
         expect(a.items.map((i) => i.label)).toEqual(new PrintUpper(set, 'easy', seededRng(11), level).items.map((i) => i.label));
       }
   });
@@ -259,6 +263,52 @@ describe('WR-03 to WR-05 Print capitals', () => {
   });
 });
 
+describe('Print letters trace real words', () => {
+  const sets = Object.keys(TRACE_WORDS) as (keyof typeof TRACE_WORDS)[];
+  const own = (set: (typeof sets)[number]): string => ({ ...UPPER_SETS, ...LOWER_SETS })[set];
+
+  it('every word uses letters taught so far, at least one of its own set, and no letter twice', () => {
+    for (const set of sets)
+      for (const word of TRACE_WORDS[set]) {
+        const letters = [...word];
+        for (const ch of letters) expect(lettersUpTo(set), `${word} in ${set}`).toContain(ch);
+        expect(letters.some((ch) => own(set).includes(ch)), `${word} has a letter of ${set}`).toBe(true);
+        expect(new Set(letters).size, `${word} repeats a letter`).toBe(letters.length);
+        expect(word.length).toBeGreaterThanOrEqual(2);
+        expect(word.length).toBeLessThanOrEqual(4);
+      }
+    expect(lettersUpTo('print-upper-slants')).toBe('LTIEFHAKMNVWXYZ');
+    expect(lettersUpTo('print-lower-c')).toBe('cadgoq');
+  });
+
+  it('a level traces a word as long as its rounds, and the banner spells it', () => {
+    for (const set of sets)
+      for (const level of [1, 2, 3]) {
+        const rounds = levels[set][level - 1].rounds;
+        const a = new PrintLetters(set, 'easy', seededRng(7), level);
+        const hasWord = TRACE_WORDS[set].some((w) => w.length === rounds);
+        expect(a.word !== null, `${set} L${level}`).toBe(hasWord);
+        if (a.word) expect(TRACE_WORDS[set]).toContain(a.word);
+        expect(playAll(a).done).toBe(true);
+        expect(a.banner.join('')).toBe(a.word ?? a.banner.join(''));
+        expect(a.banner).toHaveLength(rounds);
+      }
+  });
+
+  it('every capital set has a word for every level; a set with no word of that length falls back to its own letters', () => {
+    for (const set of Object.keys(UPPER_SETS) as (keyof typeof UPPER_SETS)[])
+      for (const level of levels[set]) expect(TRACE_WORDS[set].some((w) => w.length === level.rounds), `${set} ${level.rounds}`).toBe(true);
+    const a = new PrintLower('print-lower-c', 'easy', seededRng(1), 2);
+    expect(a.word).toBeNull();
+    for (const it of a.items) expect(LOWER_SETS['print-lower-c']).toContain(it.label);
+  });
+
+  it('different seeds give different words', () => {
+    const seen = new Set(Array.from({ length: 30 }, (_, seed) => new PrintUpper('print-upper-curves', 'easy', seededRng(seed + 1), 1).word));
+    expect(seen.size).toBeGreaterThan(3);
+  });
+});
+
 describe('WR-07 to WR-10 Print small letters', () => {
   it('uses each set: c-letters, straight down, humps, the rest', () => {
     expect(LOWER_SETS).toEqual({ 'print-lower-c': 'cadgoq', 'print-lower-down': 'litjuykf', 'print-lower-humps': 'hnmrbp', 'print-lower-rest': 'esvwxz' });
@@ -266,7 +316,8 @@ describe('WR-07 to WR-10 Print small letters', () => {
     for (const set of Object.keys(LOWER_SETS) as (keyof typeof LOWER_SETS)[])
       for (const level of [1, 2, 3]) {
         const a = new PrintLower(set, 'easy', seededRng(5), level);
-        for (const it of a.items) expect(LOWER_SETS[set]).toContain(it.label);
+        for (const it of a.items) expect(lettersUpTo(set)).toContain(it.label);
+        expect(a.items.some((it) => LOWER_SETS[set].includes(it.label))).toBe(true);
         expect(a.items.map((i) => i.label)).toEqual(new PrintLower(set, 'easy', seededRng(5), level).items.map((i) => i.label));
       }
   });
@@ -328,9 +379,11 @@ describe('WR-07 to WR-10 Print small letters', () => {
   });
 
   it('free writing takes the dot of an i as a tap, and a tap alone is nothing', () => {
-    const a = new PrintLower('print-lower-down', 'hard', seededRng(1));
+    // The first seed whose Hard word has an i ("it", "if").
+    let a = new PrintLower('print-lower-down', 'hard', seededRng(1));
+    for (let seed = 1; seed < 50 && !a.word?.includes('i'); seed++) a = new PrintLower('print-lower-down', 'hard', seededRng(seed));
     while (a.item.label !== 'i' && a.nextItem());
-    if (a.item.label !== 'i') return expect.fail('seed 1 has no i at L3; pick another seed');
+    if (a.item.label !== 'i') return expect.fail('no seed has an i at L3');
     playItem(a);
     a.nextItem();
     const [stem, dot] = a.item.strokes;
