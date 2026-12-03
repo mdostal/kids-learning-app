@@ -1,9 +1,9 @@
 {
   "$comment": "Spoken lines for the Christmas world and its five activities. Facts are checked in docs/sources.md. 20 words max per line.",
   "lines": {
-    "arrive": { "text": "Brrr, it's snowy here! It's Christmas! Tap a star to play." },
-    "zone.gingerbread-lane": { "text": "Welcome to Gingerbread Lane! The houses look yummy. Tap a star to play." },
-    "zone.snow-yard": { "text": "Welcome to the Snow Yard! Let's build in the snow. Tap a star to play." },
+    "arrive": { "text": "Brrr, it's snowy here! It's Christmas! Tap a picture to play." },
+    "zone.gingerbread-lane": { "text": "Welcome to Gingerbread Lane! The houses look yummy. Tap a picture to play." },
+    "zone.snow-yard": { "text": "Welcome to the Snow Yard! Let's build in the snow. Tap a picture to play." },
     "star": { "text": "You got a star! A new Christmas sticker for your book!" },
     "again": { "text": "You played it again! That star is already yours. Sparkle sparkle!" },
     "all": { "text": "You got every Christmas star! Look, presents everywhere!" },

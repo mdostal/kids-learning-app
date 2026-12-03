@@ -1,8 +1,8 @@
 {
   "$comment": "Spoken lines for the Kwanzaa world and its four activities. Facts are checked in docs/sources.md. 20 words max per line.",
   "lines": {
-    "arrive": { "text": "Habari gani? That means what's the news, in Swahili. It's Kwanzaa! Tap a star to play." },
-    "zone.harvest-yard": { "text": "Welcome to the Harvest Yard, where good food grows. Tap a star to play." },
+    "arrive": { "text": "Habari gani? That means what's the news, in Swahili. It's Kwanzaa! Tap a picture to play." },
+    "zone.harvest-yard": { "text": "Welcome to the Harvest Yard, where good food grows. Tap a picture to play." },
     "star": { "text": "You got a star! A new Kwanzaa sticker for your book!" },
     "again": { "text": "You played it again! That star is already yours." },
     "all": { "text": "You got every Kwanzaa star! Look at the harvest everywhere!" },

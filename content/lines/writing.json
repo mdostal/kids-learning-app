@@ -210,8 +210,8 @@
     "digit.8": { "text": "Eight. Make an S, then go back up." },
     "digit.9": { "text": "Nine. Make a circle, then a line down." },
 
-    "zone.little-letters": { "text": "This is Little Letters! Small letters sit on the lines, and some reach up or down. Tap a star." },
-    "zone.paper-porch": { "text": "Welcome to Paper Porch! Here you write letters all by yourself. Tap the star." },
+    "zone.little-letters": { "text": "This is Little Letters! Small letters sit on the lines, and some reach up or down. Tap a picture." },
+    "zone.paper-porch": { "text": "Welcome to Paper Porch! Here you write letters all by yourself. Tap the picture." },
 
     "print-lower-c.intro": { "text": "These small letters start like a c. Start at the green dot and curve around." },
     "print-lower-c.done": { "text": "Your banner is full of small letters! They all start with a curve, like c." },
@@ -289,7 +289,7 @@
     "cursive-joins.word": { "text": "Join the letters" },
     "cursive-joins.free": { "text": "Now write the same word, all joined up, by yourself." },
     "cursive-joins.done": { "text": "Your caterpillar is so long! You joined your letters into words." },
-    "zone.loop-lane": { "text": "Welcome to Loop Lane! Here letters swing and loop and hold hands. Tap a star." },
+    "zone.loop-lane": { "text": "Welcome to Loop Lane! Here letters swing and loop and hold hands. Tap a picture." },
     "cursive.lower.a": { "text": "Swing up, curve back around like c, up and down, then swing out." },
     "cursive.lower.b": { "text": "Swing up and loop down tall. Swing up, then a little tie at the middle line." },
     "cursive.lower.c": { "text": "Swing up, curl over and around, then swing out along the bottom." },

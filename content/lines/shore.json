@@ -2,10 +2,10 @@
   "$comment": "Spoken lines for Shell Shore and its activities (K14). Sea friends are photographed, never taken. 20 words max per line.",
   "lines": {
     "arrive": {
-      "text": "Welcome to Shell Shore! Can you hear the waves? Tap a star to play."
+      "text": "Welcome to Shell Shore! Can you hear the waves? Tap a picture to play."
     },
     "zone.tide-rocks": {
-      "text": "These are the Tide Rocks. The little pools are full of sea friends. Tap a star to play."
+      "text": "These are the Tide Rocks. The little pools are full of sea friends. Tap a picture to play."
     },
     "star": {
       "text": "You got a star! A new seaside sticker for your book!"

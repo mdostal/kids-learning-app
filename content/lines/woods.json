@@ -2,10 +2,10 @@
   "$comment": "Spoken lines for Whisper Woods and its activities (K14). 20 words max per line.",
   "lines": {
     "arrive": {
-      "text": "Welcome to Whisper Woods! Listen to the leaves rustle. Tap a star to play."
+      "text": "Welcome to Whisper Woods! Listen to the leaves rustle. Tap a picture to play."
     },
     "zone.firefly-glen": {
-      "text": "This is Firefly Glen. Look, the fireflies are glowing! Tap a star to play."
+      "text": "This is Firefly Glen. Look, the fireflies are glowing! Tap a picture to play."
     },
     "star": {
       "text": "You got a star! A new woods sticker for your book!"
