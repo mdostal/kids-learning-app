@@ -26,8 +26,6 @@ export interface PlaceDef {
   doorX: number;
 }
 
-/** The hub is this many design pixels wide (two screens). */
-export const HUB_WIDTH = GAME_WIDTH * 2;
 /** Doors stand on this line in the hub. */
 export const HUB_DOOR_Y = 600;
 /** Where Learning Lane starts. */
@@ -72,6 +70,15 @@ export const PLACES: readonly PlaceDef[] = [
     { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal },
   ]),
 ];
+
+/**
+ * The hub is two screens wide, or wider when Learning Lane's packed doors need
+ * more room (they keep the same margin at the lane's right end as at its left).
+ */
+export const HUB_WIDTH = (() => {
+  const last = PLACES[PLACES.length - 1];
+  return Math.max(GAME_WIDTH * 2, last.doorX + doorHalf(last.id) + LANE_START);
+})();
 
 export function findPlace(id: string): PlaceDef | undefined {
   return PLACES.find((p) => p.id === id);

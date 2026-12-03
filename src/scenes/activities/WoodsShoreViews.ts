@@ -21,9 +21,9 @@ import { COLOR } from './shapes';
 
 const INK = Palette.ink;
 
-// Line families looked up by key (lineGroup marks the whole family as spoken for the line test).
-function family(prefix: string): (key: string | number) => string {
-  const ids = new Set(lineGroup(prefix));
+// Line families looked up by key. Each caller passes lineGroup('<prefix>') with a literal prefix, which marks the whole family as spoken for the line test.
+function family(prefix: string, group: readonly string[]): (key: string | number) => string {
+  const ids = new Set(group);
   return (key) => {
     const id = `${prefix}${key}`;
     if (!ids.has(id)) throw new Error(`No line "${id}"`);
@@ -36,8 +36,8 @@ function family(prefix: string): (key: string | number) => string {
 export function fireflyNumbersView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = FIREFLY_LEVELS[level];
-  const after = family('woods.firefly-numbers.after.');
-  const twos = family('woods.firefly-numbers.twos.');
+  const after = family('woods.firefly-numbers.after.', lineGroup('woods.firefly-numbers.after.'));
+  const twos = family('woods.firefly-numbers.twos.', lineGroup('woods.firefly-numbers.twos.'));
   const setup = fireflySetup(level);
   const firefly = (n: string, size: number): (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] => {
     const img = fit(s.add.image(0, 0, Tex.Firefly), size);
@@ -116,7 +116,7 @@ export function drawLeaf(g: Phaser.GameObjects.Graphics, shape: LeafShape, fill:
 export function leafSortView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = LEAF_LEVELS[level];
-  const is = family('woods.leaf-sort.is.');
+  const is = family('woods.leaf-sort.is.', lineGroup('woods.leaf-sort.is.'));
   const setup = leafSetup(level, s.rng);
   return new CollectView(s, {
     setup,
@@ -148,7 +148,7 @@ export function leafSortView(s: ActivityScene): CollectView<string> {
 export function shellSortView(s: ActivityScene): CollectView<ShellKind> {
   const level = s.level;
   const order = SHELL_LEVELS[level].order;
-  const is = family('shore.shell-sort.is.');
+  const is = family('shore.shell-sort.is.', lineGroup('shore.shell-sort.is.'));
   const setup = shellSetup(level);
   const shell = (kind: ShellKind, size: number) => fit(s.add.image(0, 0, Tex.Shell), size * shellScale(kind));
   const MINI = 46;
@@ -364,9 +364,9 @@ function drawThing(g: Phaser.GameObjects.Graphics, thing: (typeof HUNT_THINGS)[n
 export function colorHuntView(s: ActivityScene): CollectView<HuntColor> {
   const level = s.level;
   const setup = huntSetup(level, s.rng);
-  const find = family('colors.find.');
-  const look = family('colors.look.');
-  const thisOne = family('colors.this.');
+  const find = family('colors.find.', lineGroup('colors.find.'));
+  const look = family('colors.look.', lineGroup('colors.look.'));
+  const thisOne = family('colors.this.', lineGroup('colors.this.'));
   return new CollectView(s, {
     setup,
     ground: Palette.applesauce,

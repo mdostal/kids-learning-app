@@ -860,6 +860,137 @@ export const WORLDS: readonly WorldDef[] = [
       },
     ],
   },
+  // Whisper Woods and Shell Shore (story K14): their finds open them; K15 adds the rest of their spots.
+  {
+    id: 'woods',
+    sky: Palette.sky,
+    ground: Palette.grassDark,
+    hill: Palette.leafDark,
+    door: Palette.leafDark,
+    props: [
+      { art: 'tree', x: 120, y: 470, scale: 0.85 },
+      { art: 'tree', x: 300, y: 460, scale: 0.7 },
+      { art: 'bush', x: 760, y: 468, scale: 0.8 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.9 },
+      { art: 'flower', x: 250, y: 790, scale: 0.8 },
+      { art: 'flower', x: 980, y: 780 },
+    ],
+    activities: [
+      {
+        // CO-11.
+        id: 'leaf-sort',
+        kind: 'leaf-sort',
+        x: 560,
+        y: 600,
+        standAt: { x: 450, y: 700 },
+        sticker: 'leaf-basket',
+        surprise: [
+          { art: 'bush', x: 520, y: 470, scale: 0.6 },
+          { art: 'flower', x: 600, y: 470, scale: 0.6 },
+        ],
+      },
+    ],
+    arriveLine: 'woods.arrive',
+    starLine: 'woods.star',
+    againLine: 'woods.again',
+    allDoneLine: 'woods.all',
+    zones: [
+      {
+        id: 'firefly-glen',
+        sky: Palette.night,
+        ground: Palette.leafDark,
+        hill: Palette.nightHigh,
+        night: true,
+        props: [
+          { art: 'tree', x: 180, y: 470, scale: 0.8 },
+          { art: 'bush', x: 420, y: 468, scale: 0.7 },
+          { art: 'tree', x: 900, y: 465, scale: 0.75 },
+          { art: 'bush', x: 1080, y: 470, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-10.
+            id: 'firefly-numbers',
+            kind: 'firefly-numbers',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'firefly-jar',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'woods.zone.firefly-glen',
+      },
+    ],
+  },
+  {
+    id: 'shore',
+    sky: Palette.skyHigh,
+    ground: Palette.applesauce,
+    hill: Palette.blue,
+    door: Palette.potato,
+    props: [
+      { art: 'dock', x: 900, y: 480, scale: 0.8 },
+      { art: 'shell', x: 160, y: 790 },
+      { art: 'shell', x: 620, y: 795, scale: 0.8 },
+      { art: 'shell', x: 1090, y: 790, scale: 0.9 },
+    ],
+    activities: [
+      {
+        // CO-12.
+        id: 'shell-sort',
+        kind: 'shell-sort',
+        x: 470,
+        y: 640,
+        standAt: { x: 370, y: 720 },
+        sticker: 'shell',
+        surprise: [
+          { art: 'shell', x: 260, y: 470, scale: 0.7 },
+          { art: 'shell', x: 330, y: 470, scale: 0.5 },
+        ],
+      },
+      {
+        // CO-18.
+        id: 'color-hunt',
+        kind: 'color-hunt',
+        x: 820,
+        y: 620,
+        standAt: { x: 710, y: 710 },
+        sticker: 'color-bucket',
+        surprise: [{ art: 'basket', x: 640, y: 470, scale: 0.5 }],
+      },
+    ],
+    arriveLine: 'shore.arrive',
+    starLine: 'shore.star',
+    againLine: 'shore.again',
+    allDoneLine: 'shore.all',
+    zones: [
+      {
+        id: 'tide-rocks',
+        sky: Palette.skyHigh,
+        ground: Palette.silver,
+        hill: Palette.blue,
+        props: [
+          { art: 'rock-pool', x: 260, y: 480, scale: 0.8 },
+          { art: 'rock-pool', x: 1000, y: 480, scale: 0.7 },
+          { art: 'shell', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-13.
+            id: 'tide-pool-count',
+            kind: 'tide-pool-count',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'field-book',
+            surprise: [{ art: 'rock-pool', x: 640, y: 480, scale: 0.5 }],
+          },
+        ],
+        arriveLine: 'shore.zone.tide-rocks',
+      },
+    ],
+  },
 ];
 
 export interface StickerSlot {

@@ -18,7 +18,9 @@ import {
   WREATH_LEVELS,
   wreathWalk,
 } from '../../src/core/activities/finds/holiday';
-import { FIND_IDS, SHELF, shelfItem } from '../../src/core/finds';
+import { HUNT_LEVELS, huntSetup, SHELL_LEVELS, shellSetup, TIDE_LEVELS, tideSetup } from '../../src/core/activities/finds/shore';
+import { FIREFLY_LEVELS, fireflySetup, LEAF_LEVELS, leafSetup } from '../../src/core/activities/finds/woods';
+import { CRITTER_SHELF, DAILY_SHELF, FIND_IDS, SHELF, shelfItem } from '../../src/core/finds';
 import { WORLDS } from '../../src/core/worlds';
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -262,6 +264,11 @@ describe('the "My finds" shelf', () => {
     ['dreidel-letters', LETTER_LEVELS.length, (l, s) => dreidelLetters(l, seededRng(s))],
     ['harvest-walk', HARVEST_WALK_LEVELS.length, (l) => harvestWalk(l)],
     ['corn-for-each', CORN_LEVELS.length, (l, s) => cornForEach(l, seededRng(s))],
+    ['firefly-numbers', FIREFLY_LEVELS.length, (l) => fireflySetup(l)],
+    ['leaf-sort', LEAF_LEVELS.length, (l, s) => leafSetup(l, seededRng(s))],
+    ['shell-sort', SHELL_LEVELS.length, (l) => shellSetup(l)],
+    ['tide-pool-count', TIDE_LEVELS.length, (l, s) => tideSetup(l, seededRng(s))],
+    ['color-hunt', HUNT_LEVELS.length, (l, s) => huntSetup(l, seededRng(s))],
   ];
 
   it('has one shelf per holiday world, and each item once', () => {
@@ -284,7 +291,9 @@ describe('the "My finds" shelf', () => {
             reached.add(id);
           }
         }
-    expect([...reached].sort()).toEqual([...FIND_IDS].sort());
+    // The hub's daily finds and the critters are found outside an activity (findsEverywhere.test).
+    const away = new Set([...DAILY_SHELF, ...CRITTER_SHELF]);
+    expect([...reached].sort()).toEqual(FIND_IDS.filter((id) => !away.has(id)).sort());
   });
 
   it('a dreidel is not gelt, and fruit is not corn', () => {
