@@ -20,6 +20,18 @@ import {
 } from '../../src/core/activities/finds/holiday';
 import { HUNT_LEVELS, huntSetup, SHELL_LEVELS, shellSetup, TIDE_LEVELS, tideSetup } from '../../src/core/activities/finds/shore';
 import { FIREFLY_LEVELS, fireflySetup, LEAF_LEVELS, leafSetup } from '../../src/core/activities/finds/woods';
+import {
+  LETTER_LEAF_LEVELS,
+  letterLeafSetup,
+  RHYME_LEVELS,
+  rhymeSetup,
+  SEASON_LEVELS,
+  seasonSetup,
+  SHAPE_HUNT_LEVELS,
+  shapeHuntSetup,
+  SOUND_HUNT_LEVELS,
+  soundHuntSetup,
+} from '../../src/core/activities/finds/walks';
 import { CRITTER_SHELF, DAILY_SHELF, FIND_IDS, SHELF, shelfItem } from '../../src/core/finds';
 import { WORLDS } from '../../src/core/worlds';
 
@@ -269,6 +281,11 @@ describe('the "My finds" shelf', () => {
     ['shell-sort', SHELL_LEVELS.length, (l) => shellSetup(l)],
     ['tide-pool-count', TIDE_LEVELS.length, (l, s) => tideSetup(l, seededRng(s))],
     ['color-hunt', HUNT_LEVELS.length, (l, s) => huntSetup(l, seededRng(s))],
+    ['letter-leaves', LETTER_LEAF_LEVELS.length, (l, s) => letterLeafSetup(l, seededRng(s))],
+    ['shape-hunt', SHAPE_HUNT_LEVELS.length, (l, s) => shapeHuntSetup(l, seededRng(s))],
+    ['rhyme-basket', RHYME_LEVELS.length, (l, s) => rhymeSetup(l, seededRng(s))],
+    ['first-sound-hunt', SOUND_HUNT_LEVELS.length, (l, s) => soundHuntSetup(l, seededRng(s))],
+    ['season-sort', SEASON_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
   ];
 
   it('has one shelf per holiday world, and each item once', () => {
@@ -291,6 +308,12 @@ describe('the "My finds" shelf', () => {
             reached.add(id);
           }
         }
+    // The scavenger list and the treasure map aren't collect games: each keeps one thing when it is found or dug.
+    for (const activity of ['scavenger-list', 'treasure-map']) {
+      const id = shelfItem(activity, 'found');
+      expect(FIND_IDS, activity).toContain(id);
+      reached.add(id as string);
+    }
     // The hub's daily finds and the critters are found outside an activity (findsEverywhere.test).
     const away = new Set([...DAILY_SHELF, ...CRITTER_SHELF]);
     expect([...reached].sort()).toEqual(FIND_IDS.filter((id) => !away.has(id)).sort());
