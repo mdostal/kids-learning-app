@@ -157,6 +157,12 @@ import banner from '../../docs/art/banner.svg?url';
 import kite from '../../docs/art/kite.svg?url';
 import rainbow from '../../docs/art/rainbow.svg?url';
 import fishbowl from '../../docs/art/fishbowl.svg?url';
+// Little Letters and Paper Porch (story K7).
+import ladder from '../../docs/art/ladder.svg?url';
+import camelHills from '../../docs/art/camel-hills.svg?url';
+import zigzagRibbon from '../../docs/art/zigzag-ribbon.svg?url';
+import twoHearts from '../../docs/art/two-hearts.svg?url';
+import pencil from '../../docs/art/pencil.svg?url';
 
 // Letter sounds and phonics (story K10).
 import seedPot from '../../docs/art/seed-pot.svg?url';
@@ -372,6 +378,11 @@ export const Tex = {
   Fishbowl: 'fishbowl',
   /** The same bowl drawn big for trace numbers (WR-06). */
   BigFishbowl: 'big-fishbowl',
+  Ladder: 'ladder',
+  CamelHills: 'camel-hills',
+  ZigzagRibbon: 'zigzag-ribbon',
+  TwoHearts: 'two-hearts',
+  Pencil: 'pencil',
   SeedPot: 'seed-pot',
   Bee: 'bee',
   LilyPad: 'lily-pad',
@@ -571,6 +582,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
   [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
   [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.Ladder]: { url: ladder, width: 128, height: 128 },
+  [Tex.CamelHills]: { url: camelHills, width: 128, height: 128 },
+  [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },
+  [Tex.TwoHearts]: { url: twoHearts, width: 128, height: 128 },
+  [Tex.Pencil]: { url: pencil, width: 128, height: 128 },
   [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
   [Tex.Bee]: { url: bee, width: 128, height: 128 },
   [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
