@@ -61,9 +61,12 @@ async function enterGarden(page: Page): Promise<void> {
 
 /** Tap the next sign until the walk to the zone starts (it waits while Nubbin is still walking in). */
 async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond' | 'word-tree'): Promise<void> {
+  const scene = `world:letters:${zone}`;
   await expect(async () => {
+    // A retry after a slow walk must not tap the sign again once there: that walks on to the next zone.
+    if ((await page.locator('#game').getAttribute('data-scene')) === scene) return;
     await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-scene', `world:letters:${zone}`, { timeout: 1_500 });
+    await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 1_500 });
   }).toPass({ timeout: 15_000 });
 }
 
@@ -133,7 +136,7 @@ test.describe('Letter Garden', () => {
   });
 
   test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(600_000);
+    test.setTimeout(900_000); // four whole spelling games in one test, two with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
     expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(4);
@@ -247,9 +250,11 @@ test.describe('Letter Garden', () => {
     expect(Number(await attr(page, 'steps'))).toBeGreaterThanOrEqual(2);
     const before = await attr(page, 'points');
     await tapTarget(page);
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    // The hint timers run on the game clock (2.2 s, then 4.4 s more), which on a loaded box runs
+    // about 2.5 times slower than the wall clock: measured 4.5-7 s to the sound and 10-13 s to the glow.
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 15_000 });
     await expect(game).toHaveAttribute('data-points', before);
-    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 25_000 });
     expect((await spoken(page)).some((s) => /sign/i.test(s))).toBe(true);
   });
 

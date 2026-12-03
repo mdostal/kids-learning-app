@@ -116,7 +116,9 @@ export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promis
     }
     await page.waitForTimeout(450);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  // A finished activity closes after its done line, or at the latest 12 s later on the game clock,
+  // which on a loaded box runs about 2.5 times slower than the wall clock.
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 35_000 });
 }
 
 /**
