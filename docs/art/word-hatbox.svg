@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "hatbox": a round lilac hat box with a lid, a pink ribbon around it and a bow on top. -->
+  <ellipse cx="80" cy="146" rx="62" ry="8" fill="#cfd8e6"/>
+  <path d="M24 72 V126 Q24 144 80 144 Q136 144 136 126 V72 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M72 82 V143 H88 V82 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="44" cy="112" r="4" fill="#ffffff"/><circle cx="116" cy="112" r="4" fill="#ffffff"/>
+  <circle cx="54" cy="128" r="3" fill="#ffffff"/><circle cx="106" cy="128" r="3" fill="#ffffff"/>
+  <path d="M18 66 Q18 50 80 50 Q142 50 142 66 V76 Q142 92 80 92 Q18 92 18 76 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 66 Q80 80 130 66" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 52 Q56 26 48 44 Q46 58 80 52 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M80 52 Q104 26 112 44 Q114 58 80 52 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="80" cy="52" r="8" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5"/>
+</svg>

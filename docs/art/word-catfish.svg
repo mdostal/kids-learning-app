@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "catfish": a smiling silver-blue fish with a flat head and long curly cat-like whiskers. -->
+  <path d="M118 80 L152 50 Q146 80 152 110 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M70 46 Q86 26 104 48 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M20 84 Q20 50 66 46 Q110 44 124 80 Q110 116 66 114 Q20 112 20 84 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 96 Q66 110 116 88 Q104 112 66 114 Q34 112 30 96 Z" fill="#ffffff"/>
+  <path d="M60 100 L76 120 L84 104" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M66 64 Q72 74 66 86 M80 62 Q86 74 80 88 M94 66 Q100 76 94 86" fill="none" stroke="#7cc8ff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="42" cy="70" r="7" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="43" cy="70" r="3.5" fill="#2b3a55"/>
+  <path d="M24 90 Q32 96 40 92" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M26 84 Q12 80 6 64 Q4 54 12 52" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M24 92 Q8 100 6 114 Q6 124 14 124" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30 98 Q22 116 30 130" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+</svg>

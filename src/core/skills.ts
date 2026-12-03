@@ -58,6 +58,10 @@ export const SKILLS: Record<string, SkillDef> = {
   rhyme: { id: 'rhyme', label: 'Hears words that rhyme' },
   syllables: { id: 'syllables', label: 'Claps the beats in words' },
   blending: { id: 'blending', label: 'Blends sounds into words' },
+  'word-families': { id: 'word-families', label: 'Makes new words by changing one letter' },
+  'sight-words': { id: 'sight-words', label: 'Reads sight words' },
+  'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
+  'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
 };
 
 export interface KindDef {
@@ -119,6 +123,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'rhyme-time': { skill: 'rhyme', levels: L['rhyme-time'].length, name: 'Rhyme time' },
   'syllable-clap': { skill: 'syllables', levels: L['syllable-clap'].length, name: 'Clap the beats' },
   'blend-it': { skill: 'blending', levels: playableLevels('blend-it', L['blend-it'].length), name: 'Blend it' },
+  'word-family': { skill: 'word-families', levels: L['word-family'].length, name: 'Word families' },
+  'sight-pop': { skill: 'sight-words', levels: L['sight-pop'].length, name: 'Sight word pop' },
+  'sight-memory': { skill: 'sight-words', levels: L['sight-memory'].length, name: 'Sight word memory' },
+  'big-blocks': { skill: 'spell-ccvc', levels: L['big-blocks'].length, name: 'Bigger words' },
+  'compound-words': { skill: 'compound-words', levels: L['compound-words'].length, name: 'Word puzzles' },
   'count-tap': { skill: 'count', levels: N['count-tap'].length, name: 'Count and tap' },
   'match-amount': { skill: 'numerals', levels: N['match-amount'].length, name: 'Match the amount' },
   'ten-frame': { skill: 'ten-frame', levels: N['ten-frame'].length, name: 'Ten-frame boats' },
