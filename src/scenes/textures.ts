@@ -180,6 +180,11 @@ import bubbleWand from '../../docs/art/bubble-wand.svg?url';
 import wordCard from '../../docs/art/word-card.svg?url';
 import bigBlock from '../../docs/art/big-block.svg?url';
 import puzzlePiece from '../../docs/art/puzzle-piece.svg?url';
+import blockHouse from '../../docs/art/block-house.svg?url';
+import myRoom from '../../docs/art/my-room.svg?url';
+import quilt from '../../docs/art/quilt.svg?url';
+import seasonBadge from '../../docs/art/season-badge.svg?url';
+import workbench from '../../docs/art/workbench.svg?url';
 import cardBack from '../../docs/art/card-back.svg?url';
 import wordMilk from '../../docs/art/word-milk.svg?url';
 import wordStop from '../../docs/art/word-stop.svg?url';
@@ -421,6 +426,11 @@ export const Tex = {
   WordCard: 'word-card',
   BigBlock: 'big-block',
   PuzzlePiece: 'puzzle-piece',
+  BlockHouse: 'block-house',
+  MyRoom: 'my-room',
+  Quilt: 'quilt',
+  SeasonBadge: 'season-badge',
+  Workbench: 'workbench',
   CardBack: 'card-back',
   WordMilk: 'word-milk',
   WordStop: 'word-stop',
@@ -650,6 +660,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordCard]: { url: wordCard, width: 128, height: 128 },
   [Tex.BigBlock]: { url: bigBlock, width: 128, height: 128 },
   [Tex.PuzzlePiece]: { url: puzzlePiece, width: 128, height: 128 },
+  [Tex.BlockHouse]: { url: blockHouse, width: 128, height: 128 },
+  [Tex.MyRoom]: { url: myRoom, width: 128, height: 128 },
+  [Tex.Quilt]: { url: quilt, width: 128, height: 128 },
+  [Tex.SeasonBadge]: { url: seasonBadge, width: 128, height: 128 },
+  [Tex.Workbench]: { url: workbench, width: 240, height: 160 },
   [Tex.CardBack]: { url: cardBack, width: 160, height: 200 },
   [Tex.WordMilk]: { url: wordMilk, width: 160, height: 160 },
   [Tex.WordStop]: { url: wordStop, width: 160, height: 160 },

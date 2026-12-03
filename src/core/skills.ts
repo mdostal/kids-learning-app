@@ -17,6 +17,11 @@ import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
+import { BLOCK_HOUSE_LEVELS } from './activities/maker/house';
+import { ROOM_LEVELS } from './activities/maker/room';
+import { QUILT_LEVELS } from './activities/maker/quilt';
+import { SEASON_LEVELS } from './activities/maker/season';
+import { JIGSAW_LEVELS } from './activities/calm/jigsaw';
 import { playableLevels } from './activities/letters/phonics';
 import type { ActivityKind } from './worlds';
 
@@ -64,6 +69,11 @@ export const SKILLS: Record<string, SkillDef> = {
   'sight-words': { id: 'sight-words', label: 'Reads sight words' },
   'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
   'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
+  shapes: { id: 'shapes', label: 'Knows shapes' },
+  position: { id: 'position', label: 'Follows position words' },
+  symmetry: { id: 'symmetry', label: 'Makes mirror images' },
+  seasons: { id: 'seasons', label: 'Knows the seasons' },
+  spatial: { id: 'spatial', label: 'Fits pieces together' },
 };
 
 export interface KindDef {
@@ -141,6 +151,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
   'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
   memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
+  jigsaw: { skill: 'spatial', levels: JIGSAW_LEVELS.length, name: 'Jigsaw' },
+  'build-house': { skill: 'shapes', also: 'position', levels: BLOCK_HOUSE_LEVELS.length, name: 'Build a house' },
+  'my-room': { skill: 'create', also: 'position', levels: ROOM_LEVELS.length, name: 'My room' },
+  'pattern-quilt': { skill: 'patterns', also: 'symmetry', levels: QUILT_LEVELS.length, name: 'Pattern quilt' },
+  'season-tree': { skill: 'seasons', also: 'create', levels: SEASON_LEVELS.length, name: 'Seasonal hub tree' },
   'warm-up-lines': { skill: 'pre-writing', levels: W['warm-up-lines'].length, name: 'Warm-up lines' },
   'trace-shapes': { skill: 'pre-writing', levels: W['trace-shapes'].length, name: 'Trace shapes' },
   'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
