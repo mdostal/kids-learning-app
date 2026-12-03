@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
-import { HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, spotForPlace, toScreen, TRAIL_NODES, walkTo, type HomeSpot, type Pt } from '../../core/lantern/homeMap';
+import { HOME_CARD, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, placeCard, spotForPlace, toScreen, TRAIL_NODES, walkTo, type HomeSpot, type Pt } from '../../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -26,8 +26,8 @@ const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
 const CARD_DEPTH = 50_000;
-const CARD_W = 460;
-const CARD_H = 500;
+const CARD_W = HOME_CARD.width;
+const CARD_H = HOME_CARD.height;
 /** Height of the band behind the top bar (design px). */
 const TOP_BAND = 118;
 
@@ -329,9 +329,11 @@ export class LanternHomeScene extends Phaser.Scene {
     const askId = `lantern.ask.${spot.id}`;
     this.say(asks.includes(askId) ? askId : line('lantern.ask.any'));
 
-    // The card sits on the side away from the guide, so the child still sees who is talking.
-    const guideOnLeft = this.hero.x - this.cameras.main.scrollX < GAME_WIDTH / 2;
-    const cx = guideOnLeft ? GAME_WIDTH - 60 - CARD_W / 2 : 60 + CARD_W / 2;
+    // The card sits on the side away from the guide, and the camera slides the guide into the
+    // middle of the open side, so the child still sees who is talking.
+    const placed = placeCard(this.hero.x, this.cameras.main.scrollX);
+    this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
+    const cx = placed.cardX;
     const cy = GAME_HEIGHT / 2 + 44;
     const card = this.add.container(0, 0).setDepth(CARD_DEPTH);
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.28).setOrigin(0).setInteractive();
@@ -370,6 +372,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.card = card;
     markState('cardGo', `${goAt.x},${goAt.y}`);
     markState('cardStay', `${stayAt.x},${stayAt.y}`);
+    markState('cardSide', placed.side);
     markState('card', spot.id);
   }
 
@@ -408,6 +411,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!card) return;
     this.card = null;
     card.destroy(true);
+    this.cameras.main.setFollowOffset(0, 0);
     markState('card', 'none');
     if (answer === 'stay' || !placeId) {
       this.say(line('lantern.stay'));

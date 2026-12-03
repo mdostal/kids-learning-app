@@ -13,8 +13,21 @@ export async function signOnScreen(page: Page, id: string): Promise<{ x: number;
   return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
 }
 
+/** Wait until the map has stopped sliding (the camera glides when a card opens or closes). */
+export async function mapSettled(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  let last = '';
+  for (let i = 0; i < 40; i++) {
+    const now = `${await game.getAttribute('data-cam-x')},${await game.getAttribute('data-cam-y')}`;
+    if (now === last) return;
+    last = now;
+    await page.waitForTimeout(150);
+  }
+}
+
 /** Tap a sign that is on screen and wait for its card. */
 export async function tapSign(page: Page, id: string): Promise<void> {
+  await mapSettled(page);
   const at = await signOnScreen(page, id);
   if (!at) throw new Error(`sign "${id}" is off screen`);
   await tapDesign(page, at.x, at.y);

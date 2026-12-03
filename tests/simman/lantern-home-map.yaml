@@ -9,10 +9,14 @@
 #   npm run build && npx vite preview --port 4620 --strictPort
 #   npx simman@0.2.0 run tests/simman/lantern-home-map.yaml --base-url http://127.0.0.1:4620
 #
-# First run, 2026-12-03: 6 of 10 steps passed. Real findings: the go-in card
-# covered part of the guide at a sign near the left edge; the Letters sign
-# cannot be seen from the Hanukkah end of the map. The verdicts come from a
-# vision model, so read a failure before believing it.
+# First run, 2026-12-03: 6 of 10 steps passed. Two real findings:
+#   1. The go-in card covered part of the guide. Fixed the same day: the camera
+#      now slides the guide into the open side while the card is up
+#      (placeCard in src/core/lantern/homeMap.ts).
+#   2. The Letters sign cannot be seen from the Hanukkah end of the map. The map
+#      is wider than the screen, so that step fails until the walk goes back
+#      toward the middle first, or far signs get a pointer at the screen edge.
+# The verdicts come from a vision model, so read a failure before believing it.
 id: lantern-home-map
 baseUrl: http://127.0.0.1:4620
 

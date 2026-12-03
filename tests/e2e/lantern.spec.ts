@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
-import { answerCard, signOnScreen, tapSign } from './lantern-helpers';
+import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
 
 test.describe('the lantern look (behind ?look=lantern)', () => {
   test.beforeEach(async ({ page }) => {
@@ -75,7 +75,7 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await tapSpot(page, mapSpot('hanukkah'));
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'hanukkah', { timeout: 30_000 });
     await answerCard(page, 'stay');
-    await page.waitForTimeout(800);
+    await mapSettled(page);
     const canyon = await signOnScreen(page, 'canyon');
     expect(canyon).not.toBeNull();
     await tapDesign(page, canyon!.x, canyon!.y);

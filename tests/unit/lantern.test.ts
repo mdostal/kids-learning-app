@@ -2,9 +2,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
-import { HOME_MAP, HOME_SPOTS, HOME_START, nearestNode, spotForPlace, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { HOME_CARD, HOME_MAP, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, placeCard, spotForPlace, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
-import { MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { PLACES } from '../../src/core/places';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
 import { LINES } from '../../src/content';
@@ -96,6 +96,37 @@ describe('home base map', () => {
 
   it('every place sign has its own question, 20 words at most like all lines', () => {
     for (const spot of HOME_SPOTS) if (spot.placeId) expect(LINES.has(`lantern.ask.${spot.id}`), spot.id).toBe(true);
+  });
+});
+
+describe('the "go in?" card never covers the guide', () => {
+  /** Half the guide's width on screen at its largest, with room to spare. */
+  const GUIDE_HALF = 130;
+
+  it('leaves the guide clear of the card wherever the guide stands on the map', () => {
+    for (let x = 60; x <= HOME_MAP_WIDTH - 60; x += 10) {
+      // The camera keeps the guide in the middle until the map runs out.
+      const scroll = Math.min(HOME_MAP_WIDTH - GAME_WIDTH, Math.max(0, x - GAME_WIDTH / 2));
+      const placed = placeCard(x, scroll);
+      expect(placed.clear, `guide at ${x}`).toBeGreaterThanOrEqual(GUIDE_HALF);
+      // The guide stays on screen (it can stand 60 px from an end of the map), on the side the card is not.
+      expect(placed.guideX).toBeGreaterThanOrEqual(60);
+      expect(placed.guideX).toBeLessThanOrEqual(GAME_WIDTH - 60);
+      expect(placed.side === 'right' ? placed.guideX < placed.cardX : placed.guideX > placed.cardX).toBe(true);
+    }
+  });
+
+  it('keeps the whole card on screen', () => {
+    for (const x of [60, GAME_WIDTH / 2, HOME_MAP_WIDTH / 2, HOME_MAP_WIDTH - 60]) {
+      const placed = placeCard(x, 0);
+      expect(placed.cardX - HOME_CARD.width / 2 - HOME_CARD.frame).toBeGreaterThan(0);
+      expect(placed.cardX + HOME_CARD.width / 2 + HOME_CARD.frame).toBeLessThan(GAME_WIDTH);
+    }
+  });
+
+  it('puts the card on the far side from the guide at each end of the map', () => {
+    expect(placeCard(200, 0).side).toBe('right');
+    expect(placeCard(HOME_MAP_WIDTH - 200, HOME_MAP_WIDTH - GAME_WIDTH).side).toBe('left');
   });
 });
 

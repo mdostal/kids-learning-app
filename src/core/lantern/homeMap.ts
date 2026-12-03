@@ -10,7 +10,7 @@
  * stars and progress carry over from the classic look.
  */
 
-import { GAME_HEIGHT } from '../layout';
+import { GAME_HEIGHT, GAME_WIDTH } from '../layout';
 
 export interface Pt {
   x: number;
@@ -35,6 +35,47 @@ export function toScreen(p: Pt): Pt {
 
 export const HOME_MAP_WIDTH = HOME_MAP.image.width * HOME_MAP.scale;
 export const HOME_MAP_HEIGHT = HOME_MAP.image.height * HOME_MAP.scale;
+
+/** The "go in?" card (design px): its size, the wooden frame round it and its gap from the screen edge. */
+export const HOME_CARD = { width: 460, height: 500, frame: 14, margin: 60 } as const;
+
+export interface CardPlacement {
+  /** Which side of the screen the card sits on. */
+  side: 'left' | 'right';
+  /** The card's centre on screen. */
+  cardX: number;
+  /** Where the guide stands on screen once the camera has slid over. */
+  guideX: number;
+  /** Space between the guide's middle and the card's nearest edge. */
+  clear: number;
+}
+
+/**
+ * Where the "go in?" card goes so it never covers the guide.
+ *
+ * The camera keeps the guide in the middle of the screen, and a card wide enough for small
+ * fingers reaches the middle from either side. So the camera slides the guide into the middle of
+ * the open side while the card is up. Near an end of the map the camera cannot slide that way,
+ * and the card takes whichever side leaves the guide more room.
+ *
+ * `guideWorldX` and `scrollX` are in screen px (the scaled map).
+ */
+export function placeCard(guideWorldX: number, scrollX: number, viewWidth = GAME_WIDTH, mapWidth = HOME_MAP_WIDTH): CardPlacement {
+  const maxScroll = Math.max(0, mapWidth - viewWidth);
+  const half = HOME_CARD.width / 2;
+  const option = (side: 'left' | 'right'): CardPlacement => {
+    const cardX = side === 'right' ? viewWidth - HOME_CARD.margin - half : HOME_CARD.margin + half;
+    const edge = side === 'right' ? cardX - half - HOME_CARD.frame : cardX + half + HOME_CARD.frame;
+    const want = side === 'right' ? edge / 2 : (edge + viewWidth) / 2;
+    const scroll = Math.min(maxScroll, Math.max(0, guideWorldX - want));
+    const guideX = guideWorldX - scroll;
+    return { side, cardX, guideX, clear: side === 'right' ? edge - guideX : guideX - edge };
+  };
+  const right = option('right');
+  const left = option('left');
+  if (Math.abs(right.clear - left.clear) < 1) return guideWorldX - scrollX < viewWidth / 2 ? right : left;
+  return right.clear > left.clear ? right : left;
+}
 
 /** Trail junctions. The guide only ever walks from one of these to a neighbour. */
 export const TRAIL_NODES = {
