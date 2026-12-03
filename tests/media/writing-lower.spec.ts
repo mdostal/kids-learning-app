@@ -107,10 +107,14 @@ test('capture Little Letters and its five activities at 1180x820', async ({ brow
   await open(page, { x: 850, y: 700 }, 'letter-partners');
   await shot('07-partners-capital');
   const game = page.locator('#game');
-  for (let i = 0; i < 10 && /^[^:]*:[A-Z]/.test((await game.getAttribute('data-item')) ?? ''); i++) {
+  await expect(game).toHaveAttribute('data-item', /:[A-Z]$/, { timeout: 10_000 });
+  const capital = await game.getAttribute('data-item');
+  // One stroke at a time, waiting out the praise between (drawDue would otherwise draw the small letter too).
+  for (let i = 0; i < 6 && (await game.getAttribute('data-item')) === capital; i++) {
     await drawDue(page);
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1800);
   }
+  await expect(game).toHaveAttribute('data-item', /:[a-z]$/, { timeout: 10_000 });
   await page.waitForTimeout(1500);
   await shot('08-partners-small');
   await writeToEnd(page, 'letter-partners');
