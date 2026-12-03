@@ -221,7 +221,8 @@ export class DecorateEngine {
     this.updateTarget();
   }
 
-  private trayPos(i: number): { x: number; y: number } {
+  /** Where tray item i sits (on its page). */
+  trayPos(i: number): { x: number; y: number } {
     const local = i % PER_PAGE;
     return { x: TRAY.cols[local % TRAY.cols.length], y: TRAY.rows[Math.floor(local / TRAY.cols.length)] };
   }
