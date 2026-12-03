@@ -201,6 +201,79 @@ export type LetterSet = PrintSet | CursiveSet;
 const PRINT_SETS: Record<PrintSet, string> = { ...UPPER_SETS, ...LOWER_SETS };
 const LETTER_SETS: Record<LetterSet, string> = { ...PRINT_SETS, ...CURSIVE_SETS };
 
+/**
+ * Real words to trace, so the banner spells something a child can say
+ * (founder playtest: "ITF" is not a word). Rules, checked by the unit tests:
+ * a word uses only letters taught up to its set (sets are learnt in the order
+ * listed here, capitals and small letters apart), at least one letter of its
+ * own set, and no letter twice, so each flag of the banner is one letter.
+ * A level traces a word as long as its rounds. Letters that no word of that
+ * length holds (Z and Q in some sets) would never be traced, so now and then,
+ * as often as their share of the set but at most one play in four, the level
+ * is a letters round that starts with them. A set with no word of that length
+ * is always a letters round. Each letter of the set gets an equal say in
+ * which word comes up, so a letter only one word holds (z in zip) is not rare.
+ */
+export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
+  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'ELF', 'LET', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
+  'print-upper-slants': [
+    ...['WE', 'ME', 'MY', 'AN', 'AM'],
+    ...['HEN', 'NET', 'VAN', 'HAT', 'MAT', 'ANT', 'YAK', 'WAX', 'MAN', 'KIT', 'MIX', 'WIN', 'YAM'],
+    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN', 'MAZE', 'YAWN'],
+  ],
+  'print-upper-curves': [
+    ...['GO', 'UP', 'SO', 'DO', 'US', 'BE'],
+    ...['DOG', 'CAT', 'BUS', 'CUP', 'PIG', 'SUN', 'BED', 'BOX', 'BUG', 'JAM', 'LOG', 'MAP', 'MOP', 'PAN', 'PEN', 'PIN', 'POT', 'FOX', 'WEB', 'ZIP', 'RUG', 'JOB'],
+    ...['DUCK', 'FISH', 'SHIP', 'CAKE', 'DRUM', 'FROG', 'BIRD', 'STAR', 'BOAT', 'JUMP', 'QUIZ', 'CORN'],
+  ],
+  'print-lower-c': ['do', 'go', 'dog', 'cod', 'cog', 'ago'],
+  'print-lower-down': [
+    ...['it', 'if', 'to', 'at'],
+    ...['cat', 'dot', 'kid', 'lad', 'tug', 'yak', 'jog', 'dig', 'fit', 'toy', 'fig', 'jug', 'lid', 'fly'],
+    ...['duck', 'gift', 'goat', 'tail', 'fold', 'gold', 'lady', 'foal', 'coat', 'toad', 'lift', 'kilt'],
+  ],
+  'print-lower-humps': [
+    ...['in', 'on', 'an', 'am', 'up', 'my', 'hi'],
+    ...['hat', 'man', 'map', 'mop', 'pan', 'pin', 'pot', 'pig', 'bug', 'bat', 'hop', 'ram', 'nap', 'bun', 'hut', 'mud', 'nut', 'run'],
+    ...['lamb', 'drum', 'barn', 'palm', 'plum', 'frog', 'bird', 'crab', 'pond', 'park', 'boat', 'hand', 'milk'],
+  ],
+  'print-lower-rest': [
+    ...['we', 'so', 'us', 'me', 'be', 'he'],
+    ...['bed', 'box', 'bus', 'fox', 'hen', 'net', 'pen', 'sun', 'van', 'web', 'wax', 'zip', 'six', 'vet', 'yes', 'saw'],
+    ...['cake', 'fish', 'ship', 'star', 'nest', 'vest', 'wave', 'zero', 'exit', 'quiz'],
+  ],
+};
+
+/** The letters of `set` that no word of `length` letters holds: a word round can never practise them. */
+export function lettersNoWordHolds(set: PrintSet, length: number): string[] {
+  const fits = TRACE_WORDS[set].filter((w) => w.length === length);
+  return [...PRINT_SETS[set]].filter((ch) => !fits.some((w) => w.includes(ch)));
+}
+
+/** How often, at most, a level with words is a letters round instead: one play in four. */
+export const LETTERS_ROUND_MOST = 0.25;
+
+/**
+ * How much say each word of `length` letters gets. Every letter of the set
+ * shares one vote among the words that hold it, so a word's weight is the sum
+ * of its letters' shares: the only word with a z carries z's whole vote.
+ */
+export function wordWeights(set: PrintSet, length: number): { word: string; weight: number }[] {
+  const own = PRINT_SETS[set];
+  const fits = TRACE_WORDS[set].filter((w) => w.length === length);
+  const holders = (ch: string) => fits.filter((w) => w.includes(ch)).length;
+  return fits.map((word) => ({ word, weight: [...word].reduce((sum, ch) => sum + (own.includes(ch) ? 1 / holders(ch) : 0), 0) }));
+}
+
+/** The letters a child has met by the time they reach `set`: its own and every earlier set of the same case. */
+export function lettersUpTo(set: PrintSet): string {
+  const order = (set in LOWER_SETS ? Object.keys(LOWER_SETS) : Object.keys(UPPER_SETS)) as PrintSet[];
+  return order
+    .slice(0, order.indexOf(set) + 1)
+    .map((s) => PRINT_SETS[s])
+    .join('');
+}
+
 /** The style a set is written in. */
 export const styleOf = (set: LetterSet): LetterStyle => (set in CURSIVE_SETS ? 'cursive' : 'print');
 
@@ -213,9 +286,11 @@ function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: Mod
 
 /**
  * Letters, one set: trace a letter stroke by stroke; each finished letter
- * stamps onto a banner. L1 big model and wide corridor, the star leads; L2
- * normal corridor; L3 dotted model, then once on the lines with no model.
- * Small letters and every cursive letter sit on handwriting lines from L1.
+ * stamps onto a banner. Print sets trace the letters of a real word, so the
+ * banner ends up spelling it; cursive sets trace letters of the set. L1 big
+ * model and wide corridor, the star leads; L2 normal corridor; L3 dotted
+ * model, then once on the lines with no model. Small letters and every
+ * cursive letter sit on handwriting lines from L1.
  */
 export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity {
   readonly config: ReturnType<typeof writingLevel<S>>;
@@ -230,7 +305,24 @@ export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity
     const c = writingLevel(set, mode, level);
     const style = styleOf(set);
     const lined = set in LOWER_SETS || style === 'cursive';
-    const letters = shuffle(rng, [...LETTER_SETS[set]]).slice(0, c.rounds);
+    const own = LETTER_SETS[set];
+    const fits = set in PRINT_SETS ? TRACE_WORDS[set as PrintSet].filter((w) => w.length === c.rounds) : [];
+    let word: string | null = null;
+    let letters: string[];
+    if (fits.length === 0) {
+      letters = shuffle(rng, [...own]).slice(0, c.rounds);
+    } else {
+      const missing = lettersNoWordHolds(set as PrintSet, c.rounds);
+      if (rng() < Math.min(missing.length / own.length, LETTERS_ROUND_MOST)) {
+        const others = [...own].filter((ch) => !missing.includes(ch));
+        letters = [...shuffle(rng, missing), ...shuffle(rng, others)].slice(0, c.rounds);
+      } else {
+        const weights = wordWeights(set as PrintSet, c.rounds);
+        let roll = rng() * weights.reduce((sum, w) => sum + w.weight, 0);
+        word = (weights.find((w) => (roll -= w.weight) < 0) ?? weights[weights.length - 1]!).word;
+        letters = [...word];
+      }
+    }
     const items: TraceItem[] = [];
     for (const ch of letters) {
       items.push(letterItem(ch, 'trace', LETTER_AT, c.scale, c.model as ModelLook, lined, style));
@@ -239,7 +331,11 @@ export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity
     super(mode, c, items);
     this.config = c;
     this.style = style;
+    this.word = word;
   }
+
+  /** The word this round spells on the banner; null in a letters round. */
+  readonly word: string | null;
 
   /** The letters on the banner so far: one per letter whose last item is finished. */
   get banner(): string[] {

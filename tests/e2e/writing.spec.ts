@@ -158,7 +158,10 @@ test.describe('Doodle Path', () => {
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       const heard = await spoken(page);
       const zoneLines = zones.map((z) => `writing.zone.${z}`);
-      for (const id of ['worlds.writing.arrive', ...zoneLines, `writing.${kind}.done`, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
+      // A print level that traced a real word says so and ends by saying the word; a letters round keeps the set's line.
+      const word = kind.startsWith('print-') ? ((await game.getAttribute('data-word')) ?? '') : '';
+      const ending = word ? ['writing.print-word.intro', `writing.word.${word.toLowerCase()}`] : [`writing.${kind}.done`];
+      for (const id of ['worlds.writing.arrive', ...zoneLines, ...ending, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
         expect(heard, id).toContain(said(id));
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
       expect(saved.children[0].done).toHaveLength(1);

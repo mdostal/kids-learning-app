@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
-import { line } from '../../../content';
+import { line, lineGroup } from '../../../content';
 import { bannerSlot, BANNER_Y, glyphStrokes } from '../../../core/activities/writing/geometry';
 import { PrintLetters, type LetterSet, type TraceItem } from '../../../core/activities/writing/tracing';
 import { Palette } from '../../../core/palette';
+import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLine, glyphLines, TraceRunner } from './kit';
+
+/** What the guide says when a traced word is finished: "Fit! You wrote the word fit." (writing.word.<word>). */
+const WORD_DONE = new Set(lineGroup('writing.word.'));
 
 /** Each set's lines, written out so the lines test sees every id. */
 const LINES: Record<LetterSet, { intro: string; done: string }> = {
@@ -22,6 +26,12 @@ const LINES: Record<LetterSet, { intro: string; done: string }> = {
 
 /** Flag colors along the banner. */
 const FLAGS = [Palette.coral, Palette.sun, Palette.portal, Palette.lilac, Palette.grass, Palette.cheek];
+
+/** The flag's colour with a little ink mixed in: a letter that is there to see, not yet written. */
+function faintOn(flag: number, ink = 0.22): number {
+  const mix = (shift: number) => Math.round(((flag >> shift) & 255) * (1 - ink) + ((Palette.ink >> shift) & 255) * ink);
+  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
+}
 
 /**
  * Print letters: capitals (WR-03 straight lines, WR-04 slants, WR-05 curves)
@@ -49,10 +59,14 @@ export class PrintLettersView implements ActivityView {
     set: LetterSet,
   ) {
     this.a = new PrintLetters(set, s.mode, s.rng, s.level + 1);
-    this.lines = LINES[set];
+    // A word round says so, and ends by saying the word; a letters round keeps the set's own lines.
+    const wordDone = this.a.word ? `writing.word.${this.a.word.toLowerCase()}` : '';
+    this.lines = WORD_DONE.has(wordDone) ? { intro: line('writing.print-word.intro'), done: wordDone } : LINES[set];
+    markState('word', this.a.word ?? '');
     s.setInstruction(this.lines.intro);
     this.banner = s.add.graphics().setDepth(3);
     this.drawBanner();
+    this.addPicture();
     this.runner = new TraceRunner(s, this.a, {
       lead: Boolean(this.a.config.lead),
       doneLine: this.lines.done,
@@ -85,12 +99,31 @@ export class PrintLettersView implements ActivityView {
       const pts = [new Phaser.Math.Vector2(c.x - 40, BANNER_Y - 34), new Phaser.Math.Vector2(c.x + 40, BANNER_Y - 34), new Phaser.Math.Vector2(c.x, BANNER_Y + 46)];
       g.fillStyle(FLAGS[i % FLAGS.length], 1).lineStyle(4, Palette.ink, 1).fillPoints(pts, true).strokePoints(pts, true);
     }
-    this.a.banner.forEach((ch, i) => this.drawLetter(g, ch, i, n));
+    const done = this.a.banner;
+    done.forEach((ch, i) => this.drawLetter(g, ch, i, n));
+    // The word to come, faint on its flags, so the child sees what the letters are building.
+    // Not at the level where the child writes with no model: the flags would be a model.
+    // Drawn in a solid shade of the flag (not see-through ink), so strokes that cross do not darken.
+    const word = this.a.word;
+    const writesAlone = this.a.items.some((it) => it.kind === 'free');
+    if (word && !writesAlone) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(g, ch, i, n, faintOn(FLAGS[i % FLAGS.length])));
   }
 
-  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number): void {
+  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number, color: number = Palette.ink): void {
     const c = bannerSlot(i, n);
-    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, Palette.ink);
+    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, color);
+  }
+
+  /** A picture of the word at the end of the banner, when the art set has one (cat, dog, sun...). */
+  private addPicture(): void {
+    const word = this.a.word;
+    const key = word ? `word-${word.toLowerCase()}` : '';
+    if (!word || !this.s.textures.exists(key)) return;
+    const last = bannerSlot(this.letters - 1, this.letters);
+    this.s.add
+      .image(last.x + 130, BANNER_Y, key)
+      .setDisplaySize(96, 96)
+      .setDepth(3);
   }
 
   /** The finished letter shrinks up onto its flag. */
