@@ -91,7 +91,12 @@ export function letterLeavesView(s: ActivityScene): CollectView<string> {
       else {
         const g = s.add.graphics();
         g.fillStyle(Palette.cream, 1).fillCircle(c.x, c.y, 70).lineStyle(STROKE, INK, 0.5).strokeCircle(c.x, c.y, 70);
-        drawLetter(g, '?', c.x, c.y, 1.1, Palette.woodDark);
+        // A question mark drawn in code (the letter set has no '?'): a hook, a stem and a dot.
+        g.lineStyle(14, Palette.woodDark, 1).beginPath();
+        g.arc(c.x, c.y - 18, 22, Math.PI * 1.05, Math.PI * 2.45, false);
+        g.strokePath();
+        g.lineBetween(c.x, c.y + 4, c.x, c.y + 18);
+        g.fillStyle(Palette.woodDark, 1).fillCircle(c.x, c.y + 40, 8);
         mystery = g;
       }
       const g = s.add.graphics().lineStyle(6, INK, 0.7);
@@ -540,6 +545,7 @@ export class ScavengerListView implements ActivityView {
   private readonly hunt: ScavengerHunt;
   private readonly walk: Walk;
   private readonly pieces = new Map<number, Phaser.GameObjects.Image>();
+  private readonly zones = new Map<number, Phaser.GameObjects.Zone>();
   private readonly ticks = new Map<number, Phaser.GameObjects.Graphics>();
   private readonly rings = new Map<HuntPlace, Phaser.GameObjects.Graphics>();
   private cover: Phaser.GameObjects.Container | null = null;
@@ -553,7 +559,7 @@ export class ScavengerListView implements ActivityView {
     for (const t of this.hunt.things) {
       const img = fit(s.add.image(t.at.x, t.at.y, t.item), ITEM).setDepth(2);
       this.pieces.set(t.id, img);
-      tapZone(s, t.at.x, t.at.y, 116, 116, () => this.tapThing(t.id)).setName(`thing-${t.id}`);
+      this.zones.set(t.id, tapZone(s, t.at.x, t.at.y, 116, 116, () => this.tapThing(t.id)).setName(`thing-${t.id}`));
     }
     this.drawList();
     this.hunt.places.forEach((place, i) => {
@@ -629,7 +635,12 @@ export class ScavengerListView implements ActivityView {
   private show(): void {
     const [ground, patch] = HUNT_GROUND[this.hunt.place];
     this.walk.paint(ground, patch);
-    for (const t of this.hunt.things) this.pieces.get(t.id)!.setVisible(t.place === this.hunt.place);
+    // Only this place's things take taps: another place's thing may share a spot and would sit on top.
+    for (const t of this.hunt.things) {
+      const here = t.place === this.hunt.place;
+      this.pieces.get(t.id)!.setVisible(here);
+      this.zones.get(t.id)!.input!.enabled = here;
+    }
     for (const [place, ring] of this.rings) ringButton(ring, buttonAt(this.hunt.places.indexOf(place)), place === this.hunt.place);
     this.retarget();
   }
@@ -714,6 +725,7 @@ export class TreasureMapView implements ActivityView {
   private readonly walk: Walk;
   private readonly landmarks: Phaser.GameObjects.Image[] = [];
   private readonly mounds = new Map<number, Phaser.GameObjects.Graphics>();
+  private readonly moundZones = new Map<number, Phaser.GameObjects.Zone>();
   private readonly rings = new Map<MapPlace, Phaser.GameObjects.Graphics>();
   private mapArt: Phaser.GameObjects.GameObject[] = [];
   private readonly stepLine = family('shore.treasure-map.step.', lineGroup('shore.treasure-map.step.'));
@@ -726,7 +738,7 @@ export class TreasureMapView implements ActivityView {
     LANDMARK_SPOTS.forEach((p) => this.landmarks.push(s.add.image(p.x, p.y - LANDMARK_LIFT, Tex.TenBoat).setDepth(1)));
     for (const m of this.hunt.mounds) {
       this.mounds.set(m.id, s.add.graphics().setDepth(2));
-      tapZone(s, m.at.x, m.at.y, 116, 100, () => this.tapMound(m.id)).setName(`mound-${m.id}`);
+      this.moundZones.set(m.id, tapZone(s, m.at.x, m.at.y, 116, 100, () => this.tapMound(m.id)).setName(`mound-${m.id}`));
     }
     const card = s.add.graphics();
     card.fillStyle(Palette.cream, 1).fillRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24).lineStyle(STROKE, Palette.woodDark, 1).strokeRoundedRect(CARD.x, CARD.y, CARD.w, CARD.h, 24);
@@ -765,6 +777,8 @@ export class TreasureMapView implements ActivityView {
     LANDMARKS[place].forEach((name, i) => fit(this.landmarks[i].setTexture(LANDMARK_TEX[name]), LANDMARK_SIZE));
     for (const m of this.hunt.mounds) {
       const g = this.mounds.get(m.id)!.clear();
+      // The other screen's mound may sit on the same spot; only this screen's take taps.
+      this.moundZones.get(m.id)!.input!.enabled = m.place === place;
       if (m.place !== place) continue;
       if (this.hunt.isDug(m.id)) {
         g.fillStyle(Palette.earthDark, 1).fillEllipse(m.at.x, m.at.y, 96, 40);
