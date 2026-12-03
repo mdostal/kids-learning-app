@@ -59,6 +59,11 @@ import { TraceNumbersView } from './writing/TraceNumbersView';
 import { TraceShapesView } from './writing/TraceShapesView';
 import { WarmUpLinesView } from './writing/WarmUpLinesView';
 import { colorHuntView, fireflyNumbersView, leafSortView, shellSortView, tidePoolCountView } from './WoodsShoreViews';
+import { JigsawView } from './calm/JigsawView';
+import { BlockHouseView } from './maker/BlockHouseView';
+import { MyRoomView } from './maker/MyRoomView';
+import { QuiltView } from './maker/QuiltView';
+import { SeasonTreeView } from './maker/SeasonTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -164,6 +169,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'shell-sort': shellSortView,
   'tide-pool-count': tidePoolCountView,
   'color-hunt': colorHuntView,
+  'build-house': (s) => new BlockHouseView(s),
+  'my-room': (s) => new MyRoomView(s),
+  'pattern-quilt': (s) => new QuiltView(s),
+  'season-tree': (s) => new SeasonTreeView(s),
+  jigsaw: (s) => new JigsawView(s),
 };
 
 /**
