@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <!-- Our own design. Decorate toolbar: the camera button saves the scene to My pictures. -->
+  <circle cx="44" cy="44" r="40" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="20" y="30" width="48" height="34" rx="7" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="34" y="23" width="20" height="9" rx="3" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="44" cy="47" r="10" fill="#bfe8ff" stroke="#2b3a55" stroke-width="4"/>
+</svg>

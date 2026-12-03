@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="140" viewBox="0 0 320 140">
+  <!-- Counting Cove scenery (Hop Dock): a little wooden dock on posts at the water's edge, with a coiled rope. -->
+  <path d="M0 120 Q40 108 80 120 T160 120 T240 120 T320 120" fill="none" stroke="#4a8fe0" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#7a4a2a" stroke="#2b3a55" stroke-width="5">
+    <rect x="30" y="40" width="20" height="96" rx="6"/>
+    <rect x="150" y="40" width="20" height="96" rx="6"/>
+    <rect x="270" y="40" width="20" height="96" rx="6"/>
+  </g>
+  <rect x="10" y="50" width="300" height="34" rx="8" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M70 54 V80 M130 54 V80 M190 54 V80 M250 54 V80" stroke="#7a4a2a" stroke-width="4"/>
+  <circle cx="230" cy="40" r="16" fill="none" stroke="#2b3a55" stroke-width="9"/>
+  <circle cx="230" cy="40" r="16" fill="none" stroke="#e8c88a" stroke-width="5"/>
+</svg>

@@ -1,28 +1,90 @@
 /**
- * The child's progress, kept on this device only (README kids-safety: no
- * accounts, no network, no analytics). One JSON value in localStorage:
- * which activities are done (each gives a star and its sticker) and the
- * Easy/Hard mode the grown-up picked. Bad or missing data loads as a fresh
- * start, never as an error screen.
+ * Progress, kept on this device only (README kids-safety: no accounts, no
+ * network, no analytics). One JSON value in localStorage holds up to four
+ * children (docs/plan/activities.md section 3). Each child has a badge, an
+ * optional first name, the grown-up's settings for them, their stars and
+ * stickers ("done"), the "My finds" shelf, and a skill record per activity
+ * that the adapting difficulty reads and writes. Bad or missing data loads as
+ * a fresh start, never as an error screen; a version 1 record becomes the
+ * first child.
+ *
+ * The methods without a child id (complete, starsIn, mode, ...) work on the
+ * current child, so scenes do not need to know there can be several.
  */
 
 import type { KeyValueStore } from './sound';
+import { isFindId } from './finds';
+import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
+import { allActivities, WORLDS, type ActivityKind } from './worlds';
 
 export const PROGRESS_KEY = 'kla.progress';
-export const PROGRESS_VERSION = 1;
+export const PROGRESS_VERSION = 2;
 
 export type Mode = 'easy' | 'hard';
 export const MODES: readonly Mode[] = ['easy', 'hard'];
+export type Style = 'print' | 'cursive';
+export const STYLES: readonly Style[] = ['print', 'cursive'];
+export type Hand = 'right' | 'left';
+export const HANDS: readonly Hand[] = ['right', 'left'];
+export type { Band, RoundResult };
+
+/** Eight original animal badges (docs/art/badge-*.svg): a child picks theirs with one tap, no reading. */
+export const BADGES = ['fox', 'owl', 'bear', 'bunny', 'hedgehog', 'turtle', 'cat', 'duck'] as const;
+export type Badge = (typeof BADGES)[number];
+export const MAX_CHILDREN = 4;
+export const MAX_NAME = 20;
+
+/** One activity's skill record for one child. */
+export interface SkillRecord {
+  /** The current level, 0-based. */
+  level: number;
+  /** The highest level reached. */
+  best: number;
+  /** The last rounds (at most KEEP_ROUNDS), oldest first. */
+  rounds: RoundResult[];
+  /** How many of the last rounds were played at the current level (the rule only counts those). */
+  since: number;
+  /** Day last played, "YYYY-MM-DD" on the device clock (day only, no time). */
+  day: string;
+}
+
+export interface Child {
+  /** "c1" to "c9": never shown, only joins the record to the current pointer. */
+  id: string;
+  badge: Badge;
+  /** Optional first name typed by a grown-up; only spoken and traced, never sent anywhere. */
+  name?: string;
+  band: Band;
+  style: Style;
+  /** The grown-up's Easy / Hard default: Hard starts new activities at their top level. */
+  mode: Mode;
+  hand: Hand;
+  /** Fewer animations. */
+  calm: boolean;
+  /** Finished activities as "<worldId>/<activityId>", in the order they were finished. */
+  done: string[];
+  /** Skill records by "<worldId>/<activityId>". */
+  skills: Record<string, SkillRecord>;
+  /** Kinds of things collected for the "My finds" shelf (ids from SHELF in finds.ts), in the order found. */
+  finds: string[];
+}
 
 export interface ProgressData {
   v: typeof PROGRESS_VERSION;
-  mode: Mode;
-  /** Finished activities as "<worldId>/<activityId>", in the order they were finished. */
-  done: string[];
+  children: Child[];
+  /** The id of the child playing now. */
+  current: string;
+}
+
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm'>>;
+
+export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
+  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, done: [], skills: {}, finds: [] };
+  return applySettings(child, settings);
 }
 
 export function freshProgress(): ProgressData {
-  return { v: PROGRESS_VERSION, mode: 'easy', done: [] };
+  return { v: PROGRESS_VERSION, children: [newChild('c1', BADGES[0])], current: 'c1' };
 }
 
 export function activityKey(worldId: string, activityId: string): string {
@@ -30,6 +92,70 @@ export function activityKey(worldId: string, activityId: string): string {
 }
 
 const KEY_RE = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+const ID_RE = /^c[1-9]$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+/** Letters (any language), spaces, hyphens and apostrophes. */
+const NAME_RE = /^[\p{L}][\p{L} '-]*$/u;
+
+/** A name as a grown-up typed it, tidied; undefined when empty or not a name. */
+export function cleanName(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const name = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim();
+  return name && NAME_RE.test(name) ? name : undefined;
+}
+
+function applySettings(child: Child, s: ChildSettings): Child {
+  if (s.badge !== undefined && BADGES.includes(s.badge)) child.badge = s.badge;
+  if ('name' in s) {
+    const name = cleanName(s.name);
+    if (name) child.name = name;
+    else delete child.name;
+  }
+  if (s.band !== undefined && BANDS.includes(s.band)) child.band = s.band;
+  if (s.style !== undefined && STYLES.includes(s.style)) child.style = s.style;
+  if (s.mode !== undefined && MODES.includes(s.mode)) child.mode = s.mode;
+  if (s.hand !== undefined && HANDS.includes(s.hand)) child.hand = s.hand;
+  if (s.calm !== undefined) child.calm = s.calm === true;
+  return child;
+}
+
+const keys = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === 'string' && KEY_RE.test(k)))] : []);
+const findIds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === 'string' && isFindId(k)))] : []);
+const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
+const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+
+function parseSkill(v: unknown): SkillRecord | null {
+  const o = obj(v);
+  if (!o) return null;
+  const level = int(o.level, 20);
+  if (level === null) return null;
+  const rounds = Array.isArray(o.rounds) ? o.rounds.filter((r): r is RoundResult => ROUND_RESULTS.includes(r as RoundResult)).slice(-KEEP_ROUNDS) : [];
+  const best = Math.max(level, int(o.best, 20) ?? 0);
+  const since = Math.min(rounds.length, int(o.since, KEEP_ROUNDS) ?? 0);
+  const day = typeof o.day === 'string' && DAY_RE.test(o.day) ? o.day : '';
+  return { level, best, rounds, since, day };
+}
+
+function parseChild(v: unknown): Child | null {
+  const o = obj(v);
+  if (!o || typeof o.id !== 'string' || !ID_RE.test(o.id) || !BADGES.includes(o.badge as Badge)) return null;
+  const child = newChild(o.id, o.badge as Badge, {
+    name: o.name as string | undefined,
+    band: o.band as Band,
+    style: o.style as Style,
+    mode: o.mode as Mode,
+    hand: o.hand as Hand,
+    calm: o.calm === true,
+  });
+  child.done = keys(o.done);
+  child.finds = findIds(o.finds);
+  const skills = obj(o.skills) ?? {};
+  for (const [k, s] of Object.entries(skills)) {
+    const rec = KEY_RE.test(k) ? parseSkill(s) : null;
+    if (rec) child.skills[k] = rec;
+  }
+  return child;
+}
 
 /** Turn whatever was stored into valid progress, keeping every part that still makes sense. */
 export function parseProgress(raw: string | null): ProgressData {
@@ -41,12 +167,40 @@ export function parseProgress(raw: string | null): ProgressData {
   } catch {
     return fresh;
   }
-  if (!json || typeof json !== 'object' || Array.isArray(json)) return fresh;
-  const o = json as Record<string, unknown>;
-  if (o.v !== PROGRESS_VERSION) return fresh;
-  const mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : fresh.mode;
-  const done = Array.isArray(o.done) ? o.done.filter((k): k is string => typeof k === 'string' && KEY_RE.test(k)) : [];
-  return { v: PROGRESS_VERSION, mode, done: [...new Set(done)] };
+  const o = obj(json);
+  if (!o) return fresh;
+  if (o.v === 1) {
+    // Version 1 had one child: its stars, finds and mode become the first child.
+    const child = fresh.children[0];
+    child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
+    child.done = keys(o.done);
+    child.finds = findIds(o.finds);
+    return fresh;
+  }
+  if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return fresh;
+  const children: Child[] = [];
+  for (const c of o.children) {
+    const child = parseChild(c);
+    if (!child || children.length >= MAX_CHILDREN) continue;
+    // Ids and badges are unique on a device (the picker tells children apart by badge alone).
+    if (children.some((x) => x.id === child.id || x.badge === child.badge)) continue;
+    children.push(child);
+  }
+  if (children.length === 0) return fresh;
+  const current = children.some((c) => c.id === o.current) ? (o.current as string) : children[0].id;
+  return { v: PROGRESS_VERSION, children, current };
+}
+
+/** Today on the device clock as "YYYY-MM-DD" (local time). */
+export function dayOf(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function cloneChild(c: Child): Child {
+  const skills: Record<string, SkillRecord> = {};
+  for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
+  return { ...c, done: [...c.done], finds: [...c.finds], skills };
 }
 
 export type ProgressListener = (p: Progress) => void;
@@ -55,7 +209,10 @@ export class Progress {
   private data: ProgressData;
   private listeners = new Set<ProgressListener>();
 
-  constructor(private readonly store: KeyValueStore | null) {
+  constructor(
+    private readonly store: KeyValueStore | null,
+    private readonly now: () => Date = () => new Date(),
+  ) {
     this.data = this.load();
   }
 
@@ -72,46 +229,220 @@ export class Progress {
   }
 
   snapshot(): ProgressData {
-    return { ...this.data, done: [...this.data.done] };
+    return { v: PROGRESS_VERSION, children: this.data.children.map(cloneChild), current: this.data.current };
   }
 
+  // Children ------------------------------------------------------------------
+
+  /** The child playing now (a copy; change it through the methods). */
+  get child(): Child {
+    return cloneChild(this.me);
+  }
+
+  get children(): Child[] {
+    return this.data.children.map(cloneChild);
+  }
+
+  /** The current child's id (seeds the hub's daily finds, so each child gets their own). */
+  get childId(): string {
+    return this.me.id;
+  }
+
+  private get me(): Child {
+    return this.data.children.find((c) => c.id === this.data.current) ?? this.data.children[0];
+  }
+
+  /** Badges no child has yet (for adding a child). */
+  freeBadges(): Badge[] {
+    return BADGES.filter((b) => !this.data.children.some((c) => c.badge === b));
+  }
+
+  /** Add a child (a grown-up action). Returns its id, or null when there are already four or the badge is taken. */
+  addChild(badge: Badge, settings: ChildSettings = {}): string | null {
+    if (this.data.children.length >= MAX_CHILDREN || !this.freeBadges().includes(badge)) return null;
+    let n = 1;
+    while (this.data.children.some((c) => c.id === `c${n}`)) n++;
+    const child = newChild(`c${n}`, badge, { ...settings, badge });
+    this.data.children.push(child);
+    this.changed();
+    return child.id;
+  }
+
+  /** Change a child's badge, name or settings. A badge another child has is ignored. */
+  updateChild(id: string, settings: ChildSettings): void {
+    const child = this.data.children.find((c) => c.id === id);
+    if (!child) return;
+    const s = { ...settings };
+    if (s.badge !== undefined && this.data.children.some((c) => c.id !== id && c.badge === s.badge)) delete s.badge;
+    const before = JSON.stringify(child);
+    applySettings(child, s);
+    if (JSON.stringify(child) !== before) this.changed();
+  }
+
+  /** Remove a child and everything they earned (the last child cannot be removed). */
+  removeChild(id: string): boolean {
+    if (this.data.children.length <= 1) return false;
+    const i = this.data.children.findIndex((c) => c.id === id);
+    if (i < 0) return false;
+    this.data.children.splice(i, 1);
+    if (this.data.current === id) this.data.current = this.data.children[0].id;
+    this.changed();
+    return true;
+  }
+
+  /** Switch to another child (the badge picker). */
+  selectChild(id: string): boolean {
+    if (!this.data.children.some((c) => c.id === id)) return false;
+    if (this.data.current !== id) {
+      this.data.current = id;
+      this.changed();
+    }
+    return true;
+  }
+
+  // The current child's settings ----------------------------------------------
+
   get mode(): Mode {
-    return this.data.mode;
+    return this.me.mode;
   }
 
   setMode(mode: Mode): void {
-    if (!MODES.includes(mode) || mode === this.data.mode) return;
-    this.data.mode = mode;
-    this.changed();
+    this.updateChild(this.me.id, { mode });
   }
 
+  // Stars, stickers and finds (current child) ---------------------------------
+
   isDone(worldId: string, activityId: string): boolean {
-    return this.data.done.includes(activityKey(worldId, activityId));
+    return this.me.done.includes(activityKey(worldId, activityId));
   }
 
   /** Finish an activity: a star and its sticker. Returns true only the first time. */
   complete(worldId: string, activityId: string): boolean {
     const key = activityKey(worldId, activityId);
     if (!KEY_RE.test(key)) throw new Error(`Bad activity key "${key}"`);
-    if (this.data.done.includes(key)) return false;
-    this.data.done.push(key);
+    if (this.me.done.includes(key)) return false;
+    this.me.done.push(key);
     this.changed();
     return true;
   }
 
   /** Stars earned in one world. */
   starsIn(worldId: string): number {
-    return this.data.done.filter((k) => k.startsWith(`${worldId}/`)).length;
+    return this.me.done.filter((k) => k.startsWith(`${worldId}/`)).length;
   }
 
   get totalStars(): number {
-    return this.data.done.length;
+    return this.me.done.length;
   }
 
-  /** Forget stars and stickers (the grown-up's "reset progress"). Mode and sound stay as they are. */
+  hasFind(id: string): boolean {
+    return this.me.finds.includes(id);
+  }
+
+  /** Put a kind of find on the shelf. Returns true only the first time; unknown ids are ignored. */
+  addFind(id: string): boolean {
+    if (!isFindId(id) || this.me.finds.includes(id)) return false;
+    this.me.finds.push(id);
+    this.changed();
+    return true;
+  }
+
+  /** How many kinds of things are on the shelf. */
+  get findCount(): number {
+    return this.me.finds.length;
+  }
+
+  // Levels (current child) ----------------------------------------------------
+
+  /**
+   * The level an activity plays at now (0-based). A new activity starts at
+   * the child's band level, or the highest level reached in another activity
+   * with the same skill, whichever is higher; with Hard as the child's default
+   * it starts at the top.
+   */
+  levelOf(worldId: string, activityId: string, kind: ActivityKind): number {
+    const levels = KINDS[kind].levels;
+    const rec = this.me.skills[activityKey(worldId, activityId)];
+    if (rec) return Math.min(rec.level, levels - 1);
+    if (this.me.mode === 'hard') return levels - 1;
+    return Math.min(levels - 1, Math.max(bandLevel(this.me.band, levels), this.bestInSkill(kind)));
+  }
+
+  /** The skill record of an activity, if it was ever played (a copy). */
+  skillOf(worldId: string, activityId: string): SkillRecord | undefined {
+    const rec = this.me.skills[activityKey(worldId, activityId)];
+    return rec && { ...rec, rounds: [...rec.rounds] };
+  }
+
+  /** The Easy / Hard buttons: Easy goes to the lowest level, Hard to the highest. */
+  setLevel(worldId: string, activityId: string, kind: ActivityKind, level: number): void {
+    const levels = KINDS[kind].levels;
+    const to = Math.min(levels - 1, Math.max(0, Math.floor(level)));
+    const rec = this.record(worldId, activityId, kind);
+    if (rec.level === to) return;
+    rec.level = to;
+    rec.best = Math.max(rec.best, to);
+    rec.since = 0;
+    this.changed();
+  }
+
+  /**
+   * Note how a round went, then adapt (plan section 3). Returns 'up' when the
+   * next round goes up a level (Nubbin cheers), 'down' when it goes down
+   * (nothing is said), or null.
+   */
+  recordRound(worldId: string, activityId: string, kind: ActivityKind, result: RoundResult): 'up' | 'down' | null {
+    if (!ROUND_RESULTS.includes(result)) return null;
+    const rec = this.record(worldId, activityId, kind);
+    rec.rounds = [...rec.rounds, result].slice(-KEEP_ROUNDS);
+    rec.since = Math.min(rec.since + 1, rec.rounds.length);
+    rec.day = dayOf(this.now());
+    const levels = KINDS[kind].levels;
+    const step = adapt(rec.rounds.slice(rec.rounds.length - rec.since), rec.level, levels);
+    if (step) {
+      rec.level += step === 'up' ? 1 : -1;
+      rec.best = Math.max(rec.best, rec.level);
+      rec.since = 0;
+    }
+    this.changed();
+    return step;
+  }
+
+  private record(worldId: string, activityId: string, kind: ActivityKind): SkillRecord {
+    const key = activityKey(worldId, activityId);
+    if (!KEY_RE.test(key)) throw new Error(`Bad activity key "${key}"`);
+    let rec = this.me.skills[key];
+    if (!rec) {
+      const level = this.levelOf(worldId, activityId, kind);
+      rec = this.me.skills[key] = { level, best: level, rounds: [], since: 0, day: dayOf(this.now()) };
+    }
+    return rec;
+  }
+
+  /** The highest level the child reached in any activity that feeds this kind's skill. */
+  private bestInSkill(kind: ActivityKind): number {
+    const skill = KINDS[kind].skill;
+    let best = 0;
+    for (const [key, rec] of Object.entries(this.me.skills)) {
+      const k = this.kindOf(key);
+      if (k && kindSkills(k).includes(skill)) best = Math.max(best, rec.best);
+    }
+    return best;
+  }
+
+  private kindOf(key: string): ActivityKind | undefined {
+    return kindByKey().get(key);
+  }
+
+  // Reset ---------------------------------------------------------------------
+
+  /** Forget the current child's stars, stickers, finds and levels (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
-    if (this.data.done.length === 0) return;
-    this.data.done = [];
+    const me = this.me;
+    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0) return;
+    me.done = [];
+    me.finds = [];
+    me.skills = {};
     this.changed();
   }
 
@@ -128,4 +459,15 @@ export class Progress {
     }
     this.listeners.forEach((fn) => fn(this));
   }
+}
+
+let kinds: Map<string, ActivityKind> | null = null;
+
+/** Which kind each "<worldId>/<activityId>" is, from the world list. */
+function kindByKey(): Map<string, ActivityKind> {
+  if (!kinds) {
+    kinds = new Map();
+    for (const w of WORLDS) for (const a of allActivities(w)) if (a.kind) kinds.set(activityKey(w.id, a.id), a.kind);
+  }
+  return kinds;
 }

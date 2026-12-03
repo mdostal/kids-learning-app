@@ -11,7 +11,7 @@ The reference is the *feel* of hub-world learning apps: walk around, go through 
 ## Platform and stack (recommendation, change only with a reason in docs/decisions.md)
 
 - TypeScript, Vite, Phaser 3 for the worlds and games. Plain DOM/CSS only for parent screens.
-- Installable PWA first (works offline), then wrapped with Capacitor for iPad and Android tablets.
+- Installable PWA first (works offline), then wrapped with Capacitor for iPad and Android tablets. Done (PANT-1551): Android builds on dragon (docs/android.md), the iPad path is in docs/ios.md, the store checklist in docs/store.md.
 - Landscape, touch first, big targets (at least 64 px), no reading needed to play: every instruction is spoken and shown as a picture.
 - Runs and is tested on dragon (under /pantheon) through Pantheon. Never build or test on the founder's Mac.
 
@@ -32,6 +32,8 @@ The reference is the *feel* of hub-world learning apps: walk around, go through 
 - **Worlds:** each has 3 to 6 activity spots. Finishing one gives a star and opens a little surprise in the world (decorations appear, a character dances).
 - **Points and progress:** stars per activity, a sticker book, no failure screens. Wrong answers get a gentle hint and retry.
 - **Modes:** Easy and Hard per activity (see below), chosen in the parent area or by the child at the door.
+- **Hub lanes and map (v2):** the hub is two screens: Winter Lane (the three holiday doors; snow and lights Dec 1 to Jan 6) and Learning Lane (the Letter Garden and the places still to come). A map button opens a picture map, with no words or numbers, that walks or jumps Nubbin to any place.
+- **Children (v2):** up to 4 children per tablet, each with an animal badge and their own stars, levels and settings (age band, print or cursive, Easy/Hard, hand, fewer animations). With more than one child, a wordless badge picker asks who is playing at launch. Levels adapt per activity, and grown-ups see a per-child Progress page behind the gate. All of it stays on the device.
 
 ## Phase 1: Winter holidays pack (first release)
 
@@ -40,6 +42,9 @@ Three separate worlds, each about its own holiday, accurate and respectful, so a
 - **Christmas world:** decorate a tree, count ornaments, wrap and match presents, a snowy maze, a coloring page. Built in PANT-1545 (see docs/dev.md, facts in docs/sources.md).
 - **Hanukkah world:** light the menorah one candle per night (counting 1 to 8 plus the shamash), spin the dreidel (the letters nun, gimel, hei, shin and what they mean in the game), make latkes, a coloring page. *Built (PANT-1546): four activities, each with Easy and Hard; facts and sources in docs/sources.md.*
 - **Kwanzaa world:** the seven principles as seven candles on the kinara (three red, one black, three green), the harvest basket (mazao) and ear of corn (muhindi) counting, a pattern-making game, a coloring page. Built in PANT-1547 (see docs/dev.md, facts in docs/sources.md).
+- **Holiday finds (PANT-1658):** each world has a second zone (Gingerbread Lane, Window Street, Harvest Yard) with walk-and-collect finds: Nubbin walks to what the child taps and collects it. Christmas: ornament hunt, wreath walk. Hanukkah: gelt hunt, dreidel letter hunt. Kwanzaa: harvest walk, corn for each child. The field changes every day (see docs/plan/activities.md, CO-01 to CO-06). Each kind of thing collected goes on the "My finds" shelf, the sticker book's second page.
+- **Holiday decorating (PANT-1659):** one decorate engine (a tray, free placement, grow, shrink and turn, undo, a camera that saves to My pictures on the device, and done for the star once 5 pieces are placed) runs six activities: trim the tree and the gingerbread house (Gingerbread Lane), the snow friend and the sticker scene (the new Snow Yard, the Christmas world's third zone), the Hanukkah window (Window Street) and the Kwanzaa table (Harvest Yard). See docs/plan/activities.md, BD-01 to BD-05 and BD-08; facts in docs/sources.md. *Updated 2026-12-02.*
+- *Finds everywhere built (PANT-1663): the Whisper Woods door (Leafy Trail: leaf sort; Firefly Glen: firefly numbers) and the Shell Shore door (Sandy Bay: shell sort and color hunt; Tide Rocks: tide pool count) open. Three new things lie about the hub each day (daily finds, the magnifier sticker), and a shy critter peeks out in every zone (the critter parade sticker). The sticker book's "My finds" side turns pages. See docs/plan/activities.md, CO-07, CO-08, CO-10 to CO-13 and CO-18; facts in docs/sources.md.*
 - A **"winter around the world"** door can come later for other celebrations.
 
 Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable PWA of the hub plus the three worlds by Dec 10, polished by Dec 20.
@@ -48,12 +53,17 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 
 - **Spelling, Easy:** show an object (picture plus spoken word, e.g. "cat"). Under it, one spinning block per letter. The child spins each block to find the right letter. Right letters lock in with a sound; a full word gives the check and points.
 - **Spelling, Hard:** same object, no letters shown on the blocks to copy from. The child picks letters from a full alphabet wheel to spell it.
+- *Spelling built (PANT-1548): the Letter Garden door in the hub (it replaced the stub world) has six activities: find the letter, spin blocks (Easy), the letter wheel (Hard), picture and word, missing letter, and holiday words. Word lists and levels are JSON in `content/words/` and `content/letters/`; see docs/dev.md.*
+- *Letter sounds and phonics built (PANT-1662): the Letter Garden now has three zones. The Sprout Patch has find the letter, letter pairs (plant the seed in the pot with its partner letter), letter sounds (the bee buzzes a sound; tap its letter) and the ABC train (put the missing letters on in order); Block Bridge has the three spelling block games; Picture Pond has picture and word, missing letter, first sound (hop to the stone with the picture's first letter), rhyme time, syllable clap (tap the drum once per beat) and blend it (the robot says a word sound by sound; tap its picture). Letter sounds use the device voice until the recorded voice (founder question 2) arrives, so letter sounds, first sound and blend it stay at their first level until then.*
 - **Adding and taking away:** animated counting. Objects hop in (add) or fly away (subtract) while the guide counts out loud. The child answers by tapping a number or dragging the right number of objects. Easy is to 5 with pictures; Hard is to 20 and number-only answers.
+- *Adding and taking away built (PANT-1549): the Counting Cove door on Learning Lane opens. Tide Pools has count and tap, match the amount, ten-frame boats and more or less; the Hop Dock has hop in (frogs hop onto a log) and fly away (birds fly off a wire) on one hop-counting engine. Levels are JSON in `content/numbers/levels.json`; see docs/dev.md.*
 - Word and number lists grow by level; data-driven (JSON), not hard-coded.
+- *Doodle Path built (PANT-1661): the writing door on Learning Lane opens onto Big Letters, with warm-up lines (pull the ladybug home along a path), trace shapes (a circle becomes a sun, a cross a twinkle, a square a present, a triangle a sailboat), print capitals in three sets (straight lines L T I E F H stamp onto a banner, slants A K M N V W X Y Z, curves B C D G J O P Q R S U with C and O counterclockwise) and trace numbers 0 to 9 (fish swim into a bowl while Nubbin counts). Free writing at the top level never plays a wrong sound: the model fades in under the child's letter and shows the way once. Levels are JSON in `content/writing/levels.json`; see docs/dev.md.*
 
 ## Phase 3: More play
 
 - Mazes (finger-trace), coloring (tap-fill and free draw, save to the device), matching and memory, shape sorting, simple patterns.
+- *Cloud Meadow built (PANT-1550): the calm door on Learning Lane opens onto Crayon Hill, with tap to color (a 20-page picture book), free draw (crayon, marker, glitter, eraser, stamps, undo, a clear that asks first), finger-trace mazes, dot to dot (ones, twos, letters) and memory match. Finished pages and drawings go to My pictures on this device only. Levels are JSON in `content/calm/levels.json`; see docs/dev.md.*
 
 ## Content and voice
 

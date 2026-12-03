@@ -1,0 +1,80 @@
+{
+  "$comment": "Spoken lines for Shell Shore and its activities (K14). Sea friends are photographed, never taken. 20 words max per line.",
+  "lines": {
+    "arrive": {
+      "text": "Welcome to Shell Shore! Can you hear the waves? Tap a star to play."
+    },
+    "zone.tide-rocks": {
+      "text": "These are the Tide Rocks. The little pools are full of sea friends. Tap a star to play."
+    },
+    "star": {
+      "text": "You got a star! A new seaside sticker for your book!"
+    },
+    "again": {
+      "text": "You played it again! That star is already yours."
+    },
+    "all": {
+      "text": "You got every Shell Shore star! The waves are clapping for you."
+    },
+    "shell-sort.intro": {
+      "text": "Let's sort the shells by size! Tap a shell, then tap its bucket."
+    },
+    "shell-sort.intro-order": {
+      "text": "Let's line up the shells, from the smallest to the biggest!"
+    },
+    "shell-sort.is.small": {
+      "text": "A small shell. Which bucket is for small shells?"
+    },
+    "shell-sort.is.medium": {
+      "text": "A medium shell. Not big, not small. Which bucket is in the middle?"
+    },
+    "shell-sort.is.large": {
+      "text": "A large shell. Which bucket is for large shells?"
+    },
+    "shell-sort.again-order": {
+      "text": "Find the smallest shell that's left."
+    },
+    "shell-sort.done": {
+      "text": "Every shell found its place. Little ones, big ones, all lovely!"
+    },
+    "tide-pool-count.intro": {
+      "text": "Let's peek in the tide pools! Tap each sea friend to take its picture for our field book."
+    },
+    "tide-pool-count.ask.starfish": {
+      "text": "Find every starfish."
+    },
+    "tide-pool-count.ask.crab": {
+      "text": "Find every crab."
+    },
+    "tide-pool-count.ask.snail": {
+      "text": "Find every sea snail."
+    },
+    "tide-pool-count.again.starfish": {
+      "text": "Look for a starfish. It has five arms."
+    },
+    "tide-pool-count.again.crab": {
+      "text": "Look for a crab. It has big claws."
+    },
+    "tide-pool-count.again.snail": {
+      "text": "Look for a sea snail. It has a curly shell."
+    },
+    "tide-pool-count.most": {
+      "text": "Which pool had the most sea friends? Tap that pool."
+    },
+    "tide-pool-count.most-again": {
+      "text": "Count the friends in each pool. Which pool has more?"
+    },
+    "tide-pool-count.done": {
+      "text": "We looked, and we left them in their home. Great spotting!"
+    },
+    "color-hunt.intro": {
+      "text": "Let's go on a color hunt on the sand! Every color has its own little mark."
+    },
+    "color-hunt.intro-two": {
+      "text": "Two buckets today! Tap a thing, then tap the bucket with the same color."
+    },
+    "color-hunt.done": {
+      "text": "What a colorful hunt! You found every one."
+    }
+  }
+}

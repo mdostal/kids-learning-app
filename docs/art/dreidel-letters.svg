@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="140" viewBox="0 0 130 140">
+  <!-- Sticker: a dreidel with its four letter sides shown as gold tiles (dreidel letter hunt). -->
+  <rect x="58" y="6" width="14" height="30" rx="6" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24 34 L106 34 L106 92 L65 132 L24 92 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="34" y="42" width="26" height="22" rx="5" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="70" y="42" width="26" height="22" rx="5" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="34" y="70" width="26" height="22" rx="5" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="70" y="70" width="26" height="22" rx="5" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+</svg>

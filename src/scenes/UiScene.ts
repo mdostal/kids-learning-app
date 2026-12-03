@@ -8,7 +8,7 @@ import { Tex } from './textures';
 
 /**
  * Always-on-top overlay, in every scene: the mute button, the sticker book
- * and star counter, and the grown-ups padlock (which only opens the gate).
+ * and star counter, the map, and the grown-ups padlock (which only opens the gate).
  */
 export class UiScene extends Phaser.Scene {
   constructor() {
@@ -35,11 +35,21 @@ export class UiScene extends Phaser.Scene {
     // Sticker book: opens over whatever scene is showing.
     const book = this.add.image(HUD.book.x, HUD.book.y, Tex.Book).setName('book').setInteractive({ useHandCursor: true }); // 96x88
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.scene.isActive(SceneKey.Book)) return;
+      if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       this.tweens.add({ targets: book, scale: 1.12, duration: 90, yoyo: true });
       this.scene.launch(SceneKey.Book);
       this.scene.bringToTop(); // the mute button stays on top of the book too
+    });
+
+    // Map: a picture map of every place; tap one to go there.
+    const map = this.add.image(HUD.map.x, HUD.map.y, Tex.Map).setName('map').setInteractive({ useHandCursor: true }); // 96x88
+    map.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
+      sound.play(Tones.tap);
+      this.tweens.add({ targets: map, scale: 1.12, duration: 90, yoyo: true });
+      this.scene.launch(SceneKey.Map);
+      this.scene.bringToTop();
     });
 
     // Star counter: a star and the number of stars earned.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Spelling word "web": a round spider web with eight spokes and sagging rings, and a tiny smiling purple spider. -->
+  <path d="M80 80 L150.0 80.0 M80 80 L129.5 129.5 M80 80 L80.0 150.0 M80 80 L30.5 129.5 M80 80 L10.0 80.0 M80 80 L30.5 30.5 M80 80 L80.0 10.0 M80 80 L129.5 30.5" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M100.0 80.0 Q94.8 86.1 94.1 94.1 Q86.1 94.8 80.0 100.0 Q73.9 94.8 65.9 94.1 Q65.2 86.1 60.0 80.0 Q65.2 73.9 65.9 65.9 Q73.9 65.2 80.0 60.0 Q86.1 65.2 94.1 65.9 Q94.8 73.9 100.0 80.0 M118.0 80.0 Q108.1 91.6 106.9 106.9 Q91.6 108.1 80.0 118.0 Q68.4 108.1 53.1 106.9 Q51.9 91.6 42.0 80.0 Q51.9 68.4 53.1 53.1 Q68.4 51.9 80.0 42.0 Q91.6 51.9 106.9 53.1 Q108.1 68.4 118.0 80.0 M136.0 80.0 Q121.4 97.1 119.6 119.6 Q97.1 121.4 80.0 136.0 Q62.9 121.4 40.4 119.6 Q38.6 97.1 24.0 80.0 Q38.6 62.9 40.4 40.4 Q62.9 38.6 80.0 24.0 Q97.1 38.6 119.6 40.4 Q121.4 62.9 136.0 80.0" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M116 110 L99 100 M116 114 L99 124 M116 110 L133 100 M116 114 L133 124" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="116" cy="112" r="11" fill="#b99cff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="112" cy="110" r="2.2" fill="#2b3a55"/>
+  <circle cx="120" cy="110" r="2.2" fill="#2b3a55"/>
+  <path d="M112 116 Q116 119 120 116" fill="none" stroke="#2b3a55" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

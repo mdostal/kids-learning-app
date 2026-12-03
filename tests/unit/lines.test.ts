@@ -7,6 +7,8 @@ import {
   type ClipAudio,
   LinePlayer,
   linesWithPrefix,
+  NativeTtsVoice,
+  type NativeSpeaker,
   TtsVoice,
   type Line,
   type SpeakGate,
@@ -177,6 +179,50 @@ describe('TtsVoice (placeholder)', () => {
     const onEnd = vi.fn();
     new TtsVoice(null, utter).speak({ id: 'x', text: 'Hello' }, onEnd);
     expect(onEnd).toHaveBeenCalled();
+  });
+});
+
+describe('NativeTtsVoice (tablet apps)', () => {
+  function fakeSpeaker() {
+    const calls: { text: string; resolve: () => void; reject: (e: unknown) => void }[] = [];
+    const speaker: NativeSpeaker & { stop: ReturnType<typeof vi.fn> } = {
+      speak: (o) => new Promise<void>((resolve, reject) => calls.push({ text: o.text, resolve, reject })),
+      stop: vi.fn(() => Promise.resolve()),
+    };
+    return { speaker, calls };
+  }
+
+  it('speaks the line on the device and ends when the plugin says it is done', async () => {
+    const { speaker, calls } = fakeSpeaker();
+    const onEnd = vi.fn();
+    new NativeTtsVoice(speaker).speak({ id: 'x', text: 'Hello' }, onEnd);
+    expect(calls.map((c) => c.text)).toEqual(['Hello']);
+    expect(onEnd).not.toHaveBeenCalled();
+    calls[0].resolve();
+    await Promise.resolve();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('a plugin error still ends the line, so play never waits on speech', async () => {
+    const { speaker, calls } = fakeSpeaker();
+    const onEnd = vi.fn();
+    new NativeTtsVoice(speaker).speak({ id: 'x', text: 'Hello' }, onEnd);
+    calls[0].reject(new Error('no engine'));
+    await Promise.resolve();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancel stops the device voice and ends the line once', async () => {
+    const { speaker, calls } = fakeSpeaker();
+    const onEnd = vi.fn();
+    const voice = new NativeTtsVoice(speaker);
+    voice.speak({ id: 'x', text: 'Hello' }, onEnd);
+    voice.cancel();
+    expect(speaker.stop).toHaveBeenCalledTimes(1);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    calls[0].resolve(); // the plugin settles late
+    await Promise.resolve();
+    expect(onEnd).toHaveBeenCalledTimes(1);
   });
 });
 

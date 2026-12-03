@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Letter Garden: a round green lily pad with a notch and a pink flower, on a ripple. First sound's sticker and the pads in Picture Pond. -->
+  <ellipse cx="64" cy="98" rx="58" ry="16" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M64 84 L100 60 A44 32 0 1 1 64 52 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M64 84 L40 70 M64 84 L60 112 M64 84 L92 106" fill="none" stroke="#4a9e35" stroke-width="4" stroke-linecap="round"/>
+  <path d="M84 52 Q74 30 88 22 Q96 34 92 52 Z M92 52 Q100 28 114 30 Q114 46 98 54 Z M84 52 Q66 38 62 48 Q70 58 86 56 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="90" cy="52" r="6" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+</svg>

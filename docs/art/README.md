@@ -88,3 +88,167 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
 | `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
 | `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |
+
+## Letter Garden (spelling)
+
+Word pictures for the spelling words in `content/words/` (each word's `picture` is one of these texture keys). Every picture is a single plain object a small child can name, drawn from scratch in the palette. Holiday words reuse the holiday worlds' art (`fir-tree`, `present`, `star`, `candle`, `gelt`, `corn`, `unity-cup`). Letters on screen are not art files: they are drawn from the stroke data in `content/letters/print.json` (`src/scenes/activities/letters/draw.ts`).
+
+| File | Use |
+| --- | --- |
+| `word-cat.svg` | "cat": an orange tabby cat sitting, facing front, with whiskers and a curly tail. |
+| `word-dog.svg` | "dog": a brown puppy sitting, with floppy ears and its tongue out. |
+| `word-sun.svg` | "sun": a round yellow sun with eight rays and a happy face. |
+| `word-hat.svg` | "hat": a red knitted winter hat with a cream pom-pom (also the Christmas word "hat"). |
+| `word-pig.svg` | "pig": a pink pig from the side, with a round snout and a curly tail. |
+| `word-bus.svg` | "bus": a yellow school bus from the side. |
+| `word-bed.svg` | "bed": a wooden bed with a pillow and a blue blanket. |
+| `word-fox.svg` | "fox": an orange fox sitting, with a bushy white-tipped tail. |
+| `word-hen.svg` | "hen": a brown hen with a red comb. |
+| `word-box.svg` | "box": a cardboard box with its flaps open. |
+| `word-bug.svg` | "bug": a red ladybug seen from above. |
+| `word-cup.svg` | "cup": a blue mug of cocoa. |
+| `word-map.svg` | "map": a folded treasure map with a dashed trail. |
+| `word-net.svg` | "net": a butterfly net. |
+| `word-pot.svg` | "pot": a red cooking pot with a lid. |
+| `word-web.svg` | "web": a round spider web with a tiny smiling spider. |
+| `word-jam.svg` | "jam": a jar of red jam with a strawberry label. |
+| `word-log.svg` | "log": a wooden log with tree rings on the cut end. |
+| `word-van.svg` | "van": a blue van from the side. |
+| `word-mop.svg` | "mop": a leaning mop with a floppy head. |
+| `word-pan.svg` | "pan": a frying pan with a fried egg (not the Hanukkah `pan.svg`). |
+| `word-pen.svg` | "pen": a blue pen with a cap and clip. |
+| `word-pin.svg` | "pin": a red push pin. |
+| `word-bag.svg` | "bag": an orange tote bag with a heart. |
+| `word-bog.svg` | "bog": a muddy puddle with reeds and cattails. |
+| `word-fish.svg` | "fish": a round orange fish. |
+| `word-duck.svg` | "duck": a yellow duck on a little wave. |
+| `word-drum.svg` | "drum": a red drum with two drumsticks. |
+| `word-ship.svg` | "ship": a wooden sailing ship on a wave. |
+| `word-cake.svg` | "cake": a birthday cake with three candles. |
+| `frog.svg` | A friendly green frog: word picture "frog" and the picture-word sticker. |
+| `letter-flower.svg` | Sticker (find the letter): a pink flower with a capital A in its center. |
+| `letter-block.svg` | Sticker (spin the blocks): a wooden toy block with a lowercase a. |
+| `letter-wheel.svg` | Sticker (letter wheel): a letter wheel with a ring of colored dots. |
+| `bubble-letter.svg` | Sticker (missing letter): a soap bubble with a lowercase b inside. |
+| `holiday-block.svg` | Sticker (holiday words): a toy block with a gift bow and a star. |
+| `word-caterpillar.svg` | "caterpillar" (syllable clap, four beats): a green caterpillar of round segments on a leaf. |
+| `word-watermelon.svg` | "watermelon" (syllable clap, four beats): a half-moon slice with a green rind and seeds. |
+| `seed-pot.svg` | Sticker (letter pairs): a clay pot with a sprout and a capital B. |
+| `bee.svg` | Sticker (letter sounds), and the bee you tap to hear the sound again. |
+| `lily-pad.svg` | Sticker (first sound), and the pad the picture sits on in Picture Pond. |
+| `train.svg` | Sticker (ABC train): a toy engine with a chimney and a puff of smoke. |
+| `drum-sticks.svg` | Sticker (syllable clap): two crossed drumsticks with music notes. Rhyme time's sticker reuses `word-drum.svg`. |
+| `robot.svg` | Sticker (blend it), and the robot that says a word's sounds slowly. |
+
+## Zones and holiday finds (walk-and-collect)
+
+Each holiday world has a second zone, joined to the first by an arrow-sign path. The finds activities are walk-and-collect: Nubbin walks to each thing the child taps and it flies into a basket or pouch.
+
+| File | Use |
+| --- | --- |
+| `arrow-sign.svg` | The path sign at a zone's edge: a wooden post with a fat arrow (flipped to point back). No words. |
+| `gingerbread-house.svg`, `lamp-post.svg` | Gingerbread Lane (Christmas zone 2) props. The lamp post also stands on Window Street. |
+| `window-house.svg` | Window Street (Hanukkah zone 2): a house with a lit menorah in its front window. |
+| `fence.svg` | Harvest Yard (Kwanzaa zone 2): a low garden fence. |
+| `collect-basket.svg` | The empty basket found things fly into. |
+| `pinecone.svg`, `holly.svg`, `wreath.svg` | Wreath walk: the pinecones and holly to collect, and the wreath they go on (also its sticker). |
+| `pouch.svg` | Gelt hunt: the cloth pouch coins fly into (also its sticker). |
+| `apple.svg`, `banana.svg`, `carrot.svg`, `greens.svg`, `wheat.svg` | Harvest walk: fruit, vegetables and a grain to sort into baskets. |
+| `child-a.svg`, `child-b.svg`, `child-c.svg`, `child-d.svg`, `parent-a.svg`, `parent-b.svg` | Corn for each child: simple family figures in palette skin tones. Original shapes, no real people. |
+| `ornament-basket.svg`, `dreidel-letters.svg`, `mazao.svg`, `muhindi.svg` | Stickers for the ornament hunt, dreidel letter hunt, harvest walk and corn for each child. |
+
+## Holiday decorating (story K2)
+
+The decorate activities (plan 5.5) put pieces on a scene. The scenes and most pieces are drawn in palette colors with the ink outline (`src/scenes/activities/maker/`), like the ornaments; the files here are the stickers, one Kwanzaa gift and the toolbar buttons. All are our own designs.
+
+| File | Use |
+| --- | --- |
+| `big-tree.svg` | Trim the big tree (BD-01) sticker: a fir with a star, a garland and ornaments. |
+| `window.svg` | Hanukkah window (BD-03) sticker: a night window with a lit menorah and paper stars. |
+| `kwanzaa-table.svg` | Kwanzaa table (BD-04) sticker: the mat, the kinara with seven candles, corn and the unity cup. |
+| `scene-frame.svg` | Sticker scene (BD-05) sticker, and the My pictures button and book tab: a picture frame. |
+| `snow-friend.svg` | Snow friend (BD-08) sticker: three snowballs, biggest at the bottom, with a hat and scarf. |
+| `zawadi.svg` | Kwanzaa table piece: zawadi, a wrapped gift and a hand-made book. |
+| `camera.svg`, `undo.svg`, `done.svg`, `grow.svg`, `shrink.svg`, `turn.svg` | Decorate toolbar buttons (88 x 88, no words): save to My pictures, undo, done (dimmed until five pieces), bigger, smaller, turn. |
+
+## Children, the two-screen hub and the map (story K4)
+
+Up to four children share the tablet (plan section 3). Each picks an animal badge once, so a child who can't read finds their own picture on the badge picker at launch. The badges are all our own designs, one per child, from the same palette and ink outline.
+
+| File | Use |
+| --- | --- |
+| `badge-fox.svg`, `badge-owl.svg`, `badge-bear.svg`, `badge-bunny.svg`, `badge-hedgehog.svg`, `badge-turtle.svg`, `badge-cat.svg`, `badge-duck.svg` | Child badges (120 x 120): the badge picker, the grown-ups' child list and the Progress page. |
+| `door-closed.svg` | A Learning Lane door that is not open yet: a shut plank door in a wooden arch with a little sprout sign ("coming soon", no words). Drawn smaller than an open door. |
+| `map.svg` | The map button (top bar, 96 x 88): a folded map with a dotted path and a red spot. |
+| `crab.svg` | Counting Cove: a little round coral crab, claws up (160 x 140). Counted in count and tap; also its sticker. |
+| `shell.svg` | Counting Cove: a cream scallop shell with pink ridges (96 x 88). Shells in the match-the-amount buckets. |
+| `bucket.svg` | Counting Cove: a blue sand bucket with a handle (200 x 200). The match-the-amount buckets; also its sticker. |
+| `passenger.svg` | Counting Cove: a round little grey sea pup (100 x 100), one passenger in a ten-frame boat seat. |
+| `ten-boat.svg` | Sticker (ten-frame boats): a sailboat with two rows of five round seats. |
+| `bird.svg` | Counting Cove: a round little blue bird perched, facing left (120 x 120). Birds on the wire in fly away; also its sticker. |
+| `fish-net.svg` | Sticker (more or less): a round fishing net on a pole with two little fish. |
+| `frog-log.svg` | Sticker (hop in): two little frogs on a floating log. |
+| `rock-pool.svg` | Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish (220 x 120). |
+| `dock.svg` | Counting Cove scenery (Hop Dock): a wooden dock on posts at the water's edge, with a coiled rope (320 x 140). |
+
+## Cloud Meadow (story K17)
+
+Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot and memory. The coloring pages, the free-draw tools, the maze walls and the dot pictures are drawn in code from palette colors (the paint engine, `src/core/activities/paint.ts`). Memory cards show stickers already in the book, so the files below are the five new stickers.
+
+| File | Use |
+| --- | --- |
+| `crayon-box.svg` | Sticker (tap to color): an open coral crayon box with five crayon tips (128 x 128). |
+| `paintbrush.svg` | Sticker (free draw): a paintbrush with a blue tip over a red and yellow swoosh (128 x 128). |
+| `maze.svg` | Sticker (mazes): a little square maze with a dotted path from Nubbin's green dot to a star (128 x 128). |
+| `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
+| `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
+
+## Doodle Path (story K6)
+
+Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and numerals. Letters and numerals are drawn in code from our own stroke data (`content/letters/print.json`), never from a font; the warm-up paths, the shape-to-object changes (circle to sun, cross to twinkle, square to present, triangle to sailboat), the banner flags and the handwriting lines are drawn in code from palette colors too. The fish that swim into the bowl reuse `word-fish.svg`.
+
+| File | Use |
+| --- | --- |
+| `ladybug.svg` | Sticker (warm-up lines), and the ladybug that walks the traced path: a round red ladybug from above (128 x 128). |
+| `bug-home.svg` | The ladybug's home at the end of each warm-up path: a leaf-roofed little house with a door (160 x 160). |
+| `sun-shape.svg` | Sticker (trace shapes): a traced circle turned into a smiling sun (128 x 128). |
+| `banner.svg` | Sticker (capitals with lines): three pennant flags on a string (128 x 128). |
+| `kite.svg` | Sticker (capitals with slants): a diamond kite with a bow tail (128 x 128). |
+| `rainbow.svg` | Sticker (capitals with curves): a rainbow on two clouds (128 x 128). |
+| `fishbowl.svg` | Sticker (trace numbers), and, bigger, the bowl the fish swim into: a round glass bowl with one fish (128 x 128). |
+
+## Whisper Woods, Shell Shore and the hub's finds (K14)
+
+Whisper Woods and Shell Shore stickers, the things a child finds and counts, and the shy little critters that peek out in each zone. All are our own designs, in palette colors with the ink outline. Numbers are drawn in code on a badge beside a find, never in the art.
+
+| File | Use |
+| --- | --- |
+| `firefly-jar.svg` | Sticker: a round glass jar with a wooden lid and three glowing fireflies inside (128 x 128). |
+| `leaf-basket.svg` | Sticker: a woven basket with three leaves poking out, one round, one pointy, one three-part (128 x 128). |
+| `field-book.svg` | Sticker: an open field notebook with a starfish drawing and a crab drawing (128 x 128). |
+| `color-bucket.svg` | Sticker: a sand bucket holding a red ball, a blue flag and a yellow star (128 x 128). |
+| `magnifier.svg` | Sticker: a magnifying glass with a wood handle, silver rim and sky-blue lens (128 x 128). |
+| `critter-parade.svg` | Sticker: three tiny round critters in a row on the grass, a mouse, a chick and a beetle (128 x 128). |
+| `firefly.svg` | Find: a round firefly from the side with two small wings and a big glowing tail; its middle stays plain, the number goes on a badge drawn in code beside it (96 x 96). |
+| `starfish.svg` | Find: a plump five-armed coral starfish with cream dots (96 x 96). |
+| `snail.svg` | Find: a snail with a spiral earth shell, a lilac body and eye stalks (96 x 96). |
+| `butterfly.svg` | Find: a butterfly with lilac top wings, coral bottom wings and sunny spots (96 x 96). |
+| `pebble.svg` | Find: a smooth shiny silver pebble with a white shine (96 x 96). |
+| `feather.svg` | Find: a soft blue feather, tilted (96 x 96). |
+| `acorn.svg` | Find: a round acorn with a bumpy brown cap (96 x 96). |
+| `mushroom.svg` | Find: a mushroom with a red cap, white dots and a cream stem (96 x 96). |
+| `bee.svg` | Find: the Letter Garden bee (K10, above) doubles as a hub find; the hub draws it at 96 px. |
+| `sea-glass.svg` | Find: a rounded piece of teal sea glass with a shine (96 x 96). |
+| `dandelion.svg` | Find: a white dandelion puff on a green stem (96 x 96). |
+| `berries.svg` | Find: a sprig with a leaf and three round red berries (96 x 96). |
+| `clover.svg` | Find: a three-leaf clover with heart-shaped leaves (96 x 96). |
+| `button.svg` | Find: a round coral sewing button with four holes (96 x 96). |
+| `marble.svg` | Find: a glass marble with a blue and white swirl (96 x 96). |
+| `critter-mouse.svg` | Shy critter: a round grey mouse with big ears and a curly tail (96 x 96). |
+| `critter-beetle.svg` | Shy critter: a round lilac beetle seen from above (96 x 96). |
+| `critter-chick.svg` | Shy critter: a round fluffy yellow chick (96 x 96). |
+| `critter-mole.svg` | Shy critter: a brown mole peeking out of a dirt mound (96 x 96). |
+| `critter-caterpillar.svg` | Shy critter: a green caterpillar with four segments and a big head (96 x 96). |
+| `critter-owlet.svg` | Shy critter: a fluffy owlet on a branch (96 x 96). |
+| `critter-lizard.svg` | Shy critter: a green lizard with a curly tail and sunny spots (96 x 96). |
+| `critter-bat.svg` | Shy critter: a round lilac bat with navy wings (96 x 96). |

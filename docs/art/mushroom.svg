@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Whisper Woods find: a mushroom with a red cap, white dots and a cream stem. -->
+  <path d="M34 54 Q30 80 36 88 H60 Q66 80 62 54 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 56 Q8 10 48 10 Q88 10 88 56 Q48 66 8 56 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="30" cy="34" r="7" fill="#ffffff"/>
+  <circle cx="56" cy="24" r="6" fill="#ffffff"/>
+  <circle cx="68" cy="44" r="7" fill="#ffffff"/>
+  <circle cx="46" cy="46" r="4" fill="#ffffff"/>
+</svg>

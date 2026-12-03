@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Cloud Meadow: two matching cards face up, each with a flower, and one face down. Memory match's sticker. -->
+  <rect x="6" y="30" width="44" height="64" rx="8" fill="#b99cff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="28" cy="62" r="10" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <rect x="42" y="18" width="44" height="64" rx="8" transform="rotate(-8 64 50)" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="64" cy="44" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M64 53 L64 70" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="56" cy="38" r="6" fill="#ff9fb0"/><circle cx="72" cy="38" r="6" fill="#ff9fb0"/>
+  <rect x="78" y="40" width="44" height="64" rx="8" transform="rotate(8 100 72)" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="100" cy="66" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M100 75 L100 92" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="92" cy="60" r="6" fill="#ff9fb0"/><circle cx="108" cy="60" r="6" fill="#ff9fb0"/>
+</svg>

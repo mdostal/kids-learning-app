@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
+  <!-- Our own design. Decorate: the done button, a big white tick. Dimmed until five pieces are on the scene. -->
+  <circle cx="44" cy="44" r="40" fill="#6fd14f" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M24 46 L38 60 L64 30" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Whisper Woods find: a little snail with a spiral shell, a lilac body and two eye stalks. -->
+  <path d="M74 46 L70 26 M84 46 L86 28" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="70" cy="24" r="6" fill="#b99cff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="86" cy="26" r="6" fill="#b99cff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="71" cy="24" r="2.5" fill="#2b3a55"/>
+  <circle cx="87" cy="26" r="2.5" fill="#2b3a55"/>
+  <path d="M6 84 Q6 74 18 74 H64 Q66 46 78 44 Q92 44 92 60 L90 84 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="84" cy="62" r="3.5" fill="#ff9fb0"/>
+  <path d="M76 66 Q80 70 84 68" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="40" cy="50" r="28" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M42 52 A4 4 0 1 1 36 48 A10 10 0 1 1 50 60 A17 17 0 1 1 26 36" fill="none" stroke="#c48a52" stroke-width="5" stroke-linecap="round"/>
+  <path d="M22 40 Q24 32 30 28" fill="none" stroke="#e8c88a" stroke-width="4" stroke-linecap="round"/>
+</svg>

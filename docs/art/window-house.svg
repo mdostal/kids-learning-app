@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="200" viewBox="0 0 220 200">
+  <!-- Window Street: a house with a big front window where a lit menorah shines out. -->
+  <rect x="20" y="70" width="180" height="126" rx="10" fill="#b99cff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M8 78 L110 10 L212 78 Z" fill="#2f3f7a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="44" y="96" width="132" height="70" rx="10" fill="#fff6b0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M60 150 L160 150 M110 150 L110 122 M70 150 L70 132 M80 150 L80 132 M90 150 L90 132 M100 150 L100 132 M120 150 L120 132 M130 150 L130 132 M140 150 L140 132 M150 150 L150 132" fill="none" stroke="#c9971a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M110 108 Q114 114 110 118 Q106 114 110 108 Z M70 120 Q74 126 70 130 Q66 126 70 120 Z M80 120 Q84 126 80 130 Q76 126 80 120 Z M90 120 Q94 126 90 130 Q86 126 90 120 Z M100 120 Q104 126 100 130 Q96 126 100 120 Z M120 120 Q124 126 120 130 Q116 126 120 120 Z M130 120 Q134 126 130 130 Q126 126 130 120 Z M140 120 Q144 126 140 130 Q136 126 140 120 Z M150 120 Q154 126 150 130 Q146 126 150 120 Z" fill="#ffb23f"/>
+  <rect x="94" y="172" width="32" height="24" rx="4" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

@@ -8,10 +8,12 @@ export const SceneKey = {
   Activity: 'activity',
   Ui: 'ui',
   Book: 'book',
+  Map: 'map',
+  Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -22,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -47,6 +49,28 @@ export interface ActivitySpot {
   surprise: readonly Prop[];
 }
 
+/**
+ * A zone is one screen of a world (docs/plan/activities.md section 2). The
+ * first zone is the world itself; up to three more sit to the right, joined by
+ * a path with an arrow sign at the screen's edge. Each zone keeps 3 to 6 spots.
+ */
+export interface ZoneDef {
+  /** Lowercase words joined by "-" (the first zone is "main"). */
+  id: string;
+  sky: number;
+  ground: number;
+  hill?: number;
+  snow?: boolean;
+  night?: boolean;
+  props: readonly Prop[];
+  activities: readonly ActivitySpot[];
+  /** Said when Nubbin walks into this zone. */
+  arriveLine: string;
+}
+
+/** Most zones a world can have (the first one included). */
+export const MAX_ZONES = 4;
+
 export interface WorldDef {
   id: string;
   /** Colors from the default palette (docs/art/palette.json). */
@@ -58,11 +82,8 @@ export interface WorldDef {
   snow?: boolean;
   /** A night sky: a moon and little stars instead of the sun and clouds. */
   night?: boolean;
-  /** Glow behind this world's door in the hub, so worlds read by color, not words. */
+  /** Glow behind this world's door in the hub (its door position is in places.ts), so worlds read by color, not words. */
   door: number;
-  /** Where the world's door stands in the hub, in design pixels. */
-  doorX: number;
-  doorY: number;
   props: readonly Prop[];
   /** 3 to 6 activity spots (README Structure). */
   activities: readonly ActivitySpot[];
@@ -74,11 +95,24 @@ export interface WorldDef {
   againLine: string;
   /** Every star in this world is found. */
   allDoneLine: string;
+  /** More screens to the right of the first, in walking order (at most MAX_ZONES - 1). */
+  zones?: readonly ZoneDef[];
+}
+
+/** Every zone of a world, the world's own first screen included. */
+export function zonesOf(w: WorldDef): ZoneDef[] {
+  const { sky, ground, hill, snow, night, props, activities, arriveLine } = w;
+  return [{ id: 'main', sky, ground, hill, snow, night, props, activities, arriveLine }, ...(w.zones ?? [])];
+}
+
+/** Every activity in a world, zone by zone (stars, stickers and "all done" count these). */
+export function allActivities(w: WorldDef): ActivitySpot[] {
+  return zonesOf(w).flatMap((z) => z.activities);
 }
 
 /** The line ids a world names as data (so the line tests can check them). */
 export function worldLines(w: WorldDef): string[] {
-  return [w.arriveLine, w.starLine, w.againLine, w.allDoneLine];
+  return [w.arriveLine, w.starLine, w.againLine, w.allDoneLine, ...(w.zones ?? []).map((z) => z.arriveLine)];
 }
 
 /** The hub uses the same default look as every world. */
@@ -94,61 +128,454 @@ export const HUB = {
     { art: 'flower', x: 290, y: 775, scale: 0.8 },
     { art: 'flower', x: 1060, y: 770 },
     { art: 'flower', x: 600, y: 790, scale: 0.9 },
+    // Learning Lane, the hub's second screen (doors in src/core/places.ts).
+    { art: 'tree', x: 2310, y: 460, scale: 0.7 },
+    { art: 'flower', x: 1420, y: 770 },
+    { art: 'flower', x: 1700, y: 790, scale: 0.85 },
+    { art: 'flower', x: 1990, y: 765 },
+    { art: 'flower', x: 2280, y: 785, scale: 0.9 },
   ] satisfies Prop[],
 } as const;
 
 /**
- * Worlds reachable from the hub: the first stub world and the holiday worlds.
+ * Worlds reachable from the hub: the Letter Garden and the holiday worlds.
  * Holiday facts and words are checked and listed in docs/sources.md.
  */
 export const WORLDS: readonly WorldDef[] = [
   {
-    id: 'stub',
-    sky: Palette.cream,
+    // The Letter Garden (spelling, PANT-1548): letters grow on flowers. It took the first door, where the stub world was.
+    id: 'letters',
+    sky: Palette.sky,
     ground: Palette.grassLight,
     door: Palette.coral,
-    doorX: 940,
-    doorY: 600,
     props: [
-      { art: 'tree', x: 1050, y: 470, scale: 0.85 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.85 },
       { art: 'bush', x: 420, y: 466 },
-      { art: 'flower', x: 560, y: 770 },
-      { art: 'flower', x: 980, y: 780, scale: 0.8 },
+      { art: 'flower', x: 120, y: 790 },
+      { art: 'flower', x: 470, y: 790, scale: 0.8 },
+      { art: 'flower', x: 1110, y: 785, scale: 0.9 },
     ],
-    // Placeholder activities: tapping the star finishes it. Real activities come with the holiday worlds.
+    // Sprout Patch (the first zone). Nubbin starts at about (390, 640), or walks back in at (1010, 690): no star sits behind Nubbin.
     activities: [
       {
-        id: 'star-1',
-        x: 480,
-        y: 540,
-        standAt: { x: 420, y: 650 },
-        sticker: 'flower',
+        id: 'find-letter',
+        kind: 'find-letter',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'letter-flower',
         surprise: [
-          { art: 'flower', x: 360, y: 560, scale: 0.9 },
-          { art: 'flower', x: 400, y: 575 },
+          { art: 'flower', x: 160, y: 560, scale: 0.9 },
+          { art: 'flower', x: 200, y: 575 },
         ],
       },
       {
-        id: 'star-2',
-        x: 760,
+        // SP-02.
+        id: 'letter-pairs',
+        kind: 'letter-pairs',
+        x: 560,
         y: 520,
-        standAt: { x: 700, y: 640 },
-        sticker: 'bush',
-        surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
+        standAt: { x: 500, y: 640 },
+        sticker: 'seed-pot',
+        surprise: [{ art: 'flower', x: 640, y: 480, scale: 0.8 }],
       },
       {
-        id: 'star-3',
-        x: 1000,
-        y: 640,
-        standAt: { x: 900, y: 720 },
-        sticker: 'tree',
-        surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
+        // SP-03.
+        id: 'letter-sounds',
+        kind: 'letter-sounds',
+        x: 800,
+        y: 540,
+        standAt: { x: 720, y: 650 },
+        sticker: 'bee',
+        surprise: [{ art: 'flower', x: 860, y: 480, scale: 0.8 }],
+      },
+      {
+        // SP-05.
+        id: 'abc-train',
+        kind: 'abc-train',
+        x: 1040,
+        y: 580,
+        standAt: { x: 960, y: 660 },
+        sticker: 'train',
+        surprise: [{ art: 'bush', x: 300, y: 470, scale: 0.7 }],
       },
     ],
-    arriveLine: 'worlds.stub.arrive',
-    starLine: 'worlds.stub.star',
-    againLine: 'worlds.stub.again',
-    allDoneLine: 'worlds.stub.all',
+    arriveLine: 'worlds.letters.arrive',
+    starLine: 'worlds.letters.star',
+    againLine: 'worlds.letters.again',
+    allDoneLine: 'worlds.letters.all',
+    zones: [
+      {
+        // Block Bridge: spelling with blocks. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'block-bridge',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        hill: Palette.grassDark,
+        props: [
+          { art: 'tree', x: 1060, y: 470, scale: 0.7 },
+          { art: 'bush', x: 260, y: 470, scale: 0.8 },
+          { art: 'flower', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            id: 'spin-blocks',
+            kind: 'spin-blocks',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'letter-block',
+            surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
+          },
+          {
+            id: 'letter-wheel',
+            kind: 'letter-wheel',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'letter-wheel',
+            surprise: [
+              { art: 'flower', x: 700, y: 790, scale: 0.9 },
+              { art: 'flower', x: 740, y: 780 },
+            ],
+          },
+          {
+            id: 'holiday-words',
+            kind: 'holiday-words',
+            x: 640,
+            y: 500,
+            standAt: { x: 580, y: 600 },
+            sticker: 'holiday-block',
+            surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'letters.zone.block-bridge',
+      },
+      {
+        // Picture Pond: pictures and the sounds in their words. Six spots in two rows, clear of the back sign.
+        id: 'picture-pond',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        hill: Palette.blue,
+        props: [
+          { art: 'bush', x: 1080, y: 470, scale: 0.7 },
+          { art: 'flower', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            id: 'picture-word',
+            kind: 'picture-word',
+            x: 300,
+            y: 520,
+            standAt: { x: 300, y: 610 },
+            sticker: 'frog',
+            surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
+          },
+          {
+            id: 'missing-letter',
+            kind: 'missing-letter',
+            x: 560,
+            y: 510,
+            standAt: { x: 560, y: 600 },
+            sticker: 'bubble-letter',
+            surprise: [
+              { art: 'flower', x: 880, y: 560, scale: 0.8 },
+              { art: 'flower', x: 920, y: 570 },
+            ],
+          },
+          {
+            // SP-04.
+            id: 'first-sound',
+            kind: 'first-sound',
+            x: 820,
+            y: 520,
+            standAt: { x: 820, y: 610 },
+            sticker: 'lily-pad',
+            surprise: [{ art: 'flower', x: 900, y: 470, scale: 0.7 }],
+          },
+          {
+            // SP-10.
+            id: 'rhyme-time',
+            kind: 'rhyme-time',
+            x: 380,
+            y: 700,
+            standAt: { x: 280, y: 740 },
+            sticker: 'drum',
+            surprise: [{ art: 'flower', x: 180, y: 480, scale: 0.7 }],
+          },
+          {
+            // SP-15.
+            id: 'syllable-clap',
+            kind: 'syllable-clap',
+            x: 660,
+            y: 710,
+            standAt: { x: 560, y: 750 },
+            sticker: 'drum-sticks',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.7 }],
+          },
+          {
+            // SP-16.
+            id: 'blend-it',
+            kind: 'blend-it',
+            x: 940,
+            y: 690,
+            standAt: { x: 840, y: 740 },
+            sticker: 'robot',
+            surprise: [{ art: 'bush', x: 440, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'letters.zone.picture-pond',
+      },
+    ],
+  },
+  {
+    // Counting Cove (numbers, PANT-1549): a sandy beach by the sea, crabs in the tide pools, frogs and birds by the dock.
+    id: 'numbers',
+    sky: Palette.sky,
+    ground: Palette.potato,
+    hill: Palette.blue,
+    door: Palette.blue,
+    props: [
+      { art: 'rock-pool', x: 1040, y: 480, scale: 0.8 },
+      { art: 'shell', x: 120, y: 790 },
+      { art: 'shell', x: 480, y: 795, scale: 0.8 },
+      { art: 'shell', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // MA-01.
+        id: 'count-tap',
+        kind: 'count-tap',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'crab',
+        surprise: [{ art: 'shell', x: 260, y: 480, scale: 0.9 }],
+      },
+      {
+        // MA-02.
+        id: 'match-amount',
+        kind: 'match-amount',
+        x: 560,
+        y: 520,
+        standAt: { x: 500, y: 640 },
+        sticker: 'bucket',
+        surprise: [{ art: 'shell', x: 700, y: 470, scale: 0.8 }],
+      },
+      {
+        // MA-04.
+        id: 'ten-frame',
+        kind: 'ten-frame',
+        x: 800,
+        y: 540,
+        standAt: { x: 720, y: 650 },
+        sticker: 'ten-boat',
+        surprise: [{ art: 'rock-pool', x: 160, y: 470, scale: 0.6 }],
+      },
+      {
+        // MA-10.
+        id: 'more-or-less',
+        kind: 'more-or-less',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'fish-net',
+        surprise: [{ art: 'shell', x: 900, y: 475, scale: 0.7 }],
+      },
+    ],
+    arriveLine: 'worlds.numbers.arrive',
+    starLine: 'worlds.numbers.star',
+    againLine: 'worlds.numbers.again',
+    allDoneLine: 'worlds.numbers.all',
+    zones: [
+      {
+        // Hop Dock. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'hop-dock',
+        sky: Palette.sky,
+        ground: Palette.potato,
+        hill: Palette.blue,
+        props: [
+          { art: 'dock', x: 600, y: 480 },
+          { art: 'rock-pool', x: 1060, y: 480, scale: 0.6 },
+          { art: 'shell', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // MA-05.
+            id: 'hop-in',
+            kind: 'hop-in',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'frog-log',
+            surprise: [{ art: 'shell', x: 260, y: 470, scale: 0.7 }],
+          },
+          {
+            // MA-06.
+            id: 'fly-away',
+            kind: 'fly-away',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'bird',
+            surprise: [{ art: 'shell', x: 860, y: 470, scale: 0.7 }],
+          },
+        ],
+        arriveLine: 'cove.zone.hop-dock',
+      },
+    ],
+  },
+  {
+    // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
+    id: 'calm',
+    sky: Palette.portalLight,
+    ground: Palette.grassLight,
+    hill: Palette.lilac,
+    door: Palette.portal,
+    props: [
+      { art: 'tree', x: 1090, y: 470, scale: 0.8 },
+      { art: 'bush', x: 110, y: 480, scale: 0.8 },
+      { art: 'flower', x: 400, y: 795 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // CA-01.
+        id: 'coloring',
+        kind: 'calm-coloring',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'crayon-box',
+        surprise: [{ art: 'flower', x: 260, y: 480, scale: 0.8 }],
+      },
+      {
+        // CA-02.
+        id: 'free-draw',
+        kind: 'free-draw',
+        x: 520,
+        y: 520,
+        standAt: { x: 470, y: 640 },
+        sticker: 'paintbrush',
+        surprise: [{ art: 'flower', x: 660, y: 470, scale: 0.7 }],
+      },
+      {
+        // CA-03.
+        id: 'mazes',
+        kind: 'calm-maze',
+        x: 760,
+        y: 540,
+        standAt: { x: 690, y: 650 },
+        sticker: 'maze',
+        surprise: [{ art: 'bush', x: 880, y: 470, scale: 0.6 }],
+      },
+      {
+        // CA-04.
+        id: 'dot-to-dot',
+        kind: 'dot-to-dot',
+        x: 930,
+        y: 700,
+        standAt: { x: 830, y: 740 },
+        sticker: 'dot-picture',
+        surprise: [{ art: 'flower', x: 760, y: 800, scale: 0.8 }],
+      },
+      {
+        // CA-09.
+        id: 'memory',
+        kind: 'memory',
+        x: 1000,
+        y: 540,
+        standAt: { x: 940, y: 650 },
+        sticker: 'cards',
+        surprise: [{ art: 'tree', x: 420, y: 470, scale: 0.6 }],
+      },
+    ],
+    arriveLine: 'worlds.calm.arrive',
+    starLine: 'worlds.calm.star',
+    againLine: 'worlds.calm.again',
+    allDoneLine: 'worlds.calm.all',
+  },
+  {
+    // Doodle Path (writing, PANT-1661): Big Letters, a lilac path under a clear sky, where lines and shapes become letters and numbers.
+    id: 'writing',
+    sky: Palette.sky,
+    ground: Palette.grass,
+    hill: Palette.lilac,
+    door: Palette.lilac,
+    props: [
+      { art: 'tree', x: 1100, y: 470, scale: 0.7 },
+      { art: 'bush', x: 90, y: 480, scale: 0.7 },
+      { art: 'flower', x: 420, y: 800 },
+      { art: 'flower', x: 1080, y: 790, scale: 0.8 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    activities: [
+      {
+        // WR-01.
+        id: 'warm-up-lines',
+        kind: 'warm-up-lines',
+        x: 190,
+        y: 690,
+        standAt: { x: 300, y: 730 },
+        sticker: 'ladybug',
+        surprise: [{ art: 'flower', x: 250, y: 480, scale: 0.8 }],
+      },
+      {
+        // WR-02.
+        id: 'trace-shapes',
+        kind: 'trace-shapes',
+        x: 230,
+        y: 520,
+        standAt: { x: 290, y: 630 },
+        sticker: 'sun-shape',
+        surprise: [{ art: 'bush', x: 340, y: 470, scale: 0.6 }],
+      },
+      {
+        // WR-03.
+        id: 'print-upper-lines',
+        kind: 'print-upper-lines',
+        x: 560,
+        y: 520,
+        standAt: { x: 510, y: 640 },
+        sticker: 'banner',
+        surprise: [{ art: 'flower', x: 680, y: 470, scale: 0.7 }],
+      },
+      {
+        // WR-04.
+        id: 'print-upper-slants',
+        kind: 'print-upper-slants',
+        x: 780,
+        y: 540,
+        standAt: { x: 710, y: 650 },
+        sticker: 'kite',
+        surprise: [{ art: 'tree', x: 880, y: 470, scale: 0.5 }],
+      },
+      {
+        // WR-05.
+        id: 'print-upper-curves',
+        kind: 'print-upper-curves',
+        x: 1000,
+        y: 540,
+        standAt: { x: 940, y: 650 },
+        sticker: 'rainbow',
+        surprise: [{ art: 'flower', x: 960, y: 470, scale: 0.7 }],
+      },
+      {
+        // WR-06.
+        id: 'trace-numbers',
+        kind: 'trace-numbers',
+        x: 930,
+        y: 710,
+        standAt: { x: 830, y: 745 },
+        sticker: 'fishbowl',
+        surprise: [{ art: 'flower', x: 740, y: 800, scale: 0.8 }],
+      },
+    ],
+    arriveLine: 'worlds.writing.arrive',
+    starLine: 'worlds.writing.star',
+    againLine: 'worlds.writing.again',
+    allDoneLine: 'worlds.writing.all',
   },
   {
     id: 'christmas',
@@ -157,8 +584,6 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.snowShade,
     snow: true,
     door: Palette.berry,
-    doorX: 460,
-    doorY: 600,
     props: [
       { art: 'fir-tree', x: 1060, y: 470, scale: 0.42 },
       { art: 'fir-tree', x: 460, y: 455, scale: 0.3 },
@@ -218,6 +643,101 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'christmas.star',
     againLine: 'christmas.again',
     allDoneLine: 'christmas.all',
+    zones: [
+      {
+        // Zone 2. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'gingerbread-lane',
+        sky: Palette.winterSky,
+        ground: Palette.snow,
+        hill: Palette.snowShade,
+        snow: true,
+        props: [
+          { art: 'gingerbread-house', x: 290, y: 470, scale: 0.9 },
+          { art: 'lamp-post', x: 560, y: 470, scale: 0.8 },
+          { art: 'gingerbread-house', x: 840, y: 465, scale: 0.75 },
+          { art: 'fir-tree', x: 1070, y: 470, scale: 0.3 },
+        ],
+        activities: [
+          {
+            id: 'ornament-hunt',
+            kind: 'ornament-hunt',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'ornament-basket',
+            surprise: [{ art: 'fir-tree', x: 700, y: 455, scale: 0.26 }],
+          },
+          {
+            id: 'wreath-walk',
+            kind: 'wreath-walk',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'wreath',
+            surprise: [{ art: 'wreath', x: 290, y: 400, scale: 0.4 }],
+          },
+          {
+            // BD-01, story K2 (plan 5.5).
+            id: 'trim-the-tree',
+            kind: 'trim-tree',
+            x: 250,
+            y: 530,
+            // Nubbin stands below the star, never over it (a tap on Nubbin is not a tap on the star).
+            standAt: { x: 250, y: 740 },
+            sticker: 'big-tree',
+            surprise: [{ art: 'fir-tree', x: 1000, y: 455, scale: 0.24 }],
+          },
+          {
+            // BD-02.
+            id: 'gingerbread-house',
+            kind: 'gingerbread',
+            x: 1010,
+            y: 530,
+            standAt: { x: 1010, y: 740 },
+            sticker: 'gingerbread-house',
+            surprise: [{ art: 'gingerbread-house', x: 560, y: 460, scale: 0.5 }],
+          },
+        ],
+        arriveLine: 'christmas.zone.gingerbread-lane',
+      },
+      {
+        // Zone 3 (story K2, plan 5.5): the snow friend (BD-08) and the sticker scene (BD-05).
+        // The same spot layout as Gingerbread Lane, clear of the back sign and of Nubbin.
+        id: 'snow-yard',
+        sky: Palette.winterSky,
+        ground: Palette.snow,
+        hill: Palette.snowShade,
+        snow: true,
+        props: [
+          { art: 'fir-tree', x: 150, y: 470, scale: 0.3 },
+          { art: 'snowman', x: 640, y: 470, scale: 0.7 },
+          { art: 'fence', x: 960, y: 470, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // BD-08.
+            id: 'snow-friend',
+            kind: 'snow-friend',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'snow-friend',
+            surprise: [{ art: 'snowman', x: 330, y: 465, scale: 0.5 }],
+          },
+          {
+            // BD-05.
+            id: 'sticker-scene',
+            kind: 'sticker-scene',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'scene-frame',
+            surprise: [{ art: 'present', x: 1080, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'christmas.zone.snow-yard',
+      },
+    ],
   },
   {
     // Hanukkah: facts and sources in docs/sources.md. A night sky, because the candles are lit after dark.
@@ -227,8 +747,6 @@ export const WORLDS: readonly WorldDef[] = [
     hill: Palette.nightHigh,
     night: true,
     door: Palette.gold,
-    doorX: 710,
-    doorY: 600,
     props: [
       { art: 'bush', x: 1060, y: 466 },
       { art: 'bush', x: 430, y: 462, scale: 0.8 },
@@ -274,8 +792,9 @@ export const WORLDS: readonly WorldDef[] = [
         y: 660,
         standAt: { x: 930, y: 730 },
         sticker: 'crayon',
+        // Kept clear of the arrow sign in the bottom right corner (zone path).
         surprise: [
-          { art: 'gelt', x: 1110, y: 790 },
+          { art: 'gelt', x: 990, y: 790 },
           { art: 'gelt', x: 880, y: 795, scale: 0.8 },
         ],
       },
@@ -284,6 +803,54 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'hanukkah.star',
     againLine: 'hanukkah.again',
     allDoneLine: 'hanukkah.all',
+    zones: [
+      {
+        id: 'window-street',
+        sky: Palette.night,
+        ground: Palette.lilac,
+        hill: Palette.nightHigh,
+        night: true,
+        props: [
+          { art: 'window-house', x: 290, y: 470, scale: 0.85 },
+          { art: 'lamp-post', x: 580, y: 470, scale: 0.8 },
+          { art: 'window-house', x: 860, y: 466, scale: 0.7 },
+        ],
+        activities: [
+          {
+            id: 'gelt-hunt',
+            kind: 'gelt-hunt',
+            x: 470,
+            y: 650,
+            standAt: { x: 370, y: 720 },
+            sticker: 'pouch',
+            surprise: [
+              { art: 'pouch', x: 680, y: 470, scale: 0.5 },
+              { art: 'gelt', x: 740, y: 470, scale: 0.6 },
+            ],
+          },
+          {
+            id: 'dreidel-letters',
+            kind: 'dreidel-letters',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'dreidel-letters',
+            surprise: [{ art: 'dreidel', x: 1060, y: 470, scale: 0.35 }],
+          },
+          {
+            // BD-03, story K2 (plan 5.5).
+            id: 'window',
+            kind: 'hanukkah-window',
+            x: 250,
+            y: 530,
+            standAt: { x: 250, y: 740 },
+            sticker: 'window',
+            surprise: [{ art: 'menorah-lit', x: 430, y: 470, scale: 0.45 }],
+          },
+        ],
+        arriveLine: 'hanukkah.zone.window-street',
+      },
+    ],
   },
   {
     id: 'kwanzaa',
@@ -291,8 +858,6 @@ export const WORLDS: readonly WorldDef[] = [
     ground: Palette.earth,
     hill: Palette.earthDark,
     door: Palette.kwanzaaGreen,
-    doorX: 200,
-    doorY: 600,
     props: [
       { art: 'tree', x: 1070, y: 465, scale: 0.8 },
       { art: 'bush', x: 470, y: 465, scale: 0.8 },
@@ -343,6 +908,189 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'kwanzaa.star',
     againLine: 'kwanzaa.again',
     allDoneLine: 'kwanzaa.all',
+    zones: [
+      {
+        id: 'harvest-yard',
+        sky: Palette.harvestSky,
+        ground: Palette.earth,
+        hill: Palette.earthDark,
+        props: [
+          { art: 'fence', x: 280, y: 470, scale: 0.9 },
+          { art: 'tree', x: 560, y: 465, scale: 0.7 },
+          { art: 'fence', x: 860, y: 470, scale: 0.9 },
+          { art: 'basket', x: 1070, y: 470, scale: 0.6 },
+        ],
+        activities: [
+          {
+            id: 'harvest-walk',
+            kind: 'harvest-walk',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'mazao',
+            surprise: [
+              { art: 'carrot', x: 700, y: 468, scale: 0.5 },
+              { art: 'apple', x: 750, y: 468, scale: 0.5 },
+              { art: 'wheat', x: 800, y: 468, scale: 0.5 },
+            ],
+          },
+          {
+            id: 'corn-for-each',
+            kind: 'corn-for-each',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'muhindi',
+            surprise: [
+              { art: 'mkeka', x: 420, y: 470, scale: 0.5 },
+              { art: 'corn', x: 420, y: 452, scale: 0.35 },
+            ],
+          },
+          {
+            // BD-04, story K2 (plan 5.5).
+            id: 'table',
+            kind: 'kwanzaa-table',
+            x: 1010,
+            y: 530,
+            standAt: { x: 1010, y: 740 },
+            sticker: 'kwanzaa-table',
+            surprise: [{ art: 'kinara', x: 200, y: 440, scale: 0.35 }],
+          },
+        ],
+        arriveLine: 'kwanzaa.zone.harvest-yard',
+      },
+    ],
+  },
+  // Whisper Woods and Shell Shore (story K14): their finds open them; K15 adds the rest of their spots.
+  {
+    id: 'woods',
+    sky: Palette.sky,
+    ground: Palette.grassDark,
+    hill: Palette.leafDark,
+    door: Palette.leafDark,
+    props: [
+      { art: 'tree', x: 120, y: 470, scale: 0.85 },
+      { art: 'tree', x: 300, y: 460, scale: 0.7 },
+      { art: 'bush', x: 760, y: 468, scale: 0.8 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.9 },
+      { art: 'flower', x: 250, y: 790, scale: 0.8 },
+      { art: 'flower', x: 980, y: 780 },
+    ],
+    activities: [
+      {
+        // CO-11.
+        id: 'leaf-sort',
+        kind: 'leaf-sort',
+        x: 560,
+        y: 600,
+        standAt: { x: 450, y: 700 },
+        sticker: 'leaf-basket',
+        surprise: [
+          { art: 'bush', x: 520, y: 470, scale: 0.6 },
+          { art: 'flower', x: 600, y: 470, scale: 0.6 },
+        ],
+      },
+    ],
+    arriveLine: 'woods.arrive',
+    starLine: 'woods.star',
+    againLine: 'woods.again',
+    allDoneLine: 'woods.all',
+    zones: [
+      {
+        id: 'firefly-glen',
+        sky: Palette.night,
+        ground: Palette.leafDark,
+        hill: Palette.nightHigh,
+        night: true,
+        props: [
+          { art: 'tree', x: 180, y: 470, scale: 0.8 },
+          { art: 'bush', x: 420, y: 468, scale: 0.7 },
+          { art: 'tree', x: 900, y: 465, scale: 0.75 },
+          { art: 'bush', x: 1080, y: 470, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-10.
+            id: 'firefly-numbers',
+            kind: 'firefly-numbers',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'firefly-jar',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'woods.zone.firefly-glen',
+      },
+    ],
+  },
+  {
+    id: 'shore',
+    sky: Palette.skyHigh,
+    ground: Palette.applesauce,
+    hill: Palette.blue,
+    door: Palette.potato,
+    props: [
+      { art: 'dock', x: 900, y: 480, scale: 0.8 },
+      { art: 'shell', x: 160, y: 790 },
+      { art: 'shell', x: 620, y: 795, scale: 0.8 },
+      { art: 'shell', x: 1090, y: 790, scale: 0.9 },
+    ],
+    activities: [
+      {
+        // CO-12.
+        id: 'shell-sort',
+        kind: 'shell-sort',
+        x: 470,
+        y: 640,
+        standAt: { x: 370, y: 720 },
+        sticker: 'shell',
+        surprise: [
+          { art: 'shell', x: 260, y: 470, scale: 0.7 },
+          { art: 'shell', x: 330, y: 470, scale: 0.5 },
+        ],
+      },
+      {
+        // CO-18.
+        id: 'color-hunt',
+        kind: 'color-hunt',
+        x: 820,
+        y: 620,
+        standAt: { x: 710, y: 710 },
+        sticker: 'color-bucket',
+        surprise: [{ art: 'basket', x: 640, y: 470, scale: 0.5 }],
+      },
+    ],
+    arriveLine: 'shore.arrive',
+    starLine: 'shore.star',
+    againLine: 'shore.again',
+    allDoneLine: 'shore.all',
+    zones: [
+      {
+        id: 'tide-rocks',
+        sky: Palette.skyHigh,
+        ground: Palette.silver,
+        hill: Palette.blue,
+        props: [
+          { art: 'rock-pool', x: 260, y: 480, scale: 0.8 },
+          { art: 'rock-pool', x: 1000, y: 480, scale: 0.7 },
+          { art: 'shell', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-13.
+            id: 'tide-pool-count',
+            kind: 'tide-pool-count',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'field-book',
+            surprise: [{ art: 'rock-pool', x: 640, y: 480, scale: 0.5 }],
+          },
+        ],
+        arriveLine: 'shore.zone.tide-rocks',
+      },
+    ],
   },
 ];
 
@@ -354,7 +1102,7 @@ export interface StickerSlot {
 
 /** Every sticker the book has room for: one per activity, world by world. */
 export function stickerSlots(worlds: readonly WorldDef[] = WORLDS): StickerSlot[] {
-  return worlds.flatMap((w) => w.activities.map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
+  return worlds.flatMap((w) => allActivities(w).map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
 }
 
 export function findWorld(id: string): WorldDef | undefined {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "watermelon": a big half-moon slice of watermelon with a green rind and dark seeds. -->
+  <path d="M10 60 A70 70 0 0 0 150 60 Z" fill="#2f9a62" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M22 60 A58 58 0 0 0 138 60 Z" fill="#fff3d6"/>
+  <path d="M30 60 A50 50 0 0 0 130 60 Z" fill="#e85d5d"/>
+  <path d="M10 60 H150" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="56" cy="76" rx="4" ry="6" fill="#2b3a55"/>
+  <ellipse cx="80" cy="84" rx="4" ry="6" fill="#2b3a55"/>
+  <ellipse cx="104" cy="76" rx="4" ry="6" fill="#2b3a55"/>
+  <ellipse cx="68" cy="98" rx="4" ry="6" fill="#2b3a55"/>
+  <ellipse cx="92" cy="98" rx="4" ry="6" fill="#2b3a55"/>
+</svg>

@@ -1,0 +1,59 @@
+import Phaser from 'phaser';
+import { line } from '../content';
+import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
+import { Palette } from '../core/palette';
+import { Tones } from '../core/sound';
+import { SceneKey } from '../core/worlds';
+import { markState, services } from '../services';
+import { badgeTex, Tex } from './textures';
+
+/** Badges on the picker: this big, this far apart, centred in one row. */
+const BADGE_SCALE = 1.4;
+const BADGE_GAP = 240;
+const ROW_Y = 470;
+
+/**
+ * "Who is playing?" (plan section 3): shown at launch when more than one
+ * child plays on this tablet. One big badge per child; a child taps their own
+ * animal. No words. With one child it never shows.
+ */
+export class WhoScene extends Phaser.Scene {
+  constructor() {
+    super(SceneKey.Who);
+  }
+
+  create(): void {
+    const { progress, lines, sound } = services(this);
+    if (this.scene.isActive(SceneKey.Hub)) this.scene.pause(SceneKey.Hub);
+
+    // Covers the hub and the top bar and catches every tap.
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.sky).setOrigin(0).setInteractive();
+    this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, Palette.grass);
+    this.add.image(GAME_WIDTH / 2, 250, Tex.Guide).setName('who-guide');
+
+    const kids = progress.children;
+    kids.forEach((child, i) => {
+      const x = GAME_WIDTH / 2 + (i - (kids.length - 1) / 2) * BADGE_GAP;
+      const badge = this.add
+        .image(x, ROW_Y + 80, badgeTex(child.badge))
+        .setScale(BADGE_SCALE)
+        .setName(`who-${child.id}`)
+        .setInteractive({ useHandCursor: true }); // 168 px across
+      badge.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        sound.play(Tones.tap);
+        this.tweens.add({ targets: badge, scale: BADGE_SCALE * 1.12, duration: 90, yoyo: true, onComplete: () => this.pick(child.id) });
+      });
+    });
+
+    lines.say(line('guide.who.pick'));
+    markState('who', '1');
+  }
+
+  private pick(id: string): void {
+    services(this).progress.selectChild(id);
+    markState('who', '0');
+    this.scene.stop();
+    // Redraw the hub for this child (their stars on the doors, their calm setting).
+    this.scene.get(SceneKey.Hub).scene.restart();
+  }
+}

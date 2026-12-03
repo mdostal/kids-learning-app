@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Cloud Meadow: a little square maze with a path line to a star. Mazes' sticker. -->
+  <rect x="10" y="10" width="108" height="108" rx="16" fill="#fff3d6" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M10 46 L82 46 M46 82 L118 82 M46 46 L46 82 M82 10 L82 30" fill="none" stroke="#2b3a55" stroke-width="8" stroke-linecap="round"/>
+  <path d="M28 28 L100 28 L100 64 L28 64 L28 100 L96 100" fill="none" stroke="#4a8fe0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 12"/>
+  <circle cx="28" cy="28" r="9" fill="#3cc7a8" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M100 88 L104 97 L113 97 L106 103 L109 112 L100 107 L91 112 L94 103 L87 97 L96 97 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

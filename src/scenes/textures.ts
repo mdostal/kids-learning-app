@@ -52,6 +52,162 @@ import shamash from '../../docs/art/shamash.svg?url';
 import shreds from '../../docs/art/shreds.svg?url';
 import sourCream from '../../docs/art/sour-cream.svg?url';
 import spoon from '../../docs/art/spoon.svg?url';
+import apple from '../../docs/art/apple.svg?url';
+import arrowSign from '../../docs/art/arrow-sign.svg?url';
+import banana from '../../docs/art/banana.svg?url';
+import carrot from '../../docs/art/carrot.svg?url';
+import childA from '../../docs/art/child-a.svg?url';
+import childB from '../../docs/art/child-b.svg?url';
+import childC from '../../docs/art/child-c.svg?url';
+import childD from '../../docs/art/child-d.svg?url';
+import collectBasket from '../../docs/art/collect-basket.svg?url';
+import dreidelLetters from '../../docs/art/dreidel-letters.svg?url';
+import fence from '../../docs/art/fence.svg?url';
+import gingerbreadHouse from '../../docs/art/gingerbread-house.svg?url';
+import greens from '../../docs/art/greens.svg?url';
+import holly from '../../docs/art/holly.svg?url';
+import lampPost from '../../docs/art/lamp-post.svg?url';
+import mazao from '../../docs/art/mazao.svg?url';
+import muhindi from '../../docs/art/muhindi.svg?url';
+import ornamentBasket from '../../docs/art/ornament-basket.svg?url';
+import parentA from '../../docs/art/parent-a.svg?url';
+import parentB from '../../docs/art/parent-b.svg?url';
+import pinecone from '../../docs/art/pinecone.svg?url';
+import pouch from '../../docs/art/pouch.svg?url';
+import wheat from '../../docs/art/wheat.svg?url';
+import windowHouse from '../../docs/art/window-house.svg?url';
+import wreath from '../../docs/art/wreath.svg?url';
+
+// Holiday decorating (story K2): stickers, a Kwanzaa gift and the decorate toolbar.
+import bigTree from '../../docs/art/big-tree.svg?url';
+import camera from '../../docs/art/camera.svg?url';
+import doneButton from '../../docs/art/done.svg?url';
+import grow from '../../docs/art/grow.svg?url';
+import kwanzaaTable from '../../docs/art/kwanzaa-table.svg?url';
+import sceneFrame from '../../docs/art/scene-frame.svg?url';
+import shrink from '../../docs/art/shrink.svg?url';
+import snowFriend from '../../docs/art/snow-friend.svg?url';
+import turn from '../../docs/art/turn.svg?url';
+import undo from '../../docs/art/undo.svg?url';
+import windowArt from '../../docs/art/window.svg?url';
+import zawadi from '../../docs/art/zawadi.svg?url';
+
+// Letter Garden: spelling word pictures and stickers (PANT-1548).
+import wordBag from '../../docs/art/word-bag.svg?url';
+import wordBed from '../../docs/art/word-bed.svg?url';
+import wordBog from '../../docs/art/word-bog.svg?url';
+import wordBox from '../../docs/art/word-box.svg?url';
+import wordBug from '../../docs/art/word-bug.svg?url';
+import wordBus from '../../docs/art/word-bus.svg?url';
+import wordCake from '../../docs/art/word-cake.svg?url';
+import wordCat from '../../docs/art/word-cat.svg?url';
+import wordCup from '../../docs/art/word-cup.svg?url';
+import wordDog from '../../docs/art/word-dog.svg?url';
+import wordDrum from '../../docs/art/word-drum.svg?url';
+import wordDuck from '../../docs/art/word-duck.svg?url';
+import wordFish from '../../docs/art/word-fish.svg?url';
+import wordFox from '../../docs/art/word-fox.svg?url';
+import wordHat from '../../docs/art/word-hat.svg?url';
+import wordHen from '../../docs/art/word-hen.svg?url';
+import wordJam from '../../docs/art/word-jam.svg?url';
+import wordLog from '../../docs/art/word-log.svg?url';
+import wordMap from '../../docs/art/word-map.svg?url';
+import wordMop from '../../docs/art/word-mop.svg?url';
+import wordNet from '../../docs/art/word-net.svg?url';
+import wordPan from '../../docs/art/word-pan.svg?url';
+import wordPen from '../../docs/art/word-pen.svg?url';
+import wordPig from '../../docs/art/word-pig.svg?url';
+import wordPin from '../../docs/art/word-pin.svg?url';
+import wordPot from '../../docs/art/word-pot.svg?url';
+import wordShip from '../../docs/art/word-ship.svg?url';
+import wordSun from '../../docs/art/word-sun.svg?url';
+import wordVan from '../../docs/art/word-van.svg?url';
+import wordWeb from '../../docs/art/word-web.svg?url';
+import frog from '../../docs/art/frog.svg?url';
+import letterFlower from '../../docs/art/letter-flower.svg?url';
+import letterBlock from '../../docs/art/letter-block.svg?url';
+import letterWheel from '../../docs/art/letter-wheel.svg?url';
+import bubbleLetter from '../../docs/art/bubble-letter.svg?url';
+import holidayBlock from '../../docs/art/holiday-block.svg?url';
+
+// Counting Cove (story K5).
+import crab from '../../docs/art/crab.svg?url';
+import shell from '../../docs/art/shell.svg?url';
+import bucket from '../../docs/art/bucket.svg?url';
+import passenger from '../../docs/art/passenger.svg?url';
+import tenBoat from '../../docs/art/ten-boat.svg?url';
+import bird from '../../docs/art/bird.svg?url';
+import fishNet from '../../docs/art/fish-net.svg?url';
+import frogLog from '../../docs/art/frog-log.svg?url';
+import rockPool from '../../docs/art/rock-pool.svg?url';
+import dock from '../../docs/art/dock.svg?url';
+
+// Cloud Meadow stickers (story K17).
+import crayonBox from '../../docs/art/crayon-box.svg?url';
+import paintbrush from '../../docs/art/paintbrush.svg?url';
+import mazeSticker from '../../docs/art/maze.svg?url';
+import dotPicture from '../../docs/art/dot-picture.svg?url';
+import cards from '../../docs/art/cards.svg?url';
+
+// Doodle Path (story K6).
+import ladybug from '../../docs/art/ladybug.svg?url';
+import bugHome from '../../docs/art/bug-home.svg?url';
+import sunShape from '../../docs/art/sun-shape.svg?url';
+import banner from '../../docs/art/banner.svg?url';
+import kite from '../../docs/art/kite.svg?url';
+import rainbow from '../../docs/art/rainbow.svg?url';
+import fishbowl from '../../docs/art/fishbowl.svg?url';
+
+// Letter sounds and phonics (story K10).
+import seedPot from '../../docs/art/seed-pot.svg?url';
+import bee from '../../docs/art/bee.svg?url';
+import lilyPad from '../../docs/art/lily-pad.svg?url';
+import train from '../../docs/art/train.svg?url';
+import drumSticks from '../../docs/art/drum-sticks.svg?url';
+import robot from '../../docs/art/robot.svg?url';
+import wordCaterpillar from '../../docs/art/word-caterpillar.svg?url';
+import wordWatermelon from '../../docs/art/word-watermelon.svg?url';
+
+// Children and the two-screen hub (story K4).
+import badgeFox from '../../docs/art/badge-fox.svg?url';
+import badgeOwl from '../../docs/art/badge-owl.svg?url';
+import badgeBear from '../../docs/art/badge-bear.svg?url';
+import badgeBunny from '../../docs/art/badge-bunny.svg?url';
+import badgeHedgehog from '../../docs/art/badge-hedgehog.svg?url';
+import badgeTurtle from '../../docs/art/badge-turtle.svg?url';
+import badgeCat from '../../docs/art/badge-cat.svg?url';
+import badgeDuck from '../../docs/art/badge-duck.svg?url';
+import doorClosed from '../../docs/art/door-closed.svg?url';
+import mapButton from '../../docs/art/map.svg?url';
+// Whisper Woods, Shell Shore and the hub's finds (K14).
+import fireflyJar from '../../docs/art/firefly-jar.svg?url';
+import leafBasket from '../../docs/art/leaf-basket.svg?url';
+import fieldBook from '../../docs/art/field-book.svg?url';
+import colorBucket from '../../docs/art/color-bucket.svg?url';
+import magnifier from '../../docs/art/magnifier.svg?url';
+import critterParade from '../../docs/art/critter-parade.svg?url';
+import firefly from '../../docs/art/firefly.svg?url';
+import starfish from '../../docs/art/starfish.svg?url';
+import snail from '../../docs/art/snail.svg?url';
+import butterfly from '../../docs/art/butterfly.svg?url';
+import pebble from '../../docs/art/pebble.svg?url';
+import feather from '../../docs/art/feather.svg?url';
+import acorn from '../../docs/art/acorn.svg?url';
+import mushroom from '../../docs/art/mushroom.svg?url';
+import seaGlass from '../../docs/art/sea-glass.svg?url';
+import dandelion from '../../docs/art/dandelion.svg?url';
+import berries from '../../docs/art/berries.svg?url';
+import clover from '../../docs/art/clover.svg?url';
+import buttonFind from '../../docs/art/button.svg?url';
+import marble from '../../docs/art/marble.svg?url';
+import critterMouse from '../../docs/art/critter-mouse.svg?url';
+import critterBeetle from '../../docs/art/critter-beetle.svg?url';
+import critterChick from '../../docs/art/critter-chick.svg?url';
+import critterMole from '../../docs/art/critter-mole.svg?url';
+import critterCaterpillar from '../../docs/art/critter-caterpillar.svg?url';
+import critterOwlet from '../../docs/art/critter-owlet.svg?url';
+import critterLizard from '../../docs/art/critter-lizard.svg?url';
+import critterBat from '../../docs/art/critter-bat.svg?url';
 
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
@@ -109,6 +265,150 @@ export const Tex = {
   Basket: 'basket',
   UnityCup: 'unity-cup',
   Mkeka: 'mkeka',
+  WordBag: 'word-bag',
+  WordBed: 'word-bed',
+  WordBog: 'word-bog',
+  WordBox: 'word-box',
+  WordBug: 'word-bug',
+  WordBus: 'word-bus',
+  WordCake: 'word-cake',
+  WordCat: 'word-cat',
+  WordCup: 'word-cup',
+  WordDog: 'word-dog',
+  WordDrum: 'word-drum',
+  WordDuck: 'word-duck',
+  WordFish: 'word-fish',
+  WordFox: 'word-fox',
+  WordHat: 'word-hat',
+  WordHen: 'word-hen',
+  WordJam: 'word-jam',
+  WordLog: 'word-log',
+  WordMap: 'word-map',
+  WordMop: 'word-mop',
+  WordNet: 'word-net',
+  WordPan: 'word-pan',
+  WordPen: 'word-pen',
+  WordPig: 'word-pig',
+  WordPin: 'word-pin',
+  WordPot: 'word-pot',
+  WordShip: 'word-ship',
+  WordSun: 'word-sun',
+  WordVan: 'word-van',
+  WordWeb: 'word-web',
+  Frog: 'frog',
+  LetterFlower: 'letter-flower',
+  LetterBlock: 'letter-block',
+  LetterWheel: 'letter-wheel',
+  BubbleLetter: 'bubble-letter',
+  HolidayBlock: 'holiday-block',
+  Apple: 'apple',
+  ArrowSign: 'arrow-sign',
+  Banana: 'banana',
+  Carrot: 'carrot',
+  ChildA: 'child-a',
+  ChildB: 'child-b',
+  ChildC: 'child-c',
+  ChildD: 'child-d',
+  CollectBasket: 'collect-basket',
+  DreidelLetters: 'dreidel-letters',
+  Fence: 'fence',
+  GingerbreadHouse: 'gingerbread-house',
+  Greens: 'greens',
+  Holly: 'holly',
+  LampPost: 'lamp-post',
+  Mazao: 'mazao',
+  Muhindi: 'muhindi',
+  OrnamentBasket: 'ornament-basket',
+  ParentA: 'parent-a',
+  ParentB: 'parent-b',
+  Pinecone: 'pinecone',
+  Pouch: 'pouch',
+  Wheat: 'wheat',
+  WindowHouse: 'window-house',
+  Wreath: 'wreath',
+  BigTree: 'big-tree',
+  Camera: 'camera',
+  Done: 'done',
+  Grow: 'grow',
+  KwanzaaTable: 'kwanzaa-table',
+  SceneFrame: 'scene-frame',
+  Shrink: 'shrink',
+  SnowFriend: 'snow-friend',
+  Turn: 'turn',
+  Undo: 'undo',
+  Window: 'window',
+  Zawadi: 'zawadi',
+  BadgeFox: 'badge-fox',
+  BadgeOwl: 'badge-owl',
+  BadgeBear: 'badge-bear',
+  BadgeBunny: 'badge-bunny',
+  BadgeHedgehog: 'badge-hedgehog',
+  BadgeTurtle: 'badge-turtle',
+  BadgeCat: 'badge-cat',
+  BadgeDuck: 'badge-duck',
+  DoorClosed: 'door-closed',
+  Map: 'map',
+  Crab: 'crab',
+  Shell: 'shell',
+  Bucket: 'bucket',
+  Passenger: 'passenger',
+  TenBoat: 'ten-boat',
+  Bird: 'bird',
+  FishNet: 'fish-net',
+  FrogLog: 'frog-log',
+  RockPool: 'rock-pool',
+  Dock: 'dock',
+  CrayonBox: 'crayon-box',
+  Paintbrush: 'paintbrush',
+  Maze: 'maze',
+  DotPicture: 'dot-picture',
+  Cards: 'cards',
+  Ladybug: 'ladybug',
+  BugHome: 'bug-home',
+  SunShape: 'sun-shape',
+  Banner: 'banner',
+  Kite: 'kite',
+  Rainbow: 'rainbow',
+  Fishbowl: 'fishbowl',
+  /** The same bowl drawn big for trace numbers (WR-06). */
+  BigFishbowl: 'big-fishbowl',
+  SeedPot: 'seed-pot',
+  Bee: 'bee',
+  LilyPad: 'lily-pad',
+  Train: 'train',
+  DrumSticks: 'drum-sticks',
+  Robot: 'robot',
+  WordCaterpillar: 'word-caterpillar',
+  WordWatermelon: 'word-watermelon',
+  // Whisper Woods, Shell Shore and the hub's finds (K14).
+  FireflyJar: 'firefly-jar',
+  LeafBasket: 'leaf-basket',
+  FieldBook: 'field-book',
+  ColorBucket: 'color-bucket',
+  Magnifier: 'magnifier',
+  CritterParade: 'critter-parade',
+  Firefly: 'firefly',
+  Starfish: 'starfish',
+  Snail: 'snail',
+  Butterfly: 'butterfly',
+  Pebble: 'pebble',
+  Feather: 'feather',
+  Acorn: 'acorn',
+  Mushroom: 'mushroom',
+  SeaGlass: 'sea-glass',
+  Dandelion: 'dandelion',
+  Berries: 'berries',
+  Clover: 'clover',
+  Button: 'button',
+  Marble: 'marble',
+  CritterMouse: 'critter-mouse',
+  CritterBeetle: 'critter-beetle',
+  CritterChick: 'critter-chick',
+  CritterMole: 'critter-mole',
+  CritterCaterpillar: 'critter-caterpillar',
+  CritterOwlet: 'critter-owlet',
+  CritterLizard: 'critter-lizard',
+  CritterBat: 'critter-bat',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -165,7 +465,162 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Basket]: { url: basket, width: 150, height: 120 },
   [Tex.UnityCup]: { url: unityCup, width: 100, height: 130 },
   [Tex.Mkeka]: { url: mkeka, width: 180, height: 110 },
+  [Tex.WordBag]: { url: wordBag, width: 160, height: 160 },
+  [Tex.WordBed]: { url: wordBed, width: 160, height: 124 },
+  [Tex.WordBog]: { url: wordBog, width: 160, height: 160 },
+  [Tex.WordBox]: { url: wordBox, width: 160, height: 152 },
+  [Tex.WordBug]: { url: wordBug, width: 160, height: 160 },
+  [Tex.WordBus]: { url: wordBus, width: 200, height: 128 },
+  [Tex.WordCake]: { url: wordCake, width: 160, height: 160 },
+  [Tex.WordCat]: { url: wordCat, width: 160, height: 160 },
+  [Tex.WordCup]: { url: wordCup, width: 160, height: 150 },
+  [Tex.WordDog]: { url: wordDog, width: 160, height: 160 },
+  [Tex.WordDrum]: { url: wordDrum, width: 160, height: 160 },
+  [Tex.WordDuck]: { url: wordDuck, width: 160, height: 160 },
+  [Tex.WordFish]: { url: wordFish, width: 160, height: 160 },
+  [Tex.WordFox]: { url: wordFox, width: 160, height: 160 },
+  [Tex.WordHat]: { url: wordHat, width: 160, height: 160 },
+  [Tex.WordHen]: { url: wordHen, width: 160, height: 160 },
+  [Tex.WordJam]: { url: wordJam, width: 160, height: 160 },
+  [Tex.WordLog]: { url: wordLog, width: 160, height: 160 },
+  [Tex.WordMap]: { url: wordMap, width: 180, height: 140 },
+  [Tex.WordMop]: { url: wordMop, width: 160, height: 160 },
+  [Tex.WordNet]: { url: wordNet, width: 160, height: 160 },
+  [Tex.WordPan]: { url: wordPan, width: 160, height: 160 },
+  [Tex.WordPen]: { url: wordPen, width: 160, height: 160 },
+  [Tex.WordPig]: { url: wordPig, width: 160, height: 128 },
+  [Tex.WordPin]: { url: wordPin, width: 160, height: 160 },
+  [Tex.WordPot]: { url: wordPot, width: 160, height: 140 },
+  [Tex.WordShip]: { url: wordShip, width: 160, height: 160 },
+  [Tex.WordSun]: { url: wordSun, width: 160, height: 160 },
+  [Tex.WordVan]: { url: wordVan, width: 160, height: 160 },
+  [Tex.WordWeb]: { url: wordWeb, width: 160, height: 160 },
+  [Tex.Frog]: { url: frog, width: 160, height: 160 },
+  [Tex.LetterFlower]: { url: letterFlower, width: 128, height: 128 },
+  [Tex.LetterBlock]: { url: letterBlock, width: 128, height: 128 },
+  [Tex.LetterWheel]: { url: letterWheel, width: 128, height: 128 },
+  [Tex.BubbleLetter]: { url: bubbleLetter, width: 128, height: 128 },
+  [Tex.HolidayBlock]: { url: holidayBlock, width: 128, height: 128 },
+  [Tex.Apple]: { url: apple, width: 80, height: 86 },
+  [Tex.ArrowSign]: { url: arrowSign, width: 110, height: 150 },
+  [Tex.Banana]: { url: banana, width: 110, height: 80 },
+  [Tex.Carrot]: { url: carrot, width: 70, height: 130 },
+  [Tex.ChildA]: { url: childA, width: 90, height: 150 },
+  [Tex.ChildB]: { url: childB, width: 90, height: 150 },
+  [Tex.ChildC]: { url: childC, width: 90, height: 150 },
+  [Tex.ChildD]: { url: childD, width: 90, height: 150 },
+  [Tex.CollectBasket]: { url: collectBasket, width: 150, height: 110 },
+  [Tex.DreidelLetters]: { url: dreidelLetters, width: 130, height: 140 },
+  [Tex.Fence]: { url: fence, width: 220, height: 90 },
+  [Tex.GingerbreadHouse]: { url: gingerbreadHouse, width: 200, height: 180 },
+  [Tex.Greens]: { url: greens, width: 100, height: 100 },
+  [Tex.Holly]: { url: holly, width: 90, height: 80 },
+  [Tex.LampPost]: { url: lampPost, width: 60, height: 200 },
+  [Tex.Mazao]: { url: mazao, width: 150, height: 120 },
+  [Tex.Muhindi]: { url: muhindi, width: 140, height: 140 },
+  [Tex.OrnamentBasket]: { url: ornamentBasket, width: 140, height: 130 },
+  [Tex.ParentA]: { url: parentA, width: 110, height: 210 },
+  [Tex.ParentB]: { url: parentB, width: 110, height: 210 },
+  [Tex.Pinecone]: { url: pinecone, width: 70, height: 90 },
+  [Tex.Pouch]: { url: pouch, width: 140, height: 140 },
+  [Tex.Wheat]: { url: wheat, width: 70, height: 140 },
+  [Tex.WindowHouse]: { url: windowHouse, width: 220, height: 200 },
+  [Tex.Wreath]: { url: wreath, width: 150, height: 150 },
+  [Tex.BigTree]: { url: bigTree, width: 130, height: 150 },
+  [Tex.Camera]: { url: camera, width: 88, height: 88 },
+  [Tex.Done]: { url: doneButton, width: 88, height: 88 },
+  [Tex.Grow]: { url: grow, width: 88, height: 88 },
+  [Tex.KwanzaaTable]: { url: kwanzaaTable, width: 150, height: 120 },
+  [Tex.SceneFrame]: { url: sceneFrame, width: 130, height: 120 },
+  [Tex.Shrink]: { url: shrink, width: 88, height: 88 },
+  [Tex.SnowFriend]: { url: snowFriend, width: 120, height: 170 },
+  [Tex.Turn]: { url: turn, width: 88, height: 88 },
+  [Tex.Undo]: { url: undo, width: 88, height: 88 },
+  [Tex.Window]: { url: windowArt, width: 140, height: 130 },
+  [Tex.Zawadi]: { url: zawadi, width: 100, height: 100 },
+  [Tex.BadgeFox]: { url: badgeFox, width: 120, height: 120 },
+  [Tex.BadgeOwl]: { url: badgeOwl, width: 120, height: 120 },
+  [Tex.BadgeBear]: { url: badgeBear, width: 120, height: 120 },
+  [Tex.BadgeBunny]: { url: badgeBunny, width: 120, height: 120 },
+  [Tex.BadgeHedgehog]: { url: badgeHedgehog, width: 120, height: 120 },
+  [Tex.BadgeTurtle]: { url: badgeTurtle, width: 120, height: 120 },
+  [Tex.BadgeCat]: { url: badgeCat, width: 120, height: 120 },
+  [Tex.BadgeDuck]: { url: badgeDuck, width: 120, height: 120 },
+  [Tex.DoorClosed]: { url: doorClosed, width: 160, height: 220 },
+  [Tex.Map]: { url: mapButton, width: 96, height: 88 },
+  [Tex.Crab]: { url: crab, width: 160, height: 140 },
+  [Tex.Shell]: { url: shell, width: 96, height: 88 },
+  [Tex.Bucket]: { url: bucket, width: 200, height: 200 },
+  [Tex.Passenger]: { url: passenger, width: 100, height: 100 },
+  [Tex.TenBoat]: { url: tenBoat, width: 160, height: 160 },
+  [Tex.Bird]: { url: bird, width: 120, height: 120 },
+  [Tex.FishNet]: { url: fishNet, width: 160, height: 160 },
+  [Tex.FrogLog]: { url: frogLog, width: 160, height: 160 },
+  [Tex.RockPool]: { url: rockPool, width: 220, height: 120 },
+  [Tex.Dock]: { url: dock, width: 320, height: 140 },
+  [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
+  [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
+  [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
+  [Tex.DotPicture]: { url: dotPicture, width: 128, height: 128 },
+  [Tex.Cards]: { url: cards, width: 128, height: 128 },
+  [Tex.Ladybug]: { url: ladybug, width: 128, height: 128 },
+  [Tex.BugHome]: { url: bugHome, width: 160, height: 160 },
+  [Tex.SunShape]: { url: sunShape, width: 128, height: 128 },
+  [Tex.Banner]: { url: banner, width: 128, height: 128 },
+  [Tex.Kite]: { url: kite, width: 128, height: 128 },
+  [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
+  [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
+  [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
+  [Tex.Bee]: { url: bee, width: 128, height: 128 },
+  [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
+  [Tex.Train]: { url: train, width: 128, height: 128 },
+  [Tex.DrumSticks]: { url: drumSticks, width: 128, height: 128 },
+  [Tex.Robot]: { url: robot, width: 128, height: 128 },
+  [Tex.WordCaterpillar]: { url: wordCaterpillar, width: 160, height: 160 },
+  [Tex.WordWatermelon]: { url: wordWatermelon, width: 160, height: 160 },
+  // Whisper Woods, Shell Shore and the hub's finds (K14).
+  [Tex.FireflyJar]: { url: fireflyJar, width: 128, height: 128 },
+  [Tex.LeafBasket]: { url: leafBasket, width: 128, height: 128 },
+  [Tex.FieldBook]: { url: fieldBook, width: 128, height: 128 },
+  [Tex.ColorBucket]: { url: colorBucket, width: 128, height: 128 },
+  [Tex.Magnifier]: { url: magnifier, width: 128, height: 128 },
+  [Tex.CritterParade]: { url: critterParade, width: 128, height: 128 },
+  [Tex.Firefly]: { url: firefly, width: 96, height: 96 },
+  [Tex.Starfish]: { url: starfish, width: 96, height: 96 },
+  [Tex.Snail]: { url: snail, width: 96, height: 96 },
+  [Tex.Butterfly]: { url: butterfly, width: 96, height: 96 },
+  [Tex.Pebble]: { url: pebble, width: 96, height: 96 },
+  [Tex.Feather]: { url: feather, width: 96, height: 96 },
+  [Tex.Acorn]: { url: acorn, width: 96, height: 96 },
+  [Tex.Mushroom]: { url: mushroom, width: 96, height: 96 },
+  [Tex.SeaGlass]: { url: seaGlass, width: 96, height: 96 },
+  [Tex.Dandelion]: { url: dandelion, width: 96, height: 96 },
+  [Tex.Berries]: { url: berries, width: 96, height: 96 },
+  [Tex.Clover]: { url: clover, width: 96, height: 96 },
+  [Tex.Button]: { url: buttonFind, width: 96, height: 96 },
+  [Tex.Marble]: { url: marble, width: 96, height: 96 },
+  [Tex.CritterMouse]: { url: critterMouse, width: 96, height: 96 },
+  [Tex.CritterBeetle]: { url: critterBeetle, width: 96, height: 96 },
+  [Tex.CritterChick]: { url: critterChick, width: 96, height: 96 },
+  [Tex.CritterMole]: { url: critterMole, width: 96, height: 96 },
+  [Tex.CritterCaterpillar]: { url: critterCaterpillar, width: 96, height: 96 },
+  [Tex.CritterOwlet]: { url: critterOwlet, width: 96, height: 96 },
+  [Tex.CritterLizard]: { url: critterLizard, width: 96, height: 96 },
+  [Tex.CritterBat]: { url: critterBat, width: 96, height: 96 },
 };
+
+/** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */
+export function badgeTex(badge: string): string {
+  return `badge-${badge}`;
+}
+
+/** A docs/art file's URL by texture key (the parent area shows badges as plain <img>). */
+export function artUrl(key: string): string {
+  const a = ART[key];
+  if (!a) throw new Error(`No art for texture "${key}"`);
+  return a.url;
+}
 
 /** Queue every docs/art SVG for loading (call from a scene's preload). */
 export function loadArt(scene: Phaser.Scene): void {

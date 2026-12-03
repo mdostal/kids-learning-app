@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { ParentArea } from '../../src/parent/parentArea';
+import { memoryBackend, Pictures } from '../../src/core/pictures';
 
 function memoryStore() {
   const data = new Map<string, string>();
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-function setup() {
+function setup(pictures?: Pictures) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -16,7 +17,7 @@ function setup() {
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose });
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures });
   return { host, store, progress, sound, clock, onClose, area };
 }
 
@@ -99,7 +100,7 @@ describe('ParentArea: the grown-up gate', () => {
     unlock(s);
     button('Back to play').click();
     expect(s.area.isOpen).toBe(false);
-    expect(s.onClose).toHaveBeenCalledWith({ reset: false });
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: false });
     s.area.open();
     expect(q('.p-settings')).toBeNull();
     expect(q('.p-hold')).not.toBeNull();
@@ -119,19 +120,30 @@ describe('ParentArea: settings', () => {
     button('Hard').click();
     expect(s.progress.mode).toBe('hard');
     expect(button('Hard').getAttribute('aria-pressed')).toBe('true');
-    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).mode).toBe('hard');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].mode).toBe('hard');
     expect(new Progress(s.store).mode).toBe('hard');
     button('Easy').click();
     expect(s.progress.mode).toBe('easy');
   });
 
   it('sound on and off', () => {
-    expect(button('On').getAttribute('aria-pressed')).toBe('true');
-    button('Off').click();
+    expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    q('[data-sound="off"]')!.click();
     expect(s.sound.setMuted).toHaveBeenLastCalledWith(true);
-    expect(button('Off').getAttribute('aria-pressed')).toBe('true');
-    button('On').click();
+    expect(q('[data-sound="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    q('[data-sound="on"]')!.click();
     expect(s.sound.muted).toBe(false);
+  });
+
+  it('the privacy policy is inside the parent area, folded, behind the gate', () => {
+    const s = setup();
+    s.area.open();
+    expect(q('.p-privacy')).toBeNull();
+    unlock(s);
+    const details = q('.p-privacy') as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('summary')!.textContent).toBe('Privacy policy');
+    expect(details.textContent).toContain('This app collects nothing.');
   });
 
   it('reset progress needs a second tap, then erases stars and tells the game', () => {
@@ -141,9 +153,9 @@ describe('ParentArea: settings', () => {
     expect(s.progress.totalStars).toBe(2); // not yet
     button(/Tap again/).click();
     expect(s.progress.totalStars).toBe(0);
-    expect(q('.p-stars')!.textContent).toBe('0 stars earned so far.');
+    expect(q('.p-stars')!.textContent).toBe('Fox: 0 stars earned so far.');
     button('Back to play').click();
-    expect(s.onClose).toHaveBeenCalledWith({ reset: true });
+    expect(s.onClose).toHaveBeenCalledWith({ reset: true, changed: true });
   });
 
   it('the reset confirmation runs out if the grown-up waits', () => {
@@ -160,5 +172,136 @@ describe('ParentArea: settings', () => {
     s.host.addEventListener('pointerdown', reached);
     fire(button('Hard'), 'pointerdown');
     expect(reached).not.toHaveBeenCalled();
+  });
+});
+
+describe('ParentArea: My pictures', () => {
+  it('lists saved pictures and removes one', async () => {
+    let t = 1;
+    const pictures = new Pictures(memoryBackend(), () => t++);
+    await pictures.save('christmas/trim-the-tree', {}, []);
+    await pictures.save('kwanzaa/table', {}, []);
+    const s = setup(pictures);
+    unlock(s);
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
+    expect(q('.p-picture-count')!.textContent).toContain('2 of 30');
+    expect(q('.p-pictures')!.textContent).toContain('Kwanzaa table');
+    document.querySelector<HTMLButtonElement>('#parent .p-remove')!.click();
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(1));
+    expect(await pictures.count()).toBe(1);
+  });
+
+  it('hides the section without a picture store', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-picture-count')!.closest('section')!.hidden).toBe(true);
+  });
+});
+
+describe('ParentArea: children (plan section 3)', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+    unlock(s);
+  });
+
+  const pressed = (sel: string) => q(sel)!.getAttribute('aria-pressed');
+
+  it('starts with one child, the fox, and adds up to four with the next free animal', () => {
+    expect(document.querySelectorAll('#parent .p-child')).toHaveLength(1);
+    for (let i = 0; i < 3; i++) button('+ Add a child').click();
+    expect(s.progress.children.map((c) => c.badge)).toEqual(['fox', 'owl', 'bear', 'bunny']);
+    expect(button('+ Add a child')).toBeUndefined();
+    // The child just added is the one being set up (and now playing).
+    expect(s.progress.child.badge).toBe('bunny');
+    expect(pressed(`[data-child="${s.progress.child.id}"]`)).toBe('true');
+  });
+
+  it('a taken animal cannot be picked twice', () => {
+    button('+ Add a child').click(); // owl, now selected
+    expect((q('[data-badge="fox"]') as HTMLButtonElement).disabled).toBe(true);
+    q('[data-badge="cat"]')!.click();
+    expect(s.progress.child.badge).toBe('cat');
+    expect(pressed('[data-badge="cat"]')).toBe('true');
+  });
+
+  it('saves a name, band, letters, hand and fewer animations for the selected child only', () => {
+    button('+ Add a child').click();
+    const second = s.progress.child.id;
+    const name = q('.p-name') as HTMLInputElement;
+    name.value = 'Ada';
+    fire(name, 'change');
+    q('[data-band="c"]')!.click();
+    q('[data-style="cursive"]')!.click();
+    q('[data-hand="left"]')!.click();
+    q('[data-calm="on"]')!.click();
+    const saved = JSON.parse(s.store.data.get(PROGRESS_KEY)!).children;
+    expect(saved[1]).toMatchObject({ id: second, name: 'Ada', band: 'c', style: 'cursive', hand: 'left', calm: true });
+    expect(saved[0]).toMatchObject({ band: 'a', style: 'print', hand: 'right', calm: false });
+    expect(q('.p-child-settings h2')!.textContent).toBe("Ada's settings");
+  });
+
+  it('tapping a child makes them the player and tells the game something changed', () => {
+    button('+ Add a child').click();
+    const first = s.progress.children[0]!.id;
+    q(`[data-child="${first}"]`)!.click();
+    expect(s.progress.child.id).toBe(first);
+    button('Back to play').click();
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+  });
+
+  it('removing a child needs a second tap, and the last child cannot be removed', () => {
+    expect(button(/^Remove /)!.hidden).toBe(true);
+    button('+ Add a child').click();
+    button('Remove Owl').click();
+    expect(s.progress.children).toHaveLength(2);
+    button(/Tap again to remove Owl/).click();
+    expect(s.progress.children.map((c) => c.badge)).toEqual(['fox']);
+  });
+
+  it('shows the badge picture when the game gives one', () => {
+    s.area.close();
+    document.body.innerHTML = '<div id="game"></div>';
+    const area = new ParentArea(document.getElementById('game')!, {
+      progress: s.progress,
+      sound: s.sound,
+      now: () => s.clock.t,
+      rng: () => 0.3,
+      badgeUrl: (b) => `/art/badge-${b}.svg`,
+    });
+    area.open();
+    hold(s, HOLD_MS);
+    answerSum(true);
+    expect(q('[data-badge="owl"] img')!.getAttribute('src')).toBe('/art/badge-owl.svg');
+    expect(q('[data-badge="owl"]')!.getAttribute('aria-label')).toBe('Owl');
+  });
+});
+
+describe('ParentArea: Progress page', () => {
+  let s: ReturnType<typeof setup>;
+  beforeEach(() => {
+    s = setup();
+    unlock(s);
+  });
+
+  it('shows stars per place, levels and recent practice per skill, then goes back', () => {
+    s.progress.complete('christmas', 'tree');
+    s.progress.recordRound('christmas', 'count', 'count', 'first');
+    q('[data-view="progress"]')!.click();
+    expect(s.host.dataset.parent).toBe('progress');
+    const xmas = q('[data-area="christmas"]')!;
+    expect(xmas.textContent).toContain('1 of ');
+    expect(q('[data-area="letters"]')!.textContent).toContain('Not yet');
+    const skill = q('[data-skill="count"]')!.textContent!;
+    expect(skill).toContain('Counts things');
+    expect(skill).toContain('first level (1 of 2) in Count the cookies');
+    q('[data-view="settings"]')!.click();
+    expect(s.host.dataset.parent).toBe('settings');
+  });
+
+  it('says so when nothing has been played', () => {
+    q('[data-view="progress"]')!.click();
+    expect(q('.p-progress')!.textContent).toContain('Nothing played yet');
+    expect(document.querySelectorAll('#parent .p-skills li')).toHaveLength(0);
   });
 });

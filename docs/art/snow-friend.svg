@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="170" viewBox="0 0 120 170">
+  <!-- Our own design. Snow friend (BD-08): three snowballs, biggest at the bottom, with a blue hat, a coral scarf and a carrot nose. Its sticker. -->
+  <circle cx="60" cy="128" r="36" fill="#f5fbff" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="60" cy="76" r="26" fill="#f5fbff" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="60" cy="36" r="20" fill="#f5fbff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M38 58 Q60 66 82 58 L84 66 Q60 76 36 66 Z M70 64 L78 88 L68 90 L62 68 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 22 L80 22 L80 26 L40 26 Z M46 22 Q46 2 60 2 Q74 2 74 22 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="53" cy="34" r="3" fill="#2b3a55"/>
+  <circle cx="67" cy="34" r="3" fill="#2b3a55"/>
+  <path d="M60 40 L74 44 L60 46 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="60" cy="116" r="4" fill="#2b3a55"/>
+  <circle cx="60" cy="134" r="4" fill="#2b3a55"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker: a woven basket with three leaves poking out, a round one, a pointy one and a three-part one. -->
+  <path d="M30 70 Q8 50 22 26 Q46 30 44 62 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 66 Q28 46 24 32" fill="none" stroke="#4a9e35" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 66 Q46 36 64 6 Q82 36 66 66 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 62 V18" fill="none" stroke="#e85d5d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92 66 L84 46 Q72 42 76 32 Q84 28 90 36 Q90 22 100 20 Q110 22 106 36 Q114 30 120 36 Q122 48 104 48 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 64 L98 34 M94 52 L80 38 M95 50 L112 40" fill="none" stroke="#e0a100" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 66 H112 L100 118 Q99 122 94 122 H34 Q29 122 28 118 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M22 84 H106 M26 102 H102" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 70 L46 120 M64 70 V120 M86 70 L82 120" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/>
+  <rect x="10" y="60" width="108" height="14" rx="7" fill="#e3b07a" stroke="#2b3a55" stroke-width="5"/>
+</svg>

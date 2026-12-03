@@ -77,3 +77,89 @@ All read 2026-11-29. The main source is the Official Kwanzaa Website (Maulana Ka
 - Swahili words the child hears: Habari gani, Umoja, Kujichagulia, Ujima, Ujamaa, Nia, Kuumba, Imani, Mazao. The placeholder voice is the browser's English TTS, so pronunciation is approximate until real voices are recorded (README, Content and voice). A Swahili speaker should check the recordings.
 - Bead color words (`kwanzaa.pattern.red/black/green`): spoken only in the count-along hint. Each bead also has its own shape (red circle, black square, green triangle), so the game works without telling colors apart.
 - Crayon colors (Kwanzaa coloring page): red, black, green, yellow, orange, brown, purple, blue. In Easy the candles come already colored red, black and green; in Hard the child colors them (any color is right, as on every coloring page).
+
+## Letter Garden holiday words (PANT-1548)
+
+Each holiday word's meaning line (`content/lines/words.json`) restates a fact already sourced above. It adds nothing new.
+
+| Line | What the child hears | Source |
+| --- | --- | --- |
+| `words.meaning.fir` | A fir is an evergreen tree, so it stays green all winter. Lots of families decorate one. | Christmas world: `christmas.tree.done` row ([Wikipedia: Christmas tree](https://en.wikipedia.org/wiki/Christmas_tree), fir named as a usual tree). |
+| `words.meaning.hat` | A warm hat keeps your head cozy on a snowy Christmas day. | No holiday fact (everyday winter clothing). |
+| `words.meaning.gift` | At Christmas, people give gifts to show they care. | Christmas world: `christmas.presents.done` row. |
+| `words.meaning.star` | Lots of families put a star on top of their Christmas tree. | Christmas world: tree-topper picture row. |
+| `words.meaning.sled` | In the snowy Christmas world, you ride a sled through the maze! | About this app's maze (`christmas.maze.*`), not a holiday fact. |
+| `words.meaning.candle` | On Hanukkah, one more candle is lit each night, for eight nights. | Hanukkah world: eight nights row ([Chabad](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm)). |
+| `words.meaning.gelt` | Gelt are chocolate coins. At Hanukkah, children play the dreidel game for gelt. | Hanukkah world: dreidel pieces row (My Jewish Learning, Chabad). |
+| `words.meaning.corn` | At Kwanzaa, each ear of corn stands for a child. | Kwanzaa world: `kwanzaa.harvest.ask.corn` row. |
+| `words.meaning.cup` | This is the unity cup, kikombe cha umoja, one of the symbols of Kwanzaa. | Kwanzaa world: symbols picture row ([Official Kwanzaa Website: The Symbols](https://officialkwanzaawebsite.org/the-symbols.html)). |
+
+## Holiday finds (PANT-1658)
+
+Read 2026-12-02. The facts the six walk-and-collect finds say, in each world's second zone. Facts already checked above (the dreidel letters and their game meanings, what the letters stand for, muhindi and mazao) are not repeated; the lines that reuse them point back to those rows.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `christmas.wreath-walk.done` | Many families hang a wreath of evergreen branches at Christmas. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath) ("constructed of evergreens"; "Christmas wreaths are often hung on doors or walls"). |
+| `christmas.wreath-walk.hint.holly` | Holly has green leaves and red berries. | [Wikipedia: Christmas wreath](https://en.wikipedia.org/wiki/Christmas_wreath), note on holly ("with its green leaves, its prickly points, and its red berries"). The religious meaning in that note is not said. |
+| `christmas.ornament-hunt.done` | The ornaments hang on the Christmas tree. | As for `christmas.count.done` above. |
+| `hanukkah.zone.window-street` | Menorahs shine in the windows. | [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (the menorah is "placed in a doorway or window"). |
+| `hanukkah.gelt-hunt.intro`, `hanukkah.gelt-hunt.done` | Chocolate coins, called gelt, are a Hanukkah treat. | [Wikipedia: Hanukkah gelt](https://en.wikipedia.org/wiki/Hanukkah_gelt) (chocolate coins in gold foil; "Parents often give children chocolate gelt to play dreidel with"); [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) (gelt, gifts of money, given to children). |
+| `hanukkah.dreidel-letters.means.*`, `hanukkah.dreidel-letters.done` | What each letter means in the game, and that they stand for "a great miracle happened there". | As for the dreidel rows above (My Jewish Learning). |
+| `kwanzaa.corn-for-each.done`, `kwanzaa.corn-for-each.intro` | Each ear of corn stands for a child; one for each child in the family. | As for `kwanzaa.harvest.ask.corn` above (Official Kwanzaa Website: The Symbols; National Geographic Kids). |
+| `kwanzaa.harvest-walk.intro`, `kwanzaa.harvest-walk.done` | Mazao, the crops, remind us of the harvest and of working together. | As for `kwanzaa.harvest.done` above. |
+
+### Notes
+
+- **Gelt is both money and chocolate.** The game shows chocolate coins and says so, the version children most often get; it doesn't say real money is wrong.
+- **Fruit, vegetable or grain** (Hard harvest sort) uses only items that sit clearly in one group (apple and banana, carrot and greens, wheat). Corn and tomatoes are left out of the sort, so no item sits on the botany-versus-kitchen line.
+- **The corn family** is drawn with varied skin and hair; the game asks only how many children there are.
+
+## Holiday decorating (PANT-1659)
+
+Read 2026-12-02. The facts the six decorating activities say or show. Facts already checked above (the menorah's nine lights and night order, the seven candles, mazao and muhindi, the Christmas tree) are not repeated; rows that reuse them point back.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `maker.window.custom`, `maker.window.done`, `hanukkah.zone.window-street` | The menorah stands in the window so people outside can see its light. | [Chabad: How to Celebrate Chanukah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/102911/jewish/How-to-Celebrate-Chanukah.htm) ("placed in a doorway or window"); [Chabad: How to Light the Menorah](https://www.chabad.org/holidays/chanukah/article_cdo/aid/603798/jewish/How-to-Light-the-Chanukah-Menorah.htm) ("on a windowsill facing a public thoroughfare"); [Wikipedia: Hanukkah](https://en.wikipedia.org/wiki/Hanukkah) ("lamps are set up at a prominent window or near the door leading to the street", so passers-by see them). |
+| `maker.window.goal.night.1` to `8` | Night n: n candles, then light the shamash. | As for the menorah rows above (Hanukkah world). |
+| `maker.window.decorate` | Dreidels, gelt and blue and white paper. | Dreidel and gelt: as above ([Wikipedia: Hanukkah](https://en.wikipedia.org/wiki/Hanukkah): "playing the game of dreidel", "Hanukkah gelt is often given to children"). Blue and white: [TIME: Why Are Blue and White the Colors of Hanukkah?](https://time.com/5458247/hanukkah-colors-blue-white/) (a modern, mostly American decorating custom, not a religious rule; so the game offers it as decoration and says nothing about its meaning). |
+| `maker.table.intro`, `maker.table.more` | The mkeka goes down first, then the other symbols on it. | [Official Kwanzaa Website: The Celebration](https://officialkwanzaawebsite.org/the-celebration.html) ("the mkeka (mat) is placed down and all of the other symbols are placed on it or immediately next to it"). |
+| `maker.table.symbol.mkeka` | The mat is the foundation we build on. | [Official Kwanzaa Website: The Symbols](https://officialkwanzaawebsite.org/the-symbols.html) ("symbolic of our tradition and history and therefore, the foundation on which we build"). |
+| `maker.table.symbol.kinara` | The kinara stands for our roots, the people who came before us. | Same page ("symbolic of our roots, our parent people -- continental Africans"). Shortened for small children; see the note below. |
+| `maker.table.symbol.mishumaa` | Seven candles, one for each of the seven principles. | Same page (the Nguzo Saba); as for `kwanzaa.kinara.done`. |
+| `maker.table.symbol.mazao` | The crops stand for the rewards of working together. | Same page ("the rewards of productive and collective labor"). |
+| `maker.table.symbol.muhindi` | The corn stands for children and the future. | Same page ("our children and our future which they embody"). |
+| `maker.table.symbol.kikombe`, `maker.table.goal.unity-cup` | The unity cup stands for staying together. | Same page ("the foundational principle and practice of unity"). |
+| `maker.table.symbol.zawadi` | Gifts honor parents' love and work, and promises children keep. | Same page ("the labor and love of parents and the commitments made and kept by the children"). |
+| `maker.table.done`, `maker.table.decorate` | All seven symbols are on the table. | Same page: seven primary symbols (mazao, mkeka, kinara, muhindi, kikombe cha umoja, mishumaa saba, zawadi). |
+| (BD-02 activity) | Decorating a gingerbread house with sweets and icing is a Christmas custom. | [Wikipedia: Gingerbread house](https://en.wikipedia.org/wiki/Gingerbread_house) ("covered with a variety of candies and icing"; "popular Christmas decorations"). |
+| `maker.tree.*` | A star on top, ornaments and garlands on the tree. | As for the Christmas tree rows above. |
+
+### Notes
+
+- **The kinara's meaning** is "our parent people, continental Africans" on the official page. The line says "our roots, the people who came before us", which a 3 to 6 year old can follow; the fact checker may prefer to name Africa.
+- **The table's cloth patterns** are our own stripes and blocks in red, black and green (the official page: "a table is then spread with a beautiful piece of African cloth"). They are not copies of any real kente or other named cloth.
+- **The window** shows the menorah from the menorah activity. In L2 and L3 Nubbin names a night (picked at random: nights 2 to 5, then 4 to 8) and the child puts in that many candles and lights the shamash; L3 asks for the real order, as the menorah activity's Hard does.
+- **The snow friend and the sticker scene** say no holiday facts. The sticker scene's talking button only gives an idea to tell a grown-up; nothing is recorded (README kids-safety rules).
+
+## Finds everywhere (PANT-1663)
+
+Written 2026-12-03. The nature facts Whisper Woods, Shell Shore and the hub's finds say. They are common nature facts; the pages below are the ones to check them against, and they have **not been re-read for this PR** (left for the fact check).
+
+| Line | What the child hears | To check against |
+|---|---|---|
+| `shore.tide-pool-count.again.starfish` | A starfish has five arms. | [Wikipedia: Starfish](https://en.wikipedia.org/wiki/Starfish) (most species have five arms; some have more, see the note). |
+| `shore.tide-pool-count.again.crab` | A crab has big claws. | [Wikipedia: Crab](https://en.wikipedia.org/wiki/Crab) (the first pair of legs are claws, chelae). |
+| `shore.tide-pool-count.again.snail` | A sea snail has a curly shell. | [Wikipedia: Sea snail](https://en.wikipedia.org/wiki/Sea_snail) (a coiled shell). |
+| `shore.tide-pool-count.intro`, `shore.tide-pool-count.done` | We take pictures and leave the sea friends in their home. | Tide pool manners: look, don't take (e.g. [NOAA: tide pools](https://oceanservice.noaa.gov/facts/tidepool.html) and park-service tide pool rules). |
+| `woods.zone.firefly-glen`, `finds.daily.found.firefly` | Fireflies glow. | [Wikipedia: Firefly](https://en.wikipedia.org/wiki/Firefly) (bioluminescence). |
+| `woods.firefly-numbers.done` | We open the jar and let the fireflies fly home. | Catch-and-release is the usual advice for children catching fireflies (same page and its sources). |
+| `woods.leaf-sort.is.*` | Round, pointy and three-part leaves; green and orange leaves. | Leaf shapes as children see them, not botany terms; three-part (trifoliate) leaves: [Wikipedia: Leaf](https://en.wikipedia.org/wiki/Leaf). Autumn color: [Wikipedia: Autumn leaf color](https://en.wikipedia.org/wiki/Autumn_leaf_color). |
+
+### Notes
+
+- **Five arms** is true of most starfish, not all (some have many more). The drawn starfish all have five, and the line says "it has five arms" about the one in the pool.
+- **The leaves are our own drawings** (round, pointy, three-part), not a named tree's leaf, so no species is named or got wrong.
+- **Color hunt** gives every color its own mark (a dot, a stripe, a ring and so on) as well as its color, so a child who can't tell two colors apart can still match them. It says no facts.
+- **Nothing is taken from the tide pools**: the child "takes a picture" for the field book, and the shelf gets the photo.

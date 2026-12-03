@@ -1,0 +1,184 @@
+/**
+ * Skills and levels (docs/plan/activities.md sections 1 and 3). Every
+ * activity kind names the skill it practices (the catalog's Skill field) and
+ * how many levels it has. Level counts come from the activities' own level
+ * data, so they cannot drift; activities that only know Easy and Hard have two.
+ *
+ * The adapting rule lives here too, as plain functions the Progress record
+ * and the unit tests share.
+ */
+
+import letterLevels from '../../content/letters/levels.json';
+import numberLevels from '../../content/numbers/levels.json';
+import calmLevels from '../../content/calm/levels.json';
+import writingLevels from '../../content/writing/levels.json';
+import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
+import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore';
+import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
+import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
+import { SNOW_LEVELS } from './activities/maker/steps';
+import { playableLevels } from './activities/letters/phonics';
+import type { ActivityKind } from './worlds';
+
+export interface SkillDef {
+  /** The skill id (catalog Skill field). */
+  id: string;
+  /** For the grown-up's Progress page: what the child is practicing, in plain words. */
+  label: string;
+}
+
+export const SKILLS: Record<string, SkillDef> = {
+  'letter-names': { id: 'letter-names', label: 'Knows letter names' },
+  'letter-shapes': { id: 'letter-shapes', label: 'Spots letter shapes' },
+  'spell-cvc': { id: 'spell-cvc', label: 'Spells three-letter words' },
+  'read-cvc': { id: 'read-cvc', label: 'Reads three-letter words' },
+  'spell-words': { id: 'spell-words', label: 'Spells longer words' },
+  count: { id: 'count', label: 'Counts things' },
+  numerals: { id: 'numerals', label: 'Matches numbers to amounts' },
+  'ten-frame': { id: 'ten-frame', label: 'Makes numbers to ten' },
+  add: { id: 'add', label: 'Adds by counting on' },
+  subtract: { id: 'subtract', label: 'Takes away by counting back' },
+  compare: { id: 'compare', label: 'Compares amounts' },
+  'one-to-one': { id: 'one-to-one', label: 'Matches one to one' },
+  colors: { id: 'colors', label: 'Knows colors' },
+  sorting: { id: 'sorting', label: 'Sorts things into groups' },
+  size: { id: 'size', label: 'Compares sizes' },
+  patterns: { id: 'patterns', label: 'Continues patterns' },
+  planning: { id: 'planning', label: 'Plans a path' },
+  create: { id: 'create', label: 'Makes and decorates' },
+  'number-order': { id: 'number-order', label: 'Puts numbers and letters in order' },
+  memory: { id: 'memory', label: 'Remembers where things are' },
+  'pre-writing': { id: 'pre-writing', label: 'Controls a pencil line' },
+  'print-upper': { id: 'print-upper', label: 'Writes capital letters' },
+  'write-numerals': { id: 'write-numerals', label: 'Writes numbers' },
+  'letter-case': { id: 'letter-case', label: 'Matches big and little letters' },
+  'letter-sounds': { id: 'letter-sounds', label: 'Knows letter sounds' },
+  'initial-sound': { id: 'initial-sound', label: 'Hears the first sound in a word' },
+  'alphabet-order': { id: 'alphabet-order', label: 'Knows the order of the alphabet' },
+  rhyme: { id: 'rhyme', label: 'Hears words that rhyme' },
+  syllables: { id: 'syllables', label: 'Claps the beats in words' },
+  blending: { id: 'blending', label: 'Blends sounds into words' },
+};
+
+export interface KindDef {
+  skill: keyof typeof SKILLS;
+  /** How many levels the activity has (2 for Easy / Hard only). */
+  levels: number;
+  /** Its name for grown-ups (the catalog title). */
+  name: string;
+  /** A second skill it feeds (a skill can be fed by two areas: trace numbers also feeds numerals). */
+  also?: keyof typeof SKILLS;
+}
+
+/** Every skill an activity kind feeds, its own first. */
+export function kindSkills(kind: ActivityKind): string[] {
+  const def = KINDS[kind];
+  return def.also ? [def.skill, def.also] : [def.skill];
+}
+
+const L = letterLevels;
+const N = numberLevels;
+const C = calmLevels;
+const W = writingLevels;
+
+export const KINDS: Record<ActivityKind, KindDef> = {
+  decorate: { skill: 'colors', levels: 2, name: 'Decorate the tree' },
+  count: { skill: 'count', levels: 2, name: 'Count the cookies' },
+  presents: { skill: 'size', levels: 2, name: 'Wrap the presents' },
+  maze: { skill: 'planning', levels: 2, name: 'Sled maze' },
+  coloring: { skill: 'create', levels: 2, name: 'Coloring page' },
+  menorah: { skill: 'count', levels: 2, name: 'Light the menorah' },
+  dreidel: { skill: 'letter-shapes', levels: 2, name: 'Spin the dreidel' },
+  latkes: { skill: 'count', levels: 2, name: 'Flip the latkes' },
+  'hanukkah-coloring': { skill: 'create', levels: 2, name: 'Coloring page' },
+  kinara: { skill: 'count', levels: 2, name: 'Light the kinara' },
+  harvest: { skill: 'sorting', levels: 2, name: 'Harvest basket' },
+  pattern: { skill: 'patterns', levels: 2, name: 'Bead pattern' },
+  'ornament-hunt': { skill: 'colors', levels: ORNAMENT_LEVELS.length, name: 'Ornament hunt' },
+  'wreath-walk': { skill: 'count', levels: WREATH_LEVELS.length, name: 'Wreath walk' },
+  'gelt-hunt': { skill: 'count', levels: GELT_LEVELS.length, name: 'Gelt hunt' },
+  'dreidel-letters': { skill: 'letter-shapes', levels: LETTER_LEVELS.length, name: 'Dreidel letter hunt' },
+  'harvest-walk': { skill: 'sorting', levels: HARVEST_WALK_LEVELS.length, name: 'Harvest walk' },
+  'corn-for-each': { skill: 'one-to-one', levels: CORN_LEVELS.length, name: 'Corn for each child' },
+  'trim-tree': { skill: 'create', levels: TREE_LEVELS.length, name: 'Trim the big tree' },
+  gingerbread: { skill: 'create', levels: HOUSE_LEVELS.length, name: 'Gingerbread house' },
+  'hanukkah-window': { skill: 'create', levels: WINDOW_LEVELS.length, name: 'Hanukkah window' },
+  'kwanzaa-table': { skill: 'create', levels: TABLE_LEVELS.length, name: 'Kwanzaa table' },
+  'snow-friend': { skill: 'size', levels: SNOW_LEVELS.length, name: 'Snow friend' },
+  'sticker-scene': { skill: 'create', levels: 2, name: 'Sticker scene' },
+  'find-letter': { skill: 'letter-names', levels: L['find-letter'].length, name: 'Find the letter' },
+  'spin-blocks': { skill: 'spell-cvc', levels: L['spin-blocks'].length, name: 'Spinning blocks' },
+  'letter-wheel': { skill: 'spell-cvc', levels: L['letter-wheel'].length, name: 'Letter wheel' },
+  'picture-word': { skill: 'read-cvc', levels: L['picture-word'].length, name: 'Picture and word' },
+  'missing-letter': { skill: 'spell-cvc', levels: L['missing-letter'].length, name: 'Missing letter' },
+  'holiday-words': { skill: 'spell-words', levels: L['holiday-words'].length, name: 'Holiday words' },
+  'letter-pairs': { skill: 'letter-case', levels: L['letter-pairs'].length, name: 'Big and little letters' },
+  'letter-sounds': { skill: 'letter-sounds', levels: playableLevels('letter-sounds', L['letter-sounds'].length), name: 'Letter sounds' },
+  'first-sound': { skill: 'initial-sound', levels: playableLevels('first-sound', L['first-sound'].length), name: 'First sound' },
+  'abc-train': { skill: 'alphabet-order', levels: L['abc-train'].length, name: 'ABC train' },
+  'rhyme-time': { skill: 'rhyme', levels: L['rhyme-time'].length, name: 'Rhyme time' },
+  'syllable-clap': { skill: 'syllables', levels: L['syllable-clap'].length, name: 'Clap the beats' },
+  'blend-it': { skill: 'blending', levels: playableLevels('blend-it', L['blend-it'].length), name: 'Blend it' },
+  'count-tap': { skill: 'count', levels: N['count-tap'].length, name: 'Count and tap' },
+  'match-amount': { skill: 'numerals', levels: N['match-amount'].length, name: 'Match the amount' },
+  'ten-frame': { skill: 'ten-frame', levels: N['ten-frame'].length, name: 'Ten-frame boats' },
+  'hop-in': { skill: 'add', levels: N['hop-in'].length, name: 'Hop in' },
+  'fly-away': { skill: 'subtract', levels: N['fly-away'].length, name: 'Fly away' },
+  'more-or-less': { skill: 'compare', levels: N['more-or-less'].length, name: 'More or less' },
+  'calm-coloring': { skill: 'create', levels: C.coloring.length, name: 'Tap to color' },
+  'free-draw': { skill: 'create', levels: C['free-draw'].length, name: 'Free draw' },
+  'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
+  'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
+  memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
+  'warm-up-lines': { skill: 'pre-writing', levels: W['warm-up-lines'].length, name: 'Warm-up lines' },
+  'trace-shapes': { skill: 'pre-writing', levels: W['trace-shapes'].length, name: 'Trace shapes' },
+  'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
+  'print-upper-slants': { skill: 'print-upper', levels: W['print-upper-slants'].length, name: 'Capitals with slants' },
+  'print-upper-curves': { skill: 'print-upper', levels: W['print-upper-curves'].length, name: 'Capitals with curves' },
+  'firefly-numbers': { skill: 'number-order', levels: FIREFLY_LEVELS.length, name: 'Firefly numbers' },
+  'leaf-sort': { skill: 'sorting', levels: LEAF_LEVELS.length, name: 'Leaf collector' },
+  'shell-sort': { skill: 'size', levels: SHELL_LEVELS.length, name: 'Shell sizes' },
+  'tide-pool-count': { skill: 'count', levels: TIDE_LEVELS.length, name: 'Tide pool count' },
+  'color-hunt': { skill: 'colors', levels: HUNT_LEVELS.length, name: 'Color hunt' },
+  'trace-numbers': { skill: 'write-numerals', also: 'numerals', levels: W['trace-numbers'].length, name: 'Trace numbers' },
+};
+
+/** How a round went: right first time, right after the spoken hint, or it needed the glow. */
+export type RoundResult = 'first' | 'hint' | 'glow';
+export const ROUND_RESULTS: readonly RoundResult[] = ['first', 'hint', 'glow'];
+
+/** The skill record keeps this many rounds per activity. */
+export const KEEP_ROUNDS = 10;
+/** The rule looks at the last five. */
+export const WINDOW = 5;
+
+export type Band = 'a' | 'b' | 'c';
+export const BANDS: readonly Band[] = ['a', 'b', 'c'];
+
+/** Band A starts at the lowest level, C at the highest, B in the middle (rounded down). */
+export function bandLevel(band: Band, levels: number): number {
+  if (levels <= 1) return 0;
+  if (band === 'a') return 0;
+  if (band === 'c') return levels - 1;
+  return Math.floor((levels - 1) / 2);
+}
+
+/**
+ * After a round (plan section 3): up when 4 of the last 5 were right first
+ * time and there is a higher level; down when 3 of the last 5 needed the glow.
+ * `rounds` are oldest first and only count rounds played at the current level.
+ */
+export function adapt(rounds: readonly RoundResult[], level: number, levels: number): 'up' | 'down' | null {
+  const last = rounds.slice(-WINDOW);
+  if (last.filter((r) => r === 'first').length >= 4 && level < levels - 1) return 'up';
+  if (last.filter((r) => r === 'glow').length >= 3 && level > 0) return 'down';
+  return null;
+}
+
+/** A level in words for grown-ups (no numbers on the child's screens; this is the grown-up page). */
+export function levelWords(level: number, levels: number): string {
+  if (levels <= 1) return 'one level';
+  if (level >= levels - 1) return `top level (${level + 1} of ${levels})`;
+  if (level === 0) return `first level (1 of ${levels})`;
+  return `level ${level + 1} of ${levels}`;
+}

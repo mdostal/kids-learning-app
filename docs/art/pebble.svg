@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Shell Shore find: a smooth, shiny silver pebble with a white shine. -->
+  <path d="M10 56 Q8 28 44 22 Q84 18 88 50 Q90 76 52 78 Q12 82 10 56 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 64 Q44 76 80 62 Q74 72 52 73 Q28 75 20 64 Z" fill="#cfe2f2"/>
+  <ellipse cx="34" cy="38" rx="12" ry="6" fill="#ffffff" transform="rotate(-15 34 38)"/>
+  <circle cx="52" cy="34" r="3" fill="#ffffff"/>
+</svg>

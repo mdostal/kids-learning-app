@@ -1,6 +1,8 @@
-import { findWorld, SceneKey } from './worlds';
+import { findPlace } from './places';
+import { findWorld, SceneKey, zonesOf } from './worlds';
 
-export type Place = { scene: typeof SceneKey.Hub } | { scene: typeof SceneKey.World; worldId: string };
+/** In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch). */
+export type Place = { scene: typeof SceneKey.Hub; at?: string } | { scene: typeof SceneKey.World; worldId: string; zone: number };
 
 export type SceneStarter = (place: Place) => void;
 
@@ -22,13 +24,39 @@ export class Navigator {
   enterWorld(worldId: string): boolean {
     if (this.busy || !findWorld(worldId)) return false;
     if (this.current.scene === SceneKey.World && this.current.worldId === worldId) return false;
-    return this.go({ scene: SceneKey.World, worldId });
+    return this.go({ scene: SceneKey.World, worldId, zone: 0 });
   }
 
-  /** Back to the hub from anywhere. */
+  /**
+   * Walk along the path to another zone of the world the child is in (the arrow
+   * signs). Only a neighbouring zone that exists; returns false otherwise.
+   */
+  goZone(zone: number): boolean {
+    const here = this.current;
+    if (this.busy || here.scene !== SceneKey.World) return false;
+    const world = findWorld(here.worldId);
+    if (!world || zone < 0 || zone >= zonesOf(world).length || Math.abs(zone - here.zone) !== 1) return false;
+    return this.go({ scene: SceneKey.World, worldId: here.worldId, zone });
+  }
+
+  /** Back to the hub from anywhere; Nubbin comes out in front of the world's own door. */
   goHome(): boolean {
-    if (this.busy || this.current.scene === SceneKey.Hub) return false;
-    return this.go({ scene: SceneKey.Hub });
+    const here = this.current;
+    if (this.busy || here.scene === SceneKey.Hub) return false;
+    return this.go({ scene: SceneKey.Hub, at: here.worldId });
+  }
+
+  /**
+   * The map, away from the hub: a built place opens straight away; a closed
+   * one ("coming soon") takes the child to its door in the hub. Returns false
+   * when nothing happens (already there, unknown place, busy, or in the hub,
+   * where the scene walks Nubbin to the door instead).
+   */
+  jumpTo(placeId: string): boolean {
+    const here = this.current;
+    if (this.busy || here.scene === SceneKey.Hub || !findPlace(placeId)) return false;
+    if (findWorld(placeId)) return this.enterWorld(placeId);
+    return this.go({ scene: SceneKey.Hub, at: placeId });
   }
 
   /** The renderer calls this once the new scene is on screen, so double taps can't stack transitions. */

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path: a rainbow arch resting on two clouds (all curves). Capitals with curves' sticker. -->
+  <path d="M12 96 A52 52 0 0 1 116 96" fill="none" stroke="#e85d5d" stroke-width="12"/>
+  <path d="M24 96 A40 40 0 0 1 104 96" fill="none" stroke="#ffd34d" stroke-width="12"/>
+  <path d="M36 96 A28 28 0 0 1 92 96" fill="none" stroke="#6fd14f" stroke-width="12"/>
+  <path d="M48 96 A16 16 0 0 1 80 96" fill="none" stroke="#4a8fe0" stroke-width="12"/>
+  <path d="M6 96 A58 58 0 0 1 122 96 M42 96 A22 22 0 0 1 86 96" fill="none" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M4 112 Q4 96 18 98 Q22 86 34 94 Q46 92 44 106 Q46 118 34 116 L14 116 Q4 118 4 112 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M84 112 Q84 96 98 98 Q102 86 114 94 Q126 92 124 106 Q126 118 114 116 L94 116 Q84 118 84 112 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

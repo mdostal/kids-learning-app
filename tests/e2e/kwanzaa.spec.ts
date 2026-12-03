@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
 
 /** Design-pixel spots in the Kwanzaa world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const KWANZAA = {
-  door: { x: 200, y: 480 },
   kinara: { x: 240, y: 670 },
   harvest: { x: 520, y: 640 },
   pattern: { x: 780, y: 560 },
@@ -23,7 +22,7 @@ async function enterKwanzaa(page: Page): Promise<void> {
   await recordSpeech(page);
   await page.goto('./');
   await expectScene(page, 'hub');
-  await tapSpot(page, KWANZAA.door);
+  await enterPlace(page, 'kwanzaa');
   await expectScene(page, 'world:kwanzaa');
 }
 
@@ -61,10 +60,11 @@ test.describe('Kwanzaa world', () => {
       await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
     }
     const said = await spoken(page);
-    for (const words of ['Habari gani', 'light the kinara', 'Day one is Umoja', 'Day seven is Imani', 'ears of corn', 'bead pattern', 'Coloring time', 'every Kwanzaa star'])
+    for (const words of ['Habari gani', 'light the kinara', 'Day one is Umoja', 'Day seven is Imani', 'ears of corn', 'bead pattern', 'Coloring time', 'A new Kwanzaa sticker'])
       expect(said.some((s) => s.includes(words)), words).toBe(true);
+    expect(said.some((s) => s.includes('every Kwanzaa star'))).toBe(false);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.done).toHaveLength(4);
+    expect(saved.children[0].done).toHaveLength(4);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '4');
   });

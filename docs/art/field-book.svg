@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Shell Shore sticker: an open field notebook with a little starfish drawing on one page and a crab drawing on the other. -->
+  <path d="M8 30 Q36 20 64 32 Q92 20 120 30 L120 108 Q92 98 64 110 Q36 98 8 108 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 32 V110" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="36.0,48.0 41.9,59.9 55.0,61.8 45.5,71.1 47.8,84.2 36.0,78.0 24.2,84.2 26.5,71.1 17.0,61.8 30.1,59.9" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="36" cy="68" r="3" fill="#fff3d6"/>
+  <path d="M80 66 L74 52 M104 66 L110 52" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="73" cy="50" r="6" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="111" cy="50" r="6" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <ellipse cx="92" cy="74" rx="17" ry="12" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="87" cy="72" r="2.5" fill="#2b3a55"/>
+  <circle cx="97" cy="72" r="2.5" fill="#2b3a55"/>
+  <path d="M80 86 L76 92 M104 86 L108 92" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 96 Q36 92 54 96 M74 98 Q92 94 110 98" fill="none" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/>
+</svg>

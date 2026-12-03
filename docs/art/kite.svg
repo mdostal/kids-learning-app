@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path: a diamond kite with a wavy tail of bows (all slanted lines). Capitals with slants' sticker. -->
+  <path d="M60 6 L100 46 L60 92 L24 46 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M60 6 L60 92 M24 46 L100 46" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M60 6 L100 46 L60 46 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 46 L24 46 L60 92 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 92 Q48 104 62 110 Q76 116 66 124" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M52 100 L62 104 L52 110 Z M70 112 L60 116 L70 122 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

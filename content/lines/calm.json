@@ -1,0 +1,35 @@
+{
+  "$comment": "Spoken lines for Cloud Meadow (docs/plan/activities.md 5.6, story K17). Ids are calm.<activity>.<key>. Saving a picture reuses maker.saved and maker.full; dot numbers and letters reuse numbers.* and letters.name.*.",
+  "lines": {
+    "coloring.intro": { "text": "Pick a crayon, then tap a part of the picture to color it in." },
+    "coloring.pick": { "text": "First pick a crayon from the box." },
+    "coloring.page": { "text": "A new page! What colors will you use?" },
+    "coloring.done": { "text": "You colored a whole picture! Every color you chose made it yours." },
+
+    "free-draw.intro": { "text": "Draw anything you like! Pick a brush and a color, and tap the check when you finish." },
+    "free-draw.colors": { "text": "Pick a color." },
+    "free-draw.stamps": { "text": "Pick a stamp, then tap the paper." },
+    "free-draw.clear": { "text": "Start a clean page? Tap the clean page to clear it, or your drawing to keep it." },
+    "free-draw.cleared": { "text": "A fresh clean page!" },
+    "free-draw.empty": { "text": "Draw something first, then tap the check." },
+    "free-draw.full": { "text": "Your paper is full! Tap the check to keep your drawing." },
+    "free-draw.done": { "text": "What a great drawing! You made something new." },
+
+    "mazes.intro": { "text": "Draw a line with your finger to help Nubbin reach a friend." },
+    "mazes.hint": { "text": "That is a wall. Find the open path." },
+    "mazes.next": { "text": "You found the way! Here is a new maze." },
+    "mazes.done": { "text": "You found the way through every maze! Good planning." },
+
+    "dot-to-dot.intro": { "text": "Tap the dots in order to make a picture. Start with the first one!" },
+    "dot-to-dot.twos": { "text": "These dots count by twos: two, four, six. Start at two!" },
+    "dot-to-dot.letters": { "text": "Now join the letters, from a to z!" },
+    "dot-to-dot.again": { "text": "Which dot comes next? Look at the last one you joined." },
+    "dot-to-dot.next": { "text": "A picture! Here comes another one." },
+    "dot-to-dot.done": { "text": "You joined every dot in order! Counting makes pictures." },
+
+    "memory.intro": { "text": "Turn over two cards. Can you find two that match?" },
+    "memory.again": { "text": "Not a match. Remember where they are!" },
+    "memory.match": { "text": "A match! They are the same." },
+    "memory.done": { "text": "You found every pair! What a good memory." }
+  }
+}

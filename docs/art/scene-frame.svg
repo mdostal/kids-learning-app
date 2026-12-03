@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="120" viewBox="0 0 130 120">
+  <!-- Our own design. Sticker scene (BD-05) and My pictures: a picture frame around a hill, a sun and a little star. Its sticker. -->
+  <rect x="8" y="8" width="114" height="104" rx="14" fill="#ffd34d" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="22" y="22" width="86" height="76" rx="6" fill="#bfe8ff" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M22 80 Q50 58 74 74 Q92 64 108 72 L108 98 L22 98 Z" fill="#8fd16a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="88" cy="42" r="10" fill="#ffd34d"/>
+  <path d="M46 36 L50 44 L58 45 L52 50 L54 58 L46 54 L38 58 L40 50 L34 45 L42 44 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

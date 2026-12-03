@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Counting Cove: a round little blue bird perched, facing left. Birds on the wire in fly away; also its sticker. -->
+  <path d="M50 100 V114 M70 100 V114" stroke="#e0a100" stroke-width="5" stroke-linecap="round"/>
+  <path d="M92 64 L116 52 L108 80 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="62" cy="68" rx="40" ry="36" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="54" cy="80" rx="22" ry="18" fill="#ffffff"/>
+  <path d="M70 60 Q92 66 82 90 Q66 84 70 60 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M24 56 L6 62 L24 68 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="40" cy="50" r="7" fill="#2b3a55"/>
+  <circle cx="42" cy="48" r="2" fill="#ffffff"/>
+  <circle cx="44" cy="66" r="6" fill="#ff9fb0"/>
+</svg>

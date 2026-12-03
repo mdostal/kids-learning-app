@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="130" viewBox="0 0 70 130">
+  <!-- Kwanzaa world: a carrot (a vegetable). -->
+  <path d="M35 34 L22 26 M35 34 L35 8 M35 34 L48 26" stroke="#4a9e35" stroke-width="9" stroke-linecap="round"/>
+  <path d="M14 40 Q35 30 56 40 L38 124 Q35 128 32 124 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M24 60 L34 60 M38 78 L46 78 M28 94 L36 94" stroke="#ffb23f" stroke-width="4" stroke-linecap="round"/>
+</svg>

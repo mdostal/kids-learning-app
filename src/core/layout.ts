@@ -28,14 +28,33 @@ export const HUD = {
   book: { x: 72, y: 70 },
   /** Star counter next to it; earned stars fly here. */
   stars: { x: 168, y: 70 },
+  /** The map button, after the star counter (room for a three-digit count). */
+  map: { x: 350, y: 70 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },
 } as const;
 
 /** Where the guide can walk (the ground), in design pixels. */
-/** Hub doors: the glow behind each door is this wide, and its row of stars sits this far apart (one star per activity). */
-export const HUB_DOOR = { glowWidth: 210, starGap: 46, starWidth: 40 } as const;
+/**
+ * Hub doors: the glow behind each door is this wide, and its stars (one per
+ * activity, in every zone) sit this far apart, at most `perRow` to a row; more
+ * rows stack upwards `rowGap` apart.
+ */
+export const HUB_DOOR = { glowWidth: 196, starGap: 46, starWidth: 40, perRow: 4, rowGap: 40 } as const;
+
+/** Where door star `i` of `total` sits, relative to the bottom row's centre. Rows fill bottom up, each one centred. */
+export function doorStarAt(i: number, total: number): { dx: number; dy: number } {
+  const row = Math.floor(i / HUB_DOOR.perRow);
+  const inRow = Math.min(HUB_DOOR.perRow, total - row * HUB_DOOR.perRow);
+  const col = i % HUB_DOOR.perRow;
+  return { dx: (col - (inRow - 1) / 2) * HUB_DOOR.starGap, dy: -row * HUB_DOOR.rowGap };
+}
+
+/** Half the width of the widest row of `total` door stars. */
+export function doorStarsHalfWidth(total: number): number {
+  return ((Math.min(total, HUB_DOOR.perRow) - 1) / 2) * HUB_DOOR.starGap + HUB_DOOR.starWidth / 2;
+}
 
 export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;
 

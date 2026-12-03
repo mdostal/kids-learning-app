@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="120" viewBox="0 0 220 120">
+  <!-- Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish. -->
+  <ellipse cx="110" cy="80" rx="100" ry="34" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M50 78 Q70 70 90 78 M120 88 Q140 80 160 88" fill="none" stroke="#d9f2ff" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#cfd8e6" stroke="#2b3a55" stroke-width="5">
+    <ellipse cx="22" cy="78" rx="20" ry="16"/>
+    <ellipse cx="60" cy="50" rx="28" ry="18"/>
+    <ellipse cx="160" cy="48" rx="34" ry="20"/>
+    <ellipse cx="200" cy="82" rx="18" ry="14"/>
+    <ellipse cx="96" cy="112" rx="26" ry="8"/>
+  </g>
+  <path d="M128 70 L134 82 L148 82 L137 90 L141 104 L128 96 L115 104 L119 90 L108 82 L122 82 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

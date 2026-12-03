@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220">
+  <!-- A door that is not open yet: the same wooden arch, shut with plank doors, and a little sprout on a round sign ("still growing, coming soon"). -->
+  <rect x="6" y="200" width="148" height="16" rx="8" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M14 202 L14 80 A66 66 0 0 1 146 80 L146 202 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M34 202 L34 84 A46 46 0 0 1 126 84 L126 202 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M80 40 L80 202 M57 52 L57 202 M103 52 L103 202" stroke="#a0643a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="70" cy="150" r="5" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="90" cy="150" r="5" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="80" cy="100" r="28" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M80 116 L80 96" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 100 C70 98 64 90 64 84 C72 84 79 90 80 100 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M80 96 C88 94 95 86 96 80 C88 80 81 86 80 96 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>

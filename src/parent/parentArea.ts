@@ -1,11 +1,17 @@
 /**
  * The parent area: plain DOM and CSS (README stack), behind the grown-up gate.
- * Grown-ups can pick Easy or Hard, turn sound on or off, and reset progress.
+ * Grown-ups manage up to four children (badge, name, band, print or cursive,
+ * Easy or Hard, hand, fewer animations), see each child's Progress page, turn
+ * sound on or off, and reset progress.
  * Nothing here talks to the network; everything stays on the device.
  */
 
 import { GrownUpGate, type Rng } from '../core/gate';
-import { MODES, type Mode, type Progress } from '../core/progress';
+import { BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
+import { childReport, dayWords } from '../core/report';
+import { BANDS, type Band } from '../core/skills';
+import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
+import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 
 export interface SoundSetting {
   readonly muted: boolean;
@@ -20,9 +26,17 @@ export interface ParentAreaDeps {
   rng?: Rng;
   /** Frame loop for the hold ring; tests leave it out and drive the clock directly. */
   frame?: (cb: () => void) => void;
-  /** Called when the area closes; `reset` is true if progress was reset while it was open. */
-  onClose?: (result: { reset: boolean }) => void;
+  /**
+   * Called when the area closes: `reset` is true if progress was reset while it
+   * was open, `changed` if anything about the children changed (who is
+   * playing, a setting, a child added or removed), so the game can redraw.
+   */
+  onClose?: (result: { reset: boolean; changed: boolean }) => void;
+  /** Picture for a badge (the same SVG the game draws); without it the buttons show the animal's name. */
+  badgeUrl?: (badge: Badge) => string;
   onOpen?: () => void;
+  /** Saved decorating pictures; grown-ups can remove them to make room. */
+  pictures?: Pictures;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard' };
@@ -32,10 +46,62 @@ const MODE_HELP: Record<Mode, string> = {
 };
 const CONFIRM_MS = 4000;
 
+const BADGE_NAME: Record<Badge, string> = {
+  fox: 'Fox',
+  owl: 'Owl',
+  bear: 'Bear',
+  bunny: 'Bunny',
+  hedgehog: 'Hedgehog',
+  turtle: 'Turtle',
+  cat: 'Cat',
+  duck: 'Duck',
+};
+const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)' };
+const BAND_HELP: Record<Band, string> = {
+  a: 'Band A: no reading. Every choice is a picture, a shape or a sound.',
+  b: 'Band B: letters and numbers, always spoken.',
+  c: 'Band C: reading short words is part of the game; everything is still spoken.',
+};
+const STYLE_LABEL: Record<Style, string> = { print: 'Print', cursive: 'Cursive' };
+const HAND_LABEL: Record<Hand, string> = { right: 'Right', left: 'Left' };
+/** What a child is called on this page: their name, else their animal. */
+const childName = (c: Child): string => c.name ?? BADGE_NAME[c.badge];
+
+/** Names for the saved pictures list ("world/activity" to words). */
+const PICTURE_NAME: Record<string, string> = {
+  'christmas/trim-the-tree': 'Big tree',
+  'christmas/gingerbread-house': 'Gingerbread house',
+  'christmas/snow-friend': 'Snow friend',
+  'christmas/sticker-scene': 'Sticker scene',
+  'hanukkah/window': 'Hanukkah window',
+  'kwanzaa/table': 'Kwanzaa table',
+  'calm/coloring': 'Coloring page',
+  'calm/free-draw': 'Drawing',
+};
+/** A coloring page also names its page ("Coloring page: Fish"). */
+const pictureName = (p: SavedPicture): string => {
+  const base = PICTURE_NAME[p.activity] ?? 'Picture';
+  return typeof p.scene.name === 'string' ? `${base}: ${p.scene.name}` : base;
+};
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids);
   return node;
+}
+
+/** The privacy policy, folded until a grown-up opens it (the stores ask for it inside the app). */
+function privacySection(): HTMLElement {
+  const details = el(
+    'details',
+    { className: 'p-privacy' },
+    el('summary', { textContent: 'Privacy policy' }),
+    el('p', { className: 'p-help', textContent: `Updated ${PRIVACY_UPDATED}.` }),
+  );
+  for (const part of PRIVACY_POLICY) {
+    details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
+  }
+  return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
 }
 
 export class ParentArea {
@@ -44,6 +110,9 @@ export class ParentArea {
   private readonly now: () => number;
   private didReset = false;
   private confirmUntil = 0;
+  private removeUntil = 0;
+  /** The children as they were when the area opened, to tell whether anything changed. */
+  private before = '';
   private holdRing!: HTMLDivElement;
 
   constructor(
@@ -75,6 +144,7 @@ export class ParentArea {
     if (this.isOpen) return;
     this.gate.close();
     this.didReset = false;
+    this.before = this.childrenKey();
     this.root.hidden = false;
     this.host.dataset.parent = 'gate';
     this.renderGate();
@@ -87,7 +157,67 @@ export class ParentArea {
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
-    this.deps.onClose?.({ reset: this.didReset });
+    this.deps.onClose?.({ reset: this.didReset, changed: this.didReset || this.childrenKey() !== this.before });
+  }
+
+  /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
+  private childrenKey(): string {
+    const p = this.deps.progress;
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm])]);
+  }
+
+  /** A row of toggle buttons; the pressed one is `current`. */
+  private toggles<T extends string>(attr: string, values: readonly T[], label: (v: T) => string, current: T, pick: (v: T) => void): HTMLElement {
+    const buttons = values.map((v) => {
+      const b = el('button', { type: 'button', className: 'p-toggle', textContent: label(v) });
+      b.dataset[attr] = v;
+      b.setAttribute('aria-pressed', String(v === current));
+      b.addEventListener('click', () => {
+        pick(v);
+        this.renderSettings();
+      });
+      return b;
+    });
+    return el('div', { className: 'p-row', role: 'group' }, ...buttons);
+  }
+
+  private badgeButton(badge: Badge, className: string): HTMLButtonElement {
+    const b = el('button', { type: 'button', className });
+    b.setAttribute('aria-label', BADGE_NAME[badge]);
+    const url = this.deps.badgeUrl?.(badge);
+    if (url) b.append(el('img', { src: url, alt: '', draggable: false }));
+    else b.textContent = BADGE_NAME[badge];
+    return b;
+  }
+
+  /** The children on this tablet: tap one to make them the player (and edit them); add one while there is room. */
+  private childrenRow(then: () => void): HTMLElement {
+    const { progress } = this.deps;
+    const me = progress.child;
+    const kids = progress.children.map((c) => {
+      const b = this.badgeButton(c.badge, 'p-child');
+      b.dataset.child = c.id;
+      b.setAttribute('aria-pressed', String(c.id === me.id));
+      b.append(el('span', { textContent: childName(c) }));
+      b.setAttribute('aria-label', childName(c));
+      b.addEventListener('click', () => {
+        progress.selectChild(c.id);
+        this.removeUntil = 0;
+        then();
+      });
+      return b;
+    });
+    const free = progress.freeBadges();
+    if (progress.children.length < MAX_CHILDREN && free[0]) {
+      const add = el('button', { type: 'button', className: 'p-add', textContent: '+ Add a child' });
+      add.addEventListener('click', () => {
+        const id = progress.addChild(free[0]!, { mode: progress.mode });
+        if (id) progress.selectChild(id);
+        then();
+      });
+      kids.push(add);
+    }
+    return el('div', { className: 'p-row p-children', role: 'group' }, ...kids);
   }
 
   private closeButton(text: string): HTMLButtonElement {
@@ -175,34 +305,59 @@ export class ParentArea {
   private renderSettings(): void {
     this.host.dataset.parent = 'settings';
     const { progress, sound } = this.deps;
+    const me = progress.child;
+    const set = (settings: Parameters<Progress['updateChild']>[1]) => progress.updateChild(me.id, settings);
 
-    const modeButtons = MODES.map((m) => {
-      const b = el('button', { type: 'button', className: 'p-toggle', textContent: MODE_LABEL[m] });
-      b.dataset.mode = m;
-      b.setAttribute('aria-pressed', String(progress.mode === m));
+    const badges = BADGES.map((badge) => {
+      const b = this.badgeButton(badge, 'p-badge');
+      b.dataset.badge = badge;
+      b.setAttribute('aria-pressed', String(badge === me.badge));
+      b.disabled = badge !== me.badge && !progress.freeBadges().includes(badge);
       b.addEventListener('click', () => {
-        progress.setMode(m);
+        set({ badge });
         this.renderSettings();
       });
       return b;
     });
 
-    const soundButtons = (['on', 'off'] as const).map((v) => {
-      const b = el('button', { type: 'button', className: 'p-toggle', textContent: v === 'on' ? 'On' : 'Off' });
-      b.dataset.sound = v;
-      b.setAttribute('aria-pressed', String(sound.muted === (v === 'off')));
-      b.addEventListener('click', () => {
-        sound.setMuted(v === 'off');
-        this.renderSettings();
-      });
-      return b;
+    const name = document.createElement('input');
+    name.type = 'text';
+    name.className = 'p-name';
+    name.value = me.name ?? '';
+    name.maxLength = MAX_NAME;
+    name.placeholder = 'Optional';
+    name.spellcheck = false;
+    name.setAttribute('autocomplete', 'off');
+    name.setAttribute('aria-label', 'First name');
+    name.addEventListener('change', () => {
+      set({ name: name.value });
+      this.renderSettings();
     });
+
+    const removing = this.now() < this.removeUntil;
+    const remove = el('button', {
+      type: 'button',
+      className: `p-reset p-remove-child${removing ? ' p-confirm' : ''}`,
+      textContent: removing ? `Tap again to remove ${childName(me)} and their stars` : `Remove ${childName(me)}`,
+    });
+    remove.hidden = progress.children.length <= 1;
+    remove.addEventListener('click', () => {
+      if (this.now() < this.removeUntil) {
+        progress.removeChild(me.id);
+        this.removeUntil = 0;
+      } else {
+        this.removeUntil = this.now() + CONFIRM_MS;
+      }
+      this.renderSettings();
+    });
+
+    const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
 
     const confirming = this.now() < this.confirmUntil;
     const reset = el('button', {
       type: 'button',
       className: `p-reset${confirming ? ' p-confirm' : ''}`,
-      textContent: confirming ? 'Tap again to erase all stars and stickers' : 'Reset progress',
+      textContent: confirming ? `Tap again to erase ${childName(me)}'s stars, stickers and finds` : 'Reset progress',
     });
     reset.addEventListener('click', () => {
       if (this.now() < this.confirmUntil) {
@@ -215,33 +370,143 @@ export class ParentArea {
       this.renderSettings();
     });
 
+    const seeProgress = el('button', { type: 'button', className: 'p-see', textContent: 'See progress' });
+    seeProgress.dataset.view = 'progress';
+    seeProgress.addEventListener('click', () => this.renderProgress());
+
     const stars = progress.totalStars;
+    const section = (title: string, ...kids: (Node | string)[]) => el('section', {}, el('h2', { textContent: title }), ...kids);
     this.root.replaceChildren(
       el(
         'div',
         { className: 'p-card p-settings' },
         el('h1', { textContent: 'Grown-ups' }),
-        el(
-          'section',
-          {},
-          el('h2', { textContent: 'Mode' }),
-          el('div', { className: 'p-row', role: 'group' }, ...modeButtons),
-          el('p', { className: 'p-help', textContent: MODE_HELP[progress.mode] }),
+        section(
+          'Children',
+          this.childrenRow(() => this.renderSettings()),
+          el('p', { className: 'p-help', textContent: `Up to ${MAX_CHILDREN}. With more than one, each child taps their own animal when the app starts.` }),
         ),
-        el('section', {}, el('h2', { textContent: 'Sound' }), el('div', { className: 'p-row', role: 'group' }, ...soundButtons)),
         el(
           'section',
-          {},
-          el('h2', { textContent: 'Progress' }),
-          el('p', { className: 'p-help p-stars', textContent: `${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
+          { className: 'p-child-settings' },
+          el('h2', { textContent: `${childName(me)}'s settings` }),
+          el('h3', { textContent: 'Animal' }),
+          el('div', { className: 'p-row p-badges', role: 'group' }, ...badges),
+          el('h3', { textContent: 'First name' }),
+          name,
+          el('p', { className: 'p-help', textContent: 'Optional. Stays on this device.' }),
+          el('h3', { textContent: 'Age band' }),
+          this.toggles('band', BANDS, (b) => BAND_LABEL[b], me.band, (band) => set({ band })),
+          el('p', { className: 'p-help', textContent: BAND_HELP[me.band] }),
+          el('h3', { textContent: 'Letters' }),
+          this.toggles('style', STYLES, (v) => STYLE_LABEL[v], me.style, (style) => set({ style })),
+          el('h3', { textContent: 'Mode' }),
+          this.toggles('mode', MODES, (v) => MODE_LABEL[v], me.mode, (mode) => progress.setMode(mode)),
+          el('p', { className: 'p-help', textContent: MODE_HELP[me.mode] }),
+          el('h3', { textContent: 'Hand' }),
+          this.toggles('hand', HANDS, (v) => HAND_LABEL[v], me.hand, (hand) => set({ hand })),
+          el('h3', { textContent: 'Fewer animations' }),
+          this.toggles('calm', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.calm ? 'on' : 'off', (v) => set({ calm: v === 'on' })),
+          remove,
+        ),
+        section('Sound', soundButtons),
+        section(
+          'Progress',
+          el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
+          seeProgress,
           reset,
           el('p', {
             className: 'p-help',
             textContent: 'Progress is saved on this device only. Nothing is sent anywhere: no accounts, no ads, no tracking.',
           }),
         ),
+        this.picturesSection(),
+        privacySection(),
         this.closeButton('Back to play'),
       ),
     );
+  }
+
+  /** The Progress page (plan section 3): per place and per skill, for one child at a time. */
+  private renderProgress(): void {
+    this.host.dataset.parent = 'progress';
+    const me = this.deps.progress.child;
+    const report = childReport(me);
+
+    const head = el('tr', {}, ...['Place', 'Stars', 'At top level', 'Last played'].map((t) => el('th', { textContent: t, scope: 'col' })));
+    const rows = report.areas.map((a) => {
+      const tr = el(
+        'tr',
+        {},
+        el('th', { textContent: a.name, scope: 'row' }),
+        el('td', { textContent: `${a.stars} of ${a.total}` }),
+        el('td', { textContent: `${a.atTop} of ${a.activities}` }),
+        el('td', { textContent: a.lastDay ? dayWords(a.lastDay) : 'Not yet' }),
+      );
+      tr.dataset.area = a.id;
+      return tr;
+    });
+
+    const skills = report.skills.map((sk) => {
+      const li = el(
+        'li',
+        {},
+        el('strong', { textContent: sk.label }),
+        el('span', { textContent: `Now at ${sk.level}.` }),
+        el('span', { className: 'p-help', textContent: `Recently: ${sk.recent.map((r) => `${r.name} (${dayWords(r.day)})`).join(', ')}.` }),
+      );
+      li.dataset.skill = sk.id;
+      return li;
+    });
+
+    const back = el('button', { type: 'button', className: 'p-back', textContent: 'Back to settings' });
+    back.dataset.view = 'settings';
+    back.addEventListener('click', () => this.renderSettings());
+
+    this.root.replaceChildren(
+      el(
+        'div',
+        { className: 'p-card p-progress' },
+        el('h1', { textContent: 'Progress' }),
+        this.childrenRow(() => this.renderProgress()),
+        el('h2', { textContent: `${childName(me)}: places` }),
+        el('table', { className: 'p-table' }, el('thead', {}, head), el('tbody', {}, ...rows)),
+        el('h2', { textContent: `${childName(me)}: skills` }),
+        skills.length
+          ? el('ul', { className: 'p-skills' }, ...skills)
+          : el('p', { className: 'p-help', textContent: 'Nothing played yet. Skills show up here after the first game.' }),
+        el('p', { className: 'p-help', textContent: 'Levels go up after 4 of 5 rounds right first time, and down after 3 of 5 needed help. A change starts the next time the game opens.' }),
+        back,
+        this.closeButton('Back to play'),
+      ),
+    );
+  }
+
+  /** My pictures: how many are saved, and a remove button for each (filled in when the list loads). */
+  private picturesSection(): HTMLElement {
+    const list = el('ul', { className: 'p-pictures' });
+    const help = el('p', { className: 'p-help p-picture-count', textContent: 'Loading…' });
+    const section = el('section', {}, el('h2', { textContent: 'My pictures' }), help, list);
+    const pictures = this.deps.pictures;
+    if (!pictures) {
+      section.hidden = true;
+      return section;
+    }
+    const fill = (all: SavedPicture[]) => {
+      help.textContent = `${all.length} of ${MAX_PICTURES} saved. ${all.length >= MAX_PICTURES ? 'Full: remove some to make room for new ones.' : 'Saved on this device only.'}`;
+      list.replaceChildren(
+        ...all.map((p, i) => {
+          const remove = el('button', { type: 'button', className: 'p-remove', textContent: 'Remove' });
+          remove.dataset.picture = p.id;
+          remove.addEventListener('click', () => {
+            remove.disabled = true;
+            void pictures.remove(p.id).then(() => pictures.list().then(fill));
+          });
+          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), remove);
+        }),
+      );
+    };
+    void pictures.list().then(fill);
+    return section;
   }
 }

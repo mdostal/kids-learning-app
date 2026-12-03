@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Letter Garden: a friendly boxy robot with a round antenna and a speaker mouth that says sounds slowly. Blend it's sticker and the talking robot. -->
+  <path d="M64 22 V10" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="10" r="7" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="26" y="22" width="76" height="56" rx="14" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="48" cy="46" r="10" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="80" cy="46" r="10" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="50" cy="47" r="4" fill="#2b3a55"/>
+  <circle cx="82" cy="47" r="4" fill="#2b3a55"/>
+  <rect x="48" y="62" width="32" height="8" rx="4" fill="#3cc7a8" stroke="#2b3a55" stroke-width="3"/>
+  <rect x="16" y="40" width="10" height="20" rx="4" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="102" y="40" width="10" height="20" rx="4" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="34" y="82" width="60" height="38" rx="10" fill="#4a8fe0" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="54" cy="100" r="6" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="74" cy="100" r="6" fill="#ff9fb0" stroke="#2b3a55" stroke-width="3"/>
+</svg>

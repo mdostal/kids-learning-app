@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Cloud Meadow: a paintbrush with a blue tip over a rainbow swoosh. Free draw's sticker. -->
+  <path d="M10 112 Q40 70 80 92 Q100 102 118 84" fill="none" stroke="#e85d5d" stroke-width="10" stroke-linecap="round"/>
+  <path d="M10 122 Q40 82 80 104 Q100 114 118 96" fill="none" stroke="#ffd34d" stroke-width="10" stroke-linecap="round"/>
+  <rect x="62" y="6" width="22" height="60" rx="10" transform="rotate(30 73 36)" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="44" y="52" width="26" height="18" rx="3" transform="rotate(30 57 61)" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M38 68 Q30 84 34 96 Q46 92 54 78 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

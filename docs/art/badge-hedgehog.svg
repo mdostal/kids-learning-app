@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Child badge: a hedgehog, a spiky brown back and a cream face. Picked once per child, so each child can find their own picture without reading. -->
+  <circle cx="60" cy="60" r="55" fill="#bfe8ff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M18 76 L24 52 L32 62 L36 36 L46 52 L56 28 L64 50 L76 32 L80 54 L94 44 L92 66 L102 72 L92 86 L28 92 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 92 C40 64 56 56 74 62 C90 68 100 78 104 86 C92 94 60 98 40 92 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="76" cy="74" r="5" fill="#2b3a55"/>
+  <circle cx="104" cy="86" r="5" fill="#2b3a55"/>
+  <circle cx="66" cy="84" r="5" fill="#ff9fb0"/>
+</svg>

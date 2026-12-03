@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Spelling word "hen": a brown hen seen from the side, with a red comb, yellow beak, raised tail and yellow feet. -->
+  <path d="M76 126 L76 146 M68 152 L76 146 L84 152 M100 126 L100 146 M92 152 L100 146 L108 152" fill="none" stroke="#2b3a55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 126 L76 146 M68 152 L76 146 L84 152 M100 126 L100 146 M92 152 L100 146 L108 152" fill="none" stroke="#e0a100" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M118 84 L144 38 Q154 72 136 104 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="88" cy="96" rx="50" ry="38" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M74 94 Q98 78 122 96 Q106 120 78 110 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 50 L14 57 L32 64 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M36 38 Q34 22 46 28 Q48 14 58 26 Q68 18 68 36 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="34" cy="72" rx="6" ry="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="52" cy="54" r="22" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="48" cy="50" r="4.5" fill="#2b3a55"/>
+  <circle cx="60" cy="40" r="4" fill="#ffffff"/>
+</svg>
