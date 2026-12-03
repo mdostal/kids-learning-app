@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. -->
+  <path d="M42 92 L30 124 L46 116 L54 126 L60 96 Z M86 92 L98 124 L82 116 L74 126 L68 96 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="64" cy="58" r="48" fill="#f2c230" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="64" cy="58" r="36" fill="#fff6b0" stroke="#c9971a" stroke-width="4"/>
+  <ellipse cx="48" cy="44" rx="13" ry="10" fill="#d9f2ff" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="80" cy="44" rx="13" ry="10" fill="#d9f2ff" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="64" cy="64" rx="24" ry="18" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M58 48 V80 M72 48 V80" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="44" cy="62" r="3" fill="#2b3a55"/>
+  <path d="M42 70 Q46 74 50 70" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+</svg>
