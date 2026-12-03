@@ -265,10 +265,11 @@ test.describe('Letter Garden', () => {
     await open(page, 'syllable-clap');
     const beats = Number(await attr(page, 'beats'));
     expect(beats).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i <= beats; i++) {
-      await tapDesign(page, 590, 650);
-      await page.waitForTimeout(150);
-    }
+    // Back to back: the count is checked a second after the last tap, and on a loaded box a pause
+    // between taps let it check the right count before the extra tap landed.
+    const box = (await page.locator('#game canvas').boundingBox())!;
+    const drum = { x: box.x + (590 / 1180) * box.width, y: box.y + (650 / 820) * box.height };
+    for (let i = 0; i <= beats; i++) await page.touchscreen.tap(drum.x, drum.y);
     await expect(game).toHaveAttribute('data-taps', String(beats + 1));
     await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
     await expect(game).toHaveAttribute('data-taps', '0');
