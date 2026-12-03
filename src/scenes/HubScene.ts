@@ -7,6 +7,9 @@ import type { Point } from '../core/walk';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { FIRST_TAP, markState } from '../services';
+import { DAILY_ID, DAILY_LEVELS, dailyFindId, dailyFinds, DailyHunt, HUB_ID, type DailyFind } from '../core/activities/finds/everywhere';
+import { localDateKey } from '../core/activities/finds/daily';
+import { lineGroup } from '../content';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -68,6 +71,8 @@ export class HubScene extends WalkScene {
       if (isOpen(place)) this.addOpenDoor(place);
       else this.addClosedDoor(place);
     }
+
+    this.addDailyFinds();
 
     // Brought here by the map to a door that isn't open yet: say so once the place is showing.
     const arrivedAt = this.at ? findPlace(this.at) : undefined;
@@ -140,6 +145,50 @@ export class HubScene extends WalkScene {
         .setDepth(2)
         .setName(`door-star-${worldId}-${i}`);
     }
+  }
+
+  /**
+   * Today's finds (CO-07): three things lying about the hub, the same all day
+   * for this child and new tomorrow (seeded by the local date, no network).
+   * Tapping one walks Nubbin over and puts it on the "My finds" shelf; the
+   * last of the day earns the magnifier sticker the first time.
+   */
+  private addDailyFinds(): void {
+    const { progress } = this.svc;
+    // Easy has everything in plain sight; Hard tucks one behind a bush.
+    const level = Math.min(progress.mode === 'hard' ? 1 : 0, DAILY_LEVELS.length - 1);
+    const hunt = new DailyHunt(progress.mode, dailyFinds(localDateKey(), progress.childId, level), (item) => progress.hasFind(dailyFindId(item)));
+    const found = new Set(lineGroup('finds.daily.found.'));
+    const mark = () => markState('daily', hunt.left.map((f) => f.item).join(' ') || 'none');
+    mark();
+    for (const f of hunt.left) this.addDailyFind(f, () => {
+      if (hunt.find(f.item).verdict !== 'right') return;
+      progress.addFind(dailyFindId(f.item));
+      this.svc.sound.play(Tones.sparkle);
+      mark();
+      if (!hunt.done) {
+        const id = `finds.daily.found.${f.item}`;
+        if (found.has(id)) this.say(id);
+        return;
+      }
+      this.dance();
+      this.say(progress.complete(HUB_ID, DAILY_ID) ? line('finds.daily.star') : line('finds.daily.all'));
+    });
+  }
+
+  private addDailyFind(f: DailyFind, onFind: () => void): void {
+    const img = this.add.image(f.at.x, f.at.y, f.item).setDepth(2).setName(`daily-${f.item}`);
+    img.setScale(Math.min(96 / img.width, 96 / img.height));
+    if (f.hidden) {
+      // Tucked behind a bush: only a corner shows.
+      this.add.image(f.at.x + 34, f.at.y + 40, Tex.Bush).setOrigin(0.5, 1).setScale(0.75).setDepth(3);
+    } else if (!this.calm) {
+      this.tweens.add({ targets: img, angle: { from: -6, to: 6 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    this.addSpot(img, { x: f.at.x - 80, y: f.at.y + 10 }, () => {
+      this.flyToBook(img);
+      onFind();
+    });
   }
 
   /** Dec 1 to Jan 6: snow on Winter Lane's ground, snow falling, and strings of lights. */

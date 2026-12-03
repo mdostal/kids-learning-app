@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, touchTargetSize, WALK_AREA } from '../core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, HUD, touchTargetSize, WALK_AREA } from '../core/layout';
 import { Tones } from '../core/sound';
 import { clampToArea, distance, stepToward, type Point } from '../core/walk';
 import { Palette } from '../core/palette';
@@ -207,6 +207,23 @@ export abstract class WalkScene extends Phaser.Scene {
     const art = PROP_TEX[p.art];
     // Things further up the screen sit behind the guide; flowers near the bottom sit in front.
     return this.add.image(p.x, p.y, art).setOrigin(0.5, 1).setScale(p.scale ?? 1).setDepth(p.y > 700 ? 20 : -5);
+  }
+
+  /**
+   * A find picked up off the ground (a daily find, a critter): it hops, then
+   * flies to the sticker book button in the corner, where its shelf is.
+   */
+  protected flyToBook(img: Phaser.GameObjects.Image): void {
+    img.disableInteractive().setDepth(60);
+    const cam = this.cameras.main;
+    this.tweens.chain({
+      targets: img,
+      tweens: [
+        { y: img.y - 60, duration: 220, ease: 'Quad.easeOut' },
+        { x: cam.scrollX + HUD.book.x, y: cam.scrollY + HUD.book.y, scale: img.scale * 0.3, duration: 650, ease: 'Cubic.easeIn' },
+      ],
+      onComplete: () => img.destroy(),
+    });
   }
 
   /** Nubbin's happy dance: two hops and a wiggle. */

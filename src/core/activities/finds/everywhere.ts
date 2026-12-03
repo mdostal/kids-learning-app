@@ -12,7 +12,7 @@
  */
 
 import type { Mode } from '../../progress';
-import { zonesOf, type WorldDef } from '../../worlds';
+import { zonesOf, type StickerSlot, type WorldDef } from '../../worlds';
 import { Activity, IGNORED, seededRng, shuffle, type Outcome } from '../rules';
 import { spawnSeed, type FieldPoint } from './daily';
 
@@ -20,6 +20,12 @@ import { spawnSeed, type FieldPoint } from './daily';
 export const HUB_ID = 'hub';
 export const DAILY_ID = 'daily-finds';
 export const PEEKABOO_ID = 'peekaboo';
+
+/** The hub's two stickers (the sticker book's last row; not world activities, so not in stickerSlots). */
+export const HUB_STICKERS = [
+  { worldId: HUB_ID, activityId: DAILY_ID, art: 'magnifier' },
+  { worldId: HUB_ID, activityId: PEEKABOO_ID, art: 'critter-parade' },
+] as const satisfies readonly StickerSlot[];
 
 /** The 30 things that can turn up in the hub (each a picture in docs/art). */
 export const DAILY_ITEMS = [
