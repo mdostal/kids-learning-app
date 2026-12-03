@@ -80,13 +80,14 @@ export function drawHole(g: Phaser.GameObjects.Graphics, shape: Shape, x: number
   g.lineStyle(5, color, 0.8).strokePoints(pts, true, true);
 }
 
-/** A shape item as a container at (x, y): turned and stretched the way the rules made it. */
-export function shapeItem(s: ActivityScene, it: ShapeItem, x: number, y: number, size: number = it.size): Phaser.GameObjects.Container {
+/** A shape item as a container at (x, y), `base` across at full size: sized, turned and stretched the way the rules made it. */
+export function shapeItem(s: ActivityScene, it: ShapeItem, x: number, y: number, base: number): Phaser.GameObjects.Container {
+  const size = base * it.size;
   const g = s.add.graphics();
   drawShape(g, it.shape, 0, 0, size, shopColor(it.color));
   // A little shine, so the blocks look like toys and not flat stickers.
   g.fillStyle(Palette.white, 0.7).fillCircle(-size * 0.16, -size * 0.14, Math.max(4, size * 0.06));
-  g.setScale(1, it.stretch);
+  g.setScale(it.stretch, 1);
   return s.add.container(x, y, [g]).setAngle(it.turn);
 }
 
