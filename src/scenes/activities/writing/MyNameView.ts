@@ -9,10 +9,8 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLetter, drawWord, wordWidth } from '../letters/draw';
 import { nameLine, roundBox } from '../letters/kit';
 import { drawLine, glyphLines, TraceRunner } from './kit';
+import { NAME_CARD, nameCardAt } from './layout';
 
-/** L1's letter cards to find the first letter among. */
-export const NAME_CARD = 150;
-export const nameCardAt = (i: number, n: number): { x: number; y: number } => ({ x: Math.round(LETTER_AT.x + (i - (n - 1) / 2) * 200), y: LETTER_AT.y });
 
 /**
  * My name (WR-19): the child's name is shown along the top and said, and they

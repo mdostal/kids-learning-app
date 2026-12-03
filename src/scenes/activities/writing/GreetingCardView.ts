@@ -7,6 +7,7 @@ import type { PaintMark } from '../../../core/pictures';
 import { Palette, PaletteHex } from '../../../core/palette';
 import type { Piece } from '../../../core/activities/maker/board';
 import { markState } from '../../../services';
+import { CARD_CHECK, CARD_DECORATE, FRONT_CARD, frontCardAt, STICKER_BUTTON, stickerButtonAt, WORD_CARD, wordCardAt } from './layout';
 import { artSize, Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawWord, wordWidth } from '../letters/draw';
@@ -22,17 +23,6 @@ function cardWordLine(w: CardWord): string {
   return id;
 }
 
-/** The front cards to pick from: two rows of three. */
-export const FRONT_CARD = { w: 240, h: 180 } as const;
-export const frontCardAt = (i: number): { x: number; y: number } => ({ x: 320 + (i % 3) * 270, y: 420 + Math.floor(i / 3) * 220 });
-/** The word cards: two rows of two. */
-export const WORD_CARD = { w: 300, h: 180 } as const;
-export const wordCardAt = (i: number): { x: number; y: number } => ({ x: 420 + (i % 2) * 340, y: 430 + Math.floor(i / 2) * 220 });
-/** Decorating: the card moves left and gets smaller; the stickers wait on the right, with the check below. */
-export const CARD_DECORATE = { x: 420, y: 510, scale: 0.62 } as const;
-export const STICKER_BUTTON = 110;
-export const stickerButtonAt = (i: number): { x: number; y: number } => ({ x: 830 + (i % 2) * 140, y: 330 + Math.floor(i / 2) * 135 });
-export const CARD_CHECK = { x: 900, y: 715, size: 106 } as const;
 
 /**
  * Greeting card (WR-20): pick a front, pick a word (love, joy, hi or your
@@ -249,7 +239,7 @@ export class GreetingCardView implements ActivityView {
           const g = this.s.add.graphics();
           roundBox(g, 0, 0, STICKER_BUTTON, STICKER_BUTTON, Palette.cream, Palette.wood, 20);
           const size = artSize(kind);
-          c.add([g, this.s.add.image(0, 0, kind).setScale(Math.min(80 / size.width, 80 / size.height))]);
+          c.add([g, this.s.add.image(0, 0, kind).setScale(Math.min(72 / size.width, 72 / size.height))]);
         },
         () => this.addSticker(kind, i),
       );

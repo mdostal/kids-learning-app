@@ -7,9 +7,8 @@ import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { addPicture, roundBox, wordLine } from '../letters/kit';
 import { TraceRunner } from './kit';
+import { WORD_PICTURE } from './layout';
 
-/** The picture's frame, above the handwriting lines. */
-export const WORD_PICTURE = { x: 590, y: 330, w: 240, h: 170 } as const;
 
 /**
  * Write words (WR-18): Nubbin says a word and shows its picture; the child
