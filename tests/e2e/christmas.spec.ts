@@ -45,6 +45,18 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
 }
 
 test.describe('Christmas world', () => {
+  test('counting: a note above the tree asks "how many?", and the right card fills its box', async ({ page }) => {
+    await enterChristmas(page);
+    const game = page.locator('#game');
+    await open(page, 'count');
+    await expect(game).toHaveAttribute('data-count-note', '?');
+    const [x, y] = (await game.getAttribute('data-target'))!.split(',').map(Number);
+    await tapDesign(page, x, y);
+    await expect(game).toHaveAttribute('data-count-note', /^\d+:found$/);
+    // The next tree asks again.
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 5_000 });
+  });
+
   test('all five activities can be played in Easy; each gives one star and its sticker', async ({ page }) => {
     test.setTimeout(150_000);
     await enterChristmas(page);
