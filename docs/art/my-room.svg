@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a cozy little room: a lilac wall, a bed with a coral blanket, a round rug and a lamp beside the bed. -->
+  <rect x="10" y="12" width="108" height="104" rx="14" fill="#b99cff" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="13" y="78" width="102" height="35" rx="10" fill="#e3b07a"/>
+  <ellipse cx="54" cy="102" rx="34" ry="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="22" y="62" width="62" height="24" rx="6" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="22" y="50" width="20" height="16" rx="5" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="98" y="56" width="5" height="34" fill="#2b3a55"/>
+  <path d="M88 58 L112 58 L106 38 L94 38 Z" fill="#fff1a8" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="88" y="88" width="24" height="6" rx="3" fill="#2b3a55"/>
+</svg>

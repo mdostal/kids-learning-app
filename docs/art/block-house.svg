@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a toy house built from shape blocks: a blue square wall, a red triangle roof, a yellow round window and a brown rectangle door. -->
+  <rect x="24" y="58" width="80" height="58" rx="4" fill="#4a8fe0" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M14 60 L64 14 L114 60 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="64" cy="42" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="38" y="80" width="22" height="36" rx="3" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="72" y="72" width="20" height="20" rx="3" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="54" cy="99" r="2.5" fill="#ffd34d"/>
+</svg>

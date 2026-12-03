@@ -30,6 +30,16 @@ const TEXTURE_PIECES: Record<string, { tex: string; box: number }> = {
   muhindi: { tex: Tex.Muhindi, box: 90 },
   kikombe: { tex: Tex.UnityCup, box: 80 },
   zawadi: { tex: Tex.Zawadi, box: 80 },
+  // Build a house's garden (BD-06) and My room's bed and pets (BD-07).
+  'garden-flower': { tex: Tex.Flower, box: 70 },
+  'garden-bush': { tex: Tex.Bush, box: 110 },
+  'garden-tree': { tex: Tex.Tree, box: 150 },
+  fence: { tex: Tex.Fence, box: 150 },
+  'room-bed': { tex: Tex.WordBed, box: 190 },
+  'room-cat': { tex: Tex.WordCat, box: 80 },
+  'room-dog': { tex: Tex.WordDog, box: 90 },
+  // The seasonal tree's autumn acorn (BD-10).
+  acorn: { tex: Tex.Acorn, box: 56 },
 };
 
 const DRAWN_BOX: Record<string, number> = {
@@ -44,6 +54,21 @@ const DRAWN_BOX: Record<string, number> = {
   triangle: 110,
   rectangle: 110,
   circle: 110,
+  'window-square': 70,
+  'window-round': 70,
+  'house-door': 90,
+  chimney: 80,
+  'room-rug': 170,
+  'room-lamp': 90,
+  'room-shelf': 120,
+  'room-plant': 80,
+  'room-chair': 90,
+  'room-ball': 50,
+  icicle: 60,
+  blossom: 60,
+  raindrop: 50,
+  'leaf-red': 60,
+  'leaf-orange': 60,
 };
 
 const STICKER_BOX = 90;
@@ -290,6 +315,89 @@ function drawShape(g: Phaser.GameObjects.Graphics, kind: string): boolean {
       return true;
     case 'circle':
       g.lineStyle(LINE + 2, INK, 1).fillStyle(Palette.sun, 1).fillCircle(0, 0, 46).strokeCircle(0, 0, 46);
+      return true;
+    // Build a house's parts (BD-06).
+    case 'window-square':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.portalLight, 1).fillRect(-30, -30, 60, 60).strokeRect(-30, -30, 60, 60);
+      g.lineBetween(0, -30, 0, 30).lineBetween(-30, 0, 30, 0);
+      return true;
+    case 'window-round':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.sun, 1).fillCircle(0, 0, 30).strokeCircle(0, 0, 30);
+      g.lineBetween(0, -30, 0, 30).lineBetween(-30, 0, 30, 0);
+      return true;
+    case 'house-door':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.woodDark, 1).fillRoundedRect(-28, -44, 56, 88, { tl: 26, tr: 26, bl: 0, br: 0 });
+      g.strokeRoundedRect(-28, -44, 56, 88, { tl: 26, tr: 26, bl: 0, br: 0 });
+      g.fillStyle(Palette.sun, 1).fillCircle(14, 6, 5).strokeCircle(14, 6, 5);
+      return true;
+    case 'chimney':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.berry, 1).fillRect(-20, -30, 40, 66).strokeRect(-20, -30, 40, 66);
+      g.fillStyle(Palette.ink, 1).fillRect(-26, -38, 52, 12);
+      g.fillStyle(Palette.cloud, 0.9).fillCircle(4, -54, 10).fillCircle(18, -66, 8);
+      return true;
+    // My room's furniture (BD-07).
+    case 'room-rug':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.lilac, 1).fillEllipse(0, 0, 170, 60).strokeEllipse(0, 0, 170, 60);
+      g.lineStyle(4, Palette.white, 1).strokeEllipse(0, 0, 120, 36);
+      return true;
+    case 'room-lamp':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.ink, 1).fillRect(-4, -14, 8, 50).fillRoundedRect(-22, 34, 44, 10, 4);
+      g.fillStyle(Palette.flameCore, 1).fillTriangle(-30, -12, 30, -12, 0, -44);
+      g.fillRect(-30, -24, 60, 14).strokeRect(-30, -24, 60, 14);
+      return true;
+    case 'room-shelf':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.wood, 1).fillRect(-58, 8, 116, 12).strokeRect(-58, 8, 116, 12);
+      g.fillStyle(Palette.blue, 1).fillRect(-46, -26, 14, 34).strokeRect(-46, -26, 14, 34);
+      g.fillStyle(Palette.berry, 1).fillRect(-30, -20, 14, 28).strokeRect(-30, -20, 14, 28);
+      g.fillStyle(Palette.sun, 1).fillCircle(24, -6, 14).strokeCircle(24, -6, 14);
+      return true;
+    case 'room-plant':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.leaf, 1);
+      g.fillEllipse(-12, -14, 22, 40).strokeEllipse(-12, -14, 22, 40);
+      g.fillEllipse(12, -14, 22, 40).strokeEllipse(12, -14, 22, 40);
+      g.fillStyle(Palette.coral, 1).fillRect(-20, 6, 40, 32).strokeRect(-20, 6, 40, 32);
+      return true;
+    case 'room-chair':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.blue, 1);
+      g.fillRoundedRect(-30, -40, 60, 44, 10).strokeRoundedRect(-30, -40, 60, 44, 10);
+      g.fillRoundedRect(-36, 2, 72, 18, 6).strokeRoundedRect(-36, 2, 72, 18, 6);
+      g.fillStyle(Palette.woodDark, 1).fillRect(-30, 20, 8, 22).fillRect(22, 20, 8, 22);
+      return true;
+    case 'room-ball':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.berry, 1).fillCircle(0, 0, 22).strokeCircle(0, 0, 22);
+      g.fillStyle(Palette.white, 1).fillRect(-22, -4, 44, 8);
+      g.strokeCircle(0, 0, 22);
+      return true;
+    // The seasonal tree's pieces (BD-10).
+    case 'icicle':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.snowShade, 1).fillTriangle(-16, -26, 16, -26, 0, 30).strokeTriangle(-16, -26, 16, -26, 0, 30);
+      g.fillStyle(Palette.white, 1).fillTriangle(-8, -22, 0, -22, -2, 6);
+      return true;
+    case 'blossom':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.cheek, 1);
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+        g.fillCircle(Math.cos(a) * 14, Math.sin(a) * 14, 11).strokeCircle(Math.cos(a) * 14, Math.sin(a) * 14, 11);
+      }
+      g.fillStyle(Palette.sun, 1).fillCircle(0, 0, 8).strokeCircle(0, 0, 8);
+      return true;
+    case 'raindrop':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.blue, 1);
+      g.fillCircle(0, 8, 16).fillTriangle(-15, 3, 15, 3, 0, -24);
+      g.beginPath();
+      g.moveTo(0, -24);
+      g.lineTo(15, 3);
+      g.arc(0, 8, 16, -0.32, Math.PI + 0.32, false);
+      g.closePath();
+      g.strokePath();
+      g.fillStyle(Palette.white, 0.7).fillCircle(-5, 6, 4);
+      return true;
+    case 'leaf-red':
+    case 'leaf-orange':
+      g.lineStyle(LINE, INK, 1).fillStyle(kind === 'leaf-red' ? Palette.kwanzaaRed : Palette.flame, 1);
+      g.fillEllipse(0, 0, 34, 52).strokeEllipse(0, 0, 34, 52);
+      g.lineBetween(0, -22, 0, 34);
+      g.lineBetween(0, -4, -10, -12).lineBetween(0, 8, 10, 0);
       return true;
   }
   return false;
