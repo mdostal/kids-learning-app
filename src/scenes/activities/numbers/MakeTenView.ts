@@ -22,7 +22,7 @@ interface PileApple {
  * Make five, make ten (MA-07): a balance. The left pan holds the whole (5 or
  * 10 apples); the right pan holds a basket with some apples and an empty
  * basket. Drag apples (or tap them) into the empty basket until the balance
- * is level. One too many tips it the other way and that apple rolls back.
+ * is level; the round ends the moment it is, so the child cannot tip it too far.
  * L3 shows numerals only: "7 and what make 10?", tap the number.
  */
 export class MakeTenView implements ActivityView {
@@ -182,7 +182,7 @@ export class MakeTenView implements ActivityView {
       },
     });
     if (out.verdict === 'wrong') {
-      // The extra apple tips the balance too far, then rolls back to the sand.
+      // Not reachable in play (the round ends when level); kept so a stray extra apple rolls back.
       const d = Math.min(LEAN_MAX, this.game.lean + 1) * LEAN_PX;
       if (this.left && this.right && !isCalm(this.s)) {
         this.s.tweens.add({ targets: this.left, y: -d, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });

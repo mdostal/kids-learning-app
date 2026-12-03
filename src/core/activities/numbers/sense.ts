@@ -118,7 +118,7 @@ export interface MakeTenRound {
   have: number;
   /** How many go with it: total - have. */
   need: number;
-  /** Apples waiting by the balance (drag rounds: two more than needed, so it can tip too far). */
+  /** Apples waiting by the balance (drag rounds: two more than needed, so the child has to stop at level). */
   pile: number;
   /** Number buttons (numbers rounds). */
   choices: number[];
@@ -127,9 +127,9 @@ export interface MakeTenRound {
 /**
  * MA-07 Make five, make ten: one side of the balance holds the whole (5 or
  * 10), the other two baskets, one with some apples and one empty. Drag apples
- * into the empty basket until the balance is level. One apple too many tips
- * it the other way: that apple rolls back (a wrong try, with the hint). L3
- * asks the number that goes with one to make ten, numerals only.
+ * into the empty basket until the balance is level; the round ends the moment
+ * it is (an apple past level would be a wrong try, but play never gets there).
+ * L3 asks the number that goes with one to make ten, numerals only.
  */
 export class MakeTen extends Activity {
   readonly config: ReturnType<typeof levelFor<'make-ten'>>;
@@ -158,7 +158,7 @@ export class MakeTen extends Activity {
     return r ? r.have + this.added - r.total : 0;
   }
 
-  /** Put one more apple in the empty basket. Level is right; one too many is wrong and the apple rolls back. */
+  /** Put one more apple in the empty basket. Level ends the round (right); past level would be wrong. */
   add(): Outcome {
     const r = this.current;
     if (this.done || !r || r.task !== 'drag') return IGNORED;
