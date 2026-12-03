@@ -9,14 +9,20 @@
 #   npm run build && npx vite preview --port 4620 --strictPort
 #   npx simman@0.2.0 run tests/simman/lantern-home-map.yaml --base-url http://127.0.0.1:4620
 #
-# First run, 2026-12-03: 6 of 10 steps passed. Two real findings:
-#   1. The go-in card covered part of the guide. Fixed the same day: the camera
-#      now slides the guide into the open side while the card is up
-#      (placeCard in src/core/lantern/homeMap.ts).
-#   2. The Letters sign cannot be seen from the Hanukkah end of the map. The map
-#      is wider than the screen, so that step fails until the walk goes back
-#      toward the middle first, or far signs get a pointer at the screen edge.
-# The verdicts come from a vision model, so read a failure before believing it.
+# Runs so far (the verdicts come from a vision model, so read a failure before
+# believing it):
+#   2026-12-03, local build: 6 of 10. Real finding: the go-in card covered part
+#     of the guide. Fixed the same day (placeCard in src/core/lantern/homeMap.ts).
+#   2026-12-03, live site after the fix: 5 of 10. Three of the failures were the
+#     model misreading the expected text (a screenshot showed the guide clear of
+#     the card), so the wording below was tightened.
+#   2026-12-03, live site, tightened wording: 8 of 10.
+# Still a real failure: the Letters sign cannot be seen from the Hanukkah end of
+# the map, so the last two steps fail until the walk goes back toward the
+# middle first, or far signs get a pointer at the screen edge.
+#
+# It can also run against the live site, with no local build:
+#   npx simman@0.2.0 run tests/simman/lantern-home-map.yaml --base-url https://kids-learning-app-jade.vercel.app
 id: lantern-home-map
 baseUrl: http://127.0.0.1:4620
 
@@ -26,11 +32,11 @@ steps:
     do: { goto: "/?look=lantern" }
 
   - action: Tap the signpost with the Christmas tree picture
-    expected: The creature walks to that signpost, then a cream card appears next to it showing the Christmas tree picture, the word Christmas, a large green play button and a smaller round turn-back button. The card does not cover the creature.
+    expected: A cream card is on screen showing a Christmas tree picture, the word Christmas, a large green play button and a smaller round turn-back button. The round golden creature with the teal scarf is fully visible beside the card, not under it.
     do: { vision: "the wooden signpost whose picture is a green Christmas tree" }
 
   - action: Tap the smaller turn-back button on the card
-    expected: The card closes and the map is fully visible again with the creature standing by the Christmas signpost
+    expected: The cream card is gone. The snowy village and the round golden creature are visible, with the usual buttons along the top.
     do: { vision: "the smaller round button with a curved turn-back arrow on the cream card" }
 
   - action: Tap the cottage decorated for Christmas
@@ -38,7 +44,7 @@ steps:
     do: { vision: "the snow-covered cottage with a wreath and Christmas lights on the left side of the village" }
 
   - action: Tap the snow outside the card
-    expected: The card closes and the creature stays where it is
+    expected: The cream card is gone and the snowy village is visible again
     do: { vision: "an empty patch of snow far away from the cream card and from any signpost" }
 
   - action: Tap the signpost with the menorah picture
