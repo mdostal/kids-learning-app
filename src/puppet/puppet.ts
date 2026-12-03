@@ -51,6 +51,8 @@ interface Layer {
 const BLINK_WINDOW = 600
 /** A trailing part (a tail) is at its full width once the body is this share of the way round: 1 / TRAIL_SWING. */
 const TRAIL_SWING = 2.5
+/** How far past the side (art px toward the back) a part must be before it is drawn behind the body. */
+const FAR_MARGIN = 6
 
 export class Puppet {
   readonly rig: Rig
@@ -160,8 +162,8 @@ export class Puppet {
     const turning = this.turns
     const full = turn ? (turn.angle * Math.PI) / 180 : 0
     const yaw = turning ? clamp(this.yaw, -1, 1) : 0
-    /** Bones that have turned to the far side of the body. */
-    const far = new Set<string>()
+    /** Bones that have turned to the far side of the body and are drawn behind it. */
+    let far: Set<string> | null = null
     for (const b of this.order) {
       const o = offsets.get(b.id)
       let rot = b.rot + (o?.rot ?? 0) + (this.springs.get(b.id)?.angle ?? 0)
@@ -182,7 +184,8 @@ export class Puppet {
         const sin = Math.sin(theta)
         x = b.x * cos + t.depth * sin
         const toward = t.depth * cos - b.x * sin
-        if (toward < 0 && turning) far.add(b.id)
+        // A part goes behind only once it is clearly round the side, so a puppet facing the viewer keeps both arms in front.
+        if (turning && t.farZ !== undefined && toward < -FAR_MARGIN) (far ??= new Set()).add(b.id)
         if (t.flatten > 0 && t.depth > 0) sx *= 1 - t.flatten * (1 - clamp(toward / t.depth, 0, 1))
         if (t.trails && turning) sx *= clamp(yaw * TRAIL_SWING, -1, 1)
       }
@@ -196,11 +199,12 @@ export class Puppet {
       if (!name) continue
       const a = skin[name]
       if (!a) continue
-      const z = far.has(slot.bone) ? (turn?.bones[slot.bone]?.farZ ?? slot.z) : slot.z
+      const z = far?.has(slot.bone) ? turn!.bones[slot.bone]!.farZ! : slot.z
       out.push({ slot: slot.id, texture: a.texture, m: mul(world.get(slot.bone)!, trs(a.x, a.y, a.rot, a.sx, a.sy)), ox: a.ox, oy: a.oy, z })
     }
-    // Back to front; parts that share a z keep the rig's order.
-    return far.size > 0 ? out.map((item, i) => ({ item, i })).sort((p, q) => p.item.z - q.item.z || p.i - q.i).map((p) => p.item) : out
+    // Back to front (Array.sort is stable, so parts that share a z keep the rig's order).
+    if (far) out.sort((p, q) => p.z - q.z)
+    return out
   }
 
   // ─── internals ────────────────────────────────────────────────────────────

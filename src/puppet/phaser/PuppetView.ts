@@ -55,6 +55,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private downAt = 0
   /** The ground line where the puppet was picked up. */
   private heldFrom = 0
+  /** How sideways the current walk is: 0 straight up or down the map, 1 straight across. */
+  private sideways = 1
 
   constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds }) {
     super(scene, x, y)
@@ -97,6 +99,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Switch to another character skin on the shared skeleton. */
   setSkin(skin: string): void {
     this.puppet.setSkin(skin)
+    // Keep looking the same way: a turning skin by its yaw, a flat one by the flipped layer.
+    this.puppet.yaw = this.puppet.turns ? this.facing * YAW_STANDING : 0
+    this.rigLayer.scaleX = this.puppet.turns ? 1 : this.facing
     this.puppet.play('cheer')
     this.redraw()
   }
@@ -236,6 +241,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       const dist = Math.hypot(dx, dy)
       const step = WALK_SPEED * dt
       if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
+      this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
       if (dist <= step) {
         const arrive = this.onArriveCb
         this.setPosition(this.walkTarget.x, this.walkTarget.y)
@@ -262,8 +268,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
     if (this.puppet.turns) {
       // Turn the body round: all the way when walking, part way when standing, to the child when lifted.
-      const turned = this.mode === 'walking' ? 1 : this.airborne ? 0 : YAW_STANDING
-      this.puppet.yaw += (this.facing * turned - this.puppet.yaw) * Math.min(1, dt * YAW_RATE)
+      // Walking up or down the map it keeps half looking at the child; the more sideways the walk, the further it turns.
+      const turned = this.mode === 'walking' ? Math.max(YAW_STANDING, this.sideways) : this.airborne ? 0 : YAW_STANDING
+      const want = this.facing * turned
+      this.puppet.yaw += (want - this.puppet.yaw) * Math.min(1, dt * YAW_RATE)
+      if (Math.abs(want - this.puppet.yaw) < 0.01) this.puppet.yaw = want
       this.rigLayer.scaleX = 1
     } else {
       // Art with no turn: flip the layer to face the walking direction.

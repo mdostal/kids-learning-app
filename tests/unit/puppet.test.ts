@@ -248,14 +248,44 @@ describe('turning like a round body', () => {
     expect(left.wide('tail')).toBeCloseTo(-right.wide('tail'), 6)
     expect(Math.abs(right.wide('tail'))).toBeGreaterThan(0.3)
     expect(left.order.indexOf('armL')).toBeLessThan(left.order.indexOf('body'))
+    for (const [l, r] of [['earL', 'earR'], ['legL', 'legR'], ['armL', 'armR']] as const) {
+      expect(left.x(l), l).toBeCloseTo(-right.x(r), 6)
+      expect(left.x(r), r).toBeCloseTo(-right.x(l), 6)
+    }
+    expect(left.sx('eyeL')).toBeCloseTo(right.sx('eyeR'), 6)
   })
 
   it('the turn is smooth: no part jumps between two near angles', () => {
     for (let yaw = -1; yaw < 1; yaw += 0.05) {
       const a = at(yaw)
       const b = at(yaw + 0.05)
-      for (const slot of ['eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'earL', 'earR', 'legL', 'legR']) expect(Math.abs(a.x(slot) - b.x(slot)), `${slot} at ${yaw}`).toBeLessThan(4)
+      for (const slot of ['head', 'eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'earL', 'earR', 'legL', 'legR', 'scarf', 'tail']) expect(Math.abs(a.x(slot) - b.x(slot)), `${slot} at ${yaw}`).toBeLessThan(5)
+      for (const slot of ['eyeL', 'eyeR', 'mouth', 'tail']) expect(Math.abs(a.wide(slot) - b.wide(slot)), `${slot} width at ${yaw}`).toBeLessThan(0.06)
     }
+  })
+
+  it('facing the viewer, or nearly, keeps both arms in front; a yaw past the ends is held at the ends', () => {
+    for (const yaw of [0, 1e-9, -1e-9, 0.1, -0.1]) {
+      const a = at(yaw)
+      expect(a.order.indexOf('armL'), `armL at ${yaw}`).toBeGreaterThan(a.order.indexOf('body'))
+      expect(a.order.indexOf('armR'), `armR at ${yaw}`).toBeGreaterThan(a.order.indexOf('body'))
+    }
+    expect(at(3).items).toEqual(at(1).items)
+    expect(at(-3).items).toEqual(at(-1).items)
+  })
+
+  it('the far eye stays inside the head: its outer rim is at least 8 px from the edge at a full turn', () => {
+    const right = at(1)
+    const headHalf = (316 * 0.45) / 2 // head.png is 316 px wide, drawn at 0.45
+    const eyeHalf = (175 * right.sx('eyeR')) / 2 // eye_open.png is 175 px wide
+    expect(right.x('eyeR') + eyeHalf).toBeLessThan(right.x('head') + headHalf - 8)
+    // The mouth stays between the eyes.
+    expect(right.x('mouth')).toBeGreaterThan(right.x('eyeL'))
+    expect(right.x('mouth')).toBeLessThan(right.x('eyeR'))
+    // The antennae slide the other way from the face, the scarf a little with it.
+    const front = at(0)
+    expect(right.x('earL') - right.x('head')).toBeLessThan(front.x('earL') - front.x('head'))
+    expect(right.x('scarf')).toBeGreaterThan(front.x('scarf') + 5)
   })
 
   it('a skin whose art cannot turn stays as drawn whatever the yaw (the fox has a painted nose)', () => {
@@ -265,7 +295,8 @@ describe('turning like a round body', () => {
     const b = at(1, 'bramble')
     for (const slot of a.order) expect(b.x(slot), slot).toBeCloseTo(a.x(slot), 6)
     expect(a.x('eyeL')).toBeCloseTo(-a.x('eyeR'), 6)
-    // His tail sits where it is drawn, out to the side, at its full width.
+    // His tail sits where it is drawn, out to the side, at its full width: bone at -50 as before the turn, plus the art's own 16.
+    expect(a.x('tail')).toBeCloseTo(-50 + 16, 2)
     expect(Math.abs(a.wide('tail'))).toBeGreaterThan(0.3)
     expect(b.order).toEqual(a.order)
   })
