@@ -81,6 +81,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  /** True while the puppet is held or falling (it cannot walk until it lands). */
+  get airborne(): boolean {
+    return this.mode === 'held' || this.mode === 'falling'
+  }
+
   /** Switch to another character skin on the shared skeleton. */
   setSkin(skin: string): void {
     this.puppet.setSkin(skin)
@@ -192,6 +197,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
     if (this.mode === 'held') {
+      // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
+      // viewer. Carried up, it hangs in the air over where it stood and falls back when let go.
+      if (this.target.y > this.groundY) this.groundY = Math.min(this.target.y, this.walkBounds.maxY)
       const k = 1 - Math.exp(-dt / FOLLOW)
       const nx = this.x + (this.target.x - this.x) * k
       const ny = Math.min(this.groundY, this.y + (this.target.y - this.y) * k)

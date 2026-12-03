@@ -28,6 +28,10 @@ const SIGN_HOP_EVERY = 6500;
 const CARD_DEPTH = 50_000;
 const CARD_W = HOME_CARD.width;
 const CARD_H = HOME_CARD.height;
+/** Soft-edged light and shade, painted once and reused under every sign. */
+const FX_GLOW = 'lantern.fx.glow';
+const FX_SHADE = 'lantern.fx.shade';
+const FX_BAND = 'lantern.fx.band';
 /** Height of the band behind the top bar (design px). */
 const TOP_BAND = 118;
 
@@ -75,6 +79,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private snow: Phaser.GameObjects.Graphics | null = null;
   private markedAt = '';
   private dragging = false;
+  /** The guide was carried and let go; it walks back to a trail when it lands. */
+  private setDown = false;
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = -1;
   private markedCamY = -1;
@@ -99,8 +105,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.card = null;
     this.walkToken = 0;
     this.dragging = false;
+    this.setDown = false;
 
     this.add.image(0, 0, HOME_MAP.texture).setOrigin(0).setScale(HOME_MAP.scale).setDepth(-10);
+    this.makeSoftTextures();
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     this.addHouses();
     this.addTopBand();
@@ -163,6 +171,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     this.hero.tick(dt);
     this.friend.tick(dt);
+    if (this.setDown && !this.hero.airborne) {
+      this.setDown = false;
+      if (!this.card && !this.leaving) this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
+    }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
     if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
     const camX = Math.round(this.cameras.main.scrollX);
@@ -207,6 +219,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
+    // Picked up and set down anywhere: once it lands, the guide strolls back to the nearest trail.
+    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
+      this.walkToken++;
+      this.setDown = true;
+    });
   }
 
   /** Bramble the fox waits by the trail to the woods and waves when tapped. */
@@ -224,6 +241,47 @@ export class LanternHomeScene extends Phaser.Scene {
     });
   }
 
+  /** A feathered warm light and a feathered cool shade: round gradients that fade to nothing at the rim. */
+  private makeSoftTextures(): void {
+    const soft = (key: string, rgb: string, stops: [number, number][]): void => {
+      if (this.textures.exists(key)) return;
+      const size = 128;
+      const tex = this.textures.createCanvas(key, size, size);
+      if (!tex) return;
+      const ctx = tex.getContext();
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      for (const [at, alpha] of stops) grad.addColorStop(at, `rgba(${rgb}, ${alpha})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      tex.refresh();
+    };
+    // The band behind the top bar: white that fades out downward. (Painted here because gradient
+    // fills on a Graphics object only draw on WebGL.)
+    if (!this.textures.exists(FX_BAND)) {
+      const tex = this.textures.createCanvas(FX_BAND, 4, 64);
+      if (tex) {
+        const ctx = tex.getContext();
+        const grad = ctx.createLinearGradient(0, 0, 0, 64);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
+        grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.8)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 4, 64);
+        tex.refresh();
+      }
+    }
+    soft(FX_GLOW, '255, 226, 150', [
+      [0, 0.85],
+      [0.5, 0.38],
+      [1, 0],
+    ]);
+    soft(FX_SHADE, '52, 78, 120', [
+      [0, 0.8],
+      [0.55, 0.36],
+      [1, 0],
+    ]);
+  }
+
   /**
    * A signpost: the symbol only. Its word shows on the card after a tap, so the
    * map stays a picture. Every sign sways a little and takes a small hop now
@@ -234,11 +292,21 @@ export class LanternHomeScene extends Phaser.Scene {
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
-    // A soft light behind the board and a pale disc at its foot: the "you can tap this" cue that
-    // does not depend on movement, so it is still there with fewer animations.
-    const glow = this.add.ellipse(foot.x, foot.y - SIGN_HEIGHT * 0.62, sign.displayWidth + 54, SIGN_HEIGHT * 0.86, 0xfff1b8, 0.5).setDepth(foot.y - 2);
-    this.add.ellipse(foot.x, foot.y - 4, sign.displayWidth + 30, 34, 0xffffff, 0.75).setDepth(foot.y - 1);
-    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: 0.5, to: 0.22 }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // The "you can tap this" cue that does not depend on movement, so it is still there with fewer
+    // animations: a soft warm light behind the board and a soft shadow at its foot. Both fade to
+    // nothing at the rim, so trees and houses next to a sign show through instead of being
+    // covered by a disc. (Plain transparency, no blend modes: it looks the same on every renderer.)
+    const glow = this.add
+      .image(foot.x, foot.y - SIGN_HEIGHT * 0.62, FX_GLOW)
+      .setDisplaySize(sign.displayWidth + 150, SIGN_HEIGHT * 1.5)
+      .setAlpha(0.62)
+      .setDepth(foot.y - 2);
+    this.add
+      .image(foot.x + 12, foot.y - 2, FX_SHADE)
+      .setDisplaySize(sign.displayWidth + 56, 46)
+      .setAlpha(0.5)
+      .setDepth(foot.y - 1);
+    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: 0.62, to: 0.3 }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving) return;
@@ -283,9 +351,7 @@ export class LanternHomeScene extends Phaser.Scene {
    * the bar's buttons sit on top of signs and friends; the band also swallows taps there.
    */
   private addTopBand(): void {
-    const band = this.add.graphics().setScrollFactor(0).setDepth(45_000);
-    band.fillGradientStyle(0xffffff, 0xffffff, 0xffffff, 0xffffff, 0.94, 0.94, 0, 0);
-    band.fillRect(0, 0, GAME_WIDTH, TOP_BAND + 40);
+    this.add.image(0, 0, FX_BAND).setOrigin(0).setDisplaySize(GAME_WIDTH, TOP_BAND + 40).setScrollFactor(0).setDepth(45_000);
     this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 

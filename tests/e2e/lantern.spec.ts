@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
+import { DESIGN, expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
 import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
 
 test.describe('the lantern look (behind ?look=lantern)', () => {
@@ -65,6 +65,44 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await tapSign(page, 'shore');
     await answerCard(page, 'go');
     await expectScene(page, 'world:shore');
+  });
+
+  test('pick the guide up and carry it down the map: it comes along, lands, and walks back to a trail', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    const game = page.locator('#game');
+    const at = async (): Promise<{ x: number; y: number }> => {
+      const [x, y] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return { x: x!, y: y! };
+    };
+    const start = await at();
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    // Design px to page px (the canvas is letterboxed in the window).
+    const box = (await page.locator('#game canvas').boundingBox())!;
+    const k = box.width / DESIGN.width;
+    const toPage = (x: number, y: number): [number, number] => [box.x + x * k, box.y + y * k];
+
+    // Hold the guide by its middle and carry it straight down the screen.
+    const hold = { x: start.x - camX, y: start.y - camY - 70 };
+    await page.mouse.move(...toPage(hold.x, hold.y));
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) {
+      await page.mouse.move(...toPage(hold.x, hold.y + i * 16));
+      await page.waitForTimeout(60);
+    }
+    await page.waitForTimeout(500);
+    const carried = await at();
+    expect(carried.y).toBeGreaterThan(start.y + 80); // it came down with the finger; it used to stop at its ground line
+    await page.mouse.up();
+
+    // It lands, then strolls back to a trail by itself, and the map still works.
+    await expect.poll(async () => (await at()).y, { timeout: 15_000 }).not.toBe(carried.y);
+    await mapSettled(page);
+    await tapSign(page, 'letters');
+    await answerCard(page, 'stay');
+    await expectScene(page, 'home');
   });
 
   test('a path that is not open yet says so and stays home', async ({ page }) => {

@@ -417,14 +417,22 @@ describe('Cloud Meadow layout (band A targets, 96 px, 24 px apart)', () => {
   });
 
   it('free draw: brushes, tools, trays and the are-you-sure buttons', () => {
-    const tools = [0, 1, 2, 3].map(L.BRUSH_AT).concat(Object.values(L.TOOL_AT));
-    apart(tools, L.BUTTON);
-    for (const p of tools) expect(inArea(p, L.BUTTON / 2)).toBe(true);
-    expect(L.PAPER.left).toBeGreaterThanOrEqual(L.TOOL_AT.color.x + L.BUTTON / 2 + 24);
+    // The color has its own wide panel on top; brushes, size and stamps sit under it.
+    const under = [0, 1, 2, 3].map(L.BRUSH_AT).concat([L.TOOL_AT.size, L.TOOL_AT.stamps]);
+    apart(under, L.BUTTON);
+    for (const p of under) expect(inArea(p, L.BUTTON / 2)).toBe(true);
+    const panel = L.COLOR_PANEL;
+    expect(panel.x - panel.w / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(panel.y - panel.h / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.top);
+    expect(L.PAPER.left).toBeGreaterThanOrEqual(panel.x + panel.w / 2 + 24);
+    // Nothing else is on the color's row, and the tools start a clear gap below it.
+    for (const p of under) expect(p.y - L.BUTTON / 2).toBeGreaterThanOrEqual(panel.y + panel.h / 2 + 24);
+    expect(L.TOOL_DIVIDER_Y).toBeGreaterThan(panel.y + panel.h / 2);
+    expect(L.TOOL_DIVIDER_Y).toBeLessThan(Math.min(...under.map((p) => p.y)) - L.BUTTON / 2);
     apart(Array.from({ length: 10 }, (_, i) => L.swatchAt(i)), L.BUTTON);
     for (let i = 0; i < 10; i++) expect(L.swatchAt(i).x + L.BUTTON / 2).toBeLessThanOrEqual(L.PAPER.right);
     apart([L.CLEAR_NO, L.CLEAR_YES], L.CLEAR_BUTTON);
-    const bar = [L.CLEAR_AT, L.DONE_AT, ACTIVITY_BAR.guide, ACTIVITY_BAR.easy, ACTIVITY_BAR.hard, ACTIVITY_BAR.close];
+    const bar = [L.TOOL_AT.undo, L.CLEAR_AT, L.DONE_AT, ACTIVITY_BAR.guide, ACTIVITY_BAR.easy, ACTIVITY_BAR.hard, ACTIVITY_BAR.close];
     apart(bar, 64);
   });
 
