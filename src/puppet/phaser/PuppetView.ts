@@ -28,6 +28,10 @@ const WALK_SPEED = 245
 const FOLLOW = 1 / 16
 const HIT_W = 190
 const HIT_H = 260
+/** How far round the body stays turned while standing (1 is the full walking turn): it half looks at the child. */
+const YAW_STANDING = 0.5
+/** How fast the body turns (1/s): a full turn about takes a third of a second. */
+const YAW_RATE = 9
 
 const DEFAULT_BOUNDS: WalkBounds = { minX: 110, maxX: 1170, minY: 520, maxY: 725, scaleRange: [0.92, 1.04] }
 
@@ -58,6 +62,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.groundY = y
     this.prevX = x
     if (opts?.bounds) this.walkBounds = opts.bounds
+    if (puppet.turns) puppet.yaw = YAW_STANDING
     puppet.setBase('idle')
 
     this.shadow = scene.add.ellipse(0, 6, 128, 30, 0x1e3550, 0.24)
@@ -255,9 +260,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const shadowScale = Phaser.Math.Clamp(1 - lift / 360, 0.35, 1)
     this.shadow.setPosition(0, 6 + lift).setScale(shadowScale).setAlpha(0.24 * shadowScale)
 
-    // Smoothly flip rig layer to face walking direction
-    const targetScaleX = this.facing
-    this.rigLayer.scaleX += (targetScaleX - this.rigLayer.scaleX) * Math.min(1, dt * 16)
+    if (this.puppet.turns) {
+      // Turn the body round: all the way when walking, part way when standing, to the child when lifted.
+      const turned = this.mode === 'walking' ? 1 : this.airborne ? 0 : YAW_STANDING
+      this.puppet.yaw += (this.facing * turned - this.puppet.yaw) * Math.min(1, dt * YAW_RATE)
+      this.rigLayer.scaleX = 1
+    } else {
+      // Art with no turn: flip the layer to face the walking direction.
+      this.rigLayer.scaleX += (this.facing - this.rigLayer.scaleX) * Math.min(1, dt * 16)
+    }
 
     // Smoothed horizontal acceleration drives springs (lantern antennae, ears, tail, dangling limbs)
     const vx = (this.x - this.prevX) / Math.max(dt, 1e-4)
@@ -285,6 +296,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
         orderChanged = true
       } else if (img.texture.key !== item.texture) {
         img.setTexture(item.texture)
+      }
+      if (img.getData('z') !== item.z) {
+        // A part passed to the other side of the body.
+        img.setData('z', item.z)
+        orderChanged = true
       }
       img.setVisible(true)
       const d = decompose(item.m)

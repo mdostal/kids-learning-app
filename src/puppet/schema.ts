@@ -105,6 +105,38 @@ const blinkSchema = z.object({
   length: z.number().positive().max(1).default(0.16),
 })
 
+/**
+ * Turning to face left or right as a round body would, not as a flat card
+ * flipped over. The art is one front view; each bone listed here says where
+ * it sits around the body, and the runtime moves it as the body turns: parts
+ * on the front (eyes, mouth) slide toward the way the puppet faces, parts on
+ * the sides (arms) pass in front of or behind the body, a tail swings round
+ * the back.
+ */
+const turnSchema = z.object({
+  /** How far the body turns to face fully left or right, in degrees. 0 would never turn. */
+  angle: z.number().positive().max(80),
+  /**
+   * The skins that turn this way; all of them when not set. A skin whose art
+   * cannot (a nose painted on the head, which the eyes would slide away from)
+   * is left out: it stays as drawn and the view flips it over instead.
+   */
+  skins: z.array(id).min(1).optional(),
+  bones: z.record(
+    id,
+    z.object({
+      /** How far in front (+) or behind (-) of its parent's middle the bone sits, in art px. */
+      depth: num.default(0),
+      /** How much the part narrows as it turns away from the viewer: 0 never, 1 like a flat sticker on a ball. */
+      flatten: z.number().min(0).max(1).default(0),
+      /** A part that trails behind (a tail): it is hidden when the puppet faces the viewer and mirrors with the side it faces. */
+      trails: z.boolean().default(false),
+      /** Draw order for this bone's slots while it is on the far side of the body. */
+      farZ: z.number().int().optional(),
+    }),
+  ),
+})
+
 const mouthSchema = z.object({
   slot: id,
   visemes: z.object(Object.fromEntries(VISEMES.map((v) => [v, id])) as Record<Viseme, typeof id>),
@@ -121,6 +153,7 @@ export const rigSchema = z
     springs: z.array(springSchema).default([]),
     blink: blinkSchema.optional(),
     mouth: mouthSchema.optional(),
+    turn: turnSchema.optional(),
   })
   .superRefine((rig, ctx) => {
     const issue = (path: (string | number)[], message: string) => ctx.addIssue({ code: 'custom', path, message })
@@ -160,6 +193,8 @@ export const rigSchema = z
     rig.springs.forEach((s, i) => {
       if (!bones.has(s.bone)) issue(['springs', i, 'bone'], `unknown bone "${s.bone}"`)
     })
+    for (const b of Object.keys(rig.turn?.bones ?? {})) if (!bones.has(b)) issue(['turn', 'bones', b], `unknown bone "${b}"`)
+    for (const s of rig.turn?.skins ?? []) if (!(s in rig.skins)) issue(['turn', 'skins'], `unknown skin "${s}"`)
     if (rig.blink) {
       rig.blink.slots.forEach((s) => slots.has(s) || issue(['blink', 'slots'], `unknown slot "${s}"`))
       used.add(rig.blink.open).add(rig.blink.half).add(rig.blink.closed)

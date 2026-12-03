@@ -91,7 +91,8 @@ export const roundCreature: RigInput = {
     { id: 'armR', parent: 'body', x: 54, y: -66, rot: -14 },
     { id: 'legL', parent: 'root', x: -22, y: -38 },
     { id: 'legR', parent: 'root', x: 22, y: -38 },
-    { id: 'tail', parent: 'body', x: -50, y: -14 },
+    // The tail sits behind the body: the turn swings it out to the side the puppet has its back to.
+    { id: 'tail', parent: 'body', x: 0, y: -14 },
   ],
   slots: [
     { id: 'tail', bone: 'tail', z: 0, attachment: 'tail' },
@@ -198,6 +199,27 @@ export const roundCreature: RigInput = {
     { bone: 'armL', stiffness: 110, damping: 7, inertia: 0.02, heldGain: 1.8, limit: 35 },
     { bone: 'armR', stiffness: 105, damping: 7, inertia: 0.02, heldGain: 1.8, limit: 35 },
   ],
+  // The art is a front view. Facing left or right turns the body about 36 degrees: the face slides
+  // that way and the far eye narrows, the near arm crosses in front and the far arm goes behind,
+  // and the tail swings out behind (tests/unit/puppet.test.ts).
+  // Bramble's nose is painted on his head, so his face cannot slide yet: he stays as drawn.
+  turn: {
+    angle: 36,
+    skins: ['lantern'],
+    bones: {
+      head: { depth: 10 },
+      eyeL: { depth: 52, flatten: 0.55 },
+      eyeR: { depth: 52, flatten: 0.55 },
+      mouth: { depth: 52, flatten: 0.4 },
+      earL: { depth: 0 },
+      earR: { depth: 0 },
+      armL: { depth: 0, farZ: 2 },
+      armR: { depth: 0, farZ: 2 },
+      legL: { depth: 0 },
+      legR: { depth: 0 },
+      tail: { depth: -85, trails: true },
+    },
+  },
   blink: { slots: ['eyeL', 'eyeR'], open: 'eye.open', half: 'eye.half', closed: 'eye.closed', every: [2.2, 5.5], length: 0.16 },
   mouth: { slot: 'mouth', visemes: { rest: 'mouth.rest', A: 'mouth.A', E: 'mouth.E', O: 'mouth.O', M: 'mouth.M' } },
 }

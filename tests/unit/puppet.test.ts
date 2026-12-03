@@ -198,3 +198,84 @@ describe('puppet', () => {
     expect(() => p.setSkin('does-not-exist')).toThrow(/unknown skin/)
   })
 })
+
+describe('turning like a round body', () => {
+  const rig = parseRig(roundCreature)
+  const at = (yaw: number, skin = 'lantern') => {
+    const p = new Puppet(rig, skin, { seed: 3 })
+    p.yaw = yaw
+    const items = p.draw()
+    const x = (slot: string) => decompose(items.find((i) => i.slot === slot)!.m).x
+    const sx = (slot: string) => decompose(items.find((i) => i.slot === slot)!.m).sx
+    /** Width along x with its sign: negative when the part is mirrored. */
+    const wide = (slot: string) => items.find((i) => i.slot === slot)!.m[0]
+    const order = items.map((i) => i.slot)
+    return { items, x, sx, wide, order }
+  }
+
+  it('facing the viewer is the front-view art: eyes level either side of the middle, the tail hidden', () => {
+    const front = at(0)
+    expect(front.x('eyeL')).toBeCloseTo(-front.x('eyeR'), 6)
+    expect(front.x('mouth')).toBeCloseTo(0, 6)
+    expect(Math.abs(front.wide('tail'))).toBeLessThan(1e-9)
+    expect(front.order.indexOf('armL')).toBeGreaterThan(front.order.indexOf('body'))
+    expect(front.order.indexOf('armR')).toBeGreaterThan(front.order.indexOf('body'))
+  })
+
+  it('facing right slides the face right, narrows the far eye, and puts the far arm behind the body', () => {
+    const front = at(0)
+    const right = at(1)
+    for (const slot of ['eyeL', 'eyeR', 'mouth']) expect(right.x(slot), slot).toBeGreaterThan(front.x(slot) + 15)
+    // The far eye (the one already on the right) narrows; the near one keeps its width.
+    expect(right.sx('eyeR')).toBeLessThan(front.sx('eyeR') * 0.85)
+    expect(right.sx('eyeL')).toBeCloseTo(front.sx('eyeL'), 6)
+    // The arms close in, the near one in front of the body and the far one behind it.
+    expect(right.x('armR')).toBeLessThan(front.x('armR'))
+    expect(right.order.indexOf('armR')).toBeLessThan(right.order.indexOf('body'))
+    expect(right.order.indexOf('armL')).toBeGreaterThan(right.order.indexOf('body'))
+    // The tail swings out behind, on the left.
+    expect(right.x('tail')).toBeLessThan(-30)
+    expect(right.items.map((i) => i.z)).toEqual([...right.items.map((i) => i.z)].sort((a, b) => a - b))
+  })
+
+  it('facing left is the mirror of facing right', () => {
+    const right = at(1)
+    const left = at(-1)
+    expect(left.x('eyeL')).toBeCloseTo(-right.x('eyeR'), 6)
+    expect(left.x('eyeR')).toBeCloseTo(-right.x('eyeL'), 6)
+    expect(left.x('mouth')).toBeCloseTo(-right.x('mouth'), 6)
+    expect(left.x('tail')).toBeCloseTo(-right.x('tail'), 6)
+    expect(left.wide('tail')).toBeCloseTo(-right.wide('tail'), 6)
+    expect(Math.abs(right.wide('tail'))).toBeGreaterThan(0.3)
+    expect(left.order.indexOf('armL')).toBeLessThan(left.order.indexOf('body'))
+  })
+
+  it('the turn is smooth: no part jumps between two near angles', () => {
+    for (let yaw = -1; yaw < 1; yaw += 0.05) {
+      const a = at(yaw)
+      const b = at(yaw + 0.05)
+      for (const slot of ['eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'earL', 'earR', 'legL', 'legR']) expect(Math.abs(a.x(slot) - b.x(slot)), `${slot} at ${yaw}`).toBeLessThan(4)
+    }
+  })
+
+  it('a skin whose art cannot turn stays as drawn whatever the yaw (the fox has a painted nose)', () => {
+    expect(new Puppet(rig, 'lantern').turns).toBe(true)
+    expect(new Puppet(rig, 'bramble').turns).toBe(false)
+    const a = at(0, 'bramble')
+    const b = at(1, 'bramble')
+    for (const slot of a.order) expect(b.x(slot), slot).toBeCloseTo(a.x(slot), 6)
+    expect(a.x('eyeL')).toBeCloseTo(-a.x('eyeR'), 6)
+    // His tail sits where it is drawn, out to the side, at its full width.
+    expect(Math.abs(a.wide('tail'))).toBeGreaterThan(0.3)
+    expect(b.order).toEqual(a.order)
+  })
+
+  it('a rig with no turn section ignores yaw, and an unknown bone or skin in one is rejected', () => {
+    const plain = new Puppet(parseRig(tiny()), 'a')
+    const before = plain.draw()
+    plain.yaw = 1
+    expect(plain.draw()).toEqual(before)
+    expect(() => parseRig(tiny({ turn: { angle: 30, bones: { leg: {} } } }))).toThrow(/unknown bone "leg"/)
+    expect(() => parseRig(tiny({ turn: { angle: 30, skins: ['b'], bones: {} } }))).toThrow(/unknown skin "b"/)
+  })
+})
