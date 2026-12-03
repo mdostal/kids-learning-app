@@ -63,11 +63,17 @@ describe('decorating touch targets (README: at least 64 px)', () => {
   });
 
   it('tray cards, page arrows and done fit the tray without overlapping', () => {
-    expect(TRAY.cols[1] - TRAY.cols[0]).toBeGreaterThanOrEqual(TRAY_CARD);
-    for (let r = 1; r < TRAY.rows.length; r++) expect(TRAY.rows[r] - TRAY.rows[r - 1]).toBeGreaterThanOrEqual(TRAY_CARD);
-    expect(DONE_AT.x - PAGE_AT.prev.x).toBeGreaterThanOrEqual((TOOL_SIZE + PAGE_TAP) / 2);
-    expect(PAGE_AT.next.x - DONE_AT.x).toBeGreaterThanOrEqual((TOOL_SIZE + PAGE_TAP) / 2);
-    expect(DONE_AT.y - TRAY.rows[TRAY.rows.length - 1]).toBeGreaterThanOrEqual((TOOL_SIZE + TRAY_CARD) / 2);
+    // 96 px cards 24 px apart (story K16), and 24 px between cards, arrows and done.
+    const GAP = 24;
+    expect(TRAY.cols[1] - TRAY.cols[0]).toBeGreaterThanOrEqual(TRAY_CARD + GAP);
+    for (let r = 1; r < TRAY.rows.length; r++) expect(TRAY.rows[r] - TRAY.rows[r - 1]).toBeGreaterThanOrEqual(TRAY_CARD + GAP);
+    expect(PAGE_AT.next.x - PAGE_AT.prev.x).toBeGreaterThanOrEqual(PAGE_TAP + GAP);
+    const lastRow = TRAY.rows[TRAY.rows.length - 1];
+    expect(PAGE_AT.prev.y - lastRow).toBeGreaterThanOrEqual((PAGE_TAP + TRAY_CARD) / 2 + GAP);
+    expect(DONE_AT.y - PAGE_AT.prev.y).toBeGreaterThanOrEqual((PAGE_TAP + TOOL_SIZE) / 2 + GAP);
+    expect(DONE_AT.y + TOOL_SIZE / 2).toBeLessThanOrEqual(820);
+    expect(TRAY.cols[0] - TRAY_CARD / 2).toBeGreaterThanOrEqual(TRAY.left);
+    expect(TRAY.cols[1] + TRAY_CARD / 2).toBeLessThanOrEqual(TRAY.right);
   });
 
   it('the window menorah holders are each a separate target', () => {

@@ -19,7 +19,7 @@ type Pt = { x: number; y: number };
 const SIGN_NEXT: Pt = { x: 1110, y: 795 };
 /** The toolbar and done button (src/scenes/activities/maker/DecorateEngine.ts TOOLS, DONE_AT). */
 const TOOL = { undo: { x: 450, y: 178 }, camera: { x: 545, y: 178 }, pictures: { x: 640, y: 178 } } as const;
-const DONE: Pt = { x: 1000, y: 738 };
+const DONE: Pt = { x: 1000, y: 748 };
 
 interface Spot {
   world: 'christmas' | 'hanukkah' | 'kwanzaa';

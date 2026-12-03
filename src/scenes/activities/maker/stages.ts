@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import { GARLANDS, HOUSE, STAGE, TABLE, TREE, WINDOW, type Backdrop } from '../../../core/activities/maker/levels';
 import { Palette } from '../../../core/palette';
 import { KWANZAA_COLOR } from '../shapes';
+import { BLOCK_HOUSE, type Block } from '../../../core/activities/maker/house';
+import { ROOM } from '../../../core/activities/maker/room';
+import { SEASON_TREE, type Season } from '../../../core/activities/maker/season';
 
 /**
  * The big scenes the decorating activities happen on, drawn in palette
@@ -135,4 +138,126 @@ export function drawSnowball(g: Phaser.GameObjects.Graphics, x: number, y: numbe
   g.fillStyle(Palette.snowShade, 1).fillCircle(x + 4, y + 5, r);
   g.fillStyle(Palette.snow, 1).fillCircle(x, y, r);
   g.lineStyle(4, Palette.ink, 0.5).strokeCircle(x, y, r);
+}
+
+// Story K16 -------------------------------------------------------------------------
+
+/** BD-07: a room with a wall, a floor and a window (the bed is a piece on the board). */
+export function drawRoomStage(g: Phaser.GameObjects.Graphics): void {
+  g.fillStyle(Palette.woodDark, 1).fillRoundedRect(STAGE.left, STAGE.top, W, H, 24);
+  g.fillStyle(Palette.cream, 1).fillRect(ROOM.left - 30, ROOM.top - 20, ROOM.right - ROOM.left + 60, ROOM.floor - ROOM.top + 20);
+  g.fillStyle(Palette.wood, 1).fillRect(ROOM.left - 30, ROOM.floor, ROOM.right - ROOM.left + 60, STAGE.bottom - 20 - ROOM.floor);
+  g.fillStyle(Palette.woodDark, 1).fillRect(ROOM.left - 30, ROOM.floor - 10, ROOM.right - ROOM.left + 60, 14);
+  // The window, top right of the wall.
+  g.fillStyle(Palette.white, 1).fillRoundedRect(620, 300, 170, 150, 12);
+  g.fillStyle(Palette.sky, 1).fillRect(632, 312, 146, 126);
+  g.fillStyle(Palette.cloud, 1).fillCircle(680, 360, 18).fillCircle(704, 352, 22).fillCircle(728, 362, 16);
+  g.lineStyle(8, Palette.white, 1).lineBetween(705, 312, 705, 438).lineBetween(632, 375, 778, 375);
+}
+
+/** The colors of the four shape blocks (also on their buttons, with their shapes). */
+export const BLOCK_COLOR: Readonly<Record<Block, number>> = {
+  square: Palette.wood,
+  triangle: Palette.woodDark,
+  rectangle: Palette.berry,
+  circle: Palette.sun,
+};
+
+/** How big a block is drawn on the stage: the bottom one full size, the ones above at 0.6. */
+const BLOCK_SIZE: Readonly<Record<Block, { w: number; h: number }>> = {
+  square: { w: 220, h: 220 },
+  rectangle: { w: 340, h: 170 },
+  triangle: { w: 340, h: 200 },
+  circle: { w: 200, h: 200 },
+};
+
+function drawBlock(g: Phaser.GameObjects.Graphics, b: Block, cx: number, bottom: number, scale: number): number {
+  const { w, h } = BLOCK_SIZE[b];
+  const bw = w * scale;
+  const bh = h * scale;
+  g.lineStyle(6, Palette.ink, 1).fillStyle(BLOCK_COLOR[b], 1);
+  if (b === 'triangle') g.fillTriangle(cx, bottom - bh, cx - bw / 2, bottom, cx + bw / 2, bottom).strokeTriangle(cx, bottom - bh, cx - bw / 2, bottom, cx + bw / 2, bottom);
+  else if (b === 'circle') g.fillCircle(cx, bottom - bh / 2, bw / 2).strokeCircle(cx, bottom - bh / 2, bw / 2);
+  else g.fillRect(cx - bw / 2, bottom - bh, bw, bh).strokeRect(cx - bw / 2, bottom - bh, bw, bh);
+  return bottom - bh;
+}
+
+/** BD-06: a garden; while copying the card, the blocks stacked so far; then the built house. */
+export function drawBlockHouseStage(g: Phaser.GameObjects.Graphics, blocks: readonly Block[] | 'house'): void {
+  sky(g, Palette.sky, Palette.grassLight);
+  const h = BLOCK_HOUSE;
+  if (blocks === 'house') {
+    const left = h.cx - h.wall / 2;
+    const top = h.base - h.height;
+    g.lineStyle(6, Palette.ink, 1).fillStyle(Palette.latke, 1).fillRect(left, top, h.wall, h.height).strokeRect(left, top, h.wall, h.height);
+    g.fillStyle(Palette.woodDark, 1).fillTriangle(h.cx, top - h.roof, left - 20, top, left + h.wall + 20, top).strokeTriangle(h.cx, top - h.roof, left - 20, top, left + h.wall + 20, top);
+    // The round window the position words talk about.
+    g.fillStyle(Palette.sun, 1).fillCircle(h.cx, top + 45, 30).strokeCircle(h.cx, top + 45, 30);
+    g.lineStyle(4, Palette.ink, 1).lineBetween(h.cx - 30, top + 45, h.cx + 30, top + 45).lineBetween(h.cx, top + 15, h.cx, top + 75);
+    return;
+  }
+  let bottom: number = h.base;
+  blocks.forEach((b, i) => (bottom = drawBlock(g, b, h.cx, bottom, i === 0 ? 1 : 0.6)));
+}
+
+/** BD-06 L2, L3: the picture card of blocks to copy, top left of the scene (bottom block at the bottom). */
+export function drawBlockCard(g: Phaser.GameObjects.Graphics, card: readonly Block[]): void {
+  g.fillStyle(Palette.white, 1).fillRoundedRect(90, 260, 150, 250, 18);
+  g.lineStyle(5, Palette.woodDark, 1).strokeRoundedRect(90, 260, 150, 250, 18);
+  let bottom = 490;
+  card.forEach((b, i) => (bottom = drawBlock(g, b, 165, bottom, i === 0 ? 0.36 : 0.22)));
+}
+
+const SEASON_LOOK: Readonly<Record<Season, { sky: number; ground: number; crown: number }>> = {
+  winter: { sky: Palette.winterSky, ground: Palette.snow, crown: Palette.snowShade },
+  spring: { sky: Palette.sky, ground: Palette.grassLight, crown: Palette.grassLight },
+  summer: { sky: Palette.skyHigh, ground: Palette.grass, crown: Palette.leaf },
+  autumn: { sky: Palette.harvestSky, ground: Palette.earth, crown: Palette.applesauce },
+};
+
+/** BD-10: the bare tree for the season, a round crown over a trunk. */
+export function drawSeasonTreeStage(g: Phaser.GameObjects.Graphics, season: Season): void {
+  const look = SEASON_LOOK[season];
+  const t = SEASON_TREE;
+  sky(g, look.sky, look.ground);
+  g.fillStyle(Palette.woodDark, 1).fillRect(t.cx - 40, t.trunkTop - 60, 80, t.ground - t.trunkTop + 40);
+  g.fillStyle(look.crown, 1).fillEllipse(t.cx, t.cy, t.rx * 2, t.ry * 2);
+  g.lineStyle(6, Palette.leafDark, 1).strokeEllipse(t.cx, t.cy, t.rx * 2, t.ry * 2);
+}
+
+/** The hub tree's picture (Nubbin's corner): its size, and where its trunk stands. */
+export const HUB_TREE = { width: 260, height: 300, foot: { x: 130, y: 300 } } as const;
+
+/**
+ * BD-10 in the hub: the seasonal tree in Nubbin's corner, drawn into a
+ * HUB_TREE-sized picture. Each season has its own shapes as well as colors:
+ * a snow cap (winter), blossoms (spring), round fruit (summer), falling
+ * leaves (autumn).
+ */
+export function drawHubTree(g: Phaser.GameObjects.Graphics, season: Season): void {
+  const look = SEASON_LOOK[season];
+  const { foot } = HUB_TREE;
+  g.fillStyle(Palette.woodDark, 1).fillRect(foot.x - 22, 150, 44, foot.y - 150);
+  g.lineStyle(5, Palette.ink, 1).strokeRect(foot.x - 22, 150, 44, foot.y - 150);
+  g.fillStyle(look.crown, 1).fillEllipse(foot.x, 110, 230, 170);
+  g.lineStyle(5, Palette.ink, 1).strokeEllipse(foot.x, 110, 230, 170);
+  if (season === 'winter') {
+    g.fillStyle(Palette.white, 1).fillEllipse(foot.x, 50, 170, 50);
+    g.fillStyle(Palette.snow, 1).fillEllipse(foot.x, foot.y - 6, 220, 26);
+  } else if (season === 'spring') {
+    g.fillStyle(Palette.white, 1);
+    for (const [dx, dy] of [[-70, 90], [-20, 60], [40, 80], [75, 120], [-50, 140], [10, 130], [-85, 115], [55, 50]]) g.fillCircle(foot.x + dx, dy, 11);
+    g.fillStyle(Palette.coral, 1);
+    for (const [dx, dy] of [[-70, 90], [-20, 60], [40, 80], [75, 120], [-50, 140], [10, 130], [-85, 115], [55, 50]]) g.fillCircle(foot.x + dx, dy, 4);
+  } else if (season === 'summer') {
+    for (const [dx, dy] of [[-60, 95], [0, 70], [55, 105], [-20, 140], [70, 60]]) {
+      g.fillStyle(Palette.berry, 1).fillCircle(foot.x + dx, dy, 13);
+      g.lineStyle(3, Palette.ink, 1).strokeCircle(foot.x + dx, dy, 13);
+    }
+  } else {
+    for (const [dx, dy, a] of [[-95, 230, 0.6], [80, 250, -0.5], [-40, 285, 0.2], [100, 290, 1]]) {
+      g.fillStyle(Palette.flame, 1).fillEllipse(foot.x + dx, dy, 30, 16);
+      g.lineStyle(3, Palette.earthDark, 1).lineBetween(foot.x + dx - 12 * Math.cos(a), dy - 12 * Math.sin(a), foot.x + dx + 12 * Math.cos(a), dy + 12 * Math.sin(a));
+    }
+  }
 }
