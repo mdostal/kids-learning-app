@@ -115,14 +115,19 @@ export class WorldScene extends WalkScene {
     // Sent here to one activity (the hub's cloud button): open it once the zone has faded in.
     const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
     if (open) {
+      markState('welcome', 'none');
       this.time.delayedCall(400, () => this.launch(open));
       return;
     }
 
     // Let the door's line finish first, then Nubbin introduces the new place (unless a sign was
     // tapped already and its game's name is being said).
+    // (data-welcome tells the tests when the welcome is over, so their first tap does not race it.)
+    markState('welcome', 'pending');
     this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => {
-      if (!this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES)) this.say(this.zone.arriveLine);
+      const naming = this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false;
+      if (!naming) this.say(this.zone.arriveLine);
+      markState('welcome', naming ? 'skipped' : 'said');
     });
   }
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, welcomed } from './helpers';
 
 /*
  * The Shape Shop (story K13, plan 5.3): shapes, patterns, coins and measuring.
@@ -43,6 +43,7 @@ async function walkTo(page: Page, zone: string): Promise<void> {
     if ((await game.getAttribute('data-scene')) === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
     await expect(game).toHaveAttribute('data-scene', `world:numbers:${zone}`, { timeout: 3_000 });
   }).toPass({ timeout: 20_000 });
+  await welcomed(page);
 }
 
 async function walkToShop(page: Page): Promise<void> {
