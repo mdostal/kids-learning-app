@@ -31,10 +31,10 @@ import { shelfItem } from '../../core/finds';
 /** A texture key. */
 type TexKey = string;
 
-const centre = (r: Rect): FieldPoint => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+export const centre = (r: Rect): FieldPoint => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 
 /** An image centred in the art area, as big as fits (at most `max` of its own size). */
-function artImage(s: ActivityScene, key: TexKey, r: Rect, max = 1): Phaser.GameObjects.Image {
+export function artImage(s: ActivityScene, key: TexKey, r: Rect, max = 1): Phaser.GameObjects.Image {
   const img = s.add.image(0, 0, key);
   const scale = Math.min(max, (r.w - 40) / img.width, (r.h - 24) / img.height);
   const c = centre(r);

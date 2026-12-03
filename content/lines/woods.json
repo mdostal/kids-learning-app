@@ -1,0 +1,152 @@
+{
+  "$comment": "Spoken lines for Whisper Woods and its activities (K14). 20 words max per line.",
+  "lines": {
+    "arrive": {
+      "text": "Welcome to Whisper Woods! Listen to the leaves rustle. Tap a star to play."
+    },
+    "zone.firefly-glen": {
+      "text": "This is Firefly Glen. Look, the fireflies are glowing! Tap a star to play."
+    },
+    "star": {
+      "text": "You got a star! A new woods sticker for your book!"
+    },
+    "again": {
+      "text": "You played it again! That star is already yours."
+    },
+    "all": {
+      "text": "You got every Whisper Woods star! The whole wood is whispering thank you."
+    },
+    "firefly-numbers.intro": {
+      "text": "The fireflies have numbers! Catch them in order into the jar, smallest number first."
+    },
+    "firefly-numbers.intro-twos": {
+      "text": "Let's count by twos! Catch two, then four, then six, all the way up."
+    },
+    "firefly-numbers.first": {
+      "text": "Find the smallest number first."
+    },
+    "firefly-numbers.done": {
+      "text": "You caught them all! Now let's open the jar and let them fly home. Bye, fireflies!"
+    },
+    "leaf-sort.intro": {
+      "text": "Let's sort the leaves! Tap a leaf, then tap the basket with the same shape."
+    },
+    "leaf-sort.intro-color": {
+      "text": "Now shape and color both matter! Find the basket with the same shape and color."
+    },
+    "leaf-sort.done": {
+      "text": "Every leaf is in its basket. What a careful leaf sorter you are!"
+    },
+    "firefly-numbers.after.1": {
+      "text": "What comes after one?"
+    },
+    "firefly-numbers.after.2": {
+      "text": "What comes after two?"
+    },
+    "firefly-numbers.after.3": {
+      "text": "What comes after three?"
+    },
+    "firefly-numbers.after.4": {
+      "text": "What comes after four?"
+    },
+    "firefly-numbers.after.5": {
+      "text": "What comes after five?"
+    },
+    "firefly-numbers.after.6": {
+      "text": "What comes after six?"
+    },
+    "firefly-numbers.after.7": {
+      "text": "What comes after seven?"
+    },
+    "firefly-numbers.after.8": {
+      "text": "What comes after eight?"
+    },
+    "firefly-numbers.after.9": {
+      "text": "What comes after nine?"
+    },
+    "firefly-numbers.after.10": {
+      "text": "What comes after ten?"
+    },
+    "firefly-numbers.after.11": {
+      "text": "What comes after eleven?"
+    },
+    "firefly-numbers.after.12": {
+      "text": "What comes after twelve?"
+    },
+    "firefly-numbers.after.13": {
+      "text": "What comes after thirteen?"
+    },
+    "firefly-numbers.after.14": {
+      "text": "What comes after fourteen?"
+    },
+    "firefly-numbers.after.15": {
+      "text": "What comes after fifteen?"
+    },
+    "firefly-numbers.after.16": {
+      "text": "What comes after sixteen?"
+    },
+    "firefly-numbers.after.17": {
+      "text": "What comes after seventeen?"
+    },
+    "firefly-numbers.after.18": {
+      "text": "What comes after eighteen?"
+    },
+    "firefly-numbers.after.19": {
+      "text": "What comes after nineteen?"
+    },
+    "firefly-numbers.twos.2": {
+      "text": "Counting by twos, what comes after two?"
+    },
+    "firefly-numbers.twos.4": {
+      "text": "Counting by twos, what comes after four?"
+    },
+    "firefly-numbers.twos.6": {
+      "text": "Counting by twos, what comes after six?"
+    },
+    "firefly-numbers.twos.8": {
+      "text": "Counting by twos, what comes after eight?"
+    },
+    "firefly-numbers.twos.10": {
+      "text": "Counting by twos, what comes after ten?"
+    },
+    "firefly-numbers.twos.12": {
+      "text": "Counting by twos, what comes after twelve?"
+    },
+    "firefly-numbers.twos.14": {
+      "text": "Counting by twos, what comes after fourteen?"
+    },
+    "firefly-numbers.twos.16": {
+      "text": "Counting by twos, what comes after sixteen?"
+    },
+    "firefly-numbers.twos.18": {
+      "text": "Counting by twos, what comes after eighteen?"
+    },
+    "leaf-sort.is.round": {
+      "text": "A round leaf. Which basket has round leaves?"
+    },
+    "leaf-sort.is.round-green": {
+      "text": "A round green leaf. Which basket is for round green leaves?"
+    },
+    "leaf-sort.is.round-orange": {
+      "text": "A round orange leaf. Which basket is for round orange leaves?"
+    },
+    "leaf-sort.is.pointy": {
+      "text": "A pointy leaf. Which basket has pointy leaves?"
+    },
+    "leaf-sort.is.pointy-green": {
+      "text": "A pointy green leaf. Which basket is for pointy green leaves?"
+    },
+    "leaf-sort.is.pointy-orange": {
+      "text": "A pointy orange leaf. Which basket is for pointy orange leaves?"
+    },
+    "leaf-sort.is.three": {
+      "text": "A three-part leaf. Which basket has three-part leaves?"
+    },
+    "leaf-sort.is.three-green": {
+      "text": "A three-part green leaf. Which basket is for three-part green leaves?"
+    },
+    "leaf-sort.is.three-orange": {
+      "text": "A three-part orange leaf. Which basket is for three-part orange leaves?"
+    }
+  }
+}

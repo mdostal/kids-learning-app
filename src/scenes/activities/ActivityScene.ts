@@ -47,6 +47,7 @@ import { PrintUpperView } from './writing/PrintUpperView';
 import { TraceNumbersView } from './writing/TraceNumbersView';
 import { TraceShapesView } from './writing/TraceShapesView';
 import { WarmUpLinesView } from './writing/WarmUpLinesView';
+import { colorHuntView, fireflyNumbersView, leafSortView, shellSortView, tidePoolCountView } from './WoodsShoreViews';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -133,6 +134,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'print-upper-slants': (s) => new PrintUpperView(s, 'print-upper-slants'),
   'print-upper-curves': (s) => new PrintUpperView(s, 'print-upper-curves'),
   'trace-numbers': (s) => new TraceNumbersView(s),
+  'firefly-numbers': fireflyNumbersView,
+  'leaf-sort': leafSortView,
+  'shell-sort': shellSortView,
+  'tide-pool-count': tidePoolCountView,
+  'color-hunt': colorHuntView,
 };
 
 /**
