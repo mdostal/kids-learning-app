@@ -5,7 +5,7 @@
     { "rime": "ig", "words": ["pig", "dig", "wig", "big", "fig"] },
     { "rime": "op", "words": ["mop", "top", "hop", "pop"] },
     { "rime": "un", "words": ["sun", "bun", "run", "fun"] },
-    { "rime": "ed", "words": ["bed", "red", "fed"] }
+    { "rime": "en", "words": ["hen", "pen", "ten", "den"] }
   ],
   "changes": [
     { "from": "cat", "to": "cap" },
@@ -22,6 +22,6 @@
   ],
   "pictures": {
     "cat": "word-cat", "hat": "word-hat", "pig": "word-pig", "mop": "word-mop", "sun": "word-sun",
-    "bed": "word-bed", "pin": "word-pin", "pen": "word-pen", "map": "word-map", "bus": "word-bus", "dog": "word-dog"
+    "bed": "word-bed", "hen": "word-hen", "pin": "word-pin", "pen": "word-pen", "map": "word-map", "bus": "word-bus", "dog": "word-dog"
   }
 }
