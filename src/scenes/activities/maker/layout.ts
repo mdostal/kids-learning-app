@@ -124,3 +124,30 @@ export const SLOT_AT = {
   'right-wall': { x: 540, y: 640 },
   'beside-house': { x: 720, y: 640 },
 } as const satisfies Record<string, Pt>;
+
+/**
+ * BD-09: the quilt's squares step down through the bands as the quilt grows
+ * (L1 4 x 4 at 96 px, L2 4 x 4 at 80, L3 6 x 6 at 64), always 24 px apart.
+ * L2's card row sits above the quilt.
+ */
+export const QUILT_TARGET = [96, 80, 64] as const;
+export interface QuiltGrid {
+  size: number;
+  cell: number;
+  pitch: number;
+  left: number;
+  top: number;
+}
+export function quiltGrid(level: number, size: number): QuiltGrid {
+  const cell = QUILT_TARGET[level];
+  const pitch = cell + K16_GAP;
+  const span = size * pitch - K16_GAP;
+  const top = level === 1 ? 370 : 240 + (540 - span) / 2;
+  return { size, cell, pitch, left: 470 - span / 2, top };
+}
+/** The centre of quilt square i. */
+export function quiltSquareAt(g: QuiltGrid, i: number): Pt {
+  return { x: g.left + (i % g.size) * g.pitch + g.cell / 2, y: g.top + Math.floor(i / g.size) * g.pitch + g.cell / 2 };
+}
+/** L2: the card row (smaller squares, not tappable). */
+export const QUILT_CARD = { y: 300, cell: 56, gap: 12 } as const;
