@@ -129,7 +129,8 @@ async function clapOnce(page: Page): Promise<void> {
   const game = page.locator('#game');
   const target = await game.getAttribute('data-target');
   const beats = Number(await game.getAttribute('data-beats'));
-  if (!target || !(beats > 0) || (await game.getAttribute('data-taps')) !== '0') {
+  const taps = Number((await game.getAttribute('data-taps')) ?? 0); // unset until the first tap
+  if (!target || !(beats > 0) || taps !== 0) {
     await page.waitForTimeout(450); // between words, or a check still to come
     return;
   }
@@ -140,7 +141,7 @@ async function clapOnce(page: Page): Promise<void> {
   for (let b = 0; b < beats; b++) await page.touchscreen.tap(at.x, at.y);
   // Wait for the check: the taps go back to 0, or the game moves on.
   await expect
-    .poll(async () => (await game.getAttribute('data-taps')) === '0' || (await game.getAttribute('data-activity')) !== 'syllable-clap:play', { timeout: 10_000 })
+    .poll(async () => Number((await game.getAttribute('data-taps')) ?? 0) === 0 || (await game.getAttribute('data-activity')) !== 'syllable-clap:play', { timeout: 10_000 })
     .toBe(true)
     .catch(() => undefined);
 }
