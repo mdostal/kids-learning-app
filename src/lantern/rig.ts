@@ -47,7 +47,7 @@ function lanternSkin() {
     tail: { texture: 'lantern.tail', x: 10, y: 2, ox: 0.88, oy: 0.55, sx: 0.38, sy: 0.38 },
     cheekL: null,
     cheekR: null,
-    scarf: { texture: 'lantern.scarf', y: -66, ox: 0.5, oy: 0.34, sx: 0.44, sy: 0.44 },
+    scarf: { texture: 'lantern.scarf', y: -60, ox: 0.5, oy: 0.34, sx: 0.46, sy: 0.44 },
     ...shared3dFaces(-2, -4),
   }
 }
@@ -61,8 +61,8 @@ function brambleSkin() {
     body: { texture: 'bramble.body', y: -32, sx: 0.44, sy: 0.43 },
     belly: null,
     head: { texture: 'bramble.head', y: -50, sx: 0.44, sy: 0.44 },
-    earL: { texture: 'bramble.earL', x: 8, y: 8, ox: 0.73, oy: 0.92, sx: 0.44, sy: 0.44 },
-    earR: { texture: 'bramble.earR', x: -8, y: 8, ox: 0.27, oy: 0.92, sx: 0.44, sy: 0.44 },
+    earL: { texture: 'bramble.earL', x: 10, y: 20, ox: 0.73, oy: 0.92, sx: 0.44, sy: 0.44 },
+    earR: { texture: 'bramble.earR', x: -10, y: 20, ox: 0.27, oy: 0.92, sx: 0.44, sy: 0.44 },
     armL: { texture: 'bramble.armL', x: 14, y: -4, ox: 0.69, oy: 0.15, sx: 0.35, sy: 0.35 },
     armR: { texture: 'bramble.armR', x: -14, y: -4, ox: 0.31, oy: 0.15, sx: 0.35, sy: 0.35 },
     legL: { texture: 'bramble.legL', y: -14, ox: 0.5, oy: 0.13, sx: 0.31, sy: 0.27 },
@@ -103,8 +103,9 @@ export const roundCreature: RigInput = {
     { id: 'armR', bone: 'armR', z: 5, attachment: 'armR' },
     { id: 'earL', bone: 'earL', z: 6, attachment: 'earL' },
     { id: 'earR', bone: 'earR', z: 6, attachment: 'earR' },
+    // The scarf goes round the neck: over the body and arms, under the chin.
+    { id: 'scarf', bone: 'body', z: 6, attachment: 'scarf' },
     { id: 'head', bone: 'head', z: 7, attachment: 'head' },
-    { id: 'scarf', bone: 'body', z: 8, attachment: 'scarf' },
     { id: 'cheekL', bone: 'head', z: 9, attachment: 'cheekL' },
     { id: 'cheekR', bone: 'head', z: 9, attachment: 'cheekR' },
     { id: 'eyeL', bone: 'eyeL', z: 10, attachment: 'eye.open' },

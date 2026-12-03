@@ -6,7 +6,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/armR.png": {
@@ -14,7 +14,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/body.png": {
@@ -22,7 +22,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/earL.png": {
@@ -30,7 +30,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/earR.png": {
@@ -38,7 +38,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/head.png": {
@@ -46,7 +46,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/legL.png": {
@@ -54,7 +54,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/legR.png": {
@@ -62,7 +62,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/bramble/tail.png": {
@@ -70,7 +70,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
       "approved_by": null
     },
     "characters/lantern/armL.png": {
