@@ -13,7 +13,7 @@ export const SceneKey = {
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock' | 'workbench';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -487,6 +487,57 @@ export const WORLDS: readonly WorldDef[] = [
     ],
   },
   {
+    // Maker Barn (PANT-1670, story K16): the Workbench, a warm wooden barn floor for building and making things.
+    id: 'maker',
+    sky: Palette.harvestSky,
+    ground: Palette.earth,
+    hill: Palette.earthDark,
+    door: Palette.wood,
+    props: [
+      { art: 'workbench', x: 230, y: 480 },
+      { art: 'fence', x: 1050, y: 480, scale: 0.8 },
+      { art: 'flower', x: 400, y: 795 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin.
+    activities: [
+      {
+        // BD-06.
+        id: 'build-house',
+        kind: 'build-house',
+        x: 560,
+        y: 520,
+        standAt: { x: 500, y: 640 },
+        sticker: 'block-house',
+        surprise: [{ art: 'window-house', x: 640, y: 470, scale: 0.6 }],
+      },
+      {
+        // BD-07.
+        id: 'my-room',
+        kind: 'my-room',
+        x: 800,
+        y: 600,
+        standAt: { x: 720, y: 700 },
+        sticker: 'my-room',
+        surprise: [{ art: 'lamp-post', x: 880, y: 470, scale: 0.6 }],
+      },
+      {
+        // BD-09.
+        id: 'pattern-quilt',
+        kind: 'pattern-quilt',
+        x: 1000,
+        y: 680,
+        standAt: { x: 900, y: 730 },
+        sticker: 'quilt',
+        surprise: [{ art: 'flower', x: 760, y: 800, scale: 0.8 }],
+      },
+    ],
+    arriveLine: 'worlds.maker.arrive',
+    starLine: 'worlds.maker.star',
+    againLine: 'worlds.maker.again',
+    allDoneLine: 'worlds.maker.all',
+  },
+  {
     // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
     id: 'calm',
     sky: Palette.portalLight,
@@ -550,6 +601,16 @@ export const WORLDS: readonly WorldDef[] = [
         standAt: { x: 940, y: 650 },
         sticker: 'cards',
         surprise: [{ art: 'tree', x: 420, y: 470, scale: 0.6 }],
+      },
+      {
+        // CA-10.
+        id: 'jigsaw',
+        kind: 'jigsaw',
+        x: 290,
+        y: 520,
+        standAt: { x: 300, y: 640 },
+        sticker: 'puzzle-piece',
+        surprise: [{ art: 'bush', x: 560, y: 470, scale: 0.6 }],
       },
     ],
     arriveLine: 'worlds.calm.arrive',
