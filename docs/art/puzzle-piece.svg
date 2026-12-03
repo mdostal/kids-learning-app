@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a single coral jigsaw puzzle piece with a round knob on top and right, and a socket on the left. -->
+  <path d="M22 34 H50 Q42 26 46 18 Q52 8 64 8 Q76 8 82 18 Q86 26 78 34 H100 V56 Q108 48 116 52 Q124 58 124 70 Q124 82 116 88 Q108 92 100 84 V112 H22 V84 Q30 92 38 88 Q46 82 46 70 Q46 58 38 52 Q30 48 22 56 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M32 44 Q32 40 36 40 H44" fill="none" stroke="#fff3d6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M56 18 Q60 14 66 14" fill="none" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="72" cy="86" r="4" fill="#e85d5d"/>
+  <circle cx="86" cy="98" r="3" fill="#e85d5d"/>
+</svg>

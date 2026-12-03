@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a round badge with a little tree whose crown is split in four: snow, blossom, summer green and autumn orange. -->
+  <circle cx="64" cy="64" r="56" fill="#fff3d6" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="58" y="70" width="12" height="36" rx="3" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M64 56 L64 18 A38 34 0 0 0 26 56 Z" fill="#f5fbff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 56 L64 18 A38 34 0 0 1 102 56 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 56 L102 56 A38 30 0 0 1 64 86 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 56 L26 56 A38 30 0 0 0 64 86 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="46" cy="38" r="3" fill="#cfe2f2"/>
+  <circle cx="82" cy="36" r="3" fill="#ffffff"/>
+  <circle cx="84" cy="68" r="3" fill="#ffd34d"/>
+  <circle cx="46" cy="68" r="3" fill="#d8403a"/>
+</svg>

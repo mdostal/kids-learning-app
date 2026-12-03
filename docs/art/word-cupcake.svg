@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "cupcake": a cupcake in a striped blue paper cup with a pink frosting swirl, sprinkles and a red cherry on top. -->
+  <ellipse cx="80" cy="148" rx="46" ry="6" fill="#cfd8e6"/>
+  <path d="M34 84 H126 L114 146 H46 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M54 88 L60 142 M80 88 V142 M106 88 L100 142" stroke="#d9f2ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 90 Q20 72 40 66 Q36 48 58 46 Q62 30 80 30 Q98 30 102 46 Q124 48 120 66 Q140 72 132 90 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M42 76 Q80 86 118 76 M60 58 Q80 64 100 58" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M50 70 L54 66 M74 70 L78 74 M96 68 L100 64 M66 52 L70 50 M90 50 L92 54" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M80 26 Q86 12 98 8" fill="none" stroke="#4a9e35" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="28" r="11" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="76" cy="24" r="3" fill="#ffffff"/>
+</svg>

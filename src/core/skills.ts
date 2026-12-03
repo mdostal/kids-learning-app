@@ -17,6 +17,11 @@ import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
+import { BLOCK_HOUSE_LEVELS } from './activities/maker/house';
+import { ROOM_LEVELS } from './activities/maker/room';
+import { QUILT_LEVELS } from './activities/maker/quilt';
+import { SEASON_LEVELS } from './activities/maker/season';
+import { JIGSAW_LEVELS } from './activities/calm/jigsaw';
 import { playableLevels } from './activities/letters/phonics';
 import type { ActivityKind } from './worlds';
 
@@ -53,6 +58,10 @@ export const SKILLS: Record<string, SkillDef> = {
   'print-lower': { id: 'print-lower', label: 'Writes small letters' },
   'free-writing': { id: 'free-writing', label: 'Writes letters from memory' },
   'write-numerals': { id: 'write-numerals', label: 'Writes numbers' },
+  'cursive-strokes': { id: 'cursive-strokes', label: 'Makes the cursive strokes' },
+  'cursive-lower': { id: 'cursive-lower', label: 'Writes small cursive letters' },
+  'cursive-upper': { id: 'cursive-upper', label: 'Writes cursive capitals' },
+  'cursive-joins': { id: 'cursive-joins', label: 'Joins letters in cursive' },
   'letter-case': { id: 'letter-case', label: 'Matches big and little letters' },
   'letter-sounds': { id: 'letter-sounds', label: 'Knows letter sounds' },
   'initial-sound': { id: 'initial-sound', label: 'Hears the first sound in a word' },
@@ -60,6 +69,20 @@ export const SKILLS: Record<string, SkillDef> = {
   rhyme: { id: 'rhyme', label: 'Hears words that rhyme' },
   syllables: { id: 'syllables', label: 'Claps the beats in words' },
   blending: { id: 'blending', label: 'Blends sounds into words' },
+  'word-families': { id: 'word-families', label: 'Makes new words by changing one letter' },
+  'sight-words': { id: 'sight-words', label: 'Reads sight words' },
+  'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
+  'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
+  shapes: { id: 'shapes', label: 'Knows shapes' },
+  position: { id: 'position', label: 'Follows position words' },
+  symmetry: { id: 'symmetry', label: 'Makes mirror images' },
+  seasons: { id: 'seasons', label: 'Knows the seasons' },
+  spatial: { id: 'spatial', label: 'Fits pieces together' },
+  subitize: { id: 'subitize', label: 'Sees small amounts at a glance' },
+  'number-bonds': { id: 'number-bonds', label: 'Makes five and ten' },
+  'number-line': { id: 'number-line', label: 'Jumps along a number line' },
+  'compare-numerals': { id: 'compare-numerals', label: 'Compares numbers' },
+  'skip-count': { id: 'skip-count', label: 'Skip counts' },
 };
 
 export interface KindDef {
@@ -121,17 +144,34 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'rhyme-time': { skill: 'rhyme', levels: L['rhyme-time'].length, name: 'Rhyme time' },
   'syllable-clap': { skill: 'syllables', levels: L['syllable-clap'].length, name: 'Clap the beats' },
   'blend-it': { skill: 'blending', levels: playableLevels('blend-it', L['blend-it'].length), name: 'Blend it' },
+  'word-family': { skill: 'word-families', levels: L['word-family'].length, name: 'Word families' },
+  'sight-pop': { skill: 'sight-words', levels: L['sight-pop'].length, name: 'Sight word pop' },
+  'sight-memory': { skill: 'sight-words', levels: L['sight-memory'].length, name: 'Sight word memory' },
+  'big-blocks': { skill: 'spell-ccvc', levels: L['big-blocks'].length, name: 'Bigger words' },
+  'compound-words': { skill: 'compound-words', levels: L['compound-words'].length, name: 'Word puzzles' },
   'count-tap': { skill: 'count', levels: N['count-tap'].length, name: 'Count and tap' },
   'match-amount': { skill: 'numerals', levels: N['match-amount'].length, name: 'Match the amount' },
   'ten-frame': { skill: 'ten-frame', levels: N['ten-frame'].length, name: 'Ten-frame boats' },
   'hop-in': { skill: 'add', levels: N['hop-in'].length, name: 'Hop in' },
   'fly-away': { skill: 'subtract', levels: N['fly-away'].length, name: 'Fly away' },
   'more-or-less': { skill: 'compare', levels: N['more-or-less'].length, name: 'More or less' },
+  'quick-look': { skill: 'subitize', levels: N['quick-look'].length, name: 'Quick look' },
+  'make-ten': { skill: 'number-bonds', levels: N['make-ten'].length, name: 'Make five, make ten' },
+  'number-line': { skill: 'number-line', levels: N['number-line'].length, name: 'Number line jumps' },
+  'missing-number': { skill: 'number-order', levels: N['missing-number'].length, name: 'Missing numbers' },
+  'hungry-fish': { skill: 'compare-numerals', levels: N['hungry-fish'].length, name: 'Bigger number' },
+  'order-numbers': { skill: 'number-order', levels: N['order-numbers'].length, name: 'Small to big' },
+  'skip-count': { skill: 'skip-count', levels: N['skip-count'].length, name: 'Skip counting' },
   'calm-coloring': { skill: 'create', levels: C.coloring.length, name: 'Tap to color' },
   'free-draw': { skill: 'create', levels: C['free-draw'].length, name: 'Free draw' },
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
   'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
   memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
+  jigsaw: { skill: 'spatial', levels: JIGSAW_LEVELS.length, name: 'Jigsaw' },
+  'build-house': { skill: 'shapes', also: 'position', levels: BLOCK_HOUSE_LEVELS.length, name: 'Build a house' },
+  'my-room': { skill: 'create', also: 'position', levels: ROOM_LEVELS.length, name: 'My room' },
+  'pattern-quilt': { skill: 'patterns', also: 'symmetry', levels: QUILT_LEVELS.length, name: 'Pattern quilt' },
+  'season-tree': { skill: 'seasons', also: 'create', levels: SEASON_LEVELS.length, name: 'Seasonal hub tree' },
   'warm-up-lines': { skill: 'pre-writing', levels: W['warm-up-lines'].length, name: 'Warm-up lines' },
   'trace-shapes': { skill: 'pre-writing', levels: W['trace-shapes'].length, name: 'Trace shapes' },
   'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
@@ -143,6 +183,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'print-lower-rest': { skill: 'print-lower', levels: W['print-lower-rest'].length, name: 'Little letters: the rest' },
   'letter-partners': { skill: 'letter-case', levels: W['letter-partners'].length, name: 'Letter partners' },
   'free-letters': { skill: 'free-writing', levels: W['free-letters'].length, name: 'Write it yourself' },
+  'cursive-warm-up': { skill: 'cursive-strokes', levels: W['cursive-warm-up'].length, name: 'Cursive warm-up' },
+  'cursive-lower-1': { skill: 'cursive-lower', levels: W['cursive-lower-1'].length, name: 'Cursive: swing-up letters' },
+  'cursive-lower-2': { skill: 'cursive-lower', levels: W['cursive-lower-2'].length, name: 'Cursive: over and around letters' },
+  'cursive-upper': { skill: 'cursive-upper', levels: W['cursive-upper'].length, name: 'Cursive capitals' },
+  'cursive-joins': { skill: 'cursive-joins', levels: W['cursive-joins'].length, name: 'Cursive joins' },
   'firefly-numbers': { skill: 'number-order', levels: FIREFLY_LEVELS.length, name: 'Firefly numbers' },
   'leaf-sort': { skill: 'sorting', levels: LEAF_LEVELS.length, name: 'Leaf collector' },
   'shell-sort': { skill: 'size', levels: SHELL_LEVELS.length, name: 'Shell sizes' },

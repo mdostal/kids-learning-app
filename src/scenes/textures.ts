@@ -60,6 +60,13 @@ import childA from '../../docs/art/child-a.svg?url';
 import childB from '../../docs/art/child-b.svg?url';
 import childC from '../../docs/art/child-c.svg?url';
 import childD from '../../docs/art/child-d.svg?url';
+import turtle from '../../docs/art/turtle.svg?url';
+import appleBasket from '../../docs/art/apple-basket.svg?url';
+import pier from '../../docs/art/pier.svg?url';
+import buoy from '../../docs/art/buoy.svg?url';
+import hungryFish from '../../docs/art/hungry-fish.svg?url';
+import seal from '../../docs/art/seal.svg?url';
+import steppingStones from '../../docs/art/stepping-stones.svg?url';
 import collectBasket from '../../docs/art/collect-basket.svg?url';
 import dreidelLetters from '../../docs/art/dreidel-letters.svg?url';
 import fence from '../../docs/art/fence.svg?url';
@@ -163,6 +170,11 @@ import camelHills from '../../docs/art/camel-hills.svg?url';
 import zigzagRibbon from '../../docs/art/zigzag-ribbon.svg?url';
 import twoHearts from '../../docs/art/two-hearts.svg?url';
 import pencil from '../../docs/art/pencil.svg?url';
+import loopRibbon from '../../docs/art/loop-ribbon.svg?url';
+import quill from '../../docs/art/quill.svg?url';
+import inkPot from '../../docs/art/ink-pot.svg?url';
+import crown from '../../docs/art/crown.svg?url';
+import joinCaterpillar from '../../docs/art/join-caterpillar.svg?url';
 
 // Letter sounds and phonics (story K10).
 import seedPot from '../../docs/art/seed-pot.svg?url';
@@ -173,6 +185,36 @@ import drumSticks from '../../docs/art/drum-sticks.svg?url';
 import robot from '../../docs/art/robot.svg?url';
 import wordCaterpillar from '../../docs/art/word-caterpillar.svg?url';
 import wordWatermelon from '../../docs/art/word-watermelon.svg?url';
+
+// Words: families, sight words, bigger spelling (story K11).
+import wordTree from '../../docs/art/word-tree.svg?url';
+import bubbleWand from '../../docs/art/bubble-wand.svg?url';
+import wordCard from '../../docs/art/word-card.svg?url';
+import bigBlock from '../../docs/art/big-block.svg?url';
+import puzzlePiece from '../../docs/art/puzzle-piece.svg?url';
+import blockHouse from '../../docs/art/block-house.svg?url';
+import myRoom from '../../docs/art/my-room.svg?url';
+import quilt from '../../docs/art/quilt.svg?url';
+import seasonBadge from '../../docs/art/season-badge.svg?url';
+import workbench from '../../docs/art/workbench.svg?url';
+import cardBack from '../../docs/art/card-back.svg?url';
+import wordMilk from '../../docs/art/word-milk.svg?url';
+import wordStop from '../../docs/art/word-stop.svg?url';
+import wordFlag from '../../docs/art/word-flag.svg?url';
+import wordTruck from '../../docs/art/word-truck.svg?url';
+import wordSunflower from '../../docs/art/word-sunflower.svg?url';
+import wordCupcake from '../../docs/art/word-cupcake.svg?url';
+import wordPancake from '../../docs/art/word-pancake.svg?url';
+import wordPigpen from '../../docs/art/word-pigpen.svg?url';
+import wordHatbox from '../../docs/art/word-hatbox.svg?url';
+import wordCatfish from '../../docs/art/word-catfish.svg?url';
+import wordHouse from '../../docs/art/word-house.svg?url';
+import wordDoghouse from '../../docs/art/word-doghouse.svg?url';
+import wordBirdhouse from '../../docs/art/word-birdhouse.svg?url';
+import wordBeehive from '../../docs/art/word-beehive.svg?url';
+import wordFly from '../../docs/art/word-fly.svg?url';
+import wordFlowerpot from '../../docs/art/word-flowerpot.svg?url';
+import wordHenhouse from '../../docs/art/word-henhouse.svg?url';
 
 // Children and the two-screen hub (story K4).
 import badgeFox from '../../docs/art/badge-fox.svg?url';
@@ -383,6 +425,11 @@ export const Tex = {
   ZigzagRibbon: 'zigzag-ribbon',
   TwoHearts: 'two-hearts',
   Pencil: 'pencil',
+  LoopRibbon: 'loop-ribbon',
+  Quill: 'quill',
+  InkPot: 'ink-pot',
+  Crown: 'crown',
+  JoinCaterpillar: 'join-caterpillar',
   SeedPot: 'seed-pot',
   Bee: 'bee',
   LilyPad: 'lily-pad',
@@ -391,6 +438,36 @@ export const Tex = {
   Robot: 'robot',
   WordCaterpillar: 'word-caterpillar',
   WordWatermelon: 'word-watermelon',
+  WordTree: 'word-tree',
+  BubbleWand: 'bubble-wand',
+  WordCard: 'word-card',
+  BigBlock: 'big-block',
+  PuzzlePiece: 'puzzle-piece',
+  BlockHouse: 'block-house',
+  MyRoom: 'my-room',
+  Quilt: 'quilt',
+  SeasonBadge: 'season-badge',
+  Workbench: 'workbench',
+  CardBack: 'card-back',
+  WordMilk: 'word-milk',
+  WordStop: 'word-stop',
+  WordFlag: 'word-flag',
+  WordTruck: 'word-truck',
+  WordSunflower: 'word-sunflower',
+  WordCupcake: 'word-cupcake',
+  WordPancake: 'word-pancake',
+  WordPigpen: 'word-pigpen',
+  WordHatbox: 'word-hatbox',
+  WordCatfish: 'word-catfish',
+  WordHouse: 'word-house',
+  WordDoghouse: 'word-doghouse',
+  WordBirdhouse: 'word-birdhouse',
+  WordBeehive: 'word-beehive',
+  WordFly: 'word-fly',
+  WordFlowerpot: 'word-flowerpot',
+  WordHenhouse: 'word-henhouse',
+  /** The word tree drawn big in its activities. */
+  BigWordTree: 'big-word-tree',
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   FireflyJar: 'firefly-jar',
   LeafBasket: 'leaf-basket',
@@ -420,6 +497,13 @@ export const Tex = {
   CritterOwlet: 'critter-owlet',
   CritterLizard: 'critter-lizard',
   CritterBat: 'critter-bat',
+  Turtle: 'turtle',
+  AppleBasket: 'apple-basket',
+  Pier: 'pier',
+  Buoy: 'buoy',
+  HungryFish: 'hungry-fish',
+  Seal: 'seal',
+  SteppingStones: 'stepping-stones',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -587,6 +671,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },
   [Tex.TwoHearts]: { url: twoHearts, width: 128, height: 128 },
   [Tex.Pencil]: { url: pencil, width: 128, height: 128 },
+  [Tex.LoopRibbon]: { url: loopRibbon, width: 128, height: 128 },
+  [Tex.Quill]: { url: quill, width: 128, height: 128 },
+  [Tex.InkPot]: { url: inkPot, width: 128, height: 128 },
+  [Tex.Crown]: { url: crown, width: 128, height: 128 },
+  [Tex.JoinCaterpillar]: { url: joinCaterpillar, width: 128, height: 128 },
   [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
   [Tex.Bee]: { url: bee, width: 128, height: 128 },
   [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
@@ -595,6 +684,35 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Robot]: { url: robot, width: 128, height: 128 },
   [Tex.WordCaterpillar]: { url: wordCaterpillar, width: 160, height: 160 },
   [Tex.WordWatermelon]: { url: wordWatermelon, width: 160, height: 160 },
+  [Tex.WordTree]: { url: wordTree, width: 128, height: 128 },
+  [Tex.BubbleWand]: { url: bubbleWand, width: 128, height: 128 },
+  [Tex.WordCard]: { url: wordCard, width: 128, height: 128 },
+  [Tex.BigBlock]: { url: bigBlock, width: 128, height: 128 },
+  [Tex.PuzzlePiece]: { url: puzzlePiece, width: 128, height: 128 },
+  [Tex.BlockHouse]: { url: blockHouse, width: 128, height: 128 },
+  [Tex.MyRoom]: { url: myRoom, width: 128, height: 128 },
+  [Tex.Quilt]: { url: quilt, width: 128, height: 128 },
+  [Tex.SeasonBadge]: { url: seasonBadge, width: 128, height: 128 },
+  [Tex.Workbench]: { url: workbench, width: 240, height: 160 },
+  [Tex.CardBack]: { url: cardBack, width: 160, height: 200 },
+  [Tex.WordMilk]: { url: wordMilk, width: 160, height: 160 },
+  [Tex.WordStop]: { url: wordStop, width: 160, height: 160 },
+  [Tex.WordFlag]: { url: wordFlag, width: 160, height: 160 },
+  [Tex.WordTruck]: { url: wordTruck, width: 160, height: 160 },
+  [Tex.WordSunflower]: { url: wordSunflower, width: 160, height: 160 },
+  [Tex.WordCupcake]: { url: wordCupcake, width: 160, height: 160 },
+  [Tex.WordPancake]: { url: wordPancake, width: 160, height: 160 },
+  [Tex.WordPigpen]: { url: wordPigpen, width: 160, height: 160 },
+  [Tex.WordHatbox]: { url: wordHatbox, width: 160, height: 160 },
+  [Tex.WordCatfish]: { url: wordCatfish, width: 160, height: 160 },
+  [Tex.WordHouse]: { url: wordHouse, width: 160, height: 160 },
+  [Tex.WordDoghouse]: { url: wordDoghouse, width: 160, height: 160 },
+  [Tex.WordBirdhouse]: { url: wordBirdhouse, width: 160, height: 160 },
+  [Tex.WordBeehive]: { url: wordBeehive, width: 160, height: 160 },
+  [Tex.WordFly]: { url: wordFly, width: 160, height: 160 },
+  [Tex.WordFlowerpot]: { url: wordFlowerpot, width: 160, height: 160 },
+  [Tex.WordHenhouse]: { url: wordHenhouse, width: 160, height: 160 },
+  [Tex.BigWordTree]: { url: wordTree, width: 420, height: 420 },
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   [Tex.FireflyJar]: { url: fireflyJar, width: 128, height: 128 },
   [Tex.LeafBasket]: { url: leafBasket, width: 128, height: 128 },
@@ -624,6 +742,13 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.CritterOwlet]: { url: critterOwlet, width: 96, height: 96 },
   [Tex.CritterLizard]: { url: critterLizard, width: 96, height: 96 },
   [Tex.CritterBat]: { url: critterBat, width: 96, height: 96 },
+  [Tex.Turtle]: { url: turtle, width: 200, height: 140 },
+  [Tex.AppleBasket]: { url: appleBasket, width: 160, height: 160 },
+  [Tex.Pier]: { url: pier, width: 160, height: 160 },
+  [Tex.Buoy]: { url: buoy, width: 120, height: 120 },
+  [Tex.HungryFish]: { url: hungryFish, width: 180, height: 130 },
+  [Tex.Seal]: { url: seal, width: 160, height: 150 },
+  [Tex.SteppingStones]: { url: steppingStones, width: 160, height: 160 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */

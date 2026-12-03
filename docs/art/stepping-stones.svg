@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (skip counting): round stepping stones across blue water, every other one with a little footprint. -->
+  <rect x="6" y="26" width="148" height="108" rx="30" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M20 60 Q34 54 48 60 M100 110 Q114 104 128 110" fill="none" stroke="#d9f2ff" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="30" cy="106" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="62" cy="84" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="96" cy="66" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="130" cy="48" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="30" cy="104" rx="5" ry="4" fill="#ff8a5c"/>
+  <ellipse cx="96" cy="64" rx="5" ry="4" fill="#ff8a5c"/>
+  <circle cx="130" cy="30" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+</svg>

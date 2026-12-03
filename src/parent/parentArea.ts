@@ -12,6 +12,7 @@ import { childReport, dayWords } from '../core/report';
 import { BANDS, type Band } from '../core/skills';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
+import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 
 export interface SoundSetting {
   readonly muted: boolean;
@@ -29,7 +30,7 @@ export interface ParentAreaDeps {
   /**
    * Called when the area closes: `reset` is true if progress was reset while it
    * was open, `changed` if anything about the children changed (who is
-   * playing, a setting, a child added or removed), so the game can redraw.
+   * playing, a setting, a child added or removed, the season), so the game can redraw.
    */
   onClose?: (result: { reset: boolean; changed: boolean }) => void;
   /** Picture for a badge (the same SVG the game draws); without it the buttons show the animal's name. */
@@ -37,6 +38,8 @@ export interface ParentAreaDeps {
   onOpen?: () => void;
   /** Saved decorating pictures; grown-ups can remove them to make room. */
   pictures?: Pictures;
+  /** The hub tree's season (device date, or a grown-up's pick). */
+  season?: SeasonSetting;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard' };
@@ -64,6 +67,7 @@ const BAND_HELP: Record<Band, string> = {
 };
 const STYLE_LABEL: Record<Style, string> = { print: 'Print', cursive: 'Cursive' };
 const HAND_LABEL: Record<Hand, string> = { right: 'Right', left: 'Left' };
+const SEASON_LABEL: Record<SeasonChoice, string> = { auto: 'By date', winter: 'Winter', spring: 'Spring', summer: 'Summer', autumn: 'Autumn' };
 /** What a child is called on this page: their name, else their animal. */
 const childName = (c: Child): string => c.name ?? BADGE_NAME[c.badge];
 
@@ -109,6 +113,8 @@ export class ParentArea {
   private gate: GrownUpGate;
   private readonly now: () => number;
   private didReset = false;
+  /** The hub tree's season was changed while the area was open (the hub redraws). */
+  private seasonChanged = false;
   private confirmUntil = 0;
   private removeUntil = 0;
   /** The children as they were when the area opened, to tell whether anything changed. */
@@ -144,6 +150,7 @@ export class ParentArea {
     if (this.isOpen) return;
     this.gate.close();
     this.didReset = false;
+    this.seasonChanged = false;
     this.before = this.childrenKey();
     this.root.hidden = false;
     this.host.dataset.parent = 'gate';
@@ -157,7 +164,7 @@ export class ParentArea {
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
-    this.deps.onClose?.({ reset: this.didReset, changed: this.didReset || this.childrenKey() !== this.before });
+    this.deps.onClose?.({ reset: this.didReset, changed: this.didReset || this.seasonChanged || this.childrenKey() !== this.before });
   }
 
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
@@ -410,6 +417,7 @@ export class ParentArea {
           remove,
         ),
         section('Sound', soundButtons),
+        this.seasonSection(),
         section(
           'Progress',
           el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
@@ -424,6 +432,22 @@ export class ParentArea {
         privacySection(),
         this.closeButton('Back to play'),
       ),
+    );
+  }
+
+  /** The season the hub's tree shows: the device date, or a grown-up's pick (for the southern hemisphere, say). */
+  private seasonSection(): HTMLElement | string {
+    const season = this.deps.season;
+    if (!season) return '';
+    return el(
+      'section',
+      {},
+      el('h2', { textContent: 'Season' }),
+      this.toggles('season', SEASON_CHOICES, (v) => SEASON_LABEL[v], season.choice, (v) => {
+        season.set(v);
+        this.seasonChanged = true;
+      }),
+      el('p', { className: 'p-help', textContent: "The tree on Learning Lane follows this device's date (northern seasons). Pick a season to change it." }),
     );
   }
 

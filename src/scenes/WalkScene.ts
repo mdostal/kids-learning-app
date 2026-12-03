@@ -11,6 +11,7 @@ import { Tex } from './textures';
 const WALK_SPEED = 360; // design px per second
 
 const PROP_TEX: Record<PropArt, string> = {
+  workbench: Tex.Workbench,
   tree: Tex.Tree,
   bush: Tex.Bush,
   flower: Tex.Flower,

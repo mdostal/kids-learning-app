@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path, Loop Lane: a caterpillar of joined round segments, one per letter of a joined word. Cursive joins' sticker. -->
+  <path d="M8 96 C30 104 70 104 112 88" fill="none" stroke="#6fb850" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="22" cy="86" r="14" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="44" cy="80" r="15" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="68" cy="84" r="15" fill="#b5e48c" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="98" cy="70" r="20" fill="#6fb850" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M92 52 L86 34 M104 52 L110 34" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="86" cy="32" r="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="110" cy="32" r="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="92" cy="66" r="5" fill="#ffffff"/>
+  <circle cx="106" cy="66" r="5" fill="#ffffff"/>
+  <circle cx="93" cy="67" r="2.5" fill="#2b3a55"/>
+  <circle cx="107" cy="67" r="2.5" fill="#2b3a55"/>
+  <path d="M92 78 Q99 84 106 78" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+</svg>
