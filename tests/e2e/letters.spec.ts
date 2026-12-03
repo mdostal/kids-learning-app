@@ -61,13 +61,17 @@ async function enterGarden(page: Page): Promise<void> {
 
 /** Tap the next sign until the walk to the zone starts (it waits while Nubbin is still walking in). */
 async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond' | 'word-tree'): Promise<void> {
+  const game = page.locator('#game');
   const scene = `world:letters:${zone}`;
+  const from = await game.getAttribute('data-scene');
   await expect(async () => {
-    // A retry after a slow walk must not tap the sign again once there: that walks on to the next zone.
-    if ((await page.locator('#game').getAttribute('data-scene')) === scene) return;
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+    // Tap only from the zone we started in: a tap that lands once the next zone is up walks on past it.
+    // The walk to the sign and the fade take several seconds on a loaded box, so wait long before tapping again.
+    const now = await game.getAttribute('data-scene');
+    if (now === scene) return;
+    if (now === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    await expect(game).toHaveAttribute('data-scene', scene, { timeout: 8_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 async function walkToWordTree(page: Page): Promise<void> {
