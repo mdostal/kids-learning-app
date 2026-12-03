@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { seededRng } from '../../src/core/activities/rules';
 import { CollectGame, type CollectSetup } from '../../src/core/activities/finds/collect';
 import { FIND_SPOTS, MIN_FIND_GAP, FINDS_FIELD } from '../../src/core/activities/finds/daily';
@@ -376,5 +377,17 @@ describe('CO-20 treasure map', () => {
     const m = g.mounds.find((x) => x.place === last.place && x.landmark === last.landmark && x.side === last.side)!;
     expect(g.dig(m.id).verdict).toBe('ignored');
     expect(g.points).toBe(2);
+  });
+});
+
+describe('learning walks: every picture is loaded art', () => {
+  const tex = new Set([...readFileSync('src/scenes/textures.ts', 'utf8').matchAll(/^ {2}[A-Za-z0-9]+: '([a-z0-9-]+)',$/gm)].map((m) => m[1]));
+  it('sound hunt and rhyme basket pictures, scavenger things and landmarks', () => {
+    const pics = [
+      ...SOUND_WORDS.map((w) => w.picture),
+      ...RHYME_WORDS.map((w) => w.picture),
+      ...Object.values(PLACE_THINGS).flat(),
+    ];
+    for (const p of pics) expect(tex.has(p), `${p} is not a texture`).toBe(true);
   });
 });

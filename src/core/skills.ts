@@ -15,6 +15,15 @@ import writingLevels from '../../content/writing/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore';
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
+import {
+  LETTER_LEAF_LEVELS,
+  RHYME_LEVELS,
+  SCAVENGER_LEVELS,
+  SEASON_LEVELS,
+  SHAPE_HUNT_LEVELS,
+  SOUND_HUNT_LEVELS,
+  TREASURE_LEVELS,
+} from './activities/finds/walks';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
 import { playableLevels } from './activities/letters/phonics';
@@ -62,6 +71,10 @@ export const SKILLS: Record<string, SkillDef> = {
   'sight-words': { id: 'sight-words', label: 'Reads sight words' },
   'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
   'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
+  shapes: { id: 'shapes', label: 'Knows shapes' },
+  explore: { id: 'explore', label: 'Finds things from a list' },
+  seasons: { id: 'seasons', label: 'Knows the four seasons' },
+  directions: { id: 'directions', label: 'Follows a map and left and right' },
 };
 
 export interface KindDef {
@@ -149,6 +162,13 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'shell-sort': { skill: 'size', levels: SHELL_LEVELS.length, name: 'Shell sizes' },
   'tide-pool-count': { skill: 'count', levels: TIDE_LEVELS.length, name: 'Tide pool count' },
   'color-hunt': { skill: 'colors', levels: HUNT_LEVELS.length, name: 'Color hunt' },
+  'letter-leaves': { skill: 'spell-cvc', levels: LETTER_LEAF_LEVELS.length, name: 'Letter leaves' },
+  'shape-hunt': { skill: 'shapes', levels: SHAPE_HUNT_LEVELS.length, name: 'Shape walk' },
+  'rhyme-basket': { skill: 'rhyme', levels: RHYME_LEVELS.length, name: 'Rhyme basket' },
+  'first-sound-hunt': { skill: 'initial-sound', levels: SOUND_HUNT_LEVELS.length, name: 'Sound hunt' },
+  'scavenger-list': { skill: 'explore', levels: SCAVENGER_LEVELS.length, name: 'Scavenger hunt' },
+  'season-sort': { skill: 'seasons', levels: SEASON_LEVELS.length, name: 'Four seasons' },
+  'treasure-map': { skill: 'directions', levels: TREASURE_LEVELS.length, name: 'Treasure map' },
   'trace-numbers': { skill: 'write-numerals', also: 'numerals', levels: W['trace-numbers'].length, name: 'Trace numbers' },
 };
 

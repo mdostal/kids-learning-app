@@ -6,19 +6,14 @@ import { allActivities, MAX_ZONES, stickerSlots, WORLDS, zonesOf } from '../../s
 const inWalkArea = (p: { x: number; y: number }) =>
   p.x >= WALK_AREA.x && p.x <= WALK_AREA.x + WALK_AREA.width && p.y >= WALK_AREA.y && p.y <= WALK_AREA.y + WALK_AREA.height;
 
-/** Worlds still getting their spots (K15 fills them). */
-const GROWING = ['woods', 'shore'];
-
 describe('worlds: activity spots', () => {
   it.each(WORLDS.map((w) => [w.id, w] as const))('%s keeps 3 to 6 spots on each screen, with unique, saveable ids', (_id, w) => {
     const [first, ...more] = zonesOf(w);
-    // Whisper Woods and Shell Shore open with their finds (K14) and grow to the plan's 3 in K15 (docs/decisions.md).
-    const growing = GROWING.includes(w.id);
-    expect(first!.activities.length).toBeGreaterThanOrEqual(growing ? 1 : 3);
+    expect(first!.activities.length).toBeGreaterThanOrEqual(3);
     expect(first!.activities.length).toBeLessThanOrEqual(6);
     // A new zone opens with its K1 finds (2 spots); K2 adds its decorating spot, reaching the plan's 3.
     for (const z of more) {
-      expect(z.activities.length, `${w.id}/${z.id}`).toBeGreaterThanOrEqual(growing ? 1 : 2);
+      expect(z.activities.length, `${w.id}/${z.id}`).toBeGreaterThanOrEqual(2);
       expect(z.activities.length, `${w.id}/${z.id}`).toBeLessThanOrEqual(6);
     }
     const ids = allActivities(w).map((a) => a.id);
