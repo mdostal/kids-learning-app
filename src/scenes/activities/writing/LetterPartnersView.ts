@@ -86,8 +86,9 @@ export class LetterPartnersView implements ActivityView {
       drawHeart(g, c.x, BANNER_Y, 44, i < this.a.pairs ? HEARTS[i % HEARTS.length] : Palette.snowShade);
       const cap = this.a.items[i * 2];
       if (i >= this.a.pairs || !cap) continue;
-      for (const st of glyphStrokes(cap.label, { x: c.x - 15, y: BANNER_Y - 2 }, 0.3)) drawLine(g, st, 6, Palette.ink);
-      for (const st of glyphStrokes(cap.label.toLowerCase(), { x: c.x + 17, y: BANNER_Y - 2 }, 0.3)) drawLine(g, st, 6, Palette.ink);
+      // Small letters sit on the line under the capital's height, so they get a little more scale and a thinner pen.
+      for (const st of glyphStrokes(cap.label, { x: c.x - 17, y: BANNER_Y - 6 }, 0.4)) drawLine(g, st, 5, Palette.ink);
+      for (const st of glyphStrokes(cap.label.toLowerCase(), { x: c.x + 17, y: BANNER_Y - 2 }, 0.5)) drawLine(g, st, 4, Palette.ink);
     }
   }
 

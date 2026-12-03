@@ -24,10 +24,10 @@ const BIG_LETTERS = {
 /** The next zones along the path, and their spots (src/core/worlds.ts). */
 const ZONES = {
   'little-letters': {
-    'print-lower-c': { x: 240, y: 540 },
-    'print-lower-down': { x: 470, y: 520 },
-    'print-lower-humps': { x: 700, y: 540 },
-    'print-lower-rest': { x: 930, y: 540 },
+    'print-lower-c': { x: 290, y: 540 },
+    'print-lower-down': { x: 490, y: 520 },
+    'print-lower-humps': { x: 690, y: 540 },
+    'print-lower-rest': { x: 890, y: 540 },
     'letter-partners': { x: 850, y: 700 },
   },
   'paper-porch': {

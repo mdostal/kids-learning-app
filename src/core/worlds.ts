@@ -582,6 +582,7 @@ export const WORLDS: readonly WorldDef[] = [
       {
         // Little Letters (PANT-1664): small letters on their lines. Spots stay clear of the back sign (bottom left) where Nubbin
         // walks in, and of (600, 700), where this zone's peek-a-boo critter hides.
+        // The stars stay ~145 px from where Nubbin walks in at either edge, so Nubbin never covers one.
         id: 'little-letters',
         sky: Palette.sky,
         ground: Palette.grassLight,
@@ -597,17 +598,17 @@ export const WORLDS: readonly WorldDef[] = [
             // WR-07.
             id: 'print-lower-c',
             kind: 'print-lower-c',
-            x: 240,
+            x: 290,
             y: 540,
-            standAt: { x: 300, y: 650 },
+            standAt: { x: 340, y: 650 },
             sticker: 'snail',
-            surprise: [{ art: 'flower', x: 280, y: 470, scale: 0.7 }],
+            surprise: [{ art: 'flower', x: 300, y: 450, scale: 0.7 }],
           },
           {
             // WR-08.
             id: 'print-lower-down',
             kind: 'print-lower-down',
-            x: 470,
+            x: 490,
             y: 520,
             standAt: { x: 440, y: 640 },
             sticker: 'ladder',
@@ -617,7 +618,7 @@ export const WORLDS: readonly WorldDef[] = [
             // WR-09.
             id: 'print-lower-humps',
             kind: 'print-lower-humps',
-            x: 700,
+            x: 690,
             y: 540,
             standAt: { x: 720, y: 640 },
             sticker: 'camel-hills',
@@ -627,7 +628,7 @@ export const WORLDS: readonly WorldDef[] = [
             // WR-10.
             id: 'print-lower-rest',
             kind: 'print-lower-rest',
-            x: 930,
+            x: 890,
             y: 540,
             standAt: { x: 870, y: 650 },
             sticker: 'zigzag-ribbon',

@@ -76,7 +76,9 @@ export class FreeLettersView implements ActivityView {
       g.fillStyle(i < this.a.finished ? Palette.snow : Palette.snowShade, 1).lineStyle(3, Palette.ink, 1);
       g.fillRoundedRect(c.x - 38, BANNER_Y - 40, 76, 80, 12).strokeRoundedRect(c.x - 38, BANNER_Y - 40, 76, 80, 12);
       const it = this.a.items[i];
-      if (i < this.a.finished) for (const st of glyphStrokes(it.label, { x: c.x, y: BANNER_Y }, 0.42)) drawLine(g, st, 7, Palette.coral);
+      // Small letters are half a capital's height, so they get more scale to read as clearly in the card.
+      const k = it.label === it.label.toLowerCase() ? 0.6 : 0.42;
+      if (i < this.a.finished) for (const st of glyphStrokes(it.label, { x: c.x, y: BANNER_Y }, k)) drawLine(g, st, 6, Palette.coral);
     }
   }
 
