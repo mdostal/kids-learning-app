@@ -159,7 +159,11 @@ export class HubScene extends WalkScene {
     const level = Math.min(progress.mode === 'hard' ? 1 : 0, DAILY_LEVELS.length - 1);
     const hunt = new DailyHunt(progress.mode, dailyFinds(localDateKey(), progress.childId, level), (item) => progress.hasFind(dailyFindId(item)));
     const found = new Set(lineGroup('finds.daily.found.'));
-    const mark = () => markState('daily', hunt.left.map((f) => f.item).join(' ') || 'none');
+    const mark = () => {
+      markState('daily', hunt.left.map((f) => f.item).join(' ') || 'none');
+      // Where they lie (hub coordinates), for the tests.
+      markState('dailyAt', hunt.left.map((f) => `${f.at.x},${f.at.y}`).join(' ') || 'none');
+    };
     mark();
     for (const f of hunt.left) this.addDailyFind(f, () => {
       if (hunt.find(f.item).verdict !== 'right') return;

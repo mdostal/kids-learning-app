@@ -159,9 +159,11 @@ export class WorldScene extends WalkScene {
     const c = all.find((s) => s.worldId === this.world.id && s.zoneId === this.zone.id);
     if (!c || parade.isFound(c.id)) {
       markState('critter', 'none');
+      markState('critterAt', 'none');
       return;
     }
     markState('critter', c.id);
+    markState('critterAt', `${c.at.x},${c.at.y}`);
     const img = this.critterImage(c);
     this.addSpot(img, { x: c.at.x - 90, y: Math.max(c.at.y + 40, 520) }, () => {
       if (parade.find(c.id).verdict !== 'right') return;
