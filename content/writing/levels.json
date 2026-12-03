@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Doodle Path activities (docs/plan/activities.md section 5.2). Easy starts at level 1, Hard at the last level. Sizes are design pixels (1180 x 820). target is the smallest touch size for the level's band (A 96, B 80, C 64). corridor is half the corridor's width and start the radius of the start dot's catch area; both are at least half the target and tighten level by level. cover is the share of each stroke to trace. scale is pixels per letter-grid unit (5 draws a capital 350 px tall). model is how the model letter is drawn (solid or dotted); lead makes the star slide along each stroke before the child traces it. free is free writing: radius (in units of the letter's size) and fit (share of points that must match).",
+  "about": "Levels of the Doodle Path activities (docs/plan/activities.md section 5.2). Easy starts at level 1, Hard at the last level. Sizes are design pixels (1180 x 820). target is the smallest touch size for the level's band (A 96, B 80, C 64). corridor is half the corridor's width and start the radius of the start dot's catch area; both are at least half the target and tighten level by level. cover is the share of each stroke to trace. scale is pixels per letter-grid unit (5 draws a capital 350 px tall). model is how the model letter is drawn (solid or dotted); lead makes the star slide along each stroke before the child traces it. free is free writing: radius (in units of the letter's size) and fit (share of points that must match). Small letters (WR-07 to WR-10) sit on handwriting lines from level 1. letter-partners: capital and small say whether each letter of a pair is traced or written freely. free-letters: pool is traced (letters the child has traced at an activity's top level) or any (all 52 letters); corner shows a tiny model in the corner; after tries not-yet attempts the model animates and the letter counts.",
   "warm-up-lines": [
     { "target": 96, "corridor": 56, "start": 56, "rounds": 3, "paths": ["straight", "slope-down", "slope-up"] },
     { "target": 80, "corridor": 46, "start": 48, "rounds": 3, "paths": ["hill", "wave", "slant", "valley"] },
@@ -29,5 +29,35 @@
     { "target": 96, "corridor": 50, "start": 56, "cover": 0.8, "scale": 5, "rounds": 3, "digits": "012345", "model": "solid", "lead": true },
     { "target": 80, "corridor": 42, "start": 48, "cover": 0.85, "scale": 4, "rounds": 4, "digits": "0123456789", "model": "solid", "lead": false },
     { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 4, "rounds": 2, "digits": "0123456789", "teens": 1, "model": "solid", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-lower-c": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 4, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.5, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-lower-down": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 4, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.5, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-lower-humps": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 4, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.5, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "print-lower-rest": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 4, "rounds": 3, "model": "solid", "lead": true },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 4, "rounds": 4, "model": "solid", "lead": false },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.5, "rounds": 2, "model": "dotted", "lead": false, "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "letter-partners": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 3.2, "rounds": 2, "model": "solid", "lead": true, "capital": "trace", "small": "trace" },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 3.2, "rounds": 3, "model": "solid", "lead": false, "capital": "trace", "small": "free", "free": { "radius": 0.14, "fit": 0.8 } },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.2, "rounds": 3, "model": "solid", "lead": false, "capital": "free", "small": "free", "free": { "radius": 0.14, "fit": 0.8 } }
+  ],
+  "free-letters": [
+    { "target": 96, "corridor": 48, "start": 54, "cover": 0.8, "scale": 3.5, "rounds": 3, "model": "solid", "pool": "traced", "corner": true, "tries": 3, "free": { "radius": 0.14, "fit": 0.8 } },
+    { "target": 80, "corridor": 42, "start": 46, "cover": 0.85, "scale": 3.5, "rounds": 4, "model": "solid", "pool": "traced", "corner": false, "tries": 3, "free": { "radius": 0.14, "fit": 0.8 } },
+    { "target": 64, "corridor": 34, "start": 40, "cover": 0.85, "scale": 3.5, "rounds": 4, "model": "solid", "pool": "any", "corner": false, "tries": 3, "free": { "radius": 0.14, "fit": 0.8 } }
   ]
 }

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { letterStrokes } from '../../src/core/letters/strokes';
+import { seededRng } from '../../src/core/activities/rules';
+import { DIGITS, letterStrokes, LOWER, UPPER } from '../../src/core/letters/strokes';
 import {
   checkStroke,
   checkTrace,
   densify,
   freeMatch,
   isClosed,
+  isDot,
   PathFollower,
   PenGate,
   resample,
@@ -77,6 +79,13 @@ describe('checkTrace: stroke order', () => {
       s.forEach((stroke, i) => expect(checkTrace(s, i, stroke, L3), `${ch} stroke ${i + 1}`).toBe('ok'));
     }
   });
+
+  it('every stroke of every small letter passes against itself, the dots of i and j included', () => {
+    for (const ch of LOWER) {
+      const s = glyph(ch, 3.5);
+      s.forEach((stroke, i) => expect(checkTrace(s, i, stroke, L3), `${ch} stroke ${i + 1}`).toBe('ok'));
+    }
+  });
 });
 
 describe('PathFollower: live tracing', () => {
@@ -137,6 +146,67 @@ describe('freeMatch: free writing', () => {
     const t = glyph('T');
     expect(freeMatch(t, [[...t[0], ...t[1]]], tol)).toBe('count');
     expect(freeMatch(t, [reversed(t[0]), t[1]], tol)).toBe('direction');
+  });
+
+  it('tells p from q and c from o, which a point cloud alone mixes up', () => {
+    expect(freeMatch(glyph('p'), glyph('q'), tol)).not.toBe('ok');
+    expect(freeMatch(glyph('q'), glyph('p'), tol)).not.toBe('ok');
+    expect(freeMatch(glyph('c'), glyph('o'), tol)).not.toBe('ok');
+    expect(freeMatch(glyph('o'), glyph('c'), tol)).not.toBe('ok');
+  });
+
+  it('lets a loop begin anywhere on it, going the same way round', () => {
+    const o = glyph('o')[0];
+    const turned = [...o.slice(o.length / 2), ...o.slice(1, o.length / 2 + 1)];
+    expect(freeMatch([o], [turned], tol)).toBe('ok');
+    expect(freeMatch([o], [reversed(o)], tol)).toBe('direction');
+  });
+
+  it('takes a tap as the dot of an i or a j, near its place', () => {
+    const i = glyph('i');
+    expect(isDot(i, 1)).toBe(true);
+    expect(isDot(i, 0)).toBe(false);
+    const dot = i[1][0];
+    expect(freeMatch(i, [i[0], [{ x: dot.x + 6, y: dot.y - 4 }]], tol)).toBe('ok');
+    expect(freeMatch(i, [i[0], [{ x: dot.x, y: dot.y + 110 }]], tol)).not.toBe('ok');
+  });
+
+  /*
+   * Sample traces for every letter (plan 5.2, WR-12 Accept): the stroke data
+   * itself with a hand's wobble added (each stroke shifted a little, a slow
+   * wave along it, a small jitter), written at another size and place.
+   */
+  describe('sample traces for every letter and numeral', () => {
+    const wobbly = (strokes: Point[][], seed: number, amt: number): Point[][] => {
+      const rng = seededRng(seed);
+      return strokes.map((st) => {
+        const dx = (rng() - 0.5) * amt;
+        const dy = (rng() - 0.5) * amt;
+        const ph = rng() * 6.28;
+        return resample(st, Math.max(12, st.length * 3)).map((p, i) => ({
+          x: p.x + dx + Math.sin(ph + i / 4) * amt * 0.4 + (rng() - 0.5) * 3,
+          y: p.y + dy + Math.cos(ph + i / 5) * amt * 0.4 + (rng() - 0.5) * 3,
+        }));
+      });
+    };
+    /** Pairs the gentle check lets through on purpose: they differ by a short tail or opening only. */
+    const LOOK_ALIKE = new Set(['OG', 'OU', 'UO']);
+
+    it('accepts every letter written with a wobble, at another size and place', () => {
+      for (const amt of [8, 12])
+        for (const ch of [...LOWER, ...UPPER, ...DIGITS])
+          for (let seed = 1; seed <= 3; seed++)
+            expect(freeMatch(glyph(ch, 3.5), wobbly(glyph(ch, 3, 200, 40), seed, amt), tol), `${ch} sample ${seed}, wobble ${amt}`).toBe('ok');
+    });
+
+    it("rejects every other letter's strokes (apart from the look-alikes listed)", () => {
+      for (const set of [LOWER, UPPER, DIGITS])
+        for (const a of set)
+          for (const b of set) {
+            if (a === b || LOOK_ALIKE.has(a + b)) continue;
+            expect(freeMatch(glyph(a, 3.5), glyph(b, 3.5), tol), `${b} written for ${a}`).not.toBe('ok');
+          }
+    });
   });
 
   it('checks only the outline for shapes', () => {

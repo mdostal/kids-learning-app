@@ -53,6 +53,11 @@
     "breathe.intro": { "text": "Let's breathe with Nubbin. Tap the balloon to start." },
     "breathe.in": { "text": "Breathe in." },
     "breathe.out": { "text": "And out." },
-    "breathe.done": { "text": "Lovely slow breathing. How does your body feel now?" }
+    "breathe.done": { "text": "Lovely slow breathing. How does your body feel now?" },
+
+    "jigsaw.intro": { "text": "Drag each piece to its place in the picture. It snaps in when it's close." },
+    "jigsaw.mine": { "text": "This puzzle is one of your own pictures!" },
+    "jigsaw.again": { "text": "That piece goes in another place. Try again." },
+    "jigsaw.done": { "text": "You finished the puzzle! What a lovely picture." }
   }
 }

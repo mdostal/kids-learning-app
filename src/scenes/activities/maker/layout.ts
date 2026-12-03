@@ -11,12 +11,16 @@ import { holderTap, MENORAH, SHAMASH_TAP, type Pt } from '../layout';
 
 // The decorate engine (DecorateEngine.ts) ----------------------------------------
 
-/** The tray to the right of the scene: two columns of four pieces a page. */
-export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [945, 1055], rows: [295, 400, 505, 610] } as const;
+/**
+ * The tray to the right of the scene: two columns of three pieces a page,
+ * 96 px cards 24 px apart (story K16), the page arrows under them and done
+ * at the bottom.
+ */
+export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [940, 1060], rows: [290, 410, 530] } as const;
 /** A tray card, and its tap area. */
 export const TRAY_CARD = 96;
-export const DONE_AT = { x: 1000, y: 738 } as const;
-export const PAGE_AT = { prev: { x: 915, y: 738 }, next: { x: 1085, y: 738 } } as const;
+export const DONE_AT = { x: 1000, y: 748 } as const;
+export const PAGE_AT = { prev: { x: 940, y: 638 }, next: { x: 1060, y: 638 } } as const;
 export const PAGE_TAP = 70;
 /** Toolbar in the panel's top bar (after Easy / Hard, before close). */
 export const TOOLS = { undo: 450, camera: 545, pictures: 640, shrink: 760, grow: 850, turn: 940, y: 178 } as const;
@@ -28,7 +32,7 @@ export const PICTURES_SCALE = 0.68;
 
 /** Where the shape buttons sit while building (in the tray column). */
 export function shapeAt(i: number): Pt {
-  return { x: TRAY.cols[i % 2], y: TRAY.rows[Math.floor(i / 2)] + 60 };
+  return { x: TRAY.cols[i % 2], y: 355 + Math.floor(i / 2) * 105 };
 }
 export const SHAPE_BUTTON = 100;
 
@@ -104,3 +108,50 @@ export function stackY(i: number): number {
   }
   return y;
 }
+
+// Story K16 ------------------------------------------------------------------------
+// Band A targets (96 px, 24 px apart) on every level: these activities start at age A.
+
+/** The K16 touch target and the gap between targets. */
+export const K16_TARGET = 96;
+export const K16_GAP = 24;
+
+/** BD-06: the four shape blocks, one above the other in the tray column. */
+export const blockAt = (i: number): Pt => ({ x: (TRAY.left + TRAY.right) / 2, y: 300 + i * 120 });
+
+/** BD-06 L3: where each slot of the built house is (BLOCK_HOUSE: wall 270-570, top 500, base 720). */
+export const SLOT_AT = {
+  'roof-top': { x: 520, y: 405 },
+  'round-window': { x: 420, y: 545 },
+  'under-round': { x: 420, y: 670 },
+  'left-wall': { x: 300, y: 640 },
+  'right-wall': { x: 540, y: 640 },
+  'beside-house': { x: 720, y: 640 },
+} as const satisfies Record<string, Pt>;
+
+/**
+ * BD-09: the quilt's squares step down through the bands as the quilt grows
+ * (L1 4 x 4 at 96 px, L2 4 x 4 at 80, L3 6 x 6 at 64), always 24 px apart.
+ * L2's card row sits above the quilt.
+ */
+export const QUILT_TARGET = [96, 80, 64] as const;
+export interface QuiltGrid {
+  size: number;
+  cell: number;
+  pitch: number;
+  left: number;
+  top: number;
+}
+export function quiltGrid(level: number, size: number): QuiltGrid {
+  const cell = QUILT_TARGET[level];
+  const pitch = cell + K16_GAP;
+  const span = size * pitch - K16_GAP;
+  const top = level === 1 ? 370 : 240 + (540 - span) / 2;
+  return { size, cell, pitch, left: 470 - span / 2, top };
+}
+/** The centre of quilt square i. */
+export function quiltSquareAt(g: QuiltGrid, i: number): Pt {
+  return { x: g.left + (i % g.size) * g.pitch + g.cell / 2, y: g.top + Math.floor(i / g.size) * g.pitch + g.cell / 2 };
+}
+/** L2: the card row (smaller squares, not tappable). */
+export const QUILT_CARD = { y: 300, cell: 56, gap: 12 } as const;

@@ -13,7 +13,7 @@ export const SceneKey = {
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
 
-export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock';
+export type PropArt = 'tree' | 'bush' | 'flower' | 'fir-tree' | 'snowman' | 'present' | 'kinara' | 'corn' | 'basket' | 'mkeka' | 'menorah-lit' | 'dreidel' | 'gelt' | 'latke-plate' | 'gingerbread-house' | 'lamp-post' | 'window-house' | 'fence' | 'wreath' | 'pinecone' | 'holly' | 'pouch' | 'apple' | 'wheat' | 'carrot' | 'rock-pool' | 'shell' | 'dock' | 'workbench';
 
 /** A decoration from docs/art placed in a scene, in design pixels (x, y is the bottom centre). */
 export interface Prop {
@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'xylophone', 'sound-match', 'rhythm', 'breathing'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -443,6 +443,16 @@ export const WORLDS: readonly WorldDef[] = [
         sticker: 'fish-net',
         surprise: [{ art: 'shell', x: 900, y: 475, scale: 0.7 }],
       },
+      {
+        // MA-03 (PANT-1667).
+        id: 'quick-look',
+        kind: 'quick-look',
+        x: 680,
+        y: 700,
+        standAt: { x: 590, y: 745 },
+        sticker: 'turtle',
+        surprise: [{ art: 'rock-pool', x: 420, y: 470, scale: 0.5 }],
+      },
     ],
     arriveLine: 'worlds.numbers.arrive',
     starLine: 'worlds.numbers.star',
@@ -481,10 +491,137 @@ export const WORLDS: readonly WorldDef[] = [
             sticker: 'bird',
             surprise: [{ art: 'shell', x: 860, y: 470, scale: 0.7 }],
           },
+          {
+            // MA-07 (PANT-1667).
+            id: 'make-ten',
+            kind: 'make-ten',
+            x: 990,
+            y: 600,
+            standAt: { x: 900, y: 690 },
+            sticker: 'apple-basket',
+            surprise: [{ art: 'shell', x: 380, y: 480, scale: 0.6 }],
+          },
         ],
         arriveLine: 'cove.zone.hop-dock',
       },
+      {
+        // Number Pier (PANT-1667): number lines, missing numbers, comparing, ordering and skip counting.
+        // Spots stay clear of both arrow signs at the bottom corners, where Nubbin walks in.
+        id: 'number-pier',
+        sky: Palette.sky,
+        ground: Palette.potato,
+        hill: Palette.blue,
+        props: [
+          { art: 'dock', x: 600, y: 470, scale: 0.9 },
+          { art: 'rock-pool', x: 110, y: 470, scale: 0.6 },
+          { art: 'shell', x: 620, y: 795, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // MA-08.
+            id: 'number-line',
+            kind: 'number-line',
+            x: 290,
+            y: 560,
+            standAt: { x: 300, y: 660 },
+            sticker: 'pier',
+            surprise: [{ art: 'shell', x: 200, y: 480, scale: 0.6 }],
+          },
+          {
+            // MA-09.
+            id: 'missing-number',
+            kind: 'missing-number',
+            x: 600,
+            y: 580,
+            standAt: { x: 520, y: 680 },
+            sticker: 'buoy',
+            surprise: [{ art: 'shell', x: 480, y: 470, scale: 0.6 }],
+          },
+          {
+            // MA-11.
+            id: 'hungry-fish',
+            kind: 'hungry-fish',
+            x: 900,
+            y: 560,
+            standAt: { x: 820, y: 660 },
+            sticker: 'hungry-fish',
+            surprise: [{ art: 'rock-pool', x: 1060, y: 470, scale: 0.6 }],
+          },
+          {
+            // MA-12.
+            id: 'order-numbers',
+            kind: 'order-numbers',
+            x: 430,
+            y: 730,
+            standAt: { x: 340, y: 740 },
+            sticker: 'seal',
+            surprise: [{ art: 'shell', x: 740, y: 480, scale: 0.6 }],
+          },
+          {
+            // MA-16.
+            id: 'skip-count',
+            kind: 'skip-count',
+            x: 790,
+            y: 730,
+            standAt: { x: 700, y: 745 },
+            sticker: 'stepping-stones',
+            surprise: [{ art: 'shell', x: 960, y: 790, scale: 0.7 }],
+          },
+        ],
+        arriveLine: 'cove.zone.number-pier',
+      },
     ],
+  },
+  {
+    // Maker Barn (PANT-1670, story K16): the Workbench, a warm wooden barn floor for building and making things.
+    id: 'maker',
+    sky: Palette.harvestSky,
+    ground: Palette.earth,
+    hill: Palette.earthDark,
+    door: Palette.wood,
+    props: [
+      { art: 'workbench', x: 230, y: 480 },
+      { art: 'fence', x: 1050, y: 480, scale: 0.8 },
+      { art: 'flower', x: 400, y: 795 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
+    ],
+    // Nubbin starts at about (390, 640): no star sits behind Nubbin.
+    activities: [
+      {
+        // BD-06.
+        id: 'build-house',
+        kind: 'build-house',
+        x: 560,
+        y: 520,
+        standAt: { x: 500, y: 640 },
+        sticker: 'block-house',
+        surprise: [{ art: 'window-house', x: 640, y: 470, scale: 0.6 }],
+      },
+      {
+        // BD-07.
+        id: 'my-room',
+        kind: 'my-room',
+        x: 800,
+        y: 600,
+        standAt: { x: 720, y: 700 },
+        sticker: 'my-room',
+        surprise: [{ art: 'lamp-post', x: 880, y: 470, scale: 0.6 }],
+      },
+      {
+        // BD-09.
+        id: 'pattern-quilt',
+        kind: 'pattern-quilt',
+        x: 1000,
+        y: 680,
+        standAt: { x: 900, y: 730 },
+        sticker: 'quilt',
+        surprise: [{ art: 'flower', x: 760, y: 800, scale: 0.8 }],
+      },
+    ],
+    arriveLine: 'worlds.maker.arrive',
+    starLine: 'worlds.maker.star',
+    againLine: 'worlds.maker.again',
+    allDoneLine: 'worlds.maker.all',
   },
   {
     // Cloud Meadow (calm, PANT-1550): Crayon Hill, a soft lilac hill under a pale sky, for coloring, drawing and quiet puzzles.
@@ -550,6 +687,16 @@ export const WORLDS: readonly WorldDef[] = [
         standAt: { x: 940, y: 650 },
         sticker: 'cards',
         surprise: [{ art: 'tree', x: 420, y: 470, scale: 0.6 }],
+      },
+      {
+        // CA-10.
+        id: 'jigsaw',
+        kind: 'jigsaw',
+        x: 290,
+        y: 520,
+        standAt: { x: 300, y: 640 },
+        sticker: 'puzzle-piece',
+        surprise: [{ art: 'bush', x: 560, y: 470, scale: 0.6 }],
       },
     ],
     arriveLine: 'worlds.calm.arrive',
@@ -694,6 +841,104 @@ export const WORLDS: readonly WorldDef[] = [
     starLine: 'worlds.writing.star',
     againLine: 'worlds.writing.again',
     allDoneLine: 'worlds.writing.all',
+    // Plan order: Big Letters, Little Letters, Loop Lane (cursive, K8), Paper Porch. Loop Lane goes in before
+    // Paper Porch when it lands; zone order is not saved (progress keys are "<world>/<activity>").
+    zones: [
+      {
+        // Little Letters (PANT-1664): small letters on their lines. Spots stay clear of the back sign (bottom left) where Nubbin
+        // walks in, and of (600, 700), where this zone's peek-a-boo critter hides.
+        // The end stars sit 120 px in from where Nubbin walks in (x 170 and 1010), so Nubbin never covers one.
+        id: 'little-letters',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        hill: Palette.portal,
+        props: [
+          { art: 'fence', x: 160, y: 480, scale: 0.6 },
+          { art: 'bush', x: 1090, y: 480, scale: 0.7 },
+          { art: 'flower', x: 360, y: 800, scale: 0.8 },
+          { art: 'flower', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // WR-07.
+            id: 'print-lower-c',
+            kind: 'print-lower-c',
+            x: 290,
+            y: 540,
+            standAt: { x: 340, y: 650 },
+            sticker: 'snail',
+            surprise: [{ art: 'flower', x: 300, y: 450, scale: 0.7 }],
+          },
+          {
+            // WR-08.
+            id: 'print-lower-down',
+            kind: 'print-lower-down',
+            x: 490,
+            y: 520,
+            standAt: { x: 440, y: 640 },
+            sticker: 'ladder',
+            surprise: [{ art: 'bush', x: 560, y: 470, scale: 0.6 }],
+          },
+          {
+            // WR-09.
+            id: 'print-lower-humps',
+            kind: 'print-lower-humps',
+            x: 690,
+            y: 540,
+            standAt: { x: 720, y: 640 },
+            sticker: 'camel-hills',
+            surprise: [{ art: 'flower', x: 780, y: 470, scale: 0.7 }],
+          },
+          {
+            // WR-10.
+            id: 'print-lower-rest',
+            kind: 'print-lower-rest',
+            x: 890,
+            y: 540,
+            standAt: { x: 870, y: 650 },
+            sticker: 'zigzag-ribbon',
+            surprise: [{ art: 'tree', x: 980, y: 470, scale: 0.5 }],
+          },
+          {
+            // WR-11.
+            id: 'letter-partners',
+            kind: 'letter-partners',
+            x: 850,
+            y: 700,
+            standAt: { x: 760, y: 745 },
+            sticker: 'two-hearts',
+            surprise: [{ art: 'flower', x: 560, y: 800, scale: 0.8 }],
+          },
+        ],
+        arriveLine: 'writing.zone.little-letters',
+      },
+      {
+        // Paper Porch (PANT-1664): writing with no model. One spot for now; K9 adds WR-18 to WR-20 here.
+        id: 'paper-porch',
+        sky: Palette.sky,
+        ground: Palette.potato,
+        hill: Palette.lilac,
+        props: [
+          { art: 'fence', x: 300, y: 480, scale: 0.6 },
+          { art: 'fence', x: 880, y: 480, scale: 0.6 },
+          { art: 'lamp-post', x: 1060, y: 480, scale: 0.6 },
+          { art: 'flower', x: 420, y: 800, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // WR-12.
+            id: 'free-letters',
+            kind: 'free-letters',
+            x: 590,
+            y: 560,
+            standAt: { x: 520, y: 670 },
+            sticker: 'pencil',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.7 }],
+          },
+        ],
+        arriveLine: 'writing.zone.paper-porch',
+      },
+    ],
   },
   {
     id: 'christmas',

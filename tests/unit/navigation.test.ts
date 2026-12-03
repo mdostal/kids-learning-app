@@ -65,13 +65,13 @@ describe('Navigator: the map', () => {
     expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'letters', zone: 0 });
   });
 
-  it('from a world, a place still to come takes the child to its door in the hub', () => {
+  it('from a world, the Maker Barn (the last place to open, K16) opens straight away', () => {
     const started: Place[] = [];
     const nav = new Navigator((p) => started.push(p));
     nav.enterWorld('christmas');
     nav.arrived();
     expect(nav.jumpTo('maker')).toBe(true);
-    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'maker' });
+    expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'maker', zone: 0 });
   });
 
   it('ignores unknown places, the world the child is in, and double taps', () => {
