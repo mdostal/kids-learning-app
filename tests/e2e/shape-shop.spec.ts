@@ -104,7 +104,16 @@ test.describe('Shape Shop', () => {
     const [tx, ty] = (await game.getAttribute('data-target'))!.split(',').map(Number);
     await page.waitForTimeout(400);
     // Easy has one coin kind (1): each tap pays one more.
-    for (let k = 1; k < price; k++) {
+    let k = 1;
+    if (price >= 3) {
+      // Two taps back to back pay two: the second lands on the tray coin, not on the first coin
+      // still flying to the counter (which would take it back).
+      await tapDesign(page, tx, ty);
+      await tapDesign(page, tx, ty);
+      await expect(game).toHaveAttribute('data-paid', '2');
+      k = 3;
+    }
+    for (; k < price; k++) {
       await tapDesign(page, tx, ty);
       await expect(game).toHaveAttribute('data-paid', String(k));
     }

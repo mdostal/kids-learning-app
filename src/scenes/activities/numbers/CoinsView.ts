@@ -130,12 +130,26 @@ export class CoinsView implements ActivityView {
     const coin = drawCoin(this.s, c.value, from.x, from.y).setDepth(10 + k);
     this.paid.push(coin);
     this.roundObjects.push(coin);
-    this.s.tweens.add({ targets: coin, x: spot.x, y: spot.y, scale: 0.8, duration: 240, ease: 'Quad.easeOut' });
     if (!out.roundDone) {
       // Only the last coin paid can be taken back, so the counter's targets never overlap.
       this.paid.forEach((p) => p.disableInteractive());
-      coin.setSize(COIN_TAP.width * 0.8, COIN_TAP.height * 0.8).setInteractive({ useHandCursor: true });
+      coin.setSize(COIN_TAP.width * 0.8, COIN_TAP.height * 0.8);
       coin.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.takeBack(coin));
+    }
+    // The new coin starts on top of the tray coin, so it only takes taps once it lies on the counter;
+    // a quick second tap on the tray coin would otherwise take it straight back.
+    this.s.tweens.add({
+      targets: coin,
+      x: spot.x,
+      y: spot.y,
+      scale: 0.8,
+      duration: 240,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        if (!out.roundDone && coin.active && this.paid[this.paid.length - 1] === coin) coin.setInteractive({ useHandCursor: true });
+      },
+    });
+    if (!out.roundDone) {
       this.showTotal();
       this.s.say(numberLine(this.game.total));
       this.updateTarget();
