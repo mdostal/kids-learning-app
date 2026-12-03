@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -958,6 +958,137 @@ export const WORLDS: readonly WorldDef[] = [
           },
         ],
         arriveLine: 'kwanzaa.zone.harvest-yard',
+      },
+    ],
+  },
+  // Whisper Woods and Shell Shore (story K14): their finds open them; K15 adds the rest of their spots.
+  {
+    id: 'woods',
+    sky: Palette.sky,
+    ground: Palette.grassDark,
+    hill: Palette.leafDark,
+    door: Palette.leafDark,
+    props: [
+      { art: 'tree', x: 120, y: 470, scale: 0.85 },
+      { art: 'tree', x: 300, y: 460, scale: 0.7 },
+      { art: 'bush', x: 760, y: 468, scale: 0.8 },
+      { art: 'tree', x: 1060, y: 470, scale: 0.9 },
+      { art: 'flower', x: 250, y: 790, scale: 0.8 },
+      { art: 'flower', x: 980, y: 780 },
+    ],
+    activities: [
+      {
+        // CO-11.
+        id: 'leaf-sort',
+        kind: 'leaf-sort',
+        x: 560,
+        y: 600,
+        standAt: { x: 450, y: 700 },
+        sticker: 'leaf-basket',
+        surprise: [
+          { art: 'bush', x: 520, y: 470, scale: 0.6 },
+          { art: 'flower', x: 600, y: 470, scale: 0.6 },
+        ],
+      },
+    ],
+    arriveLine: 'woods.arrive',
+    starLine: 'woods.star',
+    againLine: 'woods.again',
+    allDoneLine: 'woods.all',
+    zones: [
+      {
+        id: 'firefly-glen',
+        sky: Palette.night,
+        ground: Palette.leafDark,
+        hill: Palette.nightHigh,
+        night: true,
+        props: [
+          { art: 'tree', x: 180, y: 470, scale: 0.8 },
+          { art: 'bush', x: 420, y: 468, scale: 0.7 },
+          { art: 'tree', x: 900, y: 465, scale: 0.75 },
+          { art: 'bush', x: 1080, y: 470, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-10.
+            id: 'firefly-numbers',
+            kind: 'firefly-numbers',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'firefly-jar',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'woods.zone.firefly-glen',
+      },
+    ],
+  },
+  {
+    id: 'shore',
+    sky: Palette.skyHigh,
+    ground: Palette.applesauce,
+    hill: Palette.blue,
+    door: Palette.potato,
+    props: [
+      { art: 'dock', x: 900, y: 480, scale: 0.8 },
+      { art: 'shell', x: 160, y: 790 },
+      { art: 'shell', x: 620, y: 795, scale: 0.8 },
+      { art: 'shell', x: 1090, y: 790, scale: 0.9 },
+    ],
+    activities: [
+      {
+        // CO-12.
+        id: 'shell-sort',
+        kind: 'shell-sort',
+        x: 470,
+        y: 640,
+        standAt: { x: 370, y: 720 },
+        sticker: 'shell',
+        surprise: [
+          { art: 'shell', x: 260, y: 470, scale: 0.7 },
+          { art: 'shell', x: 330, y: 470, scale: 0.5 },
+        ],
+      },
+      {
+        // CO-18.
+        id: 'color-hunt',
+        kind: 'color-hunt',
+        x: 820,
+        y: 620,
+        standAt: { x: 710, y: 710 },
+        sticker: 'color-bucket',
+        surprise: [{ art: 'basket', x: 640, y: 470, scale: 0.5 }],
+      },
+    ],
+    arriveLine: 'shore.arrive',
+    starLine: 'shore.star',
+    againLine: 'shore.again',
+    allDoneLine: 'shore.all',
+    zones: [
+      {
+        id: 'tide-rocks',
+        sky: Palette.skyHigh,
+        ground: Palette.silver,
+        hill: Palette.blue,
+        props: [
+          { art: 'rock-pool', x: 260, y: 480, scale: 0.8 },
+          { art: 'rock-pool', x: 1000, y: 480, scale: 0.7 },
+          { art: 'shell', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // CO-13.
+            id: 'tide-pool-count',
+            kind: 'tide-pool-count',
+            x: 600,
+            y: 600,
+            standAt: { x: 490, y: 700 },
+            sticker: 'field-book',
+            surprise: [{ art: 'rock-pool', x: 640, y: 480, scale: 0.5 }],
+          },
+        ],
+        arriveLine: 'shore.zone.tide-rocks',
       },
     ],
   },

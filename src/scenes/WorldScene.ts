@@ -6,6 +6,8 @@ import { GAME_WIDTH, HUD } from '../core/layout';
 import type { Point } from '../core/walk';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
+import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
+import { markState } from '../services';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
 
 /**
@@ -79,6 +81,7 @@ export class WorldScene extends WalkScene {
     if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
 
     for (const spot of this.zone.activities) this.addActivity(spot);
+    this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
     const onDone = (d: ActivityDone) => {
@@ -141,6 +144,49 @@ export class WorldScene extends WalkScene {
       }
       this.reward(spot, star);
     });
+  }
+
+  /**
+   * Peek-a-boo (CO-08): one shy critter peeks out somewhere in every zone.
+   * Tapping it puts it in the parade on the "My finds" shelf; once every
+   * critter of the built worlds is found, the parade sticker. A world added
+   * later brings new critters, but never takes that sticker away.
+   */
+  private addCritter(): void {
+    const { progress } = this.svc;
+    const all = critterSpots(WORLDS);
+    const parade = new Peekaboo(progress.mode, all, (id) => progress.hasFind(id));
+    const c = all.find((s) => s.worldId === this.world.id && s.zoneId === this.zone.id);
+    // Every critter's id, for the tests (the parade's size grows as worlds are built).
+    markState('critters', all.map((s) => s.id).join(' '));
+    if (!c || parade.isFound(c.id)) {
+      markState('critter', 'none');
+      markState('critterAt', 'none');
+      return;
+    }
+    markState('critter', c.id);
+    markState('critterAt', `${c.at.x},${c.at.y}`);
+    const img = this.critterImage(c);
+    this.addSpot(img, { x: c.at.x - 90, y: Math.max(c.at.y + 40, 520) }, () => {
+      if (parade.find(c.id).verdict !== 'right') return;
+      progress.addFind(c.id);
+      markState('critter', 'none');
+      this.svc.sound.play(Tones.sparkle);
+      this.tweens.killTweensOf(img);
+      this.flyToBook(img);
+      const star = parade.done && progress.complete(HUB_ID, PEEKABOO_ID);
+      if (star) this.dance();
+      this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
+    });
+  }
+
+  /** A critter half hidden in the grass, peeking up now and then (still in calm mode). */
+  private critterImage(c: CritterSpot): Phaser.GameObjects.Image {
+    const img = this.add.image(c.at.x, c.at.y, `critter-${c.art}`).setDepth(2).setName(c.id);
+    img.setScale(Math.min(96 / img.width, 96 / img.height));
+    this.add.ellipse(c.at.x, c.at.y + 38, 110, 34, this.zone.hill, 0.9).setDepth(2.5);
+    if (!this.calm) this.tweens.add({ targets: img, y: c.at.y - 14, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
+    return img;
   }
 
   /** The activity is finished: a new star (with sticker and surprise), or a cheer if it was already earned. */

@@ -1,0 +1,201 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { ACTIVITY_BAR } from '../../src/core/layout';
+import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
+
+/*
+ * Finds everywhere (story K14): Whisper Woods and Shell Shore with their five
+ * activities, the hub's daily finds and the peek-a-boo critters in every zone
+ * (src/core/worlds.ts, src/scenes/activities/WoodsShoreViews.ts, HubScene, WorldScene).
+ */
+
+/** A spoken line by its full id ("woods.leaf-sort.intro"); the files key lines without the file prefix. */
+const said = (id: string): string => {
+  const [file, ...rest] = id.split('.');
+  return (JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>)[rest.join('.')].text;
+};
+
+type Pt = { x: number; y: number };
+/** The arrow sign at a zone's bottom right corner (src/scenes/WorldScene.ts ZONE_SIGN). */
+const SIGN_NEXT: Pt = { x: 1110, y: 795 };
+
+const ACTIVITIES = [
+  { world: 'woods', kind: 'leaf-sort', zone: null, at: { x: 560, y: 600 } },
+  { world: 'woods', kind: 'firefly-numbers', zone: 'firefly-glen', at: { x: 600, y: 600 } },
+  { world: 'shore', kind: 'shell-sort', zone: null, at: { x: 470, y: 640 } },
+  { world: 'shore', kind: 'color-hunt', zone: null, at: { x: 820, y: 620 } },
+  { world: 'shore', kind: 'tide-pool-count', zone: 'tide-rocks', at: { x: 600, y: 600 } },
+] as const;
+type Spot = (typeof ACTIVITIES)[number];
+
+const saved = (page: Page) =>
+  page.evaluate(() => {
+    const o = JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { finds: string[]; done: string[] }[] };
+    return o.children?.[0] ?? { finds: [], done: [] };
+  });
+
+/** From the hub, through the world's door (and along the path to the activity's zone). */
+async function goTo(page: Page, spot: Spot): Promise<void> {
+  await recordSpeech(page);
+  await page.goto('./');
+  await expectScene(page, 'hub');
+  await enterPlace(page, spot.world);
+  if (spot.zone) {
+    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    await expectScene(page, `world:${spot.world}:${spot.zone}`);
+  }
+}
+
+const sceneOf = (spot: Spot) => (spot.zone ? `world:${spot.world}:${spot.zone}` : `world:${spot.world}`);
+
+test.describe('Whisper Woods and Shell Shore', () => {
+  for (const spot of ACTIVITIES) {
+    test(`${spot.kind}: plays to its star in Easy, and its finds go on the shelf`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await goTo(page, spot);
+      const game = page.locator('#game');
+      await expect(game).toHaveAttribute('data-stars', '0');
+      await openActivity(page, spot.at, spot.kind);
+      await expect(game).toHaveAttribute('data-mode', 'easy');
+      await playToEnd(page, spot.kind, 150);
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expectScene(page, sceneOf(spot));
+      const heard = await spoken(page);
+      expect(heard, 'intro').toContain(said(`${spot.world}.${spot.kind}.intro`));
+      expect(heard, 'done').toContain(said(`${spot.world}.${spot.kind}.done`));
+      const me = await saved(page);
+      expect(me.done).toContain(`${spot.world}/${spot.kind}`);
+      expect(me.finds.length, 'something went on the shelf').toBeGreaterThan(0);
+    });
+
+    test(`${spot.kind}: closed early, no star`, async ({ page }) => {
+      await goTo(page, spot);
+      const game = page.locator('#game');
+      await openActivity(page, spot.at, spot.kind);
+      await page.waitForTimeout(800);
+      await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+      await expect(game).toHaveAttribute('data-activity', 'none');
+      await page.waitForTimeout(600);
+      await expect(game).toHaveAttribute('data-stars', '0');
+      expect((await saved(page)).done).not.toContain(`${spot.world}/${spot.kind}`);
+    });
+  }
+});
+
+/**
+ * Tap something in a wide place given in its own coordinates: when it is off the
+ * screen, tap the ground at the screen's edge so Nubbin walks (and the camera follows) first.
+ */
+async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
+  const game = page.locator('#game');
+  const settled = async (): Promise<number> => {
+    // The camera eases after Nubbin; wait until it stands still.
+    let last = NaN;
+    for (let k = 0; k < 30; k++) {
+      const now = Number((await game.getAttribute('data-scroll')) ?? 0);
+      if (now === last) return now;
+      last = now;
+      await page.waitForTimeout(250);
+    }
+    return last;
+  };
+  for (let i = 0; i < 12; i++) {
+    const scroll = await settled();
+    const sx = x - scroll;
+    if (sx > 120 && sx < DESIGN.width - 120) {
+      await tapDesign(page, sx, y);
+      return;
+    }
+    await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 790);
+    await page.waitForTimeout(2500);
+  }
+  throw new Error(`could not bring ${x},${y} on screen`);
+}
+
+/** The book's turn-the-page arrow on its right edge (src/scenes/StickerBookScene.ts addArrow). */
+const BOOK_NEXT: Pt = { x: 1096, y: 440 };
+
+test.describe('Daily finds in the hub', () => {
+  test('three things lie about the hub, the same after a reload; finding all three earns the magnifier', async ({ page }) => {
+    test.setTimeout(120_000);
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    const game = page.locator('#game');
+    const today = (await game.getAttribute('data-daily'))!;
+    expect(today.split(' ')).toHaveLength(3);
+    const where = (await game.getAttribute('data-daily-at'))!;
+    // Same day, same child: the same three things in the same places.
+    await page.reload();
+    await expectScene(page, 'hub');
+    await expect(game).toHaveAttribute('data-daily', today);
+    await expect(game).toHaveAttribute('data-daily-at', where);
+
+    for (let n = 3; n > 0; n--) {
+      const [x, y] = (await game.getAttribute('data-daily-at'))!.split(' ')[0].split(',').map(Number);
+      await tapInPlace(page, x, y);
+      await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').filter((s) => s && s !== 'none').length, { timeout: 15_000 }).toBe(n - 1);
+    }
+    await expect(game).toHaveAttribute('data-daily', 'none');
+    const me = await saved(page);
+    expect(me.finds.filter((f) => f.startsWith('daily-')).sort()).toEqual(today.split(' ').map((i) => `daily-${i}`).sort());
+    expect(me.done).toContain('hub/daily-finds');
+    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.daily.star'));
+
+    // The finds side of the book: the daily page shows them (the shelves come first).
+    await tapSpot(page, SPOTS.book);
+    await tapDesign(page, 290, 170);
+    await expect(game).toHaveAttribute('data-book-page', 'finds');
+    await expect(game).toHaveAttribute('data-finds', '3');
+    await expect(game).toHaveAttribute('data-book-sub', '0');
+    for (const sub of ['1', '2']) {
+      await tapDesign(page, BOOK_NEXT.x, BOOK_NEXT.y);
+      await expect(game).toHaveAttribute('data-book-sub', sub);
+    }
+  });
+});
+
+/** Where the woods' first critter peeks out (data-critter-at, its zone's coordinates). */
+async function critterAt(page: Page): Promise<Pt> {
+  const [x, y] = (await page.locator('#game').getAttribute('data-critter-at'))!.split(',').map(Number);
+  return { x, y };
+}
+
+test.describe('Peek-a-boo critters', () => {
+  const WOODS = 'critter-woods-main';
+
+  test('a critter peeks out in a zone; tapping it puts it in the parade', async ({ page }) => {
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'woods');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-critter', WOODS);
+    const at = await critterAt(page);
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
+    expect((await saved(page)).finds).toEqual([WOODS]);
+    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.found'));
+  });
+
+  test('the last critter still hiding earns the critter-parade sticker', async ({ page }) => {
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'woods');
+    const game = page.locator('#game');
+    // Every other critter found already.
+    const others = (await game.getAttribute('data-critters'))!.split(' ').filter((id) => id !== WOODS);
+    expect(others.length).toBeGreaterThan(10);
+    await page.evaluate((finds) => localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: 'easy', done: [], finds })), others);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'woods');
+    await expect(game).toHaveAttribute('data-critter', WOODS);
+    const at = await critterAt(page);
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
+    await expect.poll(async () => (await saved(page)).done, { timeout: 8_000 }).toContain('hub/peekaboo');
+    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.star'));
+  });
+});

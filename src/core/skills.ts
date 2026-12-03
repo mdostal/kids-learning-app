@@ -13,6 +13,8 @@ import numberLevels from '../../content/numbers/levels.json';
 import calmLevels from '../../content/calm/levels.json';
 import writingLevels from '../../content/writing/levels.json';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
+import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore';
+import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
 import { playableLevels } from './activities/letters/phonics';
@@ -133,6 +135,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
   'print-upper-slants': { skill: 'print-upper', levels: W['print-upper-slants'].length, name: 'Capitals with slants' },
   'print-upper-curves': { skill: 'print-upper', levels: W['print-upper-curves'].length, name: 'Capitals with curves' },
+  'firefly-numbers': { skill: 'number-order', levels: FIREFLY_LEVELS.length, name: 'Firefly numbers' },
+  'leaf-sort': { skill: 'sorting', levels: LEAF_LEVELS.length, name: 'Leaf collector' },
+  'shell-sort': { skill: 'size', levels: SHELL_LEVELS.length, name: 'Shell sizes' },
+  'tide-pool-count': { skill: 'count', levels: TIDE_LEVELS.length, name: 'Tide pool count' },
+  'color-hunt': { skill: 'colors', levels: HUNT_LEVELS.length, name: 'Color hunt' },
   'trace-numbers': { skill: 'write-numerals', also: 'numerals', levels: W['trace-numbers'].length, name: 'Trace numbers' },
 };
 

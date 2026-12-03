@@ -1,0 +1,59 @@
+{
+  "$comment": "Shared color lines (any activity about colors). Each color has a pattern mark, said here too. 20 words max per line.",
+  "lines": {
+    "find.red": {
+      "text": "Find everything that's red."
+    },
+    "look.red": {
+      "text": "Look for red. The red things have little dots on them."
+    },
+    "this.red": {
+      "text": "This one is red. Find the red bucket."
+    },
+    "find.blue": {
+      "text": "Find everything that's blue."
+    },
+    "look.blue": {
+      "text": "Look for blue. The blue things have little triangles on them."
+    },
+    "this.blue": {
+      "text": "This one is blue. Find the blue bucket."
+    },
+    "find.yellow": {
+      "text": "Find everything that's yellow."
+    },
+    "look.yellow": {
+      "text": "Look for yellow. The yellow things have little squares on them."
+    },
+    "this.yellow": {
+      "text": "This one is yellow. Find the yellow bucket."
+    },
+    "find.green": {
+      "text": "Find everything that's green."
+    },
+    "look.green": {
+      "text": "Look for green. The green things have little crosses on them."
+    },
+    "this.green": {
+      "text": "This one is green. Find the green bucket."
+    },
+    "find.orange": {
+      "text": "Find everything that's orange."
+    },
+    "look.orange": {
+      "text": "Look for orange. The orange things have little diamonds on them."
+    },
+    "this.orange": {
+      "text": "This one is orange. Find the orange bucket."
+    },
+    "find.purple": {
+      "text": "Find everything that's purple."
+    },
+    "look.purple": {
+      "text": "Look for purple. The purple things have little stars on them."
+    },
+    "this.purple": {
+      "text": "This one is purple. Find the purple bucket."
+    }
+  }
+}

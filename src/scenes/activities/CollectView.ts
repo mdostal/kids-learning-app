@@ -20,6 +20,14 @@ export const NUMBER: Record<number, string> = {
   10: line('numbers.10'),
   11: line('numbers.11'),
   12: line('numbers.12'),
+  13: line('numbers.13'),
+  14: line('numbers.14'),
+  15: line('numbers.15'),
+  16: line('numbers.16'),
+  17: line('numbers.17'),
+  18: line('numbers.18'),
+  19: line('numbers.19'),
+  20: line('numbers.20'),
 };
 
 /** The bins column, right of the field (plan section 4: a picture checklist of what is left). */
@@ -83,6 +91,14 @@ export interface CollectSpec<K extends string> {
   ready?(view: CollectView<K>): void;
   /** A tap on bin `i` in the in-turn style (the corn picture peeks). */
   binTap?(i: number): void;
+  /** In turn: every bin shares one card (the firefly jar, the row of shells); the slots run across it in bin order. */
+  shared?: boolean;
+  /** Draw on the field, behind the items (the tide pools). */
+  field?(): void;
+  /** Spot, don't take: the item stays where it is, faded, and a little picture of it goes in the bin (the tide pools' field book). */
+  photo?: boolean;
+  /** After the last item, instead of finishing: the spec asks one more thing, then calls `finish` (which pool had the most). */
+  finale?(finish: () => void): void;
 }
 
 const ITEM_SIZE = 92;
@@ -114,9 +130,11 @@ export class CollectView<K extends string> implements ActivityView {
     readonly spec: CollectSpec<K>,
   ) {
     this.game = new CollectGame(s.mode, spec.setup, dailyRng(`${s.launch.worldId}/${s.launch.activityId}`));
-    this.cards = this.game.bins.map((_, i) => binRect(i, this.game.bins.length, spec.tall));
+    this.cards = this.game.bins.map((_, i) => (spec.shared ? binRect(0, 1, spec.tall) : binRect(i, this.game.bins.length, spec.tall)));
     this.drawField();
-    this.drawBins();
+    spec.field?.();
+    if (spec.shared) this.drawSharedCard();
+    else this.drawBins();
     for (const f of this.game.finds) this.placeFind(f);
     this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE).setDepth(5).setName('finds-nubbin');
     const last = this.askLines(0).at(-1);
@@ -179,6 +197,24 @@ export class CollectView<K extends string> implements ActivityView {
       }
       tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.tapBin(i)).setName(`bin-${i}`);
     });
+  }
+
+  /** One card for every bin (in turn): its picture, then one row of dots for all the slots, bin by bin. */
+  private drawSharedCard(): void {
+    const r = this.cards[0];
+    const total = this.game.bins.reduce((n, b) => n + b.need, 0);
+    this.s.add.graphics().fillStyle(Palette.white, 1).fillRoundedRect(r.x, r.y, r.w, r.h, 24);
+    this.frames.push(this.s.add.graphics().setDepth(1));
+    const pts = this.spec.slots?.(0, r) ?? this.dotSlots(total, r);
+    let k = 0;
+    for (const bin of this.game.bins) this.slotPts.push(pts.slice(k, (k += bin.need)));
+    this.spec.binArt(0, this.spec.slots ? r : { ...r, h: r.h - this.dotsHeight(total) });
+    const dots = this.s.add.graphics().setDepth(2);
+    for (const p of this.spec.slotDots === false ? [] : pts) {
+      dots.fillStyle(Palette.snowShade, 1).fillCircle(p.x, p.y, 13);
+      dots.lineStyle(3, Palette.ink, 0.6).strokeCircle(p.x, p.y, 13);
+    }
+    tapZone(this.s, r.x + r.w / 2, r.y + r.h / 2, r.w, r.h, () => this.spec.binTap?.(this.game.binIndex)).setName('bin-0');
   }
 
   private dotsHeight(need: number): number {
@@ -295,7 +331,8 @@ export class CollectView<K extends string> implements ActivityView {
   }
 
   /** The item flies to its slot in bin `i` and stays there, small. */
-  private landed(f: Find<K>, i: number, c: Phaser.GameObjects.Container, roundDone: boolean, done: boolean): void {
+  private landed(f: Find<K>, i: number, piece: Phaser.GameObjects.Container, roundDone: boolean, done: boolean): void {
+    let c = piece;
     const bin = this.game.bins[i];
     const slot = this.slotPts[i][bin.got - f.value];
     // The first one of its kind also goes on the "My finds" shelf in the sticker book.
@@ -305,6 +342,11 @@ export class CollectView<K extends string> implements ActivityView {
     this.zones.delete(f.id);
     const cover = this.covers.get(f.id);
     if (cover) this.s.tweens.add({ targets: cover, alpha: 0, duration: 300 });
+    if (this.spec.photo) {
+      // The creature stays home, a little faded (spotted); its picture flies to the book.
+      c.setAlpha(0.45);
+      c = this.s.add.container(c.x, c.y, this.spec.item(f.kind, f.look, ITEM_SIZE));
+    }
     c.setDepth(10);
     this.s.locked = true;
     this.s.tweens.add({
@@ -329,7 +371,9 @@ export class CollectView<K extends string> implements ActivityView {
     const lines = [...(this.spec.count ? [NUMBER[bin.got]] : []), ...(this.spec.afterRight?.(f) ?? [])];
     if (done) {
       this.s.clearTarget();
-      this.sayAll(lines, () => this.s.finish(this.spec.done));
+      const finish = () => this.s.finish(this.spec.done);
+      const finale = this.spec.finale;
+      this.sayAll(lines, finale ? () => finale(finish) : finish);
       return;
     }
     if (!roundDone) {
@@ -372,7 +416,7 @@ export class CollectView<K extends string> implements ActivityView {
     this.frames.forEach((g, i) => {
       const r = this.cards[i];
       const bin = this.game.bins[i];
-      const now = this.game.style === 'in-turn' ? i === this.game.binIndex : bin.got < bin.need;
+      const now = this.spec.shared ? !this.game.done : this.game.style === 'in-turn' ? i === this.game.binIndex : bin.got < bin.need;
       g.clear();
       g.lineStyle(now ? 8 : 5, now ? Palette.sunDark : Palette.snowShade, 1).strokeRoundedRect(r.x, r.y, r.w, r.h, 24);
     });

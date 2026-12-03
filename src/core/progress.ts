@@ -243,6 +243,11 @@ export class Progress {
     return this.data.children.map(cloneChild);
   }
 
+  /** The current child's id (seeds the hub's daily finds, so each child gets their own). */
+  get childId(): string {
+    return this.me.id;
+  }
+
   private get me(): Child {
     return this.data.children.find((c) => c.id === this.data.current) ?? this.data.children[0];
   }

@@ -65,4 +65,11 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   drum: Tex.WordDrum,
   'drum-sticks': Tex.DrumSticks,
   robot: Tex.Robot,
+  shell: Tex.Shell,
+  'firefly-jar': Tex.FireflyJar,
+  'leaf-basket': Tex.LeafBasket,
+  'field-book': Tex.FieldBook,
+  'color-bucket': Tex.ColorBucket,
+  magnifier: Tex.Magnifier,
+  'critter-parade': Tex.CritterParade,
 };

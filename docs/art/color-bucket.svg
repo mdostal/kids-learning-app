@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Shell Shore sticker: a sand bucket holding a red ball, a blue flag and a yellow star. -->
+  <path d="M24 64 Q64 8 104 64" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 64 V10" fill="none" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 12 L94 22 L64 34 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="42" cy="50" r="18" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M32 44 Q34 38 40 36" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="88.0,28.0 93.9,39.9 107.0,41.8 97.5,51.1 99.8,64.2 88.0,58.0 76.2,64.2 78.5,51.1 69.0,41.8 82.1,39.9" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M22 64 H106 L96 118 Q95 122 90 122 H38 Q33 122 32 118 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 84 H98" fill="none" stroke="#4a8fe0" stroke-width="8"/>
+  <rect x="16" y="58" width="96" height="14" rx="7" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="64" cy="102" r="7" fill="#ffffff"/>
+</svg>

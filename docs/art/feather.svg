@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Whisper Woods find: a soft blue feather, tilted, with a little notch. -->
+  <g transform="rotate(35 48 48)">
+  <path d="M48 8 Q72 26 66 64 Q60 80 48 84 Q36 80 30 64 Q24 26 48 8 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 52 L40 50 M66 44 L56 44" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M48 30 L58 22 M48 48 L36 38 M48 62 L60 56 M48 72 L38 66" fill="none" stroke="#4a8fe0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 18 V92" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</svg>

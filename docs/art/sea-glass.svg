@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Shell Shore find: a rounded, frosty piece of teal sea glass with a light facet and a shine. -->
+  <path d="M22 28 Q30 12 54 14 Q80 16 84 40 Q88 70 62 80 Q36 88 18 70 Q6 48 22 28 Z" fill="#3cc7a8" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 34 Q38 24 54 26 Q70 28 70 44 Q72 62 56 68 Q40 72 32 60 Q26 46 32 34 Z" fill="#7cc8ff"/>
+  <ellipse cx="40" cy="36" rx="9" ry="5" fill="#ffffff" transform="rotate(-30 40 36)"/>
+  <circle cx="56" cy="34" r="3" fill="#ffffff"/>
+</svg>

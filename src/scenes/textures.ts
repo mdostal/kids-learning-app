@@ -179,6 +179,35 @@ import badgeCat from '../../docs/art/badge-cat.svg?url';
 import badgeDuck from '../../docs/art/badge-duck.svg?url';
 import doorClosed from '../../docs/art/door-closed.svg?url';
 import mapButton from '../../docs/art/map.svg?url';
+// Whisper Woods, Shell Shore and the hub's finds (K14).
+import fireflyJar from '../../docs/art/firefly-jar.svg?url';
+import leafBasket from '../../docs/art/leaf-basket.svg?url';
+import fieldBook from '../../docs/art/field-book.svg?url';
+import colorBucket from '../../docs/art/color-bucket.svg?url';
+import magnifier from '../../docs/art/magnifier.svg?url';
+import critterParade from '../../docs/art/critter-parade.svg?url';
+import firefly from '../../docs/art/firefly.svg?url';
+import starfish from '../../docs/art/starfish.svg?url';
+import snail from '../../docs/art/snail.svg?url';
+import butterfly from '../../docs/art/butterfly.svg?url';
+import pebble from '../../docs/art/pebble.svg?url';
+import feather from '../../docs/art/feather.svg?url';
+import acorn from '../../docs/art/acorn.svg?url';
+import mushroom from '../../docs/art/mushroom.svg?url';
+import seaGlass from '../../docs/art/sea-glass.svg?url';
+import dandelion from '../../docs/art/dandelion.svg?url';
+import berries from '../../docs/art/berries.svg?url';
+import clover from '../../docs/art/clover.svg?url';
+import buttonFind from '../../docs/art/button.svg?url';
+import marble from '../../docs/art/marble.svg?url';
+import critterMouse from '../../docs/art/critter-mouse.svg?url';
+import critterBeetle from '../../docs/art/critter-beetle.svg?url';
+import critterChick from '../../docs/art/critter-chick.svg?url';
+import critterMole from '../../docs/art/critter-mole.svg?url';
+import critterCaterpillar from '../../docs/art/critter-caterpillar.svg?url';
+import critterOwlet from '../../docs/art/critter-owlet.svg?url';
+import critterLizard from '../../docs/art/critter-lizard.svg?url';
+import critterBat from '../../docs/art/critter-bat.svg?url';
 
 /**
  * Texture keys. All art is the one default look in docs/art/ (see docs/art/README.md);
@@ -351,6 +380,35 @@ export const Tex = {
   Robot: 'robot',
   WordCaterpillar: 'word-caterpillar',
   WordWatermelon: 'word-watermelon',
+  // Whisper Woods, Shell Shore and the hub's finds (K14).
+  FireflyJar: 'firefly-jar',
+  LeafBasket: 'leaf-basket',
+  FieldBook: 'field-book',
+  ColorBucket: 'color-bucket',
+  Magnifier: 'magnifier',
+  CritterParade: 'critter-parade',
+  Firefly: 'firefly',
+  Starfish: 'starfish',
+  Snail: 'snail',
+  Butterfly: 'butterfly',
+  Pebble: 'pebble',
+  Feather: 'feather',
+  Acorn: 'acorn',
+  Mushroom: 'mushroom',
+  SeaGlass: 'sea-glass',
+  Dandelion: 'dandelion',
+  Berries: 'berries',
+  Clover: 'clover',
+  Button: 'button',
+  Marble: 'marble',
+  CritterMouse: 'critter-mouse',
+  CritterBeetle: 'critter-beetle',
+  CritterChick: 'critter-chick',
+  CritterMole: 'critter-mole',
+  CritterCaterpillar: 'critter-caterpillar',
+  CritterOwlet: 'critter-owlet',
+  CritterLizard: 'critter-lizard',
+  CritterBat: 'critter-bat',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -521,6 +579,35 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Robot]: { url: robot, width: 128, height: 128 },
   [Tex.WordCaterpillar]: { url: wordCaterpillar, width: 160, height: 160 },
   [Tex.WordWatermelon]: { url: wordWatermelon, width: 160, height: 160 },
+  // Whisper Woods, Shell Shore and the hub's finds (K14).
+  [Tex.FireflyJar]: { url: fireflyJar, width: 128, height: 128 },
+  [Tex.LeafBasket]: { url: leafBasket, width: 128, height: 128 },
+  [Tex.FieldBook]: { url: fieldBook, width: 128, height: 128 },
+  [Tex.ColorBucket]: { url: colorBucket, width: 128, height: 128 },
+  [Tex.Magnifier]: { url: magnifier, width: 128, height: 128 },
+  [Tex.CritterParade]: { url: critterParade, width: 128, height: 128 },
+  [Tex.Firefly]: { url: firefly, width: 96, height: 96 },
+  [Tex.Starfish]: { url: starfish, width: 96, height: 96 },
+  [Tex.Snail]: { url: snail, width: 96, height: 96 },
+  [Tex.Butterfly]: { url: butterfly, width: 96, height: 96 },
+  [Tex.Pebble]: { url: pebble, width: 96, height: 96 },
+  [Tex.Feather]: { url: feather, width: 96, height: 96 },
+  [Tex.Acorn]: { url: acorn, width: 96, height: 96 },
+  [Tex.Mushroom]: { url: mushroom, width: 96, height: 96 },
+  [Tex.SeaGlass]: { url: seaGlass, width: 96, height: 96 },
+  [Tex.Dandelion]: { url: dandelion, width: 96, height: 96 },
+  [Tex.Berries]: { url: berries, width: 96, height: 96 },
+  [Tex.Clover]: { url: clover, width: 96, height: 96 },
+  [Tex.Button]: { url: buttonFind, width: 96, height: 96 },
+  [Tex.Marble]: { url: marble, width: 96, height: 96 },
+  [Tex.CritterMouse]: { url: critterMouse, width: 96, height: 96 },
+  [Tex.CritterBeetle]: { url: critterBeetle, width: 96, height: 96 },
+  [Tex.CritterChick]: { url: critterChick, width: 96, height: 96 },
+  [Tex.CritterMole]: { url: critterMole, width: 96, height: 96 },
+  [Tex.CritterCaterpillar]: { url: critterCaterpillar, width: 96, height: 96 },
+  [Tex.CritterOwlet]: { url: critterOwlet, width: 96, height: 96 },
+  [Tex.CritterLizard]: { url: critterLizard, width: 96, height: 96 },
+  [Tex.CritterBat]: { url: critterBat, width: 96, height: 96 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */

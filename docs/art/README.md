@@ -216,3 +216,39 @@ Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and num
 | `kite.svg` | Sticker (capitals with slants): a diamond kite with a bow tail (128 x 128). |
 | `rainbow.svg` | Sticker (capitals with curves): a rainbow on two clouds (128 x 128). |
 | `fishbowl.svg` | Sticker (trace numbers), and, bigger, the bowl the fish swim into: a round glass bowl with one fish (128 x 128). |
+
+## Whisper Woods, Shell Shore and the hub's finds (K14)
+
+Whisper Woods and Shell Shore stickers, the things a child finds and counts, and the shy little critters that peek out in each zone. All are our own designs, in palette colors with the ink outline. Numbers are drawn in code on a badge beside a find, never in the art.
+
+| File | Use |
+| --- | --- |
+| `firefly-jar.svg` | Sticker: a round glass jar with a wooden lid and three glowing fireflies inside (128 x 128). |
+| `leaf-basket.svg` | Sticker: a woven basket with three leaves poking out, one round, one pointy, one three-part (128 x 128). |
+| `field-book.svg` | Sticker: an open field notebook with a starfish drawing and a crab drawing (128 x 128). |
+| `color-bucket.svg` | Sticker: a sand bucket holding a red ball, a blue flag and a yellow star (128 x 128). |
+| `magnifier.svg` | Sticker: a magnifying glass with a wood handle, silver rim and sky-blue lens (128 x 128). |
+| `critter-parade.svg` | Sticker: three tiny round critters in a row on the grass, a mouse, a chick and a beetle (128 x 128). |
+| `firefly.svg` | Find: a round firefly from the side with two small wings and a big glowing tail; its middle stays plain, the number goes on a badge drawn in code beside it (96 x 96). |
+| `starfish.svg` | Find: a plump five-armed coral starfish with cream dots (96 x 96). |
+| `snail.svg` | Find: a snail with a spiral earth shell, a lilac body and eye stalks (96 x 96). |
+| `butterfly.svg` | Find: a butterfly with lilac top wings, coral bottom wings and sunny spots (96 x 96). |
+| `pebble.svg` | Find: a smooth shiny silver pebble with a white shine (96 x 96). |
+| `feather.svg` | Find: a soft blue feather, tilted (96 x 96). |
+| `acorn.svg` | Find: a round acorn with a bumpy brown cap (96 x 96). |
+| `mushroom.svg` | Find: a mushroom with a red cap, white dots and a cream stem (96 x 96). |
+| `bee.svg` | Find: the Letter Garden bee (K10, above) doubles as a hub find; the hub draws it at 96 px. |
+| `sea-glass.svg` | Find: a rounded piece of teal sea glass with a shine (96 x 96). |
+| `dandelion.svg` | Find: a white dandelion puff on a green stem (96 x 96). |
+| `berries.svg` | Find: a sprig with a leaf and three round red berries (96 x 96). |
+| `clover.svg` | Find: a three-leaf clover with heart-shaped leaves (96 x 96). |
+| `button.svg` | Find: a round coral sewing button with four holes (96 x 96). |
+| `marble.svg` | Find: a glass marble with a blue and white swirl (96 x 96). |
+| `critter-mouse.svg` | Shy critter: a round grey mouse with big ears and a curly tail (96 x 96). |
+| `critter-beetle.svg` | Shy critter: a round lilac beetle seen from above (96 x 96). |
+| `critter-chick.svg` | Shy critter: a round fluffy yellow chick (96 x 96). |
+| `critter-mole.svg` | Shy critter: a brown mole peeking out of a dirt mound (96 x 96). |
+| `critter-caterpillar.svg` | Shy critter: a green caterpillar with four segments and a big head (96 x 96). |
+| `critter-owlet.svg` | Shy critter: a fluffy owlet on a branch (96 x 96). |
+| `critter-lizard.svg` | Shy critter: a green lizard with a curly tail and sunny spots (96 x 96). |
+| `critter-bat.svg` | Shy critter: a round lilac bat with navy wings (96 x 96). |
