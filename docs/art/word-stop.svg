@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "stop": a red eight-sided stop sign with a white rim on a grey pole, a plain white band in the middle and no writing. -->
+  <ellipse cx="80" cy="152" rx="26" ry="5" fill="#6fb850"/>
+  <rect x="72" y="70" width="16" height="82" rx="4" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M58 8 H102 L134 40 V84 L102 116 H58 L26 84 V40 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M61 17 H99 L125 43 V81 L99 107 H61 L35 81 V43 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="48" y="54" width="64" height="16" rx="8" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M64 24 H92" stroke="#ff9fb0" stroke-width="4" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "milk": a white milk carton with a peaked top and a blue band with a drop on it. -->
+  <ellipse cx="80" cy="148" rx="50" ry="7" fill="#cfd8e6"/>
+  <path d="M48 52 L64 22 H112 L96 52 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M96 52 L112 22 L120 52 V140 H96 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="40" y="52" width="56" height="88" rx="4" fill="#ffffff" stroke="#2b3a55" stroke-width="6"/>
+  <rect x="58" y="10" width="44" height="12" rx="3" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="40" y="80" width="56" height="34" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M96 80 H120 V114 H96" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M68 86 Q78 98 78 102 A10 10 0 0 1 58 102 Q58 98 68 86 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="102" r="2" fill="#7cc8ff"/>
+</svg>
