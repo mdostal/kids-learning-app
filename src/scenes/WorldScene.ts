@@ -4,6 +4,8 @@ import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HUD } from '../core/layout';
 import type { Point } from '../core/walk';
+import { Palette } from '../core/palette';
+import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
@@ -22,6 +24,9 @@ export const ZONE_SIGN = {
   next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
   back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
 } as const;
+
+/** A spot's picture sign: a round disc with the sticker's art, and the star it gives pinned to its corner. */
+export const SPOT_SIGN = { size: 132, r: 58, art: 78, pin: { dx: 44, dy: -44, scale: 0.36 } } as const;
 
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
@@ -85,6 +90,8 @@ export class WorldScene extends WalkScene {
     }
     if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
 
+    this.earned = [];
+    markState('earned', '');
     for (const spot of this.zone.activities) this.addActivity(spot);
     this.addCritter();
 
@@ -130,14 +137,48 @@ export class WorldScene extends WalkScene {
   }
 
   private readonly showDone = new Map<string, () => void>();
+  /** Spots of this zone whose star shows as earned (tests read it as data-earned). */
+  private earned: string[] = [];
+
+  /**
+   * A round picture sign for a spot: the art of the sticker the game gives, so
+   * a child can tell the games apart before tapping (founder playtest: a row
+   * of the same star says nothing about what each one is). Drawn once per art.
+   */
+  private signTexture(spot: ActivitySpot): string {
+    const key = `sign-${spot.sticker}`;
+    if (this.textures.exists(key)) return key;
+    const { size, r } = SPOT_SIGN;
+    const mid = size / 2;
+    const disc = this.make.graphics({}, false);
+    disc.fillStyle(Palette.ink, 0.16).fillCircle(mid, mid + 6, r);
+    disc.fillStyle(Palette.white, 1).fillCircle(mid, mid, r);
+    disc.lineStyle(5, Palette.ink, 1).strokeCircle(mid, mid, r);
+    const art = this.make.image({ key: STICKER_TEX[spot.sticker] }, false);
+    art.setScale(Math.min(SPOT_SIGN.art / art.width, SPOT_SIGN.art / art.height)).setPosition(mid, mid);
+    this.textures.addDynamicTexture(key, size, size + 8)!.draw([disc, art]);
+    disc.destroy();
+    art.destroy();
+    return key;
+  }
 
   private addActivity(spot: ActivitySpot): void {
     const { progress } = this.svc;
-    const star = this.add.image(spot.x, spot.y, Tex.Star).setDepth(1).setName(`activity-${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const star = this.add.image(spot.x, spot.y, this.signTexture(spot)).setDepth(1).setName(`activity-${spot.id}`);
+    // The star this game gives: faint until it is earned, then gold, pinned to the sign's corner.
+    const pin = this.add
+      .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, Tex.Star)
+      .setDepth(2)
+      .setScale(SPOT_SIGN.pin.scale)
+      .setAlpha(0.4)
+      .setName(`star-${spot.id}`);
+    const bob = this.calm ? null : this.tweens.add({ targets: [star, pin], y: '-=15', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.showDone.set(spot.id, () => {
       bob?.stop();
-      star.setY(spot.y).setScale(0.8);
+      star.setY(spot.y);
+      pin.setY(spot.y + SPOT_SIGN.pin.dy).setAlpha(1);
+      this.earned.push(spot.id);
+      markState('earned', this.earned.join(' '));
     });
     // Surprises already earned are simply there when the child comes back.
     if (progress.isDone(this.world.id, spot.id)) {
@@ -146,7 +187,8 @@ export class WorldScene extends WalkScene {
     }
 
     this.addSpot(star, spot.standAt, () => {
-      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
+      // A little wobble, not a full spin: the picture stays readable.
+      this.tweens.add({ targets: star, angle: { from: -12, to: 0 }, duration: 500, ease: 'Elastic.easeOut' });
       if (spot.kind) return this.launch(spot);
       this.reward(spot, star);
     });

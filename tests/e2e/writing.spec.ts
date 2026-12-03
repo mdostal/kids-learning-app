@@ -156,6 +156,8 @@ test.describe('Doodle Path', () => {
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      // The spot's picture sign now shows its star as earned.
+      await expect(game).toHaveAttribute('data-earned', kind);
       const heard = await spoken(page);
       const zoneLines = zones.map((z) => `writing.zone.${z}`);
       // A print level that traced a real word says so and ends by saying the word; a letters round keeps the set's line.

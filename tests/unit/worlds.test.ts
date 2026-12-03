@@ -63,6 +63,15 @@ describe('worlds: activity spots', () => {
       }
   });
 
+  it('every spot on a screen shows a different picture, and never the plain star, so games can be told apart', () => {
+    for (const w of WORLDS)
+      for (const z of zonesOf(w)) {
+        const arts = z.activities.map((a) => a.sticker);
+        expect(new Set(arts).size, `${w.id}/${z.id}: ${arts.join(' ')}`).toBe(arts.length);
+        if (z.activities.every((a) => a.kind)) expect(arts, `${w.id}/${z.id}`).not.toContain('star');
+      }
+  });
+
   it('world ids are unique', () => {
     expect(new Set(WORLDS.map((w) => w.id)).size).toBe(WORLDS.length);
   });
