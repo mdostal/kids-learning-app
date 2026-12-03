@@ -130,8 +130,8 @@ export class LinePlayer {
   private fill(line: Line): Line {
     if (!line.text.includes('{')) return line;
     const text = line.text.replace(/\{(\w+)\}/g, (_, k: string) => this.slots.get(k) ?? '').trim();
-    const { audio: _audio, ...rest } = line;
-    return { ...rest, text };
+    // A recording cannot say the name: the placeholder voice reads it.
+    return { id: line.id, text };
   }
 
   /**
