@@ -154,6 +154,7 @@ test.describe('Doodle Path', () => {
       const game = page.locator('#game');
       await open(page, at, kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
+      await expect(game).toHaveAttribute('data-game', kind);
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       // The spot's picture sign now shows its star as earned.
@@ -163,6 +164,8 @@ test.describe('Doodle Path', () => {
       // A print level that traced a real word says so and ends by saying the word; a letters round keeps the set's line.
       const word = kind.startsWith('print-') ? ((await game.getAttribute('data-word')) ?? '') : '';
       const ending = word ? ['writing.print-word.intro', `writing.word.${word.toLowerCase()}`] : [`writing.${kind}.done`];
+      // The guide said the game's name on the way to its sign, and the game showed its name plate.
+      expect(heard, 'the name').toContain(said(`games.name.${kind}`));
       for (const id of ['worlds.writing.arrive', ...zoneLines, ...ending, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
         expect(heard, id).toContain(said(id));
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
