@@ -84,10 +84,14 @@ const LANE_END = (() => {
  * trees are not touched: in December they stay the Christmas world's.
  */
 export const NUBBIN_CORNER = {
-  room: { x: LANE_END + 120, y: HUB_DOOR_Y, width: 220, height: 200 },
-  tree: { x: LANE_END + 400, y: HUB_DOOR_Y },
+  /** Nubbin's house: its wall's bottom centre and size. */
+  room: { x: LANE_END + 170, y: HUB_DOOR_Y, width: 300, height: 250 },
+  /** The window in the house wall (its centre), showing the room at a quarter size. */
+  window: { x: LANE_END + 170, y: HUB_DOOR_Y - 130, width: 200, height: 135 },
+  /** The seasonal tree: the bottom of its trunk. */
+  tree: { x: LANE_END + 480, y: HUB_DOOR_Y },
 } as const;
-const CORNER_WIDTH = 620;
+const CORNER_WIDTH = 700;
 
 /**
  * The hub is two screens wide, or wider when Learning Lane's packed doors and

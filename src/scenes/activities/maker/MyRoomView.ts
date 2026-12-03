@@ -61,7 +61,7 @@ export class MyRoomView implements ActivityView {
 
   intro(): string[] {
     const d = this.rules.direction;
-    return [line(this.back ? 'maker.my-room.back' : 'maker.my-room.intro'), ...(d ? [GOAL[d.id]] : [])];
+    return [this.back ? line('maker.my-room.back') : line('maker.my-room.intro'), ...(d ? [GOAL[d.id]] : [])];
   }
 
   /** After a direction was followed, ask the next one. */
