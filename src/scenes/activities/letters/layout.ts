@@ -80,3 +80,66 @@ export function bubbleAt(i: number, n: number): Pt {
   return { x: 790 + (i - (n - 1) / 2) * 220, y: 660 };
 }
 export const BUBBLE_R = 64;
+
+/** n things in a row centred on x = 590, `step` apart. */
+function rowAt(i: number, n: number, step: number, y: number): Pt {
+  return { x: 590 + (i - (n - 1) / 2) * step, y };
+}
+
+// Letter pairs: the seed at the top, the pots in a row.
+export const SEED: Pt = { x: 590, y: 330 };
+export const SEED_R = 62;
+export function potAt(i: number, n: number): Pt {
+  return rowAt(i, n, n > 3 ? 230 : 280, 620);
+}
+export const POT = { width: 180, height: 170 };
+
+// Letter sounds: the bee on the left, the letters to the right.
+export const BEE: Pt = { x: 230, y: 470 };
+export function soundCardAt(i: number, n: number): Pt {
+  return { x: 720 + (i - (n - 1) / 2) * 220, y: 490 };
+}
+export const SOUND_CARD = { width: 180, height: 180 };
+
+// First sound: the picture on a lily pad on the left, letter stones to the right.
+export const PAD: Pt = { x: 290, y: 470 };
+export function stoneAt(i: number, n: number): Pt {
+  if (n <= 3) return { x: 790 + (i - (n - 1) / 2) * 200, y: 490 };
+  return { x: 690 + (i % 2) * 200, y: 380 + Math.floor(i / 2) * 210 };
+}
+export const STONE_R = 78;
+
+// ABC train: the engine on the left, then the cars; the loose letters below.
+export function carAt(i: number, n: number): Pt {
+  return { x: 650 + (i - (n - 1) / 2) * 140, y: 460 };
+}
+export function engineAt(n: number): Pt {
+  return { x: carAt(0, n).x - 150, y: 440 };
+}
+export const CAR = { width: 120, height: 110 };
+export function looseAt(i: number, n: number): Pt {
+  return rowAt(i, n, 150, 680);
+}
+export const LOOSE_R = 56;
+
+// Rhyme time: Nubbin's word at the top, the pictures to pick in a row.
+export const RHYME_PROMPT: Pt = { x: 590, y: 340 };
+export function rhymeChoiceAt(i: number, n: number): Pt {
+  return rowAt(i, n, n > 2 ? 330 : 380, 620);
+}
+export const RHYME_CARD = { width: 280, height: 220 };
+
+// Syllable clap: the picture, a row of beat dots, the drum.
+export const CLAP_PICTURE: Pt = { x: 590, y: 330 };
+export function beatDotAt(i: number, n: number): Pt {
+  return rowAt(i, n, 70, 480);
+}
+export const DRUM: Pt = { x: 590, y: 650 };
+export const DRUM_SIZE = 240;
+
+// Blend it: the robot on the left, the pictures to the right.
+export const ROBOT: Pt = { x: 220, y: 480 };
+export function blendChoiceAt(i: number, n: number): Pt {
+  return { x: 780 + (i - (n - 1) / 2) * 290, y: 490 };
+}
+export const BLEND_CARD = { width: 260, height: 240 };

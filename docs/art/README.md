@@ -131,6 +131,14 @@ Word pictures for the spelling words in `content/words/` (each word's `picture` 
 | `letter-wheel.svg` | Sticker (letter wheel): a letter wheel with a ring of colored dots. |
 | `bubble-letter.svg` | Sticker (missing letter): a soap bubble with a lowercase b inside. |
 | `holiday-block.svg` | Sticker (holiday words): a toy block with a gift bow and a star. |
+| `word-caterpillar.svg` | "caterpillar" (syllable clap, four beats): a green caterpillar of round segments on a leaf. |
+| `word-watermelon.svg` | "watermelon" (syllable clap, four beats): a half-moon slice with a green rind and seeds. |
+| `seed-pot.svg` | Sticker (letter pairs): a clay pot with a sprout and a capital B. |
+| `bee.svg` | Sticker (letter sounds), and the bee you tap to hear the sound again. |
+| `lily-pad.svg` | Sticker (first sound), and the pad the picture sits on in Picture Pond. |
+| `train.svg` | Sticker (ABC train): a toy engine with a chimney and a puff of smoke. |
+| `drum-sticks.svg` | Sticker (syllable clap): two crossed drumsticks with music notes. Rhyme time's sticker reuses `word-drum.svg`. |
+| `robot.svg` | Sticker (blend it), and the robot that says a word's sounds slowly. |
 
 ## Zones and holiday finds (walk-and-collect)
 
@@ -229,7 +237,7 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `feather.svg` | Find: a soft blue feather, tilted (96 x 96). |
 | `acorn.svg` | Find: a round acorn with a bumpy brown cap (96 x 96). |
 | `mushroom.svg` | Find: a mushroom with a red cap, white dots and a cream stem (96 x 96). |
-| `bee.svg` | Find: a round striped bumblebee with sky wings (96 x 96). |
+| `bee.svg` | Find: the Letter Garden bee (K10, above) doubles as a hub find; the hub draws it at 96 px. |
 | `sea-glass.svg` | Find: a rounded piece of teal sea glass with a shine (96 x 96). |
 | `dandelion.svg` | Find: a white dandelion puff on a green stem (96 x 96). |
 | `berries.svg` | Find: a sprig with a leaf and three round red berries (96 x 96). |

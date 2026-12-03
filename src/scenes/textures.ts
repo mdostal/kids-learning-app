@@ -158,6 +158,16 @@ import kite from '../../docs/art/kite.svg?url';
 import rainbow from '../../docs/art/rainbow.svg?url';
 import fishbowl from '../../docs/art/fishbowl.svg?url';
 
+// Letter sounds and phonics (story K10).
+import seedPot from '../../docs/art/seed-pot.svg?url';
+import bee from '../../docs/art/bee.svg?url';
+import lilyPad from '../../docs/art/lily-pad.svg?url';
+import train from '../../docs/art/train.svg?url';
+import drumSticks from '../../docs/art/drum-sticks.svg?url';
+import robot from '../../docs/art/robot.svg?url';
+import wordCaterpillar from '../../docs/art/word-caterpillar.svg?url';
+import wordWatermelon from '../../docs/art/word-watermelon.svg?url';
+
 // Children and the two-screen hub (story K4).
 import badgeFox from '../../docs/art/badge-fox.svg?url';
 import badgeOwl from '../../docs/art/badge-owl.svg?url';
@@ -184,7 +194,6 @@ import pebble from '../../docs/art/pebble.svg?url';
 import feather from '../../docs/art/feather.svg?url';
 import acorn from '../../docs/art/acorn.svg?url';
 import mushroom from '../../docs/art/mushroom.svg?url';
-import bee from '../../docs/art/bee.svg?url';
 import seaGlass from '../../docs/art/sea-glass.svg?url';
 import dandelion from '../../docs/art/dandelion.svg?url';
 import berries from '../../docs/art/berries.svg?url';
@@ -363,6 +372,14 @@ export const Tex = {
   Fishbowl: 'fishbowl',
   /** The same bowl drawn big for trace numbers (WR-06). */
   BigFishbowl: 'big-fishbowl',
+  SeedPot: 'seed-pot',
+  Bee: 'bee',
+  LilyPad: 'lily-pad',
+  Train: 'train',
+  DrumSticks: 'drum-sticks',
+  Robot: 'robot',
+  WordCaterpillar: 'word-caterpillar',
+  WordWatermelon: 'word-watermelon',
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   FireflyJar: 'firefly-jar',
   LeafBasket: 'leaf-basket',
@@ -378,7 +395,6 @@ export const Tex = {
   Feather: 'feather',
   Acorn: 'acorn',
   Mushroom: 'mushroom',
-  Bee: 'bee',
   SeaGlass: 'sea-glass',
   Dandelion: 'dandelion',
   Berries: 'berries',
@@ -555,6 +571,14 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
   [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
   [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
+  [Tex.Bee]: { url: bee, width: 128, height: 128 },
+  [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
+  [Tex.Train]: { url: train, width: 128, height: 128 },
+  [Tex.DrumSticks]: { url: drumSticks, width: 128, height: 128 },
+  [Tex.Robot]: { url: robot, width: 128, height: 128 },
+  [Tex.WordCaterpillar]: { url: wordCaterpillar, width: 160, height: 160 },
+  [Tex.WordWatermelon]: { url: wordWatermelon, width: 160, height: 160 },
   // Whisper Woods, Shell Shore and the hub's finds (K14).
   [Tex.FireflyJar]: { url: fireflyJar, width: 128, height: 128 },
   [Tex.LeafBasket]: { url: leafBasket, width: 128, height: 128 },
@@ -570,7 +594,6 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Feather]: { url: feather, width: 96, height: 96 },
   [Tex.Acorn]: { url: acorn, width: 96, height: 96 },
   [Tex.Mushroom]: { url: mushroom, width: 96, height: 96 },
-  [Tex.Bee]: { url: bee, width: 96, height: 96 },
   [Tex.SeaGlass]: { url: seaGlass, width: 96, height: 96 },
   [Tex.Dandelion]: { url: dandelion, width: 96, height: 96 },
   [Tex.Berries]: { url: berries, width: 96, height: 96 },

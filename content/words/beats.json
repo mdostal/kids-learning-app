@@ -1,0 +1,21 @@
+{
+  "about": "Words for SP-15 Clap the beats, with their syllables. Each word has a picture (docs/art) and a line letters.clap.beats.<word> that says it in beats.",
+  "words": [
+    { "word": "cat", "picture": "word-cat", "beats": ["cat"] },
+    { "word": "dog", "picture": "word-dog", "beats": ["dog"] },
+    { "word": "sun", "picture": "word-sun", "beats": ["sun"] },
+    { "word": "fish", "picture": "word-fish", "beats": ["fish"] },
+    { "word": "kite", "picture": "kite", "beats": ["kite"] },
+    { "word": "apple", "picture": "apple", "beats": ["ap", "ple"] },
+    { "word": "carrot", "picture": "carrot", "beats": ["car", "rot"] },
+    { "word": "basket", "picture": "basket", "beats": ["bas", "ket"] },
+    { "word": "rainbow", "picture": "rainbow", "beats": ["rain", "bow"] },
+    { "word": "snowman", "picture": "snowman", "beats": ["snow", "man"] },
+    { "word": "banana", "picture": "banana", "beats": ["ba", "na", "na"] },
+    { "word": "potato", "picture": "potato", "beats": ["po", "ta", "to"] },
+    { "word": "ladybug", "picture": "ladybug", "beats": ["la", "dy", "bug"] },
+    { "word": "kinara", "picture": "kinara", "beats": ["ki", "na", "ra"] },
+    { "word": "caterpillar", "picture": "word-caterpillar", "beats": ["cat", "er", "pil", "lar"] },
+    { "word": "watermelon", "picture": "word-watermelon", "beats": ["wa", "ter", "mel", "on"] }
+  ]
+}

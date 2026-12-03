@@ -179,6 +179,15 @@ export const CRITTER_SPOTS: readonly FieldPoint[] = [
   { x: 670, y: 450 },
   { x: 890, y: 440 },
 ];
+/**
+ * Spots tried only when no spot above clears a zone's stars (a zone packed
+ * with six activities, like the Letter Garden's Picture Pond). Kept apart so
+ * adding one never moves a critter that already has its place.
+ */
+export const CRITTER_SPOTS_SPARE: readonly FieldPoint[] = [
+  { x: 1000, y: 520 },
+  { x: 430, y: 400 },
+];
 /** A critter keeps at least this far from every activity star and the place Nubbin stands to start it. */
 export const CRITTER_GAP = 130;
 
@@ -195,7 +204,8 @@ export function critterSpots(worlds: readonly WorldDef[]): CritterSpot[] {
       const busy = z.activities.flatMap((a) => [{ x: a.x, y: a.y }, a.standAt]);
       const start = spawnSeed('', '', id) % CRITTER_SPOTS.length;
       const order = [...CRITTER_SPOTS.slice(start), ...CRITTER_SPOTS.slice(0, start)];
-      const at = order.find((p) => busy.every((b) => Math.hypot(p.x - b.x, p.y - b.y) >= CRITTER_GAP)) ?? order[0];
+      const clear = (p: FieldPoint) => busy.every((b) => Math.hypot(p.x - b.x, p.y - b.y) >= CRITTER_GAP);
+      const at = order.find(clear) ?? CRITTER_SPOTS_SPARE.find(clear) ?? order[0];
       return { id, worldId: w.id, zoneId: z.id, art: CRITTERS[n++ % CRITTERS.length], at };
     }),
   );

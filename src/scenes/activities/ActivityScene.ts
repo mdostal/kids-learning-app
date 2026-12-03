@@ -33,6 +33,13 @@ import { LetterWheelView } from './letters/LetterWheelView';
 import { MissingLetterView } from './letters/MissingLetterView';
 import { PictureWordView } from './letters/PictureWordView';
 import { SpinBlocksView } from './letters/SpinBlocksView';
+import { AbcTrainView } from './letters/AbcTrainView';
+import { BlendItView } from './letters/BlendItView';
+import { FirstSoundView } from './letters/FirstSoundView';
+import { LetterPairsView } from './letters/LetterPairsView';
+import { LetterSoundsView } from './letters/LetterSoundsView';
+import { RhymeTimeView } from './letters/RhymeTimeView';
+import { SyllableClapView } from './letters/SyllableClapView';
 import { CountTapView } from './numbers/CountTapView';
 import { HopView } from './numbers/HopView';
 import { MatchAmountView } from './numbers/MatchAmountView';
@@ -105,6 +112,13 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'picture-word': (s) => new PictureWordView(s),
   'missing-letter': (s) => new MissingLetterView(s),
   'holiday-words': (s) => new SpinBlocksView(s, true),
+  'letter-pairs': (s) => new LetterPairsView(s),
+  'letter-sounds': (s) => new LetterSoundsView(s),
+  'first-sound': (s) => new FirstSoundView(s),
+  'abc-train': (s) => new AbcTrainView(s),
+  'rhyme-time': (s) => new RhymeTimeView(s),
+  'syllable-clap': (s) => new SyllableClapView(s),
+  'blend-it': (s) => new BlendItView(s),
   'ornament-hunt': ornamentHuntView,
   'wreath-walk': wreathWalkView,
   'gelt-hunt': geltHuntView,
@@ -389,9 +403,9 @@ export class ActivityScene extends Phaser.Scene {
 
   /**
    * The shared response to a tap: right gets a happy sound; wrong gets a soft
-   * sound and the hint line, and from the second try `show` makes the answer glow.
+   * sound and the hint line (or lines, said in a row), and from the second try `show` makes the answer glow.
    */
-  feedback(out: Outcome, hint: { say: string; show: () => void }): void {
+  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
       this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
@@ -403,7 +417,8 @@ export class ActivityScene extends Phaser.Scene {
     this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
-    this.say(hint.say);
+    if (typeof hint.say === 'string') this.say(hint.say);
+    else this.sayChain(hint.say);
     if (out.hint === 'show') hint.show();
   }
 

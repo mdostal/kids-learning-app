@@ -17,6 +17,7 @@ import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
 import { HOUSE_LEVELS, TABLE_LEVELS, TREE_LEVELS, WINDOW_LEVELS } from './activities/maker/levels';
 import { SNOW_LEVELS } from './activities/maker/steps';
+import { playableLevels } from './activities/letters/phonics';
 import type { ActivityKind } from './worlds';
 
 export interface SkillDef {
@@ -50,6 +51,13 @@ export const SKILLS: Record<string, SkillDef> = {
   'pre-writing': { id: 'pre-writing', label: 'Controls a pencil line' },
   'print-upper': { id: 'print-upper', label: 'Writes capital letters' },
   'write-numerals': { id: 'write-numerals', label: 'Writes numbers' },
+  'letter-case': { id: 'letter-case', label: 'Matches big and little letters' },
+  'letter-sounds': { id: 'letter-sounds', label: 'Knows letter sounds' },
+  'initial-sound': { id: 'initial-sound', label: 'Hears the first sound in a word' },
+  'alphabet-order': { id: 'alphabet-order', label: 'Knows the order of the alphabet' },
+  rhyme: { id: 'rhyme', label: 'Hears words that rhyme' },
+  syllables: { id: 'syllables', label: 'Claps the beats in words' },
+  blending: { id: 'blending', label: 'Blends sounds into words' },
 };
 
 export interface KindDef {
@@ -104,6 +112,13 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'picture-word': { skill: 'read-cvc', levels: L['picture-word'].length, name: 'Picture and word' },
   'missing-letter': { skill: 'spell-cvc', levels: L['missing-letter'].length, name: 'Missing letter' },
   'holiday-words': { skill: 'spell-words', levels: L['holiday-words'].length, name: 'Holiday words' },
+  'letter-pairs': { skill: 'letter-case', levels: L['letter-pairs'].length, name: 'Big and little letters' },
+  'letter-sounds': { skill: 'letter-sounds', levels: playableLevels('letter-sounds', L['letter-sounds'].length), name: 'Letter sounds' },
+  'first-sound': { skill: 'initial-sound', levels: playableLevels('first-sound', L['first-sound'].length), name: 'First sound' },
+  'abc-train': { skill: 'alphabet-order', levels: L['abc-train'].length, name: 'ABC train' },
+  'rhyme-time': { skill: 'rhyme', levels: L['rhyme-time'].length, name: 'Rhyme time' },
+  'syllable-clap': { skill: 'syllables', levels: L['syllable-clap'].length, name: 'Clap the beats' },
+  'blend-it': { skill: 'blending', levels: playableLevels('blend-it', L['blend-it'].length), name: 'Blend it' },
   'count-tap': { skill: 'count', levels: N['count-tap'].length, name: 'Count and tap' },
   'match-amount': { skill: 'numerals', levels: N['match-amount'].length, name: 'Match the amount' },
   'ten-frame': { skill: 'ten-frame', levels: N['ten-frame'].length, name: 'Ten-frame boats' },

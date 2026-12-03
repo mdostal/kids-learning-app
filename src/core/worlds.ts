@@ -24,11 +24,11 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt'];
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -155,7 +155,7 @@ export const WORLDS: readonly WorldDef[] = [
       { art: 'flower', x: 470, y: 790, scale: 0.8 },
       { art: 'flower', x: 1110, y: 785, scale: 0.9 },
     ],
-    // Nubbin starts at about (390, 640): no star sits behind Nubbin, so the first tap always reaches it.
+    // Sprout Patch (the first zone). Nubbin starts at about (390, 640), or walks back in at (1010, 690): no star sits behind Nubbin.
     activities: [
       {
         id: 'find-letter',
@@ -170,61 +170,162 @@ export const WORLDS: readonly WorldDef[] = [
         ],
       },
       {
-        id: 'spin-blocks',
-        kind: 'spin-blocks',
+        // SP-02.
+        id: 'letter-pairs',
+        kind: 'letter-pairs',
         x: 560,
         y: 520,
         standAt: { x: 500, y: 640 },
-        sticker: 'letter-block',
-        surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
+        sticker: 'seed-pot',
+        surprise: [{ art: 'flower', x: 640, y: 480, scale: 0.8 }],
       },
       {
-        id: 'letter-wheel',
-        kind: 'letter-wheel',
-        x: 640,
-        y: 720,
-        standAt: { x: 540, y: 750 },
-        sticker: 'letter-wheel',
-        surprise: [
-          { art: 'flower', x: 700, y: 790, scale: 0.9 },
-          { art: 'flower', x: 740, y: 780 },
-        ],
-      },
-      {
-        id: 'picture-word',
-        kind: 'picture-word',
+        // SP-03.
+        id: 'letter-sounds',
+        kind: 'letter-sounds',
         x: 800,
         y: 540,
         standAt: { x: 720, y: 650 },
-        sticker: 'frog',
-        surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
+        sticker: 'bee',
+        surprise: [{ art: 'flower', x: 860, y: 480, scale: 0.8 }],
       },
       {
-        id: 'missing-letter',
-        kind: 'missing-letter',
-        x: 930,
-        y: 700,
-        standAt: { x: 830, y: 740 },
-        sticker: 'bubble-letter',
-        surprise: [
-          { art: 'flower', x: 880, y: 560, scale: 0.8 },
-          { art: 'flower', x: 920, y: 570 },
-        ],
-      },
-      {
-        id: 'holiday-words',
-        kind: 'holiday-words',
-        x: 1060,
+        // SP-05.
+        id: 'abc-train',
+        kind: 'abc-train',
+        x: 1040,
         y: 580,
         standAt: { x: 960, y: 660 },
-        sticker: 'holiday-block',
-        surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
+        sticker: 'train',
+        surprise: [{ art: 'bush', x: 300, y: 470, scale: 0.7 }],
       },
     ],
     arriveLine: 'worlds.letters.arrive',
     starLine: 'worlds.letters.star',
     againLine: 'worlds.letters.again',
     allDoneLine: 'worlds.letters.all',
+    zones: [
+      {
+        // Block Bridge: spelling with blocks. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
+        id: 'block-bridge',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        hill: Palette.grassDark,
+        props: [
+          { art: 'tree', x: 1060, y: 470, scale: 0.7 },
+          { art: 'bush', x: 260, y: 470, scale: 0.8 },
+          { art: 'flower', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            id: 'spin-blocks',
+            kind: 'spin-blocks',
+            x: 470,
+            y: 640,
+            standAt: { x: 370, y: 720 },
+            sticker: 'letter-block',
+            surprise: [{ art: 'bush', x: 640, y: 470, scale: 0.8 }],
+          },
+          {
+            id: 'letter-wheel',
+            kind: 'letter-wheel',
+            x: 820,
+            y: 620,
+            standAt: { x: 710, y: 710 },
+            sticker: 'letter-wheel',
+            surprise: [
+              { art: 'flower', x: 700, y: 790, scale: 0.9 },
+              { art: 'flower', x: 740, y: 780 },
+            ],
+          },
+          {
+            id: 'holiday-words',
+            kind: 'holiday-words',
+            x: 640,
+            y: 500,
+            standAt: { x: 580, y: 600 },
+            sticker: 'holiday-block',
+            surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'letters.zone.block-bridge',
+      },
+      {
+        // Picture Pond: pictures and the sounds in their words. Six spots in two rows, clear of the back sign.
+        id: 'picture-pond',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        hill: Palette.blue,
+        props: [
+          { art: 'bush', x: 1080, y: 470, scale: 0.7 },
+          { art: 'flower', x: 1100, y: 790, scale: 0.8 },
+        ],
+        activities: [
+          {
+            id: 'picture-word',
+            kind: 'picture-word',
+            x: 300,
+            y: 520,
+            standAt: { x: 300, y: 610 },
+            sticker: 'frog',
+            surprise: [{ art: 'tree', x: 820, y: 455, scale: 0.6 }],
+          },
+          {
+            id: 'missing-letter',
+            kind: 'missing-letter',
+            x: 560,
+            y: 510,
+            standAt: { x: 560, y: 600 },
+            sticker: 'bubble-letter',
+            surprise: [
+              { art: 'flower', x: 880, y: 560, scale: 0.8 },
+              { art: 'flower', x: 920, y: 570 },
+            ],
+          },
+          {
+            // SP-04.
+            id: 'first-sound',
+            kind: 'first-sound',
+            x: 820,
+            y: 520,
+            standAt: { x: 820, y: 610 },
+            sticker: 'lily-pad',
+            surprise: [{ art: 'flower', x: 900, y: 470, scale: 0.7 }],
+          },
+          {
+            // SP-10.
+            id: 'rhyme-time',
+            kind: 'rhyme-time',
+            x: 380,
+            y: 700,
+            standAt: { x: 280, y: 740 },
+            sticker: 'drum',
+            surprise: [{ art: 'flower', x: 180, y: 480, scale: 0.7 }],
+          },
+          {
+            // SP-15.
+            id: 'syllable-clap',
+            kind: 'syllable-clap',
+            x: 660,
+            y: 710,
+            standAt: { x: 560, y: 750 },
+            sticker: 'drum-sticks',
+            surprise: [{ art: 'flower', x: 700, y: 470, scale: 0.7 }],
+          },
+          {
+            // SP-16.
+            id: 'blend-it',
+            kind: 'blend-it',
+            x: 940,
+            y: 690,
+            standAt: { x: 840, y: 740 },
+            sticker: 'robot',
+            surprise: [{ art: 'bush', x: 440, y: 470, scale: 0.6 }],
+          },
+        ],
+        arriveLine: 'letters.zone.picture-pond',
+      },
+    ],
   },
   {
     // Counting Cove (numbers, PANT-1549): a sandy beach by the sea, crabs in the tide pools, frogs and birds by the dock.

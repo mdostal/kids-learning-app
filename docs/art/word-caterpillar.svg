@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "caterpillar": a green caterpillar of round segments crawling on a leaf, with a smiling face. -->
+  <path d="M8 128 Q80 96 152 128 Q80 150 8 128 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M20 128 H140" stroke="#4a9e35" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="30" cy="104" r="16" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="56" cy="96" r="17" fill="#6fb850" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="82" cy="100" r="17" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="106" cy="92" r="18" fill="#6fb850" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M116 48 L110 30 M134 50 L142 32" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="110" cy="28" r="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="142" cy="30" r="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="128" cy="68" r="24" fill="#8fd16a" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="120" cy="62" r="4" fill="#2b3a55"/>
+  <circle cx="138" cy="62" r="4" fill="#2b3a55"/>
+  <circle cx="116" cy="74" r="4" fill="#ff9fb0"/>
+  <path d="M122 76 Q129 82 136 76" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+</svg>

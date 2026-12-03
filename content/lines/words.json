@@ -48,6 +48,19 @@
     "meaning.candle": { "text": "On Hanukkah, one more candle is lit each night, for eight nights." },
     "meaning.gelt": { "text": "Gelt are chocolate coins. At Hanukkah, children play the dreidel game for gelt." },
     "meaning.corn": { "text": "At Kwanzaa, each ear of corn stands for a child." },
-    "meaning.cup": { "text": "This is the unity cup, kikombe cha umoja, one of the symbols of Kwanzaa." }
+    "meaning.cup": { "text": "This is the unity cup, kikombe cha umoja, one of the symbols of Kwanzaa." },
+    "crab": { "text": "Crab." },
+    "kite": { "text": "Kite." },
+    "apple": { "text": "Apple." },
+    "carrot": { "text": "Carrot." },
+    "basket": { "text": "Basket." },
+    "rainbow": { "text": "Rainbow." },
+    "snowman": { "text": "Snowman." },
+    "banana": { "text": "Banana." },
+    "potato": { "text": "Potato." },
+    "ladybug": { "text": "Ladybug." },
+    "kinara": { "text": "Kinara." },
+    "caterpillar": { "text": "Caterpillar." },
+    "watermelon": { "text": "Watermelon." }
   }
 }

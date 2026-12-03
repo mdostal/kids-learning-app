@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../../content';
+import { phonemeId } from '../../../core/activities/letters/phonics';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { artSize, Tex } from '../../textures';
@@ -16,6 +17,8 @@ import { POINTS } from './layout';
 const NAMES = new Set(lineGroup('letters.name.'));
 const SOUNDS = new Set(lineGroup('letters.sound.'));
 const WORDS = new Set(lineGroup('words.'));
+const PHONEMES = new Set(lineGroup('letters.phoneme.'));
+const BEATS = new Set(lineGroup('letters.clap.beats.'));
 
 function known(set: Set<string>, id: string): string {
   if (!set.has(id)) throw new Error(`Unknown line id "${id}" (add it to content/lines/)`);
@@ -28,6 +31,10 @@ export const nameLine = (letter: string): string => known(NAMES, `letters.name.$
 export const soundLine = (letter: string): string => known(SOUNDS, `letters.sound.${letter.toLowerCase()}`);
 /** "Cat." */
 export const wordLine = (word: string): string => known(WORDS, `words.${word}`);
+/** A letter's sound on its own: "Mmm." (TTS until the recorded sounds land, docs/decisions.md). */
+export const phonemeLine = (letter: string): string => known(PHONEMES, phonemeId(letter));
+/** A word said in beats: "Ba... na... na." */
+export const beatsLine = (word: string): string => known(BEATS, `letters.clap.beats.${word}`);
 /** What a holiday word means, if it has a line. */
 export const meaningLine = (word: string): string | undefined => (WORDS.has(`words.meaning.${word}`) ? `words.meaning.${word}` : undefined);
 
