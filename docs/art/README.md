@@ -212,7 +212,7 @@ Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot a
 
 ## Doodle Path (story K6)
 
-Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and numerals. Letters and numerals are drawn in code from our own stroke data (`content/letters/print.json`), never from a font; the warm-up paths, the shape-to-object changes (circle to sun, cross to twinkle, square to present, triangle to sailboat), the banner flags and the handwriting lines are drawn in code from palette colors too. The fish that swim into the bowl reuse `word-fish.svg`.
+Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letters come from our own `content/letters/cursive.json`, a plain modern school cursive, never a font): warm-up lines, shapes, capitals and numerals. Letters and numerals are drawn in code from our own stroke data (`content/letters/print.json`), never from a font; the warm-up paths, the shape-to-object changes (circle to sun, cross to twinkle, square to present, triangle to sailboat), the banner flags and the handwriting lines are drawn in code from palette colors too. The fish that swim into the bowl reuse `word-fish.svg`.
 
 | File | Use |
 | --- | --- |
@@ -228,6 +228,11 @@ Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and num
 | `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon folded in a zigzag like z, v and w, with a bow (128 x 128). |
 | `two-hearts.svg` | Sticker (letter partners): a big heart and a little heart side by side, like a capital and its small letter (128 x 128). |
 | `pencil.svg` | Sticker (write it yourself): a yellow pencil writing a little loop (128 x 128). |
+| `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a lilac ribbon swinging up in three loops (128 x 128). |
+| `quill.svg` | Sticker (cursive swing-up letters): a feather pen writing a swing-up loop (128 x 128). |
+| `ink-pot.svg` | Sticker (cursive over-and-around letters): a round ink pot with a curly drip (128 x 128). |
+| `crown.svg` | Sticker (cursive capitals): a golden crown with curled points (128 x 128). |
+| `join-caterpillar.svg` | Sticker (cursive joins): a caterpillar of joined round segments (128 x 128). In WR-17 the caterpillar that grows a segment per letter is drawn in code from palette colors. |
 
 ## Whisper Woods, Shell Shore and the hub's finds (K14)
 

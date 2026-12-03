@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path, Loop Lane: a round ink pot with a curly ink drip that loops like o and a. Cursive over-and-around letters' sticker. -->
+  <ellipse cx="64" cy="116" rx="44" ry="8" fill="#6fb850"/>
+  <path d="M26 112 C20 80 30 54 48 50 L80 50 C98 54 108 80 102 112 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="46" y="30" width="36" height="22" rx="6" fill="#b99cff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M38 96 C38 80 56 76 60 88 C64 100 46 104 48 90 C50 78 74 74 84 86 C90 94 86 104 78 100" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M56 30 C56 18 66 10 74 14" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="74" cy="14" r="5" fill="#2b3a55"/>
+</svg>

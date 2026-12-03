@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path, Loop Lane: a ribbon swinging up and round in three loops, like cursive warm-up strokes. Cursive warm-up's sticker. -->
+  <path d="M10 96 C26 96 30 40 44 40 C58 40 52 78 40 70 C30 62 52 32 66 40 C80 48 72 80 60 70 C50 60 74 32 88 40 C102 48 96 80 84 70 C74 60 100 36 118 44" fill="none" stroke="#2b3a55" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 96 C26 96 30 40 44 40 C58 40 52 78 40 70 C30 62 52 32 66 40 C80 48 72 80 60 70 C50 60 74 32 88 40 C102 48 96 80 84 70 C74 60 100 36 118 44" fill="none" stroke="#b99cff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10" cy="96" r="7" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M112 36 L124 42 L114 52 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { bannerSlot, BANNER_Y, CORNER_AT, CORNER_SCALE, glyphStrokes } from '../../../core/activities/writing/geometry';
-import { FreeLetters, tracedLetters, type PrintSet, type TraceItem } from '../../../core/activities/writing/tracing';
+import { FreeLetters, tracedLetters, type LetterSet, type TraceItem } from '../../../core/activities/writing/tracing';
 import { Palette } from '../../../core/palette';
 import { KINDS } from '../../../core/skills';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
@@ -19,7 +19,8 @@ const CARD = { w: 150, h: 150 } as const;
  * joins the row of written letters along the top.
  * L1 letters the child has traced at a top level (the first capitals when
  * none yet), with a tiny model in the corner; L2 the same, no model; L3 any
- * letter, small or capital.
+ * letter, small or capital. Letters follow the child's print or cursive
+ * setting.
  */
 export class FreeLettersView implements ActivityView {
   private readonly a: FreeLetters;
@@ -29,9 +30,11 @@ export class FreeLettersView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     const progress = s.svc.progress;
+    // The child's print or cursive setting picks the letters' style.
+    const style = progress.child.style;
     // A set counts once the child has played it at its top level (where the letter is written with no model).
-    const traced = tracedLetters((set: PrintSet) => (progress.skillOf('writing', set)?.best ?? -1) >= KINDS[set].levels - 1);
-    this.a = new FreeLetters(s.mode, s.rng, s.level + 1, traced);
+    const traced = tracedLetters((set: LetterSet) => (progress.skillOf('writing', set)?.best ?? -1) >= KINDS[set].levels - 1, style);
+    this.a = new FreeLetters(s.mode, s.rng, s.level + 1, traced, style);
     s.setInstruction(line('writing.free-letters.intro'));
     this.row = s.add.graphics().setDepth(3);
     this.corner = s.add.graphics().setDepth(3);
@@ -64,7 +67,7 @@ export class FreeLettersView implements ActivityView {
     g.fillStyle(Palette.snow, 1).lineStyle(4, Palette.ink, 1);
     g.fillRoundedRect(CORNER_AT.x - CARD.w / 2, CORNER_AT.y - CARD.h / 2, CARD.w, CARD.h, 18);
     g.strokeRoundedRect(CORNER_AT.x - CARD.w / 2, CORNER_AT.y - CARD.h / 2, CARD.w, CARD.h, 18);
-    for (const st of glyphStrokes(item.label, CORNER_AT, CORNER_SCALE)) drawLine(g, st, 8, Palette.silver);
+    for (const st of glyphStrokes(item.label, CORNER_AT, CORNER_SCALE, this.a.style)) drawLine(g, st, 8, Palette.silver);
   }
 
   /** The letters written so far, in a row along the top. */
@@ -78,7 +81,7 @@ export class FreeLettersView implements ActivityView {
       const it = this.a.items[i];
       // Small letters are half a capital's height, so they get more scale to read as clearly in the card.
       const k = it.label === it.label.toLowerCase() ? 0.6 : 0.42;
-      if (i < this.a.finished) for (const st of glyphStrokes(it.label, { x: c.x, y: BANNER_Y }, k)) drawLine(g, st, 6, Palette.coral);
+      if (i < this.a.finished) for (const st of glyphStrokes(it.label, { x: c.x, y: BANNER_Y }, k, this.a.style)) drawLine(g, st, 6, Palette.coral);
     }
   }
 

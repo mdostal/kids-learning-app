@@ -5,7 +5,7 @@ import { LetterPartners, type TraceItem } from '../../../core/activities/writing
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { nameLine } from '../letters/kit';
-import { drawLine, glyphLines, INK, lowerLine, sayThenRun, TraceRunner } from './kit';
+import { drawLine, glyphLines, INK, letterLine, sayThenRun, TraceRunner } from './kit';
 
 /** Heart colors along the top. */
 const HEARTS = [Palette.coral, Palette.cheek, Palette.lilac];
@@ -28,7 +28,8 @@ function drawHeart(g: Phaser.GameObjects.Graphics, x: number, y: number, r: numb
  * capital, then writes its small partner on the lines beside it. The capital
  * stays on the page as the small letter is written. Each finished pair fills
  * a heart along the top with both letters. L1 both traced; L2 the small
- * letter free; L3 both free.
+ * letter free; L3 both free. Letters follow the child's print or cursive
+ * setting.
  */
 export class LetterPartnersView implements ActivityView {
   private readonly a: LetterPartners;
@@ -38,7 +39,7 @@ export class LetterPartnersView implements ActivityView {
   private readonly kept: Phaser.GameObjects.Graphics;
 
   constructor(private readonly s: ActivityScene) {
-    this.a = new LetterPartners(s.mode, s.rng, s.level + 1);
+    this.a = new LetterPartners(s.mode, s.rng, s.level + 1, s.svc.progress.child.style);
     s.setInstruction(line('writing.letter-partners.intro'));
     this.hearts = s.add.graphics().setDepth(3);
     this.kept = s.add.graphics().setDepth(3);
@@ -64,8 +65,8 @@ export class LetterPartnersView implements ActivityView {
   /** The capital: its name and how it goes. The small partner: "now its small partner", then how it goes. */
   private itemLines(item: TraceItem): string[] {
     const small = item.label === item.label.toLowerCase();
-    if (!small) return item.kind === 'free' ? [line('writing.letter-partners.capital'), nameLine(item.label)] : glyphLines(item);
-    return [line('writing.letter-partners.small'), ...(item.kind === 'free' ? [nameLine(item.label)] : [lowerLine(item.label)])];
+    if (!small) return item.kind === 'free' ? [line('writing.letter-partners.capital'), nameLine(item.label)] : glyphLines(item, this.a.style);
+    return [line('writing.letter-partners.small'), ...(item.kind === 'free' ? [nameLine(item.label)] : [letterLine(item.label, this.a.style)])];
   }
 
   /** The finished capital stays (green) next to the small letter being written. */
@@ -87,8 +88,8 @@ export class LetterPartnersView implements ActivityView {
       const cap = this.a.items[i * 2];
       if (i >= this.a.pairs || !cap) continue;
       // Small letters sit on the line under the capital's height, so they get a little more scale and a thinner pen.
-      for (const st of glyphStrokes(cap.label, { x: c.x - 17, y: BANNER_Y - 6 }, 0.4)) drawLine(g, st, 5, Palette.ink);
-      for (const st of glyphStrokes(cap.label.toLowerCase(), { x: c.x + 17, y: BANNER_Y - 2 }, 0.5)) drawLine(g, st, 4, Palette.ink);
+      for (const st of glyphStrokes(cap.label, { x: c.x - 17, y: BANNER_Y - 6 }, 0.4, this.a.style)) drawLine(g, st, 5, Palette.ink);
+      for (const st of glyphStrokes(cap.label.toLowerCase(), { x: c.x + 17, y: BANNER_Y - 2 }, 0.5, this.a.style)) drawLine(g, st, 4, Palette.ink);
     }
   }
 

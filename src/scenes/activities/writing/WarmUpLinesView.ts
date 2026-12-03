@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { line } from '../../../content';
-import { WarmUpLines } from '../../../core/activities/writing/warmup';
+import { line, lineGroup } from '../../../content';
+import { CursiveWarmUp, WarmUpLines, type WarmUpActivity } from '../../../core/activities/writing/warmup';
 import { resample, type Point } from '../../../core/activities/writing/trace';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
@@ -9,10 +9,38 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { addPicture, Points } from '../letters/kit';
 import { drawLine, INK, PenInput } from './kit';
 
+/** What each warm-up flies and says. */
+interface WarmUpLook {
+  flier: string;
+  home: string;
+  /** The filled path: the ladybug's trail, the kite's ribbon. */
+  fill: number;
+  intro: string;
+  again: string;
+  done: string;
+}
+
+const LOOKS: Record<WarmUpActivity, WarmUpLook> = {
+  'warm-up-lines': { flier: Tex.Ladybug, home: Tex.BugHome, fill: Palette.coral, intro: line('writing.warm-up-lines.intro'), again: line('writing.warm-up-lines.again'), done: line('writing.warm-up-lines.done') },
+  'cursive-warm-up': { flier: Tex.Kite, home: Tex.Cloud, fill: Palette.lilac, intro: line('writing.cursive-warm-up.intro'), again: line('writing.cursive-warm-up.again'), done: line('writing.cursive-warm-up.done') },
+};
+
+// Each cursive move is named as it comes up (the lines test reads this prefix).
+const MOVES = new Set(lineGroup('writing.cursive-move.'));
+function moveLine(name: string): string[] {
+  const id = `writing.cursive-move.${name}`;
+  return MOVES.has(id) ? [id] : [];
+}
+
 /**
  * Warm-up lines (WR-01): help the ladybug home. The child puts a finger on
  * the ladybug (on the green dot) and pulls it along the path, which fills
  * with color behind it. Leaving the path never fails: the bug waits.
+ *
+ * Cursive warm-up (WR-13) is the same game with the cursive moves: the kite
+ * flies along the swings, humps and loops to its cloud, its ribbon filling
+ * the path. Lifting the finger pauses the kite; it carries on from where it
+ * stopped.
  */
 export class WarmUpLinesView implements ActivityView {
   private readonly a: WarmUpLines;
@@ -22,11 +50,16 @@ export class WarmUpLinesView implements ActivityView {
   private bug!: Phaser.GameObjects.Image;
   private home!: Phaser.GameObjects.Image;
   private readonly input: PenInput;
+  private readonly look: WarmUpLook;
 
-  constructor(private readonly s: ActivityScene) {
-    this.a = new WarmUpLines(s.mode, s.rng, s.level + 1);
+  constructor(
+    private readonly s: ActivityScene,
+    private readonly activity: WarmUpActivity = 'warm-up-lines',
+  ) {
+    this.a = activity === 'cursive-warm-up' ? new CursiveWarmUp(s.mode, s.rng, s.level + 1) : new WarmUpLines(s.mode, s.rng, s.level + 1);
+    this.look = LOOKS[activity];
     this.points = new Points(s);
-    s.setInstruction(line('writing.warm-up-lines.intro'));
+    s.setInstruction(this.look.intro);
     this.road = s.add.graphics().setDepth(2);
     this.fill = s.add.graphics().setDepth(3);
     this.input = new PenInput(s, {
@@ -39,7 +72,7 @@ export class WarmUpLinesView implements ActivityView {
   }
 
   intro(): string[] {
-    return [line('writing.warm-up-lines.intro')];
+    return [this.look.intro, ...moveLine(this.a.names[0])];
   }
 
   private build(): void {
@@ -58,9 +91,10 @@ export class WarmUpLinesView implements ActivityView {
     this.home?.destroy();
     this.bug?.destroy();
     const end = this.a.home;
-    this.home = addPicture(s, Tex.BugHome, end.x, end.y - 30, 150, 150).setDepth(4);
+    this.home = addPicture(s, this.look.home, end.x, end.y - 30, 150, this.look.home === Tex.Cloud ? 84 : 150).setDepth(4);
     const size = Math.max(96, this.a.config.target);
-    this.bug = addPicture(s, Tex.Ladybug, start.x, start.y, size, size).setDepth(8);
+    this.bug = addPicture(s, this.look.flier, start.x, start.y, size, size).setDepth(8);
+    if (this.a.round > 0) moveLine(this.a.names[this.a.round]).forEach((id) => s.say(id));
     this.fill.clear();
     this.markTarget();
     markState('trace', path.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(';'));
@@ -75,7 +109,7 @@ export class WarmUpLinesView implements ActivityView {
   private down(p: Point): void {
     const out = this.a.down(p);
     this.s.feedback(out, {
-      say: line('writing.warm-up-lines.again'),
+      say: this.look.again,
       show: () => {
         const b = this.a.bug;
         this.s.glow(b.x, b.y, INK.dot * 2.2);
@@ -97,7 +131,7 @@ export class WarmUpLinesView implements ActivityView {
     const end = this.a.home;
     this.s.tweens.add({ targets: this.bug, x: end.x, y: end.y - 40, scale: this.bug.scale * 0.8, duration: 400, ease: 'Sine.easeOut' });
     this.s.pop(this.home);
-    if (out.done) return this.s.finish(line('writing.warm-up-lines.done'));
+    if (out.done) return this.s.finish(this.look.done);
     this.s.praise();
     this.s.time.delayedCall(1500, () => {
       this.a.nextPath();
@@ -122,11 +156,12 @@ export class WarmUpLinesView implements ActivityView {
       }
       d += seg;
     }
-    drawLine(this.fill.clear(), shown, this.a.config.corridor * 1.1, Palette.coral, 0.85);
+    drawLine(this.fill.clear(), shown, this.a.config.corridor * 1.1, this.look.fill, 0.85);
     const b = this.a.bug;
     const prev = shown[Math.max(0, shown.length - 2)];
     this.bug.setPosition(b.x, b.y);
-    if (prev && (prev.x !== b.x || prev.y !== b.y)) this.bug.setRotation(Math.atan2(b.y - prev.y, b.x - prev.x) + Math.PI / 2);
+    // The kite stays upright, its ribbon trailing; the ladybug turns to face the way.
+    if (this.activity === 'warm-up-lines' && prev && (prev.x !== b.x || prev.y !== b.y)) this.bug.setRotation(Math.atan2(b.y - prev.y, b.x - prev.x) + Math.PI / 2);
     this.markTarget();
   }
 }
