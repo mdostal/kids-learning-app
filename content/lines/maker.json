@@ -222,6 +222,150 @@
     },
     "window.goal.night.8": {
       "text": "It's night eight. Put in eight candles, then light the shamash."
+    },
+    "block-house.intro": {
+      "text": "Let's build a house! Add windows, a door, a chimney and a garden from the tray."
+    },
+    "block-house.card": {
+      "text": "Look at the picture card. Build the same house, from the bottom block up."
+    },
+    "block-house.block.square": {
+      "text": "Which block is the square? Tap it."
+    },
+    "block-house.block.triangle": {
+      "text": "Which block is the triangle? Tap it."
+    },
+    "block-house.block.rectangle": {
+      "text": "Which block is the long rectangle? Tap it."
+    },
+    "block-house.block.circle": {
+      "text": "Which block is the circle? Tap it."
+    },
+    "block-house.again": {
+      "text": "Look at the card again. Which block comes next, going up?"
+    },
+    "block-house.built": {
+      "text": "You built the house from the card!"
+    },
+    "block-house.goal.door-under": {
+      "text": "Where does the door go? Under the round window. Tap there."
+    },
+    "block-house.goal.chimney-top": {
+      "text": "Where does the chimney go? On top of the roof. Tap there."
+    },
+    "block-house.goal.window-left": {
+      "text": "Where does this window go? On the left wall. Tap there."
+    },
+    "block-house.goal.window-right": {
+      "text": "Where does this window go? On the right wall. Tap there."
+    },
+    "block-house.goal.tree-beside": {
+      "text": "Where does the tree go? Beside the house. Tap there."
+    },
+    "block-house.place-again": {
+      "text": "Listen again, and tap where it goes."
+    },
+    "block-house.decorate": {
+      "text": "Now decorate your house any way you like!"
+    },
+    "block-house.done": {
+      "text": "What a lovely house! Windows, a door and a garden."
+    },
+    "my-room.intro": {
+      "text": "This is your room! Drag in a rug, a lamp, shelves and pets to make it cozy."
+    },
+    "my-room.back": {
+      "text": "Welcome back to your room! Move things or add more."
+    },
+    "my-room.goal.lamp-next-to-bed": {
+      "text": "Put the lamp next to the bed."
+    },
+    "my-room.goal.rug-under-bed": {
+      "text": "Put the rug under the bed."
+    },
+    "my-room.goal.cat-on-rug": {
+      "text": "Now put the cat on the rug."
+    },
+    "my-room.goal.shelf-above-bed": {
+      "text": "Put the shelf on the wall above the bed."
+    },
+    "my-room.goal.dog-next-to-lamp": {
+      "text": "Now put the dog next to the lamp."
+    },
+    "my-room.goal.plant-next-to-bed": {
+      "text": "Put the plant next to the bed."
+    },
+    "my-room.goal.dog-on-rug": {
+      "text": "Now put the dog on the rug."
+    },
+    "my-room.again": {
+      "text": "Not quite there. Listen again."
+    },
+    "my-room.follow": {
+      "text": "Let's do what I asked first."
+    },
+    "my-room.done": {
+      "text": "What a cozy room! Look for it through Nubbin's window in the hub."
+    },
+    "my-room.window": {
+      "text": "That's your room, through Nubbin's window!"
+    },
+    "my-room.window-empty": {
+      "text": "Make your room in the Maker Barn, and it will show in this window."
+    },
+    "pattern-quilt.intro": {
+      "text": "Let's make a quilt! Pick a color, then tap the squares to fill them all."
+    },
+    "pattern-quilt.copy": {
+      "text": "Look at the row on the card. Make every row the same pattern."
+    },
+    "pattern-quilt.mirror": {
+      "text": "See the line down the middle? Each square you fill shows up on the other side too!"
+    },
+    "pattern-quilt.again": {
+      "text": "That square needs the color from the card. Look at the pattern again."
+    },
+    "pattern-quilt.color.red": {
+      "text": "Red, with dots."
+    },
+    "pattern-quilt.color.blue": {
+      "text": "Blue, with stripes."
+    },
+    "pattern-quilt.color.yellow": {
+      "text": "Yellow, with a cross."
+    },
+    "pattern-quilt.color.green": {
+      "text": "Green, with a ring."
+    },
+    "pattern-quilt.done": {
+      "text": "What a cozy quilt! Every square is full."
+    },
+    "season-tree.intro.winter": {
+      "text": "It's winter! Let's decorate Nubbin's tree with snowflakes, mittens and icicles."
+    },
+    "season-tree.intro.spring": {
+      "text": "It's spring! Let's decorate Nubbin's tree with blossoms, raindrops and ladybugs."
+    },
+    "season-tree.intro.summer": {
+      "text": "It's summer! Let's decorate Nubbin's tree with suns, bees, kites and shells."
+    },
+    "season-tree.intro.autumn": {
+      "text": "It's autumn! Let's decorate Nubbin's tree with red and orange leaves and acorns."
+    },
+    "season-tree.again.winter": {
+      "text": "That one belongs to another season. Pick something cold for winter."
+    },
+    "season-tree.again.spring": {
+      "text": "That one belongs to another season. Pick something for spring."
+    },
+    "season-tree.again.summer": {
+      "text": "That one belongs to another season. Pick something sunny for summer."
+    },
+    "season-tree.again.autumn": {
+      "text": "That one belongs to another season. Pick something for autumn."
+    },
+    "season-tree.done": {
+      "text": "Beautiful! Here's a season badge for your sticker book."
     }
   }
 }

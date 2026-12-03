@@ -183,8 +183,11 @@ export class Board extends Activity {
   }
 
   /** Pieces the scene starts with (BD-04 L3's symbols): undo never takes them back. */
-  setUp(items: readonly { kind: string; x: number; y: number }[]): void {
-    this.list = items.filter((i) => this.area(i.x, i.y)).slice(0, MAX_PIECES).map((i) => ({ uid: this.nextUid++, kind: i.kind, x: i.x, y: i.y, scale: 1, angle: 0 }));
+  setUp(items: readonly { kind: string; x: number; y: number; scale?: number; angle?: number }[]): void {
+    this.list = items
+      .filter((i) => this.area(i.x, i.y))
+      .slice(0, MAX_PIECES)
+      .map((i) => ({ uid: this.nextUid++, kind: i.kind, x: i.x, y: i.y, scale: clampScale(i.scale ?? 1), angle: i.angle ?? 0 }));
     this.history = [];
   }
 
