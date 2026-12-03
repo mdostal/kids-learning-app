@@ -5,7 +5,7 @@
  * end-to-end tests drag along them, so all three agree. No Phaser here.
  */
 
-import { glyphWidth, letterStrokes, LETTER_LINES } from '../../letters/strokes';
+import { glyphWidth, joinedStrokes, letterStrokes, LETTER_LINES, type LetterStyle } from '../../letters/strokes';
 import type { Point } from './trace';
 
 /** The warm-up paths run between these, leaving room for the ladybug and its home. */
@@ -102,25 +102,31 @@ export const bannerSlot = (i: number, n: number): Point => ({ x: Math.round(590 
 /** Space between the digits of a two-digit number, in grid units. */
 const DIGIT_GAP = 10;
 
-/** The grid width of a glyph or a run of glyphs ("13"). */
-export function textWidth(text: string): number {
-  return [...text].reduce((w, ch) => w + glyphWidth(ch), 0) + DIGIT_GAP * (text.length - 1);
+/** The grid width of a glyph or a run of glyphs ("13", or a joined cursive word). */
+export function textWidth(text: string, style: LetterStyle = 'print'): number {
+  if (style === 'cursive' && text.length > 1) return joinedStrokes(text).width;
+  return [...text].reduce((w, ch) => w + glyphWidth(ch, style), 0) + DIGIT_GAP * (text.length - 1);
 }
 
 /** Where the letter grid's top-left lands so the ink is centred on c, at `k` pixels per grid unit. */
-export function glyphOrigin(text: string, c: Point, k: number): Point {
+export function glyphOrigin(text: string, c: Point, k: number, style: LetterStyle = 'print'): Point {
   const inkMid = (LETTER_LINES.top + LETTER_LINES.base) / 2;
-  return { x: c.x - (textWidth(text) * k) / 2, y: c.y - inkMid * k };
+  return { x: c.x - (textWidth(text, style) * k) / 2, y: c.y - inkMid * k };
 }
 
-/** A glyph's strokes (or a run of glyphs, left to right), in screen pixels. */
-export function glyphStrokes(text: string, c: Point, k: number): Point[][] {
-  const o = glyphOrigin(text, c, k);
+/**
+ * A glyph's strokes (or a run of glyphs, left to right), in screen pixels.
+ * In cursive a run of letters is one joined word (joinedStrokes).
+ */
+export function glyphStrokes(text: string, c: Point, k: number, style: LetterStyle = 'print'): Point[][] {
+  const o = glyphOrigin(text, c, k, style);
+  const at = (p: Point, x = 0): Point => ({ x: o.x + (x + p.x) * k, y: o.y + p.y * k });
+  if (style === 'cursive' && text.length > 1) return joinedStrokes(text).strokes.map((s) => s.map((p) => at(p)));
   const out: Point[][] = [];
   let x = 0;
   for (const ch of text) {
-    for (const s of letterStrokes(ch)) out.push(s.map((p) => ({ x: o.x + (x + p.x) * k, y: o.y + p.y * k })));
-    x += glyphWidth(ch) + DIGIT_GAP;
+    for (const s of letterStrokes(ch, style)) out.push(s.map((p) => at(p, x)));
+    x += glyphWidth(ch, style) + DIGIT_GAP;
   }
   return out;
 }
@@ -144,8 +150,8 @@ export interface WritingLines {
 const LINES_REACH = 90;
 
 /** The handwriting lines under a glyph centred on c at `k` pixels per grid unit. */
-export function linesUnder(text: string, c: Point, k: number): WritingLines {
-  const half = (textWidth(text) * k) / 2;
+export function linesUnder(text: string, c: Point, k: number, style: LetterStyle = 'print'): WritingLines {
+  const half = (textWidth(text, style) * k) / 2;
   return { ...writingLines(c, k), left: Math.round(c.x - half - LINES_REACH), right: Math.round(c.x + half + LINES_REACH) };
 }
 
