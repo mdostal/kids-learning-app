@@ -60,7 +60,7 @@ export class BreathingView implements ActivityView {
     // The string runs from the bottom of the balloon down to Nubbin's paw.
     const g = this.string.clear();
     g.lineStyle(5, Palette.ink, 1);
-    g.lineBetween(BALLOON_AT.x, BALLOON_AT.y + r * (1 + 22 / BALLOON.big), NUBBIN_AT.x + 70, NUBBIN_AT.y - 10);
+    g.lineBetween(BALLOON_AT.x, BALLOON_AT.y + r * (1 + 22 / BALLOON.big), NUBBIN_AT.x + 92, NUBBIN_AT.y + 25);
   }
 
   private drawDots(): void {
