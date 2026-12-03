@@ -68,6 +68,40 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'world:shore');
   });
 
+  test('the guide turns its body the way it walks, part way back when it stops, and never flips over', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    const game = page.locator('#game');
+    const yaw = async () => Number(await game.getAttribute('data-guide-yaw'));
+    const onScreen = async () => {
+      const [x, y] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return { x: x! - Number(await game.getAttribute('data-cam-x')), y: y! - Number(await game.getAttribute('data-cam-y')) };
+    };
+    // Standing, it half looks at the child.
+    expect(Math.abs(await yaw())).toBe(0.5);
+    const seen = new Set<number>();
+    const watch = async (until: (v: number) => boolean) => {
+      for (let i = 0; i < 80; i++) {
+        const v = await yaw();
+        seen.add(v);
+        if (until(v)) return;
+        await page.waitForTimeout(25);
+      }
+      throw new Error(`the guide never turned that far (saw ${[...seen].join(' ')})`);
+    };
+    const start = await onScreen();
+    await tapDesign(page, start.x + 330, start.y + 10);
+    await watch((v) => v >= 0.9);
+    const mid = await onScreen();
+    await tapDesign(page, mid.x - 420, mid.y);
+    await watch((v) => v <= -0.9);
+    // It passed through facing the child on the way round: the yaw went through the middle values, it did not jump.
+    expect([...seen].some((v) => Math.abs(v) < 0.5)).toBe(true);
+    // When it stops it eases part way back.
+    await expect.poll(async () => Math.abs(await yaw()), { timeout: 15_000 }).toBe(0.5);
+  });
+
   test('pick the guide up and carry it down the map: it comes along, lands, and walks back to a trail', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');

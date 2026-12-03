@@ -83,6 +83,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private flakes: Flake[] = [];
   private snow: Phaser.GameObjects.Graphics | null = null;
   private markedAt = '';
+  private markedYaw = '';
   private dragging = false;
   /** The guide was carried and let go; it walks back to a trail when it lands. */
   private setDown = false;
@@ -183,6 +184,9 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
     if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
+    // Which way the guide's body is turned, to one decimal: -1 left, 0 to the child, 1 right.
+    const yaw = this.hero.puppet.yaw.toFixed(1);
+    if (yaw !== this.markedYaw) markState('guideYaw', (this.markedYaw = yaw));
     const camX = Math.round(this.cameras.main.scrollX);
     const camY = Math.round(this.cameras.main.scrollY);
     if (camX !== this.markedCamX) markState('camX', (this.markedCamX = camX));

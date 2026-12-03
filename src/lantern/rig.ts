@@ -44,7 +44,7 @@ function lanternSkin() {
     armR: { texture: 'lantern.armR', x: -12, y: -4, ox: 0.37, oy: 0.15, sx: 0.35, sy: 0.35 },
     legL: { texture: 'lantern.legL', y: -12, ox: 0.5, oy: 0.13, sx: 0.34, sy: 0.31 },
     legR: { texture: 'lantern.legR', y: -12, ox: 0.5, oy: 0.13, sx: 0.34, sy: 0.31 },
-    tail: { texture: 'lantern.tail', x: 10, y: 2, ox: 0.88, oy: 0.55, sx: 0.38, sy: 0.38 },
+    tail: { texture: 'lantern.tail', x: 10, y: 14, ox: 0.88, oy: 0.55, sx: 0.38, sy: 0.38 },
     cheekL: null,
     cheekR: null,
     scarf: { texture: 'lantern.scarf', y: -60, ox: 0.5, oy: 0.34, sx: 0.46, sy: 0.44 },
@@ -91,7 +91,10 @@ export const roundCreature: RigInput = {
     { id: 'armR', parent: 'body', x: 54, y: -66, rot: -14 },
     { id: 'legL', parent: 'root', x: -22, y: -38 },
     { id: 'legR', parent: 'root', x: 22, y: -38 },
-    { id: 'tail', parent: 'body', x: -50, y: -14 },
+    // The tail sits behind the body: the turn swings it out to the side the puppet has its back to.
+    { id: 'tail', parent: 'body', x: 0, y: -14 },
+    // The scarf has its own bone so it can turn a little with the chest.
+    { id: 'scarf', parent: 'body', x: 0, y: 0 },
   ],
   slots: [
     { id: 'tail', bone: 'tail', z: 0, attachment: 'tail' },
@@ -104,7 +107,7 @@ export const roundCreature: RigInput = {
     { id: 'earL', bone: 'earL', z: 6, attachment: 'earL' },
     { id: 'earR', bone: 'earR', z: 6, attachment: 'earR' },
     // The scarf goes round the neck: over the body and arms, under the chin.
-    { id: 'scarf', bone: 'body', z: 6, attachment: 'scarf' },
+    { id: 'scarf', bone: 'scarf', z: 6, attachment: 'scarf' },
     { id: 'head', bone: 'head', z: 7, attachment: 'head' },
     { id: 'cheekL', bone: 'head', z: 9, attachment: 'cheekL' },
     { id: 'cheekR', bone: 'head', z: 9, attachment: 'cheekR' },
@@ -198,6 +201,31 @@ export const roundCreature: RigInput = {
     { bone: 'armL', stiffness: 110, damping: 7, inertia: 0.02, heldGain: 1.8, limit: 35 },
     { bone: 'armR', stiffness: 105, damping: 7, inertia: 0.02, heldGain: 1.8, limit: 35 },
   ],
+  // The art is a front view. Facing left or right turns the body about 36 degrees: the face slides
+  // that way and the far eye narrows, the near arm crosses in front and the far arm goes behind,
+  // and the tail swings out behind (tests/unit/puppet.test.ts).
+  // Bramble's nose is painted on his head, so his face cannot slide yet: he stays as drawn.
+  turn: {
+    angle: 36,
+    skins: ['lantern'],
+    bones: {
+      // The head leads the turn; the eyes keep clear of the head's edge (the far eye's rim stays about 11 px inside).
+      head: { depth: 16 },
+      eyeL: { depth: 42, flatten: 0.65 },
+      eyeR: { depth: 42, flatten: 0.65 },
+      mouth: { depth: 44, flatten: 0.4 },
+      // The antennae sit a little behind the middle, so they slide against the face.
+      earL: { depth: -16 },
+      earR: { depth: -16 },
+      armL: { depth: 0, farZ: 2 },
+      armR: { depth: 0, farZ: 2 },
+      legL: { depth: 0 },
+      legR: { depth: 0 },
+      scarf: { depth: 14 },
+      // 85.065 * sin(36 degrees) = 50: where the tail is drawn for a skin that does not turn (the fox).
+      tail: { depth: -85.065, trails: true },
+    },
+  },
   blink: { slots: ['eyeL', 'eyeR'], open: 'eye.open', half: 'eye.half', closed: 'eye.closed', every: [2.2, 5.5], length: 0.16 },
   mouth: { slot: 'mouth', visemes: { rest: 'mouth.rest', A: 'mouth.A', E: 'mouth.E', O: 'mouth.O', M: 'mouth.M' } },
 }
