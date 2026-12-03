@@ -69,6 +69,63 @@
     "digit.6": { "text": "Six. Curve down, and loop around." },
     "digit.7": { "text": "Seven. Line across, then slant down." },
     "digit.8": { "text": "Eight. Make an S, then go back up." },
-    "digit.9": { "text": "Nine. Make a circle, then a line down." }
+    "digit.9": { "text": "Nine. Make a circle, then a line down." },
+
+    "zone.little-letters": { "text": "This is Little Letters! Small letters sit on the lines, and some reach up or down. Tap a star." },
+    "zone.paper-porch": { "text": "Welcome to Paper Porch! Here you write letters all by yourself. Tap the star." },
+
+    "print-lower-c.intro": { "text": "These small letters start like a c. Start at the green dot and curve around." },
+    "print-lower-c.done": { "text": "Your banner is full of small letters! They all start with a curve, like c." },
+
+    "print-lower-down.intro": { "text": "These small letters start with a line down. Start at the green dot and go down." },
+    "print-lower-down.done": { "text": "Your banner is full of small letters! They all start with a line down." },
+
+    "print-lower-humps.intro": { "text": "These small letters have humps. Go down, then back up and over the hump." },
+    "print-lower-humps.done": { "text": "Your banner is full of small letters! They go down, then over a hump." },
+
+    "print-lower-rest.intro": { "text": "These small letters are all different. Start at the green dot and follow the numbers." },
+    "print-lower-rest.done": { "text": "Your banner is full of small letters! Each one is a little different." },
+
+    "letter-partners.intro": { "text": "Every big letter has a small partner. Trace the big letter, then its small one." },
+    "letter-partners.capital": { "text": "This is the big letter." },
+    "letter-partners.small": { "text": "Now its small partner, on the lines." },
+    "letter-partners.pair": { "text": "Partners! The big one and the small one make the same sound." },
+    "letter-partners.done": { "text": "Two hearts full of letter partners! Big and small letters go together." },
+
+    "free-letters.intro": { "text": "Here you write letters with no gray line to trace. Write on the lines." },
+    "free-letters.ask.big": { "text": "Can you write the big letter" },
+    "free-letters.ask.small": { "text": "Can you write the small letter" },
+    "free-letters.peek": { "text": "Peek at the little letter in the corner if you like." },
+    "free-letters.shine": { "text": "Look at that! You wrote it all by yourself!" },
+    "free-letters.again": { "text": "Let's look at how it goes. Watch, then have another go." },
+    "free-letters.model": { "text": "Here is how it goes. Watch it write itself. That one counts!" },
+    "free-letters.done": { "text": "Your pencil is proud! You wrote letters all by yourself." },
+
+    "lower.a": { "text": "Around like a c, then a line down on the right." },
+    "lower.b": { "text": "Tall line down, then a bump around at the bottom." },
+    "lower.c": { "text": "Start at the top and curve around, like a little open circle." },
+    "lower.d": { "text": "Around like a c, then a tall line down on the right." },
+    "lower.e": { "text": "Line across the middle, then curve up and around." },
+    "lower.f": { "text": "Hook over the top and down. Then a little line across." },
+    "lower.g": { "text": "Around like a c, then down below the line, with a hook." },
+    "lower.h": { "text": "Tall line down. Then back up and over the hump." },
+    "lower.i": { "text": "Short line down. Then a dot on top." },
+    "lower.j": { "text": "Line down below the line, with a hook. Then a dot on top." },
+    "lower.k": { "text": "Tall line down. Slant in, then slant out." },
+    "lower.l": { "text": "One tall line, straight down." },
+    "lower.m": { "text": "Short line down. Over one hump, then over another." },
+    "lower.n": { "text": "Short line down. Then back up and over the hump." },
+    "lower.o": { "text": "Start at the top and go all the way around." },
+    "lower.p": { "text": "Line down below the line. Then a bump around at the top." },
+    "lower.q": { "text": "Around like a c, then a line down below the line." },
+    "lower.r": { "text": "Short line down. Then back up and a little curve." },
+    "lower.s": { "text": "Curve one way, then curve the other way. Like a snake!" },
+    "lower.t": { "text": "Line down with a little hook. Then a line across." },
+    "lower.u": { "text": "Down, around and up. Then a line down." },
+    "lower.v": { "text": "Slant down, then slant up." },
+    "lower.w": { "text": "Slant down, up, down, up." },
+    "lower.x": { "text": "Slant down one way. Then slant down the other way." },
+    "lower.y": { "text": "Short slant in. Then a long slant down below the line." },
+    "lower.z": { "text": "Line across, slant down, line across." }
   }
 }

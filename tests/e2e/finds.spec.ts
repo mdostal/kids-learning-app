@@ -201,9 +201,16 @@ test.describe('My finds shelf', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     const game = page.locator('#game');
-    await tapSpot(page, SPOTS.book);
-    await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
-    await expect(game).toHaveAttribute('data-book-page', 'finds');
+    // Tap the tab only once the book is open. Under load the book has been seen to open and then close
+    // again before the tab tap counted (also in everywhere.spec.ts); if so, open it again and retry.
+    await expect(async () => {
+      if ((await game.getAttribute('data-book')) !== 'open') {
+        await tapSpot(page, SPOTS.book);
+        await expect(game).toHaveAttribute('data-book', 'open', { timeout: 10_000 });
+      }
+      await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
+      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
     await expect(game).toHaveAttribute('data-finds', '0');
     await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('guide.finds.empty'));
   });

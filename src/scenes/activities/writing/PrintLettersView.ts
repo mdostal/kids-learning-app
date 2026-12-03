@@ -1,30 +1,36 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { bannerSlot, BANNER_Y, glyphStrokes } from '../../../core/activities/writing/geometry';
-import { PrintUpper, type TraceItem, type UpperSet } from '../../../core/activities/writing/tracing';
+import { PrintLetters, type PrintSet, type TraceItem } from '../../../core/activities/writing/tracing';
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLine, glyphLines, TraceRunner } from './kit';
 
 /** Each set's lines, written out so the lines test sees every id. */
-const LINES: Record<UpperSet, { intro: string; done: string }> = {
+const LINES: Record<PrintSet, { intro: string; done: string }> = {
   'print-upper-lines': { intro: line('writing.print-upper-lines.intro'), done: line('writing.print-upper-lines.done') },
   'print-upper-slants': { intro: line('writing.print-upper-slants.intro'), done: line('writing.print-upper-slants.done') },
   'print-upper-curves': { intro: line('writing.print-upper-curves.intro'), done: line('writing.print-upper-curves.done') },
+  'print-lower-c': { intro: line('writing.print-lower-c.intro'), done: line('writing.print-lower-c.done') },
+  'print-lower-down': { intro: line('writing.print-lower-down.intro'), done: line('writing.print-lower-down.done') },
+  'print-lower-humps': { intro: line('writing.print-lower-humps.intro'), done: line('writing.print-lower-humps.done') },
+  'print-lower-rest': { intro: line('writing.print-lower-rest.intro'), done: line('writing.print-lower-rest.done') },
 };
 
 /** Flag colors along the banner. */
 const FLAGS = [Palette.coral, Palette.sun, Palette.portal, Palette.lilac, Palette.grass, Palette.cheek];
 
 /**
- * Print capitals (WR-03 straight lines, WR-04 slants, WR-05 curves): trace a
- * big capital stroke by stroke, following the green dot, the numbers and the
- * arrows. Each finished letter stamps onto a flag of the banner across the
- * top. At the top level the model is dotted, then the child writes the letter
- * once on the lines with no model.
+ * Print letters: capitals (WR-03 straight lines, WR-04 slants, WR-05 curves)
+ * and small letters (WR-07 c-start, WR-08 down-line, WR-09 humps, WR-10 the
+ * rest). Trace a letter stroke by stroke, following the green dot, the
+ * numbers and the arrows; small letters sit on their handwriting lines. Each
+ * finished letter stamps onto a flag of the banner across the top. At the top
+ * level the model is dotted, then the child writes the letter once on the
+ * lines with no model.
  */
-export class PrintUpperView implements ActivityView {
-  private readonly a: PrintUpper;
+export class PrintLettersView implements ActivityView {
+  private readonly a: PrintLetters;
   private readonly runner: TraceRunner;
   private readonly banner: Phaser.GameObjects.Graphics;
   private readonly lines: { intro: string; done: string };
@@ -33,9 +39,9 @@ export class PrintUpperView implements ActivityView {
 
   constructor(
     private readonly s: ActivityScene,
-    set: UpperSet,
+    set: PrintSet,
   ) {
-    this.a = new PrintUpper(set, s.mode, s.rng, s.level + 1);
+    this.a = new PrintLetters(set, s.mode, s.rng, s.level + 1);
     this.lines = LINES[set];
     s.setInstruction(this.lines.intro);
     this.banner = s.add.graphics().setDepth(3);

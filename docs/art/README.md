@@ -223,6 +223,11 @@ Doodle Path's first zone is Big Letters: warm-up lines, shapes, capitals and num
 | `kite.svg` | Sticker (capitals with slants): a diamond kite with a bow tail (128 x 128). |
 | `rainbow.svg` | Sticker (capitals with curves): a rainbow on two clouds (128 x 128). |
 | `fishbowl.svg` | Sticker (trace numbers), and, bigger, the bowl the fish swim into: a round glass bowl with one fish (128 x 128). |
+| `ladder.svg` | Sticker (little letters: down lines): a wooden ladder of straight rails and rungs with a leaf at the top (128 x 128). |
+| `camel-hills.svg` | Sticker (little letters: humps): rolling green hills in a frame, hump after hump like n and m, under a small sun; hills, not an animal (128 x 128). |
+| `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon folded in a zigzag like z, v and w, with a bow (128 x 128). |
+| `two-hearts.svg` | Sticker (letter partners): a big heart and a little heart side by side, like a capital and its small letter (128 x 128). |
+| `pencil.svg` | Sticker (write it yourself): a yellow pencil writing a little loop (128 x 128). |
 
 ## Whisper Woods, Shell Shore and the hub's finds (K14)
 
@@ -238,7 +243,7 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `critter-parade.svg` | Sticker: three tiny round critters in a row on the grass, a mouse, a chick and a beetle (128 x 128). |
 | `firefly.svg` | Find: a round firefly from the side with two small wings and a big glowing tail; its middle stays plain, the number goes on a badge drawn in code beside it (96 x 96). |
 | `starfish.svg` | Find: a plump five-armed coral starfish with cream dots (96 x 96). |
-| `snail.svg` | Find: a snail with a spiral earth shell, a lilac body and eye stalks (96 x 96). |
+| `snail.svg` | Find, and the sticker for little letters: round (its shell curls like c and o): a snail with a spiral earth shell, a lilac body and eye stalks (96 x 96). |
 | `butterfly.svg` | Find: a butterfly with lilac top wings, coral bottom wings and sunny spots (96 x 96). |
 | `pebble.svg` | Find: a smooth shiny silver pebble with a white shine (96 x 96). |
 | `feather.svg` | Find: a soft blue feather, tilted (96 x 96). |
