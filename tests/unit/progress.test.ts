@@ -22,7 +22,7 @@ describe('Progress: save and load on the device', () => {
     expect(p.snapshot()).toEqual(freshProgress());
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, done: [], skills: {}, finds: [] }],
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [] }],
       current: 'c1',
     });
   });
@@ -300,10 +300,10 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     const raw = JSON.stringify({
       v: 2,
       children: [
-        { id: 'c1', badge: 'owl', name: 'Ada', band: 'z', style: 'cursive', mode: 'hard', hand: 'left', calm: true, done: ['a/b', 'a/b', 'bad'], finds: ['gelt', 'nope'], skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'oops', 'glow'], since: 9, day: '2026-12-01' }, 'Bad Key': { level: 1 }, 'a/c': { level: -1 } } },
+        { id: 'c1', badge: 'owl', name: 'Ada', band: 'z', style: 'cursive', mode: 'hard', hand: 'left', calm: true, tempo: 'slow', breaths: 10, done: ['a/b', 'a/b', 'bad'], finds: ['gelt', 'nope'], skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'oops', 'glow'], since: 9, day: '2026-12-01' }, 'Bad Key': { level: 1 }, 'a/c': { level: -1 } } },
         { id: 'c2', badge: 'owl' }, // same badge: dropped
         { id: 'c1', badge: 'cat' }, // same id: dropped
-        { id: 'c3', badge: 'cat', name: '<b>' },
+        { id: 'c3', badge: 'cat', name: '<b>', tempo: 'fast', breaths: 7 },
         { id: 'c4', badge: 'duck' },
         { id: 'c5', badge: 'bear' },
         { id: 'c6', badge: 'fox' }, // a fifth child: dropped
@@ -322,10 +322,14 @@ describe('parseProgress: broken or old data never breaks the app', () => {
       mode: 'hard',
       hand: 'left',
       calm: true,
+      tempo: 'slow',
+      breaths: 10,
       done: ['a/b'],
       finds: ['gelt'],
       skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
     });
     expect(data.children[1].name).toBeUndefined();
+    // Unknown drum speeds and breath counts fall back to the defaults.
+    expect(data.children[1]).toMatchObject({ tempo: 'normal', breaths: 5 });
   });
 });

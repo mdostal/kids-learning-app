@@ -62,6 +62,10 @@ export const SKILLS: Record<string, SkillDef> = {
   'sight-words': { id: 'sight-words', label: 'Reads sight words' },
   'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
   'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
+  music: { id: 'music', label: 'Plays and copies tunes' },
+  listening: { id: 'listening', label: 'Listens carefully to sounds' },
+  rhythm: { id: 'rhythm', label: 'Keeps a beat' },
+  calm: { id: 'calm', label: 'Calms down with slow breaths' },
 };
 
 export interface KindDef {
@@ -139,6 +143,10 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
   'dot-to-dot': { skill: 'number-order', levels: C['dot-to-dot'].length, name: 'Dot to dot' },
   memory: { skill: 'memory', levels: C.memory.length, name: 'Memory match' },
+  xylophone: { skill: 'music', levels: C.xylophone.length, name: 'Rainbow xylophone' },
+  'sound-match': { skill: 'listening', levels: C['sound-match'].length, name: 'Sound match' },
+  rhythm: { skill: 'rhythm', levels: C.rhythm.length, name: 'Rhythm drums' },
+  breathing: { skill: 'calm', levels: C.breathing.length, name: 'Breathing buddy' },
   'warm-up-lines': { skill: 'pre-writing', levels: W['warm-up-lines'].length, name: 'Warm-up lines' },
   'trace-shapes': { skill: 'pre-writing', levels: W['trace-shapes'].length, name: 'Trace shapes' },
   'print-upper-lines': { skill: 'print-upper', levels: W['print-upper-lines'].length, name: 'Capitals with lines' },
