@@ -76,3 +76,34 @@ export function cardAt(i: number, cols: number, rows: number): Pt {
   const py = s.height + 24;
   return { x: CENTER.x + ((i % cols) - (cols - 1) / 2) * px, y: CENTER.y + (Math.floor(i / cols) - (rows - 1) / 2) * py };
 }
+
+// Music Pond (story K18). Every tap target is at least BUTTON wide, 24 px from the next.
+
+/** CA-05 Rainbow xylophone: eight bars, low (long, left) to high (short, right), and the listen button above. */
+export const XYLO = { width: BUTTON, y: 580, tallest: 400, step: 20 } as const;
+export const barAt = (i: number): Pt => ({ x: 170 + i * PITCH, y: XYLO.y });
+export const barHeight = (i: number): number => XYLO.tallest - i * XYLO.step;
+export const XYLO_LISTEN: Pt = { x: CENTER.x, y: 290 };
+
+/** CA-06 Sound match: the speaker (tap to hear again) and its caption, then the pictures in a row. */
+export const SPEAKER_AT: Pt = { x: 470, y: 330 };
+export const SPEAKER = 128;
+export const CAPTION_AT: Pt = { x: 560, y: 330 };
+export const CHOICE = 200;
+export const choiceAt = (i: number, n: number): Pt => ({ x: CENTER.x + (i - (n - 1) / 2) * (CHOICE + 40), y: 600 });
+
+/** CA-07 Rhythm drums: the big drum, the frog that bounces on the beat, the beat dots and the listen button. */
+export const DRUM_AT: Pt = { x: 660, y: 590 };
+export const DRUM_R = 150;
+export const FROG_AT: Pt = { x: 300, y: 620 };
+export const RHYTHM_LISTEN: Pt = { x: 1000, y: 300 };
+/** Beat dots across the top: a long beat leaves a double gap after it. */
+export function beatDotAt(start: number, total: number): Pt {
+  return { x: CENTER.x - 120 + (start - (total - 1) / 2) * 70, y: 300 };
+}
+
+/** CA-08 Breathing buddy: Nubbin, the balloon (it grows and shrinks between two sizes) and one dot per breath. */
+export const NUBBIN_AT: Pt = { x: 330, y: 620 };
+export const BALLOON_AT: Pt = { x: 720, y: 480 };
+export const BALLOON = { small: 70, big: 170 } as const;
+export const breathDotAt = (i: number, n: number): Pt => ({ x: CENTER.x + (i - (n - 1) / 2) * 44, y: 750 });
