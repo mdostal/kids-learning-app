@@ -5,6 +5,7 @@ import { Palette } from '../../../core/palette';
 import type { Outcome } from '../../../core/activities/rules';
 import { resample, PenGate, type FreeVerdict, type Point, type PointerKind, type TraceVerdict } from '../../../core/activities/writing/trace';
 import type { TraceActivity, TraceItem } from '../../../core/activities/writing/tracing';
+import type { LetterStyle } from '../../../core/letters/strokes';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
@@ -23,6 +24,7 @@ import { numberLine } from '../numbers/kit';
 const UPPER = new Set(lineGroup('writing.upper.'));
 const LOWER = new Set(lineGroup('writing.lower.'));
 const DIGIT = new Set(lineGroup('writing.digit.'));
+const CURSIVE = new Set(lineGroup('writing.cursive.'));
 const SHAPE = new Set(lineGroup('activity.shape.'));
 const BECOMES = new Set(lineGroup('writing.trace-shapes.'));
 
@@ -35,6 +37,10 @@ function known(set: Set<string>, id: string): string {
 export const upperLine = (ch: string): string => known(UPPER, `writing.upper.${ch.toLowerCase()}`);
 /** "Around like a c, then a line down on the right." */
 export const lowerLine = (ch: string): string => known(LOWER, `writing.lower.${ch}`);
+/** How a cursive letter goes: "writing.cursive.lower.a" or "writing.cursive.upper.a". */
+export const cursiveLine = (ch: string): string => known(CURSIVE, `writing.cursive.${ch === ch.toLowerCase() ? 'lower' : 'upper'}.${ch.toLowerCase()}`);
+/** How a letter goes in the given style. */
+export const letterLine = (ch: string, style: LetterStyle = 'print'): string => (style === 'cursive' ? cursiveLine(ch) : ch === ch.toLowerCase() ? lowerLine(ch) : upperLine(ch));
 /** How a numeral is written. */
 export const digitLine = (d: string): string => known(DIGIT, `writing.digit.${d}`);
 /** "Circle." */
@@ -535,7 +541,8 @@ export class TraceRunner {
 }
 
 /** The name and stroke description of a letter or numeral, said at the start of its item. */
-export function glyphLines(item: TraceItem): string[] {
+export function glyphLines(item: TraceItem, style: LetterStyle = 'print'): string[] {
+  if (style === 'cursive' && /^[A-Za-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), cursiveLine(item.label)];
   if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), upperLine(item.label)];
   if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), lowerLine(item.label)];
   if (/^\d$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [digitLine(item.label)];

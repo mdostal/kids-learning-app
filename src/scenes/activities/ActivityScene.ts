@@ -65,6 +65,7 @@ import { RhythmView } from './calm/RhythmView';
 import { SoundMatchView } from './calm/SoundMatchView';
 import { XylophoneView } from './calm/XylophoneView';
 import { TenFrameView } from './numbers/TenFrameView';
+import { CursiveJoinsView } from './writing/CursiveJoinsView';
 import { FreeLettersView } from './writing/FreeLettersView';
 import { LetterPartnersView } from './writing/LetterPartnersView';
 import { PrintLettersView } from './writing/PrintLettersView';
@@ -193,6 +194,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'print-lower-rest': (s) => new PrintLettersView(s, 'print-lower-rest'),
   'letter-partners': (s) => new LetterPartnersView(s),
   'free-letters': (s) => new FreeLettersView(s),
+  'cursive-warm-up': (s) => new WarmUpLinesView(s, 'cursive-warm-up'),
+  'cursive-lower-1': (s) => new PrintLettersView(s, 'cursive-lower-1'),
+  'cursive-lower-2': (s) => new PrintLettersView(s, 'cursive-lower-2'),
+  'cursive-upper': (s) => new PrintLettersView(s, 'cursive-upper'),
+  'cursive-joins': (s) => new CursiveJoinsView(s),
   'trace-numbers': (s) => new TraceNumbersView(s),
   'firefly-numbers': fireflyNumbersView,
   'leaf-sort': leafSortView,
