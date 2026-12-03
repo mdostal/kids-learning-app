@@ -3,6 +3,7 @@ import { line, lineGroup } from '../../../content';
 import { coin, currencyWord, type Shape, type ShapeItem, type ShopBead, type ShopColor } from '../../../core/activities/numbers/shop';
 import { Palette } from '../../../core/palette';
 import { Tones } from '../../../core/sound';
+import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { COLOR } from '../shapes';
@@ -28,6 +29,9 @@ export const shapeLine = (s: Shape): string => known(SHAPE_LINES, `numbers.shape
 export const shapeHintLine = (s: Shape): string => known(SHAPE_LINES, `numbers.shape.hint.${s}`);
 /** "Seven cents." The currency word comes from content/numbers/coins.json. */
 export const priceLines = (n: number): string[] => [numberLine(n), known(MONEY_LINES, `numbers.money.${currencyWord(n)}`)];
+
+/** Toys for sale (MA-17, MA-18), from pictures the app already has. */
+export const SHOP_TOYS = [Tex.WordDrum, Tex.WordBus, Tex.WordDuck, Tex.WordHat, Tex.WordShip, Tex.WordVan, Tex.WordCake, Tex.WordBag] as const;
 
 export const shopColor = (c: ShopColor): number => COLOR[c];
 

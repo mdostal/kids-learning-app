@@ -3,16 +3,12 @@ import { line } from '../../../content';
 import { Coins } from '../../../core/activities/numbers/shop';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
-import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { numberLine } from './kit';
 import { COIN_TAP, COUNTER, PRICE_TAG, paidAt, trayAt, type Pt } from './layout';
-import { drawCoin, priceLines } from './shop-kit';
-
-/** Toys for sale, from pictures the app already has. */
-export const SHOP_TOYS = [Tex.WordDrum, Tex.WordBus, Tex.WordDuck, Tex.WordHat, Tex.WordShip, Tex.WordVan, Tex.WordCake, Tex.WordBag] as const;
+import { drawCoin, priceLines, SHOP_TOYS } from './shop-kit';
 
 interface TrayCoin {
   value: number;
