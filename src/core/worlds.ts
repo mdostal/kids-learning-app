@@ -582,7 +582,7 @@ export const WORLDS: readonly WorldDef[] = [
       {
         // Little Letters (PANT-1664): small letters on their lines. Spots stay clear of the back sign (bottom left) where Nubbin
         // walks in, and of (600, 700), where this zone's peek-a-boo critter hides.
-        // The stars stay ~145 px from where Nubbin walks in at either edge, so Nubbin never covers one.
+        // The end stars sit 120 px in from where Nubbin walks in (x 170 and 1010), so Nubbin never covers one.
         id: 'little-letters',
         sky: Palette.sky,
         ground: Palette.grassLight,
