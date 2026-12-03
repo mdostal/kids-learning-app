@@ -330,7 +330,7 @@ export function drawMark(g: Phaser.GameObjects.Graphics, color: HuntColor, x: nu
 }
 
 /** A ball, a flag or a spade in a color, with that color's mark on it. */
-function drawThing(g: Phaser.GameObjects.Graphics, thing: (typeof HUNT_THINGS)[number], color: HuntColor, size: number): Phaser.GameObjects.Graphics {
+export function drawThing(g: Phaser.GameObjects.Graphics, thing: (typeof HUNT_THINGS)[number], color: HuntColor, size: number): Phaser.GameObjects.Graphics {
   const s = size;
   const w = Math.max(3, Math.round(s / 22));
   const fill = HUNT_FILL[color];
