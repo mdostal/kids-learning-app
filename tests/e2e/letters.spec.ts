@@ -159,25 +159,36 @@ test.describe('Letter Garden', () => {
   });
 
   test('spin blocks: resting on a wrong letter gets the letter sound, then the letter glows on the sign', async ({ page }) => {
+    test.setTimeout(120_000);
     await enterGarden(page);
     const game = page.locator('#game');
     await open(page, 'spin-blocks');
     // Lock blocks until one is at least two turns from its letter, then turn it once and leave it.
+    // Every tap here locks a block (it is one turn away), so wait until the lock shows before
+    // reading the next block's steps, rather than for a fixed time.
+    const state = async () => (await Promise.all(['block', 'steps', 'points', 'check'].map((k) => attr(page, k)))).join();
     for (let i = 0; i < 40; i++) {
       if (Number(await attr(page, 'steps')) >= 2) break;
+      const was = await state();
       await tapTarget(page);
-      await page.waitForTimeout(300);
+      await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
       if ((await attr(page, 'check')) === 'shown') {
-        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 15_000 });
-        await page.waitForTimeout(400);
+        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 30_000 });
       }
     }
-    expect(Number(await attr(page, 'steps'))).toBeGreaterThanOrEqual(2);
+    const steps = Number(await attr(page, 'steps'));
+    expect(steps).toBeGreaterThanOrEqual(2);
     const before = await attr(page, 'points');
     await tapTarget(page);
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    // One turn: the block now rests on a wrong letter, one turn nearer its own.
+    await expect(game).toHaveAttribute('data-steps', String(steps - 1));
+    // The hints wait on the game clock (2.2 s of rest for the sound, 4.4 s more for the glow). Phaser
+    // caps a frame's step at 1/5 s, so when a loaded box draws fewer than 5 frames a second the game
+    // clock falls behind the wall clock: about a third of real speed has been seen on the build box.
+    // Wait for the game clock, not a wall-clock guess of it.
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 30_000 });
     await expect(game).toHaveAttribute('data-points', before);
-    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 45_000 });
     expect((await spoken(page)).some((s) => /sign/i.test(s))).toBe(true);
   });
 
