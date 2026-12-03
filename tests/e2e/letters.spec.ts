@@ -136,7 +136,7 @@ test.describe('Letter Garden', () => {
   });
 
   test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(900_000); // four whole spelling games in one test, two with 4- and 5-letter words, on a shared, often loaded box
+    test.setTimeout(900_000); // four whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
     expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(4);
