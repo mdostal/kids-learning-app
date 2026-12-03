@@ -91,3 +91,14 @@ The unit tests fail if a line id used in `src/` is missing, if a line in `conten
 - **PWA:** serve the build over HTTPS (service workers need a secure origin, except on `localhost`), open it in Safari or Chrome, then "Add to Home Screen". It opens fullscreen in landscape and works offline from then on.
 
 Store listings, the kids-category checklist and the privacy policy: docs/store.md. PR screenshots: `npx playwright test --config playwright.media.config.ts tests/media/store.spec.ts` writes `docs/media/store-*.png`. The native projects are `android/` and `ios/` (Capacitor 8, `capacitor.config.ts`); `npx cap sync` copies `dist/` into them. `src/native.ts` is the only code that knows it runs in the app (native speech; no service worker there).
+
+## Hosting (Vercel)
+
+The app is hosted on Vercel in a project under the founder's personal account (his decision, PANT-1644), using Vercel's GitHub integration:
+
+- every pull request gets its own preview URL (Vercel comments it on the PR);
+- every merge to `main` deploys production.
+
+`vercel.json` holds the settings: `npm ci`, `npm run build`, output `dist/`. Every path sends `X-Robots-Tag: noindex`, `sw.js` is never cached (so a new deploy reaches the tablet on its next launch) and the hashed files in `assets/` are cached forever. `index.html` also carries a robots `noindex` meta and `public/robots.txt` disallows everything. `tests/unit/deploy.test.ts` checks all three. The app stays unlisted until the founder says it is public; then remove those three and the test.
+
+One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
