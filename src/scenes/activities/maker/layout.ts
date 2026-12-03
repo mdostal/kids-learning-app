@@ -104,3 +104,23 @@ export function stackY(i: number): number {
   }
   return y;
 }
+
+// Story K16 ------------------------------------------------------------------------
+// Band A targets (96 px, 24 px apart) on every level: these activities start at age A.
+
+/** The K16 touch target and the gap between targets. */
+export const K16_TARGET = 96;
+export const K16_GAP = 24;
+
+/** BD-06: the four shape blocks, one above the other in the tray column. */
+export const blockAt = (i: number): Pt => ({ x: (TRAY.left + TRAY.right) / 2, y: 300 + i * 120 });
+
+/** BD-06 L3: where each slot of the built house is (BLOCK_HOUSE: wall 270-570, top 500, base 720). */
+export const SLOT_AT = {
+  'roof-top': { x: 520, y: 405 },
+  'round-window': { x: 420, y: 545 },
+  'under-round': { x: 420, y: 670 },
+  'left-wall': { x: 300, y: 640 },
+  'right-wall': { x: 540, y: 640 },
+  'beside-house': { x: 720, y: 640 },
+} as const satisfies Record<string, Pt>;
