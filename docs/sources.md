@@ -163,3 +163,17 @@ Written 2026-12-03. The nature facts Whisper Woods, Shell Shore and the hub's fi
 - **The leaves are our own drawings** (round, pointy, three-part), not a named tree's leaf, so no species is named or got wrong.
 - **Color hunt** gives every color its own mark (a dot, a stripe, a ring and so on) as well as its color, so a child who can't tell two colors apart can still match them. It says no facts.
 - **Nothing is taken from the tide pools**: the child "takes a picture" for the field book, and the shelf gets the photo.
+
+## Sight words (PANT-1666)
+
+Written 2026-12-03. Sight word pop (SP-12) and sight word memory (SP-13) use the Dolch pre-primer (40 words) and primer (52 words) lists, in `content/words/sight.json`.
+
+| What | Source | Rights |
+|---|---|---|
+| Dolch pre-primer and primer word lists | Edward W. Dolch, *Problems in Reading* (1948), and his 1936 list in *The Elementary School Journal*; reprinted widely, e.g. [Wikipedia: Dolch word list](https://en.wikipedia.org/wiki/Dolch_word_list). | Public domain: a list of common words is a fact, not a creative work, and the lists are free to use. |
+
+### Notes
+
+- **Words are as written in the lists**: "I" stays a capital. Each word's spoken line is `words.sight.<word>` in `content/lines/words.json`; a few add a short example ("For. A gift for you.") where the word alone is hard to hear.
+- **Pictures for memory cards** (L3) are only color patches (red, blue, yellow) and dot counts (one, two, three), which say no facts.
+- **Word families, bigger words and compound words** are our own word lists (`content/words/families.json`, `big.json`, `compound.json`); the art for their pictures is original (`docs/art/`).

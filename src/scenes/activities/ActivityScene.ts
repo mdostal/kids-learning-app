@@ -40,6 +40,10 @@ import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
+import { CompoundWordsView } from './letters/CompoundWordsView';
+import { SightMemoryView } from './letters/SightMemoryView';
+import { SightPopView } from './letters/SightPopView';
+import { WordFamilyView } from './letters/WordFamilyView';
 import { CountTapView } from './numbers/CountTapView';
 import { HopView } from './numbers/HopView';
 import { MatchAmountView } from './numbers/MatchAmountView';
@@ -111,7 +115,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'letter-wheel': (s) => new LetterWheelView(s),
   'picture-word': (s) => new PictureWordView(s),
   'missing-letter': (s) => new MissingLetterView(s),
-  'holiday-words': (s) => new SpinBlocksView(s, true),
+  'holiday-words': (s) => new SpinBlocksView(s, 'holiday'),
+  'big-blocks': (s) => new SpinBlocksView(s, 'big'),
+  'word-family': (s) => new WordFamilyView(s),
+  'sight-pop': (s) => new SightPopView(s),
+  'sight-memory': (s) => new SightMemoryView(s),
+  'compound-words': (s) => new CompoundWordsView(s),
   'letter-pairs': (s) => new LetterPairsView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "fly": a friendly round cartoon fly with big shiny eyes, a smile and two see-through wings. -->
+  <ellipse cx="54" cy="46" rx="22" ry="32" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5" transform="rotate(-30 54 46)"/>
+  <ellipse cx="106" cy="46" rx="22" ry="32" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5" transform="rotate(30 106 46)"/>
+  <path d="M50 36 Q46 48 52 60 M110 36 Q114 48 108 60" fill="none" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 124 L50 144 M80 128 V148 M100 124 L110 144" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="80" cy="98" rx="40" ry="34" fill="#4a8fe0" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M50 108 Q80 120 110 108" fill="none" stroke="#2f3f7a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="86" r="13" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="96" cy="86" r="13" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="60" cy="82" r="4" fill="#ffffff"/>
+  <circle cx="92" cy="82" r="4" fill="#ffffff"/>
+  <path d="M70 104 Q80 112 90 104" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="52" cy="104" r="4" fill="#ff9fb0"/>
+  <circle cx="108" cy="104" r="4" fill="#ff9fb0"/>
+</svg>

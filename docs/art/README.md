@@ -252,3 +252,33 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `critter-owlet.svg` | Shy critter: a fluffy owlet on a branch (96 x 96). |
 | `critter-lizard.svg` | Shy critter: a green lizard with a curly tail and sunny spots (96 x 96). |
 | `critter-bat.svg` | Shy critter: a round lilac bat with navy wings (96 x 96). |
+
+## Words: families, sight words, bigger spelling (story K11)
+
+The Word Tree zone's sticker and big tree, the stickers for its word-family, sight-word memory and bigger-spelling activities, the memory card back, and the new word pictures. No letters are drawn in any of them; the app says every word.
+
+| File | What it is |
+| --- | --- |
+| `word-tree.svg` | Word Tree zone sticker and the big tree in its activities (drawn up to about 420 px): a round leafy tree with a brown trunk and three red fruits (128 x 128). |
+| `bubble-wand.svg` | Sticker (word families): a bubble wand with a coral handle and three soap bubbles (128 x 128). |
+| `word-card.svg` | Sticker (sight-word memory): one tilted playing card with a smiling star on its face (128 x 128). |
+| `big-block.svg` | Sticker (bigger spelling): two tall wooden toy blocks, one with a red dot and one with a blue stripe, no letters (128 x 128). |
+| `puzzle-piece.svg` | Sticker: one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
+| `card-back.svg` | Game piece: the back of a sight-word memory card, sky blue with a white inner border and a four-leaf pattern in the middle (160 x 200). |
+| `word-milk.svg` | "milk" (bigger words): a white milk carton with a blue band and a milk drop. |
+| `word-stop.svg` | "stop": a red eight-sided stop sign with a white rim on a grey pole, no writing. |
+| `word-flag.svg` | "flag": a coral flag waving on a wooden pole. |
+| `word-truck.svg` | "truck": a small toy truck with a blue cab, a wooden box and round wheels. |
+| `word-sunflower.svg` | "sunflower": a sunflower with yellow petals, a brown middle, a green stem and two leaves. |
+| `word-cupcake.svg` | "cupcake": a cupcake in a striped blue cup with pink frosting, sprinkles and a cherry. |
+| `word-pancake.svg` | "pancake": a stack of three pancakes on a plate with a butter pat on top. |
+| `word-pigpen.svg` | "pigpen": a pink pig smiling over a short wooden fence. |
+| `word-hatbox.svg` | "hatbox": a round lilac hat box with a lid, a pink ribbon and a bow. |
+| `word-catfish.svg` | "catfish": a silver-blue fish with long curly cat-like whiskers. |
+| `word-house.svg` | "house": a cream house with a red roof, a chimney, a blue door and a window. |
+| `word-doghouse.svg` | "doghouse": a wooden dog house with an arched door, a puppy peeking out and a bone above the door. |
+| `word-birdhouse.svg` | "birdhouse": a teal birdhouse on a post with a round hole and a little perch. |
+| `word-beehive.svg` | "beehive": a gold dome beehive of stacked rings with a small round door and a bee flying by. |
+| `word-fly.svg` | "fly": a friendly round blue fly with big red eyes and see-through wings. |
+| `word-flowerpot.svg` | "flowerpot": a clay flower pot holding a pink flower with two leaves. |
+| `word-henhouse.svg` | "henhouse": a small red wooden henhouse on legs with a ramp and a hen peeking out the door. |

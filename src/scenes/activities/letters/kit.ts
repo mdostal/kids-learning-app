@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../../content';
 import { phonemeId } from '../../../core/activities/letters/phonics';
+import { sightLineId } from '../../../core/activities/letters/sight';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { artSize, Tex } from '../../textures';
@@ -31,6 +32,8 @@ export const nameLine = (letter: string): string => known(NAMES, `letters.name.$
 export const soundLine = (letter: string): string => known(SOUNDS, `letters.sound.${letter.toLowerCase()}`);
 /** "Cat." */
 export const wordLine = (word: string): string => known(WORDS, `words.${word}`);
+/** A sight word, spoken: "Said." (words.sight.<word>). */
+export const sightLine = (word: string): string => known(WORDS, sightLineId(word));
 /** A letter's sound on its own: "Mmm." (TTS until the recorded sounds land, docs/decisions.md). */
 export const phonemeLine = (letter: string): string => known(PHONEMES, phonemeId(letter));
 /** A word said in beats: "Ba... na... na." */

@@ -261,5 +261,99 @@
       "sounds": 4,
       "rounds": 3
     }
+  ],
+  "word-family": [
+    {
+      "change": "first",
+      "choices": 3,
+      "rounds": 3
+    },
+    {
+      "change": "first",
+      "choices": 26,
+      "rounds": 3
+    },
+    {
+      "change": "any",
+      "choices": 26,
+      "rounds": 3
+    }
+  ],
+  "sight-pop": [
+    {
+      "list": "prePrimer",
+      "bubbles": 2,
+      "lookAlikes": false,
+      "rounds": 4
+    },
+    {
+      "list": "prePrimer",
+      "bubbles": 4,
+      "lookAlikes": false,
+      "rounds": 4
+    },
+    {
+      "list": "primer",
+      "bubbles": 4,
+      "lookAlikes": true,
+      "rounds": 4
+    }
+  ],
+  "sight-memory": [
+    {
+      "list": "prePrimer",
+      "pairs": 4,
+      "speak": true,
+      "pictures": false
+    },
+    {
+      "list": "prePrimer",
+      "pairs": 6,
+      "speak": false,
+      "pictures": false
+    },
+    {
+      "list": "both",
+      "pairs": 6,
+      "speak": false,
+      "pictures": true
+    }
+  ],
+  "big-blocks": [
+    {
+      "letters": 4,
+      "choices": 4,
+      "peek": false,
+      "rounds": 3
+    },
+    {
+      "letters": 4,
+      "choices": 4,
+      "peek": true,
+      "rounds": 3
+    },
+    {
+      "letters": 5,
+      "choices": 4,
+      "peek": true,
+      "rounds": 3
+    }
+  ],
+  "compound-words": [
+    {
+      "choices": 2,
+      "pictures": true,
+      "rounds": 3
+    },
+    {
+      "choices": 3,
+      "pictures": true,
+      "rounds": 3
+    },
+    {
+      "choices": 3,
+      "pictures": false,
+      "rounds": 3
+    }
   ]
 }

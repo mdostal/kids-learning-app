@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Word Tree: a round leafy tree with a brown trunk and three round red fruits in its canopy. Zone sticker and the big tree in the word activities. -->
+  <ellipse cx="64" cy="118" rx="40" ry="6" fill="#6fb850"/>
+  <path d="M54 118 Q58 96 56 76 H72 Q70 96 74 118 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 92 Q60 102 62 110" fill="none" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 74 Q12 70 16 52 Q14 34 32 30 Q38 10 60 12 Q78 4 90 18 Q112 18 112 40 Q122 56 108 70 Q102 86 82 82 Q64 92 48 82 Q34 86 30 74 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M34 40 Q40 30 50 30 M76 26 Q86 24 92 32" fill="none" stroke="#b5e48c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 66 Q48 72 56 68 M86 62 Q94 64 100 58" fill="none" stroke="#4a9e35" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="52" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="72" cy="44" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="94" cy="62" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="37" cy="49" r="2.5" fill="#ffffff"/>
+  <circle cx="69" cy="41" r="2.5" fill="#ffffff"/>
+  <circle cx="91" cy="59" r="2.5" fill="#ffffff"/>
+</svg>
