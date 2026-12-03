@@ -70,7 +70,7 @@ export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, botto
  * The game's name plate: its picture and name on the panel's top edge, between
  * the HUD's map button and lock, so every game says what it is (PANT-1829).
  */
-export const ACTIVITY_NAME = { x: GAME_WIDTH / 2 + 30, y: 106, height: 52, art: 40, font: 26, maxWidth: 520 } as const;
+export const ACTIVITY_NAME = { x: GAME_WIDTH / 2 + 30, y: 106, height: 52, art: 40, font: 26, maxWidth: 420, border: 6 } as const;
 
 /** The panel's top bar: replay the instruction, Easy / Hard, close. */
 export const ACTIVITY_BAR = {

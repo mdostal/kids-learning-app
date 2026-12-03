@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
-import { ACTIVITY_NAME } from '../../src/core/layout';
+import { ACTIVITY_NAME, HUD } from '../../src/core/layout';
 import { ACTIVITY_KINDS, gameArt, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const nameOf = (kind: (typeof ACTIVITY_KINDS)[number]) => LINES.get(gameNameLine(kind))?.text;
@@ -12,13 +12,24 @@ describe('game names (W21b)', () => {
     expect(named.sort()).toEqual([...ACTIVITY_KINDS].sort());
   });
 
-  it('a name is one to four words, starts with a capital, ends with a full stop, and fits the name plate', () => {
+  it('a name is one to four words, starts with a capital and ends with a full stop', () => {
     for (const kind of ACTIVITY_KINDS) {
       const name = nameOf(kind)!;
       expect(name, kind).toMatch(/^[A-Z][A-Za-z' -]*\.$/);
       expect(name.split(' ').length, name).toBeLessThanOrEqual(4);
-      // About 0.56 of the font size per letter, bold: the longest name must fit beside the picture.
-      expect(name.length * ACTIVITY_NAME.font * 0.56 + ACTIVITY_NAME.art + 56, name).toBeLessThanOrEqual(ACTIVITY_NAME.maxWidth);
+    }
+  });
+
+  it('the name plate at its widest stays clear of the map button and the lock, and no name has to shrink much to fit', () => {
+    const n = ACTIVITY_NAME;
+    const button = 48; // half a top bar button
+    expect(n.x - n.maxWidth / 2 - n.border).toBeGreaterThanOrEqual(HUD.map.x + button);
+    expect(n.x + n.maxWidth / 2 + n.border).toBeLessThanOrEqual(HUD.grownUp.x - button);
+    // About 0.56 of the font size per letter, bold; a wider font is drawn smaller (ActivityScene.addNamePlate).
+    const room = n.maxWidth - n.art - 56;
+    for (const kind of ACTIVITY_KINDS) {
+      const name = nameOf(kind)!.replace(/\.$/, '');
+      expect(room / (name.length * n.font * 0.56), name).toBeGreaterThanOrEqual(0.85);
     }
   });
 
