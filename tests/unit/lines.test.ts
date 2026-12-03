@@ -90,6 +90,29 @@ describe('buildCatalog', () => {
 });
 
 describe('LinePlayer', () => {
+  it('fills a {name} slot from memory, and an unset slot says nothing', () => {
+    const texts: string[] = [];
+    const audio: (string | undefined)[] = [];
+    const voice = {
+      speak: (l: { text: string; audio?: string }, end: () => void) => {
+        texts.push(l.text);
+        audio.push(l.audio);
+        end();
+      },
+      cancel: () => undefined,
+    };
+    const slotted = buildCatalog({ '/content/lines/a.json': { lines: { 'name.say': { text: '{name}! This is your name.', audio: 'x.mp3' } } } });
+    const player = new LinePlayer(slotted, voice, fakeGate());
+    player.say('a.name.say');
+    player.setSlot('name', 'Mia');
+    player.say('a.name.say');
+    player.setSlot('name', '');
+    player.say('a.name.say');
+    expect(texts).toEqual(['! This is your name.', 'Mia! This is your name.', '! This is your name.']);
+    // A slotted line is never a recording (the clip could not say the name).
+    expect(audio).toEqual([undefined, undefined, undefined]);
+  });
+
   it('stays silent before the first tap', () => {
     const voice = fakeVoice();
     const player = new LinePlayer(catalog, voice, fakeGate(false));

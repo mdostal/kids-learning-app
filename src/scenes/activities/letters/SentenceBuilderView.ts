@@ -1,12 +1,20 @@
 import Phaser from 'phaser';
-import { line } from '../../../content';
-import { SentenceBuilder, sentenceLineId, type Motion } from '../../../core/activities/letters/sentence-builder';
+import { line, lineGroup } from '../../../content';
+import { SentenceBuilder, sentenceLineId as sentenceId, type Motion, type Sentence } from '../../../core/activities/letters/sentence-builder';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, Points, roundBox, sayThenRun } from './kit';
 import { SENTENCE_PICTURE, SENTENCE_PICTURE_BOX, SENTENCE_TILE_H, sentenceSlotAt, sentenceTileAt, sentenceTileW } from './layout';
+
+// Every sentence is spoken (the lines test reads this prefix).
+const SENTENCE_LINES = new Set(lineGroup('letters.sentence.'));
+function sentenceLineId(s: Sentence): string {
+  const id = sentenceId(s);
+  if (!SENTENCE_LINES.has(id)) throw new Error(`Unknown line id "${id}" (add it to content/lines/)`);
+  return id;
+}
 
 interface Tile {
   i: number;
@@ -105,7 +113,7 @@ export class SentenceBuilderView implements ActivityView {
   private tile(word: string, w: number): Phaser.GameObjects.Container {
     const g = this.s.add.graphics();
     roundBox(g, 0, 0, w, SENTENCE_TILE_H, Palette.sun, Palette.ink, 18);
-    const k = Math.min(0.6, (w - 30) / wordWidth(word, 1));
+    const k = Math.min(0.75, (w - 30) / wordWidth(word, 1));
     drawWord(g, word, 0, 0, k);
     return this.s.add.container(0, 0, [g]);
   }

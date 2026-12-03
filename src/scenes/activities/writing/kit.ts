@@ -299,6 +299,8 @@ export class TraceRunner {
   private attempt: Point[][] = [];
   private check: Phaser.Time.TimerEvent | null = null;
   private current: Point[] = [];
+  /** The child's accepted lines for the current item (a card keeps them, WR-20). */
+  private kept: Point[][] = [];
 
   constructor(
     private readonly s: ActivityScene,
@@ -325,6 +327,7 @@ export class TraceRunner {
   private showItem(first: boolean): void {
     const item = this.a.item;
     this.attempt = [];
+    this.kept = [];
     this.ink.clear();
     this.hooks.decorate?.(item);
     this.redraw();
@@ -415,7 +418,10 @@ export class TraceRunner {
       return;
     }
     const out = this.a.trace(l);
-    if (out.verdict === 'right') drawLine(this.ink, l, INK.ink, Palette.coral);
+    if (out.verdict === 'right') {
+      drawLine(this.ink, l, INK.ink, Palette.coral);
+      this.kept.push(l);
+    }
     this.respond(out);
   }
 
@@ -424,6 +430,7 @@ export class TraceRunner {
     const strokes = this.attempt;
     const out = this.a.write(strokes);
     if (out.verdict === 'ignored') return;
+    if (out.verdict === 'right') this.kept = [...strokes];
     if (out.verdict === 'right' && this.a.modelled) {
       // The last not-yet (WR-12): the model writes itself under the child's letter, and the letter counts.
       this.s.noteRound('glow');
@@ -531,6 +538,11 @@ export class TraceRunner {
     const item = this.a.item;
     if (item.lines) drawWritingLines(g, item.lines.left, item.lines.right, item.lines);
     if (item.kind === 'trace') for (const st of item.strokes) drawLine(g, st, INK.model, Palette.grassLight);
+  }
+
+  /** The child's own lines for the item just finished (or in progress), in screen pixels. */
+  get childLines(): readonly Point[][] {
+    return this.kept;
   }
 
   /** Clear the page (the child's ink and the model) for a show. */
