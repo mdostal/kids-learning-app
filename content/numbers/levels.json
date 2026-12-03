@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Counting Cove activities (docs/plan/activities.md section 5.3). Problems are generated from these numbers. Easy starts at level 1, Hard at the last level. answers: dots (pictures only), both (numeral with dots), numerals (numerals only).",
+  "about": "Levels of the Counting Cove activities (docs/plan/activities.md section 5.3). Problems are generated from these numbers. Easy starts at level 1, Hard at the last level. answers: dots (pictures only), both (numeral with dots), numerals (numerals only). look (quick-look): dice, scatter or groups. task (make-ten): drag apples or tap a number. order (order-numbers): up is smallest first, down biggest first.",
   "count-tap": [
     { "min": 1, "max": 5, "choices": 3, "answers": "dots", "messy": false, "rounds": 3 },
     { "min": 1, "max": 10, "choices": 3, "answers": "both", "messy": false, "rounds": 3 },
@@ -29,5 +29,40 @@
     { "min": 1, "max": 9, "minGap": 3, "maxGap": 8, "ask": "more", "same": 0, "rounds": 3 },
     { "min": 3, "max": 10, "minGap": 1, "maxGap": 1, "ask": "more", "same": 0, "rounds": 3 },
     { "min": 2, "max": 10, "minGap": 1, "maxGap": 3, "ask": "fewer", "same": 1, "rounds": 4 }
+  ],
+  "quick-look": [
+    { "min": 1, "max": 4, "look": "dice", "choices": 3, "answers": "dots", "rounds": 4 },
+    { "min": 1, "max": 6, "look": "scatter", "choices": 3, "answers": "both", "rounds": 4 },
+    { "min": 5, "max": 10, "look": "groups", "choices": 4, "answers": "numerals", "rounds": 4 }
+  ],
+  "make-ten": [
+    { "total": 5, "task": "drag", "min": 1, "max": 4, "choices": 0, "rounds": 3 },
+    { "total": 10, "task": "drag", "min": 1, "max": 9, "choices": 0, "rounds": 3 },
+    { "total": 10, "task": "numbers", "min": 1, "max": 9, "choices": 4, "rounds": 3 }
+  ],
+  "number-line": [
+    { "max": 10, "back": false, "jumps": 1, "minJump": 1, "maxJump": 5, "rounds": 3 },
+    { "max": 10, "back": true, "jumps": 1, "minJump": 1, "maxJump": 5, "rounds": 3 },
+    { "max": 20, "back": true, "jumps": 2, "minJump": 1, "maxJump": 5, "rounds": 3 }
+  ],
+  "missing-number": [
+    { "min": 1, "max": 10, "length": 5, "gaps": 1, "order": "up", "decoys": 2, "rounds": 3 },
+    { "min": 1, "max": 20, "length": 6, "gaps": 2, "order": "up", "decoys": 1, "rounds": 3 },
+    { "min": 1, "max": 20, "length": 5, "gaps": 1, "order": "down", "decoys": 2, "rounds": 3 }
+  ],
+  "hungry-fish": [
+    { "min": 1, "max": 10, "signs": false, "rounds": 4 },
+    { "min": 1, "max": 20, "signs": false, "rounds": 4 },
+    { "min": 10, "max": 100, "signs": true, "rounds": 4 }
+  ],
+  "order-numbers": [
+    { "count": 3, "min": 1, "max": 10, "order": "up", "rounds": 3 },
+    { "count": 4, "min": 1, "max": 20, "order": "up", "rounds": 3 },
+    { "count": 5, "min": 1, "max": 20, "order": "down", "rounds": 3 }
+  ],
+  "skip-count": [
+    { "step": 10, "to": 100, "decoys": 2, "rounds": 2 },
+    { "step": 5, "to": 50, "decoys": 2, "rounds": 2 },
+    { "step": 2, "to": 20, "decoys": 2, "rounds": 2 }
   ]
 }

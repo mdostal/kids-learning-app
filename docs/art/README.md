@@ -190,6 +190,13 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `frog-log.svg` | Sticker (hop in): two little frogs on a floating log. |
 | `rock-pool.svg` | Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish (220 x 120). |
 | `dock.svg` | Counting Cove scenery (Hop Dock): a wooden dock on posts at the water's edge, with a coiled rope (320 x 140). |
+| `turtle.svg` | Counting Cove: a round green sea turtle with a wide plain shell (200 x 140). Quick look shows its dots on the shell; also its sticker. |
+| `apple-basket.svg` | Sticker (make five, make ten): a level balance with a basket of apples on each pan. |
+| `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |
+| `buoy.svg` | Counting Cove: a red and white life ring (120 x 120) a number sits on. The missing-number buoys; also its sticker. |
+| `hungry-fish.svg` | Counting Cove: a round orange fish facing right, mouth open (180 x 130). Hungry fish turns it to the bigger number; also its sticker. |
+| `seal.svg` | Counting Cove: a round grey seal sitting up (160 x 150). Seals hold the number balls in put in order; also its sticker. |
+| `stepping-stones.svg` | Sticker (skip count): stepping stones across the water with footprints. |
 
 ## Cloud Meadow (story K17)
 
