@@ -282,3 +282,15 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 | `word-fly.svg` | "fly": a friendly round blue fly with big red eyes and see-through wings. |
 | `word-flowerpot.svg` | "flowerpot": a clay flower pot holding a pink flower with two leaves. |
 | `word-henhouse.svg` | "henhouse": a small red wooden henhouse on legs with a ramp and a hen peeking out the door. |
+
+## Maker Barn's Workbench, the seasonal hub tree and the jigsaw (story K16)
+
+The Workbench prop and the stickers for building a house, furnishing a room, the pattern quilt and the seasonal hub tree. The jigsaw reuses `puzzle-piece.svg` (shared with the letters world's compound-words spot). Season pieces that are not stickers already (icicle, blossom, raindrop, leaves, acorn) are drawn in `src/scenes/activities/maker/pieces.ts` from palette colors.
+
+| File | What it is |
+| --- | --- |
+| `workbench.svg` | Prop: the Maker Barn workbench, a wooden table with a shelf, shape blocks and a crayon cup on top (240 x 160). |
+| `block-house.svg` | Sticker (build a house): a toy house of shape blocks, a blue square wall, a red triangle roof, a round window and a door (128 x 128). |
+| `my-room.svg` | Sticker (my room): a cozy lilac room with a bed, a round rug and a lamp beside the bed (128 x 128). |
+| `quilt.svg` | Sticker (pattern quilt): a four by four patchwork quilt; each color has its own mark (dots, stripes, cross, ring) so color is never the only cue (128 x 128). |
+| `season-badge.svg` | Sticker (seasonal hub tree, one per season): a round badge with a tree whose crown is split in four, snow, blossom, green and orange (128 x 128). |
