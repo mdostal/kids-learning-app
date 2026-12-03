@@ -130,3 +130,27 @@ export function writingLines(c: Point, k: number): { top: number; mid: number; b
   const o = glyphOrigin('I', c, k);
   return { top: o.y + LETTER_LINES.top * k, mid: o.y + LETTER_LINES.mid * k, base: o.y + LETTER_LINES.base * k };
 }
+
+/** Handwriting lines under an item: top, dashed middle and base, from `left` to `right`. */
+export interface WritingLines {
+  top: number;
+  mid: number;
+  base: number;
+  left: number;
+  right: number;
+}
+
+/** How far the handwriting lines reach past the letter on each side. */
+const LINES_REACH = 90;
+
+/** The handwriting lines under a glyph centred on c at `k` pixels per grid unit. */
+export function linesUnder(text: string, c: Point, k: number): WritingLines {
+  const half = (textWidth(text) * k) / 2;
+  return { ...writingLines(c, k), left: Math.round(c.x - half - LINES_REACH), right: Math.round(c.x + half + LINES_REACH) };
+}
+
+/** WR-11: the capital on the left, its small partner on the lines to its right. */
+export const PARTNER_AT = { capital: { x: 400, y: 530 } as Point, small: { x: 790, y: 530 } as Point } as const;
+/** WR-12 L1: the tiny model letter in the top right corner of the panel. */
+export const CORNER_AT: Point = { x: 1010, y: 330 };
+export const CORNER_SCALE = 0.9;

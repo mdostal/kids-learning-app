@@ -16,11 +16,12 @@ import { numberLine } from '../numbers/kit';
  * What the Doodle Path views share: reading a pen or finger (palm rejection),
  * drawing the model letter with its start dot and numbered arrows, the
  * child's ink, the star that leads the way, and the trace / free-writing loop
- * every tracing activity (WR-02 to WR-06) runs.
+ * every tracing activity (WR-02 to WR-12) runs.
  */
 
 // Every stroke description is spoken (the lines test reads these prefixes).
 const UPPER = new Set(lineGroup('writing.upper.'));
+const LOWER = new Set(lineGroup('writing.lower.'));
 const DIGIT = new Set(lineGroup('writing.digit.'));
 const SHAPE = new Set(lineGroup('activity.shape.'));
 const BECOMES = new Set(lineGroup('writing.trace-shapes.'));
@@ -32,6 +33,8 @@ function known(set: Set<string>, id: string): string {
 
 /** "Line down, then across the bottom." */
 export const upperLine = (ch: string): string => known(UPPER, `writing.upper.${ch.toLowerCase()}`);
+/** "Around like a c, then a line down on the right." */
+export const lowerLine = (ch: string): string => known(LOWER, `writing.lower.${ch}`);
 /** How a numeral is written. */
 export const digitLine = (d: string): string => known(DIGIT, `writing.digit.${d}`);
 /** "Circle." */
@@ -266,6 +269,12 @@ export interface TraceHooks {
   lead: boolean;
   /** Draw extras for the item (the banner, the bowl). */
   decorate?(item: TraceItem): void;
+  /**
+   * What is said around a free attempt: a good one (`yes`), a not-yet one
+   * (`again`), and the model shown after the last not-yet (`model`, WR-12).
+   * Defaults to the shared writing.trace.free lines.
+   */
+  free?: { yes: string; again: string; model?: string };
 }
 
 /**
@@ -325,12 +334,16 @@ export class TraceRunner {
     this.labels = [];
     this.star?.destroy();
     this.star = null;
+    // Small letters sit on their handwriting lines, traced or free.
+    if (item.lines) drawWritingLines(g, item.lines.left, item.lines.right, item.lines);
     if (item.kind === 'free') {
-      const xs = item.strokes.flat().map((p) => p.x);
-      const ys = item.strokes.flat().map((p) => p.y);
-      const top = Math.min(...ys);
-      const base = Math.max(...ys);
-      drawWritingLines(g, Math.min(...xs) - 120, Math.max(...xs) + 120, { top, mid: (top + base) / 2, base });
+      if (!item.lines) {
+        const xs = item.strokes.flat().map((p) => p.x);
+        const ys = item.strokes.flat().map((p) => p.y);
+        const top = Math.min(...ys);
+        const base = Math.max(...ys);
+        drawWritingLines(g, Math.min(...xs) - 120, Math.max(...xs) + 120, { top, mid: (top + base) / 2, base });
+      }
       const c = item.strokes[0][0];
       this.s.setTarget(c.x, c.y);
       markTrace(item);
@@ -405,11 +418,19 @@ export class TraceRunner {
     const strokes = this.attempt;
     const out = this.a.write(strokes);
     if (out.verdict === 'ignored') return;
+    if (out.verdict === 'right' && this.a.modelled) {
+      // The last not-yet (WR-12): the model writes itself under the child's letter, and the letter counts.
+      this.s.noteRound('glow');
+      markState('hint', 'show');
+      this.s.say(this.hooks.free?.model ?? line('writing.trace.free.again'));
+      this.showModel(() => this.respond(out, true));
+      return;
+    }
     if (out.verdict === 'wrong') {
       // Free writing plays no wrong sound: the model fades in under the child's letter and animates once.
       this.s.noteRound(out.hint === 'show' ? 'glow' : 'hint');
       markState('hint', out.hint);
-      this.s.say(line('writing.trace.free.again'));
+      this.s.say(this.hooks.free?.again ?? line('writing.trace.free.again'));
       this.showModel(() => {
         this.attempt = [];
         this.ink.clear();
@@ -464,7 +485,8 @@ export class TraceRunner {
     });
   }
 
-  private respond(out: Outcome): void {
+  /** `modelled`: the item counts after its model was shown, so no "you did it" line. */
+  private respond(out: Outcome, modelled = false): void {
     const item = this.a.item;
     this.s.feedback(out, {
       say: hintLine(this.a.why),
@@ -483,7 +505,7 @@ export class TraceRunner {
     this.s.clearTarget();
     markState('trace', '');
     this.input.reset();
-    if (item.kind === 'free') this.s.say(line('writing.trace.free.yes'));
+    if (item.kind === 'free' && !modelled) this.s.say(this.hooks.free?.yes ?? line('writing.trace.free.yes'));
     this.redrawDone();
     this.hooks.itemDone(item, () => {
       if (out.done) return this.s.finish(this.hooks.doneLine);
@@ -501,6 +523,7 @@ export class TraceRunner {
     this.star?.destroy();
     this.star = null;
     const item = this.a.item;
+    if (item.lines) drawWritingLines(g, item.lines.left, item.lines.right, item.lines);
     if (item.kind === 'trace') for (const st of item.strokes) drawLine(g, st, INK.model, Palette.grassLight);
   }
 
@@ -514,6 +537,7 @@ export class TraceRunner {
 /** The name and stroke description of a letter or numeral, said at the start of its item. */
 export function glyphLines(item: TraceItem): string[] {
   if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), upperLine(item.label)];
+  if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), lowerLine(item.label)];
   if (/^\d$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [digitLine(item.label)];
   if (/^\d+$/.test(item.label)) return [numberLine(Number(item.label))];
   return item.kind === 'free' ? [line('writing.trace.free.ask')] : [];
