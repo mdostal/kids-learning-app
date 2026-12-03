@@ -3,6 +3,7 @@ import { DESIGN, expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
 test.describe('the lantern look (behind ?look=lantern)', () => {
@@ -194,6 +195,22 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expect(game).toHaveAttribute('data-guide-at', `${bug.standAt.x},${bug.standAt.y}`);
     await writeToEnd(page, 'warm-up-lines');
     await expect(game).toHaveAttribute('data-earned', 'warm-up-lines', { timeout: 30_000 });
+
+    // Every other thing in the room opens its own game.
+    for (const [id, at] of Object.entries(place.spots)) {
+      if (id === 'warm-up-lines') continue;
+      await tapDesign(page, at.x, at.y);
+      await expect(game, id).toHaveAttribute('data-activity', `${id}:play`, { timeout: 30_000 });
+      await page.waitForTimeout(400);
+      await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+      await expect(game, id).toHaveAttribute('data-activity', 'none');
+    }
+    await expect(game).toHaveAttribute('data-earned', 'warm-up-lines'); // closing early gave no star
+
+    // The shy critter peeks up from under the floor: tap it and it is found.
+    const [cx, cy] = ((await game.getAttribute('data-critter-at')) ?? '').split(',').map(Number);
+    await tapDesign(page, cx!, cy! - 20);
+    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 30_000 });
 
     // The archway leads on to the next zone (still the flat view), and its arrow leads back to the cabin.
     await tapDesign(page, place.wayOn!.x, place.wayOn!.y);

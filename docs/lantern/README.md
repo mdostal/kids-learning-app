@@ -20,6 +20,7 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Each thing has a soft ring of light (it breathes; it rests once the star is earned) and the game's star pinned to it, pale until earned. The door is the way out and the archway the way on.
   - Tap a thing: the guide says the game's name, walks over and the game opens. The guide is the Lantern Sprite here too.
   - The top bar, the stars, the shy critter and the game panel are still the flat set.
+  - A finished game leaves its gold star on the thing. The flat view's pop-up decorations are not shown in a painted room; something lasting in the room itself would need painted art.
 - Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. A zone with no painting yet shows the classic view.
 
 ## Rules for painted art

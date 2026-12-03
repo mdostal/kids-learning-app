@@ -16,10 +16,11 @@ export function paceWords(text: string): WordTiming[] {
 }
 
 /**
- * A soft ring of warm light, the size of a thing in a painting plus `pad` on
- * every side: clear in the middle so the thing itself is not covered, brightest
- * just outside it, gone at the rim. (Painted on a canvas: plain transparency,
- * the same on every renderer, and it keeps its pixels if the graphics context is lost.)
+ * A soft band of pale light round a thing in a painting: it follows the
+ * thing's box (rounded), brightest just outside the edge and gone `pad` away,
+ * so the thing itself is not covered. The texture is the box plus `pad` on
+ * every side. (Painted on a canvas with plain transparency: the same on every
+ * renderer, and it keeps its pixels if the graphics context is lost.)
  */
 export function haloTexture(scene: Phaser.Scene, width: number, height: number, pad: number): string {
   const w = Math.round(width + pad * 2);
@@ -28,19 +29,25 @@ export function haloTexture(scene: Phaser.Scene, width: number, height: number, 
   if (scene.textures.exists(key)) return key;
   const tex = scene.textures.createCanvas(key, w, h)!;
   const ctx = tex.getContext();
-  // A round gradient, squashed to the box.
-  ctx.save();
-  ctx.translate(w / 2, h / 2);
-  ctx.scale(w / 2, h / 2);
-  const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  const inner = Math.min(width / w, height / h);
-  grad.addColorStop(0, 'rgba(255, 224, 138, 0.05)');
-  grad.addColorStop(Math.max(0.2, inner - 0.28), 'rgba(255, 224, 138, 0.1)');
-  grad.addColorStop(Math.min(0.9, inner + 0.02), 'rgba(255, 224, 138, 0.7)');
-  grad.addColorStop(1, 'rgba(255, 224, 138, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.restore();
+  // The band's middle line sits a little outside the box; wide strokes under narrow ones feather it both ways.
+  const out = pad * 0.3;
+  const reach = pad - out;
+  const radius = Math.min(48, Math.min(width, height) / 2) + out;
+  const [x0, y0, x1, y1] = [pad - out, pad - out, pad + width + out, pad + height + out];
+  ctx.strokeStyle = 'rgba(255, 244, 204, 0.16)';
+  ctx.lineJoin = 'round';
+  for (const part of [1, 0.78, 0.56, 0.36, 0.18]) {
+    ctx.lineWidth = 2 * reach * part;
+    // A rounded box drawn by hand: older tablets have no roundRect.
+    ctx.beginPath();
+    ctx.moveTo(x0 + radius, y0);
+    ctx.arcTo(x1, y0, x1, y1, radius);
+    ctx.arcTo(x1, y1, x0, y1, radius);
+    ctx.arcTo(x0, y1, x0, y0, radius);
+    ctx.arcTo(x0, y0, x1, y0, radius);
+    ctx.closePath();
+    ctx.stroke();
+  }
   tex.refresh();
   return key;
 }

@@ -79,8 +79,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 } },
       // The bunting.
       'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 } },
-      // The kite.
-      'print-upper-slants': { x: 605, y: 325, width: 100, height: 138, standAt: { x: 545, y: 690 } },
+      // The kite, with the top of its tail.
+      'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
       'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 } },
       // The goldfish bowl.
