@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { ParentArea } from '../../src/parent/parentArea';
-import { memoryBackend, Pictures } from '../../src/core/pictures';
+import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
 
 function memoryStore() {
   const data = new Map<string, string>();
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-function setup(pictures?: Pictures) {
+function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<string>) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -17,7 +17,7 @@ function setup(pictures?: Pictures) {
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures });
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage });
   return { host, store, progress, sound, clock, onClose, area };
 }
 
@@ -191,6 +191,50 @@ describe('ParentArea: My pictures', () => {
     expect(await pictures.count()).toBe(1);
   });
 
+  it('WR-20: a card can be printed or saved as an image, drawn on the device; other pictures cannot', async () => {
+    let t = 1;
+    const pictures = new Pictures(memoryBackend(), () => t++);
+    await pictures.save('kwanzaa/table', {}, []);
+    await pictures.save('writing/greeting-card', { front: 'winter', width: 900, height: 380 }, [], { marks: [] });
+    const cardImage = vi.fn(async () => 'data:image/png;base64,AAAA');
+    const s = setup(pictures, cardImage);
+    unlock(s);
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
+    expect(q('.p-pictures')!.textContent).toContain('Card');
+    expect(document.querySelectorAll('#parent .p-card-print')).toHaveLength(1);
+    expect(document.querySelectorAll('#parent .p-card-save')).toHaveLength(1);
+    // Save image: the browser's own download of a data URL (no network).
+    const clicked: HTMLAnchorElement[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this);
+    });
+    button('Save image').click();
+    await vi.waitFor(() => expect(clicked).toHaveLength(1));
+    expect(clicked[0].download).toBe('card.png');
+    expect(clicked[0].href).toMatch(/^data:image\/png/);
+    click.mockRestore();
+    // Print: only the card shows on the printed page.
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      expect(document.body.classList.contains('p-printing')).toBe(true);
+      expect(document.querySelector('#p-print img')!.getAttribute('src')).toMatch(/^data:image\/png/);
+    });
+    q('.p-card-print')!.click();
+    await vi.waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    window.dispatchEvent(new Event('afterprint'));
+    expect(document.querySelector('#p-print')).toBeNull();
+    expect(cardImage).toHaveBeenCalledTimes(2);
+    print.mockRestore();
+  });
+
+  it('WR-20: without the card drawer a card has no print or save buttons', async () => {
+    const pictures = new Pictures(memoryBackend(), () => 1);
+    await pictures.save('writing/greeting-card', { front: 'winter' }, []);
+    const s = setup(pictures);
+    unlock(s);
+    await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(1));
+    expect(document.querySelector('#parent .p-card-print')).toBeNull();
+  });
+
   it('hides the section without a picture store', () => {
     const s = setup();
     unlock(s);
@@ -305,5 +349,24 @@ describe('ParentArea: Progress page', () => {
     q('[data-view="progress"]')!.click();
     expect(q('.p-progress')!.textContent).toContain('Nothing played yet');
     expect(document.querySelectorAll('#parent .p-skills li')).toHaveLength(0);
+  });
+});
+
+describe('ParentArea: the first name for My name (WR-19)', () => {
+  it('with no name, says the animal stands in and where to add one, in settings and on the Progress page', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-name-note')!.textContent).toMatch(/Add one .* until then they use [A-Z]/);
+    button('See progress').click();
+    expect(q('.p-name-note')!.textContent).toContain('under First name');
+  });
+
+  it('with a name, says it stays on this device and the Progress page has no note', () => {
+    const s = setup();
+    s.progress.updateChild(s.progress.child.id, { name: 'Mia' });
+    unlock(s);
+    expect(q('.p-name-note')!.textContent).toBe('Optional. Stays on this device. My name and greeting cards use it.');
+    button('See progress').click();
+    expect(q('.p-name-note')).toBeNull();
   });
 });

@@ -14,6 +14,16 @@ import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
+import { nameFor } from '../core/activities/writing/words';
+
+/** WR-19 and WR-20 use the child's first name; with none we can draw, the animal's name stands in. */
+const nameNote = (c: Child): string => {
+  const n = nameFor(c);
+  if (!n.fromBadge) return 'Optional. Stays on this device. My name and greeting cards use it.';
+  return c.name
+    ? `Optional. Stays on this device. My name can't draw every letter of this name yet, so it uses ${n.name} for now.`
+    : `Optional. Stays on this device. Add one for My name and greeting cards; until then they use ${n.name}.`;
+};
 
 export interface SoundSetting {
   readonly muted: boolean;
@@ -41,6 +51,11 @@ export interface ParentAreaDeps {
   pictures?: Pictures;
   /** The hub tree's season (device date, or a grown-up's pick). */
   season?: SeasonSetting;
+  /**
+   * A saved greeting card drawn as a PNG data URL (src/parent/cardExport.ts), for the Print and
+   * Save image buttons. Without it a card has no such buttons. Drawn on the device; nothing is sent.
+   */
+  cardImage?: (p: SavedPicture) => Promise<string>;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard' };
@@ -73,6 +88,7 @@ const PICTURE_NAME: Record<string, string> = {
   'kwanzaa/table': 'Kwanzaa table',
   'calm/coloring': 'Coloring page',
   'calm/free-draw': 'Drawing',
+  'writing/greeting-card': 'Card',
 };
 /** A coloring page also names its page ("Coloring page: Fish"). */
 const pictureName = (p: SavedPicture): string => {
@@ -393,7 +409,7 @@ export class ParentArea {
           el('div', { className: 'p-row p-badges', role: 'group' }, ...badges),
           el('h3', { textContent: 'First name' }),
           name,
-          el('p', { className: 'p-help', textContent: 'Optional. Stays on this device.' }),
+          el('p', { className: 'p-help p-name-note', textContent: nameNote(me) }),
           el('h3', { textContent: 'Age band' }),
           this.toggles('band', BANDS, (b) => BAND_LABEL[b], me.band, (band) => set({ band })),
           el('p', { className: 'p-help', textContent: BAND_HELP[me.band] }),
@@ -490,6 +506,9 @@ export class ParentArea {
         { className: 'p-card p-progress' },
         el('h1', { textContent: 'Progress' }),
         this.childrenRow(() => this.renderProgress()),
+        nameFor(me).fromBadge
+          ? el('p', { className: 'p-help p-name-note', textContent: `No first name we can draw: My name practises ${nameFor(me).name}. Add one in settings, under First name.` })
+          : '',
         el('h2', { textContent: `${childName(me)}: places` }),
         el('table', { className: 'p-table' }, el('thead', {}, head), el('tbody', {}, ...rows)),
         el('h2', { textContent: `${childName(me)}: skills` }),
@@ -523,11 +542,57 @@ export class ParentArea {
             remove.disabled = true;
             void pictures.remove(p.id).then(() => pictures.list().then(fill));
           });
-          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), remove);
+          return el('li', {}, el('span', { textContent: `${i + 1}. ${pictureName(p)}` }), ...this.cardButtons(p), remove);
         }),
       );
     };
     void pictures.list().then(fill);
     return section;
   }
+
+  /**
+   * A greeting card can be printed or saved as an image: grown-ups only (this page is behind the
+   * gate). The image is drawn on the device and handed to the browser's own print or download.
+   */
+  private cardButtons(p: SavedPicture): HTMLElement[] {
+    const draw = this.deps.cardImage;
+    if (!draw || p.activity !== 'writing/greeting-card') return [];
+    const print = el('button', { type: 'button', className: 'p-card-print', textContent: 'Print' });
+    const save = el('button', { type: 'button', className: 'p-card-save', textContent: 'Save image' });
+    print.dataset.picture = p.id;
+    save.dataset.picture = p.id;
+    const run = (button: HTMLButtonElement, use: (url: string) => void) => {
+      button.disabled = true;
+      void draw(p)
+        .then(use)
+        .catch(() => (button.textContent = 'Not on this device'))
+        .finally(() => (button.disabled = false));
+    };
+    print.addEventListener('click', () => run(print, printImage));
+    save.addEventListener('click', () => run(save, (url) => downloadImage(url, 'card.png')));
+    return [el('span', { className: 'p-row p-card-actions' }, print, save)];
+  }
+}
+
+/** Print one image: only it shows on the printed page (style.css, body.p-printing). */
+function printImage(url: string): void {
+  const sheet = el('div', { id: 'p-print' }, el('img', { src: url, alt: 'Greeting card' }));
+  document.body.append(sheet);
+  document.body.classList.add('p-printing');
+  const done = () => {
+    document.body.classList.remove('p-printing');
+    sheet.remove();
+  };
+  window.addEventListener('afterprint', done, { once: true });
+  window.print();
+  // Browsers without afterprint (or where print returns at once) still tidy up.
+  setTimeout(done, 60_000);
+}
+
+/** Save an image to the device through the browser's own download. */
+function downloadImage(url: string, file: string): void {
+  const a = el('a', { href: url, download: file });
+  document.body.append(a);
+  a.click();
+  a.remove();
 }
