@@ -5,6 +5,7 @@ import type { LinePlayer } from './core/lines';
 import type { Progress } from './core/progress';
 import type { ParentArea } from './parent/parentArea';
 import type { Pictures } from './core/pictures';
+import type { SeasonSetting } from './core/season';
 
 export interface Services {
   nav: Navigator;
@@ -17,6 +18,8 @@ export interface Services {
   parent: ParentArea;
   /** Saved decorating pictures (My pictures), on this device only. */
   pictures: Pictures;
+  /** The hub tree's season (device date, or a grown-up's pick). */
+  season: SeasonSetting;
 }
 
 const KEY = 'services';

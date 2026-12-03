@@ -6,6 +6,7 @@ import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
+import { SeasonSetting } from './core/season';
 import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
@@ -57,9 +58,12 @@ const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
 const pictures = devicePictures();
+// The hub tree's season: the device date unless a grown-up picked one (one value on this device).
+const season = new SeasonSetting(deviceStore());
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
+  season,
   sound,
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
@@ -77,7 +81,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures });
+setServices(game, { nav, sound, lines, progress, parent, pictures, season });
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(

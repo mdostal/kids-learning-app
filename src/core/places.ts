@@ -71,14 +71,29 @@ export const PLACES: readonly PlaceDef[] = [
   ]),
 ];
 
-/**
- * The hub is two screens wide, or wider when Learning Lane's packed doors need
- * more room (they keep the same margin at the lane's right end as at its left).
- */
-export const HUB_WIDTH = (() => {
+/** Where Learning Lane's doors end (the same margin after the last door as before the first). */
+const LANE_END = (() => {
   const last = PLACES[PLACES.length - 1];
-  return Math.max(GAME_WIDTH * 2, last.doorX + doorHalf(last.id) + LANE_START);
+  return last.doorX + doorHalf(last.id) + LANE_START;
 })();
+
+/**
+ * Nubbin's corner, at the end of Learning Lane (story K16): Nubbin's house,
+ * whose window shows the room the child furnished (BD-07), and the seasonal
+ * tree (BD-10). Hub coordinates; both stand on the door line. Winter Lane's
+ * trees are not touched: in December they stay the Christmas world's.
+ */
+export const NUBBIN_CORNER = {
+  room: { x: LANE_END + 120, y: HUB_DOOR_Y, width: 220, height: 200 },
+  tree: { x: LANE_END + 400, y: HUB_DOOR_Y },
+} as const;
+const CORNER_WIDTH = 620;
+
+/**
+ * The hub is two screens wide, or wider when Learning Lane's packed doors and
+ * Nubbin's corner need more room.
+ */
+export const HUB_WIDTH = Math.max(GAME_WIDTH * 2, LANE_END + CORNER_WIDTH);
 
 export function findPlace(id: string): PlaceDef | undefined {
   return PLACES.find((p) => p.id === id);

@@ -21,10 +21,18 @@ export const HUB_ID = 'hub';
 export const DAILY_ID = 'daily-finds';
 export const PEEKABOO_ID = 'peekaboo';
 
-/** The hub's two stickers (the sticker book's last row; not world activities, so not in stickerSlots). */
+/** The hub's seasonal tree (BD-10): its activity id, and one season badge per season decorated. */
+export const SEASON_TREE_ID = 'season-tree';
+
+/** The hub's stickers (the sticker book's last row; not world activities, so not in stickerSlots). */
 export const HUB_STICKERS = [
   { worldId: HUB_ID, activityId: DAILY_ID, art: 'magnifier' },
   { worldId: HUB_ID, activityId: PEEKABOO_ID, art: 'critter-parade' },
+  // seasonBadgeId(season) for each season (src/core/activities/maker/season.ts).
+  { worldId: HUB_ID, activityId: 'season-tree-winter', art: 'season-badge' },
+  { worldId: HUB_ID, activityId: 'season-tree-spring', art: 'season-badge' },
+  { worldId: HUB_ID, activityId: 'season-tree-summer', art: 'season-badge' },
+  { worldId: HUB_ID, activityId: 'season-tree-autumn', art: 'season-badge' },
 ] as const satisfies readonly StickerSlot[];
 
 /** The 30 things that can turn up in the hub (each a picture in docs/art). */
