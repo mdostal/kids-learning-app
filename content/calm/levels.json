@@ -38,5 +38,21 @@
     { "target": 96, "cards": 6, "cols": 3 },
     { "target": 80, "cards": 12, "cols": 6 },
     { "target": 64, "cards": 16, "cols": 8 }
-  ]
+  ],
+  "xylophone": [
+    { "target": 96, "echo": 0, "rounds": 0 },
+    { "target": 96, "echo": 2, "rounds": 4 },
+    { "target": 96, "echo": 4, "rounds": 3 }
+  ],
+  "sound-match": [
+    { "target": 96, "choices": 2, "rounds": 5, "pairs": 0, "cols": 0 },
+    { "target": 96, "choices": 4, "rounds": 5, "pairs": 0, "cols": 0 },
+    { "target": 80, "choices": 0, "rounds": 0, "pairs": 3, "cols": 3 }
+  ],
+  "rhythm": [
+    { "target": 96, "taps": 8, "beats": 0, "rounds": 0, "long": false },
+    { "target": 96, "taps": 0, "beats": 3, "rounds": 4, "long": false },
+    { "target": 96, "taps": 0, "beats": 4, "rounds": 3, "long": true }
+  ],
+  "breathing": [{ "target": 96 }]
 }

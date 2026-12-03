@@ -31,13 +31,35 @@ export const PATTERN = {
   hard: { rounds: 3, length: 9 },
 } as const;
 
-export interface PatternRound {
-  /** The repeating part, as bead colors. */
-  unit: Bead[];
+/** One string of beads: any bead set (Kwanzaa colors here, the Shape Shop's beads in numbers/shop.ts). */
+export interface BeadRound<T> {
+  /** The repeating part, as beads. */
+  unit: T[];
   /** The whole string, left to right, with the right bead still in it. */
-  beads: Bead[];
+  beads: T[];
   /** Which bead is missing. */
   gap: number;
+}
+
+export type PatternRound = BeadRound<Bead>;
+
+/**
+ * Bead strings, one per round: each round takes the next pattern shape (shapes
+ * shuffled, so a game plays different ones), fills it with beads shuffled from
+ * `set`, repeats it as many whole times as fit in `length`, and leaves a gap at
+ * the end or anywhere after the first whole pattern.
+ */
+export function beadRounds<T>(rng: Rng, set: readonly T[], units: readonly (readonly number[])[], rounds: number, length: number, gap: 'end' | 'any'): BeadRound<T>[] {
+  const shapes = shuffle(rng, units);
+  return Array.from({ length: rounds }, (_, i) => {
+    const shape = shapes[i % shapes.length];
+    const colors = shuffle(rng, set);
+    const unit = shape.map((k) => colors[k]);
+    // Whole repeats only, so the string ends where the pattern ends (AABB: 8 beads).
+    const n = Math.floor(length / unit.length) * unit.length;
+    const beads = Array.from({ length: n }, (_, j) => unit[j % unit.length]);
+    return { unit, beads, gap: gap === 'end' ? n - 1 : randInt(rng, unit.length, n - 1) };
+  });
 }
 
 export class PatternGame extends Activity {
@@ -47,19 +69,8 @@ export class PatternGame extends Activity {
   constructor(mode: Mode, rng: Rng) {
     super(mode);
     const c = PATTERN[mode];
-    const units = UNITS[mode];
     // Hard plays three different pattern shapes; Easy repeats AB with new colors.
-    const shapes = shuffle(rng, units);
-    this.rounds = Array.from({ length: c.rounds }, (_, i) => {
-      const shape = shapes[i % shapes.length];
-      const colors = shuffle(rng, BEADS);
-      const unit = shape.map((k) => colors[k]);
-      // Whole repeats only, so the string ends where the pattern ends (AABB: 8 beads).
-      const length = Math.floor(c.length / unit.length) * unit.length;
-      const beads = Array.from({ length }, (_, j) => unit[j % unit.length]);
-      const gap = mode === 'easy' ? length - 1 : randInt(rng, unit.length, length - 1);
-      return { unit, beads, gap };
-    });
+    this.rounds = beadRounds(rng, BEADS, UNITS[mode], c.rounds, c.length, mode === 'easy' ? 'end' : 'any');
   }
 
   get current(): PatternRound | undefined {

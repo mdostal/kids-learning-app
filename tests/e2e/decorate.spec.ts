@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign, enterPlace } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, walkToZone } from './helpers';
 
 /*
  * Holiday decorating (story K2, plan 5.5): the decorate engine and its six
@@ -16,10 +16,9 @@ const said = (id: string): string => {
 };
 
 type Pt = { x: number; y: number };
-const SIGN_NEXT: Pt = { x: 1110, y: 795 };
 /** The toolbar and done button (src/scenes/activities/maker/DecorateEngine.ts TOOLS, DONE_AT). */
 const TOOL = { undo: { x: 450, y: 178 }, camera: { x: 545, y: 178 }, pictures: { x: 640, y: 178 } } as const;
-const DONE: Pt = { x: 1000, y: 738 };
+const DONE: Pt = { x: 1000, y: 748 };
 
 interface Spot {
   world: 'christmas' | 'hanukkah' | 'kwanzaa';
@@ -47,16 +46,8 @@ async function walkTo(page: Page, a: Spot): Promise<void> {
   await expectScene(page, 'hub');
   await enterPlace(page, a.world);
   await expectScene(page, `world:${a.world}`);
-  const game = page.locator('#game');
-  for (let i = 0; i < a.zones; i++) {
-    const before = await game.getAttribute('data-scene');
-    // Tap the next sign until the walk starts (it waits while Nubbin is still walking in).
-    await expect(async () => {
-      await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-      await expect(game).not.toHaveAttribute('data-scene', before!, { timeout: 1_500 });
-    }).toPass({ timeout: 15_000 });
-  }
-  await expectScene(page, `world:${a.world}:${a.zone}`);
+  for (let i = 1; i < a.zones; i++) await walkToZone(page, null);
+  await walkToZone(page, `world:${a.world}:${a.zone}`);
 }
 
 async function open(page: Page, a: Spot): Promise<void> {

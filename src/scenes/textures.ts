@@ -60,6 +60,13 @@ import childA from '../../docs/art/child-a.svg?url';
 import childB from '../../docs/art/child-b.svg?url';
 import childC from '../../docs/art/child-c.svg?url';
 import childD from '../../docs/art/child-d.svg?url';
+import turtle from '../../docs/art/turtle.svg?url';
+import appleBasket from '../../docs/art/apple-basket.svg?url';
+import pier from '../../docs/art/pier.svg?url';
+import buoy from '../../docs/art/buoy.svg?url';
+import hungryFish from '../../docs/art/hungry-fish.svg?url';
+import seal from '../../docs/art/seal.svg?url';
+import steppingStones from '../../docs/art/stepping-stones.svg?url';
 import collectBasket from '../../docs/art/collect-basket.svg?url';
 import dreidelLetters from '../../docs/art/dreidel-letters.svg?url';
 import fence from '../../docs/art/fence.svg?url';
@@ -142,12 +149,26 @@ import frogLog from '../../docs/art/frog-log.svg?url';
 import rockPool from '../../docs/art/rock-pool.svg?url';
 import dock from '../../docs/art/dock.svg?url';
 
+// Shape Shop (story K13).
+import shopAwning from '../../docs/art/shop-awning.svg?url';
+import sorterBox from '../../docs/art/sorter-box.svg?url';
+import beadString from '../../docs/art/bead-string.svg?url';
+import coinPurse from '../../docs/art/coin-purse.svg?url';
+import shopBell from '../../docs/art/shop-bell.svg?url';
+import rulerRibbon from '../../docs/art/ruler-ribbon.svg?url';
+import weighScale from '../../docs/art/weigh-scale.svg?url';
+import shopStall from '../../docs/art/shop-stall.svg?url';
+
 // Cloud Meadow stickers (story K17).
 import crayonBox from '../../docs/art/crayon-box.svg?url';
 import paintbrush from '../../docs/art/paintbrush.svg?url';
 import mazeSticker from '../../docs/art/maze.svg?url';
 import dotPicture from '../../docs/art/dot-picture.svg?url';
 import cards from '../../docs/art/cards.svg?url';
+import xylophone from '../../docs/art/xylophone.svg?url';
+import ear from '../../docs/art/ear.svg?url';
+import frogDrum from '../../docs/art/frog-drum.svg?url';
+import breathCloud from '../../docs/art/breath-cloud.svg?url';
 
 // Doodle Path (story K6).
 import ladybug from '../../docs/art/ladybug.svg?url';
@@ -157,6 +178,17 @@ import banner from '../../docs/art/banner.svg?url';
 import kite from '../../docs/art/kite.svg?url';
 import rainbow from '../../docs/art/rainbow.svg?url';
 import fishbowl from '../../docs/art/fishbowl.svg?url';
+// Little Letters and Paper Porch (story K7).
+import ladder from '../../docs/art/ladder.svg?url';
+import camelHills from '../../docs/art/camel-hills.svg?url';
+import zigzagRibbon from '../../docs/art/zigzag-ribbon.svg?url';
+import twoHearts from '../../docs/art/two-hearts.svg?url';
+import pencil from '../../docs/art/pencil.svg?url';
+import loopRibbon from '../../docs/art/loop-ribbon.svg?url';
+import quill from '../../docs/art/quill.svg?url';
+import inkPot from '../../docs/art/ink-pot.svg?url';
+import crown from '../../docs/art/crown.svg?url';
+import joinCaterpillar from '../../docs/art/join-caterpillar.svg?url';
 
 // Letter sounds and phonics (story K10).
 import seedPot from '../../docs/art/seed-pot.svg?url';
@@ -174,6 +206,11 @@ import bubbleWand from '../../docs/art/bubble-wand.svg?url';
 import wordCard from '../../docs/art/word-card.svg?url';
 import bigBlock from '../../docs/art/big-block.svg?url';
 import puzzlePiece from '../../docs/art/puzzle-piece.svg?url';
+import blockHouse from '../../docs/art/block-house.svg?url';
+import myRoom from '../../docs/art/my-room.svg?url';
+import quilt from '../../docs/art/quilt.svg?url';
+import seasonBadge from '../../docs/art/season-badge.svg?url';
+import workbench from '../../docs/art/workbench.svg?url';
 import cardBack from '../../docs/art/card-back.svg?url';
 import wordMilk from '../../docs/art/word-milk.svg?url';
 import wordStop from '../../docs/art/word-stop.svg?url';
@@ -390,11 +427,23 @@ export const Tex = {
   FrogLog: 'frog-log',
   RockPool: 'rock-pool',
   Dock: 'dock',
+  ShopAwning: 'shop-awning',
+  SorterBox: 'sorter-box',
+  BeadString: 'bead-string',
+  CoinPurse: 'coin-purse',
+  ShopBell: 'shop-bell',
+  RulerRibbon: 'ruler-ribbon',
+  WeighScale: 'weigh-scale',
+  ShopStall: 'shop-stall',
   CrayonBox: 'crayon-box',
   Paintbrush: 'paintbrush',
   Maze: 'maze',
   DotPicture: 'dot-picture',
   Cards: 'cards',
+  Xylophone: 'xylophone',
+  Ear: 'ear',
+  FrogDrum: 'frog-drum',
+  BreathCloud: 'breath-cloud',
   Ladybug: 'ladybug',
   BugHome: 'bug-home',
   SunShape: 'sun-shape',
@@ -404,6 +453,16 @@ export const Tex = {
   Fishbowl: 'fishbowl',
   /** The same bowl drawn big for trace numbers (WR-06). */
   BigFishbowl: 'big-fishbowl',
+  Ladder: 'ladder',
+  CamelHills: 'camel-hills',
+  ZigzagRibbon: 'zigzag-ribbon',
+  TwoHearts: 'two-hearts',
+  Pencil: 'pencil',
+  LoopRibbon: 'loop-ribbon',
+  Quill: 'quill',
+  InkPot: 'ink-pot',
+  Crown: 'crown',
+  JoinCaterpillar: 'join-caterpillar',
   SeedPot: 'seed-pot',
   Bee: 'bee',
   LilyPad: 'lily-pad',
@@ -417,6 +476,11 @@ export const Tex = {
   WordCard: 'word-card',
   BigBlock: 'big-block',
   PuzzlePiece: 'puzzle-piece',
+  BlockHouse: 'block-house',
+  MyRoom: 'my-room',
+  Quilt: 'quilt',
+  SeasonBadge: 'season-badge',
+  Workbench: 'workbench',
   CardBack: 'card-back',
   WordMilk: 'word-milk',
   WordStop: 'word-stop',
@@ -473,6 +537,13 @@ export const Tex = {
   CritterOwlet: 'critter-owlet',
   CritterLizard: 'critter-lizard',
   CritterBat: 'critter-bat',
+  Turtle: 'turtle',
+  AppleBasket: 'apple-basket',
+  Pier: 'pier',
+  Buoy: 'buoy',
+  HungryFish: 'hungry-fish',
+  Seal: 'seal',
+  SteppingStones: 'stepping-stones',
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
@@ -622,11 +693,23 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.FrogLog]: { url: frogLog, width: 160, height: 160 },
   [Tex.RockPool]: { url: rockPool, width: 220, height: 120 },
   [Tex.Dock]: { url: dock, width: 320, height: 140 },
+  [Tex.ShopAwning]: { url: shopAwning, width: 160, height: 160 },
+  [Tex.SorterBox]: { url: sorterBox, width: 160, height: 160 },
+  [Tex.BeadString]: { url: beadString, width: 160, height: 160 },
+  [Tex.CoinPurse]: { url: coinPurse, width: 160, height: 160 },
+  [Tex.ShopBell]: { url: shopBell, width: 160, height: 160 },
+  [Tex.RulerRibbon]: { url: rulerRibbon, width: 160, height: 160 },
+  [Tex.WeighScale]: { url: weighScale, width: 160, height: 160 },
+  [Tex.ShopStall]: { url: shopStall, width: 300, height: 220 },
   [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
   [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
   [Tex.DotPicture]: { url: dotPicture, width: 128, height: 128 },
   [Tex.Cards]: { url: cards, width: 128, height: 128 },
+  [Tex.Xylophone]: { url: xylophone, width: 128, height: 128 },
+  [Tex.Ear]: { url: ear, width: 128, height: 128 },
+  [Tex.FrogDrum]: { url: frogDrum, width: 128, height: 128 },
+  [Tex.BreathCloud]: { url: breathCloud, width: 128, height: 128 },
   [Tex.Ladybug]: { url: ladybug, width: 128, height: 128 },
   [Tex.BugHome]: { url: bugHome, width: 160, height: 160 },
   [Tex.SunShape]: { url: sunShape, width: 128, height: 128 },
@@ -635,6 +718,16 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
   [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
   [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.Ladder]: { url: ladder, width: 128, height: 128 },
+  [Tex.CamelHills]: { url: camelHills, width: 128, height: 128 },
+  [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },
+  [Tex.TwoHearts]: { url: twoHearts, width: 128, height: 128 },
+  [Tex.Pencil]: { url: pencil, width: 128, height: 128 },
+  [Tex.LoopRibbon]: { url: loopRibbon, width: 128, height: 128 },
+  [Tex.Quill]: { url: quill, width: 128, height: 128 },
+  [Tex.InkPot]: { url: inkPot, width: 128, height: 128 },
+  [Tex.Crown]: { url: crown, width: 128, height: 128 },
+  [Tex.JoinCaterpillar]: { url: joinCaterpillar, width: 128, height: 128 },
   [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
   [Tex.Bee]: { url: bee, width: 128, height: 128 },
   [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
@@ -648,6 +741,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordCard]: { url: wordCard, width: 128, height: 128 },
   [Tex.BigBlock]: { url: bigBlock, width: 128, height: 128 },
   [Tex.PuzzlePiece]: { url: puzzlePiece, width: 128, height: 128 },
+  [Tex.BlockHouse]: { url: blockHouse, width: 128, height: 128 },
+  [Tex.MyRoom]: { url: myRoom, width: 128, height: 128 },
+  [Tex.Quilt]: { url: quilt, width: 128, height: 128 },
+  [Tex.SeasonBadge]: { url: seasonBadge, width: 128, height: 128 },
+  [Tex.Workbench]: { url: workbench, width: 240, height: 160 },
   [Tex.CardBack]: { url: cardBack, width: 160, height: 200 },
   [Tex.WordMilk]: { url: wordMilk, width: 160, height: 160 },
   [Tex.WordStop]: { url: wordStop, width: 160, height: 160 },
@@ -703,6 +801,13 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.CritterOwlet]: { url: critterOwlet, width: 96, height: 96 },
   [Tex.CritterLizard]: { url: critterLizard, width: 96, height: 96 },
   [Tex.CritterBat]: { url: critterBat, width: 96, height: 96 },
+  [Tex.Turtle]: { url: turtle, width: 200, height: 140 },
+  [Tex.AppleBasket]: { url: appleBasket, width: 160, height: 160 },
+  [Tex.Pier]: { url: pier, width: 160, height: 160 },
+  [Tex.Buoy]: { url: buoy, width: 120, height: 120 },
+  [Tex.HungryFish]: { url: hungryFish, width: 180, height: 130 },
+  [Tex.Seal]: { url: seal, width: 160, height: 150 },
+  [Tex.SteppingStones]: { url: steppingStones, width: 160, height: 160 },
 };
 
 /** A child's badge texture (and, through badgeUrl, the same file for the grown-ups' DOM pages). */

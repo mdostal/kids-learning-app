@@ -11,6 +11,7 @@ import { Tex } from './textures';
 const WALK_SPEED = 360; // design px per second
 
 const PROP_TEX: Record<PropArt, string> = {
+  workbench: Tex.Workbench,
   tree: Tex.Tree,
   bush: Tex.Bush,
   flower: Tex.Flower,
@@ -39,6 +40,7 @@ const PROP_TEX: Record<PropArt, string> = {
   'rock-pool': Tex.RockPool,
   shell: Tex.Shell,
   dock: Tex.Dock,
+  'shop-stall': Tex.ShopStall,
 };
 
 /** Little stars in a night sky (design px), placed by hand so they miss the HUD and the moon. */
@@ -130,6 +132,7 @@ export abstract class WalkScene extends Phaser.Scene {
     });
 
     this.cameras.main.fadeIn(250, 255, 255, 255);
+    markState('leaving', 'no');
     markScene(this.sceneName());
     this.svc.nav.arrived();
   }
@@ -328,6 +331,7 @@ export abstract class WalkScene extends Phaser.Scene {
   protected leave(go: () => boolean): void {
     if (this.leaving) return;
     this.leaving = true;
+    markState('leaving', 'yes');
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       if (!go()) this.leaving = false;

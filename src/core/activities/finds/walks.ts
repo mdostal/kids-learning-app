@@ -60,15 +60,15 @@ export const SHAPE_THINGS: Record<WalkShape, readonly string[]> = {
   rectangle: ['door', 'book', 'brick'],
 };
 
-export const SHAPE_HUNT_LEVELS = [
+export const SHAPE_WALK_LEVELS = [
   { from: ['circle', 'square'], shapes: 1, need: 3, others: 3 },
   { from: ['triangle', 'rectangle'], shapes: 1, need: 3, others: 3 },
   // Two shapes at once, into two baskets.
   { from: WALK_SHAPES, shapes: 2, need: 3, others: 0 },
 ] as const;
 
-export function shapeHuntSetup(level: number, rng: Rng): CollectSetup<WalkShape> {
-  const l = SHAPE_HUNT_LEVELS[level];
+export function shapeWalkSetup(level: number, rng: Rng): CollectSetup<WalkShape> {
+  const l = SHAPE_WALK_LEVELS[level];
   const want = shuffle(rng, l.from as readonly WalkShape[]).slice(0, l.shapes);
   const others = shuffle(
     rng,
@@ -208,7 +208,7 @@ export const SEASON_THINGS: Record<Season, readonly string[]> = {
   winter: ['snowman', 'sled', 'mitten'],
 };
 
-export const SEASON_LEVELS = [
+export const SEASON_SORT_LEVELS = [
   { seasons: ['winter', 'summer'], each: 3, year: false },
   { seasons: SEASONS, each: 2, year: false },
   // One thing for each season, picked in order around the year from a season Nubbin names.
@@ -222,7 +222,7 @@ export function yearFrom(first: Season): Season[] {
 }
 
 export function seasonSetup(level: number, rng: Rng): CollectSetup<Season> & { year: boolean } {
-  const l = SEASON_LEVELS[level];
+  const l = SEASON_SORT_LEVELS[level];
   const seasons = l.year ? yearFrom(SEASONS[randInt(rng, 0, SEASONS.length - 1)]) : [...l.seasons];
   const bins = seasons.map((kind) => ({ kind, need: l.each }));
   const finds = bins.flatMap((b) => shuffle(rng, [0, 1, 2]).slice(0, b.need).map((look): FindSetup<Season> => ({ kind: b.kind, look })));

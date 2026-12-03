@@ -16,13 +16,13 @@ import {
   rhymeSetup,
   ScavengerHunt,
   SCAVENGER_LEVELS,
-  SEASON_LEVELS,
+  SEASON_SORT_LEVELS,
   SEASON_THINGS,
   SEASONS,
   seasonSetup,
-  SHAPE_HUNT_LEVELS,
+  SHAPE_WALK_LEVELS,
   SHAPE_THINGS,
-  shapeHuntSetup,
+  shapeWalkSetup,
   SOUND_HUNT_LEVELS,
   SOUND_WORDS,
   soundHuntSetup,
@@ -50,10 +50,10 @@ function playThrough<K extends string>(g: CollectGame<K>): void {
 
 const collectGames: [string, number, (level: number, seed: number) => CollectSetup<string>][] = [
   ['letter leaves', LETTER_LEAF_LEVELS.length, (l, s) => letterLeafSetup(l, seededRng(s))],
-  ['shape walk', SHAPE_HUNT_LEVELS.length, (l, s) => shapeHuntSetup(l, seededRng(s))],
+  ['shape walk', SHAPE_WALK_LEVELS.length, (l, s) => shapeWalkSetup(l, seededRng(s))],
   ['rhyme basket', RHYME_LEVELS.length, (l, s) => rhymeSetup(l, seededRng(s))],
   ['sound hunt', SOUND_HUNT_LEVELS.length, (l, s) => soundHuntSetup(l, seededRng(s))],
-  ['four seasons', SEASON_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
+  ['four seasons', SEASON_SORT_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
 ];
 
 describe('learning walks: the collect games', () => {
@@ -133,13 +133,13 @@ describe('CO-09 letter leaves', () => {
 describe('CO-14 shape walk', () => {
   it('L1 circle or square, L2 triangle or rectangle, each with others to skip; L3 two shapes into two baskets', () => {
     for (const seed of SEEDS) {
-      const l1 = shapeHuntSetup(0, seededRng(seed));
+      const l1 = shapeWalkSetup(0, seededRng(seed));
       expect(['circle', 'square']).toContain(l1.bins[0].kind);
       expect(l1).toMatchObject({ style: 'in-turn' });
       expect(l1.finds.filter((f) => f.kind !== l1.bins[0].kind)).toHaveLength(3);
-      const l2 = shapeHuntSetup(1, seededRng(seed));
+      const l2 = shapeWalkSetup(1, seededRng(seed));
       expect(['triangle', 'rectangle']).toContain(l2.bins[0].kind);
-      const l3 = shapeHuntSetup(2, seededRng(seed));
+      const l3 = shapeWalkSetup(2, seededRng(seed));
       expect(l3.style).toBe('sort');
       expect(new Set(l3.bins.map((b) => b.kind)).size).toBe(2);
       for (const f of [...l1.finds, ...l3.finds]) expect(SHAPE_THINGS[f.kind][f.look ?? 0]).toBeDefined();
@@ -147,7 +147,7 @@ describe('CO-14 shape walk', () => {
   });
 
   it('a thing of another shape is wrong, the wanted shape is right, and the walk ends with the third', () => {
-    const setup = shapeHuntSetup(0, seededRng(5));
+    const setup = shapeWalkSetup(0, seededRng(5));
     const g = new CollectGame('easy', setup, seededRng(5));
     const want = setup.bins[0].kind;
     const other = g.finds.find((f) => f.kind !== want)!;

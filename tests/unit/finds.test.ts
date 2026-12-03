@@ -25,10 +25,10 @@ import {
   letterLeafSetup,
   RHYME_LEVELS,
   rhymeSetup,
-  SEASON_LEVELS,
+  SEASON_SORT_LEVELS,
   seasonSetup,
-  SHAPE_HUNT_LEVELS,
-  shapeHuntSetup,
+  SHAPE_WALK_LEVELS,
+  shapeWalkSetup,
   SOUND_HUNT_LEVELS,
   soundHuntSetup,
 } from '../../src/core/activities/finds/walks';
@@ -282,10 +282,10 @@ describe('the "My finds" shelf', () => {
     ['tide-pool-count', TIDE_LEVELS.length, (l, s) => tideSetup(l, seededRng(s))],
     ['color-hunt', HUNT_LEVELS.length, (l, s) => huntSetup(l, seededRng(s))],
     ['letter-leaves', LETTER_LEAF_LEVELS.length, (l, s) => letterLeafSetup(l, seededRng(s))],
-    ['shape-hunt', SHAPE_HUNT_LEVELS.length, (l, s) => shapeHuntSetup(l, seededRng(s))],
+    ['shape-walk', SHAPE_WALK_LEVELS.length, (l, s) => shapeWalkSetup(l, seededRng(s))],
     ['rhyme-basket', RHYME_LEVELS.length, (l, s) => rhymeSetup(l, seededRng(s))],
     ['first-sound-hunt', SOUND_HUNT_LEVELS.length, (l, s) => soundHuntSetup(l, seededRng(s))],
-    ['season-sort', SEASON_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
+    ['season-sort', SEASON_SORT_LEVELS.length, (l, s) => seasonSetup(l, seededRng(s))],
   ];
 
   it('has one shelf per holiday world, and each item once', () => {

@@ -171,7 +171,7 @@ Written 2026-12-03. The few facts the learning walks say. They are everyday fact
 | Line | What the child hears | To check against |
 |---|---|---|
 | `woods.season-sort.is.*`, `woods.season-sort.done` | Flowers bloom in spring, shells at the beach in summer, acorns and apples in the fall, snowmen and sleds in winter; the seasons go around every year. | [Wikipedia: Season](https://en.wikipedia.org/wiki/Season) (temperate seasons), [Wikipedia: Acorn](https://en.wikipedia.org/wiki/Acorn) (oaks drop acorns in autumn). |
-| `woods.shape-hunt.done` | Wheels are round, and doors are rectangles. | Everyday shapes; no source needed. |
+| `woods.shape-walk.done` | Wheels are round, and doors are rectangles. | Everyday shapes; no source needed. |
 | `shore.rhyme-basket.intro`, `.done` | Rhymes sound the same at the end, like dog and log. | [Wikipedia: Rhyme](https://en.wikipedia.org/wiki/Rhyme). |
 
 ### Notes
@@ -193,3 +193,30 @@ Written 2026-12-03. Sight word pop (SP-12) and sight word memory (SP-13) use the
 - **Words are as written in the lists**: "I" stays a capital. Each word's spoken line is `words.sight.<word>` in `content/lines/words.json`; a few add a short example ("For. A gift for you.") where the word alone is hard to hear.
 - **Pictures for memory cards** (L3) are only color patches (red, blue, yellow) and dot counts (one, two, three), which say no facts.
 - **Word families, bigger words and compound words** are our own word lists (`content/words/families.json`, `big.json`, `compound.json`); the art for their pictures is original (`docs/art/`).
+
+## Maker Barn, the jigsaw and the seasonal tree (PANT-1670)
+
+Written 2026-12-03. Story K16: build a house (BD-06), my room (BD-07), the pattern quilt (BD-09), the hub's seasonal tree (BD-10) and the jigsaw (CA-10).
+
+| Line or rule | What the child hears or sees | To check against |
+|---|---|---|
+| `seasonOf` in `src/core/activities/maker/season.ts`; `maker.season-tree.intro.*` | The tree's season from the date: winter December to February, spring March to May, summer June to August, autumn September to November. | Meteorological seasons (northern hemisphere): [NOAA NCEI: Meteorological versus astronomical seasons](https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons) and [Wikipedia: Season, meteorological](https://en.wikipedia.org/wiki/Season#Meteorological). |
+| `maker.season-tree.intro.*`, `SEASON_PIECES` | Snowflakes, mittens and icicles in winter; blossoms, raindrops and ladybugs in spring; suns, bees, kites and shells in summer; red and orange leaves and acorns in autumn. | Everyday season pictures, not science claims. Acorns ripen and fall in autumn: [Wikipedia: Acorn](https://en.wikipedia.org/wiki/Acorn). Leaves turn red and orange in autumn: [Wikipedia: Autumn leaf color](https://en.wikipedia.org/wiki/Autumn_leaf_color). |
+| `maker.block-house.block.*` | A square, a triangle, a long rectangle and a circle. | Basic shape names, as in the shape activities. |
+| `maker.my-room.goal.*`, `maker.block-house.goal.*` | Next to, under, on, above, on the left, on the right, beside. | Position words only: the rules measure them in `room.ts` and `house.ts`, no facts. |
+
+### Notes
+
+- **Seasons run the other way in the southern hemisphere**, so the date alone would be wrong there. A grown-up can pick the season in the grown-ups' area (one setting on the device, `kla.season`), and the pick wins over the date.
+- **December**: the corner tree is the winter tree, and Winter Lane's trees stay the Christmas world's. The corner sits past Learning Lane's last door, so the two never share a screen.
+- **The quilt and the jigsaw say no facts.** Each quilt color has its own mark (dots, stripes, a cross, a ring) so color is never the only cue. The jigsaw's pictures are the worlds' own scenes or the child's saved pictures.
+
+## Music Pond (PANT-1671)
+
+Written 2026-12-03. Rainbow xylophone (CA-05), sound match (CA-06), rhythm drums (CA-07) and the breathing buddy (CA-08) use no recorded or sampled sound.
+
+### Notes
+
+- **All sounds are made in code**: notes, drum hits and the sound-match sounds are Web Audio oscillator tunes built in `src/core/tune.ts` and played by `src/core/sound.ts`. There are no audio files, so there is nothing to license.
+- **Tunes to copy are random short note runs** from the eight bars, not songs, so no melody belongs to anyone.
+- **Art** (xylophone, ear, frog drum, breath cloud) is original, drawn for this app (`docs/art/`, see its README).

@@ -160,28 +160,28 @@
     "letter-leaves.done": {
       "text": "You spelled it with leaves! Words are made of letters, one sound at a time."
     },
-    "shape-hunt.intro": {
+    "shape-walk.intro": {
       "text": "Let's go on a shape walk! Find the things that have the shape on the sign."
     },
-    "shape-hunt.intro-two": {
+    "shape-walk.intro-two": {
       "text": "Two signs today! Take each thing to the sign with its shape."
     },
-    "shape-hunt.find.circle": {
+    "shape-walk.find.circle": {
       "text": "Find the round things. A circle!"
     },
-    "shape-hunt.find.square": {
+    "shape-walk.find.square": {
       "text": "Find the things shaped like a square."
     },
-    "shape-hunt.find.triangle": {
+    "shape-walk.find.triangle": {
       "text": "Find the things shaped like a triangle."
     },
-    "shape-hunt.find.rectangle": {
+    "shape-walk.find.rectangle": {
       "text": "Find the things shaped like a rectangle."
     },
-    "shape-hunt.which": {
+    "shape-walk.which": {
       "text": "Which sign has that shape?"
     },
-    "shape-hunt.done": {
+    "shape-walk.done": {
       "text": "Shapes are everywhere! Wheels are round, and doors are rectangles."
     },
     "first-sound-hunt.intro": {

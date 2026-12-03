@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (make five, make ten): a little balance, level, with a basket of apples on each pan. -->
+  <path d="M80 40 V140 M50 146 H110" fill="none" stroke="#2b3a55" stroke-width="12" stroke-linecap="round"/>
+  <path d="M80 40 V140 M50 146 H110" fill="none" stroke="#a0643a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M16 46 H144" stroke="#2b3a55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M16 46 H144" stroke="#f2c230" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="40" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M30 46 L22 84 M30 46 L46 84 M130 46 L114 84 M130 46 L138 84" fill="none" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="26" cy="80" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="40" cy="78" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="122" cy="78" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="136" cy="80" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M8 84 H54 L48 108 H14 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M106 84 H152 L146 108 H112 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M12 96 H50 M110 96 H148" stroke="#a0643a" stroke-width="3"/>
+  <path d="M40 70 Q44 64 50 66 M136 72 Q140 66 146 68" fill="none" stroke="#4a9e35" stroke-width="3" stroke-linecap="round"/>
+</svg>

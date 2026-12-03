@@ -104,7 +104,7 @@ export function shelfItem(activity: string, kind: string, look = 0): string | nu
     // The learning walks (K15) keep one thing each, whatever went in the basket.
     case 'letter-leaves':
       return 'letter-leaf';
-    case 'shape-hunt':
+    case 'shape-walk':
       return 'shape-sign';
     case 'first-sound-hunt':
       return 'sound-basket';

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
@@ -31,7 +31,6 @@ const WORD_TREE = {
 } as const;
 const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND, ...WORD_TREE };
 type Kind = keyof typeof GARDEN;
-const SIGN_NEXT = { x: 1110, y: 795 };
 const HARD = { x: 330, y: 178 };
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -59,19 +58,9 @@ async function enterGarden(page: Page): Promise<void> {
   await expectScene(page, 'world:letters');
 }
 
-/** Tap the next sign until the walk to the zone starts (it waits while Nubbin is still walking in). */
+/** Follow the next sign to the zone (see walkToZone: never one zone too far). */
 async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond' | 'word-tree'): Promise<void> {
-  const game = page.locator('#game');
-  const scene = `world:letters:${zone}`;
-  const from = await game.getAttribute('data-scene');
-  await expect(async () => {
-    // Tap only from the zone we started in: a tap that lands once the next zone is up walks on past it.
-    // The walk to the sign and the fade take several seconds on a loaded box, so wait long before tapping again.
-    const now = await game.getAttribute('data-scene');
-    if (now === scene) return;
-    if (now === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(game).toHaveAttribute('data-scene', scene, { timeout: 8_000 });
-  }).toPass({ timeout: 40_000 });
+  await walkToZone(page, `world:letters:${zone}`);
 }
 
 async function walkToWordTree(page: Page): Promise<void> {
@@ -238,27 +227,36 @@ test.describe('Letter Garden', () => {
   });
 
   test('spin blocks: resting on a wrong letter gets the letter sound, then the letter glows on the sign', async ({ page }) => {
+    test.setTimeout(120_000);
     await enterGarden(page);
     const game = page.locator('#game');
     await open(page, 'spin-blocks');
     // Lock blocks until one is at least two turns from its letter, then turn it once and leave it.
+    // Every tap here locks a block (it is one turn away), so wait until the lock shows before
+    // reading the next block's steps, rather than for a fixed time.
+    const state = async () => (await Promise.all(['block', 'steps', 'points', 'check'].map((k) => attr(page, k)))).join();
     for (let i = 0; i < 40; i++) {
       if (Number(await attr(page, 'steps')) >= 2) break;
+      const was = await state();
       await tapTarget(page);
-      await page.waitForTimeout(300);
+      await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
       if ((await attr(page, 'check')) === 'shown') {
-        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 15_000 });
-        await page.waitForTimeout(400);
+        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 30_000 });
       }
     }
-    expect(Number(await attr(page, 'steps'))).toBeGreaterThanOrEqual(2);
+    const steps = Number(await attr(page, 'steps'));
+    expect(steps).toBeGreaterThanOrEqual(2);
     const before = await attr(page, 'points');
     await tapTarget(page);
-    // The hint timers run on the game clock (2.2 s, then 4.4 s more), which on a loaded box runs
-    // about 2.5 times slower than the wall clock: measured 4.5-7 s to the sound and 10-13 s to the glow.
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 15_000 });
+    // One turn: the block now rests on a wrong letter, one turn nearer its own.
+    await expect(game).toHaveAttribute('data-steps', String(steps - 1));
+    // The hints wait on the game clock (2.2 s of rest for the sound, 4.4 s more for the glow). Phaser
+    // caps a frame's step at 1/5 s, so when a loaded box draws fewer than 5 frames a second the game
+    // clock falls behind the wall clock: about a third of real speed has been seen on the build box.
+    // Wait for the game clock, not a wall-clock guess of it.
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 30_000 });
     await expect(game).toHaveAttribute('data-points', before);
-    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 25_000 });
+    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 45_000 });
     expect((await spoken(page)).some((s) => /sign/i.test(s))).toBe(true);
   });
 

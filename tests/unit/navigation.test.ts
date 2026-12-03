@@ -65,13 +65,13 @@ describe('Navigator: the map', () => {
     expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'letters', zone: 0 });
   });
 
-  it('from a world, a place still to come takes the child to its door in the hub', () => {
+  it('from a world, the Maker Barn (the last place to open, K16) opens straight away', () => {
     const started: Place[] = [];
     const nav = new Navigator((p) => started.push(p));
     nav.enterWorld('christmas');
     nav.arrived();
     expect(nav.jumpTo('maker')).toBe(true);
-    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'maker' });
+    expect(started.at(-1)).toEqual({ scene: SceneKey.World, worldId: 'maker', zone: 0 });
   });
 
   it('ignores unknown places, the world the child is in, and double taps', () => {
@@ -130,5 +130,28 @@ describe('Navigator: zones', () => {
     nav.arrived();
     nav.enterWorld(zoned.id);
     expect(nav.place).toEqual({ scene: SceneKey.World, worldId: zoned.id, zone: 0 });
+  });
+
+  it('opens one activity straight from the hub, at the zone that holds it (the cloud button)', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    const calm = WORLDS.find((w) => w.id === 'calm')!;
+    const zone = zonesOf(calm).findIndex((z) => z.activities.some((a) => a.id === 'breathing'));
+    expect(zone).toBeGreaterThan(0);
+    expect(nav.openActivity('calm', 'breathing')).toBe(true);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId: 'calm', zone, open: 'breathing' }]);
+    // A double tap does not stack a second trip.
+    expect(nav.openActivity('calm', 'breathing')).toBe(false);
+    nav.arrived();
+    expect(nav.goHome()).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'calm' });
+  });
+
+  it('ignores an activity or world that does not exist', () => {
+    const start = vi.fn();
+    const nav = new Navigator(start);
+    expect(nav.openActivity('calm', 'nope')).toBe(false);
+    expect(nav.openActivity('nope', 'breathing')).toBe(false);
+    expect(start).not.toHaveBeenCalled();
   });
 });

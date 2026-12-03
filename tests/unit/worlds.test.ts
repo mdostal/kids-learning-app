@@ -6,6 +6,9 @@ import { allActivities, MAX_ZONES, stickerSlots, WORLDS, zonesOf } from '../../s
 const inWalkArea = (p: { x: number; y: number }) =>
   p.x >= WALK_AREA.x && p.x <= WALK_AREA.x + WALK_AREA.width && p.y >= WALK_AREA.y && p.y <= WALK_AREA.y + WALK_AREA.height;
 
+/** Zones still getting their spots: Paper Porch opens with WR-12 and K9 adds WR-18 to WR-20 (docs/decisions.md). */
+const GROWING_ZONES = ['writing/paper-porch'];
+
 describe('worlds: activity spots', () => {
   it.each(WORLDS.map((w) => [w.id, w] as const))('%s keeps 3 to 6 spots on each screen, with unique, saveable ids', (_id, w) => {
     const [first, ...more] = zonesOf(w);
@@ -13,7 +16,7 @@ describe('worlds: activity spots', () => {
     expect(first!.activities.length).toBeLessThanOrEqual(6);
     // A new zone opens with its K1 finds (2 spots); K2 adds its decorating spot, reaching the plan's 3.
     for (const z of more) {
-      expect(z.activities.length, `${w.id}/${z.id}`).toBeGreaterThanOrEqual(2);
+      expect(z.activities.length, `${w.id}/${z.id}`).toBeGreaterThanOrEqual(GROWING_ZONES.includes(`${w.id}/${z.id}`) ? 1 : 2);
       expect(z.activities.length, `${w.id}/${z.id}`).toBeLessThanOrEqual(6);
     }
     const ids = allActivities(w).map((a) => a.id);

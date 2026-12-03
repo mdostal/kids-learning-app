@@ -1,5 +1,5 @@
 {
-  "$comment": "Spoken lines for Cloud Meadow (docs/plan/activities.md 5.6, story K17). Ids are calm.<activity>.<key>. Saving a picture reuses maker.saved and maker.full; dot numbers and letters reuse numbers.* and letters.name.*.",
+  "$comment": "Spoken lines for Cloud Meadow (docs/plan/activities.md 5.6, stories K17 and K18). Ids are calm.<activity>.<key>. Saving a picture reuses maker.saved and maker.full; dot numbers and letters reuse numbers.* and letters.name.*.",
   "lines": {
     "coloring.intro": { "text": "Pick a crayon, then tap a part of the picture to color it in." },
     "coloring.pick": { "text": "First pick a crayon from the box." },
@@ -30,6 +30,34 @@
     "memory.intro": { "text": "Turn over two cards. Can you find two that match?" },
     "memory.again": { "text": "Not a match. Remember where they are!" },
     "memory.match": { "text": "A match! They are the same." },
-    "memory.done": { "text": "You found every pair! What a good memory." }
+    "memory.done": { "text": "You found every pair! What a good memory." },
+
+    "zone.music-pond": { "text": "This is the Music Pond! Listen, play and breathe slowly here." },
+
+    "music.intro": { "text": "Tap the rainbow bars to play music. Can you play every bar?" },
+    "music.echo": { "text": "Listen to my tune, then play it back." },
+    "music.again": { "text": "Not that one. Listen, and try that note again." },
+    "music.done": { "text": "You made music! Short bars sound high and long bars sound low." },
+
+    "sound.intro": { "text": "Listen to the sound. Tap the picture that makes it." },
+    "sound.pairs": { "text": "Tap two cards. Can you find two that sound the same?" },
+    "sound.again": { "text": "Listen again. Which one makes that sound?" },
+    "sound.miss": { "text": "Those sound different. Remember where they are!" },
+    "sound.done": { "text": "Great listening! Your ears know so many sounds." },
+
+    "rhythm.intro": { "text": "Tap the drum with the frog. Boom, boom, boom!" },
+    "rhythm.copy": { "text": "Listen to the drum, then tap the same beats." },
+    "rhythm.again": { "text": "Listen once more, then tap along with me." },
+    "rhythm.done": { "text": "You kept the beat! Music has a beat, like your heart." },
+
+    "breathe.intro": { "text": "Let's breathe with Nubbin. Tap the balloon to start." },
+    "breathe.in": { "text": "Breathe in." },
+    "breathe.out": { "text": "And out." },
+    "breathe.done": { "text": "Lovely slow breathing. How does your body feel now?" },
+
+    "jigsaw.intro": { "text": "Drag each piece to its place in the picture. It snaps in when it's close." },
+    "jigsaw.mine": { "text": "This puzzle is one of your own pictures!" },
+    "jigsaw.again": { "text": "That piece goes in another place. Try again." },
+    "jigsaw.done": { "text": "You finished the puzzle! What a lovely picture." }
   }
 }

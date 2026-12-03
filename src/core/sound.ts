@@ -20,10 +20,27 @@ export interface ToneContext {
 
 export const MUTE_KEY = 'kla.muted';
 
+/** Oscillator shapes the tune engine may use (src/core/tune.ts). */
+export type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
+
+/**
+ * One synthesized note. Only freq and ms are needed; the rest lets the tune
+ * engine (Music Pond, PANT-1671) make bars, drums and animal sounds in code.
+ */
 export interface Tone {
+  /** Pitch in Hz; 0 is a rest (silence for ms). */
   freq: number;
   ms: number;
+  /** Oscillator shape (default sine). */
+  wave?: Wave;
+  /** Glide to this pitch by the end of the note. */
+  to?: number;
+  /** Loudness, 0 to 1 of the usual (default 1). */
+  vol?: number;
 }
+
+/** The usual peak loudness of a note: soft, never startling. */
+export const PEAK_GAIN = 0.25;
 
 /** Original little blips, built in code: no copied sounds or songs. */
 export const Tones = {
@@ -42,6 +59,12 @@ export const Tones = {
     { freq: 392, ms: 90 },
     { freq: 349, ms: 130 },
   ],
+  /** Shape Shop sound patterns (MA-15): a short high clap and a low stomp. */
+  clap: [
+    { freq: 1320, ms: 45 },
+    { freq: 1180, ms: 45 },
+  ],
+  stomp: [{ freq: 110, ms: 160 }],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
@@ -94,13 +117,19 @@ export class SoundGate {
     if (!ctx || this._muted || tones.length === 0) return false;
     let t = ctx.currentTime;
     for (const tone of tones) {
+      const end = t + tone.ms / 1000;
+      if (tone.freq <= 0) {
+        t = end;
+        continue;
+      }
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
+      osc.type = tone.wave ?? 'sine';
       osc.frequency.setValueAtTime(tone.freq, t);
-      const end = t + tone.ms / 1000;
+      if (tone.to && tone.to > 0) osc.frequency.exponentialRampToValueAtTime(tone.to, end);
+      const peak = PEAK_GAIN * Math.min(1, Math.max(0.05, tone.vol ?? 1));
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(peak, t + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
       osc.connect(gain);
       gain.connect(ctx.destination);

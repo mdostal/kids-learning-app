@@ -235,9 +235,11 @@ describe('ParentArea: children (plan section 3)', () => {
     q('[data-style="cursive"]')!.click();
     q('[data-hand="left"]')!.click();
     q('[data-calm="on"]')!.click();
+    q('[data-tempo="slow"]')!.click();
+    q('[data-breaths="3"]')!.click();
     const saved = JSON.parse(s.store.data.get(PROGRESS_KEY)!).children;
-    expect(saved[1]).toMatchObject({ id: second, name: 'Ada', band: 'c', style: 'cursive', hand: 'left', calm: true });
-    expect(saved[0]).toMatchObject({ band: 'a', style: 'print', hand: 'right', calm: false });
+    expect(saved[1]).toMatchObject({ id: second, name: 'Ada', band: 'c', style: 'cursive', hand: 'left', calm: true, tempo: 'slow', breaths: 3 });
+    expect(saved[0]).toMatchObject({ band: 'a', style: 'print', hand: 'right', calm: false, tempo: 'normal', breaths: 5 });
     expect(q('.p-child-settings h2')!.textContent).toBe("Ada's settings");
   });
 

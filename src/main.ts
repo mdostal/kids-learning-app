@@ -6,11 +6,14 @@ import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
+import { SeasonSetting } from './core/season';
 import { SceneKey } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
+import { LanternHomeScene } from './scenes/lantern/HomeScene';
+import { resolveLook } from './core/look';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
@@ -22,6 +25,17 @@ import { FIRST_TAP, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
+
+// The classic look ships; `?look=lantern` switches this device to the painted look (src/core/look.ts).
+let lookStore: Storage | null = null;
+try {
+  lookStore = window.localStorage;
+} catch {
+  // Private windows: the address bar alone decides.
+}
+const look = resolveLook(window.location.search, lookStore);
+// Home base is the hub scene in either look: same key, so the rest of the app does not care which.
+const Home = look === 'lantern' ? LanternHomeScene : HubScene;
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -41,7 +55,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
+  scene: [BootScene, Home, WorldScene, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
 });
 
 const sound = createBrowserSoundGate();
@@ -49,7 +63,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Activity);
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
-  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone });
+  if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
   else game.scene.start(SceneKey.Hub, { at: place.at });
 });
 const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
@@ -57,9 +71,12 @@ const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
 const pictures = devicePictures();
+// The hub tree's season: the device date unless a grown-up picked one (one value on this device).
+const season = new SeasonSetting(deviceStore());
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
+  season,
   sound,
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
@@ -77,7 +94,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures });
+setServices(game, { nav, sound, lines, progress, parent, pictures, season });
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(

@@ -12,7 +12,7 @@ import {
   ScavengerHunt,
   SEASON_THINGS,
   seasonSetup,
-  shapeHuntSetup,
+  shapeWalkSetup,
   SHAPE_THINGS,
   SOUND_WORDS,
   soundHuntSetup,
@@ -250,10 +250,10 @@ function drawShape(g: Phaser.GameObjects.Graphics, shape: WalkShape, x: number, 
   }
 }
 
-export function shapeHuntView(s: ActivityScene): CollectView<WalkShape> {
-  const setup = shapeHuntSetup(s.level, s.rng);
+export function shapeWalkView(s: ActivityScene): CollectView<WalkShape> {
+  const setup = shapeWalkSetup(s.level, s.rng);
   const shapeLine = family('activity.shape.', lineGroup('activity.shape.'));
-  const find = family('woods.shape-hunt.find.', lineGroup('woods.shape-hunt.find.'));
+  const find = family('woods.shape-walk.find.', lineGroup('woods.shape-walk.find.'));
   const inTurn = setup.style === 'in-turn';
   return new CollectView(s, {
     setup,
@@ -270,12 +270,12 @@ export function shapeHuntView(s: ActivityScene): CollectView<WalkShape> {
       g.fillStyle(Palette.cream, 1).lineStyle(STROKE, Palette.woodDark, 1).fillRoundedRect(c.x - sw / 2, c.y - sh / 2, sw, sh, 14).strokeRoundedRect(c.x - sw / 2, c.y - sh / 2, sw, sh, 14);
       drawShape(g, setup.bins[i].kind, c.x, c.y, Math.min(sw, sh) * 0.62);
     },
-    intro: inTurn ? [line('woods.shape-hunt.intro')] : [line('woods.shape-hunt.intro'), line('woods.shape-hunt.intro-two')],
+    intro: inTurn ? [line('woods.shape-walk.intro')] : [line('woods.shape-walk.intro'), line('woods.shape-walk.intro-two')],
     ask: (i) => [find(setup.bins[i].kind)],
-    hint: (f, want) => (want ? [shapeLine(f.kind), find(want)] : [shapeLine(f.kind), line('woods.shape-hunt.which')]),
+    hint: (f, want) => (want ? [shapeLine(f.kind), find(want)] : [shapeLine(f.kind), line('woods.shape-walk.which')]),
     count: inTurn,
-    done: line('woods.shape-hunt.done'),
-    shelf: (f) => shelfItem('shape-hunt', f.kind, f.look),
+    done: line('woods.shape-walk.done'),
+    shelf: (f) => shelfItem('shape-walk', f.kind, f.look),
   });
 }
 

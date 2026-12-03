@@ -1,0 +1,45 @@
+import { expect, type Page } from '@playwright/test';
+import { tapDesign } from './helpers';
+
+/** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
+export async function signOnScreen(page: Page, id: string): Promise<{ x: number; y: number } | null> {
+  const game = page.locator('#game');
+  const signs = (await game.getAttribute('data-signs')) ?? '';
+  const entry = signs.split(' ').find((s) => s.startsWith(`${id}:`));
+  if (!entry) throw new Error(`no sign "${id}" on the home map`);
+  const [wx, wy] = entry.split(':')[1]!.split(',').map(Number);
+  const x = wx! - Number(await game.getAttribute('data-cam-x'));
+  const y = wy! - Number(await game.getAttribute('data-cam-y'));
+  return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
+}
+
+/** Wait until the map has stopped sliding (the camera glides when a card opens or closes). */
+export async function mapSettled(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  let last = '';
+  for (let i = 0; i < 40; i++) {
+    const now = `${await game.getAttribute('data-cam-x')},${await game.getAttribute('data-cam-y')}`;
+    if (now === last) return;
+    last = now;
+    await page.waitForTimeout(150);
+  }
+}
+
+/** Tap a sign that is on screen and wait for its card. */
+export async function tapSign(page: Page, id: string): Promise<void> {
+  await mapSettled(page);
+  const at = await signOnScreen(page, id);
+  if (!at) throw new Error(`sign "${id}" is off screen`);
+  await tapDesign(page, at.x, at.y);
+  await expect(page.locator('#game')).toHaveAttribute('data-card', id, { timeout: 30_000 });
+}
+
+/** Tap the card's go or stay button (the card sits left or right of the guide, so it says where they are). */
+export async function answerCard(page: Page, answer: 'go' | 'stay'): Promise<void> {
+  await page.waitForTimeout(250); // the card fades in
+  const at = (await page.locator('#game').getAttribute(answer === 'go' ? 'data-card-go' : 'data-card-stay')) ?? '';
+  const [x, y] = at.split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error('the card is not open');
+  await tapDesign(page, x, y);
+  await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
+}

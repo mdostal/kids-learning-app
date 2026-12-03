@@ -93,11 +93,11 @@ test('capture the seven learning walks at 1180x820', async ({ browser }) => {
   await open(page, { x: 370, y: 720 }, 'first-sound-hunt');
   await hard(page, 'first-sound-hunt', () => shot('08-first-sound-hunt-hard-two-baskets'), 1);
 
-  await open(page, { x: 820, y: 560 }, 'shape-hunt');
-  await shot('09-shape-hunt');
-  await finish(page, 'shape-hunt', () => shot('10-shape-hunt-done'));
-  await open(page, { x: 820, y: 560 }, 'shape-hunt');
-  await hard(page, 'shape-hunt', () => shot('11-shape-hunt-hard-two-signs'), 1);
+  await open(page, { x: 820, y: 560 }, 'shape-walk');
+  await shot('09-shape-walk');
+  await finish(page, 'shape-walk', () => shot('10-shape-walk-done'));
+  await open(page, { x: 820, y: 560 }, 'shape-walk');
+  await hard(page, 'shape-walk', () => shot('11-shape-walk-hard-two-signs'), 1);
 
   await open(page, { x: 960, y: 700 }, 'season-sort');
   await shot('12-season-sort');

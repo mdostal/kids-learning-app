@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (number line jumps): a row of pier planks over the water, each with a dot, and a frog mid-jump. -->
+  <path d="M8 128 Q28 118 48 128 T88 128 T128 128 T168 128" fill="none" stroke="#4a8fe0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M24 108 V140 M64 108 V140 M104 108 V140 M144 108 V140" stroke="#7a4a2a" stroke-width="8" stroke-linecap="round"/>
+  <rect x="8" y="94" width="32" height="18" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="44" y="94" width="32" height="18" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="80" y="94" width="32" height="18" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="116" y="94" width="32" height="18" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="24" cy="103" r="3" fill="#fff3d6"/>
+  <circle cx="60" cy="103" r="3" fill="#fff3d6"/>
+  <circle cx="96" cy="103" r="3" fill="#fff3d6"/>
+  <circle cx="132" cy="103" r="3" fill="#fff3d6"/>
+  <path d="M30 86 Q60 20 100 80" fill="none" stroke="#2b3a55" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+  <ellipse cx="74" cy="46" rx="22" ry="16" fill="#6fd14f" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="64" cy="32" r="8" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="84" cy="32" r="8" fill="#ffffff" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="64" cy="33" r="3.5" fill="#2b3a55"/>
+  <circle cx="84" cy="33" r="3.5" fill="#2b3a55"/>
+  <path d="M66 52 Q74 58 82 52" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+</svg>

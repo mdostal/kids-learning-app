@@ -34,12 +34,17 @@ export class WorldScene extends WalkScene {
   private zoneIndex = 0;
   private zone!: ZoneDef;
   private enterAt: Point | null = null;
+  /** An activity to open as soon as the zone shows (the hub's cloud button). */
+  private openOnArrive: string | null = null;
 
   constructor() {
     super(SceneKey.World);
   }
 
-  init(data: { worldId?: string; zone?: number }): void {
+  init(data: { worldId?: string; zone?: number; open?: string }): void {
+    // Once only: a restart (the grown-ups' settings) keeps the scene's data, and must not reopen it.
+    this.openOnArrive = data.open ?? null;
+    delete data.open;
     this.world = (data.worldId && findWorld(data.worldId)) || WORLDS[0];
     const zones = zonesOf(this.world);
     this.zoneIndex = Math.min(Math.max(data.zone ?? 0, 0), zones.length - 1);
@@ -93,6 +98,13 @@ export class WorldScene extends WalkScene {
     this.game.events.on(ACTIVITY_DONE, onDone);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
 
+    // Sent here to one activity (the hub's cloud button): open it once the zone has faded in.
+    const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
+    if (open) {
+      this.time.delayedCall(400, () => this.launch(open));
+      return;
+    }
+
     // Let the door's line finish first, then Nubbin introduces the new place.
     this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => this.say(this.zone.arriveLine));
   }
@@ -135,15 +147,17 @@ export class WorldScene extends WalkScene {
 
     this.addSpot(star, spot.standAt, () => {
       this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
-      if (spot.kind) {
-        // The activity panel opens over the world (which pauses until it closes).
-        const launch: ActivityLaunch = { worldId: this.world.id, activityId: spot.id, kind: spot.kind };
-        this.scene.launch(SceneKey.Activity, launch);
-        this.scene.pause();
-        return;
-      }
+      if (spot.kind) return this.launch(spot);
       this.reward(spot, star);
     });
+  }
+
+  /** The activity panel opens over the world (which pauses until it closes). */
+  private launch(spot: ActivitySpot): void {
+    if (!spot.kind) return;
+    const launch: ActivityLaunch = { worldId: this.world.id, activityId: spot.id, kind: spot.kind };
+    this.scene.launch(SceneKey.Activity, launch);
+    this.scene.pause();
   }
 
   /**
