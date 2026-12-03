@@ -10,7 +10,8 @@ import { SceneKey } from '../../core/worlds';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
-import { parseRig, type WordTiming } from '../../puppet/schema';
+import { parseRig } from '../../puppet/schema';
+import { paceWords } from './shared';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 
 const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
@@ -46,20 +47,6 @@ interface Flake {
   r: number;
   v: number;
   sway: number;
-}
-
-/** Rough word timings, so the mouth moves with a spoken line until recorded voice carries real ones. */
-function paceWords(text: string): WordTiming[] {
-  let t = 0;
-  return text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => {
-      const len = 0.12 + 0.07 * w.replace(/[^a-z]/gi, '').length;
-      const out = { w, t0: t, t1: t + len };
-      t += len + 0.12;
-      return out;
-    });
 }
 
 /**

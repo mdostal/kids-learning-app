@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { DESIGN, expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
+import { paintedPlace } from '../../src/core/lantern/places';
+import { writeToEnd } from './trace';
 
 test.describe('the lantern look (behind ?look=lantern)', () => {
   test.beforeEach(async ({ page }) => {
@@ -160,5 +162,53 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await page.waitForTimeout(6000);
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
     await expectScene(page, 'home');
+  });
+
+  test('Big Letters is a place: each game is a thing in the cabin, the star lands on it, and the archway and the door lead on and home', async ({ page }) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    const place = paintedPlace('writing', 'main')!;
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await openMap(page);
+    await tapSpot(page, mapSpot('writing'));
+    await expect(game).toHaveAttribute('data-card', 'writing', { timeout: 30_000 });
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:writing');
+    await expect(game).toHaveAttribute('data-place', 'big-letters-cabin');
+    await page.waitForTimeout(600); // the place fades in
+
+    // Open floor: the guide walks there.
+    const start = await game.getAttribute('data-guide-at');
+    await tapDesign(page, 900, 740);
+    await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: 15_000 }).toBe('900,740');
+    expect(start).not.toBe('900,740');
+
+    // The ladybug on the sill is the warm-up game: the guide walks over and it opens, with its name on it.
+    const bug = place.spots['warm-up-lines']!;
+    await tapDesign(page, bug.x, bug.y);
+    await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: 30_000 });
+    await expect(game).toHaveAttribute('data-game', 'warm-up-lines');
+    await expect(game).toHaveAttribute('data-guide-at', `${bug.standAt.x},${bug.standAt.y}`);
+    await writeToEnd(page, 'warm-up-lines');
+    await expect(game).toHaveAttribute('data-earned', 'warm-up-lines', { timeout: 30_000 });
+
+    // The archway leads on to the next zone (still the flat view), and its arrow leads back to the cabin.
+    await tapDesign(page, place.wayOn!.x, place.wayOn!.y);
+    await expectScene(page, 'world:writing:little-letters');
+    await expect(game).toHaveAttribute('data-place', 'none');
+    await page.waitForTimeout(600);
+    await tapDesign(page, 70, 760); // the back arrow sign
+    await expectScene(page, 'world:writing');
+    await expect(game).toHaveAttribute('data-place', 'big-letters-cabin');
+    await expect(game).toHaveAttribute('data-earned', 'warm-up-lines'); // the star is still on the ladybug
+    await page.waitForTimeout(600);
+
+    // The door is the way home.
+    await tapDesign(page, place.wayBack.x, place.wayBack.y);
+    await expect(game).toHaveAttribute('data-scene', 'home', { timeout: 30_000 });
+    expect(errors).toEqual([]);
   });
 });

@@ -10,6 +10,7 @@
  */
 
 import { HOME_MAP, HOME_SPOTS } from './homeMap';
+import { PAINTED_PLACES } from './places';
 
 export interface PaintedFile {
   key: string;
@@ -27,6 +28,7 @@ export function signKey(spotId: string): string {
 
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
+  ...PAINTED_PLACES.map((place) => ({ key: place.texture, file: place.file })),
   ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
   ...BRAMBLE_PARTS.map((part) => ({ key: `bramble.${part}`, file: `characters/bramble/${part}.png` })),
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
