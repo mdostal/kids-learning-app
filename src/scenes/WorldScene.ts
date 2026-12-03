@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HUD } from '../core/layout';
@@ -213,6 +213,9 @@ export class WorldScene extends WalkScene {
       spot.surprise.forEach((p) => this.addProp(p));
     }
 
+    // The guide says the game's name on the way over, so the child hears what the picture is.
+    const kind = spot.kind;
+    if (kind) star.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => !this.leaving && this.say(gameNameLine(kind)));
     this.addSpot(star, spot.standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
       this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });

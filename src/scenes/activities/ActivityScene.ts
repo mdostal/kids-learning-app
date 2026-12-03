@@ -304,14 +304,18 @@ export class ActivityScene extends Phaser.Scene {
     panel.fillStyle(Palette.wood, 1).fillRoundedRect(p.x - 12, p.y - 12, p.width + 24, p.height + 24, 44);
     panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
     this.addBar();
-    const name = this.addNamePlate();
+    this.addNamePlate();
 
     this.view = VIEWS[this.launch.kind](this);
-    // The guide names the game as it opens; after an Easy / Hard switch it says the mode instead.
-    const first = this.launch.switched ? (this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard')) : name;
+    const modeLine = this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
     const start = this.view.start?.bind(this.view);
-    if (start) this.sayThen(first, start);
-    else this.sayChain([first, ...this.view.intro()]);
+    if (start) {
+      if (this.launch.switched) this.sayThen(modeLine, start);
+      else start();
+    } else {
+      const intro = this.view.intro();
+      this.sayChain(this.launch.switched ? [modeLine, ...intro] : intro);
+    }
     const off = this.svc.lines.onSpeak((spoken, speaking) => {
       if (!speaking && this.then?.id === spoken.id) this.flushThen();
     });
@@ -333,9 +337,11 @@ export class ActivityScene extends Phaser.Scene {
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
   /**
    * The game's picture and name on the panel's top edge, so a child or a
-   * grown-up looking on can tell which game this is. Returns the name's line.
+   * grown-up looking on can tell which game this is. The guide says the name
+   * on the way to the game (WorldScene); the first thing said here stays the
+   * instruction, so a quick tap never cuts it off.
    */
-  private addNamePlate(): string {
+  private addNamePlate(): void {
     const n = ACTIVITY_NAME;
     const id = gameNameLine(this.launch.kind);
     if (!GAME_NAMES.has(id)) throw new Error(`No name for the game "${this.launch.kind}" (content/lines/games.json)`);
@@ -356,7 +362,6 @@ export class ActivityScene extends Phaser.Scene {
     picture?.setX(left + 22 + n.art / 2);
     text.setX(left + 22 + gap);
     markState('game', this.launch.kind);
-    return id;
   }
 
   private addBar(): void {
