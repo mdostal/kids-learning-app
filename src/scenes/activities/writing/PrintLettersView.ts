@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { bannerSlot, BANNER_Y, glyphStrokes } from '../../../core/activities/writing/geometry';
-import { PrintLetters, type PrintSet, type TraceItem } from '../../../core/activities/writing/tracing';
+import { PrintLetters, type LetterSet, type TraceItem } from '../../../core/activities/writing/tracing';
 import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLine, glyphLines, TraceRunner } from './kit';
 
 /** Each set's lines, written out so the lines test sees every id. */
-const LINES: Record<PrintSet, { intro: string; done: string }> = {
+const LINES: Record<LetterSet, { intro: string; done: string }> = {
   'print-upper-lines': { intro: line('writing.print-upper-lines.intro'), done: line('writing.print-upper-lines.done') },
   'print-upper-slants': { intro: line('writing.print-upper-slants.intro'), done: line('writing.print-upper-slants.done') },
   'print-upper-curves': { intro: line('writing.print-upper-curves.intro'), done: line('writing.print-upper-curves.done') },
@@ -15,6 +15,9 @@ const LINES: Record<PrintSet, { intro: string; done: string }> = {
   'print-lower-down': { intro: line('writing.print-lower-down.intro'), done: line('writing.print-lower-down.done') },
   'print-lower-humps': { intro: line('writing.print-lower-humps.intro'), done: line('writing.print-lower-humps.done') },
   'print-lower-rest': { intro: line('writing.print-lower-rest.intro'), done: line('writing.print-lower-rest.done') },
+  'cursive-lower-1': { intro: line('writing.cursive-lower-1.intro'), done: line('writing.cursive-lower-1.done') },
+  'cursive-lower-2': { intro: line('writing.cursive-lower-2.intro'), done: line('writing.cursive-lower-2.done') },
+  'cursive-upper': { intro: line('writing.cursive-upper.intro'), done: line('writing.cursive-upper.done') },
 };
 
 /** Flag colors along the banner. */
@@ -28,6 +31,10 @@ const FLAGS = [Palette.coral, Palette.sun, Palette.portal, Palette.lilac, Palett
  * finished letter stamps onto a flag of the banner across the top. At the top
  * level the model is dotted, then the child writes the letter once on the
  * lines with no model.
+ *
+ * Cursive letters (WR-14 swing-up small letters, WR-15 over-and-around small
+ * letters, WR-16 capitals) play the same way, on the lines, with each small
+ * letter's lead-in and exit swing part of its one stroke.
  */
 export class PrintLettersView implements ActivityView {
   private readonly a: PrintLetters;
@@ -39,7 +46,7 @@ export class PrintLettersView implements ActivityView {
 
   constructor(
     private readonly s: ActivityScene,
-    set: PrintSet,
+    set: LetterSet,
   ) {
     this.a = new PrintLetters(set, s.mode, s.rng, s.level + 1);
     this.lines = LINES[set];
@@ -49,14 +56,14 @@ export class PrintLettersView implements ActivityView {
     this.runner = new TraceRunner(s, this.a, {
       lead: Boolean(this.a.config.lead),
       doneLine: this.lines.done,
-      itemLines: (item) => glyphLines(item),
+      itemLines: (item) => glyphLines(item, this.a.style),
       itemDone: (item, next) => this.stamp(item, next),
     });
     this.runner.begin();
   }
 
   intro(): string[] {
-    return [this.lines.intro, ...glyphLines(this.a.items[0])];
+    return [this.lines.intro, ...glyphLines(this.a.items[0], this.a.style)];
   }
 
   private get letters(): number {
@@ -83,7 +90,7 @@ export class PrintLettersView implements ActivityView {
 
   private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number): void {
     const c = bannerSlot(i, n);
-    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42)) drawLine(g, st, 7, Palette.ink);
+    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, Palette.ink);
   }
 
   /** The finished letter shrinks up onto its flag. */
