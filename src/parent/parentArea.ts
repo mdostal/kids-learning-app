@@ -10,6 +10,7 @@ import { GrownUpGate, type Rng } from '../core/gate';
 import { BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
 import { childReport, dayWords } from '../core/report';
 import { BANDS, type Band } from '../core/skills';
+import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 
@@ -64,6 +65,7 @@ const BAND_HELP: Record<Band, string> = {
 };
 const STYLE_LABEL: Record<Style, string> = { print: 'Print', cursive: 'Cursive' };
 const HAND_LABEL: Record<Hand, string> = { right: 'Right', left: 'Left' };
+const TEMPO_LABEL: Record<Tempo, string> = { normal: 'Normal', slow: 'Slow' };
 /** What a child is called on this page: their name, else their animal. */
 const childName = (c: Child): string => c.name ?? BADGE_NAME[c.badge];
 
@@ -163,7 +165,7 @@ export class ParentArea {
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
   private childrenKey(): string {
     const p = this.deps.progress;
-    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm])]);
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, c.tempo, c.breaths])]);
   }
 
   /** A row of toggle buttons; the pressed one is `current`. */
@@ -407,6 +409,11 @@ export class ParentArea {
           this.toggles('hand', HANDS, (v) => HAND_LABEL[v], me.hand, (hand) => set({ hand })),
           el('h3', { textContent: 'Fewer animations' }),
           this.toggles('calm', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.calm ? 'on' : 'off', (v) => set({ calm: v === 'on' })),
+          el('h3', { textContent: 'Music Pond drums' }),
+          this.toggles('tempo', TEMPOS, (v) => TEMPO_LABEL[v], me.tempo, (tempo) => set({ tempo })),
+          el('p', { className: 'p-help', textContent: 'Slow gives more time between beats and a wider window for each tap.' }),
+          el('h3', { textContent: 'Breaths with Nubbin' }),
+          this.toggles('breaths', BREATH_COUNTS.map(String), (v) => v, String(me.breaths), (v) => set({ breaths: Number(v) as (typeof BREATH_COUNTS)[number] })),
           remove,
         ),
         section('Sound', soundButtons),
