@@ -7,8 +7,8 @@ import { DESIGN, enterPlace, expectScene, tapDesign } from '../e2e/helpers';
 const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
 /** Free draw's buttons (src/scenes/activities/calm/layout.ts, copied: that file pulls in content JSON). */
-const BRUSH = (i: number) => ({ x: 110, y: 300 + i * 120 });
-const TOOL = { color: { x: 230, y: 300 }, stamps: { x: 230, y: 540 } };
+const BRUSH = (i: number) => ({ x: 110 + (i % 2) * 120, y: 432 + Math.floor(i / 2) * 120 });
+const TOOL = { color: { x: 170, y: 300 }, stamps: { x: 230, y: 672 } };
 const SWATCH = (i: number) => ({ x: 480 + (i % 5) * 120, y: 400 + Math.floor(i / 5) * 120 });
 const DONE = { x: 900, y: 178 };
 

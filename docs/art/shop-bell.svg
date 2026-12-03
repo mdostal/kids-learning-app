@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (shopkeeper): a round counter bell on a wooden counter, ringing. -->
+  <rect x="14" y="118" width="132" height="28" rx="8" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M34 112 Q34 58 80 58 Q126 58 126 112 Z" fill="#f2c230" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="26" y="108" width="108" height="12" rx="6" fill="#c9971a" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M80 58 V44" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="80" cy="38" r="8" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M52 80 Q58 70 68 68" fill="none" stroke="#fff6b0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M28 52 L16 42 M132 52 L144 42 M80 20 V10" stroke="#ff8a5c" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -417,15 +417,25 @@ describe('Cloud Meadow layout (band A targets, 96 px, 24 px apart)', () => {
   });
 
   it('free draw: brushes, tools, trays and the are-you-sure buttons', () => {
-    const tools = [0, 1, 2, 3].map(L.BRUSH_AT).concat(Object.values(L.TOOL_AT));
-    apart(tools, L.BUTTON);
-    for (const p of tools) expect(inArea(p, L.BUTTON / 2)).toBe(true);
-    expect(L.PAPER.left).toBeGreaterThanOrEqual(L.TOOL_AT.color.x + L.BUTTON / 2 + 24);
+    // The color has its own wide panel on top; brushes, size and stamps sit under it.
+    const under = [0, 1, 2, 3].map(L.BRUSH_AT).concat([L.TOOL_AT.size, L.TOOL_AT.stamps]);
+    apart(under, L.BUTTON);
+    for (const p of under) expect(inArea(p, L.BUTTON / 2)).toBe(true);
+    const panel = L.COLOR_PANEL;
+    expect(panel.x - panel.w / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(panel.y - panel.h / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.top);
+    expect(L.PAPER.left).toBeGreaterThanOrEqual(panel.x + panel.w / 2 + 24);
+    // Nothing else is on the color's row, and the tools start a clear gap below it.
+    for (const p of under) expect(p.y - L.BUTTON / 2).toBeGreaterThanOrEqual(panel.y + panel.h / 2 + 24);
+    expect(L.TOOL_DIVIDER_Y).toBeGreaterThan(panel.y + panel.h / 2);
+    expect(L.TOOL_DIVIDER_Y).toBeLessThan(Math.min(...under.map((p) => p.y)) - L.BUTTON / 2);
     apart(Array.from({ length: 10 }, (_, i) => L.swatchAt(i)), L.BUTTON);
     for (let i = 0; i < 10; i++) expect(L.swatchAt(i).x + L.BUTTON / 2).toBeLessThanOrEqual(L.PAPER.right);
     apart([L.CLEAR_NO, L.CLEAR_YES], L.CLEAR_BUTTON);
-    const bar = [L.CLEAR_AT, L.DONE_AT, ACTIVITY_BAR.guide, ACTIVITY_BAR.easy, ACTIVITY_BAR.hard, ACTIVITY_BAR.close];
+    const bar = [L.TOOL_AT.undo, L.CLEAR_AT, L.DONE_AT, ACTIVITY_BAR.guide, ACTIVITY_BAR.easy, ACTIVITY_BAR.hard, ACTIVITY_BAR.close];
     apart(bar, 64);
+    // Undo, clear and done are full-size buttons side by side.
+    apart([L.TOOL_AT.undo, L.CLEAR_AT, L.DONE_AT], L.BUTTON);
   });
 
   it('mazes fit the panel with cells of the level size', () => {
@@ -459,4 +469,30 @@ describe('Cloud Meadow layout (band A targets, 96 px, 24 px apart)', () => {
       apart(pts, Math.min(s.width, s.height));
     }
   });
+  it('music pond: xylophone bars, listen buttons, drum, pictures and the balloon fit the panel, 24 px apart', () => {
+    const bars = Array.from({ length: 8 }, (_, i) => L.barAt(i));
+    for (const [i, b] of bars.entries()) {
+      expect(L.XYLO.width).toBeGreaterThanOrEqual(L.BUTTON);
+      expect(barHeightOk(b, L.barHeight(i))).toBe(true);
+    }
+    apart(bars, L.XYLO.width);
+    // The listen button sits clear above the tallest bar.
+    expect(L.barAt(0).y - L.barHeight(0) / 2).toBeGreaterThanOrEqual(L.XYLO_LISTEN.y + L.BUTTON / 2 + 24);
+    expect(inArea(L.XYLO_LISTEN, L.BUTTON / 2)).toBe(true);
+    for (const n of [2, 4]) {
+      const row = Array.from({ length: n }, (_, i) => L.choiceAt(i, n));
+      apart(row, L.CHOICE);
+      for (const p of row) expect(inArea(p, L.CHOICE / 2)).toBe(true);
+      expect(row[0].y - L.CHOICE / 2).toBeGreaterThanOrEqual(L.SPEAKER_AT.y + L.SPEAKER / 2 + 24);
+    }
+    expect(inArea(L.SPEAKER_AT, L.SPEAKER / 2)).toBe(true);
+    expect(inArea(L.DRUM_AT, L.DRUM_R)).toBe(true);
+    expect(inArea(L.RHYTHM_LISTEN, L.BUTTON / 2)).toBe(true);
+    expect(L.DRUM_AT.y - L.DRUM_R).toBeGreaterThanOrEqual(L.RHYTHM_LISTEN.y + L.BUTTON / 2 + 24);
+    expect(inArea(L.BALLOON_AT, L.BALLOON.big)).toBe(true);
+    expect(L.breathDotAt(0, 10).y).toBeGreaterThan(L.BALLOON_AT.y + L.BALLOON.big + 24);
+    for (const i of [0, 9]) expect(inArea(L.breathDotAt(i, 10), 14)).toBe(true);
+    for (const i of [0, 4]) expect(inArea(L.beatDotAt(i, 5), 20)).toBe(true);
+  });
+  const barHeightOk = (b: L.Pt, h: number) => h >= L.BUTTON * 2 && inArea({ x: b.x, y: b.y }, 0) && b.y - h / 2 >= ACTIVITY_AREA.top && b.y + h / 2 <= ACTIVITY_AREA.bottom && b.x - L.XYLO.width / 2 >= ACTIVITY_AREA.left && b.x + L.XYLO.width / 2 <= ACTIVITY_AREA.right;
 });

@@ -71,4 +71,18 @@ describe('SoundGate', () => {
     gate.unlock();
     expect(gate.play(Tones.tap)).toBe(false);
   });
+
+  it('plays waves and glides, and skips rests without an oscillator', () => {
+    const ctx = fakeContext();
+    const gate = new SoundGate(() => ctx, null);
+    gate.unlock();
+    expect(gate.play([{ freq: 300, to: 150, ms: 100, wave: 'square', vol: 0.5 }, { freq: 0, ms: 100 }, { freq: 400, ms: 100 }])).toBe(true);
+    expect(ctx.oscillators).toBe(2);
+    const first = (ctx.createOscillator as ReturnType<typeof vi.fn>).mock.results[0].value;
+    expect(first.type).toBe('square');
+    expect(first.frequency.exponentialRampToValueAtTime).toHaveBeenCalledWith(150, 0.1);
+    const second = (ctx.createOscillator as ReturnType<typeof vi.fn>).mock.results[1].value;
+    expect(second.start).toHaveBeenCalledWith(0.2);
+    expect(second.frequency.exponentialRampToValueAtTime).not.toHaveBeenCalled();
+  });
 });

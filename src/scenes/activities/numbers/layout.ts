@@ -166,3 +166,76 @@ export function stoneAt(i: number): Pt {
 }
 export const BANK_FROG: Box = { x: 115, y: 500, width: 90, height: 90 };
 export const FAR_BANK: Pt = { x: 1085, y: 500 };
+
+// Shape Shop (story K13). Band A targets are at least 96 px, band B 80 px, band C 64 px, 24 px apart.
+
+/** A row of n things centred on the screen, `gap` apart. */
+function rowAt(i: number, n: number, gap: number, y: number): Pt {
+  return { x: 590 + (i - (n - 1) / 2) * gap, y };
+}
+
+// MA-13 Find the shape: the asked shape on a sign, the shop shelf below.
+export const SHAPE_SIGN: Box = { x: 590, y: 305, width: 170, height: 120 };
+export const SHELF_ITEM = { width: 190, height: 190 };
+export const SHELF_Y = 530;
+export const shelfAt = (i: number, n: number): Pt => rowAt(i, n, 240, SHELF_Y);
+
+// MA-14 Shape sorting: the sorter box's holes on top, blocks on the floor.
+export const HOLE = { width: 180, height: 180 };
+export const holeAt = (i: number, n: number): Pt => rowAt(i, n, 236, 400);
+export const BLOCK = { width: 128, height: 128 };
+export const blockAt = (i: number, n: number): Pt => rowAt(i, n, 160, 680);
+
+// MA-15 What comes next: the bead string, the beads to pick below.
+export const BEAD_STRING_Y = 400;
+export const BEAD_SIZE = 84;
+export const beadAt = (i: number, n: number): Pt => rowAt(i, n, Math.min(116, 960 / n), BEAD_STRING_Y);
+/** L3's string beads replay their sound when tapped: as wide as fits with 24 px between them. */
+export const beadTapWidth = (n: number): number => Math.min(BEAD_SIZE + 20, Math.min(116, 960 / n) - 24);
+export const BEAD_CHOICE = { width: 150, height: 150 };
+export const beadChoiceAt = (i: number, n: number): Pt => rowAt(i, n, 200, 660);
+
+// MA-17 Play coins: the toy and its price tag, the counter, the coin tray.
+export const PRICE_TAG: Box = { x: 210, y: 420, width: 220, height: 250 };
+export const COUNTER: Box = { x: 720, y: 420, width: 700, height: 250 };
+export const COIN_TAP = { width: 140, height: 140 };
+export const trayAt = (i: number, n: number): Pt => rowAt(i, n, 200, 690);
+/** Where paid coin k lies on the counter: rows of eight, a little overlapped. */
+export function paidAt(k: number): Pt {
+  return { x: COUNTER.x - 280 + (k % 8) * 80, y: COUNTER.y - 50 + Math.floor(k / 8) * 34 };
+}
+
+// MA-18 Shopkeeper: the customer on the left, two things with prices, number buttons below.
+export const CUSTOMER: Box = { x: 170, y: 430, width: 170, height: 170 };
+export const SHOP_THING = { width: 150, height: 150 };
+export const SHOP_THINGS: Pt[] = [
+  { x: 440, y: 400 },
+  { x: 700, y: 400 },
+];
+export const PAID_COIN: Pt = { x: 980, y: 420 };
+
+// MA-19 Measuring: two ribbons, three plants, or one ribbon with blocks.
+export const RIBBON = { unit: 80, height: 90, left: 200 };
+export const ribbonY = (i: number): number => (i === 0 ? 380 : 560);
+/** A ribbon's tap box: as long as the ribbon, at least two units. */
+export function ribbonBox(i: number, length: number): Box {
+  const width = Math.max(2, length) * RIBBON.unit;
+  return { x: RIBBON.left + width / 2, y: ribbonY(i), width, height: 120 };
+}
+export const PLANT = { width: 170, unit: 44, base: 760 };
+export function plantBox(i: number, n: number, length: number): Box {
+  const height = Math.max(110, length * PLANT.unit + 40);
+  return { x: 590 + (i - (n - 1) / 2) * 260, y: PLANT.base - height / 2, width: PLANT.width, height };
+}
+export const MEASURE_RIBBON = { left: 170, y: 380, unit: 88, height: 70 };
+export const measureSlot = (k: number): Pt => ({ x: MEASURE_RIBBON.left + MEASURE_RIBBON.unit * (k + 0.5), y: MEASURE_RIBBON.y - 80 });
+export const BLOCK_PILE: Box = { x: 170, y: 580, width: 160, height: 140 };
+export const MEASURE_CHOICE_Y = 690;
+
+// MA-20 Heavier or lighter: the balance (the same stand as MA-07), things or weights on the pans.
+export const BALANCE_BEAM_Y = 300;
+export const PANS: Record<'left' | 'right', Pt> = { left: { x: 330, y: 470 }, right: { x: 850, y: 470 } };
+export const PAN_THING = { width: 180, height: 180 };
+export const orderThingAt = (i: number): Pt => rowAt(i, 3, 300, 520);
+export const WEIGHT = { width: 110, height: 96 };
+export const WEIGHT_CHOICE_Y = 702;

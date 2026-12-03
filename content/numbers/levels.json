@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Counting Cove activities (docs/plan/activities.md section 5.3). Problems are generated from these numbers. Easy starts at level 1, Hard at the last level. answers: dots (pictures only), both (numeral with dots), numerals (numerals only). look (quick-look): dice, scatter or groups. task (make-ten): drag apples or tap a number. order (order-numbers): up is smallest first, down biggest first.",
+  "about": "Levels of the Counting Cove activities (docs/plan/activities.md section 5.3). Problems are generated from these numbers. Easy starts at level 1, Hard at the last level. answers: dots (pictures only), both (numeral with dots), numerals (numerals only). look (quick-look): dice, scatter or groups. task (make-ten): drag apples or tap a number. order (order-numbers): up is smallest first, down biggest first. Shape Shop (story K13): shapes lists the shapes a level uses; turned (shape-hunt) lets shapes turn and stretch; bins (shape-sort) are shape holes or side groups (sides); units (patterns) are pattern shapes as letters, beads how many beads the level picks from, gap end or any, sounds adds clap and stomp rounds; coins (coins) are coin values from content/numbers/coins.json and min to max the price range; shop-change: min to max is the total of the two prices, paid what the customer pays with (0: just add the prices; otherwise the total stays under it); task (measure, balance): longer (two), order (three) or blocks / weights.",
   "count-tap": [
     { "min": 1, "max": 5, "choices": 3, "answers": "dots", "messy": false, "rounds": 3 },
     { "min": 1, "max": 10, "choices": 3, "answers": "both", "messy": false, "rounds": 3 },
@@ -64,5 +64,40 @@
     { "step": 10, "to": 100, "decoys": 2, "rounds": 2 },
     { "step": 5, "to": 50, "decoys": 2, "rounds": 2 },
     { "step": 2, "to": 20, "decoys": 2, "rounds": 2 }
+  ],
+  "shape-hunt": [
+    { "shapes": ["circle", "square", "triangle"], "choices": 3, "turned": false, "rounds": 4 },
+    { "shapes": ["circle", "square", "triangle", "rectangle", "oval"], "choices": 4, "turned": false, "rounds": 4 },
+    { "shapes": ["circle", "square", "triangle", "rectangle", "oval", "star", "heart", "diamond"], "choices": 4, "turned": true, "rounds": 5 }
+  ],
+  "shape-sort": [
+    { "bins": "shapes", "shapes": ["circle", "square", "triangle"], "blocks": 3, "mixed": false, "rounds": 2 },
+    { "bins": "shapes", "shapes": ["circle", "square", "triangle", "rectangle"], "blocks": 5, "mixed": true, "rounds": 2 },
+    { "bins": "sides", "shapes": ["circle", "oval", "triangle", "square", "rectangle", "diamond"], "blocks": 6, "mixed": true, "rounds": 2 }
+  ],
+  "patterns": [
+    { "units": ["AB"], "beads": 3, "length": 6, "gap": "end", "sounds": false, "rounds": 3 },
+    { "units": ["ABC", "AAB"], "beads": 4, "length": 9, "gap": "end", "sounds": false, "rounds": 3 },
+    { "units": ["ABB", "AABB"], "beads": 4, "length": 8, "gap": "any", "sounds": true, "rounds": 3 }
+  ],
+  "coins": [
+    { "coins": [1], "min": 1, "max": 10, "rounds": 3 },
+    { "coins": [1, 5], "min": 5, "max": 20, "rounds": 3 },
+    { "coins": [1, 5, 10, 25], "min": 10, "max": 50, "rounds": 3 }
+  ],
+  "shop-change": [
+    { "min": 1, "max": 10, "paid": [0], "choices": 3, "rounds": 3 },
+    { "min": 1, "max": 20, "paid": [0], "choices": 4, "rounds": 3 },
+    { "min": 1, "max": 45, "paid": [25, 50], "choices": 4, "rounds": 3 }
+  ],
+  "measure": [
+    { "task": "longer", "min": 2, "max": 10, "choices": 3, "rounds": 4 },
+    { "task": "order", "min": 2, "max": 10, "choices": 3, "rounds": 3 },
+    { "task": "blocks", "min": 2, "max": 10, "choices": 3, "rounds": 3 }
+  ],
+  "balance": [
+    { "task": "heavier", "min": 2, "max": 10, "choices": 4, "rounds": 4 },
+    { "task": "order", "min": 2, "max": 10, "choices": 4, "rounds": 3 },
+    { "task": "weights", "min": 2, "max": 10, "choices": 4, "rounds": 3 }
   ]
 }

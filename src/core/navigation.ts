@@ -1,8 +1,13 @@
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
-/** In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch). */
-export type Place = { scene: typeof SceneKey.Hub; at?: string } | { scene: typeof SceneKey.World; worldId: string; zone: number };
+/**
+ * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch).
+ * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button).
+ */
+export type Place =
+  | { scene: typeof SceneKey.Hub; at?: string }
+  | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string };
 
 export type SceneStarter = (place: Place) => void;
 
@@ -37,6 +42,19 @@ export class Navigator {
     const world = findWorld(here.worldId);
     if (!world || zone < 0 || zone >= zonesOf(world).length || Math.abs(zone - here.zone) !== 1) return false;
     return this.go({ scene: SceneKey.World, worldId: here.worldId, zone });
+  }
+
+  /**
+   * Straight to one activity: into its world, at the zone that holds it, and
+   * the world opens it (the hub's cloud button opens the breathing buddy).
+   * Unknown worlds or activities are ignored (returns false).
+   */
+  openActivity(worldId: string, activityId: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
+    if (zone < 0) return false;
+    return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
   }
 
   /** Back to the hub from anywhere; Nubbin comes out in front of the world's own door. */

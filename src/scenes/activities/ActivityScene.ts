@@ -55,11 +55,22 @@ import { MissingNumberView } from './numbers/MissingNumberView';
 import { HungryFishView } from './numbers/HungryFishView';
 import { OrderNumbersView } from './numbers/OrderNumbersView';
 import { SkipCountView } from './numbers/SkipCountView';
+import { ShapeHuntView } from './numbers/ShapeHuntView';
+import { ShapeSortView } from './numbers/ShapeSortView';
+import { PatternsView } from './numbers/PatternsView';
+import { CoinsView } from './numbers/CoinsView';
+import { ShopChangeView } from './numbers/ShopChangeView';
+import { MeasureView } from './numbers/MeasureView';
+import { BalanceView } from './numbers/BalanceView';
 import { CalmColoringView } from './calm/CalmColoringView';
 import { DotToDotView } from './calm/DotToDotView';
 import { FreeDrawView } from './calm/FreeDrawView';
 import { MazeTraceView } from './calm/MazeTraceView';
 import { MemoryView } from './calm/MemoryView';
+import { BreathingView } from './calm/BreathingView';
+import { RhythmView } from './calm/RhythmView';
+import { SoundMatchView } from './calm/SoundMatchView';
+import { XylophoneView } from './calm/XylophoneView';
 import { TenFrameView } from './numbers/TenFrameView';
 import { CursiveJoinsView } from './writing/CursiveJoinsView';
 import { FreeLettersView } from './writing/FreeLettersView';
@@ -170,11 +181,22 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'hungry-fish': (s) => new HungryFishView(s),
   'order-numbers': (s) => new OrderNumbersView(s),
   'skip-count': (s) => new SkipCountView(s),
+  'shape-hunt': (s) => new ShapeHuntView(s),
+  'shape-sort': (s) => new ShapeSortView(s),
+  patterns: (s) => new PatternsView(s),
+  coins: (s) => new CoinsView(s),
+  'shop-change': (s) => new ShopChangeView(s),
+  measure: (s) => new MeasureView(s),
+  balance: (s) => new BalanceView(s),
   'calm-coloring': (s) => new CalmColoringView(s),
   'free-draw': (s) => new FreeDrawView(s),
   'calm-maze': (s) => new MazeTraceView(s),
   'dot-to-dot': (s) => new DotToDotView(s),
   memory: (s) => new MemoryView(s),
+  xylophone: (s) => new XylophoneView(s),
+  'sound-match': (s) => new SoundMatchView(s),
+  rhythm: (s) => new RhythmView(s),
+  breathing: (s) => new BreathingView(s),
   'warm-up-lines': (s) => new WarmUpLinesView(s),
   'trace-shapes': (s) => new TraceShapesView(s),
   'print-upper-lines': (s) => new PrintLettersView(s, 'print-upper-lines'),
