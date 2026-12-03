@@ -11,12 +11,16 @@ import { holderTap, MENORAH, SHAMASH_TAP, type Pt } from '../layout';
 
 // The decorate engine (DecorateEngine.ts) ----------------------------------------
 
-/** The tray to the right of the scene: two columns of four pieces a page. */
-export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [945, 1055], rows: [295, 400, 505, 610] } as const;
+/**
+ * The tray to the right of the scene: two columns of three pieces a page,
+ * 96 px cards 24 px apart (story K16), the page arrows under them and done
+ * at the bottom.
+ */
+export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [940, 1060], rows: [290, 410, 530] } as const;
 /** A tray card, and its tap area. */
 export const TRAY_CARD = 96;
-export const DONE_AT = { x: 1000, y: 738 } as const;
-export const PAGE_AT = { prev: { x: 915, y: 738 }, next: { x: 1085, y: 738 } } as const;
+export const DONE_AT = { x: 1000, y: 748 } as const;
+export const PAGE_AT = { prev: { x: 940, y: 638 }, next: { x: 1060, y: 638 } } as const;
 export const PAGE_TAP = 70;
 /** Toolbar in the panel's top bar (after Easy / Hard, before close). */
 export const TOOLS = { undo: 450, camera: 545, pictures: 640, shrink: 760, grow: 850, turn: 940, y: 178 } as const;
@@ -28,7 +32,7 @@ export const PICTURES_SCALE = 0.68;
 
 /** Where the shape buttons sit while building (in the tray column). */
 export function shapeAt(i: number): Pt {
-  return { x: TRAY.cols[i % 2], y: TRAY.rows[Math.floor(i / 2)] + 60 };
+  return { x: TRAY.cols[i % 2], y: 355 + Math.floor(i / 2) * 105 };
 }
 export const SHAPE_BUTTON = 100;
 
