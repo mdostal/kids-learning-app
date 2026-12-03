@@ -15,7 +15,12 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Every sign sways and takes a small hop in turn, so a child can see it is something to tap. The "fewer animations" setting turns this off.
   - The map button still jumps anywhere. That is the quick way for a grown-up.
 - **The guide** is the Lantern Sprite (a working name). **Bramble** the fox stands by the trail to the woods. Both are skins on one shared rig (`src/lantern/rig.ts`) drawn by the puppet engine (`src/puppet`, Phaser-free, tested in `tests/unit/puppet.test.ts`).
-- Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. Inside a place the classic look still shows.
+- **Painted places** (`src/core/lantern/places.ts`, `src/scenes/lantern/WorldScene.ts`): a zone of a world shown as the inside of somewhere, with each game on a thing in the picture.
+  - Built so far: **Big Letters** (Doodle Path's first zone) is a writing cabin. The ladybug, the sun, the bunting, the kite, the rainbow and the goldfish bowl are its six games: the same things as the stickers they give and the pictures on the games' name plates.
+  - Each thing has a soft ring of light (it breathes; it rests once the star is earned) and the game's star pinned to it, pale until earned. The door is the way out and the archway the way on.
+  - Tap a thing: the guide says the game's name, walks over and the game opens. The guide is the Lantern Sprite here too.
+  - The top bar, the stars, the shy critter and the game panel are still the flat set.
+- Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. A zone with no painting yet shows the classic view.
 
 ## Rules for painted art
 
@@ -38,6 +43,17 @@ dostal-tools art clean-sprite <dir>/<id>-01.jpg <id>.png --bg '#FF00FF' --tolera
 ```
 
 Signs are generated on flat magenta, cut out, and resized to 320 px high. Keys come from Portunus at run time and are stored nowhere.
+
+## Adding a painted place
+
+1. Paint the room: one picture, 3:2, with one clear thing per game (the thing on the game's sticker), a way out on the left, a way on on the right when there is a next zone, and an empty floor across the bottom third. No letters or numbers in the picture. Generate at 2K with the home map as the style reference.
+2. Fit it to the screen (2360 x 1640, twice the design size) and save it under `public/assets/lantern/places/`. Leave about 60 px of plain ceiling at the top, under the top bar.
+3. Add the place to `PAINTED_PLACES` in `src/core/lantern/places.ts`: the box of each thing, where the guide stands for it, the floor, the ways out. Points are design pixels (1180 x 820).
+4. Add the file's record to `manifest.json`.
+5. `tests/unit/lantern-places.test.ts` checks the rest: a thing for every game, big enough to tap, none overlapping, the guide never standing in front of the thing it came for, no star under the top bar.
+6. Take pictures with a spec like `tests/media/big-letters-place.spec.ts` and look at them.
+
+No scene code is needed for a new place.
 
 ## Other documents here
 
