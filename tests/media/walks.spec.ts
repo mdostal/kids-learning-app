@@ -79,12 +79,12 @@ test('capture the seven learning walks at 1180x820', async ({ browser }) => {
   await page.waitForTimeout(2200);
   await shot('01-woods-leafy-trail');
 
-  await open(page, { x: 240, y: 560 }, 'letter-leaves');
+  await open(page, { x: 272, y: 560 }, 'letter-leaves');
   await shot('02-letter-leaves');
   await play(page, 'letter-leaves', 2);
   await shot('03-letter-leaves-spelling');
   await finish(page, 'letter-leaves', () => page.waitForTimeout(200).then(() => shot('04-letter-leaves-spelled')));
-  await open(page, { x: 240, y: 560 }, 'letter-leaves');
+  await open(page, { x: 272, y: 560 }, 'letter-leaves');
   await hard(page, 'letter-leaves', () => shot('05-letter-leaves-hard-no-picture'));
 
   await open(page, { x: 370, y: 720 }, 'first-sound-hunt');
@@ -125,10 +125,10 @@ test('capture the seven learning walks at 1180x820', async ({ browser }) => {
   await page.waitForTimeout(1200);
   await enterPlace(page, 'shore');
   await page.waitForTimeout(2200);
-  await open(page, { x: 230, y: 540 }, 'rhyme-basket');
+  await open(page, { x: 272, y: 540 }, 'rhyme-basket');
   await shot('20-rhyme-basket');
   await finish(page, 'rhyme-basket', () => shot('21-rhyme-basket-done'));
-  await open(page, { x: 230, y: 540 }, 'rhyme-basket');
+  await open(page, { x: 272, y: 540 }, 'rhyme-basket');
   await hard(page, 'rhyme-basket', () => shot('22-rhyme-basket-hard-two-baskets'), 1);
 
   // Tide Rocks: the treasure map.

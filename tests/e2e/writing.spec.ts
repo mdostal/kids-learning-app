@@ -14,7 +14,7 @@ import { drag, parse, writeToEnd } from './trace';
 /** Activity spots (src/core/worlds.ts, writing world). */
 const BIG_LETTERS = {
   'warm-up-lines': { x: 190, y: 690 },
-  'trace-shapes': { x: 230, y: 520 },
+  'trace-shapes': { x: 272, y: 520 },
   'print-upper-lines': { x: 560, y: 520 },
   'print-upper-slants': { x: 780, y: 540 },
   'print-upper-curves': { x: 1000, y: 540 },

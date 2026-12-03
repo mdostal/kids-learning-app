@@ -79,7 +79,7 @@ test('capture Doodle Path and its six writing activities at 1180x820', async ({ 
   await waitClosed(page);
 
   // Trace shapes: the traced circle becomes a sun.
-  await open(page, { x: 230, y: 520 }, 'trace-shapes');
+  await open(page, { x: 272, y: 520 }, 'trace-shapes');
   await shot('05-trace-shapes');
   await drag(page, parse(await due(page)));
   await page.waitForTimeout(700);
