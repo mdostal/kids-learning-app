@@ -157,6 +157,8 @@ export class WorldScene extends WalkScene {
     const all = critterSpots(WORLDS);
     const parade = new Peekaboo(progress.mode, all, (id) => progress.hasFind(id));
     const c = all.find((s) => s.worldId === this.world.id && s.zoneId === this.zone.id);
+    // Every critter's id, for the tests (the parade's size grows as worlds are built).
+    markState('critters', all.map((s) => s.id).join(' '));
     if (!c || parade.isFound(c.id)) {
       markState('critter', 'none');
       markState('critterAt', 'none');

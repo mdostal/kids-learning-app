@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { critterSpots } from '../../src/core/activities/finds/everywhere';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { WORLDS } from '../../src/core/worlds';
 import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
 
 /*
@@ -90,15 +88,26 @@ test.describe('Whisper Woods and Shell Shore', () => {
  */
 async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
   const game = page.locator('#game');
+  const settled = async (): Promise<number> => {
+    // The camera eases after Nubbin; wait until it stands still.
+    let last = NaN;
+    for (let k = 0; k < 30; k++) {
+      const now = Number((await game.getAttribute('data-scroll')) ?? 0);
+      if (now === last) return now;
+      last = now;
+      await page.waitForTimeout(250);
+    }
+    return last;
+  };
   for (let i = 0; i < 12; i++) {
-    const scroll = Number((await game.getAttribute('data-scroll')) ?? 0);
+    const scroll = await settled();
     const sx = x - scroll;
     if (sx > 120 && sx < DESIGN.width - 120) {
       await tapDesign(page, sx, y);
       return;
     }
     await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 790);
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(2500);
   }
   throw new Error(`could not bring ${x},${y} on screen`);
 }
@@ -146,9 +155,14 @@ test.describe('Daily finds in the hub', () => {
   });
 });
 
+/** Where the woods' first critter peeks out (data-critter-at, its zone's coordinates). */
+async function critterAt(page: Page): Promise<Pt> {
+  const [x, y] = (await page.locator('#game').getAttribute('data-critter-at'))!.split(',').map(Number);
+  return { x, y };
+}
+
 test.describe('Peek-a-boo critters', () => {
-  const critters = critterSpots(WORLDS);
-  const woods = critters.find((c) => c.worldId === 'woods' && c.zoneId === 'main')!;
+  const WOODS = 'critter-woods-main';
 
   test('a critter peeks out in a zone; tapping it puts it in the parade', async ({ page }) => {
     await recordSpeech(page);
@@ -156,25 +170,30 @@ test.describe('Peek-a-boo critters', () => {
     await expectScene(page, 'hub');
     await enterPlace(page, 'woods');
     const game = page.locator('#game');
-    await expect(game).toHaveAttribute('data-critter', woods.id);
-    await tapDesign(page, woods.at.x, woods.at.y);
+    await expect(game).toHaveAttribute('data-critter', WOODS);
+    const at = await critterAt(page);
+    await tapDesign(page, at.x, at.y);
     await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
-    expect((await saved(page)).finds).toEqual([woods.id]);
+    expect((await saved(page)).finds).toEqual([WOODS]);
     await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.found'));
   });
 
   test('the last critter still hiding earns the critter-parade sticker', async ({ page }) => {
-    const others = critters.filter((c) => c.id !== woods.id).map((c) => c.id);
-    await page.addInitScript((finds) => {
-      if (!localStorage.getItem('kla.progress')) localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: 'easy', done: [], finds }));
-    }, others);
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'woods');
     const game = page.locator('#game');
-    await expect(game).toHaveAttribute('data-critter', woods.id);
-    await tapDesign(page, woods.at.x, woods.at.y);
+    // Every other critter found already.
+    const others = (await game.getAttribute('data-critters'))!.split(' ').filter((id) => id !== WOODS);
+    expect(others.length).toBeGreaterThan(10);
+    await page.evaluate((finds) => localStorage.setItem('kla.progress', JSON.stringify({ v: 1, mode: 'easy', done: [], finds })), others);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'woods');
+    await expect(game).toHaveAttribute('data-critter', WOODS);
+    const at = await critterAt(page);
+    await tapDesign(page, at.x, at.y);
     await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
     await expect.poll(async () => (await saved(page)).done, { timeout: 8_000 }).toContain('hub/peekaboo');
     await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.star'));
