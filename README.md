@@ -65,6 +65,7 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 
 - Mazes (finger-trace), coloring (tap-fill and free draw, save to the device), matching and memory, shape sorting, simple patterns.
 - *Cloud Meadow built (PANT-1550): the calm door on Learning Lane opens onto Crayon Hill, with tap to color (a 20-page picture book), free draw (crayon, marker, glitter, eraser, stamps, undo, a clear that asks first), finger-trace mazes, dot to dot (ones, twos, letters) and memory match. Finished pages and drawings go to My pictures on this device only. Levels are JSON in `content/calm/levels.json`; see docs/dev.md.*
+- *Music Pond built (PANT-1671): an arrow sign in Cloud Meadow leads to Music Pond, with the rainbow xylophone (free play, then copy a short tune), sound match (hear a sound, tap its picture; then sound memory), rhythm drums (tap along with the frog, copy even beats, then long and short beats) and the breathing buddy (a balloon grows for "breathe in" and shrinks for "and out"; 3, 5 or 10 breaths). The cloud button on the hub opens the breathing buddy straight away. Every sound is made in code (`src/core/tune.ts`), no samples; nothing flashes. Levels are JSON in `content/calm/levels.json`; see docs/dev.md.*
 
 ## Content and voice
 

@@ -177,3 +177,13 @@ Written 2026-12-03. Sight word pop (SP-12) and sight word memory (SP-13) use the
 - **Words are as written in the lists**: "I" stays a capital. Each word's spoken line is `words.sight.<word>` in `content/lines/words.json`; a few add a short example ("For. A gift for you.") where the word alone is hard to hear.
 - **Pictures for memory cards** (L3) are only color patches (red, blue, yellow) and dot counts (one, two, three), which say no facts.
 - **Word families, bigger words and compound words** are our own word lists (`content/words/families.json`, `big.json`, `compound.json`); the art for their pictures is original (`docs/art/`).
+
+## Music Pond (PANT-1671)
+
+Written 2026-12-03. Rainbow xylophone (CA-05), sound match (CA-06), rhythm drums (CA-07) and the breathing buddy (CA-08) use no recorded or sampled sound.
+
+### Notes
+
+- **All sounds are made in code**: notes, drum hits and the sound-match sounds are Web Audio oscillator tunes built in `src/core/tune.ts` and played by `src/core/sound.ts`. There are no audio files, so there is nothing to license.
+- **Tunes to copy are random short note runs** from the eight bars, not songs, so no melody belongs to anyone.
+- **Art** (xylophone, ear, frog drum, breath cloud) is original, drawn for this app (`docs/art/`, see its README).
