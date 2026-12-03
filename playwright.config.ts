@@ -22,6 +22,15 @@ export default defineConfig({
     hasTouch: true,
     isMobile: false,
     serviceWorkers: 'allow',
+    /**
+     * No WebGL in the test browser, so Phaser (type AUTO, src/main.ts) draws with its Canvas renderer.
+     * Headless Chrome has no GPU here and drew WebGL in software (SwiftShader): about 7 frames a second
+     * on a loaded box, with each tap taking close to a second to land, so walks, fades and taps ran out
+     * the tests' waits. On Canvas the same page draws about 50 frames a second and a tap takes under
+     * 0.2 s, and the suite stops eating the shared CPU. The game uses no WebGL-only feature, and the
+     * tests read its state from data-* attributes, not pixels.
+     */
+    launchOptions: { args: ['--disable-gpu', '--disable-3d-apis'] },
   },
   projects: [{ name: 'tablet-landscape', use: { ...devices['Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true } }],
   webServer: {

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "flowerpot": a clay flower pot with a rim, holding a pink flower with a sunny middle on a green stem with two leaves. -->
+  <ellipse cx="80" cy="150" rx="42" ry="6" fill="#cfd8e6"/>
+  <path d="M80 98 V48" stroke="#2b3a55" stroke-width="12" stroke-linecap="round"/>
+  <path d="M80 98 V48" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <path d="M80 84 Q62 66 44 74 Q58 92 80 84 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M80 76 Q98 58 116 66 Q102 84 80 76 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#ff9fb0" stroke="#2b3a55" stroke-width="4">
+    <circle cx="80" cy="18" r="12"/><circle cx="101" cy="34" r="12"/><circle cx="93" cy="58" r="12"/>
+    <circle cx="67" cy="58" r="12"/><circle cx="59" cy="34" r="12"/>
+  </g>
+  <circle cx="80" cy="40" r="12" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M42 112 H118 L108 148 H52 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="34" y="96" width="92" height="20" rx="5" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M62 126 L58 140" stroke="#fff3d6" stroke-width="4" stroke-linecap="round"/>
+</svg>
