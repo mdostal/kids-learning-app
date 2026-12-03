@@ -255,9 +255,14 @@ const CLOUD = 48;
 
 interface Cloud {
   pts: Point[];
-  /** Each stroke's first and last point, normalised like the cloud. */
-  ends: [Point, Point][];
+  /** Each stroke on its own, as evenly spaced points in writing order, normalised like the cloud. */
+  per: Point[][];
 }
+
+/** Points per stroke for the stroke-by-stroke check. */
+const PER_STROKE = 32;
+/** A model stroke shorter than this share of the letter's size is a dot (i, j): it is only placed, not drawn. */
+const DOT = 0.06;
 
 /** All strokes as one cloud of evenly spaced points, moved into a box of size 1 centred on 0. */
 function cloud(strokes: readonly Stroke[]): Cloud {
@@ -276,7 +281,7 @@ function cloud(strokes: readonly Stroke[]): Cloud {
     const n = Math.max(2, Math.round((CLOUD * (total === 0 ? 1 / strokes.length : lengths[i] / total)) | 0));
     pts.push(...resample(s, n).map(norm));
   });
-  return { pts, ends: strokes.map((s) => [norm(s[0]), norm(s[s.length - 1])]) };
+  return { pts, per: strokes.map((s) => resample(s, PER_STROKE).map(norm)) };
 }
 
 /** Share of `a`'s points within `radius` of some point of `b`. */
@@ -285,10 +290,35 @@ function fitShare(a: Point[], b: Point[], radius: number): number {
   return a.length === 0 ? 0 : fits / a.length;
 }
 
+/** Mean distance between the points of two strokes taken in order (point i to point i). */
+function meanGap(a: readonly Point[], b: readonly Point[]): number {
+  let t = 0;
+  for (let i = 0; i < a.length; i++) t += dist(a[i], b[i]);
+  return t / a.length;
+}
+
+/** A closed model stroke (o, 0) may begin anywhere on its loop: the best gap over every start point. */
+function loopGap(model: readonly Point[], drawn: readonly Point[]): number {
+  const ring = model.slice(0, model.length - 1);
+  const n = ring.length;
+  let best = Infinity;
+  for (let k = 0; k < n; k++) {
+    const turned = Array.from({ length: model.length }, (_, j) => ring[(k + j) % n]);
+    best = Math.min(best, meanGap(turned, drawn));
+  }
+  return best;
+}
+
 /**
- * Free writing: the child's strokes against the model's. Letters and numerals
- * (`strokesMatter`) must also have the right number of strokes, each begun
- * nearer the model stroke's start than its end.
+ * Free writing: the child's strokes against the model's. First a gentle
+ * point-cloud match: both clouds moved to the same box and size, and most of
+ * each must lie near the other. Letters and numerals (`strokesMatter`) must
+ * also have the right number of strokes, and each stroke, followed in order,
+ * must stay near its model stroke on average (`radius`). That is what tells
+ * p from q (q's bowl covers p's stem in a cloud) and c from o. A stroke that
+ * fits better backwards is "direction"; a closed loop may begin anywhere on
+ * it but must go the model's way round. A dot (i, j) only has to land near
+ * its place, within twice the radius.
  */
 export function freeMatch(model: readonly Stroke[], drawn: readonly Stroke[], tol: FreeTolerance, strokesMatter = true): FreeVerdict {
   const lines = drawn.filter((s) => s.length > 0);
@@ -299,12 +329,29 @@ export function freeMatch(model: readonly Stroke[], drawn: readonly Stroke[], to
   if (!strokesMatter) return 'ok';
   if (lines.length !== model.length) return 'count';
   for (let i = 0; i < model.length; i++) {
-    if (isClosed(model[i])) continue;
-    const [start, end] = m.ends[i];
-    const begun = d.ends[i][0];
-    if (dist(begun, start) > dist(begun, end)) return 'direction';
+    const mp = m.per[i];
+    const dp = d.per[i];
+    if (isDot(model, i)) {
+      if (dist(mp[0], dp[Math.floor(dp.length / 2)]) > tol.radius * 2) return 'shape';
+      continue;
+    }
+    const closed = isClosed(model[i]);
+    const back = [...mp].reverse();
+    const forward = closed ? loopGap(mp, dp) : meanGap(mp, dp);
+    if (forward <= tol.radius) continue;
+    const backward = closed ? loopGap(back, dp) : meanGap(back, dp);
+    return backward <= tol.radius ? 'direction' : 'shape';
   }
   return 'ok';
+}
+
+/** A model stroke so short it is a dot (the dots on i and j): a tap draws it. */
+export function isDot(model: readonly Stroke[], i: number): boolean {
+  const all = model.flat();
+  const xs = all.map((p) => p.x);
+  const ys = all.map((p) => p.y);
+  const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-6);
+  return pathLength(model[i]) < DOT * size;
 }
 
 export type PointerKind = 'pen' | 'touch' | 'mouse';

@@ -22,7 +22,7 @@ import type { Mode } from '../../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from '../rules';
 import { glyphStrokes, LETTER_AT, NUMBER_AT, SHAPE_AGAIN_AT, SHAPE_AT, shapeStrokes, type ShapeName } from './geometry';
 import { freeOf, toleranceOf, writingLevel } from './levels';
-import { checkTrace, freeMatch, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
+import { checkTrace, freeMatch, isDot, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
 
 export type ItemKind = 'trace' | 'free';
 export type ModelLook = 'solid' | 'dotted';
@@ -99,8 +99,11 @@ export abstract class TraceActivity extends Activity {
   /** All the strokes of a free attempt. */
   write(strokes: readonly Stroke[]): Outcome {
     if (this.done || this.item.kind !== 'free') return IGNORED;
-    const lines = strokes.filter((s) => pathLength(s) >= TAP);
-    if (lines.length === 0) return IGNORED;
+    // Taps are not tries, except as the dot of an i or a j.
+    const model = this.item.strokes;
+    const dotted = model.some((_, i) => isDot(model, i));
+    if (!strokes.some((s) => pathLength(s) >= TAP)) return IGNORED;
+    const lines = dotted ? strokes.filter((s) => s.length > 0) : strokes.filter((s) => pathLength(s) >= TAP);
     const v = freeMatch(this.item.strokes, lines, this.free, this.strokesMatter);
     if (v !== 'ok') {
       this.why = v;
