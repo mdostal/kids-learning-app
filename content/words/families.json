@@ -1,0 +1,27 @@
+{
+  "about": "Word families (SP-11 Word Tree). Each family shares an ending; the child spins the first block to make each word. 'changes' are the level 3 rounds: one letter of a word changes (the last letter or the vowel). Only words in this file (and the spelling lists) count as real words. Pictures are docs/art texture keys, or empty when the word has none. The spoken word is words.<word> in content/lines/words.json.",
+  "families": [
+    { "rime": "at", "words": ["cat", "hat", "bat", "mat", "rat"] },
+    { "rime": "ig", "words": ["pig", "dig", "wig", "big", "fig"] },
+    { "rime": "op", "words": ["mop", "top", "hop", "pop"] },
+    { "rime": "un", "words": ["sun", "bun", "run", "fun"] },
+    { "rime": "ed", "words": ["bed", "red", "fed"] }
+  ],
+  "changes": [
+    { "from": "cat", "to": "cap" },
+    { "from": "cat", "to": "cut" },
+    { "from": "hat", "to": "hot" },
+    { "from": "pig", "to": "pin" },
+    { "from": "mop", "to": "map" },
+    { "from": "bun", "to": "bus" },
+    { "from": "bed", "to": "bad" },
+    { "from": "bed", "to": "beg" },
+    { "from": "pin", "to": "pen" },
+    { "from": "top", "to": "tap" },
+    { "from": "dog", "to": "dot" }
+  ],
+  "pictures": {
+    "cat": "word-cat", "hat": "word-hat", "pig": "word-pig", "mop": "word-mop", "sun": "word-sun",
+    "bed": "word-bed", "pin": "word-pin", "pen": "word-pen", "map": "word-map", "bus": "word-bus", "dog": "word-dog"
+  }
+}
