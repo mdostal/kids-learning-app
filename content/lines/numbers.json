@@ -1,5 +1,5 @@
 {
-  "$comment": "Number words, said one by one when the guide counts along.",
+  "$comment": "Number words, said one by one when the guide counts along. Shape names and hints (Shape Shop) and the currency words (numbers.money.<word>, see content/numbers/coins.json) are shared here too.",
   "lines": {
     "0": { "text": "Zero" },
     "1": { "text": "One" },
@@ -101,6 +101,24 @@
     "97": { "text": "Ninety-seven" },
     "98": { "text": "Ninety-eight" },
     "99": { "text": "Ninety-nine" },
-    "100": { "text": "One hundred" }
+    "100": { "text": "One hundred" },
+    "shape.circle": { "text": "Circle." },
+    "shape.square": { "text": "Square." },
+    "shape.triangle": { "text": "Triangle." },
+    "shape.rectangle": { "text": "Rectangle." },
+    "shape.oval": { "text": "Oval." },
+    "shape.star": { "text": "Star." },
+    "shape.heart": { "text": "Heart." },
+    "shape.diamond": { "text": "Diamond." },
+    "shape.hint.circle": { "text": "A circle is round all the way around, with no corners." },
+    "shape.hint.square": { "text": "A square has four sides, all the same length." },
+    "shape.hint.triangle": { "text": "A triangle has three sides and three corners." },
+    "shape.hint.rectangle": { "text": "A rectangle has four sides: two long and two short." },
+    "shape.hint.oval": { "text": "An oval is round like an egg, longer one way." },
+    "shape.hint.star": { "text": "A star has five points." },
+    "shape.hint.heart": { "text": "A heart has two round bumps on top and a point at the bottom." },
+    "shape.hint.diamond": { "text": "A diamond stands on a point, like a kite." },
+    "money.cent": { "text": "cent." },
+    "money.cents": { "text": "cents." }
   }
 }

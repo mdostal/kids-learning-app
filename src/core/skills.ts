@@ -87,6 +87,8 @@ export const SKILLS: Record<string, SkillDef> = {
   'number-line': { id: 'number-line', label: 'Jumps along a number line' },
   'compare-numerals': { id: 'compare-numerals', label: 'Compares numbers' },
   'skip-count': { id: 'skip-count', label: 'Skip counts' },
+  money: { id: 'money', label: 'Pays and counts with coins' },
+  measure: { id: 'measure', label: 'Measures length and weight' },
 };
 
 export interface KindDef {
@@ -166,6 +168,13 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'hungry-fish': { skill: 'compare-numerals', levels: N['hungry-fish'].length, name: 'Bigger number' },
   'order-numbers': { skill: 'number-order', levels: N['order-numbers'].length, name: 'Small to big' },
   'skip-count': { skill: 'skip-count', levels: N['skip-count'].length, name: 'Skip counting' },
+  'shape-hunt': { skill: 'shapes', levels: N['shape-hunt'].length, name: 'Find the shape' },
+  'shape-sort': { skill: 'shapes', levels: N['shape-sort'].length, name: 'Shape sorting' },
+  patterns: { skill: 'patterns', levels: N.patterns.length, name: 'What comes next?' },
+  coins: { skill: 'money', levels: N.coins.length, name: 'Play coins' },
+  'shop-change': { skill: 'money', levels: N['shop-change'].length, name: 'Shopkeeper' },
+  measure: { skill: 'measure', levels: N.measure.length, name: 'Measuring' },
+  balance: { skill: 'measure', levels: N.balance.length, name: 'Heavier or lighter' },
   'calm-coloring': { skill: 'create', levels: C.coloring.length, name: 'Tap to color' },
   'free-draw': { skill: 'create', levels: C['free-draw'].length, name: 'Free draw' },
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
