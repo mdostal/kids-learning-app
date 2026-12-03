@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (find the shape): a little shop window under a striped awning, with a circle, a square and a triangle on the shelf. -->
+  <rect x="22" y="56" width="116" height="92" rx="8" fill="#fff3d6" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M14 22 H146 L138 58 H22 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M36 22 L32 58 M58 22 L56 58 M80 22 V58 M102 22 L104 58 M124 22 L128 58" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M14 22 H36 L32 58 H22 Z M58 22 H80 V58 H56 Z M102 22 H124 L128 58 H104 Z" fill="#e85d5d"/>
+  <path d="M14 22 H146 L138 58 H22 Z" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 124 H130" stroke="#a0643a" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="50" cy="104" r="15" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="67" y="89" width="28" height="28" rx="3" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M112 88 L127 117 H97 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

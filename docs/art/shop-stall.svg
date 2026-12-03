@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220">
+  <!-- Counting Cove scenery (Shape Shop): a seaside shop stall with a striped awning, a counter, and shapes on the shelf (300 x 220). -->
+  <path d="M40 70 V210 M260 70 V210" stroke="#2b3a55" stroke-width="14" stroke-linecap="round"/>
+  <path d="M40 70 V210 M260 70 V210" stroke="#a0643a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M60 110 H240" stroke="#7a4a2a" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="90" cy="92" r="14" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="122" y="78" width="28" height="28" rx="3" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M182 78 L198 106 H166 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M226 80 L230 90 L240 91 L232 98 L235 108 L226 102 L217 108 L220 98 L212 91 L222 90 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 12 H290 L276 66 H24 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M10 12 H50 L52 66 H24 Z M90 12 H130 L126 66 H88 Z M170 12 H210 L212 66 H174 Z M250 12 H290 L276 66 H248 Z" fill="#e85d5d"/>
+  <path d="M24 66 Q38 82 52 66 Q70 82 88 66 Q107 82 126 66 Q150 82 174 66 Q193 82 212 66 Q230 82 248 66 Q262 82 276 66" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M10 12 H290 L276 66 H24 Z" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="24" y="140" width="252" height="70" rx="10" fill="#c48a52" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M24 158 H276" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="110" cy="182" r="12" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="140" cy="186" r="9" fill="#cfd8e6" stroke="#2b3a55" stroke-width="3"/>
+</svg>

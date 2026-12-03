@@ -42,6 +42,12 @@ export const Tones = {
     { freq: 392, ms: 90 },
     { freq: 349, ms: 130 },
   ],
+  /** Shape Shop sound patterns (MA-15): a short high clap and a low stomp. */
+  clap: [
+    { freq: 1320, ms: 45 },
+    { freq: 1180, ms: 45 },
+  ],
+  stomp: [{ freq: 110, ms: 160 }],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {

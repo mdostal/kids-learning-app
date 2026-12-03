@@ -99,4 +99,11 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'color-bucket': Tex.ColorBucket,
   magnifier: Tex.Magnifier,
   'critter-parade': Tex.CritterParade,
+  'shop-awning': Tex.ShopAwning,
+  'sorter-box': Tex.SorterBox,
+  'bead-string': Tex.BeadString,
+  'coin-purse': Tex.CoinPurse,
+  'shop-bell': Tex.ShopBell,
+  'ruler-ribbon': Tex.RulerRibbon,
+  'weigh-scale': Tex.WeighScale,
 };

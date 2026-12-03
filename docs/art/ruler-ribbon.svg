@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (measuring): a wavy ribbon with a bow lying along a row of measuring blocks. -->
+  <g stroke="#2b3a55" stroke-width="4">
+    <rect x="14" y="100" width="33" height="33" rx="4" fill="#ff8a5c"/><rect x="47" y="100" width="33" height="33" rx="4" fill="#ffd34d"/>
+    <rect x="80" y="100" width="33" height="33" rx="4" fill="#6fd14f"/><rect x="113" y="100" width="33" height="33" rx="4" fill="#4a8fe0"/>
+  </g>
+  <path d="M22 76 Q50 60 80 76 T140 76" fill="none" stroke="#2b3a55" stroke-width="16" stroke-linecap="round"/>
+  <path d="M22 76 Q50 60 80 76 T140 76" fill="none" stroke="#b99cff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M30 76 L12 58 L12 92 Z M30 76 L48 58 L48 92 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="30" cy="76" r="7" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+</svg>
