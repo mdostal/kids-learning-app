@@ -13,6 +13,7 @@ const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
   'letter-wheel': { x: 820, y: 620 },
   'holiday-words': { x: 640, y: 500 },
+  'big-blocks': { x: 940, y: 720 },
 } as const;
 const PICTURE_POND = {
   'picture-word': { x: 300, y: 520 },
@@ -22,7 +23,13 @@ const PICTURE_POND = {
   'syllable-clap': { x: 660, y: 710 },
   'blend-it': { x: 940, y: 690 },
 } as const;
-const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND };
+const WORD_TREE = {
+  'word-family': { x: 360, y: 560 },
+  'sight-pop': { x: 640, y: 520 },
+  'sight-memory': { x: 920, y: 560 },
+  'compound-words': { x: 640, y: 720 },
+} as const;
+const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND, ...WORD_TREE };
 type Kind = keyof typeof GARDEN;
 const SIGN_NEXT = { x: 1110, y: 795 };
 const HARD = { x: 330, y: 178 };
@@ -53,11 +60,17 @@ async function enterGarden(page: Page): Promise<void> {
 }
 
 /** Tap the next sign until the walk to the zone starts (it waits while Nubbin is still walking in). */
-async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond'): Promise<void> {
+async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond' | 'word-tree'): Promise<void> {
   await expect(async () => {
     await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
     await expect(page.locator('#game')).toHaveAttribute('data-scene', `world:letters:${zone}`, { timeout: 1_500 });
   }).toPass({ timeout: 15_000 });
+}
+
+async function walkToWordTree(page: Page): Promise<void> {
+  await walkTo(page, 'block-bridge');
+  await walkTo(page, 'picture-pond');
+  await walkTo(page, 'word-tree');
 }
 
 /** Open an activity, walking to its zone first when it isn't in the Sprout Patch. */
@@ -67,6 +80,7 @@ async function open(page: Page, kind: Kind): Promise<void> {
     await walkTo(page, 'block-bridge');
     await walkTo(page, 'picture-pond');
   }
+  if (kind in WORD_TREE) await walkToWordTree(page);
   await openWhenReady(page, kind);
 }
 
@@ -118,12 +132,66 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-stickers', '4');
   });
 
-  test('Block Bridge: the three spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(480_000);
+  test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
+    test.setTimeout(600_000);
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
-    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(3);
+    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(4);
     await heardAll(page, ['Spin each block', 'You spelled it']);
+  });
+
+  test('Word Tree: word families, sight word pop, sight word memory and word puzzles play to their star in Easy; each gives its sticker', async ({ page }) => {
+    test.setTimeout(900_000); // four whole games in one test, on a shared, often loaded box
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await walkToWordTree(page);
+    expect(await playZone(page, WORD_TREE, 0)).toBe(4);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
+    expect(saved.children[0].done).toHaveLength(4);
+    await tapSpot(page, SPOTS.book);
+    await expect(game).toHaveAttribute('data-stickers', '4');
+  });
+
+  test('word families: one block turns; the made word grows a fruit; the child can close early without a star', async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'word-family');
+    const steps = Number(await attr(page, 'steps'));
+    for (let i = 0; i < steps; i++) {
+      await tapTarget(page);
+      await page.waitForTimeout(300);
+    }
+    await expect(game).toHaveAttribute('data-fruit', '1', { timeout: 5_000 });
+    await tapDesign(page, CLOSE.x, CLOSE.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expectScene(page, 'world:letters:word-tree');
+    await page.waitForTimeout(600);
+    await expect(game).toHaveAttribute('data-stars', '0');
+  });
+
+  test('sight word memory: two cards that do not match flip back with no hint line', async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'sight-memory');
+    const before = (await spoken(page)).length;
+    // Turn the first card, then any card that is not its partner: a miss.
+    await tapTarget(page);
+    await expect(game).toHaveAttribute('data-open', /^\d+$/);
+    const first = Number(await attr(page, 'open'));
+    const partner = await attr(page, 'target');
+    // Card spots, copied from memoryCardAt in src/scenes/activities/letters/layout.ts.
+    const n = Number(await attr(page, 'cards'));
+    const cols = n / 2;
+    const big = n <= 8;
+    const w = big ? 190 : 150;
+    const h = big ? 220 : 210;
+    const at = (i: number) => ({ x: Math.round(590 + ((i % cols) - (cols - 1) / 2) * (w + 24)), y: Math.round(510 + (Math.floor(i / cols) - 0.5) * (h + 30)) });
+    const other = Array.from({ length: n }, (_, i) => i).find((i) => i !== first && `${at(i).x},${at(i).y}` !== partner)!;
+    await tapDesign(page, at(other).x, at(other).y);
+    await expect(game).toHaveAttribute('data-open', `${first},${other}`);
+    await expect(game).toHaveAttribute('data-open', '', { timeout: 4_000 });
+    await expect(game).toHaveAttribute('data-matched', '0');
+    expect((await spoken(page)).slice(before).some((s) => /try|again|hmm/i.test(s))).toBe(false);
   });
 
   test('Picture Pond: the picture and sound games play to their star in Easy; each gives its sticker', async ({ page }) => {
