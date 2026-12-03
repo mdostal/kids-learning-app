@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { doorStarAt, GAME_WIDTH, HUB_DOOR, HUD } from '../core/layout';
 import { Palette } from '../core/palette';
 import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, NUBBIN_CORNER, PLACES, starTotal, type PlaceDef } from '../core/places';
-import { HUB, SceneKey } from '../core/worlds';
+import { gameNameLine, HUB, SceneKey } from '../core/worlds';
 import type { Point } from '../core/walk';
 import { Tones } from '../core/sound';
 import { line } from '../content';
@@ -303,8 +303,10 @@ export class HubScene extends WalkScene {
     treeTex.draw(tg, 0, 0);
     tg.destroy();
     const treeImg = this.add.image(tree.x, tree.y, treeKey).setOrigin(0.5, 1).setDepth(1).setName(`season-tree-${season}`);
+    // The guide says the game's name on the way over, as in every world.
+    treeImg.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => !this.leaving && this.say(gameNameLine('season-tree')));
     this.addSpot(treeImg, { x: tree.x - 150, y: HUB_DOOR_Y + 40 }, () => {
-      const launch: ActivityLaunch = { worldId: HUB_ID, activityId: SEASON_TREE_ID, kind: 'season-tree', from: SceneKey.Hub };
+      const launch: ActivityLaunch = { worldId: HUB_ID, activityId: SEASON_TREE_ID, kind: 'season-tree', from: SceneKey.Hub, art: 'season-badge' };
       this.scene.launch(SceneKey.Activity, launch);
       this.scene.pause();
     });

@@ -154,6 +154,7 @@ export class LanternWorldScene extends WorldScene {
   protected override walkTo(p: Point, onArrive?: () => void): void {
     if (!this.hero) return super.walkTo(p, onArrive);
     if (this.leaving) return;
+    this.callOffOpening();
     const to = clampToArea(p, this.walkArea);
     this.hero.walkTo(to.x, to.y, onArrive);
   }
