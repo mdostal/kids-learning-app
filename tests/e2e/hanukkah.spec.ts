@@ -57,8 +57,10 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
 /** Wait for the done star and the panel closing itself, back in the world: the star, saved on the device. */
 async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> {
   const g = page.locator('#game');
-  await expect(g).toHaveAttribute('data-activity', `${KIND[game]}:done`, { timeout: 15_000 });
   // The panel closes by itself after the done line. (Not tapping the star: it can race the close and land on a world star.)
+  // `:done` lasts only as long as that line, so by the time the test looks the panel may already be shut: accept either.
+  // The star and the saved "done" below prove the game was finished, not closed early.
+  await expect(g).toHaveAttribute('data-activity', new RegExp(`^(${KIND[game]}:done|none)$`), { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
   await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
