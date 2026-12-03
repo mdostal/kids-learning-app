@@ -190,6 +190,14 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `frog-log.svg` | Sticker (hop in): two little frogs on a floating log. |
 | `rock-pool.svg` | Counting Cove scenery: a tide pool ringed by smooth rocks, with a starfish (220 x 120). |
 | `dock.svg` | Counting Cove scenery (Hop Dock): a wooden dock on posts at the water's edge, with a coiled rope (320 x 140). |
+| `shop-awning.svg` | Sticker (find the shape): a shop window under a striped awning, with a circle, a square and a triangle on the shelf. |
+| `sorter-box.svg` | Sticker (shape sorting): a wooden sorter box with three holes, and a star block beside it. |
+| `bead-string.svg` | Sticker (what comes next): a string of beads, red circle, blue square, red circle, blue square. |
+| `coin-purse.svg` | Sticker (play coins): a cloth coin purse with a clasp, and two of our own coins. |
+| `shop-bell.svg` | Sticker (shopkeeper): a round counter bell, ringing, on a wooden counter. |
+| `ruler-ribbon.svg` | Sticker (measuring): a ribbon with a bow lying along a row of measuring blocks. |
+| `weigh-scale.svg` | Sticker (heavier or lighter): a balance tipped down under a stone, with a feather up high. |
+| `shop-stall.svg` | Counting Cove scenery (Shape Shop): a seaside stall with a striped awning, shapes on the shelf and coins on the counter (300 x 220). |
 | `turtle.svg` | Counting Cove: a round green sea turtle with a wide plain shell (200 x 140). Quick look shows its dots on the shell; also its sticker. |
 | `apple-basket.svg` | Sticker (make five, make ten): a level balance with a basket of apples on each pan. |
 | `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |
