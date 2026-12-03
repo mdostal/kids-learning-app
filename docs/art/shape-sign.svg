@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker (shape walk): a wooden trail sign on a post showing a circle, a square and a triangle. -->
+  <rect x="56" y="70" width="16" height="52" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="8" y="22" width="112" height="56" rx="10" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M16 36 H112 M16 64 H112" fill="none" stroke="#c48a52" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="50" r="14" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="51" y="36" width="26" height="26" rx="3" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M96 35 L111 63 H81 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+</svg>

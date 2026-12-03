@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker (sound hunt): a little basket with an ear-shaped sound wave over it and three wave lines. -->
+  <path d="M40 30 Q40 6 64 6 Q88 6 88 30 Q88 44 76 50 Q70 54 70 62" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M54 30 Q54 18 64 18 Q74 18 74 30" fill="none" stroke="#ff9fb0" stroke-width="6" stroke-linecap="round"/>
+  <path d="M98 14 Q106 26 98 38 M108 6 Q122 26 108 46 M30 14 Q22 26 30 38 M20 6 Q6 26 20 46" fill="none" stroke="#4a8fe0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M14 70 H114 L102 118 Q101 122 96 122 H32 Q27 122 26 118 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M20 88 H108 M24 104 H104 M44 72 L48 120 M64 72 V120 M84 72 L80 120" fill="none" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/>
+  <rect x="10" y="64" width="108" height="14" rx="7" fill="#e3b07a" stroke="#2b3a55" stroke-width="5"/>
+</svg>

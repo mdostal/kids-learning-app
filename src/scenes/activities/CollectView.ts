@@ -78,8 +78,8 @@ export interface CollectSpec<K extends string> {
   intro: string[];
   /** In turn: what to say when bin `i` becomes the one to fill (the guide button repeats the last line). */
   ask?(i: number): string[];
-  /** The hint for a wrong tap (in turn: `want` is the bin's kind; sort: the wrong basket for `held`). */
-  hint(f: Find<K>, want: K | undefined): string;
+  /** The hint for a wrong tap (in turn: `want` is the bin's kind; sort: the wrong basket for `held`), one line or a few said in a row. */
+  hint(f: Find<K>, want: K | undefined): string | readonly string[];
   /** Say the bin's count after each right item. */
   count?: boolean;
   /** Extra lines after a right item (the dreidel letter's meaning). */
@@ -326,7 +326,9 @@ export class CollectView<K extends string> implements ActivityView {
         this.refresh();
       },
     });
-    this.s.say(this.spec.hint(f, undefined));
+    const hint = this.spec.hint(f, undefined);
+    if (typeof hint === 'string') this.s.say(hint);
+    else this.s.sayChain(hint);
     this.refresh();
   }
 

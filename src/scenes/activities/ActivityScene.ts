@@ -80,6 +80,7 @@ import { TraceNumbersView } from './writing/TraceNumbersView';
 import { TraceShapesView } from './writing/TraceShapesView';
 import { WarmUpLinesView } from './writing/WarmUpLinesView';
 import { colorHuntView, fireflyNumbersView, leafSortView, shellSortView, tidePoolCountView } from './WoodsShoreViews';
+import { firstSoundHuntView, letterLeavesView, rhymeBasketView, scavengerListView, seasonSortView, shapeWalkView, treasureMapView } from './WalksViews';
 import { JigsawView } from './calm/JigsawView';
 import { BlockHouseView } from './maker/BlockHouseView';
 import { MyRoomView } from './maker/MyRoomView';
@@ -218,6 +219,13 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'leaf-sort': leafSortView,
   'shell-sort': shellSortView,
   'tide-pool-count': tidePoolCountView,
+  'letter-leaves': letterLeavesView,
+  'shape-walk': shapeWalkView,
+  'rhyme-basket': rhymeBasketView,
+  'first-sound-hunt': firstSoundHuntView,
+  'scavenger-list': scavengerListView,
+  'season-sort': seasonSortView,
+  'treasure-map': treasureMapView,
   'color-hunt': colorHuntView,
   'build-house': (s) => new BlockHouseView(s),
   'my-room': (s) => new MyRoomView(s),

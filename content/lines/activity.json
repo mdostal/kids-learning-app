@@ -10,6 +10,7 @@
     "level-up": { "text": "You're getting so good at this!" },
     "shape.circle": { "text": "A circle." },
     "shape.cross": { "text": "A cross." },
+    "shape.rectangle": { "text": "A rectangle." },
     "shape.square": { "text": "A square." },
     "shape.triangle": { "text": "A triangle." }
   }

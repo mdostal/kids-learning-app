@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker (four seasons): one round tree split in four quarters, pink blossom, summer green, orange fall and snowy white. -->
+  <path d="M56 122 V80 H72 V122 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M64 50 V8 A42 42 0 0 0 22 50 Z" fill="#ff9fb0"/>
+  <path d="M64 50 V8 A42 42 0 0 1 106 50 Z" fill="#6fd14f"/>
+  <path d="M64 50 H106 A42 42 0 0 1 64 92 Z" fill="#ff8a5c"/>
+  <path d="M64 50 H22 A42 42 0 0 0 64 92 Z" fill="#f5fbff"/>
+  <circle cx="64" cy="50" r="42" fill="none" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M64 10 V90 M24 50 H104" fill="none" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="40" cy="30" r="5" fill="#ffffff" stroke="#e85d5d" stroke-width="2"/>
+  <circle cx="52" cy="22" r="4" fill="#ffffff" stroke="#e85d5d" stroke-width="2"/>
+  <circle cx="88" cy="30" r="5" fill="#e85d5d"/>
+  <path d="M80 66 L86 72 M94 62 L98 70" fill="none" stroke="#e0a100" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="66" r="4" fill="#cfe2f2"/>
+  <circle cx="52" cy="76" r="4" fill="#cfe2f2"/>
+</svg>
