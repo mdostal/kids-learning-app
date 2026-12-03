@@ -1,0 +1,20 @@
+{
+  "about": "Compound words (SP-19 word puzzles): two words that join into one. Each half and the whole have a picture (docs/art texture keys). The spoken words are words.<word> in content/lines/words.json.",
+  "words": [
+    { "word": "starfish", "picture": "starfish", "first": { "word": "star", "picture": "star" }, "second": { "word": "fish", "picture": "word-fish" } },
+    { "word": "fishbowl", "picture": "fishbowl", "first": { "word": "fish", "picture": "word-fish" }, "second": { "word": "bowl", "picture": "bowl" } },
+    { "word": "fishnet", "picture": "fish-net", "first": { "word": "fish", "picture": "word-fish" }, "second": { "word": "net", "picture": "word-net" } },
+    { "word": "sunflower", "picture": "word-sunflower", "first": { "word": "sun", "picture": "word-sun" }, "second": { "word": "flower", "picture": "flower" } },
+    { "word": "cupcake", "picture": "word-cupcake", "first": { "word": "cup", "picture": "word-cup" }, "second": { "word": "cake", "picture": "word-cake" } },
+    { "word": "pancake", "picture": "word-pancake", "first": { "word": "pan", "picture": "word-pan" }, "second": { "word": "cake", "picture": "word-cake" } },
+    { "word": "pigpen", "picture": "word-pigpen", "first": { "word": "pig", "picture": "word-pig" }, "second": { "word": "pen", "picture": "word-pen" } },
+    { "word": "hatbox", "picture": "word-hatbox", "first": { "word": "hat", "picture": "word-hat" }, "second": { "word": "box", "picture": "word-box" } },
+    { "word": "catfish", "picture": "word-catfish", "first": { "word": "cat", "picture": "word-cat" }, "second": { "word": "fish", "picture": "word-fish" } },
+    { "word": "doghouse", "picture": "word-doghouse", "first": { "word": "dog", "picture": "word-dog" }, "second": { "word": "house", "picture": "word-house" } },
+    { "word": "birdhouse", "picture": "word-birdhouse", "first": { "word": "bird", "picture": "bird" }, "second": { "word": "house", "picture": "word-house" } },
+    { "word": "beehive", "picture": "word-beehive", "first": { "word": "bee", "picture": "bee" }, "second": { "word": "hive", "picture": "word-beehive" } },
+    { "word": "firefly", "picture": "firefly", "first": { "word": "fire", "picture": "flame" }, "second": { "word": "fly", "picture": "word-fly" } },
+    { "word": "flowerpot", "picture": "word-flowerpot", "first": { "word": "flower", "picture": "flower" }, "second": { "word": "pot", "picture": "word-pot" } },
+    { "word": "henhouse", "picture": "word-henhouse", "first": { "word": "hen", "picture": "word-hen" }, "second": { "word": "house", "picture": "word-house" } }
+  ]
+}

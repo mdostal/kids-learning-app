@@ -40,6 +40,10 @@ import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
+import { CompoundWordsView } from './letters/CompoundWordsView';
+import { SightMemoryView } from './letters/SightMemoryView';
+import { SightPopView } from './letters/SightPopView';
+import { WordFamilyView } from './letters/WordFamilyView';
 import { CountTapView } from './numbers/CountTapView';
 import { HopView } from './numbers/HopView';
 import { MatchAmountView } from './numbers/MatchAmountView';
@@ -55,6 +59,11 @@ import { TraceNumbersView } from './writing/TraceNumbersView';
 import { TraceShapesView } from './writing/TraceShapesView';
 import { WarmUpLinesView } from './writing/WarmUpLinesView';
 import { colorHuntView, fireflyNumbersView, leafSortView, shellSortView, tidePoolCountView } from './WoodsShoreViews';
+import { JigsawView } from './calm/JigsawView';
+import { BlockHouseView } from './maker/BlockHouseView';
+import { MyRoomView } from './maker/MyRoomView';
+import { QuiltView } from './maker/QuiltView';
+import { SeasonTreeView } from './maker/SeasonTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -66,6 +75,8 @@ export interface ActivityLaunch {
   kind: ActivityKind;
   /** Set when the child just switched Easy / Hard (the panel restarts in the new mode). */
   switched?: boolean;
+  /** The scene that opened the panel and resumes when it closes (the hub's corner; default the world). */
+  from?: SceneKey;
 }
 
 export interface ActivityDone {
@@ -111,7 +122,12 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'letter-wheel': (s) => new LetterWheelView(s),
   'picture-word': (s) => new PictureWordView(s),
   'missing-letter': (s) => new MissingLetterView(s),
-  'holiday-words': (s) => new SpinBlocksView(s, true),
+  'holiday-words': (s) => new SpinBlocksView(s, 'holiday'),
+  'big-blocks': (s) => new SpinBlocksView(s, 'big'),
+  'word-family': (s) => new WordFamilyView(s),
+  'sight-pop': (s) => new SightPopView(s),
+  'sight-memory': (s) => new SightMemoryView(s),
+  'compound-words': (s) => new CompoundWordsView(s),
   'letter-pairs': (s) => new LetterPairsView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
@@ -153,6 +169,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'shell-sort': shellSortView,
   'tide-pool-count': tidePoolCountView,
   'color-hunt': colorHuntView,
+  'build-house': (s) => new BlockHouseView(s),
+  'my-room': (s) => new MyRoomView(s),
+  'pattern-quilt': (s) => new QuiltView(s),
+  'season-tree': (s) => new SeasonTreeView(s),
+  jigsaw: (s) => new JigsawView(s),
 };
 
 /**
@@ -493,7 +514,7 @@ export class ActivityScene extends Phaser.Scene {
   private closePanel(earned: boolean): void {
     const { worldId, activityId } = this.launch;
     this.chain++;
-    this.scene.resume(SceneKey.World);
+    this.scene.resume(this.launch.from ?? SceneKey.World);
     if (earned) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
     this.scene.stop();
   }

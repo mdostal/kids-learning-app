@@ -1,0 +1,34 @@
+{
+  "about": "Sight words (SP-12 sight word pop, SP-13 sight word memory): the Dolch pre-primer (40 words) and primer (52 words) lists, which are public domain (E. W. Dolch, 1936/1948; docs/sources.md). The spoken word is words.sight.<word> in content/lines/words.json (lowercase key). 'lookAlikes' are pairs that look alike for level 3 (was/saw). 'soundAlikes' are never asked side by side (they sound the same when spoken). 'pictures' are the words a memory card can show as a picture: a color patch or a number of dots.",
+  "prePrimer": [
+    "a", "and", "away", "big", "blue", "can", "come", "down", "find", "for",
+    "funny", "go", "help", "here", "I", "in", "is", "it", "jump", "little",
+    "look", "make", "me", "my", "not", "one", "play", "red", "run", "said",
+    "see", "the", "three", "to", "two", "up", "we", "where", "yellow", "you"
+  ],
+  "primer": [
+    "all", "am", "are", "at", "ate", "be", "black", "brown", "but", "came",
+    "did", "do", "eat", "four", "get", "good", "have", "he", "into", "like",
+    "must", "new", "no", "now", "on", "our", "out", "please", "pretty", "ran",
+    "ride", "saw", "say", "she", "so", "soon", "that", "there", "they", "this",
+    "too", "under", "want", "was", "well", "went", "what", "white", "who", "will",
+    "with", "yes"
+  ],
+  "lookAlikes": [
+    ["was", "saw"], ["no", "on"], ["went", "want"], ["now", "new"], ["what", "that"],
+    ["he", "she"], ["ate", "eat"], ["our", "out"], ["there", "they"]
+  ],
+  "soundAlikes": [["to", "two", "too"], ["for", "four"]],
+  "pictures": {
+    "red": { "color": "berry" },
+    "blue": { "color": "blue" },
+    "yellow": { "color": "sun" },
+    "black": { "color": "ink" },
+    "brown": { "color": "wood" },
+    "white": { "color": "white" },
+    "one": { "dots": 1 },
+    "two": { "dots": 2 },
+    "three": { "dots": 3 },
+    "four": { "dots": 4 }
+  }
+}

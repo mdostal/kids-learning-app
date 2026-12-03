@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker (bigger spelling): two tall wooden toy blocks side by side, one with a dot and one with a stripe on its cream face. -->
+  <path d="M8 30 L20 18 H60 L48 30 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 30 L60 18 V106 L48 118 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="8" y="30" width="40" height="88" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="14" y="38" width="28" height="72" rx="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="28" cy="74" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M66 30 L78 18 H118 L106 30 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M106 30 L118 18 V106 L106 118 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="66" y="30" width="40" height="88" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="72" y="38" width="28" height="72" rx="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="80" y="52" width="12" height="44" rx="6" fill="#4a8fe0" stroke="#2b3a55" stroke-width="3"/>
+</svg>

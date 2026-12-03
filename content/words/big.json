@@ -1,0 +1,15 @@
+{
+  "about": "Bigger words (SP-17): 4- and 5-letter words with blends (two consonants side by side), each with its picture (a docs/art texture key). The spoken word is words.<word> in content/lines/words.json.",
+  "words": [
+    { "word": "frog", "picture": "frog" },
+    { "word": "crab", "picture": "crab" },
+    { "word": "drum", "picture": "word-drum" },
+    { "word": "star", "picture": "star" },
+    { "word": "milk", "picture": "word-milk" },
+    { "word": "stop", "picture": "word-stop" },
+    { "word": "flag", "picture": "word-flag" },
+    { "word": "plant", "picture": "seed-pot" },
+    { "word": "truck", "picture": "word-truck" },
+    { "word": "shell", "picture": "shell" }
+  ]
+}
