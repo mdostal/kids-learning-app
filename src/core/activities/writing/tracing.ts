@@ -209,16 +209,17 @@ const LETTER_SETS: Record<LetterSet, string> = { ...PRINT_SETS, ...CURSIVE_SETS 
  * own set, and no letter twice, so each flag of the banner is one letter.
  * A level traces a word as long as its rounds. Letters that no word of that
  * length holds (Z and Q in some sets) would never be traced, so now and then,
- * as often as their share of the set, the level is a letters round that
- * starts with them. A set with no word of that length is always a letters
- * round. Words with more letters from their own set come up more often.
+ * as often as their share of the set but at most one play in four, the level
+ * is a letters round that starts with them. A set with no word of that length
+ * is always a letters round. Each letter of the set gets an equal say in
+ * which word comes up, so a letter only one word holds (z in zip) is not rare.
  */
 export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
-  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'ELF', 'LIT', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
+  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'ELF', 'LET', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
   'print-upper-slants': [
     ...['WE', 'ME', 'MY', 'AN', 'AM'],
     ...['HEN', 'NET', 'VAN', 'HAT', 'MAT', 'ANT', 'YAK', 'WAX', 'MAN', 'KIT', 'MIX', 'WIN', 'YAM'],
-    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN', 'MAZE', 'LAZY'],
+    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN', 'MAZE', 'YAWN'],
   ],
   'print-upper-curves': [
     ...['GO', 'UP', 'SO', 'DO', 'US', 'BE'],
@@ -232,7 +233,7 @@ export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
     ...['duck', 'gift', 'goat', 'tail', 'fold', 'gold', 'lady', 'foal', 'coat', 'toad', 'lift', 'kilt'],
   ],
   'print-lower-humps': [
-    ...['in', 'on', 'an', 'am', 'up', 'my', 'hi', 'no'],
+    ...['in', 'on', 'an', 'am', 'up', 'my', 'hi'],
     ...['hat', 'man', 'map', 'mop', 'pan', 'pin', 'pot', 'pig', 'bug', 'bat', 'hop', 'ram', 'nap', 'bun', 'hut', 'mud', 'nut', 'run'],
     ...['lamb', 'drum', 'barn', 'palm', 'plum', 'frog', 'bird', 'crab', 'pond', 'park', 'boat', 'hand', 'milk'],
   ],
@@ -247,6 +248,21 @@ export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
 export function lettersNoWordHolds(set: PrintSet, length: number): string[] {
   const fits = TRACE_WORDS[set].filter((w) => w.length === length);
   return [...PRINT_SETS[set]].filter((ch) => !fits.some((w) => w.includes(ch)));
+}
+
+/** How often, at most, a level with words is a letters round instead: one play in four. */
+export const LETTERS_ROUND_MOST = 0.25;
+
+/**
+ * How much say each word of `length` letters gets. Every letter of the set
+ * shares one vote among the words that hold it, so a word's weight is the sum
+ * of its letters' shares: the only word with a z carries z's whole vote.
+ */
+export function wordWeights(set: PrintSet, length: number): { word: string; weight: number }[] {
+  const own = PRINT_SETS[set];
+  const fits = TRACE_WORDS[set].filter((w) => w.length === length);
+  const holders = (ch: string) => fits.filter((w) => w.includes(ch)).length;
+  return fits.map((word) => ({ word, weight: [...word].reduce((sum, ch) => sum + (own.includes(ch) ? 1 / holders(ch) : 0), 0) }));
 }
 
 /** The letters a child has met by the time they reach `set`: its own and every earlier set of the same case. */
@@ -297,13 +313,13 @@ export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity
       letters = shuffle(rng, [...own]).slice(0, c.rounds);
     } else {
       const missing = lettersNoWordHolds(set as PrintSet, c.rounds);
-      if (rng() < missing.length / own.length) {
+      if (rng() < Math.min(missing.length / own.length, LETTERS_ROUND_MOST)) {
         const others = [...own].filter((ch) => !missing.includes(ch));
         letters = [...shuffle(rng, missing), ...shuffle(rng, others)].slice(0, c.rounds);
       } else {
-        // One ticket per letter from the word's own set, so the new letters get the most practice.
-        const tickets = fits.flatMap((w) => Array.from({ length: [...w].filter((ch) => own.includes(ch)).length }, () => w));
-        word = tickets[randInt(rng, 0, tickets.length - 1)]!;
+        const weights = wordWeights(set as PrintSet, c.rounds);
+        let roll = rng() * weights.reduce((sum, w) => sum + w.weight, 0);
+        word = (weights.find((w) => (roll -= w.weight) < 0) ?? weights[weights.length - 1]!).word;
         letters = [...word];
       }
     }

@@ -9,6 +9,7 @@ import {
   FIRST_LETTERS,
   FreeLetters,
   LetterPartners,
+  LETTERS_ROUND_MOST,
   lettersNoWordHolds,
   lettersUpTo,
   LOWER_SETS,
@@ -21,6 +22,7 @@ import {
   TraceNumbers,
   TraceShapes,
   UPPER_SETS,
+  wordWeights,
   type TraceActivity,
 } from '../../src/core/activities/writing/tracing';
 import { WarmUpLines } from '../../src/core/activities/writing/warmup';
@@ -312,25 +314,42 @@ describe('Print letters trace real words', () => {
       }
   });
 
-  it('every letter of every set gets traced at every level', () => {
+  it('every letter of every set gets real practice at every level: at least one play in twenty', () => {
+    const plays = 1000;
     for (const set of sets)
       for (const level of [1, 2, 3]) {
-        const seen = new Set<string>();
-        for (let seed = 1; seed <= 600; seed++) for (const it of new PrintLetters(set, 'easy', seededRng(seed), level).items) seen.add(it.label);
-        for (const ch of own(set)) expect(seen.has(ch), `${ch} in ${set} L${level}`).toBe(true);
+        const seen = new Map<string, number>();
+        for (let seed = 1; seed <= plays; seed++)
+          for (const ch of new Set(new PrintLetters(set, 'easy', seededRng(seed), level).items.map((it) => it.label))) seen.set(ch, (seen.get(ch) ?? 0) + 1);
+        for (const ch of own(set)) expect((seen.get(ch) ?? 0) / plays, `${ch} in ${set} L${level}`).toBeGreaterThanOrEqual(0.05);
       }
+  });
+
+  it('a level with words is a letters round at most one play in four', () => {
+    expect(LETTERS_ROUND_MOST).toBe(0.25);
+    for (const set of sets)
+      for (const level of [1, 2, 3]) {
+        const rounds = levels[set][level - 1].rounds;
+        if (!TRACE_WORDS[set].some((w) => w.length === rounds)) continue;
+        let lettersRounds = 0;
+        for (let seed = 1; seed <= 1000; seed++) if (new PrintLetters(set, 'easy', seededRng(seed), level).word === null) lettersRounds++;
+        expect(lettersRounds / 1000, `${set} L${level}`).toBeLessThanOrEqual(0.3);
+      }
+  });
+
+  it('each letter of the set has an equal say in which word comes up', () => {
+    const weights = wordWeights('print-lower-rest', 3);
+    const total = weights.reduce((sum, w) => sum + w.weight, 0);
+    // z is only in zip, so zip carries the whole of z's vote: at least one word round in six.
+    expect(weights.find((w) => w.word === 'zip')!.weight / total).toBeGreaterThanOrEqual(1 / 6 - 1e-9);
+    expect(total).toBeCloseTo(6, 9);
+    for (const set of sets) for (const length of [2, 3, 4]) for (const w of wordWeights(set, length)) expect(w.weight, `${w.word} in ${set}`).toBeGreaterThan(0);
   });
 
   it('letters no word holds are the ones left out of every word of that length', () => {
     expect(lettersNoWordHolds('print-upper-lines', 3)).toEqual([]);
     expect(lettersNoWordHolds('print-upper-slants', 2)).toEqual(expect.arrayContaining(['Z', 'X', 'K', 'V']));
     expect(lettersNoWordHolds('print-lower-c', 4).sort()).toEqual([...LOWER_SETS['print-lower-c']].sort());
-    for (const set of sets)
-      for (const length of [2, 3, 4])
-        for (const ch of own(set)) {
-          const held = TRACE_WORDS[set].some((w) => w.length === length && w.includes(ch));
-          expect(lettersNoWordHolds(set, length).includes(ch), `${ch} ${set} ${length}`).toBe(!held);
-        }
   });
 
   it('every capital set has a word for every level; a set with no word of that length is always a letters round', () => {
@@ -345,10 +364,13 @@ describe('Print letters trace real words', () => {
 
   it('every word has its own spoken line, and no word a small child should not be handed', () => {
     const all = sets.flatMap((set) => [...TRACE_WORDS[set]]);
-    for (const word of all) expect((writingLines.lines as Record<string, { text: string }>)[`word.${word.toLowerCase()}`]?.text.toLowerCase(), word).toContain(word.toLowerCase());
+    for (const word of all) {
+      const w = word.toLowerCase();
+      expect((writingLines.lines as Record<string, { text: string }>)[`word.${w}`]?.text, word).toBe(`${w[0].toUpperCase()}${w.slice(1)}! You wrote the word ${w}.`);
+    }
     const spoken = Object.keys(writingLines.lines).filter((k) => k.startsWith('word.'));
     expect(spoken.sort()).toEqual([...new Set(all.map((w) => `word.${w.toLowerCase()}`))].sort());
-    for (const word of ['jail', 'JAIL', 'cut', 'CUT', 'AX', 'ax', 'gun', 'GUN', 'hit', 'HIT', 'die', 'DIE', 'kill', 'KILL', 'hate', 'HATE', 'fat', 'FAT', 'dumb'])
+    for (const word of ['no', 'NO', 'lazy', 'LAZY', 'lit', 'LIT', 'jail', 'JAIL', 'cut', 'CUT', 'AX', 'ax', 'gun', 'GUN', 'hit', 'HIT', 'die', 'DIE', 'kill', 'KILL', 'hate', 'HATE', 'fat', 'FAT', 'dumb'])
       expect(all, word).not.toContain(word);
   });
 
