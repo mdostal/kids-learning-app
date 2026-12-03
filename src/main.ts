@@ -12,6 +12,8 @@ import { registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
+import { LanternHomeScene } from './scenes/lantern/HomeScene';
+import { resolveLook } from './core/look';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
@@ -23,6 +25,17 @@ import { FIRST_TAP, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
+
+// The classic look ships; `?look=lantern` switches this device to the painted look (src/core/look.ts).
+let lookStore: Storage | null = null;
+try {
+  lookStore = window.localStorage;
+} catch {
+  // Private windows: the address bar alone decides.
+}
+const look = resolveLook(window.location.search, lookStore);
+// Home base is the hub scene in either look: same key, so the rest of the app does not care which.
+const Home = look === 'lantern' ? LanternHomeScene : HubScene;
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -42,7 +55,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, HubScene, WorldScene, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
+  scene: [BootScene, Home, WorldScene, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
 });
 
 const sound = createBrowserSoundGate();
