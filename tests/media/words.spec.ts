@@ -35,11 +35,15 @@ async function open(page: Page, at: { x: number; y: number }, kind: string): Pro
 }
 
 async function walkTo(page: Page, zone: string): Promise<void> {
+  const game = page.locator('#game');
+  const want = `world:letters:${zone}`;
+  // Tap the sign only while still in the zone we started in: a second tap during the walk would go one zone too far.
+  const from = await game.getAttribute('data-scene');
   await expect(async () => {
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-scene', `world:letters:${zone}`, { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
-  await page.waitForTimeout(2200);
+    if ((await game.getAttribute('data-scene')) === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    await expect(game).toHaveAttribute('data-scene', want, { timeout: 4_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.waitForTimeout(2500);
 }
 
 test('capture the Word Tree games and bigger words at 1180x820', async ({ browser }) => {

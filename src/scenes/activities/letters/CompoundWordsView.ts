@@ -207,7 +207,7 @@ export class CompoundWordsView implements ActivityView {
         ease: 'Back.easeOut',
       });
       this.roundObjects.push(frame, pic, g);
-      checkMark(this.s, COMPOUND_RESULT.x + 120, COMPOUND_RESULT.y + 90);
+      checkMark(this.s, COMPOUND_RESULT.x + 150, COMPOUND_RESULT.y - 150);
       const ids = [line('letters.compound.joined'), wordLine(compound.first.word), wordLine(compound.second.word), wordLine(compound.word)];
       sayThenRun(this.s, ids, () => {
         if (out.done) {
