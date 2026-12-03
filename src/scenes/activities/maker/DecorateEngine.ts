@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { line } from '../../../content';
 import { MIN_PIECES, type Board, type Goal, type Piece } from '../../../core/activities/maker/board';
 import { STAGE } from '../../../core/activities/maker/levels';
+import type { Outcome } from '../../../core/activities/rules';
 import { Palette } from '../../../core/palette';
 import type { SavedPicture } from '../../../core/pictures';
 import { Tones } from '../../../core/sound';
@@ -34,6 +35,26 @@ export interface TrayItem {
   marked?: boolean;
 }
 
+/**
+ * Rules on top of free decorating (story K16: My room's directions, the
+ * seasonal tree's pieces). A piece the rules call wrong does not go on: the
+ * child hears the hint, and from the second miss the right spot glows.
+ */
+export interface EngineRules {
+  /** Before a piece goes on; "ignored" means place it with no comment. */
+  check(kind: string, x: number, y: number): Outcome;
+  /** What Nubbin says after a wrong piece. */
+  hint(kind: string): string | readonly string[];
+  /** Where the glow goes when the answer is shown. */
+  show(kind: string): { x: number; y: number } | undefined;
+  canFinish(): boolean;
+  finish(): Outcome;
+  /** Said when done is tapped too early (default "a few more"). */
+  more?(): string;
+  /** The tray piece the e2e tests should take next, and where to drop it. */
+  next?(): { kind: string; at?: { x: number; y: number } } | undefined;
+}
+
 export interface EngineOptions {
   board: Board;
   tray: readonly TrayItem[];
@@ -56,6 +77,11 @@ export interface EngineOptions {
   onChange?: () => void;
   /** Free spots inside the area for the e2e tests to drop pieces on, in order. */
   spots: readonly { x: number; y: number }[];
+  rules?: EngineRules;
+  /** The done tap counts as a round in the child's skill record (K16 views; wrong pieces already count). */
+  record?: boolean;
+  /** Called with the finished pieces when the star is given (My room saves the room). */
+  onFinish?: (pieces: readonly Piece[]) => void;
 }
 
 const PER_PAGE = TRAY.cols.length * TRAY.rows.length;
@@ -249,9 +275,25 @@ export class DecorateEngine {
   }
 
   private placeAt(kind: string, x: number, y: number): void {
+    const rules = this.o.rules;
+    if (rules && this.board.area(Math.round(x), Math.round(y))) {
+      const out = rules.check(kind, Math.round(x), Math.round(y));
+      if (out.verdict === 'wrong') {
+        this.s.feedback(out, {
+          say: rules.hint(kind),
+          show: () => {
+            const at = rules.show(kind);
+            if (at) this.s.glow(at.x, at.y, 60);
+          },
+        });
+        markState('refused', kind);
+        return;
+      }
+      if (out.verdict === 'right') this.s.feedback(out, { say: [], show: () => undefined });
+    }
     const piece = this.board.place(kind, Math.round(x), Math.round(y));
     if (!piece) return;
-    this.s.svc.sound.play(Tones.tap);
+    if (!rules) this.s.svc.sound.play(Tones.tap);
     this.selectedUid = piece.uid;
     this.changed();
     const view = this.views.get(piece.uid);
@@ -403,16 +445,19 @@ export class DecorateEngine {
 
   private tapDone(): void {
     if (this.s.locked || this.finished) return;
-    if (!this.board.canFinish) {
-      this.s.say(line('maker.more'));
+    const rules = this.o.rules;
+    if (!this.canFinish) {
+      this.s.say(rules?.more?.() ?? line('maker.more'));
       this.s.shake(this.done);
       return;
     }
-    const out = this.board.finish();
+    const out = rules ? rules.finish() : this.board.finish();
     if (out.verdict !== 'right') return;
     this.finished = true;
     this.selectedUid = null;
     this.render();
+    if (this.o.record) this.s.noteRound('first');
+    this.o.onFinish?.(this.board.pieces);
     this.s.finish(this.o.doneLine);
   }
 
@@ -429,7 +474,7 @@ export class DecorateEngine {
       if (next && this.o.goalLine) this.s.sayThen(line('maker.goal-yes'), this.o.goalLine(next));
       else this.s.say(line('maker.goal-yes'));
       markState('goal', met[met.length - 1].id);
-    } else if (!this.saidReady && this.board.canFinish) {
+    } else if (!this.saidReady && this.canFinish) {
       this.saidReady = true;
       this.s.say(line('maker.ready'));
       this.s.pop(this.done);
@@ -461,7 +506,7 @@ export class DecorateEngine {
     const canSize = this.selectedUid !== null && !this.finished;
     for (const t of ['shrink', 'grow', 'turn'] as const) this.tools[t].setAlpha(canSize ? 1 : 0.4);
     this.tools.undo.setAlpha(this.board.canUndo && !this.finished ? 1 : 0.4);
-    this.done.setAlpha(this.board.canFinish ? 1 : 0.4);
+    this.done.setAlpha(this.canFinish ? 1 : 0.4);
     markState('pieces', this.board.count);
     markState('selected', this.selectedKind ?? (this.selectedUid !== null ? 'piece' : 'none'));
     this.updateTarget();
@@ -481,10 +526,24 @@ export class DecorateEngine {
     this.ring.lineStyle(2, Palette.ink, 0.6).strokeCircle(p.x, p.y, r + 5);
   }
 
+  private get canFinish(): boolean {
+    return this.o.rules ? this.o.rules.canFinish() : this.board.canFinish;
+  }
+
   /** Where the e2e tests tap next: a tray piece, then a free spot, then done. */
   updateTarget(): void {
     if (this.finished) return this.s.clearTarget();
-    if (this.board.count >= Math.max(MIN_PIECES, this.board.minPieces)) return this.s.setTarget(DONE_AT.x, DONE_AT.y);
+    if (this.canFinish && this.board.count >= Math.max(MIN_PIECES, this.board.minPieces)) return this.s.setTarget(DONE_AT.x, DONE_AT.y);
+    const next = this.o.rules?.next?.();
+    if (next) {
+      if (this.selectedKind !== next.kind) {
+        const i = this.o.tray.findIndex((t) => t.kind === next.kind);
+        if (i >= 0 && Math.floor(i / PER_PAGE) === this.page) {
+          const at = this.trayPos(i);
+          return this.s.setTarget(at.x, at.y);
+        }
+      } else if (next.at) return this.s.setTarget(next.at.x, next.at.y);
+    }
     if (!this.selectedKind) {
       // The smallest piece on this page, so test pieces never cover the next spot.
       let best = -1;
