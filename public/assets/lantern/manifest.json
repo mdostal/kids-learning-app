@@ -264,10 +264,11 @@
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
-      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a golden menorah with nine lit candles on a deep blue background. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a golden menorah with nine lit candles, painted directly on the plain wooden plank board like the other signs (a rectangular plank board, not a round plaque). The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
+      "approved_by": null,
+      "note": "second version, after the kid-review panel found the first symbol unclear"
     },
     "signs/kwanzaa.png": {
       "provider": "gemini",
@@ -300,19 +301,21 @@
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
-      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: three big round counting dots in a row, red, yellow and blue. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a big chunky numeral 3 with three round dots under it, all in the same bright blue. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
+      "approved_by": null,
+      "note": "second version, after the kid-review panel found the first symbol unclear"
     },
     "signs/shore.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
-      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a pink spiral seashell with a small blue wave. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a fan-shaped scallop seashell in soft pink with a small blue wave under it. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
+      "approved_by": null,
+      "note": "second version, after the kid-review panel found the first symbol unclear"
     },
     "signs/woods.png": {
       "provider": "gemini",
@@ -327,10 +330,11 @@
       "provider": "gemini",
       "model": "gemini-3-pro-image",
       "made": "2026-12-03",
-      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a fat yellow pencil drawing a curly line. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
+      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a fat yellow pencil drawing one simple wavy line. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
+      "approved_by": null,
+      "note": "second version, after the kid-review panel found the first symbol unclear"
     },
     "worlds/winter-isometric-map.jpg": {
       "provider": "antigravity",

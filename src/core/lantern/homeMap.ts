@@ -112,6 +112,13 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
 ];
 
+/** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
+export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
+  { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
+  { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
+  { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+];
+
 /** Where the guide stands on a fresh launch. */
 export const HOME_START: TrailNode = 'plaza';
 

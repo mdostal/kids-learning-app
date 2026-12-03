@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
-import { HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, spotForPlace, toScreen, TRAIL_NODES, walkTo, type HomeSpot, type Pt } from '../../core/lantern/homeMap';
+import { HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, spotForPlace, toScreen, TRAIL_NODES, walkTo, type HomeSpot, type Pt } from '../../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -22,10 +22,14 @@ const STAY_BLUE = 0x7f9bb8;
 
 /** How big the walker and friends are on the map (far, near). */
 const WALK_BOUNDS: WalkBounds = { minX: 60, maxX: HOME_MAP_WIDTH - 60, minY: HOME_MAP_HEIGHT * 0.22, maxY: HOME_MAP_HEIGHT - 20, scaleRange: [0.5, 0.74] };
-const SIGN_HEIGHT = 128;
+const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
 const CARD_DEPTH = 50_000;
+const CARD_W = 460;
+const CARD_H = 500;
+/** Height of the band behind the top bar (design px). */
+const TOP_BAND = 118;
 
 interface Flake {
   x: number;
@@ -98,6 +102,8 @@ export class LanternHomeScene extends Phaser.Scene {
 
     this.add.image(0, 0, HOME_MAP.texture).setOrigin(0).setScale(HOME_MAP.scale).setDepth(-10);
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
+    this.addHouses();
+    this.addTopBand();
     this.addFriend();
     this.addHero();
     this.addSnow();
@@ -228,7 +234,12 @@ export class LanternHomeScene extends Phaser.Scene {
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
-    const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(150, sign.displayWidth + 30), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
+    // A soft light behind the board and a pale disc at its foot: the "you can tap this" cue that
+    // does not depend on movement, so it is still there with fewer animations.
+    const glow = this.add.ellipse(foot.x, foot.y - SIGN_HEIGHT * 0.62, sign.displayWidth + 54, SIGN_HEIGHT * 0.86, 0xfff1b8, 0.5).setDepth(foot.y - 2);
+    this.add.ellipse(foot.x, foot.y - 4, sign.displayWidth + 30, 34, 0xffffff, 0.75).setDepth(foot.y - 1);
+    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: 0.5, to: 0.22 }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving) return;
       this.svc.sound.play(Tones.tap);
@@ -247,6 +258,35 @@ export class LanternHomeScene extends Phaser.Scene {
         this.tweens.add({ targets: sign, y: foot.y - 14, scaleX: scale * 0.95, scaleY: scale * 1.07, duration: 170, yoyo: true, ease: 'Quad.easeOut' });
       },
     });
+  }
+
+  /**
+   * The three painted houses are the biggest, warmest things on the map, so a small child taps
+   * them first. A tap on a house does the same as a tap on its sign.
+   */
+  private addHouses(): void {
+    for (const house of HOME_HOUSES) {
+      const spot = HOME_SPOTS.find((s) => s.id === house.id);
+      if (!spot) continue;
+      const at = toScreen(house);
+      const zone = this.add.zone(at.x, at.y, house.width * HOME_MAP.scale, house.height * HOME_MAP.scale).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
+      zone.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.card || this.leaving) return;
+        this.svc.sound.play(Tones.tap);
+        this.visit(spot);
+      });
+    }
+  }
+
+  /**
+   * A soft band of snow light behind the top bar. The map scrolls under the bar, so without it
+   * the bar's buttons sit on top of signs and friends; the band also swallows taps there.
+   */
+  private addTopBand(): void {
+    const band = this.add.graphics().setScrollFactor(0).setDepth(45_000);
+    band.fillGradientStyle(0xffffff, 0xffffff, 0xffffff, 0xffffff, 0.94, 0.94, 0, 0);
+    band.fillRect(0, 0, GAME_WIDTH, TOP_BAND + 40);
+    this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 
   /** Walk the trail to a sign, then ask before going in. */
@@ -271,8 +311,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * The "go in?" card: the sign's picture and word, this child's stars there,
-   * and two big buttons. It waits as long as the child likes; nothing is on a
+   * The "go in?" card: the sign's picture, its word, any stars this child has
+   * earned there, and two buttons. It waits as long as the child likes; nothing is on a
    * timer, and tapping outside it means stay.
    */
   private ask(spot: HomeSpot): void {
@@ -289,35 +329,36 @@ export class LanternHomeScene extends Phaser.Scene {
     const askId = `lantern.ask.${spot.id}`;
     this.say(asks.includes(askId) ? askId : line('lantern.ask.any'));
 
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT / 2 + 10;
+    // The card sits on the side away from the guide, so the child still sees who is talking.
+    const guideOnLeft = this.hero.x - this.cameras.main.scrollX < GAME_WIDTH / 2;
+    const cx = guideOnLeft ? GAME_WIDTH - 60 - CARD_W / 2 : 60 + CARD_W / 2;
+    const cy = GAME_HEIGHT / 2 + 44;
     const card = this.add.container(0, 0).setDepth(CARD_DEPTH);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.35).setOrigin(0).setInteractive();
+    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.28).setOrigin(0).setInteractive();
     shade.on(Phaser.Input.Events.POINTER_UP, () => this.closeCard('stay'));
     const panel = this.add.graphics();
-    panel.fillStyle(WOOD, 1).fillRoundedRect(cx - 294, cy - 254, 588, 508, 48);
-    panel.fillStyle(CREAM, 1).fillRoundedRect(cx - 280, cy - 240, 560, 480, 38);
-    const block = this.add.zone(cx, cy, 588, 508).setInteractive();
-    const picture = this.add.image(cx, cy - 78, signKey(spot.id));
-    picture.setScale(250 / picture.height);
-    const word = this.add.text(cx, cy + 56, spot.word, { fontFamily: FONT, fontSize: '46px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0);
+    panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
+    panel.fillStyle(WOOD, 1).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 14, CARD_W + 28, CARD_H + 28, 50);
+    panel.fillStyle(CREAM, 1).fillRoundedRect(cx - CARD_W / 2, cy - CARD_H / 2, CARD_W, CARD_H, 38);
+    const block = this.add.zone(cx, cy, CARD_W + 28, CARD_H + 28).setInteractive();
+    const picture = this.add.image(cx, cy - 150, signKey(spot.id));
+    picture.setScale(236 / picture.height);
+    const word = this.add.text(cx, cy - 24, spot.word, { fontFamily: FONT, fontSize: '52px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0);
     card.add([shade, panel, block, picture, word]);
 
-    // Stars this child has found there, out of all of them.
-    const total = starTotal(place);
-    const found = Math.min(this.svc.progress.starsIn(place.id), total);
-    const stars = this.add.graphics();
-    const gap = Math.min(26, 420 / Math.max(total, 1));
-    for (let i = 0; i < total; i++) {
-      const x = cx - ((total - 1) * gap) / 2 + i * gap;
-      stars.fillStyle(i < found ? 0xf4b942 : 0xd9cdb8, 1).fillCircle(x, cy + 124, Math.min(9, gap / 2 - 2));
+    // Stars this child has earned there. Only earned ones are drawn: a row of empty marks reads as "disabled".
+    const found = Math.min(this.svc.progress.starsIn(place.id), starTotal(place));
+    if (found > 0) {
+      const stars = this.add.text(cx, cy + 44, '★'.repeat(Math.min(found, 12)), { fontFamily: FONT, fontSize: '30px', color: '#e0a21a' }).setOrigin(0.5, 0);
+      card.add(stars);
     }
-    card.add(stars);
 
-    const go = this.cardButton(cx + 110, cy + 190, 62, GO_GREEN, 'go', () => this.closeCard('go', place.id));
+    const goAt = { x: cx + 62, y: cy + 150 };
+    const stayAt = { x: cx - 122, y: cy + 166 };
+    const go = this.cardButton(goAt.x, goAt.y, 82, GO_GREEN, 'go', () => this.closeCard('go', place.id));
     card.add(go);
-    if (!this.calm) this.tweens.add({ targets: go[0], alpha: { from: 1, to: 0.72 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    card.add(this.cardButton(cx - 120, cy + 190, 46, STAY_BLUE, 'stay', () => this.closeCard('stay')));
+    if (!this.calm) this.tweens.add({ targets: go[0], alpha: { from: 1, to: 0.86 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    card.add(this.cardButton(stayAt.x, stayAt.y, 50, STAY_BLUE, 'stay', () => this.closeCard('stay')));
 
     // The card stays put while the map scrolls. Each child is pinned by hand: Phaser hit-tests a
     // child by its own scroll factor (so unpinned buttons drift away from their pictures), and
@@ -327,22 +368,32 @@ export class LanternHomeScene extends Phaser.Scene {
     card.setAlpha(0);
     this.tweens.add({ targets: card, alpha: 1, duration: 160 });
     this.card = card;
+    markState('cardGo', `${goAt.x},${goAt.y}`);
+    markState('cardStay', `${stayAt.x},${stayAt.y}`);
     markState('card', spot.id);
   }
 
-  /** A round button with a picture and no words: an arrow for go, a cross for stay. */
+  /**
+   * A round button with a picture and no words: a forward arrow for go, a turn-back arrow for
+   * stay (not a cross, which children read as "wrong"). They differ by size, shape and place,
+   * not only by color.
+   */
   private cardButton(x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
     const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.15).fillCircle(x, y + 6, r);
+    g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6, r);
     g.fillStyle(color, 1).fillCircle(x, y, r);
-    g.lineStyle(6, 0xffffff, 0.9).strokeCircle(x, y, r - 5);
+    g.lineStyle(6, 0xffffff, 0.95).strokeCircle(x, y, r - 6);
     g.fillStyle(0xffffff, 1);
     if (kind === 'go') {
-      g.fillTriangle(x - r * 0.28, y - r * 0.42, x - r * 0.28, y + r * 0.42, x + r * 0.46, y);
+      g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
     } else {
-      g.lineStyle(10, 0xffffff, 1);
-      g.lineBetween(x - r * 0.32, y - r * 0.32, x + r * 0.32, y + r * 0.32);
-      g.lineBetween(x - r * 0.32, y + r * 0.32, x + r * 0.32, y - r * 0.32);
+      // A U-turn: an arc open to the left with an arrowhead on its lower end.
+      g.lineStyle(9, 0xffffff, 1);
+      g.beginPath();
+      g.arc(x + r * 0.04, y, r * 0.34, -Math.PI / 2, Math.PI / 2, false);
+      g.strokePath();
+      g.lineBetween(x + r * 0.04, y - r * 0.34, x - r * 0.3, y - r * 0.34);
+      g.fillTriangle(x - r * 0.42, y + r * 0.34, x + r * 0.06, y + r * 0.08, x + r * 0.06, y + r * 0.6);
     }
     const hit = this.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => {

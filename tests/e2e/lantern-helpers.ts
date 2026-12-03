@@ -1,9 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { tapDesign } from './helpers';
 
-/** Where the "go in?" card's two buttons are, in design pixels. */
-export const CARD = { go: { x: 700, y: 610 }, stay: { x: 470, y: 610 } } as const;
-
 /** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
 export async function signOnScreen(page: Page, id: string): Promise<{ x: number; y: number } | null> {
   const game = page.locator('#game');
@@ -13,7 +10,7 @@ export async function signOnScreen(page: Page, id: string): Promise<{ x: number;
   const [wx, wy] = entry.split(':')[1]!.split(',').map(Number);
   const x = wx! - Number(await game.getAttribute('data-cam-x'));
   const y = wy! - Number(await game.getAttribute('data-cam-y'));
-  return x > 80 && x < 1100 && y > 150 && y < 760 ? { x, y } : null;
+  return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
 }
 
 /** Tap a sign that is on screen and wait for its card. */
@@ -24,8 +21,12 @@ export async function tapSign(page: Page, id: string): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-card', id, { timeout: 30_000 });
 }
 
-export async function answerCard(page: Page, answer: keyof typeof CARD): Promise<void> {
+/** Tap the card's go or stay button (the card sits left or right of the guide, so it says where they are). */
+export async function answerCard(page: Page, answer: 'go' | 'stay'): Promise<void> {
   await page.waitForTimeout(250); // the card fades in
-  await tapDesign(page, CARD[answer].x, CARD[answer].y);
+  const at = (await page.locator('#game').getAttribute(answer === 'go' ? 'data-card-go' : 'data-card-stay')) ?? '';
+  const [x, y] = at.split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error('the card is not open');
+  await tapDesign(page, x, y);
   await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
 }
