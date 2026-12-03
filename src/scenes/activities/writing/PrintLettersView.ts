@@ -1,10 +1,14 @@
 import Phaser from 'phaser';
-import { line } from '../../../content';
+import { line, lineGroup } from '../../../content';
 import { bannerSlot, BANNER_Y, glyphStrokes } from '../../../core/activities/writing/geometry';
 import { PrintLetters, type LetterSet, type TraceItem } from '../../../core/activities/writing/tracing';
 import { Palette } from '../../../core/palette';
+import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawLine, glyphLines, TraceRunner } from './kit';
+
+/** What the guide says when a traced word is finished: "Fit! You wrote the word fit." (writing.word.<word>). */
+const WORD_DONE = new Set(lineGroup('writing.word.'));
 
 /** Each set's lines, written out so the lines test sees every id. */
 const LINES: Record<LetterSet, { intro: string; done: string }> = {
@@ -40,6 +44,8 @@ export class PrintLettersView implements ActivityView {
   private readonly a: PrintLetters;
   private readonly runner: TraceRunner;
   private readonly banner: Phaser.GameObjects.Graphics;
+  /** The word to come, drawn faint as one layer so overlapping strokes do not darken. */
+  private readonly ghost: Phaser.GameObjects.Graphics;
   private readonly lines: { intro: string; done: string };
   /** Letters on the banner so far. */
   private stamped = 0;
@@ -49,9 +55,13 @@ export class PrintLettersView implements ActivityView {
     set: LetterSet,
   ) {
     this.a = new PrintLetters(set, s.mode, s.rng, s.level + 1);
-    this.lines = LINES[set];
+    // A word round says so, and ends by saying the word; a letters round keeps the set's own lines.
+    const wordDone = this.a.word ? `writing.word.${this.a.word.toLowerCase()}` : '';
+    this.lines = WORD_DONE.has(wordDone) ? { intro: line('writing.print-word.intro'), done: wordDone } : LINES[set];
+    markState('word', this.a.word ?? '');
     s.setInstruction(this.lines.intro);
     this.banner = s.add.graphics().setDepth(3);
+    this.ghost = s.add.graphics().setDepth(3).setAlpha(0.22);
     this.drawBanner();
     this.addPicture();
     this.runner = new TraceRunner(s, this.a, {
@@ -89,13 +99,16 @@ export class PrintLettersView implements ActivityView {
     const done = this.a.banner;
     done.forEach((ch, i) => this.drawLetter(g, ch, i, n));
     // The word to come, faint on its flags, so the child sees what the letters are building.
+    // Not at the level where the child writes with no model: the flags would be a model.
+    const ghost = this.ghost.clear();
     const word = this.a.word;
-    if (word) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(g, ch, i, n, 0.22));
+    const writesAlone = this.a.items.some((it) => it.kind === 'free');
+    if (word && !writesAlone) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(ghost, ch, i, n));
   }
 
-  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number, alpha = 1): void {
+  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number): void {
     const c = bannerSlot(i, n);
-    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, Palette.ink, alpha);
+    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, Palette.ink);
   }
 
   /** A picture of the word at the end of the banner, when the art set has one (cat, dog, sun...). */

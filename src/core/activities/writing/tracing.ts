@@ -207,26 +207,29 @@ const LETTER_SETS: Record<LetterSet, string> = { ...PRINT_SETS, ...CURSIVE_SETS 
  * a word uses only letters taught up to its set (sets are learnt in the order
  * listed here, capitals and small letters apart), at least one letter of its
  * own set, and no letter twice, so each flag of the banner is one letter.
- * A level traces a word as long as its rounds; when a set has no word of that
- * length, the level falls back to letters of the set in a random order.
+ * A level traces a word as long as its rounds. Letters that no word of that
+ * length holds (Z and Q in some sets) would never be traced, so now and then,
+ * as often as their share of the set, the level is a letters round that
+ * starts with them. A set with no word of that length is always a letters
+ * round. Words with more letters from their own set come up more often.
  */
 export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
-  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'HIT', 'ELF', 'LIT', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
+  'print-upper-lines': ['HI', 'IT', 'IF', 'HE', 'ELF', 'LIT', 'TIE', 'FIT', 'THE', 'LIFT', 'TILE', 'FELT', 'LEFT', 'LIFE', 'FILE'],
   'print-upper-slants': [
-    ...['WE', 'ME', 'MY', 'AN', 'AM', 'AX'],
+    ...['WE', 'ME', 'MY', 'AN', 'AM'],
     ...['HEN', 'NET', 'VAN', 'HAT', 'MAT', 'ANT', 'YAK', 'WAX', 'MAN', 'KIT', 'MIX', 'WIN', 'YAM'],
-    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN'],
+    ...['KITE', 'WAVE', 'HAWK', 'MILK', 'NEXT', 'MINT', 'LIME', 'WALK', 'FAWN', 'MAZE', 'LAZY'],
   ],
   'print-upper-curves': [
     ...['GO', 'UP', 'SO', 'DO', 'US', 'BE'],
-    ...['DOG', 'CAT', 'BUS', 'CUP', 'PIG', 'SUN', 'BED', 'BOX', 'BUG', 'JAM', 'LOG', 'MAP', 'MOP', 'PAN', 'PEN', 'PIN', 'POT', 'FOX', 'WEB'],
-    ...['DUCK', 'FISH', 'SHIP', 'CAKE', 'DRUM', 'FROG', 'BIRD', 'STAR', 'BOAT', 'JUMP'],
+    ...['DOG', 'CAT', 'BUS', 'CUP', 'PIG', 'SUN', 'BED', 'BOX', 'BUG', 'JAM', 'LOG', 'MAP', 'MOP', 'PAN', 'PEN', 'PIN', 'POT', 'FOX', 'WEB', 'ZIP', 'RUG', 'JOB'],
+    ...['DUCK', 'FISH', 'SHIP', 'CAKE', 'DRUM', 'FROG', 'BIRD', 'STAR', 'BOAT', 'JUMP', 'QUIZ', 'CORN'],
   ],
   'print-lower-c': ['do', 'go', 'dog', 'cod', 'cog', 'ago'],
   'print-lower-down': [
     ...['it', 'if', 'to', 'at'],
-    ...['cat', 'dot', 'kid', 'lad', 'tug', 'yak', 'jog', 'dig', 'fit', 'toy', 'fig', 'jug', 'lid', 'cut', 'fly'],
-    ...['duck', 'gift', 'jail', 'tail', 'fold', 'gold', 'lady', 'foal'],
+    ...['cat', 'dot', 'kid', 'lad', 'tug', 'yak', 'jog', 'dig', 'fit', 'toy', 'fig', 'jug', 'lid', 'fly'],
+    ...['duck', 'gift', 'goat', 'tail', 'fold', 'gold', 'lady', 'foal', 'coat', 'toad', 'lift', 'kilt'],
   ],
   'print-lower-humps': [
     ...['in', 'on', 'an', 'am', 'up', 'my', 'hi', 'no'],
@@ -236,9 +239,15 @@ export const TRACE_WORDS: Record<PrintSet, readonly string[]> = {
   'print-lower-rest': [
     ...['we', 'so', 'us', 'me', 'be', 'he'],
     ...['bed', 'box', 'bus', 'fox', 'hen', 'net', 'pen', 'sun', 'van', 'web', 'wax', 'zip', 'six', 'vet', 'yes', 'saw'],
-    ...['cake', 'fish', 'ship', 'star', 'nest', 'vest', 'wave', 'zero', 'exit'],
+    ...['cake', 'fish', 'ship', 'star', 'nest', 'vest', 'wave', 'zero', 'exit', 'quiz'],
   ],
 };
+
+/** The letters of `set` that no word of `length` letters holds: a word round can never practise them. */
+export function lettersNoWordHolds(set: PrintSet, length: number): string[] {
+  const fits = TRACE_WORDS[set].filter((w) => w.length === length);
+  return [...PRINT_SETS[set]].filter((ch) => !fits.some((w) => w.includes(ch)));
+}
 
 /** The letters a child has met by the time they reach `set`: its own and every earlier set of the same case. */
 export function lettersUpTo(set: PrintSet): string {
@@ -260,7 +269,6 @@ function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: Mod
 }
 
 /**
-/**
  * Letters, one set: trace a letter stroke by stroke; each finished letter
  * stamps onto a banner. Print sets trace the letters of a real word, so the
  * banner ends up spelling it; cursive sets trace letters of the set. L1 big
@@ -281,9 +289,24 @@ export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity
     const c = writingLevel(set, mode, level);
     const style = styleOf(set);
     const lined = set in LOWER_SETS || style === 'cursive';
-    const words = set in PRINT_SETS ? TRACE_WORDS[set as PrintSet].filter((w) => w.length === c.rounds) : [];
-    const word = words.length > 0 ? words[randInt(rng, 0, words.length - 1)]! : null;
-    const letters = word ? [...word] : shuffle(rng, [...LETTER_SETS[set]]).slice(0, c.rounds);
+    const own = LETTER_SETS[set];
+    const fits = set in PRINT_SETS ? TRACE_WORDS[set as PrintSet].filter((w) => w.length === c.rounds) : [];
+    let word: string | null = null;
+    let letters: string[];
+    if (fits.length === 0) {
+      letters = shuffle(rng, [...own]).slice(0, c.rounds);
+    } else {
+      const missing = lettersNoWordHolds(set as PrintSet, c.rounds);
+      if (rng() < missing.length / own.length) {
+        const others = [...own].filter((ch) => !missing.includes(ch));
+        letters = [...shuffle(rng, missing), ...shuffle(rng, others)].slice(0, c.rounds);
+      } else {
+        // One ticket per letter from the word's own set, so the new letters get the most practice.
+        const tickets = fits.flatMap((w) => Array.from({ length: [...w].filter((ch) => own.includes(ch)).length }, () => w));
+        word = tickets[randInt(rng, 0, tickets.length - 1)]!;
+        letters = [...word];
+      }
+    }
     const items: TraceItem[] = [];
     for (const ch of letters) {
       items.push(letterItem(ch, 'trace', LETTER_AT, c.scale, c.model as ModelLook, lined, style));
@@ -295,7 +318,7 @@ export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity
     this.word = word;
   }
 
-  /** The word this round spells on the banner; null when the set has no word of this length. */
+  /** The word this round spells on the banner; null in a letters round. */
   readonly word: string | null;
 
   /** The letters on the banner so far: one per letter whose last item is finished. */

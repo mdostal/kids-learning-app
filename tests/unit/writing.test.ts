@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import writingLines from '../../content/lines/writing.json';
 import levels from '../../content/writing/levels.json';
 import { seededRng } from '../../src/core/activities/rules';
 import { PATH_BOX, PATH_NAMES, warmUpPath, SHAPES, shapeStrokes, glyphStrokes, LETTER_AT, PARTNER_AT, CORNER_AT, CORNER_SCALE, linesUnder } from '../../src/core/activities/writing/geometry';
@@ -8,6 +9,7 @@ import {
   FIRST_LETTERS,
   FreeLetters,
   LetterPartners,
+  lettersNoWordHolds,
   lettersUpTo,
   LOWER_SETS,
   PrintLetters,
@@ -281,26 +283,73 @@ describe('Print letters trace real words', () => {
     expect(lettersUpTo('print-lower-c')).toBe('cadgoq');
   });
 
-  it('a level traces a word as long as its rounds, and the banner spells it', () => {
+  it('a level traces a word as long as its rounds, or a letters round that starts with the letters no word holds', () => {
     for (const set of sets)
       for (const level of [1, 2, 3]) {
         const rounds = levels[set][level - 1].rounds;
-        const a = new PrintLetters(set, 'easy', seededRng(7), level);
-        const hasWord = TRACE_WORDS[set].some((w) => w.length === rounds);
-        expect(a.word !== null, `${set} L${level}`).toBe(hasWord);
-        if (a.word) expect(TRACE_WORDS[set]).toContain(a.word);
-        expect(playAll(a).done).toBe(true);
-        expect(a.banner.join('')).toBe(a.word ?? a.banner.join(''));
-        expect(a.banner).toHaveLength(rounds);
+        const fits = TRACE_WORDS[set].filter((w) => w.length === rounds);
+        const missing = lettersNoWordHolds(set, rounds);
+        let wordRounds = 0;
+        for (let seed = 1; seed <= 60; seed++) {
+          const a = new PrintLetters(set, 'easy', seededRng(seed), level);
+          expect(playAll(a).done).toBe(true);
+          expect(a.banner, `${set} L${level}`).toHaveLength(rounds);
+          if (a.word !== null) {
+            wordRounds++;
+            expect(fits, `${set} L${level}`).toContain(a.word);
+            expect(a.banner.join('')).toBe(a.word);
+            continue;
+          }
+          // A letters round only happens when a word round would leave letters out.
+          expect(fits.length === 0 || missing.length > 0, `${set} L${level} seed ${seed}`).toBe(true);
+          for (const ch of a.banner) expect(own(set)).toContain(ch);
+          expect(new Set(a.banner).size).toBe(rounds);
+          if (fits.length > 0) for (const ch of a.banner.slice(0, Math.min(missing.length, rounds))) expect(missing).toContain(ch);
+        }
+        if (fits.length === 0) expect(wordRounds).toBe(0);
+        else if (missing.length === 0) expect(wordRounds, `${set} L${level} is all words`).toBe(60);
+        else expect(wordRounds, `${set} L${level} has words`).toBeGreaterThan(0);
       }
   });
 
-  it('every capital set has a word for every level; a set with no word of that length falls back to its own letters', () => {
+  it('every letter of every set gets traced at every level', () => {
+    for (const set of sets)
+      for (const level of [1, 2, 3]) {
+        const seen = new Set<string>();
+        for (let seed = 1; seed <= 600; seed++) for (const it of new PrintLetters(set, 'easy', seededRng(seed), level).items) seen.add(it.label);
+        for (const ch of own(set)) expect(seen.has(ch), `${ch} in ${set} L${level}`).toBe(true);
+      }
+  });
+
+  it('letters no word holds are the ones left out of every word of that length', () => {
+    expect(lettersNoWordHolds('print-upper-lines', 3)).toEqual([]);
+    expect(lettersNoWordHolds('print-upper-slants', 2)).toEqual(expect.arrayContaining(['Z', 'X', 'K', 'V']));
+    expect(lettersNoWordHolds('print-lower-c', 4).sort()).toEqual([...LOWER_SETS['print-lower-c']].sort());
+    for (const set of sets)
+      for (const length of [2, 3, 4])
+        for (const ch of own(set)) {
+          const held = TRACE_WORDS[set].some((w) => w.length === length && w.includes(ch));
+          expect(lettersNoWordHolds(set, length).includes(ch), `${ch} ${set} ${length}`).toBe(!held);
+        }
+  });
+
+  it('every capital set has a word for every level; a set with no word of that length is always a letters round', () => {
     for (const set of Object.keys(UPPER_SETS) as (keyof typeof UPPER_SETS)[])
       for (const level of levels[set]) expect(TRACE_WORDS[set].some((w) => w.length === level.rounds), `${set} ${level.rounds}`).toBe(true);
-    const a = new PrintLower('print-lower-c', 'easy', seededRng(1), 2);
-    expect(a.word).toBeNull();
-    for (const it of a.items) expect(LOWER_SETS['print-lower-c']).toContain(it.label);
+    for (let seed = 1; seed <= 20; seed++) {
+      const a = new PrintLower('print-lower-c', 'easy', seededRng(seed), 2);
+      expect(a.word).toBeNull();
+      for (const it of a.items) expect(LOWER_SETS['print-lower-c']).toContain(it.label);
+    }
+  });
+
+  it('every word has its own spoken line, and no word a small child should not be handed', () => {
+    const all = sets.flatMap((set) => [...TRACE_WORDS[set]]);
+    for (const word of all) expect((writingLines.lines as Record<string, { text: string }>)[`word.${word.toLowerCase()}`]?.text.toLowerCase(), word).toContain(word.toLowerCase());
+    const spoken = Object.keys(writingLines.lines).filter((k) => k.startsWith('word.'));
+    expect(spoken.sort()).toEqual([...new Set(all.map((w) => `word.${w.toLowerCase()}`))].sort());
+    for (const word of ['jail', 'JAIL', 'cut', 'CUT', 'AX', 'ax', 'gun', 'GUN', 'hit', 'HIT', 'die', 'DIE', 'kill', 'KILL', 'hate', 'HATE', 'fat', 'FAT', 'dumb'])
+      expect(all, word).not.toContain(word);
   });
 
   it('different seeds give different words', () => {
