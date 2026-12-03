@@ -5,13 +5,13 @@ import { Palette } from '../../../core/palette';
 import { BARS, barNote, barTune, tuneMs } from '../../../core/tune';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
-import { tapZone } from '../common';
+import { numberStyle, tapZone } from '../common';
 import { Points, roundBox } from '../letters/kit';
 import { drawDots, isCalm } from '../numbers/kit';
 import { drawSpeaker } from './musicKit';
 import { BUTTON, XYLO, XYLO_LISTEN, barAt, barHeight } from './layout';
 
-/** Bar colors, low to high (a rainbow). Each bar also has its own number of dots, so color is never the only cue. */
+/** Bar colors, low to high (a rainbow). Each bar also has its number, that many dots and its own length, so color is never the only cue. */
 const BAR_COLORS = [Palette.berry, Palette.coral, Palette.sun, Palette.leaf, Palette.guide, Palette.portal, Palette.blue, Palette.lilac] as const;
 
 /**
@@ -38,8 +38,9 @@ export class XylophoneView implements ActivityView {
       roundBox(g, 0, 0, XYLO.width, h, BAR_COLORS[i], Palette.ink, 22);
       // Two pegs hold each bar, like a real xylophone.
       g.fillStyle(Palette.woodDark, 1).fillCircle(0, -h / 2 + 22, 8).fillCircle(0, h / 2 - 22, 8);
-      drawDots(g, i + 1, 0, 0, 9, Palette.white);
-      this.bars.push(s.add.container(at.x, at.y, [g]).setName(`bar-${i}`));
+      drawDots(g, i + 1, 0, -20, 7, Palette.white);
+      const n = s.add.text(0, h / 2 - 66, String(i + 1), numberStyle(40)).setOrigin(0.5);
+      this.bars.push(s.add.container(at.x, at.y, [g, n]).setName(`bar-${i}`));
       tapZone(s, at.x, at.y, XYLO.width, h, () => this.tap(i));
     }
     if (!this.game.free) {

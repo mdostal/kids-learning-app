@@ -8,6 +8,7 @@ import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, Points } from '../letters/kit';
+import { isCalm } from '../numbers/kit';
 import { BALLOON, BALLOON_AT, NUBBIN_AT, breathDotAt } from './layout';
 
 type Phase = 'wait' | 'in' | 'out' | 'done';
@@ -93,7 +94,9 @@ export class BreathingView implements ActivityView {
     // Smooth start and stop (no jumps), even pace in the middle.
     const eased = (1 - Math.cos(Math.PI * t)) / 2;
     const k = this.phase === 'in' ? eased : 1 - eased;
-    this.setSize(BALLOON.small + (BALLOON.big - BALLOON.small) * k);
+    // Fewer animations: the same slow pace, but the balloon grows less.
+    const [lo, hi] = isCalm(this.s) ? [BALLOON.small + 30, BALLOON.big - 40] : [BALLOON.small, BALLOON.big];
+    this.setSize(lo + (hi - lo) * k);
     if (t < 1) return;
     if (this.phase === 'in') {
       this.phase = 'out';
