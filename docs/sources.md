@@ -142,3 +142,24 @@ Read 2026-12-02. The facts the six decorating activities say or show. Facts alre
 - **The table's cloth patterns** are our own stripes and blocks in red, black and green (the official page: "a table is then spread with a beautiful piece of African cloth"). They are not copies of any real kente or other named cloth.
 - **The window** shows the menorah from the menorah activity. In L2 and L3 Nubbin names a night (picked at random: nights 2 to 5, then 4 to 8) and the child puts in that many candles and lights the shamash; L3 asks for the real order, as the menorah activity's Hard does.
 - **The snow friend and the sticker scene** say no holiday facts. The sticker scene's talking button only gives an idea to tell a grown-up; nothing is recorded (README kids-safety rules).
+
+## Finds everywhere (PANT-1663)
+
+Written 2026-12-03. The nature facts Whisper Woods, Shell Shore and the hub's finds say. They are common nature facts; the pages below are the ones to check them against, and they have **not been re-read for this PR** (left for the fact check).
+
+| Line | What the child hears | To check against |
+|---|---|---|
+| `shore.tide-pool-count.again.starfish` | A starfish has five arms. | [Wikipedia: Starfish](https://en.wikipedia.org/wiki/Starfish) (most species have five arms; some have more, see the note). |
+| `shore.tide-pool-count.again.crab` | A crab has big claws. | [Wikipedia: Crab](https://en.wikipedia.org/wiki/Crab) (the first pair of legs are claws, chelae). |
+| `shore.tide-pool-count.again.snail` | A sea snail has a curly shell. | [Wikipedia: Sea snail](https://en.wikipedia.org/wiki/Sea_snail) (a coiled shell). |
+| `shore.tide-pool-count.intro`, `shore.tide-pool-count.done` | We take pictures and leave the sea friends in their home. | Tide pool manners: look, don't take (e.g. [NOAA: tide pools](https://oceanservice.noaa.gov/facts/tidepool.html) and park-service tide pool rules). |
+| `woods.zone.firefly-glen`, `finds.daily.found.firefly` | Fireflies glow. | [Wikipedia: Firefly](https://en.wikipedia.org/wiki/Firefly) (bioluminescence). |
+| `woods.firefly-numbers.done` | We open the jar and let the fireflies fly home. | Catch-and-release is the usual advice for children catching fireflies (same page and its sources). |
+| `woods.leaf-sort.is.*` | Round, pointy and three-part leaves; green and orange leaves. | Leaf shapes as children see them, not botany terms; three-part (trifoliate) leaves: [Wikipedia: Leaf](https://en.wikipedia.org/wiki/Leaf). Autumn color: [Wikipedia: Autumn leaf color](https://en.wikipedia.org/wiki/Autumn_leaf_color). |
+
+### Notes
+
+- **Five arms** is true of most starfish, not all (some have many more). The drawn starfish all have five, and the line says "it has five arms" about the one in the pool.
+- **The leaves are our own drawings** (round, pointy, three-part), not a named tree's leaf, so no species is named or got wrong.
+- **Color hunt** gives every color its own mark (a dot, a stripe, a ring and so on) as well as its color, so a child who can't tell two colors apart can still match them. It says no facts.
+- **Nothing is taken from the tide pools**: the child "takes a picture" for the field book, and the shelf gets the photo.
