@@ -5,25 +5,48 @@
  * end-to-end tests drag along them, so all three agree. No Phaser here.
  */
 
-import { glyphWidth, letterStrokes, LETTER_LINES } from '../../letters/strokes';
+import { glyphWidth, joinedStrokes, letterStrokes, LETTER_LINES, type LetterStyle } from '../../letters/strokes';
 import type { Point } from './trace';
 
 /** The warm-up paths run between these, leaving room for the ladybug and its home. */
 export const PATH_BOX = { left: 180, top: 320, right: 1000, bottom: 740 } as const;
 
 export const PATH_NAMES = ['straight', 'slope-down', 'slope-up', 'hill', 'wave', 'slant', 'valley', 'zigzag', 'loops', 'spring', 'loop-wave'] as const;
-export type PathName = (typeof PATH_NAMES)[number];
+/**
+ * WR-13's cursive moves: the undercurve (a swing up, like the start of a
+ * small letter), the overcurve (up and over, like the start of n), the loop
+ * (like l), then two of a move joined, then a row of them.
+ */
+export const CURSIVE_MOVES = ['undercurve', 'overcurve', 'loop', 'swings', 'arches', 'loop-loop', 'swing-row', 'arch-row', 'loop-row'] as const;
+export type CursiveMove = (typeof CURSIVE_MOVES)[number];
+export type PathName = (typeof PATH_NAMES)[number] | CursiveMove;
 
 /** A line of loops (a prolate cycloid), stretched to fill the unit box's width and the middle of its height. */
-function loopy(loops: number, b: number): Point[] {
+function loopy(loops: number, b: number, from = 0): Point[] {
   const n = loops * 40;
   const raw = Array.from({ length: n + 1 }, (_, i) => {
-    const a = (i / n) * loops * 2 * Math.PI;
+    const a = from + (i / n) * loops * 2 * Math.PI;
     return { x: a - b * Math.sin(a), y: -b * Math.cos(a) };
   });
   const xs = raw.map((p) => p.x);
   const [lo, hi] = [Math.min(...xs), Math.max(...xs)];
   return raw.map((p) => ({ x: (p.x - lo) / (hi - lo), y: 0.5 + (0.3 * p.y) / b }));
+}
+
+/** Cups joined at their tops, starting on the baseline: the swing that joins cursive letters. */
+function swings(n: number): Point[] {
+  return Array.from({ length: n * 30 + 1 }, (_, i) => {
+    const t = i / (n * 30);
+    return { x: t, y: 0.2 + 0.65 * Math.abs(Math.cos(n * Math.PI * t)) };
+  });
+}
+
+/** Arches joined at the baseline, like the humps of m and n. */
+function arches(n: number): Point[] {
+  return Array.from({ length: n * 30 + 1 }, (_, i) => {
+    const t = i / (n * 30);
+    return { x: t, y: 0.85 - 0.65 * Math.abs(Math.sin(n * Math.PI * t)) };
+  });
 }
 
 /** A path in a unit box: x and y from 0 to 1 (y down). */
@@ -53,6 +76,27 @@ function unitPath(name: PathName): Point[] {
       return loopy(3, 2.2);
     case 'loop-wave':
       return loopy(2, 1.8);
+    case 'undercurve':
+      // From the baseline, a cup that swings up to the right.
+      return fn(40, (t) => ({ x: t, y: 0.85 - 0.7 * t * t }));
+    case 'overcurve':
+      // Up and over the top, then down to the baseline.
+      return fn(40, (t) => ({ x: t, y: 0.85 - 0.7 * Math.sin(Math.PI * t) }));
+    // Cursive loops start on the baseline (half a turn on), swing up, loop at the top and come back down.
+    case 'loop':
+      return loopy(1, 2.2, Math.PI);
+    case 'swings':
+      return swings(2);
+    case 'arches':
+      return arches(2);
+    case 'loop-loop':
+      return loopy(2, 2.2, Math.PI);
+    case 'swing-row':
+      return swings(4);
+    case 'arch-row':
+      return arches(4);
+    case 'loop-row':
+      return loopy(4, 2.2, Math.PI);
   }
 }
 
@@ -102,25 +146,31 @@ export const bannerSlot = (i: number, n: number): Point => ({ x: Math.round(590 
 /** Space between the digits of a two-digit number, in grid units. */
 const DIGIT_GAP = 10;
 
-/** The grid width of a glyph or a run of glyphs ("13"). */
-export function textWidth(text: string): number {
-  return [...text].reduce((w, ch) => w + glyphWidth(ch), 0) + DIGIT_GAP * (text.length - 1);
+/** The grid width of a glyph or a run of glyphs ("13", or a joined cursive word). */
+export function textWidth(text: string, style: LetterStyle = 'print'): number {
+  if (style === 'cursive' && text.length > 1) return joinedStrokes(text).width;
+  return [...text].reduce((w, ch) => w + glyphWidth(ch, style), 0) + DIGIT_GAP * (text.length - 1);
 }
 
 /** Where the letter grid's top-left lands so the ink is centred on c, at `k` pixels per grid unit. */
-export function glyphOrigin(text: string, c: Point, k: number): Point {
+export function glyphOrigin(text: string, c: Point, k: number, style: LetterStyle = 'print'): Point {
   const inkMid = (LETTER_LINES.top + LETTER_LINES.base) / 2;
-  return { x: c.x - (textWidth(text) * k) / 2, y: c.y - inkMid * k };
+  return { x: c.x - (textWidth(text, style) * k) / 2, y: c.y - inkMid * k };
 }
 
-/** A glyph's strokes (or a run of glyphs, left to right), in screen pixels. */
-export function glyphStrokes(text: string, c: Point, k: number): Point[][] {
-  const o = glyphOrigin(text, c, k);
+/**
+ * A glyph's strokes (or a run of glyphs, left to right), in screen pixels.
+ * In cursive a run of letters is one joined word (joinedStrokes).
+ */
+export function glyphStrokes(text: string, c: Point, k: number, style: LetterStyle = 'print'): Point[][] {
+  const o = glyphOrigin(text, c, k, style);
+  const at = (p: Point, x = 0): Point => ({ x: o.x + (x + p.x) * k, y: o.y + p.y * k });
+  if (style === 'cursive' && text.length > 1) return joinedStrokes(text).strokes.map((s) => s.map((p) => at(p)));
   const out: Point[][] = [];
   let x = 0;
   for (const ch of text) {
-    for (const s of letterStrokes(ch)) out.push(s.map((p) => ({ x: o.x + (x + p.x) * k, y: o.y + p.y * k })));
-    x += glyphWidth(ch) + DIGIT_GAP;
+    for (const s of letterStrokes(ch, style)) out.push(s.map((p) => at(p, x)));
+    x += glyphWidth(ch, style) + DIGIT_GAP;
   }
   return out;
 }
@@ -130,3 +180,27 @@ export function writingLines(c: Point, k: number): { top: number; mid: number; b
   const o = glyphOrigin('I', c, k);
   return { top: o.y + LETTER_LINES.top * k, mid: o.y + LETTER_LINES.mid * k, base: o.y + LETTER_LINES.base * k };
 }
+
+/** Handwriting lines under an item: top, dashed middle and base, from `left` to `right`. */
+export interface WritingLines {
+  top: number;
+  mid: number;
+  base: number;
+  left: number;
+  right: number;
+}
+
+/** How far the handwriting lines reach past the letter on each side. */
+const LINES_REACH = 90;
+
+/** The handwriting lines under a glyph centred on c at `k` pixels per grid unit. */
+export function linesUnder(text: string, c: Point, k: number, style: LetterStyle = 'print'): WritingLines {
+  const half = (textWidth(text, style) * k) / 2;
+  return { ...writingLines(c, k), left: Math.round(c.x - half - LINES_REACH), right: Math.round(c.x + half + LINES_REACH) };
+}
+
+/** WR-11: the capital on the left, its small partner on the lines to its right. */
+export const PARTNER_AT = { capital: { x: 400, y: 530 } as Point, small: { x: 790, y: 530 } as Point } as const;
+/** WR-12 L1: the tiny model letter in the top right corner of the panel. */
+export const CORNER_AT: Point = { x: 1010, y: 330 };
+export const CORNER_SCALE = 0.9;

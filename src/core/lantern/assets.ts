@@ -1,0 +1,36 @@
+/**
+ * Every painted file the lantern look loads, and the texture key it gets.
+ *
+ * Painted art is not palette-locked like docs/art; its rule is this list
+ * instead. `tests/unit/lantern.test.ts` checks that every file here exists,
+ * that nothing else sits in public/assets/lantern, and that each file has a
+ * record of where it came from (public/assets/lantern/manifest.json).
+ * Files are in the install cache like everything else: nothing is fetched
+ * from a server while a child plays.
+ */
+
+import { HOME_MAP, HOME_SPOTS } from './homeMap';
+
+export interface PaintedFile {
+  key: string;
+  /** Path under public/assets/lantern/. */
+  file: string;
+}
+
+const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail', 'scarf'] as const;
+const BRAMBLE_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
+const FACES = ['eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide', 'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M'] as const;
+
+export function signKey(spotId: string): string {
+  return `lantern.sign.${spotId}`;
+}
+
+export const LANTERN_ASSETS: readonly PaintedFile[] = [
+  { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
+  ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
+  ...BRAMBLE_PARTS.map((part) => ({ key: `bramble.${part}`, file: `characters/bramble/${part}.png` })),
+  ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
+  ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
+];
+
+export const LANTERN_ASSET_ROOT = 'assets/lantern/';

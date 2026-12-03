@@ -16,6 +16,8 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
+import type { Piece } from './activities/maker/board';
+import { validRoom } from './activities/maker/room';
 
 export const PROGRESS_KEY = 'kla.progress';
 export const PROGRESS_VERSION = 2;
@@ -67,6 +69,8 @@ export interface Child {
   skills: Record<string, SkillRecord>;
   /** Kinds of things collected for the "My finds" shelf (ids from SHELF in finds.ts), in the order found. */
   finds: string[];
+  /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
+  room?: Piece[];
 }
 
 export interface ProgressData {
@@ -149,6 +153,10 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   child.finds = findIds(o.finds);
+  if (Array.isArray(o.room)) {
+    const room = validRoom(o.room.filter(isPiece));
+    if (room.length) child.room = room;
+  }
   const skills = obj(o.skills) ?? {};
   for (const [k, s] of Object.entries(skills)) {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
@@ -197,10 +205,18 @@ export function dayOf(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+function isPiece(v: unknown): v is Piece {
+  const o = obj(v);
+  const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+  return !!o && typeof o.kind === 'string' && num(o.uid) && num(o.x) && num(o.y) && num(o.scale) && num(o.angle);
+}
+
 function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
-  return { ...c, done: [...c.done], finds: [...c.finds], skills };
+  const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], skills };
+  if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  return copy;
 }
 
 export type ProgressListener = (p: Progress) => void;
@@ -347,6 +363,18 @@ export class Progress {
     return true;
   }
 
+  /** The current child's room (BD-07), or none yet. One room per child: saving again replaces it. */
+  get room(): Piece[] {
+    return (this.me.room ?? []).map((p) => ({ ...p }));
+  }
+
+  setRoom(pieces: readonly Piece[]): void {
+    const room = validRoom(pieces).map((p) => ({ ...p }));
+    if (room.length) this.me.room = room;
+    else delete this.me.room;
+    this.changed();
+  }
+
   /** How many kinds of things are on the shelf. */
   get findCount(): number {
     return this.me.finds.length;
@@ -436,13 +464,14 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds and levels (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, levels and room (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
-    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0) return;
+    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0 && !me.room) return;
     me.done = [];
     me.finds = [];
     me.skills = {};
+    delete me.room;
     this.changed();
   }
 
@@ -468,6 +497,8 @@ function kindByKey(): Map<string, ActivityKind> {
   if (!kinds) {
     kinds = new Map();
     for (const w of WORLDS) for (const a of allActivities(w)) if (a.kind) kinds.set(activityKey(w.id, a.id), a.kind);
+    // The hub's seasonal tree (BD-10) is an activity panel too, though not in a world.
+    kinds.set(activityKey('hub', 'season-tree'), 'season-tree');
   }
   return kinds;
 }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="140" viewBox="0 0 200 140">
+  <!-- Counting Cove: a round green sea turtle seen from the side, a wide plain shell for quick-look dots. Also its sticker. -->
+  <ellipse cx="44" cy="118" rx="22" ry="12" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="150" cy="118" rx="22" ry="12" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M176 92 L194 98 L176 104 Z" fill="#8fd16a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="28" cy="82" r="22" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="20" cy="76" r="5" fill="#2b3a55"/>
+  <circle cx="21" cy="74" r="1.6" fill="#ffffff"/>
+  <path d="M10 88 Q16 94 24 90" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="90" r="5" fill="#ff9fb0"/>
+  <path d="M40 112 Q40 20 100 16 Q160 20 180 112 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M56 104 Q58 36 100 32 Q144 36 164 104 Z" fill="#8fd16a" stroke="#4a9e35" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 112 H186" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <path d="M34 112 H186" stroke="#e8c88a" stroke-width="3" stroke-linecap="round"/>
+</svg>

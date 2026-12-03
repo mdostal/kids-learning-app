@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: a bubble wand (a stick with a ring) and three soap bubbles floating up with white shines. -->
+  <path d="M24 118 L58 74" stroke="#2b3a55" stroke-width="13" stroke-linecap="round"/>
+  <path d="M24 118 L58 74" stroke="#ff8a5c" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="70" cy="60" r="18" fill="#d9f2ff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="70" cy="60" r="11" fill="none" stroke="#ff8a5c" stroke-width="5"/>
+  <circle cx="96" cy="30" r="20" fill="#d9f2ff" stroke="#7cc8ff" stroke-width="5"/>
+  <path d="M84 24 Q88 16 96 16" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="40" cy="30" r="13" fill="#d9f2ff" stroke="#7cc8ff" stroke-width="5"/>
+  <path d="M33 27 Q35 22 40 22" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="108" cy="70" r="9" fill="#d9f2ff" stroke="#7cc8ff" stroke-width="4"/>
+  <circle cx="105" cy="67" r="2.5" fill="#ffffff"/>
+</svg>

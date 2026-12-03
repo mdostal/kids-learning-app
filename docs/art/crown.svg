@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path, Loop Lane: a golden crown whose points curl like cursive capitals. Cursive capitals' sticker. -->
+  <path d="M18 96 L14 40 C24 52 34 60 42 56 L64 24 L86 56 C94 60 104 52 114 40 L110 96 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="16" y="94" width="96" height="18" rx="6" fill="#f2c230" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="14" cy="36" r="7" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="64" cy="20" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="114" cy="36" r="7" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M36 82 C36 70 50 68 50 78 C50 86 40 86 42 78 M78 78 C78 68 92 70 92 80 C92 88 82 86 84 78" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="76" r="8" fill="#7cc8ff" stroke="#2b3a55" stroke-width="4"/>
+</svg>

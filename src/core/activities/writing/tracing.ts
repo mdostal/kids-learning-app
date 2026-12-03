@@ -1,5 +1,5 @@
 /**
- * Tracing rules shared by WR-02 to WR-06 (docs/plan/activities.md 5.2 and
+ * Tracing rules shared by WR-02 to WR-12 (docs/plan/activities.md 5.2 and
  * "Tracing"). An activity is a list of items; each item is traced stroke by
  * stroke against the model, or written freely with no model.
  *
@@ -15,14 +15,23 @@
  * under the child's letter and animates it once, and the child tries again.
  *
  * Every activity earns its star once, on its last item.
+ *
+ * Small letters (WR-07 to WR-12) carry their handwriting lines (`lines`), so
+ * the view draws the top, middle and base lines under the model from level 1
+ * and a child sees which letters stay between the middle and the base and
+ * which go up or down. Cursive (WR-13 to WR-17) is always on the lines.
+ *
+ * Letters come in two styles (content/letters/print.json and cursive.json).
+ * WR-11 and WR-12 follow the child's print or cursive setting; WR-14 to
+ * WR-17 are cursive.
  */
 
-import { DIGITS } from '../../letters/strokes';
+import { DIGITS, LOWER, UPPER, type LetterStyle } from '../../letters/strokes';
 import type { Mode } from '../../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from '../rules';
-import { glyphStrokes, LETTER_AT, NUMBER_AT, SHAPE_AGAIN_AT, SHAPE_AT, shapeStrokes, type ShapeName } from './geometry';
+import { glyphStrokes, LETTER_AT, linesUnder, NUMBER_AT, PARTNER_AT, SHAPE_AGAIN_AT, SHAPE_AT, shapeStrokes, type ShapeName, type WritingLines } from './geometry';
 import { freeOf, toleranceOf, writingLevel } from './levels';
-import { checkTrace, freeMatch, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
+import { checkTrace, dist, freeMatch, isDot, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
 
 export type ItemKind = 'trace' | 'free';
 export type ModelLook = 'solid' | 'dotted';
@@ -37,6 +46,8 @@ export interface TraceItem {
   model: ModelLook;
   /** Where the item is centred. */
   at: Point;
+  /** Handwriting lines drawn under the item (small letters, and every free letter of WR-11 and WR-12). */
+  lines?: WritingLines;
 }
 
 /** A line shorter than this is a tap, not a try. */
@@ -55,6 +66,8 @@ export abstract class TraceActivity extends Activity {
   finished = 0;
   /** Why the last try was not right (picks the spoken hint). */
   why: TraceVerdict | FreeVerdict | null = null;
+  /** The last item counted after the model was shown (WR-12's third not-yet): the view animates the model first. */
+  modelled = false;
 
   protected constructor(mode: Mode, c: { corridor: number; start: number; cover?: number }, items: TraceItem[]) {
     super(mode);
@@ -76,14 +89,17 @@ export abstract class TraceActivity extends Activity {
     return this.item.kind === 'trace' && this.stroke >= this.item.strokes.length;
   }
 
-  private get last(): boolean {
+  protected get last(): boolean {
     return this.round === this.items.length - 1;
   }
 
   /** A finished line on a traced item. */
   trace(line: Stroke): Outcome {
     if (this.done || this.item.kind !== 'trace' || this.itemDone || line.length === 0) return IGNORED;
-    const v = checkTrace(this.item.strokes, this.stroke, line, this.tolerance);
+    const model = this.item.strokes;
+    // The dot of an i or a j is a tap: landing near it is enough, whether or not the finger slid.
+    const tapped = isDot(model, this.stroke) && pathLength(line) < TAP && model[this.stroke].some((p) => dist(p, line[0]) <= this.tolerance.start);
+    const v = tapped ? 'ok' : checkTrace(model, this.stroke, line, this.tolerance);
     if (v !== 'ok' && pathLength(line) < TAP) return IGNORED;
     if (v !== 'ok') {
       this.why = v;
@@ -99,8 +115,11 @@ export abstract class TraceActivity extends Activity {
   /** All the strokes of a free attempt. */
   write(strokes: readonly Stroke[]): Outcome {
     if (this.done || this.item.kind !== 'free') return IGNORED;
-    const lines = strokes.filter((s) => pathLength(s) >= TAP);
-    if (lines.length === 0) return IGNORED;
+    // Taps are not tries, except as the dot of an i or a j.
+    const model = this.item.strokes;
+    const dotted = model.some((_, i) => isDot(model, i));
+    if (!strokes.some((s) => pathLength(s) >= TAP)) return IGNORED;
+    const lines = dotted ? strokes.filter((s) => s.length > 0) : strokes.filter((s) => pathLength(s) >= TAP);
     const v = freeMatch(this.item.strokes, lines, this.free, this.strokesMatter);
     if (v !== 'ok') {
       this.why = v;
@@ -117,6 +136,7 @@ export abstract class TraceActivity extends Activity {
     this.round++;
     this.stroke = 0;
     this.why = null;
+    this.modelled = false;
     return true;
   }
 }
@@ -148,7 +168,7 @@ export class TraceShapes extends TraceActivity {
   }
 }
 
-// WR-03 to WR-05 Print capitals ------------------------------------------------
+// WR-03 to WR-05 Print capitals, WR-07 to WR-10 small letters ----------------
 
 export const UPPER_SETS = {
   'print-upper-lines': 'LTIEFH',
@@ -157,31 +177,68 @@ export const UPPER_SETS = {
 } as const;
 export type UpperSet = keyof typeof UPPER_SETS;
 
+/** Small letters, grouped by how they start (plan 5.2): a "c" curve, a down line, a hump, and the rest. */
+export const LOWER_SETS = {
+  'print-lower-c': 'cadgoq',
+  'print-lower-down': 'litjuykf',
+  'print-lower-humps': 'hnmrbp',
+  'print-lower-rest': 'esvwxz',
+} as const;
+export type LowerSet = keyof typeof LOWER_SETS;
 /**
- * WR-03 / WR-04 / WR-05: trace a capital stroke by stroke; each finished
- * letter stamps onto a banner. L1 big model and wide corridor, the star
- * leads; L2 normal corridor; L3 dotted model, then once on the lines with no
- * model.
+ * Cursive letters (plan 5.2): small letters in two sets, the ones that start
+ * with a swing up (WR-14) and the ones that start over the top or around
+ * (WR-15), then the capitals (WR-16), five at a time.
  */
-export class PrintUpper extends TraceActivity {
-  readonly config: ReturnType<typeof writingLevel<UpperSet>>;
+export const CURSIVE_SETS = {
+  'cursive-lower-1': 'ituwelbhfkrsjp',
+  'cursive-lower-2': 'acdgoqmnvxyz',
+  'cursive-upper': UPPER.join(''),
+} as const;
+export type CursiveSet = keyof typeof CURSIVE_SETS;
+export type PrintSet = UpperSet | LowerSet;
+export type LetterSet = PrintSet | CursiveSet;
+const PRINT_SETS: Record<PrintSet, string> = { ...UPPER_SETS, ...LOWER_SETS };
+const LETTER_SETS: Record<LetterSet, string> = { ...PRINT_SETS, ...CURSIVE_SETS };
+
+/** The style a set is written in. */
+export const styleOf = (set: LetterSet): LetterStyle => (set in CURSIVE_SETS ? 'cursive' : 'print');
+
+/** A letter (or a cursive word) item centred on `at`: traced or free, on handwriting lines when `lined`. */
+function letterItem(ch: string, kind: ItemKind, at: Point, k: number, model: ModelLook, lined: boolean, style: LetterStyle = 'print'): TraceItem {
+  const item: TraceItem = { label: ch, kind, strokes: glyphStrokes(ch, at, k, style), model, at };
+  if (lined) item.lines = linesUnder(ch, at, k, style);
+  return item;
+}
+
+/**
+ * Letters, one set: trace a letter stroke by stroke; each finished letter
+ * stamps onto a banner. L1 big model and wide corridor, the star leads; L2
+ * normal corridor; L3 dotted model, then once on the lines with no model.
+ * Small letters and every cursive letter sit on handwriting lines from L1.
+ */
+export class PrintLetters<S extends LetterSet = LetterSet> extends TraceActivity {
+  readonly config: ReturnType<typeof writingLevel<S>>;
+  readonly style: LetterStyle;
 
   constructor(
-    readonly set: UpperSet,
+    readonly set: S,
     mode: Mode,
     rng: Rng,
     level?: number,
   ) {
     const c = writingLevel(set, mode, level);
-    const letters = shuffle(rng, [...UPPER_SETS[set]]).slice(0, c.rounds);
+    const style = styleOf(set);
+    const lined = set in LOWER_SETS || style === 'cursive';
+    const letters = shuffle(rng, [...LETTER_SETS[set]]).slice(0, c.rounds);
     const items: TraceItem[] = [];
     for (const ch of letters) {
-      const strokes = glyphStrokes(ch, LETTER_AT, c.scale);
-      items.push({ label: ch, kind: 'trace', strokes, model: c.model as ModelLook, at: LETTER_AT });
-      if (freeOf(c)) items.push({ label: ch, kind: 'free', strokes, model: c.model as ModelLook, at: LETTER_AT });
+      items.push(letterItem(ch, 'trace', LETTER_AT, c.scale, c.model as ModelLook, lined, style));
+      if (freeOf(c)) items.push(letterItem(ch, 'free', LETTER_AT, c.scale, c.model as ModelLook, lined, style));
     }
     super(mode, c, items);
     this.config = c;
+    this.style = style;
   }
 
   /** The letters on the banner so far: one per letter whose last item is finished. */
@@ -192,6 +249,20 @@ export class PrintUpper extends TraceActivity {
       .map((it) => it.label);
   }
 }
+
+/** WR-03 / WR-04 / WR-05: capitals made of straight lines, slants and curves. */
+export class PrintUpper extends PrintLetters<UpperSet> {}
+
+/** WR-07 / WR-08 / WR-09 / WR-10: small letters, on handwriting lines from L1. */
+export class PrintLower extends PrintLetters<LowerSet> {}
+
+/**
+ * WR-14 / WR-15 / WR-16: cursive small letters (swing-up starts, then
+ * over-the-top and around starts) and capitals, five at a time. Each small
+ * letter starts on the baseline with its lead-in and ends with its exit, the
+ * strokes that join it to the next letter in WR-17.
+ */
+export class CursiveLetters extends PrintLetters<CursiveSet> {}
 
 // WR-06 Trace numbers ----------------------------------------------------------
 
@@ -222,5 +293,152 @@ export class TraceNumbers extends TraceActivity {
   get fish(): number {
     const n = Number(this.item.label);
     return DIGITS.includes(this.item.label) ? n : 0;
+  }
+}
+
+// WR-11 Letter partners --------------------------------------------------------
+
+/**
+ * WR-11: Nubbin names a letter; the child traces the capital, then writes its
+ * small partner on the lines next to it. L1 both traced; L2 the capital
+ * traced, the small letter free; L3 both free. Each pair stamps onto a heart.
+ *
+ * Follows the child's print or cursive setting (`style`, docs/decisions.md).
+ */
+export class LetterPartners extends TraceActivity {
+  readonly config: ReturnType<typeof writingLevel<'letter-partners'>>;
+
+  constructor(
+    mode: Mode,
+    rng: Rng,
+    level?: number,
+    readonly style: LetterStyle = 'print',
+  ) {
+    const c = writingLevel('letter-partners', mode, level);
+    const letters = shuffle(rng, UPPER).slice(0, c.rounds);
+    const model = c.model as ModelLook;
+    const items: TraceItem[] = [];
+    for (const ch of letters) {
+      items.push(letterItem(ch, c.capital as ItemKind, PARTNER_AT.capital, c.scale, model, true, style));
+      items.push(letterItem(ch.toLowerCase(), c.small as ItemKind, PARTNER_AT.small, c.scale, model, true, style));
+    }
+    super(mode, c, items);
+    this.config = c;
+  }
+
+  /** The capital of the pair being written. */
+  get capital(): string {
+    return this.item.label.toUpperCase();
+  }
+
+  /** Pairs finished so far (both letters written). */
+  get pairs(): number {
+    return Math.floor(this.finished / 2);
+  }
+}
+
+// WR-12 Write it yourself ------------------------------------------------------
+
+/** Letters WR-12 asks for before the child has traced any set at its top level: the first capitals taught (WR-03). */
+export const FIRST_LETTERS = UPPER_SETS['print-upper-lines'];
+/** The same in cursive: the first swing-up letters (WR-14). */
+export const FIRST_CURSIVE = 'ituwe';
+
+/** The sets of a style, in teaching order. */
+export function setsOf(style: LetterStyle): LetterSet[] {
+  return Object.keys(style === 'cursive' ? CURSIVE_SETS : PRINT_SETS) as LetterSet[];
+}
+
+/** The letters of every set of the style the child has traced at its top level (`topReached`), in teaching order. */
+export function tracedLetters(topReached: (set: LetterSet) => boolean, style: LetterStyle = 'print'): string {
+  return setsOf(style)
+    .filter(topReached)
+    .map((s) => LETTER_SETS[s])
+    .join('');
+}
+
+/**
+ * WR-12: Nubbin names a letter and the child writes it on the lines with no
+ * model; close enough shines, not yet shows the model under it once. There is
+ * never a wrong sound, and after `tries` not-yet attempts the model animates
+ * and the letter counts anyway (`modelled`).
+ * L1 letters already traced at a top level, with a tiny model in the corner;
+ * L2 the same letters, no model; L3 any letter, small or capital.
+ *
+ * Follows the child's print or cursive setting (`style`), like WR-11.
+ */
+export class FreeLetters extends TraceActivity {
+  readonly config: ReturnType<typeof writingLevel<'free-letters'>>;
+
+  /** `traced`: the letters the child has traced at a top level (tracedLetters); empty falls back to FIRST_LETTERS (FIRST_CURSIVE). */
+  constructor(
+    mode: Mode,
+    rng: Rng,
+    level?: number,
+    traced = '',
+    readonly style: LetterStyle = 'print',
+  ) {
+    const c = writingLevel('free-letters', mode, level);
+    const first = style === 'cursive' ? FIRST_CURSIVE : FIRST_LETTERS;
+    const pool = c.pool === 'any' ? [...UPPER, ...LOWER] : [...new Set(traced || first)];
+    const picks = shuffle(rng, pool);
+    const letters = Array.from({ length: c.rounds }, (_, i) => picks[i % picks.length]);
+    const items = letters.map((ch) => letterItem(ch, 'free', LETTER_AT, c.scale, c.model as ModelLook, true, style));
+    super(mode, c, items);
+    this.config = c;
+  }
+
+  /** The tiny model in the corner (L1). */
+  get corner(): boolean {
+    return Boolean(this.config.corner);
+  }
+
+  override write(strokes: readonly Stroke[]): Outcome {
+    const out = super.write(strokes);
+    if (out.verdict !== 'wrong' || this.hints.tries < this.config.tries) return out;
+    // The last not-yet: the view animates the model, and the letter counts.
+    this.why = null;
+    this.modelled = true;
+    this.finished++;
+    return this.right(true, this.last);
+  }
+}
+
+// WR-17 Cursive joins ------------------------------------------------------------
+
+/**
+ * WR-17: trace a whole word in joined cursive, one line from the first
+ * letter's lead-in to the last letter's exit, then its dots and crosses. Each
+ * word grows the caterpillar by a segment per letter.
+ * L1 two letters that join on the baseline (in, it); L2 joins from the middle
+ * line (on, ow, we); L3 three-letter words (the, and), free once after tracing.
+ */
+export class CursiveJoins extends TraceActivity {
+  readonly config: ReturnType<typeof writingLevel<'cursive-joins'>>;
+  readonly style: LetterStyle = 'cursive';
+
+  constructor(mode: Mode, rng: Rng, level?: number) {
+    const c = writingLevel('cursive-joins', mode, level);
+    const words = shuffle(rng, [...c.words]).slice(0, c.rounds);
+    const items: TraceItem[] = [];
+    for (const w of words) {
+      items.push(letterItem(w, 'trace', LETTER_AT, c.scale, c.model as ModelLook, true, 'cursive'));
+      if (freeOf(c)) items.push(letterItem(w, 'free', LETTER_AT, c.scale, c.model as ModelLook, true, 'cursive'));
+    }
+    super(mode, c, items);
+    this.config = c;
+  }
+
+  /** The words written so far: one per word whose last item is finished. */
+  get written(): string[] {
+    return this.items
+      .slice(0, this.finished)
+      .filter((it, i) => this.items[i + 1]?.label !== it.label)
+      .map((it) => it.label);
+  }
+
+  /** The caterpillar's segments: one per letter of every word written. */
+  get segments(): number {
+    return this.written.reduce((n, w) => n + w.length, 0);
   }
 }

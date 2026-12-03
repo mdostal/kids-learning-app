@@ -103,10 +103,11 @@ test('capture Counting Cove and its six counting activities at 1180x820', async 
   await shot('11-tide-pools-four-stars');
 
   // To the Hop Dock.
+  // Only tap while still in Tide Pools: the Hop Dock has a next sign in the same place (to the Number Pier).
   await expect(async () => {
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(game).toHaveAttribute('data-scene', 'world:numbers:hop-dock', { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+    if ((await game.getAttribute('data-scene')) === 'world:numbers') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    await expect(game).toHaveAttribute('data-scene', 'world:numbers:hop-dock', { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   await page.waitForTimeout(2200);
   await shot('12-hop-dock');
 

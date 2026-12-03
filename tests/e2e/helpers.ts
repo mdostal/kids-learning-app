@@ -32,6 +32,27 @@ export async function expectScene(page: Page, scene: string): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 10_000 });
 }
 
+/** The arrow sign to the next zone, at the bottom right of every zone that has one. */
+export const SIGN_NEXT = { x: 1110, y: 795 };
+
+/**
+ * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when
+ * `scene` is null). The sign is tapped again only while the old zone is still showing and
+ * Nubbin hasn't reached the sign: a retap that landed once the new zone was up would walk
+ * straight on to the zone after it.
+ */
+export async function walkToZone(page: Page, scene: string | null): Promise<void> {
+  const game = page.locator('#game');
+  const from = await game.getAttribute('data-scene');
+  if (from === scene) return;
+  await expect(async () => {
+    const now = await game.getAttribute('data-scene');
+    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
+    else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
 /**
  * Replaces speech synthesis with a recorder so tests can check what the guide says, and when.
  * Each utterance ends after 300 ms, or with `hold` it lasts until the test calls `endSpeech`
@@ -105,6 +126,10 @@ export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promis
   const game = page.locator('#game');
   for (let i = 0; i < maxTaps; i++) {
     if ((await game.getAttribute('data-activity')) !== `${kind}:play`) break;
+    if (kind === 'syllable-clap') {
+      await clapOnce(page);
+      continue;
+    }
     const target = await game.getAttribute('data-target');
     if (target) {
       const [x, y] = target.split(',').map(Number);
@@ -112,7 +137,36 @@ export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promis
     }
     await page.waitForTimeout(450);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  // A finished activity closes after its done line, or at the latest 12 s later on the game clock,
+  // which on a loaded box runs about 2.5 times slower than the wall clock.
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 35_000 });
+}
+
+/**
+ * One try of syllable clap: tap the drum once per beat, back to back, then wait for the check.
+ * The game checks the count a second after the last tap, so the taps go out without the usual
+ * pause between them: on a loaded box, a pause plus a slow tap passed that second and every
+ * try was checked as one tap, so the game never ended.
+ */
+async function clapOnce(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  const target = await game.getAttribute('data-target');
+  const beats = Number(await game.getAttribute('data-beats'));
+  const taps = Number((await game.getAttribute('data-taps')) ?? 0); // unset until the first tap
+  if (!target || !(beats > 0) || taps !== 0) {
+    await page.waitForTimeout(450); // between words, or a check still to come
+    return;
+  }
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const [x, y] = target.split(',').map(Number);
+  const at = { x: box.x + (x / DESIGN.width) * box.width, y: box.y + (y / DESIGN.height) * box.height };
+  for (let b = 0; b < beats; b++) await page.touchscreen.tap(at.x, at.y);
+  // Wait for the check: the taps go back to 0, or the game moves on.
+  await expect
+    .poll(async () => Number((await game.getAttribute('data-taps')) ?? 0) === 0 || (await game.getAttribute('data-activity')) !== 'syllable-clap:play', { timeout: 10_000 })
+    .toBe(true)
+    .catch(() => undefined);
 }
 
 /** Open an activity spot in a world and wait for it to start. */

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Doodle Path, Loop Lane: a feather pen writing a swing-up loop. Cursive swing-up letters' sticker. -->
+  <path d="M14 112 C30 112 34 84 46 84 C58 84 54 104 44 100" fill="none" stroke="#7cc8ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 96 C52 62 80 22 116 10 C112 44 84 82 48 98 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M46 92 C64 66 86 40 108 20" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M70 60 L84 66 M80 46 L96 50 M60 74 L72 80" stroke="#b99cff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 96 L34 108 L48 98 Z" fill="#2b3a55" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+</svg>
