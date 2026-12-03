@@ -27,7 +27,7 @@ import type { Mode } from '../../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from '../rules';
 import { glyphStrokes, LETTER_AT, linesUnder, NUMBER_AT, PARTNER_AT, SHAPE_AGAIN_AT, SHAPE_AT, shapeStrokes, type ShapeName, type WritingLines } from './geometry';
 import { freeOf, toleranceOf, writingLevel } from './levels';
-import { checkTrace, freeMatch, isDot, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
+import { checkTrace, dist, freeMatch, isDot, pathLength, type FreeTolerance, type FreeVerdict, type Point, type Stroke, type Tolerance, type TraceVerdict } from './trace';
 
 export type ItemKind = 'trace' | 'free';
 export type ModelLook = 'solid' | 'dotted';
@@ -92,7 +92,10 @@ export abstract class TraceActivity extends Activity {
   /** A finished line on a traced item. */
   trace(line: Stroke): Outcome {
     if (this.done || this.item.kind !== 'trace' || this.itemDone || line.length === 0) return IGNORED;
-    const v = checkTrace(this.item.strokes, this.stroke, line, this.tolerance);
+    const model = this.item.strokes;
+    // The dot of an i or a j is a tap: landing near it is enough, whether or not the finger slid.
+    const tapped = isDot(model, this.stroke) && pathLength(line) < TAP && model[this.stroke].some((p) => dist(p, line[0]) <= this.tolerance.start);
+    const v = tapped ? 'ok' : checkTrace(model, this.stroke, line, this.tolerance);
     if (v !== 'ok' && pathLength(line) < TAP) return IGNORED;
     if (v !== 'ok') {
       this.why = v;

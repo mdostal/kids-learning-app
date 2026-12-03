@@ -338,6 +338,23 @@ describe('WR-07 to WR-10 Print small letters', () => {
     expect(a.write([stem])).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(a.write([stem, [dot[0]]])).toMatchObject({ verdict: 'right', roundDone: true });
   });
+
+  it('tracing takes a tap on the dot of an i or a j, even with no slide; a tap away from it is nothing', () => {
+    for (const ch of ['i', 'j']) {
+      // The first seed whose Easy round has this letter.
+      let a = new PrintLower('print-lower-down', 'easy', seededRng(1));
+      for (let seed = 1; seed < 50; seed++) {
+        a = new PrintLower('print-lower-down', 'easy', seededRng(seed));
+        while (a.item.label !== ch && a.nextItem());
+        if (a.item.label === ch) break;
+      }
+      if (a.item.label !== ch) return expect.fail(`no seed has a traced ${ch}`);
+      const [stem, dot] = a.item.strokes;
+      expect(a.trace(stem).verdict).toBe('right');
+      expect(a.trace([{ x: dot[0].x + 200, y: dot[0].y }]).verdict).toBe('ignored');
+      expect(a.trace([{ x: dot[0].x + 3, y: dot[0].y - 2 }])).toMatchObject({ verdict: 'right', roundDone: true });
+    }
+  });
 });
 
 describe('WR-11 Letter partners', () => {
