@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "birdhouse": a teal birdhouse with a pointed roof on a wooden post, a round hole and a little perch. -->
+  <ellipse cx="80" cy="152" rx="34" ry="5" fill="#6fb850"/>
+  <rect x="72" y="110" width="16" height="42" rx="3" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="40" y="56" width="80" height="62" rx="4" fill="#3cc7a8" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M28 64 L80 16 L132 64 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M46 54 L80 26" fill="none" stroke="#ff9fb0" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="82" r="13" fill="#2b3a55"/>
+  <rect x="62" y="102" width="36" height="7" rx="3.5" fill="#a0643a" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="52" cy="70" r="3" fill="#d9f7ee"/>
+  <circle cx="108" cy="70" r="3" fill="#d9f7ee"/>
+  <rect x="34" y="114" width="92" height="8" rx="3" fill="#7a4a2a" stroke="#2b3a55" stroke-width="4"/>
+</svg>

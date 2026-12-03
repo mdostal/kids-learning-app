@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "pancake": a stack of three golden pancakes on a plate with a pat of butter melting on top. -->
+  <ellipse cx="80" cy="134" rx="72" ry="16" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M18 112 Q18 98 80 98 Q142 98 142 112 V120 Q142 134 80 134 Q18 134 18 120 Z" fill="#b87420" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M22 106 Q80 124 138 106" fill="none" stroke="#e6a33c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M20 92 Q20 78 80 78 Q140 78 140 92 V100 Q140 114 80 114 Q20 114 20 100 Z" fill="#b87420" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M24 86 Q80 104 136 86" fill="none" stroke="#e6a33c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M22 72 Q22 58 80 58 Q138 58 138 72 V80 Q138 94 80 94 Q22 94 22 80 Z" fill="#b87420" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="80" cy="70" rx="56" ry="12" fill="#e6a33c" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M68 74 Q66 86 72 88 Q78 86 76 76" fill="#f4dc8c" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M62 62 L80 54 L100 62 L82 72 Z" fill="#f4dc8c" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M74 60 L84 56" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+</svg>

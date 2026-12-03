@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "truck": a small toy truck from the side, a blue cab with a window, a wooden box in the back and round wheels. -->
+  <ellipse cx="80" cy="136" rx="70" ry="6" fill="#cfd8e6"/>
+  <rect x="12" y="48" width="80" height="62" rx="8" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M22 62 H82 M22 80 H82 M22 98 H82" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M92 110 V60 Q92 56 96 56 H124 Q130 56 134 62 L148 86 V110 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M102 66 H122 L134 86 H102 Z" fill="#d9f2ff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="140" y="96" width="10" height="8" rx="2" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <rect x="8" y="106" width="144" height="10" rx="5" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="40" cy="120" r="15" fill="#2b3a55"/>
+  <circle cx="40" cy="120" r="6" fill="#cfd8e6"/>
+  <circle cx="120" cy="120" r="15" fill="#2b3a55"/>
+  <circle cx="120" cy="120" r="6" fill="#cfd8e6"/>
+</svg>

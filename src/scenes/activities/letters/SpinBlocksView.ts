@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
+import { BigBlocks } from '../../../core/activities/letters/big-blocks';
 import { HolidayWords } from '../../../core/activities/letters/holiday-words';
 import { type SpinBlock, SpinBlocks, type SpinGame } from '../../../core/activities/letters/spin-blocks';
 import type { HolidayWord, Word } from '../../../core/activities/letters/words';
@@ -34,6 +35,7 @@ interface BlockView {
  * Every block locked: check mark, a point, and the word is said and spelled.
  * Holiday words (SP-20) is the same game with words from the holiday worlds,
  * on a sign in that world's door color, and Nubbin says what the word means.
+ * Bigger words (SP-17) is the same game with 4- and 5-letter words.
  */
 export class SpinBlocksView implements ActivityView {
   private readonly game: SpinGame<Word | HolidayWord>;
@@ -47,20 +49,31 @@ export class SpinBlocksView implements ActivityView {
 
   constructor(
     private readonly s: ActivityScene,
-    private readonly holiday = false,
+    private readonly words: 'spin' | 'holiday' | 'big' = 'spin',
   ) {
-    this.game = holiday ? new HolidayWords(s.mode, s.rng, s.level + 1) : new SpinBlocks(s.mode, s.rng, s.level + 1);
+    const level = s.level + 1;
+    this.game = words === 'holiday' ? new HolidayWords(s.mode, s.rng, level) : words === 'big' ? new BigBlocks(s.mode, s.rng, level) : new SpinBlocks(s.mode, s.rng, level);
     this.points = new Points(s);
     this.showRound();
   }
 
   intro(): string[] {
     const word = this.game.current?.word.word;
-    const intro = this.holiday ? line('letters.holiday.intro') : this.game.peek || this.s.mode === 'hard' ? line('letters.spin.intro-hard') : line('letters.spin.intro');
+    const intro = this.holiday
+      ? line('letters.holiday.intro')
+      : this.words === 'big'
+        ? line('letters.bigwords.intro')
+        : this.game.peek || this.s.mode === 'hard'
+          ? line('letters.spin.intro-hard')
+          : line('letters.spin.intro');
     const ids = [intro];
     if (this.game.peek) ids.push(line('letters.spin.peek'));
     if (word) ids.push(wordLine(word));
     return ids;
+  }
+
+  private get holiday(): boolean {
+    return this.words === 'holiday';
   }
 
   /** Easy blocks only turn forward; with the whole alphabet, the top half turns back. */
@@ -110,7 +123,13 @@ export class SpinBlocksView implements ActivityView {
       const view = { box, bg, letter, x, size };
       this.drawBlock(i, view);
       box.setScale(0);
-      this.s.tweens.add({ targets: box, scale: 1, duration: 260, delay: i * 70, ease: 'Back.easeOut' });
+      this.s.tweens.add({
+        targets: box,
+        scale: 1,
+        duration: 260,
+        delay: i * 70,
+        ease: 'Back.easeOut',
+      });
       const zone = tapZone(this.s, x, BLOCK_Y, size, size, (p) => this.tapBlock(i, p.worldY < BLOCK_Y && this.twoWay ? -1 : 1)).setName(`block-${i}`);
       this.roundObjects.push(box, zone);
       return view;
@@ -215,7 +234,7 @@ export class SpinBlocksView implements ActivityView {
     this.s.time.delayedCall(500, () =>
       sayThenRun(this.s, ids, () => {
         if (this.game.done) {
-          this.s.finish(this.holiday ? line('letters.holiday.done') : line('letters.spin.done'));
+          this.s.finish(this.holiday ? line('letters.holiday.done') : this.words === 'big' ? line('letters.bigwords.done') : line('letters.spin.done'));
           return;
         }
         this.s.locked = false;
