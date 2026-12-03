@@ -89,6 +89,24 @@ test.describe('Whisper Woods and Shell Shore', () => {
       expect((await saved(page)).done).not.toContain(`${spot.world}/${spot.kind}`);
     });
   }
+
+  // The learning walks' top level (Hard): it draws and plays to its star with no page error.
+  for (const spot of ACTIVITIES.slice(ACTIVITIES.findIndex((a) => a.kind === 'letter-leaves'))) {
+    test(`${spot.kind}: plays to its star in Hard (its top level)`, async ({ page }) => {
+      test.setTimeout(180_000);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await goTo(page, spot);
+      const game = page.locator('#game');
+      await openActivity(page, spot.at, spot.kind);
+      await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
+      await expect(game).toHaveAttribute('data-mode', 'hard');
+      await expect(game).toHaveAttribute('data-activity', `${spot.kind}:play`);
+      await playToEnd(page, spot.kind, 150);
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 /**
