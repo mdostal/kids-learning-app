@@ -49,6 +49,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private prevX: number
   private prevVx = 0
   private downAt = 0
+  /** The ground line where the puppet was picked up. */
+  private heldFrom = 0
 
   constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds }) {
     super(scene, x, y)
@@ -67,7 +69,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (opts?.interactive !== false) {
       this.zone.setInteractive({ draggable: true, useHandCursor: true })
       this.zone.on('dragstart', () => this.pickUp())
-      this.zone.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => this.target.set(dx, dy + HIT_H / 2 - 10))
+      // The zone is dragged by its middle; the feet are half a (scaled) zone below that.
+      this.zone.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => this.target.set(dx, dy + (HIT_H / 2 - 10) * (this.scaleY || 1)))
       this.zone.on('dragend', () => this.drop())
       this.zone.on('pointerdown', () => (this.downAt = this.puppet.time))
       this.zone.on('pointerup', () => {
@@ -166,6 +169,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.walkTarget = null
     this.onArriveCb = null
     this.mode = 'held'
+    this.heldFrom = this.groundY
     this.target.set(this.x, this.y)
     this.puppet.setBase('held', 0.12)
     this.setDepth(10_000)
@@ -197,10 +201,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
     if (this.mode === 'held') {
-      // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
-      // viewer. Carried up, it hangs in the air over where it stood and falls back when let go.
-      if (this.target.y > this.groundY) this.groundY = Math.min(this.target.y, this.walkBounds.maxY)
       const k = 1 - Math.exp(-dt / FOLLOW)
+      // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
+      // viewer. Carried above where it was picked up, it hangs in the air and falls back there.
+      const ground = Phaser.Math.Clamp(this.target.y, this.heldFrom, Math.max(this.heldFrom, this.walkBounds.maxY))
+      this.groundY += (ground - this.groundY) * k
       const nx = this.x + (this.target.x - this.x) * k
       const ny = Math.min(this.groundY, this.y + (this.target.y - this.y) * k)
       this.vel.set((nx - this.x) / Math.max(dt, 1e-4), (ny - this.y) / Math.max(dt, 1e-4))

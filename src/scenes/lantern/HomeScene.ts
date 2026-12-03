@@ -25,6 +25,8 @@ const WALK_BOUNDS: WalkBounds = { minX: 60, maxX: HOME_MAP_WIDTH - 60, minY: HOM
 const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
+/** How quickly the camera catches up with the guide (0 to 1 a frame). */
+const CAM_LERP = 0.08;
 const CARD_DEPTH = 50_000;
 const CARD_W = HOME_CARD.width;
 const CARD_H = HOME_CARD.height;
@@ -32,6 +34,9 @@ const CARD_H = HOME_CARD.height;
 const FX_GLOW = 'lantern.fx.glow';
 const FX_SHADE = 'lantern.fx.shade';
 const FX_BAND = 'lantern.fx.band';
+/** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
+const GLOW_BRIGHT = 0.68;
+const GLOW_DIM = 0.36;
 /** Height of the band behind the top bar (design px). */
 const TOP_BAND = 118;
 
@@ -118,7 +123,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, HOME_MAP_WIDTH, HOME_MAP_HEIGHT);
-    cam.startFollow(this.hero, true, 0.08, 0.08);
+    cam.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
     cam.fadeIn(250, 255, 255, 255);
 
     // Tap open snow, or hold a finger down and drag: the guide follows along the trails, junction
@@ -171,9 +176,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     this.hero.tick(dt);
     this.friend.tick(dt);
-    if (this.setDown && !this.hero.airborne) {
+    if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
-      if (!this.card && !this.leaving) this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
+      this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
+      this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
     }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
     if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
@@ -220,9 +226,11 @@ export class LanternHomeScene extends Phaser.Scene {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     // Picked up and set down anywhere: once it lands, the guide strolls back to the nearest trail.
-    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
+    // The map holds still while the guide is in the air, so it stays under the finger.
+    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, () => {
       this.walkToken++;
       this.setDown = true;
+      this.cameras.main.setLerp(0, 0);
     });
   }
 
@@ -270,9 +278,11 @@ export class LanternHomeScene extends Phaser.Scene {
         tex.refresh();
       }
     }
-    soft(FX_GLOW, '255, 226, 150', [
-      [0, 0.85],
-      [0.5, 0.38],
+    // Lantern amber, strongest in a ring just past the board so it shows on white snow.
+    soft(FX_GLOW, '255, 204, 112', [
+      [0, 0.75],
+      [0.55, 0.6],
+      [0.8, 0.22],
       [1, 0],
     ]);
     soft(FX_SHADE, '52, 78, 120', [
@@ -298,15 +308,15 @@ export class LanternHomeScene extends Phaser.Scene {
     // covered by a disc. (Plain transparency, no blend modes: it looks the same on every renderer.)
     const glow = this.add
       .image(foot.x, foot.y - SIGN_HEIGHT * 0.62, FX_GLOW)
-      .setDisplaySize(sign.displayWidth + 150, SIGN_HEIGHT * 1.5)
-      .setAlpha(0.62)
+      .setDisplaySize(sign.displayWidth + 190, SIGN_HEIGHT * 1.7)
+      .setAlpha(GLOW_BRIGHT)
       .setDepth(foot.y - 2);
     this.add
       .image(foot.x + 12, foot.y - 2, FX_SHADE)
       .setDisplaySize(sign.displayWidth + 56, 46)
       .setAlpha(0.5)
       .setDepth(foot.y - 1);
-    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: 0.62, to: 0.3 }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving) return;

@@ -434,6 +434,8 @@ describe('Cloud Meadow layout (band A targets, 96 px, 24 px apart)', () => {
     apart([L.CLEAR_NO, L.CLEAR_YES], L.CLEAR_BUTTON);
     const bar = [L.TOOL_AT.undo, L.CLEAR_AT, L.DONE_AT, ACTIVITY_BAR.guide, ACTIVITY_BAR.easy, ACTIVITY_BAR.hard, ACTIVITY_BAR.close];
     apart(bar, 64);
+    // Undo, clear and done are full-size buttons side by side.
+    apart([L.TOOL_AT.undo, L.CLEAR_AT, L.DONE_AT], L.BUTTON);
   });
 
   it('mazes fit the panel with cells of the level size', () => {

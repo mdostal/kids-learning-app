@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DESIGN, expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
+import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
 
 test.describe('the lantern look (behind ?look=lantern)', () => {
@@ -97,8 +98,13 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     expect(carried.y).toBeGreaterThan(start.y + 80); // it came down with the finger; it used to stop at its ground line
     await page.mouse.up();
 
-    // It lands, then strolls back to a trail by itself, and the map still works.
-    await expect.poll(async () => (await at()).y, { timeout: 15_000 }).not.toBe(carried.y);
+    // It lands, then strolls back to a trail junction by itself, and the map still works.
+    const junctions = Object.values(TRAIL_NODES).map(toScreen);
+    const offTrail = async (): Promise<number> => {
+      const g = await at();
+      return Math.round(Math.min(...junctions.map((n) => Math.hypot(n.x - g.x, n.y - g.y))));
+    };
+    await expect.poll(offTrail, { timeout: 20_000 }).toBeLessThanOrEqual(14); // a walk counts as arrived within 14 px
     await mapSettled(page);
     await tapSign(page, 'letters');
     await answerCard(page, 'stay');
