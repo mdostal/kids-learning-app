@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import levels from '../../content/writing/levels.json';
 import { seededRng } from '../../src/core/activities/rules';
-import { PATH_BOX, PATH_NAMES, warmUpPath, SHAPES, shapeStrokes, glyphStrokes, LETTER_AT } from '../../src/core/activities/writing/geometry';
+import { PATH_BOX, PATH_NAMES, warmUpPath, SHAPES, shapeStrokes, glyphStrokes, LETTER_AT, PARTNER_AT, CORNER_AT, CORNER_SCALE, linesUnder } from '../../src/core/activities/writing/geometry';
 import { writingLevel, type WritingActivity } from '../../src/core/activities/writing/levels';
 import { pathLength, resample, type Point } from '../../src/core/activities/writing/trace';
-import { PrintUpper, SHAPE_BECOMES, TraceNumbers, TraceShapes, UPPER_SETS, type TraceActivity } from '../../src/core/activities/writing/tracing';
+import {
+  FIRST_LETTERS,
+  FreeLetters,
+  LetterPartners,
+  LOWER_SETS,
+  PrintLower,
+  PrintUpper,
+  SHAPE_BECOMES,
+  tracedLetters,
+  TraceNumbers,
+  TraceShapes,
+  UPPER_SETS,
+  type TraceActivity,
+} from '../../src/core/activities/writing/tracing';
 import { WarmUpLines } from '../../src/core/activities/writing/warmup';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { kindSkills } from '../../src/core/skills';
@@ -65,6 +78,19 @@ describe('Doodle Path layout', () => {
     for (const s of SHAPES) for (const p of shapeStrokes(s, { x: 440, y: 520 }, 300).flat()) expect(inPanel(p, 24), s).toBe(true);
     for (const ch of 'LTIEFHAKMNVWXYZBCDGJOPQRSU0123456789') for (const p of glyphStrokes(ch, LETTER_AT, 5).flat()) expect(inPanel(p, 24), ch).toBe(true);
     for (const p of glyphStrokes('20', LETTER_AT, 4).flat()) expect(inPanel(p, 24)).toBe(true);
+    for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
+      for (const p of glyphStrokes(ch, LETTER_AT, 4).flat()) expect(inPanel(p, 24), ch).toBe(true);
+      for (const p of glyphStrokes(ch, PARTNER_AT.small, 3.2).flat()) expect(inPanel(p, 24), `small ${ch}`).toBe(true);
+      for (const p of glyphStrokes(ch, CORNER_AT, CORNER_SCALE).flat()) expect(inPanel(p, 24), `corner ${ch}`).toBe(true);
+    }
+    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+      for (const p of glyphStrokes(ch, PARTNER_AT.capital, 3.2).flat()) expect(inPanel(p, 24), `capital ${ch}`).toBe(true);
+      for (const p of glyphStrokes(ch, LETTER_AT, 3.5).flat()) expect(inPanel(p, 24), ch).toBe(true);
+    }
+    // The partners sit side by side without touching.
+    const right = Math.max(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').flatMap((ch) => glyphStrokes(ch, PARTNER_AT.capital, 3.2).flat().map((p) => p.x)));
+    const left = Math.min(...'abcdefghijklmnopqrstuvwxyz'.split('').flatMap((ch) => glyphStrokes(ch, PARTNER_AT.small, 3.2).flat().map((p) => p.x)));
+    expect(left - right).toBeGreaterThan(64);
     expect(PATH_BOX.left).toBeGreaterThan(60 + 96);
   });
 });
@@ -230,6 +256,193 @@ describe('WR-03 to WR-05 Print capitals', () => {
     expect(a.write(glyphStrokes(other, LETTER_AT, 4))).toMatchObject({ verdict: 'wrong', hint: 'say' });
     expect(a.write(glyphStrokes(other, LETTER_AT, 4))).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(a.write(a.item.strokes)).toMatchObject({ verdict: 'right', roundDone: true, done: false });
+  });
+});
+
+describe('WR-07 to WR-10 Print small letters', () => {
+  it('uses each set: c-letters, straight down, humps, the rest', () => {
+    expect(LOWER_SETS).toEqual({ 'print-lower-c': 'cadgoq', 'print-lower-down': 'litjuykf', 'print-lower-humps': 'hnmrbp', 'print-lower-rest': 'esvwxz' });
+    expect(Object.values(LOWER_SETS).join('').split('').sort().join('')).toBe('abcdefghijklmnopqrstuvwxyz');
+    for (const set of Object.keys(LOWER_SETS) as (keyof typeof LOWER_SETS)[])
+      for (const level of [1, 2, 3]) {
+        const a = new PrintLower(set, 'easy', seededRng(5), level);
+        for (const it of a.items) expect(LOWER_SETS[set]).toContain(it.label);
+        expect(a.items.map((i) => i.label)).toEqual(new PrintLower(set, 'easy', seededRng(5), level).items.map((i) => i.label));
+      }
+  });
+
+  it('L1 big model 3 letters and the star leads, L2 4 letters, L3 dotted then once with no model', () => {
+    const l1 = new PrintLower('print-lower-c', 'easy', seededRng(1), 1);
+    expect(l1.items.map((i) => `${i.kind}:${i.model}`)).toEqual(['trace:solid', 'trace:solid', 'trace:solid']);
+    expect(l1.config.lead).toBe(true);
+    const l2 = new PrintLower('print-lower-c', 'easy', seededRng(1), 2);
+    expect(l2.items).toHaveLength(4);
+    expect(l2.config.lead).toBe(false);
+    expect(l2.tolerance.corridor).toBeLessThan(l1.tolerance.corridor);
+    const l3 = new PrintLower('print-lower-c', 'hard', seededRng(1));
+    expect(l3.items.map((i) => `${i.kind}:${i.model}`)).toEqual(['trace:dotted', 'free:dotted', 'trace:dotted', 'free:dotted']);
+    expect(l3.items[0].label).toBe(l3.items[1].label);
+  });
+
+  it('puts every small letter on handwriting lines from L1, capitals stay without them', () => {
+    for (const set of Object.keys(LOWER_SETS) as (keyof typeof LOWER_SETS)[])
+      for (const it of new PrintLower(set, 'easy', seededRng(2), 1).items) {
+        const l = it.lines!;
+        expect(l, it.label).toBeDefined();
+        expect(l.top).toBeLessThan(l.mid);
+        expect(l.mid).toBeLessThan(l.base);
+        const ys = it.strokes.flat().map((p) => p.y);
+        // Every small letter reaches the middle line and sits on the base; tails go below it.
+        expect(Math.min(...ys), it.label).toBeLessThanOrEqual(l.mid + 2);
+        expect(Math.min(...ys), it.label).toBeGreaterThanOrEqual(l.top - 2);
+        expect(Math.max(...ys), it.label).toBeGreaterThanOrEqual(l.base - 2);
+      }
+    expect(new PrintUpper('print-upper-lines', 'easy', seededRng(1), 1).items[0].lines).toBeUndefined();
+  });
+
+  it('tails of g, j, p, q and y go below the base line; the rest stay on it', () => {
+    for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
+      const s = glyphStrokes(ch, LETTER_AT, 4);
+      const lines = linesUnder(ch, LETTER_AT, 4);
+      const low = Math.max(...s.flat().map((p) => p.y));
+      if ('gjpqy'.includes(ch)) expect(low, ch).toBeGreaterThan(lines.base + 20);
+      else expect(low, ch).toBeLessThanOrEqual(lines.base + 2);
+    }
+  });
+
+  it('stamps each letter onto the banner, earns the star once, and the hint ladder works as for capitals', () => {
+    const a = new PrintLower('print-lower-humps', 'easy', seededRng(3), 1);
+    expect(a.trace(reversed(a.due!))).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(a.why).toBe('direction');
+    expect(a.trace(away(a.due!))).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(a.why).toBe('start');
+    expect(a.points).toBe(0);
+    playItem(a);
+    expect(a.banner).toEqual([a.items[0].label]);
+    expect(a.hints.tries).toBe(0);
+    a.nextItem();
+    expect(playAll(a).done).toBe(true);
+    expect(a.star).toBe(true);
+    expect(a.points).toBe(a.items.reduce((n, it) => n + it.strokes.length, 0));
+    expect(a.trace(a.item.strokes[0]).verdict).toBe('ignored');
+  });
+
+  it('free writing takes the dot of an i as a tap, and a tap alone is nothing', () => {
+    const a = new PrintLower('print-lower-down', 'hard', seededRng(1));
+    while (a.item.label !== 'i' && a.nextItem());
+    if (a.item.label !== 'i') return expect.fail('seed 1 has no i at L3; pick another seed');
+    playItem(a);
+    a.nextItem();
+    const [stem, dot] = a.item.strokes;
+    expect(a.write([[dot[0]]]).verdict).toBe('ignored');
+    expect(a.write([stem])).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(a.write([stem, [dot[0]]])).toMatchObject({ verdict: 'right', roundDone: true });
+  });
+});
+
+describe('WR-11 Letter partners', () => {
+  it('pairs a capital with its small letter, side by side on the lines', () => {
+    const a = new LetterPartners('easy', seededRng(7), 1);
+    expect(a.items).toHaveLength(4);
+    for (let i = 0; i < a.items.length; i += 2) {
+      const [cap, small] = [a.items[i], a.items[i + 1]];
+      expect(small.label).toBe(cap.label.toLowerCase());
+      expect(cap.label).toMatch(/^[A-Z]$/);
+      expect(cap.at).toEqual(PARTNER_AT.capital);
+      expect(small.at).toEqual(PARTNER_AT.small);
+      expect(cap.lines?.base).toBe(small.lines?.base);
+    }
+    expect(new Set(a.items.map((i) => i.label.toUpperCase())).size).toBe(2);
+  });
+
+  it('L1 both traced, L2 the capital traced and the small letter free, L3 both free', () => {
+    const kinds = (level: number) => new LetterPartners('easy', seededRng(1), level).items.map((i) => i.kind);
+    expect(kinds(1)).toEqual(['trace', 'trace', 'trace', 'trace']);
+    expect(kinds(2)).toEqual(['trace', 'free', 'trace', 'free', 'trace', 'free']);
+    expect(kinds(3)).toEqual(['free', 'free', 'free', 'free', 'free', 'free']);
+    expect(new LetterPartners('easy', seededRng(9), 2).items.map((i) => i.label)).toEqual(new LetterPartners('easy', seededRng(9), 2).items.map((i) => i.label));
+  });
+
+  it('counts a heart for each pair and earns the star once', () => {
+    const a = new LetterPartners('easy', seededRng(2), 2);
+    expect(a.capital).toBe(a.items[0].label);
+    playItem(a);
+    expect(a.pairs).toBe(0);
+    a.nextItem();
+    expect(a.capital).toBe(a.items[0].label);
+    playItem(a);
+    expect(a.pairs).toBe(1);
+    a.nextItem();
+    expect(playAll(a).done).toBe(true);
+    expect(a.pairs).toBe(3);
+    expect(a.write(a.item.strokes).verdict).toBe('ignored');
+  });
+
+  it('writing the capital for the small letter is not yet: hint, then glow', () => {
+    // The gentle check ignores size, so C, O, P, S, V, W, X, Y and Z pass for their small letter; pick a seed that starts elsewhere.
+    let seed = 1;
+    while ('COPSVWXYZ'.includes(new LetterPartners('easy', seededRng(seed), 3).capital)) seed++;
+    const a = new LetterPartners('easy', seededRng(seed), 3);
+    a.nextItem(); // the small letter of the first pair
+    const cap = glyphStrokes(a.capital, PARTNER_AT.small, 3.2);
+    expect(a.write(cap)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(a.write(cap)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(a.write(a.item.strokes)).toMatchObject({ verdict: 'right', roundDone: true });
+  });
+});
+
+describe('WR-12 Write it yourself', () => {
+  it('asks for letters the child traced at a top level, or the first capitals before any', () => {
+    expect(FIRST_LETTERS).toBe('LTIEFH');
+    expect(tracedLetters(() => false)).toBe('');
+    expect(tracedLetters((s) => s === 'print-upper-curves' || s === 'print-lower-c')).toBe('BCDGJOPQRSUcadgoq');
+    for (const level of [1, 2]) {
+      for (const it of new FreeLetters('easy', seededRng(3), level).items) expect(FIRST_LETTERS).toContain(it.label);
+      for (const it of new FreeLetters('easy', seededRng(3), level, 'cadgoq').items) expect('cadgoq').toContain(it.label);
+    }
+  });
+
+  it('L1 3 letters with a tiny model in the corner, L2 4 with none, L3 any letter small or capital', () => {
+    const l1 = new FreeLetters('easy', seededRng(1), 1);
+    expect(l1.items).toHaveLength(3);
+    expect(l1.corner).toBe(true);
+    const l2 = new FreeLetters('easy', seededRng(1), 2);
+    expect(l2.items).toHaveLength(4);
+    expect(l2.corner).toBe(false);
+    const l3 = new FreeLetters('hard', seededRng(1));
+    expect(l3.corner).toBe(false);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) for (const it of new FreeLetters('hard', seededRng(seed)).items) seen.add(it.label);
+    expect([...seen].some((c) => /[a-z]/.test(c)) && [...seen].some((c) => /[A-Z]/.test(c))).toBe(true);
+    for (const a of [l1, l2, l3]) for (const it of a.items) expect(`${it.kind}:${it.lines ? 'lined' : 'bare'}`).toBe('free:lined');
+    expect(new FreeLetters('easy', seededRng(6), 1, 'k').items.map((i) => i.label)).toEqual(['k', 'k', 'k']);
+  });
+
+  it('close enough shines; a wobbly hand still counts', () => {
+    const a = new FreeLetters('easy', seededRng(2), 2, 'cadgoq');
+    const wobbly = a.item.strokes.map((s) => s.map((p, i) => ({ x: p.x + 6 + Math.sin(i) * 4, y: p.y - 5 })));
+    expect(a.write(wobbly)).toMatchObject({ verdict: 'right', roundDone: true, done: false });
+    expect(a.modelled).toBe(false);
+  });
+
+  it('not yet shows the model (hint, then glow); the third not-yet animates it and the letter counts', () => {
+    const a = new FreeLetters('easy', seededRng(1), 1);
+    const other = glyphStrokes(a.item.label === 'L' ? 'H' : 'L', LETTER_AT, 3.5);
+    expect(a.write(other)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(a.write(other)).toMatchObject({ verdict: 'wrong', hint: 'show' });
+    expect(a.modelled).toBe(false);
+    expect(a.write(other)).toMatchObject({ verdict: 'right', roundDone: true, done: false });
+    expect(a.modelled).toBe(true);
+    expect(a.why).toBeNull();
+    expect(a.points).toBe(1);
+    a.nextItem();
+    expect(a.modelled).toBe(false);
+    expect(a.hints.tries).toBe(0);
+    expect(a.write(a.item.strokes).verdict).toBe('right');
+    a.nextItem();
+    expect(playItem(a)).toMatchObject({ done: true });
+    expect(a.star).toBe(true);
+    expect(a.write(a.item.strokes).verdict).toBe('ignored');
   });
 });
 
