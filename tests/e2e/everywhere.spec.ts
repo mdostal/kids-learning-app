@@ -117,7 +117,7 @@ const BOOK_NEXT: Pt = { x: 1096, y: 440 };
 
 test.describe('Daily finds in the hub', () => {
   test('three things lie about the hub, the same after a reload; finding all three earns the magnifier', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(300_000);
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -131,10 +131,19 @@ test.describe('Daily finds in the hub', () => {
     await expect(game).toHaveAttribute('data-daily', today);
     await expect(game).toHaveAttribute('data-daily-at', where);
 
+    const left = async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').filter((s) => s && s !== 'none').length;
     for (let n = 3; n > 0; n--) {
-      const [x, y] = (await game.getAttribute('data-daily-at'))!.split(' ')[0].split(',').map(Number);
-      await tapInPlace(page, x, y);
-      await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').filter((s) => s && s !== 'none').length, { timeout: 15_000 }).toBe(n - 1);
+      // A find counts once Nubbin has walked over to it: up to a screen's width at 360 px a second of
+      // game clock, which on a loaded box runs about a third of wall-clock speed. A tap can also miss when
+      // the camera still drifts between two slow frames (tapInPlace reads it as settled), and that tap only
+      // walks Nubbin to the ground. So wait long, and tap the find again (from where things now stand)
+      // only if it still hasn't counted. A second tap on a find Nubbin is already walking to changes nothing.
+      await expect(async () => {
+        if ((await left()) === n - 1) return;
+        const [x, y] = (await game.getAttribute('data-daily-at'))!.split(' ')[0].split(',').map(Number);
+        await tapInPlace(page, x, y);
+        await expect.poll(left, { timeout: 20_000 }).toBe(n - 1);
+      }).toPass({ timeout: 75_000 });
     }
     await expect(game).toHaveAttribute('data-daily', 'none');
     const me = await saved(page);
@@ -143,9 +152,16 @@ test.describe('Daily finds in the hub', () => {
     await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.daily.star'));
 
     // The finds side of the book: the daily page shows them (the shelves come first).
-    await tapSpot(page, SPOTS.book);
-    await tapDesign(page, 290, 170);
-    await expect(game).toHaveAttribute('data-book-page', 'finds');
+    // Tap the tab only once the book is open (as finds.spec.ts does). Under load the book has been seen
+    // to open and then close again before the tab tap counted; if so, open it again and retry.
+    await expect(async () => {
+      if ((await game.getAttribute('data-book')) !== 'open') {
+        await tapSpot(page, SPOTS.book);
+        await expect(game).toHaveAttribute('data-book', 'open', { timeout: 10_000 });
+      }
+      await tapDesign(page, 290, 170);
+      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
     await expect(game).toHaveAttribute('data-finds', '3');
     await expect(game).toHaveAttribute('data-book-sub', '0');
     for (const sub of ['1', '2']) {

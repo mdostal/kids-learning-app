@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Counting Cove: a round life ring buoy, red and white, with a plain middle a number sits on. Also its sticker. -->
+  <circle cx="60" cy="60" r="52" fill="#ffffff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M60 8 A52 52 0 0 1 112 60 L84 60 A24 24 0 0 0 60 36 Z" fill="#e85d5d"/>
+  <path d="M60 112 A52 52 0 0 1 8 60 L36 60 A24 24 0 0 0 60 84 Z" fill="#e85d5d"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="60" cy="60" r="34" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M18 34 Q8 60 18 86 M102 34 Q112 60 102 86" fill="none" stroke="#e8c88a" stroke-width="4" stroke-linecap="round"/>
+</svg>
