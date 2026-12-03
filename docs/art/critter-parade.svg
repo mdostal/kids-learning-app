@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Hub sticker: three tiny round critters in a row on the grass, a mouse, a chick and a beetle. -->
+  <g transform="translate(0 -16)">
+    <ellipse cx="64" cy="104" rx="60" ry="16" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+    <g transform="translate(25 86) scale(0.85)">
+    <path d="M18 10 Q34 8 30 -6" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-12" cy="-18" r="10" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+    <circle cx="12" cy="-18" r="10" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+    <circle cx="-12" cy="-18" r="5" fill="#ff9fb0"/>
+    <circle cx="12" cy="-18" r="5" fill="#ff9fb0"/>
+    <circle cx="0" cy="0" r="20" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
+    <circle cx="-7" cy="-3" r="4" fill="#2b3a55"/>
+    <circle cx="-8.2" cy="-4.4" r="1.5" fill="#ffffff"/>
+    <circle cx="7" cy="-3" r="4" fill="#2b3a55"/>
+    <circle cx="5.8" cy="-4.4" r="1.5" fill="#ffffff"/>
+    <circle cx="0" cy="6" r="3" fill="#ff9fb0"/>
+    </g>
+    <path d="M58 100 L56 108 M70 100 L72 108" fill="none" stroke="#ffb23f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M64 52 Q62 44 68 42" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="64" cy="78" r="23" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+    <path d="M48 82 Q42 90 52 92" fill="#f2c230" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="58" cy="72" r="4" fill="#2b3a55"/>
+    <circle cx="56.8" cy="70.6" r="1.5" fill="#ffffff"/>
+    <circle cx="72" cy="72" r="4" fill="#2b3a55"/>
+    <circle cx="70.8" cy="70.6" r="1.5" fill="#ffffff"/>
+    <path d="M61 79 L67 79 L64 85 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="54" cy="82" r="3.5" fill="#ff9fb0"/>
+    <circle cx="76" cy="82" r="3.5" fill="#ff9fb0"/>
+    <path d="M98 72 L94 62 M110 72 L114 62" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="104" cy="86" r="18" fill="#3cc7a8" stroke="#2b3a55" stroke-width="5"/>
+    <path d="M104 74 V104" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="104" cy="72" r="10" fill="#2b3a55"/>
+    <circle cx="100" cy="70" r="3" fill="#ffffff"/>
+    <circle cx="108" cy="70" r="3" fill="#ffffff"/>
+    <circle cx="96" cy="88" r="3.5" fill="#b5e48c"/>
+    <circle cx="112" cy="88" r="3.5" fill="#b5e48c"/>
+  </g>
+</svg>

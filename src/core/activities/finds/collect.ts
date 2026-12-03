@@ -27,6 +27,8 @@ export interface FindSetup<K extends string> {
   peek?: boolean;
   /** Which picture of its kind to draw (an apple or a banana are both fruit). */
   look?: number;
+  /** A fixed place in the field (all finds or none; the tide pools place their own creatures). */
+  at?: FieldPoint;
 }
 
 export interface Find<K extends string> {
@@ -69,7 +71,8 @@ export class CollectGame<K extends string> extends Activity {
       const supply = setup.finds.filter((f) => f.kind === b.kind).reduce((n, f) => n + (f.value ?? 1), 0);
       if (supply < b.need) throw new Error(`not enough ${b.kind} to fill its bin (${supply} < ${b.need})`);
     }
-    const spots = pickSpots(rng, setup.finds.length);
+    const placed = setup.finds.every((f) => f.at);
+    const spots = placed ? setup.finds.map((f) => f.at as FieldPoint) : pickSpots(rng, setup.finds.length);
     this.finds = setup.finds.map((f, id) => ({ id, kind: f.kind, value: f.value ?? 1, peek: f.peek ?? false, look: f.look ?? 0, at: spots[id] }));
   }
 
