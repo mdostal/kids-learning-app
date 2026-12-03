@@ -382,6 +382,16 @@ export const WORLDS: readonly WorldDef[] = [
         sticker: 'fish-net',
         surprise: [{ art: 'shell', x: 900, y: 475, scale: 0.7 }],
       },
+      {
+        // MA-03 (PANT-1667).
+        id: 'quick-look',
+        kind: 'quick-look',
+        x: 680,
+        y: 700,
+        standAt: { x: 590, y: 745 },
+        sticker: 'turtle',
+        surprise: [{ art: 'rock-pool', x: 420, y: 470, scale: 0.5 }],
+      },
     ],
     arriveLine: 'worlds.numbers.arrive',
     starLine: 'worlds.numbers.star',
@@ -420,8 +430,84 @@ export const WORLDS: readonly WorldDef[] = [
             sticker: 'bird',
             surprise: [{ art: 'shell', x: 860, y: 470, scale: 0.7 }],
           },
+          {
+            // MA-07 (PANT-1667).
+            id: 'make-ten',
+            kind: 'make-ten',
+            x: 990,
+            y: 600,
+            standAt: { x: 900, y: 690 },
+            sticker: 'apple-basket',
+            surprise: [{ art: 'shell', x: 380, y: 480, scale: 0.6 }],
+          },
         ],
         arriveLine: 'cove.zone.hop-dock',
+      },
+      {
+        // Number Pier (PANT-1667): number lines, missing numbers, comparing, ordering and skip counting.
+        // Spots stay clear of both arrow signs at the bottom corners, where Nubbin walks in.
+        id: 'number-pier',
+        sky: Palette.sky,
+        ground: Palette.potato,
+        hill: Palette.blue,
+        props: [
+          { art: 'dock', x: 600, y: 470, scale: 0.9 },
+          { art: 'rock-pool', x: 110, y: 470, scale: 0.6 },
+          { art: 'shell', x: 620, y: 795, scale: 0.8 },
+        ],
+        activities: [
+          {
+            // MA-08.
+            id: 'number-line',
+            kind: 'number-line',
+            x: 290,
+            y: 560,
+            standAt: { x: 300, y: 660 },
+            sticker: 'pier',
+            surprise: [{ art: 'shell', x: 200, y: 480, scale: 0.6 }],
+          },
+          {
+            // MA-09.
+            id: 'missing-number',
+            kind: 'missing-number',
+            x: 600,
+            y: 580,
+            standAt: { x: 520, y: 680 },
+            sticker: 'buoy',
+            surprise: [{ art: 'shell', x: 480, y: 470, scale: 0.6 }],
+          },
+          {
+            // MA-11.
+            id: 'hungry-fish',
+            kind: 'hungry-fish',
+            x: 900,
+            y: 560,
+            standAt: { x: 820, y: 660 },
+            sticker: 'hungry-fish',
+            surprise: [{ art: 'rock-pool', x: 1060, y: 470, scale: 0.6 }],
+          },
+          {
+            // MA-12.
+            id: 'order-numbers',
+            kind: 'order-numbers',
+            x: 430,
+            y: 730,
+            standAt: { x: 340, y: 740 },
+            sticker: 'seal',
+            surprise: [{ art: 'shell', x: 740, y: 480, scale: 0.6 }],
+          },
+          {
+            // MA-16.
+            id: 'skip-count',
+            kind: 'skip-count',
+            x: 790,
+            y: 730,
+            standAt: { x: 700, y: 745 },
+            sticker: 'stepping-stones',
+            surprise: [{ art: 'shell', x: 960, y: 790, scale: 0.7 }],
+          },
+        ],
+        arriveLine: 'cove.zone.number-pier',
       },
     ],
   },
