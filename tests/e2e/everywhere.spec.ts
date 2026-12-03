@@ -4,9 +4,10 @@ import { ACTIVITY_BAR } from '../../src/core/layout';
 import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
 
 /*
- * Finds everywhere (story K14): Whisper Woods and Shell Shore with their five
- * activities, the hub's daily finds and the peek-a-boo critters in every zone
- * (src/core/worlds.ts, src/scenes/activities/WoodsShoreViews.ts, HubScene, WorldScene).
+ * Finds everywhere (story K14): Whisper Woods and Shell Shore with their
+ * activities (K14's five finds and K15's seven learning walks), the hub's daily
+ * finds and the peek-a-boo critters in every zone (src/core/worlds.ts,
+ * src/scenes/activities/WoodsShoreViews.ts, WalksViews.ts, HubScene, WorldScene).
  */
 
 /** A spoken line by its full id ("woods.leaf-sort.intro"); the files key lines without the file prefix. */
@@ -25,6 +26,14 @@ const ACTIVITIES = [
   { world: 'shore', kind: 'shell-sort', zone: null, at: { x: 470, y: 640 } },
   { world: 'shore', kind: 'color-hunt', zone: null, at: { x: 820, y: 620 } },
   { world: 'shore', kind: 'tide-pool-count', zone: 'tide-rocks', at: { x: 600, y: 600 } },
+  // The learning walks (story K15, src/scenes/activities/WalksViews.ts).
+  { world: 'woods', kind: 'letter-leaves', zone: null, at: { x: 240, y: 560 } },
+  { world: 'woods', kind: 'first-sound-hunt', zone: null, at: { x: 370, y: 720 } },
+  { world: 'woods', kind: 'shape-hunt', zone: null, at: { x: 820, y: 560 } },
+  { world: 'woods', kind: 'season-sort', zone: null, at: { x: 960, y: 700 } },
+  { world: 'woods', kind: 'scavenger-list', zone: 'firefly-glen', at: { x: 330, y: 620 } },
+  { world: 'shore', kind: 'rhyme-basket', zone: null, at: { x: 230, y: 540 } },
+  { world: 'shore', kind: 'treasure-map', zone: 'tide-rocks', at: { x: 880, y: 650 } },
 ] as const;
 type Spot = (typeof ACTIVITIES)[number];
 
