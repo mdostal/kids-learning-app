@@ -46,11 +46,13 @@ async function enterCove(page: Page): Promise<void> {
 
 async function walkTo(page: Page, zone: string): Promise<void> {
   const game = page.locator('#game');
-  // Tap the next sign until the walk starts (it waits while Nubbin is still walking in).
+  const from = await game.getAttribute('data-scene');
+  // Tap the next sign until the walk starts (it waits while Nubbin is still walking in). Only tap
+  // while still in the zone we started in: the new zone has a next sign in the same place.
   await expect(async () => {
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(game).toHaveAttribute('data-scene', `world:numbers:${zone}`, { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+    if ((await game.getAttribute('data-scene')) === from) await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    await expect(game).toHaveAttribute('data-scene', `world:numbers:${zone}`, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 const walkToDock = (page: Page): Promise<void> => walkTo(page, 'hop-dock');
