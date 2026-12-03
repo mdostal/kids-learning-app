@@ -229,6 +229,8 @@ export class HubScene extends WalkScene {
     const { room, window: win, tree } = NUBBIN_CORNER;
     const pieces = this.svc.progress.room;
     markState('room', String(pieces.length));
+    // Where the window and the tree are (hub coordinates), for the tests.
+    markState('corner', `${win.x},${win.y} ${tree.x},${tree.y - HUB_TREE.height / 2}`);
 
     // The house: a wall, a roof and a round door, drawn in palette colors.
     const house = this.add.graphics().setDepth(1);
