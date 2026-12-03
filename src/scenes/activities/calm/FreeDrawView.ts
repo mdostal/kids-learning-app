@@ -10,15 +10,16 @@ import { tapZone } from '../common';
 import { roundBox } from '../letters/kit';
 import { drawCrayon } from '../shapes';
 import { drawMark, drawSegment, drawStamp, PAINT_HEX, pointerInfo, savePicture } from './kit';
-import { BRUSH_AT, BUTTON, CLEAR_AT, CLEAR_BUTTON, CLEAR_NO, CLEAR_YES, DONE_AT, PAPER, swatchAt, TOOL_AT } from './layout';
+import { BRUSH_AT, BUTTON, CLEAR_AT, CLEAR_BUTTON, CLEAR_NO, CLEAR_YES, COLOR_PANEL, DONE_AT, PAPER, swatchAt, TOOL_AT, TOOL_DIVIDER_Y } from './layout';
 
 const PAPER_W = PAPER.right - PAPER.left;
 const PAPER_H = PAPER.bottom - PAPER.top;
 const OVERLAY = 70;
 
 /**
- * Free draw (CA-02): brushes down the left (crayon, marker, glitter,
- * eraser), then color, size, stamps and undo; clear and "all done" on the top
+ * Free draw (CA-02): on the left, the color in its own panel on top (the
+ * color now, and a palette to change it), then the brushes (crayon, marker,
+ * glitter, eraser), size and stamps; undo, clear and "all done" on the top
  * bar. Nothing is ever wrong: the check saves the drawing to My pictures (on
  * this device) and earns the star. Every button is a picture, never a word.
  */
@@ -42,7 +43,11 @@ export class FreeDrawView implements ActivityView {
     this.ink.setMask(clip.createGeometryMask());
 
     BRUSHES.forEach((b, i) => this.button(`brush-${b}`, BRUSH_AT(i), () => this.pickBrush(b)));
-    this.button('color', TOOL_AT.color, () => this.openColors());
+    this.button('color', TOOL_AT.color, () => this.openColors(), COLOR_PANEL.w);
+    // A dotted line sets the color apart from the tools under it.
+    const rule = s.add.graphics();
+    rule.fillStyle(Palette.ink, 0.35);
+    for (let x = COLOR_PANEL.x - COLOR_PANEL.w / 2 + 6; x <= COLOR_PANEL.x + COLOR_PANEL.w / 2 - 6; x += 17) rule.fillCircle(x, TOOL_DIVIDER_Y, 3);
     this.button('size', TOOL_AT.size, () => this.nextSize());
     this.button('stamps', TOOL_AT.stamps, () => this.openStamps());
     this.button('undo', TOOL_AT.undo, () => this.undo());
@@ -64,10 +69,10 @@ export class FreeDrawView implements ActivityView {
 
   // Buttons ----------------------------------------------------------------
 
-  private button(name: string, at: { x: number; y: number }, fn: () => void): void {
+  private button(name: string, at: { x: number; y: number }, fn: () => void, width = BUTTON): void {
     const g = this.s.add.graphics({ x: at.x, y: at.y });
     this.icons.set(name, g);
-    tapZone(this.s, at.x, at.y, BUTTON, BUTTON, () => {
+    tapZone(this.s, at.x, at.y, width, BUTTON, () => {
       if (this.s.locked || this.overlay.length) return;
       this.s.svc.sound.play(Tones.tap);
       this.s.pop(g);
@@ -82,7 +87,8 @@ export class FreeDrawView implements ActivityView {
     for (const [name, icon] of this.icons) {
       icon.clear();
       const lit = name === `brush-${g.brush}` && !g.stamp;
-      roundBox(icon, 0, 0, BUTTON, BUTTON, lit ? Palette.sun : Palette.cream, Palette.ink, 20);
+      if (name === 'color') roundBox(icon, 0, 0, COLOR_PANEL.w, BUTTON, Palette.white, Palette.ink, 24);
+      else roundBox(icon, 0, 0, BUTTON, BUTTON, lit ? Palette.sun : Palette.cream, Palette.ink, 20);
       switch (name) {
         case 'brush-crayon':
           drawCrayon(icon, 0, 0, color);
@@ -106,10 +112,26 @@ export class FreeDrawView implements ActivityView {
           icon.lineStyle(4, Palette.ink, 1).strokeRoundedRect(-30, -16, 60, 34, 8);
           icon.fillStyle(Palette.blue, 1).fillRect(-30, -16, 22, 34);
           break;
-        case 'color':
-          icon.fillStyle(color, 1).fillCircle(0, 0, 32);
-          icon.lineStyle(4, Palette.ink, 1).strokeCircle(0, 0, 32);
+        case 'color': {
+          // Left: a blob of the color in use. Right: a painter's palette, the way to change it.
+          icon.fillStyle(color, 1).fillCircle(-52, 0, 34);
+          icon.lineStyle(5, Palette.ink, 1).strokeCircle(-52, 0, 34);
+          icon.fillStyle(Palette.white, 0.55).fillEllipse(-64, -13, 18, 11);
+          icon.fillStyle(Palette.ink, 1).fillTriangle(-6, -9, -6, 9, 6, 0);
+          icon.fillStyle(0xe2b27a, 1).fillEllipse(56, 2, 80, 62);
+          icon.lineStyle(4, Palette.ink, 1).strokeEllipse(56, 2, 80, 62);
+          icon.fillStyle(Palette.white, 1).fillCircle(72, 14, 7);
+          icon.lineStyle(3, Palette.ink, 1).strokeCircle(72, 14, 7);
+          const dabs: [number, number, PaintColor][] = [
+            [30, 2, 'red'],
+            [40, -15, 'yellow'],
+            [59, -19, 'green'],
+            [77, -9, 'blue'],
+            [46, 19, 'purple'],
+          ];
+          for (const [x, y, c] of dabs) icon.fillStyle(PAINT_HEX[c], 1).fillCircle(x, y, 7);
           break;
+        }
         case 'size':
           icon.fillStyle(Palette.ink, 1).fillCircle(0, 0, Math.max(5, g.size / 2 + 2));
           break;

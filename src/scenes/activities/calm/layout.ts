@@ -36,9 +36,13 @@ export const PAGE_NEXT = trayAt(11);
 export const pageToScreen = (p: Pt): Pt => ({ x: PAGE_AT.x + p.x, y: PAGE_AT.y + p.y });
 export const screenToPage = (p: Pt): Pt => ({ x: p.x - PAGE_AT.x, y: p.y - PAGE_AT.y });
 
-// CA-02 Free draw: brushes and tools in two columns, the paper on the right, clear and done on the top bar.
-export const BRUSH_AT = (i: number): Pt => ({ x: 110, y: 300 + i * PITCH });
-export const TOOL_AT = { color: { x: 230, y: 300 }, size: { x: 230, y: 420 }, stamps: { x: 230, y: 540 }, undo: { x: 230, y: 660 } } as const;
+// CA-02 Free draw. The color sits on top in its own wide panel, so it reads as "the color of what
+// you draw with" and not as one more shape to pick. Under a divider: the four brushes, then size
+// and stamps. The paper is on the right; undo, clear and done are page actions on the top bar.
+export const COLOR_PANEL = { x: 170, y: 300, w: 216, h: BUTTON } as const;
+export const TOOL_DIVIDER_Y = 366;
+export const BRUSH_AT = (i: number): Pt => ({ x: 110 + (i % 2) * PITCH, y: 432 + Math.floor(i / 2) * PITCH });
+export const TOOL_AT = { color: { x: COLOR_PANEL.x, y: COLOR_PANEL.y }, size: { x: 110, y: 672 }, stamps: { x: 230, y: 672 }, undo: { x: 760, y: 178 } } as const;
 export const CLEAR_AT: Pt = { x: 620, y: 178 };
 export const DONE_AT: Pt = { x: 900, y: 178 };
 export const PAPER = { left: 330, top: 240, right: 1110, bottom: 785 } as const;
