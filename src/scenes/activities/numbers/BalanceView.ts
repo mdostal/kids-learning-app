@@ -191,6 +191,8 @@ export class BalanceView implements ActivityView {
     const r = this.game.current;
     if (!r) return;
     const answer = this.game.answer;
+    // Where the thing is now: a right tap moves the game on to the next round.
+    const at = this.thingAt(i);
     const out = this.game.tap(i);
     if (out.verdict === 'ignored') return;
     this.s.feedback(out, {
@@ -205,7 +207,6 @@ export class BalanceView implements ActivityView {
       return;
     }
     this.points.set(this.game.points);
-    const at = this.thingAt(i);
     this.s.pop(this.things[i]);
     if (r.task === 'order') {
       const place = this.game.placed === 0 ? r.things.length : this.game.placed;
