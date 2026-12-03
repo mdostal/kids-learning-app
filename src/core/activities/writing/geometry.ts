@@ -22,10 +22,10 @@ export type CursiveMove = (typeof CURSIVE_MOVES)[number];
 export type PathName = (typeof PATH_NAMES)[number] | CursiveMove;
 
 /** A line of loops (a prolate cycloid), stretched to fill the unit box's width and the middle of its height. */
-function loopy(loops: number, b: number): Point[] {
+function loopy(loops: number, b: number, from = 0): Point[] {
   const n = loops * 40;
   const raw = Array.from({ length: n + 1 }, (_, i) => {
-    const a = (i / n) * loops * 2 * Math.PI;
+    const a = from + (i / n) * loops * 2 * Math.PI;
     return { x: a - b * Math.sin(a), y: -b * Math.cos(a) };
   });
   const xs = raw.map((p) => p.x);
@@ -82,20 +82,21 @@ function unitPath(name: PathName): Point[] {
     case 'overcurve':
       // Up and over the top, then down to the baseline.
       return fn(40, (t) => ({ x: t, y: 0.85 - 0.7 * Math.sin(Math.PI * t) }));
+    // Cursive loops start on the baseline (half a turn on), swing up, loop at the top and come back down.
     case 'loop':
-      return loopy(1, 2.2);
+      return loopy(1, 2.2, Math.PI);
     case 'swings':
       return swings(2);
     case 'arches':
       return arches(2);
     case 'loop-loop':
-      return loopy(2, 2.2);
+      return loopy(2, 2.2, Math.PI);
     case 'swing-row':
       return swings(4);
     case 'arch-row':
       return arches(4);
     case 'loop-row':
-      return loopy(4, 2.2);
+      return loopy(4, 2.2, Math.PI);
   }
 }
 
