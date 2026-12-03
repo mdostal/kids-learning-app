@@ -32,6 +32,27 @@ export async function expectScene(page: Page, scene: string): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 10_000 });
 }
 
+/** The arrow sign to the next zone, at the bottom right of every zone that has one. */
+export const SIGN_NEXT = { x: 1110, y: 795 };
+
+/**
+ * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when
+ * `scene` is null). The sign is tapped again only while the old zone is still showing and
+ * Nubbin hasn't reached the sign: a retap that landed once the new zone was up would walk
+ * straight on to the zone after it.
+ */
+export async function walkToZone(page: Page, scene: string | null): Promise<void> {
+  const game = page.locator('#game');
+  const from = await game.getAttribute('data-scene');
+  if (from === scene) return;
+  await expect(async () => {
+    const now = await game.getAttribute('data-scene');
+    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
+    else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
 /**
  * Replaces speech synthesis with a recorder so tests can check what the guide says, and when.
  * Each utterance ends after 300 ms, or with `hold` it lasts until the test calls `endSpeech`
@@ -116,7 +137,9 @@ export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promis
     }
     await page.waitForTimeout(450);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  // A finished activity closes after its done line, or at the latest 12 s later on the game clock,
+  // which on a loaded box runs about 2.5 times slower than the wall clock.
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 35_000 });
 }
 
 /**

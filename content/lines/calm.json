@@ -30,6 +30,11 @@
     "memory.intro": { "text": "Turn over two cards. Can you find two that match?" },
     "memory.again": { "text": "Not a match. Remember where they are!" },
     "memory.match": { "text": "A match! They are the same." },
-    "memory.done": { "text": "You found every pair! What a good memory." }
+    "memory.done": { "text": "You found every pair! What a good memory." },
+
+    "jigsaw.intro": { "text": "Drag each piece to its place in the picture. It snaps in when it's close." },
+    "jigsaw.mine": { "text": "This puzzle is one of your own pictures!" },
+    "jigsaw.again": { "text": "That piece goes in another place. Try again." },
+    "jigsaw.done": { "text": "You finished the puzzle! What a lovely picture." }
   }
 }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 
 /*
  * Counting Cove (story K5, plan 5.3): six counting activities in two zones.
@@ -20,7 +20,6 @@ const HOP_DOCK = {
   'hop-in': { x: 470, y: 640 },
   'fly-away': { x: 820, y: 620 },
 } as const;
-const SIGN_NEXT = { x: 1110, y: 795 };
 
 const said = (id: string): string => {
   const [file, ...rest] = id.split('.');
@@ -36,12 +35,7 @@ async function enterCove(page: Page): Promise<void> {
 }
 
 async function walkToDock(page: Page): Promise<void> {
-  const game = page.locator('#game');
-  // Tap the next sign until the walk starts (it waits while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(game).toHaveAttribute('data-scene', 'world:numbers:hop-dock', { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+  await walkToZone(page, 'world:numbers:hop-dock');
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {

@@ -24,7 +24,10 @@ export function flowerAt(i: number, n: number, sign: boolean): Pt {
   const col = i % perRow;
   const step = (right - left) / perRow;
   const rows = Math.ceil(n / perRow);
-  return { x: left + step * (col + 0.5), y: rows === 1 ? 540 : 410 + row * 230 };
+  return {
+    x: left + step * (col + 0.5),
+    y: rows === 1 ? 540 : 410 + row * 230,
+  };
 }
 export const FLOWER_R = 62;
 
@@ -143,3 +146,51 @@ export function blendChoiceAt(i: number, n: number): Pt {
   return { x: 780 + (i - (n - 1) / 2) * 290, y: 490 };
 }
 export const BLEND_CARD = { width: 260, height: 240 };
+
+// Word families (story K11): the tree on the left, the word's blocks on the right under the asked-for word's picture.
+export const FAMILY_TREE: Pt = { x: 300, y: 500 };
+export const FAMILY_TREE_SIZE = 440;
+/** Where the tree's fruit hang, one per word made (up to five). */
+export const FRUIT: readonly Pt[] = [
+  { x: 230, y: 400 },
+  { x: 360, y: 380 },
+  { x: 290, y: 460 },
+  { x: 400, y: 470 },
+  { x: 200, y: 490 },
+];
+export const FRUIT_R = 26;
+export const FAMILY_PICTURE: Pt = { x: 790, y: 380 };
+export const FAMILY_PICTURE_BOX = { width: 240, height: 200 };
+export const FAMILY_BLOCK = 140;
+export function familyBlockAt(i: number, n: number): Pt {
+  return { x: 790 + (i - (n - 1) / 2) * (FAMILY_BLOCK + 24), y: 640 };
+}
+
+// Sight word pop: bubbles in a row that drift a little around their spot (the tap area covers the drift).
+export const SIGHT_BUBBLE_R = 100;
+export const SIGHT_DRIFT = 26;
+export function sightBubbleAt(i: number, n: number): Pt {
+  return rowAt(i, n, n > 2 ? 250 : 380, 560);
+}
+
+// Sight word memory: 8 cards in 4 x 2, or 12 in 6 x 2.
+export function memoryCard(n: number): { width: number; height: number } {
+  return n > 8 ? { width: 150, height: 210 } : { width: 190, height: 220 };
+}
+export function memoryCardAt(i: number, n: number): Pt {
+  const cols = n / 2;
+  const { width, height } = memoryCard(n);
+  return {
+    x: 590 + ((i % cols) - (cols - 1) / 2) * (width + 24),
+    y: 510 + (Math.floor(i / cols) - 0.5) * (height + 30),
+  };
+}
+
+// Word puzzles: the first half on the left, the gap for the second half, the joined word's picture; pieces below.
+export const COMPOUND_FIRST: Pt = { x: 280, y: 400 };
+export const COMPOUND_SLOT: Pt = { x: 540, y: 400 };
+export const COMPOUND_RESULT: Pt = { x: 890, y: 400 };
+export const COMPOUND_PIECE = { width: 230, height: 200 };
+export function compoundPieceAt(i: number, n: number): Pt {
+  return rowAt(i, n, 280, 670);
+}
