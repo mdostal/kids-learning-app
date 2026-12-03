@@ -27,6 +27,12 @@ const LINES: Record<LetterSet, { intro: string; done: string }> = {
 /** Flag colors along the banner. */
 const FLAGS = [Palette.coral, Palette.sun, Palette.portal, Palette.lilac, Palette.grass, Palette.cheek];
 
+/** The flag's colour with a little ink mixed in: a letter that is there to see, not yet written. */
+function faintOn(flag: number, ink = 0.22): number {
+  const mix = (shift: number) => Math.round(((flag >> shift) & 255) * (1 - ink) + ((Palette.ink >> shift) & 255) * ink);
+  return (mix(16) << 16) | (mix(8) << 8) | mix(0);
+}
+
 /**
  * Print letters: capitals (WR-03 straight lines, WR-04 slants, WR-05 curves)
  * and small letters (WR-07 c-start, WR-08 down-line, WR-09 humps, WR-10 the
@@ -44,8 +50,6 @@ export class PrintLettersView implements ActivityView {
   private readonly a: PrintLetters;
   private readonly runner: TraceRunner;
   private readonly banner: Phaser.GameObjects.Graphics;
-  /** The word to come, drawn faint as one layer so overlapping strokes do not darken. */
-  private readonly ghost: Phaser.GameObjects.Graphics;
   private readonly lines: { intro: string; done: string };
   /** Letters on the banner so far. */
   private stamped = 0;
@@ -61,7 +65,6 @@ export class PrintLettersView implements ActivityView {
     markState('word', this.a.word ?? '');
     s.setInstruction(this.lines.intro);
     this.banner = s.add.graphics().setDepth(3);
-    this.ghost = s.add.graphics().setDepth(3).setAlpha(0.22);
     this.drawBanner();
     this.addPicture();
     this.runner = new TraceRunner(s, this.a, {
@@ -100,15 +103,15 @@ export class PrintLettersView implements ActivityView {
     done.forEach((ch, i) => this.drawLetter(g, ch, i, n));
     // The word to come, faint on its flags, so the child sees what the letters are building.
     // Not at the level where the child writes with no model: the flags would be a model.
-    const ghost = this.ghost.clear();
+    // Drawn in a solid shade of the flag (not see-through ink), so strokes that cross do not darken.
     const word = this.a.word;
     const writesAlone = this.a.items.some((it) => it.kind === 'free');
-    if (word && !writesAlone) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(ghost, ch, i, n));
+    if (word && !writesAlone) [...word].forEach((ch, i) => i >= done.length && this.drawLetter(g, ch, i, n, faintOn(FLAGS[i % FLAGS.length])));
   }
 
-  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number): void {
+  private drawLetter(g: Phaser.GameObjects.Graphics, ch: string, i: number, n: number, color: number = Palette.ink): void {
     const c = bannerSlot(i, n);
-    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, Palette.ink);
+    for (const st of glyphStrokes(ch, { x: c.x, y: BANNER_Y - 6 }, 0.42, this.a.style)) drawLine(g, st, 7, color);
   }
 
   /** A picture of the word at the end of the banner, when the art set has one (cat, dog, sun...). */
