@@ -74,6 +74,11 @@ export const SKILLS: Record<string, SkillDef> = {
   symmetry: { id: 'symmetry', label: 'Makes mirror images' },
   seasons: { id: 'seasons', label: 'Knows the seasons' },
   spatial: { id: 'spatial', label: 'Fits pieces together' },
+  subitize: { id: 'subitize', label: 'Sees small amounts at a glance' },
+  'number-bonds': { id: 'number-bonds', label: 'Makes five and ten' },
+  'number-line': { id: 'number-line', label: 'Jumps along a number line' },
+  'compare-numerals': { id: 'compare-numerals', label: 'Compares numbers' },
+  'skip-count': { id: 'skip-count', label: 'Skip counts' },
 };
 
 export interface KindDef {
@@ -146,6 +151,13 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'hop-in': { skill: 'add', levels: N['hop-in'].length, name: 'Hop in' },
   'fly-away': { skill: 'subtract', levels: N['fly-away'].length, name: 'Fly away' },
   'more-or-less': { skill: 'compare', levels: N['more-or-less'].length, name: 'More or less' },
+  'quick-look': { skill: 'subitize', levels: N['quick-look'].length, name: 'Quick look' },
+  'make-ten': { skill: 'number-bonds', levels: N['make-ten'].length, name: 'Make five, make ten' },
+  'number-line': { skill: 'number-line', levels: N['number-line'].length, name: 'Number line jumps' },
+  'missing-number': { skill: 'number-order', levels: N['missing-number'].length, name: 'Missing numbers' },
+  'hungry-fish': { skill: 'compare-numerals', levels: N['hungry-fish'].length, name: 'Bigger number' },
+  'order-numbers': { skill: 'number-order', levels: N['order-numbers'].length, name: 'Small to big' },
+  'skip-count': { skill: 'skip-count', levels: N['skip-count'].length, name: 'Skip counting' },
   'calm-coloring': { skill: 'create', levels: C.coloring.length, name: 'Tap to color' },
   'free-draw': { skill: 'create', levels: C['free-draw'].length, name: 'Free draw' },
   'calm-maze': { skill: 'planning', levels: C.mazes.length, name: 'Mazes' },
