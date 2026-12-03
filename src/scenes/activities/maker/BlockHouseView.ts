@@ -6,6 +6,7 @@ import { Palette } from '../../../core/palette';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { DecorateEngine } from './DecorateEngine';
+import { isCalm } from '../numbers/kit';
 import { blockAt, K16_TARGET, SLOT_AT } from './layout';
 import { makePiece } from './pieces';
 import { drawBlockCard, drawBlockHouseStage } from './stages';
@@ -162,7 +163,7 @@ export class BlockHouseView implements ActivityView {
     this.parts.push({ kind, x: at.x, y: at.y });
     const view = makePiece(this.s, kind, at.x, at.y).setDepth(10);
     this.temp.push(view);
-    this.s.pop(view);
+    if (!isCalm(this.s)) this.s.pop(view);
     if (h.step) {
       this.aimSlot();
       this.s.say(GOAL[h.step.id]);
