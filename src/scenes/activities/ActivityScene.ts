@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 import type { Feedback } from '../../core/activity';
-import { line, lineGroup } from '../../content';
-import { ACTIVITY_BAR, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
-import { Palette } from '../../core/palette';
+import { line, lineGroup, LINES } from '../../content';
+import { ACTIVITY_BAR, ACTIVITY_NAME, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { Palette, PaletteHex } from '../../core/palette';
 import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { SceneKey, type ActivityKind } from '../../core/worlds';
+import { gameArt, gameNameLine, SceneKey, type ActivityKind } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
+import { FONT } from './common';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
@@ -89,6 +91,9 @@ import { SeasonTreeView } from './maker/SeasonTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
+/** The name of every game, said as it opens and written on its name plate (content/lines/games.json). */
+const GAME_NAMES = new Set(lineGroup('games.name.'));
+
 export const ACTIVITY_DONE = 'activity-done';
 
 export interface ActivityLaunch {
@@ -299,17 +304,14 @@ export class ActivityScene extends Phaser.Scene {
     panel.fillStyle(Palette.wood, 1).fillRoundedRect(p.x - 12, p.y - 12, p.width + 24, p.height + 24, 44);
     panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
     this.addBar();
+    const name = this.addNamePlate();
 
     this.view = VIEWS[this.launch.kind](this);
-    const modeLine = this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
+    // The guide names the game as it opens; after an Easy / Hard switch it says the mode instead.
+    const first = this.launch.switched ? (this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard')) : name;
     const start = this.view.start?.bind(this.view);
-    if (start) {
-      if (this.launch.switched) this.sayThen(modeLine, start);
-      else start();
-    } else {
-      const intro = this.view.intro();
-      this.sayChain(this.launch.switched ? [modeLine, ...intro] : intro);
-    }
+    if (start) this.sayThen(first, start);
+    else this.sayChain([first, ...this.view.intro()]);
     const off = this.svc.lines.onSpeak((spoken, speaking) => {
       if (!speaking && this.then?.id === spoken.id) this.flushThen();
     });
@@ -329,6 +331,34 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
+  /**
+   * The game's picture and name on the panel's top edge, so a child or a
+   * grown-up looking on can tell which game this is. Returns the name's line.
+   */
+  private addNamePlate(): string {
+    const n = ACTIVITY_NAME;
+    const id = gameNameLine(this.launch.kind);
+    if (!GAME_NAMES.has(id)) throw new Error(`No name for the game "${this.launch.kind}" (content/lines/games.json)`);
+    const art = gameArt(this.launch.worldId, this.launch.activityId);
+    const text = this.add
+      .text(0, n.y, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
+      .setOrigin(0, 0.5)
+      .setDepth(2)
+      .setName('game-name');
+    const picture = art ? this.add.image(0, n.y, STICKER_TEX[art]).setDepth(2).setName('game-picture') : null;
+    picture?.setScale(Math.min(n.art / picture.width, n.art / picture.height));
+    const gap = picture ? n.art + 12 : 0;
+    const width = Math.min(n.maxWidth, gap + text.width + 44);
+    const left = n.x - width / 2;
+    const plate = this.add.graphics().setDepth(1);
+    plate.fillStyle(Palette.wood, 1).fillRoundedRect(left - 6, n.y - n.height / 2 - 6, width + 12, n.height + 12, 30);
+    plate.fillStyle(Palette.cream, 1).fillRoundedRect(left, n.y - n.height / 2, width, n.height, 24);
+    picture?.setX(left + 22 + n.art / 2);
+    text.setX(left + 22 + gap);
+    markState('game', this.launch.kind);
+    return id;
+  }
+
   private addBar(): void {
     const b = ACTIVITY_BAR;
     const guide = this.add.image(b.guide.x, b.guide.y, Tex.Guide).setScale(0.55).setName('activity-guide');
