@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Music Pond: a friendly round ear listening to three sound waves. Sound match's sticker. -->
+  <path d="M30 56 C30 28 50 14 70 14 C94 14 106 34 104 54 C102 74 84 78 80 94 C76 110 62 118 50 112 C40 107 40 96 46 92" fill="#fff3d6" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M52 58 C52 40 62 32 72 32 C84 32 90 42 88 54 C86 64 76 64 72 72" fill="none" stroke="#ff9fb0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M20 46 C14 54 14 64 20 72" fill="none" stroke="#4a8fe0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M8 36 C2 50 2 68 8 82" fill="none" stroke="#7cc8ff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M112 80 C120 86 122 96 118 104" fill="none" stroke="#4a8fe0" stroke-width="5" stroke-linecap="round"/>
+</svg>

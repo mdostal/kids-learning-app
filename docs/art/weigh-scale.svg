@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Sticker (heavier or lighter): a balance tipped down on the heavy side, a big stone low and a feather high. -->
+  <path d="M80 40 V140 M50 146 H110" fill="none" stroke="#2b3a55" stroke-width="12" stroke-linecap="round"/>
+  <path d="M80 40 V140 M50 146 H110" fill="none" stroke="#a0643a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M18 26 L142 58" stroke="#2b3a55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M18 26 L142 58" stroke="#cfd8e6" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="42" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M26 28 L14 66 M26 28 L40 66 M134 56 L120 98 M134 56 L148 98" fill="none" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M4 66 H50 L44 82 H10 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M110 98 H156 L150 114 H116 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M20 64 Q26 40 40 46 Q30 54 20 64 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="133" cy="88" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+</svg>

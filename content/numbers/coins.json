@@ -1,0 +1,10 @@
+{
+  "about": "Play coins for the Shape Shop (plan MA-17, MA-18). Our own design: each coin is a palette color (color is a key of docs/art/palette.json) and a size in design pixels, with a big numeral and matching dots; nothing copies real money. Which currency the app names is founder question 3 (docs/plan/activities.md): until it is answered the coins are generic cents. To change it, change the values here and the words in currency, and add the spoken words as numbers.money.<word> lines in content/lines/numbers.json.",
+  "currency": { "one": "cent", "many": "cents" },
+  "coins": [
+    { "value": 1, "color": "latke", "size": 88 },
+    { "value": 5, "color": "silver", "size": 100 },
+    { "value": 10, "color": "gold", "size": 112 },
+    { "value": 25, "color": "lilac", "size": 124 }
+  ]
+}

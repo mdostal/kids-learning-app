@@ -16,6 +16,7 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
+import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 
@@ -63,6 +64,10 @@ export interface Child {
   hand: Hand;
   /** Fewer animations. */
   calm: boolean;
+  /** Rhythm drums' speed (Music Pond): slow beats get a wider timing window. */
+  tempo: Tempo;
+  /** How many breaths Breathing buddy counts (3, 5 or 10). */
+  breaths: BreathCount;
   /** Finished activities as "<worldId>/<activityId>", in the order they were finished. */
   done: string[];
   /** Skill records by "<worldId>/<activityId>". */
@@ -80,10 +85,10 @@ export interface ProgressData {
   current: string;
 }
 
-export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm'>>;
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
-  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, done: [], skills: {}, finds: [] };
+  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [] };
   return applySettings(child, settings);
 }
 
@@ -120,6 +125,8 @@ function applySettings(child: Child, s: ChildSettings): Child {
   if (s.mode !== undefined && MODES.includes(s.mode)) child.mode = s.mode;
   if (s.hand !== undefined && HANDS.includes(s.hand)) child.hand = s.hand;
   if (s.calm !== undefined) child.calm = s.calm === true;
+  if (s.tempo !== undefined && TEMPOS.includes(s.tempo)) child.tempo = s.tempo;
+  if (s.breaths !== undefined && (BREATH_COUNTS as readonly number[]).includes(s.breaths)) child.breaths = s.breaths;
   return child;
 }
 
@@ -150,6 +157,8 @@ function parseChild(v: unknown): Child | null {
     mode: o.mode as Mode,
     hand: o.hand as Hand,
     calm: o.calm === true,
+    tempo: o.tempo as Tempo,
+    breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
   child.finds = findIds(o.finds);

@@ -195,3 +195,12 @@ Written 2026-12-03. Story K16: build a house (BD-06), my room (BD-07), the patte
 - **December**: the corner tree is the winter tree, and Winter Lane's trees stay the Christmas world's. The corner sits past Learning Lane's last door, so the two never share a screen.
 - **The quilt and the jigsaw say no facts.** Each quilt color has its own mark (dots, stripes, a cross, a ring) so color is never the only cue. The jigsaw's pictures are the worlds' own scenes or the child's saved pictures.
 
+## Music Pond (PANT-1671)
+
+Written 2026-12-03. Rainbow xylophone (CA-05), sound match (CA-06), rhythm drums (CA-07) and the breathing buddy (CA-08) use no recorded or sampled sound.
+
+### Notes
+
+- **All sounds are made in code**: notes, drum hits and the sound-match sounds are Web Audio oscillator tunes built in `src/core/tune.ts` and played by `src/core/sound.ts`. There are no audio files, so there is nothing to license.
+- **Tunes to copy are random short note runs** from the eight bars, not songs, so no melody belongs to anyone.
+- **Art** (xylophone, ear, frog drum, breath cloud) is original, drawn for this app (`docs/art/`, see its README).

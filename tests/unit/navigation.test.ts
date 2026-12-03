@@ -131,4 +131,27 @@ describe('Navigator: zones', () => {
     nav.enterWorld(zoned.id);
     expect(nav.place).toEqual({ scene: SceneKey.World, worldId: zoned.id, zone: 0 });
   });
+
+  it('opens one activity straight from the hub, at the zone that holds it (the cloud button)', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    const calm = WORLDS.find((w) => w.id === 'calm')!;
+    const zone = zonesOf(calm).findIndex((z) => z.activities.some((a) => a.id === 'breathing'));
+    expect(zone).toBeGreaterThan(0);
+    expect(nav.openActivity('calm', 'breathing')).toBe(true);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId: 'calm', zone, open: 'breathing' }]);
+    // A double tap does not stack a second trip.
+    expect(nav.openActivity('calm', 'breathing')).toBe(false);
+    nav.arrived();
+    expect(nav.goHome()).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'calm' });
+  });
+
+  it('ignores an activity or world that does not exist', () => {
+    const start = vi.fn();
+    const nav = new Navigator(start);
+    expect(nav.openActivity('calm', 'nope')).toBe(false);
+    expect(nav.openActivity('nope', 'breathing')).toBe(false);
+    expect(start).not.toHaveBeenCalled();
+  });
 });

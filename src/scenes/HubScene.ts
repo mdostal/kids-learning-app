@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { doorStarAt, GAME_WIDTH, HUB_DOOR } from '../core/layout';
+import { doorStarAt, GAME_WIDTH, HUB_DOOR, HUD } from '../core/layout';
 import { Palette } from '../core/palette';
 import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, NUBBIN_CORNER, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { HUB, SceneKey } from '../core/worlds';
@@ -31,6 +31,9 @@ const LIGHT_COLORS = [Palette.berry, Palette.gold, Palette.kwanzaaGreen, Palette
  * three holiday doors; Learning Lane on the right holds the Letter Garden and
  * the shut doors of places still to come. The camera follows Nubbin.
  */
+/** Where the cloud button goes: the breathing buddy, in the calm world's Music Pond. */
+const BREATHE = { worldId: 'calm', activityId: 'breathing' } as const;
+
 export class HubScene extends WalkScene {
   /** The place whose door Nubbin comes out in front of (from a world, or from the map). */
   private at: string | undefined;
@@ -79,11 +82,32 @@ export class HubScene extends WalkScene {
     }
 
     this.addDailyFinds();
+    this.addBreatheButton();
     this.addCorner();
 
     // Brought here by the map to a door that isn't open yet: say so once the place is showing.
     const arrivedAt = this.at ? findPlace(this.at) : undefined;
     if (arrivedAt && !isOpen(arrivedAt)) this.time.delayedCall(300, () => this.say(line('guide.door.soon')));
+  }
+
+  /**
+   * The cloud button (CA-08): fixed on screen beside the map, it takes the
+   * child straight to the breathing buddy in Music Pond, whenever they want a
+   * calm moment. No door to find first.
+   */
+  private addBreatheButton(): void {
+    const cloud = this.add
+      .image(HUD.breathe.x, HUD.breathe.y, Tex.BreathCloud)
+      .setDisplaySize(96, 96)
+      .setScrollFactor(0)
+      .setDepth(1000)
+      .setName('breathe')
+      .setInteractive({ useHandCursor: true });
+    cloud.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.tweens.add({ targets: cloud, scale: cloud.scale * 1.12, duration: 90, yoyo: true });
+      this.svc.sound.play(Tones.door);
+      this.leave(() => this.svc.nav.openActivity(BREATHE.worldId, BREATHE.activityId));
+    });
   }
 
   /**
