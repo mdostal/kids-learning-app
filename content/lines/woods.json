@@ -147,6 +147,207 @@
     },
     "leaf-sort.is.three-orange": {
       "text": "A three-part orange leaf. Which basket is for three-part orange leaves?"
+    },
+    "letter-leaves.intro": {
+      "text": "Letter leaves are falling on the trail! Catch the letters to spell the word on the sign."
+    },
+    "letter-leaves.spell": {
+      "text": "Let's spell this word."
+    },
+    "letter-leaves.again": {
+      "text": "Not that leaf. Listen for this sound."
+    },
+    "letter-leaves.done": {
+      "text": "You spelled it with leaves! Words are made of letters, one sound at a time."
+    },
+    "shape-hunt.intro": {
+      "text": "Let's go on a shape walk! Find the things that have the shape on the sign."
+    },
+    "shape-hunt.intro-two": {
+      "text": "Two signs today! Take each thing to the sign with its shape."
+    },
+    "shape-hunt.find.circle": {
+      "text": "Find the round things. A circle!"
+    },
+    "shape-hunt.find.square": {
+      "text": "Find the things shaped like a square."
+    },
+    "shape-hunt.find.triangle": {
+      "text": "Find the things shaped like a triangle."
+    },
+    "shape-hunt.find.rectangle": {
+      "text": "Find the things shaped like a rectangle."
+    },
+    "shape-hunt.which": {
+      "text": "Which sign has that shape?"
+    },
+    "shape-hunt.done": {
+      "text": "Shapes are everywhere! Wheels are round, and doors are rectangles."
+    },
+    "first-sound-hunt.intro": {
+      "text": "Let's go on a sound hunt! Find the things that start with my sound."
+    },
+    "first-sound-hunt.intro-two": {
+      "text": "Two baskets today! Put each thing in the basket with its first sound."
+    },
+    "first-sound-hunt.find": {
+      "text": "Find things that start with"
+    },
+    "first-sound-hunt.again": {
+      "text": "Hmm, listen to how it starts. We want"
+    },
+    "first-sound-hunt.which": {
+      "text": "Which basket starts the same way?"
+    },
+    "first-sound-hunt.done": {
+      "text": "Great listening! Every word starts with a sound."
+    },
+    "season-sort.intro": {
+      "text": "Every tree is dressed for a season. Put each thing by its season's tree."
+    },
+    "season-sort.intro-year": {
+      "text": "The seasons go around the year. Fill the trees in order, one season after another."
+    },
+    "season-sort.season.spring": {
+      "text": "Spring! Find something for spring."
+    },
+    "season-sort.season.summer": {
+      "text": "Summer! Find something for summer."
+    },
+    "season-sort.season.fall": {
+      "text": "Fall! Find something for fall."
+    },
+    "season-sort.season.winter": {
+      "text": "Winter! Find something for winter."
+    },
+    "season-sort.again": {
+      "text": "That one goes with another season. We want"
+    },
+    "season-sort.is.flower": {
+      "text": "Flowers bloom in spring."
+    },
+    "season-sort.is.kite": {
+      "text": "Kites fly in the windy spring."
+    },
+    "season-sort.is.butterfly": {
+      "text": "Butterflies come out in spring."
+    },
+    "season-sort.is.bucket": {
+      "text": "A sand bucket is for summer at the beach."
+    },
+    "season-sort.is.shell": {
+      "text": "We find shells at the beach in summer."
+    },
+    "season-sort.is.ice-pop": {
+      "text": "An ice pop cools us down in summer."
+    },
+    "season-sort.is.acorn": {
+      "text": "Acorns fall from oak trees in the fall."
+    },
+    "season-sort.is.apple": {
+      "text": "We pick apples in the fall."
+    },
+    "season-sort.is.orange-leaf": {
+      "text": "Leaves turn orange in the fall."
+    },
+    "season-sort.is.snowman": {
+      "text": "We build a snowman in winter."
+    },
+    "season-sort.is.sled": {
+      "text": "We ride a sled on winter snow."
+    },
+    "season-sort.is.mitten": {
+      "text": "Mittens keep hands warm in winter."
+    },
+    "season-sort.done": {
+      "text": "Spring, summer, fall and winter. The seasons go around and around every year."
+    },
+    "scavenger-list.intro": {
+      "text": "Here is our picture list! Find each thing on it and tap it."
+    },
+    "scavenger-list.intro-places": {
+      "text": "Some things are in other places. Tap a place to walk there."
+    },
+    "scavenger-list.intro-remember": {
+      "text": "Look closely and remember! Tap the list if you want to see it again."
+    },
+    "scavenger-list.go.trail": {
+      "text": "Here we are on the trail."
+    },
+    "scavenger-list.go.glen": {
+      "text": "Here we are in the glen."
+    },
+    "scavenger-list.go.bay": {
+      "text": "Here we are at the bay."
+    },
+    "scavenger-list.go.rocks": {
+      "text": "Here we are at the rocks."
+    },
+    "scavenger-list.again": {
+      "text": "That one is not on our list. Look at the pictures."
+    },
+    "scavenger-list.done": {
+      "text": "We found everything on the list! A list helps us remember."
+    },
+    "scavenger-list.found.acorn": {
+      "text": "An acorn! Tick it off."
+    },
+    "scavenger-list.found.pinecone": {
+      "text": "A pinecone! Tick it off."
+    },
+    "scavenger-list.found.mushroom": {
+      "text": "A mushroom! Tick it off."
+    },
+    "scavenger-list.found.feather": {
+      "text": "A feather! Tick it off."
+    },
+    "scavenger-list.found.berries": {
+      "text": "Berries! Tick it off."
+    },
+    "scavenger-list.found.flower": {
+      "text": "A flower! Tick it off."
+    },
+    "scavenger-list.found.ladybug": {
+      "text": "A ladybug! Tick it off."
+    },
+    "scavenger-list.found.butterfly": {
+      "text": "A butterfly! Tick it off."
+    },
+    "scavenger-list.found.clover": {
+      "text": "A clover! Tick it off."
+    },
+    "scavenger-list.found.dandelion": {
+      "text": "A dandelion! Tick it off."
+    },
+    "scavenger-list.found.shell": {
+      "text": "A shell! Tick it off."
+    },
+    "scavenger-list.found.sea-glass": {
+      "text": "Sea glass! Tick it off."
+    },
+    "scavenger-list.found.pebble": {
+      "text": "A pebble! Tick it off."
+    },
+    "scavenger-list.found.bucket": {
+      "text": "A bucket! Tick it off."
+    },
+    "scavenger-list.found.kite": {
+      "text": "A kite! Tick it off."
+    },
+    "scavenger-list.found.starfish": {
+      "text": "A starfish! Tick it off."
+    },
+    "scavenger-list.found.crab": {
+      "text": "A crab! Tick it off."
+    },
+    "scavenger-list.found.snail": {
+      "text": "A snail! Tick it off."
+    },
+    "scavenger-list.found.bird": {
+      "text": "A bird! Tick it off."
+    },
+    "scavenger-list.found.fish-net": {
+      "text": "A fishing net! Tick it off."
     }
   }
 }

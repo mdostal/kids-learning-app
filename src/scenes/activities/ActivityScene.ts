@@ -59,6 +59,7 @@ import { TraceNumbersView } from './writing/TraceNumbersView';
 import { TraceShapesView } from './writing/TraceShapesView';
 import { WarmUpLinesView } from './writing/WarmUpLinesView';
 import { colorHuntView, fireflyNumbersView, leafSortView, shellSortView, tidePoolCountView } from './WoodsShoreViews';
+import { firstSoundHuntView, letterLeavesView, rhymeBasketView, scavengerListView, seasonSortView, shapeHuntView, treasureMapView } from './WalksViews';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
 /** Game event: an activity was played to the end. The world gives the star. */
@@ -161,6 +162,13 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'leaf-sort': leafSortView,
   'shell-sort': shellSortView,
   'tide-pool-count': tidePoolCountView,
+  'letter-leaves': letterLeavesView,
+  'shape-hunt': shapeHuntView,
+  'rhyme-basket': rhymeBasketView,
+  'first-sound-hunt': firstSoundHuntView,
+  'scavenger-list': scavengerListView,
+  'season-sort': seasonSortView,
+  'treasure-map': treasureMapView,
   'color-hunt': colorHuntView,
 };
 

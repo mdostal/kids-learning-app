@@ -75,6 +75,78 @@
     },
     "color-hunt.done": {
       "text": "What a colorful hunt! You found every one."
+    },
+    "rhyme-basket.intro": {
+      "text": "This basket only wants words that rhyme with its word. Rhymes sound the same at the end."
+    },
+    "rhyme-basket.intro-two": {
+      "text": "Two baskets today! Put each thing in the basket it rhymes with."
+    },
+    "rhyme-basket.find": {
+      "text": "Find things that rhyme with"
+    },
+    "rhyme-basket.again": {
+      "text": "That doesn't rhyme. Listen to the end. We want"
+    },
+    "rhyme-basket.which": {
+      "text": "Which basket does it rhyme with?"
+    },
+    "rhyme-basket.done": {
+      "text": "Rhyming words sound alike at the end, like dog and log!"
+    },
+    "treasure-map.intro": {
+      "text": "There's treasure buried on the shore! Let's find it and dig it up."
+    },
+    "treasure-map.look": {
+      "text": "Look at the map. The X shows where to dig."
+    },
+    "treasure-map.intro-listen": {
+      "text": "No map today. Listen to the clues, and look at the hand."
+    },
+    "treasure-map.step.boat": {
+      "text": "Go to the boat."
+    },
+    "treasure-map.step.bucket": {
+      "text": "Go to the bucket."
+    },
+    "treasure-map.step.kite": {
+      "text": "Go to the kite."
+    },
+    "treasure-map.step.flag": {
+      "text": "Go to the flag."
+    },
+    "treasure-map.step.dock": {
+      "text": "Go to the dock."
+    },
+    "treasure-map.step.pool": {
+      "text": "Go to the rock pool."
+    },
+    "treasure-map.step.crab": {
+      "text": "Go to the crab."
+    },
+    "treasure-map.step.starfish": {
+      "text": "Go to the starfish."
+    },
+    "treasure-map.side.left": {
+      "text": "Dig on the left side."
+    },
+    "treasure-map.side.right": {
+      "text": "Dig on the right side."
+    },
+    "treasure-map.go.bay": {
+      "text": "Here we are at the bay."
+    },
+    "treasure-map.go.rocks": {
+      "text": "Here we are at the rocks."
+    },
+    "treasure-map.again": {
+      "text": "Nothing here. Let's check the clue."
+    },
+    "treasure-map.clue": {
+      "text": "A note in the sand! The next clue says:"
+    },
+    "treasure-map.done": {
+      "text": "Treasure! You read the clues and found the way. Maps help us find places."
     }
   }
 }
