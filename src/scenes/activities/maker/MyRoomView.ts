@@ -6,7 +6,7 @@ import { drawRoomStage } from './stages';
 
 const GOAL_PREFIX = 'maker.my-room.goal.';
 /** Direction id -> its line (one line per direction in content/lines/maker.json). */
-const GOAL: Readonly<Record<string, string>> = Object.fromEntries(lineGroup(GOAL_PREFIX).map((id) => [id.slice(GOAL_PREFIX.length), id]));
+const GOAL: Readonly<Record<string, string>> = Object.fromEntries(lineGroup('maker.my-room.goal.').map((id) => [id.slice(GOAL_PREFIX.length), id]));
 
 /** Free spots in the room for the e2e tests, away from the bed (330, 560) and from each other. */
 export const ROOM_SPOTS = [

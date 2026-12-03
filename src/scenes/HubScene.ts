@@ -1,13 +1,19 @@
 import Phaser from 'phaser';
 import { doorStarAt, GAME_WIDTH, HUB_DOOR } from '../core/layout';
 import { Palette } from '../core/palette';
-import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, PLACES, starTotal, type PlaceDef } from '../core/places';
+import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, NUBBIN_CORNER, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { HUB, SceneKey } from '../core/worlds';
 import type { Point } from '../core/walk';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { FIRST_TAP, markState } from '../services';
-import { DAILY_ID, DAILY_LEVELS, dailyFindId, dailyFinds, DailyHunt, HUB_ID, type DailyFind } from '../core/activities/finds/everywhere';
+import { DAILY_ID, DAILY_LEVELS, dailyFindId, dailyFinds, DailyHunt, HUB_ID, SEASON_TREE_ID, type DailyFind } from '../core/activities/finds/everywhere';
+import { ROOM } from '../core/activities/maker/room';
+import { seasonBadgeId } from '../core/activities/maker/season';
+import { STAGE } from '../core/activities/maker/levels';
+import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
+import { makePiece } from './activities/maker/pieces';
+import { drawHubTree, drawRoomStage, HUB_TREE } from './activities/maker/stages';
 import { localDateKey } from '../core/activities/finds/daily';
 import { lineGroup } from '../content';
 import { Tex } from './textures';
@@ -73,6 +79,7 @@ export class HubScene extends WalkScene {
     }
 
     this.addDailyFinds();
+    this.addCorner();
 
     // Brought here by the map to a door that isn't open yet: say so once the place is showing.
     const arrivedAt = this.at ? findPlace(this.at) : undefined;
@@ -211,5 +218,80 @@ export class HubScene extends WalkScene {
         n++;
       }
     }
+  }
+
+  /**
+   * Nubbin's corner at the end of Learning Lane (story K16): Nubbin's house,
+   * whose window shows the room this child furnished (BD-07), and the
+   * seasonal tree (BD-10), which opens its decorating panel over the hub.
+   */
+  private addCorner(): void {
+    const { room, window: win, tree } = NUBBIN_CORNER;
+    const pieces = this.svc.progress.room;
+    markState('room', String(pieces.length));
+
+    // The house: a wall, a roof and a round door, drawn in palette colors.
+    const house = this.add.graphics().setDepth(1);
+    const left = room.x - room.width / 2;
+    const top = room.y - room.height;
+    house.fillStyle(Palette.cream, 1).fillRect(left, top, room.width, room.height);
+    house.lineStyle(6, Palette.ink, 1).strokeRect(left, top, room.width, room.height);
+    house.fillStyle(Palette.coral, 1).fillTriangle(left - 30, top + 4, room.x, top - 120, left + room.width + 30, top + 4);
+    house.lineStyle(6, Palette.ink, 1).strokeTriangle(left - 30, top + 4, room.x, top - 120, left + room.width + 30, top + 4);
+    house.fillStyle(Palette.guide, 1).fillRoundedRect(room.x + 85, room.y - 80, 44, 80, { tl: 22, tr: 22, bl: 0, br: 0 });
+
+    // The window: the room at a quarter size, drawn into a texture.
+    const key = 'hub-room-window';
+    if (this.textures.exists(key)) this.textures.remove(key);
+    const crop = { left: ROOM.left - 30, top: ROOM.top - 20, right: ROOM.right + 30, bottom: STAGE.bottom - 20 };
+    const k = win.width / (crop.right - crop.left);
+    const tex = this.textures.addDynamicTexture(key, win.width, win.height);
+    if (!tex) return;
+    tex.fill(Palette.sky);
+    const dy = (win.height - (crop.bottom - crop.top) * k) / 2;
+    const g = this.make.graphics({}, false);
+    drawRoomStage(g);
+    g.setScale(k);
+    tex.draw(g, -crop.left * k, -crop.top * k + dy);
+    g.destroy();
+    for (const p of pieces) {
+      const c = makePiece(this, p.kind, 0, 0).setScale(p.scale * k).setAngle(p.angle);
+      tex.draw(c, (p.x - crop.left) * k, (p.y - crop.top) * k + dy);
+      c.destroy();
+    }
+    const view = this.add.image(win.x, win.y, key).setDepth(2).setName('nubbin-window');
+    const frame = this.add.graphics().setDepth(3);
+    frame.lineStyle(10, Palette.white, 1).strokeRect(win.x - win.width / 2, win.y - win.height / 2, win.width, win.height);
+    frame.lineStyle(4, Palette.ink, 1).strokeRect(win.x - win.width / 2 - 5, win.y - win.height / 2 - 5, win.width + 10, win.height + 10);
+    this.addSpot(view, { x: win.x, y: HUB_DOOR_Y + 40 }, () => this.say(pieces.length ? line('maker.my-room.window') : line('maker.my-room.window-empty')));
+
+    // The seasonal tree: the device date's season, or the one a grown-up picked.
+    const season = this.svc.season.season(new Date());
+    markState('seasonTree', season);
+    const treeKey = 'hub-season-tree';
+    if (this.textures.exists(treeKey)) this.textures.remove(treeKey);
+    const treeTex = this.textures.addDynamicTexture(treeKey, HUB_TREE.width, HUB_TREE.height);
+    if (!treeTex) return;
+    const tg = this.make.graphics({}, false);
+    drawHubTree(tg, season);
+    treeTex.draw(tg, 0, 0);
+    tg.destroy();
+    const treeImg = this.add.image(tree.x, tree.y, treeKey).setOrigin(0.5, 1).setDepth(1).setName(`season-tree-${season}`);
+    this.addSpot(treeImg, { x: tree.x - 150, y: HUB_DOOR_Y + 40 }, () => {
+      const launch: ActivityLaunch = { worldId: HUB_ID, activityId: SEASON_TREE_ID, kind: 'season-tree', from: SceneKey.Hub };
+      this.scene.launch(SceneKey.Activity, launch);
+      this.scene.pause();
+    });
+
+    // A finished tree earns this season's badge (once per season), back here in the hub.
+    const onDone = (d: ActivityDone) => {
+      if (d.worldId !== HUB_ID || d.activityId !== SEASON_TREE_ID) return;
+      this.svc.sound.play(Tones.sparkle);
+      this.dance();
+      if (this.svc.progress.complete(HUB_ID, seasonBadgeId(season))) markState('seasonBadge', season);
+    };
+    this.game.events.on(ACTIVITY_DONE, onDone);
+    // (The two textures are replaced the next time the hub is built.)
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
   }
 }

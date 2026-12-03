@@ -224,3 +224,40 @@ export function drawSeasonTreeStage(g: Phaser.GameObjects.Graphics, season: Seas
   g.fillStyle(look.crown, 1).fillEllipse(t.cx, t.cy, t.rx * 2, t.ry * 2);
   g.lineStyle(6, Palette.leafDark, 1).strokeEllipse(t.cx, t.cy, t.rx * 2, t.ry * 2);
 }
+
+/** The hub tree's picture (Nubbin's corner): its size, and where its trunk stands. */
+export const HUB_TREE = { width: 260, height: 300, foot: { x: 130, y: 300 } } as const;
+
+/**
+ * BD-10 in the hub: the seasonal tree in Nubbin's corner, drawn into a
+ * HUB_TREE-sized picture. Each season has its own shapes as well as colors:
+ * a snow cap (winter), blossoms (spring), round fruit (summer), falling
+ * leaves (autumn).
+ */
+export function drawHubTree(g: Phaser.GameObjects.Graphics, season: Season): void {
+  const look = SEASON_LOOK[season];
+  const { foot } = HUB_TREE;
+  g.fillStyle(Palette.woodDark, 1).fillRect(foot.x - 22, 150, 44, foot.y - 150);
+  g.lineStyle(5, Palette.ink, 1).strokeRect(foot.x - 22, 150, 44, foot.y - 150);
+  g.fillStyle(look.crown, 1).fillEllipse(foot.x, 110, 230, 170);
+  g.lineStyle(5, Palette.ink, 1).strokeEllipse(foot.x, 110, 230, 170);
+  if (season === 'winter') {
+    g.fillStyle(Palette.white, 1).fillEllipse(foot.x, 50, 170, 50);
+    g.fillStyle(Palette.snow, 1).fillEllipse(foot.x, foot.y - 6, 220, 26);
+  } else if (season === 'spring') {
+    g.fillStyle(Palette.white, 1);
+    for (const [dx, dy] of [[-70, 90], [-20, 60], [40, 80], [75, 120], [-50, 140], [10, 130], [-85, 115], [55, 50]]) g.fillCircle(foot.x + dx, dy, 11);
+    g.fillStyle(Palette.coral, 1);
+    for (const [dx, dy] of [[-70, 90], [-20, 60], [40, 80], [75, 120], [-50, 140], [10, 130], [-85, 115], [55, 50]]) g.fillCircle(foot.x + dx, dy, 4);
+  } else if (season === 'summer') {
+    for (const [dx, dy] of [[-60, 95], [0, 70], [55, 105], [-20, 140], [70, 60]]) {
+      g.fillStyle(Palette.berry, 1).fillCircle(foot.x + dx, dy, 13);
+      g.lineStyle(3, Palette.ink, 1).strokeCircle(foot.x + dx, dy, 13);
+    }
+  } else {
+    for (const [dx, dy, a] of [[-95, 230, 0.6], [80, 250, -0.5], [-40, 285, 0.2], [100, 290, 1]]) {
+      g.fillStyle(Palette.flame, 1).fillEllipse(foot.x + dx, dy, 30, 16);
+      g.lineStyle(3, Palette.earthDark, 1).lineBetween(foot.x + dx - 12 * Math.cos(a), dy - 12 * Math.sin(a), foot.x + dx + 12 * Math.cos(a), dy + 12 * Math.sin(a));
+    }
+  }
+}
