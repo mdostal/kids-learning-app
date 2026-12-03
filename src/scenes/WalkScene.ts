@@ -130,6 +130,7 @@ export abstract class WalkScene extends Phaser.Scene {
     });
 
     this.cameras.main.fadeIn(250, 255, 255, 255);
+    markState('leaving', 'no');
     markScene(this.sceneName());
     this.svc.nav.arrived();
   }
@@ -328,6 +329,7 @@ export abstract class WalkScene extends Phaser.Scene {
   protected leave(go: () => boolean): void {
     if (this.leaving) return;
     this.leaving = true;
+    markState('leaving', 'yes');
     this.cameras.main.fadeOut(250, 255, 255, 255);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       if (!go()) this.leaving = false;

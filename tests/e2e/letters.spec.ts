@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
@@ -24,7 +24,6 @@ const PICTURE_POND = {
 } as const;
 const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND };
 type Kind = keyof typeof GARDEN;
-const SIGN_NEXT = { x: 1110, y: 795 };
 const HARD = { x: 330, y: 178 };
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
 
@@ -52,12 +51,9 @@ async function enterGarden(page: Page): Promise<void> {
   await expectScene(page, 'world:letters');
 }
 
-/** Tap the next sign until the walk to the zone starts (it waits while Nubbin is still walking in). */
+/** Follow the next sign to the zone (see walkToZone: never one zone too far). */
 async function walkTo(page: Page, zone: 'block-bridge' | 'picture-pond'): Promise<void> {
-  await expect(async () => {
-    await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-scene', `world:letters:${zone}`, { timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+  await walkToZone(page, `world:letters:${zone}`);
 }
 
 /** Open an activity, walking to its zone first when it isn't in the Sprout Patch. */

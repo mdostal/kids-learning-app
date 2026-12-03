@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
@@ -44,7 +44,6 @@ const ALL: { kind: string; at: { x: number; y: number }; zones: ZoneId[] }[] = [
 ];
 
 /** The arrow sign in the bottom right corner: on to the next zone. */
-const SIGN_NEXT = { x: 1110, y: 795 };
 
 const said = (id: string): string => {
   const [file, ...rest] = id.split('.');
@@ -61,14 +60,7 @@ async function enterPath(page: Page): Promise<void> {
 
 /** Walk along the path to a zone, through the ones before it. */
 async function walkTo(page: Page, zones: readonly ZoneId[]): Promise<void> {
-  const game = page.locator('#game');
-  for (const zone of zones) {
-    // Tap the next sign until the walk starts (it waits while Nubbin is still walking in).
-    await expect(async () => {
-      await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
-      await expect(game).toHaveAttribute('data-scene', `world:writing:${zone}`, { timeout: 1_500 });
-    }).toPass({ timeout: 15_000 });
-  }
+  for (const zone of zones) await walkToZone(page, `world:writing:${zone}`);
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
