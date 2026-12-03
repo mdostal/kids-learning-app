@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_HEIGHT, GAME_WIDTH, HUD, WALK_AREA } from '../../src/core/layout';
 import { activityKey } from '../../src/core/progress';
-import { allActivities, MAX_ZONES, stickerSlots, WORLDS, zonesOf } from '../../src/core/worlds';
+import { allActivities, MAX_ZONES, SPOT_SIGN, stickerSlots, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const inWalkArea = (p: { x: number; y: number }) =>
   p.x >= WALK_AREA.x && p.x <= WALK_AREA.x + WALK_AREA.width && p.y >= WALK_AREA.y && p.y <= WALK_AREA.y + WALK_AREA.height;
@@ -57,6 +57,32 @@ describe('worlds: activity spots', () => {
         const nearCorner = a.y > 620 && (a.x < 160 || a.x > GAME_WIDTH - 160);
         expect(nearCorner, `${w.id}/${a.id}`).toBe(false);
       }
+  });
+
+  it('every spot on a screen shows a different picture, and never the plain star, so games can be told apart', () => {
+    for (const w of WORLDS)
+      for (const z of zonesOf(w)) {
+        const arts = z.activities.map((a) => a.sticker);
+        expect(new Set(arts).size, `${w.id}/${z.id}: ${arts.join(' ')}`).toBe(arts.length);
+        for (const a of z.activities) if (a.kind) expect(a.sticker, `${w.id}/${z.id}/${a.id}`).not.toBe('star');
+      }
+  });
+
+  it('picture signs are round discs: they keep clear of each other and of the home door on a first screen', () => {
+    // The home door (WorldScene.buildPlace) is 140 wide and 150 tall, standing on (140, 620).
+    const door = { left: 70, right: 210, top: 470, bottom: 620 };
+    const r = SPOT_SIGN.r;
+    for (const w of WORLDS)
+      zonesOf(w).forEach((z, zi) => {
+        z.activities.forEach((a, i) => {
+          for (const b of z.activities.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y), `${w.id}/${z.id}: ${a.id} and ${b.id}`).toBeGreaterThanOrEqual(150);
+          if (zi !== 0) return;
+          // Distance from the disc's middle to the nearest point of the door.
+          const dx = Math.max(door.left - a.x, 0, a.x - door.right);
+          const dy = Math.max(door.top - a.y, 0, a.y - door.bottom);
+          expect(Math.hypot(dx, dy), `${w.id}/${a.id} sits on the home door`).toBeGreaterThanOrEqual(r);
+        });
+      });
   });
 
   it('world ids are unique', () => {

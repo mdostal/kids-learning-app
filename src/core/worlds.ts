@@ -31,13 +31,20 @@ export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'colorin
 export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'cursive-warm-up', 'cursive-lower-1', 'cursive-lower-2', 'cursive-upper', 'cursive-joins', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing', 'letter-leaves', 'shape-walk', 'rhyme-basket', 'first-sound-hunt', 'scavenger-list', 'season-sort', 'treasure-map', 'sentence-builder', 'spelling-bee', 'write-words', 'my-name', 'greeting-card'];
 
 /**
+ * A spot's picture sign (WorldScene draws it): a round disc of radius `r` with
+ * the sticker's art, and the star the game gives pinned to its corner. Spots
+ * are placed so discs keep clear of each other and of the home door.
+ */
+export const SPOT_SIGN = { size: 132, r: 58, art: 86, pin: { dx: 44, dy: -44, scale: 0.36 } } as const;
+
+/**
  * A place in a world where an activity starts. Finishing it gives a star, the
  * activity's sticker, and a little surprise in the world (decorations pop in).
  */
 export interface ActivitySpot {
   /** Lowercase words joined by "-"; saved on the device as "<worldId>/<id>". */
   id: string;
-  /** Where the spot's star floats, in design pixels. */
+  /** Where the spot's picture sign floats, in design pixels. */
   x: number;
   y: number;
   /** Where the guide stands to start it. */
@@ -896,7 +903,7 @@ export const WORLDS: readonly WorldDef[] = [
         // WR-02.
         id: 'trace-shapes',
         kind: 'trace-shapes',
-        x: 230,
+        x: 272,
         y: 520,
         standAt: { x: 290, y: 630 },
         sticker: 'sun-shape',
@@ -1560,7 +1567,7 @@ export const WORLDS: readonly WorldDef[] = [
         // CO-09.
         id: 'letter-leaves',
         kind: 'letter-leaves',
-        x: 240,
+        x: 272,
         y: 560,
         standAt: { x: 130, y: 660 },
         sticker: 'letter-leaf',
@@ -1680,7 +1687,7 @@ export const WORLDS: readonly WorldDef[] = [
         // CO-15.
         id: 'rhyme-basket',
         kind: 'rhyme-basket',
-        x: 230,
+        x: 272,
         y: 540,
         standAt: { x: 130, y: 640 },
         sticker: 'rhyme-basket',

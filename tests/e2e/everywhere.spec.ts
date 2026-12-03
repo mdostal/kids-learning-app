@@ -27,12 +27,12 @@ const ACTIVITIES = [
   { world: 'shore', kind: 'color-hunt', zone: null, at: { x: 820, y: 620 } },
   { world: 'shore', kind: 'tide-pool-count', zone: 'tide-rocks', at: { x: 600, y: 600 } },
   // The learning walks (story K15, src/scenes/activities/WalksViews.ts).
-  { world: 'woods', kind: 'letter-leaves', zone: null, at: { x: 240, y: 560 } },
+  { world: 'woods', kind: 'letter-leaves', zone: null, at: { x: 272, y: 560 } },
   { world: 'woods', kind: 'first-sound-hunt', zone: null, at: { x: 370, y: 720 } },
   { world: 'woods', kind: 'shape-walk', zone: null, at: { x: 820, y: 560 } },
   { world: 'woods', kind: 'season-sort', zone: null, at: { x: 960, y: 700 } },
   { world: 'woods', kind: 'scavenger-list', zone: 'firefly-glen', at: { x: 330, y: 620 } },
-  { world: 'shore', kind: 'rhyme-basket', zone: null, at: { x: 230, y: 540 } },
+  { world: 'shore', kind: 'rhyme-basket', zone: null, at: { x: 272, y: 540 } },
   { world: 'shore', kind: 'treasure-map', zone: 'tide-rocks', at: { x: 880, y: 650 } },
 ] as const;
 type Spot = (typeof ACTIVITIES)[number];

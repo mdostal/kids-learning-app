@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, SceneKey, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HUD } from '../core/layout';
 import type { Point } from '../core/walk';
+import { PaletteHex } from '../core/palette';
+import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
@@ -11,17 +13,21 @@ import { markState } from '../services';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activities/ActivityScene';
 
 /**
- * A world behind a door, with its activity spots. Finishing a spot gives a star
+ * A world behind a door, with its activity spots: each is a round sign with
+ * the game's own picture. Finishing a spot gives a star
  * (saved on the device), its sticker, and a surprise that stays in the world.
  * A spot with an activity kind opens the activity panel (ActivityScene) over
  * the world; finishing it reports back here. A spot without one is a
- * placeholder: tapping the star finishes it.
+ * placeholder: tapping its sign finishes it.
  */
 /** The arrow signs on a zone's edges (bottom centre), and where Nubbin stands to use them. */
 export const ZONE_SIGN = {
   next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
   back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
 } as const;
+
+/** Texture key of the pale star on a sign whose game is not finished yet. */
+const EMPTY_STAR = 'star-empty';
 
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
@@ -85,6 +91,8 @@ export class WorldScene extends WalkScene {
     }
     if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
 
+    this.earned = [];
+    markState('earned', '');
     for (const spot of this.zone.activities) this.addActivity(spot);
     this.addCritter();
 
@@ -130,14 +138,74 @@ export class WorldScene extends WalkScene {
   }
 
   private readonly showDone = new Map<string, () => void>();
+  /** Spots of this zone whose star shows as earned (tests read it as data-earned). */
+  private earned: string[] = [];
+
+  /**
+   * A round picture sign for a spot: the art of the sticker the game gives, so
+   * a child can tell the games apart before tapping (founder playtest: a row
+   * of the same star says nothing about what each one is). Drawn once per art.
+   */
+  private signTexture(spot: ActivitySpot): string {
+    const key = `sign-${spot.sticker}`;
+    if (this.textures.exists(key)) return key;
+    const { size, r } = SPOT_SIGN;
+    const mid = size / 2;
+    // A canvas texture, not a render target: it keeps its pixels if the tablet's graphics context is lost and restored.
+    const tex = this.textures.createCanvas(key, size, size + 8)!;
+    const ctx = tex.getContext();
+    const circle = (cy: number) => {
+      ctx.beginPath();
+      ctx.arc(mid, cy, r, 0, Math.PI * 2);
+    };
+    ctx.fillStyle = 'rgba(43, 58, 85, 0.16)';
+    circle(mid + 6);
+    ctx.fill();
+    ctx.fillStyle = PaletteHex.white;
+    circle(mid);
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = PaletteHex.ink;
+    ctx.stroke();
+    const art = this.textures.getFrame(STICKER_TEX[spot.sticker]);
+    const k = Math.min(SPOT_SIGN.art / art.cutWidth, SPOT_SIGN.art / art.cutHeight);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(art.source.image as CanvasImageSource, art.cutX, art.cutY, art.cutWidth, art.cutHeight, mid - (art.cutWidth * k) / 2, mid - (art.cutHeight * k) / 2, art.cutWidth * k, art.cutHeight * k);
+    tex.refresh();
+    return key;
+  }
+
+  /** The star a game has yet to give: the star's shape, washed pale. Solid, so it reads on any background. */
+  private emptyStar(): string {
+    if (this.textures.exists(EMPTY_STAR)) return EMPTY_STAR;
+    const star = this.textures.getFrame(Tex.Star);
+    const tex = this.textures.createCanvas(EMPTY_STAR, star.cutWidth, star.cutHeight)!;
+    const ctx = tex.getContext();
+    ctx.drawImage(star.source.image as CanvasImageSource, star.cutX, star.cutY, star.cutWidth, star.cutHeight, 0, 0, star.cutWidth, star.cutHeight);
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.fillRect(0, 0, star.cutWidth, star.cutHeight);
+    tex.refresh();
+    return EMPTY_STAR;
+  }
 
   private addActivity(spot: ActivitySpot): void {
     const { progress } = this.svc;
-    const star = this.add.image(spot.x, spot.y, Tex.Star).setDepth(1).setName(`activity-${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: star, y: spot.y - 15, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const star = this.add.image(spot.x, spot.y, this.signTexture(spot)).setDepth(1).setName(`activity-${spot.id}`);
+    // The star this game gives: pale until it is earned, then gold, pinned to the sign's corner.
+    const pin = this.add
+      .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
+      .setDepth(2)
+      .setScale(SPOT_SIGN.pin.scale)
+      .setName(`star-${spot.id}`);
+    const bob = this.calm ? null : this.tweens.add({ targets: [star, pin], y: '-=15', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.showDone.set(spot.id, () => {
       bob?.stop();
-      star.setY(spot.y).setScale(0.8);
+      star.setY(spot.y);
+      pin.setY(spot.y + SPOT_SIGN.pin.dy).setTexture(Tex.Star);
+      this.earned.push(spot.id);
+      markState('earned', this.earned.join(' '));
     });
     // Surprises already earned are simply there when the child comes back.
     if (progress.isDone(this.world.id, spot.id)) {
@@ -146,7 +214,8 @@ export class WorldScene extends WalkScene {
     }
 
     this.addSpot(star, spot.standAt, () => {
-      this.tweens.add({ targets: star, angle: star.angle + 360, duration: 600, ease: 'Back.easeOut' });
+      // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
+      this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
       if (spot.kind) return this.launch(spot);
       this.reward(spot, star);
     });
@@ -212,16 +281,16 @@ export class WorldScene extends WalkScene {
     }
     this.svc.sound.play(Tones.sparkle);
     this.showDone.get(spot.id)?.();
-    this.flyStarToCounter(star);
+    this.flyStarToCounter({ x: star.x + SPOT_SIGN.pin.dx, y: star.y + SPOT_SIGN.pin.dy });
     this.popSurprise(spot);
     this.dance();
     const allDone = allActivities(this.world).every((a) => progress.isDone(this.world.id, a.id));
     this.say(allDone ? this.world.allDoneLine : this.world.starLine);
   }
 
-  /** A copy of the star zooms up to the star counter in the corner. */
-  private flyStarToCounter(from: Phaser.GameObjects.Image): void {
-    const flyer = this.add.image(from.x, from.y, Tex.Star).setDepth(50);
+  /** A copy of the star lifts off the sign's pin and zooms up to the star counter in the corner. */
+  private flyStarToCounter(from: Point): void {
+    const flyer = this.add.image(from.x, from.y, Tex.Star).setDepth(50).setScale(SPOT_SIGN.pin.scale);
     this.tweens.add({
       targets: flyer,
       x: HUD.stars.x,
