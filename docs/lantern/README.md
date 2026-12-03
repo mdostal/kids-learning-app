@@ -44,3 +44,7 @@ Signs are generated on flat magenta, cut out, and resized to 320 px high. Keys c
 - `world-lore.md`, `cast.md`: the world and who lives in it (working names).
 - `style-bible.md`, `art-pipeline.md`: how the look is described to an image model and how parts are cut.
 - `sheets/`: character model sheets used as references.
+
+## Checking it like a person would
+
+`tests/simman/lantern-home-map.yaml` is a SimMan walk of the home map. SimMan looks at the screen and taps what it sees, so it works inside the game canvas, where page-structure tools cannot. Its verdicts come from a vision model: read a failure before acting on it. How to run it is at the top of the file.

@@ -1,0 +1,58 @@
+# SimMan walk of the Lantern home map (?look=lantern).
+#
+# SimMan looks at the screen the way a person does and taps what it sees, so it
+# can test inside the game canvas. This walk checks that each thing a child
+# would tap can be found and tapped, that the right thing happens, and that
+# nothing overlaps or lands badly.
+#
+# Run (needs GEMINI_API_KEY; on dragon: dostal-tools-internal with-keys gemini -- ...):
+#   npm run build && npx vite preview --port 4620 --strictPort
+#   npx simman@0.2.0 run tests/simman/lantern-home-map.yaml --base-url http://127.0.0.1:4620
+#
+# First run, 2026-12-03: 6 of 10 steps passed. Real findings: the go-in card
+# covered part of the guide at a sign near the left edge; the Letters sign
+# cannot be seen from the Hanukkah end of the map. The verdicts come from a
+# vision model, so read a failure before believing it.
+id: lantern-home-map
+baseUrl: http://127.0.0.1:4620
+
+steps:
+  - action: Open the game in the Lantern look
+    expected: A painted snowy village map fills the screen, with a round golden creature wearing a teal scarf near the middle and wooden signposts with picture symbols beside the trails. Nothing overlaps the creature or hides a signpost.
+    do: { goto: "/?look=lantern" }
+
+  - action: Tap the signpost with the Christmas tree picture
+    expected: The creature walks to that signpost, then a cream card appears next to it showing the Christmas tree picture, the word Christmas, a large green play button and a smaller round turn-back button. The card does not cover the creature.
+    do: { vision: "the wooden signpost whose picture is a green Christmas tree" }
+
+  - action: Tap the smaller turn-back button on the card
+    expected: The card closes and the map is fully visible again with the creature standing by the Christmas signpost
+    do: { vision: "the smaller round button with a curved turn-back arrow on the cream card" }
+
+  - action: Tap the cottage decorated for Christmas
+    expected: A cream card for Christmas appears, the same as the one from the signpost
+    do: { vision: "the snow-covered cottage with a wreath and Christmas lights on the left side of the village" }
+
+  - action: Tap the snow outside the card
+    expected: The card closes and the creature stays where it is
+    do: { vision: "an empty patch of snow far away from the cream card and from any signpost" }
+
+  - action: Tap the signpost with the menorah picture
+    expected: The creature walks along the trail to that signpost without passing in front of or behind a house in a way that looks wrong, then a cream card appears showing a menorah and the word Hanukkah
+    do: { vision: "the wooden signpost whose picture is a menorah with candles" }
+
+  - action: Tap the turn-back button
+    expected: The card closes
+    do: { vision: "the smaller round button with a curved turn-back arrow on the cream card" }
+
+  - action: Tap the small fox standing in the village
+    expected: The fox reacts, for example it waves or the creature speaks, and nothing else changes
+    do: { vision: "the small orange fox character standing on the snow" }
+
+  - action: Tap the signpost with the letter block picture
+    expected: The creature walks to it and a cream card appears showing a letter block and the word Letters
+    do: { vision: "the wooden signpost whose picture is a toy block with the letter A" }
+
+  - action: Tap the large green play button
+    expected: The screen changes to a different place for letters, no longer the snowy village map
+    do: { vision: "the large round green button with a white play triangle on the cream card" }
