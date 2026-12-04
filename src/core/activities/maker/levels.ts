@@ -155,6 +155,8 @@ export const TABLE_LEVELS: readonly TableLevel[] = [
 
 // BD-05 Sticker scene ----------------------------------------------------------
 
+/** A sticker placed on a scene is drawn this many px across at scale 1. */
+export const STICKER_BOX = 90;
 export const BACKDROPS = ['snow', 'beach', 'woods', 'space'] as const;
 export type Backdrop = (typeof BACKDROPS)[number];
 /** The "tell it" prompts (nothing is ever recorded). */

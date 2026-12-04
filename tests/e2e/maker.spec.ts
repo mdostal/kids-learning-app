@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { PUZZLE_PICTURES } from '../../src/core/activities/calm/jigsawPictures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign } from './helpers';
 
@@ -81,6 +82,8 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
       const game = page.locator('#game');
       await open(page, a.at, a.kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
+      // With no pictures of the child's own yet, the puzzle is one of the jigsaw's full sticker scenes.
+      if (a.kind === 'jigsaw') await expect(game).toHaveAttribute('data-jigsaw-picture', new RegExp(`^(${PUZZLE_PICTURES.map((p) => p.id).join('|')})$`));
       await playToEnd(page, a.kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       await expectScene(page, `world:${a.world}`);
