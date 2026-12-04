@@ -27,8 +27,9 @@ export interface PlaceDef {
   color: number;
   /**
    * What stands for the place on the picture map, so a child can tell the
-   * places apart: a sticker's art, or a numeral for the counting place. The
-   * same idea as the place's signpost in the lantern look.
+   * places apart: a sticker's art, or a numeral for the counting place. In the
+   * lantern look the map shows the place's signpost picture instead, so a place
+   * has one symbol there (MapScene.addPicture).
    */
   picture: PlacePicture;
   /** Door position in the hub (hub coordinates; the door's bottom edge). */
@@ -67,7 +68,7 @@ function packLane(specs: readonly PlaceSpec[]): PlaceDef[] {
 
 export const PLACES: readonly PlaceDef[] = [
   { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, picture: { art: 'kinara' }, doorX: 230 },
-  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, picture: { art: 'fir-tree' }, doorX: 590 },
+  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, picture: { art: 'big-tree' }, doorX: 590 },
   { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, picture: { art: 'menorah-lit' }, doorX: 950 },
   ...packLane([
     { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, picture: { art: 'letter-block' } },
@@ -154,6 +155,8 @@ export const MAP = {
   rows: { winter: 300, learning: 570 } as Record<Lane, number>,
   gap: { winter: 200, learning: 135 } as Record<Lane, number>,
   radius: 56,
+  /** The white disc a place's picture sits on is this much smaller than its ring. */
+  pictureInset: 10,
   dot: { r: 8, gap: 20, perRow: 6 },
 } as const;
 

@@ -15,7 +15,9 @@ describe('places (plan section 2)', () => {
     for (const p of PLACES) {
       if (!('art' in p.picture)) continue;
       const art = p.picture.art;
-      const own = allActivities(findWorld(p.id)!).some((a) => a.sticker === art);
+      const world = findWorld(p.id);
+      expect(world, p.id).toBeDefined();
+      const own = allActivities(world!).some((a) => a.sticker === art);
       expect(own, `${p.id}: ${art}`).toBe(true);
     }
   });

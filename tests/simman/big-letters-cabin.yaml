@@ -26,7 +26,7 @@ steps:
     do: { goto: "/?look=lantern" }
 
   - action: Tap the map button in the top bar
-    expected: A picture map of places is open, with rows of round place pictures to choose from, and each one shows a different picture (a letter block, a pencil, a big number 3, a tree, a shell, a little house, a cloud).
+    expected: A picture map of places is open, with rows of round place pictures to choose from, and each one shows a different picture (for example a letter block, a pencil, a big number 3, a shell and a cloud).
     do: { vision: "the folded paper map button in the top bar, to the right of the star counter" }
 
   - action: Tap the writing place on the picture map

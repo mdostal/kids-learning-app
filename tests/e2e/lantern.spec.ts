@@ -59,6 +59,8 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     expect(await signOnScreen(page, 'shore')).toBeNull(); // too far east to see from the plaza
 
     await openMap(page);
+    // In this look the map shows each place's signpost picture, the same symbol as on the home map.
+    await expect(page.locator('#game')).toHaveAttribute('data-map-pictures', 'signs');
     await tapSpot(page, mapSpot('shore'));
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'shore', { timeout: 30_000 });
     expect(Number(await page.locator('#game').getAttribute('data-cam-x'))).toBeGreaterThan(0);

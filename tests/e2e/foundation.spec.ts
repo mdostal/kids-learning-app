@@ -53,6 +53,8 @@ test.describe('picture map', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
+    // Each place shows its own picture (a sticker of that place), not ten of the same door.
+    await expect(page.locator('#game')).toHaveAttribute('data-map-pictures', 'stickers');
     await tapSpot(page, SPOTS.mapClose);
     await expect(game(page)).toHaveAttribute('data-map', '0');
     await expectScene(page, 'hub');
