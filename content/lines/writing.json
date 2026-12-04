@@ -160,6 +160,8 @@
     "word.zip": { "text": "Zip! You wrote the word zip." },
 
     "trace-numbers.intro": { "text": "Trace the number. Then that many fish swim into the bowl, and we count them!" },
+    "trace-numbers.intro-count": { "text": "Count the fish in the bowl. Then write how many, on the lines!" },
+    "trace-numbers.write": { "text": "Write this number, all by yourself:" },
     "trace-numbers.count": { "text": "Let's count the fish!" },
     "trace-numbers.none": { "text": "Zero fish. Zero means none at all!" },
     "trace-numbers.done": { "text": "You wrote your numbers, and the fish bowl is full of friends!" },

@@ -17,9 +17,11 @@ import { holderTap, MENORAH, SHAMASH_TAP, type Pt } from '../layout';
  * at the bottom.
  */
 export const TRAY = { left: 890, right: 1110, top: 240, bottom: 690, cols: [940, 1060], rows: [290, 410, 530] } as const;
+/** The tray's card runs this far below `TRAY.bottom`, round the done button, and ends inside the panel. */
+export const TRAY_FOOT = 100;
 /** A tray card, and its tap area. */
 export const TRAY_CARD = 96;
-export const DONE_AT = { x: 1000, y: 748 } as const;
+export const DONE_AT = { x: 1000, y: 742 } as const;
 export const PAGE_AT = { prev: { x: 940, y: 638 }, next: { x: 1060, y: 638 } } as const;
 export const PAGE_TAP = 70;
 /** Toolbar in the panel's top bar (after Easy / Hard, before close). */

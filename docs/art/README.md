@@ -241,7 +241,8 @@ Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letter
 | `banner.svg` | Sticker (capitals with lines): three pennant flags on a string (128 x 128). |
 | `kite.svg` | Sticker (capitals with slants): a diamond kite with a bow tail (128 x 128). |
 | `rainbow.svg` | Sticker (capitals with curves): a rainbow on two clouds (128 x 128). |
-| `fishbowl.svg` | Sticker (trace numbers), and, bigger, the bowl the fish swim into: a round glass bowl with one fish (128 x 128). |
+| `fishbowl.svg` | Sticker (trace numbers): a round glass bowl with one fish (128 x 128). |
+| `fishbowl-empty.svg` | The same bowl with no fish, shown bigger in trace numbers: the fish that are counted swim into it, so it starts empty (128 x 128). |
 | `ladder.svg` | Sticker (little letters: down lines): a wooden ladder of straight rails and rungs with a leaf at the top (128 x 128). |
 | `camel-hills.svg` | Sticker (little letters: humps): rolling green hills in a frame, hump after hump like n and m, under a small sun; hills, not an animal (128 x 128). |
 | `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon folded in a zigzag like z, v and w, with a bow (128 x 128). |

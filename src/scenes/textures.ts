@@ -179,6 +179,7 @@ import banner from '../../docs/art/banner.svg?url';
 import kite from '../../docs/art/kite.svg?url';
 import rainbow from '../../docs/art/rainbow.svg?url';
 import fishbowl from '../../docs/art/fishbowl.svg?url';
+import fishbowlEmpty from '../../docs/art/fishbowl-empty.svg?url';
 // Little Letters and Paper Porch (story K7).
 import ladder from '../../docs/art/ladder.svg?url';
 import camelHills from '../../docs/art/camel-hills.svg?url';
@@ -718,7 +719,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Kite]: { url: kite, width: 128, height: 128 },
   [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
   [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
-  [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.BigFishbowl]: { url: fishbowlEmpty, width: 300, height: 300 },
   [Tex.Ladder]: { url: ladder, width: 128, height: 128 },
   [Tex.CamelHills]: { url: camelHills, width: 128, height: 128 },
   [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },

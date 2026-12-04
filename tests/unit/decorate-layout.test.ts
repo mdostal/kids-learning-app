@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Board, rectArea } from '../../src/core/activities/maker/board';
 import { sceneTray, SCENE_STARTERS } from '../../src/core/activities/maker/levels';
 import { BALL_SIZES, KWANZAA_SYMBOLS } from '../../src/core/activities/maker/steps';
-import { GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk } from '../../src/core/layout';
+import { ACTIVITY_AREA, GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk } from '../../src/core/layout';
 import {
   BACKDROP_AT,
   BACKDROP_SIZE,
@@ -29,6 +29,7 @@ import {
   TOOLS,
   TRAY,
   TRAY_CARD,
+  TRAY_FOOT,
   WINDOW_HOLDERS,
   WINDOW_SHAMASH_TAP,
   WINDOW_TAP_SIZE,
@@ -71,7 +72,9 @@ describe('decorating touch targets (README: at least 64 px)', () => {
     const lastRow = TRAY.rows[TRAY.rows.length - 1];
     expect(PAGE_AT.prev.y - lastRow).toBeGreaterThanOrEqual((PAGE_TAP + TRAY_CARD) / 2 + GAP);
     expect(DONE_AT.y - PAGE_AT.prev.y).toBeGreaterThanOrEqual((PAGE_TAP + TOOL_SIZE) / 2 + GAP);
-    expect(DONE_AT.y + TOOL_SIZE / 2).toBeLessThanOrEqual(820);
+    // The tray's card holds the done button and ends inside the panel's play area (it used to run onto the panel's border).
+    expect(DONE_AT.y + TOOL_SIZE / 2).toBeLessThanOrEqual(TRAY.bottom + TRAY_FOOT);
+    expect(TRAY.bottom + TRAY_FOOT).toBeLessThanOrEqual(ACTIVITY_AREA.bottom);
     expect(TRAY.cols[0] - TRAY_CARD / 2).toBeGreaterThanOrEqual(TRAY.left);
     expect(TRAY.cols[1] + TRAY_CARD / 2).toBeLessThanOrEqual(TRAY.right);
   });

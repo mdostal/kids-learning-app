@@ -327,6 +327,8 @@ export class TraceRunner {
     this.hooks.decorate?.(item);
     this.redraw();
     const lines = this.hooks.itemLines(item, first);
+    // The guide button says this item's own lines (which letter or number) after the game's opening line.
+    this.s.setAsk(lines);
     if (lines.length > 0 && !first) this.s.sayChain(lines);
   }
 
@@ -538,11 +540,11 @@ export class TraceRunner {
   }
 }
 
-/** The name and stroke description of a letter or numeral, said at the start of its item. */
+/** The name and stroke description of a letter or numeral, said at the start of its item. A letter written with no model is named too, so the words alone say which one. */
 export function glyphLines(item: TraceItem, style: LetterStyle = 'print'): string[] {
-  if (style === 'cursive' && /^[A-Za-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), cursiveLine(item.label)];
-  if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), upperLine(item.label)];
-  if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), lowerLine(item.label)];
+  if (style === 'cursive' && /^[A-Za-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), cursiveLine(item.label)];
+  if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), upperLine(item.label)];
+  if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), lowerLine(item.label)];
   if (/^\d$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [digitLine(item.label)];
   if (/^\d+$/.test(item.label)) return [numberLine(Number(item.label))];
   return item.kind === 'free' ? [line('writing.trace.free.ask')] : [];
