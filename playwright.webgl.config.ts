@@ -8,16 +8,21 @@ import base from './playwright.config';
  * the tests' frames. So nothing in it can see a WebGL-only fault: a shader that does not
  * compile, a texture the GPU refuses, a picture that draws on one renderer and not the other.
  * This run uses the machine's real GPU through Vulkan (60 frames a second on dragon) and
- * checks first that the game really is on WebGL (tests/e2e/renderer.spec.ts).
+ * every test checks that the game really drew with WebGL and that the GPU refused nothing
+ * (tests/e2e/test.ts); tests/e2e/renderer.spec.ts also checks it is a real GPU.
  *
- * WEBGL_ARGS overrides the browser flags (space separated). On a machine with no GPU,
- * `WEBGL_ARGS="--enable-unsafe-swiftshader --use-angle=swiftshader --ignore-gpu-blocklist"`
- * draws WebGL in software: correct but slow, so run a few specs, not the whole suite.
+ * On a machine with no GPU, `WEBGL_SOFTWARE=1` draws WebGL in software (SwiftShader): correct but
+ * slow, so run a few specs, not the whole suite. WEBGL_ARGS replaces the browser flags (space
+ * separated) for a GPU that needs different ones.
  */
-const args = process.env.WEBGL_ARGS?.split(' ').filter(Boolean) ?? ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'];
+const software = process.env.WEBGL_SOFTWARE === '1';
+const GPU_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'];
+const SOFTWARE_ARGS = ['--use-angle=swiftshader', '--ignore-gpu-blocklist'];
+const given = process.env.WEBGL_ARGS?.split(' ').filter(Boolean) ?? [];
+const args = given.length > 0 ? given : software ? SOFTWARE_ARGS : GPU_ARGS;
 
 export default defineConfig({
   ...base,
   use: { ...base.use, launchOptions: { args } },
-  metadata: { renderer: 'webgl' },
+  metadata: { renderer: 'webgl', software },
 });

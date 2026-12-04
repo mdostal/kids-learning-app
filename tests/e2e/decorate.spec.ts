@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, walkToZone } from './helpers';
