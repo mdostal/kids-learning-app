@@ -1,0 +1,50 @@
+# SimMan walk of the first painted place: Big Letters as a writing cabin
+# (lantern look, PANT-1834). Can a person tell what can be tapped, and does
+# each thing open the game it looks like?
+#
+# SimMan looks at the screen the way a person does and taps what it sees.
+#
+# Run against the live site (needs GEMINI_API_KEY; on dragon:
+# /pantheon/code/dostal-tools-internal/bin/dostal-tools-internal with-keys gemini -- ...):
+#   npx simman@0.2.0 run tests/simman/big-letters-cabin.yaml --base-url https://kids-learning-app-jade.vercel.app
+#
+# The verdicts come from a vision model, so read a failure before believing it.
+id: big-letters-cabin
+baseUrl: http://127.0.0.1:4620
+
+steps:
+  - action: Open the game in the Lantern look
+    expected: A painted snowy village map fills the screen, with a round golden creature wearing a teal scarf and wooden signposts with picture symbols beside the trails.
+    do: { goto: "/?look=lantern" }
+
+  - action: Tap the map button in the top bar
+    expected: A picture map of places is open, with a row of round place pictures to choose from.
+    do: { vision: "the folded paper map button in the top bar, to the right of the star counter" }
+
+  - action: Tap the pencil place on the picture map
+    expected: The snowy village map is back and a cream card is on screen with a pencil picture, a large green play button and a smaller round turn-back button.
+    do: { vision: "the round place picture that shows a pencil" }
+
+  - action: Tap the large green play button
+    expected: The screen is now the inside of a cosy wooden cabin, painted in the same soft style as the village. A round golden creature with a teal scarf stands on a fluffy rug. In the room there are a toy ladybug, a smiling felt sun, a string of bunting flags, a kite, a felt rainbow and a goldfish bowl, and each of these six things has a thin line of warm light round it and a small pale star on it. There is a wooden door on the left and an open archway on the right. Nothing in the room looks broken or out of place.
+    do: { vision: "the large round green button with a white play triangle on the cream card" }
+
+  - action: Tap the toy ladybug on the window sill
+    expected: The golden creature walked towards the ladybug, and a large cream panel with a brown border has opened. On the middle of the panel's top edge there is a small label with a ladybug picture and the words Warm-up lines.
+    do: { vision: "the red toy ladybug with black spots sitting on the left window sill" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone and the cabin room is visible again, with the golden creature standing on the floor below the ladybug, not covering it.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: Tap the goldfish bowl
+    expected: A large cream panel has opened. On the middle of its top edge there is a small label with a fishbowl picture and the words Trace the numbers.
+    do: { vision: "the round glass goldfish bowl with an orange fish, on the small table at the right" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone and the cabin room is visible again.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: Tap the open archway on the right
+    expected: The golden creature walks to the archway and the screen changes to a different place with round white picture signs and a wooden arrow signpost pointing left at the bottom left.
+    do: { vision: "the open rounded archway with warm light at the right side of the room" }
