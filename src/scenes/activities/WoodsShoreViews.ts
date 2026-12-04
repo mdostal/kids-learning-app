@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import type { Find } from '../../core/activities/finds/collect';
 import type { FieldPoint } from '../../core/activities/finds/daily';
-import { COLOR_MARK, HUNT_THINGS, huntSetup, MostPool, poolCounts, shellScale, shellSetup, SHELL_LEVELS, tideSetup, TIDE_POOLS, type HuntColor, type ShellKind, type TideKind } from '../../core/activities/finds/shore';
+import { COLOR_MARK, HUNT_THINGS, huntSetup, MostPool, poolCounts, shellScale, shellSetup, SHELL_LEVELS, tideSetup, TIDE_POOL, TIDE_POOLS, type HuntColor, type ShellKind, type TideKind } from '../../core/activities/finds/shore';
 import { FIREFLY_LEVELS, fireflySetup, LEAF_LEVELS, leafOf, leafSetup, type LeafColor, type LeafShape } from '../../core/activities/finds/woods';
 import { shelfItem } from '../../core/finds';
 import { Palette } from '../../core/palette';
@@ -204,9 +204,7 @@ const TIDE_AGAIN: Record<TideKind, string> = {
   crab: line('shore.tide-pool-count.again.crab'),
   snail: line('shore.tide-pool-count.again.snail'),
 };
-/** How big each pool is drawn (it holds four creatures 130 px apart). */
-const POOL_W = 270;
-const POOL_H = 280;
+const { w: POOL_W, h: POOL_H, rim: POOL_RIM, rimDrop: POOL_RIM_DROP } = TIDE_POOL;
 
 export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
   const level = s.level;
@@ -218,7 +216,7 @@ export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
     field: () => {
       const g = s.add.graphics();
       for (const p of TIDE_POOLS) {
-        g.fillStyle(Palette.silver, 1).fillEllipse(p.x, p.y + 8, POOL_W + 24, POOL_H + 24);
+        g.fillStyle(Palette.silver, 1).fillEllipse(p.x, p.y + POOL_RIM_DROP, POOL_W + POOL_RIM, POOL_H + POOL_RIM);
         g.fillStyle(Palette.blue, 0.75).fillEllipse(p.x, p.y, POOL_W, POOL_H);
         g.fillStyle(Palette.skyHigh, 0.5).fillEllipse(p.x - 30, p.y - 40, POOL_W * 0.5, POOL_H * 0.3);
         g.lineStyle(5, INK, 0.6).strokeEllipse(p.x, p.y, POOL_W, POOL_H);

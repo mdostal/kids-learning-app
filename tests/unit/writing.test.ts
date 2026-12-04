@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import writingLines from '../../content/lines/writing.json';
 import levels from '../../content/writing/levels.json';
 import { seededRng } from '../../src/core/activities/rules';
-import { PATH_BOX, PATH_NAMES, warmUpPath, SHAPES, shapeStrokes, glyphStrokes, LETTER_AT, PARTNER_AT, CORNER_AT, CORNER_SCALE, linesUnder } from '../../src/core/activities/writing/geometry';
+import { PATH_BOX, PATH_NAMES, warmUpPath, SHAPES, shapeStrokes, glyphStrokes, LETTER_AT, PARTNER_AT, CORNER_AT, CORNER_SCALE, linesUnder, STROKE_NUMBER, strokeGap, strokeNumberSpots } from '../../src/core/activities/writing/geometry';
 import { writingLevel, type WritingActivity } from '../../src/core/activities/writing/levels';
 import { pathLength, resample, type Point } from '../../src/core/activities/writing/trace';
 import {
@@ -79,6 +79,39 @@ describe('Doodle Path levels (content/writing/levels.json)', () => {
 });
 
 describe('Doodle Path layout', () => {
+  it('stroke-order numbers lie beside their stroke: on no line of the letter, on no other number, inside the panel', () => {
+    // Before this rule the "2" of a capital E sat on the stem, under the start star.
+    const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    let numbered = 0;
+    for (const style of ['print', 'cursive'] as const)
+      for (const ch of style === 'print' ? `${glyphs}0123456789` : glyphs) {
+        const strokes = glyphStrokes(ch, LETTER_AT, /[a-z]/.test(ch) ? 4 : 5, style);
+        const spots = strokeNumberSpots(strokes);
+        expect(spots).toHaveLength(strokes.length);
+        if (strokes.length < 2) continue;
+        numbered++;
+        spots.forEach((p, i) => {
+          const name = `${style} ${ch} number ${i + 1}`;
+          expect(strokeGap(p, strokes), name).toBeGreaterThanOrEqual(STROKE_NUMBER.clear);
+          // Beside its own start: the usual way off, or a little nearer when it is tucked under the banner.
+          const off = Math.hypot(p.x - strokes[i][0].x, p.y - strokes[i][0].y);
+          expect(off, name).toBeGreaterThanOrEqual(STROKE_NUMBER.clear);
+          expect(off, name).toBeLessThanOrEqual(STROKE_NUMBER.away + 0.001);
+          expect(p.y, name).toBeGreaterThanOrEqual(STROKE_NUMBER.top);
+          for (const o of spots.slice(0, i)) expect(Math.hypot(o.x - p.x, o.y - p.y), name).toBeGreaterThanOrEqual(STROKE_NUMBER.apart);
+          expect(p.x > 60 + 16 && p.x < GAME_WIDTH - 60 - 16 && p.y > 230 + 16 && p.y < GAME_HEIGHT - 30 - 16, name).toBe(true);
+          // A stroke with free room on its first side keeps its number there (most letters do not move).
+          const a = strokes[i][0];
+          const b = strokes[i][Math.min(strokes[i].length - 1, 3)];
+          const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
+          const first = { x: a.x + Math.cos(ang) * STROKE_NUMBER.away, y: Math.max(STROKE_NUMBER.top, a.y + Math.sin(ang) * STROKE_NUMBER.away) };
+          const free = strokeGap(first, strokes) >= STROKE_NUMBER.clear && spots.slice(0, i).every((o) => Math.hypot(o.x - first.x, o.y - first.y) >= STROKE_NUMBER.apart);
+          if (free) expect(p, name).toEqual(first);
+        });
+      }
+    expect(numbered).toBeGreaterThan(40);
+  });
+
   it('keeps every path, shape and letter on the screen, inside the panel, with room for the bug and its home', () => {
     const inPanel = (p: Point, pad = 0) => p.x >= 60 + pad && p.x <= GAME_WIDTH - 60 - pad && p.y >= 230 + pad && p.y <= GAME_HEIGHT - 30 - pad;
     for (const n of PATH_NAMES) for (const p of warmUpPath(n)) expect(inPanel(p, 48), n).toBe(true);

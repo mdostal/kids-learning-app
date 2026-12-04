@@ -3,6 +3,7 @@ import { line, lineGroup } from '../../../content';
 import { ACTIVITY_AREA } from '../../../core/layout';
 import { Palette } from '../../../core/palette';
 import type { Outcome } from '../../../core/activities/rules';
+import { strokeNumberSpots } from '../../../core/activities/writing/geometry';
 import { resample, PenGate, type FreeVerdict, type Point, type PointerKind, type TraceVerdict } from '../../../core/activities/writing/trace';
 import type { TraceActivity, TraceItem } from '../../../core/activities/writing/tracing';
 import type { LetterStyle } from '../../../core/letters/strokes';
@@ -232,15 +233,12 @@ export function drawModel(g: Phaser.GameObjects.Graphics, item: TraceItem, due: 
 /** Little numbered markers at each stroke's start (stroke order), as numbers only. */
 export function strokeNumbers(s: ActivityScene, item: TraceItem): Phaser.GameObjects.Text[] {
   if (item.strokes.length < 2) return [];
-  return item.strokes.map((st, i) => {
-    const a = st[0];
-    const b = st[Math.min(st.length - 1, 3)];
-    const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-    return s.add
-      .text(a.x + Math.cos(ang) * 46, a.y + Math.sin(ang) * 46, String(i + 1), numberStyle(30))
+  return strokeNumberSpots(item.strokes).map((at, i) =>
+    s.add
+      .text(at.x, at.y, String(i + 1), numberStyle(30))
       .setOrigin(0.5)
-      .setDepth(4);
-  });
+      .setDepth(4),
+  );
 }
 
 /** Handwriting lines (top, dashed middle, base) under a free-written item. */

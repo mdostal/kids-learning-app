@@ -40,18 +40,24 @@ export function shellSetup(level: number): CollectSetup<ShellKind> {
 export const TIDE_KINDS = ['starfish', 'crab', 'snail'] as const;
 export type TideKind = (typeof TIDE_KINDS)[number];
 
+/**
+ * How big each pool is drawn (design pixels): the water, and the pale rim
+ * around it (`rim` wider and taller, set `rimDrop` lower so it reads as a lip).
+ * Three of them, rims and all, fit side by side inside the play field.
+ */
+export const TIDE_POOL = { w: 232, h: 290, rim: 18, rimDrop: 8 } as const;
 /** The three pools in the field (design pixels): their middles, left to right. */
 export const TIDE_POOLS: readonly FieldPoint[] = [
-  { x: 195, y: 500 },
+  { x: 205, y: 500 },
   { x: 470, y: 470 },
-  { x: 745, y: 500 },
+  { x: 735, y: 500 },
 ];
-/** Room for four creatures in each pool, 130 px apart so each is easy to tap. */
-const POOL_SPOTS = [
-  { dx: -65, dy: -62 },
-  { dx: 65, dy: -62 },
-  { dx: -65, dy: 68 },
-  { dx: 65, dy: 68 },
+/** Room for four creatures in each pool, 120 px apart or more so each is easy to tap. */
+export const POOL_SPOTS = [
+  { dx: -60, dy: -64 },
+  { dx: 60, dy: -64 },
+  { dx: -60, dy: 66 },
+  { dx: 60, dy: 66 },
 ] as const;
 export const POOL_ROOM = POOL_SPOTS.length;
 

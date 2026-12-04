@@ -352,6 +352,16 @@ describe('number sense layout (band B and C targets)', () => {
     checkTargets([box(L.EMPTY_BASKET, L.BASKET), ...choices(4)], B);
   });
 
+  it('make ten: the loose apples lie below the stand, and the baskets hang beside it', () => {
+    const { post, foot } = L.STAND;
+    expect(foot.y + foot.height).toBeGreaterThanOrEqual(L.BEAM_Y + post.height);
+    for (let i = 0; i < L.PILE_SPOTS; i++) expect(L.pileAt(i).y - L.PILE_APPLE.height / 2 - (foot.y + foot.height)).toBeGreaterThanOrEqual(20);
+    for (const basket of [L.WHOLE_BASKET, L.HAVE_BASKET, L.EMPTY_BASKET]) {
+      const gap = Math.max(foot.x - (basket.x + L.BASKET.width / 2), basket.x - L.BASKET.width / 2 - (foot.x + foot.width));
+      expect(gap).toBeGreaterThanOrEqual(12);
+    }
+  });
+
   it('number line: ten planks', () => {
     checkTargets(Array.from({ length: PIER_PLANKS }, (_, i) => box(L.plankAt(i), L.PLANK)), B);
   });

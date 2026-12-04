@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, HUD, touchTargetSize, WALK_AREA } from '../core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, GUIDE, HUD, touchTargetSize, WALK_AREA } from '../core/layout';
 import { Tones } from '../core/sound';
 import { clampToArea, distance, stepToward, type Point, type Rect } from '../core/walk';
 import { Palette } from '../core/palette';
@@ -249,7 +249,7 @@ export abstract class WalkScene extends Phaser.Scene {
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
   protected addGuide(): void {
     const start = this.guideStart() ?? { x: GAME_WIDTH / 2 - 200, y: 640 };
-    this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, 0.92).setDepth(10).setName('guide');
+    this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, GUIDE.feet).setDepth(10).setName('guide');
     this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
     this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum

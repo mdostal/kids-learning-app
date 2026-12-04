@@ -100,6 +100,26 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     });
   }
 
+  test('a game just closed opens again from the middle of its sign: the guide waits beside it, not on it', async ({ page }) => {
+    // The guide used to wait right on the jigsaw's sign, and a tap on the guide only says hello.
+    const a = ACTIVITIES.jigsaw;
+    await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, a.world);
+    const game = page.locator('#game');
+    await open(page, a.at, a.kind);
+    await closeEarly(page);
+    await expect(game).toHaveAttribute('data-guide-rest', /^\d+,\d+$/);
+    const [x, y] = ((await game.getAttribute('data-guide-rest')) ?? '').split(',').map(Number);
+    // The guide's picture (140 x 170, feet 0.92 of the way down) leaves the sign's middle uncovered.
+    const covered = a.at.x > x - 70 && a.at.x < x + 70 && a.at.y > y - 157 && a.at.y < y + 14;
+    expect(covered).toBe(false);
+    // One tap, no retries.
+    await tapDesign(page, a.at.x, a.at.y);
+    await expect(game).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 10_000 });
+  });
+
   test('my room is saved for the child and shows through Nubbin\'s window', async ({ page }) => {
     test.setTimeout(150_000);
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));

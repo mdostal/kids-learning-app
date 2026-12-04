@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
-import { GAME_WIDTH, HUD } from '../core/layout';
+import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
 import type { Point } from '../core/walk';
 import { PaletteHex } from '../core/palette';
 import { STICKER_TEX } from './stickers';
@@ -20,12 +20,6 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activit
  * the world; finishing it reports back here. A spot without one is a
  * placeholder: tapping its sign finishes it.
  */
-/** The arrow signs on a zone's edges (bottom centre), and where Nubbin stands to use them. */
-export const ZONE_SIGN = {
-  next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
-  back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
-} as const;
-
 /** Something to tap in a world, and where the guide stands to use it. */
 export interface TapSpot {
   img: Phaser.GameObjects.Image;
@@ -146,7 +140,7 @@ export class WorldScene extends WalkScene {
 
   /** The door home, in a world's first zone, and where the guide stands to use it. */
   protected homeDoor(): TapSpot {
-    return { img: this.add.image(140, 620, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1), standAt: { x: 170, y: 660 } };
+    return { img: this.add.image(HOME_DOOR.x, HOME_DOOR.y, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1), standAt: HOME_DOOR.standAt };
   }
 
   /**

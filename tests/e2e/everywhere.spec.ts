@@ -17,7 +17,7 @@ const said = (id: string): string => {
 };
 
 type Pt = { x: number; y: number };
-/** The arrow sign at a zone's bottom right corner (src/scenes/WorldScene.ts ZONE_SIGN). */
+/** The arrow sign at a zone's bottom right corner (src/core/layout.ts ZONE_SIGN). */
 const SIGN_NEXT: Pt = { x: 1110, y: 795 };
 
 const ACTIVITIES = [

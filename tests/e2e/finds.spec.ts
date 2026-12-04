@@ -18,7 +18,7 @@ const said = (id: string): string => {
 };
 
 type Pt = { x: number; y: number };
-/** The arrow signs at the bottom corners of a zone (src/scenes/WorldScene.ts ZONE_SIGN). */
+/** The arrow signs at the bottom corners of a zone (src/core/layout.ts ZONE_SIGN). */
 const SIGN = { next: { x: 1110, y: 795 }, back: { x: 70, y: 795 } } as const;
 /**
  * Both zone-2 spots sit at the same places in every world; `first` is the first zone's activities and

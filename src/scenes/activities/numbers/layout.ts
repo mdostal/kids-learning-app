@@ -108,6 +108,11 @@ export const WHOLE_BASKET: Pt = { x: 330, y: 430 };
 export const HAVE_BASKET: Pt = { x: 770, y: 430 };
 export const EMPTY_BASKET: Pt = { x: 930, y: 430 };
 export const BEAM_Y = 300;
+/**
+ * The stand under the beam: a post down from the beam and a foot across its
+ * end. The foot stops above the loose apples so none of them sits on it.
+ */
+export const STAND = { post: { x: 575, width: 30, height: 260 }, foot: { x: 500, y: BEAM_Y + 250, width: 180, height: 26 } } as const;
 /** How far a pan moves for each apple of difference (at most LEAN_MAX apples' worth). */
 export const LEAN_PX = 12;
 export const LEAN_MAX = 3;
