@@ -17,6 +17,8 @@ import {
   STROKE_NUMBER,
   strokeGap,
   strokeNumberSpots,
+  arrowSpots,
+  ARROWS,
 } from "../../src/core/activities/writing/geometry";
 import {
   writingLevel,
@@ -987,5 +989,42 @@ describe("WR-06 Trace numbers", () => {
     l3.nextItem();
     expect(l3.fish).toBe(0);
     expect(pathLength(l3.item.strokes.flat())).toBeGreaterThan(0);
+  });
+});
+
+describe("arrows along the stroke to trace", () => {
+  const letters = "abcdefghijklmnopqrstuvwxyz";
+  const all = `${letters}${letters.toUpperCase()}`;
+  const far = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+  const length = (st: readonly { x: number; y: number }[]) => st.slice(1).reduce((n, p, i) => n + far(st[i], p), 0);
+
+  it("every letter and number: a few arrows on a stroke, none on top of another, and a long stroke always has one", () => {
+    let strokesSeen = 0;
+    let most = 0;
+    for (const style of ["print", "cursive"] as const)
+      for (const ch of style === "print" ? `${all}0123456789` : all)
+        for (const k of [4, 3.5, 3.2]) {
+          for (const st of glyphStrokes(ch, LETTER_AT, k, style)) {
+            if (st.length < 2) continue;
+            strokesSeen++;
+            const name = `${style} ${ch} x${k}`;
+            const spots = arrowSpots(st);
+            most = Math.max(most, spots.length);
+            expect(spots.length, name).toBeLessThanOrEqual(ARROWS.most);
+            if (length(st) > ARROWS.first + ARROWS.tail + 1) expect(spots.length, name).toBeGreaterThanOrEqual(1);
+            spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(far(a.tip, b.tip), name).toBeGreaterThanOrEqual(ARROWS.clear)));
+          }
+        }
+    expect(strokesSeen).toBeGreaterThan(300);
+    expect(most).toBe(ARROWS.most); // the long joined-up letters do reach the cap
+  });
+
+  it("a line that goes down and straight back up: the second arrow slides clear of the first", () => {
+    const down = Array.from({ length: 21 }, (_, i) => ({ x: 100, y: 100 + i * 10 }));
+    const stroke = [...down, ...down.slice(0, -1).reverse()];
+    const spots = arrowSpots(stroke);
+    // Unmoved, the third arrow (290 px along, on the way back up) would sit 40 px from the first.
+    expect(spots).toHaveLength(3);
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(far(a.tip, b.tip)).toBeGreaterThanOrEqual(ARROWS.clear)));
   });
 });

@@ -28,6 +28,12 @@ describe('the one default look (docs/art)', () => {
     expect(src).not.toMatch(/generateTexture|fillCircle/); // no second, code-drawn look
   });
 
+  it('no picture is recolored with a tint: the Canvas renderer skips tints, so two choices would look the same', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+    expect(files.length).toBeGreaterThan(50);
+    for (const f of files) expect(readFileSync(`src/${f}`, 'utf8'), `src/${f} tints a picture`).not.toMatch(/\.setTint(Fill)?\(|\.tint\s*=[^=]/);
+  });
+
   it('there is one guide and no character picker at first launch', () => {
     const guides = svgs.filter((f) => f.startsWith('guide'));
     expect(guides.sort()).toEqual(['guide-talk.svg', 'guide.svg']);

@@ -47,6 +47,7 @@ import letterNun from '../../docs/art/letter-nun.svg?url';
 import letterShin from '../../docs/art/letter-shin.svg?url';
 import menorahLit from '../../docs/art/menorah-lit.svg?url';
 import menorah from '../../docs/art/menorah.svg?url';
+import menorahSilver from '../../docs/art/menorah-silver.svg?url';
 import pan from '../../docs/art/pan.svg?url';
 import potato from '../../docs/art/potato.svg?url';
 import shamash from '../../docs/art/shamash.svg?url';
@@ -320,6 +321,7 @@ export const Tex = {
   LetterShin: 'letter-shin',
   MenorahLit: 'menorah-lit',
   Menorah: 'menorah',
+  MenorahSilver: 'menorah-silver',
   Pan: 'pan',
   Potato: 'potato',
   Shamash: 'shamash',
@@ -585,6 +587,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.LetterShin]: { url: letterShin, width: 90, height: 100 },
   [Tex.MenorahLit]: { url: menorahLit, width: 160, height: 130 },
   [Tex.Menorah]: { url: menorah, width: 760, height: 300 },
+  [Tex.MenorahSilver]: { url: menorahSilver, width: 760, height: 300 },
   [Tex.Pan]: { url: pan, width: 620, height: 200 },
   [Tex.Potato]: { url: potato, width: 150, height: 110 },
   [Tex.Shamash]: { url: shamash, width: 36, height: 110 },

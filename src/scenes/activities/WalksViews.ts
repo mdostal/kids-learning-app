@@ -751,8 +751,14 @@ export class TreasureMapView implements ActivityView {
     });
     this.show();
     this.drawMap();
-    const last = this.stepLines().at(-1);
-    if (last) s.setInstruction(last);
+    this.repeat(this.stepLines());
+  }
+
+  /** The guide says the whole step again: with no map (L3) "go to the crab" is the clue, not only "dig on the left". */
+  private repeat(lines: readonly string[]): void {
+    if (!lines.length) return;
+    this.s.setInstruction(lines[0]);
+    this.s.setAsk(lines.slice(1));
   }
 
   intro(): string[] {
@@ -885,7 +891,7 @@ export class TreasureMapView implements ActivityView {
       // A note in the hole: the next step.
       this.drawMap();
       const lines = this.stepLines();
-      this.s.setInstruction(lines.at(-1)!);
+      this.repeat(lines);
       this.s.sayChain([line('shore.treasure-map.clue'), ...lines]);
     });
   }

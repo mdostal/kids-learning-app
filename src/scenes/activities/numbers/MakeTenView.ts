@@ -50,6 +50,8 @@ export class MakeTenView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Image) => this.drop(obj));
     s.setInstruction(this.asks()[0]);
+    // The guide says the whole question again, not only its first line.
+    s.setAsk(this.asks().slice(1));
     this.showRound();
   }
 
@@ -286,6 +288,7 @@ export class MakeTenView implements ActivityView {
         this.showRound();
         const asks = this.asks();
         this.s.setInstruction(asks[0]);
+      this.s.setAsk(asks.slice(1));
         this.s.sayChain(asks);
       });
     });
