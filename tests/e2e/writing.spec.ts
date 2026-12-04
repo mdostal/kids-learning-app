@@ -155,6 +155,7 @@ test.describe('Doodle Path', () => {
       await open(page, at, kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await expect(game).toHaveAttribute('data-game', kind);
+      await expect(game).toHaveAttribute('data-game-ask', said(`games.ask.${kind}`));
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       // The spot's picture sign now shows its star as earned.

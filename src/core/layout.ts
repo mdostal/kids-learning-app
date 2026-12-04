@@ -70,7 +70,22 @@ export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, botto
  * The game's name plate: its picture and name on the panel's top edge, between
  * the HUD's map button and lock, so every game says what it is (PANT-1829).
  */
-export const ACTIVITY_NAME = { x: GAME_WIDTH / 2 + 30, y: 106, height: 52, art: 40, font: 26, maxWidth: 420, border: 6 } as const;
+export const ACTIVITY_NAME = {
+  x: GAME_WIDTH / 2 + 30,
+  /** In the hub (the season tree) the plate sits further right, clear of the hub's cloud button. */
+  hubX: GAME_WIDTH / 2 + 150,
+  /** The plate's middle. It has two lines: the name, and under it what the game asks. */
+  y: 98,
+  height: 72,
+  art: 48,
+  font: 26,
+  askFont: 19,
+  /** How far the two lines sit above and below the middle. */
+  nameDy: -15,
+  askDy: 17,
+  maxWidth: 420,
+  border: 6,
+} as const;
 
 /** The panel's top bar: replay the instruction, Easy / Hard, close. */
 export const ACTIVITY_BAR = {
