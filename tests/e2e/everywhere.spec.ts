@@ -133,7 +133,8 @@ async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
       await tapDesign(page, sx, y);
       return;
     }
-    await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 790);
+    // Low on the ground, clear of a find rocking at the front of the grass.
+    await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 805);
     await page.waitForTimeout(2500);
   }
   throw new Error(`could not bring ${x},${y} on screen`);
@@ -143,6 +144,32 @@ async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
 const BOOK_NEXT: Pt = { x: 1096, y: 440 };
 
 test.describe('Daily finds in the hub', () => {
+  test('a find the guide is standing on can still be picked up: the tap passes through the guide', async ({ page }) => {
+    test.setTimeout(240_000);
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    const game = page.locator('#game');
+    const [x, y] = (await game.getAttribute('data-daily-at'))!.split(' ')[0].split(',').map(Number);
+    // Walk Nubbin onto the find: tap the ground just below it (clear of the find's own touch area).
+    // He stops at the front edge of the walk area, right over the find.
+    await expect(async () => {
+      await tapInPlace(page, x, 805);
+      await expect(game).toHaveAttribute('data-guide-rest', new RegExp(`^${x},`), { timeout: 20_000 });
+    }).toPass({ timeout: 120_000 });
+    expect(((await game.getAttribute('data-daily')) ?? '').split(' ')).toHaveLength(3);
+    // The find's middle is now behind Nubbin. A tap there used to say hello and leave the find where it was.
+    await tapInPlace(page, x, y);
+    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/, { timeout: 10_000 });
+    await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').length, { timeout: 30_000 }).toBe(2);
+    // One tap, passed on once, and Nubbin did not also say hello.
+    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/);
+    const hello = Object.entries(JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>)
+      .filter(([key]) => key.startsWith('hello.'))
+      .map(([, l]) => l.text);
+    expect((await spoken(page)).filter((t) => hello.includes(t))).toEqual([]);
+  });
+
   test('three things lie about the hub, the same after a reload; finding all three earns the magnifier', async ({ page }) => {
     test.setTimeout(300_000);
     await recordSpeech(page);
