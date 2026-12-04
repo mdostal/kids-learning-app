@@ -1703,6 +1703,11 @@ export function gameNameLine(kind: ActivityKind): string {
   return `games.name.${kind}`;
 }
 
+/** The line that says what a game asks, in a few words (the name plate's second line). */
+export function gameAskLine(kind: ActivityKind): string {
+  return `games.ask.${kind}`;
+}
+
 /** The picture of a game: the art of the sticker its spot gives. (A game with no spot in a world, the hub's season tree, names its own picture when it opens.) */
 export function gameArt(worldId: string, activityId: string): StickerArt | undefined {
   const world = findWorld(worldId);

@@ -7,7 +7,7 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { gameArt, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
+import { gameArt, gameAskLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -92,6 +92,8 @@ import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, orn
 
 /** The name of every game, said on the way to it and written on its name plate (content/lines/games.json). */
 const GAME_NAMES = new Set(lineGroup('games.name.'));
+/** What every game asks, in a few words, on the plate's second line. */
+const GAME_ASKS = new Set(lineGroup('games.ask.'));
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -333,6 +335,7 @@ export class ActivityScene extends Phaser.Scene {
       this.then = null;
       markState('activity', 'none');
       markState('game', 'none');
+      markState('gameAsk', '');
       markState('target', '');
     });
   }
@@ -346,27 +349,38 @@ export class ActivityScene extends Phaser.Scene {
   private addNamePlate(): void {
     const n = ACTIVITY_NAME;
     const id = gameNameLine(this.launch.kind);
-    if (!GAME_NAMES.has(id)) throw new Error(`No name for the game "${this.launch.kind}" (content/lines/games.json)`);
+    const askId = gameAskLine(this.launch.kind);
+    if (!GAME_NAMES.has(id) || !GAME_ASKS.has(askId)) throw new Error(`No name or ask for the game "${this.launch.kind}" (content/lines/games.json)`);
     const art = this.launch.art ?? gameArt(this.launch.worldId, this.launch.activityId);
-    const text = this.add
-      .text(0, n.y, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
+    const centre = this.launch.from === SceneKey.Hub ? n.hubX : n.x;
+    const name = this.add
+      .text(0, n.y + n.nameDy, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
       .setOrigin(0, 0.5)
       .setDepth(2)
       .setName('game-name');
+    // What the game asks, in a few words: for a grown-up looking on, and for a child who is starting to read.
+    const ask = this.add
+      .text(0, n.y + n.askDy, LINES.get(askId)!.text, { fontFamily: FONT, fontSize: `${n.askFont}px`, color: PaletteHex.ink })
+      .setOrigin(0, 0.5)
+      .setDepth(2)
+      .setAlpha(0.8)
+      .setName('game-ask');
     const picture = art ? this.add.image(0, n.y, STICKER_TEX[art]).setDepth(2).setName('game-picture') : null;
     picture?.setScale(Math.min(n.art / picture.width, n.art / picture.height));
     const gap = picture ? n.art + 12 : 0;
-    // A long name in a wide font is drawn a little smaller, so the plate never reaches the top bar's buttons.
+    // A long line in a wide font is drawn a little smaller, so the plate never reaches the top bar's buttons.
     const room = n.maxWidth - gap - 44;
-    if (text.width > room) text.setScale(room / text.width);
-    const width = Math.min(n.maxWidth, gap + text.displayWidth + 44);
-    const left = n.x - width / 2;
+    for (const t of [name, ask]) if (t.width > room) t.setScale(room / t.width);
+    const width = Math.min(n.maxWidth, gap + Math.max(name.displayWidth, ask.displayWidth) + 44);
+    const left = centre - width / 2;
     const plate = this.add.graphics().setDepth(1);
     plate.fillStyle(Palette.wood, 1).fillRoundedRect(left - n.border, n.y - n.height / 2 - n.border, width + 2 * n.border, n.height + 2 * n.border, 30);
     plate.fillStyle(Palette.cream, 1).fillRoundedRect(left, n.y - n.height / 2, width, n.height, 24);
     picture?.setX(left + 22 + n.art / 2);
-    text.setX(left + 22 + gap);
+    name.setX(left + 22 + gap);
+    ask.setX(left + 22 + gap);
     markState('game', this.launch.kind);
+    markState('gameAsk', ask.text);
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
