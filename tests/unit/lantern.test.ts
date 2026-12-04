@@ -1,8 +1,9 @@
+import { Progress } from '../../src/core/progress';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS, PLACE_ASSETS } from '../../src/core/lantern/assets';
-import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -100,6 +101,26 @@ describe('home base map', () => {
       if (!spot.placeId) continue;
       const id = playedAtHome(spot.placeId) ? `lantern.here.${spot.id}` : `lantern.ask.${spot.id}`;
       expect(LINES.has(id), id).toBe(true);
+    }
+  });
+});
+
+describe('where the guide was left (PANT-1901)', () => {
+  it('a saved junction is used only if the map still has it', () => {
+    expect(trailNode('letters')).toBe('letters');
+    expect(trailNode('plazaNE')).toBe('plazaNE');
+    expect(trailNode(undefined)).toBeUndefined();
+    expect(trailNode('a-junction-that-was-removed')).toBeUndefined();
+    // Names every object has are not junctions.
+    expect(trailNode('toString')).toBeUndefined();
+    expect(trailNode('constructor')).toBeUndefined();
+  });
+
+  it('every junction on the map can be saved (the record keeps only short plain words)', () => {
+    const p = new Progress(null);
+    for (const id of Object.keys(TRAIL_NODES)) {
+      p.setHomeAt(id);
+      expect(p.homeAt, id).toBe(id);
     }
   });
 });

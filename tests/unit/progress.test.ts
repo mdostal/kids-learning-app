@@ -111,6 +111,44 @@ describe('Progress: save and load on the device', () => {
     expect(first(store).finds).toEqual([]);
   });
 
+  it('remembers where the guide stood on the home map, per child, quietly, and reset forgets it', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    const heard = vi.fn();
+    p.onChange(heard);
+    expect(p.homeAt).toBeUndefined();
+    p.setHomeAt('letters');
+    expect(p.homeAt).toBe('letters');
+    expect(first(store).homeAt).toBe('letters');
+    expect(heard).not.toHaveBeenCalled(); // nothing on screen depends on it
+    p.setHomeAt('not a word!');
+    p.setHomeAt('x'.repeat(40));
+    expect(p.homeAt).toBe('letters');
+    expect(new Progress(store).homeAt).toBe('letters');
+
+    // Each child has their own place.
+    const second = p.addChild('owl')!;
+    p.selectChild(second);
+    expect(p.homeAt).toBeUndefined();
+    p.setHomeAt('shore');
+    p.selectChild('c1');
+    expect(p.homeAt).toBe('letters');
+
+    p.reset(); // with nothing else saved, the place alone is still forgotten
+    expect(p.homeAt).toBeUndefined();
+    expect(first(store).homeAt).toBeUndefined();
+  });
+
+  it('a saved place that is not a plain word is dropped on load', () => {
+    const data = freshProgress();
+    (data.children[0] as { homeAt?: unknown }).homeAt = '<script>';
+    expect(parseProgress(JSON.stringify(data))!.children[0].homeAt).toBeUndefined();
+    (data.children[0] as { homeAt?: unknown }).homeAt = 7;
+    expect(parseProgress(JSON.stringify(data))!.children[0].homeAt).toBeUndefined();
+    (data.children[0] as { homeAt?: unknown }).homeAt = 'plazaNE';
+    expect(parseProgress(JSON.stringify(data))!.children[0].homeAt).toBe('plazaNE');
+  });
+
   it('reset with only finds saved still clears them', () => {
     const store = memoryStore();
     const p = new Progress(store);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { DESIGN, expectScene, mapSpot, openMap, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { DESIGN, expectScene, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 import { HOME_PLAYS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
@@ -392,5 +392,77 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-home-critter', 'none');
+  });
+
+  test('the guide is where the child left it: a fresh start opens the map where the guide last rested (PANT-1901)', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const homeAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined);
+    const plaza = toScreen(TRAIL_NODES.plaza);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plaza.x)},${Math.round(plaza.y)}`);
+
+    // Walk to the far east and stay: where the guide comes to rest is saved on the device.
+    await openMap(page);
+    await tapSpot(page, mapSpot('shore'));
+    await expect(game).toHaveAttribute('data-card', 'shore', { timeout: 30_000 });
+    await answerCard(page, 'stay');
+    await expect.poll(homeAt, { timeout: 10_000 }).toBe('shore');
+
+    // A fresh start: the guide is by the shore sign and the camera is already on it (no walk from the plaza).
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const shore = toScreen(TRAIL_NODES.shore);
+    const atShore = `${Math.round(shore.x)},${Math.round(shore.y)}`;
+    // Within a second and a half: a walk from the plaza would take more than three.
+    await expect(game).toHaveAttribute('data-guide-at', atShore, { timeout: 1_500 });
+    await mapSettled(page);
+    expect(await signOnScreen(page, 'shore')).not.toBeNull();
+    expect(Number(await game.getAttribute('data-cam-x'))).toBeGreaterThan(900); // the map's east end (the plaza is near 590)
+
+    // Out of a place, the guide is by that place, and that is the new saved spot, even for a
+    // place the guide never stood by on the map (reached here with the picture map from inside another).
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: 40_000 });
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:letters');
+    await page.waitForTimeout(600);
+    await openMap(page);
+    await tapSpot(page, mapSpot('numbers'));
+    await expectScene(page, 'world:numbers');
+    await page.waitForTimeout(600);
+    await tapSpot(page, SPOTS.homeDoor);
+    await expect(game).toHaveAttribute('data-scene', 'home', { timeout: 30_000 });
+    const numbers = toScreen(TRAIL_NODES.numbers);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(numbers.x)},${Math.round(numbers.y)}`);
+    expect(await homeAt()).toBe('numbers');
+
+    // Walk on and rest somewhere else. A change in the grown-up area redraws the map: the guide is
+    // still where this child left it, not back by the place it last came out of.
+    await openMap(page);
+    await tapSpot(page, mapSpot('shore'));
+    await expect(game).toHaveAttribute('data-card', 'shore', { timeout: 40_000 });
+    await answerCard(page, 'stay');
+    await expect.poll(homeAt, { timeout: 10_000 }).toBe('shore');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-mode="hard"]').click();
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-guide-at', atShore);
+    await page.waitForTimeout(1_000);
+    expect(await homeAt()).toBe('shore');
+
+    // "Reset progress" forgets the spot: the guide is back on the plaza and nothing is saved.
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.getByRole('button', { name: 'Reset progress' }).click();
+    await page.getByRole('button', { name: /Tap again/ }).click();
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plaza.x)},${Math.round(plaza.y)}`);
+    await page.waitForTimeout(1_000);
+    expect(await homeAt()).toBeUndefined();
   });
 });

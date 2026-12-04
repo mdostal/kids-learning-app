@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID } from '../../core/activities/finds/everywhere';
-import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_NODES, walkTo, type HomePlay, type HomeSpot, type Pt } from '../../core/lantern/homeMap';
+import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -49,6 +49,9 @@ const NAME_HOLD = 1400;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
 
+/** The guide has come to rest after standing still this long (s); where it rests is where the child starts next time. */
+const REST = 0.6;
+
 interface Flake {
   x: number;
   y: number;
@@ -88,6 +91,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private markedCamY = -1;
   /** A game is open over the map (this scene is paused under it). */
   private playing = false;
+  /** Seconds the guide has stood still, the junction it last rested at (at the start: where it was put), and whose map this is. */
+  private still = 0;
+  private restedAt: TrailNode = HOME_START;
+  private childId = '';
   /** Games on the map whose star is earned, for the tests. */
   private earned: string[] = [];
   private critters: string[] = [];
@@ -98,7 +105,11 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   init(data: { at?: string } = {}): void {
+    // "Out of this place" is used once. Phaser hands the same data object back on a restart with
+    // no data (the grown-up area restarts the scene for a child switch, a reset or a changed
+    // setting), and the guide must then stand where that child left it, not by the last place.
     this.at = data.at;
+    delete data.at;
   }
 
   preload(): void {
@@ -193,7 +204,14 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
     }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
-    if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
+    if (at !== this.markedAt) {
+      markState('guideAt', (this.markedAt = at));
+      this.still = 0;
+    } else if (this.hero.airborne) {
+      this.still = 0; // held in the air is not a rest; the count starts when it lands
+    } else if (this.still < REST && (this.still += dt) >= REST) {
+      this.rested();
+    }
     // Which way the guide's body is turned, to one decimal: -1 left, 0 to the child, 1 right.
     const yaw = this.hero.puppet.yaw.toFixed(1);
     if (yaw !== this.markedYaw) markState('guideYaw', (this.markedYaw = yaw));
@@ -202,6 +220,19 @@ export class LanternHomeScene extends Phaser.Scene {
     if (camX !== this.markedCamX) markState('camX', (this.markedCamX = camX));
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
     this.tickSnow(dt);
+  }
+
+  /**
+   * The guide has come to rest (or is about to leave from where it stands): remember the nearest
+   * junction, so the child starts here next time. Not if another child has been picked in the
+   * grown-up area since this map was drawn: the spot would go into the wrong child's record.
+   */
+  private rested(): void {
+    if (this.svc.progress.childId !== this.childId || this.hero.airborne) return;
+    const node = nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+    if (node === this.restedAt) return;
+    this.restedAt = node;
+    this.svc.progress.setHomeAt(node);
   }
 
   /** The map button, while at home: walk to the place's sign and ask there. */
@@ -229,8 +260,14 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
+    // Out of a place: by that place. Otherwise where this child left the guide last time.
     const spot = this.at ? spotForPlace(this.at) : undefined;
-    const start = toScreen(TRAIL_NODES[spot?.id ?? HOME_START]);
+    const node: TrailNode = spot?.id ?? trailNode(this.svc.progress.homeAt) ?? HOME_START;
+    const start = toScreen(TRAIL_NODES[node]);
+    this.childId = this.svc.progress.childId;
+    if (spot) this.svc.progress.setHomeAt(node);
+    this.restedAt = node;
+    this.still = 0;
     const rig = parseRig(roundCreature);
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS });
     this.hero.setDepth(this.hero.y);
@@ -515,6 +552,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.say(line('lantern.stay'));
       return;
     }
+    this.rested();
     this.leaving = true;
     this.svc.sound.play(Tones.door);
     this.say(line('lantern.go'));
@@ -651,6 +689,7 @@ export class LanternHomeScene extends Phaser.Scene {
   /** The game's panel opens over the map, which waits under it until the panel closes. */
   private open(placeId: string, spot: ActivitySpot): void {
     if (!spot.kind || this.playing) return;
+    this.rested(); // the map stops under the game before the guide has stood still long enough
     this.playing = true;
     this.dragging = false;
     markState('homeGame', `${placeId}/${spot.id}`);
