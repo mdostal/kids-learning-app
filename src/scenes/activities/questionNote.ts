@@ -29,7 +29,7 @@ export const BAR_NOTE = QUESTION_NOTE.barAt;
 export class QuestionNote {
   private readonly box: Phaser.GameObjects.Graphics;
   private readonly text: Phaser.GameObjects.Text;
-  private readonly objects: Phaser.GameObjects.GameObject[];
+  private readonly objects: (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics | Phaser.GameObjects.Text)[];
   private readonly boxX: number;
   private timers: Phaser.Time.TimerEvent[] = [];
 
@@ -41,21 +41,25 @@ export class QuestionNote {
     private readonly s: ActivityScene,
     private readonly at: { x: number; y: number },
     private readonly size: NoteSize,
-    thing: (x: number, y: number, size: number) => Phaser.GameObjects.GameObject,
+    thing: (x: number, y: number, size: number) => Phaser.GameObjects.Image | Phaser.GameObjects.Graphics,
   ) {
     const { w, h } = size;
-    const k = w / NOTE_SIZE.big.w;
+    const N = QUESTION_NOTE;
+    const k = w / N.big.w;
     const card = s.add.graphics();
     card.fillStyle(Palette.white, 1).fillRoundedRect(at.x - w / 2, at.y - h / 2, w, h, 26);
-    card.lineStyle(QUESTION_NOTE.border, Palette.ink, 1).strokeRoundedRect(at.x - w / 2, at.y - h / 2, w, h, 26);
-    const picture = thing(at.x - 62 * k, at.y, Math.min(h - 32, 64 * k));
+    card.lineStyle(N.border, Palette.ink, 1).strokeRoundedRect(at.x - w / 2, at.y - h / 2, w, h, 26);
+    const picture = thing(at.x - N.pictureDx * k, at.y, Math.min(h - 32, N.picture * k));
     // Two short bars: "is".
-    card.fillStyle(Palette.ink, 1).fillRoundedRect(at.x - 28 * k, at.y - 12, 30 * k, 8, 4).fillRoundedRect(at.x - 28 * k, at.y + 6, 30 * k, 8, 4);
-    this.boxX = at.x + 56 * k;
+    card.fillStyle(Palette.ink, 1).fillRoundedRect(at.x - N.barsDx * k, at.y - 12, N.barsW * k, 8, 4).fillRoundedRect(at.x - N.barsDx * k, at.y + 6, N.barsW * k, 8, 4);
+    this.boxX = at.x + N.boxDx * k;
     this.box = s.add.graphics();
     this.text = s.add.text(this.boxX, at.y, '?', numberStyle(Math.round(size.box * 0.75))).setOrigin(0.5);
     this.objects = [card, picture, this.box, this.text];
+    this.objects.forEach((o) => o.setDepth(N.depth));
     this.set(null);
+    // Nothing is being asked once the game closes.
+    s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('countNote', 'none'));
   }
 
   /** Show a number in the box, or the question mark (an empty, dashed box) for null. */
@@ -117,6 +121,7 @@ export class QuestionNote {
   /** Take the note away (a game whose question changes builds a new one each round). */
   destroy(): void {
     this.stop();
+    this.s.tweens.killTweensOf(this.text);
     this.objects.forEach((o) => o.destroy());
   }
 }

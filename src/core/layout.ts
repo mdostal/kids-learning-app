@@ -108,7 +108,21 @@ export const ACTIVITY_BAR = {
  */
 export const QUESTION_NOTE = {
   big: { w: 236, h: 104, box: 80 },
-  bar: { w: 220, h: 88, box: 68 },
-  barAt: { x: 640, y: 182 },
+  bar: { w: 220, h: 84, box: 68 },
+  /** Under the game's name plate, on the same middle line. */
+  barAt: { x: ACTIVITY_NAME.x, y: 184 },
   border: 6,
+  /**
+   * Inside the card at full size (`big`; the bar note scales these by its
+   * width): the picture's middle is `pictureDx` left of the card's middle and
+   * the picture is at most `picture` across; the two "is" bars start `barsDx`
+   * left of the middle and are `barsW` long; the box's middle is `boxDx` right.
+   */
+  pictureDx: 62,
+  picture: 56,
+  barsDx: 28,
+  barsW: 30,
+  boxDx: 56,
+  /** Drawn over the play (a bird flying off passes behind it), under the hint glow. */
+  depth: 10,
 } as const;

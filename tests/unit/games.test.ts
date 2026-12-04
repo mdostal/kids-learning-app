@@ -87,11 +87,16 @@ describe('the "how many?" note in the bar row', () => {
     expect(barAt.y + bar.h / 2 + edge).toBeLessThanOrEqual(ACTIVITY_AREA.top);
   });
 
-  it('has an answer box that fits its card, in both sizes', () => {
-    for (const size of [QUESTION_NOTE.big, bar]) {
-      const k = size.w / QUESTION_NOTE.big.w;
-      // The box's middle is 56 px (at full size) right of the card's middle.
-      expect(56 * k + size.box / 2).toBeLessThanOrEqual(size.w / 2 - 8);
+  it('has a picture, an "is" sign and an answer box that sit side by side inside the card, in both sizes', () => {
+    const N = QUESTION_NOTE;
+    for (const size of [N.big, bar]) {
+      const k = size.w / N.big.w;
+      const picture = Math.min(size.h - 32, N.picture * k);
+      // Left to right: card edge, picture, bars, box, card edge, with a little air between each.
+      expect(-N.pictureDx * k - picture / 2).toBeGreaterThanOrEqual(-size.w / 2 + 8);
+      expect(-N.pictureDx * k + picture / 2).toBeLessThanOrEqual(-N.barsDx * k - 4);
+      expect((-N.barsDx + N.barsW) * k).toBeLessThanOrEqual(N.boxDx * k - size.box / 2 - 4);
+      expect(N.boxDx * k + size.box / 2).toBeLessThanOrEqual(size.w / 2 - 8);
       expect(size.box).toBeLessThanOrEqual(size.h - 16);
     }
   });

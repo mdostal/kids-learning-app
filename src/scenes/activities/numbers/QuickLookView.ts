@@ -30,13 +30,8 @@ export class QuickLookView implements ActivityView {
     this.game = new QuickLook(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.quick-look.intro'));
-    // "This many dots = ?": one shell dot stands for the dots.
-    this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => {
-      const g = s.add.graphics();
-      g.fillStyle(Palette.cream, 1).fillCircle(x, y, size * 0.36);
-      g.lineStyle(3, Palette.ink, 1).strokeCircle(x, y, size * 0.36);
-      return g;
-    });
+    // "This many on the turtle = ?": the turtle, not a dot (one dot would read as the number one).
+    this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, Tex.Turtle, x, y, size, size));
     this.showRound();
   }
 

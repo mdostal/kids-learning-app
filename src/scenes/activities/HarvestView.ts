@@ -6,6 +6,7 @@ import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { drawFruit, drawMat } from './shapes';
 import { numberStyle, tapZone } from './common';
+import { isCalm } from './numbers/kit';
 import { NOTE_SIZE, QuestionNote } from './questionNote';
 
 const NUMBER: Record<number, string> = {
@@ -75,7 +76,7 @@ export class HarvestView implements ActivityView {
     });
     // "This many corn (or fruit) = ?": the picture of what to count, so no reading is needed.
     this.note?.destroy();
-    this.note = new QuestionNote(this.s, NOTE, NOTE_SIZE.big, (x, y) => this.crop(r.ask, x, y, 0.62));
+    this.note = new QuestionNote(this.s, NOTE, NOTE_SIZE.big, (x, y, size) => this.crop(r.ask, x, y, size / 96));
 
     const dots = this.game.showDots;
     const gap = r.choices.length === 3 ? 170 : 140;
@@ -105,7 +106,7 @@ export class HarvestView implements ActivityView {
     if (out.verdict !== 'right') return;
     this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
     // The right card's number lands in the note's box.
-    this.note?.found(n, this.s.svc.progress.child.calm);
+    this.note?.found(n, isCalm(this.s));
     if (out.done) {
       this.s.finish(line('kwanzaa.harvest.done'));
       return;
