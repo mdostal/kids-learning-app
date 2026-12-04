@@ -105,6 +105,11 @@
     "name.rhyme-basket": { "text": "Rhyme basket." },
     "name.tide-pool-count": { "text": "Tide pool count." },
     "name.treasure-map": { "text": "Treasure map." },
-    "name.season-tree": { "text": "Decorate the season tree." }
+    "name.season-tree": { "text": "Decorate the season tree." },
+    "name.sentence-builder": { "text": "Build a sentence." },
+    "name.spelling-bee": { "text": "Spelling bee." },
+    "name.write-words": { "text": "Write words." },
+    "name.my-name": { "text": "My name." },
+    "name.greeting-card": { "text": "Make a card." }
   }
 }
