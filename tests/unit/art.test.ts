@@ -34,6 +34,16 @@ describe('the one default look (docs/art)', () => {
     for (const f of files) expect(readFileSync(`src/${f}`, 'utf8'), `src/${f} tints a picture`).not.toMatch(/\.setTint(Fill)?\(|\.tint\s*=[^=]|\btint\s*:/);
   });
 
+  it('nothing is drawn with a feature only one renderer has: the everyday tests run on Canvas and the tablets on WebGL', () => {
+    // Blend modes, effects, custom pipelines, shaders, meshes, lights and bitmap masks draw on WebGL only
+    // (or differently on Canvas), so the fast test run would pass on something a child never sees, or the
+    // other way round. A geometry mask and a dynamic texture work the same on both and are fine.
+    const oneRendererOnly = /\.setBlendMode\(|\bblendMode\s*[:=][^=]|\.(pre|post)FX\b|\.set(Post)?Pipeline\(|BitmapMask|\.add\.(shader|mesh|plane|rope|pointlight)\(|Light2D|\.lights\./;
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'));
+    expect(files.length).toBeGreaterThan(50);
+    for (const f of files) expect(readFileSync(`src/${f}`, 'utf8'), `src/${f} uses a feature only one renderer draws`).not.toMatch(oneRendererOnly);
+  });
+
   it('there is one guide and no character picker at first launch', () => {
     const guides = svgs.filter((f) => f.startsWith('guide'));
     expect(guides.sort()).toEqual(['guide-talk.svg', 'guide.svg']);
