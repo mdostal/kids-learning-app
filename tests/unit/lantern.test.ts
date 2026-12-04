@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS, PLACE_ASSETS } from '../../src/core/lantern/assets';
-import { HOME_CARD, HOME_MAP, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, placeCard, spotForPlace, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { PLACES } from '../../src/core/places';
@@ -94,8 +95,83 @@ describe('home base map', () => {
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
   });
 
-  it('every place sign has its own question, 20 words at most like all lines', () => {
-    for (const spot of HOME_SPOTS) if (spot.placeId) expect(LINES.has(`lantern.ask.${spot.id}`), spot.id).toBe(true);
+  it('every place sign has its own line: a question before going in, or "the games are right here" for a place played on the map', () => {
+    for (const spot of HOME_SPOTS) {
+      if (!spot.placeId) continue;
+      const id = playedAtHome(spot.placeId) ? `lantern.here.${spot.id}` : `lantern.ask.${spot.id}`;
+      expect(LINES.has(id), id).toBe(true);
+    }
+  });
+});
+
+describe('small places played on the map itself (PANT-1835)', () => {
+  /** Screen px. */
+  const S = HOME_GAME_SIGN;
+  const far = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+  /** A signpost's board and post on screen: what a game sign must not sit on (HomeScene.addSign: 166 tall, its hit area 170 wide at least). */
+  const postBox = (spot: (typeof HOME_SPOTS)[number]) => {
+    const foot = toScreen(spot.sign);
+    return { left: foot.x - 85, right: foot.x + 85, top: foot.y - 181, bottom: foot.y + 15 };
+  };
+  const houseBox = (h: (typeof HOME_HOUSES)[number]) => {
+    const at = toScreen(h);
+    const w = h.width * HOME_MAP.scale;
+    const hh = h.height * HOME_MAP.scale;
+    return { left: at.x - w / 2, right: at.x + w / 2, top: at.y - hh / 2, bottom: at.y + hh / 2 };
+  };
+  const discClear = (c: { x: number; y: number }, r: number, box: { left: number; right: number; top: number; bottom: number }) => {
+    const dx = Math.max(box.left - c.x, 0, c.x - box.right);
+    const dy = Math.max(box.top - c.y, 0, c.y - box.bottom);
+    return Math.hypot(dx, dy) >= r;
+  };
+
+  it('a place played on the map has one screen, a signpost, and every one of its games on the map', () => {
+    expect(HOME_PLAYS.length).toBeGreaterThan(0);
+    for (const play of HOME_PLAYS) {
+      const world = findWorld(play.placeId)!;
+      expect(world, play.placeId).toBeDefined();
+      expect(zonesOf(world), `${play.placeId} has more screens than the map can hold`).toHaveLength(1);
+      expect(spotForPlace(play.placeId)?.id).toBe(play.node);
+      // Nothing is lost by not visiting the flat screen: all of its games are here, once each.
+      expect(play.games.map((g) => g.activityId).sort()).toEqual(allActivities(world).map((a) => a.id).sort());
+      for (const a of allActivities(world)) expect(a.kind, `${a.id} is not a game`).toBeTruthy();
+    }
+  });
+
+  it('each game sign is a full tap target, on the map, clear of signposts, houses and the other game signs', () => {
+    expect(S.touch).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+    expect(S.touch).toBeGreaterThanOrEqual(S.size);
+    const all = HOME_PLAYS.flatMap((p) => p.games.map((g) => ({ id: `${p.placeId}/${g.activityId}`, at: toScreen(g.at) })));
+    const height = HOME_MAP.image.height * HOME_MAP.scale;
+    for (const g of all) {
+      expect(g.at.x - S.touch / 2, g.id).toBeGreaterThanOrEqual(0);
+      expect(g.at.x + S.touch / 2, g.id).toBeLessThanOrEqual(HOME_MAP_WIDTH);
+      expect(g.at.y - S.touch / 2, g.id).toBeGreaterThanOrEqual(0);
+      expect(g.at.y + S.touch / 2 + 8, g.id).toBeLessThanOrEqual(height);
+      for (const o of all) if (o !== g) expect(far(g.at, o.at), `${g.id} and ${o.id}`).toBeGreaterThanOrEqual(S.touch + 8);
+      for (const spot of HOME_SPOTS) expect(discClear(g.at, S.touch / 2, postBox(spot)), `${g.id} sits on the ${spot.id} signpost`).toBe(true);
+      for (const h of HOME_HOUSES) expect(discClear(g.at, S.touch / 2, houseBox(h)), `${g.id} sits on the ${h.id} house`).toBe(true);
+    }
+  });
+
+  it('the guide stands beside each game, not on a sign, and a short walk from the place junction', () => {
+    for (const play of HOME_PLAYS) {
+      const node = toScreen(TRAIL_NODES[play.node]);
+      const signs = play.games.map((g) => toScreen(g.at));
+      for (const g of play.games) {
+        const stand = toScreen(g.stand);
+        const own = toScreen(g.at);
+        // The guide's feet are above its own sign's top edge (it stands just behind the sign), and near it.
+        expect(stand.y, g.activityId).toBeLessThanOrEqual(own.y - S.size / 2);
+        expect(far(stand, own), g.activityId).toBeLessThanOrEqual(170);
+        for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
+        expect(far(stand, node), g.activityId).toBeLessThanOrEqual(320);
+      }
+      const critter = toScreen(play.critter);
+      for (const at of signs) expect(far(critter, at), 'critter').toBeGreaterThanOrEqual(S.touch);
+      for (const spot of HOME_SPOTS) expect(discClear(critter, S.critter / 2, postBox(spot)), `critter on the ${spot.id} signpost`).toBe(true);
+      expect(critter.x + S.critter / 2).toBeLessThanOrEqual(HOME_MAP_WIDTH);
+    }
   });
 });
 

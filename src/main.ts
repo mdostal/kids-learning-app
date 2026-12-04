@@ -14,6 +14,7 @@ import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
+import { playedAtHome } from './core/lantern/homeMap';
 import { resolveLook } from './core/look';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
@@ -68,7 +69,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
   else game.scene.start(SceneKey.Hub, { at: place.at });
-});
+}, look === 'lantern' ? playedAtHome : undefined);
 const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
