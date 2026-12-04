@@ -8,7 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { choiceRow, drawNumber, isCalm, numberLine, type ChoiceRow } from './kit';
-import { ASK_FLAG, BOAT, CHOICE, FILL_CHOICE_Y, SAIL, SEAT, seatPos } from './layout';
+import { ASK_FLAG, BOAT, CHOICE, FILL_CHOICE_Y, HULL, SAIL, SEAT, seatPos } from './layout';
 
 // "Put three friends in the boat." for 1 to 10 (the lines test reads this prefix).
 const ASKS = new Set(lineGroup('cove.ten-frame.ask.'));
@@ -17,8 +17,6 @@ function askLine(n: number): string {
   if (!ASKS.has(id)) throw new Error(`Unknown line id "${id}"`);
   return id;
 }
-
-const HULL = { width: 690, height: 330 };
 
 /**
  * Ten-frame boats (MA-04): a boat with 10 seats in two rows of five. L1/L2:
@@ -79,10 +77,12 @@ export class TenFrameView implements ActivityView {
     for (let i = 0; i < this.game.seated; i++) this.addPassenger(i, false);
 
     if (r.task === 'make') {
-      // The flag says how many: the numeral with its dots.
+      // The flag says what to seat and how many: a friend, then the numeral with its dots.
       const fg = this.s.add.graphics();
-      roundBox(fg, 0, 0, 130, 190, Palette.white, Palette.coral, 22);
-      const flag = this.s.add.container(ASK_FLAG.x, ASK_FLAG.y, [fg, ...drawNumber(this.s, r.answer, 'both', 130, 190)]).setName('ask-flag');
+      roundBox(fg, 0, 0, ASK_FLAG.width, ASK_FLAG.height, Palette.white, Palette.coral, 22);
+      const friend = addPicture(this.s, Tex.Passenger, 0, ASK_FLAG.friend.y, ASK_FLAG.friend.size, ASK_FLAG.friend.size);
+      const number = this.s.add.container(0, ASK_FLAG.number.y, drawNumber(this.s, r.answer, 'both', ASK_FLAG.width, ASK_FLAG.number.height));
+      const flag = this.s.add.container(ASK_FLAG.x, ASK_FLAG.y, [fg, friend, number]).setName('ask-flag');
       this.roundObjects.push(flag);
       // The sail: tap it to go.
       const sg = this.s.add.graphics();

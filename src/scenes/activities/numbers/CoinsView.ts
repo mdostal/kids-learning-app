@@ -78,6 +78,8 @@ export class CoinsView implements ActivityView {
     this.tray = values.map((value, i) => this.trayCoin(value, trayAt(i, values.length)));
     this.points.set(this.game.points);
     this.updateTarget();
+    // The guide button says this round's own question again, after the game's opening line.
+    this.s.setAsk([line('cove.coins.price'), ...priceLines(r.price)]);
     if (ask) this.s.sayChain([line('cove.coins.price'), ...priceLines(r.price)]);
   }
 
