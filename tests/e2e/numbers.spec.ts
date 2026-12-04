@@ -122,10 +122,13 @@ test.describe('Counting Cove', () => {
     const game = page.locator('#game');
     await open(page, TIDE_POOLS['count-tap'], 'count-tap');
     await expect(game).toHaveAttribute('data-count', '0');
+    // The "how many?" note asks with an empty box, and counts up with the taps.
+    await expect(game).toHaveAttribute('data-count-note', '?');
     const crab = (await game.getAttribute('data-target'))!.split(',').map(Number);
     await page.waitForTimeout(400);
     await tapDesign(page, crab[0], crab[1]);
     await expect(game).toHaveAttribute('data-count', '1');
+    await expect(game).toHaveAttribute('data-count-note', '1');
     await tapDesign(page, crab[0], crab[1]);
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-count', '1');

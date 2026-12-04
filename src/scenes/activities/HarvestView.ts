@@ -6,6 +6,7 @@ import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { drawFruit, drawMat } from './shapes';
 import { numberStyle, tapZone } from './common';
+import { NOTE_SIZE, QuestionNote } from './questionNote';
 
 const NUMBER: Record<number, string> = {
   1: line('numbers.1'),
@@ -26,6 +27,8 @@ const ASK: Record<Crop, string> = {
 };
 
 const MAT = { x: 90, y: 250, w: 500, h: 520 };
+/** The "how many?" note sits above the number cards. */
+const NOTE = { x: 830, y: 315 } as const;
 /** Spots on the mat, 4 across and 3 down (HARVEST_MAX_ITEMS). */
 const SLOTS: readonly [number, number][] = [0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((col) => [165 + col * 117, 400 + row * 125] as [number, number]));
 
@@ -35,6 +38,7 @@ export class HarvestView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private asked: (Phaser.GameObjects.Image | Phaser.GameObjects.Graphics)[] = [];
   private buttons = new Map<number, { x: number; y: number }>();
+  private note?: QuestionNote;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new HarvestGame(s.mode, s.rng);
@@ -69,11 +73,9 @@ export class HarvestView implements ActivityView {
       this.roundObjects.push(o);
       if (kind === r.ask) this.asked.push(o);
     });
-    // The picture of what to count, so no reading is needed.
-    const bubble = this.s.add.graphics();
-    bubble.fillStyle(Palette.white, 1).fillCircle(830, 315, 66);
-    bubble.lineStyle(6, Palette.ink, 1).strokeCircle(830, 315, 66);
-    this.roundObjects.push(bubble, this.crop(r.ask, 830, 315, 1));
+    // "This many corn (or fruit) = ?": the picture of what to count, so no reading is needed.
+    this.note?.destroy();
+    this.note = new QuestionNote(this.s, NOTE, NOTE_SIZE.big, (x, y) => this.crop(r.ask, x, y, 0.62));
 
     const dots = this.game.showDots;
     const gap = r.choices.length === 3 ? 170 : 140;
@@ -102,6 +104,8 @@ export class HarvestView implements ActivityView {
     if (out.verdict === 'wrong') this.s.shake(button);
     if (out.verdict !== 'right') return;
     this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
+    // The right card's number lands in the note's box.
+    this.note?.found(n, this.s.svc.progress.child.calm);
     if (out.done) {
       this.s.finish(line('kwanzaa.harvest.done'));
       return;
@@ -121,6 +125,8 @@ export class HarvestView implements ActivityView {
     const ids = [line('kwanzaa.harvest.hint')];
     for (let i = 1; i <= n; i++) ids.push(NUMBER[i]);
     this.s.sayChain(ids);
+    // The box counts up with the guide, then asks again.
+    this.note?.countUp(n, 1500, 800);
     this.asked.forEach((o, i) => {
       this.s.tweens.add({ targets: o, y: o.y - 24, duration: 200, yoyo: true, delay: 1500 + i * 800 });
     });

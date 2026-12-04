@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
-import { ACTIVITY_BAR, ACTIVITY_NAME, HUD } from '../../src/core/layout';
+import { ACTIVITY_AREA, ACTIVITY_BAR, ACTIVITY_NAME, HUD, QUESTION_NOTE } from '../../src/core/layout';
+import { POINTS } from '../../src/scenes/activities/letters/layout';
 import { ACTIVITY_KINDS, gameArt, gameAskLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const nameOf = (kind: (typeof ACTIVITY_KINDS)[number]) => LINES.get(gameNameLine(kind))?.text;
@@ -67,5 +68,31 @@ describe('game names (W21b)', () => {
     for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) expect(gameArt(w.id, a.id), `${w.id}/${a.id}`).toBe(a.sticker);
     expect(gameArt('nowhere', 'nothing')).toBeUndefined();
     expect(gameArt('writing', 'nothing')).toBeUndefined();
+  });
+});
+
+describe('the "how many?" note in the bar row', () => {
+  const { bar, barAt, border } = QUESTION_NOTE;
+  const edge = border / 2;
+
+  it('sits between Easy / Hard and the points, clear of both', () => {
+    expect(barAt.x - bar.w / 2 - edge).toBeGreaterThanOrEqual(ACTIVITY_BAR.hard.x + 48 + 24);
+    // The points are a star (about 30 px to each side of its middle) and a number to its right.
+    expect(barAt.x + bar.w / 2 + edge).toBeLessThanOrEqual(POINTS.x - 30 - 24);
+  });
+
+  it("sits under the game's name plate and above the play area", () => {
+    const n = ACTIVITY_NAME;
+    expect(barAt.y - bar.h / 2 - edge).toBeGreaterThan(n.y + n.height / 2 + n.border);
+    expect(barAt.y + bar.h / 2 + edge).toBeLessThanOrEqual(ACTIVITY_AREA.top);
+  });
+
+  it('has an answer box that fits its card, in both sizes', () => {
+    for (const size of [QUESTION_NOTE.big, bar]) {
+      const k = size.w / QUESTION_NOTE.big.w;
+      // The box's middle is 56 px (at full size) right of the card's middle.
+      expect(56 * k + size.box / 2).toBeLessThanOrEqual(size.w / 2 - 8);
+      expect(size.box).toBeLessThanOrEqual(size.h - 16);
+    }
   });
 });
