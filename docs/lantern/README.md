@@ -14,6 +14,7 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Signs show a symbol only. The word appears on the card after a tap.
   - Every sign sways and takes a small hop in turn, so a child can see it is something to tap. The "fewer animations" setting turns this off.
   - The map button still jumps anywhere. That is the quick way for a grown-up.
+  - The guide is where the child left it: the trail junction where it last came to rest is saved on the device with that child's progress, and a fresh start opens the map there. Coming out of a place puts the guide by that place.
 - **The guide** is the Lantern Sprite (a working name). **Bramble** the fox stands by the trail to the woods. Both are skins on one shared rig (`src/lantern/rig.ts`) drawn by the puppet engine (`src/puppet`, Phaser-free, tested in `tests/unit/puppet.test.ts`).
 - **Painted places** (`src/core/lantern/places.ts`, `src/scenes/lantern/WorldScene.ts`): a zone of a world shown as the inside of somewhere, with each game on a thing in the picture.
   - Built so far: **Big Letters** (Doodle Path's first zone) is a writing cabin. The ladybug, the sun, the bunting, the kite, the rainbow and the goldfish bowl are its six games: the same things as the stickers they give and the pictures on the games' name plates.

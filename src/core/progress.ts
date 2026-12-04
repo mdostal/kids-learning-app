@@ -76,7 +76,15 @@ export interface Child {
   finds: string[];
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  /**
+   * Where the guide last stood on the home map (a trail junction's id; the lantern look), so the
+   * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
+   */
+  homeAt?: string;
 }
+
+/** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
+const HOME_AT_RE = /^[A-Za-z][A-Za-z0-9-]{0,31}$/;
 
 export interface ProgressData {
   v: typeof PROGRESS_VERSION;
@@ -162,6 +170,7 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   child.finds = findIds(o.finds);
+  if (typeof o.homeAt === 'string' && HOME_AT_RE.test(o.homeAt)) child.homeAt = o.homeAt;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -384,6 +393,21 @@ export class Progress {
     this.changed();
   }
 
+  /** Where the current child's guide last stood on the home map, if anywhere yet. */
+  get homeAt(): string | undefined {
+    return this.me.homeAt;
+  }
+
+  /**
+   * Remember where the guide stands on the home map. Saved quietly: nothing a listener shows
+   * (stars, stickers, settings) has changed. Ids that are not a plain word are ignored.
+   */
+  setHomeAt(id: string): void {
+    if (!HOME_AT_RE.test(id) || this.me.homeAt === id) return;
+    this.me.homeAt = id;
+    this.save();
+  }
+
   /** How many kinds of things are on the shelf. */
   get findCount(): number {
     return this.me.finds.length;
@@ -473,14 +497,15 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, levels and room (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
-    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0 && !me.room) return;
+    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0 && !me.room && !me.homeAt) return;
     me.done = [];
     me.finds = [];
     me.skills = {};
     delete me.room;
+    delete me.homeAt;
     this.changed();
   }
 
@@ -490,12 +515,16 @@ export class Progress {
   }
 
   private changed(): void {
+    this.save();
+    this.listeners.forEach((fn) => fn(this));
+  }
+
+  private save(): void {
     try {
       this.store?.setItem(PROGRESS_KEY, JSON.stringify(this.data));
     } catch {
       // Storage full or blocked (private mode): keep playing with progress in memory.
     }
-    this.listeners.forEach((fn) => fn(this));
   }
 }
 
