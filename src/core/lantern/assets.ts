@@ -22,6 +22,9 @@ const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', '
 const BRAMBLE_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
 const FACES = ['eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide', 'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M'] as const;
 
+/** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
+export const SIGN_BOARD = 0.72;
+
 export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }

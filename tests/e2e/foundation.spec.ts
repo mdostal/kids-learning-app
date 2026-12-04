@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectScene, mapSpot, openMap, passGate, SPOTS, tapDesign, tapSpot } from './helpers';
+import { readFileSync } from 'node:fs';
+import { expectScene, mapSpot, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 
 /** Seed kla.progress (v2) before the page loads; only on the first load, so reloads keep what the game saved. */
 async function seed(page: Page, data: unknown): Promise<void> {
@@ -18,6 +19,30 @@ const TWO_CHILDREN = {
 };
 
 const game = (page: Page) => page.locator('#game');
+
+test.describe('the guide', () => {
+  test('a tap on Nubbin says hello, also when he stands in front of a door (the tap is not for the door)', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    // Walk him to where he stands to use the Kwanzaa door (src/core/places.ts: doorX 230, doorStand 40 px below the door's foot).
+    await expect(async () => {
+      await tapDesign(page, 230, 640);
+      await expect(game(page)).toHaveAttribute('data-guide-rest', '230,640', { timeout: 15_000 });
+    }).toPass({ timeout: 60_000 });
+    // His chest is now over the lower part of the door. A tap there is for him.
+    await tapDesign(page, 230, 560);
+    const hello = Object.entries(JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>)
+      .filter(([key]) => key.startsWith('hello.'))
+      .map(([, l]) => l.text);
+    await expect.poll(async () => (await spoken(page)).some((t) => hello.includes(t)), { timeout: 10_000 }).toBe(true);
+    await page.waitForTimeout(1200);
+    await expectScene(page, 'hub');
+    await expect(game(page)).toHaveAttribute('data-leaving', 'no');
+    expect(await game(page).getAttribute('data-tap-passed')).toBeNull();
+  });
+});
 
 test.describe('seasons', () => {
   test('in December the hub shows winter and Nubbin starts on Winter Lane', async ({ page }) => {
@@ -53,6 +78,8 @@ test.describe('picture map', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
+    // Each place shows its own picture (a sticker of that place), not ten of the same door.
+    await expect(page.locator('#game')).toHaveAttribute('data-map-pictures', 'stickers');
     await tapSpot(page, SPOTS.mapClose);
     await expect(game(page)).toHaveAttribute('data-map', '0');
     await expectScene(page, 'hub');

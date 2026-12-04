@@ -220,10 +220,16 @@ export class HubScene extends WalkScene {
     } else if (!this.calm) {
       this.tweens.add({ targets: img, angle: { from: -6, to: 6 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
-    this.addSpot(img, { x: f.at.x - 80, y: f.at.y + 10 }, () => {
-      this.flyToBook(img);
-      onFind();
-    });
+    // A find lies on the grass where Nubbin walks, so he can come to rest on it: a tap on him there is for the find.
+    this.addSpot(
+      img,
+      { x: f.at.x - 80, y: f.at.y + 10 },
+      () => {
+        this.flyToBook(img);
+        onFind();
+      },
+      { underGuide: true },
+    );
   }
 
   /** Dec 1 to Jan 6: snow on Winter Lane's ground, snow falling, and strings of lights. */

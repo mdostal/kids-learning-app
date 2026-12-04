@@ -32,7 +32,7 @@ The reference is the *feel* of hub-world learning apps: walk around, go through 
 - **Worlds:** each has 3 to 6 activity spots. Finishing one gives a star and opens a little surprise in the world (decorations appear, a character dances).
 - **Points and progress:** stars per activity, a sticker book, no failure screens. Wrong answers get a gentle hint and retry.
 - **Modes:** Easy and Hard per activity (see below), chosen in the parent area or by the child at the door.
-- **Hub lanes and map (v2):** the hub is two screens: Winter Lane (the three holiday doors; snow and lights Dec 1 to Jan 6) and Learning Lane (the Letter Garden and the places still to come). A map button opens a picture map, with no words or numbers, that walks or jumps Nubbin to any place.
+- **Hub lanes and map (v2):** the hub is two screens: Winter Lane (the three holiday doors; snow and lights Dec 1 to Jan 6) and Learning Lane (the Letter Garden and the places still to come). A map button opens a picture map, with no words (each place shows its own picture; Counting Cove's is a numeral), that walks or jumps Nubbin to any place.
 - **Children (v2):** up to 4 children per tablet, each with an animal badge and their own stars, levels and settings (age band, print or cursive, Easy/Hard, hand, fewer animations). With more than one child, a wordless badge picker asks who is playing at launch. Levels adapt per activity, and grown-ups see a per-child Progress page behind the gate. All of it stays on the device.
 
 ## Phase 1: Winter holidays pack (first release)
