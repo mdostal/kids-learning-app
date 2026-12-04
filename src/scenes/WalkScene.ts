@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, HUD, touchTargetSize, WALK_AREA } from '../core/layout';
 import { Tones } from '../core/sound';
-import { clampToArea, distance, stepToward, type Point } from '../core/walk';
+import { clampToArea, distance, stepToward, type Point, type Rect } from '../core/walk';
 import { Palette } from '../core/palette';
 import type { Prop, PropArt } from '../core/worlds';
 import { lineGroup } from '../content';
@@ -74,7 +74,7 @@ export interface PlaceLook {
 export abstract class WalkScene extends Phaser.Scene {
   protected svc!: Services;
   protected guide!: Phaser.GameObjects.Image;
-  private bubble!: Phaser.GameObjects.Image;
+  protected bubble!: Phaser.GameObjects.Image;
   private talkTimer: Phaser.Time.TimerEvent | null = null;
   private target: Point | null = null;
   private onArrive: (() => void) | null = null;
@@ -92,7 +92,7 @@ export abstract class WalkScene extends Phaser.Scene {
   }
 
   /** The ground Nubbin can walk on. */
-  protected get walkArea() {
+  protected get walkArea(): Rect {
     return { ...WALK_AREA, width: this.placeWidth() - 2 * WALK_AREA.x };
   }
 
@@ -160,7 +160,7 @@ export abstract class WalkScene extends Phaser.Scene {
    * The default world style (docs/art/README.md): flat sky, soft clouds, two
    * rounded hills, props from docs/art. A night world gets a moon and stars.
    */
-  private drawBackground(): void {
+  protected drawBackground(): void {
     const { sky, ground, hill, snow, night = false } = this.colors();
     const width = this.placeWidth();
     this.add.rectangle(0, 0, width, GAME_HEIGHT, sky).setOrigin(0).setDepth(-10);
@@ -244,7 +244,7 @@ export abstract class WalkScene extends Phaser.Scene {
   }
 
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
-  private addGuide(): void {
+  protected addGuide(): void {
     const start = this.guideStart() ?? { x: GAME_WIDTH / 2 - 200, y: 640 };
     this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, 0.92).setDepth(10).setName('guide');
     this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

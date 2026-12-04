@@ -10,6 +10,7 @@
  */
 
 import { HOME_MAP, HOME_SPOTS } from './homeMap';
+import { PAINTED_PLACES, type PaintedPlace } from './places';
 
 export interface PaintedFile {
   key: string;
@@ -32,5 +33,12 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
 ];
+
+/** A painted place's own picture: loaded when the place opens, not at home (each is a big texture). */
+export function placeAsset(place: PaintedPlace): PaintedFile {
+  return { key: place.texture, file: place.file };
+}
+
+export const PLACE_ASSETS: readonly PaintedFile[] = PAINTED_PLACES.map(placeAsset);
 
 export const LANTERN_ASSET_ROOT = 'assets/lantern/';

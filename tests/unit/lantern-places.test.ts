@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, type Hotspot } from '../../src/core/lantern/places';
+import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { findWorld, zonesOf } from '../../src/core/worlds';
+
+const box = (h: Hotspot) => ({ left: h.x - h.width / 2, right: h.x + h.width / 2, top: h.y - h.height / 2, bottom: h.y + h.height / 2 });
+const overlap = (a: Hotspot, b: Hotspot): number => {
+  const [p, q] = [box(a), box(b)];
+  return Math.max(0, Math.min(p.right, q.right) - Math.max(p.left, q.left)) * Math.max(0, Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top));
+};
+
+describe('painted places (lantern look, PANT-1834)', () => {
+  it('Big Letters is one', () => {
+    expect(paintedPlace('writing', 'main')?.id).toBe('big-letters-cabin');
+    expect(paintedPlace('writing', 'little-letters')).toBeUndefined();
+  });
+
+  for (const place of PAINTED_PLACES) {
+    describe(place.id, () => {
+      const world = findWorld(place.worldId)!;
+      const zones = zonesOf(world);
+      const index = zones.findIndex((z) => z.id === place.zoneId);
+      const zone = zones[index]!;
+      const inFloor = (p: { x: number; y: number }) => p.x >= place.floor.x && p.x <= place.floor.x + place.floor.width && p.y >= place.floor.y && p.y <= place.floor.y + place.floor.height;
+
+      it('shows a zone that exists, with a thing for every game and no others', () => {
+        expect(index).toBeGreaterThanOrEqual(0);
+        expect(Object.keys(place.spots).sort()).toEqual(zone.activities.map((a) => a.id).sort());
+      });
+
+      it('has a way on exactly when there is a next zone', () => {
+        expect(Boolean(place.wayOn)).toBe(index < zones.length - 1);
+      });
+
+      it('every thing is big enough for a small finger and on the screen with its light', () => {
+        for (const { name, at } of hotspotsOf(place)) {
+          const b = box(at);
+          expect(Math.min(at.width, at.height), name).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+          expect(b.left + HALO_PAD, name).toBeGreaterThanOrEqual(0);
+          expect(b.right - HALO_PAD, name).toBeLessThanOrEqual(GAME_WIDTH);
+          expect(b.top, name).toBeGreaterThanOrEqual(0);
+          expect(b.bottom, name).toBeLessThanOrEqual(GAME_HEIGHT);
+        }
+      });
+
+      it('no two things share more than a sliver of the screen', () => {
+        const all = hotspotsOf(place);
+        for (let i = 0; i < all.length; i++) {
+          for (let j = i + 1; j < all.length; j++) {
+            const [a, b] = [all[i]!, all[j]!];
+            const smaller = Math.min(a.at.width * a.at.height, b.at.width * b.at.height);
+            expect(overlap(a.at, b.at) / smaller, `${a.name} and ${b.name}`).toBeLessThan(0.05);
+          }
+        }
+      });
+
+      it('the guide starts and stands on the floor, and the floor is on the screen', () => {
+        expect(place.floor.x).toBeGreaterThanOrEqual(0);
+        expect(place.floor.x + place.floor.width).toBeLessThanOrEqual(GAME_WIDTH);
+        expect(place.floor.y + place.floor.height).toBeLessThanOrEqual(GAME_HEIGHT);
+        expect(inFloor(place.start), 'start').toBe(true);
+        for (const { name, at } of hotspotsOf(place)) expect(inFloor(at.standAt), name).toBe(true);
+      });
+
+      it('standing at a game, the guide does not cover the thing it came for', () => {
+        for (const [id, at] of Object.entries(place.spots)) {
+          const top = at.standAt.y - GUIDE_HEIGHT * guideScaleAt(place, at.standAt.y);
+          expect(top, id).toBeGreaterThanOrEqual(box(at).bottom);
+        }
+      });
+
+      it('no star is pinned under the top bar, and no two stars touch', () => {
+        const pins = Object.entries(place.spots).map(([id, at]) => ({ id, ...pinAt(at) }));
+        for (const pin of pins) {
+          for (const hud of HUD_BOXES) {
+            const under = pin.x > hud.left && pin.x < hud.right && pin.y < hud.bottom;
+            expect(under, pin.id).toBe(false);
+          }
+          expect(pin.y, pin.id).toBeGreaterThan(40);
+        }
+        for (let i = 0; i < pins.length; i++) {
+          for (let j = i + 1; j < pins.length; j++) {
+            expect(Math.hypot(pins[i]!.x - pins[j]!.x, pins[i]!.y - pins[j]!.y), `${pins[i]!.id} and ${pins[j]!.id}`).toBeGreaterThan(60);
+          }
+        }
+      });
+
+      it('the critter peeks up clear of the things and of where the guide starts', () => {
+        expect(place.critter.x).toBeGreaterThan(60);
+        expect(place.critter.x).toBeLessThan(GAME_WIDTH - 60);
+        expect(Math.abs(place.critter.x - place.start.x)).toBeGreaterThan(150);
+        for (const { name, at } of hotspotsOf(place)) expect(place.critter.y - 60, name).toBeGreaterThan(box(at).bottom);
+      });
+    });
+  }
+});
