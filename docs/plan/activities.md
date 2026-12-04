@@ -32,7 +32,7 @@ An activity lists the bands it is made for. Its levels (below) step through thos
 
 ### Levels
 
-Every activity has numbered levels (L1, L2, ...). The README's Easy and Hard stay: **Easy** starts at the activity's lowest level and **Hard** at its highest, and the child can still switch them in the activity panel (one star or three stars). Inside that, difficulty adjusts to the child (section 3). Levels are data (JSON next to the word or number lists), not code.
+Every activity has numbered levels (L1, L2, ...). The README's Easy and Hard stay: **Easy** starts at the activity's lowest level and **Hard** at its highest, and the child can still switch them in the activity panel (one star or three stars). An activity with one level shows no Easy and Hard buttons. Inside that, difficulty adjusts to the child (section 3). Levels are data (JSON next to the word or number lists), not code.
 
 ### Rewards
 

@@ -4,6 +4,7 @@ import type { Find } from '../../core/activities/finds/collect';
 import { dailyRng, FIELD_START, FINDS_FIELD, type FieldPoint } from '../../core/activities/finds/daily';
 import {
   LANDMARK_SPOTS,
+  MOUND_SIZE,
   LANDMARKS,
   letterLeafSetup,
   MAP_PLACES,
@@ -781,10 +782,11 @@ export class TreasureMapView implements ActivityView {
       this.moundZones.get(m.id)!.input!.enabled = m.place === place;
       if (m.place !== place) continue;
       if (this.hunt.isDug(m.id)) {
-        g.fillStyle(Palette.earthDark, 1).fillEllipse(m.at.x, m.at.y, 96, 40);
-        g.fillStyle(Palette.latkeDark, 1).fillEllipse(m.at.x + 52, m.at.y - 8, 40, 22);
+        const pile = MOUND_SIZE.pile;
+        g.fillStyle(Palette.earthDark, 1).fillEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h - 4);
+        g.fillStyle(Palette.latkeDark, 1).fillEllipse(m.at.x + pile.dx, m.at.y + pile.dy, pile.w, pile.h);
       } else {
-        g.fillStyle(Palette.latke, 1).lineStyle(4, Palette.latkeDark, 1).fillEllipse(m.at.x, m.at.y, 96, 44).strokeEllipse(m.at.x, m.at.y, 96, 44);
+        g.fillStyle(Palette.latke, 1).lineStyle(4, Palette.latkeDark, 1).fillEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h).strokeEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h);
         g.fillStyle(Palette.applesauce, 0.7).fillEllipse(m.at.x - 14, m.at.y - 8, 40, 14);
       }
     }

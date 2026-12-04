@@ -128,6 +128,35 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-stickers', '4');
   });
 
+  test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
+    // Letter sounds has one level until its sounds are recorded. Both buttons used to show lit there, and neither did anything.
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'letters');
+    const game = page.locator('#game');
+    const open = async (kind: keyof typeof SPROUT_PATCH) => {
+      await expect(async () => {
+        // Tap the sign only while no game is open: a second tap would land inside the game.
+        const now = (await game.getAttribute('data-activity')) ?? 'none';
+        if (now === 'none' || now === '') await tapDesign(page, SPROUT_PATCH[kind].x, SPROUT_PATCH[kind].y);
+        await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
+      }).toPass({ timeout: 20_000 });
+    };
+    await open('letter-sounds');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
+    // A tap where Hard used to be changes nothing.
+    await tapDesign(page, HARD.x, HARD.y);
+    await page.waitForTimeout(600);
+    await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
+    await expect(game).toHaveAttribute('data-mode', 'easy');
+    await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 10_000 });
+    await open('find-letter');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await tapDesign(page, HARD.x, HARD.y);
+    await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: 8_000 });
+  });
+
   test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
     test.setTimeout(900_000); // four whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);

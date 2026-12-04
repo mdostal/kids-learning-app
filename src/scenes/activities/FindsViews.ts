@@ -162,6 +162,9 @@ const LETTER_MEANS: Record<DreidelLetter, string> = {
   shin: line('hanukkah.dreidel-letters.means.shin'),
 };
 
+/** A dreidel letter's round tile and the letter on it, as shares of the item's size (the tile stays under MIN_FIND_GAP across). */
+const LETTER_TILE = { r: 0.56, letter: 0.72 } as const;
+
 export function dreidelLettersView(s: ActivityScene): CollectView<DreidelLetter> {
   const level = s.level;
   const l = LETTER_LEVELS[level];
@@ -171,7 +174,8 @@ export function dreidelLettersView(s: ActivityScene): CollectView<DreidelLetter>
     setup,
     ground: Palette.lilac,
     patch: Palette.night,
-    item: (kind, _look, size) => [fit(s.add.image(0, 0, LETTER_TEX[kind]), size)],
+    // Each letter lies on a pale round tile: on the bare ground its ink ran into the dark patches.
+    item: (kind, _look, size) => [s.add.circle(0, 0, size * LETTER_TILE.r, Palette.cream).setStrokeStyle(Math.max(2, size * 0.045), Palette.ink), fit(s.add.image(0, 0, LETTER_TEX[kind]), size * LETTER_TILE.letter)],
     // Each card is one side of the big dreidel: a small dreidel, then the side's face where the letter goes.
     binArt: (i, r) => {
       const c = centre(r);
