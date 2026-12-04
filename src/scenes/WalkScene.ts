@@ -80,6 +80,8 @@ export abstract class WalkScene extends Phaser.Scene {
   private onArrive: (() => void) | null = null;
   private dragging = false;
   protected leaving = false;
+  /** Everything a child can tap in this place (addSpot), so a tap on the guide can pass to a thing it stands on. */
+  private readonly spots = new Set<Phaser.GameObjects.Image>();
 
   protected abstract sceneName(): string;
   protected abstract colors(): PlaceLook;
@@ -250,8 +252,9 @@ export abstract class WalkScene extends Phaser.Scene {
     this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
     this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum
-    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.leaving) return;
+      if (this.tapUnderGuide(pointer)) return;
       this.svc.lines.sayOneOf(lineGroup('guide.hello.'));
       this.tweens.add({ targets: this.guide, y: this.guide.y - 30, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
     });
@@ -293,6 +296,8 @@ export abstract class WalkScene extends Phaser.Scene {
     this.guide.setPosition(pos.x, pos.y);
     if (arrived) {
       this.target = null;
+      // For the end-to-end tests: where the guide came to rest.
+      markState('guideRest', `${Math.round(pos.x)},${Math.round(pos.y)}`);
       const cb = this.onArrive;
       this.onArrive = null;
       cb?.();
@@ -309,7 +314,31 @@ export abstract class WalkScene extends Phaser.Scene {
    * Make an image a tappable spot: hit area at least 64 px, a squish on tap,
    * then the guide walks to `standAt` and `action` runs.
    */
+  /**
+   * The guide can stand on something a child wants to tap (a find lying on
+   * the grass, a sign), and it is drawn on top, so the tap lands on the guide.
+   * When the thing's middle is hidden behind the guide, pass the tap to the
+   * thing. (A thing that only pokes into the guide's edge can be tapped where
+   * it shows, and a tap on the guide there is still for the guide.) True when
+   * the tap was passed on.
+   */
+  protected tapUnderGuide(pointer: Phaser.Input.Pointer): boolean {
+    const cover = this.guideBounds();
+    const under = [...this.spots].find((spot) => cover.contains(spot.x, spot.y) && this.input.hitTestPointer(pointer).includes(spot));
+    if (!under) return false;
+    under.emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, pointer);
+    markState('tapPassed', under.name || 'spot');
+    return true;
+  }
+
+  /** The part of the place the guide's picture covers. */
+  protected guideBounds(): Phaser.Geom.Rectangle {
+    return this.guide.getBounds();
+  }
+
   protected addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void): void {
+    this.spots.add(img);
+    img.once(Phaser.GameObjects.Events.DESTROY, () => this.spots.delete(img));
     const size = touchTargetSize({ width: img.width, height: img.height });
     img.setInteractive({
       hitArea: new Phaser.Geom.Rectangle((img.width - size.width) / 2, (img.height - size.height) / 2, size.width, size.height),

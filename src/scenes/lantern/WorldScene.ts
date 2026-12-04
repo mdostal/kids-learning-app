@@ -156,7 +156,10 @@ export class LanternWorldScene extends WorldScene {
     const hello = lineGroup('lantern.hello.');
     let pressed = false;
     hero.zone.removeAllListeners(Phaser.Input.Events.POINTER_UP);
-    hero.zone.on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true));
+    hero.zone.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+      // The guide may stand in front of a thing in the room: the tap is for the thing.
+      pressed = !this.tapUnderGuide(pointer);
+    });
     hero.zone.on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false));
     hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!pressed || this.leaving) return;
@@ -181,6 +184,10 @@ export class LanternWorldScene extends WorldScene {
       off();
       this.hero = null;
     });
+  }
+
+  protected override guideBounds(): Phaser.Geom.Rectangle {
+    return this.hero ? this.hero.zone.getBounds() : super.guideBounds();
   }
 
   protected override dance(): void {
