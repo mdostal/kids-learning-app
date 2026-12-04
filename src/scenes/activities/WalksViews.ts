@@ -4,6 +4,7 @@ import type { Find } from '../../core/activities/finds/collect';
 import { dailyRng, FIELD_START, FINDS_FIELD, type FieldPoint } from '../../core/activities/finds/daily';
 import {
   LANDMARK_SPOTS,
+  MOUND_SIZE,
   LANDMARKS,
   letterLeafSetup,
   MAP_PLACES,
@@ -454,12 +455,13 @@ const NUBBIN_SCALE = 0.55;
 /** The right column: a card on top, the place buttons under it. */
 const COLUMN = { left: 880, right: 1110 } as const;
 const CARD: Rect = { x: COLUMN.left, y: FINDS_FIELD.top, w: COLUMN.right - COLUMN.left, h: 300 };
-const BUTTON = { w: 100, h: 96, gap: 24 } as const;
+/** A place button; `below` is its gap under the card, small enough that two rows end inside the panel's play area. */
+const BUTTON = { w: 100, h: 96, gap: 24, below: 24 } as const;
 
 /** The place buttons, two to a row under the card. */
 function buttonAt(i: number): FieldPoint {
   const x0 = COLUMN.left + (COLUMN.right - COLUMN.left - (2 * BUTTON.w + BUTTON.gap)) / 2 + BUTTON.w / 2;
-  return { x: x0 + (i % 2) * (BUTTON.w + BUTTON.gap), y: CARD.y + CARD.h + 30 + BUTTON.h / 2 + Math.floor(i / 2) * (BUTTON.h + BUTTON.gap) };
+  return { x: x0 + (i % 2) * (BUTTON.w + BUTTON.gap), y: CARD.y + CARD.h + BUTTON.below + BUTTON.h / 2 + Math.floor(i / 2) * (BUTTON.h + BUTTON.gap) };
 }
 
 /** The field and Nubbin, shared by the two walks; the ground changes with the place. */
@@ -781,10 +783,11 @@ export class TreasureMapView implements ActivityView {
       this.moundZones.get(m.id)!.input!.enabled = m.place === place;
       if (m.place !== place) continue;
       if (this.hunt.isDug(m.id)) {
-        g.fillStyle(Palette.earthDark, 1).fillEllipse(m.at.x, m.at.y, 96, 40);
-        g.fillStyle(Palette.latkeDark, 1).fillEllipse(m.at.x + 52, m.at.y - 8, 40, 22);
+        const pile = MOUND_SIZE.pile;
+        g.fillStyle(Palette.earthDark, 1).fillEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h - 4);
+        g.fillStyle(Palette.latkeDark, 1).fillEllipse(m.at.x + pile.dx, m.at.y + pile.dy, pile.w, pile.h);
       } else {
-        g.fillStyle(Palette.latke, 1).lineStyle(4, Palette.latkeDark, 1).fillEllipse(m.at.x, m.at.y, 96, 44).strokeEllipse(m.at.x, m.at.y, 96, 44);
+        g.fillStyle(Palette.latke, 1).lineStyle(4, Palette.latkeDark, 1).fillEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h).strokeEllipse(m.at.x, m.at.y, MOUND_SIZE.w, MOUND_SIZE.h);
         g.fillStyle(Palette.applesauce, 0.7).fillEllipse(m.at.x - 14, m.at.y - 8, 40, 14);
       }
     }

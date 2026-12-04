@@ -42,8 +42,12 @@ export const HUD = {
  * Hub doors: the glow behind each door is this wide, and its stars (one per
  * activity, in every zone) sit this far apart, at most `perRow` to a row; more
  * rows stack upwards `rowGap` apart.
+ *
+ * `picture`: the place's own picture sits on the pale round window of the door
+ * art (docs/art/door.svg: a circle of radius 36, its middle 92 px above the
+ * door's foot), so no two doors look alike. `ring` is the disc's outline.
  */
-export const HUB_DOOR = { glowWidth: 196, starGap: 46, starWidth: 40, perRow: 4, rowGap: 40 } as const;
+export const HUB_DOOR = { glowWidth: 196, starGap: 46, starWidth: 40, perRow: 4, rowGap: 40, picture: { dy: 92, radius: 40, ring: 4 } } as const;
 
 /** Where door star `i` of `total` sits, relative to the bottom row's centre. Rows fill bottom up, each one centred. */
 export function doorStarAt(i: number, total: number): { dx: number; dy: number } {
@@ -60,6 +64,20 @@ export function doorStarsHalfWidth(total: number): number {
 
 export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;
 
+/** The guide's picture (design pixels) and how far down it the feet are: what it hides when it stands still. */
+export const GUIDE = { width: 140, height: 170, feet: 0.92 } as const;
+
+/** The arrow signs on a zone's edges (bottom centre), and where the guide stands to use them. */
+export const ZONE_SIGN = {
+  width: 110,
+  height: 150,
+  next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
+  back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
+} as const;
+
+/** The door home in a world's first zone (bottom centre), and where the guide stands to use it. */
+export const HOME_DOOR = { x: 140, y: 620, width: 140, height: 150, standAt: { x: 170, y: 660 } } as const;
+
 /** The activity panel (ActivityScene): drawn over a world, under the always-on HUD. */
 export const ACTIVITY_PANEL = { x: 40, y: 120, width: GAME_WIDTH - 80, height: GAME_HEIGHT - 140 } as const;
 
@@ -70,7 +88,22 @@ export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, botto
  * The game's name plate: its picture and name on the panel's top edge, between
  * the HUD's map button and lock, so every game says what it is (PANT-1829).
  */
-export const ACTIVITY_NAME = { x: GAME_WIDTH / 2 + 30, y: 106, height: 52, art: 40, font: 26, maxWidth: 420, border: 6 } as const;
+export const ACTIVITY_NAME = {
+  x: GAME_WIDTH / 2 + 30,
+  /** In the hub (the season tree) the plate sits further right, clear of the hub's cloud button. */
+  hubX: GAME_WIDTH / 2 + 150,
+  /** The plate's middle. It has two lines: the name, and under it what the game asks. Its bottom edge stays above the panel's bar row. */
+  y: 88,
+  height: 72,
+  art: 48,
+  font: 26,
+  askFont: 19,
+  /** How far the two lines sit above and below the middle. */
+  nameDy: -15,
+  askDy: 17,
+  maxWidth: 420,
+  border: 6,
+} as const;
 
 /** The panel's top bar: replay the instruction, Easy / Hard, close. */
 export const ACTIVITY_BAR = {
@@ -78,4 +111,48 @@ export const ACTIVITY_BAR = {
   easy: { x: 230, y: 178 },
   hard: { x: 330, y: 178 },
   close: { x: GAME_WIDTH - 105, y: 178 },
+} as const;
+
+/**
+ * The "how many?" note (src/scenes/activities/questionNote.ts): a card with a
+ * picture of what is counted, an "is" sign and an answer box. `big` sits
+ * beside the play (the counting tree, the harvest mat); `bar` is the smaller
+ * one for games whose play fills the panel, in the bar row between Easy /
+ * Hard and the points.
+ */
+export const QUESTION_NOTE = {
+  big: { w: 236, h: 104, box: 80 },
+  bar: { w: 220, h: 84, box: 68 },
+  /** Under the game's name plate, on the same middle line. */
+  barAt: { x: ACTIVITY_NAME.x, y: 184 },
+  border: 6,
+  /**
+   * Inside the card at full size (`big`; the bar note scales these by its
+   * width): the picture's middle is `pictureDx` left of the card's middle and
+   * the picture is at most `picture` across; the two "is" bars start `barsDx`
+   * left of the middle and are `barsW` long; the box's middle is `boxDx` right.
+   */
+  pictureDx: 62,
+  picture: 56,
+  barsDx: 28,
+  barsW: 30,
+  boxDx: 56,
+  /** Drawn over the play (a bird flying off passes behind it), under the hint glow. */
+  depth: 10,
+} as const;
+
+/**
+ * Count the harvest (Kwanzaa): the mat the crops lie on, and where the number
+ * cards go beside it. Three cards stand in a row; four (Hard) stand two by
+ * two, because four in a row reached over the mat's edge.
+ */
+export const HARVEST_MAT = {
+  mat: { x: 90, y: 250, w: 500, h: 520 },
+  note: { x: 830, y: 315 },
+  /** A card is drawn from `top` above its number down `h` (`dotsH` with the dots under the number on Easy). */
+  card: { w: 120, h: 140, dotsH: 210, top: 70 },
+  cardAt(i: number, n: number): { x: number; y: number } {
+    if (n <= 3) return { x: 830 + (i - (n - 1) / 2) * 166, y: 500 };
+    return { x: 830 + ((i % 2) - 0.5) * 164, y: 478 + Math.floor(i / 2) * 170 };
+  },
 } as const;

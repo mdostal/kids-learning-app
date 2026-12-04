@@ -7,7 +7,7 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { gameArt, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
+import { gameArt, gameAskLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -97,6 +97,8 @@ import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, orn
 
 /** The name of every game, said on the way to it and written on its name plate (content/lines/games.json). */
 const GAME_NAMES = new Set(lineGroup('games.name.'));
+/** What every game asks, in a few words, on the plate's second line. */
+const GAME_ASKS = new Set(lineGroup('games.ask.'));
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -268,6 +270,9 @@ export class ActivityScene extends Phaser.Scene {
   private chain = 0;
   /** What the guide button repeats, for views that set it (instruct); otherwise the view's intro. */
   private instruction: string | null = null;
+  /** What is being asked right now (which letter, which number), said after the instruction when the guide is tapped. */
+  private ask: readonly string[] = [];
+  private askAlone = false;
   private then: ThenChain | null = null;
   private finished = false;
   /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
@@ -300,6 +305,8 @@ export class ActivityScene extends Phaser.Scene {
     this.launch = data;
     this.locked = false;
     this.instruction = null;
+    this.ask = [];
+    this.askAlone = false;
     this.then = null;
     this.finished = false;
     this.round = null;
@@ -343,6 +350,7 @@ export class ActivityScene extends Phaser.Scene {
       this.then = null;
       markState('activity', 'none');
       markState('game', 'none');
+      markState('gameAsk', '');
       markState('target', '');
     });
   }
@@ -356,27 +364,38 @@ export class ActivityScene extends Phaser.Scene {
   private addNamePlate(): void {
     const n = ACTIVITY_NAME;
     const id = gameNameLine(this.launch.kind);
-    if (!GAME_NAMES.has(id)) throw new Error(`No name for the game "${this.launch.kind}" (content/lines/games.json)`);
+    const askId = gameAskLine(this.launch.kind);
+    if (!GAME_NAMES.has(id) || !GAME_ASKS.has(askId)) throw new Error(`No name or ask for the game "${this.launch.kind}" (content/lines/games.json)`);
     const art = this.launch.art ?? gameArt(this.launch.worldId, this.launch.activityId);
-    const text = this.add
-      .text(0, n.y, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
+    const centre = this.launch.from === SceneKey.Hub ? n.hubX : n.x;
+    const name = this.add
+      .text(0, n.y + n.nameDy, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
       .setOrigin(0, 0.5)
       .setDepth(2)
       .setName('game-name');
+    // What the game asks, in a few words: for a grown-up looking on, and for a child who is starting to read.
+    const ask = this.add
+      .text(0, n.y + n.askDy, LINES.get(askId)!.text, { fontFamily: FONT, fontSize: `${n.askFont}px`, color: PaletteHex.ink })
+      .setOrigin(0, 0.5)
+      .setDepth(2)
+      .setAlpha(0.8)
+      .setName('game-ask');
     const picture = art ? this.add.image(0, n.y, STICKER_TEX[art]).setDepth(2).setName('game-picture') : null;
     picture?.setScale(Math.min(n.art / picture.width, n.art / picture.height));
     const gap = picture ? n.art + 12 : 0;
-    // A long name in a wide font is drawn a little smaller, so the plate never reaches the top bar's buttons.
+    // A long line in a wide font is drawn a little smaller, so the plate never reaches the top bar's buttons.
     const room = n.maxWidth - gap - 44;
-    if (text.width > room) text.setScale(room / text.width);
-    const width = Math.min(n.maxWidth, gap + text.displayWidth + 44);
-    const left = n.x - width / 2;
+    for (const t of [name, ask]) if (t.width > room) t.setScale(room / t.width);
+    const width = Math.min(n.maxWidth, gap + Math.max(name.displayWidth, ask.displayWidth) + 44);
+    const left = centre - width / 2;
     const plate = this.add.graphics().setDepth(1);
     plate.fillStyle(Palette.wood, 1).fillRoundedRect(left - n.border, n.y - n.height / 2 - n.border, width + 2 * n.border, n.height + 2 * n.border, 30);
     plate.fillStyle(Palette.cream, 1).fillRoundedRect(left, n.y - n.height / 2, width, n.height, 24);
     picture?.setX(left + 22 + n.art / 2);
-    text.setX(left + 22 + gap);
+    name.setX(left + 22 + gap);
+    ask.setX(left + 22 + gap);
     markState('game', this.launch.kind);
+    markState('gameAsk', ask.text);
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
@@ -386,11 +405,15 @@ export class ActivityScene extends Phaser.Scene {
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
-      if (this.instruction) this.say(this.instruction);
-      else this.sayChain(this.view.intro());
+      const again = [...(this.instruction && !this.askAlone ? [this.instruction] : []), ...this.ask];
+      if (again.length === 1) this.say(again[0]);
+      else this.sayChain(again.length ? again : this.view.intro());
     });
 
-    for (const mode of ['easy', 'hard'] as const) {
+    // A game with one level has nothing to choose: no Easy and Hard buttons (both used to show lit, and neither did anything).
+    const choice = this.levels > 1;
+    markState('modeButtons', choice ? 'shown' : 'hidden');
+    for (const mode of choice ? (['easy', 'hard'] as const) : []) {
       const at = b[mode];
       const on = mode === 'easy' ? this.level === 0 : this.level === this.levels - 1;
       const g = this.add.graphics();
@@ -468,6 +491,18 @@ export class ActivityScene extends Phaser.Scene {
   /** Change what the guide button repeats, without saying it now. */
   setInstruction(id: string): void {
     this.instruction = id;
+  }
+
+  /**
+   * The lines for what is asked right now (the letter or number to write), so
+   * the guide button says them after the game's instruction. A child who
+   * missed which one can hear it again. Not said now. `alone` leaves the
+   * instruction out, for a later step it no longer fits (the shop's "add the
+   * prices" once the child is working out the change).
+   */
+  setAsk(ids: readonly string[], alone = false): void {
+    this.ask = ids;
+    this.askAlone = alone;
   }
 
   /**
@@ -580,6 +615,8 @@ export class ActivityScene extends Phaser.Scene {
   finish(doneLine: string): void {
     if (this.finished) return;
     this.endRound();
+    // Nothing is being asked any more: the guide goes back to the opening line alone.
+    this.setAsk([]);
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);

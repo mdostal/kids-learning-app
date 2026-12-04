@@ -16,6 +16,7 @@ import { makePiece } from './activities/maker/pieces';
 import { drawHubTree, drawRoomStage, HUB_TREE } from './activities/maker/stages';
 import { localDateKey } from '../core/activities/finds/daily';
 import { lineGroup } from '../content';
+import { addPlacePicture } from './placePicture';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -83,6 +84,8 @@ export class HubScene extends WalkScene {
       if (isOpen(place)) this.addOpenDoor(place);
       else this.addClosedDoor(place);
     }
+    // How many doors show their place's own picture (every open one should).
+    markState('doorPictures', String(this.children.list.filter((c) => c.name.startsWith('door-picture-')).length));
 
     this.addDailyFinds();
     this.addBreatheButton();
@@ -148,7 +151,7 @@ export class HubScene extends WalkScene {
     this.leave(() => this.svc.nav.enterWorld(place.id));
   }
 
-  /** A built world's door: colored glow, the portal door, and its stars. */
+  /** A built world's door: colored glow, the portal door with the place's picture in it, and its stars. */
   private addOpenDoor(place: PlaceDef): void {
     // Colored glow behind the door so each world reads by color, not by words.
     const glow = this.add.ellipse(place.doorX, HUB_DOOR_Y - 100, HUB_DOOR.glowWidth, 250, place.color, 0.5).setDepth(0);
@@ -156,6 +159,18 @@ export class HubScene extends WalkScene {
     if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.2, duration: 900, yoyo: true, repeat: -1 });
     this.addSpot(door, doorStand(place), () => this.useDoor(place));
     door.setName(`door-${place.id}`);
+    // The place's own picture in the door's round window (the same picture as on the map).
+    const [disc, picture] = addPlacePicture(this, place, { x: place.doorX, y: HUB_DOOR_Y - HUB_DOOR.picture.dy }, HUB_DOOR.picture.radius);
+    disc.setStrokeStyle(HUB_DOOR.picture.ring, Palette.ink).setDepth(1).setName(`door-picture-${place.id}`);
+    picture.setDepth(1);
+    // A tapped door squishes up from its foot (addSpot); its picture rides along, so the old window never shows.
+    const rest = { y: disc.y, disc: disc.scale, picture: picture.scale };
+    door.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.leaving) return;
+      this.tweens.add({ targets: [disc, picture], y: rest.y - HUB_DOOR.picture.dy * 0.08, duration: 90, yoyo: true, onComplete: () => [disc, picture].forEach((o) => o.setY(rest.y)) });
+      this.tweens.add({ targets: disc, scale: rest.disc * 1.08, duration: 90, yoyo: true });
+      this.tweens.add({ targets: picture, scale: rest.picture * 1.08, duration: 90, yoyo: true });
+    });
     this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
   }
 
@@ -224,10 +239,16 @@ export class HubScene extends WalkScene {
     } else if (!this.calm) {
       this.tweens.add({ targets: img, angle: { from: -6, to: 6 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
-    this.addSpot(img, { x: f.at.x - 80, y: f.at.y + 10 }, () => {
-      this.flyToBook(img);
-      onFind();
-    });
+    // A find lies on the grass where Nubbin walks, so he can come to rest on it: a tap on him there is for the find.
+    this.addSpot(
+      img,
+      { x: f.at.x - 80, y: f.at.y + 10 },
+      () => {
+        this.flyToBook(img);
+        onFind();
+      },
+      { underGuide: true },
+    );
   }
 
   /** Dec 1 to Jan 6: snow on Winter Lane's ground, snow falling, and strings of lights. */

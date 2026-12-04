@@ -10,6 +10,7 @@
  */
 
 import { HOME_MAP, HOME_SPOTS } from './homeMap';
+import { PAINTED_PLACES, type PaintedPlace } from './places';
 
 export interface PaintedFile {
   key: string;
@@ -20,6 +21,9 @@ export interface PaintedFile {
 const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail', 'scarf'] as const;
 const BRAMBLE_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
 const FACES = ['eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide', 'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M'] as const;
+
+/** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
+export const SIGN_BOARD = 0.72;
 
 export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
@@ -32,5 +36,12 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
 ];
+
+/** A painted place's own picture: loaded when the place opens, not at home (each is a big texture). */
+export function placeAsset(place: PaintedPlace): PaintedFile {
+  return { key: place.texture, file: place.file };
+}
+
+export const PLACE_ASSETS: readonly PaintedFile[] = PAINTED_PLACES.map(placeAsset);
 
 export const LANTERN_ASSET_ROOT = 'assets/lantern/';

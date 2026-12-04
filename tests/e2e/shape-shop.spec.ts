@@ -83,6 +83,21 @@ test.describe('Shape Shop', () => {
     await expect(game).toHaveAttribute('data-stickers', '6');
   });
 
+  test('measuring: a card under the name shows longer or shorter, and the guide says the question again', async ({ page }) => {
+    test.setTimeout(120_000);
+    await enterCove(page);
+    await walkToShop(page);
+    const game = page.locator('#game');
+    await open(page, SHAPE_SHOP.measure, 'measure');
+    // The two ribbons look the same whichever is wanted, so a picture card says which.
+    await expect(game).toHaveAttribute('data-ask-card', /^(longer|shorter)$/, { timeout: 10_000 });
+    const question = said(`cove.measure.ask.${await game.getAttribute('data-ask-card')}`);
+    const asks = async () => (await spoken(page)).filter((t) => t === question).length;
+    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
+    await expect.poll(asks, { timeout: 8_000 }).toBe(2);
+  });
+
   test('heavier or lighter on Hop Dock plays to its star in Easy', async ({ page }) => {
     test.setTimeout(240_000);
     await enterCove(page);

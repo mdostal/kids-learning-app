@@ -45,9 +45,9 @@ export class CursiveJoinsView implements ActivityView {
     return [line('writing.cursive-joins.intro'), ...this.itemLines(this.a.items[0])];
   }
 
-  /** "Join the letters" and each letter's name; a free turn asks for the word again. */
+  /** "Join the letters" and each letter's name; a free turn asks for the word again, and names its letters too. */
   private itemLines(item: TraceItem): string[] {
-    if (item.kind === 'free') return [line('writing.cursive-joins.free')];
+    if (item.kind === 'free') return [line('writing.cursive-joins.free'), ...[...item.label].map((ch) => nameLine(ch))];
     return [line('writing.cursive-joins.word'), ...[...item.label].map((ch) => nameLine(ch))];
   }
 

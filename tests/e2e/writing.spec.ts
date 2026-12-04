@@ -109,6 +109,13 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-mode', 'hard');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
     const first = await game.getAttribute('data-item');
+    // No model is on the lines, so the game asks which number: a "fish = ?" note, and Nubbin names it.
+    await expect(game).toHaveAttribute('data-count-note', '?');
+    const asks = async () => (await spoken(page)).filter((t) => t === said('writing.trace-numbers.write')).length;
+    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    // A tap on the guide says again which number to write.
+    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
+    await expect.poll(asks, { timeout: 8_000 }).toBe(2);
     // A little scribble in the corner is not the numeral.
     await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
     await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.again')), { timeout: 8_000 }).toBe(true);
@@ -132,6 +139,11 @@ test.describe('Doodle Path', () => {
     await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
     const first = await game.getAttribute('data-item');
+    // A tap on the guide says again which letter to write (it used to repeat only the game's opening line).
+    const asks = async () => (await spoken(page)).filter((t) => [said('writing.free-letters.ask.big'), said('writing.free-letters.ask.small')].includes(t)).length;
+    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
+    await expect.poll(asks, { timeout: 8_000 }).toBe(2);
     const heard = (id: string) => async () => (await spoken(page)).filter((t) => t === said(id)).length;
     for (let i = 1; i <= 2; i++) {
       // A little scribble in the corner is not the letter; wait out the model each time.
@@ -196,6 +208,7 @@ test.describe('Doodle Path', () => {
       await open(page, at, kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await expect(game).toHaveAttribute('data-game', kind);
+      await expect(game).toHaveAttribute('data-game-ask', said(`games.ask.${kind}`));
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       // The spot's picture sign now shows its star as earned.

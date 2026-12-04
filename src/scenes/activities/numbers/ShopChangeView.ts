@@ -70,6 +70,8 @@ export class ShopChangeView implements ActivityView {
     this.roundObjects.push(this.s.add.text(mid, SHOP_THINGS[0].y + 127, '+', numberStyle(56)).setOrigin(0.5));
     this.points.set(this.game.points);
     this.showStep();
+    // The guide button says this round's own question again, after the game's opening line.
+    this.s.setAsk(this.asks());
     if (ask) this.s.sayChain(this.asks());
   }
 
@@ -129,6 +131,7 @@ export class ShopChangeView implements ActivityView {
         // On to the change.
         this.s.locked = false;
         this.showStep();
+        this.s.setAsk(this.asks(), true);
         this.s.sayChain(this.asks());
         return;
       }

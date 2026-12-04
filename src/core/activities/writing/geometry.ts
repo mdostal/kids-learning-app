@@ -204,3 +204,61 @@ export const PARTNER_AT = { capital: { x: 400, y: 530 } as Point, small: { x: 79
 /** WR-12 L1: the tiny model letter in the top right corner of the panel. */
 export const CORNER_AT: Point = { x: 1010, y: 330 };
 export const CORNER_SCALE = 0.9;
+
+/**
+ * Stroke-order numbers: how far a number sits from its stroke's start, the
+ * room it needs from the middle of any stroke (half the model's width plus
+ * half the number), and from another number. `top`: a number's middle stays
+ * at or below this line, so one above a letter does not touch the banner's flags.
+ */
+export const STROKE_NUMBER = { away: 46, clear: 32, apart: 34, top: BANNER_Y + 66 } as const;
+/** Where a number may go round its stroke's start, best first: to one side, the other side, behind, the corners behind, then the corners ahead (the third stroke of a capital K). */
+const NUMBER_TURNS = [90, -90, 180, 135, -135, -45, 45] as const;
+
+function toSegment(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = dx * dx + dy * dy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/** How far a point is from the nearest stroke's middle line. */
+export function strokeGap(p: Point, strokes: readonly (readonly Point[])[]): number {
+  let best = Infinity;
+  for (const st of strokes) for (let i = 1; i < st.length; i++) best = Math.min(best, toSegment(p, st[i - 1], st[i]));
+  return best;
+}
+
+/**
+ * Where each stroke's order number goes: beside the stroke's start, on the
+ * first side where it lies on no stroke and on no other number (the "2" of a
+ * capital E starts at the same corner as the "1" and would sit on the stem).
+ * When nowhere is clear, the roomiest side.
+ */
+export function strokeNumberSpots(strokes: readonly (readonly Point[])[]): Point[] {
+  const spots: Point[] = [];
+  for (const st of strokes) {
+    const a = st[0];
+    const b = st[Math.min(st.length - 1, 3)];
+    const heading = Math.atan2(b.y - a.y, b.x - a.x);
+    let pick: Point = a;
+    let room = -Infinity;
+    for (const turn of NUMBER_TURNS) {
+      const ang = heading + (turn * Math.PI) / 180;
+      const at = { x: a.x + Math.cos(ang) * STROKE_NUMBER.away, y: Math.max(STROKE_NUMBER.top, a.y + Math.sin(ang) * STROKE_NUMBER.away) };
+      const fromNumbers = Math.min(Infinity, ...spots.map((o) => Math.hypot(o.x - at.x, o.y - at.y)));
+      const spare = Math.min(strokeGap(at, strokes) - STROKE_NUMBER.clear, fromNumbers - STROKE_NUMBER.apart);
+      if (spare >= 0) {
+        pick = at;
+        break;
+      }
+      if (spare > room) {
+        room = spare;
+        pick = at;
+      }
+    }
+    spots.push(pick);
+  }
+  return spots;
+}

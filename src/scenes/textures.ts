@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { GUIDE, HOME_DOOR, ZONE_SIGN } from '../core/layout';
 import basket from '../../docs/art/basket.svg?url';
 import book from '../../docs/art/book.svg?url';
 import bubble from '../../docs/art/bubble.svg?url';
@@ -178,6 +179,7 @@ import banner from '../../docs/art/banner.svg?url';
 import kite from '../../docs/art/kite.svg?url';
 import rainbow from '../../docs/art/rainbow.svg?url';
 import fishbowl from '../../docs/art/fishbowl.svg?url';
+import fishbowlEmpty from '../../docs/art/fishbowl-empty.svg?url';
 // Little Letters and Paper Porch (story K7).
 import ladder from '../../docs/art/ladder.svg?url';
 import camelHills from '../../docs/art/camel-hills.svg?url';
@@ -558,11 +560,11 @@ export const Tex = {
 
 /** Texture key -> docs/art file and its size in design pixels. */
 const ART: Record<string, { url: string; width: number; height: number }> = {
-  [Tex.Guide]: { url: guide, width: 140, height: 170 },
-  [Tex.GuideTalk]: { url: guideTalk, width: 140, height: 170 },
+  [Tex.Guide]: { url: guide, width: GUIDE.width, height: GUIDE.height },
+  [Tex.GuideTalk]: { url: guideTalk, width: GUIDE.width, height: GUIDE.height },
   [Tex.Bubble]: { url: bubble, width: 96, height: 76 },
   [Tex.Door]: { url: door, width: 160, height: 220 },
-  [Tex.HomeDoor]: { url: homeDoor, width: 140, height: 150 },
+  [Tex.HomeDoor]: { url: homeDoor, width: HOME_DOOR.width, height: HOME_DOOR.height },
   [Tex.Star]: { url: star, width: 128, height: 124 },
   [Tex.Speaker]: { url: speaker, width: 88, height: 88 },
   [Tex.SpeakerOff]: { url: speakerOff, width: 88, height: 88 },
@@ -647,7 +649,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.BubbleLetter]: { url: bubbleLetter, width: 128, height: 128 },
   [Tex.HolidayBlock]: { url: holidayBlock, width: 128, height: 128 },
   [Tex.Apple]: { url: apple, width: 80, height: 86 },
-  [Tex.ArrowSign]: { url: arrowSign, width: 110, height: 150 },
+  [Tex.ArrowSign]: { url: arrowSign, width: ZONE_SIGN.width, height: ZONE_SIGN.height },
   [Tex.Banana]: { url: banana, width: 110, height: 80 },
   [Tex.Carrot]: { url: carrot, width: 70, height: 130 },
   [Tex.ChildA]: { url: childA, width: 90, height: 150 },
@@ -727,7 +729,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Kite]: { url: kite, width: 128, height: 128 },
   [Tex.Rainbow]: { url: rainbow, width: 128, height: 128 },
   [Tex.Fishbowl]: { url: fishbowl, width: 128, height: 128 },
-  [Tex.BigFishbowl]: { url: fishbowl, width: 300, height: 300 },
+  [Tex.BigFishbowl]: { url: fishbowlEmpty, width: 300, height: 300 },
   [Tex.Ladder]: { url: ladder, width: 128, height: 128 },
   [Tex.CamelHills]: { url: camelHills, width: 128, height: 128 },
   [Tex.ZigzagRibbon]: { url: zigzagRibbon, width: 128, height: 128 },

@@ -3,6 +3,7 @@ import { line, lineGroup } from '../../../content';
 import { ACTIVITY_AREA } from '../../../core/layout';
 import { Palette } from '../../../core/palette';
 import type { Outcome } from '../../../core/activities/rules';
+import { strokeNumberSpots } from '../../../core/activities/writing/geometry';
 import { resample, PenGate, type FreeVerdict, type Point, type PointerKind, type TraceVerdict } from '../../../core/activities/writing/trace';
 import type { TraceActivity, TraceItem } from '../../../core/activities/writing/tracing';
 import type { LetterStyle } from '../../../core/letters/strokes';
@@ -232,15 +233,12 @@ export function drawModel(g: Phaser.GameObjects.Graphics, item: TraceItem, due: 
 /** Little numbered markers at each stroke's start (stroke order), as numbers only. */
 export function strokeNumbers(s: ActivityScene, item: TraceItem): Phaser.GameObjects.Text[] {
   if (item.strokes.length < 2) return [];
-  return item.strokes.map((st, i) => {
-    const a = st[0];
-    const b = st[Math.min(st.length - 1, 3)];
-    const ang = Math.atan2(b.y - a.y, b.x - a.x) + Math.PI / 2;
-    return s.add
-      .text(a.x + Math.cos(ang) * 46, a.y + Math.sin(ang) * 46, String(i + 1), numberStyle(30))
+  return strokeNumberSpots(item.strokes).map((at, i) =>
+    s.add
+      .text(at.x, at.y, String(i + 1), numberStyle(30))
       .setOrigin(0.5)
-      .setDepth(4);
-  });
+      .setDepth(4),
+  );
 }
 
 /** Handwriting lines (top, dashed middle, base) under a free-written item. */
@@ -332,6 +330,8 @@ export class TraceRunner {
     this.hooks.decorate?.(item);
     this.redraw();
     const lines = this.hooks.itemLines(item, first);
+    // The guide button says this item's own lines (which letter or number) after the game's opening line.
+    this.s.setAsk(lines);
     if (lines.length > 0 && !first) this.s.sayChain(lines);
   }
 
@@ -552,11 +552,11 @@ export class TraceRunner {
   }
 }
 
-/** The name and stroke description of a letter or numeral, said at the start of its item. */
+/** The name and stroke description of a letter or numeral, said at the start of its item. A letter written with no model is named too, so the words alone say which one. */
 export function glyphLines(item: TraceItem, style: LetterStyle = 'print'): string[] {
-  if (style === 'cursive' && /^[A-Za-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), cursiveLine(item.label)];
-  if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), upperLine(item.label)];
-  if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [nameLine(item.label), lowerLine(item.label)];
+  if (style === 'cursive' && /^[A-Za-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), cursiveLine(item.label)];
+  if (/^[A-Z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), upperLine(item.label)];
+  if (/^[a-z]$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask'), nameLine(item.label)] : [nameLine(item.label), lowerLine(item.label)];
   if (/^\d$/.test(item.label)) return item.kind === 'free' ? [line('writing.trace.free.ask')] : [digitLine(item.label)];
   if (/^\d+$/.test(item.label)) return [numberLine(Number(item.label))];
   return item.kind === 'free' ? [line('writing.trace.free.ask')] : [];

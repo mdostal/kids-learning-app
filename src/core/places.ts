@@ -9,10 +9,13 @@
 
 import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR } from './layout';
 import { Palette } from './palette';
-import { allActivities, findWorld } from './worlds';
+import { allActivities, findWorld, type StickerArt } from './worlds';
 
 export type Lane = 'winter' | 'learning';
 export const LANES: readonly Lane[] = ['winter', 'learning'];
+
+/** A place's picture on the map: the art of a sticker, or one big numeral. */
+export type PlacePicture = { art: StickerArt } | { numeral: string };
 
 export interface PlaceDef {
   /** The world id (docs/plan/activities.md places table). */
@@ -22,6 +25,13 @@ export interface PlaceDef {
   lane: Lane;
   /** The color glowing behind its door and filling its spot on the map. */
   color: number;
+  /**
+   * What stands for the place on the picture map, so a child can tell the
+   * places apart: a sticker's art, or a numeral for the counting place. In the
+   * lantern look the map shows the place's signpost picture instead, so a place
+   * has one symbol there (MapScene.addPicture).
+   */
+  picture: PlacePicture;
   /** Door position in the hub (hub coordinates; the door's bottom edge). */
   doorX: number;
 }
@@ -57,17 +67,17 @@ function packLane(specs: readonly PlaceSpec[]): PlaceDef[] {
 }
 
 export const PLACES: readonly PlaceDef[] = [
-  { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, doorX: 230 },
-  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, doorX: 590 },
-  { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, doorX: 950 },
+  { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, picture: { art: 'kinara' }, doorX: 230 },
+  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, picture: { art: 'big-tree' }, doorX: 590 },
+  { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, picture: { art: 'menorah-lit' }, doorX: 950 },
   ...packLane([
-    { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral },
-    { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac },
-    { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue },
-    { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark },
-    { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato },
-    { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood },
-    { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal },
+    { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, picture: { art: 'letter-block' } },
+    { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac, picture: { art: 'pencil' } },
+    { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue, picture: { numeral: '3' } },
+    { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark, picture: { art: 'season-tree' } },
+    { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato, picture: { art: 'shell' } },
+    { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood, picture: { art: 'block-house' } },
+    { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal, picture: { art: 'breath-cloud' } },
   ]),
 ];
 
@@ -145,6 +155,8 @@ export const MAP = {
   rows: { winter: 300, learning: 570 } as Record<Lane, number>,
   gap: { winter: 200, learning: 135 } as Record<Lane, number>,
   radius: 56,
+  /** The white disc a place's picture sits on is this much smaller than its ring. */
+  pictureInset: 10,
   dot: { r: 8, gap: 20, perRow: 6 },
 } as const;
 

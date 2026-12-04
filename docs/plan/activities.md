@@ -32,7 +32,7 @@ An activity lists the bands it is made for. Its levels (below) step through thos
 
 ### Levels
 
-Every activity has numbered levels (L1, L2, ...). The README's Easy and Hard stay: **Easy** starts at the activity's lowest level and **Hard** at its highest, and the child can still switch them in the activity panel (one star or three stars). Inside that, difficulty adjusts to the child (section 3). Levels are data (JSON next to the word or number lists), not code.
+Every activity has numbered levels (L1, L2, ...). The README's Easy and Hard stay: **Easy** starts at the activity's lowest level and **Hard** at its highest, and the child can still switch them in the activity panel (one star or three stars). An activity with one level shows no Easy and Hard buttons. Inside that, difficulty adjusts to the child (section 3). Levels are data (JSON next to the word or number lists), not code.
 
 ### Rewards
 
@@ -504,7 +504,7 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Where:** Big Letters. **Ages:** A, B. **Skill:** `write-numerals`. **Mechanic:** trace.
 - **Goal:** write 0 to 9 (L3 adds 10 to 20).
 - **Play:** trace the numeral, then that many little fish swim into the bowl and Nubbin counts them.
-- **Levels:** L1 0 to 5 with model; L2 0 to 9; L3 free writing on lines, then 10 to 20.
+- **Levels:** L1 0 to 5 with model; L2 0 to 9; L3 free writing on lines, then 10 to 20. In free writing there is no model, so the fish are in the bowl before the child writes, a note at the top asks "fish = ?", and Nubbin names the number; the written number then lands in the note and the fish are counted.
 - **Reward:** sticker `fishbowl`.
 - **Lines:** numeral strokes per digit; counting uses the shared number lines.
 - **Assets:** fish bowl, fish.
@@ -1257,7 +1257,7 @@ No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, m
 #### CA-10 `calm/jigsaw` Jigsaw
 - **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `spatial`. **Mechanic:** drag.
 - **Goal:** spatial reasoning.
-- **Play:** drag pieces onto a faint outline of the picture; pieces snap when close; pictures come from the worlds and from the child's own My pictures.
+- **Play:** drag pieces onto a faint outline of the picture; pieces snap when close; pictures are the jigsaw's own three scenes (beach day, woods walk, play room: sixteen different stickers each, so no two pieces look the same) and the child's own My pictures.
 - **Levels:** L1 4 pieces; L2 9; L3 16, no outline.
 - **Reward:** sticker `puzzle-piece`.
 - **Lines:** `.intro`, `.done`.

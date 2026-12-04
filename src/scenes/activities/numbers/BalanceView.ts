@@ -74,6 +74,8 @@ export class BalanceView implements ActivityView {
     else this.drawBalance();
     this.points.set(this.game.points);
     this.updateTarget();
+    // The guide button says this round's own question again, after the game's opening line.
+    this.s.setAsk(this.asks());
     if (ask) this.s.sayChain(this.asks());
   }
 

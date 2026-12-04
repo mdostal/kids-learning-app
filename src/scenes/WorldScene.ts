@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
-import { GAME_WIDTH, HUD } from '../core/layout';
+import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
 import type { Point } from '../core/walk';
 import { PaletteHex } from '../core/palette';
 import { STICKER_TEX } from './stickers';
@@ -20,11 +20,28 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activit
  * the world; finishing it reports back here. A spot without one is a
  * placeholder: tapping its sign finishes it.
  */
-/** The arrow signs on a zone's edges (bottom centre), and where Nubbin stands to use them. */
-export const ZONE_SIGN = {
-  next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
-  back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
-} as const;
+/**
+ * Game signs and critters are reached through the guide: the guide can come to
+ * rest anywhere (walking into a zone, after a tap on the ground, after catching
+ * a critter), and when it rests on the middle of one of these, a tap there is
+ * for the thing, not a hello. The arrows and the door home are not: the guide
+ * waits in front of those after using them, and a tap on it there says hello.
+ */
+const SEEN_THROUGH_GUIDE = { underGuide: true } as const;
+
+/** Something to tap in a world, and where the guide stands to use it. */
+export interface TapSpot {
+  img: Phaser.GameObjects.Image;
+  standAt: Point;
+}
+
+/** A game's sign in a world: what is tapped, the star pinned to it, and how it comes to rest once the star is earned. */
+export interface SpotSign {
+  sign: Phaser.GameObjects.Image;
+  pin: Phaser.GameObjects.Image;
+  standAt: Point;
+  rest: () => void;
+}
 
 /** The ids of the lines that name the games (content/lines/games.json). */
 const GAME_NAME_LINES = 'games.name.';
@@ -42,9 +59,9 @@ const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 17
 let lastZone: { worldId: string; zone: number } | null = null;
 
 export class WorldScene extends WalkScene {
-  private world: WorldDef = WORLDS[0];
-  private zoneIndex = 0;
-  private zone!: ZoneDef;
+  protected world: WorldDef = WORLDS[0];
+  protected zoneIndex = 0;
+  protected zone!: ZoneDef;
   private enterAt: Point | null = null;
   /** An activity to open as soon as the zone shows (the hub's cloud button). */
   private openOnArrive: string | null = null;
@@ -86,8 +103,8 @@ export class WorldScene extends WalkScene {
 
   protected buildPlace(): void {
     if (this.zoneIndex === 0) {
-      const home = this.add.image(140, 620, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1).setName('home');
-      this.addSpot(home, { x: 170, y: 660 }, () => {
+      const home = this.homeDoor();
+      this.addSpot(home.img.setName('home'), home.standAt, () => {
         this.svc.sound.play(Tones.door);
         this.say(line('guide.home.back'));
         this.leave(() => this.svc.nav.goHome());
@@ -106,8 +123,7 @@ export class WorldScene extends WalkScene {
     const onDone = (d: ActivityDone) => {
       if (d.worldId !== this.world.id) return;
       const spot = this.zone.activities.find((a) => a.id === d.activityId);
-      const star = spot && this.children.getByName(`activity-${spot.id}`);
-      if (spot && star) this.reward(spot, star as Phaser.GameObjects.Image);
+      if (spot) this.reward(spot);
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(ACTIVITY_DONE, onDone));
@@ -131,21 +147,30 @@ export class WorldScene extends WalkScene {
     });
   }
 
+  /** The door home, in a world's first zone, and where the guide stands to use it. */
+  protected homeDoor(): TapSpot {
+    return { img: this.add.image(HOME_DOOR.x, HOME_DOOR.y, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1), standAt: HOME_DOOR.standAt };
+  }
+
   /**
    * A big arrow sign at the screen's edge (no words): walk to it to follow the
    * path to the next zone (or back). It glows in the world's color so the way on is easy to see.
    */
-  private addZoneSign(side: 'next' | 'back', toZone: number): void {
+  protected zoneSign(side: 'next' | 'back'): TapSpot {
     const at = ZONE_SIGN[side];
     const glow = this.add.ellipse(at.x, at.y - 70, 150, 170, this.world.door, 0.45).setDepth(0);
     if (!this.calm) this.tweens.add({ targets: glow, alpha: 0.15, duration: 900, yoyo: true, repeat: -1 });
-    const sign = this.add
+    const img = this.add
       .image(at.x, at.y, Tex.ArrowSign)
       .setOrigin(0.5, 1)
       .setDepth(1)
-      .setFlipX(side === 'back')
-      .setName(`zone-${side}`);
-    this.addSpot(sign, at.standAt, () => {
+      .setFlipX(side === 'back');
+    return { img, standAt: at.standAt };
+  }
+
+  private addZoneSign(side: 'next' | 'back', toZone: number): void {
+    const sign = this.zoneSign(side);
+    this.addSpot(sign.img.setName(`zone-${side}`), sign.standAt, () => {
       this.svc.sound.play(Tones.door);
       this.leave(() => this.svc.nav.goZone(toZone));
     });
@@ -191,7 +216,7 @@ export class WorldScene extends WalkScene {
   }
 
   /** The star a game has yet to give: the star's shape, washed pale. Solid, so it reads on any background. */
-  private emptyStar(): string {
+  protected emptyStar(): string {
     if (this.textures.exists(EMPTY_STAR)) return EMPTY_STAR;
     const star = this.textures.getFrame(Tex.Star);
     const tex = this.textures.createCanvas(EMPTY_STAR, star.cutWidth, star.cutHeight)!;
@@ -204,53 +229,82 @@ export class WorldScene extends WalkScene {
     return EMPTY_STAR;
   }
 
-  private addActivity(spot: ActivitySpot): void {
-    const { progress } = this.svc;
-    const star = this.add.image(spot.x, spot.y, this.signTexture(spot)).setDepth(1).setName(`activity-${spot.id}`);
-    // The star this game gives: pale until it is earned, then gold, pinned to the sign's corner.
+  /**
+   * A spot's sign: the round picture sign, with the star this game gives pinned
+   * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
+   */
+  protected spotSign(spot: ActivitySpot): SpotSign {
+    const sign = this.add.image(spot.x, spot.y, this.signTexture(spot)).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)
-      .setScale(SPOT_SIGN.pin.scale)
-      .setName(`star-${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: [star, pin], y: '-=15', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.showDone.set(spot.id, () => {
+      .setScale(SPOT_SIGN.pin.scale);
+    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin], y: '-=15', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const rest = () => {
       bob?.stop();
-      star.setY(spot.y);
-      pin.setY(spot.y + SPOT_SIGN.pin.dy).setTexture(Tex.Star);
+      sign.setY(spot.y);
+      pin.setY(spot.y + SPOT_SIGN.pin.dy);
+    };
+    return { sign, pin, standAt: spot.standAt, rest };
+  }
+
+  /** What a finished game leaves in the world: its decorations, popping up out of the ground when just earned. */
+  protected addSurprise(spot: ActivitySpot, pop: boolean): void {
+    spot.surprise.forEach((p, i) => {
+      const img = this.addProp(p);
+      if (!pop) return;
+      const scale = img.scale;
+      img.setScale(0);
+      this.tweens.add({ targets: img, scale, duration: 450, delay: 250 + i * 150, ease: 'Back.easeOut' });
+    });
+  }
+
+  private addActivity(spot: ActivitySpot): void {
+    const { progress } = this.svc;
+    const { sign, pin, standAt, rest } = this.spotSign(spot);
+    sign.setName(`activity-${spot.id}`);
+    pin.setName(`star-${spot.id}`);
+    this.showDone.set(spot.id, () => {
+      rest();
+      pin.setTexture(Tex.Star);
       this.earned.push(spot.id);
       markState('earned', this.earned.join(' '));
     });
     // Surprises already earned are simply there when the child comes back.
     if (progress.isDone(this.world.id, spot.id)) {
       this.showDone.get(spot.id)!();
-      spot.surprise.forEach((p) => this.addProp(p));
+      this.addSurprise(spot, false);
     }
 
     // The guide says the game's name on the way over, so the child hears what the picture is.
     const kind = spot.kind;
     let saidAt = Number.NEGATIVE_INFINITY;
     if (kind)
-      star.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         if (this.leaving) return;
         this.opening++; // a tap on any sign calls off a game that was waiting to open
         const name = gameNameLine(kind);
         if (this.svc.lines.speaking?.id === name) return; // tapped again: no stutter
         if (this.svc.lines.say(name)) saidAt = this.time.now;
       });
-    this.addSpot(star, spot.standAt, () => {
+    this.addSpot(sign, standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
       this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
-      if (!kind) return this.reward(spot, star);
+      if (!kind) return this.reward(spot);
       this.afterName(gameNameLine(kind), saidAt, () => this.launch(spot));
-    });
+    }, SEEN_THROUGH_GUIDE);
   }
 
   /** Counts up whenever the child asks for something else, so a game waiting for its name to end stays shut. */
   private opening = 0;
 
-  protected override walkTo(p: Point, onArrive?: () => void): void {
+  /** The child asked for something else: a game waiting for its name to end stays shut. */
+  protected callOffOpening(): void {
     this.opening++;
+  }
+
+  protected override walkTo(p: Point, onArrive?: () => void): void {
+    this.callOffOpening();
     super.walkTo(p, onArrive);
   }
 
@@ -303,9 +357,9 @@ export class WorldScene extends WalkScene {
       return;
     }
     markState('critter', c.id);
-    markState('critterAt', `${c.at.x},${c.at.y}`);
-    const img = this.critterImage(c);
-    this.addSpot(img, { x: c.at.x - 90, y: Math.max(c.at.y + 40, 520) }, () => {
+    const img = this.critterImage(c).setName(c.id);
+    markState('critterAt', `${img.x},${img.y}`);
+    this.addSpot(img, { x: img.x - 90, y: Math.max(img.y + 40, 520) }, () => {
       if (parade.find(c.id).verdict !== 'right') return;
       progress.addFind(c.id);
       markState('critter', 'none');
@@ -315,12 +369,12 @@ export class WorldScene extends WalkScene {
       const star = parade.done && progress.complete(HUB_ID, PEEKABOO_ID);
       if (star) this.dance();
       this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
-    });
+    }, SEEN_THROUGH_GUIDE);
   }
 
   /** A critter half hidden in the grass, peeking up now and then (still in calm mode). */
-  private critterImage(c: CritterSpot): Phaser.GameObjects.Image {
-    const img = this.add.image(c.at.x, c.at.y, `critter-${c.art}`).setDepth(2).setName(c.id);
+  protected critterImage(c: CritterSpot): Phaser.GameObjects.Image {
+    const img = this.add.image(c.at.x, c.at.y, `critter-${c.art}`).setDepth(2);
     img.setScale(Math.min(96 / img.width, 96 / img.height));
     this.add.ellipse(c.at.x, c.at.y + 38, 110, 34, this.zone.hill, 0.9).setDepth(2.5);
     if (!this.calm) this.tweens.add({ targets: img, y: c.at.y - 14, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
@@ -328,7 +382,7 @@ export class WorldScene extends WalkScene {
   }
 
   /** The activity is finished: a new star (with sticker and surprise), or a cheer if it was already earned. */
-  private reward(spot: ActivitySpot, star: Phaser.GameObjects.Image): void {
+  private reward(spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(this.world.id, spot.id)) {
       this.say(this.world.againLine);
@@ -336,8 +390,9 @@ export class WorldScene extends WalkScene {
     }
     this.svc.sound.play(Tones.sparkle);
     this.showDone.get(spot.id)?.();
-    this.flyStarToCounter({ x: star.x + SPOT_SIGN.pin.dx, y: star.y + SPOT_SIGN.pin.dy });
-    this.popSurprise(spot);
+    const pin = this.children.getByName(`star-${spot.id}`) as Phaser.GameObjects.Image | null;
+    if (pin) this.flyStarToCounter({ x: pin.x, y: pin.y });
+    this.addSurprise(spot, true);
     this.dance();
     const allDone = allActivities(this.world).every((a) => progress.isDone(this.world.id, a.id));
     this.say(allDone ? this.world.allDoneLine : this.world.starLine);
@@ -354,16 +409,6 @@ export class WorldScene extends WalkScene {
       duration: 700,
       ease: 'Cubic.easeIn',
       onComplete: () => flyer.destroy(),
-    });
-  }
-
-  /** Decorations pop up out of the ground. */
-  private popSurprise(spot: ActivitySpot): void {
-    spot.surprise.forEach((p, i) => {
-      const img = this.addProp(p);
-      const scale = img.scale;
-      img.setScale(0);
-      this.tweens.add({ targets: img, scale, duration: 450, delay: 250 + i * 150, ease: 'Back.easeOut' });
     });
   }
 }

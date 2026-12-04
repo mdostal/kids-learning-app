@@ -5,7 +5,7 @@ import { NUMBER_LEVELS, levelFor, numberChoices, varied, type NumbersActivity } 
 import { hopCounts, makeStory } from '../../src/core/activities/numbers/hop';
 import { CRAB_CELLS, CountTap, FlyAway, HopIn, MatchAmount, MoreOrLess, SEATS, TenFrame, seatAt } from '../../src/core/activities/numbers/games';
 import * as L from '../../src/scenes/activities/numbers/layout';
-import { ACTIVITY_AREA } from '../../src/core/layout';
+import { ACTIVITY_AREA, QUESTION_NOTE } from '../../src/core/layout';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
@@ -358,6 +358,60 @@ describe('Counting Cove layout (band A targets)', () => {
   it('match the amount: buckets and flags for 2, 3 and 4 buckets', () => {
     for (const n of [2, 3, 4])
       checkTargets([...Array.from({ length: n }, (_, i) => box(L.bucketAt(i, n), L.BUCKET)), ...Array.from({ length: n }, (_, i) => box(L.flagAt(i, n), L.FLAG))]);
+  });
+
+  it('match the amount: every shell lies on the bucket\'s side, clear of the next shell, for 1 to 10 shells', () => {
+    const at = L.bucketAt(0, 4);
+    // BUCKET_SIDE is measured on the bucket's picture at its own size (200 px), which is how the view draws it.
+    expect(L.BUCKET.width).toBe(200);
+    const { width: w, height: h } = L.BUCKET_SHELL;
+    for (let n = 1; n <= 10; n++) {
+      const shells = Array.from({ length: n }, (_, k) => L.shellAt(at, k, n));
+      for (const [i, p] of shells.entries()) {
+        const dy = p.y - at.y;
+        expect(dy - h / 2).toBeGreaterThanOrEqual(L.BUCKET_SIDE.top);
+        expect(dy + h / 2).toBeLessThanOrEqual(L.BUCKET_SIDE.bottom);
+        // The side narrows on the way down: the shell's lower corners are the ones to check.
+        expect(Math.abs(p.x - at.x) + w / 2).toBeLessThanOrEqual(L.BUCKET_SIDE.halfWidthAt(dy + h / 2));
+        for (const q of shells.slice(i + 1)) expect(Math.abs(p.x - q.x) >= w || Math.abs(p.y - q.y) >= h).toBe(true);
+      }
+    }
+  });
+
+  it('ten-frame: the number card, the hull and the sail stand side by side, none on another', () => {
+    const gap = 8;
+    const hullLeft = L.BOAT.x - L.HULL.width / 2;
+    const hullRight = L.BOAT.x + L.HULL.width / 2;
+    expect(L.ASK_FLAG.x - L.ASK_FLAG.width / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(L.ASK_FLAG.x + L.ASK_FLAG.width / 2 + gap).toBeLessThanOrEqual(hullLeft);
+    expect(hullRight + gap).toBeLessThanOrEqual(L.SAIL.x - L.SAIL.width / 2);
+    expect(L.SAIL.x + L.SAIL.width / 2).toBeLessThanOrEqual(ACTIVITY_AREA.right);
+  });
+
+  it('measuring: the picture of what is asked stays inside its card', () => {
+    const { w, h } = QUESTION_NOTE.bar;
+    const inside = { x: w / 2 - QUESTION_NOTE.border, y: h / 2 - QUESTION_NOTE.border };
+    const A = L.MEASURE_ASK;
+    // Longer or shorter: two bars on one line, the long one clearly longer, and room between them.
+    expect(A.bars.long.w).toBeGreaterThanOrEqual(A.bars.short.w * 2);
+    expect(A.bars.short.x - A.bars.short.w / 2).toBeGreaterThanOrEqual(-inside.x);
+    expect(A.bars.long.x + A.bars.long.w / 2).toBeLessThanOrEqual(inside.x);
+    expect(A.bars.long.x - A.bars.long.w / 2 - (A.bars.short.x + A.bars.short.w / 2)).toBeGreaterThanOrEqual(12);
+    expect(A.bars.dy + A.bars.thick / 2).toBeLessThanOrEqual(inside.y);
+    // The hand stands over its bar, inside the card, and does not reach over the other bar.
+    expect(A.hand.dy - A.hand.size / 2).toBeGreaterThanOrEqual(-inside.y);
+    expect(A.hand.dy + A.hand.size / 2).toBeLessThanOrEqual(A.bars.dy - A.bars.thick / 2);
+    expect(A.bars.short.x + A.hand.wide / 2).toBeLessThanOrEqual(A.bars.long.x - A.bars.long.w / 2);
+    // Plants: three bars that grow, on one ground line, each with its number above it inside the card.
+    const P = A.plants;
+    expect([...P.heights]).toEqual([...P.heights].sort((a, b) => a - b));
+    expect(P.base).toBeLessThanOrEqual(inside.y);
+    expect(P.base - Math.max(...P.heights) - P.number - 11).toBeGreaterThanOrEqual(-inside.y);
+    expect(P.xs[0] - P.width / 2).toBeGreaterThanOrEqual(-inside.x);
+    expect(P.xs[2] + P.width / 2).toBeLessThanOrEqual(inside.x);
+    // The block picture leaves room for its outline inside the note's picture box.
+    expect(A.block.w).toBeLessThan(0.9);
+    expect(A.block.h).toBeLessThan(A.block.w);
   });
 
   it('ten-frame: ten seats, the sail and the fill answers', () => {

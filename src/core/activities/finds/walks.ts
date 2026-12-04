@@ -328,11 +328,17 @@ export const LANDMARKS: Record<MapPlace, readonly string[]> = {
 };
 /** Where the landmarks stand in the field (design pixels). */
 export const LANDMARK_SPOTS: readonly FieldPoint[] = [
-  { x: 210, y: 400 },
-  { x: 560, y: 400 },
-  { x: 370, y: 640 },
-  { x: 720, y: 640 },
+  { x: 230, y: 400 },
+  { x: 590, y: 400 },
+  { x: 350, y: 640 },
+  { x: 710, y: 640 },
 ];
+/**
+ * A mound as drawn: this wide and tall round its spot, and the little pile of
+ * dug sand beside the hole once it is dug. Every mound, dug or not, lies
+ * inside the field, with room between it and the next one.
+ */
+export const MOUND_SIZE = { w: 96, h: 44, pile: { dx: 28, dy: -14, w: 40, h: 22 } } as const;
 /** A mound sits this far left or right of its landmark, a little lower. */
 export const MOUND_DX = 105;
 export const MOUND_DY = 55;

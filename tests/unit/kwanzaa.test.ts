@@ -5,7 +5,7 @@ import { HARVEST, HARVEST_MAX_ITEMS, HarvestGame } from '../../src/core/activiti
 import { BEADS, PATTERN, PatternGame, UNITS, type Bead } from '../../src/core/activities/pattern';
 import { ColoringGame, COLORING_PAGES, KWANZAA_CRAYONS, regionPoint, shapeContains } from '../../src/core/activities/coloring';
 import { MODES } from '../../src/core/progress';
-import { doorStarAt, HUB_DOOR } from '../../src/core/layout';
+import { ACTIVITY_AREA, doorStarAt, HARVEST_MAT, HUB_DOOR, QUESTION_NOTE } from '../../src/core/layout';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
@@ -66,6 +66,21 @@ describe('light the kinara', () => {
 });
 
 describe('harvest mat counting (muhindi and mazao)', () => {
+  it.each(MODES)('%s: the number cards stand inside the panel, beside the mat, under the note, clear of each other', (mode) => {
+    const c = HARVEST[mode];
+    const { mat, note, card } = HARVEST_MAT;
+    const h = c.dots ? card.dotsH : card.h;
+    const cards = Array.from({ length: c.choices }, (_, i) => HARVEST_MAT.cardAt(i, c.choices)).map((p) => ({ l: p.x - card.w / 2, r: p.x + card.w / 2, t: p.y - card.top, b: p.y - card.top + h }));
+    const gap = 12;
+    for (const [i, a] of cards.entries()) {
+      expect(a.l).toBeGreaterThanOrEqual(mat.x + mat.w + gap);
+      expect(a.r).toBeLessThanOrEqual(ACTIVITY_AREA.right - gap);
+      expect(a.t).toBeGreaterThanOrEqual(note.y + QUESTION_NOTE.big.h / 2 + gap);
+      expect(a.b).toBeLessThanOrEqual(ACTIVITY_AREA.bottom - gap);
+      for (const b of cards.slice(i + 1)) expect(a.r + gap <= b.l || b.r + gap <= a.l || a.b + gap <= b.t || b.b + gap <= a.t).toBe(true);
+    }
+  });
+
   it.each(MODES)('%s: rounds stay in range with distinct choices that include the answer', (mode) => {
     const c = HARVEST[mode];
     for (const seed of SEEDS) {

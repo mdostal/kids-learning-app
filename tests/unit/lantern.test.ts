@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
+import { LANTERN_ASSETS, PLACE_ASSETS } from '../../src/core/lantern/assets';
 import { HOME_CARD, HOME_MAP, HOME_MAP_WIDTH, HOME_SPOTS, HOME_START, nearestNode, placeCard, spotForPlace, TRAIL_EDGES, TRAIL_NODES, trailBetween, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -138,9 +138,10 @@ describe('painted art (docs/lantern/README.md)', () => {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { files: Record<string, { model?: string; prompt?: string; approved_by?: string | null }> };
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
-    expect(LANTERN_ASSETS.map((a) => a.file).sort()).toEqual(onDisk);
-    for (const a of LANTERN_ASSETS) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
-    const keys = LANTERN_ASSETS.map((a) => a.key);
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS];
+    expect(all.map((a) => a.file).sort()).toEqual(onDisk);
+    for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
+    const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
 

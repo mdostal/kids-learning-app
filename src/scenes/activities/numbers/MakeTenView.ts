@@ -8,9 +8,11 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
-import { BASKET, basketApple, BEAM_Y, EMPTY_BASKET, HAVE_BASKET, LEAN_MAX, LEAN_PX, PILE_APPLE, pileAt, WHOLE_BASKET, type Pt } from './layout';
+import { BASKET, basketApple, BEAM_Y, EMPTY_BASKET, HAVE_BASKET, LEAN_MAX, LEAN_PX, PILE_APPLE, pileAt, STAND, WHOLE_BASKET, type Pt } from './layout';
 
 const SMALL_APPLE = { width: 26, height: 28 };
+/** The white card a basket's number stands on (the numbers task). */
+const NUMBER_CARD = { w: 96, h: 72 } as const;
 
 interface PileApple {
   img: Phaser.GameObjects.Image;
@@ -73,10 +75,11 @@ export class MakeTenView implements ActivityView {
 
     // The stand and beam stay put; the pans hang from the beam ends and move up and down.
     const stand = this.s.add.graphics();
-    stand.fillStyle(Palette.wood, 1).fillRoundedRect(575, BEAM_Y, 30, 300, 8);
-    stand.lineStyle(5, Palette.ink, 1).strokeRoundedRect(575, BEAM_Y, 30, 300, 8);
-    stand.fillStyle(Palette.woodDark, 1).fillRoundedRect(500, BEAM_Y + 290, 180, 26, 10);
-    stand.lineStyle(5, Palette.ink, 1).strokeRoundedRect(500, BEAM_Y + 290, 180, 26, 10);
+    const { post, foot } = STAND;
+    stand.fillStyle(Palette.wood, 1).fillRoundedRect(post.x, BEAM_Y, post.width, post.height, 8);
+    stand.lineStyle(5, Palette.ink, 1).strokeRoundedRect(post.x, BEAM_Y, post.width, post.height, 8);
+    stand.fillStyle(Palette.woodDark, 1).fillRoundedRect(foot.x, foot.y, foot.width, foot.height, 10);
+    stand.lineStyle(5, Palette.ink, 1).strokeRoundedRect(foot.x, foot.y, foot.width, foot.height, 10);
     this.beam = this.s.add.graphics();
     this.roundObjects.push(stand, this.beam);
 
@@ -123,7 +126,12 @@ export class MakeTenView implements ActivityView {
     parts.push(g);
     parts.push(addPicture(this.s, Tex.CollectBasket, at.x, at.y, BASKET.width, BASKET.height).setName(`basket-${name}`));
     if (typeof fill === 'string') {
-      parts.push(this.s.add.text(at.x, at.y + 4, fill, numberStyle(64)).setOrigin(0.5).setName(`basket-${name}-number`));
+      // The number stands on a white card on the basket: ink straight on the brown weave was hard to read.
+      const card = this.s.add.graphics();
+      card.fillStyle(Palette.white, 1).fillRoundedRect(at.x - NUMBER_CARD.w / 2, at.y + 4 - NUMBER_CARD.h / 2, NUMBER_CARD.w, NUMBER_CARD.h, 14);
+      card.lineStyle(4, Palette.ink, 1).strokeRoundedRect(at.x - NUMBER_CARD.w / 2, at.y + 4 - NUMBER_CARD.h / 2, NUMBER_CARD.w, NUMBER_CARD.h, 14);
+      parts.push(card);
+      parts.push(this.s.add.text(at.x, at.y + 4, fill, numberStyle(58)).setOrigin(0.5).setName(`basket-${name}-number`));
     } else {
       for (let k = 0; k < fill; k++) {
         const p = basketApple(at, k, fill);

@@ -10,7 +10,7 @@ import { markState } from '../../../services';
 import { Tex } from '../../textures';
 import type { ActivityScene } from '../ActivityScene';
 import { tapZone } from '../common';
-import { DONE_AT, PAGE_AT, PAGE_TAP, PICTURES_SCALE, TOOLS, TRAY, TRAY_CARD } from './layout';
+import { DONE_AT, PAGE_AT, PAGE_TAP, PICTURES_SCALE, TOOLS, TRAY, TRAY_CARD, TRAY_FOOT } from './layout';
 import { makePiece, pieceBox } from './pieces';
 
 export { DONE_AT, TOOLS, TRAY } from './layout';
@@ -145,8 +145,8 @@ export class DecorateEngine {
 
     // The tray.
     const bg = s.add.graphics().setDepth(30);
-    bg.fillStyle(Palette.white, 0.85).fillRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + 112, 28);
-    bg.lineStyle(5, Palette.woodDark, 1).strokeRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + 112, 28);
+    bg.fillStyle(Palette.white, 0.85).fillRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + TRAY_FOOT, 28);
+    bg.lineStyle(5, Palette.woodDark, 1).strokeRoundedRect(TRAY.left, TRAY.top, TRAY.right - TRAY.left, TRAY.bottom - TRAY.top + TRAY_FOOT, 28);
     this.prev = this.arrow(PAGE_AT.prev.x, PAGE_AT.prev.y, -1);
     this.next = this.arrow(PAGE_AT.next.x, PAGE_AT.next.y, 1);
     tapZone(s, PAGE_AT.prev.x, PAGE_AT.prev.y, PAGE_TAP, PAGE_TAP, () => this.turnPage(-1)).setDepth(31).setName('tray-prev');

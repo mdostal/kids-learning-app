@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../src/core/activities/rules';
+import { STICKER_BOX } from '../../src/core/activities/maker/levels';
 import { BLOCK_HOUSE_LEVELS, BlockHouse, BLOCKS, HOUSE_CARDS, POSITION_STEPS, SLOTS } from '../../src/core/activities/maker/house';
 import { BED_AT, LAMP_NEXT_BED, related, ROOM_LEVELS, ROOM_ROUTES, RoomDirections, spotFor, validRoom } from '../../src/core/activities/maker/room';
 import { Quilt, QUILT_COLORS, QUILT_LEVELS, QUILT_MARKS } from '../../src/core/activities/maker/quilt';
 import { SEASON_LEVELS, SEASON_PIECES, seasonBadgeId, seasonOf, SEASONS, SeasonTree, seasonTreeArea } from '../../src/core/activities/maker/season';
 import { Jigsaw, JIGSAW_BOARD, JIGSAW_LEVELS, LOOSE_AREA } from '../../src/core/activities/calm/jigsaw';
+import { PUZZLE_CROP, PUZZLE_PICTURES, PUZZLE_SCENES, PUZZLE_SIDE, puzzlePieces } from '../../src/core/activities/calm/jigsawPictures';
 
 describe('BD-06 build a house', () => {
   it('L1 is free: nothing to copy, straight to decorating', () => {
@@ -264,6 +266,34 @@ describe('BD-10 seasonal hub tree', () => {
 });
 
 describe('CA-10 jigsaw', () => {
+  it("the jigsaw's own pictures are full: sixteen different stickers, one whole sticker in every cell of the 4 x 4 puzzle", () => {
+    // An empty scene made a puzzle where nine pieces were the same plain sky square.
+    const cell = PUZZLE_CROP.size / PUZZLE_SIDE;
+    expect(Math.max(...JIGSAW_LEVELS.map((l) => l.grid))).toBe(PUZZLE_SIDE);
+    expect(PUZZLE_PICTURES.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(PUZZLE_PICTURES.map((p) => p.scene)).size).toBe(PUZZLE_PICTURES.length);
+    expect(new Set(PUZZLE_PICTURES.map((p) => p.id)).size).toBe(PUZZLE_PICTURES.length);
+    for (const p of PUZZLE_PICTURES) {
+      expect(PUZZLE_SCENES, p.id).toContain(p.scene);
+      expect(p.stickers, p.id).toHaveLength(PUZZLE_SIDE * PUZZLE_SIDE);
+      expect(new Set(p.stickers).size, p.id).toBe(p.stickers.length);
+      puzzlePieces(p).forEach((piece, i) => {
+        expect(piece.kind).toBe(`sticker-${p.stickers[i]}`);
+        // The sticker's box, leaning: no corner leaves its own cell (4 px to spare).
+        const lean = (Math.abs(piece.angle) * Math.PI) / 180;
+        const half = (STICKER_BOX * piece.scale * (Math.cos(lean) + Math.sin(lean))) / 2;
+        const left = PUZZLE_CROP.left + (i % PUZZLE_SIDE) * cell;
+        const top = PUZZLE_CROP.top + Math.floor(i / PUZZLE_SIDE) * cell;
+        expect(piece.x - half, `${p.id} ${i}`).toBeGreaterThanOrEqual(left + 4);
+        expect(piece.x + half, `${p.id} ${i}`).toBeLessThanOrEqual(left + cell - 4);
+        expect(piece.y - half, `${p.id} ${i}`).toBeGreaterThanOrEqual(top + 4);
+        expect(piece.y + half, `${p.id} ${i}`).toBeLessThanOrEqual(top + cell - 4);
+        // And it is a good share of the piece, so the piece is easy to tell from the others.
+        expect(STICKER_BOX * piece.scale).toBeGreaterThanOrEqual(cell * 0.65);
+      });
+    }
+  });
+
   it('has 4, 9 and 16 pieces; only the last level has no outline', () => {
     expect(JIGSAW_LEVELS.map((l) => l.grid ** 2)).toEqual([4, 9, 16]);
     expect(JIGSAW_LEVELS.map((l) => l.outline)).toEqual([true, true, false]);

@@ -40,14 +40,28 @@ export const FLAG = { width: 130, height: 110 };
 export function flagAt(i: number, n: number): Pt {
   return { x: 590 + (i - (n - 1) / 2) * 200, y: 690 };
 }
-/** Where shell k of n lies in a bucket (rows of up to five). */
+/** A shell in a bucket, and how far apart shells lie. */
+export const BUCKET_SHELL = { width: 28, height: 26, dx: 31, dy: 32 } as const;
+/**
+ * The bucket's blue side, where shells lie, measured from the bucket's middle
+ * (the picture is drawn at its own 200 px): under the rim, above the bottom,
+ * and narrowing on the way down.
+ */
+export const BUCKET_SIDE = {
+  top: -21,
+  bottom: 85,
+  halfWidthAt(dy: number): number {
+    return 77 - (20 * (dy + 40)) / 128;
+  },
+} as const;
+/** Where shell k of n lies in a bucket: rows of up to four, the short row last, so every shell is on the bucket's side. */
 export function shellAt(bucket: Pt, k: number, n: number): Pt {
-  const perRow = n > 5 ? 5 : n;
+  const perRow = 4;
   const rows = Math.ceil(n / perRow);
   const row = Math.floor(k / perRow);
   const inRow = row === rows - 1 ? n - row * perRow : perRow;
   const col = k % perRow;
-  return { x: bucket.x + (col - (inRow - 1) / 2) * 34, y: bucket.y + 20 + (row - (rows - 1) / 2) * 36 };
+  return { x: bucket.x + (col - (inRow - 1) / 2) * BUCKET_SHELL.dx, y: bucket.y + 26 + (row - (rows - 1) / 2) * BUCKET_SHELL.dy };
 }
 
 // MA-04 Ten-frame boats: two rows of five seats.
@@ -59,8 +73,15 @@ export function seatPos(i: number): Pt {
 }
 /** The sail: tap it to send the boat off. */
 export const SAIL: Box = { x: 1010, y: 450, width: 150, height: 200 };
-/** The flag showing how many to seat. */
-export const ASK_FLAG: Pt = { x: 160, y: 450 };
+/** The boat's hull, centred on BOAT. */
+export const HULL = { width: 690, height: 330 } as const;
+/**
+ * The card showing what to seat and how many: a friend's picture over the
+ * number and its dots ("this many friends"). Left of the hull and clear of it
+ * (it used to sit on the hull's rim). `friend` and `number` are measured from
+ * the card's middle.
+ */
+export const ASK_FLAG = { x: 136, y: 450, width: 130, height: 250, friend: { y: -80, size: 64 }, number: { y: 34, height: 180 } } as const;
 /** Fill rounds: number buttons below the boat. */
 export const FILL_CHOICE_Y = 712;
 
@@ -108,6 +129,11 @@ export const WHOLE_BASKET: Pt = { x: 330, y: 430 };
 export const HAVE_BASKET: Pt = { x: 770, y: 430 };
 export const EMPTY_BASKET: Pt = { x: 930, y: 430 };
 export const BEAM_Y = 300;
+/**
+ * The stand under the beam: a post down from the beam and a foot across its
+ * end. The foot stops above the loose apples so none of them sits on it.
+ */
+export const STAND = { post: { x: 575, width: 30, height: 260 }, foot: { x: 500, y: BEAM_Y + 250, width: 180, height: 26 } } as const;
 /** How far a pan moves for each apple of difference (at most LEAN_MAX apples' worth). */
 export const LEAN_PX = 12;
 export const LEAN_MAX = 3;
@@ -239,3 +265,21 @@ export const PAN_THING = { width: 180, height: 180 };
 export const orderThingAt = (i: number): Pt => rowAt(i, 3, 300, 520);
 export const WEIGHT = { width: 110, height: 96 };
 export const WEIGHT_CHOICE_Y = 702;
+
+/**
+ * Measuring's picture of what is asked, on a card under the name plate (where
+ * the counting games have their "how many?" note): for longer or shorter, a
+ * short bar beside a long bar with a hand over the one to find; for the
+ * plants, three bars from short to tall numbered 1, 2, 3. The two bars stand
+ * side by side on purpose: the ribbons on screen lie one over the other in a
+ * random order, so a stacked picture could be read as "the top one".
+ */
+export const MEASURE_ASK = {
+  /** Each bar's middle (from the card's middle) and length; `dy` is their shared middle line. */
+  bars: { short: { x: -60, w: 40 }, long: { x: 34, w: 100 }, thick: 18, dy: 24 },
+  /** The hand points down at its bar: `size` is its length, `wide` its width, `dy` its middle. */
+  hand: { dy: -11, size: 40, wide: 28 },
+  /** The block in the "block = ?" note, as a share of the note's picture box, so its outline stays inside. */
+  block: { w: 0.82, h: 0.58 },
+  plants: { xs: [-44, 0, 44], heights: [14, 26, 38], width: 18, base: 32, number: 13 },
+} as const;

@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import type { Find } from '../../core/activities/finds/collect';
 import type { FieldPoint } from '../../core/activities/finds/daily';
-import { COLOR_MARK, HUNT_THINGS, huntSetup, MostPool, poolCounts, shellScale, shellSetup, SHELL_LEVELS, tideSetup, TIDE_POOLS, type HuntColor, type ShellKind, type TideKind } from '../../core/activities/finds/shore';
+import { COLOR_MARK, HUNT_THINGS, huntSetup, MostPool, poolCounts, shellScale, shellSetup, SHELL_LEVELS, tideSetup, TIDE_POOL, TIDE_POOLS, type HuntColor, type ShellKind, type TideKind } from '../../core/activities/finds/shore';
 import { FIREFLY_LEVELS, fireflySetup, LEAF_LEVELS, leafOf, leafSetup, type LeafColor, type LeafShape } from '../../core/activities/finds/woods';
 import { shelfItem } from '../../core/finds';
 import { Palette } from '../../core/palette';
@@ -10,7 +10,7 @@ import { Tex } from '../textures';
 import type { ActivityScene } from './ActivityScene';
 import { CollectView, fit, NUMBER, type Rect } from './CollectView';
 import { numberStyle, tapZone } from './common';
-import { artImage } from './FindsViews';
+import { artImage, centre } from './FindsViews';
 import { COLOR } from './shapes';
 
 /*
@@ -33,16 +33,24 @@ export function family(prefix: string, group: readonly string[]): (key: string |
 
 // CO-10 Firefly numbers -----------------------------------------------------
 
+/**
+ * A firefly and its number, as shares of the item's size: the firefly a little
+ * smaller and lifted, and under it a pale round light with the number in it.
+ */
+const FIREFLY_NUMBER = { body: 0.78, lift: 0.2, dy: 0.24, r: 0.25, one: 0.4, two: 0.32 } as const;
+
 export function fireflyNumbersView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = FIREFLY_LEVELS[level];
   const after = family('woods.firefly-numbers.after.', lineGroup('woods.firefly-numbers.after.'));
   const twos = family('woods.firefly-numbers.twos.', lineGroup('woods.firefly-numbers.twos.'));
   const setup = fireflySetup(level);
-  const firefly = (n: string, size: number): (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] => {
-    const img = fit(s.add.image(0, 0, Tex.Firefly), size);
-    const num = s.add.text(0, size * 0.08, n, numberStyle(Math.round(size * (n.length > 1 ? 0.3 : 0.36)))).setOrigin(0.5);
-    return [img, num];
+  // The number rides on a pale light under the firefly: ink on its dark body, in the dark field, could not be read.
+  const firefly = (n: string, size: number): (Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Arc)[] => {
+    const img = fit(s.add.image(0, -size * FIREFLY_NUMBER.lift, Tex.Firefly), size * FIREFLY_NUMBER.body);
+    const light = s.add.circle(0, size * FIREFLY_NUMBER.dy, size * FIREFLY_NUMBER.r, Palette.star).setStrokeStyle(Math.max(2, size * 0.04), Palette.ink);
+    const num = s.add.text(0, size * FIREFLY_NUMBER.dy, n, numberStyle(Math.round(size * (n.length > 1 ? FIREFLY_NUMBER.two : FIREFLY_NUMBER.one)))).setOrigin(0.5);
+    return [img, light, num];
   };
   let jar: FieldPoint = { x: 0, y: 0 };
   return new CollectView(s, {
@@ -113,6 +121,9 @@ export function drawLeaf(g: Phaser.GameObjects.Graphics, shape: LeafShape, fill:
   return g;
 }
 
+/** A leaf basket's cue leaf: at most this big, this far inside the card's art area top and bottom, its middle this share of the way across. */
+const LEAF_CUE = { max: 110, pad: 18, at: 0.28 } as const;
+
 export function leafSortView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = LEAF_LEVELS[level];
@@ -127,11 +138,12 @@ export function leafSortView(s: ActivityScene): CollectView<string> {
       return [drawLeaf(s.add.graphics(), shape, LEAF_FILL[color], size)];
     },
     binArt: (i, r) => {
-      const b = artImage(s, Tex.LeafBasket, r);
       const { shape, color } = leafOf(setup.bins[i].kind);
-      // The basket shows the shape it wants; its color too when color matters (L3).
-      const g = drawLeaf(s.add.graphics(), shape, l.byColor ? LEAF_FILL[color] : Palette.cream, Math.min(70, b.displayHeight * 0.6));
-      g.setPosition(b.x, b.y - b.displayHeight * 0.12);
+      // The leaf this basket wants stands big beside the basket: its shape, and its color too when color matters (L3).
+      // It used to be a small tag on top of the basket's own painted leaves, and with four baskets it could not be told apart.
+      const size = Math.min(LEAF_CUE.max, r.h - LEAF_CUE.pad);
+      drawLeaf(s.add.graphics(), shape, l.byColor ? LEAF_FILL[color] : Palette.cream, size).setPosition(r.x + r.w * LEAF_CUE.at, centre(r).y);
+      artImage(s, Tex.LeafBasket, { x: r.x + r.w / 2, y: r.y, w: r.w / 2, h: r.h });
     },
     intro: [l.byColor ? line('woods.leaf-sort.intro-color') : line('woods.leaf-sort.intro')],
     hint: (f) => {
@@ -204,9 +216,7 @@ const TIDE_AGAIN: Record<TideKind, string> = {
   crab: line('shore.tide-pool-count.again.crab'),
   snail: line('shore.tide-pool-count.again.snail'),
 };
-/** How big each pool is drawn (it holds four creatures 130 px apart). */
-const POOL_W = 270;
-const POOL_H = 280;
+const { w: POOL_W, h: POOL_H, rim: POOL_RIM, rimDrop: POOL_RIM_DROP } = TIDE_POOL;
 
 export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
   const level = s.level;
@@ -218,7 +228,7 @@ export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
     field: () => {
       const g = s.add.graphics();
       for (const p of TIDE_POOLS) {
-        g.fillStyle(Palette.silver, 1).fillEllipse(p.x, p.y + 8, POOL_W + 24, POOL_H + 24);
+        g.fillStyle(Palette.silver, 1).fillEllipse(p.x, p.y + POOL_RIM_DROP, POOL_W + POOL_RIM, POOL_H + POOL_RIM);
         g.fillStyle(Palette.blue, 0.75).fillEllipse(p.x, p.y, POOL_W, POOL_H);
         g.fillStyle(Palette.skyHigh, 0.5).fillEllipse(p.x - 30, p.y - 40, POOL_W * 0.5, POOL_H * 0.3);
         g.lineStyle(5, INK, 0.6).strokeEllipse(p.x, p.y, POOL_W, POOL_H);
