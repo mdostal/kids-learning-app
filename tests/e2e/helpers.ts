@@ -51,6 +51,16 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
     if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
     else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
   }).toPass({ timeout: 20_000 });
+  await welcomed(page);
+}
+
+/**
+ * Wait until a world's welcome line has had its turn (said a moment after arriving, on the game
+ * clock). A sign tapped before that has its game's name said instead, and the welcome is skipped:
+ * right for a child in a hurry, but a test that checks the welcome must not race it.
+ */
+export async function welcomed(page: Page): Promise<void> {
+  await expect(page.locator('#game')).not.toHaveAttribute('data-welcome', 'pending', { timeout: 15_000 });
 }
 
 /**
@@ -211,4 +221,5 @@ export async function enterPlace(page: Page, id: PlaceId): Promise<void> {
   await tapDesign(page, mapSpot(id).x, mapSpot(id).y);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
   await expectScene(page, `world:${id}`);
+  await welcomed(page);
 }

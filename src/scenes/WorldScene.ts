@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HUD } from '../core/layout';
@@ -25,6 +25,12 @@ export const ZONE_SIGN = {
   next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
   back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
 } as const;
+
+/** The ids of the lines that name the games (content/lines/games.json). */
+const GAME_NAME_LINES = 'games.name.';
+
+/** A game waits this long (ms) at most for its name to be said before it opens. */
+const NAME_HOLD = 1400;
 
 /** Texture key of the pale star on a sign whose game is not finished yet. */
 const EMPTY_STAR = 'star-empty';
@@ -109,12 +115,20 @@ export class WorldScene extends WalkScene {
     // Sent here to one activity (the hub's cloud button): open it once the zone has faded in.
     const open = this.openOnArrive && this.zone.activities.find((a) => a.id === this.openOnArrive && a.kind);
     if (open) {
+      markState('welcome', 'none');
       this.time.delayedCall(400, () => this.launch(open));
       return;
     }
 
-    // Let the door's line finish first, then Nubbin introduces the new place.
-    this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => this.say(this.zone.arriveLine));
+    // Let the door's line finish first, then Nubbin introduces the new place (unless a sign was
+    // tapped already and its game's name is being said).
+    // (data-welcome tells the tests when the welcome is over, so their first tap does not race it.)
+    markState('welcome', 'pending');
+    this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => {
+      const naming = this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false;
+      if (!naming) this.say(this.zone.arriveLine);
+      markState('welcome', naming ? 'skipped' : 'said');
+    });
   }
 
   /**
@@ -213,12 +227,53 @@ export class WorldScene extends WalkScene {
       spot.surprise.forEach((p) => this.addProp(p));
     }
 
+    // The guide says the game's name on the way over, so the child hears what the picture is.
+    const kind = spot.kind;
+    let saidAt = Number.NEGATIVE_INFINITY;
+    if (kind)
+      star.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        if (this.leaving) return;
+        this.opening++; // a tap on any sign calls off a game that was waiting to open
+        const name = gameNameLine(kind);
+        if (this.svc.lines.speaking?.id === name) return; // tapped again: no stutter
+        if (this.svc.lines.say(name)) saidAt = this.time.now;
+      });
     this.addSpot(star, spot.standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
       this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
-      if (spot.kind) return this.launch(spot);
-      this.reward(spot, star);
+      if (!kind) return this.reward(spot, star);
+      this.afterName(gameNameLine(kind), saidAt, () => this.launch(spot));
     });
+  }
+
+  /** Counts up whenever the child asks for something else, so a game waiting for its name to end stays shut. */
+  private opening = 0;
+
+  protected override walkTo(p: Point, onArrive?: () => void): void {
+    this.opening++;
+    super.walkTo(p, onArrive);
+  }
+
+  /**
+   * Open a game once its name has been heard: the game's first line would cut
+   * the name off (a short walk, or none when the guide already stands at the
+   * sign). Waits for the name to end, at most NAME_HOLD after it began.
+   */
+  private afterName(name: string, saidAt: number, go: () => void): void {
+    const lines = this.svc.lines;
+    const left = NAME_HOLD - (this.time.now - saidAt);
+    if (lines.speaking?.id !== name || left <= 0) return go();
+    const token = ++this.opening;
+    const done = (): void => {
+      off();
+      timer.remove();
+      if (token === this.opening && !this.leaving) go();
+    };
+    const off = lines.onSpeak((spoken, speaking) => {
+      if (!speaking && spoken.id === name) done();
+    });
+    const timer = this.time.delayedCall(left, done);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
   /** The activity panel opens over the world (which pauses until it closes). */

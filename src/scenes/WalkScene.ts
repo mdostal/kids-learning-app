@@ -79,7 +79,7 @@ export abstract class WalkScene extends Phaser.Scene {
   private target: Point | null = null;
   private onArrive: (() => void) | null = null;
   private dragging = false;
-  private leaving = false;
+  protected leaving = false;
 
   protected abstract sceneName(): string;
   protected abstract colors(): PlaceLook;

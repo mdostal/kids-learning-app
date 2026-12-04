@@ -1,15 +1,17 @@
 import Phaser from 'phaser';
 import type { Feedback } from '../../core/activity';
-import { line, lineGroup } from '../../content';
-import { ACTIVITY_BAR, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
-import { Palette } from '../../core/palette';
+import { line, lineGroup, LINES } from '../../content';
+import { ACTIVITY_BAR, ACTIVITY_NAME, ACTIVITY_PANEL, GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { Palette, PaletteHex } from '../../core/palette';
 import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { SceneKey, type ActivityKind } from '../../core/worlds';
+import { gameArt, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
+import { FONT } from './common';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
@@ -88,6 +90,9 @@ import { QuiltView } from './maker/QuiltView';
 import { SeasonTreeView } from './maker/SeasonTreeView';
 import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, ornamentHuntView, wreathWalkView } from './FindsViews';
 
+/** The name of every game, said on the way to it and written on its name plate (content/lines/games.json). */
+const GAME_NAMES = new Set(lineGroup('games.name.'));
+
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
 
@@ -99,6 +104,8 @@ export interface ActivityLaunch {
   switched?: boolean;
   /** The scene that opened the panel and resumes when it closes (the hub's corner; default the world). */
   from?: SceneKey;
+  /** The picture on the name plate, for a game with no spot in a world (default: the sticker its spot gives). */
+  art?: StickerArt;
 }
 
 export interface ActivityDone {
@@ -299,6 +306,7 @@ export class ActivityScene extends Phaser.Scene {
     panel.fillStyle(Palette.wood, 1).fillRoundedRect(p.x - 12, p.y - 12, p.width + 24, p.height + 24, 44);
     panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
     this.addBar();
+    this.addNamePlate();
 
     this.view = VIEWS[this.launch.kind](this);
     const modeLine = this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
@@ -324,8 +332,41 @@ export class ActivityScene extends Phaser.Scene {
       this.then?.timer.remove();
       this.then = null;
       markState('activity', 'none');
+      markState('game', 'none');
       markState('target', '');
     });
+  }
+
+  /**
+   * The game's picture and name on the panel's top edge, so a child or a
+   * grown-up looking on can tell which game this is. The guide says the name
+   * on the way to the game (WorldScene); the first thing said here stays the
+   * instruction, so a quick tap never cuts it off.
+   */
+  private addNamePlate(): void {
+    const n = ACTIVITY_NAME;
+    const id = gameNameLine(this.launch.kind);
+    if (!GAME_NAMES.has(id)) throw new Error(`No name for the game "${this.launch.kind}" (content/lines/games.json)`);
+    const art = this.launch.art ?? gameArt(this.launch.worldId, this.launch.activityId);
+    const text = this.add
+      .text(0, n.y, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
+      .setOrigin(0, 0.5)
+      .setDepth(2)
+      .setName('game-name');
+    const picture = art ? this.add.image(0, n.y, STICKER_TEX[art]).setDepth(2).setName('game-picture') : null;
+    picture?.setScale(Math.min(n.art / picture.width, n.art / picture.height));
+    const gap = picture ? n.art + 12 : 0;
+    // A long name in a wide font is drawn a little smaller, so the plate never reaches the top bar's buttons.
+    const room = n.maxWidth - gap - 44;
+    if (text.width > room) text.setScale(room / text.width);
+    const width = Math.min(n.maxWidth, gap + text.displayWidth + 44);
+    const left = n.x - width / 2;
+    const plate = this.add.graphics().setDepth(1);
+    plate.fillStyle(Palette.wood, 1).fillRoundedRect(left - n.border, n.y - n.height / 2 - n.border, width + 2 * n.border, n.height + 2 * n.border, 30);
+    plate.fillStyle(Palette.cream, 1).fillRoundedRect(left, n.y - n.height / 2, width, n.height, 24);
+    picture?.setX(left + 22 + n.art / 2);
+    text.setX(left + 22 + gap);
+    markState('game', this.launch.kind);
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
