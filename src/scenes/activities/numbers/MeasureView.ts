@@ -4,11 +4,14 @@ import { Measure } from '../../../core/activities/numbers/shop';
 import { Palette } from '../../../core/palette';
 import { Tones } from '../../../core/sound';
 import { markState } from '../../../services';
+import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
+import { fit } from '../CollectView';
 import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
-import { choiceRow, numberLine, type ChoiceRow } from './kit';
-import { BLOCK_PILE, MEASURE_CHOICE_Y, MEASURE_RIBBON, measureSlot, PLANT, plantBox, RIBBON, ribbonBox, ribbonY, type Box } from './layout';
+import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
+import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
+import { BLOCK_PILE, MEASURE_ASK, MEASURE_CHOICE_Y, MEASURE_RIBBON, measureSlot, PLANT, plantBox, RIBBON, ribbonBox, ribbonY, type Box } from './layout';
 
 const RIBBON_COLORS = [Palette.coral, Palette.blue];
 const BLOCK_COLORS = [Palette.sun, Palette.leaf];
@@ -25,6 +28,7 @@ export class MeasureView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private pileBlock: Phaser.GameObjects.Container | null = null;
   private row: ChoiceRow | null = null;
+  private note: QuestionNote | null = null;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new Measure(s.mode, s.rng, s.level + 1);
@@ -36,6 +40,8 @@ export class MeasureView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.dragEnd(obj));
     s.setInstruction(line('cove.measure.intro'));
+    // Nothing is being asked once the game closes.
+    s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('askCard', 'none'));
     this.showRound(false);
   }
 
@@ -56,6 +62,8 @@ export class MeasureView implements ActivityView {
     this.roundObjects.length = 0;
     this.pileBlock = null;
     this.row = null;
+    this.note?.destroy();
+    this.note = null;
     const r = this.game.current;
     if (!r) return;
     markState('check', 'none');
@@ -63,9 +71,62 @@ export class MeasureView implements ActivityView {
     if (r.task === 'longer') this.drawRibbons();
     else if (r.task === 'order') this.drawPlants();
     else this.drawBlockRibbon();
+    this.drawAsk();
     this.points.set(this.game.points);
     this.updateTarget();
+    // The guide button says the round's own question again (longer or shorter changes from round to round).
+    this.s.setAsk(this.asks());
     if (ask) this.s.sayChain(this.asks());
+  }
+
+  /**
+   * What is asked, as a picture on a card under the name plate. The two
+   * ribbons look the same whether the longer or the shorter one is wanted, so
+   * without this only the spoken words said which.
+   */
+  private drawAsk(): void {
+    const r = this.game.current!;
+    const at = BAR_NOTE;
+    const { w, h } = NOTE_SIZE.bar;
+    if (r.task === 'blocks') {
+      // "Blocks = ?": the box fills with the number once it is found.
+      this.note = new QuestionNote(this.s, at, NOTE_SIZE.bar, (x, y, size) => {
+        const g = this.s.add.graphics();
+        roundBox(g, x, y, size, size * 0.7, BLOCK_COLORS[0], Palette.ink, 8);
+        return g;
+      });
+      markState('askCard', 'blocks');
+      return;
+    }
+    const g = this.s.add.graphics().setDepth(8);
+    roundBox(g, at.x, at.y, w, h, Palette.white, Palette.ink, 26);
+    this.roundObjects.push(g);
+    const A = MEASURE_ASK;
+    if (r.task === 'order') {
+      // Three bars from short to tall, numbered in the order to tap them.
+      A.plants.xs.forEach((dx, i) => {
+        const top = at.y + A.plants.base - A.plants.heights[i];
+        g.fillStyle(Palette.leaf, 1).fillRoundedRect(at.x + dx - A.plants.width / 2, top, A.plants.width, A.plants.heights[i], 5);
+        g.lineStyle(3, Palette.ink, 1).strokeRoundedRect(at.x + dx - A.plants.width / 2, top, A.plants.width, A.plants.heights[i], 5);
+        this.roundObjects.push(this.s.add.text(at.x + dx, top - A.plants.number, String(i + 1), numberStyle(22)).setOrigin(0.5).setDepth(9));
+      });
+      markState('askCard', 'order');
+      return;
+    }
+    // A short bar over a long bar; the one to find is gold, with a hand pointing at it.
+    const want = r.ask === 'shorter' ? 'short' : 'long';
+    for (const [kind, dy] of [
+      ['short', -A.bars.dy],
+      ['long', A.bars.dy],
+    ] as const) {
+      const len = A.bars[kind];
+      const x = at.x + A.bars.left;
+      const y = at.y + dy - A.bars.thick / 2;
+      g.fillStyle(kind === want ? Palette.sun : Palette.snowShade, 1).fillRoundedRect(x, y, len, A.bars.thick, 6);
+      g.lineStyle(3, kind === want ? Palette.ink : Palette.silver, 1).strokeRoundedRect(x, y, len, A.bars.thick, 6);
+      if (kind === want) this.roundObjects.push(fit(this.s.add.image(x + len + A.hand.gap, at.y + dy, Tex.Hand), A.hand.size).setFlipX(true).setDepth(9));
+    }
+    markState('askCard', want === 'short' ? 'shorter' : 'longer');
   }
 
   /** L1: two ribbons from the same start line. */
@@ -182,6 +243,7 @@ export class MeasureView implements ActivityView {
     markState('step', 'count');
     this.row = choiceRow(this.s, r.choices, 'numerals', (n) => this.count(n), MEASURE_CHOICE_Y);
     this.roundObjects.push(...this.row.objects);
+    this.s.setAsk([line('cove.measure.ask.count')]);
     this.s.time.delayedCall(700, () => this.s.say(line('cove.measure.ask.count')));
     this.updateTarget();
   }
@@ -236,6 +298,7 @@ export class MeasureView implements ActivityView {
     if (out.verdict === 'wrong') this.s.shake(row.button(k));
     if (out.verdict !== 'right') return;
     this.points.set(this.game.points);
+    this.note?.found(k, isCalm(this.s));
     this.s.pop(row.button(k));
     const at = row.at(k);
     this.endRound(out.done, at.x, at.y - 100, [numberLine(k)]);

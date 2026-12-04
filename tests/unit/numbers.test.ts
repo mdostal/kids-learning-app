@@ -378,6 +378,16 @@ describe('Counting Cove layout (band A targets)', () => {
     }
   });
 
+  it('ten-frame: the number card, the hull and the sail stand side by side, none on another', () => {
+    const gap = 8;
+    const hullLeft = L.BOAT.x - L.HULL.width / 2;
+    const hullRight = L.BOAT.x + L.HULL.width / 2;
+    expect(L.ASK_FLAG.x - L.ASK_FLAG.width / 2).toBeGreaterThanOrEqual(ACTIVITY_AREA.left);
+    expect(L.ASK_FLAG.x + L.ASK_FLAG.width / 2 + gap).toBeLessThanOrEqual(hullLeft);
+    expect(hullRight + gap).toBeLessThanOrEqual(L.SAIL.x - L.SAIL.width / 2);
+    expect(L.SAIL.x + L.SAIL.width / 2).toBeLessThanOrEqual(ACTIVITY_AREA.right);
+  });
+
   it('ten-frame: ten seats, the sail and the fill answers', () => {
     const seats = Array.from({ length: SEATS }, (_, i) => box(L.seatPos(i), L.SEAT));
     checkTargets([...seats, L.SAIL]);

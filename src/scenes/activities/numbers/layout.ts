@@ -73,8 +73,15 @@ export function seatPos(i: number): Pt {
 }
 /** The sail: tap it to send the boat off. */
 export const SAIL: Box = { x: 1010, y: 450, width: 150, height: 200 };
-/** The flag showing how many to seat. */
-export const ASK_FLAG: Pt = { x: 160, y: 450 };
+/** The boat's hull, centred on BOAT. */
+export const HULL = { width: 690, height: 330 } as const;
+/**
+ * The card showing what to seat and how many: a friend's picture over the
+ * number and its dots ("this many friends"). Left of the hull and clear of it
+ * (it used to sit on the hull's rim). `friend` and `number` are measured from
+ * the card's middle.
+ */
+export const ASK_FLAG = { x: 136, y: 450, width: 130, height: 250, friend: { y: -80, size: 64 }, number: { y: 34, height: 180 } } as const;
 /** Fill rounds: number buttons below the boat. */
 export const FILL_CHOICE_Y = 712;
 
@@ -258,3 +265,15 @@ export const PAN_THING = { width: 180, height: 180 };
 export const orderThingAt = (i: number): Pt => rowAt(i, 3, 300, 520);
 export const WEIGHT = { width: 110, height: 96 };
 export const WEIGHT_CHOICE_Y = 702;
+
+/**
+ * Measuring's picture of what is asked, on a card under the name plate (where
+ * the counting games have their "how many?" note): for longer or shorter, a
+ * short bar over a long bar with a hand pointing at the one to find; for the
+ * plants, three bars from short to tall numbered 1, 2, 3.
+ */
+export const MEASURE_ASK = {
+  bars: { left: -86, short: 46, long: 104, thick: 18, dy: 17 },
+  hand: { gap: 34, size: 44 },
+  plants: { xs: [-60, -20, 20], heights: [16, 30, 44], width: 18, base: 30, number: 13 },
+} as const;
