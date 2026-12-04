@@ -5,7 +5,7 @@ import { NUMBER_LEVELS, levelFor, numberChoices, varied, type NumbersActivity } 
 import { hopCounts, makeStory } from '../../src/core/activities/numbers/hop';
 import { CRAB_CELLS, CountTap, FlyAway, HopIn, MatchAmount, MoreOrLess, SEATS, TenFrame, seatAt } from '../../src/core/activities/numbers/games';
 import * as L from '../../src/scenes/activities/numbers/layout';
-import { ACTIVITY_AREA } from '../../src/core/layout';
+import { ACTIVITY_AREA, QUESTION_NOTE } from '../../src/core/layout';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 const levelsOf = (a: NumbersActivity) => NUMBER_LEVELS[a].map((_, i) => i + 1);
@@ -386,6 +386,32 @@ describe('Counting Cove layout (band A targets)', () => {
     expect(L.ASK_FLAG.x + L.ASK_FLAG.width / 2 + gap).toBeLessThanOrEqual(hullLeft);
     expect(hullRight + gap).toBeLessThanOrEqual(L.SAIL.x - L.SAIL.width / 2);
     expect(L.SAIL.x + L.SAIL.width / 2).toBeLessThanOrEqual(ACTIVITY_AREA.right);
+  });
+
+  it('measuring: the picture of what is asked stays inside its card', () => {
+    const { w, h } = QUESTION_NOTE.bar;
+    const inside = { x: w / 2 - QUESTION_NOTE.border, y: h / 2 - QUESTION_NOTE.border };
+    const A = L.MEASURE_ASK;
+    // Longer or shorter: two bars on one line, the long one clearly longer, and room between them.
+    expect(A.bars.long.w).toBeGreaterThanOrEqual(A.bars.short.w * 2);
+    expect(A.bars.short.x - A.bars.short.w / 2).toBeGreaterThanOrEqual(-inside.x);
+    expect(A.bars.long.x + A.bars.long.w / 2).toBeLessThanOrEqual(inside.x);
+    expect(A.bars.long.x - A.bars.long.w / 2 - (A.bars.short.x + A.bars.short.w / 2)).toBeGreaterThanOrEqual(12);
+    expect(A.bars.dy + A.bars.thick / 2).toBeLessThanOrEqual(inside.y);
+    // The hand stands over its bar, inside the card, and does not reach over the other bar.
+    expect(A.hand.dy - A.hand.size / 2).toBeGreaterThanOrEqual(-inside.y);
+    expect(A.hand.dy + A.hand.size / 2).toBeLessThanOrEqual(A.bars.dy - A.bars.thick / 2);
+    expect(A.bars.short.x + A.hand.wide / 2).toBeLessThanOrEqual(A.bars.long.x - A.bars.long.w / 2);
+    // Plants: three bars that grow, on one ground line, each with its number above it inside the card.
+    const P = A.plants;
+    expect([...P.heights]).toEqual([...P.heights].sort((a, b) => a - b));
+    expect(P.base).toBeLessThanOrEqual(inside.y);
+    expect(P.base - Math.max(...P.heights) - P.number - 11).toBeGreaterThanOrEqual(-inside.y);
+    expect(P.xs[0] - P.width / 2).toBeGreaterThanOrEqual(-inside.x);
+    expect(P.xs[2] + P.width / 2).toBeLessThanOrEqual(inside.x);
+    // The block picture leaves room for its outline inside the note's picture box.
+    expect(A.block.w).toBeLessThan(0.9);
+    expect(A.block.h).toBeLessThan(A.block.w);
   });
 
   it('ten-frame: ten seats, the sail and the fill answers', () => {

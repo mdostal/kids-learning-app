@@ -269,11 +269,17 @@ export const WEIGHT_CHOICE_Y = 702;
 /**
  * Measuring's picture of what is asked, on a card under the name plate (where
  * the counting games have their "how many?" note): for longer or shorter, a
- * short bar over a long bar with a hand pointing at the one to find; for the
- * plants, three bars from short to tall numbered 1, 2, 3.
+ * short bar beside a long bar with a hand over the one to find; for the
+ * plants, three bars from short to tall numbered 1, 2, 3. The two bars stand
+ * side by side on purpose: the ribbons on screen lie one over the other in a
+ * random order, so a stacked picture could be read as "the top one".
  */
 export const MEASURE_ASK = {
-  bars: { left: -86, short: 46, long: 104, thick: 18, dy: 17 },
-  hand: { gap: 34, size: 44 },
-  plants: { xs: [-44, 0, 44], heights: [16, 30, 44], width: 18, base: 30, number: 13 },
+  /** Each bar's middle (from the card's middle) and length; `dy` is their shared middle line. */
+  bars: { short: { x: -60, w: 40 }, long: { x: 34, w: 100 }, thick: 18, dy: 24 },
+  /** The hand points down at its bar: `size` is its length, `wide` its width, `dy` its middle. */
+  hand: { dy: -11, size: 40, wide: 28 },
+  /** The block in the "block = ?" note, as a share of the note's picture box, so its outline stays inside. */
+  block: { w: 0.82, h: 0.58 },
+  plants: { xs: [-44, 0, 44], heights: [14, 26, 38], width: 18, base: 32, number: 13 },
 } as const;

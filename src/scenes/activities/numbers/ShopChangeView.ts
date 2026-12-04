@@ -131,7 +131,7 @@ export class ShopChangeView implements ActivityView {
         // On to the change.
         this.s.locked = false;
         this.showStep();
-        this.s.setAsk(this.asks());
+        this.s.setAsk(this.asks(), true);
         this.s.sayChain(this.asks());
         return;
       }

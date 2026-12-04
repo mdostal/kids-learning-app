@@ -262,6 +262,7 @@ export class ActivityScene extends Phaser.Scene {
   private instruction: string | null = null;
   /** What is being asked right now (which letter, which number), said after the instruction when the guide is tapped. */
   private ask: readonly string[] = [];
+  private askAlone = false;
   private then: ThenChain | null = null;
   private finished = false;
   /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
@@ -295,6 +296,7 @@ export class ActivityScene extends Phaser.Scene {
     this.locked = false;
     this.instruction = null;
     this.ask = [];
+    this.askAlone = false;
     this.then = null;
     this.finished = false;
     this.round = null;
@@ -393,7 +395,7 @@ export class ActivityScene extends Phaser.Scene {
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
-      const again = [...(this.instruction ? [this.instruction] : []), ...this.ask];
+      const again = [...(this.instruction && !this.askAlone ? [this.instruction] : []), ...this.ask];
       if (again.length === 1) this.say(again[0]);
       else this.sayChain(again.length ? again : this.view.intro());
     });
@@ -484,10 +486,13 @@ export class ActivityScene extends Phaser.Scene {
   /**
    * The lines for what is asked right now (the letter or number to write), so
    * the guide button says them after the game's instruction. A child who
-   * missed which one can hear it again. Not said now.
+   * missed which one can hear it again. Not said now. `alone` leaves the
+   * instruction out, for a later step it no longer fits (the shop's "add the
+   * prices" once the child is working out the change).
    */
-  setAsk(ids: readonly string[]): void {
+  setAsk(ids: readonly string[], alone = false): void {
     this.ask = ids;
+    this.askAlone = alone;
   }
 
   /**
@@ -600,6 +605,8 @@ export class ActivityScene extends Phaser.Scene {
   finish(doneLine: string): void {
     if (this.finished) return;
     this.endRound();
+    // Nothing is being asked any more: the guide goes back to the opening line alone.
+    this.setAsk([]);
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);

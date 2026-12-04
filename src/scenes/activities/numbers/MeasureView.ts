@@ -92,7 +92,7 @@ export class MeasureView implements ActivityView {
       // "Blocks = ?": the box fills with the number once it is found.
       this.note = new QuestionNote(this.s, at, NOTE_SIZE.bar, (x, y, size) => {
         const g = this.s.add.graphics();
-        roundBox(g, x, y, size, size * 0.7, BLOCK_COLORS[0], Palette.ink, 8);
+        roundBox(g, x, y, size * MEASURE_ASK.block.w, size * MEASURE_ASK.block.h, BLOCK_COLORS[0], Palette.ink, 8);
         return g;
       });
       markState('askCard', 'blocks');
@@ -113,18 +113,15 @@ export class MeasureView implements ActivityView {
       markState('askCard', 'order');
       return;
     }
-    // A short bar over a long bar; the one to find is gold, with a hand pointing at it.
+    // A short bar beside a long bar; the one to find is gold, with a hand pointing down at it.
     const want = r.ask === 'shorter' ? 'short' : 'long';
-    for (const [kind, dy] of [
-      ['short', -A.bars.dy],
-      ['long', A.bars.dy],
-    ] as const) {
-      const len = A.bars[kind];
-      const x = at.x + A.bars.left;
-      const y = at.y + dy - A.bars.thick / 2;
-      g.fillStyle(kind === want ? Palette.sun : Palette.snowShade, 1).fillRoundedRect(x, y, len, A.bars.thick, 6);
-      g.lineStyle(3, kind === want ? Palette.ink : Palette.silver, 1).strokeRoundedRect(x, y, len, A.bars.thick, 6);
-      if (kind === want) this.roundObjects.push(fit(this.s.add.image(x + len + A.hand.gap, at.y + dy, Tex.Hand), A.hand.size).setFlipX(true).setDepth(9));
+    for (const kind of ['short', 'long'] as const) {
+      const bar = A.bars[kind];
+      const x = at.x + bar.x - bar.w / 2;
+      const y = at.y + A.bars.dy - A.bars.thick / 2;
+      g.fillStyle(kind === want ? Palette.sun : Palette.snowShade, 1).fillRoundedRect(x, y, bar.w, A.bars.thick, 6);
+      g.lineStyle(3, kind === want ? Palette.ink : Palette.silver, 1).strokeRoundedRect(x, y, bar.w, A.bars.thick, 6);
+      if (kind === want) this.roundObjects.push(fit(this.s.add.image(at.x + bar.x, at.y + A.hand.dy, Tex.Hand), A.hand.size).setAngle(90).setDepth(9));
     }
     markState('askCard', want === 'short' ? 'shorter' : 'longer');
   }
