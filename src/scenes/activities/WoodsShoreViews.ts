@@ -10,7 +10,7 @@ import { Tex } from '../textures';
 import type { ActivityScene } from './ActivityScene';
 import { CollectView, fit, NUMBER, type Rect } from './CollectView';
 import { numberStyle, tapZone } from './common';
-import { artImage } from './FindsViews';
+import { artImage, centre } from './FindsViews';
 import { COLOR } from './shapes';
 
 /*
@@ -121,6 +121,9 @@ export function drawLeaf(g: Phaser.GameObjects.Graphics, shape: LeafShape, fill:
   return g;
 }
 
+/** A leaf basket's cue leaf: at most this big, this far inside the card's art area top and bottom, its middle this share of the way across. */
+const LEAF_CUE = { max: 110, pad: 10, at: 0.28 } as const;
+
 export function leafSortView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = LEAF_LEVELS[level];
@@ -135,11 +138,12 @@ export function leafSortView(s: ActivityScene): CollectView<string> {
       return [drawLeaf(s.add.graphics(), shape, LEAF_FILL[color], size)];
     },
     binArt: (i, r) => {
-      const b = artImage(s, Tex.LeafBasket, r);
       const { shape, color } = leafOf(setup.bins[i].kind);
-      // The basket shows the shape it wants; its color too when color matters (L3).
-      const g = drawLeaf(s.add.graphics(), shape, l.byColor ? LEAF_FILL[color] : Palette.cream, Math.min(70, b.displayHeight * 0.6));
-      g.setPosition(b.x, b.y - b.displayHeight * 0.12);
+      // The leaf this basket wants stands big beside the basket: its shape, and its color too when color matters (L3).
+      // It used to be a small tag on top of the basket's own painted leaves, and with four baskets it could not be told apart.
+      const size = Math.min(LEAF_CUE.max, r.h - LEAF_CUE.pad);
+      drawLeaf(s.add.graphics(), shape, l.byColor ? LEAF_FILL[color] : Palette.cream, size).setPosition(r.x + r.w * LEAF_CUE.at, centre(r).y);
+      artImage(s, Tex.LeafBasket, { x: r.x + r.w / 2, y: r.y, w: r.w / 2, h: r.h });
     },
     intro: [l.byColor ? line('woods.leaf-sort.intro-color') : line('woods.leaf-sort.intro')],
     hint: (f) => {

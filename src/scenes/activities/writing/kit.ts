@@ -327,6 +327,8 @@ export class TraceRunner {
     this.hooks.decorate?.(item);
     this.redraw();
     const lines = this.hooks.itemLines(item, first);
+    // The guide button repeats this item's own lines (which letter or number), not only the game's opening line.
+    if (lines.length > 0) this.s.setInstruction(lines);
     if (lines.length > 0 && !first) this.s.sayChain(lines);
   }
 

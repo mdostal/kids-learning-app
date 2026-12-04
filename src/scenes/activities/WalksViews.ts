@@ -455,12 +455,13 @@ const NUBBIN_SCALE = 0.55;
 /** The right column: a card on top, the place buttons under it. */
 const COLUMN = { left: 880, right: 1110 } as const;
 const CARD: Rect = { x: COLUMN.left, y: FINDS_FIELD.top, w: COLUMN.right - COLUMN.left, h: 300 };
-const BUTTON = { w: 100, h: 96, gap: 24 } as const;
+/** A place button; `below` is its gap under the card, small enough that two rows end inside the panel's play area. */
+const BUTTON = { w: 100, h: 96, gap: 24, below: 20 } as const;
 
 /** The place buttons, two to a row under the card. */
 function buttonAt(i: number): FieldPoint {
   const x0 = COLUMN.left + (COLUMN.right - COLUMN.left - (2 * BUTTON.w + BUTTON.gap)) / 2 + BUTTON.w / 2;
-  return { x: x0 + (i % 2) * (BUTTON.w + BUTTON.gap), y: CARD.y + CARD.h + 30 + BUTTON.h / 2 + Math.floor(i / 2) * (BUTTON.h + BUTTON.gap) };
+  return { x: x0 + (i % 2) * (BUTTON.w + BUTTON.gap), y: CARD.y + CARD.h + BUTTON.below + BUTTON.h / 2 + Math.floor(i / 2) * (BUTTON.h + BUTTON.gap) };
 }
 
 /** The field and Nubbin, shared by the two walks; the ground changes with the place. */

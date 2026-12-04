@@ -259,7 +259,7 @@ export class ActivityScene extends Phaser.Scene {
   private view!: ActivityView;
   private chain = 0;
   /** What the guide button repeats, for views that set it (instruct); otherwise the view's intro. */
-  private instruction: string | null = null;
+  private instruction: string | readonly string[] | null = null;
   private then: ThenChain | null = null;
   private finished = false;
   /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
@@ -390,8 +390,9 @@ export class ActivityScene extends Phaser.Scene {
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
-      if (this.instruction) this.say(this.instruction);
-      else this.sayChain(this.view.intro());
+      const again = this.instruction;
+      if (typeof again === 'string') this.say(again);
+      else this.sayChain(again?.length ? again : this.view.intro());
     });
 
     // A game with one level has nothing to choose: no Easy and Hard buttons (both used to show lit, and neither did anything).
@@ -472,8 +473,8 @@ export class ActivityScene extends Phaser.Scene {
     this.say(id);
   }
 
-  /** Change what the guide button repeats, without saying it now. */
-  setInstruction(id: string): void {
+  /** Change what the guide button repeats (one line, or a few said in a row), without saying it now. */
+  setInstruction(id: string | readonly string[]): void {
     this.instruction = id;
   }
 
