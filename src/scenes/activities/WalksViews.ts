@@ -456,7 +456,7 @@ const NUBBIN_SCALE = 0.55;
 const COLUMN = { left: 880, right: 1110 } as const;
 const CARD: Rect = { x: COLUMN.left, y: FINDS_FIELD.top, w: COLUMN.right - COLUMN.left, h: 300 };
 /** A place button; `below` is its gap under the card, small enough that two rows end inside the panel's play area. */
-const BUTTON = { w: 100, h: 96, gap: 24, below: 20 } as const;
+const BUTTON = { w: 100, h: 96, gap: 24, below: 24 } as const;
 
 /** The place buttons, two to a row under the card. */
 function buttonAt(i: number): FieldPoint {

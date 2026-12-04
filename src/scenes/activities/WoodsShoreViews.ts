@@ -122,7 +122,7 @@ export function drawLeaf(g: Phaser.GameObjects.Graphics, shape: LeafShape, fill:
 }
 
 /** A leaf basket's cue leaf: at most this big, this far inside the card's art area top and bottom, its middle this share of the way across. */
-const LEAF_CUE = { max: 110, pad: 10, at: 0.28 } as const;
+const LEAF_CUE = { max: 110, pad: 18, at: 0.28 } as const;
 
 export function leafSortView(s: ActivityScene): CollectView<string> {
   const level = s.level;

@@ -136,11 +136,9 @@ test.describe('Doodle Path', () => {
     await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
     const first = await game.getAttribute('data-item');
-    // No model is on the lines, so the game asks which number: a "fish = ?" note, and Nubbin names it.
-    await expect(game).toHaveAttribute('data-count-note', '?');
-    const asks = async () => (await spoken(page)).filter((t) => t === said('writing.trace-numbers.write')).length;
+    // A tap on the guide says again which letter to write (it used to repeat only the game's opening line).
+    const asks = async () => (await spoken(page)).filter((t) => [said('writing.free-letters.ask.big'), said('writing.free-letters.ask.small')].includes(t)).length;
     await expect.poll(asks, { timeout: 15_000 }).toBe(1);
-    // A tap on the guide says again which number to write.
     await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
     await expect.poll(asks, { timeout: 8_000 }).toBe(2);
     const heard = (id: string) => async () => (await spoken(page)).filter((t) => t === said(id)).length;
