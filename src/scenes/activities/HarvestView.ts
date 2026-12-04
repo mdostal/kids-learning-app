@@ -85,11 +85,12 @@ export class HarvestView implements ActivityView {
       this.buttons.set(k, { x, y });
       const h = dots ? HARVEST_MAT.card.dotsH : HARVEST_MAT.card.h;
       const g = this.s.add.graphics();
-      g.fillStyle(Palette.white, 1).fillRoundedRect(x - 60, y - 70, 120, h, 28);
-      g.lineStyle(6, Palette.ink, 1).strokeRoundedRect(x - 60, y - 70, 120, h, 28);
+      const { w, top } = HARVEST_MAT.card;
+      g.fillStyle(Palette.white, 1).fillRoundedRect(x - w / 2, y - top, w, h, 28);
+      g.lineStyle(6, Palette.ink, 1).strokeRoundedRect(x - w / 2, y - top, w, h, 28);
       if (dots) for (let d = 0; d < k; d++) g.fillStyle(Palette.kwanzaaGreen, 1).fillCircle(x - 30 + (d % 3) * 30, y + 85 + Math.floor(d / 3) * 30, 11);
       const text = this.s.add.text(x, y, String(k), numberStyle(76)).setOrigin(0.5);
-      const zone = tapZone(this.s, x, y + (dots ? 35 : 0), 120, h, () => this.answer(k, text)).setName(`number-${k}`);
+      const zone = tapZone(this.s, x, y - top + h / 2, w, h, () => this.answer(k, text)).setName(`number-${k}`);
       this.roundObjects.push(g, text, zone);
     });
     const at = this.buttons.get(r.n)!;

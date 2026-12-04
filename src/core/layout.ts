@@ -149,7 +149,8 @@ export const QUESTION_NOTE = {
 export const HARVEST_MAT = {
   mat: { x: 90, y: 250, w: 500, h: 520 },
   note: { x: 830, y: 315 },
-  card: { w: 120, h: 140, dotsH: 210 },
+  /** A card is drawn from `top` above its number down `h` (`dotsH` with the dots under the number on Easy). */
+  card: { w: 120, h: 140, dotsH: 210, top: 70 },
   cardAt(i: number, n: number): { x: number; y: number } {
     if (n <= 3) return { x: 830 + (i - (n - 1) / 2) * 166, y: 500 };
     return { x: 830 + ((i % 2) - 0.5) * 164, y: 478 + Math.floor(i / 2) * 170 };

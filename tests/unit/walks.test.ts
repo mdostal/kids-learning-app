@@ -323,6 +323,11 @@ describe('CO-20 treasure map', () => {
     }
   }
 
+  it('a dug mound\'s pile of sand stays within the mound\'s width, so digging pushes nothing over the field\'s edge', () => {
+    const { w, pile } = MOUND_SIZE;
+    expect(Math.abs(pile.dx) + pile.w / 2).toBeLessThanOrEqual(w / 2);
+  });
+
   it('mounds are easy to tap apart and stay in the field', () => {
     for (const lvl of [0, 2]) {
       const g = new TreasureHunt('easy', lvl, seededRng(1));
@@ -331,7 +336,8 @@ describe('CO-20 treasure map', () => {
         expect(a.at.x - MOUND_SIZE.w / 2).toBeGreaterThanOrEqual(FINDS_FIELD.left + 6);
         expect(a.at.x + MOUND_SIZE.w / 2).toBeLessThanOrEqual(FINDS_FIELD.right - 6);
         expect(a.at.y + MOUND_SIZE.h / 2).toBeLessThanOrEqual(FINDS_FIELD.bottom - 6);
-        for (const b of g.mounds) if (a !== b && a.place === b.place) expect(Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y)).toBeGreaterThanOrEqual(MIN_FIND_GAP);
+        // With room to spare between neighbours, so the guide at one mound does not stand on the next.
+        for (const b of g.mounds) if (a !== b && a.place === b.place) expect(Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y)).toBeGreaterThanOrEqual(MIN_FIND_GAP + 20);
       }
     }
     expect(LANDMARKS.bay).toHaveLength(LANDMARK_SPOTS.length);

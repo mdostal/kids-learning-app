@@ -136,7 +136,9 @@ test.describe('Letter Garden', () => {
     const game = page.locator('#game');
     const open = async (kind: keyof typeof SPROUT_PATCH) => {
       await expect(async () => {
-        await tapDesign(page, SPROUT_PATCH[kind].x, SPROUT_PATCH[kind].y);
+        // Tap the sign only while no game is open: a second tap would land inside the game.
+        const now = (await game.getAttribute('data-activity')) ?? 'none';
+        if (now === 'none' || now === '') await tapDesign(page, SPROUT_PATCH[kind].x, SPROUT_PATCH[kind].y);
         await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
       }).toPass({ timeout: 20_000 });
     };

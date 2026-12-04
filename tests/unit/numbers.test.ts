@@ -362,6 +362,8 @@ describe('Counting Cove layout (band A targets)', () => {
 
   it('match the amount: every shell lies on the bucket\'s side, clear of the next shell, for 1 to 10 shells', () => {
     const at = L.bucketAt(0, 4);
+    // BUCKET_SIDE is measured on the bucket's picture at its own size (200 px), which is how the view draws it.
+    expect(L.BUCKET.width).toBe(200);
     const { width: w, height: h } = L.BUCKET_SHELL;
     for (let n = 1; n <= 10; n++) {
       const shells = Array.from({ length: n }, (_, k) => L.shellAt(at, k, n));
