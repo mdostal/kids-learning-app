@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { WORLDS, zonesOf } from '../../src/core/worlds';
@@ -38,5 +39,9 @@ describe('the tester walk covers the whole game', () => {
         expect(text.match(/Tap the picture sign/g)).toHaveLength(z.games.length);
         expect(text).toContain(screens.places[w.id]);
       }
+  });
+
+  it('the walk files are what the generator writes now (not left stale after a change to the words)', () => {
+    expect(execFileSync('node', ['scripts/simman-walk.mjs', 'check'], { encoding: 'utf8' })).toContain('26 walks up to date');
   });
 });

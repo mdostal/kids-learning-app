@@ -288,7 +288,7 @@ export class MakeTenView implements ActivityView {
         this.showRound();
         const asks = this.asks();
         this.s.setInstruction(asks[0]);
-      this.s.setAsk(asks.slice(1));
+        this.s.setAsk(asks.slice(1));
         this.s.sayChain(asks);
       });
     });

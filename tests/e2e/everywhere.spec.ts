@@ -107,6 +107,17 @@ test.describe('Whisper Woods and Shell Shore', () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test('rhyme basket: a tap on the guide says the whole ask again, not only the word', async ({ page }) => {
+    const spot = ACTIVITIES.find((a) => a.kind === 'rhyme-basket')!;
+    await goTo(page, spot);
+    await openActivity(page, spot.at, spot.kind);
+    // "Find things that rhyme with" is said once on the way in. The guide used to repeat only the word after it.
+    const finds = async () => (await spoken(page)).filter((t) => t === said('shore.rhyme-basket.find')).length;
+    await expect.poll(finds, { timeout: 15_000 }).toBe(1);
+    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
+    await expect.poll(finds, { timeout: 8_000 }).toBe(2);
+  });
 });
 
 /**
@@ -144,17 +155,6 @@ async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
 const BOOK_NEXT: Pt = { x: 1096, y: 440 };
 
 test.describe('Daily finds in the hub', () => {
-  test('rhyme basket: a tap on the guide says the whole ask again, not only the word', async ({ page }) => {
-    const spot = ACTIVITIES.find((a) => a.kind === 'rhyme-basket')!;
-    await goTo(page, spot);
-    await openActivity(page, spot.at, spot.kind);
-    // "Find things that rhyme with" is said once on the way in. The guide used to repeat only the word after it.
-    const finds = async () => (await spoken(page)).filter((t) => t === said('shore.rhyme-basket.find')).length;
-    await expect.poll(finds, { timeout: 15_000 }).toBe(1);
-    await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
-    await expect.poll(finds, { timeout: 8_000 }).toBe(2);
-  });
-
   test('a find the guide is standing on can still be picked up: the tap passes through the guide', async ({ page }) => {
     test.setTimeout(240_000);
     await recordSpeech(page);

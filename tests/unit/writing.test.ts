@@ -18,6 +18,7 @@ import {
   strokeGap,
   strokeNumberSpots,
   arrowSpots,
+  arrowsFor,
   ARROWS,
 } from "../../src/core/activities/writing/geometry";
 import {
@@ -993,38 +994,58 @@ describe("WR-06 Trace numbers", () => {
 });
 
 describe("arrows along the stroke to trace", () => {
+  type P = { x: number; y: number };
   const letters = "abcdefghijklmnopqrstuvwxyz";
   const all = `${letters}${letters.toUpperCase()}`;
-  const far = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
-  const length = (st: readonly { x: number; y: number }[]) => st.slice(1).reduce((n, p, i) => n + far(st[i], p), 0);
+  const far = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);
+  const length = (st: readonly P[]) => st.slice(1).reduce((n, p, i) => n + far(st[i], p), 0);
+  /** What every stroke's arrows must keep to. */
+  const check = (st: readonly P[], name: string): number => {
+    const spots = arrowSpots(st);
+    expect(spots.length, name).toBeLessThanOrEqual(arrowsFor(length(st)));
+    if (length(st) > ARROWS.first + ARROWS.tail + 1) expect(spots.length, name).toBeGreaterThanOrEqual(1);
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(far(a.tip, b.tip), name).toBeGreaterThanOrEqual(ARROWS.clear)));
+    // After the first arrow (always 70 px in, to show which way to set off), none sits on the start dot.
+    spots.slice(1).forEach((a) => expect(far(a.tip, st[0]), name).toBeGreaterThanOrEqual(ARROWS.clear));
+    return spots.length;
+  };
 
-  it("every letter and number: a few arrows on a stroke, none on top of another, and a long stroke always has one", () => {
+  it("every letter, number and shape at every size: a few arrows on a stroke, none on top of another or on the start dot", () => {
     let strokesSeen = 0;
     let most = 0;
     for (const style of ["print", "cursive"] as const)
       for (const ch of style === "print" ? `${all}0123456789` : all)
-        for (const k of [4, 3.5, 3.2]) {
+        for (const k of [5, 4, 3.5, 3.2]) {
+          if (k === 5 && /[a-z]/.test(ch)) continue; // small letters are never shown that big
           for (const st of glyphStrokes(ch, LETTER_AT, k, style)) {
             if (st.length < 2) continue;
             strokesSeen++;
-            const name = `${style} ${ch} x${k}`;
-            const spots = arrowSpots(st);
-            most = Math.max(most, spots.length);
-            expect(spots.length, name).toBeLessThanOrEqual(ARROWS.most);
-            if (length(st) > ARROWS.first + ARROWS.tail + 1) expect(spots.length, name).toBeGreaterThanOrEqual(1);
-            spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(far(a.tip, b.tip), name).toBeGreaterThanOrEqual(ARROWS.clear)));
+            most = Math.max(most, check(st, `${style} ${ch} x${k}`));
           }
         }
-    expect(strokesSeen).toBeGreaterThan(300);
-    expect(most).toBe(ARROWS.most); // the long joined-up letters do reach the cap
+    for (const shape of ["circle", "cross", "square", "triangle"] as const) for (const st of shapeStrokes(shape, { x: 440, y: 520 }, 300)) check(st, shape);
+    expect(strokesSeen).toBeGreaterThan(400);
+    expect(most).toBeGreaterThanOrEqual(ARROWS.most);
   });
 
-  it("a line that goes down and straight back up: the second arrow slides clear of the first", () => {
+  it("a small joined-up letter gets four arrows at most; a whole joined-up word gets more, about one every 300 px", () => {
+    for (const ch of "aegq") for (const st of glyphStrokes(ch, LETTER_AT, 3.2, "cursive")) expect(arrowSpots(st).length, ch).toBeLessThanOrEqual(ARROWS.most);
+    for (const word of ["and", "the", "cat", "sun"]) {
+      const line = glyphStrokes(word, LETTER_AT, 3, "cursive")[0];
+      const n = check(line, word);
+      expect(length(line), word).toBeGreaterThan(900);
+      // Some may be left out where the line goes back over itself, but not most of them.
+      expect(n, word).toBeGreaterThanOrEqual(Math.ceil(arrowsFor(length(line)) * 0.6));
+      expect(n, word).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("a line that goes down and straight back up: the third arrow slides clear of the first", () => {
     const down = Array.from({ length: 21 }, (_, i) => ({ x: 100, y: 100 + i * 10 }));
     const stroke = [...down, ...down.slice(0, -1).reverse()];
     const spots = arrowSpots(stroke);
     // Unmoved, the third arrow (290 px along, on the way back up) would sit 40 px from the first.
     expect(spots).toHaveLength(3);
-    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(far(a.tip, b.tip)).toBeGreaterThanOrEqual(ARROWS.clear)));
+    check(stroke, "down and up");
   });
 });

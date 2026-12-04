@@ -50,11 +50,11 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E
 
 `tests/simman/walk/` holds one SimMan walk for every world screen (26 screens, 105 games). SimMan looks at the screen the way a person does and taps what it sees, so it works inside the game canvas. For each game the walk opens it from its picture sign, asks four things about the opening screen (anything cut off, anything on top of something else, every number and letter easy to read, clear what to do without reading) and closes it. Opening a game by its picture also checks that the sign says which game it is.
 
-- The walks are generated: change `tests/simman/walk/screens.json` (the screens, and the words for each picture) and run `node scripts/simman-walk.mjs gen`. A unit test fails when a game or screen is missing from it.
-- Run one walk against the live site (needs `GEMINI_API_KEY`):
-  `npx simman@0.2.0 run tests/simman/walk/walk-shore-main.yaml --base-url https://kids-learning-app-jade.vercel.app --json > out/walk-shore-main.json`
+- The walks are generated: change `tests/simman/walk/screens.json` (the screens, and the words for each picture) and run `node scripts/simman-walk.mjs gen`. A unit test fails when a game or screen is missing from it, or when the walk files are not what the generator writes.
+- Run one walk against the live site (needs `GEMINI_API_KEY`). Write the results to a folder outside the repo, here `$OUT`:
+  `npx simman@0.2.0 run tests/simman/walk/walk-shore-main.yaml --base-url https://kids-learning-app-jade.vercel.app --json > "$OUT/walk-shore-main.json"`
   All 26 take about an hour two at a time.
-- Read the results: `node scripts/simman-walk.mjs report out`. It prints every missed step and every opening screen the tester questioned. A judging step always counts as passed, so the report reads the tester's own verdict for those.
+- Read the results: `node scripts/simman-walk.mjs report "$OUT"`. It prints every missed step and every opening screen the tester questioned. A judging step always counts as passed, so the report reads the tester's own verdict for those.
 - The verdicts come from a vision model. Read each miss before believing it. Known noise: it checks about a second and a half after a tap, so a walk to the next screen or a panel still closing reads as a miss; and it is picky about the words for a picture (say what is drawn, plainly, in `screens.json`).
 
 ## Layout

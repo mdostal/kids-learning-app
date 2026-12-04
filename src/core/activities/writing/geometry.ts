@@ -281,19 +281,25 @@ export function along(pts: readonly Point[], d: number): [Point, Point] {
 
 /**
  * The arrows along the stroke to trace: the first `first` px in, then one
- * every `step` px, but never more than `most` on one stroke (a small joined-up
- * letter is a long line folded into a small box: six arrows hid the letter)
- * and never one within `clear` px of another (where the line crosses itself
- * or goes back over itself, an arrow slides along the line to a free spot, or
- * is left out).
+ * every `step` px, but no more than `most` on one stroke, or one for every
+ * `per` px of it when that is more (a small joined-up letter is a long line
+ * folded into a small box: six arrows hid the letter; a whole joined-up word
+ * is one very long line and needs more than four). Never one within `clear`
+ * px of another or, after the first, of the start dot: where the line crosses
+ * itself or goes back over itself, an arrow slides along the line to a free
+ * spot, or is left out.
  */
-export const ARROWS = { first: 70, step: 110, most: 4, tail: 20, clear: 44, slide: [0, 24, -24, 48, -48] } as const;
+export const ARROWS = { first: 70, step: 110, most: 4, per: 300, tail: 20, clear: 44, slide: [0, 24, -24, 48, -48] } as const;
+
+/** The most arrows a stroke of this length gets. */
+export const arrowsFor = (length: number): number => Math.max(ARROWS.most, Math.round(length / ARROWS.per));
 
 /** Each arrow's tip and the point it comes from (which gives its heading). */
 export function arrowSpots(stroke: readonly Point[]): { from: Point; tip: Point }[] {
   const total = pathLength(stroke);
-  const step = Math.max(ARROWS.step, (total - ARROWS.first - ARROWS.tail) / ARROWS.most);
-  const count = Math.min(ARROWS.most, Math.ceil((total - ARROWS.first - ARROWS.tail) / step - 1e-9));
+  const most = arrowsFor(total);
+  const step = Math.max(ARROWS.step, (total - ARROWS.first - ARROWS.tail) / most);
+  const count = Math.min(most, Math.ceil((total - ARROWS.first - ARROWS.tail) / step - 1e-9));
   const spots: { from: Point; tip: Point }[] = [];
   for (let k = 0; k < count; k++) {
     const d = ARROWS.first + k * step;
@@ -302,6 +308,8 @@ export function arrowSpots(stroke: readonly Point[]): { from: Point; tip: Point 
       if (at < ARROWS.first || at >= total - ARROWS.tail) continue;
       const [from, tip] = along(stroke, at);
       if (spots.some((o) => dist(o.tip, tip) < ARROWS.clear)) continue;
+      // The first arrow stays where it is, 70 px in: it says which way to set off.
+      if (k > 0 && dist(stroke[0], tip) < ARROWS.clear) continue;
       spots.push({ from, tip });
       break;
     }

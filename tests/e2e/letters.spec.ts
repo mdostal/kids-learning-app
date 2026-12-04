@@ -269,16 +269,19 @@ test.describe('Letter Garden', () => {
       const was = await state();
       await tapTarget(page);
       await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
-      if ((await game.getAttribute('data-activity')) === 'spin-blocks:done') {
-        // Each Easy block starts one or two turns from its letter. About one game in five hundred has
-        // every block one turn away and ends before the test finds its block (the check mark then
-        // never clears, which is how this test once failed). Play again.
-        await expect.poll(async () => (await game.getAttribute('data-activity')) ?? 'none', { timeout: 30_000 }).toMatch(/^(none)?$/);
-        await openWhenReady(page, 'spin-blocks');
-        continue;
-      }
       if ((await attr(page, 'check')) === 'shown') {
-        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 30_000 });
+        // A word is done. The check clears when the next word comes; after the last word it never
+        // does, the game ends (a couple of seconds later) and closes. Each Easy block starts one or
+        // two turns from its letter, so about one game in five hundred has every block one turn away
+        // and ends before the test finds its block (which is how this test once failed). Play again.
+        const activity = async () => (await game.getAttribute('data-activity')) ?? 'none';
+        let now = 'wait';
+        const look = async () => (now = (await activity()) !== 'spin-blocks:play' ? 'over' : (await attr(page, 'check')) === 'none' ? 'next' : 'wait');
+        await expect.poll(look, { timeout: 30_000 }).not.toBe('wait');
+        if (now === 'over') {
+          await expect.poll(activity, { timeout: 30_000 }).toMatch(/^(none)?$/);
+          await openWhenReady(page, 'spin-blocks');
+        }
       }
     }
     const steps = Number(await attr(page, 'steps'));

@@ -9,12 +9,13 @@
  * also checks that the sign's picture says which game it is.
  *
  *   node scripts/simman-walk.mjs gen            write tests/simman/walk/walk-<world>-<zone>.yaml
+ *   node scripts/simman-walk.mjs check          fail when the walk files are not what "gen" would write
  *   node scripts/simman-walk.mjs report <dir>   read the JSON results in <dir> and print every miss
  *
  * What it visits and the words for each picture: tests/simman/walk/screens.json.
  * How to run the walks: docs/dev.md, "The tester walk".
  */
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,13 +31,14 @@ const CHECK =
 /** The judging step: it only waits, so SimMan always passes it. Its verdict is in `visionVerify`. */
 const JUDGE = "Look at the game's opening screen";
 
-const q = (s) => `"${s.replaceAll('"', '\\"')}"`;
+/** A YAML double-quoted string (JSON's quoting is valid YAML). */
+const q = (s) => JSON.stringify(s);
 
-function gen() {
+/** Every walk as { file name: text }. */
+function walks() {
   const { places, pictures, worlds } = JSON.parse(readFileSync(join(DIR, 'screens.json'), 'utf8'));
-  mkdirSync(DIR, { recursive: true });
+  const files = {};
   let games = 0;
-  let files = 0;
   for (const w of worlds) {
     w.zones.forEach((z, zi) => {
       const id = `walk-${w.id}-${z.id}`;
@@ -76,11 +78,30 @@ function gen() {
         step(`[${kind}] Tap the round close button with the white X`, 'The cream panel is gone and the round white picture signs are visible again.', '{ vision: "the round orange button with a white X at the top right of the cream panel" }');
         games++;
       }
-      writeFileSync(join(DIR, `${id}.yaml`), out.join('\n'));
-      files++;
+      files[`${id}.yaml`] = out.join('\n');
     });
   }
-  console.log(`${files} walks, ${games} games`);
+  return { files, games };
+}
+
+function gen() {
+  const { files, games } = walks();
+  mkdirSync(DIR, { recursive: true });
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(DIR, name), text);
+  console.log(`${Object.keys(files).length} walks, ${games} games`);
+}
+
+/** Are the walk files what "gen" would write now? (A unit test runs this.) */
+function check() {
+  const { files } = walks();
+  const onDisk = readdirSync(DIR).filter((f) => f.endsWith('.yaml'));
+  const stale = Object.entries(files).filter(([name, text]) => !existsSync(join(DIR, name)) || readFileSync(join(DIR, name), 'utf8') !== text).map(([name]) => name);
+  const extra = onDisk.filter((f) => !(f in files));
+  if (stale.length || extra.length) {
+    console.error(`walks out of date: ${[...stale, ...extra.map((f) => `${f} (no such screen)`)].join(', ')}. Run "node scripts/simman-walk.mjs gen".`);
+    process.exit(1);
+  }
+  console.log(`${onDisk.length} walks up to date`);
 }
 
 function report(dir) {
@@ -97,7 +118,12 @@ function report(dir) {
       continue;
     }
     const misses = [];
-    for (const s of run.steps) {
+    for (const s of run.steps ?? []) {
+      // A run that died part way has a step with no action, only what went wrong.
+      if (typeof s.action !== 'string') {
+        misses.push(`  DIED   ${s.fatal ?? s.error ?? JSON.stringify(s).slice(0, 200)}`);
+        continue;
+      }
       steps++;
       if (s.pass) passed++;
       const judge = s.action.includes(JUDGE);
@@ -116,8 +142,9 @@ function report(dir) {
 
 const [cmd, arg] = process.argv.slice(2);
 if (cmd === 'gen') gen();
+else if (cmd === 'check') check();
 else if (cmd === 'report' && arg) report(arg);
 else {
-  console.error('usage: node scripts/simman-walk.mjs gen | report <results-dir>');
+  console.error('usage: node scripts/simman-walk.mjs gen | check | report <results-dir>');
   process.exit(1);
 }
