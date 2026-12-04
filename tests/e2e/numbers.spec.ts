@@ -122,10 +122,13 @@ test.describe('Counting Cove', () => {
     const game = page.locator('#game');
     await open(page, TIDE_POOLS['count-tap'], 'count-tap');
     await expect(game).toHaveAttribute('data-count', '0');
+    // The "how many?" note asks with an empty box, and counts up with the taps.
+    await expect(game).toHaveAttribute('data-count-note', '?');
     const crab = (await game.getAttribute('data-target'))!.split(',').map(Number);
     await page.waitForTimeout(400);
     await tapDesign(page, crab[0], crab[1]);
     await expect(game).toHaveAttribute('data-count', '1');
+    await expect(game).toHaveAttribute('data-count-note', '1');
     await tapDesign(page, crab[0], crab[1]);
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-count', '1');
@@ -137,6 +140,7 @@ test.describe('Counting Cove', () => {
     await walkToDock(page);
     const game = page.locator('#game');
     await open(page, HOP_DOCK['hop-in'], 'hop-in');
+    await expect(game).toHaveAttribute('data-count-note', '?');
     await expect(game).toHaveAttribute('data-target', /\d+,\d+/, { timeout: 20_000 });
     const [, start, change] = (await game.getAttribute('data-story'))!.split(':').map(Number);
     await expect(game).toHaveAttribute('data-critters', String(start + change));
@@ -148,6 +152,9 @@ test.describe('Counting Cove', () => {
     expect(await spoken(page)).toContain(said('cove.hop-in.again'));
     await tapDesign(page, tx, ty);
     await expect(game).toHaveAttribute('data-points', '1');
+    // The right number lands in the "how many?" note, and the next round asks again.
+    await expect(game).toHaveAttribute('data-count-note', `${start + change}:found`);
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 20_000 });
   });
 
   for (const [kind, at] of [...Object.entries(TIDE_POOLS), ...Object.entries(HOP_DOCK), ...Object.entries(NUMBER_PIER)]) {

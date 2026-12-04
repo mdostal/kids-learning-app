@@ -9,6 +9,7 @@ import { tapZone } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { QUICK_DOT_R, shellDot, TURTLE } from './layout';
+import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 
 /**
  * Quick look (MA-03): dots show on the turtle's shell for a moment, then it
@@ -23,11 +24,14 @@ export class QuickLookView implements ActivityView {
   private dots: Phaser.GameObjects.Graphics | null = null;
   private row: ChoiceRow | null = null;
   private hide: Phaser.Time.TimerEvent | null = null;
+  private readonly note: QuestionNote;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new QuickLook(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.quick-look.intro'));
+    // "This many on the turtle = ?": the turtle, not a dot (one dot would read as the number one).
+    this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, Tex.Turtle, x, y, size, size));
     this.showRound();
   }
 
@@ -42,6 +46,7 @@ export class QuickLookView implements ActivityView {
     if (!r) return;
     markState('check', 'none');
     markState('dots', String(r.n));
+    this.note.ask();
     this.turtle = addPicture(this.s, Tex.Turtle, TURTLE.x, TURTLE.y, TURTLE.width, TURTLE.height).setName('turtle');
     const g = this.s.add.graphics().setName('shell-dots');
     for (const d of r.dots) {
@@ -99,6 +104,7 @@ export class QuickLookView implements ActivityView {
     this.s.locked = true;
     this.s.clearTarget();
     this.s.pop(row.button(k));
+    this.note.found(r.n, isCalm(this.s));
     // The dots come back so the child sees the amount they named.
     this.show();
     checkMark(this.s, row.at(k).x, row.at(k).y);

@@ -9,6 +9,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { CHOICE, critterAt, OFFSTAGE } from './layout';
+import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 
 const CRITTER = 80;
 
@@ -30,6 +31,9 @@ const WORDS: Record<HopOp, { intro: string; story: string; ask: string; again: s
   },
 };
 
+/** The count-along hint: one critter (and one number in the note) this often. */
+const COUNT_STEP = 500;
+
 /**
  * Hop in (MA-05) and fly away (MA-06), on the hop-counting engine
  * (src/core/activities/numbers/hop.ts). Nubbin tells a little story: some
@@ -44,6 +48,8 @@ export class HopView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private critters: Phaser.GameObjects.Image[] = [];
   private row: ChoiceRow | null = null;
+  private readonly note: QuestionNote;
+  private bounces: Phaser.Time.TimerEvent[] = [];
 
   constructor(
     private readonly s: ActivityScene,
@@ -53,6 +59,8 @@ export class HopView implements ActivityView {
     this.words = WORDS[op];
     this.points = new Points(s);
     s.setInstruction(this.words.ask);
+    // "This many frogs (or birds) = ?"
+    this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, op === 'add' ? Tex.Frog : Tex.Bird, x, y, size, size));
     this.showRound();
   }
 
@@ -81,6 +89,8 @@ export class HopView implements ActivityView {
     const total = this.spots();
     markState('check', 'none');
     markState('story', `${st.op}:${st.start}:${st.change}`);
+    this.stopCount();
+    this.note.ask();
     markState('critters', st.start);
 
     // One log (or wire) per row of ten.
@@ -168,9 +178,12 @@ export class HopView implements ActivityView {
       show: () => {
         const at = row.at(r.story.answer);
         this.s.glow(at.x, at.y, CHOICE.width / 2 + 16);
-        // Count along: each one still there gives a little bounce in turn.
+        // Count along: each one still there gives a little bounce in turn, and the note's box counts up with them,
+        // slowly enough to follow.
         const here = this.op === 'add' ? this.critters : this.critters.slice(0, r.story.answer);
-        here.forEach((img, i) => this.s.time.delayedCall(i * 260, () => this.s.pop(img)));
+        this.stopCount();
+        this.bounces = here.map((img, i) => this.s.time.delayedCall(i * COUNT_STEP, () => img.active && this.s.pop(img)));
+        this.note.countUp(r.story.answer, 0, COUNT_STEP);
       },
     });
     if (out.verdict === 'wrong') this.s.shake(row.button(k));
@@ -179,6 +192,8 @@ export class HopView implements ActivityView {
     this.s.locked = true;
     this.s.clearTarget();
     this.s.pop(row.button(k));
+    this.stopCount();
+    this.note.found(r.story.answer, isCalm(this.s));
     checkMark(this.s, row.at(k).x, row.at(k).y - 110);
     if (out.done) {
       sayThenRun(this.s, [numberLine(r.story.answer)], () => this.s.finish(this.words.done));
@@ -191,6 +206,12 @@ export class HopView implements ActivityView {
         this.tell();
       });
     });
+  }
+
+  /** Stop a count-along's bounces (the round is over, or a new count begins). */
+  private stopCount(): void {
+    this.bounces.forEach((t) => t.remove());
+    this.bounces = [];
   }
 
   /** For the e2e tests: the right number, once the story is told. */

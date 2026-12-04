@@ -9,6 +9,7 @@ import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { CHOICE, CRAB, crabCell } from './layout';
+import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 
 /**
  * Count and tap (MA-01): crabs on the rocks. Tap each crab to count it (Nubbin
@@ -21,11 +22,14 @@ export class CountTapView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private crabs: { img: Phaser.GameObjects.Image; at: { x: number; y: number } }[] = [];
   private row: ChoiceRow | null = null;
+  private readonly note: QuestionNote;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new CountTap(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.count-tap.ask'));
+    // "This many crabs = ?"
+    this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, Tex.Crab, x, y, size, size));
     this.showRound();
   }
 
@@ -40,6 +44,7 @@ export class CountTapView implements ActivityView {
     if (!r) return;
     markState('count', 0);
     markState('crabs', r.n);
+    this.note.ask();
     const messy = this.game.config.messy;
     this.crabs = r.cells.map((cell, i) => {
       const at = crabCell(cell);
@@ -66,6 +71,8 @@ export class CountTapView implements ActivityView {
       return;
     }
     markState('count', k);
+    // The note's box counts up with the taps.
+    this.note.set(k);
     // The crab keeps its number on a little badge, so it is plain which ones are counted.
     const badge = this.s.add.graphics({ x: crab.at.x + 36, y: crab.at.y - 36 });
     badge.fillStyle(Palette.sun, 1).fillCircle(0, 0, 22);
@@ -98,6 +105,7 @@ export class CountTapView implements ActivityView {
     this.s.locked = true;
     this.s.clearTarget();
     this.s.pop(row.button(k));
+    this.note.found(r.n, isCalm(this.s));
     checkMark(this.s, row.at(k).x, row.at(k).y - 110);
     if (out.done) {
       sayThenRun(this.s, [numberLine(r.n)], () => this.s.finish(line('cove.count-tap.done')));
