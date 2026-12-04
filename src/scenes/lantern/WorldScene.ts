@@ -87,8 +87,8 @@ export class LanternWorldScene extends WorldScene {
     return this.add.image(at.x, at.y, haloTexture(this, at.width, at.height, HALO_PAD)).setDepth(1).setAlpha(alpha).setData('box', at);
   }
 
-  protected override addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void): void {
-    super.addSpot(img, standAt, action);
+  protected override addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void, opts: { underGuide?: boolean } = {}): void {
+    super.addSpot(img, standAt, action, opts);
     const box = img.getData('box') as Hotspot | undefined;
     if (box) (img.input!.hitArea as Phaser.Geom.Rectangle).setTo(HALO_PAD, HALO_PAD, box.width, box.height);
   }

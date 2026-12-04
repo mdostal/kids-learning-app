@@ -80,6 +80,9 @@ export abstract class WalkScene extends Phaser.Scene {
   private onArrive: (() => void) | null = null;
   private dragging = false;
   protected leaving = false;
+  /** Things lying where the guide can come to rest on them (addSpot with `underGuide`). */
+  private readonly underGuide = new Set<Phaser.GameObjects.Image>();
+  private passed = 0;
 
   protected abstract sceneName(): string;
   protected abstract colors(): PlaceLook;
@@ -250,8 +253,9 @@ export abstract class WalkScene extends Phaser.Scene {
     this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
     this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum
-    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
       if (this.leaving) return;
+      if (this.tapUnderGuide(pointer)) return;
       this.svc.lines.sayOneOf(lineGroup('guide.hello.'));
       this.tweens.add({ targets: this.guide, y: this.guide.y - 30, duration: 160, yoyo: true, ease: 'Quad.easeOut' });
     });
@@ -293,6 +297,8 @@ export abstract class WalkScene extends Phaser.Scene {
     this.guide.setPosition(pos.x, pos.y);
     if (arrived) {
       this.target = null;
+      // For the end-to-end tests: where the guide came to rest.
+      markState('guideRest', `${Math.round(pos.x)},${Math.round(pos.y)}`);
       const cb = this.onArrive;
       this.onArrive = null;
       cb?.();
@@ -306,10 +312,42 @@ export abstract class WalkScene extends Phaser.Scene {
   }
 
   /**
-   * Make an image a tappable spot: hit area at least 64 px, a squish on tap,
-   * then the guide walks to `standAt` and `action` runs.
+   * The guide is drawn on top of what lies on the ground, so when it comes to
+   * rest on a find, a tap there lands on the guide. For the things marked
+   * `underGuide` (addSpot): when the thing's middle is hidden behind the guide
+   * and the tap is on the thing too, the tap is passed to it. True when it was.
+   *
+   * Only things lying loose on the ground are marked. A door or a sign the
+   * guide stands in front of is not: a tap on the guide there is a hello.
    */
-  protected addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void): void {
+  protected tapUnderGuide(pointer: Phaser.Input.Pointer): boolean {
+    if (this.leaving || this.underGuide.size === 0) return false;
+    const cover = this.guide.getBounds();
+    const hidden = [...this.underGuide].filter((spot) => {
+      const mid = spot.getCenter();
+      return cover.contains(mid.x, mid.y);
+    });
+    if (hidden.length === 0) return false;
+    // A hit test of our own into our own list: Phaser is part-way through its shared list for this very tap.
+    const [under] = this.input.manager.hitTest(pointer, hidden, this.cameras.main, []) as Phaser.GameObjects.Image[];
+    if (!under) return false;
+    under.emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, pointer);
+    // For the end-to-end tests: how many taps were passed on, and the last thing that got one.
+    markState('tapPassed', `${++this.passed}:${under.name}`);
+    return true;
+  }
+
+  /**
+   * Make an image a tappable spot: hit area at least 64 px, a squish on tap,
+   * then the guide walks to `standAt` and `action` runs. `underGuide`: the
+   * thing lies where the guide can stand on it, so a tap on the guide passes
+   * to it (tapUnderGuide).
+   */
+  protected addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void, opts: { underGuide?: boolean } = {}): void {
+    if (opts.underGuide) {
+      this.underGuide.add(img);
+      img.once(Phaser.GameObjects.Events.DESTROY, () => this.underGuide.delete(img));
+    }
     const size = touchTargetSize({ width: img.width, height: img.height });
     img.setInteractive({
       hitArea: new Phaser.Geom.Rectangle((img.width - size.width) / 2, (img.height - size.height) / 2, size.width, size.height),
