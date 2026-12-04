@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
 import { Jigsaw, JIGSAW_BOARD, JIGSAW_LEVELS, type JigsawPiece } from '../../../core/activities/calm/jigsaw';
-import { BACKDROPS, STAGE, type Backdrop } from '../../../core/activities/maker/levels';
+import { PUZZLE_CROP, PUZZLE_PICTURES, puzzlePieces } from '../../../core/activities/calm/jigsawPictures';
+import type { Piece } from '../../../core/activities/maker/board';
+import { BACKDROPS, type Backdrop } from '../../../core/activities/maker/levels';
 import { SEASONS, type Season } from '../../../core/activities/maker/season';
 import { Palette } from '../../../core/palette';
 import type { SavedPicture } from '../../../core/pictures';
@@ -16,25 +18,19 @@ import {
   drawBlockHouseStage,
   drawRoomStage,
   drawSeasonTreeStage,
-  drawSnowYard,
-  drawTableStage,
   drawTreeStage,
-  drawWindowStage,
 } from '../maker/stages';
 
 type Draw = (g: Phaser.GameObjects.Graphics) => void;
-
-/** The world pictures a puzzle can be: the decorating scenes, empty. */
-export const WORLD_PICTURES: readonly Draw[] = [
-  drawTreeStage,
-  drawRoomStage,
-  (g) => drawBlockHouseStage(g, 'house'),
-  drawWindowStage,
-  drawTableStage,
-  drawSnowYard,
-  ...SEASONS.map((s): Draw => (g) => drawSeasonTreeStage(g, s)),
-  ...BACKDROPS.map((b): Draw => (g) => drawBackdrop(g, b)),
-];
+/** What a puzzle is cut from: a scene and the pieces on it. */
+interface Picture {
+  /** A picture of the jigsaw's own by its id, or "mine". */
+  id: string;
+  draw: Draw;
+  pieces: readonly Pick<Piece, 'kind' | 'x' | 'y' | 'scale' | 'angle'>[];
+  /** The child's own picture, when it is one. */
+  saved?: SavedPicture;
+}
 
 /** A saved picture's scene, by activity id, when the puzzle can redraw it (My pictures). */
 function savedScene(p: SavedPicture): Draw | null {
@@ -54,8 +50,7 @@ function savedScene(p: SavedPicture): Draw | null {
   }
 }
 
-/** The square of the stage the puzzle shows (the stage is wider than tall). */
-const CROP = { left: (STAGE.left + STAGE.right) / 2 - (STAGE.bottom - STAGE.top) / 2, top: STAGE.top, size: STAGE.bottom - STAGE.top };
+const CROP = PUZZLE_CROP;
 const DRAG_START = 14;
 let textureCount = 0;
 
@@ -105,20 +100,20 @@ export class JigsawView implements ActivityView {
     return [line('calm.jigsaw.intro')];
   }
 
-  /** A world picture, or (half the time, when there are any) one of the child's own pictures. */
-  private async choose(): Promise<{ draw: Draw; saved?: SavedPicture }> {
-    const world = WORLD_PICTURES[Math.floor(this.s.rng() * WORLD_PICTURES.length)];
+  /** One of the jigsaw's own pictures, or (half the time, when there are any) one of the child's. */
+  private async choose(): Promise<Picture> {
+    const own = PUZZLE_PICTURES[Math.floor(this.s.rng() * PUZZLE_PICTURES.length)];
     const all = await this.s.svc.pictures.list().catch((): SavedPicture[] => []);
     const mine = all.filter((p) => savedScene(p) !== null && p.pieces.length > 0);
     if (mine.length && this.s.rng() < 0.5) {
       const saved = mine[Math.floor(this.s.rng() * mine.length)];
-      return { draw: savedScene(saved) as Draw, saved };
+      return { id: 'mine', draw: savedScene(saved) as Draw, pieces: saved.pieces, saved };
     }
-    return { draw: world };
+    return { id: own.id, draw: (g) => drawBackdrop(g, own.backdrop), pieces: puzzlePieces(own) };
   }
 
   /** Draw the picture into a texture with one frame per piece. */
-  private paint(pic: { draw: Draw; saved?: SavedPicture }): void {
+  private paint(pic: Picture): void {
     const s = this.s;
     const size = JIGSAW_BOARD.size;
     const k = size / CROP.size;
@@ -129,7 +124,7 @@ export class JigsawView implements ActivityView {
     g.setScale(k);
     tex.draw(g, -CROP.left * k, -CROP.top * k);
     g.destroy();
-    for (const p of pic.saved?.pieces ?? []) {
+    for (const p of pic.pieces) {
       const c = makePiece(s, p.kind, 0, 0).setScale(p.scale * k).setAngle(p.angle);
       tex.draw(c, (p.x - CROP.left) * k, (p.y - CROP.top) * k);
       c.destroy();
@@ -140,7 +135,7 @@ export class JigsawView implements ActivityView {
     }
   }
 
-  private build(pic: { draw: Draw; saved?: SavedPicture }): void {
+  private build(pic: Picture): void {
     const s = this.s;
     const b = JIGSAW_BOARD;
     this.paint(pic);
@@ -163,6 +158,7 @@ export class JigsawView implements ActivityView {
     }
     this.ready = true;
     markState('jigsaw', pic.saved ? 'mine' : 'world');
+    markState('jigsawPicture', pic.id);
     if (pic.saved) s.say(line('calm.jigsaw.mine'));
     this.aim();
   }

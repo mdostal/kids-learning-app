@@ -1,7 +1,8 @@
 /**
  * CA-10 Jigsaw (story K16, plan 5.6): drag pieces onto a faint outline of
  * the picture; a piece snaps in when it is dropped close to its place.
- * Pictures come from the worlds and from the child's My pictures.
+ * Pictures are the jigsaw's own sticker scenes (jigsawPictures.ts) and the
+ * child's My pictures.
  *
  * - L1: 4 pieces (2 x 2) with the outline.
  * - L2: 9 pieces (3 x 3) with the outline.
