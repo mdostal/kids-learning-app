@@ -34,6 +34,8 @@ test.describe('seasons', () => {
     await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-season', 'none');
     expect(Number(await game(page).getAttribute('data-scroll'))).toBeGreaterThan(800);
+    // Every open door shows its place's own picture (ten places, none closed).
+    await expect(game(page)).toHaveAttribute('data-door-pictures', '10');
   });
 
   test('Jan 6 is still winter, Jan 7 is not', async ({ page }) => {

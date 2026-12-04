@@ -22,6 +22,15 @@ describe('places (plan section 2)', () => {
     }
   });
 
+  it("a door's picture sits in the door's round window, under the stars", () => {
+    // docs/art/door.svg: the opening is 92 px wide and its sill is 18 px above the door's foot.
+    const { dy, radius } = HUB_DOOR.picture;
+    expect(radius * 2).toBeLessThanOrEqual(92);
+    expect(dy - radius).toBeGreaterThanOrEqual(18);
+    // The lowest row of door stars is 250 px above the door's foot.
+    expect(dy + radius).toBeLessThan(250 - HUB_DOOR.starWidth / 2);
+  });
+
   it('lists every built world; with the Maker Barn built (K16) no place is still to come', () => {
     for (const w of WORLDS) expect(findPlace(w.id), w.id).toBeDefined();
     expect(PLACES.filter((p) => !isOpen(p)).map((p) => p.id)).toEqual([]);
