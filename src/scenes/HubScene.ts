@@ -158,8 +158,16 @@ export class HubScene extends WalkScene {
     door.setName(`door-${place.id}`);
     // The place's own picture in the door's round window (the same picture as on the map).
     const [disc, picture] = addPlacePicture(this, place, { x: place.doorX, y: HUB_DOOR_Y - HUB_DOOR.picture.dy }, HUB_DOOR.picture.radius);
-    disc.setStrokeStyle(4, Palette.ink).setDepth(1).setName(`door-picture-${place.id}`);
+    disc.setStrokeStyle(HUB_DOOR.picture.ring, Palette.ink).setDepth(1).setName(`door-picture-${place.id}`);
     picture.setDepth(1);
+    // A tapped door squishes up from its foot (addSpot); its picture rides along, so the old window never shows.
+    const rest = { y: disc.y, disc: disc.scale, picture: picture.scale };
+    door.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.leaving) return;
+      this.tweens.add({ targets: [disc, picture], y: rest.y - HUB_DOOR.picture.dy * 0.08, duration: 90, yoyo: true, onComplete: () => [disc, picture].forEach((o) => o.setY(rest.y)) });
+      this.tweens.add({ targets: disc, scale: rest.disc * 1.08, duration: 90, yoyo: true });
+      this.tweens.add({ targets: picture, scale: rest.picture * 1.08, duration: 90, yoyo: true });
+    });
     this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
   }
 
