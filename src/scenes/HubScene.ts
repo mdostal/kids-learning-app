@@ -35,9 +35,6 @@ const LIGHT_COLORS = [Palette.berry, Palette.gold, Palette.kwanzaaGreen, Palette
 /** Where the cloud button goes: the breathing buddy, in the calm world's Music Pond. */
 const BREATHE = { worldId: 'calm', activityId: 'breathing' } as const;
 
-/** Daily finds sit above Nubbin (the guide is depth 10), so one Nubbin stands on is still tappable. */
-const DAILY_FIND_DEPTH = 11;
-
 export class HubScene extends WalkScene {
   /** The place whose door Nubbin comes out in front of (from a world, or from the map). */
   private at: string | undefined;
@@ -230,12 +227,11 @@ export class HubScene extends WalkScene {
   }
 
   private addDailyFind(f: DailyFind, onFind: () => void): void {
-    // Drawn over Nubbin (depth 10): Nubbin can stop on a find, and the find must still take the tap.
-    const img = this.add.image(f.at.x, f.at.y, f.item).setDepth(DAILY_FIND_DEPTH).setName(`daily-${f.item}`);
+    const img = this.add.image(f.at.x, f.at.y, f.item).setDepth(2).setName(`daily-${f.item}`);
     img.setScale(Math.min(96 / img.width, 96 / img.height));
     if (f.hidden) {
       // Tucked behind a bush: only a corner shows.
-      this.add.image(f.at.x + 34, f.at.y + 40, Tex.Bush).setOrigin(0.5, 1).setScale(0.75).setDepth(DAILY_FIND_DEPTH + 1);
+      this.add.image(f.at.x + 34, f.at.y + 40, Tex.Bush).setOrigin(0.5, 1).setScale(0.75).setDepth(3);
     } else if (!this.calm) {
       this.tweens.add({ targets: img, angle: { from: -6, to: 6 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
