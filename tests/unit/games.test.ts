@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
-import { ACTIVITY_NAME, HUD } from '../../src/core/layout';
+import { ACTIVITY_BAR, ACTIVITY_NAME, HUD } from '../../src/core/layout';
 import { ACTIVITY_KINDS, gameArt, gameAskLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const nameOf = (kind: (typeof ACTIVITY_KINDS)[number]) => LINES.get(gameNameLine(kind))?.text;
@@ -22,7 +22,9 @@ describe('game names (W21b)', () => {
       expect(ask, kind).toMatch(/^[A-Z][A-Za-z', -]*[.?]$/);
       expect(ask.split(' ').length, ask).toBeGreaterThanOrEqual(2);
       expect(ask.split(' ').length, ask).toBeLessThanOrEqual(5);
-      expect(ask.replace(/[.?]$/, '').toLowerCase(), kind).not.toBe(nameOf(kind)!.replace(/\.$/, '').toLowerCase());
+      // Not the name again, even with "a" and "the" put in or left out.
+      const bare = (t: string) => t.replace(/[.?]$/, '').toLowerCase().split(' ').filter((w) => w !== 'a' && w !== 'the').join(' ');
+      expect(bare(ask), kind).not.toBe(bare(nameOf(kind)!));
       expect(room / (ask.length * n.askFont * 0.56), ask).toBeGreaterThanOrEqual(0.9);
     }
   });
@@ -40,6 +42,8 @@ describe('game names (W21b)', () => {
     const button = 48; // half a top bar button
     expect(n.x - n.maxWidth / 2 - n.border).toBeGreaterThanOrEqual(HUD.map.x + button);
     expect(n.x + n.maxWidth / 2 + n.border).toBeLessThanOrEqual(HUD.grownUp.x - button);
+    // Below it is the panel's bar row (88 px buttons, and some games' own tools 96 px high).
+    expect(n.y + n.height / 2 + n.border).toBeLessThanOrEqual(ACTIVITY_BAR.easy.y - 48);
     // In the hub the cloud button is there too.
     expect(n.hubX - n.maxWidth / 2 - n.border).toBeGreaterThanOrEqual(HUD.breathe.x + button);
     expect(n.hubX + n.maxWidth / 2 + n.border).toBeLessThanOrEqual(HUD.grownUp.x - button);

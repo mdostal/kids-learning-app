@@ -74,8 +74,8 @@ export const ACTIVITY_NAME = {
   x: GAME_WIDTH / 2 + 30,
   /** In the hub (the season tree) the plate sits further right, clear of the hub's cloud button. */
   hubX: GAME_WIDTH / 2 + 150,
-  /** The plate's middle. It has two lines: the name, and under it what the game asks. */
-  y: 98,
+  /** The plate's middle. It has two lines: the name, and under it what the game asks. Its bottom edge stays above the panel's bar row. */
+  y: 88,
   height: 72,
   art: 48,
   font: 26,
