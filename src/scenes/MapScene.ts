@@ -127,10 +127,18 @@ export class MapScene extends Phaser.Scene {
 
   /** Close the map, then walk to the place (hub) or jump there (anywhere else). */
   private go(id: string): void {
-    const inHub = this.paused.includes(SceneKey.Hub);
+    const { nav } = services(this);
+    const inHub = nav.place.scene === SceneKey.Hub;
+    // A game open over the hub (the season tree; in the lantern look a small place's games) is
+    // put away first: the hub was already paused under it, so it is not in `paused`.
+    const overHub = inHub && this.paused.includes(SceneKey.Activity);
     this.close();
+    if (overHub) {
+      this.scene.stop(SceneKey.Activity);
+      this.scene.resume(SceneKey.Hub);
+    }
     if (inHub) (this.scene.get(SceneKey.Hub) as HubScene).goToPlace(id);
-    else services(this).nav.jumpTo(id);
+    else nav.jumpTo(id);
   }
 
   private close(): void {

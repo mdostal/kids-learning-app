@@ -3,7 +3,7 @@ import { line, lineGroup } from '../../../content';
 import { ACTIVITY_AREA } from '../../../core/layout';
 import { Palette } from '../../../core/palette';
 import type { Outcome } from '../../../core/activities/rules';
-import { strokeNumberSpots } from '../../../core/activities/writing/geometry';
+import { arrowSpots, strokeNumberSpots } from '../../../core/activities/writing/geometry';
 import { resample, PenGate, type FreeVerdict, type Point, type PointerKind, type TraceVerdict } from '../../../core/activities/writing/trace';
 import type { TraceActivity, TraceItem } from '../../../core/activities/writing/tracing';
 import type { LetterStyle } from '../../../core/letters/strokes';
@@ -191,22 +191,6 @@ export function drawArrowHead(g: Phaser.GameObjects.Graphics, from: Point, tip: 
   g.fillPoints(pts, true).strokePoints(pts, true);
 }
 
-/** The point `d` pixels along a stroke (clamped to its end), and the point just before it. */
-function along(pts: readonly Point[], d: number): [Point, Point] {
-  let left = d;
-  for (let i = 1; i < pts.length; i++) {
-    const a = pts[i - 1];
-    const b = pts[i];
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (left <= len && len > 0) {
-      const t = left / len;
-      return [a, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }];
-    }
-    left -= len;
-  }
-  return [pts[Math.max(0, pts.length - 2)], pts[pts.length - 1]];
-}
-
 /**
  * The model of one traced item: every stroke in soft gray (solid or dotted),
  * strokes still to come lighter; the due stroke has a green start dot, a
@@ -220,13 +204,8 @@ export function drawModel(g: Phaser.GameObjects.Graphics, item: TraceItem, due: 
   });
   const st = item.strokes[due];
   if (!st || st.length < 2) return;
-  // Arrows along the due stroke, every 110 px.
-  let total = 0;
-  for (let i = 1; i < st.length; i++) total += Math.hypot(st[i].x - st[i - 1].x, st[i].y - st[i - 1].y);
-  for (let d = 70; d < total - 20; d += 110) {
-    const [from, tip] = along(st, d);
-    drawArrowHead(g, from, tip, 22, Palette.sun);
-  }
+  // Arrows along the due stroke: a few, and none on top of another.
+  for (const { from, tip } of arrowSpots(st)) drawArrowHead(g, from, tip, 22, Palette.sun);
   g.fillStyle(Palette.grass, 1).lineStyle(5, Palette.ink, 1).fillCircle(st[0].x, st[0].y, INK.dot).strokeCircle(st[0].x, st[0].y, INK.dot);
 }
 

@@ -46,6 +46,17 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E
 - K4 foundation: Dec 10 starts on Winter Lane with snow and June on Learning Lane (Jan 6 still winter, Jan 7 not); the map opens and closes, walks to a near place, jumps to a far one and from inside a world, and a closed place keeps you in the hub; one child gets no picker, two children get the picker and the tapped badge becomes the player; the Progress page per child; a grown-up adds a named child (`tests/e2e/foundation.spec.ts`).
 - the holiday finds: each world's second zone through its arrow sign and back, all six finds played to their star in Easy, today's gelt layout matching the seeded rules, a dreidel tapped as gelt giving its hint, and Hard for the harvest sort, the hidden corn family, the counted ornaments and the pinecone pairs, and the "My finds" shelf (a collected coin is on it after a reload, a dreidel never is, an empty shelf says so) (`tests/e2e/finds.spec.ts`).
 
+## The tester walk
+
+`tests/simman/walk/` holds one SimMan walk for every world screen (26 screens, 105 games). SimMan looks at the screen the way a person does and taps what it sees, so it works inside the game canvas. For each game the walk opens it from its picture sign, asks four things about the opening screen (anything cut off, anything on top of something else, every number and letter easy to read, clear what to do without reading) and closes it. Opening a game by its picture also checks that the sign says which game it is.
+
+- The walks are generated: change `tests/simman/walk/screens.json` (the screens, and the words for each picture) and run `node scripts/simman-walk.mjs gen`. A unit test fails when a game or screen is missing from it, or when the walk files are not what the generator writes.
+- Run one walk against the live site (needs `GEMINI_API_KEY`). Write the results to a folder outside the repo, here `$OUT`:
+  `npx simman@0.2.0 run tests/simman/walk/walk-shore-main.yaml --base-url https://kids-learning-app-jade.vercel.app --json > "$OUT/walk-shore-main.json"`
+  All 26 take about an hour two at a time.
+- Read the results: `node scripts/simman-walk.mjs report "$OUT"`. It prints every missed step and every opening screen the tester questioned. A judging step always counts as passed, so the report reads the tester's own verdict for those.
+- The verdicts come from a vision model. Read each miss before believing it. Known noise: it checks about a second and a half after a tap, so a walk to the next screen or a panel still closing reads as a miss; and it is picky about the words for a picture (say what is drawn, plainly, in `screens.json`).
+
 ## Layout
 
 - `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world and its 3 to 6 activity spots here), `progress.ts` (stars, stickers and mode, saved in `localStorage` under `kla.progress`), `gate.ts` (the grown-up gate: hold 3 seconds, then a sum).

@@ -43,3 +43,24 @@ export async function answerCard(page: Page, answer: 'go' | 'stay'): Promise<voi
   await tapDesign(page, x, y);
   await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
 }
+
+/** A game sign standing on the home map (`data-home-games`, map pixels), as a point on screen now; null when off screen. */
+export async function gameOnScreen(page: Page, id: string): Promise<{ x: number; y: number } | null> {
+  const game = page.locator('#game');
+  const entry = ((await game.getAttribute('data-home-games')) ?? '').split(' ').find((s) => s.startsWith(`${id}:`));
+  if (!entry) throw new Error(`no game "${id}" on the home map`);
+  const [wx, wy] = entry.split(':')[1]!.split(',').map(Number);
+  const x = wx! - Number(await game.getAttribute('data-cam-x'));
+  const y = wy! - Number(await game.getAttribute('data-cam-y'));
+  return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
+}
+
+/** Tap a game sign on the home map and wait for its panel to open over the map. */
+export async function openHomeGame(page: Page, id: string, kind: string): Promise<void> {
+  await mapSettled(page);
+  const at = await gameOnScreen(page, id);
+  if (!at) throw new Error(`game "${id}" is off screen`);
+  await tapDesign(page, at.x, at.y);
+  // The guide walks over and says the game's name first.
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 30_000 });
+}

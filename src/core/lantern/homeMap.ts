@@ -153,6 +153,46 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
 ];
 
+/**
+ * A small place is played on the map itself (PANT-1835): its game signs stand
+ * beside the place's signpost and each game opens over the map, with no hop
+ * into a flat screen. The signpost then only says where you are.
+ *
+ * `at` is the middle of a game's round sign and `stand` where the guide stops
+ * for it, in painting pixels; `critter` is where the place's shy critter peeks
+ * out (in its flat screen it hid in the grass).
+ */
+export interface HomePlay {
+  placeId: string;
+  /** The junction the guide walks to on the way to any of the games. */
+  node: TrailNode;
+  games: readonly { activityId: string; at: Pt; stand: Pt }[];
+  critter: Pt;
+}
+
+/** A game's sign on the map (screen px): the disc, its square touch area, the star pinned to its corner, and the critter's picture and touch area. */
+export const HOME_GAME_SIGN = { size: 100, touch: 112, pin: { dx: 36, dy: -36, scale: 0.3 }, critter: 84, critterTouch: 110 } as const;
+
+export const HOME_PLAYS: readonly HomePlay[] = [
+  {
+    placeId: 'maker',
+    node: 'maker',
+    games: [
+      { activityId: 'build-house', at: { x: 1070, y: 655 }, stand: { x: 1076, y: 612 } },
+      { activityId: 'my-room', at: { x: 1146, y: 694 }, stand: { x: 1152, y: 650 } },
+      { activityId: 'pattern-quilt', at: { x: 1222, y: 726 }, stand: { x: 1226, y: 683 } },
+    ],
+    critter: { x: 995, y: 656 },
+  },
+];
+
+export function homePlay(placeId: string): HomePlay | undefined {
+  return HOME_PLAYS.find((p) => p.placeId === placeId);
+}
+
+/** Is this place played on the home map (lantern look), with no screen of its own? */
+export const playedAtHome = (placeId: string): boolean => homePlay(placeId) !== undefined;
+
 /** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
 export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
