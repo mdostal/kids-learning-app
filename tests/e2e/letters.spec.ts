@@ -264,11 +264,19 @@ test.describe('Letter Garden', () => {
     // Every tap here locks a block (it is one turn away), so wait until the lock shows before
     // reading the next block's steps, rather than for a fixed time.
     const state = async () => (await Promise.all(['block', 'steps', 'points', 'check'].map((k) => attr(page, k)))).join();
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
       if (Number(await attr(page, 'steps')) >= 2) break;
       const was = await state();
       await tapTarget(page);
       await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
+      if ((await game.getAttribute('data-activity')) === 'spin-blocks:done') {
+        // Each Easy block starts one or two turns from its letter. About one game in five hundred has
+        // every block one turn away and ends before the test finds its block (the check mark then
+        // never clears, which is how this test once failed). Play again.
+        await expect.poll(async () => (await game.getAttribute('data-activity')) ?? 'none', { timeout: 30_000 }).toMatch(/^(none)?$/);
+        await openWhenReady(page, 'spin-blocks');
+        continue;
+      }
       if ((await attr(page, 'check')) === 'shown') {
         await expect(game).toHaveAttribute('data-check', 'none', { timeout: 30_000 });
       }
