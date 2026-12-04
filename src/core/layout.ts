@@ -66,6 +66,12 @@ export const ACTIVITY_PANEL = { x: 40, y: 120, width: GAME_WIDTH - 80, height: G
 /** Where activities draw their play, inside the panel and below its top bar. */
 export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, bottom: GAME_HEIGHT - 30 } as const;
 
+/**
+ * The game's name plate: its picture and name on the panel's top edge, between
+ * the HUD's map button and lock, so every game says what it is (PANT-1829).
+ */
+export const ACTIVITY_NAME = { x: GAME_WIDTH / 2 + 30, y: 106, height: 52, art: 40, font: 26, maxWidth: 420, border: 6 } as const;
+
 /** The panel's top bar: replay the instruction, Easy / Hard, close. */
 export const ACTIVITY_BAR = {
   guide: { x: 120, y: 178 },

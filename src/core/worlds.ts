@@ -1748,6 +1748,17 @@ export function stickerSlots(worlds: readonly WorldDef[] = WORLDS): StickerSlot[
   return worlds.flatMap((w) => allActivities(w).map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
 }
 
+/** The line that names a game: the guide says it on the way to the game, and the name plate shows its text. */
+export function gameNameLine(kind: ActivityKind): string {
+  return `games.name.${kind}`;
+}
+
+/** The picture of a game: the art of the sticker its spot gives. (A game with no spot in a world, the hub's season tree, names its own picture when it opens.) */
+export function gameArt(worldId: string, activityId: string): StickerArt | undefined {
+  const world = findWorld(worldId);
+  return world && allActivities(world).find((a) => a.id === activityId)?.sticker;
+}
+
 export function findWorld(id: string): WorldDef | undefined {
   return WORLDS.find((w) => w.id === id);
 }

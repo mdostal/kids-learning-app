@@ -1,0 +1,48 @@
+# SimMan walk of a world screen: can a person tell the games apart, and does
+# each game say what it is? (PANT-1829, tester check W21g.)
+#
+# SimMan looks at the screen the way a person does and taps what it sees. This
+# walk goes from the Lantern home map into Counting Cove, checks that each game
+# start is a round picture sign with a different picture, opens two games and
+# checks the name plate on the game's top edge.
+#
+# Run against the live site (needs GEMINI_API_KEY; on dragon:
+# /pantheon/code/dostal-tools-internal/bin/dostal-tools-internal with-keys gemini -- ...):
+#   npx simman@0.2.0 run tests/simman/world-signs.yaml --base-url https://kids-learning-app-jade.vercel.app
+#
+# The verdicts come from a vision model, so read a failure before believing it.
+id: world-signs
+baseUrl: http://127.0.0.1:4620
+
+steps:
+  - action: Open the game in the Lantern look
+    expected: A painted snowy village map fills the screen, with a round golden creature wearing a teal scarf and wooden signposts with picture symbols beside the trails.
+    do: { goto: "/?look=lantern" }
+
+  - action: Tap the signpost with the number 3
+    expected: A cream card is on screen showing the number 3 picture, a large green play button and a smaller round turn-back button.
+    do: { vision: "the wooden signpost whose picture is a blue number 3 with dots under it" }
+
+  - action: Tap the large green play button
+    expected: The screen is now a flat sandy beach place with a round teal character. There are five round white signs on the sand, and each one shows a different picture, such as a crab, a bucket, a sailboat, a turtle and a magnifying glass. Each round sign has a small pale star on its upper right edge. No round sign is covered by the small house or by the teal character.
+    do: { vision: "the large round green button with a white play triangle on the cream card" }
+
+  - action: Tap the round sign with the crab picture
+    expected: A large cream panel with a brown border has opened over the beach, showing crabs to count. On the middle of the panel's top edge there is a small label with a crab picture and the words Count and tap.
+    do: { vision: "the round white sign that shows an orange crab" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone. The sandy beach with the five round picture signs is visible again.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: Tap the round sign with the turtle picture
+    expected: A large cream panel has opened. On the middle of its top edge there is a small label with a turtle picture and the words Quick look.
+    do: { vision: "the round white sign that shows a green turtle" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone and the beach with the round picture signs is visible again.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: Tap the wooden arrow signpost at the bottom right
+    expected: The teal character walks to the arrow signpost and the screen changes to another beach screen. It has round white signs that each show a different picture, and a wooden arrow signpost pointing left at the bottom left.
+    do: { vision: "the wooden signpost with an orange arrow pointing right, at the bottom right corner" }

@@ -195,6 +195,7 @@ test.describe('Doodle Path', () => {
       const game = page.locator('#game');
       await open(page, at, kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
+      await expect(game).toHaveAttribute('data-game', kind);
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
       // The spot's picture sign now shows its star as earned.
@@ -204,6 +205,8 @@ test.describe('Doodle Path', () => {
       // A print level that traced a real word says so and ends by saying the word; a letters round keeps the set's line.
       const word = kind.startsWith('print-') ? ((await game.getAttribute('data-word')) ?? '') : '';
       const ending = word ? ['writing.print-word.intro', `writing.word.${word.toLowerCase()}`] : [`writing.${kind}.done`];
+      // The guide said the game's name on the way to its sign, and the game showed its name plate.
+      expect(heard, 'the name').toContain(said(`games.name.${kind}`));
       for (const id of ['worlds.writing.arrive', ...zoneLines, ...ending, ...(kind === 'trace-numbers' ? ['writing.trace-numbers.count', 'numbers.1'] : [])])
         expect(heard, id).toContain(said(id));
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
@@ -226,4 +229,23 @@ test.describe('Doodle Path', () => {
       await expect(game).toHaveAttribute('data-stars', '0');
     });
   }
+
+  test('a sign tapped from where Nubbin already stands: the name is said first, then the game opens with its instruction', async ({ page }) => {
+    await enterPath(page);
+    const game = page.locator('#game');
+    const at = BIG_LETTERS['warm-up-lines'];
+    await open(page, at, 'warm-up-lines');
+    await page.waitForTimeout(500);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).toHaveAttribute('data-game', 'none');
+    await page.waitForTimeout(700); // the last line ends
+    const before = (await spoken(page)).length;
+    await tapDesign(page, at.x, at.y); // no walk: the game would open on this very tap
+    await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: 10_000 });
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: 8_000 }).toContain(said('writing.warm-up-lines.intro'));
+    const heard = (await spoken(page)).slice(before);
+    expect(heard[0]).toBe(said('games.name.warm-up-lines'));
+    expect(heard.indexOf(said('writing.warm-up-lines.intro'))).toBeGreaterThan(0);
+  });
 });

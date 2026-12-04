@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, welcomed } from './helpers';
 
 /*
  * Music Pond (story K18, PANT-1671): the calm world's second zone, with the
@@ -39,6 +39,7 @@ async function enterPond(page: Page): Promise<void> {
     await tapDesign(page, NEXT_SIGN.x, NEXT_SIGN.y);
     await expectScene(page, 'world:calm:music-pond');
   }).toPass({ timeout: 20_000 });
+  await welcomed(page);
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
