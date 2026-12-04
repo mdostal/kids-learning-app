@@ -10,8 +10,7 @@ import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import type { HubScene } from './HubScene';
 import { Tex } from './textures';
-import { STICKER_TEX } from './stickers';
-import { numberStyle } from './activities/common';
+import { addPlacePicture } from './placePicture';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -80,12 +79,10 @@ export class MapScene extends Phaser.Scene {
    */
   private addPicture(place: PlaceDef, at: { x: number; y: number }): void {
     const inner = MAP.radius - MAP.pictureInset;
-    this.add.circle(at.x, at.y, inner, Palette.white).setName(`map-picture-${place.id}`);
-    // The biggest square that stays on the disc whatever the art's shape.
-    const fit = inner * Math.SQRT2;
     const spot = spotForPlace(place.id);
     const sign = spot ? signKey(spot.id) : '';
     if (sign && this.textures.exists(sign)) {
+      this.add.circle(at.x, at.y, inner, Palette.white).setName(`map-picture-${place.id}`);
       // The board fills the disc and the disc clips it, so the post and the board's corners fall away.
       const img = this.add.image(at.x, at.y, sign).setOrigin(0.5, SIGN_BOARD / 2);
       img.setScale((inner * 2.1) / img.width);
@@ -96,13 +93,7 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     markState('mapPictures', 'stickers');
-    if ('numeral' in place.picture) {
-      const text = this.add.text(at.x, at.y, place.picture.numeral, numberStyle(Math.round(fit * 1.05))).setOrigin(0.5);
-      if (text.width > fit) text.setScale(fit / text.width);
-      return;
-    }
-    const img = this.add.image(at.x, at.y, STICKER_TEX[place.picture.art]);
-    img.setScale(Math.min(fit / img.width, fit / img.height));
+    addPlacePicture(this, place, at, inner)[0].setName(`map-picture-${place.id}`);
   }
 
   private addPlace(place: PlaceDef, here: boolean): void {
