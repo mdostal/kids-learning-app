@@ -38,7 +38,7 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: Tap the goldfish bowl
-    expected: A large cream panel has opened. On the middle of its top edge there is a small label with a fishbowl picture and the words Trace the numbers.
+    expected: A large cream panel has opened. On the middle of its top edge there is a small label with a fishbowl picture and the words Trace numbers.
     do: { vision: "the round glass goldfish bowl with an orange fish, on the small table at the right" }
 
   - action: Tap the round close button with the white X
