@@ -68,7 +68,7 @@ No scene code is needed for a new place.
 3. `tests/unit/lantern.test.ts` checks the rest: the place has one screen, every game is on the map once, each sign is a full tap target on the map and clear of signposts, houses and other game signs, and the guide never stands on a sign.
 4. Look at it: draw the spots over the painting first, then take a picture of the running map.
 
-No scene code is needed.
+No scene code is needed. Games and stars are kept by place and game, so two places may share a game id.
 
 ## Other documents here
 

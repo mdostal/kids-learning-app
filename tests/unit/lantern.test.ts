@@ -108,7 +108,10 @@ describe('small places played on the map itself (PANT-1835)', () => {
   /** Screen px. */
   const S = HOME_GAME_SIGN;
   const far = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
-  /** A signpost's board and post on screen: what a game sign must not sit on (HomeScene.addSign: 166 tall, its hit area 170 wide at least). */
+  /**
+   * A signpost's board and post on screen: what a game sign must not sit on. The numbers are HomeScene's
+   * (SIGN_HEIGHT 166 from the foot up, a touch area at least 170 wide); a wider sign picture would need them raised.
+   */
   const postBox = (spot: (typeof HOME_SPOTS)[number]) => {
     const foot = toScreen(spot.sign);
     return { left: foot.x - 85, right: foot.x + 85, top: foot.y - 181, bottom: foot.y + 15 };
@@ -119,11 +122,12 @@ describe('small places played on the map itself (PANT-1835)', () => {
     const hh = h.height * HOME_MAP.scale;
     return { left: at.x - w / 2, right: at.x + w / 2, top: at.y - hh / 2, bottom: at.y + hh / 2 };
   };
-  const discClear = (c: { x: number; y: number }, r: number, box: { left: number; right: number; top: number; bottom: number }) => {
-    const dx = Math.max(box.left - c.x, 0, c.x - box.right);
-    const dy = Math.max(box.top - c.y, 0, c.y - box.bottom);
-    return Math.hypot(dx, dy) >= r;
-  };
+  /** A touch area is a square (`half` each way from its middle): is it clear of a box? */
+  const squareClear = (c: { x: number; y: number }, half: number, box: { left: number; right: number; top: number; bottom: number }) =>
+    c.x + half <= box.left || c.x - half >= box.right || c.y + half <= box.top || c.y - half >= box.bottom;
+  /** Two square touch areas do not overlap. */
+  const squaresApart = (a: { x: number; y: number }, halfA: number, b: { x: number; y: number }, halfB: number) =>
+    Math.abs(a.x - b.x) >= halfA + halfB || Math.abs(a.y - b.y) >= halfA + halfB;
 
   it('a place played on the map has one screen, a signpost, and every one of its games on the map', () => {
     expect(HOME_PLAYS.length).toBeGreaterThan(0);
@@ -148,9 +152,13 @@ describe('small places played on the map itself (PANT-1835)', () => {
       expect(g.at.x + S.touch / 2, g.id).toBeLessThanOrEqual(HOME_MAP_WIDTH);
       expect(g.at.y - S.touch / 2, g.id).toBeGreaterThanOrEqual(0);
       expect(g.at.y + S.touch / 2 + 8, g.id).toBeLessThanOrEqual(height);
-      for (const o of all) if (o !== g) expect(far(g.at, o.at), `${g.id} and ${o.id}`).toBeGreaterThanOrEqual(S.touch + 8);
-      for (const spot of HOME_SPOTS) expect(discClear(g.at, S.touch / 2, postBox(spot)), `${g.id} sits on the ${spot.id} signpost`).toBe(true);
-      for (const h of HOME_HOUSES) expect(discClear(g.at, S.touch / 2, houseBox(h)), `${g.id} sits on the ${h.id} house`).toBe(true);
+      for (const o of all) {
+        if (o === g) continue;
+        expect(squaresApart(g.at, S.touch / 2, o.at, S.touch / 2), `${g.id} and ${o.id} share a touch area`).toBe(true);
+        expect(far(g.at, o.at), `${g.id} and ${o.id}`).toBeGreaterThanOrEqual(S.touch + 8);
+      }
+      for (const spot of HOME_SPOTS) expect(squareClear(g.at, S.touch / 2, postBox(spot)), `${g.id} sits on the ${spot.id} signpost`).toBe(true);
+      for (const h of HOME_HOUSES) expect(squareClear(g.at, S.touch / 2, houseBox(h)), `${g.id} sits on the ${h.id} house`).toBe(true);
     }
   });
 
@@ -167,10 +175,15 @@ describe('small places played on the map itself (PANT-1835)', () => {
         for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
         expect(far(stand, node), g.activityId).toBeLessThanOrEqual(320);
       }
+      // The critter's touch area is its own: no game sign, signpost or house under it.
       const critter = toScreen(play.critter);
-      for (const at of signs) expect(far(critter, at), 'critter').toBeGreaterThanOrEqual(S.touch);
-      for (const spot of HOME_SPOTS) expect(discClear(critter, S.critter / 2, postBox(spot)), `critter on the ${spot.id} signpost`).toBe(true);
-      expect(critter.x + S.critter / 2).toBeLessThanOrEqual(HOME_MAP_WIDTH);
+      expect(S.critterTouch).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+      expect(S.critterTouch).toBeGreaterThanOrEqual(S.critter);
+      for (const at of signs) expect(squaresApart(critter, S.critterTouch / 2, at, S.touch / 2), 'critter on a game sign').toBe(true);
+      for (const spot of HOME_SPOTS) expect(squareClear(critter, S.critterTouch / 2, postBox(spot)), `critter on the ${spot.id} signpost`).toBe(true);
+      for (const h of HOME_HOUSES) expect(squareClear(critter, S.critterTouch / 2, houseBox(h)), `critter on the ${h.id} house`).toBe(true);
+      expect(critter.x - S.critterTouch / 2).toBeGreaterThanOrEqual(0);
+      expect(critter.x + S.critterTouch / 2).toBeLessThanOrEqual(HOME_MAP_WIDTH);
     }
   });
 });

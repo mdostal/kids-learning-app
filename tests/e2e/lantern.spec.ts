@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DESIGN, expectScene, mapSpot, openMap, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
-import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_PLAYS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -316,5 +316,81 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     expect(await gameOnScreen(page, 'maker/build-house')).not.toBeNull();
     await openHomeGame(page, 'maker/build-house', 'build-house');
     await expectScene(page, 'home');
+  });
+
+  test('the picture map works while a game is open over the home map: the game is put away and the guide walks on', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await openHomeGame(page, 'maker/build-house', 'build-house');
+
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: 40_000 }); // the whole map away
+    await expectScene(page, 'home');
+    await answerCard(page, 'stay');
+    await expect(game).toHaveAttribute('data-stars', '0');
+  });
+
+  test('a game never opens underneath the picture map: its name cut off by the map button waits for the map to close', async ({ page }) => {
+    await recordSpeech(page, { hold: true }); // a spoken line lasts until the test ends it, so the name is still being said
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await mapSettled(page);
+
+    const at = (await gameOnScreen(page, 'maker/build-house'))!;
+    await tapDesign(page, at.x, at.y);
+    const stand = toScreen(HOME_PLAYS[0]!.games[0]!.stand);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stand.x)},${Math.round(stand.y)}`, { timeout: 20_000 });
+    // The guide has arrived and the name is still being said: the map button cuts it off.
+    await tapSpot(page, SPOTS.map);
+    await expect(game).toHaveAttribute('data-map', '1');
+    await page.waitForTimeout(800);
+    await expect(game).not.toHaveAttribute('data-activity', 'build-house:play');
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+
+    // Nothing else was picked, so the game the child asked for opens once the map is closed.
+    await tapSpot(page, SPOTS.mapClose);
+    await expect(game).toHaveAttribute('data-map', '0');
+    await expect(game).toHaveAttribute('data-activity', 'build-house:play', { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-home-game', 'maker/build-house');
+  });
+
+  test('the small place keeps its shy critter: it peeks out on the map and a tap puts it in the parade', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const mark = (await game.getAttribute('data-home-critter')) ?? '';
+    expect(mark).toMatch(/^critter-maker-\S+:\d+,\d+$/);
+    const [id, where] = mark.split(':');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await mapSettled(page);
+    const [wx, wy] = where!.split(',').map(Number);
+    const x = wx! - Number(await game.getAttribute('data-cam-x'));
+    const y = wy! - Number(await game.getAttribute('data-cam-y'));
+    expect(x).toBeGreaterThan(60);
+    expect(x).toBeLessThan(1120);
+    expect(y).toBeGreaterThan(140);
+    expect(y).toBeLessThan(780);
+
+    await tapDesign(page, x, y);
+    await expect(game).toHaveAttribute('data-home-critter', 'none', { timeout: 30_000 });
+    const me = (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'))).children[0];
+    expect(me.finds).toContain(id);
+    // Found is found: it does not come back on the next visit.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-home-critter', 'none');
   });
 });

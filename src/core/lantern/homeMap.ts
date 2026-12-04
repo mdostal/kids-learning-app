@@ -170,8 +170,8 @@ export interface HomePlay {
   critter: Pt;
 }
 
-/** A game's sign on the map (screen px): the disc, its touch area, and the star pinned to its corner. */
-export const HOME_GAME_SIGN = { size: 100, touch: 112, pin: { dx: 36, dy: -36, scale: 0.3 }, critter: 84 } as const;
+/** A game's sign on the map (screen px): the disc, its square touch area, the star pinned to its corner, and the critter's picture and touch area. */
+export const HOME_GAME_SIGN = { size: 100, touch: 112, pin: { dx: 36, dy: -36, scale: 0.3 }, critter: 84, critterTouch: 110 } as const;
 
 export const HOME_PLAYS: readonly HomePlay[] = [
   {

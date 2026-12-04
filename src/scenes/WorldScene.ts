@@ -48,8 +48,6 @@ const GAME_NAME_LINES = 'games.name.';
 /** A game waits this long (ms) at most for its name to be said before it opens. */
 const NAME_HOLD = 1400;
 
-/** Texture key of the pale star on a sign whose game is not finished yet. */
-
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 

@@ -63,7 +63,8 @@ interface Flake {
  * work with it unchanged.
  *
  * Tap a sign: the guide walks the trail there and a card asks before going
- * in. Tap the snow, or hold and drag: the guide follows along the trails and
+ * in. A small place has no card: its games stand on the map as round picture
+ * signs and open over it (`HOME_PLAYS`). Tap the snow, or hold and drag: the guide follows along the trails and
  * the map scrolls with it. Tap the guide for a cheer, or pick it up and let
  * it dangle.
  */
@@ -89,6 +90,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private playing = false;
   /** Games on the map whose star is earned, for the tests. */
   private earned: string[] = [];
+  private critters: string[] = [];
   private readonly showEarned = new Map<string, () => void>();
 
   constructor() {
@@ -114,6 +116,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.setDown = false;
     this.playing = false;
     this.earned = [];
+    this.critters = [];
     this.showEarned.clear();
 
     this.add.image(0, 0, HOME_MAP.texture).setOrigin(0).setScale(HOME_MAP.scale).setDepth(-10);
@@ -154,7 +157,10 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const welcome = () => this.say(line('lantern.welcome'));
     const arrivedFrom = this.at ? spotForPlace(this.at) : undefined;
-    if (arrivedFrom) this.time.delayedCall(350, () => this.say(line('lantern.home.back')));
+    if (arrivedFrom) {
+      const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
+      this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
+    }
     else if (!this.svc.sound.unlocked) {
       this.game.events.once(FIRST_TAP, welcome);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(FIRST_TAP, welcome));
@@ -329,7 +335,7 @@ export class LanternHomeScene extends Phaser.Scene {
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving) return;
       this.svc.sound.play(Tones.tap);
-      this.tweens.add({ targets: sign, scaleX: scale * 1.12, scaleY: scale * 0.9, duration: 90, yoyo: true });
+      this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       this.visit(spot);
     });
     if (this.calm) return;
@@ -541,6 +547,7 @@ export class LanternHomeScene extends Phaser.Scene {
       });
       this.addCritter(play);
     }
+    markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
     markState('homeEarned', this.earned.join(' '));
 
@@ -573,28 +580,29 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
       .setDepth(foot - 1);
-    const sign = this.add.image(at.x, at.y, signTexture(this, spot)).setScale(scale).setDepth(foot).setName(`game-${spot.id}`);
+    const sign = this.add.image(at.x, at.y, signTexture(this, spot)).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
     const pin = this.add
       .image(at.x + S.pin.dx, at.y + S.pin.dy, emptyStar(this))
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
-      .setName(`game-star-${spot.id}`);
+      .setName(`game-star-${play.placeId}/${spot.id}`);
     const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.showEarned.set(spot.id, () => {
+    const key = `${play.placeId}/${spot.id}`;
+    this.showEarned.set(key, () => {
       bob?.stop();
       sign.setY(at.y);
       pin.setY(at.y + S.pin.dy).setTexture(Tex.Star);
-      this.earned.push(`${play.placeId}/${spot.id}`);
+      this.earned.push(key);
       markState('homeEarned', this.earned.join(' '));
     });
-    if (this.svc.progress.isDone(play.placeId, spot.id)) this.showEarned.get(spot.id)!();
+    if (this.svc.progress.isDone(play.placeId, spot.id)) this.showEarned.get(key)!();
 
     const kind = spot.kind!;
-    const hit = this.add.zone(at.x, at.y, S.touch, S.touch).setInteractive({ useHandCursor: true }).setName(`game-hit-${spot.id}`);
+    const hit = this.add.zone(at.x, at.y, S.touch, S.touch).setInteractive({ useHandCursor: true }).setName(`game-hit-${key}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing) return;
       this.svc.sound.play(Tones.tap);
-      this.tweens.add({ targets: sign, scaleX: scale * 1.12, scaleY: scale * 0.9, duration: 90, yoyo: true });
+      this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       // The guide says the game's name on the way over, so the child hears what the picture is.
       const name = gameNameLine(kind);
       if (this.svc.lines.speaking?.id !== name) this.say(name);
@@ -626,7 +634,12 @@ export class LanternHomeScene extends Phaser.Scene {
       over = true;
       off();
       timer.remove();
-      if (token === this.walkToken && !this.card && !this.leaving && !this.playing) go();
+      // On the scene's own clock, which stops while the map is paused: a name cut off by the picture
+      // map, the sticker book or the grown-up gate must not open the game underneath them. It opens
+      // when they close, unless the child picked somewhere else to go (a new walk, a new token).
+      this.time.delayedCall(0, () => {
+        if (token === this.walkToken && !this.card && !this.leaving && !this.playing) go();
+      });
     };
     const off = lines.onSpeak((spoken, speaking) => {
       if (!speaking && spoken.id === id) done();
@@ -646,7 +659,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.scene.pause();
   }
 
-  /** A game on the map is finished: a new star (with its sticker), or a cheer if it was already earned. */
+  /** A game on the map is finished: a new star (with its sticker), or the place's "again" line if it was already earned. */
   private reward(world: WorldDef, spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(world.id, spot.id)) {
@@ -654,8 +667,8 @@ export class LanternHomeScene extends Phaser.Scene {
       return;
     }
     this.svc.sound.play(Tones.sparkle);
-    this.showEarned.get(spot.id)?.();
-    const pin = this.children.getByName(`game-star-${spot.id}`) as Phaser.GameObjects.Image | null;
+    this.showEarned.get(`${world.id}/${spot.id}`)?.();
+    const pin = this.children.getByName(`game-star-${world.id}/${spot.id}`) as Phaser.GameObjects.Image | null;
     if (pin) {
       // A copy of the star lifts off the sign and flies up to the star counter (which stays put while the map scrolls).
       const cam = this.cameras.main;
@@ -681,22 +694,24 @@ export class LanternHomeScene extends Phaser.Scene {
     const parade = new Peekaboo(progress.mode, all, (id) => progress.hasFind(id));
     const c = all.find((s) => s.worldId === play.placeId);
     if (!c || parade.isFound(c.id)) {
-      markState('homeCritter', 'none');
       return;
     }
     const at = toScreen(play.critter);
     const img = this.add.image(at.x, at.y, `critter-${c.art}`).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
     if (!this.calm) this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
-    markState('homeCritter', `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`);
-    const hit = this.add.zone(at.x, at.y, 110, 110).setInteractive({ useHandCursor: true });
+    const mark = `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`;
+    this.critters.push(mark);
+    const hit = this.add.zone(at.x, at.y, HOME_GAME_SIGN.critterTouch, HOME_GAME_SIGN.critterTouch).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
+      this.svc.sound.play(Tones.tap);
       this.walkAlong(play.node, () => {
         if (parade.find(c.id).verdict !== 'right') return;
         hit.disableInteractive();
         progress.addFind(c.id);
-        markState('homeCritter', 'none');
+        this.critters = this.critters.filter((m) => m !== mark);
+        markState('homeCritter', this.critters.join(' ') || 'none');
         this.svc.sound.play(Tones.sparkle);
         this.tweens.killTweensOf(img);
         // Into the sticker book (which stays put while the map scrolls).
