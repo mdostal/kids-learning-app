@@ -3,11 +3,13 @@ import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { SceneKey } from '../core/worlds';
 import { isOpen, LANES, MAP, mapDotAt, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
-import { Palette } from '../core/palette';
+import { Palette, PaletteHex } from '../core/palette';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import type { HubScene } from './HubScene';
 import { Tex } from './textures';
+import { STICKER_TEX } from './stickers';
+import { FONT } from './activities/common';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -15,9 +17,9 @@ const LANE_COLOR = { winter: Palette.snow, learning: Palette.grassLight } as con
 
 /**
  * The picture map (plan section 2), from the map button. Two rows, one per
- * lane; each place is a circle in its door color holding a little door, with
- * a dot under it for each of its stars (bright once found). No words, no
- * numbers. Tapping a place walks Nubbin there (in the hub) or jumps there.
+ * lane; each place is a ring in its door color holding the place's own
+ * picture, with a dot under it for each of its stars (bright once found). No
+ * words (the counting place's picture is a numeral). Tapping a place walks Nubbin there (in the hub) or jumps there.
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
@@ -67,6 +69,22 @@ export class MapScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('map', '0'));
   }
 
+  /**
+   * The place's own picture on a white disc inside its colored ring, so the
+   * ten places can be told apart (they used to be ten of the same door).
+   */
+  private addPicture(place: PlaceDef, at: { x: number; y: number }): void {
+    const inner = MAP.radius - 10;
+    this.add.circle(at.x, at.y, inner, Palette.white).setName(`map-picture-${place.id}`);
+    const fit = inner * 1.5;
+    if ('numeral' in place.picture) {
+      this.add.text(at.x, at.y, place.picture.numeral, { fontFamily: FONT, fontSize: `${Math.round(fit * 0.95)}px`, fontStyle: 'bold', color: PaletteHex.ink }).setOrigin(0.5);
+      return;
+    }
+    const img = this.add.image(at.x, at.y, STICKER_TEX[place.picture.art]);
+    img.setScale(Math.min(fit / img.width, fit / img.height));
+  }
+
   private addPlace(place: PlaceDef, here: boolean): void {
     const { progress, sound } = services(this);
     const at = mapSpot(place.id);
@@ -76,10 +94,8 @@ export class MapScene extends Phaser.Scene {
       .setStrokeStyle(5, Palette.ink)
       .setName(`map-${place.id}`)
       .setInteractive({ useHandCursor: true }); // 112 px across
-    this.add
-      .image(at.x, at.y + 6, open ? Tex.Door : Tex.DoorClosed)
-      .setScale(open ? 0.4 : 0.36)
-      .setAlpha(open ? 1 : 0.8);
+    if (open) this.addPicture(place, at);
+    else this.add.image(at.x, at.y + 6, Tex.DoorClosed).setScale(0.36).setAlpha(0.8);
     if (here) this.add.image(at.x + MAP.radius - 6, at.y - MAP.radius + 4, Tex.Guide).setScale(0.38);
 
     const total = starTotal(place);

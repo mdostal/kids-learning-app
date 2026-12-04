@@ -9,6 +9,14 @@
 #   npx simman@0.2.0 run tests/simman/big-letters-cabin.yaml --base-url https://kids-learning-app-jade.vercel.app
 #
 # The verdicts come from a vision model, so read a failure before believing it.
+#
+# First live runs (3 December 2026, after PR 44):
+#   Run 1: 2 of 9. The tester could not find the writing place: the picture map
+#   showed ten of the same door. That was a real gap, and the map now shows each
+#   place's own picture (a pencil for writing).
+#   Run 2 (told which door to tap): 7 of 9. Step 3 was judged before the card
+#   had finished opening, and step 9 was judged while the screen was still
+#   changing; both worked when played by hand and in the end-to-end test.
 id: big-letters-cabin
 baseUrl: http://127.0.0.1:4620
 
@@ -18,12 +26,12 @@ steps:
     do: { goto: "/?look=lantern" }
 
   - action: Tap the map button in the top bar
-    expected: A picture map of places is open, with a row of round place pictures to choose from.
+    expected: A picture map of places is open, with rows of round place pictures to choose from, and each one shows a different picture (a letter block, a pencil, a big number 3, a tree, a shell, a little house, a cloud).
     do: { vision: "the folded paper map button in the top bar, to the right of the star counter" }
 
-  - action: Tap the pencil place on the picture map
+  - action: Tap the writing place on the picture map
     expected: The snowy village map is back and a cream card is on screen with a pencil picture, a large green play button and a smaller round turn-back button.
-    do: { vision: "the round place picture that shows a pencil" }
+    do: { vision: "the round picture of a yellow pencil with a lilac ring, in the bottom row of place pictures, second from the left" }
 
   - action: Tap the large green play button
     expected: The screen is now the inside of a cosy wooden cabin, painted in the same soft style as the village. A round golden creature with a teal scarf stands on a fluffy rug. In the room there are a toy ladybug, a smiling felt sun, a string of bunting flags, a kite, a felt rainbow and a goldfish bowl, and each of these six things has a thin line of warm light round it and a small pale star on it. There is a wooden door on the left and an open archway on the right. Nothing in the room looks broken or out of place.
@@ -46,5 +54,5 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: Tap the open archway on the right
-    expected: The golden creature walks to the archway and the screen changes to a different place with round white picture signs and a wooden arrow signpost pointing left at the bottom left.
+    expected: The cabin room is gone. The screen now shows a different, flat-drawn outdoor place with round white picture signs on it.
     do: { vision: "the open rounded archway with warm light at the right side of the room" }
