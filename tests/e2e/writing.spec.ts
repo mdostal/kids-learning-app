@@ -106,6 +106,9 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-mode', 'hard');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
     const first = await game.getAttribute('data-item');
+    // No model is on the lines, so the game asks which number: a "fish = ?" note, and Nubbin names it.
+    await expect(game).toHaveAttribute('data-count-note', '?');
+    await expect.poll(async () => (await spoken(page)).includes(said('writing.trace-numbers.write')), { timeout: 15_000 }).toBe(true);
     // A little scribble in the corner is not the numeral.
     await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
     await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.again')), { timeout: 8_000 }).toBe(true);
@@ -129,6 +132,9 @@ test.describe('Doodle Path', () => {
     await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
     await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
     const first = await game.getAttribute('data-item');
+    // No model is on the lines, so the game asks which number: a "fish = ?" note, and Nubbin names it.
+    await expect(game).toHaveAttribute('data-count-note', '?');
+    await expect.poll(async () => (await spoken(page)).includes(said('writing.trace-numbers.write')), { timeout: 15_000 }).toBe(true);
     const heard = (id: string) => async () => (await spoken(page)).filter((t) => t === said(id)).length;
     for (let i = 1; i <= 2; i++) {
       // A little scribble in the corner is not the letter; wait out the model each time.

@@ -504,7 +504,7 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Where:** Big Letters. **Ages:** A, B. **Skill:** `write-numerals`. **Mechanic:** trace.
 - **Goal:** write 0 to 9 (L3 adds 10 to 20).
 - **Play:** trace the numeral, then that many little fish swim into the bowl and Nubbin counts them.
-- **Levels:** L1 0 to 5 with model; L2 0 to 9; L3 free writing on lines, then 10 to 20.
+- **Levels:** L1 0 to 5 with model; L2 0 to 9; L3 free writing on lines, then 10 to 20. In free writing there is no model, so the fish are in the bowl before the child writes, a note at the top asks "fish = ?", and Nubbin names the number; the written number then lands in the note and the fish are counted.
 - **Reward:** sticker `fishbowl`.
 - **Lines:** numeral strokes per digit; counting uses the shared number lines.
 - **Assets:** fish bowl, fish.
