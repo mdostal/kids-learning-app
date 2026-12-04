@@ -233,6 +233,16 @@
       "steps": "shared face stickers",
       "approved_by": null
     },
+    "places/big-letters-cabin.jpg": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-03",
+      "prompt": "A game background for a young children's learning game: the inside of a cosy little wooden writing cabin, seen straight on like a stage set, slightly from above. Same look as the reference image: soft 3D rendered plush-toy world, rounded chunky shapes, felt and wool textures, warm golden lantern light, gentle shadows, snowy winter evening seen through the windows.\n\nLayout, left to right, with clear space between the things so each can be tapped on its own:\n1. Far left: a rounded wooden door with a small round window (the way back outside).\n2. A low window sill with one big friendly red toy ladybug sitting on it.\n3. On the back wall: a round smiling sun wall hanging made of yellow felt.\n4. Across the top middle of the back wall: one string of five triangular bunting flags in orange, yellow and blue, with nothing written on them.\n5. A diamond-shaped toy kite with a tail, leaning against the wall.\n6. A small rainbow arch made of soft felt, standing on a low shelf.\n7. On a little round table at the right: a round glass fishbowl with one orange goldfish.\n8. Far right: an open rounded archway leading to another room, with warm light.\n\nThe bottom third of the picture is an empty wooden floor with a soft round rug, free of furniture, where a character can walk from left to right. All eight things sit above the floor line, at about the same height, evenly spread across the picture.\n\nNo characters, no animals other than the toy ladybug and the goldfish, no people. No letters, no numbers, no words, no writing anywhere. No borders or frames. Original design.",
+      "reference": "worlds/winter-isometric-map.jpg",
+      "steps": "second of two candidates picked; redrawn once at 2K with the prompt in 'second_prompt' (the pick and the map as references); resized to 2360 px wide and the top 57 px filled from the ceiling's edge so the room sits below the top bar (Pillow)",
+      "second_prompt": "Recreate the first reference picture exactly, at higher resolution and with finer detail: the same cosy wooden cabin room, the same camera, the same layout and the same things in the same places (rounded door on the left, toy ladybug on the left window sill, felt sun and bunting on the wall, kite leaning in the middle, felt rainbow on the right sill, goldfish bowl on the little table, open archway on the right, round fluffy rug on an empty wooden floor). Keep the soft 3D plush-toy look, felt and wool textures and warm lantern light of the second reference picture. Do not add, remove or move anything. No characters, no people, no letters, no numbers, no words. No borders.",
+      "approved_by": null
+    },
     "signs/calm.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",

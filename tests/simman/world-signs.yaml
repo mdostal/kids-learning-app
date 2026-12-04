@@ -11,6 +11,11 @@
 #   npx simman@0.2.0 run tests/simman/world-signs.yaml --base-url https://kids-learning-app-jade.vercel.app
 #
 # The verdicts come from a vision model, so read a failure before believing it.
+#
+# Last run, 2026-12-03, live site: 6 of 8 steps passed. Signs told apart, both name plates read
+# ("Count and tap", "Quick look"). The two fails were the tester's own: step 5 said the panel
+# was gone and still failed it; step 8 saw the next screen (the left arrow, the guide beside it)
+# and failed it because the guide was "still on the left". Step 8's wording is plainer now.
 id: world-signs
 baseUrl: http://127.0.0.1:4620
 
@@ -44,5 +49,5 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: Tap the wooden arrow signpost at the bottom right
-    expected: The teal character walks to the arrow signpost and the screen changes to another beach screen. It has round white signs that each show a different picture, and a wooden arrow signpost pointing left at the bottom left.
+    expected: The screen is now a different beach screen. It has round white signs that each show a different picture, and a wooden arrow signpost pointing left at the bottom left with the teal character standing near it.
     do: { vision: "the wooden signpost with an orange arrow pointing right, at the bottom right corner" }
