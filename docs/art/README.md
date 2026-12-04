@@ -270,6 +270,11 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `checklist.svg` | Sticker (learning walks, K15): a clipboard list with three ticked boxes. (128 x 128). |
 | `season-tree.svg` | Sticker (learning walks, K15): a round tree in four quarters: pink blossom, summer green, orange fall and snowy white. (128 x 128). |
 | `treasure-chest.svg` | Sticker (learning walks, K15): an open wooden chest with gold coins and a pink shell inside. (128 x 128). |
+| `speech-bubble.svg` | Sticker (sentence builder, K9): a round speech bubble holding three word tiles. (128 x 128). |
+| `bee-badge.svg` | Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. (128 x 128). |
+| `notebook.svg` | Sticker (write words, K9): an open spiral notebook with handwriting lines and a short word scribble. (128 x 128). |
+| `name-sign.svg` | Sticker (my name, K9): a little wooden door sign on a string, with a heart and blank name lines. (128 x 128). |
+| `card-envelope.svg` | Sticker (greeting card, K9): a folded card with a star peeking out of an open envelope. (128 x 128). |
 | `field-book.svg` | Sticker: an open field notebook with a starfish drawing and a crab drawing (128 x 128). |
 | `color-bucket.svg` | Sticker: a sand bucket holding a red ball, a blue flag and a yellow star (128 x 128). |
 | `magnifier.svg` | Sticker: a magnifying glass with a wood handle, silver rim and sky-blue lens (128 x 128). |

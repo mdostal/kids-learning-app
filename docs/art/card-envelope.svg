@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker (greeting card, K9): a folded card with a star peeking out of an open envelope. -->
+  <rect x="30" y="12" width="68" height="70" rx="6" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M64 24 L70 38 L85 39 L73 48 L77 62 L64 54 L51 62 L55 48 L43 39 L58 38 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10 56 L64 88 L118 56 V112 a6 6 0 0 1 -6 6 H16 a6 6 0 0 1 -6 -6 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M10 112 L52 82 M118 112 L76 82" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M64 108 C58 100 50 104 56 112 L64 118 L72 112 C78 104 70 100 64 108 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+</svg>

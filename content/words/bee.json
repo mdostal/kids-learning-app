@@ -1,0 +1,4 @@
+{
+  "about": "Spelling bee (SP-18) sight words for level 3, besides the 4 and 5 letter words of big.json. Every bee word (these, cvc.json and big.json) has a sentence that uses it, the line letters.bee.say.<word> in content/lines/letters.json.",
+  "sight": ["said", "come", "look", "play", "help", "they", "what", "where", "three"]
+}

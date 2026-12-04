@@ -1,0 +1,26 @@
+{
+  "about": "Sentence builder (SP-14) sentences: the words in order (the first with its capital; the full stop is drawn after the last slot), a picture (a docs/art texture key) and how the picture moves once the sentence is built (hop, run, spin, wiggle, grow, float, nap). The whole sentence is read aloud by the line letters.sentence.<id> in content/lines/letters.json. Level 3 adds one extra word from extras that is not in the sentence.",
+  "sentences": [
+    { "id": "cat-naps", "words": ["The", "cat", "naps"], "picture": "word-cat", "motion": "nap" },
+    { "id": "dog-runs", "words": ["A", "dog", "runs"], "picture": "word-dog", "motion": "run" },
+    { "id": "sun-shines", "words": ["The", "sun", "shines"], "picture": "word-sun", "motion": "spin" },
+    { "id": "bug-hops", "words": ["A", "bug", "hops"], "picture": "word-bug", "motion": "hop" },
+    { "id": "hen-sits", "words": ["The", "hen", "sits"], "picture": "word-hen", "motion": "wiggle" },
+    { "id": "duck-swims", "words": ["A", "duck", "swims"], "picture": "word-duck", "motion": "float" },
+    { "id": "fox-jumps", "words": ["The", "fox", "jumps"], "picture": "word-fox", "motion": "hop" },
+    { "id": "fish-can-swim", "words": ["The", "fish", "can", "swim"], "picture": "word-fish", "motion": "float" },
+    { "id": "pig-is-pink", "words": ["The", "pig", "is", "pink"], "picture": "word-pig", "motion": "wiggle" },
+    { "id": "see-a-bus", "words": ["I", "see", "a", "bus"], "picture": "word-bus", "motion": "run" },
+    { "id": "hat-is-red", "words": ["My", "hat", "is", "red"], "picture": "word-hat", "motion": "spin" },
+    { "id": "van-is-big", "words": ["The", "van", "is", "big"], "picture": "word-van", "motion": "grow" },
+    { "id": "like-the-cake", "words": ["We", "like", "the", "cake"], "picture": "word-cake", "motion": "wiggle" },
+    { "id": "ship-can-go", "words": ["The", "ship", "can", "go"], "picture": "word-ship", "motion": "float" },
+    { "id": "big-tree", "words": ["I", "see", "a", "big", "tree"], "picture": "word-tree", "motion": "grow" },
+    { "id": "dog-ran-to-me", "words": ["The", "dog", "ran", "to", "me"], "picture": "word-dog", "motion": "run" },
+    { "id": "fly-goes-up", "words": ["The", "fly", "can", "go", "up"], "picture": "word-fly", "motion": "float" },
+    { "id": "red-truck", "words": ["Look", "at", "the", "red", "truck"], "picture": "word-truck", "motion": "run" },
+    { "id": "cat-in-it", "words": ["My", "cat", "is", "in", "it"], "picture": "word-box", "motion": "hop" },
+    { "id": "ate-a-cake", "words": ["We", "ate", "a", "big", "cake"], "picture": "word-cupcake", "motion": "wiggle" }
+  ],
+  "extras": ["run", "blue", "jump", "down", "you", "for", "yes", "not", "come", "play"]
+}

@@ -106,6 +106,11 @@
     "name.tide-pool-count": { "text": "Tide pool count." },
     "name.treasure-map": { "text": "Treasure map." },
     "name.season-tree": { "text": "Decorate the season tree." },
+    "name.sentence-builder": { "text": "Build a sentence." },
+    "name.spelling-bee": { "text": "Spelling bee." },
+    "name.write-words": { "text": "Write words." },
+    "name.my-name": { "text": "My name." },
+    "name.greeting-card": { "text": "Make a card." },
     "ask.find-letter": { "text": "Tap the letter you hear." },
     "ask.letter-pairs": { "text": "Match big and little." },
     "ask.letter-sounds": { "text": "Which letter makes the sound?" },
@@ -210,6 +215,11 @@
     "ask.rhyme-basket": { "text": "Find what rhymes." },
     "ask.tide-pool-count": { "text": "Find every sea friend." },
     "ask.treasure-map": { "text": "Find the treasure." },
-    "ask.season-tree": { "text": "Pick things for this season." }
+    "ask.season-tree": { "text": "Pick things for this season." },
+    "ask.sentence-builder": { "text": "Put the words in order." },
+    "ask.spelling-bee": { "text": "Spell the word you hear." },
+    "ask.write-words": { "text": "Write the word." },
+    "ask.my-name": { "text": "Write your name." },
+    "ask.greeting-card": { "text": "Write a word, add stickers." }
   }
 }

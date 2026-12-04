@@ -29,7 +29,12 @@ const WORD_TREE = {
   'sight-memory': { x: 920, y: 560 },
   'compound-words': { x: 640, y: 720 },
 } as const;
-const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND, ...WORD_TREE };
+/** Word Tree's sentence and spelling games (story K9). */
+const WORD_TREE_K9 = {
+  'sentence-builder': { x: 260, y: 700 },
+  'spelling-bee': { x: 960, y: 710 },
+} as const;
+const GARDEN = { ...SPROUT_PATCH, ...BLOCK_BRIDGE, ...PICTURE_POND, ...WORD_TREE, ...WORD_TREE_K9 };
 type Kind = keyof typeof GARDEN;
 const HARD = { x: 330, y: 178 };
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
@@ -76,7 +81,7 @@ async function open(page: Page, kind: Kind): Promise<void> {
     await walkTo(page, 'block-bridge');
     await walkTo(page, 'picture-pond');
   }
-  if (kind in WORD_TREE) await walkToWordTree(page);
+  if (kind in WORD_TREE || kind in WORD_TREE_K9) await walkToWordTree(page);
   await openWhenReady(page, kind);
 }
 
@@ -175,6 +180,18 @@ test.describe('Letter Garden', () => {
     expect(saved.children[0].done).toHaveLength(4);
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-stickers', '4');
+  });
+
+  test('Word Tree: sentence builder and spelling bee play to their star in Easy; each gives its sticker', async ({ page }) => {
+    test.setTimeout(600_000); // two whole games in one test, on a shared, often loaded box
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await walkToWordTree(page);
+    expect(await playZone(page, WORD_TREE_K9, 0)).toBe(2);
+    const text = (id: string) => (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[id].text;
+    await heardAll(page, [text('sentences.done'), text('bee.done')]);
+    await tapSpot(page, SPOTS.book);
+    await expect(game).toHaveAttribute('data-stickers', '2');
   });
 
   test('word families: one block turns; the made word grows a fruit; the child can close early without a star', async ({ page }) => {

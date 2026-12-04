@@ -194,3 +194,38 @@ export const COMPOUND_PIECE = { width: 230, height: 200 };
 export function compoundPieceAt(i: number, n: number): Pt {
   return rowAt(i, n, 280, 670);
 }
+
+/** Story K9 targets: at least band C (64 px), with 24 px between neighbours. */
+export const K9_GAP = 24;
+
+// Sentence builder (SP-14): the picture at the top, the slots for the sentence, the word tiles below.
+export const SENTENCE_PICTURE: Pt = { x: 590, y: 330 };
+export const SENTENCE_PICTURE_BOX = { width: 320, height: 170 };
+export const SENTENCE_SLOT_Y = 500;
+export const SENTENCE_TILE_Y = 670;
+export const SENTENCE_TILE_H = 100;
+/** How wide a tile (and a slot) is when a row holds n of them. */
+export function sentenceTileW(n: number): number {
+  return Math.min(190, Math.floor((1040 - (n - 1) * K9_GAP) / n));
+}
+export function sentenceSlotAt(i: number, n: number): Pt {
+  return rowAt(i, n, sentenceTileW(n) + K9_GAP, SENTENCE_SLOT_Y);
+}
+export function sentenceTileAt(i: number, n: number): Pt {
+  return rowAt(i, n, sentenceTileW(n) + K9_GAP, SENTENCE_TILE_Y);
+}
+
+// Spelling bee (SP-18): the bee and the word's blanks at the top, the letter board below (up to three rows of nine).
+export const BEE_SPOT: Pt = { x: 200, y: 320 };
+export const BEE_BLANKS_Y = 320;
+export const BEE_KEY = 88;
+export const BEE_ROW_Y: readonly number[] = [470, 582, 694];
+/** Key i of a row of n, in board row `row` of `rows` (a one-row board sits in the middle row). */
+export function beeKeyAt(i: number, n: number, row: number, rows: number): Pt {
+  const y = rows === 1 ? BEE_ROW_Y[1] : BEE_ROW_Y[row];
+  return rowAt(i, n, BEE_KEY + K9_GAP, y);
+}
+/** Where letter i of an n letter word is written, right of the bee. */
+export function beeBlankAt(i: number, n: number): Pt {
+  return { x: 680 + (i - (n - 1) / 2) * 110, y: BEE_BLANKS_Y };
+}

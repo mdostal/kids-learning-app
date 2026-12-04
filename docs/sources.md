@@ -220,3 +220,8 @@ Written 2026-12-03. Rainbow xylophone (CA-05), sound match (CA-06), rhythm drums
 - **All sounds are made in code**: notes, drum hits and the sound-match sounds are Web Audio oscillator tunes built in `src/core/tune.ts` and played by `src/core/sound.ts`. There are no audio files, so there is nothing to license.
 - **Tunes to copy are random short note runs** from the eight bars, not songs, so no melody belongs to anyone.
 - **Art** (xylophone, ear, frog drum, breath cloud) is original, drawn for this app (`docs/art/`, see its README).
+
+## Sentences and spelling bee words (PANT-1672)
+
+Written 2026-12-03. The sentence builder's sentences (`content/words/sentences.json`), the spelling bee's sentence for each word (`letters.bee.say.<word>` in `content/lines/letters.json`) and the card words (love, joy, hi) are our own writing. The bee's sight words (`content/words/bee.json`) are common words from the Dolch lists above. The card fronts' holiday icons (fir tree, menorah, kinara) are the original art already used for those holidays (`docs/art/`); they show no religious text.
+

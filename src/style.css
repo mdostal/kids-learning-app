@@ -118,3 +118,12 @@ html, body {
 #parent .p-table th, #parent .p-table td { border-bottom: 2px solid #e8d9b5; padding: 6px 8px; text-align: left; }
 #parent .p-skills { list-style: none; margin: 0; padding: 0; text-align: left; }
 #parent .p-skills li { display: flex; flex-direction: column; margin: 8px 0; padding: 8px 12px; background: #ffffff; border-radius: 14px; }
+
+/* WR-20: a grown-up prints one greeting card; only the card shows on the page. */
+#parent .p-card-actions { gap: 8px; margin-left: auto; }
+#p-print { display: none; }
+@media print {
+  body.p-printing > *:not(#p-print) { display: none !important; }
+  body.p-printing #p-print { display: block; }
+  #p-print img { width: 100%; height: auto; }
+}
