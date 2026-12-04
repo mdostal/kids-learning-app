@@ -73,6 +73,7 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | File | Use |
 | --- | --- |
 | `menorah.svg` | The menorah in the candle activity: 8 cups in a row and the shamash cup raised in the middle. |
+| `menorah-silver.svg` | The same menorah in silver: the second choice in the Hanukkah window (BD-03). Its own picture, not a tint, so it looks silver on every device. |
 | `candle.svg` | One of the 8 candles. |
 | `shamash.svg` | The shamash, the helper candle: white with gold stripes, so it stands out. |
 | `flame.svg` | A candle flame (no outline, like the sun). |

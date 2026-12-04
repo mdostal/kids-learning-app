@@ -31,6 +31,8 @@ export class MoreOrLessView implements ActivityView {
     this.game = new MoreOrLess(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(this.asks()[0]);
+    // The guide says the whole question again, not only its first line.
+    s.setAsk(this.asks().slice(1));
     this.showRound();
   }
 
@@ -127,6 +129,7 @@ export class MoreOrLessView implements ActivityView {
       this.showRound();
       const asks = this.asks();
       this.s.setInstruction(asks[0]);
+      this.s.setAsk(asks.slice(1));
       this.s.sayChain(asks);
     });
   }

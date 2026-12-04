@@ -137,8 +137,7 @@ export class CollectView<K extends string> implements ActivityView {
     else this.drawBins();
     for (const f of this.game.finds) this.placeFind(f);
     this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE).setDepth(5).setName('finds-nubbin');
-    const last = this.askLines(0).at(-1);
-    if (last) s.setInstruction(last);
+    this.repeat(this.askLines(0));
     this.refresh();
     spec.ready?.(this);
   }
@@ -153,6 +152,17 @@ export class CollectView<K extends string> implements ActivityView {
 
   update(): void {
     if (this.carrying) this.carrying.setPosition(this.nubbin.x, this.nubbin.y - 120);
+  }
+
+  /**
+   * The guide button says the whole ask again, not only its last line: "Find
+   * things that rhyme with" matters as much as "dog", and "three" alone does
+   * not say which color.
+   */
+  private repeat(ask: readonly string[]): void {
+    if (!ask.length) return;
+    this.s.setInstruction(ask[0]);
+    this.s.setAsk(ask.slice(1));
   }
 
   private askLines(i: number): string[] {
@@ -384,7 +394,7 @@ export class CollectView<K extends string> implements ActivityView {
     }
     const yes = lineGroup('activity.yes.');
     const ask = this.askLines(this.game.binIndex);
-    if (ask.length) this.s.setInstruction(ask[ask.length - 1]);
+    this.repeat(ask);
     this.sayAll([...lines, yes[Math.floor(Math.random() * yes.length)]], () => this.s.sayChain(ask));
   }
 

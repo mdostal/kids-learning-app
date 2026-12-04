@@ -6,7 +6,7 @@
  */
 
 import { glyphWidth, joinedStrokes, letterStrokes, LETTER_LINES, type LetterStyle } from '../../letters/strokes';
-import type { Point } from './trace';
+import { dist, pathLength, type Point } from './trace';
 
 /** The warm-up paths run between these, leaving room for the ladybug and its home. */
 export const PATH_BOX = { left: 180, top: 320, right: 1000, bottom: 740 } as const;
@@ -259,6 +259,60 @@ export function strokeNumberSpots(strokes: readonly (readonly Point[])[]): Point
       }
     }
     spots.push(pick);
+  }
+  return spots;
+}
+
+/** The point `d` pixels along a stroke (clamped to its end), and the point just before it. */
+export function along(pts: readonly Point[], d: number): [Point, Point] {
+  let left = d;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (left <= len && len > 0) {
+      const t = left / len;
+      return [a, { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }];
+    }
+    left -= len;
+  }
+  return [pts[Math.max(0, pts.length - 2)], pts[pts.length - 1]];
+}
+
+/**
+ * The arrows along the stroke to trace: the first `first` px in, then one
+ * every `step` px, but no more than `most` on one stroke, or one for every
+ * `per` px of it when that is more (a small joined-up letter is a long line
+ * folded into a small box: six arrows hid the letter; a whole joined-up word
+ * is one very long line and needs more than four). Never one within `clear`
+ * px of another or, after the first, of the start dot: where the line crosses
+ * itself or goes back over itself, an arrow slides along the line to a free
+ * spot, or is left out.
+ */
+export const ARROWS = { first: 70, step: 110, most: 4, per: 300, tail: 20, clear: 44, slide: [0, 24, -24, 48, -48] } as const;
+
+/** The most arrows a stroke of this length gets. */
+export const arrowsFor = (length: number): number => Math.max(ARROWS.most, Math.round(length / ARROWS.per));
+
+/** Each arrow's tip and the point it comes from (which gives its heading). */
+export function arrowSpots(stroke: readonly Point[]): { from: Point; tip: Point }[] {
+  const total = pathLength(stroke);
+  const most = arrowsFor(total);
+  const step = Math.max(ARROWS.step, (total - ARROWS.first - ARROWS.tail) / most);
+  const count = Math.min(most, Math.ceil((total - ARROWS.first - ARROWS.tail) / step - 1e-9));
+  const spots: { from: Point; tip: Point }[] = [];
+  for (let k = 0; k < count; k++) {
+    const d = ARROWS.first + k * step;
+    for (const slide of ARROWS.slide) {
+      const at = d + slide;
+      if (at < ARROWS.first || at >= total - ARROWS.tail) continue;
+      const [from, tip] = along(stroke, at);
+      if (spots.some((o) => dist(o.tip, tip) < ARROWS.clear)) continue;
+      // The first arrow stays where it is, 70 px in: it says which way to set off.
+      if (k > 0 && dist(stroke[0], tip) < ARROWS.clear) continue;
+      spots.push({ from, tip });
+      break;
+    }
   }
   return spots;
 }

@@ -1,0 +1,210 @@
+{
+  "$comment": "What the tester walk (scripts/simman-walk.mjs) visits and how it describes each picture to the vision model. `worlds` mirrors src/core/worlds.ts (a unit test checks it); `places` describes each place's picture on the map and `pictures` each game's picture sign (\"kind@world\" where two worlds share a kind). Describe what is drawn, plainly: the model taps what the words pick out.",
+  "places": {
+    "kwanzaa": "a wooden candle holder with seven candles: three red, one black in the middle, three green",
+    "christmas": "a green fir tree with a star on top, a garland and ornaments",
+    "hanukkah": "a gold menorah with nine blue and white candles, inside a yellow ring (the right-hand picture of the three in the top row; not the wooden holder with red, black and green candles)",
+    "letters": "a wooden toy block with a lowercase letter a on it",
+    "writing": "a yellow pencil",
+    "numbers": "a big dark number 3",
+    "woods": "a round tree split in four colored quarters (pink, green, orange and white)",
+    "shore": "a cream scallop shell with pink ridges",
+    "maker": "a little toy house built of blocks, with a red triangle roof",
+    "calm": "a sleepy sky-blue cloud in a light blue ring, the last picture at the right end of the bottom row inside the map panel (not the small cloud in the top bar)"
+  },
+  "pictures": {
+    "kinara": "a wooden candle holder with seven candles (red, black and green)",
+    "harvest": "a woven basket full of fruit and vegetables",
+    "pattern": "a woven mat with red, black and green stripes",
+    "coloring@kwanzaa": "a big wooden cup",
+    "harvest-walk": "a bowl or pile of fruit",
+    "corn-for-each": "ears of yellow corn",
+    "kwanzaa-table": "a table mat with a candle holder, corn and a cup on it",
+    "decorate": "a plain green fir tree",
+    "count": "a single red round ornament",
+    "presents": "a wrapped present with a bow",
+    "maze": "a small wooden sled",
+    "coloring@christmas": "a smiling snowman with a blue scarf",
+    "ornament-hunt": "a basket holding round ornaments",
+    "wreath-walk": "a green wreath ring with a bow",
+    "trim-tree": "a fir tree with a star on top, a garland and ornaments",
+    "gingerbread": "a gingerbread house",
+    "snow-friend": "a snowman of three snowballs wearing a hat and scarf",
+    "sticker-scene": "a picture frame with a little landscape and a star in it",
+    "menorah": "a lit menorah with a row of candles",
+    "dreidel": "a blue spinning top (a dreidel)",
+    "latkes": "a plate of round golden potato pancakes",
+    "hanukkah-coloring": "a single crayon",
+    "gelt-hunt": "a cloth pouch (a small drawstring bag)",
+    "dreidel-letters": "a spinning top with letters beside it",
+    "hanukkah-window": "a night window with a lit menorah and paper stars",
+    "find-letter": "a pink flower with a capital letter A in its center",
+    "letter-pairs": "a clay pot with a green sprout and a capital letter B",
+    "letter-sounds": "a bee",
+    "abc-train": "a toy train engine with a puff of smoke",
+    "spin-blocks": "a wooden toy block with a lowercase letter a",
+    "letter-wheel": "a round wheel with a ring of colored dots",
+    "holiday-words": "a toy block with a gift bow and a star",
+    "big-blocks": "two tall wooden blocks, one with a red dot and one with a blue stripe",
+    "picture-word": "a friendly green frog",
+    "missing-letter": "a soap bubble with a lowercase letter b inside",
+    "first-sound": "a green lily pad",
+    "rhyme-time": "a red drum with two drumsticks",
+    "syllable-clap": "two crossed drumsticks with music notes",
+    "blend-it": "a little robot",
+    "word-family": "a round leafy tree",
+    "sight-pop": "a bubble wand with three soap bubbles",
+    "sight-memory": "one tilted playing card",
+    "compound-words": "a coral jigsaw puzzle piece",
+    "warm-up-lines": "a round red ladybug",
+    "trace-shapes": "a smiling yellow sun",
+    "print-upper-lines": "three triangle pennant flags on a string",
+    "print-upper-slants": "a diamond kite with a bow tail",
+    "print-upper-curves": "a rainbow on two clouds",
+    "trace-numbers": "a round glass fish bowl with a fish",
+    "print-lower-c": "a snail with a spiral shell",
+    "print-lower-down": "a wooden ladder",
+    "print-lower-humps": "rolling green hills",
+    "print-lower-rest": "a zigzag ribbon with a bow",
+    "letter-partners": "a big heart and a little heart side by side",
+    "cursive-warm-up": "a lilac ribbon in three loops",
+    "cursive-lower-1": "a feather pen",
+    "cursive-lower-2": "a round ink pot",
+    "cursive-upper": "a golden crown",
+    "cursive-joins": "a caterpillar made of round segments",
+    "free-letters": "a yellow pencil",
+    "count-tap": "a little orange crab",
+    "match-amount": "a blue sand bucket",
+    "ten-frame": "a sailboat with round seats",
+    "more-or-less": "a round fishing net on a pole",
+    "quick-look": "a green sea turtle",
+    "hop-in": "two little frogs on a floating log",
+    "fly-away": "a little blue bird",
+    "make-ten": "a balance scale with a basket of apples on each side",
+    "balance": "a tipped balance scale with a stone and a feather",
+    "number-line": "wooden pier planks over water with a jumping frog",
+    "missing-number": "a red and white life ring",
+    "hungry-fish": "an orange fish with its mouth open",
+    "order-numbers": "a grey seal sitting up",
+    "skip-count": "stepping stones across water",
+    "shape-hunt": "a shop window under a striped awning with shapes on a shelf",
+    "shape-sort": "a wooden box with shaped holes and a star block",
+    "patterns": "a string of red and blue beads",
+    "coins": "a coin purse with two coins",
+    "shop-change": "a round counter bell",
+    "measure": "a ribbon with a bow lying along a row of blocks",
+    "leaf-sort": "a woven basket with three leaves poking out",
+    "letter-leaves": "a big green leaf with the letter A on it",
+    "first-sound-hunt": "a woven basket with an ear and blue sound waves over it",
+    "shape-walk": "a wooden trail sign with a red circle, a blue square and a yellow triangle",
+    "season-sort": "a round tree in four colored quarters",
+    "firefly-numbers": "a glass jar with glowing fireflies inside",
+    "scavenger-list": "a clipboard with a list of ticked boxes",
+    "shell-sort": "a cream scallop shell with pink ridges",
+    "color-hunt": "a sand bucket holding a red ball, a blue flag and a yellow star",
+    "rhyme-basket": "a beach basket with two music notes above it",
+    "tide-pool-count": "an open notebook with a starfish drawing and a crab drawing",
+    "treasure-map": "an open wooden treasure chest with gold coins",
+    "build-house": "a little toy house built of blocks, with a red triangle roof",
+    "my-room": "a cozy lilac room with a bed, a rug and a lamp",
+    "pattern-quilt": "a patchwork quilt of colored squares",
+    "calm-coloring": "an open box of crayons",
+    "free-draw": "a paintbrush with a blue tip over a red and yellow swoosh",
+    "calm-maze": "a little square maze with a dotted path to a star",
+    "dot-to-dot": "a star outline drawn on dots",
+    "memory": "a face-down card and two matching flower cards",
+    "jigsaw": "a coral jigsaw puzzle piece",
+    "xylophone": "a xylophone with five rainbow bars",
+    "sound-match": "an ear with blue sound waves",
+    "rhythm": "a little green frog sitting on a red drum",
+    "breathing": "a sleepy sky-blue cloud blowing out a puff"
+  },
+  "worlds": [
+    {
+      "id": "kwanzaa",
+      "name": "Kwanzaa world",
+      "zones": [
+        { "id": "main", "games": ["kinara", "harvest", "pattern", "coloring"] },
+        { "id": "harvest-yard", "games": ["harvest-walk", "corn-for-each", "kwanzaa-table"] }
+      ]
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas world",
+      "zones": [
+        { "id": "main", "games": ["decorate", "count", "presents", "maze", "coloring"] },
+        { "id": "gingerbread-lane", "games": ["ornament-hunt", "wreath-walk", "trim-tree", "gingerbread"] },
+        { "id": "snow-yard", "games": ["snow-friend", "sticker-scene"] }
+      ]
+    },
+    {
+      "id": "hanukkah",
+      "name": "Hanukkah world",
+      "zones": [
+        { "id": "main", "games": ["menorah", "dreidel", "latkes", "hanukkah-coloring"] },
+        { "id": "window-street", "games": ["gelt-hunt", "dreidel-letters", "hanukkah-window"] }
+      ]
+    },
+    {
+      "id": "letters",
+      "name": "Letter Garden",
+      "zones": [
+        { "id": "main", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train"] },
+        { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "big-blocks"] },
+        { "id": "picture-pond", "games": ["picture-word", "missing-letter", "first-sound", "rhyme-time", "syllable-clap", "blend-it"] },
+        { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words"] }
+      ]
+    },
+    {
+      "id": "writing",
+      "name": "Doodle Path",
+      "zones": [
+        { "id": "main", "games": ["warm-up-lines", "trace-shapes", "print-upper-lines", "print-upper-slants", "print-upper-curves", "trace-numbers"] },
+        { "id": "little-letters", "games": ["print-lower-c", "print-lower-down", "print-lower-humps", "print-lower-rest", "letter-partners"] },
+        { "id": "loop-lane", "games": ["cursive-warm-up", "cursive-lower-1", "cursive-lower-2", "cursive-upper", "cursive-joins"] },
+        { "id": "paper-porch", "games": ["free-letters"] }
+      ]
+    },
+    {
+      "id": "numbers",
+      "name": "Counting Cove",
+      "zones": [
+        { "id": "main", "games": ["count-tap", "match-amount", "ten-frame", "more-or-less", "quick-look"] },
+        { "id": "hop-dock", "games": ["hop-in", "fly-away", "make-ten", "balance"] },
+        { "id": "number-pier", "games": ["number-line", "missing-number", "hungry-fish", "order-numbers", "skip-count"] },
+        { "id": "shape-shop", "games": ["shape-hunt", "shape-sort", "patterns", "coins", "shop-change", "measure"] }
+      ]
+    },
+    {
+      "id": "woods",
+      "name": "Whisper Woods",
+      "zones": [
+        { "id": "main", "games": ["leaf-sort", "letter-leaves", "first-sound-hunt", "shape-walk", "season-sort"] },
+        { "id": "firefly-glen", "games": ["firefly-numbers", "scavenger-list"] }
+      ]
+    },
+    {
+      "id": "shore",
+      "name": "Shell Shore",
+      "zones": [
+        { "id": "main", "games": ["shell-sort", "color-hunt", "rhyme-basket"] },
+        { "id": "tide-rocks", "games": ["tide-pool-count", "treasure-map"] }
+      ]
+    },
+    {
+      "id": "maker",
+      "name": "Maker Barn",
+      "zones": [
+        { "id": "main", "games": ["build-house", "my-room", "pattern-quilt"] }
+      ]
+    },
+    {
+      "id": "calm",
+      "name": "Cloud Meadow",
+      "zones": [
+        { "id": "main", "games": ["calm-coloring", "free-draw", "calm-maze", "dot-to-dot", "memory", "jigsaw"] },
+        { "id": "music-pond", "games": ["xylophone", "sound-match", "rhythm", "breathing"] }
+      ]
+    }
+  ]
+}

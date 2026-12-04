@@ -264,13 +264,24 @@ test.describe('Letter Garden', () => {
     // Every tap here locks a block (it is one turn away), so wait until the lock shows before
     // reading the next block's steps, rather than for a fixed time.
     const state = async () => (await Promise.all(['block', 'steps', 'points', 'check'].map((k) => attr(page, k)))).join();
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 80; i++) {
       if (Number(await attr(page, 'steps')) >= 2) break;
       const was = await state();
       await tapTarget(page);
       await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
       if ((await attr(page, 'check')) === 'shown') {
-        await expect(game).toHaveAttribute('data-check', 'none', { timeout: 30_000 });
+        // A word is done. The check clears when the next word comes; after the last word it never
+        // does, the game ends (a couple of seconds later) and closes. Each Easy block starts one or
+        // two turns from its letter, so about one game in five hundred has every block one turn away
+        // and ends before the test finds its block (which is how this test once failed). Play again.
+        const activity = async () => (await game.getAttribute('data-activity')) ?? 'none';
+        let now = 'wait';
+        const look = async () => (now = (await activity()) !== 'spin-blocks:play' ? 'over' : (await attr(page, 'check')) === 'none' ? 'next' : 'wait');
+        await expect.poll(look, { timeout: 30_000 }).not.toBe('wait');
+        if (now === 'over') {
+          await expect.poll(activity, { timeout: 30_000 }).toMatch(/^(none)?$/);
+          await openWhenReady(page, 'spin-blocks');
+        }
       }
     }
     const steps = Number(await attr(page, 'steps'));

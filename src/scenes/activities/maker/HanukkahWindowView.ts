@@ -92,16 +92,20 @@ export class HanukkahWindowView implements ActivityView {
       card.fillStyle(Palette.cream, 1).fillRoundedRect(at.x - LOOK_SIZE.width / 2, at.y - LOOK_SIZE.height / 2, LOOK_SIZE.width, LOOK_SIZE.height, 20);
       card.lineStyle(4, Palette.snowShade, 1).strokeRoundedRect(at.x - LOOK_SIZE.width / 2, at.y - LOOK_SIZE.height / 2, LOOK_SIZE.width, LOOK_SIZE.height, 20);
       const img = this.s.add.image(at.x, at.y, Tex.Menorah).setScale(0.23).setDepth(31);
-      this.tint(img, look);
+      this.dress(img, look);
       const zone = tapZone(this.s, at.x, at.y, LOOK_SIZE.width, LOOK_SIZE.height, () => this.choose(look)).setDepth(33).setName(`look-${look}`);
       this.lookObjects.push(card, img, zone);
     });
     this.s.setTarget(LOOK_AT.gold.x, LOOK_AT.gold.y);
   }
 
-  private tint(img: Phaser.GameObjects.Image, look: MenorahLook): void {
-    if (look === 'silver') img.setTint(Palette.silver);
-    else img.clearTint();
+  /**
+   * The gold or the silver menorah. Each is its own picture: a tint is
+   * skipped by the Canvas renderer (both choices then look gold) and turns
+   * gold muddy, not silver, under WebGL.
+   */
+  private dress(img: Phaser.GameObjects.Image, look: MenorahLook): void {
+    img.setTexture(look === 'silver' ? Tex.MenorahSilver : Tex.Menorah);
   }
 
   private choose(look: MenorahLook): void {
@@ -109,7 +113,7 @@ export class HanukkahWindowView implements ActivityView {
     this.look = look;
     for (const o of this.lookObjects) o.destroy();
     this.s.clearTarget();
-    this.tint(this.menorah, look);
+    this.dress(this.menorah, look);
     this.menorah.setVisible(true);
     this.shamash.setVisible(true);
     this.s.pop(this.menorah);
@@ -218,7 +222,7 @@ export class HanukkahWindowView implements ActivityView {
         const night = typeof scene.night === 'number' && scene.night >= 1 && scene.night <= HOLDERS ? scene.night : this.night;
         this.look = look;
         this.night = night;
-        this.tint(this.menorah, look);
+        this.dress(this.menorah, look);
         this.showLit(night);
       },
       spots: WINDOW_SPOTS,
