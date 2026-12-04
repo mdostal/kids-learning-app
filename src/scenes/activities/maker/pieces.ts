@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Palette } from '../../../core/palette';
-import { STICKER_BOX } from '../../../core/activities/maker/levels';
 import { XMAS_COLORS, type XmasColor } from '../../../core/activities/rules';
+import { STICKER_BOX } from '../../../core/activities/maker/levels';
 import type { StickerArt } from '../../../core/worlds';
 import { STICKER_TEX } from '../../stickers';
 import { artSize, Tex } from '../../textures';
@@ -71,7 +71,6 @@ const DRAWN_BOX: Record<string, number> = {
   'leaf-red': 60,
   'leaf-orange': 60,
 };
-
 
 const isSticker = (kind: string): kind is `sticker-${StickerArt}` => kind.startsWith('sticker-') && kind.slice(8) in STICKER_TEX;
 export const stickerKind = (art: StickerArt): string => `sticker-${art}`;

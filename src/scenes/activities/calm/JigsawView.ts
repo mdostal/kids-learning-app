@@ -13,6 +13,7 @@ import { tapZone } from '../common';
 import { Points } from '../letters/kit';
 import { isCalm } from '../numbers/kit';
 import { makePiece } from '../maker/pieces';
+import { drawPuzzleScene } from './puzzleScenes';
 import {
   drawBackdrop,
   drawBlockHouseStage,
@@ -90,6 +91,7 @@ export class JigsawView implements ActivityView {
       if (s.textures.exists(this.key)) s.textures.remove(this.key);
     });
     markState('jigsaw', 'loading');
+    markState('jigsawPicture', 'none');
     void this.choose().then((pic) => {
       if (!s.scene.isActive()) return;
       this.build(pic);
@@ -109,7 +111,7 @@ export class JigsawView implements ActivityView {
       const saved = mine[Math.floor(this.s.rng() * mine.length)];
       return { id: 'mine', draw: savedScene(saved) as Draw, pieces: saved.pieces, saved };
     }
-    return { id: own.id, draw: (g) => drawBackdrop(g, own.backdrop), pieces: puzzlePieces(own) };
+    return { id: own.id, draw: (g) => drawPuzzleScene(g, own.scene), pieces: puzzlePieces(own) };
   }
 
   /** Draw the picture into a texture with one frame per piece. */

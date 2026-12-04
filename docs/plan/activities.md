@@ -1257,7 +1257,7 @@ No stars for speed and no wrong answers except where noted (mazes, dot-to-dot, m
 #### CA-10 `calm/jigsaw` Jigsaw
 - **Where:** Crayon Hill. **Ages:** A, B, C. **Skill:** `spatial`. **Mechanic:** drag.
 - **Goal:** spatial reasoning.
-- **Play:** drag pieces onto a faint outline of the picture; pieces snap when close; pictures come from the worlds and from the child's own My pictures.
+- **Play:** drag pieces onto a faint outline of the picture; pieces snap when close; pictures are the jigsaw's own three scenes (beach day, woods walk, play room: sixteen different stickers each, so no two pieces look the same) and the child's own My pictures.
 - **Levels:** L1 4 pieces; L2 9; L3 16, no outline.
 - **Reward:** sticker `puzzle-piece`.
 - **Lines:** `.intro`, `.done`.

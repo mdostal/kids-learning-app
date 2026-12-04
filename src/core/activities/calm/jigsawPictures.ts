@@ -1,14 +1,16 @@
 /**
- * The jigsaw's own pictures (CA-10): finished sticker scenes. Each is one of
- * the sticker scene's backdrops with sixteen different stickers on it, one in
- * every cell of the hardest puzzle (4 x 4), so no two pieces of any puzzle
- * look the same. (An empty scene made a puzzle of nine plain sky squares.)
+ * The jigsaw's own pictures (CA-10): three finished scenes. Each has a
+ * background drawn for the puzzle (src/scenes/activities/calm/puzzleScenes.ts)
+ * with sixteen different stickers on it, one in every cell of the hardest
+ * puzzle (4 x 4), so no two pieces of any puzzle look the same. (An empty
+ * scene made a puzzle of nine plain sky squares.) Things stand where they
+ * belong: air things in the sky, boats on the sea, toys on the shelves.
  *
  * Plain TypeScript, no Phaser. Coordinates are stage design pixels.
  */
 
 import type { StickerArt } from '../../worlds';
-import { STAGE, type Backdrop } from '../maker/levels';
+import { STAGE } from '../maker/levels';
 import type { Piece } from '../maker/board';
 
 /** The square of the stage a puzzle shows (the stage is wider than tall). */
@@ -21,33 +23,34 @@ export const PUZZLE_CROP = {
 /** Stickers per side: the hardest puzzle's grid. */
 export const PUZZLE_SIDE = 4;
 
+export const PUZZLE_SCENES = ['beach', 'woods', 'playroom'] as const;
+export type PuzzleScene = (typeof PUZZLE_SCENES)[number];
+
 export interface PuzzlePicture {
   id: string;
-  backdrop: Backdrop;
-  /** Sixteen stickers, row by row from the top left: sky things first, ground things last. */
+  scene: PuzzleScene;
+  /** Sixteen stickers, row by row from the top left. */
   stickers: readonly StickerArt[];
 }
 
 export const PUZZLE_PICTURES: readonly PuzzlePicture[] = [
   {
     id: 'beach-day',
-    backdrop: 'beach',
-    stickers: ['kite', 'bird', 'rainbow', 'breath-cloud', 'ten-boat', 'buoy', 'hungry-fish', 'seal', 'crab', 'bucket', 'shell', 'turtle', 'fish-net', 'treasure-chest', 'stepping-stones', 'pier'],
+    scene: 'beach',
+    // The sky, the sea, then two rows of sand.
+    stickers: ['kite', 'bird', 'rainbow', 'breath-cloud', 'ten-boat', 'buoy', 'seal', 'pier', 'turtle', 'crab', 'bucket', 'shell', 'fish-net', 'treasure-chest', 'stepping-stones', 'magnifier'],
   },
   {
     id: 'woods-walk',
-    backdrop: 'woods',
-    stickers: ['sun-shape', 'bee', 'kite', 'bird', 'ladybug', 'caterpillar', 'firefly-jar', 'frog-log', 'flower', 'bush', 'leaf-basket', 'snail', 'seed-pot', 'magnifier', 'frog', 'letter-leaf'],
+    scene: 'woods',
+    // The sky, trees on the far hills, then two rows of meadow (the frogs by the pond).
+    stickers: ['sun-shape', 'bee', 'bird', 'kite', 'tree', 'fir-tree', 'season-tree', 'bush', 'flower', 'ladybug', 'caterpillar', 'snail', 'leaf-basket', 'seed-pot', 'firefly-jar', 'frog-log'],
   },
   {
-    id: 'snow-play',
-    backdrop: 'snow',
-    stickers: ['star', 'breath-cloud', 'bird', 'kite', 'fir-tree', 'snowman', 'sled', 'snow-friend', 'train', 'robot', 'drum', 'crown', 'big-block', 'letter-block', 'puzzle-piece', 'two-hearts'],
-  },
-  {
-    id: 'space-party',
-    backdrop: 'space',
-    stickers: ['star', 'sun-shape', 'rainbow', 'kite', 'robot', 'crown', 'two-hearts', 'bubble-wand', 'train', 'drum', 'xylophone', 'bead-string', 'big-block', 'letter-block', 'cards', 'puzzle-piece'],
+    id: 'play-room',
+    scene: 'playroom',
+    // Two shelves, then two rows of floor.
+    stickers: ['robot', 'crown', 'drum', 'xylophone', 'crayon-box', 'paintbrush', 'cards', 'bead-string', 'train', 'big-block', 'letter-block', 'puzzle-piece', 'quilt', 'bubble-wand', 'pencil', 'two-hearts'],
   },
 ];
 

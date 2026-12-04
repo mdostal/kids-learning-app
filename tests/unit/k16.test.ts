@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../src/core/activities/rules';
-import { BACKDROPS, STICKER_BOX } from '../../src/core/activities/maker/levels';
+import { STICKER_BOX } from '../../src/core/activities/maker/levels';
 import { BLOCK_HOUSE_LEVELS, BlockHouse, BLOCKS, HOUSE_CARDS, POSITION_STEPS, SLOTS } from '../../src/core/activities/maker/house';
 import { BED_AT, LAMP_NEXT_BED, related, ROOM_LEVELS, ROOM_ROUTES, RoomDirections, spotFor, validRoom } from '../../src/core/activities/maker/room';
 import { Quilt, QUILT_COLORS, QUILT_LEVELS, QUILT_MARKS } from '../../src/core/activities/maker/quilt';
 import { SEASON_LEVELS, SEASON_PIECES, seasonBadgeId, seasonOf, SEASONS, SeasonTree, seasonTreeArea } from '../../src/core/activities/maker/season';
 import { Jigsaw, JIGSAW_BOARD, JIGSAW_LEVELS, LOOSE_AREA } from '../../src/core/activities/calm/jigsaw';
-import { PUZZLE_CROP, PUZZLE_PICTURES, PUZZLE_SIDE, puzzlePieces } from '../../src/core/activities/calm/jigsawPictures';
+import { PUZZLE_CROP, PUZZLE_PICTURES, PUZZLE_SCENES, PUZZLE_SIDE, puzzlePieces } from '../../src/core/activities/calm/jigsawPictures';
 
 describe('BD-06 build a house', () => {
   it('L1 is free: nothing to copy, straight to decorating', () => {
@@ -270,10 +270,11 @@ describe('CA-10 jigsaw', () => {
     // An empty scene made a puzzle where nine pieces were the same plain sky square.
     const cell = PUZZLE_CROP.size / PUZZLE_SIDE;
     expect(Math.max(...JIGSAW_LEVELS.map((l) => l.grid))).toBe(PUZZLE_SIDE);
-    expect(PUZZLE_PICTURES.length).toBeGreaterThanOrEqual(4);
+    expect(PUZZLE_PICTURES.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(PUZZLE_PICTURES.map((p) => p.scene)).size).toBe(PUZZLE_PICTURES.length);
     expect(new Set(PUZZLE_PICTURES.map((p) => p.id)).size).toBe(PUZZLE_PICTURES.length);
     for (const p of PUZZLE_PICTURES) {
-      expect(BACKDROPS, p.id).toContain(p.backdrop);
+      expect(PUZZLE_SCENES, p.id).toContain(p.scene);
       expect(p.stickers, p.id).toHaveLength(PUZZLE_SIDE * PUZZLE_SIDE);
       expect(new Set(p.stickers).size, p.id).toBe(p.stickers.length);
       puzzlePieces(p).forEach((piece, i) => {
