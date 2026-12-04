@@ -87,8 +87,8 @@ export class LanternWorldScene extends WorldScene {
     return this.add.image(at.x, at.y, haloTexture(this, at.width, at.height, HALO_PAD)).setDepth(1).setAlpha(alpha).setData('box', at);
   }
 
-  protected override addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void): void {
-    super.addSpot(img, standAt, action);
+  protected override addSpot(img: Phaser.GameObjects.Image, standAt: Point, action: () => void, opts: { underGuide?: boolean } = {}): void {
+    super.addSpot(img, standAt, action, opts);
     const box = img.getData('box') as Hotspot | undefined;
     if (box) (img.input!.hitArea as Phaser.Geom.Rectangle).setTo(HALO_PAD, HALO_PAD, box.width, box.height);
   }
@@ -156,10 +156,7 @@ export class LanternWorldScene extends WorldScene {
     const hello = lineGroup('lantern.hello.');
     let pressed = false;
     hero.zone.removeAllListeners(Phaser.Input.Events.POINTER_UP);
-    hero.zone.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
-      // The guide may stand in front of a thing in the room: the tap is for the thing.
-      pressed = !this.tapUnderGuide(pointer);
-    });
+    hero.zone.on(Phaser.Input.Events.POINTER_DOWN, () => (pressed = true));
     hero.zone.on(Phaser.Input.Events.POINTER_OUT, () => (pressed = false));
     hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!pressed || this.leaving) return;
@@ -184,10 +181,6 @@ export class LanternWorldScene extends WorldScene {
       off();
       this.hero = null;
     });
-  }
-
-  protected override guideBounds(): Phaser.Geom.Rectangle {
-    return this.hero ? this.hero.zone.getBounds() : super.guideBounds();
   }
 
   protected override dance(): void {

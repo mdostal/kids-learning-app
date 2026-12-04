@@ -133,7 +133,8 @@ async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
       await tapDesign(page, sx, y);
       return;
     }
-    await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 790);
+    // Low on the ground, clear of a find rocking at the front of the grass.
+    await tapDesign(page, sx <= 120 ? 160 : DESIGN.width - 160, 805);
     await page.waitForTimeout(2500);
   }
   throw new Error(`could not bring ${x},${y} on screen`);
@@ -159,8 +160,14 @@ test.describe('Daily finds in the hub', () => {
     expect(((await game.getAttribute('data-daily')) ?? '').split(' ')).toHaveLength(3);
     // The find's middle is now behind Nubbin. A tap there used to say hello and leave the find where it was.
     await tapInPlace(page, x, y);
-    await expect(game).toHaveAttribute('data-tap-passed', /^daily-/, { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/, { timeout: 10_000 });
     await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').length, { timeout: 30_000 }).toBe(2);
+    // One tap, passed on once, and Nubbin did not also say hello.
+    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/);
+    const hello = Object.entries(JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>)
+      .filter(([key]) => key.startsWith('hello.'))
+      .map(([, l]) => l.text);
+    expect((await spoken(page)).filter((t) => hello.includes(t))).toEqual([]);
   });
 
   test('three things lie about the hub, the same after a reload; finding all three earns the magnifier', async ({ page }) => {
