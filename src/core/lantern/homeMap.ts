@@ -105,6 +105,11 @@ export const TRAIL_NODES = {
 
 export type TrailNode = keyof typeof TRAIL_NODES;
 
+/** A saved junction id, if the map still has it (saved ids outlive map changes). */
+export function trailNode(id: string | undefined): TrailNode | undefined {
+  return id !== undefined && Object.hasOwn(TRAIL_NODES, id) ? (id as TrailNode) : undefined;
+}
+
 const RING: readonly TrailNode[] = ['plazaN', 'plazaNE', 'plazaE', 'plazaSE', 'plazaS', 'plazaSW', 'plazaW', 'plazaNW'];
 
 export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [

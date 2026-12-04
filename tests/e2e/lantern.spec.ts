@@ -393,4 +393,43 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-home-critter', 'none');
   });
+
+  test('the guide is where the child left it: a fresh start opens the map where the guide last rested (PANT-1901)', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const homeAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined);
+    const plaza = toScreen(TRAIL_NODES.plaza);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plaza.x)},${Math.round(plaza.y)}`);
+
+    // Walk to the far east and stay: where the guide comes to rest is saved on the device.
+    await openMap(page);
+    await tapSpot(page, mapSpot('shore'));
+    await expect(game).toHaveAttribute('data-card', 'shore', { timeout: 30_000 });
+    await answerCard(page, 'stay');
+    await expect.poll(homeAt, { timeout: 10_000 }).toBe('shore');
+
+    // A fresh start: the guide is by the shore sign and the camera is already on it (no walk from the plaza).
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const shore = toScreen(TRAIL_NODES.shore);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(shore.x)},${Math.round(shore.y)}`);
+    await mapSettled(page);
+    expect(await signOnScreen(page, 'shore')).not.toBeNull();
+    expect(Number(await game.getAttribute('data-cam-x'))).toBeGreaterThan(600);
+
+    // Out of a place, the guide is by that place, and that is the new saved spot.
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: 40_000 });
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:letters');
+    await page.waitForTimeout(600);
+    await tapSpot(page, SPOTS.homeDoor);
+    await expect(game).toHaveAttribute('data-scene', 'home', { timeout: 30_000 });
+    const letters = toScreen(TRAIL_NODES.letters);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(letters.x)},${Math.round(letters.y)}`);
+    expect(await homeAt()).toBe('letters');
+  });
 });
+
