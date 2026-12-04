@@ -1,0 +1,50 @@
+# SimMan walk of the picture map, the home doors and the "how many?" note
+# (classic look, PANT-1833 and PANT-1836). Can a person who does not read the
+# words tell the places apart and tell what a counting game is asking?
+#
+# SimMan looks at the screen the way a person does and taps what it sees.
+#
+# Run against the live site (needs GEMINI_API_KEY; on dragon:
+# /pantheon/code/dostal-tools-internal/bin/dostal-tools-internal with-keys gemini -- ...):
+#   npx simman@0.2.0 run tests/simman/counting-notes.yaml --base-url https://kids-learning-app-jade.vercel.app
+#
+# The verdicts come from a vision model, so read a failure before believing it.
+#
+# First live run (4 December 2026, after PR 48): 7 of 8. The one miss was step 3,
+# whose expected result then offered two outcomes joined by "or"; the tester saw
+# the first (the seaside place) and failed the step for the second. Reworded.
+id: counting-notes
+baseUrl: http://127.0.0.1:4620
+
+steps:
+  - action: Open the game
+    expected: A flat cartoon outdoor scene with a round teal creature and several arched wooden doors. Each door has a round white window with a different small picture in it (not the same picture on every door).
+    do: { goto: "/" }
+
+  - action: Tap the map button in the top bar
+    expected: A picture map is open with two rows of round place pictures. Every circle shows a different picture, and one of them is a big number 3.
+    do: { vision: "the folded paper map button in the top bar, to the right of the star counter" }
+
+  - action: Tap the counting place on the picture map
+    expected: The map has closed and the screen now shows a seaside place with several round white picture signs standing on it.
+    do: { vision: "the round place picture that shows a big dark number 3 inside a blue ring, in the bottom row" }
+
+  - action: Tap the picture sign with a crab on it
+    expected: A large cream panel with a brown border has opened. Orange crabs sit near the top of the panel and a row of answer cards is at the bottom. In the middle of the top of the panel there is a small white card that shows a little crab, an equals sign, and a dashed box with a question mark in it. Looking only at the pictures, it is clear the game is asking how many crabs there are.
+    do: { vision: "the round white sign with a small orange crab picture on it" }
+
+  - action: Tap one of the crabs
+    expected: The crab that was tapped now has a small round yellow badge with the number 1 on it, and the box in the small white card at the top now shows the number 1 instead of the question mark.
+    do: { vision: "the first orange crab on the left in the cream panel (not the small crab picture in the white card at the top)" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone and the seaside place with round white picture signs is visible again.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: Tap the picture sign with a turtle on it
+    expected: A large cream panel has opened with a big green turtle in the middle and a row of answer cards at the bottom. In the middle of the top of the panel there is a small white card that shows a little turtle, an equals sign, and a dashed box with a question mark in it.
+    do: { vision: "the round white sign with a small green turtle picture on it" }
+
+  - action: Tap the round close button with the white X
+    expected: The cream panel is gone and the seaside place with round white picture signs is visible again.
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }

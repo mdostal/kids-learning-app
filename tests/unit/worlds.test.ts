@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_HEIGHT, GAME_WIDTH, HUD, WALK_AREA } from '../../src/core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, GUIDE, HOME_DOOR, HUD, WALK_AREA, ZONE_SIGN } from '../../src/core/layout';
+import { covers, standingBox } from '../../src/core/walk';
 import { activityKey } from '../../src/core/progress';
 import { allActivities, MAX_ZONES, SPOT_SIGN, stickerSlots, WORLDS, zonesOf } from '../../src/core/worlds';
 
@@ -33,6 +34,31 @@ describe('worlds: activity spots', () => {
         expect(a.y).toBeLessThan(GAME_HEIGHT - 60);
         expect(inWalkArea(a.standAt), `${w.id}/${a.id} standAt`).toBe(true);
       }
+  });
+
+  it('where the guide waits by a game, the middle of every sign, arrow and the door home stays free to tap', () => {
+    // After a game the guide stays where it stood. A tap on the guide says hello,
+    // so a sign with its middle under the guide could not be opened again.
+    const finger = 12;
+    const middle = (at: { x: number; y: number }, height: number) => ({ x: at.x, y: at.y - height / 2 });
+    for (const w of WORLDS) {
+      const zones = zonesOf(w);
+      zones.forEach((z, i) => {
+        const things = [
+          // A sign bobs up 15 px until its star is earned, and its disc is drawn 4 px above the image's middle.
+          ...z.activities.flatMap((a) => [
+            { name: a.id, at: { x: a.x, y: a.y } },
+            { name: `${a.id} (bobbed up)`, at: { x: a.x, y: a.y - 19 } },
+          ]),
+          ...(i === 0 ? [{ name: 'the door home', at: middle(HOME_DOOR, HOME_DOOR.height) }] : [{ name: 'the way back', at: middle(ZONE_SIGN.back, ZONE_SIGN.height) }]),
+          ...(i < zones.length - 1 ? [{ name: 'the way on', at: middle(ZONE_SIGN.next, ZONE_SIGN.height) }] : []),
+        ];
+        for (const a of z.activities) {
+          const box = standingBox(a.standAt, GUIDE);
+          for (const t of things) expect(covers(box, t.at, finger), `${w.id}/${z.id}: the guide at ${a.id} hides ${t.name}`).toBe(false);
+        }
+      });
+    }
   });
 
   it('the sticker book has exactly one slot per activity', () => {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../src/core/activities/rules';
 import { CollectGame, type CollectSetup } from '../../src/core/activities/finds/collect';
-import { FINDS_FIELD, MIN_FIND_GAP } from '../../src/core/activities/finds/daily';
+import { FIELD_START, FINDS_FIELD, MIN_FIND_GAP } from '../../src/core/activities/finds/daily';
 import { FIREFLY_LEVELS, fireflyNumbers, fireflySetup, LEAF_LEVELS, leafOf, leafSetup } from '../../src/core/activities/finds/woods';
-import { COLOR_MARK, HUNT_COLORS, HUNT_LEVELS, huntSetup, MostPool, PRIMARY_COLORS, poolCounts, SECONDARY_COLORS, SHELL_LEVELS, shellScale, shellSetup, TIDE_LEVELS, tideSetup } from '../../src/core/activities/finds/shore';
+import { COLOR_MARK, HUNT_COLORS, HUNT_LEVELS, huntSetup, MostPool, POOL_SPOTS, PRIMARY_COLORS, poolCounts, poolOf, SECONDARY_COLORS, SHELL_LEVELS, shellScale, shellSetup, TIDE_LEVELS, TIDE_POOL, TIDE_POOLS, tideSetup } from '../../src/core/activities/finds/shore';
 import {
   CRITTER_GAP,
   critterSpots,
@@ -154,6 +154,36 @@ describe('CO-13 tide pool count', () => {
     for (let seed = 1; seed < 30; seed++) {
       TIDE_LEVELS.forEach((_, level) => checkPlayable(tideSetup(level, seededRng(seed * 7 + level)), seed));
     }
+  });
+
+  it('the pools, rims and all, sit inside the field, apart from each other and clear of where the guide starts', () => {
+    const rim = { w: TIDE_POOL.w + TIDE_POOL.rim, h: TIDE_POOL.h + TIDE_POOL.rim };
+    const edge = 8;
+    TIDE_POOLS.forEach((p, i) => {
+      const y = p.y + TIDE_POOL.rimDrop;
+      expect(p.x - rim.w / 2).toBeGreaterThanOrEqual(FINDS_FIELD.left + edge);
+      expect(p.x + rim.w / 2).toBeLessThanOrEqual(FINDS_FIELD.right - edge);
+      expect(y - rim.h / 2).toBeGreaterThanOrEqual(FINDS_FIELD.top + edge);
+      // The guide (about 100 px tall) waits on the field's bottom edge.
+      expect(y + rim.h / 2).toBeLessThanOrEqual(FIELD_START.y - 100);
+      const next = TIDE_POOLS[i + 1];
+      if (next) expect(next.x - p.x - rim.w).toBeGreaterThanOrEqual(12);
+    });
+  });
+
+  it('every creature spot is in the water of its own pool', () => {
+    // A creature is drawn up to 78 px across; its middle half has to be over water.
+    const half = 39;
+    TIDE_POOLS.forEach((p, i) => {
+      for (const s of POOL_SPOTS) {
+        expect(poolOf({ x: p.x + s.dx, y: p.y + s.dy })).toBe(i);
+        for (const side of [-1, 1]) {
+          const x = (s.dx + side * half) / (TIDE_POOL.w / 2);
+          const y = s.dy / (TIDE_POOL.h / 2);
+          expect(x * x + y * y).toBeLessThan(1);
+        }
+      }
+    });
   });
 
   it('on the "most" level one pool always wins', () => {

@@ -19,7 +19,7 @@ const MUSIC_POND = {
   breathing: { x: 940, y: 720 },
 } as const;
 
-/** The arrow sign to the next zone (src/scenes/WorldScene.ts ZONE_SIGN). */
+/** The arrow sign to the next zone (src/core/layout.ts ZONE_SIGN). */
 const NEXT_SIGN = { x: 1110, y: 795 };
 /** The hub's cloud button (src/core/layout.ts HUD.breathe). */
 const BREATHE_BUTTON = { x: 470, y: 70 };

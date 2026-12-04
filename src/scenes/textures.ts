@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { GUIDE, HOME_DOOR, ZONE_SIGN } from '../core/layout';
 import basket from '../../docs/art/basket.svg?url';
 import book from '../../docs/art/book.svg?url';
 import bubble from '../../docs/art/bubble.svg?url';
@@ -548,11 +549,11 @@ export const Tex = {
 
 /** Texture key -> docs/art file and its size in design pixels. */
 const ART: Record<string, { url: string; width: number; height: number }> = {
-  [Tex.Guide]: { url: guide, width: 140, height: 170 },
-  [Tex.GuideTalk]: { url: guideTalk, width: 140, height: 170 },
+  [Tex.Guide]: { url: guide, width: GUIDE.width, height: GUIDE.height },
+  [Tex.GuideTalk]: { url: guideTalk, width: GUIDE.width, height: GUIDE.height },
   [Tex.Bubble]: { url: bubble, width: 96, height: 76 },
   [Tex.Door]: { url: door, width: 160, height: 220 },
-  [Tex.HomeDoor]: { url: homeDoor, width: 140, height: 150 },
+  [Tex.HomeDoor]: { url: homeDoor, width: HOME_DOOR.width, height: HOME_DOOR.height },
   [Tex.Star]: { url: star, width: 128, height: 124 },
   [Tex.Speaker]: { url: speaker, width: 88, height: 88 },
   [Tex.SpeakerOff]: { url: speakerOff, width: 88, height: 88 },
@@ -637,7 +638,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.BubbleLetter]: { url: bubbleLetter, width: 128, height: 128 },
   [Tex.HolidayBlock]: { url: holidayBlock, width: 128, height: 128 },
   [Tex.Apple]: { url: apple, width: 80, height: 86 },
-  [Tex.ArrowSign]: { url: arrowSign, width: 110, height: 150 },
+  [Tex.ArrowSign]: { url: arrowSign, width: ZONE_SIGN.width, height: ZONE_SIGN.height },
   [Tex.Banana]: { url: banana, width: 110, height: 80 },
   [Tex.Carrot]: { url: carrot, width: 70, height: 130 },
   [Tex.ChildA]: { url: childA, width: 90, height: 150 },

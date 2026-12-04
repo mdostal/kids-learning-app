@@ -10,6 +10,19 @@ export interface Rect {
   height: number;
 }
 
+/**
+ * The box a picture fills when its feet are at `at`: `feet` is how far down
+ * the picture the feet are (0.92 for the guide).
+ */
+export function standingBox(at: Point, body: { width: number; height: number; feet: number }): Rect {
+  return { x: at.x - body.width / 2, y: at.y - body.height * body.feet, width: body.width, height: body.height };
+}
+
+/** Whether a point is inside a box, or within `slack` px of it (a finger is not a pin). */
+export function covers(box: Rect, p: Point, slack = 0): boolean {
+  return p.x > box.x - slack && p.x < box.x + box.width + slack && p.y > box.y - slack && p.y < box.y + box.height + slack;
+}
+
 /** Keep a tap target inside the walkable area. */
 export function clampToArea(p: Point, area: Rect): Point {
   return {

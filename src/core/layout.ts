@@ -64,6 +64,20 @@ export function doorStarsHalfWidth(total: number): number {
 
 export const WALK_AREA = { x: 80, y: 430, width: GAME_WIDTH - 160, height: 330 } as const;
 
+/** The guide's picture (design pixels) and how far down it the feet are: what it hides when it stands still. */
+export const GUIDE = { width: 140, height: 170, feet: 0.92 } as const;
+
+/** The arrow signs on a zone's edges (bottom centre), and where the guide stands to use them. */
+export const ZONE_SIGN = {
+  width: 110,
+  height: 150,
+  next: { x: GAME_WIDTH - 70, y: 795, standAt: { x: GAME_WIDTH - 90, y: 740 } },
+  back: { x: 70, y: 795, standAt: { x: 90, y: 740 } },
+} as const;
+
+/** The door home in a world's first zone (bottom centre), and where the guide stands to use it. */
+export const HOME_DOOR = { x: 140, y: 620, width: 140, height: 150, standAt: { x: 170, y: 660 } } as const;
+
 /** The activity panel (ActivityScene): drawn over a world, under the always-on HUD. */
 export const ACTIVITY_PANEL = { x: 40, y: 120, width: GAME_WIDTH - 80, height: GAME_HEIGHT - 140 } as const;
 
