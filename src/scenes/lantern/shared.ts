@@ -16,9 +16,9 @@ export function paceWords(text: string): WordTiming[] {
 }
 
 /**
- * A soft band of pale light round a thing in a painting: it follows the
- * thing's box (rounded), brightest just outside the edge and gone `pad` away,
- * so the thing itself is not covered. The texture is the box plus `pad` on
+ * A line of warm light round a thing in a painting: it follows the thing's
+ * box (rounded), just outside its edge, and its glow is gone `pad` away, so
+ * the thing itself is not covered. The texture is the box plus `pad` on
  * every side. (Painted on a canvas with plain transparency: the same on every
  * renderer, and it keeps its pixels if the graphics context is lost.)
  */
@@ -29,15 +29,22 @@ export function haloTexture(scene: Phaser.Scene, width: number, height: number, 
   if (scene.textures.exists(key)) return key;
   const tex = scene.textures.createCanvas(key, w, h)!;
   const ctx = tex.getContext();
-  // The band's middle line sits a little outside the box; wide strokes under narrow ones feather it both ways.
-  const out = pad * 0.3;
-  const reach = pad - out;
+  // A thin bright line just outside the box, with a soft warm glow spreading from it (the canvas's
+  // own shadow blur): it reads as light on the wall, not as a frame.
+  const out = pad * 0.22;
   const radius = Math.min(48, Math.min(width, height) / 2) + out;
   const [x0, y0, x1, y1] = [pad - out, pad - out, pad + width + out, pad + height + out];
-  ctx.strokeStyle = 'rgba(255, 244, 204, 0.16)';
   ctx.lineJoin = 'round';
-  for (const part of [1, 0.78, 0.56, 0.36, 0.18]) {
-    ctx.lineWidth = 2 * reach * part;
+  ctx.shadowColor = 'rgba(255, 214, 110, 1)';
+  for (const [line, blur, alpha] of [
+    [8, pad * 0.7, 0.28],
+    [8, pad * 0.7, 0.28],
+    [5, pad * 0.45, 0.4],
+    [2.5, pad * 0.2, 0.8],
+  ] as const) {
+    ctx.lineWidth = line;
+    ctx.shadowBlur = blur;
+    ctx.strokeStyle = `rgba(255, 244, 204, ${alpha})`;
     // A rounded box drawn by hand: older tablets have no roundRect.
     ctx.beginPath();
     ctx.moveTo(x0 + radius, y0);
