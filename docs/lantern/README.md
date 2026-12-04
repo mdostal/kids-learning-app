@@ -21,6 +21,11 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Tap a thing: the guide says the game's name, walks over and the game opens. The guide is the Lantern Sprite here too.
   - The top bar, the stars, the shy critter and the game panel are still the flat set.
   - A finished game leaves its gold star on the thing. The flat view's pop-up decorations are not shown in a painted room; something lasting in the room itself would need painted art.
+- **Small places on the map** (`HOME_PLAYS` in `src/core/lantern/homeMap.ts`): a place with one screen and a few games has no screen of its own in this look. Its games stand on the home map as round picture signs beside its signpost, and each one opens over the map.
+  - Built so far: **Maker Barn** (build a house, my room, the quilt), on the snow under the Making signpost.
+  - Tap a game's picture: the guide says its name, walks over and the game opens. No "go in?" card; the signpost itself only says "the games are right here".
+  - The star is pinned to the sign, pale until earned, and flies to the star counter when it is won. The place's shy critter peeks out on the map too.
+  - Stars, stickers and levels are saved under the same place and game as in the classic look. The map button's picture for the place walks the guide to it (or brings the child home beside it from anywhere else): `Navigator` never opens the flat screen in this look.
 - Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. A zone with no painting yet shows the classic view.
 
 ## Rules for painted art
@@ -55,6 +60,15 @@ Signs are generated on flat magenta, cut out, and resized to 320 px high. Keys c
 6. Take pictures with a spec like `tests/media/big-letters-place.spec.ts` and look at them.
 
 No scene code is needed for a new place.
+
+## Putting a small place on the map
+
+1. Add the place to `HOME_PLAYS`: for each of its games the middle of the sign and where the guide stands (just behind the sign), plus where the critter peeks out. Points are painting pixels.
+2. Replace its `lantern.ask.<id>` line with a `lantern.here.<id>` line in `content/lines/lantern.json`.
+3. `tests/unit/lantern.test.ts` checks the rest: the place has one screen, every game is on the map once, each sign is a full tap target on the map and clear of signposts, houses and other game signs, and the guide never stands on a sign.
+4. Look at it: draw the spots over the painting first, then take a picture of the running map.
+
+No scene code is needed. Games and stars are kept by place and game, so two places may share a game id.
 
 ## Other documents here
 

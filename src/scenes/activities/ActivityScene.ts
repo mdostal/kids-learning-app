@@ -106,6 +106,8 @@ export interface ActivityLaunch {
   switched?: boolean;
   /** The scene that opened the panel and resumes when it closes (the hub's corner; default the world). */
   from?: SceneKey;
+  /** Opened from a hub with no cloud button in its top bar (the lantern home map): the name plate keeps its usual place. */
+  noCloud?: boolean;
   /** The picture on the name plate, for a game with no spot in a world (default: the sticker its spot gives). */
   art?: StickerArt;
 }
@@ -357,7 +359,7 @@ export class ActivityScene extends Phaser.Scene {
     const askId = gameAskLine(this.launch.kind);
     if (!GAME_NAMES.has(id) || !GAME_ASKS.has(askId)) throw new Error(`No name or ask for the game "${this.launch.kind}" (content/lines/games.json)`);
     const art = this.launch.art ?? gameArt(this.launch.worldId, this.launch.activityId);
-    const centre = this.launch.from === SceneKey.Hub ? n.hubX : n.x;
+    const centre = this.launch.from === SceneKey.Hub && !this.launch.noCloud ? n.hubX : n.x;
     const name = this.add
       .text(0, n.y + n.nameDy, LINES.get(id)!.text.replace(/\.$/, ''), { fontFamily: FONT, fontSize: `${n.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
       .setOrigin(0, 0.5)

@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { DESIGN, expectScene, mapSpot, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
-import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { answerCard, mapSettled, signOnScreen, tapSign } from './lantern-helpers';
+import { DESIGN, expectScene, mapSpot, openMap, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { HOME_PLAYS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
+import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
@@ -229,5 +230,167 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await tapDesign(page, place.wayBack.x, place.wayBack.y);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: 30_000 });
     expect(errors).toEqual([]);
+  });
+
+  /*
+   * PANT-1835: a small place is played on the map itself. Maker Barn's three
+   * games stand beside its signpost; there is no "go in?" card and no flat
+   * screen between the child and a game.
+   */
+  const lanternLine = (id: string): string => (JSON.parse(readFileSync('content/lines/lantern.json', 'utf8')).lines as Record<string, { text: string }>)[id]!.text;
+  const makerAt = toScreen(TRAIL_NODES.maker);
+  const atMaker = async (page: import('@playwright/test').Page): Promise<void> => {
+    await expect(page.locator('#game')).toHaveAttribute('data-guide-at', `${Math.round(makerAt.x)},${Math.round(makerAt.y)}`, { timeout: 30_000 });
+  };
+
+  test('a small place is played on the map: no card at its sign, a game opens over the map, and its star lands on the sign', async ({ page }) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await recordSpeech(page); // no fixed clock here: Phaser's tweens run on Date.now, and the card fades in with one
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const games = ((await game.getAttribute('data-home-games')) ?? '').split(' ').map((g) => g.split(':')[0]);
+    expect(games).toEqual(['maker/build-house', 'maker/my-room', 'maker/pattern-quilt']);
+    await expect(game).toHaveAttribute('data-home-earned', '');
+
+    // The map button walks the guide to the Making signpost; it says the games are right here and asks nothing.
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await page.waitForTimeout(400);
+    await expect(game).toHaveAttribute('data-card', 'none');
+    await expectScene(page, 'home');
+    expect(await spoken(page)).toContain(lanternLine('here.maker'));
+    // All three signs are on screen from where the guide stands.
+    await mapSettled(page);
+    for (const id of games) expect(await gameOnScreen(page, id!), id).not.toBeNull();
+
+    // A game opens over the map: still the home scene, no flat screen. Closing early gives no star.
+    await openHomeGame(page, 'maker/my-room', 'my-room');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-home-game', 'maker/my-room');
+    await expect(game).toHaveAttribute('data-mode', 'easy');
+    await page.waitForTimeout(500);
+    await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+    await page.waitForTimeout(500);
+    await expect(game).toHaveAttribute('data-stars', '0');
+    await expect(game).toHaveAttribute('data-home-earned', '');
+
+    // Played to the end: the star is earned on the map and saved under the same place and game as before.
+    await openHomeGame(page, 'maker/my-room', 'my-room');
+    await playToEnd(page, 'my-room');
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-home-earned', 'maker/my-room');
+    await expectScene(page, 'home');
+    const me = (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'))).children[0];
+    expect(me.done).toContain('maker/my-room');
+    expect(me.skills['maker/my-room'].rounds.length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+
+    // The earned star is still on the sign after a fresh start, and the map can be walked again.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-home-earned', 'maker/my-room');
+    await tapSign(page, 'numbers');
+    await answerCard(page, 'stay');
+    expect(errors).toEqual([]);
+  });
+
+  test('from inside another place, the picture map brings the child home beside the small place, never to a flat screen', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await tapSign(page, 'letters');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:letters');
+    await page.waitForTimeout(600);
+
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await expect(page.locator('#game')).toHaveAttribute('data-scene', 'home', { timeout: 30_000 });
+    await atMaker(page);
+    await mapSettled(page);
+    expect(await gameOnScreen(page, 'maker/build-house')).not.toBeNull();
+    await openHomeGame(page, 'maker/build-house', 'build-house');
+    await expectScene(page, 'home');
+  });
+
+  test('the picture map works while a game is open over the home map: the game is put away and the guide walks on', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await openHomeGame(page, 'maker/build-house', 'build-house');
+
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: 40_000 }); // the whole map away
+    await expectScene(page, 'home');
+    await answerCard(page, 'stay');
+    await expect(game).toHaveAttribute('data-stars', '0');
+  });
+
+  test('a game never opens underneath the picture map: its name cut off by the map button waits for the map to close', async ({ page }) => {
+    await recordSpeech(page, { hold: true }); // a spoken line lasts until the test ends it, so the name is still being said
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await mapSettled(page);
+
+    const at = (await gameOnScreen(page, 'maker/build-house'))!;
+    await tapDesign(page, at.x, at.y);
+    const stand = toScreen(HOME_PLAYS[0]!.games[0]!.stand);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stand.x)},${Math.round(stand.y)}`, { timeout: 20_000 });
+    // The guide has arrived and the name is still being said: the map button cuts it off.
+    await tapSpot(page, SPOTS.map);
+    await expect(game).toHaveAttribute('data-map', '1');
+    await page.waitForTimeout(800);
+    await expect(game).not.toHaveAttribute('data-activity', 'build-house:play');
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+
+    // Nothing else was picked, so the game the child asked for opens once the map is closed.
+    await tapSpot(page, SPOTS.mapClose);
+    await expect(game).toHaveAttribute('data-map', '0');
+    await expect(game).toHaveAttribute('data-activity', 'build-house:play', { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-home-game', 'maker/build-house');
+  });
+
+  test('the small place keeps its shy critter: it peeks out on the map and a tap puts it in the parade', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const mark = (await game.getAttribute('data-home-critter')) ?? '';
+    expect(mark).toMatch(/^critter-maker-\S+:\d+,\d+$/);
+    const [id, where] = mark.split(':');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await mapSettled(page);
+    const [wx, wy] = where!.split(',').map(Number);
+    const x = wx! - Number(await game.getAttribute('data-cam-x'));
+    const y = wy! - Number(await game.getAttribute('data-cam-y'));
+    expect(x).toBeGreaterThan(60);
+    expect(x).toBeLessThan(1120);
+    expect(y).toBeGreaterThan(140);
+    expect(y).toBeLessThan(780);
+
+    await tapDesign(page, x, y);
+    await expect(game).toHaveAttribute('data-home-critter', 'none', { timeout: 30_000 });
+    const me = (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'))).children[0];
+    expect(me.finds).toContain(id);
+    // Found is found: it does not come back on the next visit.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-home-critter', 'none');
   });
 });

@@ -4,9 +4,8 @@ import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
 import type { Point } from '../core/walk';
-import { PaletteHex } from '../core/palette';
-import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
+import { emptyStar, signTexture } from './spotSign';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
@@ -48,9 +47,6 @@ const GAME_NAME_LINES = 'games.name.';
 
 /** A game waits this long (ms) at most for its name to be said before it opens. */
 const NAME_HOLD = 1400;
-
-/** Texture key of the pale star on a sign whose game is not finished yet. */
-const EMPTY_STAR = 'star-empty';
 
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
@@ -180,53 +176,9 @@ export class WorldScene extends WalkScene {
   /** Spots of this zone whose star shows as earned (tests read it as data-earned). */
   private earned: string[] = [];
 
-  /**
-   * A round picture sign for a spot: the art of the sticker the game gives, so
-   * a child can tell the games apart before tapping (founder playtest: a row
-   * of the same star says nothing about what each one is). Drawn once per art.
-   */
-  private signTexture(spot: ActivitySpot): string {
-    const key = `sign-${spot.sticker}`;
-    if (this.textures.exists(key)) return key;
-    const { size, r } = SPOT_SIGN;
-    const mid = size / 2;
-    // A canvas texture, not a render target: it keeps its pixels if the tablet's graphics context is lost and restored.
-    const tex = this.textures.createCanvas(key, size, size + 8)!;
-    const ctx = tex.getContext();
-    const circle = (cy: number) => {
-      ctx.beginPath();
-      ctx.arc(mid, cy, r, 0, Math.PI * 2);
-    };
-    ctx.fillStyle = 'rgba(43, 58, 85, 0.16)';
-    circle(mid + 6);
-    ctx.fill();
-    ctx.fillStyle = PaletteHex.white;
-    circle(mid);
-    ctx.fill();
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = PaletteHex.ink;
-    ctx.stroke();
-    const art = this.textures.getFrame(STICKER_TEX[spot.sticker]);
-    const k = Math.min(SPOT_SIGN.art / art.cutWidth, SPOT_SIGN.art / art.cutHeight);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(art.source.image as CanvasImageSource, art.cutX, art.cutY, art.cutWidth, art.cutHeight, mid - (art.cutWidth * k) / 2, mid - (art.cutHeight * k) / 2, art.cutWidth * k, art.cutHeight * k);
-    tex.refresh();
-    return key;
-  }
-
-  /** The star a game has yet to give: the star's shape, washed pale. Solid, so it reads on any background. */
+  /** The star a game has yet to give (see spotSign.ts). */
   protected emptyStar(): string {
-    if (this.textures.exists(EMPTY_STAR)) return EMPTY_STAR;
-    const star = this.textures.getFrame(Tex.Star);
-    const tex = this.textures.createCanvas(EMPTY_STAR, star.cutWidth, star.cutHeight)!;
-    const ctx = tex.getContext();
-    ctx.drawImage(star.source.image as CanvasImageSource, star.cutX, star.cutY, star.cutWidth, star.cutHeight, 0, 0, star.cutWidth, star.cutHeight);
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.fillRect(0, 0, star.cutWidth, star.cutHeight);
-    tex.refresh();
-    return EMPTY_STAR;
+    return emptyStar(this);
   }
 
   /**
@@ -234,7 +186,7 @@ export class WorldScene extends WalkScene {
    * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
    */
   protected spotSign(spot: ActivitySpot): SpotSign {
-    const sign = this.add.image(spot.x, spot.y, this.signTexture(spot)).setDepth(1);
+    const sign = this.add.image(spot.x, spot.y, signTexture(this, spot)).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)

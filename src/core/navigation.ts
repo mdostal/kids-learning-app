@@ -19,7 +19,15 @@ export class Navigator {
   private current: Place = { scene: SceneKey.Hub };
   private busy = false;
 
-  constructor(private readonly start: SceneStarter) {}
+  /**
+   * `atHome` names the worlds that are played on the home map itself (the
+   * lantern look's small places): going "into" one means going home, to where
+   * it stands. None in the classic look.
+   */
+  constructor(
+    private readonly start: SceneStarter,
+    private readonly atHome: (worldId: string) => boolean = () => false,
+  ) {}
 
   get place(): Place {
     return this.current;
@@ -28,6 +36,7 @@ export class Navigator {
   /** Go through a door into a world. Unknown worlds are ignored (returns false). */
   enterWorld(worldId: string): boolean {
     if (this.busy || !findWorld(worldId)) return false;
+    if (this.atHome(worldId)) return this.current.scene === SceneKey.Hub ? false : this.go({ scene: SceneKey.Hub, at: worldId });
     if (this.current.scene === SceneKey.World && this.current.worldId === worldId) return false;
     return this.go({ scene: SceneKey.World, worldId, zone: 0 });
   }
@@ -52,6 +61,7 @@ export class Navigator {
   openActivity(worldId: string, activityId: string): boolean {
     const world = findWorld(worldId);
     if (this.busy || !world) return false;
+    if (this.atHome(worldId)) return this.enterWorld(worldId);
     const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
     if (zone < 0) return false;
     return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
