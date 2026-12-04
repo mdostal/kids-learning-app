@@ -275,5 +275,5 @@ export const WEIGHT_CHOICE_Y = 702;
 export const MEASURE_ASK = {
   bars: { left: -86, short: 46, long: 104, thick: 18, dy: 17 },
   hand: { gap: 34, size: 44 },
-  plants: { xs: [-60, -20, 20], heights: [16, 30, 44], width: 18, base: 30, number: 13 },
+  plants: { xs: [-44, 0, 44], heights: [16, 30, 44], width: 18, base: 30, number: 13 },
 } as const;
