@@ -317,8 +317,10 @@ export abstract class WalkScene extends Phaser.Scene {
    * `underGuide` (addSpot): when the thing's middle is hidden behind the guide
    * and the tap is on the thing too, the tap is passed to it. True when it was.
    *
-   * Only things lying loose on the ground are marked. A door or a sign the
-   * guide stands in front of is not: a tap on the guide there is a hello.
+   * Marked: the finds on the ground at home, and a world's game signs and
+   * critters (the guide can come to rest on those when it walks into a zone).
+   * Not marked: doors and arrows. The guide waits in front of those after
+   * using them, and a tap on the guide there is a hello.
    */
   protected tapUnderGuide(pointer: Phaser.Input.Pointer): boolean {
     if (this.leaving || this.underGuide.size === 0) return false;

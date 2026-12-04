@@ -33,6 +33,9 @@ const ACTIVITIES: Record<string, Spot> = {
   jigsaw: { world: 'calm', at: { x: 290, y: 520 }, kind: 'jigsaw', sticker: 'puzzle-piece', intro: 'calm.jigsaw.intro', done: 'calm.jigsaw.done' },
 };
 
+/** Cloud Meadow's memory game: its sign, and where the guide stands for it (src/core/worlds.ts). */
+const MEMORY = { at: { x: 1000, y: 540 }, standAt: { x: 900, y: 650 } };
+
 async function open(page: Page, at: Pt, kind: string): Promise<void> {
   // Tap the spot until the panel opens (taps wait while Nubbin is still walking in).
   await expect(async () => {
@@ -101,23 +104,41 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
   }
 
   test('a game just closed opens again from the middle of its sign: the guide waits beside it, not on it', async ({ page }) => {
-    // The guide used to wait right on the jigsaw's sign, and a tap on the guide only says hello.
-    const a = ACTIVITIES.jigsaw;
+    // Cloud Meadow's memory game. The guide used to wait on its sign, and a tap on the guide only says hello.
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
     await page.goto('./');
     await expectScene(page, 'hub');
-    await enterPlace(page, a.world);
+    await enterPlace(page, 'calm');
     const game = page.locator('#game');
-    await open(page, a.at, a.kind);
+    await open(page, MEMORY.at, 'memory');
     await closeEarly(page);
-    await expect(game).toHaveAttribute('data-guide-rest', /^\d+,\d+$/);
-    const [x, y] = ((await game.getAttribute('data-guide-rest')) ?? '').split(',').map(Number);
-    // The guide's picture (140 x 170, feet 0.92 of the way down) leaves the sign's middle uncovered.
-    const covered = a.at.x > x - 70 && a.at.x < x + 70 && a.at.y > y - 157 && a.at.y < y + 14;
-    expect(covered).toBe(false);
-    // One tap, no retries.
-    await tapDesign(page, a.at.x, a.at.y);
-    await expect(game).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 10_000 });
+    // The guide walked to the game's standing spot and is still there.
+    await expect(game).toHaveAttribute('data-guide-rest', `${MEMORY.standAt.x},${MEMORY.standAt.y}`);
+    // One tap on the sign's middle, no retries: it reaches the sign itself, not by way of the guide.
+    await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
+    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: 10_000 });
+    expect(await game.getAttribute('data-tap-passed')).toBeNull();
+  });
+
+  test('a sign the guide has walked onto is still opened by a tap on it', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'calm');
+    const game = page.locator('#game');
+    // A tap on the ground just under the sign: the guide walks there and its head covers the sign's middle.
+    const ground = { x: MEMORY.at.x, y: MEMORY.at.y + 120 };
+    await expect(async () => {
+      await tapDesign(page, ground.x, ground.y);
+      await expect(game).toHaveAttribute('data-guide-rest', `${ground.x},${ground.y}`, { timeout: 4_000 });
+    }).toPass({ timeout: 20_000 });
+    await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
+    await expect(game).toHaveAttribute('data-tap-passed', '1:activity-memory');
+    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: 10_000 });
+    // The guide named the game; it did not say hello.
+    const hello = ['hello.1', 'hello.2', 'hello.3'].map((id) => said(`guide.${id}`));
+    expect((await spoken(page)).filter((h) => hello.includes(h))).toHaveLength(0);
   });
 
   test('my room is saved for the child and shows through Nubbin\'s window', async ({ page }) => {

@@ -45,7 +45,11 @@ describe('worlds: activity spots', () => {
       const zones = zonesOf(w);
       zones.forEach((z, i) => {
         const things = [
-          ...z.activities.map((a) => ({ name: a.id, at: { x: a.x, y: a.y } })),
+          // A sign bobs up 15 px until its star is earned, and its disc is drawn 4 px above the image's middle.
+          ...z.activities.flatMap((a) => [
+            { name: a.id, at: { x: a.x, y: a.y } },
+            { name: `${a.id} (bobbed up)`, at: { x: a.x, y: a.y - 19 } },
+          ]),
           ...(i === 0 ? [{ name: 'the door home', at: middle(HOME_DOOR, HOME_DOOR.height) }] : [{ name: 'the way back', at: middle(ZONE_SIGN.back, ZONE_SIGN.height) }]),
           ...(i < zones.length - 1 ? [{ name: 'the way on', at: middle(ZONE_SIGN.next, ZONE_SIGN.height) }] : []),
         ];

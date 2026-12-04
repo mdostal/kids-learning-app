@@ -354,7 +354,10 @@ describe('number sense layout (band B and C targets)', () => {
 
   it('make ten: the loose apples lie below the stand, and the baskets hang beside it', () => {
     const { post, foot } = L.STAND;
+    // The foot is on the end of the post, under its middle.
+    expect(foot.y).toBeLessThanOrEqual(L.BEAM_Y + post.height);
     expect(foot.y + foot.height).toBeGreaterThanOrEqual(L.BEAM_Y + post.height);
+    expect(foot.x + foot.width / 2).toBe(post.x + post.width / 2);
     for (let i = 0; i < L.PILE_SPOTS; i++) expect(L.pileAt(i).y - L.PILE_APPLE.height / 2 - (foot.y + foot.height)).toBeGreaterThanOrEqual(20);
     for (const basket of [L.WHOLE_BASKET, L.HAVE_BASKET, L.EMPTY_BASKET]) {
       const gap = Math.max(foot.x - (basket.x + L.BASKET.width / 2), basket.x - L.BASKET.width / 2 - (foot.x + foot.width));

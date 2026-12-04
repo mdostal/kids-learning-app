@@ -1,5 +1,5 @@
-import { GUIDE, HOME_DOOR, ZONE_SIGN } from '../core/layout';
 import type Phaser from 'phaser';
+import { GUIDE, HOME_DOOR, ZONE_SIGN } from '../core/layout';
 import basket from '../../docs/art/basket.svg?url';
 import book from '../../docs/art/book.svg?url';
 import bubble from '../../docs/art/bubble.svg?url';

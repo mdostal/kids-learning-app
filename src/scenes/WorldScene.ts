@@ -20,6 +20,15 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from './activit
  * the world; finishing it reports back here. A spot without one is a
  * placeholder: tapping its sign finishes it.
  */
+/**
+ * Game signs and critters are reached through the guide: the guide can come to
+ * rest anywhere (walking into a zone, after a tap on the ground, after catching
+ * a critter), and when it rests on the middle of one of these, a tap there is
+ * for the thing, not a hello. The arrows and the door home are not: the guide
+ * waits in front of those after using them, and a tap on it there says hello.
+ */
+const SEEN_THROUGH_GUIDE = { underGuide: true } as const;
+
 /** Something to tap in a world, and where the guide stands to use it. */
 export interface TapSpot {
   img: Phaser.GameObjects.Image;
@@ -283,7 +292,7 @@ export class WorldScene extends WalkScene {
       this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
       if (!kind) return this.reward(spot);
       this.afterName(gameNameLine(kind), saidAt, () => this.launch(spot));
-    });
+    }, SEEN_THROUGH_GUIDE);
   }
 
   /** Counts up whenever the child asks for something else, so a game waiting for its name to end stays shut. */
@@ -360,7 +369,7 @@ export class WorldScene extends WalkScene {
       const star = parade.done && progress.complete(HUB_ID, PEEKABOO_ID);
       if (star) this.dance();
       this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
-    });
+    }, SEEN_THROUGH_GUIDE);
   }
 
   /** A critter half hidden in the grass, peeking up now and then (still in calm mode). */

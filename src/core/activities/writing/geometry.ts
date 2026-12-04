@@ -212,8 +212,8 @@ export const CORNER_SCALE = 0.9;
  * at or below this line, so one above a letter does not touch the banner's flags.
  */
 export const STROKE_NUMBER = { away: 46, clear: 32, apart: 34, top: BANNER_Y + 66 } as const;
-/** Where a number may go round its stroke's start, best first: to one side, the other side, behind, then the corners behind. */
-const NUMBER_TURNS = [90, -90, 180, 135, -135] as const;
+/** Where a number may go round its stroke's start, best first: to one side, the other side, behind, the corners behind, then the corners ahead (the third stroke of a capital K). */
+const NUMBER_TURNS = [90, -90, 180, 135, -135, -45, 45] as const;
 
 function toSegment(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x;
@@ -242,7 +242,7 @@ export function strokeNumberSpots(strokes: readonly (readonly Point[])[]): Point
     const a = st[0];
     const b = st[Math.min(st.length - 1, 3)];
     const heading = Math.atan2(b.y - a.y, b.x - a.x);
-    let pick: Point | null = null;
+    let pick: Point = a;
     let room = -Infinity;
     for (const turn of NUMBER_TURNS) {
       const ang = heading + (turn * Math.PI) / 180;
@@ -258,7 +258,7 @@ export function strokeNumberSpots(strokes: readonly (readonly Point[])[]): Point
         pick = at;
       }
     }
-    spots.push(pick ?? a);
+    spots.push(pick);
   }
   return spots;
 }
