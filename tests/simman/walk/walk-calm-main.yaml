@@ -14,9 +14,9 @@ steps:
     expected: "A picture map is open with two rows of round place pictures."
     do: { vision: "the folded paper map button in the top bar, to the right of the star counter" }
 
-  - action: "Tap the place picture that shows a sleepy sky-blue cloud"
+  - action: "Tap the place picture that shows a sleepy sky-blue cloud in a light blue ring, the last picture at the right end of the bottom row inside the map panel (not the small cloud in the top bar)"
     expected: "The map has closed. The screen shows an outdoor place with the round teal creature and several round white signs that each have a small picture on them."
-    do: { vision: "the round place picture on the map that shows a sleepy sky-blue cloud" }
+    do: { vision: "the round place picture on the map that shows a sleepy sky-blue cloud in a light blue ring, the last picture at the right end of the bottom row inside the map panel (not the small cloud in the top bar)" }
 
   - action: "[calm-coloring] Tap the picture sign that shows an open box of crayons"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open box of crayons."
