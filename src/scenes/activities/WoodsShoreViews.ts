@@ -33,16 +33,24 @@ export function family(prefix: string, group: readonly string[]): (key: string |
 
 // CO-10 Firefly numbers -----------------------------------------------------
 
+/**
+ * A firefly and its number, as shares of the item's size: the firefly a little
+ * smaller and lifted, and under it a pale round light with the number in it.
+ */
+const FIREFLY_NUMBER = { body: 0.78, lift: 0.2, dy: 0.24, r: 0.25, one: 0.4, two: 0.32 } as const;
+
 export function fireflyNumbersView(s: ActivityScene): CollectView<string> {
   const level = s.level;
   const l = FIREFLY_LEVELS[level];
   const after = family('woods.firefly-numbers.after.', lineGroup('woods.firefly-numbers.after.'));
   const twos = family('woods.firefly-numbers.twos.', lineGroup('woods.firefly-numbers.twos.'));
   const setup = fireflySetup(level);
-  const firefly = (n: string, size: number): (Phaser.GameObjects.Image | Phaser.GameObjects.Text)[] => {
-    const img = fit(s.add.image(0, 0, Tex.Firefly), size);
-    const num = s.add.text(0, size * 0.08, n, numberStyle(Math.round(size * (n.length > 1 ? 0.3 : 0.36)))).setOrigin(0.5);
-    return [img, num];
+  // The number rides on a pale light under the firefly: ink on its dark body, in the dark field, could not be read.
+  const firefly = (n: string, size: number): (Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.GameObjects.Arc)[] => {
+    const img = fit(s.add.image(0, -size * FIREFLY_NUMBER.lift, Tex.Firefly), size * FIREFLY_NUMBER.body);
+    const light = s.add.circle(0, size * FIREFLY_NUMBER.dy, size * FIREFLY_NUMBER.r, Palette.star).setStrokeStyle(Math.max(2, size * 0.04), Palette.ink);
+    const num = s.add.text(0, size * FIREFLY_NUMBER.dy, n, numberStyle(Math.round(size * (n.length > 1 ? FIREFLY_NUMBER.two : FIREFLY_NUMBER.one)))).setOrigin(0.5);
+    return [img, light, num];
   };
   let jar: FieldPoint = { x: 0, y: 0 };
   return new CollectView(s, {

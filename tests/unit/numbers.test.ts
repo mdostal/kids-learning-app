@@ -360,6 +360,22 @@ describe('Counting Cove layout (band A targets)', () => {
       checkTargets([...Array.from({ length: n }, (_, i) => box(L.bucketAt(i, n), L.BUCKET)), ...Array.from({ length: n }, (_, i) => box(L.flagAt(i, n), L.FLAG))]);
   });
 
+  it('match the amount: every shell lies on the bucket\'s side, clear of the next shell, for 1 to 10 shells', () => {
+    const at = L.bucketAt(0, 4);
+    const { width: w, height: h } = L.BUCKET_SHELL;
+    for (let n = 1; n <= 10; n++) {
+      const shells = Array.from({ length: n }, (_, k) => L.shellAt(at, k, n));
+      for (const [i, p] of shells.entries()) {
+        const dy = p.y - at.y;
+        expect(dy - h / 2).toBeGreaterThanOrEqual(L.BUCKET_SIDE.top);
+        expect(dy + h / 2).toBeLessThanOrEqual(L.BUCKET_SIDE.bottom);
+        // The side narrows on the way down: the shell's lower corners are the ones to check.
+        expect(Math.abs(p.x - at.x) + w / 2).toBeLessThanOrEqual(L.BUCKET_SIDE.halfWidthAt(dy + h / 2));
+        for (const q of shells.slice(i + 1)) expect(Math.abs(p.x - q.x) >= w || Math.abs(p.y - q.y) >= h).toBe(true);
+      }
+    }
+  });
+
   it('ten-frame: ten seats, the sail and the fill answers', () => {
     const seats = Array.from({ length: SEATS }, (_, i) => box(L.seatPos(i), L.SEAT));
     checkTargets([...seats, L.SAIL]);

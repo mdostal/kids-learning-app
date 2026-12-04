@@ -8,7 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { numberLine } from './kit';
-import { BUCKET, bucketAt, FLAG, flagAt, shellAt, type Pt } from './layout';
+import { BUCKET, bucketAt, FLAG, flagAt, BUCKET_SHELL, shellAt, type Pt } from './layout';
 
 interface Flag {
   n: number;
@@ -63,7 +63,7 @@ export class MatchAmountView implements ActivityView {
       this.roundObjects.push(bucket);
       for (let k = 0; k < n; k++) {
         const p = shellAt(at, k, n);
-        this.roundObjects.push(addPicture(this.s, Tex.Shell, p.x, p.y, 32, 30));
+        this.roundObjects.push(addPicture(this.s, Tex.Shell, p.x, p.y, BUCKET_SHELL.width, BUCKET_SHELL.height));
       }
       this.roundObjects.push(tapZone(this.s, at.x, at.y, BUCKET.width, BUCKET.height, () => this.tapBucket(i)).setName(`bucket-zone-${i}`));
       return bucket;

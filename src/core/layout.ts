@@ -140,3 +140,18 @@ export const QUESTION_NOTE = {
   /** Drawn over the play (a bird flying off passes behind it), under the hint glow. */
   depth: 10,
 } as const;
+
+/**
+ * Count the harvest (Kwanzaa): the mat the crops lie on, and where the number
+ * cards go beside it. Three cards stand in a row; four (Hard) stand two by
+ * two, because four in a row reached over the mat's edge.
+ */
+export const HARVEST_MAT = {
+  mat: { x: 90, y: 250, w: 500, h: 520 },
+  note: { x: 830, y: 315 },
+  card: { w: 120, h: 140, dotsH: 210 },
+  cardAt(i: number, n: number): { x: number; y: number } {
+    if (n <= 3) return { x: 830 + (i - (n - 1) / 2) * 166, y: 500 };
+    return { x: 830 + ((i % 2) - 0.5) * 164, y: 478 + Math.floor(i / 2) * 170 };
+  },
+} as const;

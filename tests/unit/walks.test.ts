@@ -6,6 +6,7 @@ import { FIND_SPOTS, MIN_FIND_GAP, FINDS_FIELD } from '../../src/core/activities
 import {
   CONTINUOUS_SOUNDS,
   LANDMARK_SPOTS,
+  MOUND_SIZE,
   LANDMARKS,
   LETTER_LEAF_LEVELS,
   letterLeafSetup,
@@ -326,8 +327,10 @@ describe('CO-20 treasure map', () => {
     for (const lvl of [0, 2]) {
       const g = new TreasureHunt('easy', lvl, seededRng(1));
       for (const a of g.mounds) {
-        expect(a.at.x).toBeGreaterThan(FINDS_FIELD.left);
-        expect(a.at.x).toBeLessThan(FINDS_FIELD.right);
+        // The whole mound, not only its middle, is inside the field (two used to hang over its edges).
+        expect(a.at.x - MOUND_SIZE.w / 2).toBeGreaterThanOrEqual(FINDS_FIELD.left + 6);
+        expect(a.at.x + MOUND_SIZE.w / 2).toBeLessThanOrEqual(FINDS_FIELD.right - 6);
+        expect(a.at.y + MOUND_SIZE.h / 2).toBeLessThanOrEqual(FINDS_FIELD.bottom - 6);
         for (const b of g.mounds) if (a !== b && a.place === b.place) expect(Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y)).toBeGreaterThanOrEqual(MIN_FIND_GAP);
       }
     }

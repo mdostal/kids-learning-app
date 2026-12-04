@@ -394,7 +394,10 @@ export class ActivityScene extends Phaser.Scene {
       else this.sayChain(this.view.intro());
     });
 
-    for (const mode of ['easy', 'hard'] as const) {
+    // A game with one level has nothing to choose: no Easy and Hard buttons (both used to show lit, and neither did anything).
+    const choice = this.levels > 1;
+    markState('modeButtons', choice ? 'shown' : 'hidden');
+    for (const mode of choice ? (['easy', 'hard'] as const) : []) {
       const at = b[mode];
       const on = mode === 'easy' ? this.level === 0 : this.level === this.levels - 1;
       const g = this.add.graphics();

@@ -11,6 +11,8 @@ import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BASKET, basketApple, BEAM_Y, EMPTY_BASKET, HAVE_BASKET, LEAN_MAX, LEAN_PX, PILE_APPLE, pileAt, STAND, WHOLE_BASKET, type Pt } from './layout';
 
 const SMALL_APPLE = { width: 26, height: 28 };
+/** The white card a basket's number stands on (the numbers task). */
+const NUMBER_CARD = { w: 96, h: 72 } as const;
 
 interface PileApple {
   img: Phaser.GameObjects.Image;
@@ -124,7 +126,12 @@ export class MakeTenView implements ActivityView {
     parts.push(g);
     parts.push(addPicture(this.s, Tex.CollectBasket, at.x, at.y, BASKET.width, BASKET.height).setName(`basket-${name}`));
     if (typeof fill === 'string') {
-      parts.push(this.s.add.text(at.x, at.y + 4, fill, numberStyle(64)).setOrigin(0.5).setName(`basket-${name}-number`));
+      // The number stands on a white card on the basket: ink straight on the brown weave was hard to read.
+      const card = this.s.add.graphics();
+      card.fillStyle(Palette.white, 1).fillRoundedRect(at.x - NUMBER_CARD.w / 2, at.y + 4 - NUMBER_CARD.h / 2, NUMBER_CARD.w, NUMBER_CARD.h, 14);
+      card.lineStyle(4, Palette.ink, 1).strokeRoundedRect(at.x - NUMBER_CARD.w / 2, at.y + 4 - NUMBER_CARD.h / 2, NUMBER_CARD.w, NUMBER_CARD.h, 14);
+      parts.push(card);
+      parts.push(this.s.add.text(at.x, at.y + 4, fill, numberStyle(58)).setOrigin(0.5).setName(`basket-${name}-number`));
     } else {
       for (let k = 0; k < fill; k++) {
         const p = basketApple(at, k, fill);

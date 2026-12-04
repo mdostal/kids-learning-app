@@ -40,14 +40,28 @@ export const FLAG = { width: 130, height: 110 };
 export function flagAt(i: number, n: number): Pt {
   return { x: 590 + (i - (n - 1) / 2) * 200, y: 690 };
 }
-/** Where shell k of n lies in a bucket (rows of up to five). */
+/** A shell in a bucket, and how far apart shells lie. */
+export const BUCKET_SHELL = { width: 28, height: 26, dx: 31, dy: 32 } as const;
+/**
+ * The bucket's blue side, where shells lie, measured from the bucket's middle
+ * (the picture is drawn at its own 200 px): under the rim, above the bottom,
+ * and narrowing on the way down.
+ */
+export const BUCKET_SIDE = {
+  top: -21,
+  bottom: 85,
+  halfWidthAt(dy: number): number {
+    return 77 - (20 * (dy + 40)) / 128;
+  },
+} as const;
+/** Where shell k of n lies in a bucket: rows of up to four, the short row last, so every shell is on the bucket's side. */
 export function shellAt(bucket: Pt, k: number, n: number): Pt {
-  const perRow = n > 5 ? 5 : n;
+  const perRow = 4;
   const rows = Math.ceil(n / perRow);
   const row = Math.floor(k / perRow);
   const inRow = row === rows - 1 ? n - row * perRow : perRow;
   const col = k % perRow;
-  return { x: bucket.x + (col - (inRow - 1) / 2) * 34, y: bucket.y + 20 + (row - (rows - 1) / 2) * 36 };
+  return { x: bucket.x + (col - (inRow - 1) / 2) * BUCKET_SHELL.dx, y: bucket.y + 26 + (row - (rows - 1) / 2) * BUCKET_SHELL.dy };
 }
 
 // MA-04 Ten-frame boats: two rows of five seats.

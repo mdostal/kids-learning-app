@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
 import { HarvestGame, type Crop } from '../../core/activities/harvest';
+import { HARVEST_MAT } from '../../core/layout';
 import { Palette } from '../../core/palette';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
@@ -27,9 +28,9 @@ const ASK: Record<Crop, string> = {
   fruit: line('kwanzaa.harvest.ask.fruit'),
 };
 
-const MAT = { x: 90, y: 250, w: 500, h: 520 };
+const MAT = HARVEST_MAT.mat;
 /** The "how many?" note sits above the number cards. */
-const NOTE = { x: 830, y: 315 } as const;
+const NOTE = HARVEST_MAT.note;
 /** Spots on the mat, 4 across and 3 down (HARVEST_MAX_ITEMS). */
 const SLOTS: readonly [number, number][] = [0, 1, 2].flatMap((row) => [0, 1, 2, 3].map((col) => [165 + col * 117, 400 + row * 125] as [number, number]));
 
@@ -79,12 +80,10 @@ export class HarvestView implements ActivityView {
     this.note = new QuestionNote(this.s, NOTE, NOTE_SIZE.big, (x, y, size) => this.crop(r.ask, x, y, size / 96));
 
     const dots = this.game.showDots;
-    const gap = r.choices.length === 3 ? 170 : 140;
     r.choices.forEach((k, i) => {
-      const x = 830 + (i - (r.choices.length - 1) / 2) * gap;
-      const y = 500;
+      const { x, y } = HARVEST_MAT.cardAt(i, r.choices.length);
       this.buttons.set(k, { x, y });
-      const h = dots ? 210 : 140;
+      const h = dots ? HARVEST_MAT.card.dotsH : HARVEST_MAT.card.h;
       const g = this.s.add.graphics();
       g.fillStyle(Palette.white, 1).fillRoundedRect(x - 60, y - 70, 120, h, 28);
       g.lineStyle(6, Palette.ink, 1).strokeRoundedRect(x - 60, y - 70, 120, h, 28);
