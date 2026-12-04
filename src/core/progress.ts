@@ -83,7 +83,7 @@ export interface Child {
   homeAt?: string;
 }
 
-/** A place id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
+/** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
 const HOME_AT_RE = /^[A-Za-z][A-Za-z0-9-]{0,31}$/;
 
 export interface ProgressData {

@@ -1,3 +1,4 @@
+import { Progress } from '../../src/core/progress';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -113,6 +114,14 @@ describe('where the guide was left (PANT-1901)', () => {
     // Names every object has are not junctions.
     expect(trailNode('toString')).toBeUndefined();
     expect(trailNode('constructor')).toBeUndefined();
+  });
+
+  it('every junction on the map can be saved (the record keeps only short plain words)', () => {
+    const p = new Progress(null);
+    for (const id of Object.keys(TRAIL_NODES)) {
+      p.setHomeAt(id);
+      expect(p.homeAt, id).toBe(id);
+    }
   });
 });
 
