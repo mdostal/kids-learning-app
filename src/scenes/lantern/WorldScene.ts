@@ -191,7 +191,6 @@ export class LanternWorldScene extends WorldScene {
   protected override walkTo(p: Point, onArrive?: () => void): void {
     if (!this.hero) return super.walkTo(p, onArrive);
     if (this.leaving) return;
-    this.callOffOpening();
     const to = clampToArea(p, this.walkArea);
     // Open floor a step away: stay put, or a slow drag makes the guide start and stop without end.
     if (!onArrive && Math.hypot(to.x - this.hero.x, to.y - this.hero.y) < SHORT_WALK) return;
