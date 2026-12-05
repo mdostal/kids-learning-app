@@ -17,9 +17,16 @@ take = sys.argv[3] if len(sys.argv) > 3 else ''
 name = f'w{c0}_{r0}' + (f'-{take}' if take else '')
 out = f'out/{name}'
 os.makedirs(out, exist_ok=True)
+# A rerun starts clean: never pick up a picture, cells or stitched tiles from an earlier run of this window.
+import glob, hashlib, shutil
+for f in glob.glob(f'{out}/painted-01.*'): os.remove(f)
+for d in ('cells', 'edited'): shutil.rmtree(f'{out}/{d}', ignore_errors=True)
 subprocess.run([sys.executable, os.path.join(HERE, 'window.py'), str(c0), str(r0), f'{out}/canvas.png'], check=True, capture_output=True)
 done = [tuple(int(v) for v in s.split(',')) for s in open(f'{out}/canvas.png.cells').read().split()]
 assert len(done) >= N * N // 4, f'only {len(done)} finished cells: a quarter of the window must be finished'
+assert len(done) < N * N, 'every cell of this window is already finished'
+# With a 2 x 2 window and a single empty cell the painter shrinks the whole scene into that cell.
+assert N > 2 or len(done) <= 2, 'a 2 x 2 window needs at least two empty cells'
 
 # The plan for this window: the same 4x4 cells cut from the whole-world plan (2x scale of the mapping).
 plan = Image.open(PLAN)
@@ -43,7 +50,7 @@ def side(cells):
     return ' and '.join(parts) or 'outer'
 filled_share = len(done) / (N * N)
 where = (f'The finished part is about {round(filled_share * 100)}% of the canvas; the empty part is the {side(empty)} '
-         f'{"part" if len(empty) < 16 else ""} of the canvas ({len(empty)} of {N * N} equal cells in a {N} by {N} grid).')
+         f'{"part" if len(empty) < N * N else ""} of the canvas ({len(empty)} of {N * N} equal cells in a {N} by {N} grid).')
 LANDS = [  # (angle in degrees, 0 = east, counter-clockwise; north is up), description
     (90, 'the Great Pine Wilds and, further north, a lakeland of many small blue lakes among birch trees with little red wooden cabins, jetties and rowing boats'),
     (135, 'steep snowy mountains cut by deep blue fjords, red boathouses at the water, a dark timber hall with a stepped roof'),
@@ -68,9 +75,10 @@ words = sys.argv[4] if len(sys.argv) > 4 else ''
 if words:  # words only: no plan picture (the plan draws things too big for some lands)
     what = open(words).read().strip() + (' Every building, tree and boat is exactly the size of the finished ones: a house is about one tenth of a cell wide, a tree about one twentieth.' if N == 4 else ' Every building, tree, bridge and boat is exactly the size of the finished ones right beside it; nothing new is bigger than a finished cottage.')
 prompt = open(os.path.join(HERE, 'common.txt')).read().replace('WHERE', where).replace('WHAT', what)
-prompt = prompt.replace('The first image is', 'The first image is')
 open(f'{out}/prompt.txt', 'w').write(prompt)
-json.dump({'c0': c0, 'r0': r0, 'done': done, 'angle': round(ang), 'lands': [n[1][:40] for n in near]}, open(f'{out}/window.json', 'w'))
+# What each finished tile looked like when this window was painted, so accept.py can refuse stitched tiles that no longer fit.
+sums = {f'{c0 + c}_{r0 + r}': hashlib.sha1(open(f'tiles/{c0 + c}_{r0 + r}.png', 'rb').read()).hexdigest() for c, r in done}
+json.dump({'c0': c0, 'r0': r0, 'done': done, 'finished': sums, 'angle': round(ang), 'lands': [n[1][:40] for n in near]}, open(f'{out}/window.json', 'w'))
 refs = [f'{out}/canvas.png'] + ([] if words else [f'{out}/plan.jpg'])
 r = subprocess.run(['sh', os.path.join(HERE, 'gen.sh'), 'gemini-3-pro-image', f'{out}/prompt.txt', '4K' if N == 4 else '2K', out, 'painted', *refs], capture_output=True, text=True)
 if not os.path.exists(f'{out}/painted-01.jpg') and not os.path.exists(f'{out}/painted-01.png'):

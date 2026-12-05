@@ -1,4 +1,4 @@
-"""Ask a vision model whether each tile shows writing (letters, numbers, signs with words) or a living animal.
+"""Ask a vision model whether each tile shows writing (letters, numbers, signs with words) or a living animal or person.
 usage: find_text.py <tiles dir> <names file> <out.json>"""
 import base64, io, json, os, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
