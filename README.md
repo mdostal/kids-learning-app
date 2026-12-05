@@ -80,6 +80,12 @@ Hanukkah 2026 runs Dec 4 to 12 and Kwanzaa Dec 26 to Jan 1. Target: a playable P
 - Art style: bright, simple, rounded, readable on a tablet. Original characters only.
 - **One default look (founder 2026-11-28):** shipped as Nubbin, a teal seed-buddy guide, and one bright rounded world style; see `docs/art/README.md`. Founder: "the kids app should have a default look to just get started, no reason to over complicate a toddler's experience". Ship one fixed guide character and world look; no choosing or customizing at first launch. A customizable character is a later, optional extra (parent or kid tools), not a first goal.
 
+## Branches and releases (founder 2026-12-05)
+
+- `dev` is where work lands. Every feature pull request targets `dev` (it is the GitHub default branch) and is merged once its checks pass: typecheck, lint, unit tests, the browser tests (Canvas, then WebGL), and a review.
+- `main` is production (Vercel deploys it). It only moves by a release pull request from `dev` to `main` when a major epic is done, after the full checks pass on `dev`.
+- Vercel builds a preview of `dev` on every merge, so the next release can be tried before it ships.
+
 ## Done means
 
 - Plays offline on an iPad-size screen in landscape, at 60 fps on a mid tablet.

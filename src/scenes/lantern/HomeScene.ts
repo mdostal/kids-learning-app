@@ -19,6 +19,7 @@ import { emptyStar, signTexture } from '../spotSign';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
+import { viewSetting, type View } from '../../core/viewTools';
 
 const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
 const INK = '#3b2a1c';
@@ -128,6 +129,8 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Seconds the guide has stood still, the junction it last rested at (at the start: where it was put), and whose map this is. */
   private still = 0;
   private restedAt: TrailNode = HOME_START;
+  /** View tools (?tools=1): a second camera for the on-screen parts, so only the world zooms. Made the first time the view leaves normal. */
+  private uiCam: Phaser.Cameras.Scene2D.Camera | null = null;
   private childId = '';
   /** Games on the map whose star is earned, for the tests. */
   private earned: string[] = [];
@@ -226,11 +229,21 @@ export class LanternHomeScene extends Phaser.Scene {
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
     cam.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
     cam.fadeIn(250, 255, 255, 255);
+    // View tools (zoom and tilt); normal unless someone changed them with ?tools=1.
+    const view = viewSetting();
+    this.applyView(view.get());
+    const offView = view.onChange((v) => this.applyView(v));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offView();
+      this.uiCam = null;
+    });
 
     // Tap open snow, or hold a finger down and drag: the guide follows along the trails, junction
     // by junction, and the camera follows the guide. That is how a child scrolls the world.
     const follow = (p: Phaser.Input.Pointer): void => {
-      const node = nearestNode({ x: p.worldX / HOME_MAP.scale, y: p.worldY / HOME_MAP.scale });
+      // The world point under the finger as the world camera sees it (the view tools' second camera, when there is one, would give screen points).
+      const at = this.cameras.main.getWorldPoint(p.x, p.y);
+      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale });
       if (node === this.dragNode) return;
       this.dragNode = node;
       this.walkAlong(node);
@@ -277,11 +290,35 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.nav.arrived();
   }
 
+  /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
+  private applyView(v: View): void {
+    const cam = this.cameras.main;
+    if (v.zoom === 1 && v.tilt === 1 && !this.uiCam) return;
+    if (!this.uiCam) {
+      this.uiCam = this.cameras.add(0, 0, GAME_WIDTH, GAME_HEIGHT, false, 'view-tools-ui');
+      this.routeToCameras();
+    }
+    cam.setZoom(v.zoom, v.zoom * v.tilt);
+    markState('view', `${v.zoom},${v.tilt}`);
+  }
+
+  /** Each object is drawn by one camera: fixed-to-screen parts by the UI camera, the world by the main one. */
+  private routeToCameras(): void {
+    const ui = this.uiCam;
+    if (!ui) return;
+    const main = this.cameras.main;
+    for (const obj of this.children.list) {
+      const fixed = (obj as unknown as { scrollFactorX?: number }).scrollFactorX === 0;
+      obj.cameraFilter = fixed ? main.id : ui.id;
+    }
+  }
+
   override update(_time: number, deltaMs: number): void {
     // Leaving happens in the middle of a frame (the fade ends, the navigator stops this scene and
     // everything in it is destroyed), and Phaser still calls update once more for that frame.
     if (!this.sys.isActive()) return;
     const dt = Math.min(deltaMs / 1000, 1 / 20);
+    if (this.uiCam) this.routeToCameras();
     this.hero.tick(dt);
     this.friend.tick(dt);
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
