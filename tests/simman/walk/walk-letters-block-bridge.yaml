@@ -58,9 +58,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[big-blocks] Tap the picture sign that shows two tall wooden blocks, one with a red dot and one with a blue stripe"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two tall wooden blocks, one with a red dot and one with a blue stripe."
-    do: { vision: "the round white sign on a post whose picture is two tall wooden blocks, one with a red dot and one with a blue stripe" }
+  - action: "[big-blocks] Tap the picture sign that shows a tower of three toy blocks, two on the bottom and a yellow one with a star on top"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a tower of three toy blocks, two on the bottom and a yellow one with a star on top."
+    do: { vision: "the round white sign on a post whose picture is a tower of three toy blocks, two on the bottom and a yellow one with a star on top" }
 
   - action: "[big-blocks] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

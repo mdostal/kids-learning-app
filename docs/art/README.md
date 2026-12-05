@@ -312,7 +312,7 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 | `word-tree.svg` | Word Tree zone sticker and the big tree in its activities (drawn up to about 420 px): a round leafy tree with a brown trunk and three red fruits (128 x 128). |
 | `bubble-wand.svg` | Sticker (word families): a bubble wand with a coral handle and three soap bubbles (128 x 128). |
 | `word-card.svg` | Sticker (sight-word memory): one tilted playing card with a smiling star on its face (128 x 128). |
-| `big-block.svg` | Sticker (bigger spelling): two tall wooden toy blocks, one with a red dot and one with a blue stripe, no letters (128 x 128). |
+| `big-block.svg` | Sticker (bigger spelling): a tower of three toy blocks, a dot, a stripe and a star on their cream faces (128 x 128). Redrawn in PANT-1836: the tester read the old two tall blocks as books. |
 | `puzzle-piece.svg` | Sticker: one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
 | `card-back.svg` | Game piece: the back of a sight-word memory card, sky blue with a white inner border and a four-leaf pattern in the middle (160 x 200). |
 | `word-milk.svg` | "milk" (bigger words): a white milk carton with a blue band and a milk drop. |

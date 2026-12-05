@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Sticker (bigger spelling): two tall wooden toy blocks side by side, one with a dot and one with a stripe on its cream face. -->
-  <path d="M8 30 L20 18 H60 L48 30 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M48 30 L60 18 V106 L48 118 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <rect x="8" y="30" width="40" height="88" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
-  <rect x="14" y="38" width="28" height="72" rx="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
-  <circle cx="28" cy="74" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
-  <path d="M66 30 L78 18 H118 L106 30 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M106 30 L118 18 V106 L106 118 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <rect x="66" y="30" width="40" height="88" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
-  <rect x="72" y="38" width="28" height="72" rx="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
-  <rect x="80" y="52" width="12" height="44" rx="6" fill="#4a8fe0" stroke="#2b3a55" stroke-width="3"/>
+  <!-- Sticker (bigger spelling): a little tower of three toy blocks, two on the bottom and one on top, each cube with a dot, a stripe or a star on its cream face. -->
+  <path d="M6 76 L16 66 H60 L50 76 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M50 76 L60 66 V110 L50 120 Z" fill="#d8403a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="6" y="76" width="44" height="44" rx="4" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="13" y="83" width="30" height="30" rx="5" fill="#fff3d6" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="28.0" cy="98.0" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M56 76 L66 66 H110 L100 76 Z" fill="#7cc8ff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 76 L110 66 V110 L100 120 Z" fill="#2f3f7a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="56" y="76" width="44" height="44" rx="4" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="63" y="83" width="30" height="30" rx="5" fill="#fff3d6" stroke="#2b3a55" stroke-width="3"/>
+  <rect x="66.0" y="93.0" width="24" height="10" rx="5" fill="#4a8fe0" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M31 32 L41 22 H85 L75 32 Z" fill="#fff6b0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M75 32 L85 22 V66 L75 76 Z" fill="#c9971a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="31" y="32" width="44" height="44" rx="4" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="38" y="39" width="30" height="30" rx="5" fill="#fff3d6" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M53.0 44.0 L55.6 50.4 L62.5 50.9 L57.3 55.4 L58.9 62.1 L53.0 58.5 L47.1 62.1 L48.7 55.4 L43.5 50.9 L50.4 50.4 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5" stroke-linejoin="round"/>
 </svg>

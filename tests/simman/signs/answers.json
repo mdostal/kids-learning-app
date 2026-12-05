@@ -143,7 +143,9 @@
   ],
   "spin-blocks": [
    "block",
-   "cube"
+   "cube",
+   "box",
+   "letter a"
   ],
   "letter-wheel": [
    "wheel",
@@ -156,10 +158,13 @@
    "gift",
    "present",
    "box",
-   "bow"
+   "bow",
+   "star"
   ],
   "big-blocks": [
-   "block"
+   "block",
+   "tower",
+   "cube"
   ],
   "picture-word": [
    "frog"
