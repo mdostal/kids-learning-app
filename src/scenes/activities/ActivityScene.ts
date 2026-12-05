@@ -354,6 +354,8 @@ export class ActivityScene extends Phaser.Scene {
       this.then = null;
       markState('activity', 'none');
       markState('game', 'none');
+      markState('gameName', '');
+      markState('gamePicture', 'none');
       markState('gameAsk', '');
       markState('target', '');
     });
@@ -406,6 +408,8 @@ export class ActivityScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.say(doId));
     markState('game', this.launch.kind);
+    markState('gameName', name.text);
+    markState('gamePicture', art ?? 'none');
     markState('gameAsk', ask.text);
   }
 
