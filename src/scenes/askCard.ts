@@ -95,7 +95,9 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   // the container's own "update children" switch skips objects that still hold the default.
   card.setScrollFactor(0);
   for (const child of card.list) (child as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
-  card.setAlpha(0);
+  // Fade in from part-way: Phaser does not hit-test anything drawn at alpha 0, so a card
+  // starting there could not be tapped until its tween had run (a stalled clock never runs it).
+  card.setAlpha(0.4);
   scene.tweens.add({ targets: card, alpha: 1, duration: 160 });
   return { container: card, goAt, stayAt };
 }
