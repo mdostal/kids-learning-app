@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { buildCatalog } from '../../src/core/lines';
 import { LINES } from '../../src/content';
-import { DEFAULT_VOICE, resolveVoice, textHash, VOICE_KEY, withVoicePack } from '../../src/core/voicePack';
+import { canPlayClips, DEFAULT_VOICE, resolveVoice, textHash, VOICE_KEY, withVoicePack } from '../../src/core/voicePack';
 import LEDA from '../../content/voice/leda.json';
 
 function memStore(init: Record<string, string> = {}) {
@@ -30,6 +30,14 @@ describe('recorded voice', () => {
     const broken = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); } };
     expect(resolveVoice('', broken)).toBe('leda');
     expect(resolveVoice('?voice=device', broken)).toBe('device');
+  });
+
+  it('clips are used only where the browser can play Ogg Opus', () => {
+    expect(canPlayClips({ canPlayType: (t) => (t.includes('opus') ? 'probably' : '') })).toBe(true);
+    expect(canPlayClips({ canPlayType: () => 'maybe' })).toBe(true);
+    expect(canPlayClips({ canPlayType: () => '' })).toBe(false);
+    expect(canPlayClips(null)).toBe(false);
+    expect(canPlayClips({ canPlayType: () => { throw new Error('no'); } })).toBe(false);
   });
 
   it('a clip is used only for the exact words it says; a recording and a name line keep their own way', () => {

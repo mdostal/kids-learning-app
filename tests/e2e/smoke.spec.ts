@@ -148,3 +148,33 @@ test.describe('recorded voice', () => {
     expect(await page.evaluate(() => localStorage.getItem('kla.voice.v1'))).toBe('device');
   });
 });
+
+test.describe('offline in the look a child opens', () => {
+  test.use({ pinLook: null, pinVoice: null });
+
+  test('after the first visit the Lantern village, its eight tiles and the recorded voice all work with no network', async ({ page, context }) => {
+    test.slow();
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expectScene(page, 'home');
+    const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    await expect(page.locator('#game')).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
+    // The welcome clip comes from the install, not the network.
+    const welcome = `audio/voice/leda/${textHash(guideLines.welcome.text.trim())}.ogg`;
+    const head = await page.evaluate(async (src) => {
+      const r = await fetch(src);
+      return r.ok ? new TextDecoder().decode((await r.arrayBuffer()).slice(0, 4)) : `HTTP ${r.status}`;
+    }, welcome);
+    expect(head).toBe('OggS');
+    await context.setOffline(false);
+  });
+});

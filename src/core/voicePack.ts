@@ -45,6 +45,18 @@ export function resolveVoice(search: string, store: Store | null): VoiceChoice {
   }
 }
 
+/**
+ * Whether this browser can play the clips (Ogg Opus). Older iPads cannot; there the device's own
+ * speech is used from the start, rather than each clip failing and falling back late, outside the tap.
+ */
+export function canPlayClips(probe: { canPlayType(type: string): string } | null): boolean {
+  try {
+    return !!probe && probe.canPlayType('audio/ogg; codecs=opus') !== '';
+  } catch {
+    return false;
+  }
+}
+
 /** FNV-1a 32 of the words' UTF-8 bytes, as 8 hex digits (the same as tools/voice/pack.py). */
 export function textHash(text: string): string {
   let h = 0x811c9dc5;
