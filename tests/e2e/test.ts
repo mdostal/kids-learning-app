@@ -2,6 +2,11 @@ import { expect, test as base, type Page } from '@playwright/test';
 
 export { expect, type Page };
 
+/** How much longer than usual to wait on a busy machine (set by playwright.config.ts). */
+export const SCALE = Number(process.env.E2E_SCALE) || 1;
+/** A wait for something to happen, stretched on a busy machine. */
+export const waitFor = (ms: number): number => ms * SCALE;
+
 /** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
 const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
 

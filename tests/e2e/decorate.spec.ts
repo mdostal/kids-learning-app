@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, walkToZone } from './helpers';
@@ -55,7 +55,7 @@ async function open(page: Page, a: Spot): Promise<void> {
   await expect(async () => {
     await tapDesign(page, a.at.x, a.at.y);
     await expect(page.locator('#game')).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: waitFor(20_000) });
 }
 
 /** Tap data-target until the panel closes (pieces from the tray, spots in the scene, then done). */
@@ -70,19 +70,19 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
     }
     await page.waitForTimeout(350);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
 }
 
 test.describe('Holiday decorating', () => {
   for (const [id, a] of Object.entries(ACTIVITIES)) {
     test(`${a.world}/${id}: decorates to the star in Easy`, async ({ page }) => {
-      test.setTimeout(120_000);
+      test.setTimeout(waitFor(120_000));
       await walkTo(page, a);
       const game = page.locator('#game');
       await open(page, a);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, a.kind);
-      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
       await expectScene(page, `world:${a.world}:${a.zone}`);
       const heard = await spoken(page);
       expect(heard).toContain(said(a.intro));
@@ -103,7 +103,7 @@ test.describe('Holiday decorating', () => {
   }
 
   test('done waits for five pieces; undo, the camera and reopening a saved picture', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(waitFor(120_000));
     const a = ACTIVITIES['trim-the-tree'];
     await walkTo(page, a);
     const game = page.locator('#game');

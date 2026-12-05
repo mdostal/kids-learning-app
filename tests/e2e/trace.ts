@@ -1,3 +1,4 @@
+import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
 import { DESIGN, tapDesign } from './helpers';
 
@@ -63,5 +64,5 @@ export async function writeToEnd(page: Page, kind: string, maxLines = 120): Prom
     for (const stroke of trace.split('|')) await drag(page, parse(stroke));
     await page.waitForTimeout(600);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 20_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(20_000) });
 }

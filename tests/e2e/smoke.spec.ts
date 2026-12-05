@@ -1,4 +1,4 @@
-import { expect, test } from './test';
+import { expect, test, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
@@ -100,7 +100,7 @@ test.describe('smoke', () => {
     await enterPlace(page, 'letters');
     // Earning a star and saving it needs no network either.
     await earnStar(page, SPOTS.star1);
-    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     await page.reload();
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
     await context.setOffline(false);

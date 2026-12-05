@@ -1,3 +1,4 @@
+import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
 import { tapDesign } from './helpers';
 
@@ -31,7 +32,7 @@ export async function tapSign(page: Page, id: string): Promise<void> {
   const at = await signOnScreen(page, id);
   if (!at) throw new Error(`sign "${id}" is off screen`);
   await tapDesign(page, at.x, at.y);
-  await expect(page.locator('#game')).toHaveAttribute('data-card', id, { timeout: 30_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-card', id, { timeout: waitFor(30_000) });
 }
 
 /** Tap the card's go or stay button (the card sits left or right of the guide, so it says where they are). */
@@ -62,5 +63,5 @@ export async function openHomeGame(page: Page, id: string, kind: string): Promis
   if (!at) throw new Error(`game "${id}" is off screen`);
   await tapDesign(page, at.x, at.y);
   // The guide walks over and says the game's name first.
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 30_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(30_000) });
 }
