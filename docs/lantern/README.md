@@ -22,11 +22,11 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Tap a thing: the guide says the game's name, walks over and the game opens. The guide is the Lantern Sprite here too.
   - The top bar, the stars, the shy critter and the game panel are still the flat set.
   - A finished game leaves its gold star on the thing. The flat view's pop-up decorations are not shown in a painted room; something lasting in the room itself would need painted art.
-- **Small places on the map** (`HOME_PLAYS` in `src/core/lantern/homeMap.ts`): a place with one screen and a few games has no screen of its own in this look. Its games stand on the home map as round picture signs beside its signpost, and each one opens over the map.
-  - Built so far: **Maker Barn** (build a house, my room, the quilt), on the snow under the Making signpost.
-  - Tap a game's picture: the guide says its name, walks over and the game opens. No "go in?" card; the signpost itself only says "the games are right here".
-  - The star is pinned to the sign, pale until earned, and flies to the star counter when it is won. The place's shy critter peeks out on the map too.
-  - Stars, stickers and levels are saved under the same place and game as in the classic look. The map button's picture for the place walks the guide to it (or brings the child home beside it from anywhere else): `Navigator` never opens the flat screen in this look.
+- **Small places on the map** (`HOME_PLAYS` in `src/core/lantern/homeMap.ts`): a place played on the map has no screen of its own in this look. Its games stand on the home map as round picture signs at `HomePlay.node` (beside its signpost, or down a trail on another tile), and each one opens over the map.
+  - Built so far: **Maker Barn** (build a house, my room, the quilt) on the snow under the Making signpost, and **Shell Shore** (shell sort, color hunt, rhyme basket, tide pool count, treasure map) on the sand at the `sands` junction on tile `c1r0`, east along the trail from its village signpost.
+  - Tap a game's picture: the guide says its name, walks over and the game opens. Going to the place (tapping its signpost, choosing it on the picture map, or coming home to it from another world) walks or places the guide at `HomePlay.node` and says its `lantern.here.<id>` line there, with no "go in?" card.
+  - The star is pinned to the sign, pale until earned, and flies to the star counter when it is won. The place's shy critters peek out on the map too, one for each screen the place has in the classic look (Shell Shore has two: by the rocks and by the tide pool), so the parade can still be finished. A tap sends the guide to the nearest standing spot and the critter hops into the sticker book.
+  - Stars, stickers and levels are saved under the same place and game as in the classic look. `Navigator` sends any trip to such a place back to the home map (`at: placeId`), where `spotNode` lands the guide at `HomePlay.node`, so its flat screen never opens in this look.
 - Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. A zone with no painting yet shows the classic view.
 
 ## The world is tiles
@@ -80,9 +80,9 @@ No scene code is needed for a new place.
 
 ## Putting a small place on the map
 
-1. Add the place to `HOME_PLAYS`: for each of its games the middle of the sign and where the guide stands (just behind the sign), plus where the critter peeks out. Points are painting pixels.
+1. Add the place to `HOME_PLAYS`: set `node` to the trail junction where its games stand (either its signpost's junction, or another junction down the trail on another tile), then for each game list the middle of the sign and where the guide stands (just behind the sign), plus where each critter peeks out (`critters`, one for each of the place's classic screens, in their order). Points are painting pixels. The camera keeps the guide in the middle, so put the junction behind the middle of the row of signs (the guide greets the child there and must not stand in front of a sign), with every sign on screen from it and every critter in view from the junction or a standing spot.
 2. Replace its `lantern.ask.<id>` line with a `lantern.here.<id>` line in `content/lines/lantern.json`.
-3. `tests/unit/lantern.test.ts` checks the rest: the place has one screen, every game is on the map once, each sign is a full tap target on the map and clear of signposts, houses and other game signs, and the guide never stands on a sign.
+3. `tests/unit/lantern.test.ts` and `tests/unit/worldMap.test.ts` check the rest: the place has a signpost, `node` is a reachable trail junction, every game is on the map once, each sign, standing spot and critter sits on a tile, each sign is a full tap target clear of signposts, houses and other game signs, the guide never stands on a sign or a critter and hides no sign from the junction, and there is one critter for each classic screen, each in view from where the guide stops to find it.
 4. Look at it: draw the spots over the painting first, then take a picture of the running map.
 
 No scene code is needed. Games and stars are kept by place and game, so two places may share a game id.

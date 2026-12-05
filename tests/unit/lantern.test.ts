@@ -3,11 +3,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
-import { findTile, tileAt } from '../../src/core/lantern/worldMap';
-import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { findTile, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
-import { GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { PLACES } from '../../src/core/places';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
 import { LINES } from '../../src/content';
@@ -97,8 +97,9 @@ describe('home base map', () => {
   it('every place sign has its own line: a question before going in, or "the games are right here" for a place played on the map', () => {
     for (const spot of HOME_SPOTS) {
       if (!spot.placeId) continue;
-      const id = playedAtHome(spot.placeId) ? `lantern.here.${spot.id}` : `lantern.ask.${spot.id}`;
-      expect(LINES.has(id), id).toBe(true);
+      const atHome = playedAtHome(spot.placeId);
+      expect(LINES.has(`lantern.here.${spot.id}`), `lantern.here.${spot.id}`).toBe(atHome);
+      expect(LINES.has(`lantern.ask.${spot.id}`), `lantern.ask.${spot.id}`).toBe(!atHome);
     }
   });
 });
@@ -148,29 +149,41 @@ describe('small places played on the map itself (PANT-1835)', () => {
   const squaresApart = (a: { x: number; y: number }, halfA: number, b: { x: number; y: number }, halfB: number) =>
     Math.abs(a.x - b.x) >= halfA + halfB || Math.abs(a.y - b.y) >= halfA + halfB;
 
-  it('a place played on the map has one screen, a signpost, and every one of its games on the map', () => {
-    expect(HOME_PLAYS.length).toBeGreaterThan(0);
+  it('each place played on the map has a signpost, a reachable play junction, and every one of its games on the map once', () => {
+    expect(playedAtHome('maker')).toBe(true);
+    expect(playedAtHome('shore')).toBe(true);
+    expect(spotNode(spotForPlace('maker')!)).toBe('maker');
+    expect(spotNode(spotForPlace('shore')!)).toBe('sands');
+    expect(spotNode(spotForPlace('letters')!)).toBe('letters');
+    expect(new Set(HOME_PLAYS.map((p) => p.placeId)).size, 'a place is on the map twice').toBe(HOME_PLAYS.length);
     for (const play of HOME_PLAYS) {
       const world = findWorld(play.placeId)!;
       expect(world, play.placeId).toBeDefined();
-      expect(zonesOf(world), `${play.placeId} has more screens than the map can hold`).toHaveLength(1);
-      expect(spotForPlace(play.placeId)?.id).toBe(play.node);
+      const spot = spotForPlace(play.placeId);
+      expect(spot, `no signpost for ${play.placeId}`).toBeDefined();
+      expect(spotNode(spot!)).toBe(play.node);
+      expect(trailNode(play.node), `${play.node} is not a trail junction`).toBe(play.node);
+      const path = trailBetween(HOME_START, play.node);
+      expect(path[0]).toBe(HOME_START);
+      expect(path.at(-1), `${play.node} is cut off`).toBe(play.node);
       // Nothing is lost by not visiting the flat screen: all of its games are here, once each.
       expect(play.games.map((g) => g.activityId).sort()).toEqual(allActivities(world).map((a) => a.id).sort());
       for (const a of allActivities(world)) expect(a.kind, `${a.id} is not a game`).toBeTruthy();
     }
   });
 
-  it('each game sign is a full tap target, on the map, clear of signposts, houses and the other game signs', () => {
+  it('each game sign is a full tap target, on a tile, clear of signposts, houses and the other game signs', () => {
     expect(S.touch).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
     expect(S.touch).toBeGreaterThanOrEqual(S.size);
-    const all = HOME_PLAYS.flatMap((p) => p.games.map((g) => ({ id: `${p.placeId}/${g.activityId}`, at: toScreen(g.at) })));
-    const height = HOME_MAP.image.height * HOME_MAP.scale;
+    const bounds = worldScreenBounds();
+    const all = HOME_PLAYS.flatMap((p) => p.games.map((g) => ({ id: `${p.placeId}/${g.activityId}`, map: g.at, at: toScreen(g.at) })));
     for (const g of all) {
-      expect(g.at.x - S.touch / 2, g.id).toBeGreaterThanOrEqual(0);
-      expect(g.at.x + S.touch / 2, g.id).toBeLessThanOrEqual(HOME_MAP_WIDTH);
-      expect(g.at.y - S.touch / 2, g.id).toBeGreaterThanOrEqual(0);
-      expect(g.at.y + S.touch / 2 + 8, g.id).toBeLessThanOrEqual(height);
+      const cell = tileAt(g.map);
+      expect(findTile(cell.col, cell.row), `${g.id} outside every tile`).toBeDefined();
+      expect(g.at.x - S.touch / 2, g.id).toBeGreaterThanOrEqual(bounds.x);
+      expect(g.at.x + S.touch / 2, g.id).toBeLessThanOrEqual(bounds.x + bounds.width);
+      expect(g.at.y - S.touch / 2, g.id).toBeGreaterThanOrEqual(bounds.y);
+      expect(g.at.y + S.touch / 2 + 8, g.id).toBeLessThanOrEqual(bounds.y + bounds.height);
       for (const o of all) {
         if (o === g) continue;
         expect(squaresApart(g.at, S.touch / 2, o.at, S.touch / 2), `${g.id} and ${o.id} share a touch area`).toBe(true);
@@ -181,11 +194,19 @@ describe('small places played on the map itself (PANT-1835)', () => {
     }
   });
 
-  it('the guide stands beside each game, not on a sign, and a short walk from the place junction', () => {
+  it('away from the games, the remembered spot is the nearest junction', () => {
+    for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) expect(restNode(TRAIL_NODES[id]), id).toBe(id);
+    expect(restNode({ x: TRAIL_NODES.coast.x + 10, y: TRAIL_NODES.coast.y + 10 })).toBe('coast');
+  });
+
+  it('the guide stands on a tile beside each game, not on a sign, a short walk from the place junction, where it hides no sign', () => {
+    const bounds = worldScreenBounds();
     for (const play of HOME_PLAYS) {
       const node = toScreen(TRAIL_NODES[play.node]);
       const signs = play.games.map((g) => toScreen(g.at));
       for (const g of play.games) {
+        const standCell = tileAt(g.stand);
+        expect(findTile(standCell.col, standCell.row), `${g.activityId} stand outside every tile`).toBeDefined();
         const stand = toScreen(g.stand);
         const own = toScreen(g.at);
         // The guide's feet are above its own sign's top edge (it stands just behind the sign), and near it.
@@ -193,16 +214,42 @@ describe('small places played on the map itself (PANT-1835)', () => {
         expect(far(stand, own), g.activityId).toBeLessThanOrEqual(170);
         for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
         expect(far(stand, node), g.activityId).toBeLessThanOrEqual(320);
+        // A guide resting by a game is remembered at the place's junction, so the next start shows the whole row.
+        expect(restNode(g.stand), g.activityId).toBe(play.node);
+        expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(play.node);
+        // The guide stands at the junction to say "the games are right here": it must not stand in front of
+        // a sign. A sign level with its feet or lower is drawn over them; a higher one has to be off to the side.
+        if (own.y < node.y) expect(Math.abs(own.x - node.x), `the guide at ${play.node} hides ${g.activityId}`).toBeGreaterThanOrEqual(S.size / 2 + 70);
+        // From the junction the whole sign is on screen (the camera keeps the guide in the middle), under the top bar.
+        expect(Math.abs(own.x - node.x) + S.touch / 2, g.activityId).toBeLessThanOrEqual(GAME_WIDTH / 2);
+        expect(Math.abs(own.y - node.y) + S.touch / 2, g.activityId).toBeLessThanOrEqual(GAME_HEIGHT / 2 - 118);
       }
-      // The critter's touch area is its own: no game sign, signpost or house under it.
-      const critter = toScreen(play.critter);
+      // One critter for each of the place's flat screens, so the parade can still be finished in this look.
+      expect(play.critters, play.placeId).toHaveLength(zonesOf(findWorld(play.placeId)!).length);
       expect(S.critterTouch).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
       expect(S.critterTouch).toBeGreaterThanOrEqual(S.critter);
-      for (const at of signs) expect(squaresApart(critter, S.critterTouch / 2, at, S.touch / 2), 'critter on a game sign').toBe(true);
-      for (const spot of HOME_SPOTS) expect(squareClear(critter, S.critterTouch / 2, postBox(spot)), `critter on the ${spot.id} signpost`).toBe(true);
-      for (const h of HOME_HOUSES) expect(squareClear(critter, S.critterTouch / 2, houseBox(h)), `critter on the ${h.id} house`).toBe(true);
-      expect(critter.x - S.critterTouch / 2).toBeGreaterThanOrEqual(0);
-      expect(critter.x + S.critterTouch / 2).toBeLessThanOrEqual(HOME_MAP_WIDTH);
+      const critters = play.critters.map(toScreen);
+      play.critters.forEach((spot, i) => {
+        // Each critter's touch area is its own: on a tile, no game sign, signpost, house or other critter under it.
+        const cell = tileAt(spot);
+        expect(findTile(cell.col, cell.row), `${play.placeId} critter outside every tile`).toBeDefined();
+        const critter = critters[i]!;
+        for (const at of signs) expect(squaresApart(critter, S.critterTouch / 2, at, S.touch / 2), 'critter on a game sign').toBe(true);
+        for (const o of critters) if (o !== critter) expect(squaresApart(critter, S.critterTouch / 2, o, S.critterTouch / 2), 'two critters share a touch area').toBe(true);
+        for (const s of HOME_SPOTS) expect(squareClear(critter, S.critterTouch / 2, postBox(s)), `critter on the ${s.id} signpost`).toBe(true);
+        for (const h of HOME_HOUSES) expect(squareClear(critter, S.critterTouch / 2, houseBox(h)), `critter on the ${h.id} house`).toBe(true);
+        expect(critter.x - S.critterTouch / 2).toBeGreaterThanOrEqual(bounds.x);
+        expect(critter.x + S.critterTouch / 2).toBeLessThanOrEqual(bounds.x + bounds.width);
+        expect(critter.y - S.critterTouch / 2).toBeGreaterThanOrEqual(bounds.y);
+        expect(critter.y + S.critterTouch / 2).toBeLessThanOrEqual(bounds.y + bounds.height);
+        // The guide never stands on it, and where the guide stops to find it the whole critter is on screen
+        // (the camera keeps the guide in the middle) and clear of the top bar.
+        for (const g of play.games) expect(far(toScreen(g.stand), critter), `${g.activityId} stand on a critter`).toBeGreaterThanOrEqual(S.critter);
+        const stop = toScreen(critterStop(play, i));
+        expect([node, ...play.games.map((g) => toScreen(g.stand))]).toContainEqual(stop);
+        expect(Math.abs(critter.x - stop.x) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_WIDTH / 2);
+        expect(Math.abs(critter.y - stop.y) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_HEIGHT / 2 - 118);
+      });
     }
   });
 });

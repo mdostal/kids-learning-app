@@ -106,6 +106,8 @@ export const TRAIL_NODES = {
   coastGate: { x: 1500, y: 758 },
   beachPath: { x: 1800, y: 690 },
   coast: { x: 2010, y: 610 },
+  // Behind the middle of Shell Shore's row of games, so the guide stands over the signs and hides none.
+  sands: { x: 2210, y: 490 },
   meadowTurn: { x: 1620, y: 930 },
   meadowPath: { x: 1700, y: 1050 },
   farm: { x: 2030, y: 1170 },
@@ -143,6 +145,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['shore', 'coastGate'],
   ['coastGate', 'beachPath'],
   ['beachPath', 'coast'],
+  ['coast', 'sands'],
   ['coastGate', 'meadowTurn'],
   ['meadowTurn', 'meadowPath'],
   ['meadowPath', 'farm'],
@@ -181,20 +184,22 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
 ];
 
 /**
- * A small place is played on the map itself (PANT-1835): its game signs stand
- * beside the place's signpost and each game opens over the map, with no hop
- * into a flat screen. The signpost then only says where you are.
+ * A place played on the map itself (PANT-1835): its game signs stand on the
+ * map at `node` (beside its signpost, or down the trail on another tile like
+ * Shell Shore on the sands) and each game opens over the map, with no hop into
+ * a flat screen. Going to the place walks the guide to `node` and greets them
+ * there with no "go in?" card.
  *
  * `at` is the middle of a game's round sign and `stand` where the guide stops
- * for it, in painting pixels; `critter` is where the place's shy critter peeks
- * out (in its flat screen it hid in the grass).
+ * for it, in painting pixels; `critters` is where the place's shy critters peek
+ * out, one for each of its flat screens in their order (there each hid in the grass).
  */
 export interface HomePlay {
   placeId: string;
   /** The junction the guide walks to on the way to any of the games. */
   node: TrailNode;
   games: readonly { activityId: string; at: Pt; stand: Pt }[];
-  critter: Pt;
+  critters: readonly Pt[];
 }
 
 /** A game's sign on the map (screen px): the disc, its square touch area, the star pinned to its corner, and the critter's picture and touch area. */
@@ -209,7 +214,20 @@ export const HOME_PLAYS: readonly HomePlay[] = [
       { activityId: 'my-room', at: { x: 1146, y: 694 }, stand: { x: 1152, y: 650 } },
       { activityId: 'pattern-quilt', at: { x: 1222, y: 726 }, stand: { x: 1226, y: 683 } },
     ],
-    critter: { x: 995, y: 656 },
+    critters: [{ x: 995, y: 656 }],
+  },
+  {
+    placeId: 'shore',
+    node: 'sands',
+    games: [
+      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 477 } },
+      { activityId: 'color-hunt', at: { x: 2130, y: 590 }, stand: { x: 2134, y: 547 } },
+      { activityId: 'rhyme-basket', at: { x: 2210, y: 560 }, stand: { x: 2214, y: 517 } },
+      { activityId: 'tide-pool-count', at: { x: 2290, y: 590 }, stand: { x: 2294, y: 547 } },
+      { activityId: 'treasure-map', at: { x: 2370, y: 560 }, stand: { x: 2374, y: 517 } },
+    ],
+    // By the rocks where the trail meets the sand, and by the tide pool past the last game.
+    critters: [{ x: 1965, y: 455 }, { x: 2455, y: 560 }],
   },
 ];
 
@@ -219,6 +237,28 @@ export function homePlay(placeId: string): HomePlay | undefined {
 
 /** Is this place played on the home map (lantern look), with no screen of its own? */
 export const playedAtHome = (placeId: string): boolean => homePlay(placeId) !== undefined;
+
+/**
+ * Where the guide stops to find a place's critter: whichever of the place's
+ * junction and game standing spots is nearest to it, so the critter is in
+ * view when it hops into the sticker book.
+ */
+export function critterStop(play: HomePlay, index: number): Pt {
+  const critter = play.critters[index];
+  const node = TRAIL_NODES[play.node];
+  if (!critter) return node;
+  const far = (p: Pt): number => Math.hypot(p.x - critter.x, p.y - critter.y);
+  return play.games.map((g) => g.stand).reduce((best, p) => (far(p) < far(best) ? p : best), node as Pt);
+}
+
+/**
+ * Where the guide goes for a signpost: to the place's play junction when its
+ * games stand on the map (which may be down the trail from its signpost), else
+ * to the signpost itself.
+ */
+export function spotNode(spot: HomeSpot): TrailNode {
+  return (spot.placeId ? homePlay(spot.placeId)?.node : undefined) ?? spot.id;
+}
 
 /** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
 export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
@@ -248,6 +288,16 @@ export function nearestNode(p: Pt): TrailNode {
     if (dist(p, TRAIL_NODES[id]) < dist(p, TRAIL_NODES[best])) best = id;
   }
   return best;
+}
+
+/**
+ * The junction to remember for a guide that has come to rest: standing by one
+ * of a place's games it is that place's junction (the nearest one may be a
+ * bend down the trail, with half the games off screen), otherwise the nearest.
+ */
+export function restNode(p: Pt): TrailNode {
+  const play = HOME_PLAYS.find((h) => h.games.some((g) => dist(p, g.stand) < 4));
+  return play?.node ?? nearestNode(p);
 }
 
 function neighbours(node: TrailNode): TrailNode[] {

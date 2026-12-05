@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { playedAtHome } from '../../src/core/lantern/homeMap';
 import { Navigator, type Place } from '../../src/core/navigation';
 import { SceneKey, WORLDS, zonesOf } from '../../src/core/worlds';
 
@@ -157,17 +158,30 @@ describe('Navigator: zones', () => {
 
   it('a world played on the home map (lantern look): going in means going home to where it stands', () => {
     const started: Place[] = [];
-    const nav = new Navigator((p) => started.push(p), (id) => id === 'maker');
+    const nav = new Navigator((p) => started.push(p), playedAtHome);
     // At home already: nothing to load, the home scene walks the guide to the place.
     expect(nav.enterWorld('maker')).toBe(false);
+    expect(nav.enterWorld('shore')).toBe(false);
     expect(started).toEqual([]);
     expect(nav.enterWorld('letters')).toBe(true);
     nav.arrived();
-    // From another world (the picture map): home, in front of the place.
+    // From another world (the picture map): home, at the place.
     expect(nav.jumpTo('maker')).toBe(true);
     expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'maker' });
     nav.arrived();
     expect(nav.openActivity('maker', 'my-room')).toBe(false);
     expect(nav.place).toEqual({ scene: SceneKey.Hub, at: 'maker' });
+    // Shell Shore too: entering from another world goes home with at: 'shore'.
+    expect(nav.enterWorld('letters')).toBe(true);
+    nav.arrived();
+    expect(nav.enterWorld('shore')).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'shore' });
+    nav.arrived();
+    expect(nav.openActivity('shore', 'shell-sort')).toBe(false);
+    expect(nav.place).toEqual({ scene: SceneKey.Hub, at: 'shore' });
+    // In the classic look (no atHome rule), Shore still opens its own world.
+    const classic: Place[] = [];
+    expect(new Navigator((p) => classic.push(p)).enterWorld('shore')).toBe(true);
+    expect(classic).toEqual([{ scene: SceneKey.World, worldId: 'shore', zone: 0 }]);
   });
 });

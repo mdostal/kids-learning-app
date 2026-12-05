@@ -104,7 +104,7 @@ describe('world tiles (src/core/lantern/worldMap.ts)', () => {
       for (const c of corners) expect(inSomeTile(c), `house ${house.id}`).toBe(true);
     }
     for (const play of HOME_PLAYS) {
-      expect(inSomeTile(play.critter), `critter ${play.placeId}`).toBe(true);
+      for (const c of play.critters) expect(inSomeTile(c), `critter ${play.placeId}`).toBe(true);
       for (const g of play.games) {
         expect(inSomeTile(g.at), `game ${play.placeId}/${g.activityId} sign`).toBe(true);
         expect(inSomeTile(g.stand), `game ${play.placeId}/${g.activityId} stand`).toBe(true);

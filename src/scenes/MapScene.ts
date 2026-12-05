@@ -25,6 +25,8 @@ const LANE_COLOR = { winter: Palette.snow, learning: Palette.grassLight } as con
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
+  /** What the finger went down on (see `onTap`). */
+  private pressed?: Phaser.GameObjects.GameObject;
 
   constructor() {
     super(SceneKey.Map);
@@ -36,11 +38,15 @@ export class MapScene extends Phaser.Scene {
     for (const key of this.paused) this.scene.pause(key);
 
     // Dim the place behind and catch every tap; tapping outside the page closes the map.
-    this.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45)
-      .setOrigin(0)
-      .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
+    this.pressed = undefined;
+    // Let go anywhere (these fire after the thing under the finger has had its say): the press is over.
+    const letGo = (): void => {
+      this.pressed = undefined;
+    };
+    this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, letGo);
+    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45).setOrigin(0).setInteractive();
+    this.onTap(shade, () => this.close());
 
     const { x, y, width, height } = MAP.page;
     const left = x - width / 2;
@@ -64,7 +70,7 @@ export class MapScene extends Phaser.Scene {
     for (const place of PLACES) this.addPlace(place, place.id === hereId);
 
     const close = this.add.image(left + width - 24, top + 24, Tex.Close).setName('map-close').setInteractive({ useHandCursor: true }); // 88x88
-    close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
+    this.onTap(close, () => this.close());
 
     lines.say(line('guide.map.open'));
     markState('map', '1');
@@ -119,9 +125,26 @@ export class MapScene extends Phaser.Scene {
         .setName(`map-dot-${place.id}-${i}`);
     }
 
-    disc.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    this.onTap(disc, () => {
       sound.play(Tones.tap);
       this.go(place.id);
+    });
+  }
+
+  /**
+   * A tap is a press and a release on the same thing. Acting on the press alone
+   * closed the map while the finger was still down, and the release then landed
+   * on whatever was under it in the place behind (a signpost, a game sign): the
+   * child picked Letters and the guide walked to Counting.
+   */
+  private onTap(target: Phaser.GameObjects.GameObject, act: () => void): void {
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.pressed = target;
+    });
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      const tapped = this.pressed === target;
+      this.pressed = undefined;
+      if (tapped) act();
     });
   }
 
