@@ -4,7 +4,7 @@ import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /*
  * The holiday finds (story K1): each world's second zone and its two
@@ -46,8 +46,7 @@ async function enterZone(page: Page, world: WorldId): Promise<void> {
 }
 
 async function open(page: Page, at: Pt, kind: string): Promise<void> {
-  await tapDesign(page, at.x, at.y);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(10_000) });
+  await openSign(page, at, kind);
 }
 
 /** Play an open activity to the end by tapping what the game marks in data-target (an item, or the basket for a held one). */

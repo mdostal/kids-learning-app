@@ -2,7 +2,7 @@ import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { PUZZLE_PICTURES } from '../../src/core/activities/calm/jigsawPictures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign } from './helpers';
+import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, openSign } from './helpers';
 
 /*
  * Story K16 (PANT-1670): the Maker Barn's three activities, the jigsaw in
@@ -38,11 +38,7 @@ const ACTIVITIES: Record<string, Spot> = {
 const MEMORY = { at: { x: 1000, y: 540 }, standAt: { x: 900, y: 650 } };
 
 async function open(page: Page, at: Pt, kind: string): Promise<void> {
-  // Tap the spot until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: waitFor(20_000) });
+  await openSign(page, at, kind);
 }
 
 /** Tap data-target until the panel closes. */

@@ -275,6 +275,7 @@ export class WorldScene extends WalkScene {
     this.card = shown.container;
     markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
     markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('gameCardName', gameName(kind));
     markState('gameCard', `${this.world.id}/${spot.id}`);
   }
 

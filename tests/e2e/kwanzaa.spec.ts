@@ -1,5 +1,5 @@
 import { expect, test, type Page, waitFor } from './test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /** Design-pixel spots in the Kwanzaa world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const KWANZAA = {
@@ -27,8 +27,7 @@ async function enterKwanzaa(page: Page): Promise<void> {
 }
 
 async function open(page: Page, spot: keyof typeof KINDS): Promise<void> {
-  await tapSpot(page, KWANZAA[spot]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KINDS[spot]}:play`, { timeout: waitFor(10_000) });
+  await openSign(page, KWANZAA[spot], KINDS[spot]);
 }
 
 /** Play an open activity to the end by tapping the right answer the game marks in data-target. */

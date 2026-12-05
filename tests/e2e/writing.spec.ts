@@ -1,7 +1,7 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
+import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone, openSign, answerGameCard, DESIGN } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
@@ -75,11 +75,7 @@ async function walkTo(page: Page, zones: readonly ZoneId[]): Promise<void> {
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: waitFor(20_000) });
+  await openSign(page, at, kind);
 }
 
 test.describe('Doodle Path', () => {
@@ -243,7 +239,7 @@ test.describe('Doodle Path', () => {
     });
   }
 
-  test('a sign tapped from where Nubbin already stands: the name is said first, then the game opens with its instruction', async ({ page }) => {
+  test('a sign tapped from where Nubbin already stands: the name card says the name, then Play opens the game with its instruction', async ({ page }) => {
     await enterPath(page);
     const game = page.locator('#game');
     const at = BIG_LETTERS['warm-up-lines'];
@@ -254,11 +250,45 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-game', 'none');
     await page.waitForTimeout(700); // the last line ends
     const before = (await spoken(page)).length;
-    await tapDesign(page, at.x, at.y); // no walk: the game would open on this very tap
+    await tapDesign(page, at.x, at.y); // no walk: the card asks on this very tap
+    expect(await answerGameCard(page, 'go')).toBe('Warm-up lines');
     await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: waitFor(10_000) });
     await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('writing.warm-up-lines.intro'));
     const heard = (await spoken(page)).slice(before);
     expect(heard[0]).toBe(said('games.name.warm-up-lines'));
     expect(heard.indexOf(said('writing.warm-up-lines.intro'))).toBeGreaterThan(0);
+  });
+
+  test('the name card (W21c): it shows the game and says its name; Not now, or a tap beside the card, stays; Play opens the game', async ({ page }) => {
+    await enterPath(page);
+    const game = page.locator('#game');
+    const at = BIG_LETTERS['warm-up-lines'];
+    await page.waitForTimeout(700); // the welcome ends
+    const before = (await spoken(page)).length;
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-game-card-name', 'Warm-up lines');
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('games.name.warm-up-lines'));
+    // Nothing is on a timer: the card waits, and the game has not opened.
+    await page.waitForTimeout(1500);
+    await expect(game).toHaveAttribute('data-activity', 'none');
+
+    // Not now: the card goes, the game stays shut, and the guide says so.
+    await answerGameCard(page, 'stay');
+    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('lantern.stay'));
+
+    // A tap beside the card means Not now too.
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(10_000) });
+    await page.waitForTimeout(250);
+    const go = ((await game.getAttribute('data-game-card-go')) ?? '').split(',').map(Number);
+    const side = go[0]! > DESIGN.width / 2 ? 40 : DESIGN.width - 40;
+    await tapDesign(page, side, 420);
+    await expect(game).toHaveAttribute('data-game-card', 'none');
+    await expect(game).toHaveAttribute('data-activity', 'none');
+
+    // Play opens it.
+    await openSign(page, at, 'warm-up-lines');
   });
 });

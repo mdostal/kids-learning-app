@@ -1,5 +1,5 @@
 import { expect, test, type Page, waitFor } from './test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /** Design-pixel spots in the Christmas world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const XMAS = {
@@ -24,8 +24,7 @@ async function enterChristmas(page: Page): Promise<void> {
 }
 
 async function open(page: Page, spot: keyof typeof KINDS): Promise<void> {
-  await tapSpot(page, XMAS[spot]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KINDS[spot]}:play`, { timeout: waitFor(10_000) });
+  await openSign(page, XMAS[spot], KINDS[spot]);
 }
 
 /** Play an open activity to the end by tapping the right answer the game marks in data-target. */

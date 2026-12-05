@@ -1,6 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
-import { tapDesign } from './helpers';
+import { answerGameCard, tapDesign } from './helpers';
 
 /** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
 export async function signOnScreen(page: Page, id: string): Promise<{ x: number; y: number } | null> {
@@ -62,6 +62,7 @@ export async function openHomeGame(page: Page, id: string, kind: string): Promis
   const at = await gameOnScreen(page, id);
   if (!at) throw new Error(`game "${id}" is off screen`);
   await tapDesign(page, at.x, at.y);
-  // The guide walks over and says the game's name first.
+  // The guide walks over and the name card asks first.
+  await answerGameCard(page, 'go');
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(30_000) });
 }

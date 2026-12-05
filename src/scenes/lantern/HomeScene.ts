@@ -86,6 +86,9 @@ interface Flake {
  * the map scrolls with it. Tap the guide for a cheer, or pick it up and let
  * it dangle.
  */
+/** Names the card that asks before a game (the other card asks before a place). */
+const GAME_CARD = 'game-card';
+
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
   private hero!: PuppetView;
@@ -424,6 +427,8 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** The map button, while at home: walk to the place's sign (or its games, if played on the map) and ask or greet there. */
   goToPlace(id: string): void {
+    // A game's name card left open under the map: the child picked somewhere else instead.
+    if (this.card?.name === GAME_CARD) this.closeGameCard();
     const spot = spotForPlace(id);
     if (spot) this.visit(spot);
   }
@@ -814,9 +819,10 @@ export class LanternHomeScene extends Phaser.Scene {
         this.say(line('lantern.stay'));
       },
     });
-    this.card = shown.container;
+    this.card = shown.container.setName(GAME_CARD);
     markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
     markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('gameCardName', gameName(kind));
     markState('gameCard', key);
   }
 

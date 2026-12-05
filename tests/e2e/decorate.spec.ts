@@ -1,7 +1,7 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, walkToZone } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, walkToZone, openSign } from './helpers';
 
 /*
  * Holiday decorating (story K2, plan 5.5): the decorate engine and its six
@@ -51,11 +51,7 @@ async function walkTo(page: Page, a: Spot): Promise<void> {
 }
 
 async function open(page: Page, a: Spot): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, a.at.x, a.at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${a.kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: waitFor(20_000) });
+  await openSign(page, a.at, a.kind);
 }
 
 /** Tap data-target until the panel closes (pieces from the tray, spots in the scene, then done). */

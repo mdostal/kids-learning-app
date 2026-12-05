@@ -1,7 +1,7 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, welcomed } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, welcomed, openSign } from './helpers';
 
 /*
  * The Shape Shop (story K13, plan 5.3): shapes, patterns, coins and measuring.
@@ -53,11 +53,7 @@ async function walkToShop(page: Page): Promise<void> {
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: waitFor(20_000) });
+  await openSign(page, at, kind);
 }
 
 test.describe('Shape Shop', () => {

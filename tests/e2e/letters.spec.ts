@@ -1,6 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
-import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone } from './helpers';
+import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone, openSign } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
@@ -87,12 +87,7 @@ async function open(page: Page, kind: Kind): Promise<void> {
 
 /** Tap an activity's spot until it opens: a tap that lands while the walk into a zone is still running is ignored. */
 async function openWhenReady(page: Page, kind: Kind): Promise<void> {
-  const game = page.locator('#game');
-  await expect(async () => {
-    const now = (await game.getAttribute('data-activity')) ?? 'none';
-    if (now === 'none' || now === '') await tapSpot(page, GARDEN[kind]);
-    await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: waitFor(20_000) });
+  await openSign(page, GARDEN[kind], kind);
 }
 
 /** Play every activity in one zone to its star in Easy, counting stars from `stars`. */
@@ -140,12 +135,7 @@ test.describe('Letter Garden', () => {
     await enterPlace(page, 'letters');
     const game = page.locator('#game');
     const open = async (kind: keyof typeof SPROUT_PATCH) => {
-      await expect(async () => {
-        // Tap the sign only while no game is open: a second tap would land inside the game.
-        const now = (await game.getAttribute('data-activity')) ?? 'none';
-        if (now === 'none' || now === '') await tapDesign(page, SPROUT_PATCH[kind].x, SPROUT_PATCH[kind].y);
-        await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-      }).toPass({ timeout: waitFor(20_000) });
+      await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
     await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
