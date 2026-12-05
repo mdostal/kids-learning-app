@@ -1,3 +1,4 @@
+import { gamePicture } from './gameList';
 import { Palette } from './palette';
 
 /** Scene keys used by Phaser. Kept here so logic and tests don't need Phaser. */
@@ -1751,20 +1752,13 @@ export function stickerSlots(worlds: readonly WorldDef[] = WORLDS): StickerSlot[
   return worlds.flatMap((w) => allActivities(w).map((a) => ({ worldId: w.id, activityId: a.id, art: a.sticker })));
 }
 
-/** The line that names a game: the guide says it on the way to the game, and the name plate shows its text. */
-export function gameNameLine(kind: ActivityKind): string {
-  return `games.name.${kind}`;
-}
+export { gameAskLine, gameDoLine, gameNameLine } from './gameList';
 
-/** The line that says what a game asks, in a few words (the name plate's second line). */
-export function gameAskLine(kind: ActivityKind): string {
-  return `games.ask.${kind}`;
-}
-
-/** The picture of a game: the art of the sticker its spot gives. (A game with no spot in a world, the hub's season tree, names its own picture when it opens.) */
+/** The picture of a game, from the one list of games (content/lines/games.json); the tests hold it equal to the sticker its spot gives. (A game with no spot in a world, the hub's season tree, names its own picture when it opens.) */
 export function gameArt(worldId: string, activityId: string): StickerArt | undefined {
   const world = findWorld(worldId);
-  return world && allActivities(world).find((a) => a.id === activityId)?.sticker;
+  const kind = world && allActivities(world).find((a) => a.id === activityId)?.kind;
+  return kind ? gamePicture(kind, worldId) : undefined;
 }
 
 export function findWorld(id: string): WorldDef | undefined {

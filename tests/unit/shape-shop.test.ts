@@ -1,3 +1,4 @@
+import { GAME_LIST } from '../../src/core/gameList';
 import { describe, expect, it } from 'vitest';
 import coinConfig from '../../content/numbers/coins.json';
 import palette from '../../docs/art/palette.json';
@@ -342,8 +343,8 @@ describe('Shape Shop in Counting Cove', () => {
   it("each kind feeds the catalog's skill and plays every level", () => {
     const skill = { 'shape-hunt': 'shapes', 'shape-sort': 'shapes', patterns: 'patterns', coins: 'money', 'shop-change': 'money', measure: 'measure', balance: 'measure' };
     for (const k of KINDS7) {
-      expect(KINDS[k].skill).toBe(skill[k]);
-      expect(SKILLS[KINDS[k].skill]).toBeTruthy();
+      expect(GAME_LIST[k].skill).toBe(skill[k]);
+      expect(SKILLS[GAME_LIST[k].skill]).toBeTruthy();
       expect(KINDS[k].levels).toBe(NUMBER_LEVELS[k].length);
     }
   });
