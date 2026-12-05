@@ -28,13 +28,16 @@ const W = 1180
 const H = 820
 const DIRS = 8
 const FRAMES = 8
-const CELL_W = 200
+const CELL_W = 240
 const CELL_H = 240
 /** Where the feet sit in a baked cell, from its top. */
 const FOOT_Y = 205
-const HOUSE_W = 420
+/** The feet sit left of middle so the shadow, which falls right, stays inside the cell. */
+const FOOT_X = 84
+const HOUSE_W = 480
 const HOUSE_H = 340
 const HOUSE_FOOT = 250
+const HOUSE_FOOT_X = 190
 const SPEED = 160
 const WALK_CYCLE = 0.64
 
@@ -191,7 +194,7 @@ function bakeGuide(): HTMLCanvasElement {
   const sun = addLights(scene, 300)
   scene.add(shadowCatcher(2000))
   const g = buildGuide()
-  placeAt(g.root, CELL_W, CELL_H, CELL_W / 2, FOOT_Y)
+  placeAt(g.root, CELL_W, CELL_H, FOOT_X, FOOT_Y)
   sun.target.position.copy(g.root.position)
   sun.position.add(g.root.position)
   scene.add(g.root)
@@ -221,7 +224,7 @@ function bakeHouse(): HTMLCanvasElement {
   const sun = addLights(scene, 500)
   scene.add(shadowCatcher(3000))
   const house = buildHouse()
-  placeAt(house, HOUSE_W, HOUSE_H, HOUSE_W / 2 - 40, HOUSE_FOOT)
+  placeAt(house, HOUSE_W, HOUSE_H, HOUSE_FOOT_X, HOUSE_FOOT)
   sun.target.position.copy(house.position)
   sun.position.add(house.position)
   scene.add(house)
@@ -354,7 +357,7 @@ class ProofScene extends Phaser.Scene {
     const houseLeft = { x: 250, y: 610 }
     const houseRight = { x: 960, y: 640 }
     if (mode === 'compare' || mode === 'baked' || mode === 'puppet') {
-      this.add.image(houseLeft.x, houseLeft.y, 'house3d').setOrigin((HOUSE_W / 2 - 40) / HOUSE_W, HOUSE_FOOT / HOUSE_H).setDepth(houseLeft.y)
+      this.add.image(houseLeft.x, houseLeft.y, 'house3d').setOrigin(HOUSE_FOOT_X / HOUSE_W, HOUSE_FOOT / HOUSE_H).setDepth(houseLeft.y)
     }
     if (this.live && (mode === 'compare' || mode === 'live')) this.live.addHouse(houseRight.x, houseRight.y)
 
@@ -370,7 +373,7 @@ class ProofScene extends Phaser.Scene {
         pv.setDepth(y)
         entry.view = pv
       } else if (way === 'baked') {
-        entry.view = this.add.sprite(x, y, 'guide3d', 0).setOrigin(0.5, FOOT_Y / CELL_H).setDepth(y)
+        entry.view = this.add.sprite(x, y, 'guide3d', 0).setOrigin(FOOT_X / CELL_W, FOOT_Y / CELL_H).setDepth(y)
       } else {
         this.live!.addGuide(m)
       }
@@ -383,16 +386,22 @@ class ProofScene extends Phaser.Scene {
       this.add.text(houseRight.x, 760, 'house: live model', { fontFamily: 'sans-serif', fontSize: '16px', color: '#234', backgroundColor: '#ffffffcc', padding: { x: 6, y: 3 } }).setOrigin(0.5).setDepth(5000)
     }
 
-    this.time.addEvent({
-      delay: 1000,
-      loop: true,
-      callback: () => {
-        stats.fps.push(Math.round(this.game.loop.actualFps * 10) / 10)
-        if (this.live) stats.liveMs.push(Math.round(this.live.takeMs() * 100) / 100)
-        this.drawHud()
-      },
+    // Sample on the wall clock, counting frames Phaser actually rendered: Phaser's own
+    // clock runs on a smoothed, capped delta, so on very slow frames a 1 s timer drifts.
+    let frames = 0
+    let since = performance.now()
+    this.game.events.on(Phaser.Core.Events.POST_RENDER, () => {
+      frames++
+      this.live?.update(this.lastDt, this.time0)
     })
-    this.game.events.on(Phaser.Core.Events.POST_RENDER, () => this.live?.update(this.lastDt, this.time0))
+    window.setInterval(() => {
+      const now = performance.now()
+      stats.fps.push(Math.round((frames * 10000) / (now - since)) / 10)
+      frames = 0
+      since = now
+      if (this.live) stats.liveMs.push(Math.round(this.live.takeMs() * 100) / 100)
+      this.drawHud()
+    }, 1000)
     stats.ready = true
     this.drawHud()
   }

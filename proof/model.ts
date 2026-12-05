@@ -195,6 +195,8 @@ export function buildHouse(): THREE.Group {
     m.receiveShadow = true
     house.add(m)
   }
+  // Turned a little, as the painted houses are, so the roof and a side wall show.
+  house.rotation.y = -0.5
   return house
 }
 
@@ -202,7 +204,7 @@ export function buildHouse(): THREE.Group {
 export function addLights(scene: THREE.Scene, shadowSize: number): THREE.DirectionalLight {
   scene.add(new THREE.HemisphereLight(0xdfeeff, 0x8a7a66, 1.5))
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.4)
-  sun.position.set(-500, 700, 400)
+  sun.position.set(-380, 900, 300)
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
   const cam = sun.shadow.camera
