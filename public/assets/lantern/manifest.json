@@ -346,6 +346,294 @@
       "approved_by": null,
       "note": "second version, after the kid-review panel found the first symbol unclear"
     },
+    "worlds/backdrop.webp": {
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-04",
+      "prompt": "none: built from the tiles",
+      "steps": "every tile at one sixteenth size, softly blurred (tools/lantern/world/build.py)",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-1r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c-2r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c0r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c0r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c0r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c0r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c0r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c1r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c2r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
+    "worlds/tiles/c3r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-04",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "approved_by": null
+    },
     "worlds/winter-isometric-map.jpg": {
       "provider": "antigravity",
       "model": "gemini-4-neon (Antigravity image tool)",

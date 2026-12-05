@@ -2,7 +2,8 @@ import { Progress } from '../../src/core/progress';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LANTERN_ASSETS, PLACE_ASSETS } from '../../src/core/lantern/assets';
+import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
+import { findTile, tileAt } from '../../src/core/lantern/worldMap';
 import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
@@ -59,13 +60,10 @@ describe('home base map', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('every sign and junction is inside the painting, and signs are a full tap apart', () => {
-    const { width, height } = HOME_MAP.image;
+  it('every sign and junction is inside a tile, and signs are a full tap apart', () => {
     for (const p of [...nodes.map((n) => TRAIL_NODES[n]), ...HOME_SPOTS.map((s) => s.sign)]) {
-      expect(p.x).toBeGreaterThan(0);
-      expect(p.x).toBeLessThan(width);
-      expect(p.y).toBeGreaterThan(0);
-      expect(p.y).toBeLessThan(height);
+      const cell = tileAt(p);
+      expect(findTile(cell.col, cell.row), `point (${p.x}, ${p.y}) outside every tile`).toBeDefined();
     }
     for (const a of HOME_SPOTS) {
       for (const b of HOME_SPOTS) {
@@ -248,7 +246,7 @@ describe('painted art (docs/lantern/README.md)', () => {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { files: Record<string, { model?: string; prompt?: string; approved_by?: string | null }> };
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
-    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS];
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS];
     expect(all.map((a) => a.file).sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);

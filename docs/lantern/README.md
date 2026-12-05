@@ -29,6 +29,22 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - Stars, stickers and levels are saved under the same place and game as in the classic look. The map button's picture for the place walks the guide to it (or brings the child home beside it from anywhere else): `Navigator` never opens the flat screen in this look.
 - Places keep the ids from `src/core/places.ts`, so progress is shared between the two looks. A zone with no painting yet shows the classic view.
 
+## The world is tiles
+
+The home map is a grid of 1376 x 768 paintings laid side by side (`src/core/lantern/worldMap.ts`).
+
+- **Coordinates:** world coordinates are the home painting's own pixel coordinates, extended in every direction. The home painting is tile `(0, 0)`. Tile `(col, row)` covers `x` in `[col * 1376, (col + 1) * 1376)` and `y` in `[row * 768, (row + 1) * 768)`. Columns and rows can be negative as the world grows west and north, so existing points and saved positions stay valid.
+- **Loading and dropping:** only the home tile and a small blurred world backdrop (`worlds/backdrop.webp`) are preloaded. When the scene starts and whenever the guide moves into a new cell, `tilePlan` loads every tile in the 3 x 3 block centred on the guide's cell (nearest cell first) and fades each one in over the backdrop. Tiles whose middle is more than 2 tiles from the guide are destroyed and removed from the texture cache, so walking back and forth across a join does not make tiles flicker. The home tile is never dropped.
+- **Adding a tile:**
+  1. Put the 1376 x 768 image under `public/assets/lantern/worlds/tiles/` as WebP (about 75 KB each at quality 80).
+  2. Name it after its cell (`c1r0.webp` is one tile east of home, `c-1r-2.webp` one west and two north) and widen `PAINTED_BLOCK` in `src/core/lantern/worldMap.ts` if it lies outside the block. The block has no holes.
+  3. Add its record to `public/assets/lantern/manifest.json`.
+  4. Rebuild `public/assets/lantern/worlds/backdrop.webp` so the blurred backdrop covers the new world bounds.
+  5. Join its trail junctions to a neighbouring tile in `src/core/lantern/homeMap.ts`. `tests/unit/worldMap.test.ts` checks that tiles join cleanly and every point and edge sits on the grid.
+
+- **How tiles are painted** (scripts in `tools/lantern/world/`): new tiles are painted outwards from finished ones, never one at a time on their own. `window.py` builds a canvas of 4 x 4 tiles with the finished tiles in place and the empty cells filled with a soft smear; an image model paints the rest from a short description of what lies where; `seams.py` pastes the finished tiles back, undoes the model's small colour shift and heals each join, then prints how big the step across each join is next to ordinary neighbouring pixels (about 1 is invisible). At least a quarter of the canvas must already be finished or the model redraws everything at a different size. `clean_all.py` then removes any writing the model painted, keeping every other pixel. `build.py` writes the WebP tiles and the backdrop. The model and prompt for each tile are in the manifest.
+- **The guide is one size everywhere.** The paintings have no perspective, so a size that changed down the map would not match them across a tall world.
+
 ## Rules for painted art
 
 Painted files are not palette-locked like `docs/art`. Their rules are:

@@ -60,14 +60,20 @@ export interface CardPlacement {
  *
  * `guideWorldX` and `scrollX` are in screen px (the scaled map).
  */
-export function placeCard(guideWorldX: number, scrollX: number, viewWidth = GAME_WIDTH, mapWidth = HOME_MAP_WIDTH): CardPlacement {
-  const maxScroll = Math.max(0, mapWidth - viewWidth);
+export function placeCard(
+  guideWorldX: number,
+  scrollX: number,
+  viewWidth = GAME_WIDTH,
+  minScroll = 0,
+  maxScroll = Math.max(minScroll, HOME_MAP_WIDTH - viewWidth),
+): CardPlacement {
+  const hi = Math.max(minScroll, maxScroll);
   const half = HOME_CARD.width / 2;
   const option = (side: 'left' | 'right'): CardPlacement => {
     const cardX = side === 'right' ? viewWidth - HOME_CARD.margin - half : HOME_CARD.margin + half;
     const edge = side === 'right' ? cardX - half - HOME_CARD.frame : cardX + half + HOME_CARD.frame;
     const want = side === 'right' ? edge / 2 : (edge + viewWidth) / 2;
-    const scroll = Math.min(maxScroll, Math.max(0, guideWorldX - want));
+    const scroll = Math.min(hi, Math.max(minScroll, guideWorldX - want));
     const guideX = guideWorldX - scroll;
     return { side, cardX, guideX, clear: side === 'right' ? edge - guideX : guideX - edge };
   };
@@ -97,6 +103,14 @@ export const TRAIL_NODES = {
   shoreBend: { x: 1030, y: 606 },
   maker: { x: 1150, y: 585 },
   shore: { x: 1255, y: 700 },
+  coastGate: { x: 1500, y: 758 },
+  beachPath: { x: 1800, y: 690 },
+  coast: { x: 2010, y: 610 },
+  meadowTurn: { x: 1620, y: 930 },
+  meadowPath: { x: 1700, y: 1050 },
+  farm: { x: 2030, y: 1170 },
+  market: { x: 1440, y: 1040 },
+  marketMid: { x: 1080, y: 1130 },
   letters: { x: 552, y: 690 },
   numbers: { x: 770, y: 705 },
   writing: { x: 395, y: 565 },
@@ -126,6 +140,14 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['shoreBend', 'maker'],
   ['shoreBend', 'shore'],
   ['maker', 'shore'],
+  ['shore', 'coastGate'],
+  ['coastGate', 'beachPath'],
+  ['beachPath', 'coast'],
+  ['coastGate', 'meadowTurn'],
+  ['meadowTurn', 'meadowPath'],
+  ['meadowPath', 'farm'],
+  ['meadowPath', 'market'],
+  ['market', 'marketMid'],
   ['plazaSW', 'letters'],
   ['plazaS', 'numbers'],
   ['plazaW', 'writing'],

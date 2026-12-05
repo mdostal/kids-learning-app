@@ -11,6 +11,7 @@
 
 import { HOME_MAP, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
+import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 
 export interface PaintedFile {
   key: string;
@@ -31,6 +32,7 @@ export function signKey(spotId: string): string {
 
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
+  { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
   ...BRAMBLE_PARTS.map((part) => ({ key: `bramble.${part}`, file: `characters/bramble/${part}.png` })),
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
@@ -43,5 +45,10 @@ export function placeAsset(place: PaintedPlace): PaintedFile {
 }
 
 export const PLACE_ASSETS: readonly PaintedFile[] = PAINTED_PLACES.map(placeAsset);
+
+/** Non-home world tiles: loaded at run time as the guide nears them, not preloaded at start. */
+export const WORLD_TILE_ASSETS: readonly PaintedFile[] = WORLD_TILES
+  .filter((tile) => tile.id !== HOME_TILE_ID)
+  .map((tile) => ({ key: tile.texture, file: tile.file }));
 
 export const LANTERN_ASSET_ROOT = 'assets/lantern/';
