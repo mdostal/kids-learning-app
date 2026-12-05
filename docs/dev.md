@@ -15,6 +15,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | All tests: unit + smoke | `npm test` |
 | Unit tests only (Vitest) | `npm run test:unit` |
 | Smoke tests only (Playwright, builds first) | `npm run test:e2e` |
+| The same smoke tests on WebGL, the tablets' renderer (needs a GPU) | `npm run test:webgl` |
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` |
 | Lint + types + all tests | `npm run check` |
@@ -25,6 +26,8 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
 
 The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16.
+
+**Two renderers.** Tablets draw the game with WebGL. The everyday run (`npm run test:e2e`) draws with Canvas, because headless Chrome with no GPU draws WebGL in software and starves the tests' frames. So that run cannot see a WebGL-only fault (a shader that does not compile, a texture the GPU refuses). `npm run test:webgl` (`playwright.webgl.config.ts`) runs the same tests on WebGL through the machine's real GPU; on dragon that is 60 frames a second and takes as long as the Canvas run. Use it for any change to how things are drawn (scenes, art, a Phaser upgrade). Every browser test imports `test` from `tests/e2e/test.ts`, which fails a test if the game did not draw with the renderer the run claims (`data-renderer` on `#game`) or if the browser printed a GPU complaint; `tests/e2e/renderer.spec.ts` also fails the WebGL run if it is drawing in software. A unit test in `tests/unit/art.test.ts` keeps features only one renderer draws (blend modes, effects, shaders, gradient fills, tints) out of `src`. No test reads pixels, so a picture that is merely wrong on one renderer is still for the tester walk and a person's eyes. On a machine with no GPU, `WEBGL_SOFTWARE=1 npm run test:webgl -- <a few specs>` draws WebGL in software: correct but slow.
 
 The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E2E_PORT=4391` or any free port if 4173 is taken, e.g. `E2E_PORT=4391 npm run test:e2e`) and check, at tablet landscape size (1180x820) with touch input:
 

@@ -9,7 +9,7 @@ export default defineConfig({
   /** Every world test now walks in through the picture map, and the full suite runs on a shared, often loaded machine. */
   timeout: 60_000,
   /**
-   * Each worker is a Chrome drawing WebGL in software, so the default (half the cores, 16 on dragon) starves
+   * Each worker is a Chrome drawing in software (no GPU: see launchOptions below), so the default (half the cores, 16 on dragon) starves
    * every test's frames on a busy box: walks and fades crawl and tests time out. Six finish the suite as fast
    * and keep each test's timing steady. E2E_WORKERS overrides it.
    */

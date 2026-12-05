@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test';
 import { readFileSync } from 'node:fs';
 import { HOLDERS } from '../../src/core/hanukkah/menorah';
 import { LETTER_MOVE, type Letter, type Move } from '../../src/core/hanukkah/dreidel';
