@@ -596,13 +596,21 @@ test.describe('the lantern look', () => {
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-view', '0.8,1.1');
-    await page.locator('[data-vt="open"]').click();
-    await page.locator('[data-vt="reset"]').click();
-    await expect(game).toHaveAttribute('data-view', '1,1');
 
+    // With the panel off the world is shown normally, whatever view was saved (a device handed to a child).
     await page.goto('./?tools=0');
     await expectScene(page, 'home');
     await expect(page.locator('#view-tools')).toHaveCount(0);
+    await page.waitForTimeout(500);
+    await expect(game).not.toHaveAttribute('data-view', /./);
+
+    // Turned back on, the saved view comes back, and the reset button goes back to normal.
+    await page.goto('./?tools=1');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-view', '0.8,1.1');
+    await page.locator('[data-vt="open"]').click();
+    await page.locator('[data-vt="reset"]').click();
+    await expect(game).toHaveAttribute('data-view', '1,1');
     expect(errors).toEqual([]);
   });
 

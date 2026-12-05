@@ -45,7 +45,8 @@ export function mountViewTools(host: HTMLElement, setting: ViewSetting, mark: (v
   const root = document.createElement('div');
   root.id = 'view-tools';
   // Taps on the panel never walk the guide.
-  for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove']) root.addEventListener(type, (e) => e.stopPropagation());
+  // Phaser also listens for mouse events on the window (and iPad Safari sends them after a tap), so those stop here too.
+  for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click']) root.addEventListener(type, (e) => e.stopPropagation());
 
   const panel = document.createElement('div');
   panel.className = 'vt-panel';

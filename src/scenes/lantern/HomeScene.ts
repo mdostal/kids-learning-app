@@ -241,7 +241,9 @@ export class LanternHomeScene extends Phaser.Scene {
     // Tap open snow, or hold a finger down and drag: the guide follows along the trails, junction
     // by junction, and the camera follows the guide. That is how a child scrolls the world.
     const follow = (p: Phaser.Input.Pointer): void => {
-      const node = nearestNode({ x: p.worldX / HOME_MAP.scale, y: p.worldY / HOME_MAP.scale });
+      // The world point under the finger as the world camera sees it (the view tools' second camera, when there is one, would give screen points).
+      const at = this.cameras.main.getWorldPoint(p.x, p.y);
+      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale });
       if (node === this.dragNode) return;
       this.dragNode = node;
       this.walkAlong(node);

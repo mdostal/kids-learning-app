@@ -109,8 +109,10 @@ const parent = new ParentArea(document.getElementById('game')!, {
 setServices(game, { nav, sound, lines, progress, parent, pictures, season });
 
 // View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
-const view = viewSetting(deviceStore());
-if (toolsOn(window.location.search, deviceStore())) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
+// With the panel off the saved view is not read, so a device handed to a child always shows the normal view.
+const tools = toolsOn(window.location.search, deviceStore());
+const view = viewSetting(tools ? deviceStore() : null);
+if (tools) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(
