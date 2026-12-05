@@ -16,6 +16,7 @@
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
+import { LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 export interface TileCell {
   readonly col: number;
@@ -51,13 +52,34 @@ export function tileId(col: number, row: number): string {
   return `c${col}r${row}`;
 }
 
-/** The painted block round the village (first and last column, first and last row). It grows land by land. */
-export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const;
+export { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
-function paintedTiles(): WorldTile[] {
+/**
+ * The block this launch shows: `?world=all` in the address shows every painted
+ * tile, for building and reviewing the map; anything else shows LAUNCH_BLOCK.
+ * Not remembered, so a child's device always opens on the launch block.
+ */
+export function shownBlock(search: string): TileBlock {
+  return new URLSearchParams(search).get('world') === 'all' ? PAINTED_BLOCK : LAUNCH_BLOCK;
+}
+
+/** The block shown in this launch (LAUNCH_BLOCK outside a browser, so tests see the launch world). */
+export const SHOWN_BLOCK: TileBlock = shownBlock(typeof location === 'undefined' ? '' : location.search);
+
+/** Every cell in a block, row by row. */
+export function blockCells(block: TileBlock): TileCell[] {
+  const cells: TileCell[] = [];
+  for (let row = block.rows[0]; row <= block.rows[1]; row++) {
+    for (let col = block.cols[0]; col <= block.cols[1]; col++) cells.push({ col, row });
+  }
+  return cells;
+}
+
+/** The tiles of a block: the home painting at (0, 0) and a webp file for every other cell. */
+export function blockTiles(block: TileBlock): WorldTile[] {
   const tiles: WorldTile[] = [{ id: HOME_TILE_ID, col: 0, row: 0, file: 'worlds/winter-isometric-map.jpg', texture: HOME_MAP.texture }];
-  for (let row: number = PAINTED_BLOCK.rows[0]; row <= PAINTED_BLOCK.rows[1]; row++) {
-    for (let col: number = PAINTED_BLOCK.cols[0]; col <= PAINTED_BLOCK.cols[1]; col++) {
+  for (let row: number = block.rows[0]; row <= block.rows[1]; row++) {
+    for (let col: number = block.cols[0]; col <= block.cols[1]; col++) {
       if (col === 0 && row === 0) continue;
       const id = tileId(col, row);
       tiles.push({ id, col, row, file: `worlds/tiles/${id}.webp`, texture: `lantern.world.tile.${id}` });
@@ -66,8 +88,8 @@ function paintedTiles(): WorldTile[] {
   return tiles;
 }
 
-/** Every tile in the world. A new tile needs its file, a manifest.json record and a fresh backdrop. */
-export const WORLD_TILES: readonly WorldTile[] = paintedTiles();
+/** Every tile in this launch's world (SHOWN_BLOCK). A new painted tile needs its file, a manifest.json record and a fresh backdrop. */
+export const WORLD_TILES: readonly WorldTile[] = blockTiles(SHOWN_BLOCK);
 
 /** Small blurred picture of the whole world, stretched under the tiles so unloaded cells never show a hole. */
 export const WORLD_BACKDROP = {
@@ -121,8 +143,11 @@ export function worldBounds(tiles: readonly TileCell[] = WORLD_TILES): TileRect 
   };
 }
 
-/** Bounding box of all world tiles in painting pixels. */
+/** Bounding box of all world tiles in painting pixels: where the camera and the guide may go. */
 export const WORLD_BOUNDS: TileRect = worldBounds(WORLD_TILES);
+
+/** Bounding box of the whole painted block: where the backdrop picture (made from every painted tile) is stretched. */
+export const PAINTED_BOUNDS: TileRect = worldBounds(blockCells(PAINTED_BLOCK));
 
 /** Convert painting-pixel world bounds to screen pixels (scaled by HOME_MAP.scale). */
 export function worldScreenBounds(bounds: TileRect = WORLD_BOUNDS): TileRect {

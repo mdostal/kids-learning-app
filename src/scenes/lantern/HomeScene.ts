@@ -4,7 +4,7 @@ import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
-import { findTile, HOME_TILE_ID, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -28,6 +28,8 @@ const GO_GREEN = 0x3fae5a;
 const STAY_BLUE = 0x7f9bb8;
 
 const WORLD_SCREEN = worldScreenBounds();
+/** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
+const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
@@ -182,7 +184,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.markedWorldTile = '';
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
-    this.add.image(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(WORLD_SCREEN.width, WORLD_SCREEN.height).setDepth(BACKDROP_DEPTH);
+    this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
     const homeTile = TILE_BY_ID.get(HOME_TILE_ID);
     if (homeTile) this.showTile(homeTile, false);
     this.makeSoftTextures();

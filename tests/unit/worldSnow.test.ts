@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_MAP, HOME_PLAYS, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { PAINTED_BLOCK, WORLD_BOUNDS } from '../../src/core/lantern/worldMap';
+import { PAINTED_BLOCK, PAINTED_BOUNDS } from '../../src/core/lantern/worldMap';
 import { SNOW_GRID, snowAt, snowfallAt } from '../../src/core/lantern/worldSnow';
 
 describe('where it snows on the painted world', () => {
@@ -74,14 +74,14 @@ describe('where it snows on the painted world', () => {
   });
 
   it('every value is between none and snowy, and past the edge of the world the edge value carries on', () => {
-    for (let x = WORLD_BOUNDS.x - 500; x < WORLD_BOUNDS.x + WORLD_BOUNDS.width + 500; x += 333) {
-      for (let y = WORLD_BOUNDS.y - 500; y < WORLD_BOUNDS.y + WORLD_BOUNDS.height + 500; y += 277) {
+    for (let x = PAINTED_BOUNDS.x - 500; x < PAINTED_BOUNDS.x + PAINTED_BOUNDS.width + 500; x += 333) {
+      for (let y = PAINTED_BOUNDS.y - 500; y < PAINTED_BOUNDS.y + PAINTED_BOUNDS.height + 500; y += 277) {
         const v = snowAt({ x, y });
         expect(v).toBeGreaterThanOrEqual(0);
         expect(v).toBeLessThanOrEqual(1);
         expect(Number.isFinite(snowfallAt({ x, y }))).toBe(true);
       }
     }
-    expect(snowAt({ x: WORLD_BOUNDS.x - 5000, y: WORLD_BOUNDS.y - 5000 })).toBeCloseTo(snowAt({ x: WORLD_BOUNDS.x + 1, y: WORLD_BOUNDS.y + 1 }), 6);
+    expect(snowAt({ x: PAINTED_BOUNDS.x - 5000, y: PAINTED_BOUNDS.y - 5000 })).toBeCloseTo(snowAt({ x: PAINTED_BOUNDS.x + 1, y: PAINTED_BOUNDS.y + 1 }), 6);
   });
 });

@@ -1,5 +1,21 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
+
+/**
+ * World tiles outside the launch block stay out of the install download (they are
+ * only shown with ?world=all while the map is being built), so the first download stays small.
+ */
+const TILE_RE = /^c(-?\d+)r(-?\d+)\.webp$/;
+const outerTiles = readdirSync(fileURLToPath(new URL('./public/assets/lantern/worlds/tiles', import.meta.url)))
+  .filter((f) => {
+    const m = TILE_RE.exec(f);
+    if (!m) return false;
+    return !inBlock(LAUNCH_BLOCK, Number(m[1]), Number(m[2]));
+  })
+  .map((f) => `assets/lantern/worlds/tiles/${f}`);
 
 export default defineConfig({
   base: './',
@@ -33,6 +49,7 @@ export default defineConfig({
       workbox: {
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest}'],
+        globIgnores: ['**/node_modules/**', ...outerTiles],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
       },
