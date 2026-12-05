@@ -3,6 +3,7 @@ import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { snowfallAt } from '../../core/lantern/worldSnow';
 import { findTile, HOME_TILE_ID, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -101,6 +102,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private card: Phaser.GameObjects.Container | null = null;
   private flakes: Flake[] = [];
   private snow: Phaser.GameObjects.Graphics | null = null;
+  private markedSnow = '';
   private markedAt = '';
   private markedYaw = '';
   private dragging = false;
@@ -940,6 +942,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private addSnow(): void {
     this.flakes = [];
     this.snow = null;
+    this.markedSnow = '';
+    markState('snowfall', 'none');
     if (this.calm) return;
     this.snow = this.add.graphics().setDepth(40_000).setScrollFactor(0);
     for (let i = 0; i < 70; i++) this.flakes.push(this.newFlake(Math.random() * GAME_HEIGHT));
@@ -952,13 +956,23 @@ export class LanternHomeScene extends Phaser.Scene {
   private tickSnow(dt: number): void {
     if (!this.snow) return;
     this.snow.clear();
-    this.snow.fillStyle(0xffffff, 0.85);
+    // Snow falls over the snow only: each flake shows as strongly as the ground under it is snowy,
+    // so walking onto the sand or the meadow the snowfall thins out and stops.
+    const cam = this.cameras.main;
     for (let i = 0; i < this.flakes.length; i++) {
       const f = this.flakes[i]!;
       f.y += f.v * dt;
       f.sway += dt;
       if (f.y > GAME_HEIGHT + 10) this.flakes[i] = this.newFlake();
-      this.snow.fillCircle(f.x + Math.sin(f.sway) * 12, f.y, f.r);
+      const x = f.x + Math.sin(f.sway) * 12;
+      const fall = snowfallAt({ x: (cam.scrollX + x) / HOME_MAP.scale, y: (cam.scrollY + f.y) / HOME_MAP.scale });
+      if (fall < 0.05) continue;
+      this.snow.fillStyle(0xffffff, 0.85 * fall);
+      this.snow.fillCircle(x, f.y, f.r);
     }
+    // For the tests: how strongly it snows in the middle of the screen, in tenths.
+    const mid = snowfallAt({ x: (cam.scrollX + GAME_WIDTH / 2) / HOME_MAP.scale, y: (cam.scrollY + GAME_HEIGHT / 2) / HOME_MAP.scale });
+    const tenths = String(Math.round(mid * 10));
+    if (tenths !== this.markedSnow) markState('snowfall', (this.markedSnow = tenths));
   }
 }

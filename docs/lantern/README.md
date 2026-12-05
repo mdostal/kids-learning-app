@@ -78,6 +78,16 @@ Signs are generated on flat magenta, cut out, and resized to 320 px high. Keys c
 
 No scene code is needed for a new place.
 
+## Snow falls where the ground is snowy
+
+The falling snow is drawn over the screen, but each flake shows only as strongly as the ground under it is snowy (`snowfallAt` in `src/core/lantern/worldSnow.ts`): full over the village and the hills, nothing over the sand, the meadow or the sea, thinning out across the edge. The map of where it is snowy (`worldSnow.json`) is made from the tiles themselves:
+
+```
+python3 tools/lantern/world/snow.py public/assets/lantern/worlds src/core/lantern/worldSnow.json
+```
+
+Colours alone are not reliable (pale rocks and surf look like snow, lantern light looks like sand, a fir forest looks like meadow), so the tool lists every tile by eye as snow all over, mixed, or no snow, and reads only the mixed ones from the picture. When tiles are added or repainted, look at each one, add it to the lists at the top of the tool and run it again. A unit test fails if the map no longer covers the painted tiles, and others check the snowy tiles and the snow-free ones by name.
+
 ## Putting a small place on the map
 
 1. Add the place to `HOME_PLAYS`: set `node` to the trail junction where its games stand (either its signpost's junction, or another junction down the trail on another tile), then for each game list the middle of the sign and where the guide stands (just behind the sign), plus where each critter peeks out (`critters`, one for each of the place's classic screens, in their order). Points are painting pixels. The camera keeps the guide in the middle, so put the junction behind the middle of the row of signs (the guide greets the child there and must not stand in front of a sign), with every sign on screen from it and every critter in view from the junction or a standing spot.
