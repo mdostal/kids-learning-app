@@ -272,7 +272,7 @@ function score(dir) {
     }
     all += wAll;
     got += wGot;
-    console.log(`## ${w.name}: ${wGot} of ${wAll} named${wAll && wGot * 5 >= wAll * 4 ? '' : ' (under four in five)'}`);
+    console.log(wAll ? `## ${w.name}: ${wGot} of ${wAll} named${wGot * 5 >= wAll * 4 ? '' : ' (under four in five)'}` : `## ${w.name}: no results`);
     for (const l of lines) console.log(l);
   }
   console.log(`\n${got} of ${all} signs named before tapping (target four in five, ${Math.ceil((all * 4) / 5)}); ${opened} opened from their sign.`);
