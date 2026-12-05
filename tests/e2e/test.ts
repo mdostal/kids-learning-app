@@ -1,0 +1,33 @@
+import { expect, test as base, type Page } from '@playwright/test';
+
+export { expect, type Page };
+
+/** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
+const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
+
+/**
+ * Every browser test goes through this `test`. Two things are checked on each one, whatever it is
+ * about, so that the WebGL run (playwright.webgl.config.ts) means what it says:
+ *
+ * - nothing the GPU refused: a rejected texture leaves a blank picture and one console warning,
+ *   and every data-attribute check still passes;
+ * - the game drew with the renderer the run claims (`metadata.renderer`, Canvas when unset), so a
+ *   run of a few specs cannot quietly fall back to the other renderer.
+ */
+export const test = base.extend<{ rendererWatch: void }>({
+  rendererWatch: [
+    async ({ page }, use, info) => {
+      const faults: string[] = [];
+      page.on('console', (m) => {
+        if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text())) faults.push(m.text());
+      });
+      await use();
+      const want = (info.config.metadata as { renderer?: string }).renderer ?? 'canvas';
+      // A test that never opened the game (or closed its page) has nothing to compare.
+      const drew = await page.evaluate(() => document.getElementById('game')?.dataset.renderer ?? null).catch(() => null);
+      if (drew !== null) expect(drew, 'the renderer the game drew with').toBe(want);
+      expect(faults, 'the GPU refused something').toEqual([]);
+    },
+    { auto: true },
+  ],
+});

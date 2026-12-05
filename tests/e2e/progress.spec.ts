@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test';
 import { earnStar, expectScene, openActivity, passGate, playToEnd, SPOTS, tapSpot, enterPlace } from './helpers';
 
 const PROGRESS_KEY = 'kla.progress';

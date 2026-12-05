@@ -24,7 +24,7 @@ import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { artUrl, badgeTex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
-import { FIRST_TAP, setServices } from './services';
+import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
@@ -62,6 +62,9 @@ const game = new Phaser.Game({
   // launch badge picker ("who is playing?") draws over the UI.
   scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, UiScene, WhoScene],
 });
+
+// Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
+game.events.once(Phaser.Core.Events.READY, () => markState('renderer', game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'));
 
 const sound = createBrowserSoundGate();
 const nav = new Navigator((place) => {
