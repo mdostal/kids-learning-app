@@ -8,5 +8,5 @@ for cx in range(4):
         p = f'tiles/{c0 + cx}_{r0 + cy}.png'
         if os.path.exists(p):
             args.append(f'{cx},{cy}={p}'); cells.append(f'{cx},{cy}')
-subprocess.run([sys.executable, 'plan/make_canvas.py', '4', '4', out, *args], check=True)
+subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_canvas.py'), '4', '4', out, *args], check=True)
 open(out + '.cells', 'w').write(' '.join(cells))

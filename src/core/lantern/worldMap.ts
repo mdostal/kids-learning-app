@@ -11,8 +11,8 @@
  * Only the home tile and a small blurred backdrop are preloaded. Other tiles
  * load at run time as the guide enters their 3x3 neighbourhood and drop once
  * their middle is more than `keep` tiles from the guide. A child walking back
- * and forth over a join therefore keeps the tiles behind them, and at most
- * sixteen tiles are ever held (each is about 4 MB once decoded).
+ * and forth over a join therefore keeps the tiles behind them, and about
+ * sixteen tiles are held at most, plus the village (each is about 4 MB once decoded).
  */
 
 import { HOME_MAP, type Pt } from './homeMap';

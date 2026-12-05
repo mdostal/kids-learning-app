@@ -29,8 +29,9 @@ const STAY_BLUE = 0x7f9bb8;
 const WORLD_SCREEN = worldScreenBounds();
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
-const BACKDROP_DEPTH = -20;
-const TILE_DEPTH = -10;
+/** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
+const TILE_DEPTH = -1_000_000;
+const BACKDROP_DEPTH = TILE_DEPTH - 10;
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
 const TILE_FADE = 250;
 
@@ -114,6 +115,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly loadingTiles = new Set<string>();
   private tileCol = Number.NaN;
   private tileRow = Number.NaN;
+  /** Where the guide stood when the tiles were last planned (painting px). */
+  private plannedAt: Pt = { x: 0, y: 0 };
   private markedWorldTiles = '';
   private markedWorldTile = '';
   /** A game is open over the map (this scene is paused under it). */
@@ -143,6 +146,17 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const asset of LANTERN_ASSETS) {
       if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
     }
+    // The tiles round where the guide will stand come with the scene, so the first frame is whole
+    // wherever the guide was left.
+    for (const tile of tilePlan(TRAIL_NODES[this.startNode()], new Set()).load) {
+      if (!this.textures.exists(tile.texture)) this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file);
+    }
+  }
+
+  /** Out of a place: by that place. Otherwise where this child left the guide last time. */
+  private startNode(): TrailNode {
+    const spot = this.at ? spotForPlace(this.at) : undefined;
+    return spot?.id ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
   create(): void {
@@ -183,6 +197,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const tile = TILE_BY_TEXTURE.get(key);
       if (!tile) return;
       this.loadingTiles.delete(tile.id);
+      if (this.tileImages.has(tile.id)) return;
       const plan = tilePlan(this.guideMapPt(), new Set([...this.tileImages.keys(), tile.id]));
       if (plan.drop.includes(tile.id)) {
         if (tile.id !== HOME_TILE_ID && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
@@ -191,7 +206,6 @@ export class LanternHomeScene extends Phaser.Scene {
       this.showTile(tile, !this.calm);
     };
     const onTileError = (file: Phaser.Loader.File): void => {
-      if (!this.sys.isActive()) return;
       const tile = TILE_BY_TEXTURE.get(file.key);
       // Leave the backdrop in place; the tile will be requested again the next time the plan wants it.
       if (tile) this.loadingTiles.delete(tile.id);
@@ -199,6 +213,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
     this.syncTiles();
+    // Pictures an earlier run of this scene left decoded, and this one does not show, are let go.
+    for (const tile of WORLD_TILES) {
+      if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
+    }
 
     const cam = this.cameras.main;
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
@@ -325,9 +343,12 @@ export class LanternHomeScene extends Phaser.Scene {
   private syncTiles(): void {
     const p = this.guideMapPt();
     const cell = tileAt(p);
-    if (cell.col === this.tileCol && cell.row === this.tileRow) return;
+    // A new plan on a new cell, and every half tile walked inside one (so far tiles are let go on the way).
+    const walked = Math.max(Math.abs(p.x - this.plannedAt.x) / HOME_MAP.image.width, Math.abs(p.y - this.plannedAt.y) / HOME_MAP.image.height);
+    if (cell.col === this.tileCol && cell.row === this.tileRow && walked < 0.5) return;
     this.tileCol = cell.col;
     this.tileRow = cell.row;
+    this.plannedAt = p;
 
     const current = findTile(cell.col, cell.row)?.id ?? 'none';
     if (current !== this.markedWorldTile) markState('worldTile', (this.markedWorldTile = current));
@@ -392,9 +413,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
-    // Out of a place: by that place. Otherwise where this child left the guide last time.
     const spot = this.at ? spotForPlace(this.at) : undefined;
-    const node: TrailNode = spot?.id ?? trailNode(this.svc.progress.homeAt) ?? HOME_START;
+    const node = this.startNode();
     const start = toScreen(TRAIL_NODES[node]);
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);

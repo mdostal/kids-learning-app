@@ -466,13 +466,14 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     expect(await homeAt()).toBeUndefined();
   });
 
-  test('world tiles load as the guide walks east, with no scene change or card, and reload keeps the east tile', async ({ page }) => {
+  test('world tiles load as the guide walks east with no scene change or card, a reload opens on the coast tile, and far tiles are let go on the walk back', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
-    // Home is there on the first frame; the eight tiles round it follow, and nothing farther.
-    await expect(game).toHaveAttribute('data-world-tiles', /\bhome\b/);
+    // The village and the eight tiles round it come with the scene, and nothing farther.
     const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
 
@@ -517,5 +518,15 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(coast.x)},${Math.round(coast.y)}`, { timeout: 1_500 });
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
     await expect(game).toHaveAttribute('data-world-tiles', /c1r0 .*c2r0/, { timeout: 15_000 });
+
+    // A long walk west (the picture map sends the guide to Cloud sign): the far column by the sea is let go on the way.
+    await openMap(page);
+    await tapSpot(page, mapSpot('calm'));
+    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: 60_000 });
+    await answerCard(page, 'stay');
+    await expect(game).toHaveAttribute('data-world-tile', 'home');
+    await expect(game).not.toHaveAttribute('data-world-tiles', /c2r0/);
+    await expect(game).toHaveAttribute('data-world-tiles', /c-1r0 .*home/);
+    expect(errors).toEqual([]);
   });
 });

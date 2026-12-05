@@ -4,6 +4,7 @@ import glob, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageFilter
+HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs('clean/in', exist_ok=True); os.makedirs('clean/out', exist_ok=True); os.makedirs('clean/done', exist_ok=True)
 names = sorted(os.path.basename(f)[:-4] for f in glob.glob('tiles/*.png') if os.path.basename(f) != '0_0.png')
 def one(name):
@@ -11,7 +12,7 @@ def one(name):
     Image.open(f'tiles/{name}.png').convert('RGB').save(src)
     out = f'clean/out/t{name}-01.jpg'
     if not os.path.exists(out):
-        subprocess.run(['./gen.sh', 'gemini-3-pro-image', 'clean/prompt.txt', '1K', 'clean/out', f't{name}', src], capture_output=True)
+        subprocess.run([os.path.join(HERE, 'gen.sh'), 'gemini-3-pro-image', os.path.join(HERE, 'clean-prompt.txt'), '1K', 'clean/out', f't{name}', src], capture_output=True)
     if not os.path.exists(out):
         return name, None
     A = np.asarray(Image.open(src), np.float32)
