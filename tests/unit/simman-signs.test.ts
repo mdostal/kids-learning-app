@@ -46,6 +46,7 @@ describe('the name-it walk', () => {
       'Fishing net with two fish',
     ]);
     expect(namesIn('1) a number 3 sign; 2) a red drum')).toEqual(['a number 3 sign', 'a red drum']);
+    expect(namesIn('Small green pine tree\\n2. Red gift box')).toEqual(['Small green pine tree', 'Red gift box']);
     expect(namesIn(undefined)).toEqual([]);
   });
 

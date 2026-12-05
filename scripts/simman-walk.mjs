@@ -189,6 +189,7 @@ function report(dir) {
 /** The tester's list ("1. a crab 2. a blue bucket ...") as its items. */
 export function namesIn(why) {
   return String(why ?? '')
+    .replace(/\\n/g, '\n') // the reason is read out of the model's JSON without unescaping it
     .split(/(?:^|[\s;,])\d{1,2}[.)]\s+/)
     .map((x) => x.trim().replace(/[;,.]+$/, ''))
     .filter(Boolean);
