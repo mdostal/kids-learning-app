@@ -214,8 +214,8 @@ Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot a
 | File | Use |
 | --- | --- |
 | `crayon-box.svg` | Sticker (tap to color): an open coral crayon box with five crayon tips (128 x 128). |
-| `paintbrush.svg` | Sticker (free draw): a paintbrush with a blue tip over a red and yellow swoosh (128 x 128). |
-| `maze.svg` | Sticker (mazes): a little square maze with a dotted path from Nubbin's green dot to a star (128 x 128). |
+| `paintbrush.svg` | Sticker (free draw): a fat paintbrush painting a wavy blue stroke (128 x 128). Redrawn in PANT-1836: the tester could not name the old one. |
+| `maze.svg` | Sticker (mazes): a square maze whose dotted path winds between the walls from Nubbin's green dot to a star (128 x 128). Redrawn in PANT-1836: the tester could not name the old one. |
 | `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
 | `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
 
