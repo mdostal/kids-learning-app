@@ -16,6 +16,7 @@
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
+import { LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 export interface TileCell {
   readonly col: number;
@@ -51,21 +52,7 @@ export function tileId(col: number, row: number): string {
   return `c${col}r${row}`;
 }
 
-/** First and last column, first and last row of a block of tiles. */
-export interface TileBlock {
-  readonly cols: readonly [number, number];
-  readonly rows: readonly [number, number];
-}
-
-/** The painted block round the village (first and last column, first and last row). It grows land by land. */
-export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const satisfies TileBlock;
-
-/**
- * The block a child walks at launch: the village and the eight tiles round it
- * (founder, 2026-12-05). The rest of the painted world keeps being improved
- * behind it and opens up later.
- */
-export const LAUNCH_BLOCK = { cols: [-1, 1], rows: [-1, 1] } as const satisfies TileBlock;
+export { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 /**
  * The block this launch shows: `?world=all` in the address shows every painted
