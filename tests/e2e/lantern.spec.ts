@@ -605,11 +605,10 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-card', 'none');
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
-    // At launch the coast is the east edge of the world: the window round the guide holds the village and coast
-    // columns, the west column is let go, and nothing past the coast loads.
-    const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    // At launch the coast is the east edge of the world: nothing past it loads. The west column is still held
+    // (a tile is let go only once its middle is more than two tiles away, and the coast is just short of that).
     await mapSettled(page);
-    await expect(game).toHaveAttribute('data-world-tiles', atCoast, { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
 
     // Wait for the resting junction to save, then reload: the guide is still on the east tile.
     const homeAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined);
@@ -619,6 +618,8 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(coast.x)},${Math.round(coast.y)}`, { timeout: 1_500 });
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
+    // Starting on the coast loads only the window round it: the village and coast columns.
+    const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', atCoast, { timeout: 15_000 });
 
     // Back west at Cloud sign the village and its eight tiles are held again.
