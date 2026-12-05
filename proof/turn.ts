@@ -178,7 +178,7 @@ function offscreenRenderer(w: number, h: number): THREE.WebGLRenderer {
   r.setSize(w, h, false)
   r.setClearColor(0x000000, 0)
   r.shadowMap.enabled = true
-  r.shadowMap.type = THREE.PCFSoftShadowMap
+  r.shadowMap.type = THREE.PCFShadowMap
   return r
 }
 
@@ -265,7 +265,7 @@ class LiveLayer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.setSize(W, H)
     this.renderer.shadowMap.enabled = true
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.domElement.className = 'live-layer'
     host.appendChild(this.renderer.domElement)
     addLights(this.scene, 900)

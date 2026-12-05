@@ -2,7 +2,7 @@
 // Usage: start `npx vite --port 5288` then `node proof/capture.mjs http://localhost:5288 <outDir> [seconds]`.
 // No GPU here, so WebGL is drawn in software: frame rates are only relative between modes, not tablet numbers.
 import { chromium } from '@playwright/test'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const [base = 'http://localhost:5288', out = 'proof-out', secs = '6'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
@@ -25,7 +25,8 @@ try {
     await page.waitForFunction(() => window.__proof?.ready, null, { timeout: 120_000 })
     await page.waitForTimeout(Number(secs) * 1000)
     await page.screenshot({ path: `${out}/${name}.png` })
-    results[name] = { ...(await page.evaluate(() => window.__proof)), errors }
+    await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 80 })
+    results[name] = { ...(await page.evaluate(() => window.__proof)), errors, load: readFileSync('/proc/loadavg', 'utf8').split(' ')[0] }
     await page.close()
   }
 } finally {
