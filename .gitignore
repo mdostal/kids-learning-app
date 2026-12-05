@@ -8,3 +8,4 @@ build/
 # signing keys never go in git (docs/android.md)
 *.jks
 *.keystore
+__pycache__/
