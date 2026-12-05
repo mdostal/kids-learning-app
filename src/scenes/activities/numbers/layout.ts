@@ -292,8 +292,8 @@ export const MEASURE_ASK = {
  * which. `x` is each pile's middle from the card's middle, `n` its dots.
  */
 export const MORE_ASK = {
-  piles: { few: { x: -60, n: 2 }, many: { x: 34, n: 5 } },
-  dot: { r: 7, gap: 5 },
+  piles: { few: { x: -66, n: 2 }, many: { x: 40, n: 5 } },
+  dot: { r: 9, gap: 5 },
   dy: 24,
   hand: { dy: -11, size: 40, wide: 28 },
 } as const;

@@ -55,7 +55,10 @@ async function playAll(page: Page, spots: Record<string, { x: number; y: number 
   for (const [kind, at] of Object.entries(spots)) {
     await open(page, at, kind);
     await expect(game).toHaveAttribute('data-mode', 'easy');
+    // More or less shows what it asks on a card too: the wanted pile of dots, gold under a hand.
+    if (kind === 'more-or-less') await expect(game).toHaveAttribute('data-ask-card', /^(more|fewer)$/);
     await playToEnd(page, kind, 200);
+    if (kind === 'more-or-less') await expect(game).toHaveAttribute('data-ask-card', 'none');
     stars++;
     await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
   }

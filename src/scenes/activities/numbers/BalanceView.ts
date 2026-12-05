@@ -76,7 +76,7 @@ export class BalanceView implements ActivityView {
     if (r.task === 'order') this.drawTable();
     else this.drawBalance();
     // Heavier or lighter: the pans look the same either way, so a card under the name plate shows which.
-    if (r.task === 'heavier') this.roundObjects.push(...balanceAskCard(this.s, r.ask));
+    if (r.task === 'heavier') this.roundObjects.push(...balanceAskCard(this.s, r.ask, this.tilt()[0] > 0 ? 'left' : 'right'));
     markState('askCard', r.task === 'heavier' ? r.ask : 'none');
     this.points.set(this.game.points);
     this.updateTarget();

@@ -438,7 +438,7 @@ describe('Counting Cove layout (band A targets)', () => {
     const { w, h } = QUESTION_NOTE.bar;
     const inside = { x: w / 2 - QUESTION_NOTE.border, y: h / 2 - QUESTION_NOTE.border };
     const B = L.BALANCE_ASK;
-    // The beam tips: the left (heavy) pan sits lower than the right one.
+    // The beam tips: the low pan (on whichever side the big balance sank) sits clearly lower.
     expect(B.pan.low - B.pan.high).toBeGreaterThanOrEqual(12);
     expect(B.pan.x + B.pan.w / 2).toBeLessThanOrEqual(inside.x);
     expect(B.pan.low + B.pan.thick / 2).toBeLessThanOrEqual(inside.y);

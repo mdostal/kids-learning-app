@@ -104,7 +104,10 @@ test.describe('Shape Shop', () => {
     const game = page.locator('#game');
     await walkTo(page, 'hop-dock');
     await open(page, BALANCE, 'balance');
+    // Easy asks heavier or lighter with two things, and the card shows which pan is wanted.
+    await expect(game).toHaveAttribute('data-ask-card', /^(heavier|lighter)$/);
     await playToEnd(page, 'balance', 120);
+    await expect(game).toHaveAttribute('data-ask-card', 'none');
     await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     expect(await spoken(page)).toContain(said('cove.balance.done'));
   });

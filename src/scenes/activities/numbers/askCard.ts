@@ -32,20 +32,24 @@ export function moreAskCard(s: ActivityScene, want: 'more' | 'fewer'): Phaser.Ga
     for (let k = 0; k < pile.n; k++) {
       const x = left + k * (A.dot.r * 2 + A.dot.gap);
       g.fillStyle(gold ? Palette.sun : Palette.snowShade, 1).fillCircle(x, BAR_NOTE.y + A.dy, A.dot.r);
-      g.lineStyle(3, gold ? Palette.ink : Palette.silver, 1).strokeCircle(x, BAR_NOTE.y + A.dy, A.dot.r);
+      g.lineStyle(3, Palette.ink, gold ? 1 : 0.45).strokeCircle(x, BAR_NOTE.y + A.dy, A.dot.r);
     }
     if (gold) out.push(hand(s, BAR_NOTE.x + pile.x, BAR_NOTE.y + A.hand.dy + A.hand.size / 2, A.hand.size));
   }
   return out;
 }
 
-/** Heavier or lighter: a small tipped balance; the wanted pan (low for heavier, high for lighter) is gold under a hand. */
-export function balanceAskCard(s: ActivityScene, want: 'heavier' | 'lighter'): Phaser.GameObjects.GameObject[] {
+/**
+ * Heavier or lighter: a small balance tipped the same way as the big one (`lowSide` is the side that
+ * sank); the wanted pan (low for heavier, high for lighter) is gold under a hand.
+ */
+export function balanceAskCard(s: ActivityScene, want: 'heavier' | 'lighter', lowSide: 'left' | 'right'): Phaser.GameObjects.GameObject[] {
   const g = card(s);
   const B = BALANCE_ASK;
   const { x: cx, y: cy } = BAR_NOTE;
-  const low = { x: cx - B.pan.x, y: cy + B.pan.low };
-  const high = { x: cx + B.pan.x, y: cy + B.pan.high };
+  const side = lowSide === 'left' ? -1 : 1;
+  const low = { x: cx + side * B.pan.x, y: cy + B.pan.low };
+  const high = { x: cx - side * B.pan.x, y: cy + B.pan.high };
   const mid = (low.y + high.y) / 2;
   // The post and the tipped beam.
   g.fillStyle(Palette.wood, 1).fillRect(cx - B.post.w / 2, mid, B.post.w, cy + B.post.foot - mid);
