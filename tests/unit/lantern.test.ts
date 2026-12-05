@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
-import { findTile, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
@@ -294,7 +294,11 @@ describe('painted art (docs/lantern/README.md)', () => {
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
     const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS];
-    expect(all.map((a) => a.file).sort()).toEqual(onDisk);
+    // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
+    const loaded = new Set(all.map((a) => a.file));
+    const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
+    expect(unshown.length).toBeGreaterThan(0);
+    expect([...loaded, ...unshown].sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);

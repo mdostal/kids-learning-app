@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_CARD, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, placeCard, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
-import { findTile, HOME_TILE_ID, PAINTED_BLOCK, tileAt, tileId, tilePlan, tileRect, WORLD_BACKDROP, WORLD_BOUNDS, WORLD_TILES, worldBounds, worldScreenBounds, type WorldTile } from '../../src/core/lantern/worldMap';
+import { blockTiles, findTile, HOME_TILE_ID, LAUNCH_BLOCK, PAINTED_BLOCK, PAINTED_BOUNDS, SHOWN_BLOCK, shownBlock, tileAt, tileId, tilePlan, tileRect, WORLD_BACKDROP, WORLD_BOUNDS, WORLD_TILES, worldBounds, worldScreenBounds, type WorldTile } from '../../src/core/lantern/worldMap';
 import { GAME_WIDTH } from '../../src/core/layout';
 
 const ROOT = 'public/assets/lantern';
@@ -34,14 +34,15 @@ describe('world tiles (src/core/lantern/worldMap.ts)', () => {
     expect(findTile(0, 0)?.id).toBe(HOME_TILE_ID);
     expect(findTile(1, 0)?.id).toBe(tileId(1, 0));
     expect(tileId(-1, -2)).toBe('c-1r-2');
-    // The painted block has no holes: the camera never shows a cell that only the backdrop fills.
-    const [c0, c1] = PAINTED_BLOCK.cols;
-    const [r0, r1] = PAINTED_BLOCK.rows;
+    // The shown block has no holes: the camera never shows a cell that only the backdrop fills.
+    const [c0, c1] = SHOWN_BLOCK.cols;
+    const [r0, r1] = SHOWN_BLOCK.rows;
     expect(WORLD_TILES).toHaveLength((c1 - c0 + 1) * (r1 - r0 + 1));
     for (let col = c0; col <= c1; col++) for (let row = r0; row <= r1; row++) expect(findTile(col, row), `${col},${row}`).toBeDefined();
     expect(findTile(99, 99)).toBeUndefined();
 
-    for (const tile of WORLD_TILES) {
+    // Every painted tile has its file, shown at launch or not.
+    for (const tile of blockTiles(PAINTED_BLOCK)) {
       expect(existsSync(join(ROOT, tile.file)), tile.file).toBe(true);
     }
     expect(existsSync(join(ROOT, WORLD_BACKDROP.file)), WORLD_BACKDROP.file).toBe(true);
@@ -123,8 +124,8 @@ describe('world tiles (src/core/lantern/worldMap.ts)', () => {
 
   it('WORLD_BOUNDS is the bounding box of all tiles, and worldScreenBounds scales it', () => {
     const { width, height } = HOME_MAP.image;
-    const [c0, c1] = PAINTED_BLOCK.cols;
-    const [r0, r1] = PAINTED_BLOCK.rows;
+    const [c0, c1] = SHOWN_BLOCK.cols;
+    const [r0, r1] = SHOWN_BLOCK.rows;
     expect(WORLD_BOUNDS).toEqual({ x: c0 * width, y: r0 * height, width: (c1 - c0 + 1) * width, height: (r1 - r0 + 1) * height });
 
     const screen = worldScreenBounds();
@@ -207,10 +208,17 @@ describe('tilePlan', () => {
     expect(fromHome.load.map((t) => t.id).sort()).toEqual([-1, 0, 1].flatMap((row) => [-1, 0, 1].filter((col) => col !== 0 || row !== 0).map((col) => tileId(col, row))).sort());
     expect(fromHome.drop).toEqual([]);
 
+    // At launch the coast is the east edge: nothing past it loads.
     const round = new Set([HOME_TILE_ID, ...fromHome.load.map((t) => t.id)]);
     const fromCoast = tilePlan(TRAIL_NODES.coast, round);
-    expect(fromCoast.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
+    expect(fromCoast.load).toEqual([]);
     expect(fromCoast.drop).toEqual([]);
+
+    // With every painted tile shown (?world=all) the column beyond the coast comes in.
+    const painted = blockTiles(PAINTED_BLOCK);
+    const fromCoastAll = tilePlan(TRAIL_NODES.coast, round, 1, 2, painted);
+    expect(fromCoastAll.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
+    expect(fromCoastAll.drop).toEqual([]);
   });
 });
 
@@ -241,5 +249,26 @@ describe('placeCard with non-zero minimum scroll', () => {
     const maxScroll = 3000;
     expect(placeCard(1200, minScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('right');
     expect(placeCard(maxScroll + GAME_WIDTH - 200, maxScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('left');
+  });
+});
+
+describe('launch block', () => {
+  it('a normal launch shows the village and the eight tiles round it; ?world=all shows every painted tile', () => {
+    expect(LAUNCH_BLOCK).toEqual({ cols: [-1, 1], rows: [-1, 1] });
+    expect(shownBlock('')).toBe(LAUNCH_BLOCK);
+    expect(shownBlock('?look=lantern')).toBe(LAUNCH_BLOCK);
+    expect(shownBlock('?look=lantern&world=all')).toBe(PAINTED_BLOCK);
+    expect(shownBlock('?world=everything')).toBe(LAUNCH_BLOCK);
+    // Outside a browser (these tests) the launch block is shown.
+    expect(SHOWN_BLOCK).toBe(LAUNCH_BLOCK);
+    expect(WORLD_TILES.map((t) => t.id).sort()).toEqual(['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].sort());
+  });
+
+  it('the backdrop still covers the whole painted block while only the launch block is shown', () => {
+    const { width, height } = HOME_MAP.image;
+    const [c0, c1] = PAINTED_BLOCK.cols;
+    const [r0, r1] = PAINTED_BLOCK.rows;
+    expect(PAINTED_BOUNDS).toEqual({ x: c0 * width, y: r0 * height, width: (c1 - c0 + 1) * width, height: (r1 - r0 + 1) * height });
+    expect(PAINTED_BOUNDS.width).toBeGreaterThan(WORLD_BOUNDS.width);
   });
 });

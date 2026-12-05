@@ -535,7 +535,19 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     expect(await homeAt()).toBeUndefined();
   });
 
-  test('world tiles load as the guide walks east with no scene change or card, a reload opens on the coast tile, and far tiles are let go on the walk back', async ({ page }) => {
+  test('?world=all opens the whole painted map for building it: the same village window loads first, with no errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern&world=all');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-world-tile', 'home');
+    const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
+    expect(errors).toEqual([]);
+  });
+
+  test('at launch the world is the village and its eight tiles: walking east to the coast loads nothing past it, with no scene change or card, and a reload opens on the coast tile', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
@@ -573,9 +585,9 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-card', 'none');
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
-    // The window has moved one tile east: the column beyond the coast is in, and the village's own ring is still held.
-    await expect(game).toHaveAttribute('data-world-tiles', /c2r-1 c2r0 c2r1/, { timeout: 15_000 });
-    await expect(game).toHaveAttribute('data-world-tiles', /c-1r0/);
+    // At launch the coast is the east edge of the world: the village's ring is held and nothing past it loads.
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
 
     // Wait for the resting junction to save, then reload: the guide is still on the east tile.
     const homeAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined);
@@ -585,7 +597,7 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(coast.x)},${Math.round(coast.y)}`, { timeout: 1_500 });
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
-    await expect(game).toHaveAttribute('data-world-tiles', /c1r0 .*c2r0/, { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
 
     // A long walk west (the picture map sends the guide to Cloud sign): the far column by the sea is let go on the way.
     await openMap(page);
