@@ -414,6 +414,43 @@ describe('Counting Cove layout (band A targets)', () => {
     expect(A.block.h).toBeLessThan(A.block.w);
   });
 
+  it('more or less: two dot piles and the hand stay inside the card, the hand over one pile only', () => {
+    const { w, h } = QUESTION_NOTE.bar;
+    const inside = { x: w / 2 - QUESTION_NOTE.border, y: h / 2 - QUESTION_NOTE.border };
+    const A = L.MORE_ASK;
+    const span = (p: { x: number; n: number }) => [p.x - L.morePileWidth(p.n) / 2, p.x + L.morePileWidth(p.n) / 2] as const;
+    const [fewL, fewR] = span(A.piles.few);
+    const [manyL, manyR] = span(A.piles.many);
+    // Few on the left, many on the right, a clear gap between, all inside the card.
+    expect(A.piles.many.n).toBeGreaterThanOrEqual(A.piles.few.n * 2);
+    expect(fewL).toBeGreaterThanOrEqual(-inside.x);
+    expect(manyR).toBeLessThanOrEqual(inside.x);
+    expect(manyL - fewR).toBeGreaterThanOrEqual(16);
+    expect(A.dy + A.dot.r).toBeLessThanOrEqual(inside.y);
+    // The hand sits above the dots, inside the card, and over either pile it stays clear of the other.
+    expect(A.hand.dy - A.hand.size / 2).toBeGreaterThanOrEqual(-inside.y);
+    expect(A.hand.dy + A.hand.size / 2).toBeLessThanOrEqual(A.dy - A.dot.r);
+    expect(A.piles.few.x + A.hand.wide / 2).toBeLessThan(manyL);
+    expect(A.piles.many.x - A.hand.wide / 2).toBeGreaterThan(fewR);
+  });
+
+  it('heavier or lighter: the little balance and its hand stay inside the card', () => {
+    const { w, h } = QUESTION_NOTE.bar;
+    const inside = { x: w / 2 - QUESTION_NOTE.border, y: h / 2 - QUESTION_NOTE.border };
+    const B = L.BALANCE_ASK;
+    // The beam tips: the left (heavy) pan sits lower than the right one.
+    expect(B.pan.low - B.pan.high).toBeGreaterThanOrEqual(12);
+    expect(B.pan.x + B.pan.w / 2).toBeLessThanOrEqual(inside.x);
+    expect(B.pan.low + B.pan.thick / 2).toBeLessThanOrEqual(inside.y);
+    expect(B.post.foot).toBeLessThanOrEqual(inside.y);
+    // Over either pan the hand's top stays inside the card and it does not reach the middle post.
+    for (const panY of [B.pan.low, B.pan.high]) {
+      const tip = panY - B.pan.thick / 2 - B.hand.gap;
+      expect(tip - B.hand.size).toBeGreaterThanOrEqual(-inside.y);
+    }
+    expect(B.pan.x - B.hand.wide / 2).toBeGreaterThan(B.post.w / 2);
+  });
+
   it('ten-frame: ten seats, the sail and the fill answers', () => {
     const seats = Array.from({ length: SEATS }, (_, i) => box(L.seatPos(i), L.SEAT));
     checkTargets([...seats, L.SAIL]);
