@@ -321,8 +321,10 @@ class ProofScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.setPath(LANTERN_ASSET_ROOT)
-    for (const a of LANTERN_ASSETS) if (a.key.startsWith('lantern.') || a.key.startsWith('face3d.') || a.key === HOME_MAP.texture) this.load.image(a.key, a.file)
+    // The page sits in proof/, the art at the site root.
+    this.load.setPath(`../${LANTERN_ASSET_ROOT}`)
+    const wanted = (key: string) => key === HOME_MAP.texture || key.startsWith('face3d.') || (key.startsWith('lantern.') && !key.startsWith('lantern.world.') && !key.startsWith('lantern.sign.'))
+    for (const a of LANTERN_ASSETS) if (wanted(a.key)) this.load.image(a.key, a.file)
   }
 
   async create(): Promise<void> {
