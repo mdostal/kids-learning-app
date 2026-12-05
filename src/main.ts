@@ -28,6 +28,8 @@ import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
+import { toolsOn, viewSetting } from './core/viewTools';
+import { mountViewTools } from './ui/viewToolsPanel';
 
 // The painted Lantern look opens; `?look=classic` switches this device to the first flat look (src/core/look.ts).
 let lookStore: Storage | null = null;
@@ -105,6 +107,10 @@ const parent = new ParentArea(document.getElementById('game')!, {
   },
 });
 setServices(game, { nav, sound, lines, progress, parent, pictures, season });
+
+// View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
+const view = viewSetting(deviceStore());
+if (toolsOn(window.location.search, deviceStore())) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
 window.addEventListener(

@@ -127,3 +127,14 @@ html, body {
   body.p-printing #p-print { display: block; }
   #p-print img { width: 100%; height: auto; }
 }
+
+/* View tools (?tools=1): a round button in the bottom-left corner and a small panel of big buttons. */
+#view-tools { position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+#view-tools .vt-panel { display: grid; gap: 8px; padding: 10px; border-radius: 18px; background: rgba(43, 58, 85, 0.78); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+#view-tools .vt-panel[hidden] { display: none; }
+#view-tools .vt-row { display: flex; gap: 8px; align-items: center; }
+#view-tools .vt-btn { width: 64px; height: 64px; border-radius: 50%; border: 0; background: #fff6e3; color: #2b3a55; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.12); }
+#view-tools .vt-btn:active { transform: translateY(2px); box-shadow: none; }
+#view-tools .vt-btn svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#view-tools .vt-open { width: 56px; height: 56px; opacity: 0.85; }
+#view-tools .vt-readout { font: 600 14px/1.2 system-ui, sans-serif; color: #fff6e3; font-variant-numeric: tabular-nums; min-width: 80px; }

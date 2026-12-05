@@ -568,6 +568,44 @@ test.describe('the lantern look', () => {
     expect(await homeAt()).toBeUndefined();
   });
 
+  test('view tools (?tools=1): a corner button opens zoom and tilt buttons; the world zooms, the panel is remembered, and ?tools=0 hides it', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await expect(page.locator('#view-tools')).toHaveCount(0);
+
+    await page.goto('./?look=lantern&tools=1');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const panel = page.locator('#view-tools .vt-panel');
+    await expect(panel).toBeHidden();
+    await page.locator('[data-vt="open"]').click();
+    await expect(panel).toBeVisible();
+    await page.locator('[data-vt="zoom-out"]').click();
+    await page.locator('[data-vt="zoom-out"]').click();
+    await expect(game).toHaveAttribute('data-view', '0.8,1');
+    await page.locator('[data-vt="steeper"]').click();
+    await expect(game).toHaveAttribute('data-view', '0.8,1.1');
+    // Taps on the panel never walk the guide.
+    const before = await game.getAttribute('data-guide-at');
+    await page.waitForTimeout(600);
+    expect(await game.getAttribute('data-guide-at')).toBe(before);
+
+    // Remembered on this device: a reload keeps the panel and the view.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-view', '0.8,1.1');
+    await page.locator('[data-vt="open"]').click();
+    await page.locator('[data-vt="reset"]').click();
+    await expect(game).toHaveAttribute('data-view', '1,1');
+
+    await page.goto('./?tools=0');
+    await expectScene(page, 'home');
+    await expect(page.locator('#view-tools')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('?world=all opens the whole painted map for building it: the village window loads first, the coast loads the column past it, and walking back west lets it go', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
