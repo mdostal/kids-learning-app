@@ -2,7 +2,7 @@ import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { PUZZLE_PICTURES } from '../../src/core/activities/calm/jigsawPictures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, openSign } from './helpers';
+import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, openSign, answerGameCard } from './helpers';
 
 /*
  * Story K16 (PANT-1670): the Maker Barn's three activities, the jigsaw in
@@ -115,6 +115,8 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     await expect(game).toHaveAttribute('data-guide-rest', `${MEMORY.standAt.x},${MEMORY.standAt.y}`);
     // One tap on the sign's middle, no retries: it reaches the sign itself, not by way of the guide.
     await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
+    // The tap brings the name card (W21c); Play opens the game.
+    await answerGameCard(page, 'go');
     await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: waitFor(10_000) });
     expect(await game.getAttribute('data-tap-passed')).toBeNull();
   });
@@ -134,6 +136,7 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     }).toPass({ timeout: waitFor(20_000) });
     await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
     await expect(game).toHaveAttribute('data-tap-passed', '1:activity-memory');
+    await answerGameCard(page, 'go');
     await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: waitFor(10_000) });
     // The guide named the game; it did not say hello.
     const hello = ['hello.1', 'hello.2', 'hello.3'].map((id) => said(`guide.${id}`));
