@@ -1,12 +1,12 @@
 import { expect, test, type Page } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
+import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
  * Doodle Path (stories K6, K7 and K8): six writing activities in Big Letters,
- * five in Little Letters, five cursive ones in Loop Lane and one on Paper Porch. Each plays to its star at the
+ * five in Little Letters, five cursive ones in Loop Lane and four on Paper Porch. Each plays to its star at the
  * lowest level by drawing along the stroke the game marks in data-trace (one
  * test each), and closing early gives no star.
  */
@@ -39,6 +39,9 @@ const ZONES = {
   },
   'paper-porch': {
     'free-letters': { x: 590, y: 560 },
+    'write-words': { x: 280, y: 600 },
+    'my-name': { x: 900, y: 600 },
+    'greeting-card': { x: 620, y: 730 },
   },
 } as const;
 type ZoneId = keyof typeof ZONES;
@@ -156,6 +159,44 @@ test.describe('Doodle Path', () => {
     await expect(game).not.toHaveAttribute('data-item', first!, { timeout: 15_000 });
     await expect(game).toHaveAttribute('data-activity', 'free-letters:play');
     expect(await spoken(page)).not.toContain(said('writing.trace.again.path'));
+  });
+
+  test('WR-19 and WR-20: the name is said but never stored; a kept card holds the child\'s ink, not the word or the name', async ({ page }) => {
+    test.setTimeout(300_000);
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'writing');
+    await walkTo(page, ['little-letters', 'loop-lane', 'paper-porch']);
+    const game = page.locator('#game');
+    await open(page, ZONES['paper-porch']['greeting-card'], 'greeting-card');
+    await writeToEnd(page, 'greeting-card');
+    await expect(game).toHaveAttribute('data-picture', 'saved');
+    const word = (await game.getAttribute('data-word')) ?? '';
+    expect(word).not.toBe('');
+    const stored = await page.evaluate(() => Object.keys(localStorage).map((k) => localStorage.getItem(k) ?? '').join('\n'));
+    const db = await page.evaluate(async () => {
+      const names = (await indexedDB.databases()).map((d) => d.name ?? '');
+      return names.join(',');
+    });
+    // The card is stored as strokes and stickers; the word's text appears nowhere in storage.
+    expect(stored.toLowerCase()).not.toContain(`"${word.toLowerCase()}"`);
+    expect(db).not.toContain(word);
+    await open(page, ZONES['paper-porch']['my-name'], 'my-name');
+    await writeToEnd(page, 'my-name');
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    // Saving the card as an image is a grown-up action, behind the gate: drawn on the device as a PNG.
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    const save = page.locator('#parent .p-card-save');
+    await expect(save).toHaveCount(1);
+    const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
+    expect(download.suggestedFilename()).toBe('card.png');
+    const file = test.info().outputPath('card.png');
+    await download.saveAs(file);
+    const png = readFileSync(file);
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect(png.length).toBeGreaterThan(5_000);
   });
 
   for (const { kind, at, zones } of ALL) {

@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
+import { cardImage } from './parent/cardExport';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
@@ -88,6 +89,8 @@ const parent = new ParentArea(document.getElementById('game')!, {
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
+  // Grown-ups can print or save a greeting card; it is drawn here on the device.
+  cardImage,
   onClose: ({ reset, changed }) => {
     if (!reset && !changed) return;
     // Progress was erased, or another child is playing, or a child's settings changed: redraw the

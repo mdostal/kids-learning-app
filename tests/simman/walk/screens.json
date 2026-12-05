@@ -56,6 +56,8 @@
     "sight-pop": "a bubble wand with three soap bubbles",
     "sight-memory": "one tilted playing card",
     "compound-words": "a coral jigsaw puzzle piece",
+    "sentence-builder": "a white speech bubble with three colored tiles inside",
+    "spelling-bee": "a round gold medal with a striped bee on it and two lilac ribbons",
     "warm-up-lines": "a round red ladybug",
     "trace-shapes": "a smiling yellow sun",
     "print-upper-lines": "three triangle pennant flags on a string",
@@ -73,6 +75,9 @@
     "cursive-upper": "a golden crown",
     "cursive-joins": "a caterpillar made of round segments",
     "free-letters": "a yellow pencil",
+    "write-words": "a lined notebook page with red handwriting on it",
+    "my-name": "a wooden door sign hanging on a string, with a pink heart on it",
+    "greeting-card": "an orange envelope with a white card and a yellow star poking out",
     "count-tap": "a little orange crab",
     "match-amount": "a blue sand bucket",
     "ten-frame": "a sailboat with round seats",
@@ -152,7 +157,7 @@
         { "id": "main", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train"] },
         { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "big-blocks"] },
         { "id": "picture-pond", "games": ["picture-word", "missing-letter", "first-sound", "rhyme-time", "syllable-clap", "blend-it"] },
-        { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words"] }
+        { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words", "sentence-builder", "spelling-bee"] }
       ]
     },
     {
@@ -162,7 +167,7 @@
         { "id": "main", "games": ["warm-up-lines", "trace-shapes", "print-upper-lines", "print-upper-slants", "print-upper-curves", "trace-numbers"] },
         { "id": "little-letters", "games": ["print-lower-c", "print-lower-down", "print-lower-humps", "print-lower-rest", "letter-partners"] },
         { "id": "loop-lane", "games": ["cursive-warm-up", "cursive-lower-1", "cursive-lower-2", "cursive-upper", "cursive-joins"] },
-        { "id": "paper-porch", "games": ["free-letters"] }
+        { "id": "paper-porch", "games": ["free-letters", "write-words", "my-name", "greeting-card"] }
       ]
     },
     {

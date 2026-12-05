@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level.",
+  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level. sentence-builder (SP-14): words is how many words the sentence has (content/words/sentences.json), extra how many words not in it are mixed in, firstGlow makes the first word glow. spelling-bee (SP-18): list is cvc (3-letter words) or long (4 and 5 letter words, content/words/big.json, and the sight words in content/words/bee.json); board subset shows the word's letters plus others, in one row; full the whole alphabet in three rows.",
   "find-letter": [
     {
       "flowers": 3,
@@ -354,6 +354,46 @@
       "choices": 3,
       "pictures": false,
       "rounds": 3
+    }
+  ],
+  "sentence-builder": [
+    {
+      "words": 3,
+      "extra": 0,
+      "firstGlow": true,
+      "rounds": 3
+    },
+    {
+      "words": 4,
+      "extra": 0,
+      "firstGlow": false,
+      "rounds": 3
+    },
+    {
+      "words": 5,
+      "extra": 1,
+      "firstGlow": false,
+      "rounds": 3
+    }
+  ],
+  "spelling-bee": [
+    {
+      "list": "cvc",
+      "board": "subset",
+      "others": 2,
+      "rounds": 3
+    },
+    {
+      "list": "cvc",
+      "board": "full",
+      "others": 0,
+      "rounds": 3
+    },
+    {
+      "list": "long",
+      "board": "full",
+      "others": 0,
+      "rounds": 4
     }
   ]
 }

@@ -32,6 +32,8 @@ export const nameLine = (letter: string): string => known(NAMES, `letters.name.$
 export const soundLine = (letter: string): string => known(SOUNDS, `letters.sound.${letter.toLowerCase()}`);
 /** "Cat." */
 export const wordLine = (word: string): string => known(WORDS, `words.${word}`);
+/** Any word, spoken: its own line (words.<word>) or, failing that, its sight word line. */
+export const anyWordLine = (word: string): string => (WORDS.has(`words.${word}`) ? `words.${word}` : sightLine(word));
 /** A sight word, spoken: "Said." (words.sight.<word>). */
 export const sightLine = (word: string): string => known(WORDS, sightLineId(word));
 /** A letter's sound on its own: "Mmm." (TTS until the recorded sounds land, docs/decisions.md). */
@@ -43,7 +45,7 @@ export const meaningLine = (word: string): string | undefined => (WORDS.has(`wor
 
 /** The word said, spelled letter by letter, and said again: "You spelled it! Cat. C. A. T. Cat." */
 export function spelledLines(word: string): string[] {
-  return [line('letters.spin.spelled'), wordLine(word), ...word.split('').map(nameLine), wordLine(word)];
+  return [line('letters.spin.spelled'), anyWordLine(word), ...word.split('').map(nameLine), anyWordLine(word)];
 }
 
 /**

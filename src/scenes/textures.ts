@@ -254,6 +254,11 @@ import soundBasket from '../../docs/art/sound-basket.svg?url';
 import checklist from '../../docs/art/checklist.svg?url';
 import seasonTree from '../../docs/art/season-tree.svg?url';
 import treasureChest from '../../docs/art/treasure-chest.svg?url';
+import speechBubble from '../../docs/art/speech-bubble.svg?url';
+import beeBadge from '../../docs/art/bee-badge.svg?url';
+import notebook from '../../docs/art/notebook.svg?url';
+import nameSign from '../../docs/art/name-sign.svg?url';
+import cardEnvelope from '../../docs/art/card-envelope.svg?url';
 import fieldBook from '../../docs/art/field-book.svg?url';
 import colorBucket from '../../docs/art/color-bucket.svg?url';
 import magnifier from '../../docs/art/magnifier.svg?url';
@@ -515,6 +520,11 @@ export const Tex = {
   Checklist: 'checklist',
   SeasonTree: 'season-tree',
   TreasureChest: 'treasure-chest',
+  SpeechBubble: 'speech-bubble',
+  BeeBadge: 'bee-badge',
+  Notebook: 'notebook',
+  NameSign: 'name-sign',
+  CardEnvelope: 'card-envelope',
   FieldBook: 'field-book',
   ColorBucket: 'color-bucket',
   Magnifier: 'magnifier',
@@ -780,6 +790,11 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Checklist]: { url: checklist, width: 128, height: 128 },
   [Tex.SeasonTree]: { url: seasonTree, width: 128, height: 128 },
   [Tex.TreasureChest]: { url: treasureChest, width: 128, height: 128 },
+  [Tex.SpeechBubble]: { url: speechBubble, width: 128, height: 128 },
+  [Tex.BeeBadge]: { url: beeBadge, width: 128, height: 128 },
+  [Tex.Notebook]: { url: notebook, width: 128, height: 128 },
+  [Tex.NameSign]: { url: nameSign, width: 128, height: 128 },
+  [Tex.CardEnvelope]: { url: cardEnvelope, width: 128, height: 128 },
   [Tex.FieldBook]: { url: fieldBook, width: 128, height: 128 },
   [Tex.ColorBucket]: { url: colorBucket, width: 128, height: 128 },
   [Tex.Magnifier]: { url: magnifier, width: 128, height: 128 },

@@ -83,6 +83,8 @@ export type SpeakListener = (line: Line, speaking: boolean) => void;
 export class LinePlayer {
   private current: Line | null = null;
   private listeners = new Set<SpeakListener>();
+  /** Values for {slot} marks in line texts (the child's name). Kept in memory only, never stored or sent. */
+  private readonly slots = new Map<string, string>();
 
   constructor(
     private readonly catalog: LineCatalog,
@@ -115,12 +117,30 @@ export class LinePlayer {
   }
 
   /**
+   * Fill a {slot} mark in line texts, e.g. setSlot('name', 'Mia') makes
+   * "{name}." say "Mia." A line with a slot is always spoken by the
+   * placeholder voice, never a recording. An empty value clears the slot.
+   */
+  setSlot(name: string, value: string): void {
+    if (value) this.slots.set(name, value);
+    else this.slots.delete(name);
+  }
+
+  /** The line with its {slot} marks filled (an unset slot says nothing). */
+  private fill(line: Line): Line {
+    if (!line.text.includes('{')) return line;
+    const text = line.text.replace(/\{(\w+)\}/g, (_, k: string) => this.slots.get(k) ?? '').trim();
+    // A recording cannot say the name: the placeholder voice reads it.
+    return { id: line.id, text };
+  }
+
+  /**
    * Speak a line, interrupting any line already playing.
    * Returns false (and stays silent) before the first tap or while muted.
    * Unknown ids throw: every line must come from a lines file.
    */
   say(id: string): boolean {
-    const line = this.get(id);
+    const line = this.fill(this.get(id));
     if (!this.gate.unlocked || this.gate.muted) return false;
     this.stop();
     this.current = line;

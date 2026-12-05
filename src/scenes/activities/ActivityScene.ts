@@ -76,6 +76,11 @@ import { XylophoneView } from './calm/XylophoneView';
 import { TenFrameView } from './numbers/TenFrameView';
 import { CursiveJoinsView } from './writing/CursiveJoinsView';
 import { FreeLettersView } from './writing/FreeLettersView';
+import { GreetingCardView } from './writing/GreetingCardView';
+import { MyNameView } from './writing/MyNameView';
+import { WriteWordsView } from './writing/WriteWordsView';
+import { SentenceBuilderView } from './letters/SentenceBuilderView';
+import { SpellingBeeView } from './letters/SpellingBeeView';
 import { LetterPartnersView } from './writing/LetterPartnersView';
 import { PrintLettersView } from './writing/PrintLettersView';
 import { TraceNumbersView } from './writing/TraceNumbersView';
@@ -243,6 +248,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'pattern-quilt': (s) => new QuiltView(s),
   'season-tree': (s) => new SeasonTreeView(s),
   jigsaw: (s) => new JigsawView(s),
+  'sentence-builder': (s) => new SentenceBuilderView(s),
+  'spelling-bee': (s) => new SpellingBeeView(s),
+  'write-words': (s) => new WriteWordsView(s),
+  'my-name': (s) => new MyNameView(s),
+  'greeting-card': (s) => new GreetingCardView(s),
 };
 
 /**

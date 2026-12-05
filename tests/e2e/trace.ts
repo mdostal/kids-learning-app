@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { DESIGN } from './helpers';
+import { DESIGN, tapDesign } from './helpers';
 
 /* Drawing along the Doodle Path's strokes (data-trace on #game), shared by the e2e and media specs. */
 
@@ -34,13 +34,24 @@ export async function drag(page: Page, pts: Pt[], opts: { up?: boolean; down?: b
   if (opts.up !== false) await page.mouse.up();
 }
 
-/** Play an open writing activity to the end by drawing what data-trace marks (each free stroke, split by "|"). */
+/**
+ * Play an open writing activity to the end by drawing what data-trace marks
+ * (each free stroke, split by "|"), and tapping what data-pick marks (a
+ * letter to find, a card front or word, the card's check).
+ */
 export async function writeToEnd(page: Page, kind: string, maxLines = 120): Promise<void> {
   const game = page.locator('#game');
   let last = '';
   let same = 0;
   for (let i = 0; i < maxLines; i++) {
     if ((await game.getAttribute('data-activity')) !== `${kind}:play`) break;
+    const pick = (await game.getAttribute('data-pick')) ?? '';
+    if (pick) {
+      const [x, y] = pick.split(',').map(Number);
+      await tapDesign(page, x, y);
+      await page.waitForTimeout(900);
+      continue;
+    }
     const trace = (await game.getAttribute('data-trace')) ?? '';
     // The same mark again means the last line was not taken yet (a show, a lead or speech): give it a moment.
     if (!trace || (trace === last && same++ < 3)) {
