@@ -53,7 +53,7 @@ function walks() {
         'steps:',
       ];
       const step = (action, expected, act) => out.push(`  - action: ${q(action)}`, `    expected: ${q(expected)}`, `    do: ${act}`, '');
-      step('Open the game', 'A flat cartoon outdoor scene with a round teal creature and arched wooden doors.', '{ goto: "/" }');
+      step('Open the game', 'A flat cartoon outdoor scene with a round teal creature and arched wooden doors.', '{ goto: "/?look=classic" }');
       step('Tap the map button in the top bar', 'A picture map is open with two rows of round place pictures.', '{ vision: "the folded paper map button in the top bar, to the right of the star counter" }');
       step(
         `Tap the place picture that shows ${places[w.id]}`,

@@ -7,27 +7,32 @@ import { paintedPlace } from '../../src/core/lantern/places';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
-test.describe('the lantern look (behind ?look=lantern)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} }, configurable: true });
-    });
-  });
+test.describe('which look opens', () => {
+  test.use({ pinLook: null });
 
-  test('the classic look is still what opens, and the switch is remembered on the device', async ({ page }) => {
+  test('a fresh device opens in the Lantern look; ?look=classic switches to the first look and is remembered, and ?look=lantern switches back', async ({ page }) => {
     await page.goto('./');
-    await expectScene(page, 'hub');
-
-    await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await expect(page.locator('#game')).toHaveAttribute('data-look', 'lantern');
-    await page.goto('./');
-    await expectScene(page, 'home');
 
     await page.goto('./?look=classic');
     await expectScene(page, 'hub');
     await page.goto('./');
     await expectScene(page, 'hub');
+
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(page.locator('#game')).toHaveAttribute('data-look', 'lantern');
+  });
+});
+
+test.describe('the lantern look', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} }, configurable: true });
+    });
   });
 
   test('tap a sign: the guide walks there and asks; stay keeps you home, go takes you in, home brings you back', async ({ page }) => {

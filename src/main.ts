@@ -29,7 +29,7 @@ import { createBrowserVoice, LinePlayer } from './core/lines';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
 
-// The classic look ships; `?look=lantern` switches this device to the painted look (src/core/look.ts).
+// The painted Lantern look opens; `?look=classic` switches this device to the first flat look (src/core/look.ts).
 let lookStore: Storage | null = null;
 try {
   lookStore = window.localStorage;

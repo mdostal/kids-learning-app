@@ -14,7 +14,29 @@ const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
  * - the game drew with the renderer the run claims (`metadata.renderer`, Canvas when unset), so a
  *   run of a few specs cannot quietly fall back to the other renderer.
  */
-export const test = base.extend<{ rendererWatch: void }>({
+export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; rendererWatch: void }>({
+  /**
+   * The look a fresh device opens in for this test. The app opens in the Lantern look, but most
+   * specs were written for the classic screens, so they start there unless they say otherwise
+   * (`test.use({ pinLook: null })`). It only fills an empty choice: `?look=lantern` in a test is
+   * remembered as usual, and a reload keeps it.
+   */
+  pinLook: ['classic', { option: true }],
+  lookPin: [
+    async ({ page, pinLook }, use) => {
+      if (pinLook) {
+        await page.addInitScript((look) => {
+          try {
+            if (!localStorage.getItem('kla.look.v1')) localStorage.setItem('kla.look.v1', look);
+          } catch {
+            // No storage: the app's own default applies.
+          }
+        }, pinLook);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   rendererWatch: [
     async ({ page }, use, info) => {
       const faults: string[] = [];

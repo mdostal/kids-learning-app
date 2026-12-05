@@ -19,7 +19,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: Open the game
     expected: A flat cartoon outdoor scene with a round teal creature and several arched wooden doors. Each door has a round white window with a different small picture in it (not the same picture on every door).
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: Tap the map button in the top bar
     expected: A picture map is open with two rows of round place pictures. Every circle shows a different picture, and one of them is a big number 3.
