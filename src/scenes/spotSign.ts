@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { PaletteHex } from '../core/palette';
-import { SPOT_SIGN, type ActivitySpot } from '../core/worlds';
+import { SPOT_SIGN, type StickerArt } from '../core/worlds';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 
@@ -13,12 +13,13 @@ import { Tex } from './textures';
 const EMPTY_STAR = 'star-empty';
 
 /**
- * A round picture sign for a spot: the art of the sticker the game gives, so
- * a child can tell the games apart before tapping (founder playtest: a row
- * of the same star says nothing about what each one is). Drawn once per art.
+ * A round picture sign for a game: its picture from the list of games
+ * (gameArt; the same art as the sticker it gives), so a child can tell the
+ * games apart before tapping (founder playtest: a row of the same star says
+ * nothing about what each one is). Drawn once per art.
  */
-export function signTexture(scene: Phaser.Scene, spot: Pick<ActivitySpot, 'sticker'>): string {
-  const key = `sign-${spot.sticker}`;
+export function signTexture(scene: Phaser.Scene, art: StickerArt): string {
+  const key = `sign-${art}`;
   if (scene.textures.exists(key)) return key;
   const { size, r } = SPOT_SIGN;
   const mid = size / 2;
@@ -38,11 +39,11 @@ export function signTexture(scene: Phaser.Scene, spot: Pick<ActivitySpot, 'stick
   ctx.lineWidth = 5;
   ctx.strokeStyle = PaletteHex.ink;
   ctx.stroke();
-  const art = scene.textures.getFrame(STICKER_TEX[spot.sticker]);
-  const k = Math.min(SPOT_SIGN.art / art.cutWidth, SPOT_SIGN.art / art.cutHeight);
+  const frame = scene.textures.getFrame(STICKER_TEX[art]);
+  const k = Math.min(SPOT_SIGN.art / frame.cutWidth, SPOT_SIGN.art / frame.cutHeight);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(art.source.image as CanvasImageSource, art.cutX, art.cutY, art.cutWidth, art.cutHeight, mid - (art.cutWidth * k) / 2, mid - (art.cutHeight * k) / 2, art.cutWidth * k, art.cutHeight * k);
+  ctx.drawImage(frame.source.image as CanvasImageSource, frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight, mid - (frame.cutWidth * k) / 2, mid - (frame.cutHeight * k) / 2, frame.cutWidth * k, frame.cutHeight * k);
   tex.refresh();
   return key;
 }

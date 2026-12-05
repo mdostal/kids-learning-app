@@ -493,7 +493,7 @@ export class Progress {
 
   /** The highest level the child reached in any activity that feeds this kind's skill. */
   private bestInSkill(kind: ActivityKind): number {
-    const skill = KINDS[kind].skill;
+    const skill = kindSkills(kind)[0];
     let best = 0;
     for (const [key, rec] of Object.entries(this.me.skills)) {
       const k = this.kindOf(key);

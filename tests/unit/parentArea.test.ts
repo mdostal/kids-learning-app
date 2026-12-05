@@ -340,7 +340,7 @@ describe('ParentArea: Progress page', () => {
     expect(q('[data-area="letters"]')!.textContent).toContain('Not yet');
     const skill = q('[data-skill="count"]')!.textContent!;
     expect(skill).toContain('Counts things');
-    expect(skill).toContain('first level (1 of 2) in Count the cookies');
+    expect(skill).toContain('first level (1 of 2) in Count the ornaments');
     q('[data-view="settings"]')!.click();
     expect(s.host.dataset.parent).toBe('settings');
   });

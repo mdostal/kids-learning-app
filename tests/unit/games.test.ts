@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { ACTIVITY_AREA, ACTIVITY_BAR, ACTIVITY_NAME, HUD, QUESTION_NOTE } from '../../src/core/layout';
 import { POINTS } from '../../src/scenes/activities/letters/layout';
-import { ACTIVITY_KINDS, gameArt, gameAskLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
+import { ACTIVITY_KINDS, gameArt, gameAskLine, gameDoLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
+import { GAME_LIST, gameCard, gamePicture, gameSkills } from '../../src/core/gameList';
+import { KINDS, kindSkills, SKILLS } from '../../src/core/skills';
+import { STICKER_TEX } from '../../src/scenes/stickers';
+import GAMES_FILE from '../../content/lines/games.json';
 
 const nameOf = (kind: (typeof ACTIVITY_KINDS)[number]) => LINES.get(gameNameLine(kind))?.text;
 
@@ -30,10 +34,11 @@ describe('game names (W21b)', () => {
     }
   });
 
-  it('a name is one to four words, starts with a capital and ends with a full stop', () => {
+  it('a name is two to four words, starts with a capital and ends with a full stop', () => {
     for (const kind of ACTIVITY_KINDS) {
       const name = nameOf(kind)!;
       expect(name, kind).toMatch(/^[A-Z][A-Za-z' -]*\.$/);
+      expect(name.split(' ').length, name).toBeGreaterThanOrEqual(2);
       expect(name.split(' ').length, name).toBeLessThanOrEqual(4);
     }
   });
@@ -68,6 +73,79 @@ describe('game names (W21b)', () => {
     for (const w of WORLDS) for (const z of zonesOf(w)) for (const a of z.activities) expect(gameArt(w.id, a.id), `${w.id}/${a.id}`).toBe(a.sticker);
     expect(gameArt('nowhere', 'nothing')).toBeUndefined();
     expect(gameArt('writing', 'nothing')).toBeUndefined();
+  });
+});
+
+describe('the one list of every game (W21b): picture, name, skill, what you do', () => {
+  const spots = WORLDS.flatMap((w) => zonesOf(w).flatMap((z) => z.activities.filter((a) => a.kind).map((a) => ({ world: w.id, spot: a, kind: a.kind! }))));
+
+  it('lists every game once, and nothing that is not a game', () => {
+    expect(Object.keys(GAME_LIST).sort()).toEqual([...ACTIVITY_KINDS].sort());
+    // Every game in the list is played somewhere (a world's spot, or the season tree in the hub), and every spot's game is in the list.
+    const played = new Set<string>(spots.map((s) => s.kind));
+    played.add('season-tree');
+    expect([...played].sort()).toEqual([...ACTIVITY_KINDS].sort());
+    expect(spots.some((s) => s.kind === 'season-tree')).toBe(false);
+  });
+
+  it("every game's picture is a sticker art, and it is the sticker each of its spots gives", () => {
+    for (const kind of ACTIVITY_KINDS) {
+      const g = GAME_LIST[kind];
+      expect(STICKER_TEX[g.picture], kind).toBeTruthy();
+      for (const art of Object.values(g.pictureIn ?? {})) expect(STICKER_TEX[art!], kind).toBeTruthy();
+    }
+    for (const s of spots) expect(gamePicture(s.kind, s.world), `${s.world}/${s.spot.id}`).toBe(s.spot.sticker);
+    // A world named under pictureIn really has that game.
+    for (const kind of ACTIVITY_KINDS)
+      for (const world of Object.keys(GAME_LIST[kind].pictureIn ?? {}))
+        expect(spots.some((s) => s.kind === kind && s.world === world), `${kind} in ${world}`).toBe(true);
+  });
+
+  it('every game practises a skill the report knows, and a second one is not the first again', () => {
+    for (const kind of ACTIVITY_KINDS) {
+      const g = GAME_LIST[kind];
+      expect(SKILLS[g.skill], `${kind}: ${g.skill}`).toBeTruthy();
+      if (g.also) {
+        expect(SKILLS[g.also], `${kind}: ${g.also}`).toBeTruthy();
+        expect(g.also, kind).not.toBe(g.skill);
+      }
+      expect(kindSkills(kind)).toEqual(gameSkills(kind));
+    }
+    // Every skill has a game that practises it.
+    for (const id of Object.keys(SKILLS)) expect(ACTIVITY_KINDS.some((k) => gameSkills(k).includes(id)), id).toBe(true);
+  });
+
+  it('every game says what you do: one spoken sentence of 20 words or fewer, not its name again', () => {
+    const dos = [...LINES.keys()].filter((id) => id.startsWith('games.do.')).map((id) => id.slice('games.do.'.length));
+    expect(dos.sort()).toEqual([...ACTIVITY_KINDS].sort());
+    for (const kind of ACTIVITY_KINDS) {
+      const does = LINES.get(gameDoLine(kind))!.text;
+      expect(does, kind).toMatch(/^[A-Z][^.?!]*[.!]$/);
+      const words = does.split(/\s+/).length;
+      expect(words, does).toBeGreaterThanOrEqual(4);
+      expect(words, does).toBeLessThanOrEqual(20);
+      expect(does.toLowerCase(), kind).not.toBe(nameOf(kind)!.toLowerCase());
+    }
+  });
+
+  it('a game card brings picture, name, ask, what you do and skills together from the one file', () => {
+    const card = gameCard('coloring', 'kwanzaa');
+    expect(card.picture).toBe('unity-cup');
+    expect(gameCard('coloring').picture).toBe('snowman');
+    for (const kind of ACTIVITY_KINDS) {
+      const c = gameCard(kind);
+      expect(c.name, kind).toBe(nameOf(kind)!.replace(/\.$/, ''));
+      expect(c.ask, kind).toBe(LINES.get(gameAskLine(kind))!.text);
+      expect(c.does, kind).toBe(LINES.get(gameDoLine(kind))!.text);
+      expect(c.skills, kind).toEqual(gameSkills(kind));
+      expect([c.nameLine, c.askLine, c.doLine]).toEqual([gameNameLine(kind), gameAskLine(kind), gameDoLine(kind)]);
+    }
+  });
+
+  it('the list is the only place a game gets its skill or name (KINDS keeps only levels)', () => {
+    for (const kind of ACTIVITY_KINDS) expect(Object.keys(KINDS[kind]), kind).toEqual(['levels']);
+    // One file: the lines and the list sit together.
+    expect(Object.keys(GAMES_FILE)).toEqual(expect.arrayContaining(['lines', 'games']));
   });
 });
 
