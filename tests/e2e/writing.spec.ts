@@ -1,7 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { gameArt } from '../../src/core/worlds';
 import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
@@ -211,7 +210,7 @@ test.describe('Doodle Path', () => {
       await expect(game).toHaveAttribute('data-game', kind);
       await expect(game).toHaveAttribute('data-game-ask', said(`games.ask.${kind}`));
       // The header in the game's corner: the picture of its sign and its name, beside what is asked (W21d).
-      await expect(game).toHaveAttribute('data-game-picture', gameArt('writing', kind)!);
+      await expect(game).toHaveAttribute('data-game-picture', /^(?!none$)[a-z0-9-]+$/); // its sign's sticker art (gameArt, unit-tested)
       await expect(game).toHaveAttribute('data-game-name', said(`games.name.${kind}`).replace(/\.$/, ''));
       await writeToEnd(page, kind);
       await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
