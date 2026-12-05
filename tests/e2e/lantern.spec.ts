@@ -465,4 +465,57 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await page.waitForTimeout(1_000);
     expect(await homeAt()).toBeUndefined();
   });
+
+  test('world tiles load as the guide walks east, with no scene change or card, and reload keeps the east tile', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-world-tile', 'home');
+    // Home is there on the first frame; the eight tiles round it follow, and nothing farther.
+    await expect(game).toHaveAttribute('data-world-tiles', /\bhome\b/);
+    const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: 15_000 });
+
+    // Walk to the shore sign and stay.
+    await openMap(page);
+    await tapSpot(page, mapSpot('shore'));
+    await expect(game).toHaveAttribute('data-card', 'shore', { timeout: 30_000 });
+    await answerCard(page, 'stay');
+    await mapSettled(page);
+
+    // Tap the snow on the east tile to cross onto coastGate, then walk on to coast.
+    const gate = toScreen(TRAIL_NODES.coastGate);
+    const camX1 = Number(await game.getAttribute('data-cam-x'));
+    const camY1 = Number(await game.getAttribute('data-cam-y'));
+    await tapDesign(page, Math.round(gate.x - camX1), Math.round(gate.y - camY1));
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(gate.x)},${Math.round(gate.y)}`, { timeout: 20_000 });
+    await mapSettled(page);
+
+    // The trail runs on to the sand in two short walks (each junction is on screen from the one before).
+    const coast = toScreen(TRAIL_NODES.coast);
+    for (const stop of [toScreen(TRAIL_NODES.beachPath), coast]) {
+      const camX = Number(await game.getAttribute('data-cam-x'));
+      const camY = Number(await game.getAttribute('data-cam-y'));
+      await tapDesign(page, Math.round(stop.x - camX), Math.round(stop.y - camY));
+      await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stop.x)},${Math.round(stop.y)}`, { timeout: 20_000 });
+      await mapSettled(page);
+    }
+
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-card', 'none');
+    await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
+    // The window has moved one tile east: the column beyond the coast is in, and the village's own ring is still held.
+    await expect(game).toHaveAttribute('data-world-tiles', /c2r-1 c2r0 c2r1/, { timeout: 15_000 });
+    await expect(game).toHaveAttribute('data-world-tiles', /c-1r0/);
+
+    // Wait for the resting junction to save, then reload: the guide is still on the east tile.
+    const homeAt = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined);
+    await expect.poll(homeAt, { timeout: 10_000 }).toBe('coast');
+
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(coast.x)},${Math.round(coast.y)}`, { timeout: 1_500 });
+    await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
+    await expect(game).toHaveAttribute('data-world-tiles', /c1r0 .*c2r0/, { timeout: 15_000 });
+  });
 });

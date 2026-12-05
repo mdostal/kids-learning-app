@@ -1,0 +1,245 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { HOME_CARD, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, placeCard, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { findTile, HOME_TILE_ID, PAINTED_BLOCK, tileAt, tileId, tilePlan, tileRect, WORLD_BACKDROP, WORLD_BOUNDS, WORLD_TILES, worldBounds, worldScreenBounds, type WorldTile } from '../../src/core/lantern/worldMap';
+import { GAME_WIDTH } from '../../src/core/layout';
+
+const ROOT = 'public/assets/lantern';
+
+function inSomeTile(p: Pt): boolean {
+  const cell = tileAt(p);
+  return findTile(cell.col, cell.row) !== undefined;
+}
+
+/** Build a synthetic grid of tiles centred on (0, 0) for multi-ring plan tests. */
+function makeGrid(radius: number): WorldTile[] {
+  const tiles: WorldTile[] = [];
+  for (let row = -radius; row <= radius; row++) {
+    for (let col = -radius; col <= radius; col++) {
+      const id = col === 0 && row === 0 ? HOME_TILE_ID : `t_${col}_${row}`;
+      tiles.push({ id, col, row, file: `worlds/tiles/${id}.webp`, texture: `lantern.world.tile.${id}` });
+    }
+  }
+  return tiles;
+}
+
+describe('world tiles (src/core/lantern/worldMap.ts)', () => {
+  it('tiles have unique ids, unique cells, and files on disk', () => {
+    expect(WORLD_TILES.length).toBeGreaterThanOrEqual(2);
+    const ids = WORLD_TILES.map((t) => t.id);
+    const cells = WORLD_TILES.map((t) => `${t.col},${t.row}`);
+    expect(new Set(ids).size).toBe(WORLD_TILES.length);
+    expect(new Set(cells).size).toBe(WORLD_TILES.length);
+    expect(findTile(0, 0)?.id).toBe(HOME_TILE_ID);
+    expect(findTile(1, 0)?.id).toBe(tileId(1, 0));
+    expect(tileId(-1, -2)).toBe('c-1r-2');
+    // The painted block has no holes: the camera never shows a cell that only the backdrop fills.
+    const [c0, c1] = PAINTED_BLOCK.cols;
+    const [r0, r1] = PAINTED_BLOCK.rows;
+    expect(WORLD_TILES).toHaveLength((c1 - c0 + 1) * (r1 - r0 + 1));
+    for (let col = c0; col <= c1; col++) for (let row = r0; row <= r1; row++) expect(findTile(col, row), `${col},${row}`).toBeDefined();
+    expect(findTile(99, 99)).toBeUndefined();
+
+    for (const tile of WORLD_TILES) {
+      expect(existsSync(join(ROOT, tile.file)), tile.file).toBe(true);
+    }
+    expect(existsSync(join(ROOT, WORLD_BACKDROP.file)), WORLD_BACKDROP.file).toBe(true);
+  });
+
+  it('neighbouring tiles join with no gap or overlap, including negative cells', () => {
+    const { width, height } = HOME_MAP.image;
+    const home = tileRect({ col: 0, row: 0 });
+    const east = tileRect({ col: 1, row: 0 });
+    const west = tileRect({ col: -1, row: 0 });
+    const north = tileRect({ col: 0, row: -1 });
+    const south = tileRect({ col: 0, row: 1 });
+
+    // Adjacent cells share an edge with no gap and no overlap.
+    expect(home.x + home.width).toBe(east.x);
+    expect(home.y).toBe(east.y);
+    expect(west.x + west.width).toBe(home.x);
+    expect(west.y).toBe(home.y);
+    expect(north.y + north.height).toBe(home.y);
+    expect(north.x).toBe(home.x);
+    expect(home.y + home.height).toBe(south.y);
+    expect(home.x).toBe(south.x);
+
+    // Every pair of real tiles has zero overlap.
+    for (let i = 0; i < WORLD_TILES.length; i++) {
+      const a = tileRect(WORLD_TILES[i]!);
+      for (let j = i + 1; j < WORLD_TILES.length; j++) {
+        const b = tileRect(WORLD_TILES[j]!);
+        const ox = Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x));
+        const oy = Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+        expect(ox * oy, `${WORLD_TILES[i]!.id} and ${WORLD_TILES[j]!.id} overlap`).toBe(0);
+      }
+    }
+
+    // tileAt matches [col*W, (col+1)*W) x [row*H, (row+1)*H) including negative coords.
+    expect(tileAt({ x: 0, y: 0 })).toEqual({ col: 0, row: 0 });
+    expect(tileAt({ x: width - 0.01, y: height - 0.01 })).toEqual({ col: 0, row: 0 });
+    expect(tileAt({ x: width, y: 0 })).toEqual({ col: 1, row: 0 });
+    expect(tileAt({ x: -0.01, y: 0 })).toEqual({ col: -1, row: 0 });
+    expect(tileAt({ x: -width, y: -height })).toEqual({ col: -1, row: -1 });
+    expect(tileAt({ x: -width - 1, y: height })).toEqual({ col: -2, row: 1 });
+  });
+
+  it('every trail junction, sign, house, game sign, stand spot and critter lies inside some tile', () => {
+    for (const [id, pt] of Object.entries(TRAIL_NODES)) {
+      expect(inSomeTile(pt), `trail node ${id}`).toBe(true);
+    }
+    for (const spot of HOME_SPOTS) {
+      expect(inSomeTile(spot.sign), `sign ${spot.id}`).toBe(true);
+    }
+    for (const house of HOME_HOUSES) {
+      const hw = house.width / 2;
+      const hh = house.height / 2;
+      const corners: Pt[] = [
+        { x: house.x - hw, y: house.y - hh },
+        { x: house.x + hw, y: house.y - hh },
+        { x: house.x - hw, y: house.y + hh },
+        { x: house.x + hw, y: house.y + hh },
+      ];
+      for (const c of corners) expect(inSomeTile(c), `house ${house.id}`).toBe(true);
+    }
+    for (const play of HOME_PLAYS) {
+      expect(inSomeTile(play.critter), `critter ${play.placeId}`).toBe(true);
+      for (const g of play.games) {
+        expect(inSomeTile(g.at), `game ${play.placeId}/${g.activityId} sign`).toBe(true);
+        expect(inSomeTile(g.stand), `game ${play.placeId}/${g.activityId} stand`).toBe(true);
+      }
+    }
+  });
+
+  it('every trail edge joins nodes in the same tile or in edge-sharing tiles', () => {
+    for (const [a, b] of TRAIL_EDGES) {
+      const ca = tileAt(TRAIL_NODES[a]);
+      const cb = tileAt(TRAIL_NODES[b]);
+      const manhattan = Math.abs(ca.col - cb.col) + Math.abs(ca.row - cb.row);
+      expect(manhattan, `edge ${a} -> ${b}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('WORLD_BOUNDS is the bounding box of all tiles, and worldScreenBounds scales it', () => {
+    const { width, height } = HOME_MAP.image;
+    const [c0, c1] = PAINTED_BLOCK.cols;
+    const [r0, r1] = PAINTED_BLOCK.rows;
+    expect(WORLD_BOUNDS).toEqual({ x: c0 * width, y: r0 * height, width: (c1 - c0 + 1) * width, height: (r1 - r0 + 1) * height });
+
+    const screen = worldScreenBounds();
+    expect(screen.x).toBeCloseTo(c0 * width * HOME_MAP.scale, 6);
+    expect(screen.y).toBeCloseTo(r0 * height * HOME_MAP.scale, 6);
+    expect(screen.width).toBeCloseTo((c1 - c0 + 1) * width * HOME_MAP.scale, 6);
+    expect(screen.height).toBeCloseTo((r1 - r0 + 1) * height * HOME_MAP.scale, 6);
+
+    // Works when tiles extend into negative columns and rows.
+    const expanded = worldBounds([
+      { col: -1, row: -1 },
+      { col: 0, row: 0 },
+      { col: 2, row: 0 },
+    ]);
+    expect(expanded).toEqual({ x: -width, y: -height, width: width * 4, height: height * 2 });
+  });
+});
+
+describe('tilePlan', () => {
+  const { width, height } = HOME_MAP.image;
+  const centerOf = (col: number, row: number): Pt => ({ x: (col + 0.5) * width, y: (row + 0.5) * height });
+
+  it('loads the 3x3 block nearest cell first and never lists a shown tile', () => {
+    const grid = makeGrid(3);
+    const p = centerOf(0, 0);
+
+    // With nothing shown: own cell (0,0) first, then the 4 orthogonal neighbours, then the 4 diagonals.
+    const all = tilePlan(p, new Set(), 1, 2, grid);
+    expect(all.load).toHaveLength(9);
+    expect(all.load[0]!.id).toBe(HOME_TILE_ID);
+    const distSq = all.load.map((t) => t.col * t.col + t.row * t.row);
+    expect(distSq).toEqual([0, 1, 1, 1, 1, 2, 2, 2, 2]);
+    expect(all.drop).toEqual([]);
+
+    // Tiles already shown are never returned in load.
+    const shown = new Set([HOME_TILE_ID, 't_1_0', 't_-1_-1']);
+    const rest = tilePlan(p, shown, 1, 2, grid);
+    expect(rest.load).toHaveLength(6);
+    for (const tile of rest.load) expect(shown.has(tile.id)).toBe(false);
+  });
+
+  it('drops only tiles whose middle is more than keep tiles from the guide, and never drops home', () => {
+    const grid = makeGrid(3);
+    // The guide stands in the middle of (3, 0). Middles of (1, 0) and (1, 2) are exactly 2 tiles away: kept.
+    // Home is 3 away and never dropped. (0, 1), (-1, 0) and (2, 3) are 3 or more away: dropped.
+    const shown = new Set([HOME_TILE_ID, 't_2_0', 't_1_0', 't_1_2', 't_0_1', 't_-1_0', 't_2_3']);
+    const plan = tilePlan(centerOf(3, 0), shown, 1, 2, grid);
+
+    expect(plan.drop.sort()).toEqual(['t_-1_0', 't_0_1', 't_2_3']);
+    expect(plan.drop).not.toContain(HOME_TILE_ID);
+    expect(plan.drop).not.toContain('t_1_0');
+    expect(plan.drop).not.toContain('t_1_2');
+  });
+
+  it('a child walking back and forth over a join keeps the tiles behind, and never holds more than sixteen', () => {
+    const grid = makeGrid(4);
+    const shown = new Set<string>();
+    const step = (p: Pt): void => {
+      const plan = tilePlan(p, shown, 1, 2, grid);
+      for (const tile of plan.load) shown.add(tile.id);
+      for (const id of plan.drop) shown.delete(id);
+      expect(shown.size).toBeLessThanOrEqual(16);
+    };
+    const justWest = { x: width * 2 - 1, y: height * 0.5 };
+    const justEast = { x: width * 2 + 1, y: height * 0.5 };
+    step(justWest);
+    const before = [...shown].sort();
+    step(justEast);
+    // Nothing loaded on the west side was let go by one step over the join.
+    for (const id of before) expect(shown.has(id), id).toBe(true);
+    step(justWest);
+    for (const id of before) expect(shown.has(id), id).toBe(true);
+    // Walking a long way lets the far tiles go.
+    for (let x = width * 2; x > -width * 3; x -= width / 3) step({ x, y: height * 0.5 });
+    expect(shown.has('t_3_0')).toBe(false);
+  });
+
+  it('plans loads on the real world: the eight tiles round the village first, then on as the guide walks', () => {
+    const fromHome = tilePlan(TRAIL_NODES.plaza, new Set([HOME_TILE_ID]));
+    expect(fromHome.load.map((t) => t.id).sort()).toEqual([-1, 0, 1].flatMap((row) => [-1, 0, 1].filter((col) => col !== 0 || row !== 0).map((col) => tileId(col, row))).sort());
+    expect(fromHome.drop).toEqual([]);
+
+    const round = new Set([HOME_TILE_ID, ...fromHome.load.map((t) => t.id)]);
+    const fromCoast = tilePlan(TRAIL_NODES.coast, round);
+    expect(fromCoast.load.map((t) => t.id).sort()).toEqual([tileId(2, -1), tileId(2, 0), tileId(2, 1)].sort());
+    expect(fromCoast.drop).toEqual([]);
+  });
+});
+
+describe('placeCard with non-zero minimum scroll', () => {
+  const GUIDE_HALF = 130;
+
+  it('keeps the guide clear and the card on screen when the world extends west of x = 0', () => {
+    const minScroll = -HOME_MAP_WIDTH;
+    const maxScroll = HOME_MAP_WIDTH - GAME_WIDTH;
+
+    for (let x = minScroll + 60; x <= maxScroll + GAME_WIDTH - 60; x += 40) {
+      const scroll = Math.min(maxScroll, Math.max(minScroll, x - GAME_WIDTH / 2));
+      const placed = placeCard(x, scroll, GAME_WIDTH, minScroll, maxScroll);
+      expect(placed.clear, `guide at ${x}`).toBeGreaterThanOrEqual(GUIDE_HALF);
+      expect(placed.guideX).toBeGreaterThanOrEqual(60);
+      expect(placed.guideX).toBeLessThanOrEqual(GAME_WIDTH - 60);
+      expect(placed.cardX - HOME_CARD.width / 2 - HOME_CARD.frame).toBeGreaterThan(0);
+      expect(placed.cardX + HOME_CARD.width / 2 + HOME_CARD.frame).toBeLessThan(GAME_WIDTH);
+    }
+
+    // Far west end forces the card to the right; far east end forces it to the left.
+    expect(placeCard(minScroll + 200, minScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('right');
+    expect(placeCard(maxScroll + GAME_WIDTH - 200, maxScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('left');
+  });
+
+  it('works with a positive minimum scroll too', () => {
+    const minScroll = 1000;
+    const maxScroll = 3000;
+    expect(placeCard(1200, minScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('right');
+    expect(placeCard(maxScroll + GAME_WIDTH - 200, maxScroll, GAME_WIDTH, minScroll, maxScroll).side).toBe('left');
+  });
+});
