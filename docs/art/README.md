@@ -194,7 +194,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `shop-awning.svg` | Sticker (find the shape): a shop window under a striped awning, with a circle, a square and a triangle on the shelf. |
 | `sorter-box.svg` | Sticker (shape sorting): a wooden sorter box with three holes, and a star block beside it. |
 | `bead-string.svg` | Sticker (what comes next): a string of beads, red circle, blue square, red circle, blue square. |
-| `coin-purse.svg` | Sticker (play coins): a cloth coin purse with a clasp, and two of our own coins. |
+| `coin-purse.svg` | Sticker (play coins): a purple coin purse, clasp open, full of gold coins, with a stack of coins beside it. Redrawn in PANT-1836: the tester read the old coins at its corners as wheels ("purple stroller"). |
 | `shop-bell.svg` | Sticker (shopkeeper): a round counter bell, ringing, on a wooden counter. |
 | `ruler-ribbon.svg` | Sticker (measuring): a ribbon with a bow lying along a row of measuring blocks. |
 | `weigh-scale.svg` | Sticker (heavier or lighter): a balance tipped down under a stone, with a feather up high. |
@@ -249,7 +249,7 @@ Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letter
 | `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon lying sideways in a many-fold zigzag like z, v and w, with a bow on its end (128 x 128). Redrawn in PANT-1836: the tester read the old upright two-fold one as the letter W. |
 | `two-hearts.svg` | Sticker (letter partners): a big heart and a little heart side by side, like a capital and its small letter (128 x 128). |
 | `pencil.svg` | Sticker (write it yourself): a yellow pencil writing a little loop (128 x 128). |
-| `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a lilac ribbon swinging up in three loops (128 x 128). |
+| `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a pink dancing ribbon on a stick, swinging in two big loops (128 x 128). Redrawn in PANT-1836: three tight loops read as "a coiled spring". |
 | `quill.svg` | Sticker (cursive swing-up letters): a feather pen writing a swing-up loop (128 x 128). |
 | `ink-pot.svg` | Sticker (cursive over-and-around letters): a round ink pot with a curly drip (128 x 128). |
 | `crown.svg` | Sticker (cursive capitals): a golden crown with curled points (128 x 128). |

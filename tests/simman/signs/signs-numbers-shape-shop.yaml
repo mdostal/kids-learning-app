@@ -62,9 +62,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[coins] Tap the picture sign that shows a coin purse with two coins"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a coin purse with two coins."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a coin purse with two coins" }
+  - action: "[coins] Tap the picture sign that shows a purple coin purse full of gold coins, with a stack of coins beside it"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a purple coin purse full of gold coins, with a stack of coins beside it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a purple coin purse full of gold coins, with a stack of coins beside it" }
 
   - action: "[coins] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

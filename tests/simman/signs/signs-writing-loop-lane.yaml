@@ -34,9 +34,9 @@ steps:
     expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
-  - action: "[cursive-warm-up] Tap the picture sign that shows a lilac ribbon in three loops"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lilac ribbon in three loops."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a lilac ribbon in three loops" }
+  - action: "[cursive-warm-up] Tap the picture sign that shows a pink dancing ribbon on a stick, swinging in big loops"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a pink dancing ribbon on a stick, swinging in big loops."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a pink dancing ribbon on a stick, swinging in big loops" }
 
   - action: "[cursive-warm-up] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
