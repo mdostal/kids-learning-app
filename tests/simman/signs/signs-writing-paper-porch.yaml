@@ -54,9 +54,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[my-name] Tap the picture sign that shows a wooden door sign hanging on a string, with a pink heart on it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden door sign hanging on a string, with a pink heart on it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden door sign hanging on a string, with a pink heart on it" }
+  - action: "[my-name] Tap the picture sign that shows a name badge on a red lanyard with a smiling face and name lines"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a name badge on a red lanyard with a smiling face and name lines."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a name badge on a red lanyard with a smiling face and name lines" }
 
   - action: "[my-name] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
