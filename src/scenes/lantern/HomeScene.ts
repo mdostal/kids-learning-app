@@ -1,32 +1,27 @@
 import Phaser from 'phaser';
-import { line, lineGroup } from '../../content';
+import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
-import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activities/ActivityScene';
+import { showAskCard } from '../askCard';
 import { emptyStar, signTexture } from '../spotSign';
+import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
-
-const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
-const INK = '#3b2a1c';
-const CREAM = 0xfff6e2;
-const WOOD = 0x9a6a3c;
-const GO_GREEN = 0x3fae5a;
-const STAY_BLUE = 0x7f9bb8;
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -57,8 +52,6 @@ const SIGN_HOP_EVERY = 6500;
 /** How quickly the camera catches up with the guide (0 to 1 a frame). */
 const CAM_LERP = 0.08;
 const CARD_DEPTH = 50_000;
-const CARD_W = HOME_CARD.width;
-const CARD_H = HOME_CARD.height;
 /** Soft-edged light and shade, painted once and reused under every sign. */
 const FX_GLOW = 'lantern.fx.glow';
 const FX_SHADE = 'lantern.fx.shade';
@@ -68,8 +61,6 @@ const GLOW_BRIGHT = 0.68;
 const GLOW_DIM = 0.36;
 /** Height of the band behind the top bar (design px). */
 const TOP_BAND = 118;
-/** A game on the map opens once its name has been heard, at most this long after the guide arrives (ms). */
-const NAME_HOLD = 1400;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
 
@@ -281,11 +272,13 @@ export class LanternHomeScene extends Phaser.Scene {
       this.tileImages.clear();
       this.loadingTiles.clear();
       markState('card', 'none');
+      markState('gameCard', 'none');
     });
 
     markScene('home');
     markState('look', 'lantern');
     markState('card', 'none');
+    markState('gameCard', 'none');
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
   }
@@ -663,77 +656,22 @@ export class LanternHomeScene extends Phaser.Scene {
     const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
     const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
     this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
-    const cx = placed.cardX;
-    const cy = GAME_HEIGHT / 2 + 44;
-    const card = this.add.container(0, 0).setDepth(CARD_DEPTH);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.28).setOrigin(0).setInteractive();
-    shade.on(Phaser.Input.Events.POINTER_UP, () => this.closeCard('stay'));
-    const panel = this.add.graphics();
-    panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
-    panel.fillStyle(WOOD, 1).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 14, CARD_W + 28, CARD_H + 28, 50);
-    panel.fillStyle(CREAM, 1).fillRoundedRect(cx - CARD_W / 2, cy - CARD_H / 2, CARD_W, CARD_H, 38);
-    const block = this.add.zone(cx, cy, CARD_W + 28, CARD_H + 28).setInteractive();
-    const picture = this.add.image(cx, cy - 150, signKey(spot.id));
-    picture.setScale(236 / picture.height);
-    const word = this.add.text(cx, cy - 24, spot.word, { fontFamily: FONT, fontSize: '52px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0);
-    card.add([shade, panel, block, picture, word]);
-
-    // Stars this child has earned there. Only earned ones are drawn: a row of empty marks reads as "disabled".
-    const found = Math.min(this.svc.progress.starsIn(place.id), starTotal(place));
-    if (found > 0) {
-      const stars = this.add.text(cx, cy + 44, '★'.repeat(Math.min(found, 12)), { fontFamily: FONT, fontSize: '30px', color: '#e0a21a' }).setOrigin(0.5, 0);
-      card.add(stars);
-    }
-
-    const goAt = { x: cx + 62, y: cy + 150 };
-    const stayAt = { x: cx - 122, y: cy + 166 };
-    const go = this.cardButton(goAt.x, goAt.y, 82, GO_GREEN, 'go', () => this.closeCard('go', place.id));
-    card.add(go);
-    if (!this.calm) this.tweens.add({ targets: go[0], alpha: { from: 1, to: 0.86 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    card.add(this.cardButton(stayAt.x, stayAt.y, 50, STAY_BLUE, 'stay', () => this.closeCard('stay')));
-
-    // The card stays put while the map scrolls. Each child is pinned by hand: Phaser hit-tests a
-    // child by its own scroll factor (so unpinned buttons drift away from their pictures), and
-    // the container's own "update children" switch skips objects that still hold the default.
-    card.setScrollFactor(0);
-    for (const child of card.list) (child as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
-    card.setAlpha(0);
-    this.tweens.add({ targets: card, alpha: 1, duration: 160 });
-    this.card = card;
-    markState('cardGo', `${goAt.x},${goAt.y}`);
-    markState('cardStay', `${stayAt.x},${stayAt.y}`);
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: signKey(spot.id),
+      word: spot.word,
+      stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => this.closeCard('go', place.id),
+      onStay: () => this.closeCard('stay'),
+    });
+    this.card = shown.container;
+    markState('cardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('cardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
     markState('cardSide', placed.side);
     markState('card', spot.id);
-  }
-
-  /**
-   * A round button with a picture and no words: a forward arrow for go, a turn-back arrow for
-   * stay (not a cross, which children read as "wrong"). They differ by size, shape and place,
-   * not only by color.
-   */
-  private cardButton(x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6, r);
-    g.fillStyle(color, 1).fillCircle(x, y, r);
-    g.lineStyle(6, 0xffffff, 0.95).strokeCircle(x, y, r - 6);
-    g.fillStyle(0xffffff, 1);
-    if (kind === 'go') {
-      g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
-    } else {
-      // A U-turn: an arc open to the left with an arrowhead on its lower end.
-      g.lineStyle(9, 0xffffff, 1);
-      g.beginPath();
-      g.arc(x + r * 0.04, y, r * 0.34, -Math.PI / 2, Math.PI / 2, false);
-      g.strokePath();
-      g.lineBetween(x + r * 0.04, y - r * 0.34, x - r * 0.3, y - r * 0.34);
-      g.fillTriangle(x - r * 0.42, y + r * 0.34, x + r * 0.06, y + r * 0.08, x + r * 0.06, y + r * 0.6);
-    }
-    const hit = this.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
-    hit.on(Phaser.Input.Events.POINTER_UP, () => {
-      this.svc.sound.play(Tones.tap);
-      action();
-    });
-    return [g, hit];
   }
 
   private closeCard(answer: 'go' | 'stay', placeId?: string): void {
@@ -841,11 +779,52 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card || this.leaving || this.playing) return;
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
-      // The guide says the game's name on the way over, so the child hears what the picture is.
-      const name = gameNameLine(kind);
-      if (this.svc.lines.speaking?.id !== name) this.say(name);
-      this.walkBeside(play, g.stand, () => this.afterLine(name, () => this.open(play.placeId, spot)));
+      // The guide walks over, then the name card asks: the big picture, the game's name said and written.
+      this.walkBeside(play, g.stand, () => this.askGame(play.placeId, spot, kind));
     });
+  }
+
+  /**
+   * The name card before a game (W21c): the same card as before a place,
+   * with the game's big picture and its name, said as the card opens. Play
+   * opens the game; Not now (or a tap outside) stays on the map.
+   */
+  private askGame(placeId: string, spot: ActivitySpot, kind: ActivityKind): void {
+    if (this.card || this.leaving || this.playing) return;
+    const name = gameNameLine(kind);
+    if (this.svc.lines.speaking?.id !== name) this.say(name);
+    const minScroll = WORLD_SCREEN.x;
+    const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
+    const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
+    this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
+    const key = `${placeId}/${spot.id}`;
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: STICKER_TEX[spot.sticker],
+      word: gameName(kind),
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => {
+        this.closeGameCard();
+        this.open(placeId, spot);
+      },
+      onStay: () => {
+        this.closeGameCard();
+        this.say(line('lantern.stay'));
+      },
+    });
+    this.card = shown.container;
+    markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('gameCard', key);
+  }
+
+  private closeGameCard(): void {
+    this.card?.destroy(true);
+    this.card = null;
+    this.cameras.main.setFollowOffset(0, 0);
+    markState('gameCard', 'none');
   }
 
   /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
@@ -859,35 +838,6 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkToken++;
       last();
     } else this.walkAlong(play.node, last);
-  }
-
-  /**
-   * Run `go` once a line has been heard: a game's first line would cut its
-   * name off. Waits for the line to end, at most NAME_HOLD; a tap that sends
-   * the guide somewhere else calls it off.
-   */
-  private afterLine(id: string, go: () => void): void {
-    const lines = this.svc.lines;
-    if (lines.speaking?.id !== id) return go();
-    const token = this.walkToken;
-    let over = false;
-    const done = (): void => {
-      if (over) return;
-      over = true;
-      off();
-      timer.remove();
-      // On the scene's own clock, which stops while the map is paused: a name cut off by the picture
-      // map, the sticker book or the grown-up gate must not open the game underneath them. It opens
-      // when they close, unless the child picked somewhere else to go (a new walk, a new token).
-      this.time.delayedCall(0, () => {
-        if (token === this.walkToken && !this.card && !this.leaving && !this.playing) go();
-      });
-    };
-    const off = lines.onSpeak((spoken, speaking) => {
-      if (!speaking && spoken.id === id) done();
-    });
-    const timer = this.time.delayedCall(NAME_HOLD, done);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
   /** The game's panel opens over the map, which waits under it until the panel closes. */
