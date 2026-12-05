@@ -4,5 +4,5 @@
   <rect x="70" y="2" width="22" height="58" rx="10" transform="rotate(40 81 31)" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
   <rect x="50" y="44" width="30" height="22" rx="4" transform="rotate(40 65 55)" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5"/>
   <path d="M44 58 Q30 64 26 80 Q24 92 32 100 Q46 98 56 88 Q64 78 62 70 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M38 72 Q34 82 36 90" fill="none" stroke="#9cc6f5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M38 72 Q34 82 36 90" fill="none" stroke="#bfe8ff" stroke-width="4" stroke-linecap="round"/>
 </svg>
