@@ -352,6 +352,8 @@ export class ActivityScene extends Phaser.Scene {
       this.then = null;
       markState('activity', 'none');
       markState('game', 'none');
+      markState('gameName', '');
+      markState('gamePicture', 'none');
       markState('gameAsk', '');
       markState('target', '');
     });
@@ -397,6 +399,8 @@ export class ActivityScene extends Phaser.Scene {
     name.setX(left + 22 + gap);
     ask.setX(left + 22 + gap);
     markState('game', this.launch.kind);
+    markState('gameName', name.text);
+    markState('gamePicture', art ?? 'none');
     markState('gameAsk', ask.text);
   }
 
