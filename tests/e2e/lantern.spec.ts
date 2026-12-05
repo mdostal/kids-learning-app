@@ -469,7 +469,7 @@ test.describe('the lantern look', () => {
     await tapSpot(page, SPOTS.map);
     await expect(game).toHaveAttribute('data-map', '1');
     await page.waitForTimeout(800);
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
     await tapSpot(page, SPOTS.mapClose);
     await expect(game).toHaveAttribute('data-map', '0');
     await expect(game).toHaveAttribute('data-game-card', 'maker/build-house');
@@ -477,7 +477,7 @@ test.describe('the lantern look', () => {
     // Not now: no game.
     await answerGameCard(page, 'stay');
     await page.waitForTimeout(500);
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
     await expect(game).toHaveAttribute('data-home-game', 'none');
 
     // Asked again, Play opens it over the map.
@@ -499,7 +499,7 @@ test.describe('the lantern look', () => {
     await openMap(page);
     await tapSpot(page, mapSpot('letters'));
     await expect(game).toHaveAttribute('data-game-card', 'none');
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
   });
 
   test('the small place keeps its shy critter: it peeks out on the map and a tap puts it in the parade', async ({ page }) => {

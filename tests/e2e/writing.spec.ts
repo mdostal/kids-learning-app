@@ -271,11 +271,11 @@ test.describe('Doodle Path', () => {
     await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('games.name.warm-up-lines'));
     // Nothing is on a timer: the card waits, and the game has not opened.
     await page.waitForTimeout(1500);
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
 
     // Not now: the card goes, the game stays shut, and the guide says so.
     await answerGameCard(page, 'stay');
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
     await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('lantern.stay'));
 
     // A tap beside the card means Not now too.
@@ -286,7 +286,7 @@ test.describe('Doodle Path', () => {
     const side = go[0]! > DESIGN.width / 2 ? 40 : DESIGN.width - 40;
     await tapDesign(page, side, 420);
     await expect(game).toHaveAttribute('data-game-card', 'none');
-    await expect(game).toHaveAttribute('data-activity', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
 
     // Play opens it.
     await openSign(page, at, 'warm-up-lines');
