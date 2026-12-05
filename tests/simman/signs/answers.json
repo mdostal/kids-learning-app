@@ -30,11 +30,12 @@
    "mug"
   ],
   "harvest-walk": [
-   "fruit",
-   "bowl",
-   "apple",
-   "orange",
-   "banana"
+   "crate",
+   "box",
+   "harvest",
+   "vegetable",
+   "carrot",
+   "fruit"
   ],
   "corn-for-each": [
    "corn"
