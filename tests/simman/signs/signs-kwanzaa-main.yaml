@@ -19,16 +19,16 @@ steps:
     do: { vision: "the round place picture on the map that shows a wooden candle holder with seven candles: three red, one black in the middle, three green" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[kinara] Tap the picture sign that shows a wooden candle holder with seven candles (red, black and green)"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden candle holder with seven candles (red, black and green)."
-    do: { vision: "the round white sign on a post whose picture is a wooden candle holder with seven candles (red, black and green)" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden candle holder with seven candles (red, black and green)" }
 
   - action: "[kinara] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[harvest] Tap the picture sign that shows a woven basket full of fruit and vegetables"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven basket full of fruit and vegetables."
-    do: { vision: "the round white sign on a post whose picture is a woven basket full of fruit and vegetables" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a woven basket full of fruit and vegetables" }
 
   - action: "[harvest] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[pattern] Tap the picture sign that shows a woven mat with red, black and green stripes"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven mat with red, black and green stripes."
-    do: { vision: "the round white sign on a post whose picture is a woven mat with red, black and green stripes" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a woven mat with red, black and green stripes" }
 
   - action: "[pattern] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[coloring] Tap the picture sign that shows a big wooden cup"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a big wooden cup."
-    do: { vision: "the round white sign on a post whose picture is a big wooden cup" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a big wooden cup" }
 
   - action: "[coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

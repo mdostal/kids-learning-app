@@ -24,7 +24,7 @@ steps:
 
   - action: "[xylophone] Tap the picture sign that shows a xylophone with five rainbow bars"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a xylophone with five rainbow bars."
-    do: { vision: "the round white sign on a post whose picture is a xylophone with five rainbow bars" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a xylophone with five rainbow bars" }
 
   - action: "[xylophone] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[sound-match] Tap the picture sign that shows an ear with blue sound waves"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an ear with blue sound waves."
-    do: { vision: "the round white sign on a post whose picture is an ear with blue sound waves" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an ear with blue sound waves" }
 
   - action: "[sound-match] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[rhythm] Tap the picture sign that shows a little green frog sitting on a red drum"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little green frog sitting on a red drum."
-    do: { vision: "the round white sign on a post whose picture is a little green frog sitting on a red drum" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little green frog sitting on a red drum" }
 
   - action: "[rhythm] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -60,7 +60,7 @@ steps:
 
   - action: "[breathing] Tap the picture sign that shows a sleepy sky-blue cloud blowing out a puff"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sleepy sky-blue cloud blowing out a puff."
-    do: { vision: "the round white sign on a post whose picture is a sleepy sky-blue cloud blowing out a puff" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sleepy sky-blue cloud blowing out a puff" }
 
   - action: "[breathing] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

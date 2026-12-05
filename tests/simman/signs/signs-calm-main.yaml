@@ -19,16 +19,16 @@ steps:
     do: { vision: "the round place picture on the map that shows a sleepy sky-blue cloud in a light blue ring, the last picture at the right end of the bottom row inside the map panel (not the small cloud in the top bar)" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[calm-coloring] Tap the picture sign that shows an open box of crayons"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open box of crayons."
-    do: { vision: "the round white sign on a post whose picture is an open box of crayons" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open box of crayons" }
 
   - action: "[calm-coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[free-draw] Tap the picture sign that shows a fat paintbrush painting a wavy blue stroke"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fat paintbrush painting a wavy blue stroke."
-    do: { vision: "the round white sign on a post whose picture is a fat paintbrush painting a wavy blue stroke" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a fat paintbrush painting a wavy blue stroke" }
 
   - action: "[free-draw] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[calm-maze] Tap the picture sign that shows a square maze with a winding dotted path from a green dot to a star"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a square maze with a winding dotted path from a green dot to a star."
-    do: { vision: "the round white sign on a post whose picture is a square maze with a winding dotted path from a green dot to a star" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a square maze with a winding dotted path from a green dot to a star" }
 
   - action: "[calm-maze] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[dot-to-dot] Tap the picture sign that shows a star outline drawn on dots"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a star outline drawn on dots."
-    do: { vision: "the round white sign on a post whose picture is a star outline drawn on dots" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a star outline drawn on dots" }
 
   - action: "[dot-to-dot] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -60,7 +60,7 @@ steps:
 
   - action: "[memory] Tap the picture sign that shows a face-down card and two matching flower cards"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a face-down card and two matching flower cards."
-    do: { vision: "the round white sign on a post whose picture is a face-down card and two matching flower cards" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a face-down card and two matching flower cards" }
 
   - action: "[memory] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[jigsaw] Tap the picture sign that shows a coral jigsaw puzzle piece"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a coral jigsaw puzzle piece."
-    do: { vision: "the round white sign on a post whose picture is a coral jigsaw puzzle piece" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a coral jigsaw puzzle piece" }
 
   - action: "[jigsaw] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

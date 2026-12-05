@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Sticker (sentence builder, K9): a round speech bubble holding three word tiles. -->
-  <path d="M64 12 C100 12 120 32 120 56 C120 80 100 98 66 98 L40 118 L44 94 C22 88 8 74 8 56 C8 32 28 12 64 12 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
-  <rect x="22" y="44" width="26" height="22" rx="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
-  <rect x="52" y="44" width="26" height="22" rx="5" fill="#7cc8ff" stroke="#2b3a55" stroke-width="4"/>
-  <rect x="82" y="44" width="24" height="22" rx="5" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4"/>
-  <circle cx="100" cy="74" r="4" fill="#2b3a55"/>
+  <!-- Sticker (sentence builder, K9): a sky-blue speech bubble with a big tail, holding three word tiles in a row. Redrawn in PANT-1836: the bubble was white, vanished on the white sign, and the tester saw only "three colored squares". -->
+  <path d="M64 12 C100 12 120 32 120 56 C120 80 100 98 66 98 L30 120 L42 93 C20 87 8 74 8 56 C8 32 28 12 64 12 Z" fill="#bfe8ff" stroke="#2b3a55" stroke-width="7" stroke-linejoin="round"/>
+  <rect x="20" y="44" width="26" height="22" rx="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="51" y="44" width="26" height="22" rx="5" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="82" y="44" width="26" height="22" rx="5" fill="#ff8a5c" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M25 55 H41 M56 55 H72 M87 55 H103" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
 </svg>

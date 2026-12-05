@@ -32,7 +32,7 @@ steps:
 
   - action: "[word-family] Tap the picture sign that shows a round leafy tree"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round leafy tree."
-    do: { vision: "the round white sign on a post whose picture is a round leafy tree" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round leafy tree" }
 
   - action: "[word-family] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[sight-pop] Tap the picture sign that shows a bubble wand with three soap bubbles"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a bubble wand with three soap bubbles."
-    do: { vision: "the round white sign on a post whose picture is a bubble wand with three soap bubbles" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a bubble wand with three soap bubbles" }
 
   - action: "[sight-pop] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[sight-memory] Tap the picture sign that shows one tilted playing card"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of one tilted playing card."
-    do: { vision: "the round white sign on a post whose picture is one tilted playing card" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is one tilted playing card" }
 
   - action: "[sight-memory] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[compound-words] Tap the picture sign that shows a coral jigsaw puzzle piece"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a coral jigsaw puzzle piece."
-    do: { vision: "the round white sign on a post whose picture is a coral jigsaw puzzle piece" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a coral jigsaw puzzle piece" }
 
   - action: "[compound-words] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -78,9 +78,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[sentence-builder] Tap the picture sign that shows a white speech bubble with three colored tiles inside"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white speech bubble with three colored tiles inside."
-    do: { vision: "the round white sign on a post whose picture is a white speech bubble with three colored tiles inside" }
+  - action: "[sentence-builder] Tap the picture sign that shows a light blue speech bubble with three colored tiles inside"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a light blue speech bubble with three colored tiles inside."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a light blue speech bubble with three colored tiles inside" }
 
   - action: "[sentence-builder] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -92,7 +92,7 @@ steps:
 
   - action: "[spelling-bee] Tap the picture sign that shows a round gold medal with a striped bee on it and two lilac ribbons"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round gold medal with a striped bee on it and two lilac ribbons."
-    do: { vision: "the round white sign on a post whose picture is a round gold medal with a striped bee on it and two lilac ribbons" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round gold medal with a striped bee on it and two lilac ribbons" }
 
   - action: "[spelling-bee] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

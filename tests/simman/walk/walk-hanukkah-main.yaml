@@ -20,7 +20,7 @@ steps:
 
   - action: "[menorah] Tap the picture sign that shows a lit menorah with a row of candles"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lit menorah with a row of candles."
-    do: { vision: "the round white sign on a post whose picture is a lit menorah with a row of candles" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a lit menorah with a row of candles" }
 
   - action: "[menorah] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -32,7 +32,7 @@ steps:
 
   - action: "[dreidel] Tap the picture sign that shows a blue spinning top (a dreidel)"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue spinning top (a dreidel)."
-    do: { vision: "the round white sign on a post whose picture is a blue spinning top (a dreidel)" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue spinning top (a dreidel)" }
 
   - action: "[dreidel] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[latkes] Tap the picture sign that shows a plate of round golden potato pancakes with steam rising"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes with steam rising."
-    do: { vision: "the round white sign on a post whose picture is a plate of round golden potato pancakes with steam rising" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a plate of round golden potato pancakes with steam rising" }
 
   - action: "[latkes] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[hanukkah-coloring] Tap the picture sign that shows a single crayon"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single crayon."
-    do: { vision: "the round white sign on a post whose picture is a single crayon" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a single crayon" }
 
   - action: "[hanukkah-coloring] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

@@ -19,16 +19,16 @@ steps:
     do: { vision: "the round place picture on the map that shows a gold menorah with nine blue and white candles, inside a yellow ring (the right-hand picture of the three in the top row; not the wooden holder with red, black and green candles)" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[menorah] Tap the picture sign that shows a lit menorah with a row of candles"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lit menorah with a row of candles."
-    do: { vision: "the round white sign on a post whose picture is a lit menorah with a row of candles" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a lit menorah with a row of candles" }
 
   - action: "[menorah] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[dreidel] Tap the picture sign that shows a blue spinning top (a dreidel)"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue spinning top (a dreidel)."
-    do: { vision: "the round white sign on a post whose picture is a blue spinning top (a dreidel)" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue spinning top (a dreidel)" }
 
   - action: "[dreidel] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[latkes] Tap the picture sign that shows a plate of round golden potato pancakes with steam rising"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes with steam rising."
-    do: { vision: "the round white sign on a post whose picture is a plate of round golden potato pancakes with steam rising" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a plate of round golden potato pancakes with steam rising" }
 
   - action: "[latkes] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[hanukkah-coloring] Tap the picture sign that shows a single crayon"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single crayon."
-    do: { vision: "the round white sign on a post whose picture is a single crayon" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a single crayon" }
 
   - action: "[hanukkah-coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

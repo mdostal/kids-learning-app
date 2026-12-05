@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="150" viewBox="0 0 160 150">
-  <!-- Counting Cove: a round grey seal sitting up, flippers out, nose up to hold a ball. Also its sticker. -->
-  <path d="M40 140 Q20 100 46 60 Q60 40 84 40 Q112 42 120 76 Q128 112 110 140 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M60 140 Q56 100 84 92 Q104 100 100 140 Z" fill="#ffffff"/>
-  <path d="M42 98 Q14 104 8 124 Q30 122 48 110" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M118 98 Q146 104 152 124 Q130 122 112 110" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="70" cy="58" r="6" fill="#2b3a55"/>
-  <circle cx="98" cy="58" r="6" fill="#2b3a55"/>
-  <circle cx="71" cy="56" r="2" fill="#ffffff"/>
-  <circle cx="99" cy="56" r="2" fill="#ffffff"/>
-  <ellipse cx="84" cy="44" rx="8" ry="6" fill="#2b3a55"/>
-  <path d="M76 70 Q84 78 92 70" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="62" cy="72" r="5" fill="#ff9fb0"/>
-  <circle cx="106" cy="72" r="5" fill="#ff9fb0"/>
-  <path d="M30 140 H130" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <!-- Counting Cove: a grey seal lying on its belly side-on, front flipper down, tail flippers up, balancing a striped ball on its nose. Also its sticker. Redrawn in PANT-1836 (the tester read the sitting-up front view as "a penguin"). -->
+  <circle cx="44" cy="26" r="18" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M28 18 Q44 30 60 18 M30 36 Q44 26 58 36" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 64 Q36 48 50 46 Q66 46 72 64 Q84 100 120 110 Q140 112 148 98 L156 92 Q154 112 146 118 Q154 124 154 136 Q140 130 132 126 Q100 132 70 124 Q40 114 38 64 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M46 92 Q56 118 90 124 Q60 124 48 108 Z" fill="#ffffff"/>
+  <path d="M70 108 Q66 130 52 138 Q74 140 86 122" fill="#9aa9c0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="54" cy="58" r="5" fill="#2b3a55"/>
+  <circle cx="55" cy="56" r="1.8" fill="#ffffff"/>
+  <ellipse cx="40" cy="48" rx="6" ry="5" fill="#2b3a55"/>
+  <path d="M42 66 Q48 70 54 66" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M38 58 L26 56 M38 62 L26 64" fill="none" stroke="#2b3a55" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="62" cy="70" r="4" fill="#ff9fb0"/>
+  <path d="M20 142 H150" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
 </svg>

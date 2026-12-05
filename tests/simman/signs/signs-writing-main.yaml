@@ -19,16 +19,16 @@ steps:
     do: { vision: "the round place picture on the map that shows a yellow pencil" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[warm-up-lines] Tap the picture sign that shows a round red ladybug"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round red ladybug."
-    do: { vision: "the round white sign on a post whose picture is a round red ladybug" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round red ladybug" }
 
   - action: "[warm-up-lines] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[trace-shapes] Tap the picture sign that shows a smiling yellow sun"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling yellow sun."
-    do: { vision: "the round white sign on a post whose picture is a smiling yellow sun" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a smiling yellow sun" }
 
   - action: "[trace-shapes] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[print-upper-lines] Tap the picture sign that shows three triangle pennant flags on a string"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of three triangle pennant flags on a string."
-    do: { vision: "the round white sign on a post whose picture is three triangle pennant flags on a string" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is three triangle pennant flags on a string" }
 
   - action: "[print-upper-lines] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[print-upper-slants] Tap the picture sign that shows a diamond kite with a bow tail"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a diamond kite with a bow tail."
-    do: { vision: "the round white sign on a post whose picture is a diamond kite with a bow tail" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a diamond kite with a bow tail" }
 
   - action: "[print-upper-slants] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -60,7 +60,7 @@ steps:
 
   - action: "[print-upper-curves] Tap the picture sign that shows a rainbow on two clouds"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a rainbow on two clouds."
-    do: { vision: "the round white sign on a post whose picture is a rainbow on two clouds" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a rainbow on two clouds" }
 
   - action: "[print-upper-curves] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[trace-numbers] Tap the picture sign that shows a round glass fish bowl with a fish"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round glass fish bowl with a fish."
-    do: { vision: "the round white sign on a post whose picture is a round glass fish bowl with a fish" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round glass fish bowl with a fish" }
 
   - action: "[trace-numbers] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

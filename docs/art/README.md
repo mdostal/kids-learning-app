@@ -204,8 +204,8 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |
 | `buoy.svg` | Counting Cove: a red and white life ring (120 x 120) a number sits on. The missing-number buoys; also its sticker. |
 | `hungry-fish.svg` | Counting Cove: a round orange fish facing right, mouth open (180 x 130). Hungry fish turns it to the bigger number; also its sticker. |
-| `seal.svg` | Counting Cove: a round grey seal sitting up (160 x 150). Seals hold the number balls in put in order; also its sticker. |
-| `stepping-stones.svg` | Sticker (skip count): stepping stones across the water with footprints. |
+| `seal.svg` | Counting Cove: a grey seal lying on its belly side-on with a red ball on its nose (160 x 150). Seals hold the number balls in put in order; also its sticker. Redrawn in PANT-1836: the tester read the old sitting-up front view as a penguin. |
+| `stepping-stones.svg` | Sticker (skip count): stepping stones across a river between grassy banks, footprints on every other stone. Redrawn in PANT-1836 without the frame: the tester read the old one as a blue pool with circles. |
 
 ## Cloud Meadow (story K17)
 
@@ -245,8 +245,8 @@ Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letter
 | `fishbowl.svg` | Sticker (trace numbers): a round glass bowl with one fish (128 x 128). |
 | `fishbowl-empty.svg` | The same bowl with no fish, shown bigger in trace numbers: the fish that are counted swim into it, so it starts empty (128 x 128). |
 | `ladder.svg` | Sticker (little letters: down lines): a wooden ladder of straight rails and rungs with a leaf at the top (128 x 128). |
-| `camel-hills.svg` | Sticker (little letters: humps): rolling green hills in a frame, hump after hump like n and m, under a small sun; hills, not an animal (128 x 128). |
-| `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon folded in a zigzag like z, v and w, with a bow (128 x 128). |
+| `camel-hills.svg` | Sticker (little letters: humps): two big rolling green hills on open ground under a sun, hump after hump like n and m; hills, not an animal (128 x 128). Frame removed in PANT-1836: the tester read the old one as a picture in a frame. |
+| `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon lying sideways in a many-fold zigzag like z, v and w, with a bow on its end (128 x 128). Redrawn in PANT-1836: the tester read the old upright two-fold one as the letter W. |
 | `two-hearts.svg` | Sticker (letter partners): a big heart and a little heart side by side, like a capital and its small letter (128 x 128). |
 | `pencil.svg` | Sticker (write it yourself): a yellow pencil writing a little loop (128 x 128). |
 | `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a lilac ribbon swinging up in three loops (128 x 128). |
@@ -268,9 +268,9 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `rhyme-basket.svg` | Sticker (learning walks, K15): a beach basket with a coral rim and two matching lilac music notes above it, for words that sound alike. (128 x 128). |
 | `sound-basket.svg` | Sticker (learning walks, K15): a woven basket with an ear shape and blue sound waves over it. (128 x 128). |
 | `checklist.svg` | Sticker (learning walks, K15): a clipboard list with three ticked boxes. (128 x 128). |
-| `season-tree.svg` | Sticker (learning walks, K15): a round tree in four quarters: pink blossom, summer green, orange fall and snowy white. (128 x 128). |
+| `season-tree.svg` | Sticker (learning walks, K15): a leafy tree on a trunk whose bumpy crown is in four clumps: pink blossom, summer green, orange fall (one leaf falling) and snowy white. (128 x 128). Redrawn in PANT-1836: the tester read the old round quartered one as a colour wheel. |
 | `treasure-chest.svg` | Sticker (learning walks, K15): an open wooden chest with gold coins and a pink shell inside. (128 x 128). |
-| `speech-bubble.svg` | Sticker (sentence builder, K9): a round speech bubble holding three word tiles. (128 x 128). |
+| `speech-bubble.svg` | Sticker (sentence builder, K9): a light blue speech bubble with a big tail holding three word tiles. (128 x 128). Filled in PANT-1836: the white bubble vanished on the white sign and the tester saw only three coloured squares. |
 | `bee-badge.svg` | Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. (128 x 128). |
 | `notebook.svg` | Sticker (write words, K9): an open spiral notebook with handwriting lines and a short word scribble. (128 x 128). |
 | `name-sign.svg` | Sticker (my name, K9): a little wooden door sign on a string, with a heart and blank name lines. (128 x 128). |
@@ -342,5 +342,5 @@ The Workbench prop and the stickers for building a house, furnishing a room, the
 | `workbench.svg` | Prop: the Maker Barn workbench, a wooden table with a shelf, shape blocks and a crayon cup on top (240 x 160). |
 | `block-house.svg` | Sticker (build a house): a toy house of shape blocks, a blue square wall, a red triangle roof, a round window and a door (128 x 128). |
 | `my-room.svg` | Sticker (my room): a cozy lilac room with a bed, a round rug and a lamp beside the bed (128 x 128). |
-| `quilt.svg` | Sticker (pattern quilt): a four by four patchwork quilt; each color has its own mark (dots, stripes, cross, ring) so color is never the only cue (128 x 128). |
+| `quilt.svg` | Sticker (pattern quilt): a three by three patchwork quilt with stitched seams and a folded corner; each patch has its own mark (hearts, dots, flowers, stripes) so color is never the only cue (128 x 128). Redrawn in PANT-1836: the tester read the old X-and-O one as tic-tac-toe. |
 | `season-badge.svg` | Sticker (seasonal hub tree, one per season): a round badge with a tree whose crown is split in four, snow, blossom, green and orange (128 x 128). |

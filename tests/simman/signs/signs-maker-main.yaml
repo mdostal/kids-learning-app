@@ -19,16 +19,16 @@ steps:
     do: { vision: "the round place picture on the map that shows a little toy house built of blocks, with a red triangle roof" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[build-house] Tap the picture sign that shows a little toy house built of blocks, with a red triangle roof"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little toy house built of blocks, with a red triangle roof."
-    do: { vision: "the round white sign on a post whose picture is a little toy house built of blocks, with a red triangle roof" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little toy house built of blocks, with a red triangle roof" }
 
   - action: "[build-house] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -36,15 +36,15 @@ steps:
 
   - action: "[my-room] Tap the picture sign that shows a cozy lilac room with a bed, a rug and a lamp"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cozy lilac room with a bed, a rug and a lamp."
-    do: { vision: "the round white sign on a post whose picture is a cozy lilac room with a bed, a rug and a lamp" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cozy lilac room with a bed, a rug and a lamp" }
 
   - action: "[my-room] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[pattern-quilt] Tap the picture sign that shows a patchwork quilt of colored squares"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a patchwork quilt of colored squares."
-    do: { vision: "the round white sign on a post whose picture is a patchwork quilt of colored squares" }
+  - action: "[pattern-quilt] Tap the picture sign that shows a patchwork quilt of colored patches with a folded corner"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a patchwork quilt of colored patches with a folded corner."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a patchwork quilt of colored patches with a folded corner" }
 
   - action: "[pattern-quilt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

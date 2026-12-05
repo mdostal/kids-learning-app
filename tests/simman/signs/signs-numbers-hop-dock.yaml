@@ -23,16 +23,16 @@ steps:
     do: { vision: "the wooden arrow sign pointing right, near the bottom right corner of the screen" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[hop-in] Tap the picture sign that shows two little frogs on a floating log"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two little frogs on a floating log."
-    do: { vision: "the round white sign on a post whose picture is two little frogs on a floating log" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two little frogs on a floating log" }
 
   - action: "[hop-in] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -40,7 +40,7 @@ steps:
 
   - action: "[fly-away] Tap the picture sign that shows a little blue bird"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little blue bird."
-    do: { vision: "the round white sign on a post whose picture is a little blue bird" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little blue bird" }
 
   - action: "[fly-away] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[make-ten] Tap the picture sign that shows a balance scale with a basket of apples on each side"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a balance scale with a basket of apples on each side."
-    do: { vision: "the round white sign on a post whose picture is a balance scale with a basket of apples on each side" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a balance scale with a basket of apples on each side" }
 
   - action: "[make-ten] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[balance] Tap the picture sign that shows a tipped balance scale with a stone and a feather"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a tipped balance scale with a stone and a feather."
-    do: { vision: "the round white sign on a post whose picture is a tipped balance scale with a stone and a feather" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a tipped balance scale with a stone and a feather" }
 
   - action: "[balance] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

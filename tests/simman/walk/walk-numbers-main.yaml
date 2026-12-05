@@ -20,7 +20,7 @@ steps:
 
   - action: "[count-tap] Tap the picture sign that shows a little orange crab"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little orange crab."
-    do: { vision: "the round white sign on a post whose picture is a little orange crab" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little orange crab" }
 
   - action: "[count-tap] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -32,7 +32,7 @@ steps:
 
   - action: "[match-amount] Tap the picture sign that shows a blue sand bucket"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue sand bucket."
-    do: { vision: "the round white sign on a post whose picture is a blue sand bucket" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue sand bucket" }
 
   - action: "[match-amount] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[ten-frame] Tap the picture sign that shows a sailboat with round seats"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sailboat with round seats."
-    do: { vision: "the round white sign on a post whose picture is a sailboat with round seats" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sailboat with round seats" }
 
   - action: "[ten-frame] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[more-or-less] Tap the picture sign that shows a round fishing net on a pole"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round fishing net on a pole."
-    do: { vision: "the round white sign on a post whose picture is a round fishing net on a pole" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round fishing net on a pole" }
 
   - action: "[more-or-less] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[quick-look] Tap the picture sign that shows a green sea turtle"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green sea turtle."
-    do: { vision: "the round white sign on a post whose picture is a green sea turtle" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green sea turtle" }
 
   - action: "[quick-look] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

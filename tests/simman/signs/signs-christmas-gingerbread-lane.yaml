@@ -23,16 +23,16 @@ steps:
     do: { vision: "the wooden arrow sign pointing right, near the bottom right corner of the screen" }
 
   - action: "Before tapping anything, name every round sign"
-    expected: "Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>"
     do: { wait: 2500 }
 
   - action: "Before tapping anything, guess what each game is"
-    expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
+    expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
   - action: "[ornament-hunt] Tap the picture sign that shows a basket holding round ornaments"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a basket holding round ornaments."
-    do: { vision: "the round white sign on a post whose picture is a basket holding round ornaments" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a basket holding round ornaments" }
 
   - action: "[ornament-hunt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -40,7 +40,7 @@ steps:
 
   - action: "[wreath-walk] Tap the picture sign that shows a green wreath ring with a bow"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green wreath ring with a bow."
-    do: { vision: "the round white sign on a post whose picture is a green wreath ring with a bow" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green wreath ring with a bow" }
 
   - action: "[wreath-walk] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[trim-tree] Tap the picture sign that shows a fir tree with a star on top, a garland and ornaments"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fir tree with a star on top, a garland and ornaments."
-    do: { vision: "the round white sign on a post whose picture is a fir tree with a star on top, a garland and ornaments" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a fir tree with a star on top, a garland and ornaments" }
 
   - action: "[trim-tree] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[gingerbread] Tap the picture sign that shows a gingerbread house"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a gingerbread house."
-    do: { vision: "the round white sign on a post whose picture is a gingerbread house" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a gingerbread house" }
 
   - action: "[gingerbread] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

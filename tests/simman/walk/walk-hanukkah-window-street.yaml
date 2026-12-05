@@ -24,7 +24,7 @@ steps:
 
   - action: "[gelt-hunt] Tap the picture sign that shows a blue drawstring bag tied with a red cord, gold coins in front"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue drawstring bag tied with a red cord, gold coins in front."
-    do: { vision: "the round white sign on a post whose picture is a blue drawstring bag tied with a red cord, gold coins in front" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue drawstring bag tied with a red cord, gold coins in front" }
 
   - action: "[gelt-hunt] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[dreidel-letters] Tap the picture sign that shows a spinning top with letters beside it"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a spinning top with letters beside it."
-    do: { vision: "the round white sign on a post whose picture is a spinning top with letters beside it" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a spinning top with letters beside it" }
 
   - action: "[dreidel-letters] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[hanukkah-window] Tap the picture sign that shows a four-pane night window with red curtains, a lit menorah and paper stars"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a four-pane night window with red curtains, a lit menorah and paper stars."
-    do: { vision: "the round white sign on a post whose picture is a four-pane night window with red curtains, a lit menorah and paper stars" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a four-pane night window with red curtains, a lit menorah and paper stars" }
 
   - action: "[hanukkah-window] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

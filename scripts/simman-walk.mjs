@@ -41,10 +41,10 @@ const JUDGE = "Look at the game's opening screen";
 const NAME = 'Before tapping anything, name every round sign';
 const GUESS = 'Before tapping anything, guess what each game is';
 const NAME_ASK =
-  'Several round white signs on posts are on screen, each with a small picture. Set pass to true if you can see them, ' +
+  'Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground). Set pass to true if you can see them, ' +
   'and make your reason a list of every round white sign from left to right, each as: <number>. <what its picture shows, in two to five plain words>';
 const GUESS_ASK =
-  'Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, ' +
+  'Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, ' +
   'and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>';
 
 /** A YAML double-quoted string (JSON's quoting is valid YAML). */
@@ -94,7 +94,7 @@ function walks() {
         step(
           `[${kind}] Tap the picture sign that shows ${picture(kind)}`,
           `A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of ${picture(kind)}.`,
-          `{ vision: ${q(`the round white sign on a post whose picture is ${picture(kind)}`)} }`,
+          `{ vision: ${q(`the round white picture sign (on a post or lying flat) whose picture is ${picture(kind)}`)} }`,
         );
       const close = (step, kind) =>
         step(`[${kind}] Tap the round close button with the white X`, 'The cream panel is gone and the round white picture signs are visible again.', '{ vision: "the round orange button with a white X at the top right of the cream panel" }');

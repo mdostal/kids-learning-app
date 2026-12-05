@@ -24,7 +24,7 @@ steps:
 
   - action: "[hop-in] Tap the picture sign that shows two little frogs on a floating log"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two little frogs on a floating log."
-    do: { vision: "the round white sign on a post whose picture is two little frogs on a floating log" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two little frogs on a floating log" }
 
   - action: "[hop-in] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[fly-away] Tap the picture sign that shows a little blue bird"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little blue bird."
-    do: { vision: "the round white sign on a post whose picture is a little blue bird" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little blue bird" }
 
   - action: "[fly-away] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[make-ten] Tap the picture sign that shows a balance scale with a basket of apples on each side"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a balance scale with a basket of apples on each side."
-    do: { vision: "the round white sign on a post whose picture is a balance scale with a basket of apples on each side" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a balance scale with a basket of apples on each side" }
 
   - action: "[make-ten] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -60,7 +60,7 @@ steps:
 
   - action: "[balance] Tap the picture sign that shows a tipped balance scale with a stone and a feather"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a tipped balance scale with a stone and a feather."
-    do: { vision: "the round white sign on a post whose picture is a tipped balance scale with a stone and a feather" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a tipped balance scale with a stone and a feather" }
 
   - action: "[balance] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

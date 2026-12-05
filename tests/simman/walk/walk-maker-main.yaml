@@ -20,7 +20,7 @@ steps:
 
   - action: "[build-house] Tap the picture sign that shows a little toy house built of blocks, with a red triangle roof"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little toy house built of blocks, with a red triangle roof."
-    do: { vision: "the round white sign on a post whose picture is a little toy house built of blocks, with a red triangle roof" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little toy house built of blocks, with a red triangle roof" }
 
   - action: "[build-house] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -32,7 +32,7 @@ steps:
 
   - action: "[my-room] Tap the picture sign that shows a cozy lilac room with a bed, a rug and a lamp"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cozy lilac room with a bed, a rug and a lamp."
-    do: { vision: "the round white sign on a post whose picture is a cozy lilac room with a bed, a rug and a lamp" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cozy lilac room with a bed, a rug and a lamp" }
 
   - action: "[my-room] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -42,9 +42,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[pattern-quilt] Tap the picture sign that shows a patchwork quilt of colored squares"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a patchwork quilt of colored squares."
-    do: { vision: "the round white sign on a post whose picture is a patchwork quilt of colored squares" }
+  - action: "[pattern-quilt] Tap the picture sign that shows a patchwork quilt of colored patches with a folded corner"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a patchwork quilt of colored patches with a folded corner."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a patchwork quilt of colored patches with a folded corner" }
 
   - action: "[pattern-quilt] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
