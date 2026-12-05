@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
-import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID } from '../../core/activities/finds/everywhere';
-import { HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, spotForPlace, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
+import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { findTile, HOME_TILE_ID, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -153,10 +153,10 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
-  /** Out of a place: by that place. Otherwise where this child left the guide last time. */
+  /** Out of a place (or sent to one played on the map): its node. Otherwise where this child left the guide last time. */
   private startNode(): TrailNode {
     const spot = this.at ? spotForPlace(this.at) : undefined;
-    return spot?.id ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
+    return (spot ? spotNode(spot) : undefined) ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
   create(): void {
@@ -312,7 +312,7 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private rested(): void {
     if (this.svc.progress.childId !== this.childId || this.hero.airborne) return;
-    const node = nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+    const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
     if (node === this.restedAt) return;
     this.restedAt = node;
     this.svc.progress.setHomeAt(node);
@@ -388,7 +388,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (shown !== this.markedWorldTiles) markState('worldTiles', (this.markedWorldTiles = shown));
   }
 
-  /** The map button, while at home: walk to the place's sign and ask there. */
+  /** The map button, while at home: walk to the place's sign (or its games, if played on the map) and ask or greet there. */
   goToPlace(id: string): void {
     const spot = spotForPlace(id);
     if (spot) this.visit(spot);
@@ -568,9 +568,9 @@ export class LanternHomeScene extends Phaser.Scene {
     this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 
-  /** Walk the trail to a sign, then ask before going in. */
+  /** Walk the trail to a sign (or to its games, for a place played on the map), then ask or greet there. */
   private visit(spot: HomeSpot): void {
-    this.walkAlong(spot.id, () => this.ask(spot));
+    this.walkAlong(spotNode(spot), () => this.ask(spot));
   }
 
   private walkAlong(to: keyof typeof TRAIL_NODES, done?: () => void): void {
@@ -604,7 +604,7 @@ export class LanternHomeScene extends Phaser.Scene {
       return;
     }
 
-    // A small place is played right here on the map: no card, the guide says so.
+    // A place played on the map has no card: the guide greets the child where its games stand.
     if (playedAtHome(place.id)) {
       this.hero.puppet.play('wave');
       const hereId = `lantern.here.${spot.id}`;
@@ -721,13 +721,16 @@ export class LanternHomeScene extends Phaser.Scene {
   // Games played on the map itself ------------------------------------------------
 
   /**
-   * A small place's games stand on the map by its signpost (`HOME_PLAYS`) and
-   * open over the map: no "go in?" card and no flat screen in between. Stars,
-   * stickers and levels are saved under the same place and game as before.
+   * A played-on-the-map place's games stand at its `HomePlay.node` (`HOME_PLAYS`)
+   * and open over the map: no "go in?" card and no flat screen in between.
+   * Stars, stickers and levels are saved under the same place and game as before.
    */
   private addGames(): void {
     markState('homeGame', 'none');
     const at: string[] = [];
+    // One parade for the whole map: the last critter found, at whichever place, earns its star.
+    const critters = critterSpots(WORLDS);
+    const parade = new Peekaboo(this.svc.progress.mode, critters, (id) => this.svc.progress.hasFind(id));
     for (const play of HOME_PLAYS) {
       const world = findWorld(play.placeId);
       if (!world) continue;
@@ -737,7 +740,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.addGame(play, g, spot, i);
         at.push(`${play.placeId}/${spot.id}:${Math.round(toScreen(g.at).x)},${Math.round(toScreen(g.at).y)}`);
       });
-      this.addCritter(play);
+      this.addCritters(play, parade, critters);
     }
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
@@ -800,17 +803,21 @@ export class LanternHomeScene extends Phaser.Scene {
       // The guide says the game's name on the way over, so the child hears what the picture is.
       const name = gameNameLine(kind);
       if (this.svc.lines.speaking?.id !== name) this.say(name);
-      const stand = toScreen(g.stand);
-      const arrive = (): void => this.afterLine(name, () => this.open(play.placeId, spot));
-      const last = (): void => {
-        const token = this.walkToken;
-        this.hero.walkTo(stand.x, stand.y, () => token === this.walkToken && arrive());
-      };
-      if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, stand.x, stand.y) < STRAIGHT_WALK) {
-        this.walkToken++;
-        last();
-      } else this.walkAlong(play.node, last);
+      this.walkBeside(play, g.stand, () => this.afterLine(name, () => this.open(play.placeId, spot)));
     });
+  }
+
+  /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
+  private walkBeside(play: HomePlay, spot: Pt, done: () => void): void {
+    const to = toScreen(spot);
+    const last = (): void => {
+      const token = this.walkToken;
+      this.hero.walkTo(to.x, to.y, () => token === this.walkToken && done());
+    };
+    if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
+      this.walkToken++;
+      last();
+    } else this.walkAlong(play.node, last);
   }
 
   /**
@@ -880,18 +887,20 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * The place's shy critter (peek-a-boo) peeks out on the map too, since its
-   * flat screen is not visited in this look. Tapping it puts it in the parade.
+   * The place's shy critters (peek-a-boo) peek out on the map too, one for each
+   * of its flat screens, since those are not visited in this look. Tapping one
+   * puts it in the parade.
    */
-  private addCritter(play: HomePlay): void {
+  private addCritters(play: HomePlay, parade: Peekaboo, all: readonly CritterSpot[]): void {
+    all.filter((s) => s.worldId === play.placeId).forEach((c, i) => {
+      const spot = play.critters[i];
+      if (spot && !parade.isFound(c.id)) this.addCritter(play, parade, c, spot, critterStop(play, i));
+    });
+  }
+
+  private addCritter(play: HomePlay, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
     const { progress } = this.svc;
-    const all = critterSpots(WORLDS);
-    const parade = new Peekaboo(progress.mode, all, (id) => progress.hasFind(id));
-    const c = all.find((s) => s.worldId === play.placeId);
-    if (!c || parade.isFound(c.id)) {
-      return;
-    }
-    const at = toScreen(play.critter);
+    const at = toScreen(spot);
     const img = this.add.image(at.x, at.y, `critter-${c.art}`).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
     if (!this.calm) this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
@@ -901,7 +910,8 @@ export class LanternHomeScene extends Phaser.Scene {
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
-      this.walkAlong(play.node, () => {
+      // The guide comes over to where the critter can be seen, and then it is found.
+      this.walkBeside(play, stop, () => {
         if (parade.find(c.id).verdict !== 'right') return;
         hit.disableInteractive();
         progress.addFind(c.id);
