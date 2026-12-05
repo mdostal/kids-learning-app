@@ -606,6 +606,7 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-snowfall', '10');
     const shoreGames = ['shore/shell-sort', 'shore/color-hunt', 'shore/rhyme-basket', 'shore/tide-pool-count', 'shore/treasure-map'];
     const games = ((await game.getAttribute('data-home-games')) ?? '').split(' ').map((g) => g.split(':')[0]);
     expect(games.filter((g) => g?.startsWith('shore/'))).toEqual(shoreGames);
@@ -621,6 +622,8 @@ test.describe('the lantern look (behind ?look=lantern)', () => {
     await expectScene(page, 'home');
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
     expect(await spoken(page)).toContain(lanternLine('here.shore'));
+    // Snow falls over the snowy village, not over the sand.
+    await expect(game).toHaveAttribute('data-snowfall', '0');
 
     // All five Shore game signs are on screen on the sand; the first opens over the map with the scene still home.
     await mapSettled(page);
