@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PANT-1808 turn proof</title>
+    <style>
+      html, body { margin: 0; background: #223; font: 14px/1.4 sans-serif; }
+      #stage { position: relative; width: 1180px; height: 820px; }
+      #stage canvas { position: absolute; left: 0; top: 0; }
+      #stage canvas.live-layer { pointer-events: none; }
+      #hud { position: absolute; left: 8px; top: 8px; z-index: 10; background: #fffd; color: #123; padding: 6px 10px; border-radius: 6px; }
+      #hud a { color: #0a5; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><div id="hud">loading…</div></div>
+    <script type="module" src="./turn.ts"></script>
+  </body>
+</html>
