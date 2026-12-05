@@ -30,9 +30,9 @@ steps:
     expected: "Several round white signs on posts are on screen, each with a small picture, and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
-  - action: "[gelt-hunt] Tap the picture sign that shows a cloth pouch (a small drawstring bag)"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cloth pouch (a small drawstring bag)."
-    do: { vision: "the round white sign on a post whose picture is a cloth pouch (a small drawstring bag)" }
+  - action: "[gelt-hunt] Tap the picture sign that shows a blue drawstring bag tied with a red cord, gold coins in front"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue drawstring bag tied with a red cord, gold coins in front."
+    do: { vision: "the round white sign on a post whose picture is a blue drawstring bag tied with a red cord, gold coins in front" }
 
   - action: "[gelt-hunt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -46,9 +46,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[hanukkah-window] Tap the picture sign that shows a night window with a lit menorah and paper stars"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a night window with a lit menorah and paper stars."
-    do: { vision: "the round white sign on a post whose picture is a night window with a lit menorah and paper stars" }
+  - action: "[hanukkah-window] Tap the picture sign that shows a four-pane night window with red curtains, a lit menorah and paper stars"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a four-pane night window with red curtains, a lit menorah and paper stars."
+    do: { vision: "the round white sign on a post whose picture is a four-pane night window with red curtains, a lit menorah and paper stars" }
 
   - action: "[hanukkah-window] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

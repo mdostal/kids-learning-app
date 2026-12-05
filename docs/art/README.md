@@ -86,7 +86,7 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `arrow.svg` | "Put one in": an arrow from a coin to the pot. |
 | `potato.svg`, `shreds.svg`, `spoon.svg`, `pan.svg` | The latke kitchen: potato to grate, grated potato, spoon to scoop, the (pretend) pan. |
 | `latke-pale.svg`, `latke.svg` | A latke before and after it turns golden. |
-| `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
+| `latke-plate.svg` | A plate of hot latkes with applesauce and rising steam: sticker and world decoration. Steam added in PANT-1836 (the tester read "round treats"). |
 | `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
 | `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |
 
@@ -153,7 +153,7 @@ Each holiday world has a second zone, joined to the first by an arrow-sign path.
 | `fence.svg` | Harvest Yard (Kwanzaa zone 2): a low garden fence. |
 | `collect-basket.svg` | The empty basket found things fly into. |
 | `pinecone.svg`, `holly.svg`, `wreath.svg` | Wreath walk: the pinecones and holly to collect, and the wreath they go on (also its sticker). |
-| `pouch.svg` | Gelt hunt: the cloth pouch coins fly into (also its sticker). |
+| `pouch.svg` | Gelt hunt: the drawstring bag coins fly into, tied with a red cord, coins in front (also its sticker). Redrawn in PANT-1836: the tester read the old one as a cup with a lemon. |
 | `apple.svg`, `banana.svg`, `carrot.svg`, `greens.svg`, `wheat.svg` | Harvest walk: fruit, vegetables and a grain to sort into baskets. |
 | `child-a.svg`, `child-b.svg`, `child-c.svg`, `child-d.svg`, `parent-a.svg`, `parent-b.svg` | Corn for each child: simple family figures in palette skin tones. Original shapes, no real people. |
 | `ornament-basket.svg`, `dreidel-letters.svg`, `mazao.svg`, `muhindi.svg` | Stickers for the ornament hunt, dreidel letter hunt, harvest walk and corn for each child. |
@@ -165,7 +165,7 @@ The decorate activities (plan 5.5) put pieces on a scene. The scenes and most pi
 | File | Use |
 | --- | --- |
 | `big-tree.svg` | Trim the big tree (BD-01) sticker: a fir with a star, a garland and ornaments. |
-| `window.svg` | Hanukkah window (BD-03) sticker: a night window with a lit menorah and paper stars. |
+| `window.svg` | Hanukkah window (BD-03) sticker: a four-pane night window with curtains, a lit menorah and paper stars. Panes and curtains added in PANT-1836: the tester read the old one as a picture of a menorah. |
 | `kwanzaa-table.svg` | Kwanzaa table (BD-04) sticker: the mat, the kinara with seven candles, corn and the unity cup. |
 | `scene-frame.svg` | Sticker scene (BD-05) sticker, and the My pictures button and book tab: a picture frame. |
 | `snow-friend.svg` | Snow friend (BD-08) sticker: three snowballs, biggest at the bottom, with a hat and scarf. |

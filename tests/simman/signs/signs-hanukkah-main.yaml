@@ -42,9 +42,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[latkes] Tap the picture sign that shows a plate of round golden potato pancakes"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes."
-    do: { vision: "the round white sign on a post whose picture is a plate of round golden potato pancakes" }
+  - action: "[latkes] Tap the picture sign that shows a plate of round golden potato pancakes with steam rising"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes with steam rising."
+    do: { vision: "the round white sign on a post whose picture is a plate of round golden potato pancakes with steam rising" }
 
   - action: "[latkes] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

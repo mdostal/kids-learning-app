@@ -22,9 +22,9 @@ steps:
     expected: "The round teal creature has walked on and the screen now shows a different set of round white picture signs than before."
     do: { vision: "the wooden arrow sign pointing right, near the bottom right corner of the screen" }
 
-  - action: "[gelt-hunt] Tap the picture sign that shows a cloth pouch (a small drawstring bag)"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cloth pouch (a small drawstring bag)."
-    do: { vision: "the round white sign on a post whose picture is a cloth pouch (a small drawstring bag)" }
+  - action: "[gelt-hunt] Tap the picture sign that shows a blue drawstring bag tied with a red cord, gold coins in front"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue drawstring bag tied with a red cord, gold coins in front."
+    do: { vision: "the round white sign on a post whose picture is a blue drawstring bag tied with a red cord, gold coins in front" }
 
   - action: "[gelt-hunt] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -46,9 +46,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[hanukkah-window] Tap the picture sign that shows a night window with a lit menorah and paper stars"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a night window with a lit menorah and paper stars."
-    do: { vision: "the round white sign on a post whose picture is a night window with a lit menorah and paper stars" }
+  - action: "[hanukkah-window] Tap the picture sign that shows a four-pane night window with red curtains, a lit menorah and paper stars"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a four-pane night window with red curtains, a lit menorah and paper stars."
+    do: { vision: "the round white sign on a post whose picture is a four-pane night window with red curtains, a lit menorah and paper stars" }
 
   - action: "[hanukkah-window] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
