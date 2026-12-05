@@ -49,7 +49,7 @@ export default defineConfig({
       },
       workbox: {
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg}'],
         globIgnores: ['**/node_modules/**', ...outerTiles],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',

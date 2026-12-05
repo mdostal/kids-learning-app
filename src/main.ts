@@ -26,6 +26,8 @@ import { artUrl, badgeTex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
+import { resolveVoice, withVoicePack } from './core/voicePack';
+import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
@@ -76,7 +78,9 @@ const nav = new Navigator((place) => {
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
   else game.scene.start(SceneKey.Hub, { at: place.at });
 }, look === 'lantern' ? playedAtHome : undefined);
-const lines = new LinePlayer(LINES, createBrowserVoice(nativeSpeaker()), sound);
+// The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
+const voiced = resolveVoice(window.location.search, lookStore) === 'leda' ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : LINES;
+const lines = new LinePlayer(voiced, createBrowserVoice(nativeSpeaker()), sound);
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.

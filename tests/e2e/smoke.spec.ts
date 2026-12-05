@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { readFileSync } from 'node:fs';
+import { textHash } from '../../src/core/voicePack';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
@@ -104,5 +105,46 @@ test.describe('smoke', () => {
     await page.reload();
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
     await context.setOffline(false);
+  });
+});
+
+test.describe('recorded voice', () => {
+  test.use({ pinVoice: null });
+
+  test('a fresh device hears the guide in the recorded voice (a clip from the install, not device speech); ?voice=device switches to device speech and is remembered', async ({ page, request }) => {
+    await recordSpeech(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clips: string[]; Audio: typeof Audio };
+      w.__clips = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (src) w.__clips.push(src);
+        }
+      };
+    });
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips);
+    const welcome = `audio/voice/leda/${textHash(guideLines.welcome.text.trim())}.ogg`;
+
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700); // first tap: welcome
+    await expect.poll(clips, { timeout: waitFor(5_000) }).toContain(welcome);
+    expect(await spoken(page)).not.toContain(guideLines.welcome.text);
+    const res = await request.get(welcome);
+    expect(res.ok(), welcome).toBe(true);
+    expect((await res.body()).subarray(0, 4).toString()).toBe('OggS');
+
+    await page.goto('./?voice=device');
+    await expectScene(page, 'hub');
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700);
+    await expect.poll(() => spoken(page), { timeout: waitFor(5_000) }).toContain(guideLines.welcome.text);
+    expect(await clips()).toEqual([]);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    expect(await page.evaluate(() => localStorage.getItem('kla.voice.v1'))).toBe('device');
   });
 });
