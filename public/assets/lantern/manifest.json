@@ -349,7 +349,7 @@
     "worlds/backdrop.webp": {
       "provider": "none",
       "model": "none",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "none: built from the tiles",
       "steps": "every tile at one sixteenth size, softly blurred (tools/lantern/world/build.py)",
       "approved_by": null
@@ -370,6 +370,30 @@
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
     },
+    "worlds/tiles/c-1r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-1r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-1r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
     "worlds/tiles/c-1r0.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
@@ -389,18 +413,42 @@
     "worlds/tiles/c-1r2.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
     },
     "worlds/tiles/c-1r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
-      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted with the south of ring 1 because the painter redrew this row in every try",
       "approved_by": null
+    },
+    "worlds/tiles/c-1r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-1r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-1r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c-2r-1.webp": {
       "provider": "gemini",
@@ -417,6 +465,30 @@
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
+    },
+    "worlds/tiles/c-2r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-2r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-2r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c-2r0.webp": {
       "provider": "gemini",
@@ -445,10 +517,322 @@
     "worlds/tiles/c-2r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
+    },
+    "worlds/tiles/c-2r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-2r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-2r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-3r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-4r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c-5r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c0r-1.webp": {
       "provider": "gemini",
@@ -466,6 +850,30 @@
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
     },
+    "worlds/tiles/c0r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c0r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c0r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
     "worlds/tiles/c0r1.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
@@ -477,18 +885,42 @@
     "worlds/tiles/c0r2.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
     },
     "worlds/tiles/c0r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
-      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted with the south of ring 1 because the painter redrew this row in every try",
       "approved_by": null
+    },
+    "worlds/tiles/c0r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c0r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c0r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c1r-1.webp": {
       "provider": "gemini",
@@ -505,6 +937,30 @@
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
+    },
+    "worlds/tiles/c1r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c1r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c1r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c1r0.webp": {
       "provider": "gemini",
@@ -525,18 +981,42 @@
     "worlds/tiles/c1r2.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
     },
     "worlds/tiles/c1r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
-      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted with the south of ring 1 because the painter redrew this row in every try",
       "approved_by": null
+    },
+    "worlds/tiles/c1r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c1r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c1r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c2r-1.webp": {
       "provider": "gemini",
@@ -553,6 +1033,30 @@
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
+    },
+    "worlds/tiles/c2r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c2r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c2r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c2r0.webp": {
       "provider": "gemini",
@@ -573,18 +1077,42 @@
     "worlds/tiles/c2r2.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
     },
     "worlds/tiles/c2r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
-      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted with the south of ring 1 because the painter redrew this row in every try",
       "approved_by": null
+    },
+    "worlds/tiles/c2r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c2r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c2r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c3r-1.webp": {
       "provider": "gemini",
@@ -601,6 +1129,30 @@
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
       "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
       "approved_by": null
+    },
+    "worlds/tiles/c3r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c3r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c3r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/tiles/c3r0.webp": {
       "provider": "gemini",
@@ -621,18 +1173,330 @@
     "worlds/tiles/c3r2.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
+      "made": "2026-12-05",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80; 2026-12-05: the strip next to a new ring 1 tile restitched (seams.py), the tile's other edges unchanged",
       "approved_by": null
     },
     "worlds/tiles/c3r3.webp": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-04",
-      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80; repainted with the south of ring 1 because the painter redrew this row in every try",
       "approved_by": null
+    },
+    "worlds/tiles/c3r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c3r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c3r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c4r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c5r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r-2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r-3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r-4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r-5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r2.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r3.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r4.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r5.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
+    },
+    "worlds/tiles/c6r6.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-05",
+      "prompt": "ring 1: painted outwards from the finished tiles in 4 x 4 tile windows, words only or with the whole-world plan; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "approved_by": null,
+      "steps": "cut from a 4 x 4 tile canvas (best of up to 3 tries, picked by eye), finished tiles pasted back, joins stitched along the least-different line and healed (seams.py); checked for writing, people and animals by a vision model (find_text.py), two tiny people painted out (spot_fix.py); WebP quality 80"
     },
     "worlds/winter-isometric-map.jpg": {
       "provider": "antigravity",

@@ -58,6 +58,21 @@ describe('where it snows on the painted world', () => {
     }
   });
 
+  it('ring 1: it snows over the snowy hills with the huts and rope bridges west of the old core', () => {
+    for (const [col, row] of [[-5, -2], [-4, -2], [-3, -2], [-5, -1], [-4, -1], [-3, -1]] as const) {
+      for (const p of over(col, row, 0.15)) expect(snowfallAt(p), `c${col}r${row} at ${Math.round(p.x)},${Math.round(p.y)}`).toBe(1);
+    }
+  });
+
+  it('ring 1: no snow over the far desert, the islands, the warm coast, the gardens, the river valleys or the farmland', () => {
+    const none: [number, number][] = [];
+    for (let col = 3; col <= 6; col++) for (let row = -4; row <= 6; row++) none.push([col, row]);
+    for (let col = -5; col <= 6; col++) for (let row = 2; row <= 6; row++) if (!(col >= -1 && col <= 0 && row === 2)) none.push([col, row]);
+    for (const [col, row] of none) {
+      for (const p of over(col, row)) expect(snowfallAt(p), `c${col}r${row} at ${Math.round(p.x)},${Math.round(p.y)}`).toBe(0);
+    }
+  });
+
   it('every value is between none and snowy, and past the edge of the world the edge value carries on', () => {
     for (let x = WORLD_BOUNDS.x - 500; x < WORLD_BOUNDS.x + WORLD_BOUNDS.width + 500; x += 333) {
       for (let y = WORLD_BOUNDS.y - 500; y < WORLD_BOUNDS.y + WORLD_BOUNDS.height + 500; y += 277) {

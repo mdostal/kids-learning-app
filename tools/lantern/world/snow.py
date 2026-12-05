@@ -25,13 +25,17 @@ from PIL import Image
 CELLS_X, CELLS_Y = 16, 8
 PX = 12  # pixels a cell is judged on, each way
 HOME = 'winter-isometric-map.jpg'
-# Looked at by eye, 2026-12-04. (col, row); home is (0, 0). A tile in neither set has no snow.
-# The winter village is snow all over although its warm lantern light reads as sand.
-SNOW = {(-2, -2), (-1, -2), (-2, -1), (-1, -1), (-1, 0), (0, 0)}
+# Looked at by eye, 2026-12-04 (the first 36 tiles) and 2026-12-05 (ring 1). (col, row); home is (0, 0).
+# A tile in neither set has no snow. The winter village is snow all over although its warm lantern light reads as sand.
+SNOW = {(-2, -2), (-1, -2), (-2, -1), (-1, -1), (-1, 0), (0, 0),
+        # ring 1: the snowy hills with the huts and rope bridges, west of the old core
+        (-5, -2), (-4, -2), (-3, -2), (-5, -1), (-4, -1), (-3, -1)}
 # Parts of a mixed tile that are snow whatever the colours say, as (left, top, right, bottom) shares of the tile.
 # A fir forest in snow reads as meadow (green trees) and water (blue shade).
 SNOW_PARTS = {(0, -2): [(0.0, 0.0, 0.5, 1.0)]}
-MIXED = {(0, -2), (0, -1), (1, -1), (-2, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (-1, 2), (0, 2)}
+MIXED = {(0, -2), (0, -1), (1, -1), (-2, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (-1, 2), (0, 2),
+         # ring 1: where the snowy hills meet the pine woods and the lakes, and the snowy peaks by the fjord
+         (-5, -3), (-4, -3), (-3, -3), (-2, -3), (-1, -3), (0, -3), (1, -3), (0, -5), (1, -5), (2, -5), (1, -4), (2, -4)}
 
 
 def ground(h: int, s: int, v: int) -> str:
