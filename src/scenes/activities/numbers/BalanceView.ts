@@ -7,6 +7,7 @@ import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
+import { balanceAskCard } from './askCard';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BALANCE_BEAM_Y, orderThingAt, PAN_THING, PANS, WEIGHT, WEIGHT_CHOICE_Y, type Pt } from './layout';
 
@@ -46,6 +47,8 @@ export class BalanceView implements ActivityView {
     this.game = new Balance(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.setInstruction(line('cove.balance.intro'));
+    // Nothing is being asked once the game closes.
+    s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('askCard', 'none'));
     this.showRound(false);
   }
 
@@ -72,6 +75,9 @@ export class BalanceView implements ActivityView {
     markState('balance', r.task === 'weights' ? r.left.join('+') : r.things.join(','));
     if (r.task === 'order') this.drawTable();
     else this.drawBalance();
+    // Heavier or lighter: the pans look the same either way, so a card under the name plate shows which.
+    if (r.task === 'heavier') this.roundObjects.push(...balanceAskCard(this.s, r.ask));
+    markState('askCard', r.task === 'heavier' ? r.ask : 'none');
     this.points.set(this.game.points);
     this.updateTarget();
     // The guide button says this round's own question again, after the game's opening line.
