@@ -52,7 +52,7 @@ export function tileId(col: number, row: number): string {
 }
 
 /** The painted block round the village (first and last column, first and last row). It grows land by land. */
-export const PAINTED_BLOCK = { cols: [-2, 3], rows: [-2, 3] } as const;
+export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const;
 
 function paintedTiles(): WorldTile[] {
   const tiles: WorldTile[] = [{ id: HOME_TILE_ID, col: 0, row: 0, file: 'worlds/winter-isometric-map.jpg', texture: HOME_MAP.texture }];
