@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { HOLDERS } from '../../src/core/hanukkah/menorah';
 import { LETTER_MOVE, type Letter, type Move } from '../../src/core/hanukkah/dreidel';
@@ -51,7 +51,7 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
   await enterPlace(page, 'hanukkah');
   await expectScene(page, 'world:hanukkah');
   await tap(page, STARS[game]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: 10_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: waitFor(10_000) });
 }
 
 /** Wait for the done star and the panel closing itself, back in the world: the star, saved on the device. */
@@ -60,9 +60,9 @@ async function collectStar(page: Page, game: keyof typeof STARS): Promise<void> 
   // The panel closes by itself after the done line. (Not tapping the star: it can race the close and land on a world star.)
   // `:done` lasts only as long as that line, so by the time the test looks the panel may already be shut: accept either.
   // The star and the saved "done" below prove the game was finished, not closed early.
-  await expect(g).toHaveAttribute('data-activity', new RegExp(`^(${KIND[game]}:done|none)$`), { timeout: 15_000 });
-  await expect(g).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
-  await expect(g).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+  await expect(g).toHaveAttribute('data-activity', new RegExp(`^(${KIND[game]}:done|none)$`), { timeout: waitFor(15_000) });
+  await expect(g).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
+  await expect(g).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
   expect(saved.children[0].done).toEqual([`hanukkah/${game}`]);
 }
@@ -94,11 +94,11 @@ test.describe('Hanukkah world', () => {
     await expectScene(page, 'hub');
     await enterPlace(page, 'hanukkah');
     await expectScene(page, 'world:hanukkah');
-    await expect.poll(() => spoken(page), { timeout: 15_000 }).toContain(say('arrive')); // said 900 ms after arriving, on the game clock
+    await expect.poll(() => spoken(page), { timeout: waitFor(15_000) }).toContain(say('arrive')); // said 900 ms after arriving, on the game clock
   });
 
   test('menorah, Easy: light the shamash first, then night 1, 2 and 3; a wrong tap gets a hint', async ({ page }) => {
-    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(120_000)); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah');
     const g = page.locator('#game');
@@ -110,7 +110,7 @@ test.describe('Hanukkah world', () => {
     await expect(g).toHaveAttribute('data-menorah', '1|shamash|1|0');
 
     for (const night of [1, 2, 3]) {
-      await expect(g).toHaveAttribute('data-menorah', `${night}|shamash|${night}|0`, { timeout: 10_000 });
+      await expect(g).toHaveAttribute('data-menorah', `${night}|shamash|${night}|0`, { timeout: waitFor(10_000) });
       await tap(page, SHAMASH_TAP);
       await expect(g).toHaveAttribute('data-menorah', `${night}|light|${night}|0`);
       // Easy: any order. Light them right to left here.
@@ -126,13 +126,13 @@ test.describe('Hanukkah world', () => {
   });
 
   test('menorah, Hard: candles go in from the right and are lit from the left (newest first)', async ({ page }) => {
-    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(120_000)); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'menorah', 'hard');
     const g = page.locator('#game');
 
     for (let n = 0; n < 2; n++) {
-      await expect(g).toHaveAttribute('data-menorah', /^\d\|place\|0\|0$/, { timeout: 10_000 });
+      await expect(g).toHaveAttribute('data-menorah', /^\d\|place\|0\|0$/, { timeout: waitFor(10_000) });
       const night = Number((await attr(page, 'menorah'))!.split('|')[0]);
       // Placing from the left is a slip: candles go in from the right.
       if (n === 0) {
@@ -156,17 +156,17 @@ test.describe('Hanukkah world', () => {
   });
 
   test('dreidel, Easy: spin, hear the letter, tap what it means, for all four letters', async ({ page }) => {
-    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(120_000)); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'dreidel');
     const g = page.locator('#game');
     let slipped = false;
 
     for (let spin = 0; spin < 4; spin++) {
-      await expect(g).toHaveAttribute('data-dreidel', /^spin\|/, { timeout: 10_000 });
+      await expect(g).toHaveAttribute('data-dreidel', /^spin\|/, { timeout: waitFor(10_000) });
       await page.waitForTimeout(300); // cards from the last turn tidy away
       await tap(page, DREIDEL);
-      await expect(g).toHaveAttribute('data-dreidel', /^move\|[a-z]+\|/, { timeout: 5_000 });
+      await expect(g).toHaveAttribute('data-dreidel', /^move\|[a-z]+\|/, { timeout: waitFor(5_000) });
       const [, letter, choiceList] = (await attr(page, 'dreidel'))!.split('|');
       const choices = choiceList.split(',') as Move[];
       const right = LETTER_MOVE[letter as Letter];
@@ -189,7 +189,7 @@ test.describe('Hanukkah world', () => {
   });
 
   test('latkes, Easy: grate, mix, scoop three, flip each when golden, add a topping', async ({ page }) => {
-    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(120_000)); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'latkes');
     const g = page.locator('#game');
@@ -208,16 +208,16 @@ test.describe('Hanukkah world', () => {
     await expect(g).toHaveAttribute('data-latkes', /^fry\|(pale|golden),(pale|golden),(pale|golden)$/);
 
     // (Flipping too early is a rule test: tests/unit/hanukkah.test.ts. Here the timing would be flaky.)
-    await expect(g).toHaveAttribute('data-latkes', 'fry|golden,golden,golden', { timeout: 8_000 });
+    await expect(g).toHaveAttribute('data-latkes', 'fry|golden,golden,golden', { timeout: waitFor(8_000) });
     for (let i = 0; i < 3; i++) await tap(page, latkeAt(i, 3));
     await expect(g).toHaveAttribute('data-latkes', /^fry\|(flipped|cooked),(flipped|cooked),(flipped|cooked)$/);
-    await expect(g).toHaveAttribute('data-latkes', /^topping\|cooked,cooked,cooked$/, { timeout: 8_000 });
+    await expect(g).toHaveAttribute('data-latkes', /^topping\|cooked,cooked,cooked$/, { timeout: waitFor(8_000) });
     await tap(page, APPLESAUCE);
     await collectStar(page, 'latkes');
   });
 
   test('coloring, Easy: tapping off the picture hints; coloring every part gives the star', async ({ page }) => {
-    test.setTimeout(120_000); // the map walk in plus a full game; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(120_000)); // the map walk in plus a full game; the shared build box is often heavily loaded
     await recordSpeech(page);
     await openActivity(page, 'coloring');
     const g = page.locator('#game');
@@ -247,7 +247,7 @@ test.describe('Hanukkah world', () => {
     await expect(g).toHaveAttribute('data-mode', 'hard');
     await expect(g).toHaveAttribute('data-latkes', /^grate\|/);
     // The Hard line first, then the activity's own start (said by its start step, not cut off).
-    await expect.poll(() => spoken(page), { timeout: 10_000 }).toEqual(expect.arrayContaining([say('latkes.safe')]));
+    await expect.poll(() => spoken(page), { timeout: waitFor(10_000) }).toEqual(expect.arrayContaining([say('latkes.safe')]));
     await tap(page, POTATO);
     await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
     await expect(g).toHaveAttribute('data-activity', 'none');

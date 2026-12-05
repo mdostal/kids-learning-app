@@ -1,4 +1,4 @@
-import { expect, test } from './test';
+import { expect, test, waitFor } from './test';
 import { earnStar, expectScene, openActivity, passGate, playToEnd, SPOTS, tapSpot, enterPlace } from './helpers';
 
 const PROGRESS_KEY = 'kla.progress';
@@ -6,7 +6,7 @@ const saved = (page: import('@playwright/test').Page) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), PROGRESS_KEY);
 
 test.describe('hub, stars and the sticker book', () => {
-  test.setTimeout(120_000);
+  test.setTimeout(waitFor(120_000));
   test('a star earned in a world is saved on the device and still there after a reload', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -16,7 +16,7 @@ test.describe('hub, stars and the sticker book', () => {
     await enterPlace(page, 'letters');
     await expectScene(page, 'world:letters');
     await earnStar(page, SPOTS.star1);
-    await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     expect((await saved(page)).children[0].done).toEqual(['letters/find-letter']);
 
     // Playing the same activity again gives no second star.
@@ -44,7 +44,7 @@ test.describe('hub, stars and the sticker book', () => {
     await enterPlace(page, 'letters');
     await expectScene(page, 'world:letters');
     await earnStar(page, SPOTS.star2);
-    await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
 
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open');
@@ -109,7 +109,7 @@ test.describe('grown-up gate and parent area', () => {
     await enterPlace(page, 'letters');
     await expectScene(page, 'world:letters');
     await earnStar(page, SPOTS.star1);
-    await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
 
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);

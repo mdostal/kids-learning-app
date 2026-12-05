@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
@@ -47,7 +47,7 @@ async function enterZone(page: Page, world: WorldId): Promise<void> {
 
 async function open(page: Page, at: Pt, kind: string): Promise<void> {
   await tapDesign(page, at.x, at.y);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 10_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(10_000) });
 }
 
 /** Play an open activity to the end by tapping what the game marks in data-target (an item, or the basket for a held one). */
@@ -62,13 +62,13 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
     }
     await page.waitForTimeout(450);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
 }
 
 test.describe('Holiday finds', () => {
   for (const world of Object.keys(WORLDS) as WorldId[]) {
     test(`${world}: both finds play to their star in Easy, and the last star is "every star"`, async ({ page }) => {
-      test.setTimeout(150_000);
+      test.setTimeout(waitFor(150_000));
       // Every other activity is already done, so the finds give the world's last two stars.
       const firstZone = [...WORLDS[world].first, ...WORLDS[world].decorate].map((id) => `${world}/${id}`);
       await page.addInitScript((done) => {
@@ -83,7 +83,7 @@ test.describe('Holiday finds', () => {
         await expect(game).toHaveAttribute('data-mode', 'easy');
         await playToEnd(page, kind);
         stars++;
-        await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+        await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
         // Back in the zone it was opened from.
         await expectScene(page, `world:${world}:${WORLDS[world].zone}`);
       }
@@ -93,13 +93,13 @@ test.describe('Holiday finds', () => {
         expect(heard, `${kind} done`).toContain(said(`${world}.${kind}.done`));
       }
       expect(heard, 'star line after the first find').toContain(said(`${world}.star`));
-      await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said(`${world}.all`));
+      await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContain(said(`${world}.all`));
     });
   }
 
   test('the zone signs walk to the next zone and back', async ({ page }) => {
     await enterZone(page, 'christmas');
-    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('christmas.zone.gingerbread-lane'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(5_000) }).toContain(said('christmas.zone.gingerbread-lane'));
     await tapDesign(page, SIGN.back.x, SIGN.back.y);
     await expectScene(page, 'world:christmas');
   });
@@ -115,7 +115,7 @@ test.describe('Holiday finds', () => {
     expect(coin && 'find' in coin).toBe(true);
     await expect(game).toHaveAttribute('data-target', new RegExp(`^${'find' in coin! ? `${coin.find.at.x},${coin.find.at.y}` : ''}`));
     await tapDesign(page, dreidel.at.x, dreidel.at.y);
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: waitFor(5_000) });
     expect(await spoken(page)).toContain(said('hanukkah.gelt-hunt.hint'));
     await page.waitForTimeout(600);
     await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
@@ -125,7 +125,7 @@ test.describe('Holiday finds', () => {
   });
 
   test('Hard: the harvest is sorted into three baskets, and the corn family hides after a look', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await enterZone(page, 'kwanzaa');
     const game = page.locator('#game');
     for (const kind of ['harvest-walk', 'corn-for-each'] as const) {
@@ -135,14 +135,14 @@ test.describe('Holiday finds', () => {
       await expect(game).toHaveAttribute('data-activity', `${kind}:play`);
       // The how-to line comes second in the intro; wait for it before playing (a tap stops the speech).
       const howTo = kind === 'corn-for-each' ? 'kwanzaa.corn-for-each.remember' : 'kwanzaa.harvest-walk.sort';
-      await expect.poll(async () => (await spoken(page)).includes(said(howTo)), { timeout: 10_000 }).toBe(true);
+      await expect.poll(async () => (await spoken(page)).includes(said(howTo)), { timeout: waitFor(10_000) }).toBe(true);
       await playToEnd(page, kind);
     }
-    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: waitFor(8_000) });
   });
 
   test('Hard: ornaments by number and pinecones in pairs', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     const game = page.locator('#game');
     await enterZone(page, 'christmas');
     for (const kind of ['ornament-hunt', 'wreath-walk'] as const) {
@@ -151,7 +151,7 @@ test.describe('Holiday finds', () => {
       await expect(game).toHaveAttribute('data-mode', 'hard');
       await playToEnd(page, kind);
     }
-    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: waitFor(8_000) });
     const heard = await spoken(page);
     expect(heard).toContain(said('christmas.wreath-walk.ask.pairs'));
     expect(heard).toContain(said('numbers.10'));
@@ -171,11 +171,11 @@ test.describe('My finds shelf', () => {
     const today = new CollectGame('easy', geltHunt(0), dailyRng('hanukkah/gelt-hunt'));
     const dreidel = today.finds.find((f) => f.kind === 'dreidel')!;
     await tapDesign(page, dreidel.at.x, dreidel.at.y);
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: waitFor(5_000) });
     // One coin, then stop before the star.
     const [x, y] = (await game.getAttribute('data-target'))!.split(',').map(Number);
     await tapDesign(page, x, y);
-    await expect.poll(() => savedFinds(page), { timeout: 10_000 }).toEqual(['gelt']);
+    await expect.poll(() => savedFinds(page), { timeout: waitFor(10_000) }).toEqual(['gelt']);
     await page.waitForTimeout(600);
     await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
     await expect(game).toHaveAttribute('data-activity', 'none');
@@ -188,7 +188,7 @@ test.describe('My finds shelf', () => {
     await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
     await expect(game).toHaveAttribute('data-book-page', 'finds');
     await expect(game).toHaveAttribute('data-finds', '1');
-    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('guide.finds.open'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(5_000) }).toContain(said('guide.finds.open'));
     await tapDesign(page, BOOK_TAB.stickers.x, BOOK_TAB.stickers.y);
     await expect(game).toHaveAttribute('data-book-page', 'stickers');
     await tapSpot(page, SPOTS.bookClose);
@@ -206,12 +206,12 @@ test.describe('My finds shelf', () => {
     await expect(async () => {
       if ((await game.getAttribute('data-book')) !== 'open') {
         await tapSpot(page, SPOTS.book);
-        await expect(game).toHaveAttribute('data-book', 'open', { timeout: 10_000 });
+        await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
       await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
-      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: 5_000 });
-    }).toPass({ timeout: 60_000 });
+      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
+    }).toPass({ timeout: waitFor(60_000) });
     await expect(game).toHaveAttribute('data-finds', '0');
-    await expect.poll(async () => spoken(page), { timeout: 5_000 }).toContain(said('guide.finds.empty'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(5_000) }).toContain(said('guide.finds.empty'));
   });
 });

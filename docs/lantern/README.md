@@ -1,10 +1,10 @@
 # The lantern look
 
-The painted, soft-3D storybook look the game is moving to, place by place. The flat look in `docs/art` is still what ships and what opens by default.
+The painted, soft-3D storybook look. It is what opens (founder, 2026-12-05); places not painted yet open as their flat screens from `docs/art`.
 
 ## Seeing it
 
-Add `?look=lantern` to the address. The device remembers it until you open `?look=classic`. The choice is stored under its own key (`src/core/look.ts`) and never touches a child's stars, stickers or levels.
+Just open the app. To see the first flat look instead, add `?look=classic`; the device remembers it until you open `?look=lantern`. Most browser tests still start in the classic look (`pinLook` in `tests/e2e/test.ts`); a test that is about the Lantern look says `?look=lantern` or `test.use({ pinLook: null })`. The choice is stored under its own key (`src/core/look.ts`) and never touches a child's stars, stickers or levels.
 
 ## What is built
 

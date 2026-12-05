@@ -20,10 +20,10 @@ function memoryStore(start: Record<string, string> = {}) {
 }
 
 describe('the look switch', () => {
-  it('is classic unless asked', () => {
-    expect(DEFAULT_LOOK).toBe('classic');
-    expect(resolveLook('', memoryStore())).toBe('classic');
-    expect(resolveLook('?look=sparkly', memoryStore())).toBe('classic');
+  it('is lantern unless asked', () => {
+    expect(DEFAULT_LOOK).toBe('lantern');
+    expect(resolveLook('', memoryStore())).toBe('lantern');
+    expect(resolveLook('?look=sparkly', memoryStore())).toBe('lantern');
     expect(parseLook('lantern')).toBe('lantern');
   });
 
@@ -45,7 +45,8 @@ describe('the look switch', () => {
         throw new Error('blocked');
       },
     };
-    expect(resolveLook('', broken)).toBe('classic');
+    expect(resolveLook('', broken)).toBe('lantern');
+    expect(resolveLook('?look=classic', broken)).toBe('classic');
     expect(resolveLook('?look=lantern', broken)).toBe('lantern');
     expect(resolveLook('?look=lantern', null)).toBe('lantern');
   });

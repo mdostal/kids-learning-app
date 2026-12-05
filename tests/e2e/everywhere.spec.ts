@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
@@ -60,14 +60,14 @@ const sceneOf = (spot: Spot) => (spot.zone ? `world:${spot.world}:${spot.zone}` 
 test.describe('Whisper Woods and Shell Shore', () => {
   for (const spot of ACTIVITIES) {
     test(`${spot.kind}: plays to its star in Easy, and its finds go on the shelf`, async ({ page }) => {
-      test.setTimeout(150_000);
+      test.setTimeout(waitFor(150_000));
       await goTo(page, spot);
       const game = page.locator('#game');
       await expect(game).toHaveAttribute('data-stars', '0');
       await openActivity(page, spot.at, spot.kind);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, spot.kind, 150);
-      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
       await expectScene(page, sceneOf(spot));
       const heard = await spoken(page);
       expect(heard, 'intro').toContain(said(`${spot.world}.${spot.kind}.intro`));
@@ -93,7 +93,7 @@ test.describe('Whisper Woods and Shell Shore', () => {
   // The learning walks' top level (Hard): it draws and plays to its star with no page error.
   for (const spot of ACTIVITIES.slice(ACTIVITIES.findIndex((a) => a.kind === 'letter-leaves'))) {
     test(`${spot.kind}: plays to its star in Hard (its top level)`, async ({ page }) => {
-      test.setTimeout(180_000);
+      test.setTimeout(waitFor(180_000));
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await goTo(page, spot);
@@ -103,7 +103,7 @@ test.describe('Whisper Woods and Shell Shore', () => {
       await expect(game).toHaveAttribute('data-mode', 'hard');
       await expect(game).toHaveAttribute('data-activity', `${spot.kind}:play`);
       await playToEnd(page, spot.kind, 150);
-      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
       expect(errors).toEqual([]);
     });
   }
@@ -114,9 +114,9 @@ test.describe('Whisper Woods and Shell Shore', () => {
     await openActivity(page, spot.at, spot.kind);
     // "Find things that rhyme with" is said once on the way in. The guide used to repeat only the word after it.
     const finds = async () => (await spoken(page)).filter((t) => t === said('shore.rhyme-basket.find')).length;
-    await expect.poll(finds, { timeout: 15_000 }).toBe(1);
+    await expect.poll(finds, { timeout: waitFor(15_000) }).toBe(1);
     await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
-    await expect.poll(finds, { timeout: 8_000 }).toBe(2);
+    await expect.poll(finds, { timeout: waitFor(8_000) }).toBe(2);
   });
 });
 
@@ -156,7 +156,7 @@ const BOOK_NEXT: Pt = { x: 1096, y: 440 };
 
 test.describe('Daily finds in the hub', () => {
   test('a find the guide is standing on can still be picked up: the tap passes through the guide', async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(waitFor(240_000));
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -166,13 +166,13 @@ test.describe('Daily finds in the hub', () => {
     // He stops at the front edge of the walk area, right over the find.
     await expect(async () => {
       await tapInPlace(page, x, 805);
-      await expect(game).toHaveAttribute('data-guide-rest', new RegExp(`^${x},`), { timeout: 20_000 });
-    }).toPass({ timeout: 120_000 });
+      await expect(game).toHaveAttribute('data-guide-rest', new RegExp(`^${x},`), { timeout: waitFor(20_000) });
+    }).toPass({ timeout: waitFor(120_000) });
     expect(((await game.getAttribute('data-daily')) ?? '').split(' ')).toHaveLength(3);
     // The find's middle is now behind Nubbin. A tap there used to say hello and leave the find where it was.
     await tapInPlace(page, x, y);
-    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/, { timeout: 10_000 });
-    await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').length, { timeout: 30_000 }).toBe(2);
+    await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/, { timeout: waitFor(10_000) });
+    await expect.poll(async () => ((await game.getAttribute('data-daily')) ?? '').split(' ').length, { timeout: waitFor(30_000) }).toBe(2);
     // One tap, passed on once, and Nubbin did not also say hello.
     await expect(game).toHaveAttribute('data-tap-passed', /^1:daily-/);
     const hello = Object.entries(JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>)
@@ -182,7 +182,7 @@ test.describe('Daily finds in the hub', () => {
   });
 
   test('three things lie about the hub, the same after a reload; finding all three earns the magnifier', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(waitFor(300_000));
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -207,14 +207,14 @@ test.describe('Daily finds in the hub', () => {
         if ((await left()) === n - 1) return;
         const [x, y] = (await game.getAttribute('data-daily-at'))!.split(' ')[0].split(',').map(Number);
         await tapInPlace(page, x, y);
-        await expect.poll(left, { timeout: 20_000 }).toBe(n - 1);
-      }).toPass({ timeout: 75_000 });
+        await expect.poll(left, { timeout: waitFor(20_000) }).toBe(n - 1);
+      }).toPass({ timeout: waitFor(75_000) });
     }
     await expect(game).toHaveAttribute('data-daily', 'none');
     const me = await saved(page);
     expect(me.finds.filter((f) => f.startsWith('daily-')).sort()).toEqual(today.split(' ').map((i) => `daily-${i}`).sort());
     expect(me.done).toContain('hub/daily-finds');
-    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.daily.star'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContain(said('finds.daily.star'));
 
     // The finds side of the book: the daily page shows them (the shelves come first).
     // Tap the tab only once the book is open (as finds.spec.ts does). Under load the book has been seen
@@ -222,11 +222,11 @@ test.describe('Daily finds in the hub', () => {
     await expect(async () => {
       if ((await game.getAttribute('data-book')) !== 'open') {
         await tapSpot(page, SPOTS.book);
-        await expect(game).toHaveAttribute('data-book', 'open', { timeout: 10_000 });
+        await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
       await tapDesign(page, 290, 170);
-      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: 5_000 });
-    }).toPass({ timeout: 60_000 });
+      await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
+    }).toPass({ timeout: waitFor(60_000) });
     await expect(game).toHaveAttribute('data-finds', '3');
     await expect(game).toHaveAttribute('data-book-sub', '0');
     for (const sub of ['1', '2']) {
@@ -254,9 +254,9 @@ test.describe('Peek-a-boo critters', () => {
     await expect(game).toHaveAttribute('data-critter', WOODS);
     const at = await critterAt(page);
     await tapDesign(page, at.x, at.y);
-    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: waitFor(10_000) });
     expect((await saved(page)).finds).toEqual([WOODS]);
-    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.found'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContain(said('finds.peekaboo.found'));
   });
 
   test('the last critter still hiding earns the critter-parade sticker', async ({ page }) => {
@@ -275,8 +275,8 @@ test.describe('Peek-a-boo critters', () => {
     await expect(game).toHaveAttribute('data-critter', WOODS);
     const at = await critterAt(page);
     await tapDesign(page, at.x, at.y);
-    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: 10_000 });
-    await expect.poll(async () => (await saved(page)).done, { timeout: 8_000 }).toContain('hub/peekaboo');
-    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContain(said('finds.peekaboo.star'));
+    await expect(game).toHaveAttribute('data-critter', 'none', { timeout: waitFor(10_000) });
+    await expect.poll(async () => (await saved(page)).done, { timeout: waitFor(8_000) }).toContain('hub/peekaboo');
+    await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContain(said('finds.peekaboo.star'));
   });
 });
