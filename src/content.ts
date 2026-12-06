@@ -21,3 +21,11 @@ export function lineGroup(prefix: string): string[] {
   if (ids.length === 0) throw new Error(`No lines start with "${prefix}"`);
   return ids;
 }
+
+/** A game's name as written (the name card and the name plate): its spoken name without the full stop. */
+export function gameName(kind: string): string {
+  const id = `games.name.${kind}`;
+  const said = LINES.get(id);
+  if (!said) throw new Error(`No name for the game "${kind}" (content/lines/games.json)`);
+  return said.text.replace(/\.$/, '');
+}

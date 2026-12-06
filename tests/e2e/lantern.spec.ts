@@ -1,5 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { DESIGN, expectScene, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 import { HOME_PLAYS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
@@ -196,9 +196,10 @@ test.describe('the lantern look', () => {
     await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(15_000) }).toBe('900,740');
     expect(start).not.toBe('900,740');
 
-    // The ladybug on the sill is the warm-up game: the guide walks over and it opens, with its name on it.
+    // The ladybug on the sill is the warm-up game: the guide walks over, its name card asks, and Play opens it.
     const bug = place.spots['warm-up-lines']!;
     await tapDesign(page, bug.x, bug.y);
+    expect(await answerGameCard(page, 'go')).toBe('Warm-up lines');
     await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: waitFor(30_000) });
     await expect(game).toHaveAttribute('data-game', 'warm-up-lines');
     await expect(game).toHaveAttribute('data-guide-at', `${bug.standAt.x},${bug.standAt.y}`);
@@ -208,8 +209,7 @@ test.describe('the lantern look', () => {
     // Every other thing in the room opens its own game.
     for (const [id, at] of Object.entries(place.spots)) {
       if (id === 'warm-up-lines') continue;
-      await tapDesign(page, at.x, at.y);
-      await expect(game, id).toHaveAttribute('data-activity', `${id}:play`, { timeout: waitFor(30_000) });
+      await openSign(page, at, id);
       await page.waitForTimeout(400);
       await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
       await expect(game, id).toHaveAttribute('data-activity', 'none');
@@ -438,8 +438,8 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-card', 'none');
   });
 
-  test('a game never opens underneath the picture map: its name cut off by the map button waits for the map to close', async ({ page }) => {
-    await recordSpeech(page, { hold: true }); // a spoken line lasts until the test ends it, so the name is still being said
+  test('the name card before a game on the map (W21c): it says the name and waits, even under the picture map; Not now stays, Play opens', async ({ page }) => {
+    await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const game = page.locator('#game');
@@ -449,21 +449,57 @@ test.describe('the lantern look', () => {
     await mapSettled(page);
 
     const at = (await gameOnScreen(page, 'maker/build-house'))!;
+    const before = (await spoken(page)).length;
     await tapDesign(page, at.x, at.y);
     const stand = toScreen(HOME_PLAYS[0]!.games[0]!.stand);
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stand.x)},${Math.round(stand.y)}`, { timeout: waitFor(20_000) });
-    // The guide has arrived and the name is still being said: the map button cuts it off.
+    await expect(game).toHaveAttribute('data-game-card', 'maker/build-house', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-game-card-name', 'Build a house');
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain('Build a house.');
+    // The card is kept off the guide, like the card before a place.
+    const cardX = Number(((await game.getAttribute('data-game-card-go')) ?? '').split(',')[0]) - 62;
+    await expect
+      .poll(async () => {
+        const guideX = Number(((await game.getAttribute('data-guide-at')) ?? '').split(',')[0]);
+        return Math.abs(cardX - (guideX - Number(await game.getAttribute('data-cam-x'))));
+      }, { timeout: waitFor(5_000) })
+      .toBeGreaterThan(230);
+
+    // The picture map opens over it and the game does not open underneath; the card waits.
     await tapSpot(page, SPOTS.map);
     await expect(game).toHaveAttribute('data-map', '1');
     await page.waitForTimeout(800);
-    await expect(game).not.toHaveAttribute('data-activity', 'build-house:play');
-    await expect(game).toHaveAttribute('data-home-game', 'none');
-
-    // Nothing else was picked, so the game the child asked for opens once the map is closed.
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
     await tapSpot(page, SPOTS.mapClose);
     await expect(game).toHaveAttribute('data-map', '0');
-    await expect(game).toHaveAttribute('data-activity', 'build-house:play', { timeout: waitFor(15_000) });
+    await expect(game).toHaveAttribute('data-game-card', 'maker/build-house');
+
+    // Not now: no game.
+    await answerGameCard(page, 'stay');
+    await page.waitForTimeout(500);
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
+    await expect(game).toHaveAttribute('data-home-game', 'none');
+
+    // Asked again, Play opens it over the map.
+    await openHomeGame(page, 'maker/build-house', 'build-house');
     await expect(game).toHaveAttribute('data-home-game', 'maker/build-house');
+  });
+
+  test('picking a place on the picture map while a game card waits puts the card away and walks there', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await openMap(page);
+    await tapSpot(page, mapSpot('maker'));
+    await atMaker(page);
+    await mapSettled(page);
+    const at = (await gameOnScreen(page, 'maker/build-house'))!;
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-game-card', 'maker/build-house', { timeout: waitFor(20_000) });
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-game-card', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
   });
 
   test('the small place keeps its shy critter: it peeks out on the map and a tap puts it in the parade', async ({ page }) => {

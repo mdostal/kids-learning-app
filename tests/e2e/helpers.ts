@@ -182,8 +182,41 @@ async function clapOnce(page: Page): Promise<void> {
 
 /** Open an activity spot in a world and wait for it to start. */
 export async function openActivity(page: Page, spot: { x: number; y: number }, kind: string): Promise<void> {
-  await tapSpot(page, spot);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(10_000) });
+  await openSign(page, spot, kind);
+}
+
+/**
+ * Open a game from its sign: tap the sign until its name card shows (a tap that lands while
+ * the guide is still walking in is ignored), then tap Play on the card.
+ */
+export async function openSign(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
+  const game = page.locator('#game');
+  await expect(async () => {
+    const card = (await game.getAttribute('data-game-card')) ?? 'none';
+    const now = (await game.getAttribute('data-activity')) ?? 'none';
+    // Tap only while nothing is open: a tap on the card's shade means Not now.
+    if ((card === 'none' || card === '') && (now === 'none' || now === '')) await tapDesign(page, at.x, at.y);
+    await expect(game).not.toHaveAttribute('data-game-card', /^(none)?$/, { timeout: 3_000 });
+  }).toPass({ timeout: waitFor(30_000) });
+  await answerGameCard(page, 'go');
+  await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(10_000) });
+}
+
+/**
+ * Wait for a game sign's name card (W21c, PANT-1832: the guide walks over first) and tap
+ * Play ('go') or Not now ('stay'). Returns the name the card showed.
+ */
+export async function answerGameCard(page: Page, answer: 'go' | 'stay'): Promise<string> {
+  const game = page.locator('#game');
+  await expect(game).not.toHaveAttribute('data-game-card', /^(none)?$/, { timeout: waitFor(30_000) });
+  await page.waitForTimeout(250); // the card fades in
+  const name = (await game.getAttribute('data-game-card-name')) ?? '';
+  const at = (await game.getAttribute(answer === 'go' ? 'data-game-card-go' : 'data-game-card-stay')) ?? '';
+  const [x, y] = at.split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error('the game card is not open');
+  await tapDesign(page, x, y);
+  await expect(game).toHaveAttribute('data-game-card', 'none');
+  return name;
 }
 
 /** Earn a Letter Garden star by playing a quick activity (star1: find the letter, star2: letter pairs). */

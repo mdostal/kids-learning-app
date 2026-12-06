@@ -18,7 +18,7 @@ import {
   type Pt,
 } from '../../src/scenes/activities/layout';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, spoken, tapDesign, enterPlace } from './helpers';
+import { expectScene, recordSpeech, spoken, tapDesign, enterPlace, openSign } from './helpers';
 
 const lines = JSON.parse(readFileSync('content/lines/hanukkah.json', 'utf8')).lines as Record<string, { text: string }>;
 const say = (key: string) => lines[key].text;
@@ -50,8 +50,7 @@ async function openActivity(page: Page, game: keyof typeof STARS, mode: 'easy' |
   }
   await enterPlace(page, 'hanukkah');
   await expectScene(page, 'world:hanukkah');
-  await tap(page, STARS[game]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KIND[game]}:play`, { timeout: waitFor(10_000) });
+  await openSign(page, STARS[game], KIND[game]);
 }
 
 /** Wait for the done star and the panel closing itself, back in the world: the star, saved on the device. */
