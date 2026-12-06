@@ -148,6 +148,10 @@ test.describe('Holiday finds', () => {
       await open(page, WORLDS.christmas.spots[kind], kind);
       await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
       await expect(game).toHaveAttribute('data-mode', 'hard');
+      // The pairs ask comes after the intro; a tap stops the speech, so wait for it before playing.
+      if (kind === 'wreath-walk') {
+        await expect.poll(async () => (await spoken(page)).includes(said('christmas.wreath-walk.ask.pairs')), { timeout: waitFor(10_000) }).toBe(true);
+      }
       await playToEnd(page, kind);
     }
     await expect(game).toHaveAttribute('data-stars', '2', { timeout: waitFor(8_000) });
