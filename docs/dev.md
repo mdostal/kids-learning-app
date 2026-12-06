@@ -24,6 +24,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
 | Android signed release AAB + APK | `bash scripts/android-build.sh release` (docs/android.md) |
+| The 3D turn proof (dev only, not in the build; PANT-1808) | `npm run dev`, then `/proof/turn.html` (docs/lantern/turn-3d-decision.md) |
 
 The e2e run uses 6 workers at a time (set `E2E_WORKERS=<n>` to change it). Each worker is a Chrome drawing in software, so on a busy machine more of them slow every test until walks and fades time out; 6 finish the suite as fast as 16.
 
