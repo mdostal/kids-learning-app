@@ -7,7 +7,7 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
-import { gameArt, gameAskLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
+import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -99,6 +99,8 @@ import { cornForEachView, dreidelLettersView, geltHuntView, harvestWalkView, orn
 const GAME_NAMES = new Set(lineGroup('games.name.'));
 /** What every game asks, in a few words, on the plate's second line. */
 const GAME_ASKS = new Set(lineGroup('games.ask.'));
+/** What you do in every game, in one spoken line: said when the name plate is tapped (content/lines/games.json). */
+const GAME_DOS = new Set(lineGroup('games.do.'));
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -369,7 +371,8 @@ export class ActivityScene extends Phaser.Scene {
     const n = ACTIVITY_NAME;
     const id = gameNameLine(this.launch.kind);
     const askId = gameAskLine(this.launch.kind);
-    if (!GAME_NAMES.has(id) || !GAME_ASKS.has(askId)) throw new Error(`No name or ask for the game "${this.launch.kind}" (content/lines/games.json)`);
+    const doId = gameDoLine(this.launch.kind);
+    if (!GAME_NAMES.has(id) || !GAME_ASKS.has(askId) || !GAME_DOS.has(doId)) throw new Error(`No name, ask or "what you do" for the game "${this.launch.kind}" (content/lines/games.json)`);
     const art = this.launch.art ?? gameArt(this.launch.worldId, this.launch.activityId);
     const centre = this.launch.from === SceneKey.Hub && !this.launch.noCloud ? n.hubX : n.x;
     const name = this.add
@@ -398,6 +401,12 @@ export class ActivityScene extends Phaser.Scene {
     picture?.setX(left + 22 + n.art / 2);
     name.setX(left + 22 + gap);
     ask.setX(left + 22 + gap);
+    // Tap the plate to hear what you do in this game (a grown-up can ask too).
+    this.add
+      .zone(centre, n.y, width + 2 * n.border, n.height + 2 * n.border)
+      .setName('game-plate')
+      .setInteractive({ useHandCursor: true })
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.say(doId));
     markState('game', this.launch.kind);
     markState('gameName', name.text);
     markState('gamePicture', art ?? 'none');

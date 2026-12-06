@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
 import { line } from '../content';
 import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
@@ -186,7 +186,7 @@ export class WorldScene extends WalkScene {
    * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
    */
   protected spotSign(spot: ActivitySpot): SpotSign {
-    const sign = this.add.image(spot.x, spot.y, signTexture(this, spot)).setDepth(1);
+    const sign = this.add.image(spot.x, spot.y, signTexture(this, gameArt(this.world.id, spot.id) ?? spot.sticker)).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)

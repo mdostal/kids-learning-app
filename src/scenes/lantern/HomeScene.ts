@@ -9,7 +9,7 @@ import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
-import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
@@ -818,7 +818,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
       .setDepth(foot - 1);
-    const sign = this.add.image(at.x, at.y, signTexture(this, spot)).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    const sign = this.add.image(at.x, at.y, signTexture(this, gameArt(play.placeId, spot.id) ?? spot.sticker)).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
     const pin = this.add
       .image(at.x + S.pin.dx, at.y + S.pin.dy, emptyStar(this))
       .setScale(S.pin.scale)

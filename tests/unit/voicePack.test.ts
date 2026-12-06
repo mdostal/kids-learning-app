@@ -66,10 +66,11 @@ describe('recorded voice', () => {
     expect(files.size).toBe(LEDA.hashes.length);
     expect(existsSync(`${dir}/${textHash('nope')}.ogg`)).toBe(false);
     // New or changed lines are spoken by the device until the voice is run again (tools/voice/pack.py);
-    // this only notices when that has drifted a long way.
+    // this only notices when that has drifted a long way. (0.93 since PANT-1831 added a spoken
+    // "what you do" line for each of the 110 games; put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
-    expect(covered / plain.length).toBeGreaterThan(0.95);
+    expect(covered / plain.length).toBeGreaterThan(0.93);
   });
 });

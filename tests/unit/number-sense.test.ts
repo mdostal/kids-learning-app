@@ -1,3 +1,4 @@
+import { GAME_LIST } from '../../src/core/gameList';
 import { describe, expect, it } from 'vitest';
 import { seededRng, type Outcome } from '../../src/core/activities/rules';
 import { NUMBER_LEVELS, type NumbersActivity } from '../../src/core/activities/numbers/levels';
@@ -302,8 +303,8 @@ describe('number sense: registered kinds, skills and the Number Pier', () => {
   it('each kind feeds the catalog\'s skill and plays every level', () => {
     const skill = { 'quick-look': 'subitize', 'make-ten': 'number-bonds', 'number-line': 'number-line', 'missing-number': 'number-order', 'hungry-fish': 'compare-numerals', 'order-numbers': 'number-order', 'skip-count': 'skip-count' };
     for (const k of KINDS7) {
-      expect(KINDS[k].skill).toBe(skill[k]);
-      expect(SKILLS[KINDS[k].skill]).toBeTruthy();
+      expect(GAME_LIST[k].skill).toBe(skill[k]);
+      expect(SKILLS[GAME_LIST[k].skill]).toBeTruthy();
       expect(KINDS[k].levels).toBe(NUMBER_LEVELS[k].length);
     }
   });

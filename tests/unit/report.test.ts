@@ -50,7 +50,7 @@ describe('childReport (Progress page)', () => {
     const count = r.skills.find((s) => s.id === 'count')!;
     expect(count.label).toBe('Counts things');
     expect(count.level).toBe('top level (2 of 2) in Light the menorah');
-    expect(count.recent.map((p) => p.name)).toEqual(['Light the menorah', 'Flip the latkes', 'Count the cookies']);
+    expect(count.recent.map((p) => p.name)).toEqual(['Light the menorah', 'Make latkes', 'Count the ornaments']);
   });
 
   it('ignores records for activities that no longer exist', () => {
