@@ -7,6 +7,7 @@
 
 import { isOpen, PLACES } from './places';
 import { activityKey, type Child } from './progress';
+import { gameName } from './gameList';
 import { KINDS, kindSkills, levelWords, SKILLS } from './skills';
 import { allActivities, findWorld, type ActivityKind } from './worlds';
 
@@ -68,7 +69,7 @@ export function childReport(child: Child): ChildReport {
       const def = KINDS[a.kind];
       if (rec.level >= def.levels - 1) atTop++;
       if (!lastDay || rec.day > lastDay) lastDay = rec.day;
-      played.push({ name: def.name, kind: a.kind, level: rec.level, day: rec.day });
+      played.push({ name: gameName(a.kind), kind: a.kind, level: rec.level, day: rec.day });
     }
     const done = new Set(child.done);
     areas.push({
