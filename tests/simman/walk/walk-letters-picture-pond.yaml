@@ -28,7 +28,7 @@ steps:
 
   - action: "[picture-word] Tap the picture sign that shows a friendly green frog"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a friendly green frog."
-    do: { vision: "the round white sign on a post whose picture is a friendly green frog" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a friendly green frog" }
 
   - action: "[picture-word] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -40,7 +40,7 @@ steps:
 
   - action: "[missing-letter] Tap the picture sign that shows a soap bubble with a lowercase letter b inside"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a soap bubble with a lowercase letter b inside."
-    do: { vision: "the round white sign on a post whose picture is a soap bubble with a lowercase letter b inside" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a soap bubble with a lowercase letter b inside" }
 
   - action: "[missing-letter] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[first-sound] Tap the picture sign that shows a green lily pad"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green lily pad."
-    do: { vision: "the round white sign on a post whose picture is a green lily pad" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green lily pad" }
 
   - action: "[first-sound] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -64,7 +64,7 @@ steps:
 
   - action: "[rhyme-time] Tap the picture sign that shows a red drum with two drumsticks"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a red drum with two drumsticks."
-    do: { vision: "the round white sign on a post whose picture is a red drum with two drumsticks" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a red drum with two drumsticks" }
 
   - action: "[rhyme-time] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -76,7 +76,7 @@ steps:
 
   - action: "[syllable-clap] Tap the picture sign that shows two crossed drumsticks with music notes"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two crossed drumsticks with music notes."
-    do: { vision: "the round white sign on a post whose picture is two crossed drumsticks with music notes" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two crossed drumsticks with music notes" }
 
   - action: "[syllable-clap] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -88,7 +88,7 @@ steps:
 
   - action: "[blend-it] Tap the picture sign that shows a little robot"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little robot."
-    do: { vision: "the round white sign on a post whose picture is a little robot" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little robot" }
 
   - action: "[blend-it] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-  <!-- Sticker (skip counting): round stepping stones across blue water, every other one with a little footprint. -->
-  <rect x="6" y="26" width="148" height="108" rx="30" fill="#7cc8ff" stroke="#2b3a55" stroke-width="5"/>
-  <path d="M20 60 Q34 54 48 60 M100 110 Q114 104 128 110" fill="none" stroke="#d9f2ff" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="30" cy="106" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
-  <ellipse cx="62" cy="84" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
-  <ellipse cx="96" cy="66" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
-  <ellipse cx="130" cy="48" rx="18" ry="12" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
-  <ellipse cx="30" cy="104" rx="5" ry="4" fill="#ff8a5c"/>
-  <ellipse cx="96" cy="64" rx="5" ry="4" fill="#ff8a5c"/>
-  <circle cx="130" cy="30" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+  <!-- Sticker (skip counting): a river running between two grassy banks with big lumpy stepping stones leading across it, footprints on every other stone. Redrawn in PANT-1836 (the tester read the framed version as "a blue pool with circles"). -->
+  <path d="M4 52 Q10 22 40 26 Q80 14 120 24 Q154 22 156 52 Q120 44 80 54 Q40 64 4 52 Z" fill="#8fd16a"/>
+  <path d="M4 52 Q40 64 80 54 Q120 44 156 52 V112 Q120 102 80 114 Q40 124 4 110 Z" fill="#7cc8ff"/>
+  <path d="M4 52 Q40 64 80 54 Q120 44 156 52 M4 110 Q40 124 80 114 Q120 102 156 112" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M4 110 Q40 124 80 114 Q120 102 156 112 Q158 138 120 138 Q80 146 40 138 Q4 140 4 110 Z" fill="#8fd16a"/>
+  <path d="M18 34 l4 -8 l4 8 M136 32 l4 -8 l4 8 M28 132 l4 -8 l4 8 M128 128 l4 -8 l4 8" fill="none" stroke="#4a9e35" stroke-width="3" stroke-linecap="round"/>
+  <path d="M12 76 Q22 70 32 76 M118 96 Q128 90 138 96 M108 64 Q116 60 124 64" fill="none" stroke="#d9f2ff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M14 116 Q12 100 30 98 Q48 98 46 114 Q44 126 28 126 Q14 126 14 116 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 96 Q46 80 64 78 Q82 78 80 94 Q78 106 62 106 Q48 106 48 96 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M82 80 Q80 64 98 62 Q116 62 114 78 Q112 90 96 90 Q82 90 82 80 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M116 62 Q114 46 132 44 Q150 44 148 60 Q146 72 130 72 Q116 72 116 62 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M22 104 Q30 100 38 104 M56 84 Q64 80 72 84 M90 68 Q98 64 106 68 M124 50 Q132 46 140 50" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#ff8a5c"><ellipse cx="26" cy="113" rx="4" ry="6"/><ellipse cx="35" cy="116" rx="4" ry="6"/><ellipse cx="94" cy="77" rx="4" ry="6"/><ellipse cx="103" cy="80" rx="4" ry="6"/></g>
 </svg>

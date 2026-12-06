@@ -1,9 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Sticker (my name, K9): a little wooden door sign on a string, with a heart and blank name lines. -->
-  <path d="M40 40 L64 12 L88 40" fill="none" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="64" cy="12" r="6" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
-  <rect x="12" y="38" width="104" height="72" rx="14" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
-  <rect x="22" y="48" width="84" height="52" rx="8" fill="#fff3d6" stroke="#7a4a2a" stroke-width="4"/>
-  <path d="M40 72 C34 64 24 70 32 80 L40 88 L48 80 C56 70 46 64 40 72 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M60 70 H96 M60 84 H90" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <!-- Sticker (my name, K9): a name badge on a lanyard: a blue top band with a clip, a smiling child's face and blank name lines. Redrawn in PANT-1836: the tester read the old wooden door sign as a picture frame. -->
+  <path d="M30 4 L52 44 M98 4 L76 44" fill="none" stroke="#2b3a55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M30 4 L52 44 M98 4 L76 44" fill="none" stroke="#e85d5d" stroke-width="5" stroke-linecap="round"/>
+  <rect x="52" y="36" width="24" height="16" rx="4" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/>
+  <rect x="10" y="46" width="108" height="76" rx="12" fill="#ffffff" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M13 58 Q13 49 22 49 H106 Q115 49 115 58 V66 H13 Z" fill="#4a8fe0"/>
+  <path d="M10 66 H118" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="38" cy="92" r="16" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M24 86 Q30 72 46 76 Q52 80 54 86 Q44 80 24 86 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="33" cy="91" r="2.5" fill="#2b3a55"/>
+  <circle cx="44" cy="91" r="2.5" fill="#2b3a55"/>
+  <path d="M32 99 Q38 104 44 99" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M64 86 H104 M64 102 H96" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
 </svg>

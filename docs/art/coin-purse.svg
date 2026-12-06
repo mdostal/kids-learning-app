@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-  <!-- Sticker (play coins): a round cloth coin purse with a clasp, and three of our own coins spilling out. -->
-  <path d="M30 66 Q20 140 80 142 Q140 140 130 66 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M30 66 H130" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
-  <path d="M46 66 Q46 40 66 40 M114 66 Q114 40 94 40" fill="none" stroke="#c9971a" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="66" cy="40" r="7" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
-  <circle cx="94" cy="40" r="7" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
-  <circle cx="58" cy="100" r="6" fill="#fff3d6"/><circle cx="102" cy="100" r="6" fill="#fff3d6"/><circle cx="80" cy="116" r="6" fill="#fff3d6"/>
-  <circle cx="28" cy="136" r="16" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/><path d="M28 126 L31 133 L38 134 L33 139 L34 146 L28 142 L22 146 L23 139 L18 134 L25 133 Z" fill="#c9971a"/>
-  <circle cx="134" cy="132" r="13" fill="#cfd8e6" stroke="#2b3a55" stroke-width="4"/><circle cx="134" cy="132" r="6" fill="none" stroke="#2b3a55" stroke-width="3"/>
+  <!-- Sticker (play coins): a round coin purse, its clasp open, with gold coins popping out of the top and a little stack beside it. Redrawn in PANT-1836: the old coins sat at the bottom corners and read as wheels ("purple stroller"). -->
+  <circle cx="62" cy="34" r="15" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/><circle cx="62" cy="34" r="7" fill="none" stroke="#c9971a" stroke-width="3"/>
+  <circle cx="92" cy="26" r="15" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/><circle cx="92" cy="26" r="7" fill="none" stroke="#c9971a" stroke-width="3"/>
+  <path d="M26 64 Q14 140 76 142 Q138 140 126 64 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M26 64 H126" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 64 Q34 50 46 50 M122 64 Q118 50 106 50" fill="none" stroke="#c9971a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="46" cy="50" r="6" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="106" cy="50" r="6" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="76" cy="58" r="15" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/><circle cx="76" cy="58" r="7" fill="none" stroke="#c9971a" stroke-width="3"/>
+  <ellipse cx="144" cy="134" rx="13" ry="5" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <ellipse cx="144" cy="124" rx="13" ry="5" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
+  <ellipse cx="144" cy="114" rx="13" ry="5" fill="#f2c230" stroke="#2b3a55" stroke-width="3"/>
 </svg>

@@ -61,6 +61,16 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E
 - Read the results: `node scripts/simman-walk.mjs report "$OUT"`. It prints every missed step and every opening screen the tester questioned. A judging step always counts as passed, so the report reads the tester's own verdict for those.
 - The verdicts come from a vision model. Read each miss before believing it. Known noise: it checks about a second and a half after a tap, so a walk to the next screen or a panel still closing reads as a miss; and it is picky about the words for a picture (say what is drawn, plainly, in `screens.json`).
 
+### Can you say what each sign is? (the name-it walk)
+
+`tests/simman/signs/` holds a second walk per screen, generated with the first. On each screen, before tapping anything, the tester lists every round sign left to right in a few plain words ("what its picture shows"), then guesses what a child does in each game. No game name or picture word is given: the naming steps only say "name every round sign" (a unit test checks that no picture words leak into them). The walk then opens each game from its picture as usual.
+
+- Run them like the tester walk, into their own folder:
+  `npx simman@0.2.0 run tests/simman/signs/signs-shore-main.yaml --base-url https://kids-learning-app-jade.vercel.app --json > "$OUT/signs-shore-main.json"`
+- Score them: `node scripts/simman-walk.mjs score "$OUT"`. A sign counts as named when one of the tester's names holds a word `tests/simman/signs/answers.json` accepts for that game (a whole word, or the end of one, so "sailboat" names the boat). Each name counts for one sign only. It prints, per world, how many signs were named and flags a world under four in five, then each screen's names and guesses and a NAMED or MISSED line per game.
+- A miss means one of three things, so look at the sign before redrawing it: the picture really reads as something else (redraw it, in `docs/art/`); the tester said the same thing in other words (add the word to `answers.json`, and only if it names the same object); or `screens.json` describes the picture wrongly (fix the description; the accepted words follow it).
+
+
 ## Layout
 
 - `src/core/`: plain TypeScript game logic with no Phaser import, so it is unit tested directly: `layout.ts` (1180x820 design size, 64 px touch minimum), `navigation.ts` (hub/world scene manager), `sound.ts` (no sound before first tap, mute), `walk.ts`, `worlds.ts` (world registry: add a world and its 3 to 6 activity spots here), `progress.ts` (stars, stickers and mode, saved in `localStorage` under `kla.progress`), `gate.ts` (the grown-up gate: hold 3 seconds, then a sum).

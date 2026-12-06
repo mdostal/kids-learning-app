@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Doodle Path, Loop Lane: a ribbon swinging up and round in three loops, like cursive warm-up strokes. Cursive warm-up's sticker. -->
-  <path d="M10 96 C26 96 30 40 44 40 C58 40 52 78 40 70 C30 62 52 32 66 40 C80 48 72 80 60 70 C50 60 74 32 88 40 C102 48 96 80 84 70 C74 60 100 36 118 44" fill="none" stroke="#2b3a55" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M10 96 C26 96 30 40 44 40 C58 40 52 78 40 70 C30 62 52 32 66 40 C80 48 72 80 60 70 C50 60 74 32 88 40 C102 48 96 80 84 70 C74 60 100 36 118 44" fill="none" stroke="#b99cff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="10" cy="96" r="7" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
-  <path d="M112 36 L124 42 L114 52 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Doodle Path, Loop Lane: a dancing ribbon on a stick swinging round in two big loops, like cursive warm-up strokes. Cursive warm-up's sticker. Redrawn in PANT-1836: three tight loops read as a coiled spring. -->
+  <path d="M30 112 L46 84" stroke="#2b3a55" stroke-width="10" stroke-linecap="round"/>
+  <path d="M30 112 L46 84" stroke="#a0643a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M46 84 C60 60 20 40 30 22 C40 6 72 20 64 46 C58 66 92 70 100 50 C108 30 84 18 82 36 C80 56 116 70 120 96" fill="none" stroke="#2b3a55" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 84 C60 60 20 40 30 22 C40 6 72 20 64 46 C58 66 92 70 100 50 C108 30 84 18 82 36 C80 56 116 70 120 96" fill="none" stroke="#ff9fb0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 84 C60 60 20 40 30 22 C40 6 72 20 64 46 C58 66 92 70 100 50 C108 30 84 18 82 36 C80 56 116 70 120 96" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>
+  <circle cx="46" cy="84" r="6" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
 </svg>

@@ -32,7 +32,7 @@ steps:
 
   - action: "[free-letters] Tap the picture sign that shows a yellow pencil"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a yellow pencil."
-    do: { vision: "the round white sign on a post whose picture is a yellow pencil" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a yellow pencil" }
 
   - action: "[free-letters] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[write-words] Tap the picture sign that shows a lined notebook page with red handwriting on it"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lined notebook page with red handwriting on it."
-    do: { vision: "the round white sign on a post whose picture is a lined notebook page with red handwriting on it" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a lined notebook page with red handwriting on it" }
 
   - action: "[write-words] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -54,9 +54,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[my-name] Tap the picture sign that shows a wooden door sign hanging on a string, with a pink heart on it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden door sign hanging on a string, with a pink heart on it."
-    do: { vision: "the round white sign on a post whose picture is a wooden door sign hanging on a string, with a pink heart on it" }
+  - action: "[my-name] Tap the picture sign that shows a name badge on a red lanyard with a smiling face and name lines"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a name badge on a red lanyard with a smiling face and name lines."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a name badge on a red lanyard with a smiling face and name lines" }
 
   - action: "[my-name] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[greeting-card] Tap the picture sign that shows an orange envelope with a white card and a yellow star poking out"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an orange envelope with a white card and a yellow star poking out."
-    do: { vision: "the round white sign on a post whose picture is an orange envelope with a white card and a yellow star poking out" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an orange envelope with a white card and a yellow star poking out" }
 
   - action: "[greeting-card] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

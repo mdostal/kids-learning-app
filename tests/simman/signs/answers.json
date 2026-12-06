@@ -1,0 +1,519 @@
+{
+ "$comment": "What counts as naming each game's picture sign in the name-it walk (scripts/simman-walk.mjs score). The tester names every sign on a screen before any is tapped; a game's sign counts as named when one name in the list holds one of these words (lowercase, matched at the start of a word). Keys as in ../walk/screens.json pictures.",
+ "answers": {
+  "kinara": [
+   "candle",
+   "kinara",
+   "menorah",
+   "candelabra"
+  ],
+  "harvest": [
+   "basket",
+   "fruit",
+   "vegetable",
+   "produce"
+  ],
+  "pattern": [
+   "mat",
+   "stripe",
+   "rug",
+   "weav",
+   "woven",
+   "cloth",
+   "blanket",
+   "flag"
+  ],
+  "coloring@kwanzaa": [
+   "cup",
+   "chalice",
+   "goblet",
+   "mug"
+  ],
+  "harvest-walk": [
+   "crate",
+   "box",
+   "harvest",
+   "vegetable",
+   "carrot",
+   "fruit"
+  ],
+  "corn-for-each": [
+   "corn"
+  ],
+  "kwanzaa-table": [
+   "table",
+   "mat"
+  ],
+  "decorate": [
+   "tree",
+   "fir",
+   "pine"
+  ],
+  "count": [
+   "ornament",
+   "bauble",
+   "ball"
+  ],
+  "presents": [
+   "present",
+   "gift",
+   "box"
+  ],
+  "maze": [
+   "sled",
+   "sleigh",
+   "toboggan"
+  ],
+  "coloring@christmas": [
+   "snowman"
+  ],
+  "ornament-hunt": [
+   "basket",
+   "ornament",
+   "bauble"
+  ],
+  "wreath-walk": [
+   "wreath"
+  ],
+  "trim-tree": [
+   "tree"
+  ],
+  "gingerbread": [
+   "gingerbread",
+   "house"
+  ],
+  "snow-friend": [
+   "snowman"
+  ],
+  "sticker-scene": [
+   "frame",
+   "picture",
+   "painting",
+   "landscape"
+  ],
+  "menorah": [
+   "menorah",
+   "candle"
+  ],
+  "dreidel": [
+   "dreidel",
+   "top"
+  ],
+  "latkes": [
+   "latke",
+   "pancake",
+   "plate",
+   "cookie"
+  ],
+  "hanukkah-coloring": [
+   "crayon",
+   "pencil",
+   "marker"
+  ],
+  "gelt-hunt": [
+   "pouch",
+   "bag",
+   "sack",
+   "purse"
+  ],
+  "dreidel-letters": [
+   "dreidel",
+   "top"
+  ],
+  "hanukkah-window": [
+   "window"
+  ],
+  "find-letter": [
+   "flower",
+   "letter a"
+  ],
+  "letter-pairs": [
+   "pot",
+   "sprout",
+   "plant",
+   "letter b"
+  ],
+  "letter-sounds": [
+   "bee"
+  ],
+  "abc-train": [
+   "train",
+   "engine",
+   "locomotive"
+  ],
+  "spin-blocks": [
+   "block",
+   "cube",
+   "box",
+   "letter a"
+  ],
+  "letter-wheel": [
+   "wheel",
+   "dots",
+   "circle",
+   "ring"
+  ],
+  "holiday-words": [
+   "block",
+   "gift",
+   "present",
+   "box",
+   "bow",
+   "star"
+  ],
+  "big-blocks": [
+   "block",
+   "tower",
+   "cube"
+  ],
+  "picture-word": [
+   "frog"
+  ],
+  "missing-letter": [
+   "bubble",
+   "letter b"
+  ],
+  "first-sound": [
+   "lily",
+   "pad",
+   "leaf"
+  ],
+  "rhyme-time": [
+   "drum"
+  ],
+  "syllable-clap": [
+   "drumstick",
+   "stick",
+   "music",
+   "note"
+  ],
+  "blend-it": [
+   "robot"
+  ],
+  "word-family": [
+   "tree",
+   "bush"
+  ],
+  "sight-pop": [
+   "bubble",
+   "wand"
+  ],
+  "sight-memory": [
+   "card"
+  ],
+  "compound-words": [
+   "puzzle",
+   "jigsaw"
+  ],
+  "sentence-builder": [
+   "speech",
+   "bubble",
+   "chat",
+   "tile"
+  ],
+  "spelling-bee": [
+   "medal",
+   "bee",
+   "award",
+   "badge"
+  ],
+  "warm-up-lines": [
+   "ladybug",
+   "ladybird",
+   "beetle"
+  ],
+  "trace-shapes": [
+   "sun"
+  ],
+  "print-upper-lines": [
+   "flag",
+   "pennant",
+   "bunting",
+   "banner"
+  ],
+  "print-upper-slants": [
+   "kite"
+  ],
+  "print-upper-curves": [
+   "rainbow"
+  ],
+  "trace-numbers": [
+   "fish"
+  ],
+  "print-lower-c": [
+   "snail"
+  ],
+  "print-lower-down": [
+   "ladder"
+  ],
+  "print-lower-humps": [
+   "hill"
+  ],
+  "print-lower-rest": [
+   "ribbon",
+   "zigzag",
+   "zig-zag",
+   "bow"
+  ],
+  "letter-partners": [
+   "heart"
+  ],
+  "cursive-warm-up": [
+   "ribbon",
+   "loop"
+  ],
+  "cursive-lower-1": [
+   "feather",
+   "quill",
+   "pen"
+  ],
+  "cursive-lower-2": [
+   "ink",
+   "pot",
+   "jar",
+   "bottle"
+  ],
+  "cursive-upper": [
+   "crown"
+  ],
+  "cursive-joins": [
+   "caterpillar",
+   "worm"
+  ],
+  "free-letters": [
+   "pencil",
+   "crayon"
+  ],
+  "write-words": [
+   "notebook",
+   "paper",
+   "page",
+   "note",
+   "writing"
+  ],
+  "my-name": [
+   "badge",
+   "tag",
+   "name",
+   "id card",
+   "lanyard"
+  ],
+  "greeting-card": [
+   "envelope",
+   "card",
+   "letter",
+   "mail"
+  ],
+  "count-tap": [
+   "crab"
+  ],
+  "match-amount": [
+   "bucket",
+   "pail"
+  ],
+  "ten-frame": [
+   "boat",
+   "ship"
+  ],
+  "more-or-less": [
+   "net"
+  ],
+  "quick-look": [
+   "turtle",
+   "tortoise"
+  ],
+  "hop-in": [
+   "frog",
+   "log"
+  ],
+  "fly-away": [
+   "bird"
+  ],
+  "make-ten": [
+   "scale",
+   "balance",
+   "apple"
+  ],
+  "balance": [
+   "scale",
+   "balance",
+   "seesaw",
+   "see-saw"
+  ],
+  "number-line": [
+   "pier",
+   "dock",
+   "plank",
+   "bridge",
+   "frog"
+  ],
+  "missing-number": [
+   "life ring",
+   "lifebuoy",
+   "life buoy",
+   "life preserver",
+   "ring",
+   "buoy",
+   "float"
+  ],
+  "hungry-fish": [
+   "fish"
+  ],
+  "order-numbers": [
+   "seal",
+   "sea lion"
+  ],
+  "skip-count": [
+   "stepping",
+   "stone",
+   "rock"
+  ],
+  "shape-hunt": [
+   "shop",
+   "store",
+   "window",
+   "awning",
+   "shapes"
+  ],
+  "shape-sort": [
+   "shape sorter",
+   "sorter",
+   "box",
+   "shape"
+  ],
+  "patterns": [
+   "bead",
+   "necklace"
+  ],
+  "coins": [
+   "purse",
+   "wallet",
+   "coin",
+   "money"
+  ],
+  "shop-change": [
+   "bell"
+  ],
+  "measure": [
+   "ribbon",
+   "ruler",
+   "measur",
+   "block"
+  ],
+  "leaf-sort": [
+   "basket",
+   "leaves",
+   "leaf"
+  ],
+  "letter-leaves": [
+   "leaf",
+   "letter a"
+  ],
+  "first-sound-hunt": [
+   "ear",
+   "sound",
+   "basket"
+  ],
+  "shape-walk": [
+   "sign",
+   "shapes"
+  ],
+  "season-sort": [
+   "tree",
+   "season",
+   "quarter",
+   "circle"
+  ],
+  "firefly-numbers": [
+   "jar",
+   "firefl",
+   "bug",
+   "lightning bug"
+  ],
+  "scavenger-list": [
+   "clipboard",
+   "list",
+   "checklist",
+   "check list"
+  ],
+  "shell-sort": [
+   "shell",
+   "scallop"
+  ],
+  "color-hunt": [
+   "bucket",
+   "pail"
+  ],
+  "rhyme-basket": [
+   "basket",
+   "note",
+   "music"
+  ],
+  "tide-pool-count": [
+   "notebook",
+   "book",
+   "starfish",
+   "sea star"
+  ],
+  "treasure-map": [
+   "treasure",
+   "chest",
+   "gold"
+  ],
+  "build-house": [
+   "house",
+   "block"
+  ],
+  "my-room": [
+   "room",
+   "bed",
+   "bedroom"
+  ],
+  "pattern-quilt": [
+   "quilt",
+   "patchwork",
+   "squares",
+   "blanket"
+  ],
+  "calm-coloring": [
+   "crayon",
+   "pencil",
+   "marker"
+  ],
+  "free-draw": [
+   "brush",
+   "paint"
+  ],
+  "calm-maze": [
+   "maze",
+   "labyrinth"
+  ],
+  "dot-to-dot": [
+   "dot",
+   "star"
+  ],
+  "memory": [
+   "card",
+   "flower"
+  ],
+  "jigsaw": [
+   "puzzle",
+   "jigsaw"
+  ],
+  "xylophone": [
+   "xylophone",
+   "glockenspiel"
+  ],
+  "sound-match": [
+   "ear",
+   "sound"
+  ],
+  "rhythm": [
+   "drum",
+   "frog"
+  ],
+  "breathing": [
+   "cloud"
+  ]
+ }
+}

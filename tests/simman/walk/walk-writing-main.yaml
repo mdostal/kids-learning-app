@@ -20,7 +20,7 @@ steps:
 
   - action: "[warm-up-lines] Tap the picture sign that shows a round red ladybug"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round red ladybug."
-    do: { vision: "the round white sign on a post whose picture is a round red ladybug" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round red ladybug" }
 
   - action: "[warm-up-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -32,7 +32,7 @@ steps:
 
   - action: "[trace-shapes] Tap the picture sign that shows a smiling yellow sun"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling yellow sun."
-    do: { vision: "the round white sign on a post whose picture is a smiling yellow sun" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a smiling yellow sun" }
 
   - action: "[trace-shapes] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[print-upper-lines] Tap the picture sign that shows three triangle pennant flags on a string"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of three triangle pennant flags on a string."
-    do: { vision: "the round white sign on a post whose picture is three triangle pennant flags on a string" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is three triangle pennant flags on a string" }
 
   - action: "[print-upper-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[print-upper-slants] Tap the picture sign that shows a diamond kite with a bow tail"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a diamond kite with a bow tail."
-    do: { vision: "the round white sign on a post whose picture is a diamond kite with a bow tail" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a diamond kite with a bow tail" }
 
   - action: "[print-upper-slants] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[print-upper-curves] Tap the picture sign that shows a rainbow on two clouds"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a rainbow on two clouds."
-    do: { vision: "the round white sign on a post whose picture is a rainbow on two clouds" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a rainbow on two clouds" }
 
   - action: "[print-upper-curves] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -80,7 +80,7 @@ steps:
 
   - action: "[trace-numbers] Tap the picture sign that shows a round glass fish bowl with a fish"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round glass fish bowl with a fish."
-    do: { vision: "the round white sign on a post whose picture is a round glass fish bowl with a fish" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round glass fish bowl with a fish" }
 
   - action: "[trace-numbers] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
