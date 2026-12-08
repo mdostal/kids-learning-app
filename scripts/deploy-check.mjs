@@ -241,10 +241,13 @@ async function walk(browser, url, dir, run, args) {
     await step('boot', async () => {
       const t0 = Date.now();
       await page.goto(url, { waitUntil: 'commit' });
+      // Frame times come from the page's own clock (ms since navigation started), so a slow network
+      // before the first byte does not count against the boot screen.
       const frames = [];
-      while (Date.now() - t0 < C6_MOTION_MS + 400 && frames.length < 6) {
+      const pageMs = () => page.evaluate(() => Math.round(performance.now())).catch(() => 0);
+      while (frames.length < 2 || (frames.at(-1).at < C6_MOTION_MS + 400 && frames.length < 8)) {
         const buf = await page.screenshot({ scale: 'css' });
-        frames.push({ at: Date.now() - t0, img: decodePng(buf), buf });
+        frames.push({ at: await pageMs(), img: decodePng(buf), buf });
       }
       frames.forEach((f, i) => writeFileSync(join(dir, `${tag}boot-${i}-${f.at}ms.png`), f.buf));
       let movedAt = null;
@@ -280,7 +283,8 @@ async function walk(browser, url, dir, run, args) {
     });
 
     await step('home', async () => {
-      await waitAttr('scene', (v) => v === 'home', 30_000);
+      await waitAttr('scene', (v) => v === 'home' || v === 'hub', 30_000);
+      if ((await attr('scene')) !== 'home') throw new Error('the site opened the classic hub, not the Lantern home map (is this deploy older than the Lantern look?)');
       await settle();
       const img = await shot('home');
       await guideCrop(img, 'home');
