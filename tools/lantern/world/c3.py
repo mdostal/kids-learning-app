@@ -10,7 +10,8 @@ differs from the row before by at most MAX_DOWN and from the pixels 2 to the lef
 MIN_ACROSS. A column streaks when a run of streak rows starts within START rows of the join and lasts MIN_RUN
 to MAX_RUN rows (a smear dies out; a trunk, post or wall edge runs on, so it is left alone). The same column on
 the other side of the join must not streak (MIN_RUN // 2), otherwise the shape crosses the join and is real.
-A join fails where COLUMNS or more such columns fall in one WINDOW-wide stretch.
+A join fails where COLUMNS or more such columns fall in one WINDOW-wide stretch; the strip reported reaches on
+along the join over softer streak columns less than GAP px apart, so a repaint covers the whole smear.
 
 Tuned on the shipped tiles (2026-12-07): it flags the five joins that are visibly smeared (home/c0r1 at
 x 960, c0r-1/home, home/c1r0, c-4r1/c-4r2, c0r-3/c0r-2) and no other join. On cuts through the middle of
@@ -31,6 +32,7 @@ START = 12
 DEPTH = 96
 WINDOW = 32
 COLUMNS = 3
+GAP = 40
 LAUNCH_BLOCK = range(-1, 2)  # src/core/lantern/worldMap.ts
 
 
@@ -48,13 +50,22 @@ def load(worlds: str) -> dict:
     return tiles
 
 
-def runs(band: np.ndarray) -> np.ndarray:
+def load_working(folder: str) -> dict:
+    """{(col, row): rgb} from a working tiles folder (<col>_<row>.png, 0_0 is the home painting)."""
+    tiles = {}
+    for p in glob.glob(os.path.join(folder, '*_*.png')):
+        c, r = os.path.basename(p)[:-4].split('_')
+        tiles[(int(c), int(r))] = rgb(p)
+    return tiles
+
+
+def runs(band: np.ndarray, min_across: float = None) -> np.ndarray:
     """band[k, x] is the pixel k rows away from the join. Per column: the longest streak run starting within START rows."""
     b = band[:DEPTH]
     down = np.abs(np.diff(b, axis=0)).max(2)
     across = np.zeros(b.shape[:2])
     across[:, 2:-2] = np.minimum(np.abs(b[:, 2:-2] - b[:, :-4]).max(2), np.abs(b[:, 2:-2] - b[:, 4:]).max(2))
-    streak = (down <= MAX_DOWN) & (across[1:] >= MIN_ACROSS)
+    streak = (down <= MAX_DOWN) & (across[1:] >= (min_across or MIN_ACROSS))
     best = np.zeros(b.shape[1], int)
     count = np.zeros(b.shape[1], int)
     for k in range(streak.shape[0]):
@@ -63,22 +74,39 @@ def runs(band: np.ndarray) -> np.ndarray:
     return best
 
 
-def _side(own: np.ndarray, other: np.ndarray) -> list:
+def _side(own: np.ndarray, other: np.ndarray, soft: np.ndarray) -> list:
+    """[(start, end)] along the join of each smeared strip on this side."""
     near = np.maximum.reduce([np.roll(other, k) for k in (-2, -1, 0, 1, 2)])
     cols = (own >= MIN_RUN) & (own <= MAX_RUN) & (near < MIN_RUN // 2)
     n = len(cols) // WINDOW * WINDOW
-    return [int(w) * WINDOW for w in np.nonzero(cols[:n].reshape(-1, WINDOW).sum(1) >= COLUMNS)[0]]
+    wins = [int(w) * WINDOW for w in np.nonzero(cols[:n].reshape(-1, WINDOW).sum(1) >= COLUMNS)[0]]
+    # a strip reaches on along the join over every softer streak column (half the step across, half the run) less
+    # than GAP px apart
+    loose = np.nonzero((soft >= MIN_RUN // 2) & (soft <= MAX_RUN) & (near < MIN_RUN // 2))[0]
+    strips = []
+    for w in wins:
+        lo, hi = w, w + WINDOW
+        while (m := loose[(loose >= lo - GAP) & (loose < lo)]).size:
+            lo = int(m.min())
+        while (m := loose[(loose >= hi) & (loose < hi + GAP)]).size:
+            hi = int(m.max()) + 1
+        if strips and lo <= strips[-1][1]:
+            strips[-1] = (strips[-1][0], max(hi, strips[-1][1]))
+        else:
+            strips.append((lo, hi))
+    return strips
 
 
 def check_join(first: np.ndarray, second: np.ndarray, axis: str) -> list:
     """Smeared strips on the join between two neighbouring tiles; axis 'S' puts second below first, 'E' to its right.
 
-    Returns [{'side': 'first'|'second', 'at': pixel along the join, 'width': WINDOW}]."""
+    Returns [{'side': 'first'|'second', 'at': start along the join in px, 'width': length along the join}]."""
     if axis == 'E':
         first, second = first.transpose(1, 0, 2), second.transpose(1, 0, 2)
     a, b = runs(first[::-1]), runs(second)
-    return [{'side': 'first', 'at': x, 'width': WINDOW} for x in _side(a, b)] + \
-           [{'side': 'second', 'at': x, 'width': WINDOW} for x in _side(b, a)]
+    sa, sb = runs(first[::-1], MIN_ACROSS / 2), runs(second, MIN_ACROSS / 2)
+    return [{'side': side, 'at': lo, 'width': hi - lo} for side, args in (('first', (a, b, sa)), ('second', (b, a, sb)))
+            for lo, hi in _side(*args)]
 
 
 def check(tiles: dict, cols=None, rows=None) -> list:
