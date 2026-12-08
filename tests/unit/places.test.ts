@@ -38,7 +38,7 @@ describe('places (plan section 2)', () => {
     for (const w of WORLDS) expect(findPlace(w.id), w.id).toBeDefined();
     expect(PLACES.filter((p) => !isOpen(p)).map((p) => p.id)).toEqual([]);
     // A place without a world (none today) stays shut.
-    expect(isOpen({ id: 'not-built', name: 'Not built', lane: 'learning', color: Palette.ink, picture: { art: 'star' }, doorX: 0 })).toBe(false);
+    expect(isOpen({ id: 'not-built', name: 'Not built', skill: 'Nothing yet', lane: 'learning', color: Palette.ink, picture: { art: 'star' }, doorX: 0 })).toBe(false);
   });
 
   it('puts the three holiday doors on Winter Lane (Kwanzaa first) and the Letter Garden first on Learning Lane', () => {
@@ -70,7 +70,7 @@ describe('places (plan section 2)', () => {
 
   it('counts one star per activity in a built place, none in a closed one', () => {
     for (const w of WORLDS) expect(starTotal(findPlace(w.id)!)).toBe(allActivities(w).length);
-    expect(starTotal({ id: 'not-built', name: 'Not built', lane: 'learning', color: Palette.ink, picture: { art: 'star' }, doorX: 0 })).toBe(0);
+    expect(starTotal({ id: 'not-built', name: 'Not built', skill: 'Nothing yet', lane: 'learning', color: Palette.ink, picture: { art: 'star' }, doorX: 0 })).toBe(0);
   });
 
   it('stands Nubbin in front of the door', () => {

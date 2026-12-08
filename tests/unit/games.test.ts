@@ -179,3 +179,21 @@ describe('the "how many?" note in the bar row', () => {
     }
   });
 });
+
+describe('signs that show the task (PANT-2044)', () => {
+  // Founder playtest 2026-12-05: a kite on a tracing game says nothing about tracing.
+  const TRACING = new Set(['pre-writing', 'print-upper', 'print-lower', 'write-numerals', 'cursive-strokes', 'cursive-lower', 'cursive-upper', 'cursive-joins']);
+  const games = Object.entries(GAMES_FILE.games) as [string, { picture: string; skill: string }][];
+
+  it('every tracing game shows a tracing card, and only tracing games do', () => {
+    for (const [kind, g] of games) {
+      const traces = TRACING.has(g.skill) || kind === 'letter-partners';
+      expect(g.picture.startsWith('trace-'), `${kind} shows ${g.picture}`).toBe(traces);
+    }
+  });
+
+  it('no two tracing games show the same card', () => {
+    const cards = games.filter(([, g]) => g.picture.startsWith('trace-')).map(([, g]) => g.picture);
+    expect(new Set(cards).size).toBe(cards.length);
+  });
+});

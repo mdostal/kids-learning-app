@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (loops and swings, WR-13): a tracing card with a row of joined loops in pale, the first loop traced from the green start dot. -->
+  <rect x="10" y="12" width="108" height="104" rx="14" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M20 30 H108 M20 96 H108" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 60 H108" stroke="#9fdaff" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M48 92 C64 92 74 44 66 40 C56 36 58 92 78 92 C94 92 104 44 96 40 C86 36 88 92 110 92" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 92 C64 92 74 44 66 40 C56 36 58 92 78 92 C94 92 104 44 96 40 C86 36 88 92 110 92" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M18 92 C34 92 44 44 36 40 C26 36 28 92 48 92" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="18" cy="92" r="7" fill="#6fd14f" stroke="#2b3a55" stroke-width="3"/>
+</svg>

@@ -17,6 +17,7 @@ import { drawHubTree, drawRoomStage, HUB_TREE } from './activities/maker/stages'
 import { localDateKey } from '../core/activities/finds/daily';
 import { lineGroup } from '../content';
 import { addPlacePicture } from './placePicture';
+import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from './skillLabel';
 import { Tex } from './textures';
 import { WalkScene } from './WalkScene';
 
@@ -77,10 +78,12 @@ export class HubScene extends WalkScene {
     const winter = isWinterSeason(new Date());
     markState('season', winter ? 'winter' : 'none');
     if (winter) this.addWinter();
+    this.placeLabels = [];
     for (const place of PLACES) {
       if (isOpen(place)) this.addOpenDoor(place);
       else this.addClosedDoor(place);
     }
+    markState('placeLabels', labelList(this.placeLabels));
     // How many doors show their place's own picture (every open one should).
     markState('doorPictures', String(this.children.list.filter((c) => c.name.startsWith('door-picture-')).length));
 
@@ -169,7 +172,14 @@ export class HubScene extends WalkScene {
       this.tweens.add({ targets: picture, scale: rest.picture * 1.08, duration: 90, yoyo: true });
     });
     this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
+    // The place's skill in big words over its stars (playtest check C7). Game size: the doors stand close.
+    const rows = Math.ceil(starTotal(place) / HUB_DOOR.perRow);
+    addSkillLabel(this, { id: place.id, x: place.doorX, y: HUB_DOOR_Y - 250 - (rows - 1) * HUB_DOOR.rowGap - 26, text: place.skill, size: 'game', side: 'over', depth: SKILL_LABEL_DEPTH });
+    this.placeLabels.push({ id: place.id, text: place.skill });
   }
+
+  /** The skill labels over the open doors (tests read them as data-place-labels). */
+  private placeLabels: { id: string; text: string }[] = [];
 
   /** A place not built yet: a smaller shut door with a still, faint glow in its color. Tapping it says "coming soon". */
   private addClosedDoor(place: PlaceDef): void {

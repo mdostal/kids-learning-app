@@ -1,6 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
-import { HOME_PLAYS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -56,6 +56,49 @@ test.describe('the lantern look', () => {
     await tapSpot(page, SPOTS.homeDoor);
     await expect(page.locator('#game')).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
+    expect(errors).toEqual([]);
+  });
+
+  test('skill labels (C7): every signpost and every game on the map says what it teaches, and so does every game in a place', async ({ page }) => {
+    // The words a grown-up reads (core/places.ts `skill`, core/skills.ts `tag`). Spelled out here, because the
+    // e2e runner cannot load the modules that read the content JSON; tests/unit/skillLabels.test.ts ties them to the data.
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const ids = (list: string | null) => (list ?? '').split('|').map((e) => e.split('=')[0]);
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute(
+      'data-place-labels',
+      'christmas=Colors and counting|hanukkah=Counting and letters|kwanzaa=Sorting and patterns|letters=Letters and reading|writing=Learning to write|' +
+        'numbers=Counting and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music',
+    );
+    expect(ids(await game.getAttribute('data-place-labels'))).toEqual(HOME_SPOTS.flatMap((s) => (s.placeId ? [s.placeId] : [])));
+    await expect(game).toHaveAttribute(
+      'data-game-labels',
+      'maker/build-house=Shapes|maker/my-room=Making|maker/pattern-quilt=Patterns|shore/shell-sort=Big and small|shore/color-hunt=Colors|' +
+        'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions',
+    );
+    expect(ids(await game.getAttribute('data-game-labels'))).toEqual(HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)));
+
+    // Inside Doodle Path's cabin, every game (a thing in the room) wears its label.
+    await tapSign(page, 'writing');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:writing');
+    await expect(game).toHaveAttribute(
+      'data-game-labels',
+      'warm-up-lines=Learning to write|trace-shapes=Learning to write|print-upper-lines=Writing capitals|print-upper-slants=Writing capitals|' +
+        'print-upper-curves=Writing capitals|trace-numbers=Writing numbers',
+    );
+
+    // The first look's hub: a label over every door.
+    await page.goto('./?look=classic');
+    await expectScene(page, 'hub');
+    await expect(game).toHaveAttribute(
+      'data-place-labels',
+      'kwanzaa=Sorting and patterns|christmas=Colors and counting|hanukkah=Counting and letters|letters=Letters and reading|writing=Learning to write|' +
+        'numbers=Counting and numbers|woods=Finding and sorting|shore=Looking and finding|maker=Building and making|calm=Calm and music',
+    );
     expect(errors).toEqual([]);
   });
 
@@ -555,6 +598,62 @@ test.describe('the lantern look', () => {
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(id!));
+  });
+
+  test('the farm garden answers a tap: a vegetable pops out, the next tap picks its neighbour, and both grow back (C8, PANT-2048)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    // Start with the guide resting by the farm, where the garden is in view.
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'farm';
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const farm = toScreen(TRAIL_NODES.farm);
+    const atFarm = `${Math.round(farm.x)},${Math.round(farm.y)}`;
+    await expect(game).toHaveAttribute('data-guide-at', atFarm, { timeout: waitFor(5_000) });
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-picked', 'none');
+
+    const ripe = async (): Promise<Map<string, { x: number; y: number }>> => {
+      const camX = Number(await game.getAttribute('data-cam-x'));
+      const camY = Number(await game.getAttribute('data-cam-y'));
+      const all = ((await game.getAttribute('data-world-things')) ?? '').split(' ').filter(Boolean);
+      return new Map(
+        all.map((e) => {
+          const [id, xy] = e.split(':');
+          const [x, y] = xy!.split(',').map(Number);
+          return [id!, { x: x! - camX, y: y! - camY }];
+        }),
+      );
+    };
+    const before = await ripe();
+    const tomato = before.get('garden/tomato');
+    expect(tomato, 'the tomato is listed').toBeDefined();
+    expect(tomato!.x, 'tomato on screen').toBeGreaterThan(40);
+    expect(tomato!.x, 'tomato on screen').toBeLessThan(1140);
+    expect(tomato!.y, 'tomato on screen').toBeGreaterThan(130);
+    expect(tomato!.y, 'tomato on screen').toBeLessThan(790);
+
+    // A tap on the tomato picks it; the guide does not walk off and no card opens.
+    await tapDesign(page, tomato!.x, tomato!.y);
+    await expect(game).toHaveAttribute('data-picked', 'garden/tomato');
+    expect((await ripe()).has('garden/tomato')).toBe(false);
+    // Tapping the same spot again reaches the nearest vegetable still in the ground.
+    await tapDesign(page, tomato!.x, tomato!.y);
+    await expect(game).toHaveAttribute('data-picked', /^garden\/\S+ garden\/\S+$/);
+    await expect(game).toHaveAttribute('data-guide-at', atFarm);
+    await expect(game).toHaveAttribute('data-card', 'none');
+
+    // A few seconds later both have grown back and can be picked again.
+    await expect(game).toHaveAttribute('data-picked', 'none', { timeout: waitFor(15_000) });
+    expect([...(await ripe()).keys()].sort()).toEqual([...before.keys()].sort());
+    expect(errors).toEqual([]);
   });
 
   test('the guide is where the child left it: a fresh start opens the map where the guide last rested (PANT-1901)', async ({ page }) => {
