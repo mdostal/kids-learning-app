@@ -2,7 +2,7 @@
 
 Big Letters is the sample: a writing cabin, one painting, one entry in `src/core/lantern/places.ts` (see "Adding a painted place" in `README.md`). This page lists every screen still to be painted: what place it becomes and which thing in the room stands for each game. With this list, painting a place means copying its layout into the cabin prompt below and placing the hotspots.
 
-**Status:** waiting for the founder's word on the cabin. Nothing here is painted yet.
+**Status:** the founder approved the cabin look and this order (2026-12-07). Doodle Path is painted (4 of 4 places). Next is Letter Garden. 19 places are still to paint.
 
 ### The rules every place follows
 
@@ -32,9 +32,9 @@ The things are listed left to right in the order the prompt places them. The gam
 | Zone | Place | Things (game) |
 |---|---|---|
 | main | Writing cabin (**done**) | ladybug, felt sun, bunting, kite, felt rainbow, goldfish bowl |
-| little-letters | A glass garden room behind the cabin | snail on a flowerpot (print-lower-c), wooden ladder against a shelf (print-lower-down), a framed picture of three humped hills (print-lower-humps), zigzag ribbon on a gift box (print-lower-rest), two felt hearts hanging, one big and one small (letter-partners) |
-| loop-lane | A quiet attic study under the roof | ribbon in three loops on a hook (cursive-warm-up), quill in a stand (cursive-lower-1), ink pot on the desk (cursive-lower-2), golden crown on a cushion (cursive-upper), toy caterpillar of round segments (cursive-joins) |
-| paper-porch | A covered front porch with a writing desk | pencil in a cup (free-letters), open notebook on the desk (write-words), a blank wooden name sign by the door (my-name), card in an envelope in a little mailbox (greeting-card) |
+| little-letters | A glass garden room behind the cabin (**done**) | snail on a flowerpot (print-lower-c), wooden ladder against a shelf (print-lower-down), a framed picture of three humped hills (print-lower-humps), zigzag ribbon on a gift box (print-lower-rest), two felt hearts hanging, one big and one small (letter-partners) |
+| loop-lane | A quiet attic study under the roof (**done**) | ribbon in three loops on a hook (cursive-warm-up), quill in a stand (cursive-lower-1), ink pot on the desk (cursive-lower-2), golden crown on a cushion (cursive-upper), toy caterpillar of round segments (cursive-joins) |
+| paper-porch | A covered front porch with a writing desk (**done**) | pencil in a cup (free-letters), open notebook on the desk (write-words), a blank wooden name sign by the door (my-name), card in an envelope in a little mailbox (greeting-card) |
 
 #### Letter Garden (letters)
 
@@ -106,6 +106,16 @@ The cabin's prompt is in `public/assets/lantern/manifest.json` (`places/big-lett
 > No characters, no people{, no animals other than ...}. No letters, no numbers, no words, no writing anywhere. No borders or frames. Original design.
 
 Reference: `worlds/winter-isometric-map.jpg`, and the cabin itself so the places match each other. Make two candidates, pick one by eye, then redraw it at 2K with the cabin's `second_prompt`. Each painting is checked for originality and gets its manifest record with `approved_by`.
+
+### Tools
+
+`tools/lantern/places/` holds the three scripts used for the Doodle Path places (Python 3, with Pillow for `fit.py` and `check.py`; the key comes from `GEMINI_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY`):
+
+1. `gen.py <prompt-file> <out.png> 1K|2K <ref>...` makes one picture with `gemini-3-pro-image` at 3:2. Make two 1K candidates with the map and the cabin as references, then redraw the chosen one at 2K with the candidate as the reference.
+2. `fit.py <in.png> <out.jpg>` fits the 2K picture to 2360x1640 (the ceiling's edge fills the few rows the 3:2 picture is short) and writes a 1180x820 `-design.png` for measuring hotspots in design pixels.
+3. `check.py <image>...` is the originality check: a vision model is asked whether the picture resembles a known character, brand or game, and whether it has writing, numbers, people or live animals in it. Anything it flags is fixed (painted out or redrawn) and checked again before the picture goes in.
+
+Then measure each thing's box and where the guide stands, add the entry to `places.ts`, and run `tests/unit/lantern-places.test.ts`: it checks touch size, overlap, that the guide doesn't cover the thing it came for, star pins, and the critter.
 
 ### Questions for the founder
 

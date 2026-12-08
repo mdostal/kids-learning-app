@@ -174,7 +174,7 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
   });
 
-  test('Big Letters is a place: each game is a thing in the cabin, the star lands on it, and the archway and the door lead on and home', async ({ page }) => {
+  test('Doodle Path is places: each game is a thing in the cabin, the star lands on it, the archway leads on through the garden room, attic and porch, and the door leads home', async ({ page }) => {
     test.setTimeout(waitFor(240_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -221,13 +221,35 @@ test.describe('the lantern look', () => {
     await tapDesign(page, cx!, cy! - 20);
     await expect(game).toHaveAttribute('data-critter', 'none', { timeout: waitFor(30_000) });
 
-    // The archway leads on to the next zone (still the flat view), and its arrow leads back to the cabin.
-    await tapDesign(page, place.wayOn!.x, place.wayOn!.y);
-    await expectScene(page, 'world:writing:little-letters');
-    await expect(game).toHaveAttribute('data-place', 'none');
-    await page.waitForTimeout(600);
-    await tapDesign(page, 70, 760); // the back arrow sign
-    await expectScene(page, 'world:writing');
+    // The archway leads on down the path: the garden room, the attic, then the porch (the end, no way on).
+    // Each way back leads to the place before, back to the cabin.
+    const path = [
+      ['little-letters', 'little-letters-garden-room'],
+      ['loop-lane', 'loop-lane-attic'],
+      ['paper-porch', 'paper-porch'],
+    ] as const;
+    let way = place.wayOn!;
+    for (const [zone, id] of path) {
+      await tapDesign(page, way.x, way.y);
+      await expectScene(page, `world:writing:${zone}`);
+      await expect(game).toHaveAttribute('data-place', id);
+      await page.waitForTimeout(600);
+      const here = paintedPlace('writing', zone)!;
+      for (const [spot, at] of Object.entries(here.spots)) {
+        await openSign(page, at, spot);
+        await page.waitForTimeout(400);
+        await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
+        await expect(game, spot).toHaveAttribute('data-activity', 'none');
+      }
+      if (here.wayOn) way = here.wayOn;
+    }
+    expect(paintedPlace('writing', 'paper-porch')!.wayOn).toBeUndefined();
+    for (const [zone, back] of [['paper-porch', 'loop-lane'], ['loop-lane', 'little-letters'], ['little-letters', '']] as const) {
+      const out = paintedPlace('writing', zone)!.wayBack;
+      await tapDesign(page, out.x, out.y);
+      await expectScene(page, back ? `world:writing:${back}` : 'world:writing');
+      await page.waitForTimeout(600);
+    }
     await expect(game).toHaveAttribute('data-place', 'big-letters-cabin');
     await expect(game).toHaveAttribute('data-earned', 'warm-up-lines'); // the star is still on the ladybug
     await page.waitForTimeout(600);

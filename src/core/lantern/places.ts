@@ -88,6 +88,81 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     },
     critter: { x: 255, y: 792 },
   },
+  {
+    // Little Letters: a glass garden room behind the cabin. The door goes back to the cabin, the steps go up to the attic.
+    id: 'little-letters-garden-room',
+    worldId: 'writing',
+    zoneId: 'little-letters',
+    texture: 'lantern.place.little-letters-garden-room',
+    file: 'places/little-letters-garden-room.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 125, y: 420, width: 190, height: 340, standAt: { x: 170, y: 620 } },
+    wayOn: { x: 1075, y: 425, width: 180, height: 330, standAt: { x: 1050, y: 620 } },
+    spots: {
+      // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
+      'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
+      // The top of the ladder against the plant shelf.
+      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 } },
+      // The framed picture of three hills.
+      'print-lower-humps': { x: 590, y: 282, width: 170, height: 135, standAt: { x: 620, y: 650 } },
+      // The gift box with the zigzag ribbon.
+      'print-lower-rest': { x: 840, y: 452, width: 110, height: 105, standAt: { x: 850, y: 740 } },
+      // The two hanging hearts.
+      'letter-partners': { x: 790, y: 300, width: 160, height: 115, standAt: { x: 760, y: 650 } },
+    },
+    critter: { x: 255, y: 792 },
+  },
+  {
+    // Loop Lane: an attic study under the roof. The stairs go back down, the little door goes out to the porch.
+    id: 'loop-lane-attic',
+    worldId: 'writing',
+    zoneId: 'loop-lane',
+    texture: 'lantern.place.loop-lane-attic',
+    file: 'places/loop-lane-attic.jpg',
+    floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 125, y: 560, width: 200, height: 160, standAt: { x: 200, y: 680 } },
+    wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 } },
+    spots: {
+      // The ribbon in three loops on its hook.
+      'cursive-warm-up': { x: 215, y: 397, width: 70, height: 155, standAt: { x: 250, y: 700 } },
+      // The quill in its stand.
+      'cursive-lower-1': { x: 330, y: 400, width: 120, height: 200, standAt: { x: 340, y: 740 } },
+      // The ink pot on the little table.
+      'cursive-lower-2': { x: 495, y: 436, width: 96, height: 96, standAt: { x: 500, y: 720 } },
+      // The crown on its cushion.
+      'cursive-upper': { x: 688, y: 450, width: 150, height: 110, standAt: { x: 690, y: 740 } },
+      // The toy caterpillar on the shelf.
+      'cursive-joins': { x: 890, y: 460, width: 220, height: 80, standAt: { x: 880, y: 740 } },
+    },
+    critter: { x: 960, y: 792 },
+  },
+  {
+    // Paper Porch: the cabin's covered front porch, the end of the path (no way on). The front door goes back inside.
+    id: 'paper-porch',
+    worldId: 'writing',
+    zoneId: 'paper-porch',
+    texture: 'lantern.place.paper-porch',
+    file: 'places/paper-porch.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
+    spots: {
+      // The pencil in its cup.
+      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 } },
+      // The open notebook on the desk.
+      'write-words': { x: 472, y: 416, width: 176, height: 80, standAt: { x: 480, y: 700 } },
+      // The blank name sign on the middle post.
+      'my-name': { x: 592, y: 275, width: 145, height: 100, standAt: { x: 620, y: 640 } },
+      // The mailbox with a card in it.
+      'greeting-card': { x: 862, y: 390, width: 126, height: 100, standAt: { x: 860, y: 700 } },
+    },
+    critter: { x: 1000, y: 792 },
+  },
 ];
 
 /** The painted place for a zone, if it has one. */
