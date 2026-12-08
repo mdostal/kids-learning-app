@@ -106,6 +106,9 @@ test.describe('the lantern look', () => {
   test('a far place: the map button walks the guide there, and the card still works after the map has scrolled', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
+    // The camera is marked a frame after the scene: on a slow frame (a 2x screen on a busy box) the sign read as at camera 0,0.
+    await expect(page.locator('#game')).toHaveAttribute('data-cam-x', /\d/);
+    await mapSettled(page);
     expect(await signOnScreen(page, 'calm')).toBeNull(); // too far west to see from the plaza
     const startCamX = Number(await page.locator('#game').getAttribute('data-cam-x'));
 

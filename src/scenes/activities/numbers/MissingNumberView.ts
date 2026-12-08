@@ -9,6 +9,7 @@ import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { numberLine } from './kit';
 import { BUOY, buoyAt, RUN_PLANK, runPlankAt, type Pt } from './layout';
+import { pointerTravel } from '../../hiDpi';
 
 interface Buoy {
   n: number;
@@ -89,7 +90,7 @@ export class MissingNumberView implements ActivityView {
       box.setInteractive({ useHandCursor: true, draggable: true });
       const buoy = { n, box, home, placed: false };
       box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-        if (p.getDistance() < 12) this.tapBuoy(buoy);
+        if (pointerTravel(p) < 12) this.tapBuoy(buoy);
       });
       this.roundObjects.push(box);
       return buoy;

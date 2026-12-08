@@ -8,6 +8,7 @@ import { numberStyle, tapZone } from '../common';
 import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { BLOCK, blockAt, HOLE, holeAt, type Pt } from './layout';
 import { drawHole, shapeItem, shapeLine } from './shop-kit';
+import { pointerTravel } from '../../hiDpi';
 
 interface Block {
   i: number;
@@ -84,7 +85,7 @@ export class ShapeSortView implements ActivityView {
       c.setInteractive({ useHandCursor: true, draggable: true });
       const block = { i, box: c, home };
       c.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-        if (p.getDistance() < 12) this.pick(block);
+        if (pointerTravel(p) < 12) this.pick(block);
       });
       this.roundObjects.push(c);
       return block;

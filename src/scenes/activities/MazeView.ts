@@ -4,6 +4,7 @@ import { MazeGame, sameCell, type Cell } from '../../core/activities/maze';
 import { Palette } from '../../core/palette';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
+import { screenAt } from '../hiDpi';
 
 const CENTER = { x: 590, y: 515 };
 
@@ -50,13 +51,15 @@ export class MazeView implements ActivityView {
       .setName('maze')
       .setInteractive({ useHandCursor: true });
     zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
-      const c = this.cellAt(p.x, p.y);
+      const pt = screenAt(p);
+      const c = this.cellAt(pt.x, pt.y);
       this.dragging = sameCell(c, this.game.pos);
       if (!this.dragging) this.step(c);
     });
     zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_MOVE, (p: Phaser.Input.Pointer) => {
       if (!this.dragging || !p.isDown) return;
-      const c = this.cellAt(p.x, p.y);
+      const pt = screenAt(p);
+      const c = this.cellAt(pt.x, pt.y);
       // Dragging only ever moves to an open neighbour; it never scolds.
       if (!sameCell(c, this.game.pos) && this.game.grid.open(c)) this.step(c);
     });

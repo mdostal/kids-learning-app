@@ -13,6 +13,7 @@ import type { ActivityScene } from '../ActivityScene';
 import { numberStyle } from '../common';
 import { nameLine, Points, sayThenRun } from '../letters/kit';
 import { numberLine } from '../numbers/kit';
+import { screenAt } from '../../hiDpi';
 
 /*
  * What the Doodle Path views share: reading a pen or finger (palm rejection),
@@ -109,25 +110,28 @@ export class PenInput {
 
   private inArea(p: Phaser.Input.Pointer): boolean {
     const a = ACTIVITY_AREA;
-    return p.x >= a.left && p.x <= a.right && p.y >= a.top && p.y <= a.bottom;
+    const pt = screenAt(p);
+    return pt.x >= a.left && pt.x <= a.right && pt.y >= a.top && pt.y <= a.bottom;
   }
 
   private down(p: Phaser.Input.Pointer): void {
     if (this.s.locked || !this.inArea(p)) return;
+    const pt = screenAt(p);
     const v = this.gate.down(p.id, pointerKind(p));
     if (v === 'ignore') return;
     if (v === 'replace') this.h.cancel();
-    this.line = [{ x: p.x, y: p.y }];
-    this.h.start({ x: p.x, y: p.y });
+    this.line = [{ x: pt.x, y: pt.y }];
+    this.h.start({ x: pt.x, y: pt.y });
   }
 
   private move(p: Phaser.Input.Pointer): void {
     if (!this.gate.owns(p.id) || !p.isDown) return;
     if (this.s.locked) return this.drop(p.id);
+    const pt = screenAt(p);
     const last = this.line[this.line.length - 1];
-    if (last && Math.hypot(p.x - last.x, p.y - last.y) < 3) return;
-    this.line.push({ x: p.x, y: p.y });
-    this.h.move({ x: p.x, y: p.y });
+    if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 3) return;
+    this.line.push({ x: pt.x, y: pt.y });
+    this.h.move({ x: pt.x, y: pt.y });
   }
 
   private up(p: Phaser.Input.Pointer): void {

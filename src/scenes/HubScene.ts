@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { doorStarAt, GAME_WIDTH, HUB_DOOR, HUD } from '../core/layout';
+import { doorStarAt, GAME_HEIGHT, GAME_WIDTH, HUB_DOOR, HUD } from '../core/layout';
 import { Palette } from '../core/palette';
 import { CLOSED_DOOR, doorStand, findPlace, HUB_DOOR_Y, HUB_WIDTH, hubStart, isOpen, isWinterSeason, NUBBIN_CORNER, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { gameNameLine, HUB, SceneKey } from '../core/worlds';
@@ -134,7 +134,7 @@ export class HubScene extends WalkScene {
     cam.fadeOut(200, 255, 255, 255);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.guide.setPosition(stand.x, stand.y);
-      cam.centerOn(stand.x, cam.height / 2);
+      cam.centerOn(stand.x, GAME_HEIGHT / 2);
       cam.fadeIn(200, 255, 255, 255);
       arrive();
     });
