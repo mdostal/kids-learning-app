@@ -17,6 +17,19 @@ export interface Pt {
   y: number;
 }
 
+/**
+ * How far the home map is zoomed against its first size (1.45 screen heights).
+ * Playtest 2026-12-05: at 1.45 the painted tiles looked rough, so the map moved
+ * back by about 0.3 to roughly 1.15 screen heights.
+ */
+export const HOME_ZOOM = 0.8;
+
+/**
+ * The most a painted tile may be blown up over its own pixels. Past this the
+ * painting goes soft and blocky on a tablet; keep `HOME_MAP.scale` under it.
+ */
+export const HOME_MAX_TILE_SCALE = 1.25;
+
 export const HOME_MAP = {
   /** Texture key and size of the painting. */
   texture: 'lantern.world.home-winter',
@@ -24,9 +37,9 @@ export const HOME_MAP = {
   /**
    * The painting is shown larger than the screen, so the camera pans both ways
    * as the guide walks: there is room between the signs, and more to find down
-   * each trail.
+   * each trail. Every painted tile is drawn at this scale over its own pixels.
    */
-  scale: (GAME_HEIGHT / 768) * 1.45,
+  scale: (GAME_HEIGHT / 768) * 1.45 * HOME_ZOOM,
 } as const;
 
 export function toScreen(p: Pt): Pt {
