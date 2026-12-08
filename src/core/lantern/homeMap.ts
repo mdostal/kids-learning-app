@@ -223,24 +223,24 @@ export const HOME_PLAYS: readonly HomePlay[] = [
     placeId: 'maker',
     node: 'maker',
     games: [
-      { activityId: 'build-house', at: { x: 1070, y: 655 }, stand: { x: 1076, y: 612 } },
-      { activityId: 'my-room', at: { x: 1146, y: 694 }, stand: { x: 1152, y: 650 } },
-      { activityId: 'pattern-quilt', at: { x: 1222, y: 726 }, stand: { x: 1226, y: 683 } },
+      { activityId: 'build-house', at: { x: 1056, y: 655 }, stand: { x: 1062, y: 605 } },
+      { activityId: 'my-room', at: { x: 1150, y: 694 }, stand: { x: 1156, y: 644 } },
+      { activityId: 'pattern-quilt', at: { x: 1244, y: 726 }, stand: { x: 1248, y: 676 } },
     ],
-    critters: [{ x: 995, y: 656 }],
+    critters: [{ x: 962, y: 656 }],
   },
   {
     placeId: 'shore',
     node: 'sands',
     games: [
-      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 477 } },
-      { activityId: 'color-hunt', at: { x: 2130, y: 590 }, stand: { x: 2134, y: 547 } },
-      { activityId: 'rhyme-basket', at: { x: 2210, y: 560 }, stand: { x: 2214, y: 517 } },
-      { activityId: 'tide-pool-count', at: { x: 2290, y: 590 }, stand: { x: 2294, y: 547 } },
-      { activityId: 'treasure-map', at: { x: 2370, y: 560 }, stand: { x: 2374, y: 517 } },
+      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 470 } },
+      { activityId: 'color-hunt', at: { x: 2134, y: 590 }, stand: { x: 2138, y: 540 } },
+      { activityId: 'rhyme-basket', at: { x: 2228, y: 560 }, stand: { x: 2232, y: 510 } },
+      { activityId: 'tide-pool-count', at: { x: 2322, y: 590 }, stand: { x: 2326, y: 540 } },
+      { activityId: 'treasure-map', at: { x: 2416, y: 560 }, stand: { x: 2420, y: 510 } },
     ],
     // By the rocks where the trail meets the sand, and by the tide pool past the last game.
-    critters: [{ x: 1965, y: 455 }, { x: 2455, y: 560 }],
+    critters: [{ x: 1948, y: 455 }, { x: 2508, y: 560 }],
   },
 ];
 
