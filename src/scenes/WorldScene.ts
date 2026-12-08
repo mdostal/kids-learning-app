@@ -1,14 +1,15 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
+import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
 import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
-import { showAskCard } from './askCard';
+import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
 import type { Point } from '../core/walk';
 import { Tex } from './textures';
-import { emptyStar, signTexture } from './spotSign';
+import { badgeTexture, emptyStar, signTexture } from './spotSign';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
@@ -191,7 +192,7 @@ export class WorldScene extends WalkScene {
    * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
    */
   protected spotSign(spot: ActivitySpot): SpotSign {
-    const sign = this.add.image(spot.x, spot.y, signTexture(this, gameArt(this.world.id, spot.id) ?? spot.sticker)).setDepth(1);
+    const sign = this.add.image(spot.x, spot.y, signTexture(this, signLook(this.world.id, spot))).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)
@@ -259,6 +260,7 @@ export class WorldScene extends WalkScene {
     const shown = showAskCard(this, {
       cardX: placed.cardX,
       picture: STICKER_TEX[gameArt(this.world.id, spot.id) ?? spot.sticker],
+      badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
       word: gameName(kind),
       depth: CARD_DEPTH,
       calm: this.calm,
@@ -276,6 +278,7 @@ export class WorldScene extends WalkScene {
     markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
     markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
     markState('gameCardName', gameName(kind));
+    markState('gameCardKind', gameFamily(kind).kind);
     markState('gameCard', `${this.world.id}/${spot.id}`);
   }
 

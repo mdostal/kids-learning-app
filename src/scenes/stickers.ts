@@ -1,3 +1,4 @@
+import type { GameKind } from '../core/gameList';
 import type { StickerArt } from '../core/worlds';
 import { Tex } from './textures';
 
@@ -92,6 +93,7 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   card: Tex.WordCard,
   'big-block': Tex.BigBlock,
   'puzzle-piece': Tex.PuzzlePiece,
+  'word-pieces': Tex.WordPieces,
   'block-house': Tex.BlockHouse,
   'my-room': Tex.MyRoom,
   quilt: Tex.Quilt,
@@ -122,4 +124,28 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'shop-bell': Tex.ShopBell,
   'ruler-ribbon': Tex.RulerRibbon,
   'weigh-scale': Tex.WeighScale,
+};
+
+/** The texture for each game kind's emblem (its icon family; content/lines/games.json `kinds`). */
+export const KIND_ICON_TEX: Record<`kind-${GameKind}`, string> = {
+  'kind-letters': Tex.KindLetters,
+  'kind-phonics': Tex.KindPhonics,
+  'kind-spell': Tex.KindSpell,
+  'kind-read': Tex.KindRead,
+  'kind-trace': Tex.KindTrace,
+  'kind-count': Tex.KindCount,
+  'kind-numbers': Tex.KindNumbers,
+  'kind-add': Tex.KindAdd,
+  'kind-money': Tex.KindMoney,
+  'kind-measure': Tex.KindMeasure,
+  'kind-shapes': Tex.KindShapes,
+  'kind-patterns': Tex.KindPatterns,
+  'kind-sort': Tex.KindSort,
+  'kind-match': Tex.KindMatch,
+  'kind-hunt': Tex.KindHunt,
+  'kind-build': Tex.KindBuild,
+  'kind-art': Tex.KindArt,
+  'kind-puzzle': Tex.KindPuzzle,
+  'kind-music': Tex.KindMusic,
+  'kind-calm': Tex.KindCalm,
 };

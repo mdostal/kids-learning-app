@@ -1,4 +1,4 @@
-import { gamePicture } from './gameList';
+import { gameFamily, gamePicture, type KindFamily } from './gameList';
 import { Palette } from './palette';
 
 /** Scene keys used by Phaser. Kept here so logic and tests don't need Phaser. */
@@ -25,7 +25,7 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'shop-awning' | 'sorter-box' | 'bead-string' | 'coin-purse' | 'shop-bell' | 'ruler-ribbon' | 'weigh-scale' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'loop-ribbon' | 'quill' | 'ink-pot' | 'crown' | 'caterpillar' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud' | 'letter-leaf' | 'shape-sign' | 'rhyme-basket' | 'sound-basket' | 'checklist' | 'season-tree' | 'treasure-chest' | 'speech-bubble' | 'bee-badge' | 'notebook' | 'name-sign' | 'card-envelope';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'shop-awning' | 'sorter-box' | 'bead-string' | 'coin-purse' | 'shop-bell' | 'ruler-ribbon' | 'weigh-scale' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'word-pieces' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'loop-ribbon' | 'quill' | 'ink-pot' | 'crown' | 'caterpillar' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud' | 'letter-leaf' | 'shape-sign' | 'rhyme-basket' | 'sound-basket' | 'checklist' | 'season-tree' | 'treasure-chest' | 'speech-bubble' | 'bee-badge' | 'notebook' | 'name-sign' | 'card-envelope';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
 export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'shape-hunt' | 'shape-sort' | 'patterns' | 'coins' | 'shop-change' | 'measure' | 'balance' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'cursive-warm-up' | 'cursive-lower-1' | 'cursive-lower-2' | 'cursive-upper' | 'cursive-joins' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing' | 'letter-leaves' | 'shape-walk' | 'rhyme-basket' | 'first-sound-hunt' | 'scavenger-list' | 'season-sort' | 'treasure-map' | 'sentence-builder' | 'spelling-bee' | 'write-words' | 'my-name' | 'greeting-card';
@@ -36,7 +36,8 @@ export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'pr
  * the sticker's art, and the star the game gives pinned to its corner. Spots
  * are placed so discs keep clear of each other and of the home door.
  */
-export const SPOT_SIGN = { size: 132, r: 58, art: 86, pin: { dx: 44, dy: -44, scale: 0.36 } } as const;
+/** A game's round sign. The pale star pins to its top right corner; its game kind's badge (icon family) sits at the bottom left. */
+export const SPOT_SIGN = { size: 132, r: 58, art: 86, pin: { dx: 44, dy: -44, scale: 0.36 }, badge: { dx: -40, dy: 40, r: 23 } } as const;
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -391,7 +392,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 640,
             y: 720,
             standAt: { x: 540, y: 740 },
-            sticker: 'puzzle-piece',
+            sticker: 'word-pieces',
             surprise: [{ art: 'flower', x: 480, y: 470, scale: 0.7 }],
           },
           {
@@ -1759,6 +1760,21 @@ export function gameArt(worldId: string, activityId: string): StickerArt | undef
   const world = findWorld(worldId);
   const kind = world && allActivities(world).find((a) => a.id === activityId)?.kind;
   return kind ? gamePicture(kind, worldId) : undefined;
+}
+
+/**
+ * What a spot's round sign shows: the game's picture, and the icon family of
+ * its game kind badged on the sign (none for a spot with no game). Every sign
+ * is drawn from this (src/scenes/spotSign.ts), so a sign cannot wear another
+ * kind's badge.
+ */
+export interface SignLook {
+  picture: StickerArt;
+  family?: KindFamily;
+}
+
+export function signLook(worldId: string, spot: ActivitySpot): SignLook {
+  return { picture: gameArt(worldId, spot.id) ?? spot.sticker, family: spot.kind && gameFamily(spot.kind) };
 }
 
 export function findWorld(id: string): WorldDef | undefined {

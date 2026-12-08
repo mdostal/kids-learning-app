@@ -209,6 +209,27 @@ import bubbleWand from '../../docs/art/bubble-wand.svg?url';
 import wordCard from '../../docs/art/word-card.svg?url';
 import bigBlock from '../../docs/art/big-block.svg?url';
 import puzzlePiece from '../../docs/art/puzzle-piece.svg?url';
+import wordPieces from '../../docs/art/word-pieces.svg?url';
+import kindLetters from '../../docs/art/kind-letters.svg?url';
+import kindPhonics from '../../docs/art/kind-phonics.svg?url';
+import kindSpell from '../../docs/art/kind-spell.svg?url';
+import kindRead from '../../docs/art/kind-read.svg?url';
+import kindTrace from '../../docs/art/kind-trace.svg?url';
+import kindCount from '../../docs/art/kind-count.svg?url';
+import kindNumbers from '../../docs/art/kind-numbers.svg?url';
+import kindAdd from '../../docs/art/kind-add.svg?url';
+import kindMoney from '../../docs/art/kind-money.svg?url';
+import kindMeasure from '../../docs/art/kind-measure.svg?url';
+import kindShapes from '../../docs/art/kind-shapes.svg?url';
+import kindPatterns from '../../docs/art/kind-patterns.svg?url';
+import kindSort from '../../docs/art/kind-sort.svg?url';
+import kindMatch from '../../docs/art/kind-match.svg?url';
+import kindHunt from '../../docs/art/kind-hunt.svg?url';
+import kindBuild from '../../docs/art/kind-build.svg?url';
+import kindArt from '../../docs/art/kind-art.svg?url';
+import kindPuzzle from '../../docs/art/kind-puzzle.svg?url';
+import kindMusic from '../../docs/art/kind-music.svg?url';
+import kindCalm from '../../docs/art/kind-calm.svg?url';
 import blockHouse from '../../docs/art/block-house.svg?url';
 import myRoom from '../../docs/art/my-room.svg?url';
 import quilt from '../../docs/art/quilt.svg?url';
@@ -485,6 +506,27 @@ export const Tex = {
   WordCard: 'word-card',
   BigBlock: 'big-block',
   PuzzlePiece: 'puzzle-piece',
+  WordPieces: 'word-pieces',
+  KindLetters: 'kind-letters',
+  KindPhonics: 'kind-phonics',
+  KindSpell: 'kind-spell',
+  KindRead: 'kind-read',
+  KindTrace: 'kind-trace',
+  KindCount: 'kind-count',
+  KindNumbers: 'kind-numbers',
+  KindAdd: 'kind-add',
+  KindMoney: 'kind-money',
+  KindMeasure: 'kind-measure',
+  KindShapes: 'kind-shapes',
+  KindPatterns: 'kind-patterns',
+  KindSort: 'kind-sort',
+  KindMatch: 'kind-match',
+  KindHunt: 'kind-hunt',
+  KindBuild: 'kind-build',
+  KindArt: 'kind-art',
+  KindPuzzle: 'kind-puzzle',
+  KindMusic: 'kind-music',
+  KindCalm: 'kind-calm',
   BlockHouse: 'block-house',
   MyRoom: 'my-room',
   Quilt: 'quilt',
@@ -756,6 +798,27 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordCard]: { url: wordCard, width: 128, height: 128 },
   [Tex.BigBlock]: { url: bigBlock, width: 128, height: 128 },
   [Tex.PuzzlePiece]: { url: puzzlePiece, width: 128, height: 128 },
+  [Tex.WordPieces]: { url: wordPieces, width: 128, height: 128 },
+  [Tex.KindLetters]: { url: kindLetters, width: 128, height: 128 },
+  [Tex.KindPhonics]: { url: kindPhonics, width: 128, height: 128 },
+  [Tex.KindSpell]: { url: kindSpell, width: 128, height: 128 },
+  [Tex.KindRead]: { url: kindRead, width: 128, height: 128 },
+  [Tex.KindTrace]: { url: kindTrace, width: 128, height: 128 },
+  [Tex.KindCount]: { url: kindCount, width: 128, height: 128 },
+  [Tex.KindNumbers]: { url: kindNumbers, width: 128, height: 128 },
+  [Tex.KindAdd]: { url: kindAdd, width: 128, height: 128 },
+  [Tex.KindMoney]: { url: kindMoney, width: 128, height: 128 },
+  [Tex.KindMeasure]: { url: kindMeasure, width: 128, height: 128 },
+  [Tex.KindShapes]: { url: kindShapes, width: 128, height: 128 },
+  [Tex.KindPatterns]: { url: kindPatterns, width: 128, height: 128 },
+  [Tex.KindSort]: { url: kindSort, width: 128, height: 128 },
+  [Tex.KindMatch]: { url: kindMatch, width: 128, height: 128 },
+  [Tex.KindHunt]: { url: kindHunt, width: 128, height: 128 },
+  [Tex.KindBuild]: { url: kindBuild, width: 128, height: 128 },
+  [Tex.KindArt]: { url: kindArt, width: 128, height: 128 },
+  [Tex.KindPuzzle]: { url: kindPuzzle, width: 128, height: 128 },
+  [Tex.KindMusic]: { url: kindMusic, width: 128, height: 128 },
+  [Tex.KindCalm]: { url: kindCalm, width: 128, height: 128 },
   [Tex.BlockHouse]: { url: blockHouse, width: 128, height: 128 },
   [Tex.MyRoom]: { url: myRoom, width: 128, height: 128 },
   [Tex.Quilt]: { url: quilt, width: 128, height: 128 },
