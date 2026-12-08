@@ -70,6 +70,29 @@ export const Tones = {
     { freq: 300, to: 760, ms: 90, wave: 'triangle' },
     { freq: 990, ms: 80, vol: 0.7 },
   ],
+  /** A snowy fir shivers and its snow slides off: a soft run down (PANT-2050). */
+  shake: [
+    { freq: 520, to: 380, ms: 70, wave: 'triangle', vol: 0.6 },
+    { freq: 460, to: 300, ms: 90, wave: 'triangle', vol: 0.5 },
+    { freq: 400, to: 240, ms: 120, wave: 'triangle', vol: 0.4 },
+  ],
+  /** A lantern swings on its hook: two little bell notes (PANT-2050). */
+  swing: [
+    { freq: 1047, ms: 110, vol: 0.6 },
+    { freq: 1319, ms: 160, vol: 0.5 },
+  ],
+  /** A chimney puffs: low soft breaths (PANT-2050). */
+  puff: [
+    { freq: 180, to: 140, ms: 110, wave: 'triangle', vol: 0.6 },
+    { freq: 0, ms: 60 },
+    { freq: 200, to: 150, ms: 110, wave: 'triangle', vol: 0.5 },
+  ],
+  /** A door creaks open and someone peeks out: a slow slide up, then a bright "hi" (PANT-2050). */
+  peek: [
+    { freq: 240, to: 420, ms: 220, wave: 'triangle', vol: 0.5 },
+    { freq: 784, ms: 90 },
+    { freq: 988, ms: 120 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
