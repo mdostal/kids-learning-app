@@ -7,8 +7,9 @@
  *                   canvas texture bled its bottom into its top, or the white band behind the top bar
  *   motion      C6  did anything move between two boot frames
  *   isBlank     C6  a frame that is one flat colour (nothing drawn yet)
- *   sharpness   C4  how crisp a crop is (variance of the Laplacian): an upscaled guide is soft
- *   cropDiff    C4  how far an in-app crop is from a reference render of the same size
+ *   guideCompare C4 an in-app crop of the guide (or its eyes) against the test bed's render: colour
+ *                   difference over the guide's own pixels, and fine detail as a share of the
+ *                   reference's. The same measure as PANT-2038's scripts/guide-check.mjs.
  */
 
 /** Rec. 601 luma of every pixel. */
@@ -132,33 +133,52 @@ export function motion(a, b, step = 8) {
   return moved / La.length;
 }
 
-/** C4: variance of the 4-neighbour Laplacian of luma. A soft (upscaled, blurred) picture scores low. */
-export function sharpness(img) {
-  const { width, height } = img;
-  if (width < 3 || height < 3) return 0;
-  const L = luma(img);
-  let sum = 0;
-  let sq = 0;
-  let n = 0;
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const i = y * width + x;
-      const v = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - width] - L[i + width];
-      sum += v;
-      sq += v * v;
-      n++;
+/**
+ * C4: compare an app crop with a reference crop (PANT-2038, tests/reference/guide-c4) over the
+ * reference's solid pixels (opaque, with opaque neighbours, so the map behind the guide does not
+ * count), at the shift of up to `shift` px each way that matches best.
+ *   diff   mean colour difference, 0 to 255
+ *   sharp  luma steps to the right and down neighbour in the app crop, over the same in the
+ *          reference: 1 the same, lower is softer, above 1 crunchy (shrunk without mipmaps)
+ */
+export function guideCompare(ref, app, shift = 3) {
+  const at = (im, x, y) => (y * im.width + x) * 4;
+  const solid = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dy]) => ref.data[at(ref, x + dx, y + dy) + 3] >= 250);
+  const mask = [];
+  for (let y = shift + 1; y < ref.height - shift - 1; y++) for (let x = shift + 1; x < ref.width - shift - 1; x++) if (solid(x, y)) mask.push(x, y);
+  const inApp = (x, y) => x >= 0 && y >= 0 && x < app.width && y < app.height;
+  let best = { diff: Infinity, ox: 0, oy: 0 };
+  for (let oy = -shift; oy <= shift; oy++) {
+    for (let ox = -shift; ox <= shift; ox++) {
+      let sum = 0;
+      let n = 0;
+      for (let k = 0; k < mask.length; k += 2) {
+        const ax = mask[k] + ox;
+        const ay = mask[k + 1] + oy;
+        if (!inApp(ax, ay)) continue;
+        const i = at(ref, mask[k], mask[k + 1]);
+        const j = at(app, ax, ay);
+        sum += (Math.abs(ref.data[i] - app.data[j]) + Math.abs(ref.data[i + 1] - app.data[j + 1]) + Math.abs(ref.data[i + 2] - app.data[j + 2])) / 3;
+        n++;
+      }
+      const diff = n ? sum / n : Infinity;
+      if (diff < best.diff) best = { diff, ox, oy };
     }
   }
-  const mean = sum / n;
-  return sq / n - mean * mean;
-}
-
-/** C4: mean difference in brightness (0 same, 1 opposite) of two crops of the same size; null when sizes differ. */
-export function cropDiff(a, b) {
-  if (a.width !== b.width || a.height !== b.height) return null;
-  const La = luma(a);
-  const Lb = luma(b);
-  let d = 0;
-  for (let i = 0; i < La.length; i++) d += Math.abs(La[i] - Lb[i]);
-  return d / La.length / 255;
+  const L = (im, x, y) => {
+    const i = at(im, x, y);
+    return 0.299 * im.data[i] + 0.587 * im.data[i + 1] + 0.114 * im.data[i + 2];
+  };
+  let gr = 0;
+  let ga = 0;
+  for (let k = 0; k < mask.length; k += 2) {
+    const x = mask[k];
+    const y = mask[k + 1];
+    const ax = x + best.ox;
+    const ay = y + best.oy;
+    if (!inApp(ax, ay) || !inApp(ax + 1, ay + 1)) continue;
+    gr += Math.abs(L(ref, x, y) - L(ref, x + 1, y)) + Math.abs(L(ref, x, y) - L(ref, x, y + 1));
+    ga += Math.abs(L(app, ax, ay) - L(app, ax + 1, ay)) + Math.abs(L(app, ax, ay) - L(app, ax, ay + 1));
+  }
+  return { diff: best.diff, sharp: gr > 0 ? ga / gr : 0, offset: [best.ox, best.oy], pixels: mask.length / 2 };
 }

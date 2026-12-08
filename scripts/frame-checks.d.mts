@@ -9,5 +9,4 @@ export function findTears(img: Rgba, opts?: Partial<typeof TEAR>): Tear[];
 export function spread(img: Rgba): number;
 export function isBlank(img: Rgba, maxSpread?: number): boolean;
 export function motion(a: Rgba, b: Rgba, step?: number): number;
-export function sharpness(img: Rgba): number;
-export function cropDiff(a: Rgba, b: Rgba): number | null;
+export function guideCompare(ref: Rgba, app: Rgba, shift?: number): { diff: number; sharp: number; offset: [number, number]; pixels: number };

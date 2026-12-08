@@ -9,9 +9,10 @@
  *
  *   C1   no tear: nothing runs straight across the whole screen (a texture seam, the white band
  *        behind the top bar). scripts/frame-checks.mjs findTears, on every step's screenshot.
- *   C4   the guide is crisp: its crop (data-guide-box) is saved at 2x and scored for sharpness, and
- *        compared with the test-bed reference render when tests/deploy/ref/guide-home.png exists.
- *        The eyes are cropped and compared the same way once the app marks data-guide-eyes.
+ *   C4   the guide and its eyes match the test bed (PANT-2038): the site is opened again with
+ *        ?guide=still, the guide (data-guide-box) and eyes (data-guide-eyes) are cropped and compared
+ *        with tests/reference/guide-c4/*.png under the limits of scripts/guide-check.mjs. Skipped
+ *        when the build has no ?guide=still or the references are not in this checkout.
  *   C6   the boot is alive: something moves on screen within 300 ms of opening, and a progress
  *        bar (data-boot-progress on #game, 0 to 1) climbs to full before the home map shows.
  *   C10  zero page errors, console errors, failed requests or GPU complaints on the whole route,
@@ -42,7 +43,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { decodePng, encodePng } from './png.mjs';
-import { crop, cropDiff, findTears, isBlank, motion, sharpness } from './frame-checks.mjs';
+import { crop, findTears, guideCompare, isBlank, motion } from './frame-checks.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROD = 'https://kids-learning-app-jade.vercel.app';
@@ -51,14 +52,16 @@ const SCALE = 2;
 const VIEW = { width: 1180, height: 820 };
 const GPU_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'];
 const SOFTWARE_ARGS = ['--use-angle=swiftshader', '--ignore-gpu-blocklist'];
-const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
+/** A GPU fault in the console: WebGL errors, lost contexts, shader failures. Not Chrome's driver performance notes ("GPU stall due to ReadPixels"), which the script's own screenshots cause. */
+const GPU_FAULT = /WebGL: [A-Z_]+|GL_INVALID|GL_OUT_OF_MEMORY|CONTEXT_LOST|context lost|shader|GPU process/i;
+const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
 /** Design-pixel spots on the route (tests/e2e/helpers.ts SPOTS.map and mapSpot('maker'); src/core/layout.ts ACTIVITY_BAR.close). */
 const SPOT = { mapButton: { x: 350, y: 70 }, makerOnMap: { x: 860, y: 570 }, closeGame: { x: 1180 - 105, y: 178 } };
 const ROUTE_GAME = 'maker/my-room';
-/** C4: the in-app guide must keep at least this share of the reference render's sharpness. */
-const C4_SHARP_SHARE = 0.8;
-/** C4: and differ from a same-size reference by at most this much (0..1). */
-const C4_MAX_DIFF = 0.12;
+/** C4: the test bed's renders and the limits PANT-2038 set for them (keep in step with scripts/guide-check.mjs LIMITS and PAD). */
+const C4_REF = 'tests/reference/guide-c4';
+const C4_PAD = 6;
+const C4_LIMITS = { guide: { maxDiff: 7, minSharp: 0.4, maxSharp: 1.15 }, eyes: { maxDiff: 11, minSharp: 0.4, maxSharp: 1.15 } };
 /** C6: the first moving frame must come within this long of the page starting to load. */
 const C6_MOTION_MS = 300;
 
@@ -170,7 +173,7 @@ async function walk(browser, url, dir, run, args) {
   page.on('pageerror', (e) => errors.page.push(e.message));
   page.on('console', (m) => {
     if (m.type() === 'error') errors.console.push(m.text());
-    if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text())) errors.gpu.push(m.text());
+    if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text()) && !GPU_NOTE.test(m.text())) errors.gpu.push(m.text());
   });
   page.on('requestfailed', (r) => errors.requests.push(`${r.failure()?.errorText ?? 'failed'} ${r.url()}`));
   page.on('response', (r) => {
@@ -226,39 +229,6 @@ async function walk(browser, url, dir, run, args) {
     });
     return img;
   };
-  const guideCrop = async (img, name) => {
-    const boxes = { guide: await attr('guide-box'), eyes: await attr('guide-eyes') };
-    for (const [part, raw] of Object.entries(boxes)) {
-      if (!raw) {
-        checks.push({ id: 'C4', step: name, part, status: 'skip', detail: `the app does not mark data-guide-${part === 'guide' ? 'box' : 'eyes'} yet` });
-        continue;
-      }
-      const [x, y, w, h] = raw.split(',').map(Number);
-      const c = crop(img, { x: x * SCALE, y: y * SCALE, w: w * SCALE, h: h * SCALE });
-      const file = join(dir, `${tag}${name}-${part}.png`);
-      writeFileSync(file, encodePng(c));
-      const sharp = sharpness(c);
-      const refFile = join(ROOT, 'tests/deploy/ref', `${part}-${name}.png`);
-      if (!existsSync(refFile)) {
-        checks.push({ id: 'C4', step: name, part, status: 'skip', detail: `sharpness ${sharp.toFixed(1)}; no reference render at tests/deploy/ref/${part}-${name}.png to compare with`, sharpness: sharp, file });
-        continue;
-      }
-      const ref = decodePng(readFileSync(refFile));
-      const refSharp = sharpness(ref);
-      const diff = cropDiff(c, ref);
-      const sharpOk = sharp >= C4_SHARP_SHARE * refSharp;
-      const diffOk = diff === null || diff <= C4_MAX_DIFF;
-      checks.push({
-        id: 'C4',
-        step: name,
-        part,
-        status: sharpOk && diffOk ? 'pass' : 'fail',
-        detail: `sharpness ${sharp.toFixed(1)} vs reference ${refSharp.toFixed(1)} (need ${Math.round(C4_SHARP_SHARE * 100)}%)` + (diff === null ? '; sizes differ, no pixel diff' : `; diff ${diff.toFixed(3)} (max ${C4_MAX_DIFF})`),
-        sharpness: sharp,
-        file,
-      });
-    }
-  };
   const step = async (name, fn) => {
     const t = Date.now();
     try {
@@ -276,15 +246,28 @@ async function walk(browser, url, dir, run, args) {
     // C6: frames from the first moment, and the progress bar's values, until the home map shows.
     await step('boot', async () => {
       const t0 = Date.now();
+      // Frames come from Chrome's screencast, which sends each frame as it is painted with its paint
+      // time; a screenshot loop is far too slow for a 300 ms limit (two frames in 6 s on a busy page).
+      // Times are on the page's clock (ms since navigation started), so a slow network before the
+      // first byte does not count against the boot screen.
+      const cdp = await context.newCDPSession(page);
+      const painted = [];
+      cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+        painted.push({ wall: metadata.timestamp * 1000, buf: Buffer.from(data, 'base64') });
+        cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+      });
+      await cdp.send('Page.startScreencast', { format: 'png', maxWidth: VIEW.width, maxHeight: VIEW.height, everyNthFrame: 1 });
       await page.goto(url, { waitUntil: 'commit' });
-      // Frame times come from the page's own clock (ms since navigation started), so a slow network
-      // before the first byte does not count against the boot screen.
-      const frames = [];
-      const pageMs = () => page.evaluate(() => Math.round(performance.now())).catch(() => 0);
-      while (frames.length < 2 || (frames.at(-1).at < C6_MOTION_MS + 400 && frames.length < 8)) {
-        const buf = await page.screenshot({ scale: 'css' });
-        frames.push({ at: await pageMs(), img: decodePng(buf), buf });
-      }
+      const origin = await page.evaluate(() => performance.timeOrigin);
+      const pageNow = () => page.evaluate(() => performance.now()).catch(() => 0);
+      for (let end = Date.now() + 15_000; Date.now() < end && (await pageNow()) < C6_MOTION_MS + 400; ) await page.waitForTimeout(50);
+      await cdp.send('Page.stopScreencast').catch(() => {});
+      await cdp.detach().catch(() => {});
+      const frames = painted
+        .map((f) => ({ at: Math.round(f.wall - origin), buf: f.buf }))
+        .filter((f) => f.at >= 0 && f.at <= C6_MOTION_MS + 400)
+        .slice(0, 40)
+        .map((f) => ({ ...f, img: decodePng(f.buf) }));
       frames.forEach((f, i) => writeFileSync(join(dir, `${tag}boot-${i}-${f.at}ms.png`), f.buf));
       let movedAt = null;
       for (let i = 1; i < frames.length && movedAt === null; i++) {
@@ -322,8 +305,7 @@ async function walk(browser, url, dir, run, args) {
       await waitAttr('scene', (v) => v === 'home' || v === 'hub', 30_000);
       if ((await attr('scene')) !== 'home') throw new Error('the site opened the classic hub, not the Lantern home map (is this deploy older than the Lantern look?)');
       await settle();
-      const img = await shot('home');
-      await guideCrop(img, 'home');
+      await shot('home');
     });
 
     await step('map', async () => {
@@ -337,8 +319,7 @@ async function walk(browser, url, dir, run, args) {
       await tap(SPOT.makerOnMap);
       await waitAttr('map', (v) => v === '0', 10_000);
       await settle();
-      const img = await shot('maker');
-      await guideCrop(img, 'maker');
+      await shot('maker');
     });
 
     await step('game', async () => {
@@ -364,6 +345,62 @@ async function walk(browser, url, dir, run, args) {
   } catch {
     // The failed step is already a check; the error checks below still run on what was seen.
   }
+
+  // C4: the guide alone and still (?guide=still, PANT-2038), against the test bed's render.
+  await step('guide', async () => {
+    const refs = ['guide', 'eyes'].filter((part) => existsSync(join(ROOT, C4_REF, `${part}.png`)));
+    if (refs.length < 2) {
+      checks.push({ id: 'C4', status: 'skip', detail: `no test-bed renders in ${C4_REF} (PANT-2038)` });
+      return;
+    }
+    const still = new URL(url);
+    still.searchParams.set('guide', 'still');
+    await page.goto(still.href);
+    try {
+      await waitAttr('guide-box', (v) => !!v, 60_000);
+    } catch {
+      checks.push({ id: 'C4', status: 'skip', detail: 'the site does not mark the still guide (no ?guide=still in this build; PANT-2038)' });
+      return;
+    }
+    // The camera eases onto the guide: wait until its box stops moving.
+    for (let i = 0, same = 0, last = ''; i < 40 && same < 3; i++) {
+      await page.waitForTimeout(250);
+      const now = await attr('guide-box');
+      same = now === last ? same + 1 : 0;
+      last = now;
+    }
+    const canvas = await page.locator('#game canvas').boundingBox();
+    if (!canvas) throw new Error('no game canvas');
+    const k = canvas.width / VIEW.width;
+    const buf = await page.screenshot({ path: join(dir, `${tag}guide-still.png`) });
+    const img = decodePng(buf);
+    for (const part of ['guide', 'eyes']) {
+      const raw = await attr(part === 'guide' ? 'guide-box' : 'guide-eyes');
+      if (!raw) {
+        checks.push({ id: 'C4', part, status: 'fail', detail: `no data-guide-${part === 'guide' ? 'box' : 'eyes'} on the still guide` });
+        continue;
+      }
+      const [x, y, w, h] = raw.split(',').map(Number);
+      const app = crop(img, {
+        x: Math.round((canvas.x + (x - C4_PAD) * k) * SCALE),
+        y: Math.round((canvas.y + (y - C4_PAD) * k) * SCALE),
+        w: Math.round((w + 2 * C4_PAD) * k * SCALE),
+        h: Math.round((h + 2 * C4_PAD) * k * SCALE),
+      });
+      const file = join(dir, `${tag}guide-${part}.png`);
+      writeFileSync(file, encodePng(app));
+      const r = guideCompare(decodePng(readFileSync(join(ROOT, C4_REF, `${part}.png`))), app);
+      const lim = C4_LIMITS[part];
+      const ok = r.diff <= lim.maxDiff && r.sharp >= lim.minSharp && r.sharp <= lim.maxSharp;
+      checks.push({
+        id: 'C4',
+        part,
+        status: ok ? 'pass' : 'fail',
+        detail: `diff ${r.diff.toFixed(1)} (max ${lim.maxDiff}), sharp ${r.sharp.toFixed(2)} (${lim.minSharp} to ${lim.maxSharp})`,
+        file,
+      });
+    }
+  }).catch(() => {});
 
   const renderer = await attr('renderer');
   const want = args.canvas ? ['webgl', 'canvas'] : ['webgl'];

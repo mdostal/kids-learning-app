@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crop, cropDiff, findTears, isBlank, motion, sharpness } from '../../scripts/frame-checks.mjs';
+import { findTears, guideCompare, isBlank, motion } from '../../scripts/frame-checks.mjs';
 import { decodePng, encodePng } from '../../scripts/png.mjs';
 
 /*
@@ -69,14 +69,27 @@ describe('C6: the boot is alive', () => {
   });
 });
 
-describe('C4: the guide is crisp', () => {
-  it('a soft (upscaled) guide scores well below a crisp one, and the same crop does not differ', () => {
-    const crisp = frame(80, 80, (x, y) => ((x >> 2) + (y >> 2)) % 2 ? [240, 200, 90] : [40, 30, 20]);
-    const soft = frame(80, 80, (x, y) => ((x >> 4) + (y >> 4)) % 2 ? [240, 200, 90] : [40, 30, 20]);
-    expect(sharpness(soft)).toBeLessThan(0.5 * sharpness(crisp));
-    expect(cropDiff(crisp, crisp)).toBe(0);
-    expect(cropDiff(crisp, soft)).toBeGreaterThan(0.1);
-    expect(cropDiff(crisp, crop(crisp, { x: 0, y: 0, w: 40, h: 40 }))).toBeNull();
+describe('C4: the guide matches the test bed', () => {
+  const pattern = (x: number, y: number): [number, number, number] => (((x >> 2) + (y >> 2)) % 2 ? [240, 200, 90] : [40, 30, 20]);
+  const inGuide = (x: number, y: number) => (x - 40) ** 2 + (y - 40) ** 2 < 30 ** 2;
+  /** The reference: the guide drawn on a transparent background, as the test bed renders it. */
+  const ref = frame(80, 80, pattern);
+  for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) if (!inGuide(x, y)) ref.data[(y * 80 + x) * 4 + 3] = 0;
+  /** An app crop: the same guide moved by (dx, dy) over a map, drawn by `px`. */
+  const app = (dx: number, dy: number, px = pattern) => frame(80, 80, (x, y) => (inGuide(x - dx, y - dy) ? px(x - dx, y - dy) : [60, 140, 70]));
+
+  it('the same guide a pixel or two off, over any map, matches', () => {
+    const r = guideCompare(ref, app(2, -1));
+    expect(r.diff).toBe(0);
+    expect(r.offset).toEqual([2, -1]);
+    expect(r.sharp).toBeCloseTo(1, 5);
+  });
+
+  it('a soft (upscaled) guide loses detail and an off-model one differs', () => {
+    const soft = guideCompare(ref, app(0, 0, (x, y) => (((x >> 4) + (y >> 4)) % 2 ? [240, 200, 90] : [40, 30, 20])));
+    expect(soft.sharp).toBeLessThan(0.4);
+    const offModel = guideCompare(ref, app(0, 0, () => [200, 60, 60]));
+    expect(offModel.diff).toBeGreaterThan(11);
   });
 });
 
