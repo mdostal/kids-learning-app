@@ -23,15 +23,21 @@ export const SKILL_LABEL = {
 } as const;
 export type SkillLabelSize = keyof typeof SKILL_LABEL;
 
+/** Where a label goes: centred on `x`, its bottom edge on `y` when it sits over something, its top edge on `y` when under. */
+export interface SkillLabelSpot {
+  x: number;
+  y: number;
+  side: 'over' | 'under';
+}
+
 /**
- * Draw a skill label centred on `x`: its bottom edge on `y` when it sits over
- * something, its top edge on `y` when it sits under. Named `skill-label-<id>`
+ * Draw a skill label at a spot (SkillLabelSpot). Named `skill-label-<id>`
  * so the tests can find it. It never moves (words that bob are hard to read)
  * and takes no taps, so the thing under it is still what a child taps.
  */
 export function addSkillLabel(
   scene: Phaser.Scene,
-  spec: { id: string; x: number; y: number; text: string; size: SkillLabelSize; side: 'over' | 'under'; depth: number },
+  spec: SkillLabelSpot & { id: string; text: string; size: SkillLabelSize; depth: number },
 ): Phaser.GameObjects.Container {
   const S = SKILL_LABEL[spec.size];
   const words = scene.add
@@ -50,8 +56,18 @@ export function addSkillLabel(
   tag.fillStyle(0x000000, 0.18).fillRoundedRect(-w / 2, -h / 2 + 4, w, h, Math.min(18, h / 2));
   tag.fillStyle(Palette.cream, 1).fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
   tag.lineStyle(S.rim, Palette.ink, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
-  const cy = spec.side === 'over' ? spec.y - h / 2 : spec.y + h / 2;
-  return scene.add.container(spec.x, cy, [tag, words]).setDepth(spec.depth).setSize(w, h).setName(`skill-label-${spec.id}`);
+  const label = scene.add.container(0, 0, [tag, words]).setDepth(spec.depth).setSize(w, h).setName(`skill-label-${spec.id}`);
+  return moveSkillLabel(label, spec);
+}
+
+/** Move a drawn label to another spot. */
+export function moveSkillLabel(label: Phaser.GameObjects.Container, at: SkillLabelSpot): Phaser.GameObjects.Container {
+  return label.setPosition(at.x, at.side === 'over' ? at.y - label.height / 2 : at.y + label.height / 2);
+}
+
+/** The box a label covers. */
+export function skillLabelBox(label: Phaser.GameObjects.Container): { x: number; y: number; width: number; height: number } {
+  return { x: label.x - label.width / 2, y: label.y - label.height / 2, width: label.width, height: label.height };
 }
 
 /** Labels sit over the map and the world (houses, trees, the guide) and under the snow, the top bar and the name card. */

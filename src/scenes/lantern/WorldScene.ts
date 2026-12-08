@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
 import { SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -14,11 +15,6 @@ import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
-
-/** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
-const HUD_BOTTOM = 124;
-/** Room a game's skill label needs over a thing (two lines of words on a tag). */
-const LABEL_ROOM = 76;
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 1;
@@ -127,12 +123,21 @@ export class LanternWorldScene extends WorldScene {
     return { sign, pin, standAt: at.standAt, rest };
   }
 
-  /** Over the thing in the room; under it when the top bar would cover the words. */
-  protected override skillLabelAt(spot: ActivitySpot): { x: number; y: number; side: 'over' | 'under' } {
+  /**
+   * Round the thing in the room: over it, under it, or just inside its top or
+   * bottom edge, so things close together in the painting keep their words apart.
+   */
+  protected override skillLabelSpots(spot: ActivitySpot): SkillLabelSpot[] {
     const at = this.place?.spots[spot.id];
-    if (!at) return super.skillLabelAt(spot);
-    const top = at.y - at.height / 2 - 8;
-    return top - LABEL_ROOM < HUD_BOTTOM ? { x: at.x, y: at.y + at.height / 2 + 8, side: 'under' } : { x: at.x, y: top, side: 'over' };
+    if (!at) return super.skillLabelSpots(spot);
+    const top = at.y - at.height / 2;
+    const bottom = at.y + at.height / 2;
+    return [
+      { x: at.x, y: top - 8, side: 'over' },
+      { x: at.x, y: bottom + 8, side: 'under' },
+      { x: at.x, y: top + 8, side: 'under' },
+      { x: at.x, y: bottom - 8, side: 'over' },
+    ];
   }
 
   /**
