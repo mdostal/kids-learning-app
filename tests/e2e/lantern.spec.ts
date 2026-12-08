@@ -4,6 +4,7 @@ import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES } from '../../src/core/la
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
@@ -650,6 +651,62 @@ test.describe('the lantern look', () => {
     // A few seconds later both have grown back and can be picked again.
     await expect(game).toHaveAttribute('data-picked', 'none', { timeout: waitFor(15_000) });
     expect([...(await ripe()).keys()].sort()).toEqual([...before.keys()].sort());
+    expect(errors).toEqual([]);
+  });
+
+  test('every snowy fir, lantern, chimney and door answers a tap from where the guide stands (C8, PANT-2050)', async ({ page }) => {
+    test.setTimeout(waitFor(180_000));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick');
+    const nodes = [...new Set(moving.map((t) => t.node))];
+    const tapped: string[] = [];
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    for (const node of nodes) {
+      // Start with the guide resting at the junction these things are seen from.
+      await page.evaluate((at) => {
+        const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+        saved.children[0].homeAt = at;
+        localStorage.setItem('kla.progress', JSON.stringify(saved));
+      }, node);
+      await page.goto('./');
+      await expectScene(page, 'home');
+      const at = toScreen(TRAIL_NODES[node]);
+      await expect(game, node).toHaveAttribute('data-guide-at', `${Math.round(at.x)},${Math.round(at.y)}`, { timeout: waitFor(5_000) });
+      await mapSettled(page);
+      for (const thing of moving.filter((t) => t.node === node)) {
+        for (const part of thing.parts) {
+          const key = `${thing.id}/${part.id}`;
+          const camX = Number(await game.getAttribute('data-cam-x'));
+          const camY = Number(await game.getAttribute('data-cam-y'));
+          const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith(`${key}:`));
+          expect(entry, `${key} is listed`).toBeDefined();
+          const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+          const p = { x: x! - camX, y: y! - camY };
+          expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `${key} on screen at ${p.x},${p.y}`).toBe(true);
+          const guide = await game.getAttribute('data-guide-at');
+
+          await tapDesign(page, p.x, p.y);
+          await expect(game, key).toHaveAttribute('data-things-moving', new RegExp(`(^| )${key}( |$)`));
+          tapped.push(key);
+          await expect(game).toHaveAttribute('data-things-tapped', [...new Set(tapped)].sort().join(' '));
+          if (thing.house) {
+            // A door or a chimney belongs to its house: after the reaction the house asks, as a tap on the house does.
+            await expect(game, key).toHaveAttribute('data-card', thing.house, { timeout: waitFor(30_000) });
+            await answerCard(page, 'stay');
+            await mapSettled(page);
+          } else {
+            // Shaking a fir or swinging a lantern is just for fun: the guide stays and no card opens.
+            await expect(game, key).toHaveAttribute('data-card', 'none');
+            await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '');
+          }
+          await expect(game, key).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+        }
+      }
+      tapped.length = 0; // the map reopens fresh at the next junction
+    }
     expect(errors).toEqual([]);
   });
 
