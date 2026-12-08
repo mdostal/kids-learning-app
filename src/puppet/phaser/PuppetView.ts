@@ -55,6 +55,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private downAt = 0
   /** The ground line where the puppet was picked up. */
   private heldFrom = 0
+  /** Held in its first pose (freeze): tick does nothing. */
+  private frozen = false
   /** How sideways the current walk is: 0 straight up or down the map, 1 straight across. */
   private sideways = 1
 
@@ -94,6 +96,30 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** True while the puppet is held or falling (it cannot walk until it lands). */
   get airborne(): boolean {
     return this.mode === 'held' || this.mode === 'falling'
+  }
+
+  /**
+   * Hold the puppet in its first pose, turned `yaw` (0 = to the viewer), so a screenshot of it can
+   * be compared pixel for pixel with the test bed's (PANT-2038, scripts/guide-check.mjs).
+   */
+  freeze(yaw = 0): void {
+    this.frozen = true
+    this.stopWalk()
+    this.facing = 1
+    this.puppet.yaw = this.puppet.turns ? yaw : 0
+    this.rigLayer.scaleX = 1
+    this.redraw()
+  }
+
+  /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */
+  partBounds(slots: readonly string[] = []): Phaser.Geom.Rectangle | null {
+    let box: Phaser.Geom.Rectangle | null = null
+    for (const [slot, img] of this.images) {
+      if (!img.visible || (slots.length > 0 && !slots.includes(slot))) continue
+      const b = img.getBounds()
+      box = box ? Phaser.Geom.Rectangle.Union(box, b, box) : b
+    }
+    return box
   }
 
   /** Switch to another character skin on the shared skeleton. */
@@ -210,6 +236,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
+    if (this.frozen) return
     if (this.mode === 'held') {
       const k = 1 - Math.exp(-dt / FOLLOW)
       // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
