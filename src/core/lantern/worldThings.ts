@@ -20,13 +20,14 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `swing`: the lantern swings from its hook and glows brighter.
  * - `puff`: the chimney puffs a few rings of smoke.
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
+ * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'spin';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'spin'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
-export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400 };
+export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, spin: 2200 };
 
 /** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
 export interface ThingPart {
@@ -180,8 +181,17 @@ export const DOORS: readonly WorldThing[] = [
   },
 ];
 
+/** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */
+export const ICE_POND: WorldThing = {
+  id: 'ice-pond',
+  tap: 'spin',
+  node: 'plazaN',
+  area: { x: 765, y: 500, width: 240, height: 160 },
+  parts: [{ id: 'ice', at: { x: 765, y: 500 }, r: 60 }],
+};
+
 /** Every interactive thing on the home map. */
-export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ...DOORS];
+export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS];
 
 /** How long a picked part takes to grow back (ms). */
 export const REGROW_MS = 6000;

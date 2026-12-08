@@ -142,7 +142,7 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        if (t.tap === 'puff') continue;
+        if (t.tap === 'puff' || t.tap === 'spin') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);

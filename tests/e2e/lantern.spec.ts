@@ -662,7 +662,8 @@ test.describe('the lantern look', () => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const game = page.locator('#game');
-    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick');
+    // The ice pond (spin) has its own test: the guide walks onto the ice, so it does not stay in place.
+    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick' && t.tap !== 'spin');
     const nodes = [...new Set(moving.map((t) => t.node))];
     const tapped: string[] = [];
     await page.goto('./?look=lantern');
@@ -979,6 +980,49 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-guide-at', atSands, { timeout: 1_500 });
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
     await expect(game).not.toHaveAttribute('data-home-critter', /critter-shore-/);
+    expect(errors).toEqual([]);
+  });
+
+  test('the ice pond answers a tap: the guide walks onto the ice and does a spinning pirouette with sparkles (C8, PANT-2049)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    // Start with the guide resting at the plaza north junction, where the ice pond is in view.
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'plazaN';
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const plazaN = toScreen(TRAIL_NODES.plazaN);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plazaN.x)},${Math.round(plazaN.y)}`, { timeout: waitFor(5_000) });
+    await mapSettled(page);
+
+    // The ice pond is listed among the world things.
+    const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('ice-pond/ice:'));
+    expect(entry, 'the ice pond is listed').toBeDefined();
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+    const p = { x: x! - camX, y: y! - camY };
+    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `ice pond on screen at ${p.x},${p.y}`).toBe(true);
+
+    // A tap on the ice pond triggers the spin reaction.
+    await tapDesign(page, p.x, p.y);
+    await expect(game).toHaveAttribute('data-things-moving', /ice-pond\/ice/);
+    await expect(game).toHaveAttribute('data-things-tapped', /ice-pond\/ice/);
+
+    // The guide walks to the pond (it moves from plazaN).
+    await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(10_000) }).not.toBe(`${Math.round(plazaN.x)},${Math.round(plazaN.y)}`);
+
+    // No card opens: the pirouette is just for fun.
+    await expect(game).toHaveAttribute('data-card', 'none');
+
+    // After the reaction is over, the ice pond can be tapped again.
+    await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
     expect(errors).toEqual([]);
   });
 });
