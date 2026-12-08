@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { WordTiming } from '../../puppet/schema';
+import { createCanvasTexture } from '../canvasTexture';
 
 /** Rough word timings, so the mouth moves with a spoken line until recorded voice carries real ones. */
 export function paceWords(text: string): WordTiming[] {
@@ -27,7 +28,7 @@ export function haloTexture(scene: Phaser.Scene, width: number, height: number, 
   const h = Math.round(height + pad * 2);
   const key = `lantern.fx.halo-${w}x${h}`;
   if (scene.textures.exists(key)) return key;
-  const tex = scene.textures.createCanvas(key, w, h)!;
+  const tex = createCanvasTexture(scene, key, w, h)!;
   const ctx = tex.getContext();
   // A thin bright line just outside the box, with a soft warm glow spreading from it (the canvas's
   // own shadow blur): it reads as light on the wall, not as a frame.

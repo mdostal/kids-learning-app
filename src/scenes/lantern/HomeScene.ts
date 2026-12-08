@@ -16,6 +16,7 @@ import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activities/ActivityScene';
 import { showAskCard } from '../askCard';
+import { createCanvasTexture } from '../canvasTexture';
 import { emptyStar, signTexture } from '../spotSign';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -55,11 +56,10 @@ const CARD_DEPTH = 50_000;
 /** Soft-edged light and shade, painted once and reused under every sign. */
 const FX_GLOW = 'lantern.fx.glow';
 const FX_SHADE = 'lantern.fx.shade';
-const FX_BAND = 'lantern.fx.band';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.68;
 const GLOW_DIM = 0.36;
-/** Height of the band behind the top bar (design px). */
+/** Height of the strip under the top bar that swallows taps (design px). */
 const TOP_BAND = 118;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
@@ -496,7 +496,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const soft = (key: string, rgb: string, stops: [number, number][]): void => {
       if (this.textures.exists(key)) return;
       const size = 128;
-      const tex = this.textures.createCanvas(key, size, size);
+      const tex = createCanvasTexture(this, key, size, size);
       if (!tex) return;
       const ctx = tex.getContext();
       const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
@@ -505,21 +505,6 @@ export class LanternHomeScene extends Phaser.Scene {
       ctx.fillRect(0, 0, size, size);
       tex.refresh();
     };
-    // The band behind the top bar: white that fades out downward. (Painted here because gradient
-    // fills on a Graphics object only draw on WebGL.)
-    if (!this.textures.exists(FX_BAND)) {
-      const tex = this.textures.createCanvas(FX_BAND, 4, 64);
-      if (tex) {
-        const ctx = tex.getContext();
-        const grad = ctx.createLinearGradient(0, 0, 0, 64);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-        grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.8)');
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 4, 64);
-        tex.refresh();
-      }
-    }
     // Lantern amber, strongest in a ring just past the board so it shows on white snow.
     soft(FX_GLOW, '255, 204, 112', [
       [0, 0.75],
@@ -599,11 +584,11 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * A soft band of snow light behind the top bar. The map scrolls under the bar, so without it
-   * the bar's buttons sit on top of signs and friends; the band also swallows taps there.
+   * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
+   * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
+   * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    this.add.image(0, 0, FX_BAND).setOrigin(0).setDisplaySize(GAME_WIDTH, TOP_BAND + 40).setScrollFactor(0).setDepth(45_000);
     this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 
