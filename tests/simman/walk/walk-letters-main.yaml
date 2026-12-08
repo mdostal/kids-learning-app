@@ -30,9 +30,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[letter-pairs] Tap the picture sign that shows a clay pot with a green sprout and a capital letter B"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a clay pot with a green sprout and a capital letter B."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a clay pot with a green sprout and a capital letter B" }
+  - action: "[letter-pairs] Tap the picture sign that shows a cream tile with a capital A and a cream tile with a small a, joined by a red link"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a capital A and a cream tile with a small a, joined by a red link."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a capital A and a cream tile with a small a, joined by a red link" }
 
   - action: "[letter-pairs] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -42,9 +42,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[letter-sounds] Tap the picture sign that shows a bee"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a bee."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a bee" }
+  - action: "[letter-sounds] Tap the picture sign that shows a cream tile with a small letter m and sound waves coming out of it"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter m and sound waves coming out of it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter m and sound waves coming out of it" }
 
   - action: "[letter-sounds] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

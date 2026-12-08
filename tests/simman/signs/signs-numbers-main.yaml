@@ -58,9 +58,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[quick-look] Tap the picture sign that shows a green sea turtle"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green sea turtle."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green sea turtle" }
+  - action: "[quick-look] Tap the picture sign that shows a white card with five dots like a dice face and a wide-open eye above it"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white card with five dots like a dice face and a wide-open eye above it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white card with five dots like a dice face and a wide-open eye above it" }
 
   - action: "[quick-look] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

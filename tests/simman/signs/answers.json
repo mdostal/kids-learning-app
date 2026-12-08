@@ -128,13 +128,22 @@
    "letter a"
   ],
   "letter-pairs": [
-   "pot",
-   "sprout",
-   "plant",
-   "letter b"
+   "big and small",
+   "capital and small",
+   "uppercase and lowercase",
+   "a and a",
+   "aa",
+   "link",
+   "chain",
+   "pair"
   ],
   "letter-sounds": [
-   "bee"
+   "sound",
+   "wave",
+   "letter m",
+   "m",
+   "noise",
+   "speak"
   ],
   "abc-train": [
    "train",
@@ -174,9 +183,8 @@
    "letter b"
   ],
   "first-sound": [
-   "lily",
-   "pad",
-   "leaf"
+   "apple",
+   "arrow"
   ],
   "rhyme-time": [
    "drum"
@@ -218,67 +226,100 @@
    "badge"
   ],
   "warm-up-lines": [
-   "ladybug",
-   "ladybird",
-   "beetle"
-  ],
-  "trace-shapes": [
-   "sun"
-  ],
-  "print-upper-lines": [
-   "flag",
-   "pennant",
-   "bunting",
-   "banner"
-  ],
-  "print-upper-slants": [
-   "kite"
-  ],
-  "print-upper-curves": [
-   "rainbow"
-  ],
-  "trace-numbers": [
-   "fish"
-  ],
-  "print-lower-c": [
-   "snail"
-  ],
-  "print-lower-down": [
-   "ladder"
-  ],
-  "print-lower-humps": [
-   "hill"
-  ],
-  "print-lower-rest": [
-   "ribbon",
    "zigzag",
    "zig-zag",
-   "bow"
+   "zig zag"
+  ],
+  "trace-shapes": [
+   "triangle"
+  ],
+  "print-upper-lines": [
+   "letter e",
+   "capital e",
+   "big e",
+   "uppercase e"
+  ],
+  "print-upper-slants": [
+   "letter a",
+   "capital a",
+   "big a",
+   "uppercase a"
+  ],
+  "print-upper-curves": [
+   "letter d",
+   "capital d",
+   "big d",
+   "uppercase d"
+  ],
+  "trace-numbers": [
+   "2",
+   "two"
+  ],
+  "print-lower-c": [
+   "letter a",
+   "small a",
+   "lowercase a",
+   "little a"
+  ],
+  "print-lower-down": [
+   "letter t",
+   "small t",
+   "lowercase t",
+   "little t"
+  ],
+  "print-lower-humps": [
+   "letter n",
+   "small n",
+   "lowercase n",
+   "little n"
+  ],
+  "print-lower-rest": [
+   "letter e",
+   "small e",
+   "lowercase e",
+   "little e"
   ],
   "letter-partners": [
-   "heart"
+   "big and small",
+   "big and little",
+   "capital and small",
+   "capital and lowercase",
+   "uppercase and lowercase",
+   "upper and lower",
+   "a and a",
+   "aa"
   ],
   "cursive-warm-up": [
-   "ribbon",
-   "loop"
+   "loop",
+   "swirl",
+   "curl",
+   "coil",
+   "spring"
   ],
   "cursive-lower-1": [
-   "feather",
-   "quill",
-   "pen"
+   "letter u",
+   "cursive u",
+   "small u",
+   "u"
   ],
   "cursive-lower-2": [
-   "ink",
-   "pot",
-   "jar",
-   "bottle"
+   "letter a",
+   "cursive a",
+   "small a",
+   "lowercase a"
   ],
   "cursive-upper": [
-   "crown"
+   "letter c",
+   "cursive c",
+   "capital c",
+   "big c"
   ],
   "cursive-joins": [
-   "caterpillar",
-   "worm"
+   "ee",
+   "two e",
+   "letter e",
+   "cursive e",
+   "joined"
   ],
   "free-letters": [
    "pencil",
@@ -319,8 +360,12 @@
    "net"
   ],
   "quick-look": [
-   "turtle",
-   "tortoise"
+   "dice",
+   "die",
+   "dot",
+   "five",
+   "5",
+   "eye"
   ],
   "hop-in": [
    "frog",
@@ -348,25 +393,34 @@
    "frog"
   ],
   "missing-number": [
-   "life ring",
-   "lifebuoy",
-   "life buoy",
-   "life preserver",
-   "ring",
-   "buoy",
-   "float"
+   "missing",
+   "gap",
+   "blank",
+   "empty",
+   "1",
+   "3",
+   "question"
   ],
   "hungry-fish": [
    "fish"
   ],
   "order-numbers": [
-   "seal",
-   "sea lion"
+   "step",
+   "stair",
+   "1, 2",
+   "123",
+   "1 2 3",
+   "order",
+   "bar"
   ],
   "skip-count": [
-   "stepping",
    "stone",
-   "rock"
+   "stepping",
+   "2, 4",
+   "246",
+   "2 4 6",
+   "hop",
+   "skip"
   ],
   "shape-hunt": [
    "shop",

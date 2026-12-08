@@ -42,9 +42,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[missing-number] Tap the picture sign that shows a red and white life ring"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a red and white life ring."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a red and white life ring" }
+  - action: "[missing-number] Tap the picture sign that shows cream number tiles 1 and 3 with an empty dashed tile between them"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of cream number tiles 1 and 3 with an empty dashed tile between them."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is cream number tiles 1 and 3 with an empty dashed tile between them" }
 
   - action: "[missing-number] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
@@ -58,17 +58,17 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[order-numbers] Tap the picture sign that shows a grey seal lying down with a red ball on its nose"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a grey seal lying down with a red ball on its nose."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a grey seal lying down with a red ball on its nose" }
+  - action: "[order-numbers] Tap the picture sign that shows cream number tiles 1, 2 and 3 standing as steps, each one taller"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of cream number tiles 1, 2 and 3 standing as steps, each one taller."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is cream number tiles 1, 2 and 3 standing as steps, each one taller" }
 
   - action: "[order-numbers] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[skip-count] Tap the picture sign that shows stepping stones across a river between grassy banks"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of stepping stones across a river between grassy banks."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is stepping stones across a river between grassy banks" }
+  - action: "[skip-count] Tap the picture sign that shows three stepping stones in blue water marked 2, 4 and 6, with hop arcs between them"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of three stepping stones in blue water marked 2, 4 and 6, with hop arcs between them."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is three stepping stones in blue water marked 2, 4 and 6, with hop arcs between them" }
 
   - action: "[skip-count] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
