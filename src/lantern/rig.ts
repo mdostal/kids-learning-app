@@ -12,19 +12,29 @@ export const DEFAULT_SKIN = 'lantern' as const
 export const CAST_SKINS = ['lantern', 'bramble'] as const
 export type CastSkin = (typeof CAST_SKINS)[number]
 
+/**
+ * Every part picture is stored at GUIDE_TEXELS texture px per art px (written by
+ * tools/lantern/guide/parts.py), so every attachment draws at 1 / GUIDE_TEXELS.
+ * At the guide's largest in-app size on a 2x screen that is about one texture px
+ * per screen px: never stretched, never shrunk enough to break up (PANT-2038).
+ */
+export const GUIDE_TEXELS = 2
+const S = 1 / GUIDE_TEXELS
+
 function shared3dFaces(eyeY = -2, mouthY = -4) {
-  const face3d = (slotName: string, tex: string, scale: number, y = 0) => [slotName, { texture: `face3d.${tex}`, sx: scale, sy: scale, y }] as const
+  const face3d = (slotName: string, tex: string, y = 0) => [slotName, { texture: `face3d.${tex}`, sx: S, sy: S, y }] as const
+  // All eye pictures share one size and middle, so a blink changes the shape, never the place.
   return Object.fromEntries([
-    face3d('eye.open', 'eye_open', 0.135, eyeY),
-    face3d('eye.half', 'eye_half', 0.135, eyeY),
-    face3d('eye.closed', 'eye_closed', 0.135, eyeY + 2),
-    face3d('eye.happy', 'eye_happy', 0.135, eyeY),
-    face3d('eye.wide', 'eye_wide', 0.145, eyeY),
-    face3d('mouth.rest', 'mouth_rest', 0.145, mouthY),
-    face3d('mouth.A', 'mouth_A', 0.15, mouthY + 2),
-    face3d('mouth.E', 'mouth_E', 0.145, mouthY + 1),
-    face3d('mouth.O', 'mouth_O', 0.15, mouthY + 2),
-    face3d('mouth.M', 'mouth_M', 0.145, mouthY + 1),
+    face3d('eye.open', 'eye_open', eyeY),
+    face3d('eye.half', 'eye_half', eyeY),
+    face3d('eye.closed', 'eye_closed', eyeY),
+    face3d('eye.happy', 'eye_happy', eyeY),
+    face3d('eye.wide', 'eye_wide', eyeY),
+    face3d('mouth.rest', 'mouth_rest', mouthY),
+    face3d('mouth.A', 'mouth_A', mouthY + 2),
+    face3d('mouth.E', 'mouth_E', mouthY + 1),
+    face3d('mouth.O', 'mouth_O', mouthY + 2),
+    face3d('mouth.M', 'mouth_M', mouthY + 1),
   ])
 }
 
@@ -35,19 +45,19 @@ function shared3dFaces(eyeY = -2, mouthY = -4) {
  */
 function lanternSkin() {
   return {
-    body: { texture: 'lantern.body', y: -32, sx: 0.44, sy: 0.44 },
+    body: { texture: 'lantern.body', y: -32, sx: S, sy: S },
     belly: null,
-    head: { texture: 'lantern.head', y: -52, sx: 0.45, sy: 0.45 },
-    earL: { texture: 'lantern.earL', x: 18, y: 6, ox: 0.89, oy: 0.96, sx: 0.41, sy: 0.41 },
-    earR: { texture: 'lantern.earR', x: -18, y: 6, ox: 0.11, oy: 0.96, sx: 0.41, sy: 0.41 },
-    armL: { texture: 'lantern.armL', x: 12, y: -4, ox: 0.63, oy: 0.15, sx: 0.35, sy: 0.35 },
-    armR: { texture: 'lantern.armR', x: -12, y: -4, ox: 0.37, oy: 0.15, sx: 0.35, sy: 0.35 },
-    legL: { texture: 'lantern.legL', y: -12, ox: 0.5, oy: 0.13, sx: 0.34, sy: 0.31 },
-    legR: { texture: 'lantern.legR', y: -12, ox: 0.5, oy: 0.13, sx: 0.34, sy: 0.31 },
-    tail: { texture: 'lantern.tail', x: 10, y: 14, ox: 0.88, oy: 0.55, sx: 0.38, sy: 0.38 },
+    head: { texture: 'lantern.head', y: -52, sx: S, sy: S },
+    earL: { texture: 'lantern.earL', x: 18, y: 6, ox: 0.89, oy: 0.96, sx: S, sy: S },
+    earR: { texture: 'lantern.earR', x: -18, y: 6, ox: 0.11, oy: 0.96, sx: S, sy: S },
+    armL: { texture: 'lantern.armL', x: 12, y: -4, ox: 0.63, oy: 0.15, sx: S, sy: S },
+    armR: { texture: 'lantern.armR', x: -12, y: -4, ox: 0.37, oy: 0.15, sx: S, sy: S },
+    legL: { texture: 'lantern.legL', y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    legR: { texture: 'lantern.legR', y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    tail: { texture: 'lantern.tail', x: 10, y: 14, ox: 0.88, oy: 0.55, sx: S, sy: S },
     cheekL: null,
     cheekR: null,
-    scarf: { texture: 'lantern.scarf', y: -60, ox: 0.5, oy: 0.34, sx: 0.46, sy: 0.44 },
+    scarf: { texture: 'lantern.scarf', y: -60, ox: 0.5, oy: 0.34, sx: S, sy: S },
     ...shared3dFaces(-2, -4),
   }
 }
@@ -58,16 +68,16 @@ function lanternSkin() {
  */
 function brambleSkin() {
   return {
-    body: { texture: 'bramble.body', y: -32, sx: 0.44, sy: 0.43 },
+    body: { texture: 'bramble.body', y: -32, sx: S, sy: S },
     belly: null,
-    head: { texture: 'bramble.head', y: -50, sx: 0.44, sy: 0.44 },
-    earL: { texture: 'bramble.earL', x: 10, y: 20, ox: 0.73, oy: 0.92, sx: 0.44, sy: 0.44 },
-    earR: { texture: 'bramble.earR', x: -10, y: 20, ox: 0.27, oy: 0.92, sx: 0.44, sy: 0.44 },
-    armL: { texture: 'bramble.armL', x: 14, y: -4, ox: 0.69, oy: 0.15, sx: 0.35, sy: 0.35 },
-    armR: { texture: 'bramble.armR', x: -14, y: -4, ox: 0.31, oy: 0.15, sx: 0.35, sy: 0.35 },
-    legL: { texture: 'bramble.legL', y: -14, ox: 0.5, oy: 0.13, sx: 0.31, sy: 0.27 },
-    legR: { texture: 'bramble.legR', y: -14, ox: 0.5, oy: 0.13, sx: 0.31, sy: 0.27 },
-    tail: { texture: 'bramble.tail', x: 16, y: 4, ox: 0.11, oy: 0.45, sx: -0.34, sy: 0.34 },
+    head: { texture: 'bramble.head', y: -50, sx: S, sy: S },
+    earL: { texture: 'bramble.earL', x: 10, y: 20, ox: 0.73, oy: 0.92, sx: S, sy: S },
+    earR: { texture: 'bramble.earR', x: -10, y: 20, ox: 0.27, oy: 0.92, sx: S, sy: S },
+    armL: { texture: 'bramble.armL', x: 14, y: -4, ox: 0.69, oy: 0.15, sx: S, sy: S },
+    armR: { texture: 'bramble.armR', x: -14, y: -4, ox: 0.31, oy: 0.15, sx: S, sy: S },
+    legL: { texture: 'bramble.legL', y: -14, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    legR: { texture: 'bramble.legR', y: -14, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    tail: { texture: 'bramble.tail', x: 16, y: 4, ox: 0.11, oy: 0.45, sx: -S, sy: S },
     cheekL: null,
     cheekR: null,
     scarf: null,
