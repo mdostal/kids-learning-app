@@ -9,6 +9,7 @@ import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { addPicture, Points, sayThenRun } from '../letters/kit';
 import { cellAt, cellCenter, mazeOrigin, type Pt } from './layout';
+import { screenAt } from '../../hiDpi';
 
 /** The biggest square that fits the maze in the panel. */
 const MAX_W = 1000;
@@ -117,8 +118,9 @@ export class MazeTraceView implements ActivityView {
 
   private down(p: Phaser.Input.Pointer): void {
     if (this.s.locked) return;
-    const c = cellAt(p, this.origin, this.cell);
-    this.last = { x: p.x, y: p.y };
+    const pt = screenAt(p);
+    const c = cellAt(pt, this.origin, this.cell);
+    this.last = { x: pt.x, y: pt.y };
     if (sameCell(c, this.game.end)) {
       this.dragging = true;
       return;
@@ -130,11 +132,12 @@ export class MazeTraceView implements ActivityView {
   private move(p: Phaser.Input.Pointer): void {
     if (!this.dragging || !p.isDown || this.s.locked || !this.last) return;
     // Walk from the last sample to this one in small steps, so a fast finger never skips a cell.
+    const pt = screenAt(p);
     const from = this.last;
-    const dist = Math.hypot(p.x - from.x, p.y - from.y);
+    const dist = Math.hypot(pt.x - from.x, pt.y - from.y);
     const steps = Math.max(1, Math.ceil(dist / (this.cell / 4)));
     for (let k = 1; k <= steps; k++) {
-      const q = { x: from.x + ((p.x - from.x) * k) / steps, y: from.y + ((p.y - from.y) * k) / steps };
+      const q = { x: from.x + ((pt.x - from.x) * k) / steps, y: from.y + ((pt.y - from.y) * k) / steps };
       const c = cellAt(q, this.origin, this.cell);
       if (sameCell(c, this.game.end)) continue;
       if (!this.enter(c)) {
@@ -143,7 +146,7 @@ export class MazeTraceView implements ActivityView {
       }
       if (!this.dragging) return;
     }
-    this.last = { x: p.x, y: p.y };
+    this.last = { x: pt.x, y: pt.y };
   }
 
   private stopDrag(): void {

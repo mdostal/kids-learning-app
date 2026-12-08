@@ -29,11 +29,10 @@ const PAD = 6
 /**
  * Limits, from measurements on the dev server (webgl, 2x): before PANT-2038 the eyes measured
  * diff 20.3 and sharp 1.52, the guide diff 7.4; after, eyes 5.0 / 0.74 and guide 5.8 / 0.53.
- * minSharp is held low for now: the game canvas is drawn at 1180 x 820 and the browser stretches
- * it to the screen, so on a 2x screen the whole game is soft whatever the guide's pictures are.
- * Once the canvas is drawn at the screen's resolution, raise minSharp to about 0.85.
+ * Those sharp numbers were low because the canvas was drawn at 1180 x 820 and stretched to the
+ * screen. Since PANT-2076 it is drawn at the screen's resolution: guide 4.7 / 1.00, eyes 3.8 / 0.99.
  */
-const LIMITS = { guide: { maxDiff: 7, minSharp: 0.4, maxSharp: 1.15 }, eyes: { maxDiff: 11, minSharp: 0.4, maxSharp: 1.15 } }
+const LIMITS = { guide: { maxDiff: 7, minSharp: 0.85, maxSharp: 1.15 }, eyes: { maxDiff: 11, minSharp: 0.85, maxSharp: 1.15 } }
 
 const args = process.argv.slice(2)
 const flag = (name) => {

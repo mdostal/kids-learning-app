@@ -21,6 +21,7 @@ import {
   drawSeasonTreeStage,
   drawTreeStage,
 } from '../maker/stages';
+import { screenAt } from '../../hiDpi';
 
 type Draw = (g: Phaser.GameObjects.Graphics) => void;
 /** What a puzzle is cut from: a scene and the pieces on it. */
@@ -167,16 +168,18 @@ export class JigsawView implements ActivityView {
 
   private press(pv: PieceView, p: Phaser.Input.Pointer): void {
     if (this.s.locked || !this.ready || pv.piece.placed) return;
-    this.pressed = { pv, x: p.x, y: p.y, dx: pv.view.x - p.x, dy: pv.view.y - p.y, moved: false };
+    const pt = screenAt(p);
+    this.pressed = { pv, x: pt.x, y: pt.y, dx: pv.view.x - pt.x, dy: pv.view.y - pt.y, moved: false };
     pv.view.setDepth(30);
   }
 
   private onMove(p: Phaser.Input.Pointer): void {
     const d = this.pressed;
     if (!d || !p.isDown) return;
-    if (!d.moved && Phaser.Math.Distance.Between(p.x, p.y, d.x, d.y) < DRAG_START) return;
+    const pt = screenAt(p);
+    if (!d.moved && Phaser.Math.Distance.Between(pt.x, pt.y, d.x, d.y) < DRAG_START) return;
     d.moved = true;
-    d.pv.view.setPosition(p.x + d.dx, p.y + d.dy);
+    d.pv.view.setPosition(pt.x + d.dx, pt.y + d.dy);
     this.ring.clear();
   }
 
@@ -193,14 +196,16 @@ export class JigsawView implements ActivityView {
       return;
     }
     this.selected = null;
-    this.drop(d.pv, p.x + d.dx, p.y + d.dy);
+    const pt = screenAt(p);
+    this.drop(d.pv, pt.x + d.dx, pt.y + d.dy);
   }
 
   private tapBoard(p: Phaser.Input.Pointer): void {
     const pv = this.selected;
     if (!pv || this.s.locked || this.pressed) return;
     this.selected = null;
-    this.drop(pv, p.x, p.y);
+    const pt = screenAt(p);
+    this.drop(pv, pt.x, pt.y);
   }
 
   private drop(pv: PieceView, x: number, y: number): void {

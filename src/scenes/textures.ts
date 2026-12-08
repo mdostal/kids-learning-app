@@ -195,6 +195,29 @@ import joinCaterpillar from '../../docs/art/join-caterpillar.svg?url';
 
 // Letter sounds and phonics (story K10).
 import seedPot from '../../docs/art/seed-pot.svg?url';
+import traceZigzag from '../../docs/art/trace-zigzag.svg?url';
+import traceTriangle from '../../docs/art/trace-triangle.svg?url';
+import traceBigE from '../../docs/art/trace-big-e.svg?url';
+import traceBigA from '../../docs/art/trace-big-a.svg?url';
+import traceBigD from '../../docs/art/trace-big-d.svg?url';
+import traceTwo from '../../docs/art/trace-two.svg?url';
+import traceSmallA from '../../docs/art/trace-small-a.svg?url';
+import traceSmallT from '../../docs/art/trace-small-t.svg?url';
+import traceSmallN from '../../docs/art/trace-small-n.svg?url';
+import traceSmallE from '../../docs/art/trace-small-e.svg?url';
+import traceBigSmall from '../../docs/art/trace-big-small.svg?url';
+import traceLoops from '../../docs/art/trace-loops.svg?url';
+import traceCursiveU from '../../docs/art/trace-cursive-u.svg?url';
+import traceCursiveA from '../../docs/art/trace-cursive-a.svg?url';
+import traceCursiveC from '../../docs/art/trace-cursive-c.svg?url';
+import traceCursiveJoin from '../../docs/art/trace-cursive-join.svg?url';
+import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
+import letterSound from '../../docs/art/letter-sound.svg?url';
+import firstSoundApple from '../../docs/art/first-sound-apple.svg?url';
+import dotFlash from '../../docs/art/dot-flash.svg?url';
+import numberGap from '../../docs/art/number-gap.svg?url';
+import numberSteps from '../../docs/art/number-steps.svg?url';
+import skipStones from '../../docs/art/skip-stones.svg?url';
 import bee from '../../docs/art/bee.svg?url';
 import lilyPad from '../../docs/art/lily-pad.svg?url';
 import train from '../../docs/art/train.svg?url';
@@ -494,6 +517,29 @@ export const Tex = {
   Crown: 'crown',
   JoinCaterpillar: 'join-caterpillar',
   SeedPot: 'seed-pot',
+  TraceZigzag: 'trace-zigzag',
+  TraceTriangle: 'trace-triangle',
+  TraceBigE: 'trace-big-e',
+  TraceBigA: 'trace-big-a',
+  TraceBigD: 'trace-big-d',
+  TraceTwo: 'trace-two',
+  TraceSmallA: 'trace-small-a',
+  TraceSmallT: 'trace-small-t',
+  TraceSmallN: 'trace-small-n',
+  TraceSmallE: 'trace-small-e',
+  TraceBigSmall: 'trace-big-small',
+  TraceLoops: 'trace-loops',
+  TraceCursiveU: 'trace-cursive-u',
+  TraceCursiveA: 'trace-cursive-a',
+  TraceCursiveC: 'trace-cursive-c',
+  TraceCursiveJoin: 'trace-cursive-join',
+  LetterPairTiles: 'letter-pair-tiles',
+  LetterSound: 'letter-sound',
+  FirstSoundApple: 'first-sound-apple',
+  DotFlash: 'dot-flash',
+  NumberGap: 'number-gap',
+  NumberSteps: 'number-steps',
+  SkipStones: 'skip-stones',
   Bee: 'bee',
   LilyPad: 'lily-pad',
   Train: 'train',
@@ -786,6 +832,29 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Crown]: { url: crown, width: 128, height: 128 },
   [Tex.JoinCaterpillar]: { url: joinCaterpillar, width: 128, height: 128 },
   [Tex.SeedPot]: { url: seedPot, width: 128, height: 128 },
+  [Tex.TraceZigzag]: { url: traceZigzag, width: 128, height: 128 },
+  [Tex.TraceTriangle]: { url: traceTriangle, width: 128, height: 128 },
+  [Tex.TraceBigE]: { url: traceBigE, width: 128, height: 128 },
+  [Tex.TraceBigA]: { url: traceBigA, width: 128, height: 128 },
+  [Tex.TraceBigD]: { url: traceBigD, width: 128, height: 128 },
+  [Tex.TraceTwo]: { url: traceTwo, width: 128, height: 128 },
+  [Tex.TraceSmallA]: { url: traceSmallA, width: 128, height: 128 },
+  [Tex.TraceSmallT]: { url: traceSmallT, width: 128, height: 128 },
+  [Tex.TraceSmallN]: { url: traceSmallN, width: 128, height: 128 },
+  [Tex.TraceSmallE]: { url: traceSmallE, width: 128, height: 128 },
+  [Tex.TraceBigSmall]: { url: traceBigSmall, width: 128, height: 128 },
+  [Tex.TraceLoops]: { url: traceLoops, width: 128, height: 128 },
+  [Tex.TraceCursiveU]: { url: traceCursiveU, width: 128, height: 128 },
+  [Tex.TraceCursiveA]: { url: traceCursiveA, width: 128, height: 128 },
+  [Tex.TraceCursiveC]: { url: traceCursiveC, width: 128, height: 128 },
+  [Tex.TraceCursiveJoin]: { url: traceCursiveJoin, width: 128, height: 128 },
+  [Tex.LetterPairTiles]: { url: letterPairTiles, width: 128, height: 128 },
+  [Tex.LetterSound]: { url: letterSound, width: 128, height: 128 },
+  [Tex.FirstSoundApple]: { url: firstSoundApple, width: 128, height: 128 },
+  [Tex.DotFlash]: { url: dotFlash, width: 128, height: 128 },
+  [Tex.NumberGap]: { url: numberGap, width: 128, height: 128 },
+  [Tex.NumberSteps]: { url: numberSteps, width: 128, height: 128 },
+  [Tex.SkipStones]: { url: skipStones, width: 128, height: 128 },
   [Tex.Bee]: { url: bee, width: 128, height: 128 },
   [Tex.LilyPad]: { url: lilyPad, width: 128, height: 128 },
   [Tex.Train]: { url: train, width: 128, height: 128 },

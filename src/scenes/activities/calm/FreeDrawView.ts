@@ -11,6 +11,7 @@ import { roundBox } from '../letters/kit';
 import { drawCrayon } from '../shapes';
 import { drawMark, drawSegment, drawStamp, PAINT_HEX, pointerInfo, savePicture } from './kit';
 import { BRUSH_AT, BUTTON, CLEAR_AT, CLEAR_BUTTON, CLEAR_NO, CLEAR_YES, COLOR_PANEL, DONE_AT, PAPER, swatchAt, TOOL_AT, TOOL_DIVIDER_Y } from './layout';
+import { screenAt } from '../../hiDpi';
 
 const PAPER_W = PAPER.right - PAPER.left;
 const PAPER_H = PAPER.bottom - PAPER.top;
@@ -292,7 +293,8 @@ export class FreeDrawView implements ActivityView {
       return;
     }
     const { kind, pressure } = pointerInfo(p);
-    const m = this.game.down(p.x - PAPER.left, p.y - PAPER.top, kind, pressure);
+    const pt = screenAt(p);
+    const m = this.game.down(pt.x - PAPER.left, pt.y - PAPER.top, kind, pressure);
     if (!m) return;
     drawMark(this.ink, m);
     this.drawing = m.kind === 'stroke';
@@ -304,8 +306,9 @@ export class FreeDrawView implements ActivityView {
   private move(p: Phaser.Input.Pointer): void {
     if (!this.drawing || !p.isDown) return;
     const { kind, pressure } = pointerInfo(p);
-    const x = Phaser.Math.Clamp(p.x - PAPER.left, 0, PAPER_W);
-    const y = Phaser.Math.Clamp(p.y - PAPER.top, 0, PAPER_H);
+    const pt = screenAt(p);
+    const x = Phaser.Math.Clamp(pt.x - PAPER.left, 0, PAPER_W);
+    const y = Phaser.Math.Clamp(pt.y - PAPER.top, 0, PAPER_H);
     if (!this.game.move(x, y, kind, pressure)) return;
     const m = this.game.marks[this.game.marks.length - 1];
     drawSegment(this.ink, m, m.points.length / 2 - 1);

@@ -22,6 +22,8 @@ export interface Hotspot extends Pt {
   standAt: Pt;
   /** Where the game's star is pinned, when the box's top right corner would cover the thing's face. */
   pin?: Pt;
+  /** Where the game's little picture sign sits, when the box's top left corner would cover the thing's face or crowd its star. */
+  plaque?: Pt;
 }
 
 export interface PaintedPlace {
@@ -58,6 +60,18 @@ export function pinAt(h: Hotspot): Pt {
   return h.pin ?? { x: h.x + h.width / 2 - PIN_INSET, y: h.y - h.height / 2 + PIN_INSET };
 }
 
+/**
+ * The game's picture sign, small, on its thing (PANT-2044). The thing in the
+ * painting is the room's decor (a kite, a snail); the plaque is what says which
+ * game it opens, the same picture as on a flat screen's sign. It sits in the
+ * box's top left corner, across from the star, by default.
+ */
+export const PLAQUE = { scale: 0.6, inset: 26 } as const;
+
+export function plaqueAt(h: Hotspot): Pt {
+  return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
+}
+
 export const PAINTED_PLACES: readonly PaintedPlace[] = [
   {
     // Big Letters (Doodle Path's first zone): a writing cabin. Each game is a thing in the room,
@@ -74,15 +88,15 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayOn: { x: 1062, y: 372, width: 188, height: 350, standAt: { x: 1050, y: 600 } },
     spots: {
       // The ladybug on the left sill.
-      'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 } },
+      'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 }, plaque: { x: 453, y: 382 } },
       // The felt sun on the wall.
-      'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 } },
+      'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 }, plaque: { x: 370, y: 213 } },
       // The bunting.
       'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 } },
       // The kite, with the top of its tail.
       'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
-      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 } },
+      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 }, plaque: { x: 690, y: 420 } },
       // The goldfish bowl.
       'trace-numbers': { x: 873, y: 405, width: 106, height: 92, standAt: { x: 900, y: 700 } },
     },
@@ -104,7 +118,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
       'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
       // The top of the ladder against the plant shelf.
-      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 } },
+      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 }, plaque: { x: 490, y: 488 } },
       // The framed picture of three hills.
       'print-lower-humps': { x: 590, y: 282, width: 170, height: 135, standAt: { x: 620, y: 650 } },
       // The gift box with the zigzag ribbon.
@@ -128,9 +142,9 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 } },
     spots: {
       // The ribbon in three loops on its hook.
-      'cursive-warm-up': { x: 215, y: 397, width: 70, height: 155, standAt: { x: 250, y: 700 } },
+      'cursive-warm-up': { x: 215, y: 397, width: 70, height: 155, standAt: { x: 250, y: 700 }, plaque: { x: 215, y: 450 } },
       // The quill in its stand.
-      'cursive-lower-1': { x: 330, y: 400, width: 120, height: 200, standAt: { x: 340, y: 740 } },
+      'cursive-lower-1': { x: 330, y: 400, width: 120, height: 200, standAt: { x: 340, y: 740 }, plaque: { x: 290, y: 470 } },
       // The ink pot on the little table.
       'cursive-lower-2': { x: 495, y: 436, width: 96, height: 96, standAt: { x: 500, y: 720 } },
       // The crown on its cushion.
@@ -153,7 +167,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
     spots: {
       // The pencil in its cup.
-      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 } },
+      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 }, plaque: { x: 318, y: 440 } },
       // The open notebook on the desk.
       'write-words': { x: 472, y: 416, width: 176, height: 80, standAt: { x: 480, y: 700 } },
       // The blank name sign on the middle post.

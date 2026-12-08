@@ -9,6 +9,7 @@ import { numberStyle } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BASKET, basketApple, BEAM_Y, EMPTY_BASKET, HAVE_BASKET, LEAN_MAX, LEAN_PX, PILE_APPLE, pileAt, STAND, WHOLE_BASKET, type Pt } from './layout';
+import { pointerTravel } from '../../hiDpi';
 
 const SMALL_APPLE = { width: 26, height: 28 };
 /** The white card a basket's number stands on (the numbers task). */
@@ -107,7 +108,7 @@ export class MakeTenView implements ActivityView {
         const apple = { img, home, used: false };
         img.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
           // A tap (not the end of a drag) sends the apple straight to the empty basket.
-          if (p.getDistance() < 12) this.add(apple);
+          if (pointerTravel(p) < 12) this.add(apple);
         });
         this.pile.push(apple);
         this.roundObjects.push(img);

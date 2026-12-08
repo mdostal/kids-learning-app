@@ -5,6 +5,7 @@ import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
+import { GARDEN_TILE, pickAt, REGROW_MS, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -24,6 +25,7 @@ import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
+import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 
@@ -61,6 +63,11 @@ const CARD_DEPTH = 50_000;
 /** Soft-edged light and shade, painted once and reused under every sign. */
 const FX_GLOW = 'lantern.fx.glow';
 const FX_SHADE = 'lantern.fx.shade';
+/** A soft patch of garden soil, laid over a picked vegetable until it grows back. */
+const FX_SOIL = 'lantern.fx.soil';
+/** A soft puff of snow shaken off a fir, and a soft puff of chimney smoke (greyer, so it shows over snowy roofs). */
+const FX_PUFF = 'lantern.fx.puff';
+const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.68;
 const GLOW_DIM = 0.36;
@@ -136,6 +143,12 @@ export class LanternHomeScene extends Phaser.Scene {
   private earned: string[] = [];
   private critters: string[] = [];
   private readonly showEarned = new Map<string, () => void>();
+  /** Parts of world things picked and still growing back (`thing/part`). */
+  private readonly picked = new Set<string>();
+  /** Parts of world things still shaking, swinging, puffing or peeking (`thing/part`). */
+  private readonly moving = new Set<string>();
+  /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
+  private readonly tapped = new Set<string>();
 
   constructor() {
     super(SceneKey.Hub);
@@ -150,6 +163,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The first time only: the boot screen's bar follows the world loading (ignored once it is gone).
+    if (!boot.done) this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('world', v));
     for (const asset of LANTERN_ASSETS) {
       if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
     }
@@ -179,6 +194,9 @@ export class LanternHomeScene extends Phaser.Scene {
     this.placeLabels = [];
     this.gameLabels = [];
     this.showEarned.clear();
+    this.picked.clear();
+    this.moving.clear();
+    this.tapped.clear();
     this.markedCamX = Number.NaN;
     this.markedCamY = Number.NaN;
     this.tileImages.clear();
@@ -200,6 +218,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addFriend();
     this.addHero();
     this.addGames();
+    this.addThings();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
 
@@ -301,7 +320,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const cam = this.cameras.main;
     if (v.zoom === 1 && v.tilt === 1 && !this.uiCam) return;
     if (!this.uiCam) {
-      this.uiCam = this.cameras.add(0, 0, GAME_WIDTH, GAME_HEIGHT, false, 'view-tools-ui');
+      this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, 'view-tools-ui');
       this.routeToCameras();
     }
     cam.setZoom(v.zoom, v.zoom * v.tilt);
@@ -548,6 +567,22 @@ export class LanternHomeScene extends Phaser.Scene {
     soft(FX_SHADE, '52, 78, 120', [
       [0, 0.8],
       [0.55, 0.36],
+      [1, 0],
+    ]);
+    // The garden beds' dark soil, solid in the middle so the vegetable under it is gone.
+    soft(FX_SOIL, '62, 42, 32', [
+      [0, 1],
+      [0.6, 0.95],
+      [1, 0],
+    ]);
+    soft(FX_PUFF, '251, 253, 254', [
+      [0, 1],
+      [0.5, 0.85],
+      [1, 0],
+    ]);
+    soft(FX_SMOKE, '200, 204, 218', [
+      [0, 0.9],
+      [0.5, 0.7],
       [1, 0],
     ]);
   }
@@ -968,6 +1003,310 @@ export class LanternHomeScene extends Phaser.Scene {
         this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
       });
     });
+  }
+
+  /**
+   * Things painted on the map that answer a tap (`WORLD_THINGS`, playtest check C8). The
+   * farm garden: a tap in the beds pops the nearest vegetable out of the soil, and a
+   * little later it grows back where it was. Snowy firs shake off their snow, lanterns
+   * swing, the chimney puffs and the doors open for someone to peek out. A door or a
+   * chimney is part of its house, so after its reaction the guide walks over as for the house.
+   */
+  private addThings(): void {
+    for (const thing of WORLD_THINGS) {
+      const at = toScreen(thing.area);
+      const zone = this.add
+        .zone(at.x, at.y, thing.area.width * HOME_MAP.scale, thing.area.height * HOME_MAP.scale)
+        .setInteractive({ useHandCursor: true })
+        .setName(`thing-${thing.id}`);
+      zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+        if (this.card || this.leaving) return;
+        const house = thing.house ? HOME_SPOTS.find((s) => s.id === thing.house) : undefined;
+        if (this.playing && !house) return;
+        const w = this.cameras.main.getWorldPoint(p.x, p.y);
+        const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
+        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
+        if (!part) this.svc.sound.play(Tones.tap);
+        else if (thing.tap === 'pick') this.pick(thing, part);
+        else this.react(thing, part);
+        if (house) this.visit(house);
+      });
+    }
+    this.markThings();
+  }
+
+  /** Parts ready to tap (`thing/part:x,y`, world screen px) and parts growing back, for the tests. */
+  private markThings(): void {
+    const ripe: string[] = [];
+    for (const thing of WORLD_THINGS) {
+      for (const part of thing.parts) {
+        if (this.picked.has(`${thing.id}/${part.id}`)) continue;
+        const at = toScreen(part.at);
+        ripe.push(`${thing.id}/${part.id}:${Math.round(at.x)},${Math.round(at.y)}`);
+      }
+    }
+    markState('worldThings', ripe.join(' '));
+    markState('picked', [...this.picked].sort().join(' ') || 'none');
+    markState('thingsMoving', [...this.moving].sort().join(' ') || 'none');
+    markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
+  }
+
+  /** Shake, swing, puff or peek: the part plays its reaction once and can be tapped again when it is over. */
+  private react(thing: WorldThing, part: ThingPart): void {
+    if (thing.tap === 'pick') return;
+    const key = `${thing.id}/${part.id}`;
+    this.moving.add(key);
+    this.tapped.add(key);
+    this.markThings();
+    this.svc.sound.play(Tones[thing.tap]);
+    const tex = part.cut ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
+    if (thing.tap === 'shake') this.shake(part, tex);
+    else if (thing.tap === 'swing') this.swing(part, tex);
+    else if (thing.tap === 'puff') this.puff(part);
+    else this.peek(part, tex);
+    this.time.delayedCall(TAP_MS[thing.tap], () => {
+      this.moving.delete(key);
+      this.markThings();
+    });
+  }
+
+  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. */
+  private shake(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const box = part.cut ?? { ...part.at, width: part.r * 2, height: part.r * 3 };
+    const foot = toScreen({ x: box.x, y: box.y + box.height / 2 });
+    if (tex) {
+      const tree = this.add.image(foot.x, foot.y, tex).setOrigin(0.5, 1).setScale(s).setDepth(foot.y + 1);
+      const a = this.calm ? 1.5 : 4;
+      this.tweens.chain({
+        targets: tree,
+        tweens: [
+          { angle: a, duration: 90, ease: 'Sine.easeOut' },
+          { angle: -a * 0.8, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: a * 0.5, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: -a * 0.25, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: 0, duration: 130, ease: 'Sine.easeIn' },
+        ],
+        onComplete: () => tree.destroy(),
+      });
+    }
+    const puffs = this.calm ? 4 : 9;
+    for (let i = 0; i < puffs; i++) {
+      const at = toScreen({ x: box.x + (Math.random() - 0.5) * box.width * 0.7, y: box.y - box.height / 2 + Math.random() * box.height * 0.6 });
+      const size = (10 + Math.random() * 12) * s;
+      const puff = this.add.image(at.x, at.y, FX_PUFF).setDisplaySize(size, size).setAlpha(0).setDepth(foot.y + 2);
+      this.tweens.chain({
+        targets: puff,
+        tweens: [
+          { alpha: 1, duration: 80, delay: i * 45 },
+          { y: Math.min(foot.y, at.y + box.height * s * 0.45), x: at.x + (Math.random() - 0.5) * size, alpha: 0, displayWidth: size * 1.8, displayHeight: size * 1.4, duration: 650 + Math.random() * 200, ease: 'Quad.easeIn' },
+        ],
+        onComplete: () => puff.destroy(),
+      });
+    }
+  }
+
+  /** A lantern swings on its hook, slower each time, and its light flares warm and settles. */
+  private swing(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    const glow = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(part.r * s * 6, part.r * s * 6).setDepth(at.y + 1);
+    this.tweens.add({ targets: glow, alpha: 0, displayWidth: part.r * s * 3, displayHeight: part.r * s * 3, duration: 1600, ease: 'Sine.easeIn', onComplete: () => glow.destroy() });
+    if (!tex || !part.cut) return;
+    const hook = toScreen({ x: part.cut.x, y: part.cut.y - part.cut.height / 2 });
+    const lantern = this.add.image(hook.x, hook.y, tex).setOrigin(0.5, 0).setScale(s).setDepth(at.y + 2);
+    const a = this.calm ? 6 : 16;
+    this.tweens.chain({
+      targets: lantern,
+      tweens: [a, -a * 0.75, a * 0.5, -a * 0.3, a * 0.12, 0].map((angle) => ({ angle, duration: 290, ease: 'Sine.easeInOut' })),
+      onComplete: () => lantern.destroy(),
+    });
+  }
+
+  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze. */
+  private puff(part: ThingPart): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    const puffs = this.calm ? 2 : 4;
+    for (let i = 0; i < puffs; i++) {
+      const smoke = this.add.image(at.x, at.y, FX_SMOKE).setDisplaySize(part.r * s * 1.2, part.r * s * 1.2).setAlpha(0).setDepth(at.y + 1);
+      this.tweens.chain({
+        targets: smoke,
+        tweens: [
+          { alpha: 0.95, duration: 120, delay: i * 220 },
+          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut' },
+        ],
+        onComplete: () => smoke.destroy(),
+      });
+    }
+  }
+
+  /**
+   * The door swings open on its left edge onto a warm lit room, a pair of eyes peeks out and
+   * blinks, and the door shuts again. The room and the eyes cover the painted door while it is open.
+   */
+  private peek(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const box = part.cut ?? { ...part.at, width: part.r * 1.6, height: part.r * 2.6 };
+    const at = toScreen(box);
+    const w = box.width * s;
+    const h = box.height * s;
+    const depth = at.y + 1;
+    const room = this.add.rectangle(at.x, at.y, w, h, 0x5a3a24).setDepth(depth).setAlpha(0);
+    const light = this.add.image(at.x, at.y + h * 0.1, FX_GLOW).setDisplaySize(w * 1.3, h * 1.1).setDepth(depth + 0.1).setAlpha(0);
+    const eyes = this.add.graphics({ x: at.x, y: at.y - h * 0.12 }).setDepth(depth + 0.2).setAlpha(0);
+    const eye = Math.max(2.5, w * 0.12);
+    for (const dx of [-eye * 1.3, eye * 1.3]) {
+      eyes.fillStyle(0xfbfdfe, 1).fillEllipse(dx, 0, eye * 2, eye * 2.4);
+      eyes.fillStyle(0x23232a, 1).fillCircle(dx + eye * 0.2, eye * 0.2, eye * 0.6);
+      eyes.fillStyle(0xffffff, 1).fillCircle(dx - eye * 0.1, -eye * 0.25, eye * 0.22);
+    }
+    const leaf = tex ? this.add.image(at.x - w / 2, at.y, tex).setOrigin(0, 0.5).setScale(s).setDepth(depth + 0.3) : null;
+    const open = 380;
+    const hold = 1400;
+    this.tweens.add({ targets: [room, light], alpha: 1, duration: 120 });
+    if (leaf) this.tweens.add({ targets: leaf, scaleX: s * 0.18, duration: open, ease: this.calm ? 'Sine.easeOut' : 'Back.easeOut' });
+    this.tweens.add({ targets: eyes, alpha: 1, duration: 200, delay: open });
+    this.tweens.add({ targets: eyes, scaleY: 0.1, duration: 90, delay: open + 600, yoyo: true });
+    this.tweens.add({ targets: eyes, alpha: 0, duration: 150, delay: open + hold - 150 });
+    if (leaf) this.tweens.add({ targets: leaf, scaleX: s, duration: open, delay: open + hold, ease: 'Sine.easeIn' });
+    this.tweens.add({
+      targets: [room, light],
+      alpha: 0,
+      duration: 120,
+      delay: open * 2 + hold - 60,
+      onComplete: () => {
+        room.destroy();
+        light.destroy();
+        eyes.destroy();
+        leaf?.destroy();
+      },
+    });
+  }
+
+  /**
+   * A piece of the painted world (centre and size in painting px) as a picture of its own,
+   * its edges feathered so it blends into the painting as it moves. It may span tiles.
+   * Made once; null while any tile under it is not loaded.
+   */
+  private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
+    if (this.textures.exists(key)) return key;
+    const left = cut.x - cut.width / 2;
+    const top = cut.y - cut.height / 2;
+    const from = tileAt({ x: left, y: top });
+    const to = tileAt({ x: left + cut.width - 1, y: top + cut.height - 1 });
+    const tiles: WorldTile[] = [];
+    for (let row = from.row; row <= to.row; row++) {
+      for (let col = from.col; col <= to.col; col++) {
+        const tile = findTile(col, row);
+        if (!tile) continue;
+        if (!this.textures.exists(tile.texture)) return null;
+        tiles.push(tile);
+      }
+    }
+    const w = Math.ceil(cut.width);
+    const h = Math.ceil(cut.height);
+    const tex = createCanvasTexture(this, key, w, h);
+    if (!tex) return null;
+    const ctx = tex.getContext();
+    for (const tile of tiles) {
+      const rect = tileRect(tile);
+      ctx.drawImage(this.textures.get(tile.texture).getSourceImage() as CanvasImageSource, rect.x - left, rect.y - top, rect.width, rect.height);
+    }
+    ctx.globalCompositeOperation = 'destination-in';
+    for (const [x1, y1] of [
+      [w, 0],
+      [0, h],
+    ] as const) {
+      const grad = ctx.createLinearGradient(0, 0, x1, y1);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(0.12, 'rgba(0, 0, 0, 1)');
+      grad.addColorStop(0.88, 'rgba(0, 0, 0, 1)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    tex.refresh();
+    return key;
+  }
+
+  /**
+   * Pop a vegetable out of the garden: it jumps up out of the soil with a spin and fades,
+   * a patch of soil is left where it grew, and after `REGROW_MS` it grows back up through
+   * the soil. The vegetable is cut from the painting itself, so it is the one the child tapped.
+   */
+  private pick(thing: WorldThing, part: ThingPart): void {
+    const key = `${thing.id}/${part.id}`;
+    this.picked.add(key);
+    this.markThings();
+    this.svc.sound.play(Tones.pick);
+    const at = toScreen(part.at);
+    const r = part.r * HOME_MAP.scale;
+    const depth = at.y;
+    const soil = this.add.image(at.x, at.y + r * 0.1, FX_SOIL).setDisplaySize(r * 2.6, r * 2).setDepth(depth - 1);
+    const tex = this.partTexture(thing, part);
+    const flash = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(r * 3, r * 3).setDepth(depth + 1);
+    this.tweens.add({ targets: flash, alpha: 0, displayWidth: r * 7, displayHeight: r * 7, duration: 420, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+    if (tex) {
+      const veg = this.add.image(at.x, at.y, tex).setScale(HOME_MAP.scale).setDepth(depth + 2);
+      if (this.calm) {
+        this.tweens.add({ targets: veg, y: at.y - r * 2, alpha: 0, duration: 450, onComplete: () => veg.destroy() });
+      } else {
+        // Up out of the soil, squashed then stretched, with a spin; a sparkle at the top, then it fades away.
+        const big = HOME_MAP.scale * 1.5;
+        this.tweens.chain({
+          targets: veg,
+          tweens: [
+            { scaleX: HOME_MAP.scale * 1.25, scaleY: HOME_MAP.scale * 0.75, duration: 70, ease: 'Quad.easeOut' },
+            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut', onComplete: () => this.svc.sound.play(Tones.sparkle) },
+            { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn' },
+          ],
+          onComplete: () => veg.destroy(),
+        });
+      }
+    }
+    this.time.delayedCall(REGROW_MS, () => {
+      // Grows back up to the painting's own vegetable, then the soil and the copy go and the painting shows again.
+      const back = tex ? this.add.image(at.x, at.y, tex).setScale(0).setDepth(depth) : null;
+      const done = (): void => {
+        back?.destroy();
+        soil.destroy();
+        this.picked.delete(key);
+        this.markThings();
+      };
+      this.tweens.add({ targets: soil, alpha: 0, duration: 500, delay: 150 });
+      if (back) this.tweens.add({ targets: back, scale: HOME_MAP.scale, duration: this.calm ? 400 : 650, ease: this.calm ? 'Quad.easeOut' : 'Back.easeOut', onComplete: done });
+      else this.time.delayedCall(650, done);
+    });
+  }
+
+  /**
+   * A picture of one vegetable cut out of the painted tile, fading to nothing at the rim so it
+   * carries a little soil with it. Made once; null while the tile is not loaded.
+   */
+  private partTexture(thing: WorldThing, part: ThingPart): string | null {
+    const key = `lantern.thing.${thing.id}.${part.id}`;
+    if (this.textures.exists(key)) return key;
+    const tile = findTile(GARDEN_TILE.col, GARDEN_TILE.row);
+    if (!tile || !this.textures.exists(tile.texture)) return null;
+    const source = this.textures.get(tile.texture).getSourceImage() as CanvasImageSource;
+    const size = Math.ceil(part.r * 2.6);
+    const tex = createCanvasTexture(this, key, size, size);
+    if (!tex) return null;
+    const ctx = tex.getContext();
+    const rect = tileRect(tile);
+    ctx.drawImage(source, part.at.x - rect.x - size / 2, part.at.y - rect.y - size / 2, size, size, 0, 0, size, size);
+    ctx.globalCompositeOperation = 'destination-in';
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    grad.addColorStop(0.62, 'rgba(0, 0, 0, 1)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
+    tex.refresh();
+    return key;
   }
 
   private addSnow(): void {
