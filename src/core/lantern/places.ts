@@ -66,7 +66,7 @@ export function pinAt(h: Hotspot): Pt {
  * game it opens, the same picture as on a flat screen's sign. It sits in the
  * box's top left corner, across from the star, by default.
  */
-export const PLAQUE = { scale: 0.46, inset: 20 } as const;
+export const PLAQUE = { scale: 0.6, inset: 26 } as const;
 
 export function plaqueAt(h: Hotspot): Pt {
   return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
@@ -96,7 +96,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       // The kite, with the top of its tail.
       'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
-      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 }, plaque: { x: 682, y: 420 } },
+      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 }, plaque: { x: 690, y: 420 } },
       // The goldfish bowl.
       'trace-numbers': { x: 873, y: 405, width: 106, height: 92, standAt: { x: 900, y: 700 } },
     },
@@ -118,7 +118,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
       'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
       // The top of the ladder against the plant shelf.
-      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 } },
+      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 }, plaque: { x: 490, y: 488 } },
       // The framed picture of three hills.
       'print-lower-humps': { x: 590, y: 282, width: 170, height: 135, standAt: { x: 620, y: 650 } },
       // The gift box with the zigzag ribbon.
