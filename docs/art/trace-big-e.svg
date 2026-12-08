@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (big letters with lines, WR-03): a capital E in pale on writing lines, its down stroke traced from the green start dot. -->
+  <rect x="10" y="12" width="108" height="104" rx="14" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M20 30 H108 M20 96 H108" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 63 H108" stroke="#9fdaff" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M44 30 H86" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 30 H86" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M44 63 H78" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 63 H78" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M44 96 H86" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 96 H86" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M44 30 V96" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="44" cy="30" r="7" fill="#6fd14f" stroke="#2b3a55" stroke-width="3"/>
+</svg>

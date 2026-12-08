@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (quick look): a card with five dots, like a dice face, and a wide-open eye above it: look quickly, how many? -->
+  <rect x="18" y="32" width="92" height="88" rx="14" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="42" cy="54" r="9" fill="#2b3a55"/>
+  <circle cx="86" cy="54" r="9" fill="#2b3a55"/>
+  <circle cx="64" cy="78" r="9" fill="#2b3a55"/>
+  <circle cx="42" cy="102" r="9" fill="#2b3a55"/>
+  <circle cx="86" cy="102" r="9" fill="#2b3a55"/>
+  <path d="M38 18 C50 2 78 2 90 18 C78 32 50 32 38 18 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="64" cy="18" r="7" fill="#4a8fe0" stroke="#2b3a55" stroke-width="3"/>
+</svg>
