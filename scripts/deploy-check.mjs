@@ -84,15 +84,49 @@ function git(...args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 
-/** The URL Vercel deployed for a commit, from the GitHub deployment Vercel records for it. */
+const VERCEL_SCOPE = 'mathew-dostals-projects';
+
+function gh(...args) {
+  return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+}
+
+/** The URL Vercel deployed for a commit, from the GitHub deployment Vercel records for it (empty when none). */
 export function vercelUrlFor(sha) {
-  const deployments = JSON.parse(execFileSync('gh', ['api', `repos/${REPO}/deployments?sha=${sha}&per_page=20`], { encoding: 'utf8' }));
-  for (const d of deployments) {
-    const statuses = JSON.parse(execFileSync('gh', ['api', `repos/${REPO}/deployments/${d.id}/statuses?per_page=20`], { encoding: 'utf8' }));
-    const ok = statuses.find((s) => s.state === 'success' && (s.environment_url || s.target_url));
-    if (ok) return ok.environment_url || ok.target_url;
+  try {
+    for (const d of JSON.parse(gh('api', `repos/${REPO}/deployments?sha=${sha}&per_page=20`))) {
+      const statuses = JSON.parse(gh('api', `repos/${REPO}/deployments/${d.id}/statuses?per_page=20`));
+      const ok = statuses.find((s) => s.state === 'success' && (s.environment_url || s.target_url));
+      if (ok) return ok.environment_url || ok.target_url;
+    }
+  } catch { /* fall through to the next source */ }
+  return '';
+}
+
+/** The preview URL from the Vercel bot comment on a branch's open PR (its `[vc]:` line carries base64 JSON). */
+export function previewUrlFromComments(bodies) {
+  for (const body of [...bodies].reverse()) {
+    const m = /\[vc\]: #[^:]+:([A-Za-z0-9+/=]+)/.exec(body);
+    if (!m) continue;
+    try {
+      const url = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8')).projects?.find((p) => p.previewUrl)?.previewUrl;
+      if (url) return url.startsWith('http') ? url : `https://${url}`;
+    } catch { /* not the JSON we expect */ }
   }
-  throw new Error(`no successful Vercel deployment found for ${sha.slice(0, 7)} (is the branch pushed and the deploy finished?)`);
+  return '';
+}
+
+function previewUrlForBranch(branch) {
+  try {
+    const pr = JSON.parse(gh('pr', 'view', branch, '-R', REPO, '--json', 'comments'));
+    return previewUrlFromComments(pr.comments.filter((c) => c.author?.login === 'vercel').map((c) => c.body));
+  } catch {
+    return '';
+  }
+}
+
+/** Vercel's stable alias for the latest deploy of a branch (exact for short branch names; long ones are hashed). */
+export function branchAlias(branch) {
+  return `https://kids-learning-app-git-${branch.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${VERCEL_SCOPE}.vercel.app`;
 }
 
 function resolveUrl(args) {
@@ -100,11 +134,13 @@ function resolveUrl(args) {
   const env = process.env[`DEPLOY_URL_${args.target.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`];
   if (env) return env;
   if (args.target === 'prod') return PROD;
-  if (args.target === 'preview') return vercelUrlFor(git('rev-parse', 'HEAD'));
-  if (args.target === 'dev') {
-    git('fetch', '-q', 'origin', 'dev');
-    return vercelUrlFor(git('rev-parse', 'origin/dev'));
+  if (args.target === 'preview') {
+    const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+    const url = vercelUrlFor(git('rev-parse', 'HEAD')) || previewUrlForBranch(branch);
+    if (url) return url;
+    throw new Error(`no Vercel preview found for ${branch} (push it, open the PR, wait for the Vercel comment) — or pass --url`);
   }
+  if (args.target === 'dev') return branchAlias('dev');
   throw new Error(`no URL for target "${args.target}": pass --url or set DEPLOY_URL_${args.target.toUpperCase()}`);
 }
 
@@ -346,6 +382,17 @@ async function main() {
     url = resolveUrl(args);
   } catch (e) {
     console.error(`deploy-check: ${e.message}`);
+    process.exit(2);
+  }
+  // A protected preview answers with a redirect to Vercel's login; screenshots of that page prove nothing.
+  const secret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const probe = await fetch(url, { redirect: 'manual', headers: secret ? { 'x-vercel-protection-bypass': secret } : {} }).catch((e) => e);
+  if (probe instanceof Error) {
+    console.error(`deploy-check: cannot reach ${url}: ${probe.message}`);
+    process.exit(2);
+  }
+  if (probe.status >= 300 && probe.status < 400 && /vercel\.com\/(sso|login)/.test(probe.headers.get('location') ?? '')) {
+    console.error(`deploy-check: ${url} is behind Vercel deployment protection; set VERCEL_AUTOMATION_BYPASS_SECRET (Vercel project > Settings > Deployment Protection > Protection Bypass for Automation)`);
     process.exit(2);
   }
   const dir = outDir(args);
