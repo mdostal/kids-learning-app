@@ -65,6 +65,11 @@ export const Tones = {
     { freq: 1180, ms: 45 },
   ],
   stomp: [{ freq: 110, ms: 160 }],
+  /** A vegetable pops out of the garden on the home map: a low "plop" sliding up (PANT-2048). */
+  pick: [
+    { freq: 300, to: 760, ms: 90, wave: 'triangle' },
+    { freq: 990, ms: 80, vol: 0.7 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
