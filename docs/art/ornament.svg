@@ -3,27 +3,32 @@
        in the Lantern look (no outline, warm key light upper left, cool bounce below, golden rim).
        Sticker for ornament counting; drawOrnament in src/scenes/activities/shapes.ts draws the same. -->
   <defs>
-    <radialGradient id="ball" cx="0.33" cy="0.33" r="0.8">
-      <stop offset="0" stop-color="#f6b2a4"/>
-      <stop offset="0.45" stop-color="#e06456"/>
-      <stop offset="1" stop-color="#8f3d4a"/>
+    <radialGradient id="light" cx="0.33" cy="0.33" r="0.6">
+      <stop offset="0" stop-color="#fff3d6" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fff3d6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="0.38" cy="0.38" r="0.68">
+      <stop offset="0.45" stop-color="#1f2c5c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#1f2c5c" stop-opacity="0.5"/>
     </radialGradient>
     <radialGradient id="bounce" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#9cc4ff" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#9cc4ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#9fdaff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#9fdaff" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
       <stop offset="0" stop-color="#ffd34d"/>
-      <stop offset="0.3" stop-color="#fff1b8"/>
+      <stop offset="0.3" stop-color="#fff1a8"/>
       <stop offset="0.55" stop-color="#ffd34d"/>
-      <stop offset="1" stop-color="#a8741c"/>
+      <stop offset="1" stop-color="#c9971a"/>
     </linearGradient>
   </defs>
-  <path d="M34 13 A6 6 0 1 1 46 13" fill="none" stroke="#a8741c" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M34 13 A6 6 0 1 1 46 13" fill="none" stroke="#c9971a" stroke-width="2.5" stroke-linecap="round"/>
   <rect x="30" y="13" width="20" height="14" rx="3" fill="url(#cap)"/>
-  <circle cx="40" cy="58" r="32" fill="url(#ball)"/>
+  <circle cx="40" cy="58" r="32" fill="#e85d5d"/>
+  <circle cx="40" cy="58" r="32" fill="url(#shade)"/>
+  <circle cx="40" cy="58" r="32" fill="url(#light)"/>
   <ellipse cx="42" cy="78" rx="18" ry="7" fill="url(#bounce)"/>
-  <path d="M69.8 55.5 A30 30 0 0 1 49 86.6" fill="none" stroke="#ffca6a" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65"/>
+  <path d="M69.8 55.5 A30 30 0 0 1 49 86.6" fill="none" stroke="#ffb23f" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65"/>
   <circle cx="27" cy="44" r="9" fill="#ffffff" fill-opacity="0.3"/>
   <ellipse cx="26.5" cy="43" rx="4.5" ry="3" fill="#ffffff" fill-opacity="0.95"/>
 </svg>

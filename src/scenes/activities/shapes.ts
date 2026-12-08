@@ -28,8 +28,8 @@ export const COLOR: Record<XmasColor | BowColor | Crayon, number> = {
 
 const INK = Palette.ink;
 /** Shadow and highlight of a brushed-gold ornament cap. */
-const GOLD_DARK = 0xa8741c;
-const GOLD_LIGHT = 0xfff1b8;
+const GOLD_DARK = Palette.goldDark;
+const GOLD_LIGHT = Palette.flameCore;
 
 /**
  * A round glass ornament centred on (x, y), painted as a lit sphere in the Lantern look:

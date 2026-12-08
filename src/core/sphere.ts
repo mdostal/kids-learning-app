@@ -2,8 +2,10 @@
  * Shading for a round thing (an ornament) in the painted Lantern look
  * (docs/lantern/style-bible.md): no flat outline, a warm key light from the upper left,
  * a cool blue bounce underneath and a thin golden rim on the far side. Pure colour and
- * geometry, so the Phaser drawing stays a thin loop over it.
+ * geometry, so the Phaser drawing stays a thin loop over it. Every tone is a palette
+ * colour or a blend of two (docs/art/palette.json).
  */
+import { Palette } from './palette';
 
 /** Colour `a` blended toward `b` by `t` (0..1), per channel, as 0xrrggbb. */
 export function mix(a: number, b: number, t: number): number {
@@ -23,13 +25,13 @@ export function luma(c: number): number {
 }
 
 /** The shadow side leans cool (blue night), never toward black or ink. */
-export const SHADE = 0x1e2a4a;
+export const SHADE = Palette.nightHigh;
 /** The key light is warm (lantern glow). */
-export const LIGHT = 0xfff4dc;
+export const LIGHT = Palette.cream;
 /** Cool bounce light from the snow under the ball. */
-export const BOUNCE = 0x9cc4ff;
+export const BOUNCE = Palette.skyHigh;
 /** The thin warm rim on the far, lower-right edge. */
-export const RIM = 0xffca6a;
+export const RIM = Palette.flame;
 
 /** One disc of the fake radial gradient: offset and radius as fractions of the ball's radius. */
 export interface SphereBand {
