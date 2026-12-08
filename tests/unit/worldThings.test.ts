@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
-import { GARDEN, GARDEN_TILE, PICK_REACH, pickAt, REGROW_MS, WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
+import { GARDEN, GARDEN_TILE, PICK_REACH, pickAt, REGROW_MS, TAP_MS, THING_TAPS, WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 
 /** Playtest check C8: every interactive thing in the world is listed, reachable and tappable. */
@@ -24,7 +24,7 @@ describe('world things (check C8)', () => {
     const ids = WORLD_THINGS.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const t of WORLD_THINGS) {
-      expect(['pick'], t.id).toContain(t.tap);
+      expect(THING_TAPS, t.id).toContain(t.tap);
       expect(Object.hasOwn(TRAIL_NODES, t.node), `${t.id} node`).toBe(true);
       expect(t.parts.length, t.id).toBeGreaterThan(0);
       const parts = t.parts.map((p) => p.id);
@@ -70,7 +70,8 @@ describe('world things (check C8)', () => {
 
   it('do not lie over a signpost, a house, a game sign or a critter', () => {
     const others: [string, Box][] = [
-      ...HOME_SPOTS.map((s): [string, Box] => [`sign ${s.id}`, { ...toScreen(s.sign), width: 200, height: 200 }]),
+      // A signpost stands up from its foot: its touch area is about 200 px around the post above it.
+      ...HOME_SPOTS.map((s): [string, Box] => [`sign ${s.id}`, { x: toScreen(s.sign).x, y: toScreen(s.sign).y - 83, width: 200, height: 200 }]),
       ...HOME_HOUSES.map((h): [string, Box] => [`house ${h.id}`, { ...toScreen(h), width: h.width * HOME_MAP.scale, height: h.height * HOME_MAP.scale }]),
       ...HOME_PLAYS.flatMap((play) => [
         ...play.games.map((g): [string, Box] => [`game ${g.activityId}`, { ...toScreen(g.at), width: HOME_GAME_SIGN.touch, height: HOME_GAME_SIGN.touch }]),
@@ -78,7 +79,8 @@ describe('world things (check C8)', () => {
       ]),
     ];
     for (const t of WORLD_THINGS) {
-      for (const [name, box] of others) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
+      // A door or a chimney is part of its own house: it sits on that house and the tap still visits it.
+      for (const [name, box] of others) if (name !== `house ${t.house}`) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
     }
     for (const [i, a] of WORLD_THINGS.entries()) {
       for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(areaBox(a), areaBox(b)), `${a.id} over ${b.id}`).toBe(false);
@@ -112,5 +114,57 @@ describe('the farm garden', () => {
   it('grows back after a few seconds: long enough to see the hole, short enough to pick again', () => {
     expect(REGROW_MS).toBeGreaterThanOrEqual(3000);
     expect(REGROW_MS).toBeLessThanOrEqual(15000);
+  });
+});
+
+describe('things that move when tapped', () => {
+  const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick');
+
+  it('cover every kind of reaction: snowy firs shake, lanterns swing, a chimney puffs, doors peek', () => {
+    for (const tap of THING_TAPS) expect(WORLD_THINGS.some((t) => t.tap === tap), tap).toBe(true);
+    expect(WORLD_THINGS.filter((t) => t.tap === 'peek').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('play for a moment, long enough to watch and short enough to tap again', () => {
+    for (const tap of THING_TAPS) {
+      if (tap === 'pick') continue;
+      expect(TAP_MS[tap], tap).toBeGreaterThanOrEqual(800);
+      expect(TAP_MS[tap], tap).toBeLessThanOrEqual(3000);
+    }
+  });
+
+  it('a busy part is skipped until its reaction is over', () => {
+    for (const t of moving) {
+      for (const part of t.parts) expect(pickAt(t, part.at, new Set([part.id]))?.id, `${t.id}/${part.id}`).not.toBe(part.id);
+    }
+  });
+
+  it('cut their moving picture from painted launch tiles, around the part', () => {
+    for (const t of moving) {
+      for (const part of t.parts) {
+        if (t.tap === 'puff') continue;
+        const cut = part.cut;
+        expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
+        expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);
+        expect(Math.abs(part.at.y - cut!.y) * 2, `${t.id}/${part.id} down`).toBeLessThanOrEqual(cut!.height);
+        for (const corner of [
+          { x: cut!.x - cut!.width / 2, y: cut!.y - cut!.height / 2 },
+          { x: cut!.x + cut!.width / 2 - 1, y: cut!.y + cut!.height / 2 - 1 },
+        ]) {
+          const cell = tileAt(corner);
+          expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `${t.id}/${part.id} corner`).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it('doors and the chimney belong to a house on the map, and stand on it', () => {
+    for (const t of WORLD_THINGS.filter((w) => w.house)) {
+      const house = HOME_HOUSES.find((h) => h.id === t.house);
+      expect(house, `${t.id} house`).toBeDefined();
+      expect(HOME_SPOTS.some((s) => s.id === t.house), `${t.id} spot`).toBe(true);
+      for (const part of t.parts) expect(Math.abs(part.at.x - house!.x) * 2 <= house!.width && Math.abs(part.at.y - house!.y) * 2 <= house!.height, `${t.id}/${part.id} on house`).toBe(true);
+    }
+    for (const t of WORLD_THINGS.filter((w) => w.tap === 'peek')) expect(t.house, t.id).toBeDefined();
   });
 });

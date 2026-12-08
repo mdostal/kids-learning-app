@@ -118,16 +118,14 @@ export const FIRS_SOUTH: WorldThing = {
   ],
 };
 
-/** The snowy firs past the Kwanzaa house, where the village meets the coast. */
+/** A snowy fir past the Kwanzaa house, where the village meets the coast. */
 export const FIRS_EAST: WorldThing = {
   id: 'firs-east',
   tap: 'shake',
   node: 'maker',
-  area: { x: 1390, y: 530, width: 184, height: 108 },
-  parts: [
-    { id: 'fir-1', at: { x: 1337, y: 520 }, r: 36, cut: { x: 1318, y: 477, width: 116, height: 226 } },
-    { id: 'fir-2', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } },
-  ],
+  // Only the fir clear of the Shore signpost: the one behind the sign would steal its taps.
+  area: { x: 1440, y: 500, width: 76, height: 110 },
+  parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
 };
 
 /** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
@@ -159,15 +157,16 @@ export const DOORS: readonly WorldThing[] = [
     tap: 'peek',
     node: 'christmas',
     house: 'christmas',
-    area: { x: 460, y: 388, width: 56, height: 70 },
-    parts: [{ id: 'door', at: { x: 460, y: 388 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
+    // The Christmas signpost stands just below the door, so only the top of the door answers.
+    area: { x: 460, y: 358, width: 56, height: 52 },
+    parts: [{ id: 'door', at: { x: 460, y: 382 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
   },
   {
     id: 'hanukkah-door',
     tap: 'peek',
     node: 'hanukkah',
     house: 'hanukkah',
-    area: { x: 744, y: 262, width: 56, height: 56 },
+    area: { x: 742, y: 262, width: 56, height: 56 },
     parts: [{ id: 'door', at: { x: 746, y: 267 }, r: 16, cut: { x: 746, y: 267, width: 30, height: 46 } }],
   },
   {
@@ -175,8 +174,9 @@ export const DOORS: readonly WorldThing[] = [
     tap: 'peek',
     node: 'kwanzaa',
     house: 'kwanzaa',
-    area: { x: 1077, y: 422, width: 56, height: 80 },
-    parts: [{ id: 'door', at: { x: 1077, y: 422 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
+    // The Kwanzaa signpost stands in front of the door's foot, so only the top of the door answers.
+    area: { x: 1077, y: 392, width: 56, height: 52 },
+    parts: [{ id: 'door', at: { x: 1077, y: 400 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
   },
 ];
 
