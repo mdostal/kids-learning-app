@@ -700,6 +700,11 @@ test.describe('the lantern look', () => {
             await expect(game, key).toHaveAttribute('data-card', thing.house, { timeout: waitFor(30_000) });
             await answerCard(page, 'stay');
             await mapSettled(page);
+          } else if (thing.tap === 'ride') {
+            // Sledding takes the guide down the hill and back; no card opens.
+            await expect(game, key).toHaveAttribute('data-card', 'none');
+            await expect(game, key).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+            await expect(game, key).toHaveAttribute('data-guide-at', guide ?? '', { timeout: waitFor(5_000) });
           } else {
             // Shaking a fir or swinging a lantern is just for fun: the guide stays and no card opens.
             await expect(game, key).toHaveAttribute('data-card', 'none');
@@ -710,6 +715,44 @@ test.describe('the lantern look', () => {
       }
       tapped.length = 0; // the map reopens fresh at the next junction
     }
+    expect(errors).toEqual([]);
+  });
+
+  test('tapping the sled takes the guide on a joyful ride down Sled Hill and back (C8, PANT-2047)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'calm';
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const calm = toScreen(TRAIL_NODES.calm);
+    const atCalm = `${Math.round(calm.x)},${Math.round(calm.y)}`;
+    await expect(game).toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(5_000) });
+    await mapSettled(page);
+
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+    expect(entry, 'sled/sled is listed').toBeDefined();
+    const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+    const p = { x: x! - camX, y: y! - camY };
+    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `sled on screen at ${p.x},${p.y}`).toBe(true);
+
+    await tapDesign(page, p.x, p.y);
+    await expect(game).toHaveAttribute('data-things-moving', /(^| )sled\/sled( |$)/);
+    await expect(game).toHaveAttribute('data-things-tapped', /(^| )sled\/sled( |$)/);
+    // During the ride the guide moves down the hill, and no card opens.
+    await expect(game).not.toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(3_000) });
+    await expect(game).toHaveAttribute('data-card', 'none');
+    // When the ride finishes, the guide is back at the junction and ready to ride again.
+    await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(5_000) });
     expect(errors).toEqual([]);
   });
 

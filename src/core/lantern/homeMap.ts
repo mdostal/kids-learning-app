@@ -204,7 +204,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 585, y: 272 } },
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 140, y: 545 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 235, y: 545 } },
   { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
 ];
 

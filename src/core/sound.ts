@@ -93,6 +93,12 @@ export const Tones = {
     { freq: 784, ms: 90 },
     { freq: 988, ms: 120 },
   ],
+  /** A sled rides down the snowy hill: a joyful rising whoosh and a bright chime (PANT-2047). */
+  ride: [
+    { freq: 392, to: 659, ms: 180, wave: 'triangle', vol: 0.65 },
+    { freq: 659, to: 988, ms: 200, wave: 'triangle', vol: 0.6 },
+    { freq: 1175, ms: 130, vol: 0.55 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
