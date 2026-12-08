@@ -23,6 +23,11 @@ export interface PlaceDef {
   /** Working name, for grown-ups only (kids see color and picture, never words). */
   name: string;
   lane: Lane;
+  /**
+   * What a child learns there, in a few big words: the label over its signpost
+   * and door (playtest check C7), so a grown-up can see at a glance what each place is for.
+   */
+  skill: string;
   /** The color glowing behind its door and filling its spot on the map. */
   color: number;
   /**
@@ -67,17 +72,17 @@ function packLane(specs: readonly PlaceSpec[]): PlaceDef[] {
 }
 
 export const PLACES: readonly PlaceDef[] = [
-  { id: 'kwanzaa', name: 'Kwanzaa world', lane: 'winter', color: Palette.kwanzaaGreen, picture: { art: 'kinara' }, doorX: 230 },
-  { id: 'christmas', name: 'Christmas world', lane: 'winter', color: Palette.berry, picture: { art: 'big-tree' }, doorX: 590 },
-  { id: 'hanukkah', name: 'Hanukkah world', lane: 'winter', color: Palette.gold, picture: { art: 'menorah-lit' }, doorX: 950 },
+  { id: 'kwanzaa', name: 'Kwanzaa world', skill: 'Sorting and patterns', lane: 'winter', color: Palette.kwanzaaGreen, picture: { art: 'kinara' }, doorX: 230 },
+  { id: 'christmas', name: 'Christmas world', skill: 'Colors and counting', lane: 'winter', color: Palette.berry, picture: { art: 'big-tree' }, doorX: 590 },
+  { id: 'hanukkah', name: 'Hanukkah world', skill: 'Counting and letters', lane: 'winter', color: Palette.gold, picture: { art: 'menorah-lit' }, doorX: 950 },
   ...packLane([
-    { id: 'letters', name: 'Letter Garden', lane: 'learning', color: Palette.coral, picture: { art: 'letter-block' } },
-    { id: 'writing', name: 'Doodle Path', lane: 'learning', color: Palette.lilac, picture: { art: 'pencil' } },
-    { id: 'numbers', name: 'Counting Cove', lane: 'learning', color: Palette.blue, picture: { numeral: '3' } },
-    { id: 'woods', name: 'Whisper Woods', lane: 'learning', color: Palette.leafDark, picture: { art: 'season-tree' } },
-    { id: 'shore', name: 'Shell Shore', lane: 'learning', color: Palette.potato, picture: { art: 'shell' } },
-    { id: 'maker', name: 'Maker Barn', lane: 'learning', color: Palette.wood, picture: { art: 'block-house' } },
-    { id: 'calm', name: 'Cloud Meadow', lane: 'learning', color: Palette.portal, picture: { art: 'breath-cloud' } },
+    { id: 'letters', name: 'Letter Garden', skill: 'Letters and reading', lane: 'learning', color: Palette.coral, picture: { art: 'letter-block' } },
+    { id: 'writing', name: 'Doodle Path', skill: 'Learning to write', lane: 'learning', color: Palette.lilac, picture: { art: 'pencil' } },
+    { id: 'numbers', name: 'Counting Cove', skill: 'Counting and numbers', lane: 'learning', color: Palette.blue, picture: { numeral: '3' } },
+    { id: 'woods', name: 'Whisper Woods', skill: 'Finding and sorting', lane: 'learning', color: Palette.leafDark, picture: { art: 'season-tree' } },
+    { id: 'shore', name: 'Shell Shore', skill: 'Looking and finding', lane: 'learning', color: Palette.potato, picture: { art: 'shell' } },
+    { id: 'maker', name: 'Maker Barn', skill: 'Building and making', lane: 'learning', color: Palette.wood, picture: { art: 'block-house' } },
+    { id: 'calm', name: 'Cloud Meadow', skill: 'Calm and music', lane: 'learning', color: Palette.portal, picture: { art: 'breath-cloud' } },
   ]),
 ];
 
