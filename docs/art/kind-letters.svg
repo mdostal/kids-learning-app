@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, letters: two letter blocks stacked, a big A on the bottom one, a little b on the top one. -->
+  <rect x="14" y="62" width="58" height="56" rx="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M28 106 L43 72 L58 106 M33 95 H53" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="12" width="56" height="56" rx="8" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M76 22 V56" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="88" cy="46" r="11" fill="none" stroke="#ffffff" stroke-width="7"/>
+  <rect x="74" y="74" width="40" height="44" rx="8" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="94" cy="98" r="10" fill="none" stroke="#2b3a55" stroke-width="6"/>
+</svg>

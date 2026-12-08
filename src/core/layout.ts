@@ -96,6 +96,8 @@ export const ACTIVITY_NAME = {
   y: 88,
   height: 72,
   art: 48,
+  /** The radius of the game kind's badge at the picture's corner. */
+  badge: 15,
   font: 26,
   askFont: 19,
   /** How far the two lines sit above and below the middle. */

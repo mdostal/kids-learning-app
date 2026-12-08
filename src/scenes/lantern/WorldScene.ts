@@ -5,7 +5,7 @@ import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type Pai
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { gameArt, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
@@ -114,7 +114,7 @@ export class LanternWorldScene extends WorldScene {
     if (!this.calm) this.tweens.add({ targets: sign, alpha: { from: HALO_BRIGHT, to: HALO_DIM }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
     const tag = plaqueAt(at);
-    this.add.image(tag.x, tag.y, signTexture(this, gameArt(this.world.id, spot.id) ?? spot.sticker)).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
     const corner = pinAt(at);
     const pin = this.add.image(corner.x, corner.y, this.emptyStar()).setDepth(2).setScale(SPOT_SIGN.pin.scale);
     const hop = this.calm ? null : this.tweens.add({ targets: pin, y: '-=8', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

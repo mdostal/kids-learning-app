@@ -9,7 +9,9 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { gameFamily } from '../../core/gameList';
 import { STICKER_TEX } from '../stickers';
+import { badgeTexture } from '../spotSign';
 import { Tex } from '../textures';
 import { FONT } from './common';
 import { CountView } from './CountView';
@@ -399,6 +401,9 @@ export class ActivityScene extends Phaser.Scene {
     plate.fillStyle(Palette.wood, 1).fillRoundedRect(left - n.border, n.y - n.height / 2 - n.border, width + 2 * n.border, n.height + 2 * n.border, 30);
     plate.fillStyle(Palette.cream, 1).fillRoundedRect(left, n.y - n.height / 2, width, n.height, 24);
     picture?.setX(left + 22 + n.art / 2);
+    // The game kind's badge at the picture's corner, as on the game's sign (playtest Epic 2, C7).
+    const family = gameFamily(this.launch.kind);
+    if (picture) this.add.image(picture.x - n.art / 2 + 4, n.y + n.art / 2 - 6, badgeTexture(this, family, n.badge)).setDepth(3).setName('game-badge');
     name.setX(left + 22 + gap);
     ask.setX(left + 22 + gap);
     // Tap the plate to hear what you do in this game (a grown-up can ask too).
@@ -410,6 +415,7 @@ export class ActivityScene extends Phaser.Scene {
     markState('game', this.launch.kind);
     markState('gameName', name.text);
     markState('gamePicture', art ?? 'none');
+    markState('gameKind', family.kind);
     markState('gameAsk', ask.text);
   }
 

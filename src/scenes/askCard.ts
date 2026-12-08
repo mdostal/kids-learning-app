@@ -24,6 +24,8 @@ export const CARD_W = HOME_CARD.width;
 export const CARD_H = HOME_CARD.height;
 /** The picture's height on the card. */
 const PICTURE = 236;
+/** A game's kind badge on the card: its radius. */
+export const CARD_BADGE = 34;
 /** The words are drawn smaller when they would not fit across the card. */
 const WORD_ROOM = CARD_W - 48;
 
@@ -32,6 +34,8 @@ export interface AskCardSpec {
   cardX: number;
   /** Texture of the big picture. */
   picture: string;
+  /** A game's kind badge (badgeTexture in spotSign.ts), at the picture's bottom left like on its sign. */
+  badge?: string;
   /** The words under the picture: a place's word, or a game's name. */
   word: string;
   /** Stars this child has earned there (only earned ones are drawn: empty marks read as "disabled"). */
@@ -69,6 +73,7 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   const word = scene.add.text(cx, cy - 24, spec.word, { fontFamily: FONT, fontSize: '52px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0).setName('card-word');
   if (word.width > WORD_ROOM) word.setScale(WORD_ROOM / word.width);
   card.add([shade, panel, block, picture, word]);
+  if (spec.badge) card.add(scene.add.image(cx - picture.displayWidth / 2 + 8, cy - 150 + picture.displayHeight / 2 - 18, spec.badge).setName('card-badge'));
 
   const found = spec.stars ?? 0;
   if (found > 0) {

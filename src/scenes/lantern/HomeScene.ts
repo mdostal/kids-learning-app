@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
@@ -10,15 +11,15 @@ import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
-import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activities/ActivityScene';
-import { showAskCard } from '../askCard';
+import { CARD_BADGE, showAskCard } from '../askCard';
 import { createCanvasTexture } from '../canvasTexture';
-import { emptyStar, signTexture } from '../spotSign';
+import { badgeTexture, emptyStar, signTexture } from '../spotSign';
 import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from '../skillLabel';
 import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
@@ -825,7 +826,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
       .setDepth(foot - 1);
-    const sign = this.add.image(at.x, at.y, signTexture(this, gameArt(play.placeId, spot.id) ?? spot.sticker)).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    const sign = this.add.image(at.x, at.y, signTexture(this, signLook(play.placeId, spot))).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
     const pin = this.add
       .image(at.x + S.pin.dx, at.y + S.pin.dy, emptyStar(this))
       .setScale(S.pin.scale)
@@ -874,6 +875,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const shown = showAskCard(this, {
       cardX: placed.cardX,
       picture: STICKER_TEX[gameArt(placeId, spot.id) ?? spot.sticker],
+      badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
       word: gameName(kind),
       depth: CARD_DEPTH,
       calm: this.calm,
@@ -891,6 +893,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
     markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
     markState('gameCardName', gameName(kind));
+    markState('gameCardKind', gameFamily(kind).kind);
     markState('gameCard', key);
   }
 
