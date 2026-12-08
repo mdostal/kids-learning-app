@@ -2,7 +2,8 @@ import { Progress } from '../../src/core/progress';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
+import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
+import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
@@ -320,6 +321,23 @@ describe('painted art (docs/lantern/README.md)', () => {
       for (const [slot, attachment] of Object.entries(roundCreature.skins[skin] ?? {})) {
         if (attachment) expect(keys.has((attachment as { texture: string }).texture), `${skin}.${slot}`).toBe(true);
       }
+    }
+  });
+
+  it('a painted critter is loaded and worn; one without a painting keeps its flat picture (PANT-2051)', () => {
+    const files = new Map(LANTERN_ASSETS.map((a) => [a.key, a.file]));
+    for (const art of CRITTERS) {
+      if (PAINTED_CRITTERS.includes(art)) {
+        expect(critterKey(art), art).toBe(`lantern.critter.${art}`);
+        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.png`);
+      } else {
+        expect(critterKey(art), art).toBe(`critter-${art}`);
+      }
+    }
+    expect(new Set(PAINTED_CRITTERS).size).toBe(PAINTED_CRITTERS.length);
+    // The map and the painted rooms both ask for the critter's texture through critterKey.
+    for (const scene of ['src/scenes/lantern/HomeScene.ts', 'src/scenes/lantern/WorldScene.ts']) {
+      expect(readFileSync(scene, 'utf8'), scene).not.toMatch(/`critter-\$\{c\.art\}`/);
     }
   });
 
