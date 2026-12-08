@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -45,8 +45,10 @@ const WALK_BOUNDS: WalkBounds = {
   maxX: WORLD_SCREEN.x + WORLD_SCREEN.width - 60,
   minY: WORLD_SCREEN.y + HOME_MAP_HEIGHT * 0.22,
   maxY: WORLD_SCREEN.y + WORLD_SCREEN.height - 20,
-  scaleRange: [0.63, 0.63],
+  scaleRange: [HOME_GUIDE_SCALE, HOME_GUIDE_SCALE],
 };
+/** `?guide=still`: the guide holds one pose so the check can compare it with the test bed. */
+const GUIDE_STILL = guideStill(typeof location === 'undefined' ? '' : location.search);
 const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
@@ -108,6 +110,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = Number.NaN;
   private markedCamY = Number.NaN;
+  private markedParts = '';
   /** World tiles whose picture is currently on screen, keyed by tile id. */
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
@@ -192,6 +195,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addGames();
     this.addSnow();
+    if (GUIDE_STILL) this.holdStill();
 
     const onTileLoaded = (key: string): void => {
       if (!this.sys.isActive()) return;
@@ -340,6 +344,29 @@ export class LanternHomeScene extends Phaser.Scene {
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
     this.syncTiles();
     this.tickSnow(dt);
+    if (GUIDE_STILL) this.markParts();
+  }
+
+  /** `?guide=still`: the guide alone and still, facing the child. */
+  private holdStill(): void {
+    this.hero.freeze(0);
+    this.friend.setVisible(false);
+    this.friend.zone.disableInteractive();
+    this.snow?.destroy();
+    this.snow = null;
+    this.markedParts = '';
+  }
+
+  /** Where the still guide and its eyes are on the screen (design px), for scripts/guide-check.mjs. */
+  private markParts(): void {
+    const cam = this.cameras.main;
+    const box = (r: Phaser.Geom.Rectangle | null): string => (r ? [r.x - cam.scrollX, r.y - cam.scrollY, r.width, r.height].map((v) => v.toFixed(1)).join(',') : '');
+    const parts = `${box(this.hero.partBounds())};${box(this.hero.partBounds(['eyeL', 'eyeR']))}`;
+    if (parts === this.markedParts) return;
+    const [guide, eyes] = parts.split(';');
+    markState('guideBox', guide!);
+    markState('guideEyes', eyes!);
+    this.markedParts = parts;
   }
 
   /**

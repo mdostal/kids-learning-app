@@ -6,7 +6,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/armR.png": {
@@ -14,7 +14,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/body.png": {
@@ -22,7 +22,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/earL.png": {
@@ -30,7 +30,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/earR.png": {
@@ -38,7 +38,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/head.png": {
@@ -46,7 +46,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/legL.png": {
@@ -54,7 +54,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/legR.png": {
@@ -62,7 +62,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/bramble/tail.png": {
@@ -70,7 +70,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick)",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; edge halo removed (alpha eroded 2.5 px and softened with ImageMagick); shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "characters/lantern/armL.png": {
@@ -78,7 +78,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/armR.png": {
@@ -86,7 +86,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/body.png": {
@@ -94,7 +94,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/earL.png": {
@@ -102,7 +102,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/earR.png": {
@@ -110,7 +110,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/head.png": {
@@ -118,7 +118,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/legL.png": {
@@ -126,7 +126,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/legR.png": {
@@ -134,7 +134,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/scarf.png": {
@@ -142,7 +142,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "characters/lantern/tail.png": {
@@ -150,47 +150,47 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "parts cut from the character sheet with dostal-tools art slice-parts",
+      "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/eye_closed.png": {
-      "provider": "antigravity",
-      "model": "gemini-4-neon (Antigravity image tool)",
-      "made": "2026-12-02",
-      "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-07",
+      "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
+      "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/eye_half.png": {
-      "provider": "antigravity",
-      "model": "gemini-4-neon (Antigravity image tool)",
-      "made": "2026-12-02",
-      "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-07",
+      "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
+      "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/eye_happy.png": {
-      "provider": "antigravity",
-      "model": "gemini-4-neon (Antigravity image tool)",
-      "made": "2026-12-02",
-      "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-07",
+      "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
+      "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/eye_open.png": {
-      "provider": "antigravity",
-      "model": "gemini-4-neon (Antigravity image tool)",
-      "made": "2026-12-02",
-      "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-07",
+      "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
+      "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/eye_wide.png": {
-      "provider": "antigravity",
-      "model": "gemini-4-neon (Antigravity image tool)",
-      "made": "2026-12-02",
-      "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "provider": "none",
+      "model": "none",
+      "made": "2026-12-07",
+      "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
+      "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
     "faces/mouth_A.png": {
@@ -198,7 +198,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "steps": "shared face stickers; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "faces/mouth_E.png": {
@@ -206,7 +206,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "steps": "shared face stickers; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "faces/mouth_M.png": {
@@ -214,7 +214,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "steps": "shared face stickers; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "faces/mouth_O.png": {
@@ -222,7 +222,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "steps": "shared face stickers; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "faces/mouth_rest.png": {
@@ -230,7 +230,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "shared face stickers",
+      "steps": "shared face stickers; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038); green chroma spill clamped",
       "approved_by": null
     },
     "places/big-letters-cabin.jpg": {
