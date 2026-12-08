@@ -1,6 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
-import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -202,6 +202,73 @@ test.describe('the lantern look', () => {
     await tapSign(page, 'letters');
     await answerCard(page, 'stay');
     await expectScene(page, 'home');
+  });
+
+  test('drag the guide and it lifts off and flies across the map; released, it glides down and lands gently on the nearest trail (PANT-2046)', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    const game = page.locator('#game');
+    const at = async (): Promise<{ x: number; y: number }> => {
+      const [x, y] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return { x: x!, y: y! };
+    };
+    const start = await at();
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    // Design px to page px (the canvas is letterboxed in the window).
+    const box = (await page.locator('#game canvas').boundingBox())!;
+    const k = box.width / DESIGN.width;
+    const toPage = (x: number, y: number): [number, number] => [box.x + x * k, box.y + y * k];
+
+    // Hold the guide and lift it off the ground: it rises into the air instead of hanging at its ground line.
+    const hold = { x: start.x - camX, y: start.y - camY - 70 };
+    await page.mouse.move(...toPage(hold.x, hold.y));
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(...toPage(hold.x, hold.y - i * 16));
+      await page.waitForTimeout(60);
+    }
+    const up = await at();
+    expect(up.y).toBeLessThan(start.y - 80); // it lifted off
+
+    // Fly it across the map, still in the air.
+    for (let i = 1; i <= 10; i++) {
+      await page.mouse.move(...toPage(hold.x + i * 16, hold.y - 128));
+      await page.waitForTimeout(60);
+    }
+    const across = await at();
+    expect(Math.abs(across.x - start.x)).toBeGreaterThan(120); // it flew somewhere else
+    expect(across.y).toBeLessThan(start.y - 80); // and it never came down while held
+    await page.mouse.up();
+
+    // It glides down and lands on the nearest walkable trail, near where it was let go.
+    const segs = TRAIL_EDGES.map(([a, b]) => {
+      const A = toScreen(TRAIL_NODES[a]);
+      const B = toScreen(TRAIL_NODES[b]);
+      return { A, B };
+    });
+    const offTrail = async (): Promise<number> => {
+      const g = await at();
+      return Math.round(Math.min(...segs.map(({ A, B }) => {
+        const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
+        const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((g.x - A.x) * (B.x - A.x) + (g.y - A.y) * (B.y - A.y)) / len2));
+        return Math.hypot(g.x - (A.x + (B.x - A.x) * t), g.y - (A.y + (B.y - A.y) * t));
+      })));
+    };
+    await expect.poll(offTrail, { timeout: waitFor(20_000) }).toBeLessThanOrEqual(14); // a landing counts as arrived within 14 px
+    const landed = await at();
+    expect(Math.abs(landed.x - across.x)).toBeLessThan(Math.abs(start.x - across.x)); // it landed where it was released, not where it started
+    await mapSettled(page);
+
+    // The map still works after the flight: drag the open snow and the guide walks a junction along.
+    const before = await at();
+    const snow = toPage(Math.min(1100, hold.x + 200), 650);
+    await page.mouse.move(...snow);
+    await page.mouse.down();
+    await page.mouse.move(...toPage(Math.min(1100, hold.x + 200), 400), { steps: 8 });
+    await page.mouse.up();
+    await expect.poll(async () => (await at()).x, { timeout: waitFor(20_000) }).not.toBe(before.x);
   });
 
   test('a path that is not open yet says so and stays home', async ({ page }) => {

@@ -3,7 +3,7 @@ import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
@@ -512,19 +512,23 @@ export class LanternHomeScene extends Phaser.Scene {
     this.restedAt = node;
     this.still = 0;
     const rig = parseRig(roundCreature);
-    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS });
+    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
-    // Picked up and set down anywhere: once it lands, the guide strolls back to the nearest trail.
-    // The map holds still while the guide is in the air, so it stays under the finger.
+    // Dragged, the guide lifts off and flies across the map (the camera follows the flight).
     this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, () => {
       this.walkToken++;
       this.setDown = true;
-      this.cameras.main.setLerp(0, 0);
+    });
+    // Released, it glides down and gently lands on the nearest walkable trail.
+    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
+      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+      const at = toScreen(land);
+      this.hero.flyTo(at.x, at.y);
     });
   }
 

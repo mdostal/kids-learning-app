@@ -358,6 +358,29 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
 }
 
 /**
+ * The nearest walkable point of the trails to anywhere on the map (map
+ * pixels): the guide is flown to the finger and released, then glides down
+ * and lands here, on the trail itself rather than the nearest junction.
+ */
+export function nearestTrailPoint(p: Pt): Pt {
+  let best: Pt = TRAIL_NODES[HOME_START];
+  let bestD = dist(p, best);
+  for (const [a, b] of TRAIL_EDGES) {
+    const A = TRAIL_NODES[a];
+    const B = TRAIL_NODES[b];
+    const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / len2));
+    const q = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+    const d = dist(p, q);
+    if (d < bestD) {
+      best = q;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/**
  * The points to walk through to reach a junction from wherever the guide is
  * standing (it may have been carried off the trail). The first junction is
  * skipped when walking to it would mean doubling back.
