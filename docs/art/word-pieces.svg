@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sticker: two puzzle pieces clicked together, a sun on one and a flower on the other (sun + flower). -->
+  <path d="M8 34 H52 Q50 22 60 22 Q70 22 68 34 V52 Q80 50 80 60 Q80 70 68 68 V100 H8 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M68 34 H120 V100 H68 V68 Q80 70 80 60 Q80 50 68 52 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="34" cy="68" r="12" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M34 46 V50 M34 86 V90 M12 68 H16 M52 68 H56 M19 53 L22 56 M46 80 L49 83 M49 53 L46 56 M22 80 L19 83" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M96 76 V94" fill="none" stroke="#4a9e35" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="96" cy="52" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="96" cy="72" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="86" cy="62" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="106" cy="62" r="8" fill="#e85d5d" stroke="#2b3a55" stroke-width="3"/>
+  <circle cx="96" cy="62" r="6" fill="#ffd34d" stroke="#2b3a55" stroke-width="3"/>
+</svg>

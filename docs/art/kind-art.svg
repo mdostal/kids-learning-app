@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, coloring: a painter's palette with blobs of paint. -->
+  <path d="M64 12 Q118 12 118 62 Q118 92 92 90 Q78 88 80 100 Q82 116 60 116 Q10 114 10 64 Q10 12 64 12 Z" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="40" cy="44" r="11" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="70" cy="34" r="11" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="96" cy="54" r="11" fill="#4a8fe0" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="34" cy="76" r="11" fill="#8fd16a" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="60" cy="92" r="8" fill="#ffffff" stroke="#2b3a55" stroke-width="4"/>
+</svg>
