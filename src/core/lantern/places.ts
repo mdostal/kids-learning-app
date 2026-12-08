@@ -104,7 +104,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
       'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
       // The top of the ladder against the plant shelf.
-      'print-lower-down': { x: 515, y: 480, width: 90, height: 100, standAt: { x: 520, y: 700 } },
+      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 } },
       // The framed picture of three hills.
       'print-lower-humps': { x: 590, y: 282, width: 170, height: 135, standAt: { x: 620, y: 650 } },
       // The gift box with the zigzag ribbon.
