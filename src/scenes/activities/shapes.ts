@@ -3,11 +3,12 @@ import { Palette } from '../../core/palette';
 import type { Crayon } from '../../core/activities/coloring';
 import type { BowColor } from '../../core/activities/presents';
 import type { XmasColor } from '../../core/activities/rules';
+import { BOUNCE, mix, RIM, SHADE, sphereBands } from '../../core/sphere';
 
 /**
  * Pieces whose color changes during play (ornaments, presents, crayons) are
- * drawn with Phaser Graphics in palette colors and the same ink outline as the
- * docs/art SVGs, instead of tinting an image: tint only works in WebGL, so it
+ * drawn with Phaser Graphics in palette colors (ornaments shaded round, the rest
+ * with the same ink outline as the docs/art SVGs), instead of tinting an image: tint only works in WebGL, so it
  * would look wrong on the Canvas fallback. Fixed art still comes from docs/art.
  */
 
@@ -26,16 +27,38 @@ export const COLOR: Record<XmasColor | BowColor | Crayon, number> = {
 };
 
 const INK = Palette.ink;
+/** Shadow and highlight of a brushed-gold ornament cap. */
+const GOLD_DARK = 0xa8741c;
+const GOLD_LIGHT = 0xfff1b8;
 
-/** A round ornament centred on (x, y), with its cap and a shine. */
+/**
+ * A round glass ornament centred on (x, y), painted as a lit sphere in the Lantern look:
+ * no outline, warm light from the upper left, a cool bounce from the snow underneath,
+ * a thin golden rim on the far edge, a bright glint, and a brushed-gold cap and loop.
+ */
 export function drawOrnament(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, color: number): void {
-  const line = Math.max(3, Math.round(r / 7));
-  g.lineStyle(line, INK, 1);
-  g.fillStyle(Palette.sun, 1).fillRoundedRect(x - r * 0.38, y - r * 1.32, r * 0.76, r * 0.5, r * 0.15);
-  g.strokeRoundedRect(x - r * 0.38, y - r * 1.32, r * 0.76, r * 0.5, r * 0.15);
-  g.fillStyle(color, 1).fillCircle(x, y, r);
-  g.strokeCircle(x, y, r);
-  g.fillStyle(Palette.white, 0.9).fillCircle(x - r * 0.38, y - r * 0.38, r * 0.2);
+  // Cap: a little brushed-gold cylinder, shaded from its lit left side, and the wire loop.
+  const capW = r * 0.62;
+  const capH = r * 0.42;
+  const capX = x - capW / 2;
+  const capY = y - r * 1.18;
+  g.lineStyle(Math.max(1.5, r * 0.07), GOLD_DARK, 1);
+  g.beginPath();
+  g.arc(x, capY - r * 0.08, r * 0.16, Math.PI * 0.9, Math.PI * 2.1);
+  g.strokePath();
+  g.fillStyle(GOLD_DARK, 1).fillRoundedRect(capX, capY, capW, capH, r * 0.1);
+  g.fillStyle(Palette.sun, 1).fillRoundedRect(capX, capY, capW * 0.68, capH, r * 0.1);
+  g.fillStyle(GOLD_LIGHT, 0.95).fillRect(capX + capW * 0.16, capY + capH * 0.12, capW * 0.14, capH * 0.76);
+  g.fillStyle(mix(color, SHADE, 0.5), 0.6).fillEllipse(x, capY + capH, capW * 0.9, capH * 0.35);
+  // Ball: discs from shadow to light toward the key light.
+  for (const band of sphereBands(color)) g.fillStyle(band.color, 1).fillCircle(x + band.dx * r, y + band.dy * r, band.r * r);
+  g.fillStyle(BOUNCE, 0.2).fillEllipse(x + r * 0.08, y + r * 0.62, r * 1.1, r * 0.42);
+  g.lineStyle(Math.max(1.5, r * 0.08), RIM, 0.6);
+  g.beginPath();
+  g.arc(x, y, r * 0.93, -Math.PI * 0.05, Math.PI * 0.55);
+  g.strokePath();
+  g.fillStyle(Palette.white, 0.3).fillCircle(x - r * 0.4, y - r * 0.42, r * 0.3);
+  g.fillStyle(Palette.white, 0.95).fillEllipse(x - r * 0.42, y - r * 0.46, r * 0.26, r * 0.18);
 }
 
 /** A wrapped present: (x, y) is the centre of the box; the bow sits on top. */
