@@ -10,9 +10,12 @@ const overlap = (a: Hotspot, b: Hotspot): number => {
 };
 
 describe('painted places (lantern look, PANT-1834)', () => {
-  it('Big Letters is one', () => {
+  it('every Doodle Path zone is one, and an unpainted zone is not', () => {
     expect(paintedPlace('writing', 'main')?.id).toBe('big-letters-cabin');
-    expect(paintedPlace('writing', 'little-letters')).toBeUndefined();
+    expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');
+    expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
+    expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
+    expect(paintedPlace('letters', 'main')).toBeUndefined();
   });
 
   for (const place of PAINTED_PLACES) {
