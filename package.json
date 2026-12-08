@@ -18,7 +18,11 @@
     "test:webgl": "playwright test -c playwright.webgl.config.ts",
     "test": "npm run test:unit && npm run test:e2e",
     "screenshots": "playwright test --config playwright.media.config.ts",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "deploy-check": "node scripts/deploy-check.mjs",
+    "verify:pr": "node scripts/verify.mjs pr",
+    "verify:epic": "node scripts/verify.mjs epic",
+    "verify:weekly": "node scripts/verify.mjs weekly"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
