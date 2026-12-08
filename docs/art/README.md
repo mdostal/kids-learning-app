@@ -313,7 +313,8 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 | `bubble-wand.svg` | Sticker (word families): a bubble wand with a coral handle and three soap bubbles (128 x 128). |
 | `word-card.svg` | Sticker (sight-word memory): one tilted playing card with a smiling star on its face (128 x 128). |
 | `big-block.svg` | Sticker (bigger spelling): a tower of three toy blocks, a dot, a stripe and a star on their cream faces (128 x 128). Redrawn in PANT-1836: the tester read the old two tall blocks as books. |
-| `puzzle-piece.svg` | Sticker: one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
+| `puzzle-piece.svg` | Sticker (jigsaw): one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
+| `word-pieces.svg` | Sticker (word puzzles, the compound words game): two puzzle pieces clicked together, a sun on one and a flower on the other, sun + flower (128 x 128). Its own picture since PANT-2042, so a puzzle game and a reading game no longer share one sign. |
 | `card-back.svg` | Game piece: the back of a sight-word memory card, sky blue with a white inner border and a four-leaf pattern in the middle (160 x 200). |
 | `word-milk.svg` | "milk" (bigger words): a white milk carton with a blue band and a milk drop. |
 | `word-stop.svg` | "stop": a red eight-sided stop sign with a white rim on a grey pole, no writing. |
@@ -335,7 +336,7 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 
 ## Maker Barn's Workbench, the seasonal hub tree and the jigsaw (story K16)
 
-The Workbench prop and the stickers for building a house, furnishing a room, the pattern quilt and the seasonal hub tree. The jigsaw reuses `puzzle-piece.svg` (shared with the letters world's compound-words spot). Season pieces that are not stickers already (icicle, blossom, raindrop, leaves, acorn) are drawn in `src/scenes/activities/maker/pieces.ts` from palette colors.
+The Workbench prop and the stickers for building a house, furnishing a room, the pattern quilt and the seasonal hub tree. The jigsaw uses `puzzle-piece.svg` (the compound-words game has its own `word-pieces.svg`, PANT-2042). Season pieces that are not stickers already (icicle, blossom, raindrop, leaves, acorn) are drawn in `src/scenes/activities/maker/pieces.ts` from palette colors.
 
 | File | What it is |
 | --- | --- |
@@ -344,3 +345,30 @@ The Workbench prop and the stickers for building a house, furnishing a room, the
 | `my-room.svg` | Sticker (my room): a cozy lilac room with a bed, a round rug and a lamp beside the bed (128 x 128). |
 | `quilt.svg` | Sticker (pattern quilt): a three by three patchwork quilt with stitched seams and a folded corner; each patch has its own mark (hearts, dots, flowers, stripes) so color is never the only cue (128 x 128). Redrawn in PANT-1836: the tester read the old X-and-O one as tic-tac-toe. |
 | `season-badge.svg` | Sticker (seasonal hub tree, one per season): a round badge with a tree whose crown is split in four, snow, blossom, green and orange (128 x 128). |
+
+## Game kinds and their icon families (playtest Epic 2, check C7; PANT-2042)
+
+Every game has a kind (`kind` in `content/lines/games.json`), and every kind has its own icon family: an emblem and a ring color (`kinds` in the same file). The emblem sits in a small white badge, ringed in the kind's color, at the bottom left of the game's round sign, on the "shall we?" card and on the name plate inside the game (`src/scenes/spotSign.ts`). So games of one kind look alike everywhere, while each game keeps its own picture to tell it apart from its neighbours. `tests/unit/gameIcons.test.ts` holds every game to a kind, every kind to an emblem of its own, and every sign to its kind's badge. Emblems are drawn bold and simple: they are shown at about 30 to 70 px.
+
+| File | Kind | What it is (128 x 128) |
+| --- | --- | --- |
+| `kind-letters.svg` | letters | two letter blocks stacked, a big A and a little b. |
+| `kind-phonics.svg` | sounds | an open singing mouth with three sound waves. |
+| `kind-spell.svg` | spelling | three letter tiles on a wooden tray, the last one waiting for its letter. |
+| `kind-read.svg` | reading | an open book with lines of words. |
+| `kind-trace.svg` | writing | a notepad with a dashed line traced over in pencil, and the pencil. |
+| `kind-count.svg` | counting | a pile of number blocks, 1, 2 and 3. |
+| `kind-numbers.svg` | numbers (order, compare, number line) | a number line with a hop from one mark to the next. |
+| `kind-add.svg` | adding and taking away | a plus counter and a minus counter. |
+| `kind-money.svg` | money | a stack of gold coins and one standing coin. |
+| `kind-measure.svg` | measuring and sizes | a slanted ruler. |
+| `kind-shapes.svg` | shapes | a circle, a triangle and a square. |
+| `kind-patterns.svg` | patterns | a bead string going round, square, round, square. |
+| `kind-sort.svg` | sorting | two bins, red balls into one and green leaves into the other. |
+| `kind-match.svg` | matching | two cards showing the same heart. |
+| `kind-hunt.svg` | finding | a magnifying glass. |
+| `kind-build.svg` | building and decorating | a hammer. |
+| `kind-art.svg` | coloring and drawing | a painter's palette. |
+| `kind-puzzle.svg` | puzzles and mazes | a small maze with its path. |
+| `kind-music.svg` | music | two joined music notes. |
+| `kind-calm.svg` | calm | a soft heart with a slow breath. |
