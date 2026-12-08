@@ -55,7 +55,7 @@ function skip(name, detail) {
 
 /** Browser specs (tests/e2e/*.spec.ts) added or changed on this branch since it left `base`. */
 export function touchedSpecs(ref = base) {
-  let files = [];
+  let files;
   try {
     execFileSync('git', ['fetch', '-q', 'origin'], { cwd: ROOT, stdio: 'ignore' });
     const mb = execFileSync('git', ['merge-base', ref, 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
