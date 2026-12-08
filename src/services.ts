@@ -6,6 +6,7 @@ import type { Progress } from './core/progress';
 import type { ParentArea } from './parent/parentArea';
 import type { Pictures } from './core/pictures';
 import type { SeasonSetting } from './core/season';
+import { boot } from './ui/bootScreen';
 
 export interface Services {
   nav: Navigator;
@@ -32,8 +33,9 @@ export function services(scene: Phaser.Scene): Services {
   return scene.registry.get(KEY) as Services;
 }
 
-/** Marks the visible scene on the page (used by the smoke test and handy when debugging). */
+/** Marks the visible scene on the page (used by the smoke test and handy when debugging). The first place shown ends the boot screen. */
 export function markScene(name: string): void {
+  if (name !== 'loading') boot.finish();
   const el = document.getElementById('game');
   if (el) el.dataset.scene = name;
 }

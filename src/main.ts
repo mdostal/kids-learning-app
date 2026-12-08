@@ -32,6 +32,10 @@ import { LINES } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
 import { mountViewTools } from './ui/viewToolsPanel';
+import { boot } from './ui/bootScreen';
+
+// The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
+boot.step('script', 1);
 
 // The painted Lantern look opens; `?look=classic` switches this device to the first flat look (src/core/look.ts).
 let lookStore: Storage | null = null;

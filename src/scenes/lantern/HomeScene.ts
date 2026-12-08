@@ -21,6 +21,7 @@ import { emptyStar, signTexture } from '../spotSign';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
+import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 
@@ -147,6 +148,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The first time only: the boot screen's bar follows the world loading (ignored once it is gone).
+    if (!boot.done) this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('world', v));
     for (const asset of LANTERN_ASSETS) {
       if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
     }
