@@ -597,6 +597,62 @@ test.describe('the lantern look', () => {
     await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(id!));
   });
 
+  test('the farm garden answers a tap: a vegetable pops out, the next tap picks its neighbour, and both grow back (C8, PANT-2048)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    // Start with the guide resting by the farm, where the garden is in view.
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'farm';
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    });
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const farm = toScreen(TRAIL_NODES.farm);
+    const atFarm = `${Math.round(farm.x)},${Math.round(farm.y)}`;
+    await expect(game).toHaveAttribute('data-guide-at', atFarm, { timeout: waitFor(5_000) });
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-picked', 'none');
+
+    const ripe = async (): Promise<Map<string, { x: number; y: number }>> => {
+      const camX = Number(await game.getAttribute('data-cam-x'));
+      const camY = Number(await game.getAttribute('data-cam-y'));
+      const all = ((await game.getAttribute('data-world-things')) ?? '').split(' ').filter(Boolean);
+      return new Map(
+        all.map((e) => {
+          const [id, xy] = e.split(':');
+          const [x, y] = xy!.split(',').map(Number);
+          return [id!, { x: x! - camX, y: y! - camY }];
+        }),
+      );
+    };
+    const before = await ripe();
+    const tomato = before.get('garden/tomato');
+    expect(tomato, 'the tomato is listed').toBeDefined();
+    expect(tomato!.x, 'tomato on screen').toBeGreaterThan(40);
+    expect(tomato!.x, 'tomato on screen').toBeLessThan(1140);
+    expect(tomato!.y, 'tomato on screen').toBeGreaterThan(130);
+    expect(tomato!.y, 'tomato on screen').toBeLessThan(790);
+
+    // A tap on the tomato picks it; the guide does not walk off and no card opens.
+    await tapDesign(page, tomato!.x, tomato!.y);
+    await expect(game).toHaveAttribute('data-picked', 'garden/tomato');
+    expect((await ripe()).has('garden/tomato')).toBe(false);
+    // Tapping the same spot again reaches the nearest vegetable still in the ground.
+    await tapDesign(page, tomato!.x, tomato!.y);
+    await expect(game).toHaveAttribute('data-picked', /^garden\/\S+ garden\/\S+$/);
+    await expect(game).toHaveAttribute('data-guide-at', atFarm);
+    await expect(game).toHaveAttribute('data-card', 'none');
+
+    // A few seconds later both have grown back and can be picked again.
+    await expect(game).toHaveAttribute('data-picked', 'none', { timeout: waitFor(15_000) });
+    expect([...(await ripe()).keys()].sort()).toEqual([...before.keys()].sort());
+    expect(errors).toEqual([]);
+  });
+
   test('the guide is where the child left it: a fresh start opens the map where the guide last rested (PANT-1901)', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
