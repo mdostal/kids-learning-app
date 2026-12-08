@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (little letters with humps, WR-09): a small n in pale on writing lines, its down stroke traced from the green start dot. -->
+  <rect x="10" y="12" width="108" height="104" rx="14" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M20 30 H108 M20 96 H108" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 60 H108" stroke="#9fdaff" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M48 74 C52 54 82 54 82 72 V96" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 74 C52 54 82 54 82 72 V96" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M48 60 V96" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="60" r="7" fill="#6fd14f" stroke="#2b3a55" stroke-width="3"/>
+</svg>

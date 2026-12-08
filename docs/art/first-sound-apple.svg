@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (first sound): a small a tile and a red apple, an arrow from the letter to the apple: apple starts with a. -->
+  <rect x="8" y="40" width="46" height="56" rx="10" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M 41.4 58.8 C 37.5 52.3 20.6 52.3 20.6 66.6 C 20.6 80.9 37.5 80.9 41.4 71.8 M 41.4 53.6 V 79.6" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 68 H72" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M66 61 L74 68 L66 75" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M100 52 C112 44 124 56 120 74 C117 90 108 98 100 94 C92 98 83 90 80 74 C76 56 88 44 100 52 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M100 52 C100 44 102 38 106 34" fill="none" stroke="#a0643a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104 40 C110 32 120 34 120 38 C114 44 108 44 104 40 Z" fill="#8fd16a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="90" cy="64" r="4" fill="#ffffff"/>
+</svg>

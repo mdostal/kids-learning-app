@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (join the letters, WR-17): two joined-up small e letters in a row, the first traced from the green start dot and the join and second e in pale. -->
+  <rect x="10" y="12" width="108" height="104" rx="14" fill="#ffffff" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M20 30 H108 M20 96 H108" stroke="#7cc8ff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M20 60 H108" stroke="#9fdaff" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M58 92 C74 88 86 78 86 68 C86 58 72 58 70 72 C68 88 80 94 104 88" fill="none" stroke="#9aa9c0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 92 C74 88 86 78 86 68 C86 58 72 58 70 72 C68 88 80 94 104 88" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 7"/>
+  <path d="M20 90 C36 88 52 78 52 68 C52 58 38 58 36 72 C34 88 46 94 58 92" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="20" cy="90" r="7" fill="#6fd14f" stroke="#2b3a55" stroke-width="3"/>
+</svg>
