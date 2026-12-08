@@ -13,16 +13,34 @@
 
 import { type Pt, type TrailNode } from './homeMap';
 
-/** What a tap does. `pick`: the part pops out of the ground and grows back a little later. */
-export type ThingTap = 'pick';
+/**
+ * What a tap does:
+ * - `pick`: the part pops out of the ground and grows back a little later (garden vegetables).
+ * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs).
+ * - `swing`: the lantern swings from its hook and glows brighter.
+ * - `puff`: the chimney puffs a few rings of smoke.
+ * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
+ */
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek';
 
-/** One tappable part of a thing (a vegetable in the garden). */
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek'];
+
+/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
+export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400 };
+
+/** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
 export interface ThingPart {
   id: string;
-  /** Middle of the part in the painting. */
+  /** Middle of the part in the painting (a chimney: the top of its pot, where the smoke comes out). */
   at: Pt;
   /** Radius of the part in the painting: how much of the painting pops out with it, and of the soil left behind. */
   r: number;
+  /**
+   * The picture cut out of the painting that moves (centre and size): a whole tree for `shake`,
+   * the lantern and its hook for `swing`, the door leaf for `peek`. It turns about its foot,
+   * its top and its left edge.
+   */
+  cut?: Pt & { width: number; height: number };
 }
 
 export interface WorldThing {
@@ -33,6 +51,11 @@ export interface WorldThing {
   /** The touch area in the painting (centre and size). A tap anywhere in it reaches the nearest part. */
   area: Pt & { width: number; height: number };
   parts: readonly ThingPart[];
+  /**
+   * The painted house this thing is part of (a door, a chimney). A tap on it plays its reaction and
+   * then does what a tap on the house does: the guide walks over and asks "go in?".
+   */
+  house?: TrailNode;
 }
 
 /** The world tile the farm garden is painted on: one east and one south of the village. */
@@ -71,8 +94,94 @@ export const GARDEN: WorldThing = {
   ],
 };
 
+/** Snow-laden firs at the bottom-left of the village, below the Clouds sign. */
+export const FIRS_WEST: WorldThing = {
+  id: 'firs-west',
+  tap: 'shake',
+  node: 'calm',
+  area: { x: 115, y: 705, width: 230, height: 126 },
+  parts: [
+    { id: 'fir-1', at: { x: 45, y: 700 }, r: 42, cut: { x: 45, y: 646, width: 96, height: 244 } },
+    { id: 'fir-2', at: { x: 165, y: 705 }, r: 48, cut: { x: 168, y: 684, width: 140, height: 168 } },
+  ],
+};
+
+/** The two snowy firs at the bottom of the plaza, between the Counting sign and the Making games. */
+export const FIRS_SOUTH: WorldThing = {
+  id: 'firs-south',
+  tap: 'shake',
+  node: 'maker',
+  area: { x: 1012, y: 735, width: 166, height: 66 },
+  parts: [
+    { id: 'fir-1', at: { x: 950, y: 735 }, r: 30, cut: { x: 925, y: 683, width: 116, height: 170 } },
+    { id: 'fir-2', at: { x: 1045, y: 735 }, r: 40, cut: { x: 1042, y: 714, width: 92, height: 108 } },
+  ],
+};
+
+/** The snowy firs past the Kwanzaa house, where the village meets the coast. */
+export const FIRS_EAST: WorldThing = {
+  id: 'firs-east',
+  tap: 'shake',
+  node: 'maker',
+  area: { x: 1390, y: 530, width: 184, height: 108 },
+  parts: [
+    { id: 'fir-1', at: { x: 1337, y: 520 }, r: 36, cut: { x: 1318, y: 477, width: 116, height: 226 } },
+    { id: 'fir-2', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } },
+  ],
+};
+
+/** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
+export const PORCH_LANTERNS: WorldThing = {
+  id: 'porch-lanterns',
+  tap: 'swing',
+  node: 'christmas',
+  area: { x: 553, y: 372, width: 54, height: 90 },
+  parts: [
+    { id: 'hanging', at: { x: 535, y: 342 }, r: 12, cut: { x: 535, y: 337, width: 22, height: 34 } },
+    { id: 'standing', at: { x: 550, y: 400 }, r: 12, cut: { x: 550, y: 399, width: 20, height: 28 } },
+  ],
+};
+
+/** The Hanukkah house's chimney, poking out of the snow on its roof. */
+export const HANUKKAH_CHIMNEY: WorldThing = {
+  id: 'hanukkah-chimney',
+  tap: 'puff',
+  node: 'hanukkah',
+  house: 'hanukkah',
+  area: { x: 818, y: 140, width: 56, height: 56 },
+  parts: [{ id: 'chimney', at: { x: 818, y: 134 }, r: 16 }],
+};
+
+/** The three houses' front doors. */
+export const DOORS: readonly WorldThing[] = [
+  {
+    id: 'christmas-door',
+    tap: 'peek',
+    node: 'christmas',
+    house: 'christmas',
+    area: { x: 460, y: 388, width: 56, height: 70 },
+    parts: [{ id: 'door', at: { x: 460, y: 388 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
+  },
+  {
+    id: 'hanukkah-door',
+    tap: 'peek',
+    node: 'hanukkah',
+    house: 'hanukkah',
+    area: { x: 744, y: 262, width: 56, height: 56 },
+    parts: [{ id: 'door', at: { x: 746, y: 267 }, r: 16, cut: { x: 746, y: 267, width: 30, height: 46 } }],
+  },
+  {
+    id: 'kwanzaa-door',
+    tap: 'peek',
+    node: 'kwanzaa',
+    house: 'kwanzaa',
+    area: { x: 1077, y: 422, width: 56, height: 80 },
+    parts: [{ id: 'door', at: { x: 1077, y: 422 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
+  },
+];
+
 /** Every interactive thing on the home map. */
-export const WORLD_THINGS: readonly WorldThing[] = [GARDEN];
+export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ...DOORS];
 
 /** How long a picked part takes to grow back (ms). */
 export const REGROW_MS = 6000;
@@ -81,9 +190,9 @@ export const REGROW_MS = 6000;
 export const PICK_REACH = 40;
 
 /**
- * The part a tap at `p` picks: the nearest one not already picked, if it is
- * within reach of the tap (a part growing back is skipped, so tapping on picks
- * its neighbours). Undefined for a tap on bare ground.
+ * The part a tap at `p` reaches: the nearest one not already busy (picked, or still
+ * moving), if it is within reach of the tap (a part growing back is skipped, so
+ * tapping on picks its neighbours). Undefined for a tap on bare ground.
  */
 export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>): ThingPart | undefined {
   let best: ThingPart | undefined;
