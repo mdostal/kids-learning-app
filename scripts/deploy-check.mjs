@@ -295,7 +295,7 @@ async function walk(browser, url, dir, run, args) {
         step: 'boot',
         status: motionOk && climbs ? 'pass' : 'fail',
         detail:
-          (motionOk ? `moving at ${movedAt} ms` : movedAt === null ? `nothing moved in the first ${frames.at(-1)?.at ?? 0} ms (${frames.length} frames)` : `first motion at ${movedAt} ms (need <= ${C6_MOTION_MS})`) +
+          (motionOk ? `moving at ${movedAt} ms` : movedAt === null ? `nothing moved in the first ${C6_MOTION_MS + 400} ms (${frames.length} painted frame${frames.length === 1 ? '' : 's'}; Chrome only sends a frame when the screen changes)` : `first motion at ${movedAt} ms (need <= ${C6_MOTION_MS})`) +
           '; ' +
           (climbs ? `progress bar ${nums.join(' -> ')}` : progress.length ? `progress bar did not climb to 1 (${progress.join(' -> ')})` : 'no progress bar (data-boot-progress never set)'),
       });
@@ -344,6 +344,14 @@ async function walk(browser, url, dir, run, args) {
     });
   } catch {
     // The failed step is already a check; the error checks below still run on what was seen.
+  }
+
+  // C10 covers the route; it is tallied before C4 reloads the page, whose navigation cancels requests.
+  const renderer = await attr('renderer');
+  const want = args.canvas ? ['webgl', 'canvas'] : ['webgl'];
+  checks.push({ id: 'C10', part: 'renderer', status: want.includes(renderer) ? 'pass' : 'fail', detail: `drew with ${renderer ?? 'nothing'}` });
+  for (const [kind, list] of Object.entries(errors)) {
+    checks.push({ id: 'C10', part: kind, status: list.length ? 'fail' : 'pass', detail: list.length ? list.slice(0, 5).join(' | ') + (list.length > 5 ? ` (+${list.length - 5} more)` : '') : `no ${kind} errors` });
   }
 
   // C4: the guide alone and still (?guide=still, PANT-2038), against the test bed's render.
@@ -402,12 +410,6 @@ async function walk(browser, url, dir, run, args) {
     }
   }).catch(() => {});
 
-  const renderer = await attr('renderer');
-  const want = args.canvas ? ['webgl', 'canvas'] : ['webgl'];
-  checks.push({ id: 'C10', part: 'renderer', status: want.includes(renderer) ? 'pass' : 'fail', detail: `drew with ${renderer ?? 'nothing'}` });
-  for (const [kind, list] of Object.entries(errors)) {
-    checks.push({ id: 'C10', part: kind, status: list.length ? 'fail' : 'pass', detail: list.length ? list.slice(0, 5).join(' | ') + (list.length > 5 ? ` (+${list.length - 5} more)` : '') : `no ${kind} errors` });
-  }
   await context.close();
   return { checks, steps, timings };
 }
