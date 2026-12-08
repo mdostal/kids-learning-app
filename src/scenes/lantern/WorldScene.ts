@@ -15,6 +15,11 @@ import { markState } from '../../services';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 
+/** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
+const HUD_BOTTOM = 124;
+/** Room a game's skill label needs over a thing (two lines of words on a tag). */
+const LABEL_ROOM = 76;
+
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 1;
 const HALO_DIM = 0.6;
@@ -120,6 +125,14 @@ export class LanternWorldScene extends WorldScene {
       sign.setAlpha(HALO_EARNED);
     };
     return { sign, pin, standAt: at.standAt, rest };
+  }
+
+  /** Over the thing in the room; under it when the top bar would cover the words. */
+  protected override skillLabelAt(spot: ActivitySpot): { x: number; y: number; side: 'over' | 'under' } {
+    const at = this.place?.spots[spot.id];
+    if (!at) return super.skillLabelAt(spot);
+    const top = at.y - at.height / 2 - 8;
+    return top - LABEL_ROOM < HUD_BOTTOM ? { x: at.x, y: at.y + at.height / 2 + 8, side: 'under' } : { x: at.x, y: top, side: 'over' };
   }
 
   /**

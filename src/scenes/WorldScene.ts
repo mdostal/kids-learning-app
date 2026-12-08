@@ -9,6 +9,8 @@ import { STICKER_TEX } from './stickers';
 import type { Point } from '../core/walk';
 import { Tex } from './textures';
 import { emptyStar, signTexture } from './spotSign';
+import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from './skillLabel';
+import { kindSkillLabel } from '../core/skills';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
@@ -117,7 +119,13 @@ export class WorldScene extends WalkScene {
     this.earned = [];
     markState('earned', '');
     markState('gameCard', 'none');
-    for (const spot of this.zone.activities) this.addActivity(spot);
+    const labels: { id: string; text: string }[] = [];
+    for (const spot of this.zone.activities) {
+      this.addActivity(spot);
+      const label = this.addSkillLabel(spot);
+      if (label) labels.push(label);
+    }
+    markState('gameLabels', labelList(labels));
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
@@ -203,6 +211,22 @@ export class WorldScene extends WalkScene {
       pin.setY(spot.y + SPOT_SIGN.pin.dy);
     };
     return { sign, pin, standAt: spot.standAt, rest };
+  }
+
+  /**
+   * Where a game's skill label goes: over its round sign, clear of the sign's bob.
+   * A painted place puts it over (or under) the thing in the room instead.
+   */
+  protected skillLabelAt(spot: ActivitySpot): { x: number; y: number; side: 'over' | 'under' } {
+    return { x: spot.x, y: spot.y - SPOT_SIGN.size / 2 - 18, side: 'over' };
+  }
+
+  /** The game's skill in big words over its sign (playtest check C7), e.g. "Letter sounds". */
+  private addSkillLabel(spot: ActivitySpot): { id: string; text: string } | null {
+    if (!spot.kind) return null;
+    const text = kindSkillLabel(spot.kind);
+    addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...this.skillLabelAt(spot) });
+    return { id: spot.id, text };
   }
 
   /** What a finished game leaves in the world: its decorations, popping up out of the ground when just earned. */
