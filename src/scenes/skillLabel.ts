@@ -19,7 +19,7 @@ const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
 export const SKILL_LABEL = {
   place: { font: 30, wrap: 280, padX: 18, padY: 6, rim: 4 },
   game: { font: 24, wrap: 190, padX: 14, padY: 4, rim: 3 },
-  homeGame: { font: 20, wrap: 104, padX: 8, padY: 3, rim: 3 },
+  homeGame: { font: 20, wrap: 104, padX: 6, padY: 3, rim: 3 },
 } as const;
 export type SkillLabelSize = keyof typeof SKILL_LABEL;
 
