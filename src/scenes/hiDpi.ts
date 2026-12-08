@@ -65,7 +65,7 @@ export function hiDpiCamera(camera: Phaser.Cameras.Scene2D.Camera, dpr = DPR): v
   const preRender = methods.preRender;
   methods.preRender = function (this: RawCamera) {
     preRender.call(this);
-    const m = this.matrix.matrix;
+    const m = (this as unknown as { matrix: Phaser.GameObjects.Components.TransformMatrix }).matrix.matrix;
     for (let i = 0; i < 4; i++) m[i] *= dpr;
     m[4] = (m[4] - this.x) * dpr + this.x;
     m[5] = (m[5] - this.y) * dpr + this.y;

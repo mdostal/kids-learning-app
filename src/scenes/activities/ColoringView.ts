@@ -6,6 +6,7 @@ import { Tones } from '../../core/sound';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { COLOR, drawCrayon } from './shapes';
 import { tapZone } from './common';
+import { screenAt } from '../hiDpi';
 
 const crayonAt = (i: number) => ({ x: i < 4 ? 120 : 220, y: 310 + (i % 4) * 125 });
 type PageWorld = keyof typeof COLORING_PAGES;
@@ -50,7 +51,10 @@ export class ColoringView implements ActivityView {
       this.crayons.push(g);
       tapZone(s, at.x, at.y, 90, 110, () => this.pick(c)).setName(`crayon-${c}`);
     });
-    tapZone(s, PICTURE.x + PICTURE.w / 2, PICTURE.y + PICTURE.h / 2, PICTURE.w, PICTURE.h, (p) => this.tap(p.x, p.y)).setName('picture');
+    tapZone(s, PICTURE.x + PICTURE.w / 2, PICTURE.y + PICTURE.h / 2, PICTURE.w, PICTURE.h, (p) => {
+      const pt = screenAt(p);
+      this.tap(pt.x, pt.y);
+    }).setName('picture');
     this.drawPicture();
     this.markTarget();
   }

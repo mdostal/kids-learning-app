@@ -295,7 +295,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const cam = this.cameras.main;
     if (v.zoom === 1 && v.tilt === 1 && !this.uiCam) return;
     if (!this.uiCam) {
-      this.uiCam = this.cameras.add(0, 0, GAME_WIDTH, GAME_HEIGHT, false, 'view-tools-ui');
+      this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, 'view-tools-ui');
       this.routeToCameras();
     }
     cam.setZoom(v.zoom, v.zoom * v.tilt);

@@ -9,6 +9,7 @@ import { numberStyle } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { isCalm, numberLine } from './kit';
 import { BALL, ballAt, SEAL, slotAt, type Pt } from './layout';
+import { pointerTravel } from '../../hiDpi';
 
 interface Ball {
   n: number;
@@ -88,7 +89,7 @@ export class OrderNumbersView implements ActivityView {
       box.setInteractive({ useHandCursor: true, draggable: true });
       const ball = { n: k, box, home };
       box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-        if (p.getDistance() < 12) this.place(ball);
+        if (pointerTravel(p) < 12) this.place(ball);
       });
       this.roundObjects.push(box);
       return ball;

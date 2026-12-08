@@ -12,6 +12,7 @@ import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { BAR_NOTE, NOTE_SIZE, QuestionNote } from '../questionNote';
 import { choiceRow, isCalm, numberLine, type ChoiceRow } from './kit';
 import { BLOCK_PILE, MEASURE_ASK, MEASURE_CHOICE_Y, MEASURE_RIBBON, measureSlot, PLANT, plantBox, RIBBON, ribbonBox, ribbonY, type Box } from './layout';
+import { pointerTravel } from '../../hiDpi';
 
 const RIBBON_COLORS = [Palette.coral, Palette.blue];
 const BLOCK_COLORS = [Palette.sun, Palette.leaf];
@@ -201,7 +202,7 @@ export class MeasureView implements ActivityView {
     const b = this.block(BLOCK_PILE.x, BLOCK_PILE.y - 20, this.game.placed).setSize(MEASURE_RIBBON.unit + 20, 100).setName('pile-block');
     b.setInteractive({ useHandCursor: true, draggable: true });
     b.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-      if (p.getDistance() < 12) this.addBlock();
+      if (pointerTravel(p) < 12) this.addBlock();
     });
     this.pileBlock = b;
     this.roundObjects.push(b);
