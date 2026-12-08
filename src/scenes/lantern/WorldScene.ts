@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
 import { gameArt, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -124,6 +125,23 @@ export class LanternWorldScene extends WorldScene {
       sign.setAlpha(HALO_EARNED);
     };
     return { sign, pin, standAt: at.standAt, rest };
+  }
+
+  /**
+   * Round the thing in the room: over it, under it, or just inside its top or
+   * bottom edge, so things close together in the painting keep their words apart.
+   */
+  protected override skillLabelSpots(spot: ActivitySpot): SkillLabelSpot[] {
+    const at = this.place?.spots[spot.id];
+    if (!at) return super.skillLabelSpots(spot);
+    const top = at.y - at.height / 2;
+    const bottom = at.y + at.height / 2;
+    return [
+      { x: at.x, y: top - 8, side: 'over' },
+      { x: at.x, y: bottom + 8, side: 'under' },
+      { x: at.x, y: top + 8, side: 'under' },
+      { x: at.x, y: bottom - 8, side: 'over' },
+    ];
   }
 
   /**

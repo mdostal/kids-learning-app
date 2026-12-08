@@ -18,6 +18,8 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activi
 import { showAskCard } from '../askCard';
 import { createCanvasTexture } from '../canvasTexture';
 import { emptyStar, signTexture } from '../spotSign';
+import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from '../skillLabel';
+import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
@@ -173,6 +175,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = false;
     this.earned = [];
     this.critters = [];
+    this.placeLabels = [];
+    this.gameLabels = [];
     this.showEarned.clear();
     this.markedCamX = Number.NaN;
     this.markedCamY = Number.NaN;
@@ -189,6 +193,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (homeTile) this.showTile(homeTile, false);
     this.makeSoftTextures();
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
+    markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
     this.addTopBand();
     this.addFriend();
@@ -546,16 +551,27 @@ export class LanternHomeScene extends Phaser.Scene {
     ]);
   }
 
+  /** The skill labels over the signposts and under the game signs (tests read them as data-place-labels / data-game-labels). */
+  private placeLabels: { id: string; text: string }[] = [];
+  private gameLabels: { id: string; text: string }[] = [];
+
   /**
-   * A signpost: the symbol only. Its word shows on the card after a tap, so the
-   * map stays a picture. Every sign sways a little and takes a small hop now
-   * and then, so a child can see it is something to tap.
+   * A signpost: the symbol, with the place's skill in big words over it
+   * (playtest check C7). The place's name shows on the card after a tap. Every
+   * sign sways a little and takes a small hop now and then, so a child can see
+   * it is something to tap.
    */
   private addSign(spot: HomeSpot, index: number): void {
     const foot = toScreen(spot.sign);
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
+    const place = spot.placeId ? findPlace(spot.placeId) : undefined;
+    if (place) {
+      // Clear of the sign's hop, so the words stay still while the board moves.
+      addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      this.placeLabels.push({ id: place.id, text: place.skill });
+    }
     // The "you can tap this" cue that does not depend on movement, so it is still there with fewer
     // animations: a soft warm light behind the board and a soft shadow at its foot. Both fade to
     // nothing at the rim, so trees and houses next to a sign show through instead of being
@@ -740,6 +756,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
+    markState('gameLabels', labelList(this.gameLabels));
     markState('homeEarned', this.earned.join(' '));
 
     // A finished game reports back; the reward happens here on the map.
@@ -781,6 +798,10 @@ export class LanternHomeScene extends Phaser.Scene {
       .setName(`game-star-${play.placeId}/${spot.id}`);
     const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const key = `${play.placeId}/${spot.id}`;
+    // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
+    const skill = kindSkillLabel(spot.kind!);
+    addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
+    this.gameLabels.push({ id: key, text: skill });
     this.showEarned.set(key, () => {
       bob?.stop();
       sign.setY(at.y);
