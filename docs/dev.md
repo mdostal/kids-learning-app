@@ -19,6 +19,10 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Lint | `npm run lint` |
 | Type check | `npm run typecheck` |
 | Lint + types + all tests | `npm run check` |
+| Check a deployed site on a real GPU (screenshots + frame checks) | `npm run deploy-check -- --target prod\|dev\|preview` |
+| Before opening a PR: lint, types, unit, touched browser specs, preview check | `npm run verify:pr` |
+| At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
+| Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
 | Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
@@ -119,6 +123,41 @@ Every word the app says is in `content/lines/*.json`:
 A line's id is `<file>.<key>` (`guide.welcome`). In a scene, speak it with `this.say(line('guide.welcome'))`, or pick one of a group of variants with `this.svc.lines.sayOneOf(lineGroup('guide.hello.'))`. Lines can also be named as data (a world's `arriveLine`). Keep lines short (20 words max) and never show the text on screen.
 
 The unit tests fail if a line id used in `src/` is missing, if a line in `content/lines` is never spoken, or if a file is malformed. To re-voice a line later, add `"audio": "voice/<name>.mp3"` next to its text and put the clip in `public/voice/`; it plays instead of the placeholder text to speech.
+
+## Verifying a deploy
+
+Founder rule: verify the app on the deploy, don't just say it is done. Passing tests on a laptop is not the same as the tablet seeing it right, so `scripts/deploy-check.mjs` opens the **deployed** site the way the tablet does. It uses a real GPU browser (WebGL, the same Vulkan flags as `npm run test:webgl`), at 1180x820 @2x with touch. It walks a fixed route: boot, home map, map open, Maker Barn, a game (Maker Barn > my room) and closed again. It saves a screenshot of every step and checks the frames.
+
+| Check | What it looks for | Fails when |
+| --- | --- | --- |
+| C1 tear | each screenshot, a full-width hard edge row or a bright flat band (a seam between two halves drawn at different moments) | a line crosses ≥90% of the width, or a ≥4-row flat white band covers less than half the screen (a full white fade is fine) |
+| C4 guide/eyes | crops the guide (`data-guide-box`) and its eyes (`data-guide-eyes`) from the home shot and compares them with a reference render in `tests/deploy/ref/<part>-<step>.png` | the crop is less than 80% as sharp as the reference or differs by more than 0.12 mean luma. Skipped (not failed) while the app does not mark `data-guide-eyes` or no reference render is checked in (PANT-2038) |
+| C6 boot | frames from the first moment after navigation (page clock) and the `data-boot-progress` values (0 to 1) until `data-scene` leaves `loading` | nothing on screen moves within 300 ms, or the progress bar does not climb to 1. Fails until the boot screen marks `data-boot-progress` (PANT-2039) |
+| C10 errors | the whole walk: page errors, console errors, failed requests, same-origin 4xx/5xx, GPU complaints, and that the game drew with WebGL | any of them |
+
+The guide box is marked by the Lantern home scene (`data-guide-box="x,y,w,h"` in design pixels). The eyes box and the reference renders are PANT-2038's to add. The route needs the Lantern home map, so production fails at the home step until `main` gets the Lantern look; it says so plainly instead of timing out.
+
+```bash
+npm run deploy-check -- --target prod                 # https://kids-learning-app-jade.vercel.app
+npm run deploy-check -- --target dev                  # Vercel's alias for the latest dev deploy
+npm run deploy-check -- --target preview              # this branch's PR preview (from the Vercel comment)
+npm run deploy-check -- --url https://… --target mine # any URL
+```
+
+- **Options:** `--runs N` walks N times (median timings), `--software` draws WebGL in software (no GPU; slow, and C6 timings are meaningless), `--canvas` lets C10 accept Canvas (for trying the script on a local build only), `--out <dir>` changes where screenshots go.
+- **Output:** `/pantheon/scratch/kids-learning-app/deploy-check/<date>-<target>/` (`-2`, `-3` if the folder exists; `DEPLOY_CHECK_OUT` changes the root). It holds every screenshot, the boot frames, the guide crops, `report.json` and `report.md`. Exit 0 all passed, 1 a check failed, 2 the site could not be checked.
+- **Environment:** `VERCEL_AUTOMATION_BYPASS_SECRET` is needed for previews and the dev alias. They are behind Vercel deployment protection, and without the secret the script stops with exit 2 rather than screenshot the login page. The secret comes from the Vercel project, Settings > Deployment Protection > Protection Bypass for Automation. `DEPLOY_URL_<TARGET>` (e.g. `DEPLOY_URL_DEV`) overrides a target's URL. `WEBGL_ARGS` overrides the browser flags.
+
+### The three tiers (`scripts/verify.mjs`)
+
+Every step runs even when an earlier one fails, and the summary lists PASS, FAIL or SKIP for each. `--no-deploy` leaves out the deploy checks, and `--base <ref>` changes what "touched" is measured against (default `origin/dev`). These are heavy (browsers, GPU), so run them on dragon, not a laptop.
+
+- **`verify:pr`:** lint, typecheck and unit tests (the unit run includes the art and tile checks). Then only the browser specs this branch changed, on Canvas and on WebGL. Then the deploy check on this branch's preview.
+- **`verify:epic`:** lint, types and unit tests, the full Canvas suite (`test:e2e`), the full WebGL suite (`test:webgl`), then deploy checks on dev and prod.
+- **`verify:weekly`:**
+  - The full tile audit (`tools/lantern/world/audit.py`). It is skipped until PANT-2035/2036 add the audit.
+  - Every SimMan walk against prod: every game's opening screen, plus the name-it signs. It needs `GEMINI_API_KEY`. The JSON goes to `/pantheon/scratch/kids-learning-app/simman/<date>/`, then the report and score are printed.
+  - A three-run deploy check on prod for timings.
 
 ## Installing on a tablet
 
