@@ -23,6 +23,6 @@ const args = given.length > 0 ? given : software ? SOFTWARE_ARGS : GPU_ARGS;
 
 export default defineConfig({
   ...base,
-  use: { ...base.use, launchOptions: { args } },
+  use: { ...base.use, launchOptions: { args: [...args, '--mute-audio'] } },
   metadata: { renderer: 'webgl', software },
 });

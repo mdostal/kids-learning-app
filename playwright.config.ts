@@ -44,7 +44,8 @@ export default defineConfig({
      * 0.2 s, and the suite stops eating the shared CPU. The game uses no WebGL-only feature, and the
      * tests read its state from data-* attributes, not pixels.
      */
-    launchOptions: { args: ['--disable-gpu', '--disable-3d-apis'] },
+    // --mute-audio: headless Chrome still plays sound on macOS; the narrator played out loud on hive (12/08).
+    launchOptions: { args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio'] },
   },
   projects: [{ name: 'tablet-landscape', use: { ...devices['Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true } }],
   webServer: {
