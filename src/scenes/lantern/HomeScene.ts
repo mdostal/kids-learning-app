@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -44,7 +44,7 @@ const WALK_BOUNDS: WalkBounds = {
   maxX: WORLD_SCREEN.x + WORLD_SCREEN.width - 60,
   minY: WORLD_SCREEN.y + HOME_MAP_HEIGHT * 0.22,
   maxY: WORLD_SCREEN.y + WORLD_SCREEN.height - 20,
-  scaleRange: [0.63, 0.63],
+  scaleRange: [HOME_GUIDE_SCALE, HOME_GUIDE_SCALE],
 };
 const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */

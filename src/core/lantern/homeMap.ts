@@ -33,6 +33,9 @@ export function toScreen(p: Pt): Pt {
   return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
 }
 
+/** How big the guide and friends are on the home map (one size everywhere: the painting has no perspective). */
+export const HOME_GUIDE_SCALE = 0.63;
+
 export const HOME_MAP_WIDTH = HOME_MAP.image.width * HOME_MAP.scale;
 export const HOME_MAP_HEIGHT = HOME_MAP.image.height * HOME_MAP.scale;
 
