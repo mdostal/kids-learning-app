@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { PaletteHex } from '../core/palette';
 import { SPOT_SIGN, type StickerArt } from '../core/worlds';
 import { STICKER_TEX } from './stickers';
+import { createCanvasTexture } from './canvasTexture';
 import { Tex } from './textures';
 
 /*
@@ -24,7 +25,7 @@ export function signTexture(scene: Phaser.Scene, art: StickerArt): string {
   const { size, r } = SPOT_SIGN;
   const mid = size / 2;
   // A canvas texture, not a render target: it keeps its pixels if the tablet's graphics context is lost and restored.
-  const tex = scene.textures.createCanvas(key, size, size + 8)!;
+  const tex = createCanvasTexture(scene, key, size, size + 8)!;
   const ctx = tex.getContext();
   const circle = (cy: number) => {
     ctx.beginPath();
@@ -52,7 +53,7 @@ export function signTexture(scene: Phaser.Scene, art: StickerArt): string {
 export function emptyStar(scene: Phaser.Scene): string {
   if (scene.textures.exists(EMPTY_STAR)) return EMPTY_STAR;
   const star = scene.textures.getFrame(Tex.Star);
-  const tex = scene.textures.createCanvas(EMPTY_STAR, star.cutWidth, star.cutHeight)!;
+  const tex = createCanvasTexture(scene, EMPTY_STAR, star.cutWidth, star.cutHeight)!;
   const ctx = tex.getContext();
   ctx.drawImage(star.source.image as CanvasImageSource, star.cutX, star.cutY, star.cutWidth, star.cutHeight, 0, 0, star.cutWidth, star.cutHeight);
   ctx.globalCompositeOperation = 'source-atop';
