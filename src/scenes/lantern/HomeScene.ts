@@ -108,6 +108,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = Number.NaN;
   private markedCamY = Number.NaN;
+  private markedGuideBox = '';
   /** World tiles whose picture is currently on screen, keyed by tile id. */
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
@@ -287,6 +288,19 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
+  /**
+   * Where the guide is drawn on screen (`data-guide-box`, design pixels "x,y,w,h", whatever the
+   * camera's scroll and zoom), so the deploy check (scripts/deploy-check.mjs, check C4) can crop it.
+   */
+  private markGuideBox(): void {
+    const cam = this.cameras.main;
+    const b = this.hero.getBounds();
+    const x = Math.round((b.x - cam.worldView.x) * cam.zoomX + cam.x);
+    const y = Math.round((b.y - cam.worldView.y) * cam.zoomY + cam.y);
+    const box = `${x},${y},${Math.round(b.width * cam.zoomX)},${Math.round(b.height * cam.zoomY)}`;
+    if (box !== this.markedGuideBox) markState('guideBox', (this.markedGuideBox = box));
+  }
+
   private applyView(v: View): void {
     const cam = this.cameras.main;
     if (v.zoom === 1 && v.tilt === 1 && !this.uiCam) return;
@@ -338,6 +352,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const camY = Math.round(this.cameras.main.scrollY);
     if (camX !== this.markedCamX) markState('camX', (this.markedCamX = camX));
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
+    this.markGuideBox();
     this.syncTiles();
     this.tickSnow(dt);
   }
