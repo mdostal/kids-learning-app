@@ -82,11 +82,19 @@ if DEPTH:
             edited.add((c, r))
             print(f'  cut {(c, r)} toward {(nc, r)}: mean error on the cut {mean - 2:.1f}, deepest {path.max()} px')
 result = fixed.copy()
-FADE = 64
-def smooth(e):
-    k = np.array([1, 4, 6, 4, 1], np.float32) / 16
-    return np.stack([np.convolve(e[:, ch], k, mode='same') for ch in range(3)], 1)
-ramp = (1 - np.arange(FADE, dtype=np.float32) / FADE)
+# Heal: add the colour difference along the join line into the new tile, fading out. Only the broad part of it
+# (averaged over BROAD px along the join) may reach FADE px in; the fine part (a tree edge, a fence post) fades within
+# FINE px. Carried the whole way, the fine part hung thin streaks off the join (check C3, playtest 2026-12-05).
+FADE, FINE, BROAD = 64, 6, 31
+def smooth(e, n):
+    k = np.ones(n, np.float32) / n
+    pad = np.pad(e, ((n // 2, n // 2), (0, 0)), mode='edge')
+    return np.stack([np.convolve(pad[:, ch], k, mode='valid') for ch in range(3)], 1)
+def heal(diff):  # diff: (along, 3) on the join line; returns (FADE, along, 3), row k is k + 1 px into the new tile
+    broad = smooth(diff, BROAD)
+    fine = smooth(diff, 5) - broad
+    k = np.arange(FADE, dtype=np.float32)[:, None, None]
+    return broad[None] * (1 - k / FADE) + fine[None] * np.clip(1 - k / FINE, 0, 1)
 for c, r in done:
     for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         nc, nr = c + dc, r + dr
@@ -95,17 +103,17 @@ for c, r in done:
         if dc:
             edge = (c + 1) * TW - 1 if dc > 0 else c * TW
             ys = slice(r * TH, (r + 1) * TH)
-            e = smooth(canvas[ys, edge] - fixed[ys, edge])
+            e = heal(canvas[ys, edge] - fixed[ys, edge])
             for k in range(FADE):
                 x = edge + dc * (k + 1)
-                result[ys, x] += e * ramp[k]
+                result[ys, x] += e[k]
         else:
             edge = (r + 1) * TH - 1 if dr > 0 else r * TH
             xs = slice(c * TW, (c + 1) * TW)
-            e = smooth(canvas[edge, xs] - fixed[edge, xs])
+            e = heal(canvas[edge, xs] - fixed[edge, xs])
             for k in range(FADE):
                 y = edge + dr * (k + 1)
-                result[y, xs] += e * ramp[k]
+                result[y, xs] += e[k]
 result = np.clip(result, 0, 255)
 for c, r in done:
     box = (slice(r * TH, (r + 1) * TH), slice(c * TW, (c + 1) * TW))
