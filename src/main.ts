@@ -32,6 +32,7 @@ import { LINES } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
 import { mountViewTools } from './ui/viewToolsPanel';
+import { DPR, installHiDpi } from './scenes/hiDpi';
 
 // The painted Lantern look opens; `?look=classic` switches this device to the first flat look (src/core/look.ts).
 let lookStore: Storage | null = null;
@@ -46,12 +47,14 @@ const Home = look === 'lantern' ? LanternHomeScene : HubScene;
 // Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
 const World = look === 'lantern' ? LanternWorldScene : WorldScene;
 
+// The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
+installHiDpi();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: PaletteHex.sky,
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  width: GAME_WIDTH * DPR,
+  height: GAME_HEIGHT * DPR,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 3 },
   // We drive sound ourselves (only after the first tap), so Phaser's audio stays off.
@@ -68,7 +71,10 @@ const game = new Phaser.Game({
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
-game.events.once(Phaser.Core.Events.READY, () => markState('renderer', game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas'));
+game.events.once(Phaser.Core.Events.READY, () => {
+  markState('renderer', game.renderer.type === Phaser.WEBGL ? 'webgl' : 'canvas');
+  markState('dpr', DPR);
+});
 
 const sound = createBrowserSoundGate();
 const nav = new Navigator((place) => {
