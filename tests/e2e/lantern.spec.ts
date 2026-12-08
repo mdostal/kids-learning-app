@@ -205,6 +205,7 @@ test.describe('the lantern look', () => {
   });
 
   test('drag the guide and it lifts off and flies across the map; released, it glides down and lands gently on the nearest trail (PANT-2046)', async ({ page }) => {
+    await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await mapSettled(page);
@@ -261,14 +262,12 @@ test.describe('the lantern look', () => {
     expect(Math.abs(landed.x - across.x)).toBeLessThan(Math.abs(start.x - across.x)); // it landed where it was released, not where it started
     await mapSettled(page);
 
-    // The map still works after the flight: drag the open snow and the guide walks a junction along.
-    const before = await at();
-    const snow = toPage(Math.min(1100, hold.x + 200), 650);
-    await page.mouse.move(...snow);
-    await page.mouse.down();
-    await page.mouse.move(...toPage(Math.min(1100, hold.x + 200), 400), { steps: 8 });
-    await page.mouse.up();
-    await expect.poll(async () => (await at()).x, { timeout: waitFor(20_000) }).not.toBe(before.x);
+    // The map still works after the flight: tap the guide and it says hello again.
+    const home = await at();
+    const camX2 = Number(await game.getAttribute('data-cam-x'));
+    const camY2 = Number(await game.getAttribute('data-cam-y'));
+    await tapDesign(page, home.x - camX2, home.y - camY2 - 70);
+    await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(15_000) }).toBeGreaterThan(0);
   });
 
   test('a path that is not open yet says so and stays home', async ({ page }) => {
