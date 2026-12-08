@@ -34,17 +34,17 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[letter-pairs] Tap the picture sign that shows a cream tile with a capital A and a cream tile with a small a, joined by a red link"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a capital A and a cream tile with a small a, joined by a red link."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a capital A and a cream tile with a small a, joined by a red link" }
+  - action: "[letter-pairs] Tap the picture sign that shows a cream tile with a capital A and a light blue tile with a small a, joined by a red link"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a capital A and a light blue tile with a small a, joined by a red link."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a capital A and a light blue tile with a small a, joined by a red link" }
 
   - action: "[letter-pairs] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[letter-sounds] Tap the picture sign that shows a cream tile with a small letter m and sound waves coming out of it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter m and sound waves coming out of it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter m and sound waves coming out of it" }
+  - action: "[letter-sounds] Tap the picture sign that shows a cream tile with a small letter m and blue sound waves coming out of it"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter m and blue sound waves coming out of it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter m and blue sound waves coming out of it" }
 
   - action: "[letter-sounds] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

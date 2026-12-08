@@ -399,7 +399,8 @@
    "empty",
    "1",
    "3",
-   "question"
+   "question",
+   "dash"
   ],
   "hungry-fish": [
    "fish"
@@ -411,7 +412,8 @@
    "123",
    "1 2 3",
    "order",
-   "bar"
+   "bar",
+   "tall"
   ],
   "skip-count": [
    "stone",
