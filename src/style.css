@@ -99,6 +99,11 @@ html, body {
 #parent .p-sum { font-size: 34px; font-weight: 700; margin: 16px 0; }
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
+#parent .p-pin-dots { font-size: 32px; letter-spacing: 8px; min-height: 44px; margin: 12px 0; }
+#parent .p-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+#parent .p-pin-key { font-size: 28px; padding: 0; min-height: 72px; }
+#parent .p-pin-ok { background: #3cc7a8; color: #ffffff; font-size: 22px; }
+#parent .p-pin-back { font-size: 24px; }
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
