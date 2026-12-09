@@ -9,14 +9,14 @@
  * first whole pattern.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Ladder, type Mode } from '../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from './rules';
 
 export const BEADS = ['red', 'black', 'green'] as const;
 export type Bead = (typeof BEADS)[number];
 
 /** Pattern shapes as indexes into the round's colors (0 = A, 1 = B, 2 = C). */
-export const UNITS: Record<Mode, readonly (readonly number[])[]> = {
+export const UNITS: Record<Ladder, readonly (readonly number[])[]> = {
   easy: [[0, 1]],
   hard: [
     [0, 1, 2],
@@ -68,9 +68,9 @@ export class PatternGame extends Activity {
 
   constructor(mode: Mode, rng: Rng) {
     super(mode);
-    const c = PATTERN[mode];
-    // Hard plays three different pattern shapes; Easy repeats AB with new colors.
-    this.rounds = beadRounds(rng, BEADS, UNITS[mode], c.rounds, c.length, mode === 'easy' ? 'end' : 'any');
+    const c = contentOf(PATTERN, mode);
+    // Hard plays three different pattern shapes; Easy and Play repeat AB with new colors.
+    this.rounds = beadRounds(rng, BEADS, contentOf(UNITS, mode), c.rounds, c.length, mode !== 'hard' ? 'end' : 'any');
   }
 
   get current(): PatternRound | undefined {

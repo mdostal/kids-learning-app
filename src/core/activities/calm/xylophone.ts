@@ -38,7 +38,7 @@ export class Xylophone extends Activity {
   }
 
   get free(): boolean {
-    return this.config.echo === 0;
+    return this.mode === 'play' || this.config.echo === 0;
   }
 
   get rounds(): number {
