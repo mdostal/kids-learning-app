@@ -22,7 +22,7 @@ describe('Progress: save and load on the device', () => {
     expect(p.snapshot()).toEqual(freshProgress());
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [] }],
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] }],
       current: 'c1',
     });
   });
@@ -109,6 +109,28 @@ describe('Progress: save and load on the device', () => {
     p.reset();
     expect(p.findCount).toBe(0);
     expect(first(store).finds).toEqual([]);
+  });
+
+  it('keeps each world treasure once, saves it, and reset clears it (W12)', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    expect(p.addTreasure('treasure-coin-market')).toBe(true);
+    expect(p.addTreasure('treasure-coin-market')).toBe(false);
+    expect(p.addTreasure('a-dragon')).toBe(false); // not a treasure
+    expect(p.hasTreasure('treasure-coin-market')).toBe(true);
+    expect(p.treasureCount).toBe(1);
+    expect(first(store).treasures).toEqual(['treasure-coin-market']);
+    expect(new Progress(store).hasTreasure('treasure-coin-market')).toBe(true);
+    p.reset();
+    expect(p.treasureCount).toBe(0);
+    expect(first(store).treasures).toEqual([]);
+  });
+
+  it('drops unknown treasure ids on load, keeping the real ones (W12)', () => {
+    const data = freshProgress();
+    (data.children[0] as { treasures?: unknown }).treasures = ['treasure-coin-coast', 'junk', 7];
+    const loaded = parseProgress(JSON.stringify(data))!.children[0];
+    expect(loaded.treasures).toEqual(['treasure-coin-coast']);
   });
 
   it('remembers where the guide stood on the home map, per child, quietly, and reset forgets it', () => {
@@ -364,6 +386,7 @@ describe('parseProgress: broken or old data never breaks the app', () => {
       breaths: 10,
       done: ['a/b'],
       finds: ['gelt'],
+      treasures: [],
       skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
     });
     expect(data.children[1].name).toBeUndefined();
