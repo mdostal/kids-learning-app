@@ -127,7 +127,14 @@
    "flower",
    "letter a"
   ],
-  "letter-pairs": [
+  "letter-tiles": [
+  "tile",
+  "tiles",
+  "letter tiles",
+  "cat",
+  "c a t"
+ ],
+ "letter-pairs": [
    "big and small",
    "capital and small",
    "uppercase and lowercase",
