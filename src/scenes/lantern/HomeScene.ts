@@ -1055,7 +1055,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
   }
 
-  /** Shake, swing, puff or peek: the part plays its reaction once and can be tapped again when it is over. */
+  /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
     if (thing.tap === 'pick') return;
     const key = `${thing.id}/${part.id}`;
@@ -1067,6 +1067,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex);
     else if (thing.tap === 'puff') this.puff(part);
+    else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
@@ -1185,6 +1186,67 @@ export class LanternHomeScene extends Phaser.Scene {
         eyes.destroy();
         leaf?.destroy();
       },
+    });
+  }
+
+  /**
+   * The guide does a spinning pirouette on the ice pond: it walks to the middle of the pond,
+   * spins round with sparkles flying off, and strikes a little pose at the end.
+   */
+  private spin(part: ThingPart): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    // Walk the guide to the middle of the pond, then spin.
+    this.walkToken++;
+    const token = this.walkToken;
+    this.hero.walkTo(at.x, at.y, () => {
+      if (token !== this.walkToken) return;
+      // The pirouette: a full 360-degree spin with a little hop.
+      const startY = this.hero.y;
+      this.tweens.add({
+        targets: this.hero,
+        angle: 360,
+        duration: this.calm ? 1200 : 900,
+        ease: 'Cubic.easeInOut',
+        onComplete: () => {
+          this.hero.setAngle(0);
+          // A little landing hop.
+          this.tweens.add({
+            targets: this.hero,
+            y: startY - 20,
+            duration: 150,
+            yoyo: true,
+            ease: 'Quad.easeOut',
+          });
+        },
+      });
+      // Sparkles fly off the spinning guide.
+      const count = this.calm ? 6 : 12;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const dist = (30 + Math.random() * 40) * s;
+        const sparkle = this.add
+          .image(at.x, at.y - 40 * s, FX_GLOW)
+          .setDisplaySize(12 * s, 12 * s)
+          .setAlpha(0)
+          .setDepth(at.y + 3);
+        this.tweens.chain({
+          targets: sparkle,
+          tweens: [
+            { alpha: 1, duration: 100, delay: i * 60 },
+            {
+              x: at.x + Math.cos(angle) * dist,
+              y: at.y - 40 * s + Math.sin(angle) * dist * 0.6,
+              alpha: 0,
+              displayWidth: 4 * s,
+              displayHeight: 4 * s,
+              duration: 500 + Math.random() * 300,
+              ease: 'Quad.easeOut',
+            },
+          ],
+          onComplete: () => sparkle.destroy(),
+        });
+      }
     });
   }
 
