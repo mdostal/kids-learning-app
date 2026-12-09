@@ -186,8 +186,10 @@ export const ICE_POND: WorldThing = {
   id: 'ice-pond',
   tap: 'spin',
   node: 'plazaN',
-  area: { x: 765, y: 500, width: 240, height: 160 },
-  parts: [{ id: 'ice', at: { x: 765, y: 500 }, r: 60 }],
+  // The touch area sits just below and to the left of the guide's resting spot at plaza so
+  // it never swallows a drag on the guide (PANT-2049 review: the pond blocked guide carry).
+  area: { x: 700, y: 540, width: 140, height: 80 },
+  parts: [{ id: 'ice', at: { x: 700, y: 540 }, r: 40 }],
 };
 
 /** Every interactive thing on the home map. */
