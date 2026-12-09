@@ -15,6 +15,14 @@
     "finds.tap": { "text": "You found that one!" },
     "door.soon": { "text": "This door isn't open yet. It's coming soon!" },
     "map.open": { "text": "Where shall we go? Tap a place!" },
+    "geo.open": { "text": "This is the real world. Tap a country!" },
+    "geo.japan": { "text": "Japan is a country of islands in East Asia." },
+    "geo.china": { "text": "China is a large country in East Asia." },
+    "geo.korea": { "text": "Korea is on a peninsula in East Asia." },
+    "geo.greece": { "text": "Greece is a country in southern Europe, by the sea." },
+    "geo.italy": { "text": "Italy is a country in southern Europe. Sicily is part of it." },
+    "geo.finland": { "text": "Finland is a country in northern Europe." },
+    "geo.norway": { "text": "Norway is a country in northern Europe." },
     "who.pick": { "text": "Who is playing? Tap your animal!" }
   }
 }
