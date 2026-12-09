@@ -46,6 +46,13 @@ export interface PaintedPlace {
   wayOn?: Hotspot;
   /** One thing per game, by the game's spot id. */
   spots: Readonly<Record<string, Hotspot>>;
+  /**
+   * Seats a friend can snap onto later (W2). Not games: tapping one only walks
+   * the guide there. Empty on a learning place.
+   */
+  seats?: Readonly<Record<string, Hotspot>>;
+  /** Props in the room, tappable so a small finger can find them. Not games. */
+  props?: Readonly<Record<string, Hotspot>>;
   /** Where the zone's shy critter peeks up (from under the bottom edge of the screen). */
   critter: Pt;
 }
@@ -177,6 +184,31 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     },
     critter: { x: 1000, y: 792 },
   },
+  {
+    // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
+    // Seats and props are here so the room reads as a home; friends arrive later.
+    id: 'dress-up-house',
+    worldId: 'house',
+    zoneId: 'main',
+    texture: 'lantern.place.dress-up-house',
+    file: 'places/dress-up-house.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 124, y: 372, width: 180, height: 300, standAt: { x: 170, y: 640 } },
+    spots: {},
+    seats: {
+      bench: { x: 400, y: 430, width: 180, height: 80, standAt: { x: 400, y: 760 } },
+      chair: { x: 600, y: 440, width: 90, height: 100, standAt: { x: 600, y: 760 } },
+      'window-seat': { x: 800, y: 390, width: 150, height: 70, standAt: { x: 800, y: 760 } },
+      'beside-toy-box': { x: 960, y: 450, width: 80, height: 80, standAt: { x: 960, y: 760 } },
+    },
+    props: {
+      'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
+      lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
+    },
+    critter: { x: 250, y: 792 },
+  },
 ];
 
 /** The painted place for a zone, if it has one. */
@@ -190,6 +222,8 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
     { name: 'way back', at: p.wayBack },
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
+    ...Object.entries(p.seats ?? {}).map(([id, at]) => ({ name: id, at })),
+    ...Object.entries(p.props ?? {}).map(([id, at]) => ({ name: id, at })),
   ];
 }
 
