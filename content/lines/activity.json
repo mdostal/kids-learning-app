@@ -3,6 +3,7 @@
   "lines": {
     "mode.easy": { "text": "One star. Let's play it the easy way." },
     "mode.hard": { "text": "Three stars. Let's play it the tricky way!" },
+    "mode.play": { "text": "Just play. Look around, and the star is yours when you finish." },
     "yes.1": { "text": "Yes!" },
     "yes.2": { "text": "You got it!" },
     "yes.3": { "text": "Great job!" },

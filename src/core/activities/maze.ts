@@ -7,7 +7,7 @@
  * long dead end loop.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Ladder, type Mode } from '../progress';
 import { Activity, IGNORED, type Outcome } from './rules';
 
 export interface Cell {
@@ -16,7 +16,7 @@ export interface Cell {
 }
 
 /** '#' fir tree (wall), '.' snow path, 'S' start, 'G' goal (the present). */
-export const MAZES: Record<Mode, readonly string[]> = {
+export const MAZES: Record<Ladder, readonly string[]> = {
   easy: [
     'S...##', //
     '###.##',
@@ -109,7 +109,7 @@ export class MazeGame extends Activity {
 
   constructor(mode: Mode) {
     super(mode);
-    this.grid = new MazeGrid(MAZES[mode]);
+    this.grid = new MazeGrid(contentOf(MAZES, mode));
     this.pos = this.grid.start;
     this.trail = [this.pos];
   }

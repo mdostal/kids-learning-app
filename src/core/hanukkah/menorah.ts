@@ -45,7 +45,7 @@ export interface MenorahOptions {
 }
 
 export function nightsFor(mode: Mode, rng: Rng): number[] {
-  if (mode === 'easy') return [1, 2, 3];
+  if (mode !== 'hard') return [1, 2, 3];
   return shuffle([4, 5, 6, 7, 8], rng)
     .slice(0, 2)
     .sort((a, b) => a - b);

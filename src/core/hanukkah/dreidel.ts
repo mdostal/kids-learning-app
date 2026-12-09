@@ -80,7 +80,7 @@ export class Dreidel {
     private readonly rng: Rng = Math.random,
   ) {
     const all = shuffle(LETTERS, rng);
-    this.spins = mode === 'easy' ? all : [...all, ...shuffle(LETTERS, rng).slice(0, 2)];
+    this.spins = mode !== 'hard' ? all : [...all, ...shuffle(LETTERS, rng).slice(0, 2)];
   }
 
   get letter(): Letter | null {
