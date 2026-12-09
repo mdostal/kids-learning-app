@@ -14,6 +14,7 @@
 
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
+import { isTreasureId } from './lantern/worldTreasures';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
@@ -85,6 +86,8 @@ export interface Child {
   skills: Record<string, SkillRecord>;
   /** Kinds of things collected for the "My finds" shelf (ids from SHELF in finds.ts), in the order found. */
   finds: string[];
+  /** Treasures picked up while walking the home world (W12; ids from WORLD_TREASURES), in the order found. */
+  treasures: string[];
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
   /**
@@ -107,7 +110,7 @@ export interface ProgressData {
 export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
-  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [] };
+  const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] };
   return applySettings(child, settings);
 }
 
@@ -151,6 +154,7 @@ function applySettings(child: Child, s: ChildSettings): Child {
 
 const keys = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === 'string' && KEY_RE.test(k)))] : []);
 const findIds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === 'string' && isFindId(k)))] : []);
+const treasureIds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is string => typeof k === 'string' && isTreasureId(k)))] : []);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
 
@@ -181,6 +185,7 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   child.finds = findIds(o.finds);
+  child.treasures = treasureIds(o.treasures);
   if (typeof o.homeAt === 'string' && HOME_AT_RE.test(o.homeAt)) child.homeAt = o.homeAt;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
@@ -243,7 +248,7 @@ function isPiece(v: unknown): v is Piece {
 function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
-  const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], skills };
+  const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   return copy;
 }
@@ -424,6 +429,23 @@ export class Progress {
     return this.me.finds.length;
   }
 
+  hasTreasure(id: string): boolean {
+    return this.me.treasures.includes(id);
+  }
+
+  /** Keep a treasure picked up on the home world (W12). Returns true only the first time; unknown ids are ignored. */
+  addTreasure(id: string): boolean {
+    if (!isTreasureId(id) || this.me.treasures.includes(id)) return false;
+    this.me.treasures.push(id);
+    this.changed();
+    return true;
+  }
+
+  /** How many treasures this child has picked up across the world. */
+  get treasureCount(): number {
+    return this.me.treasures.length;
+  }
+
   // Levels (current child) ----------------------------------------------------
 
   /**
@@ -508,12 +530,13 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
-    if (me.done.length === 0 && me.finds.length === 0 && Object.keys(me.skills).length === 0 && !me.room && !me.homeAt) return;
+    if (me.done.length === 0 && me.finds.length === 0 && me.treasures.length === 0 && Object.keys(me.skills).length === 0 && !me.room && !me.homeAt) return;
     me.done = [];
     me.finds = [];
+    me.treasures = [];
     me.skills = {};
     delete me.room;
     delete me.homeAt;
