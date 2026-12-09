@@ -227,14 +227,14 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 
 | Line | What the child hears | Checked against |
 |---|---|---|
-| `geo.open` | This is the real world. Tap a country! | Our own line. The page is the real-world map, not the play world. |
-| `geo.japan` | Japan is a country of islands in East Asia. | [Wikipedia: Japan](https://en.wikipedia.org/wiki/Japan), read 2026-12-09: "Country in East Asia"; an island country. Dot starts at 36 N, 138 E, the page's coordinate. |
-| `geo.china` | China is a large country in East Asia. | [Wikipedia: China](https://en.wikipedia.org/wiki/China): country in East Asia. Dot starts at 35 N, 104 E. |
-| `geo.korea` | Korea is on a peninsula in East Asia. | [Wikipedia: Korea](https://en.wikipedia.org/wiki/Korea): the peninsula in East Asia. The line does not say one country, because two countries share it. Dot starts at 37 N, 128 E. |
-| `geo.greece` | Greece is a country in southern Europe, by the sea. | [Wikipedia: Greece](https://en.wikipedia.org/wiki/Greece): country in Southern Europe, on the Mediterranean. Dot starts at 39 N, 22 E. |
-| `geo.italy` | Italy is a country in southern Europe. Sicily is part of it. | [Wikipedia: Italy](https://en.wikipedia.org/wiki/Italy), read 2026-12-09: country in Southern Europe. [Wikipedia: Sicily](https://en.wikipedia.org/wiki/Sicily): the largest island in the Mediterranean, a region of Italy. Dot starts at 42 N, 12 E. |
-| `geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
-| `geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
+| `guide.geo.open` | This is the real world. Tap a country! | Our own line. The page is the real-world map, not the play world. |
+| `guide.geo.japan` | Japan is a country of islands in East Asia. | [Wikipedia: Japan](https://en.wikipedia.org/wiki/Japan), read 2026-12-09: "Country in East Asia"; an island country. Dot starts at 36 N, 138 E, the page's coordinate. |
+| `guide.geo.china` | China is a large country in East Asia. | [Wikipedia: China](https://en.wikipedia.org/wiki/China): country in East Asia. Dot starts at 35 N, 104 E. |
+| `guide.geo.korea` | Korea is on a peninsula in East Asia. | [Wikipedia: Korea](https://en.wikipedia.org/wiki/Korea): the peninsula in East Asia. The line does not say one country, because two countries share it. Dot starts at 37 N, 128 E. |
+| `guide.geo.greece` | Greece is a country in southern Europe, by the sea. | [Wikipedia: Greece](https://en.wikipedia.org/wiki/Greece): country in Southern Europe, on the Mediterranean. Dot starts at 39 N, 22 E. |
+| `guide.geo.italy` | Italy is a country in southern Europe. Sicily is part of it. | [Wikipedia: Italy](https://en.wikipedia.org/wiki/Italy), read 2026-12-09: country in Southern Europe. [Wikipedia: Sicily](https://en.wikipedia.org/wiki/Sicily): the largest island in the Mediterranean, a region of Italy. Dot starts at 42 N, 12 E. |
+| `guide.geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
+| `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 
 Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Adding a country is a new row here and a new place there.
 

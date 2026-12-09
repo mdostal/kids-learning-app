@@ -63,10 +63,10 @@ export class GeographyScene extends Phaser.Scene {
       });
     }
 
-    const close = this.add.image(left + width - 24, top + 24, Tex.Close).setName('geo-close').setInteractive({ useHandCursor: true });
+    const close = this.add.image(GEO.close.x, GEO.close.y, Tex.Close).setName('geo-close').setInteractive({ useHandCursor: true });
     this.onTap(close, () => this.close());
 
-    lines.say(line('geo.open'));
+    lines.say(line('guide.geo.open'));
     markState('geo', '1');
     markState('geoPlace', 'none');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('geo', '0'));

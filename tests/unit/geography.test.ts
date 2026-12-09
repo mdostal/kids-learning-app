@@ -8,7 +8,7 @@ describe('real-world map (PANT-1827)', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(['japan', 'china', 'korea', 'greece', 'italy', 'finland', 'norway']);
     for (const p of REAL_PLACES) {
-      expect(p.line).toBe(`geo.${p.id}`);
+      expect(p.line).toBe(`guide.geo.${p.id}`);
       expect(p.village === null || typeof p.village === 'string').toBe(true);
     }
   });

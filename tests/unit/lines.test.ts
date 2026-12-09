@@ -328,7 +328,7 @@ describe('the real lines files', () => {
     walk('src');
     // Worlds name their lines as data (arriveLine, starLine, ...).
     for (const w of WORLDS) worldLines(w).forEach((id) => used.add(id));
-    used.add('geo.open');
+    used.add('guide.geo.open');
     for (const p of REAL_PLACES) used.add(p.line);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);

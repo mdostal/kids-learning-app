@@ -21,13 +21,13 @@ export interface GeoPlace {
  * small finger can tap each one. Sicily is part of the Italy place, not its own country.
  */
 export const REAL_PLACES: readonly GeoPlace[] = [
-  { id: 'japan', lon: 138, lat: 36, village: null, line: 'geo.japan' },
-  { id: 'china', lon: 104, lat: 35, village: null, line: 'geo.china' },
-  { id: 'korea', lon: 128, lat: 37, village: null, line: 'geo.korea' },
-  { id: 'greece', lon: 22, lat: 39, village: null, line: 'geo.greece' },
-  { id: 'italy', lon: 12, lat: 42, village: null, line: 'geo.italy' },
-  { id: 'finland', lon: 26, lat: 64, village: null, line: 'geo.finland' },
-  { id: 'norway', lon: 8, lat: 62, village: null, line: 'geo.norway' },
+  { id: 'japan', lon: 138, lat: 36, village: null, line: 'guide.geo.japan' },
+  { id: 'china', lon: 104, lat: 35, village: null, line: 'guide.geo.china' },
+  { id: 'korea', lon: 128, lat: 37, village: null, line: 'guide.geo.korea' },
+  { id: 'greece', lon: 22, lat: 39, village: null, line: 'guide.geo.greece' },
+  { id: 'italy', lon: 12, lat: 42, village: null, line: 'guide.geo.italy' },
+  { id: 'finland', lon: 26, lat: 64, village: null, line: 'guide.geo.finland' },
+  { id: 'norway', lon: 8, lat: 62, village: null, line: 'guide.geo.norway' },
 ];
 
 export const GEO = {
@@ -39,6 +39,8 @@ export const GEO = {
   minGap: 88,
   /** Globe button on the picture map, top left of that page. */
   open: { x: 150, y: 160, r: 36 },
+  /** Below the top bar, so the always-on HUD does not cover it. */
+  close: { x: 1106, y: 160 },
 } as const;
 
 export interface GeoDot {
