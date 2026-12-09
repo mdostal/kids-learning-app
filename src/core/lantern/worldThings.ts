@@ -20,14 +20,15 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `swing`: the lantern swings from its hook and glows brighter.
  * - `puff`: the chimney puffs a few rings of smoke.
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
+ * - `ride`: the guide hops onto the sled for a short, joyful ride down the snowy hill.
  * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'spin';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'spin'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
-export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, spin: 2200 };
+export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, ride: 2600, spin: 2200 };
 
 /** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
 export interface ThingPart {
@@ -181,6 +182,22 @@ export const DOORS: readonly WorldThing[] = [
   },
 ];
 
+/** The sled's path down Sled Hill (painting pixels): crest, mid-slope groove, and snowy landing. */
+export const SLED_RIDE: readonly Pt[] = [
+  { x: 98, y: 452 },
+  { x: 245, y: 548 },
+  { x: 375, y: 638 },
+];
+
+/** The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). */
+export const SLED: WorldThing = {
+  id: 'sled',
+  tap: 'ride',
+  node: 'calm',
+  area: { x: 98, y: 452, width: 100, height: 76 },
+  parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
+};
+
 /** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */
 export const ICE_POND: WorldThing = {
   id: 'ice-pond',
@@ -193,7 +210,7 @@ export const ICE_POND: WorldThing = {
 };
 
 /** Every interactive thing on the home map. */
-export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS];
+export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS, SLED];
 
 /** How long a picked part takes to grow back (ms). */
 export const REGROW_MS = 6000;

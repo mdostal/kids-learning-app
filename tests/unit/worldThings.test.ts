@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
-import { GARDEN, GARDEN_TILE, PICK_REACH, pickAt, REGROW_MS, TAP_MS, THING_TAPS, WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
+import { GARDEN, GARDEN_TILE, PICK_REACH, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS, WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 
 /** Playtest check C8: every interactive thing in the world is listed, reachable and tappable. */
@@ -166,5 +166,21 @@ describe('things that move when tapped', () => {
       for (const part of t.parts) expect(Math.abs(part.at.x - house!.x) * 2 <= house!.width && Math.abs(part.at.y - house!.y) * 2 <= house!.height, `${t.id}/${part.id} on house`).toBe(true);
     }
     for (const t of WORLD_THINGS.filter((w) => w.tap === 'peek')) expect(t.house, t.id).toBeDefined();
+  });
+
+  it('the sled starts at its crest on the village tile and rides downhill on painted launch tiles (PANT-2047)', () => {
+    expect(WORLD_THINGS).toContain(SLED);
+    expect(SLED.tap).toBe('ride');
+    expect(SLED_RIDE.length).toBeGreaterThanOrEqual(3);
+    expect(SLED_RIDE[0]).toEqual(SLED.parts[0]!.at);
+    for (const p of SLED_RIDE) {
+      const cell = tileAt(p);
+      expect(inBlock(LAUNCH_BLOCK, cell.col, cell.row) && findTile(cell.col, cell.row), `sled ride at ${p.x},${p.y}`).toBeTruthy();
+    }
+    // Downhill: each waypoint moves further down-right along the snowy slope.
+    for (let i = 1; i < SLED_RIDE.length; i++) {
+      expect(SLED_RIDE[i]!.x).toBeGreaterThan(SLED_RIDE[i - 1]!.x);
+      expect(SLED_RIDE[i]!.y).toBeGreaterThan(SLED_RIDE[i - 1]!.y);
+    }
   });
 });

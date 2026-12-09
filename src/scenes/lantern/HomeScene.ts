@@ -5,7 +5,7 @@ import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
-import { GARDEN_TILE, pickAt, REGROW_MS, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -1067,6 +1067,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex);
     else if (thing.tap === 'puff') this.puff(part);
+    else if (thing.tap === 'ride') this.ride(part, tex);
     else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
     this.time.delayedCall(TAP_MS[thing.tap], () => {
@@ -1186,6 +1187,91 @@ export class LanternHomeScene extends Phaser.Scene {
         eyes.destroy();
         leaf?.destroy();
       },
+    });
+  }
+
+  /**
+   * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
+   * trailing puffs of snow, bounces happily at the bottom, and returns to where it stood (PANT-2047).
+   */
+  private ride(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const pts = SLED_RIDE.map(toScreen);
+    const [crest, mid, end] = pts as [Pt, Pt, Pt];
+    const start = { x: this.hero.x, y: this.hero.y };
+    const seatDy = -16 * s;
+    const tilt = this.calm ? 8 : 16;
+
+    // A soft snow patch covers the painted sled at the crest while it is sliding down the hill.
+    const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
+    const patch = this.add.ellipse(crest.x, crest.y + 4 * s, box.width * s * 0.9, box.height * s * 0.7, 0xeef3f8, 0.92).setDepth(crest.y - 1).setAlpha(0);
+    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(crest.y + 1) : null;
+
+    this.tweens.add({ targets: patch, alpha: 0.92, duration: 180 });
+    this.hero.puppet.play('cheer');
+
+    const puffAt = (x: number, y: number) => {
+      const size = (12 + Math.random() * 10) * s;
+      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.9).setDepth(y + 2);
+      this.tweens.add({
+        targets: puff,
+        x: x - 18 * s,
+        y: y - 10 * s,
+        alpha: 0,
+        displayWidth: size * 1.9,
+        displayHeight: size * 1.5,
+        duration: 520,
+        ease: 'Quad.easeOut',
+        onComplete: () => puff.destroy(),
+      });
+    };
+
+    // Hop the guide onto the sled, then slide together down the hill and return cleanly.
+    this.tweens.chain({
+      targets: this.hero,
+      tweens: [
+        { x: crest.x, y: crest.y + seatDy, duration: 260, ease: 'Quad.easeOut', onUpdate: () => this.hero.setDepth(this.hero.y + 4) },
+        {
+          x: mid.x,
+          y: mid.y + seatDy,
+          duration: 560,
+          ease: 'Quad.easeIn',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn', onUpdate: () => sled.setDepth(sled.y + 1) });
+            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
+        },
+        {
+          x: end.x,
+          y: end.y + seatDy,
+          duration: 640,
+          ease: 'Quad.easeOut',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut', onUpdate: () => sled.setDepth(sled.y + 1) });
+            puffAt(mid.x, mid.y + 8 * s);
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
+          onComplete: () => {
+            this.svc.sound.play(Tones.sparkle);
+            puffAt(end.x, end.y + 8 * s);
+            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(end.y + 3);
+            this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+          },
+        },
+        { y: end.y + seatDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
+        {
+          x: start.x,
+          y: start.y,
+          duration: 600,
+          ease: 'Sine.easeInOut',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, alpha: 0, duration: 280, onComplete: () => sled.destroy() });
+            this.tweens.add({ targets: patch, alpha: 0, duration: 280, onComplete: () => patch.destroy() });
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y),
+        },
+      ],
     });
   }
 
