@@ -212,6 +212,7 @@ import traceCursiveA from '../../docs/art/trace-cursive-a.svg?url';
 import traceCursiveC from '../../docs/art/trace-cursive-c.svg?url';
 import traceCursiveJoin from '../../docs/art/trace-cursive-join.svg?url';
 import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
+import letterTiles from '../../docs/art/letter-tiles.svg?url';
 import letterSound from '../../docs/art/letter-sound.svg?url';
 import firstSoundApple from '../../docs/art/first-sound-apple.svg?url';
 import dotFlash from '../../docs/art/dot-flash.svg?url';
@@ -534,6 +535,7 @@ export const Tex = {
   TraceCursiveC: 'trace-cursive-c',
   TraceCursiveJoin: 'trace-cursive-join',
   LetterPairTiles: 'letter-pair-tiles',
+  LetterTiles: 'letter-tiles',
   LetterSound: 'letter-sound',
   FirstSoundApple: 'first-sound-apple',
   DotFlash: 'dot-flash',
@@ -849,6 +851,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.TraceCursiveC]: { url: traceCursiveC, width: 128, height: 128 },
   [Tex.TraceCursiveJoin]: { url: traceCursiveJoin, width: 128, height: 128 },
   [Tex.LetterPairTiles]: { url: letterPairTiles, width: 128, height: 128 },
+  [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
   [Tex.LetterSound]: { url: letterSound, width: 128, height: 128 },
   [Tex.FirstSoundApple]: { url: firstSoundApple, width: 128, height: 128 },
   [Tex.DotFlash]: { url: dotFlash, width: 128, height: 128 },

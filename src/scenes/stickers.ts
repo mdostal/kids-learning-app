@@ -99,6 +99,7 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'trace-cursive-c': Tex.TraceCursiveC,
   'trace-cursive-join': Tex.TraceCursiveJoin,
   'letter-pair-tiles': Tex.LetterPairTiles,
+  'letter-tiles': Tex.LetterTiles,
   'letter-sound': Tex.LetterSound,
   'first-sound-apple': Tex.FirstSoundApple,
   'dot-flash': Tex.DotFlash,

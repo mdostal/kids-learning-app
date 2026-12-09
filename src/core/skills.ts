@@ -181,6 +181,7 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'compound-words': { levels: L['compound-words'].length },
   'sentence-builder': { levels: L['sentence-builder'].length },
   'spelling-bee': { levels: L['spelling-bee'].length },
+  'letter-tiles': { levels: L['letter-tiles'].length },
   'count-tap': { levels: N['count-tap'].length },
   'match-amount': { levels: N['match-amount'].length },
   'ten-frame': { levels: N['ten-frame'].length },
