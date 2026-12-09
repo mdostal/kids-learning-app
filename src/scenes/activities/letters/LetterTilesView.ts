@@ -28,15 +28,24 @@ export class LetterTilesView implements ActivityView {
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private tiles: Tile[] = [];
   private slots: { round: TileRound; graphics: Phaser.GameObjects.Graphics[] } | null = null;
+  private dragged = false;
 
   constructor(private readonly s: ActivityScene) {
     this.game = new LetterTiles(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
     s.input.dragDistanceThreshold = 12;
+    s.input.on(Phaser.Input.Events.DRAG_START, () => {
+      this.dragged = true;
+    });
     s.input.on(Phaser.Input.Events.DRAG, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container, x: number, y: number) => {
       if (!this.s.locked) obj.setPosition(x, y);
     });
-    s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.drop(obj));
+    s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => {
+      this.drop(obj);
+      this.s.time.delayedCall(0, () => {
+        this.dragged = false;
+      });
+    });
     this.showRound();
   }
 
@@ -124,12 +133,13 @@ export class LetterTilesView implements ActivityView {
 
   /** A tile tapped (not dropped on a slot): it goes to the slot it belongs in. */
   private tap(letter: string, box: Phaser.GameObjects.Container): void {
-    if (this.s.locked) return;
-    const slot = this.game.openSlot;
-    const word = this.game.current?.word;
+    if (this.s.locked || this.dragged) return;
+    const r = this.game.current;
+    const word = r?.word;
+    const slot = r?.placed.findIndex((p, i) => p === null && r.word[i] === letter);
     const out = this.game.placeLoose(letter);
     if (out.verdict === 'ignored' || !word) return;
-    this.settle(out, letter, box, word, slot);
+    this.settle(out, letter, box, word, slot !== undefined && slot >= 0 ? slot : undefined);
   }
 
   /** A tile let go: over an empty slot it answers; anywhere else it floats home. */
