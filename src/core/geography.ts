@@ -27,7 +27,7 @@ export const REAL_PLACES: readonly GeoPlace[] = [
   { id: 'greece', lon: 22, lat: 39, village: null, line: 'guide.geo.greece' },
   { id: 'italy', lon: 12, lat: 42, village: null, line: 'guide.geo.italy' },
   { id: 'finland', lon: 26, lat: 64, village: null, line: 'guide.geo.finland' },
-  { id: 'norway', lon: 8, lat: 62, village: null, line: 'guide.geo.norway' },
+  { id: 'norway', lon: 8, lat: 62, village: 'norway', line: 'guide.geo.norway' },
 ];
 
 export const GEO = {
@@ -41,6 +41,8 @@ export const GEO = {
   open: { x: 150, y: 160, r: 36 },
   /** Below the top bar, so the always-on HUD does not cover it. */
   close: { x: 1106, y: 160 },
+  /** Village portal button shown when the selected country has a village to visit. */
+  visit: { x: 590, y: 690, r: 44 },
 } as const;
 
 export interface GeoDot {
