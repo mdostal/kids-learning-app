@@ -9,33 +9,59 @@
 import type { RigInput } from '../puppet/schema'
 
 export const DEFAULT_SKIN = 'lantern' as const
-export const CAST_SKINS = ['lantern', 'bramble'] as const
+export const CAST_SKINS = ['lantern', 'nubbin', 'puff', 'sprout', 'plum', 'pip', 'bramble'] as const
 export type CastSkin = (typeof CAST_SKINS)[number]
 
 /**
  * Every part picture is stored at GUIDE_TEXELS texture px per art px (written by
- * tools/lantern/guide/parts.py), so every attachment draws at 1 / GUIDE_TEXELS.
- * At the guide's largest in-app size on a 2x screen that is about one texture px
- * per screen px: never stretched, never shrunk enough to break up (PANT-2038).
+ * tools/lantern/guide/parts.py and tools/lantern/cast/parts.py), so every
+ * attachment draws at 1 / GUIDE_TEXELS. At the guide's largest in-app size on a
+ * 2x screen that is about one texture px per screen px: never stretched, never
+ * shrunk enough to break up (PANT-2038).
  */
 export const GUIDE_TEXELS = 2
 const S = 1 / GUIDE_TEXELS
 
-function shared3dFaces(eyeY = -2, mouthY = -4) {
+function shared3dFaces(eyeY = -2, mouthY = -4, eyeStyle: 'bead' | 'large' = 'bead') {
   const face3d = (slotName: string, tex: string, y = 0) => [slotName, { texture: `face3d.${tex}`, sx: S, sy: S, y }] as const
+  const eyePrefix = eyeStyle === 'large' ? 'eye_large' : 'eye'
   // All eye pictures share one size and middle, so a blink changes the shape, never the place.
   return Object.fromEntries([
-    face3d('eye.open', 'eye_open', eyeY),
-    face3d('eye.half', 'eye_half', eyeY),
-    face3d('eye.closed', 'eye_closed', eyeY),
-    face3d('eye.happy', 'eye_happy', eyeY),
-    face3d('eye.wide', 'eye_wide', eyeY),
+    face3d('eye.open', `${eyePrefix}_open`, eyeY),
+    face3d('eye.half', `${eyePrefix}_half`, eyeY),
+    face3d('eye.closed', `${eyePrefix}_closed`, eyeY),
+    face3d('eye.happy', `${eyePrefix}_happy`, eyeY),
+    face3d('eye.wide', `${eyePrefix}_wide`, eyeY),
     face3d('mouth.rest', 'mouth_rest', mouthY),
     face3d('mouth.A', 'mouth_A', mouthY + 2),
     face3d('mouth.E', 'mouth_E', mouthY + 1),
     face3d('mouth.O', 'mouth_O', mouthY + 2),
     face3d('mouth.M', 'mouth_M', mouthY + 1),
   ])
+}
+
+/** Shared body-plan skin builder for the Family A friends and redrawn Nubbin (PANT-2142). */
+function plushFriendSkin(
+  id: 'nubbin' | 'puff' | 'sprout' | 'plum' | 'pip',
+  eyeStyle: 'bead' | 'large',
+  ear: { x: number; y: number; oy: number },
+) {
+  return {
+    body: { texture: `${id}.body`, y: -32, sx: S, sy: S },
+    belly: null,
+    head: { texture: `${id}.head`, y: -52, sx: S, sy: S },
+    earL: { texture: `${id}.earL`, x: ear.x, y: ear.y, ox: 0.72, oy: ear.oy, sx: S, sy: S },
+    earR: { texture: `${id}.earR`, x: -ear.x, y: ear.y, ox: 0.28, oy: ear.oy, sx: S, sy: S },
+    armL: { texture: `${id}.armL`, x: 12, y: -4, ox: 0.63, oy: 0.15, sx: S, sy: S },
+    armR: { texture: `${id}.armR`, x: -12, y: -4, ox: 0.37, oy: 0.15, sx: S, sy: S },
+    legL: { texture: `${id}.legL`, y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    legR: { texture: `${id}.legR`, y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    tail: { texture: `${id}.tail`, x: 10, y: 12, ox: 0.84, oy: 0.52, sx: S, sy: S },
+    cheekL: null,
+    cheekR: null,
+    scarf: null,
+    ...shared3dFaces(-2, -4, eyeStyle),
+  }
 }
 
 /**
@@ -127,6 +153,11 @@ export const roundCreature: RigInput = {
   ],
   skins: {
     lantern: lanternSkin(),
+    nubbin: plushFriendSkin('nubbin', 'large', { x: 10, y: 26, oy: 0.24 }),
+    puff: plushFriendSkin('puff', 'large', { x: 12, y: 12, oy: 0.85 }),
+    sprout: plushFriendSkin('sprout', 'bead', { x: 14, y: 10, oy: 0.92 }),
+    plum: plushFriendSkin('plum', 'large', { x: 12, y: 10, oy: 0.92 }),
+    pip: plushFriendSkin('pip', 'bead', { x: 14, y: 14, oy: 0.90 }),
     bramble: brambleSkin(),
   },
   clips: {
@@ -232,7 +263,7 @@ export const roundCreature: RigInput = {
   // Bramble's nose is painted on his head, so his face cannot slide yet: he stays as drawn.
   turn: {
     angle: 36,
-    skins: ['lantern'],
+    skins: ['lantern', 'nubbin', 'puff', 'sprout', 'plum', 'pip'],
     bones: {
       // The head leads the turn; the eyes keep clear of the head's edge (the far eye's rim stays about 11 px inside).
       head: { depth: 16 },

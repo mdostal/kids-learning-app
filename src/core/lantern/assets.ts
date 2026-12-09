@@ -20,8 +20,13 @@ export interface PaintedFile {
 }
 
 const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail', 'scarf'] as const;
-const BRAMBLE_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
-const FACES = ['eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide', 'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M'] as const;
+const FRIEND_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
+const FRIENDS_WITH_PARTS = ['nubbin', 'puff', 'sprout', 'plum', 'pip', 'bramble'] as const;
+const FACES = [
+  'eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide',
+  'eye_large_open', 'eye_large_half', 'eye_large_closed', 'eye_large_happy', 'eye_large_wide',
+  'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M',
+] as const;
 
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
@@ -34,7 +39,9 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
-  ...BRAMBLE_PARTS.map((part) => ({ key: `bramble.${part}`, file: `characters/bramble/${part}.png` })),
+  ...FRIENDS_WITH_PARTS.flatMap((id) =>
+    FRIEND_PARTS.map((part) => ({ key: `${id}.${part}`, file: `characters/${id}/${part}.png` })),
+  ),
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
 ];
