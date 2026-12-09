@@ -221,6 +221,23 @@ Written 2026-12-03. Rainbow xylophone (CA-05), sound match (CA-06), rhythm drums
 - **Tunes to copy are random short note runs** from the eight bars, not songs, so no melody belongs to anyone.
 - **Art** (xylophone, ear, frog drum, breath cloud) is original, drawn for this app (`docs/art/`, see its README).
 
+## Real-world map (PANT-1827)
+
+Read 2026-12-09. Location only. No food, festival or religious line is spoken here. A person from each culture has not reviewed these lines; do not treat that check as done. Land shapes on the page are our own, not a copied coastline. Dots start at the coordinates below and are then spread so a finger can tap each one.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `guide.geo.open` | This is the real world. Tap a country! | Our own line. The page is the real-world map, not the play world. |
+| `guide.geo.japan` | Japan is a country of islands in East Asia. | [Wikipedia: Japan](https://en.wikipedia.org/wiki/Japan), read 2026-12-09: "Country in East Asia"; an island country. Dot starts at 36 N, 138 E, the page's coordinate. |
+| `guide.geo.china` | China is a large country in East Asia. | [Wikipedia: China](https://en.wikipedia.org/wiki/China): country in East Asia. Dot starts at 35 N, 104 E. |
+| `guide.geo.korea` | Korea is on a peninsula in East Asia. | [Wikipedia: Korea](https://en.wikipedia.org/wiki/Korea): the peninsula in East Asia. The line does not say one country, because two countries share it. Dot starts at 37 N, 128 E. |
+| `guide.geo.greece` | Greece is a country in southern Europe, by the sea. | [Wikipedia: Greece](https://en.wikipedia.org/wiki/Greece): country in Southern Europe, on the Mediterranean. Dot starts at 39 N, 22 E. |
+| `guide.geo.italy` | Italy is a country in southern Europe. Sicily is part of it. | [Wikipedia: Italy](https://en.wikipedia.org/wiki/Italy), read 2026-12-09: country in Southern Europe. [Wikipedia: Sicily](https://en.wikipedia.org/wiki/Sicily): the largest island in the Mediterranean, a region of Italy. Dot starts at 42 N, 12 E. |
+| `guide.geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
+| `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
+
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Adding a country is a new row here and a new place there.
+
 ## Sentences and spelling bee words (PANT-1672)
 
 Written 2026-12-03. The sentence builder's sentences (`content/words/sentences.json`), the spelling bee's sentence for each word (`letters.bee.say.<word>` in `content/lines/letters.json`) and the card words (love, joy, hi) are our own writing. The bee's sight words (`content/words/bee.json`) are common words from the Dolch lists above. The card fronts' holiday icons (fir tree, menorah, kinara) are the original art already used for those holidays (`docs/art/`); they show no religious text.

@@ -10,6 +10,7 @@ export const SceneKey = {
   Ui: 'ui',
   Book: 'book',
   Map: 'map',
+  Geo: 'geo',
   Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
