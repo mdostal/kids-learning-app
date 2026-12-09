@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PinStore, PIN_KEY, PIN_MIN, PIN_MAX, validPin } from '../../src/core/pin';
+import { PinStore, PIN_KEY, validPin } from '../../src/core/pin';
 
 function memoryStore() {
   const data = new Map<string, string>();
