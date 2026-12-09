@@ -6,6 +6,8 @@ import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '.
 import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
+import { treasureArt } from '../treasureArt';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -142,6 +144,8 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Games on the map whose star is earned, for the tests. */
   private earned: string[] = [];
   private critters: string[] = [];
+  /** Treasures still lying on the map (`id:x,y`), for the tests. */
+  private treasures: string[] = [];
   private readonly showEarned = new Map<string, () => void>();
   /** Parts of world things picked and still growing back (`thing/part`). */
   private readonly picked = new Set<string>();
@@ -191,6 +195,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = false;
     this.earned = [];
     this.critters = [];
+    this.treasures = [];
     this.placeLabels = [];
     this.gameLabels = [];
     this.showEarned.clear();
@@ -219,6 +224,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addGames();
     this.addThings();
+    this.addTreasures();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
 
@@ -1007,6 +1013,69 @@ export class LanternHomeScene extends Phaser.Scene {
         this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
       });
     });
+  }
+
+  /**
+   * Treasures lying on the ground across the world (W12, PANT-1781): coins, rings
+   * and stars. A tap walks the guide over and keeps the treasure for good; it flies
+   * into the sticker book, where the Treasures page shows what has been found.
+   */
+  private addTreasures(): void {
+    for (const t of WORLD_TREASURES) {
+      if (!this.svc.progress.hasTreasure(t.id)) this.addTreasure(t);
+    }
+    markState('homeTreasure', this.treasures.join(' ') || 'none');
+    markState('treasures', this.svc.progress.treasureCount);
+  }
+
+  private addTreasure(t: WorldTreasure): void {
+    const at = toScreen(t.at);
+    const art = treasureArt(this, t.kind, TREASURE_SIZE).setPosition(at.x, at.y).setDepth(at.y).setName(t.id);
+    if (!this.calm) this.tweens.add({ targets: art, y: at.y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
+    this.treasures.push(mark);
+    const hit = this.add.zone(at.x, at.y, TREASURE_TOUCH, TREASURE_TOUCH).setInteractive({ useHandCursor: true });
+    hit.on(Phaser.Input.Events.POINTER_UP, () => {
+      if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
+      this.svc.sound.play(Tones.tap);
+      this.walkToTreasure(t, () => {
+        hit.disableInteractive();
+        this.svc.progress.addTreasure(t.id);
+        this.treasures = this.treasures.filter((m) => m !== mark);
+        markState('homeTreasure', this.treasures.join(' ') || 'none');
+        markState('treasures', this.svc.progress.treasureCount);
+        this.svc.sound.play(Tones.sparkle);
+        this.tweens.killTweensOf(art);
+        // Into the sticker book (which stays put while the map scrolls).
+        const cam = this.cameras.main;
+        art.setPosition(art.x - cam.scrollX, art.y - cam.scrollY).setScrollFactor(0).setDepth(CARD_DEPTH);
+        this.tweens.chain({
+          targets: art,
+          tweens: [
+            { y: art.y - 60, duration: 220, ease: 'Quad.easeOut' },
+            { x: HUD.book.x, y: HUD.book.y, scale: art.scale * 0.3, duration: 650, ease: 'Cubic.easeIn' },
+          ],
+          onComplete: () => art.destroy(),
+        });
+        const all = this.svc.progress.treasureCount === WORLD_TREASURES.length;
+        if (all) this.hero.puppet.play('cheer');
+        const id = all ? 'lantern.treasure.all' : `lantern.treasure.${t.kind}`;
+        this.say(lineGroup('lantern.treasure.').includes(id) ? id : line('lantern.treasure.coin'));
+      });
+    });
+  }
+
+  /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
+  private walkToTreasure(t: WorldTreasure, done: () => void): void {
+    const to = toScreen(t.at);
+    const last = (): void => {
+      const token = this.walkToken;
+      this.hero.walkTo(to.x, to.y, () => token === this.walkToken && done());
+    };
+    if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
+      this.walkToken++;
+      last();
+    } else this.walkAlong(t.node, last);
   }
 
   /**

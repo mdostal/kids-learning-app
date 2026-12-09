@@ -5,6 +5,8 @@ import { Palette } from '../core/palette';
 import { Tones } from '../core/sound';
 import { SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../core/worlds';
 import { DAILY_SHELF, SHELF, type ShelfRow } from '../core/finds';
+import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures';
+import { treasureArt } from './treasureArt';
 import { drawLeaf, drawThing } from './activities/WoodsShoreViews';
 import type { LeafShape } from '../core/activities/finds/woods';
 import type { HUNT_THINGS } from '../core/activities/finds/shore';
@@ -74,8 +76,8 @@ interface StickerRow {
   slots: readonly StickerSlot[];
 }
 
-/** The finds side's pages: the worlds' shelves three to a page, then the hub's daily finds, then the critter parade. */
-type ShelfPage = { kind: 'shelves'; rows: readonly ShelfRow[] } | { kind: 'daily' } | { kind: 'critters' };
+/** The finds side's pages: the worlds' shelves three to a page, then the hub's daily finds, then the critter parade, then the world's treasures. */
+type ShelfPage = { kind: 'shelves'; rows: readonly ShelfRow[] } | { kind: 'daily' } | { kind: 'critters' } | { kind: 'treasures' };
 
 function chunk<T>(list: readonly T[], size: number): T[][] {
   const out: T[][] = [];
@@ -197,7 +199,7 @@ export class StickerBookScene extends Phaser.Scene {
   }
 
   private shelfPages(): ShelfPage[] {
-    return [...chunk(SHELF, SHELVES_PER_PAGE).map((rows): ShelfPage => ({ kind: 'shelves', rows })), { kind: 'daily' }, { kind: 'critters' }];
+    return [...chunk(SHELF, SHELVES_PER_PAGE).map((rows): ShelfPage => ({ kind: 'shelves', rows })), { kind: 'daily' }, { kind: 'critters' }, { kind: 'treasures' }];
   }
 
   private pageCount(): number {
@@ -221,7 +223,8 @@ export class StickerBookScene extends Phaser.Scene {
       const p = this.shelfPages()[this.sub];
       if (p.kind === 'shelves') this.drawShelf(p.rows);
       else if (p.kind === 'daily') this.drawDaily();
-      else this.drawCritters();
+      else if (p.kind === 'critters') this.drawCritters();
+      else this.drawTreasures();
       markState('finds', services(this).progress.findCount);
     }
     this.arrows.prev.setVisible(this.sub > 0);
@@ -380,6 +383,52 @@ export class StickerBookScene extends Phaser.Scene {
       const step = (cellW - 12) / zones;
       mine.forEach((c, k) => this.addShelfItem(c.id, x + 6 + step * (k + 0.5), y + cellH / 2, 0.8));
     });
+  }
+
+  /**
+   * The world's treasures (W12, PANT-1781): one plank per kind, a place for every
+   * coin, ring and star lying across the home world. Picked-up treasures stand on
+   * the plank and hop when tapped; the rest are dashed spots, like the finds.
+   */
+  private drawTreasures(): void {
+    const { left, top } = this.frame;
+    const { progress, lines, sound } = services(this);
+    const c = this.content!;
+    c.add(this.add.circle(left + 70, top + 200, 30, Palette.sun).setStrokeStyle(6, Palette.white));
+    TREASURE_KINDS.forEach((kind, r) => {
+      const items = WORLD_TREASURES.filter((t) => t.kind === kind);
+      const base = top + 250 + r * SHELF_GAP;
+      this.drawPlank(left + 130, base, PAGE.width - 170);
+      const step = (PAGE.width - 230) / Math.max(1, items.length - 1);
+      items.forEach((t, k) => {
+        const x = left + 175 + k * step;
+        const y = base - SHELF_ITEM / 2 - 4;
+        if (!progress.hasTreasure(t.id)) {
+          c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.62).setName(`treasure-slot-${t.id}`));
+          return;
+        }
+        const item = this.add
+          .container(x, y, [treasureArt(this, kind, SHELF_ITEM * 0.9)])
+          .setName(`treasure-${t.id}`)
+          .setSize(SHELF_ITEM, SHELF_ITEM)
+          .setInteractive({ useHandCursor: true });
+        item.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+          sound.play(Tones.sparkle);
+          lines.say(line('guide.finds.tap'));
+          this.tweens.add({
+            targets: item,
+            y: y - 30,
+            angle: { from: -8, to: 8 },
+            duration: 160,
+            yoyo: true,
+            ease: 'Quad.easeOut',
+            onComplete: () => item.setAngle(0),
+          });
+        });
+        c.add(item);
+      });
+    });
+    markState('treasures', progress.treasureCount);
   }
 
   /** A shelf item's picture, centred on (0, 0) and about SHELF_ITEM px at its longest. */
