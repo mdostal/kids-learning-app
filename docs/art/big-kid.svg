@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Big-kid marker: a small ring with two chevrons pointing up. Worn on the child's badge when their band is D or E, so an older child can see "this is for big kids too" without reading. Wordless, no numbers, not a score. -->
+  <circle cx="24" cy="24" r="22" fill="#fff6b0" stroke="#2b3a55" stroke-width="3"/>
+  <path d="M12 28 L24 16 L36 28" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 36 L24 24 L36 36" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

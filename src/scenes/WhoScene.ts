@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { Palette } from '../core/palette';
+import { isBigKid } from '../core/skills';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
@@ -39,6 +40,14 @@ export class WhoScene extends Phaser.Scene {
         .setScale(BADGE_SCALE)
         .setName(`who-${child.id}`)
         .setInteractive({ useHandCursor: true }); // 168 px across
+      // A big-kid (band D or E) child's badge wears the wordless big-kid mark, on the badge's lower-right.
+      if (isBigKid(child.band)) {
+        this.add
+          .image(x + 56, ROW_Y + 80 + 56, Tex.BigKid)
+          .setScale(BADGE_SCALE)
+          .setName(`who-big-kid-${child.id}`)
+          .setDepth(badge.depth + 1);
+      }
       badge.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         sound.play(Tones.tap);
         this.tweens.add({ targets: badge, scale: BADGE_SCALE * 1.12, duration: 90, yoyo: true, onComplete: () => this.pick(child.id) });

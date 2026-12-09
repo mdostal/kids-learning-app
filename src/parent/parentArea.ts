@@ -9,7 +9,7 @@
 import { GrownUpGate, type Rng } from '../core/gate';
 import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
 import { childReport, dayWords } from '../core/report';
-import { BANDS, type Band } from '../core/skills';
+import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
@@ -46,6 +46,8 @@ export interface ParentAreaDeps {
   onClose?: (result: { reset: boolean; changed: boolean }) => void;
   /** Picture for a badge (the same SVG the game draws); without it the buttons show the animal's name. */
   badgeUrl?: (badge: Badge) => string;
+  /** The big-kid mark SVG (docs/art/big-kid.svg): shown on a D/E child's badge. */
+  bigKidUrl?: () => string;
   onOpen?: () => void;
   /** Saved decorating pictures; grown-ups can remove them to make room. */
   pictures?: Pictures;
@@ -65,11 +67,13 @@ const MODE_HELP: Record<Mode, string> = {
 };
 const CONFIRM_MS = 4000;
 
-const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)' };
+const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)', d: 'D (9 to 11)', e: 'E (11 and up)' };
 const BAND_HELP: Record<Band, string> = {
   a: 'Band A: no reading. Every choice is a picture, a shape or a sound.',
   b: 'Band B: letters and numbers, always spoken.',
   c: 'Band C: reading short words is part of the game; everything is still spoken.',
+  d: 'Band D: starts each game at its top level. Their badge wears a small big-kid mark.',
+  e: 'Band E: the oldest band, also at the top level. Their badge wears the big-kid mark.',
 };
 const STYLE_LABEL: Record<Style, string> = { print: 'Print', cursive: 'Cursive' };
 const HAND_LABEL: Record<Hand, string> = { right: 'Right', left: 'Left' };
@@ -196,12 +200,17 @@ export class ParentArea {
     return el('div', { className: 'p-row', role: 'group' }, ...buttons);
   }
 
-  private badgeButton(badge: Badge, className: string): HTMLButtonElement {
+  private badgeButton(badge: Badge, className: string, opts: { bigKid?: boolean } = {}): HTMLButtonElement {
     const b = el('button', { type: 'button', className });
     b.setAttribute('aria-label', BADGE_NAME[badge]);
     const url = this.deps.badgeUrl?.(badge);
     if (url) b.append(el('img', { src: url, alt: '', draggable: false }));
     else b.textContent = BADGE_NAME[badge];
+    if (opts.bigKid) {
+      const mark = this.deps.bigKidUrl?.();
+      if (mark) b.append(el('img', { src: mark, alt: '', draggable: false, className: 'p-big-kid' }));
+      b.dataset.bigKid = '1';
+    }
     return b;
   }
 
@@ -210,7 +219,7 @@ export class ParentArea {
     const { progress } = this.deps;
     const me = progress.child;
     const kids = progress.children.map((c) => {
-      const b = this.badgeButton(c.badge, 'p-child');
+      const b = this.badgeButton(c.badge, 'p-child', { bigKid: isBigKid(c.band) });
       b.dataset.child = c.id;
       b.setAttribute('aria-pressed', String(c.id === me.id));
       b.append(el('span', { textContent: childName(c) }));
@@ -324,7 +333,7 @@ export class ParentArea {
     const set = (settings: Parameters<Progress['updateChild']>[1]) => progress.updateChild(me.id, settings);
 
     const badges = BADGES.map((badge) => {
-      const b = this.badgeButton(badge, 'p-badge');
+      const b = this.badgeButton(badge, 'p-badge', { bigKid: badge === me.badge && isBigKid(me.band) });
       b.dataset.badge = badge;
       b.setAttribute('aria-pressed', String(badge === me.badge));
       b.disabled = badge !== me.badge && !progress.freeBadges().includes(badge);
