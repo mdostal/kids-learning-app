@@ -16,6 +16,7 @@ import { Tex } from './textures';
 export class GeographyScene extends Phaser.Scene {
   private pressed?: Phaser.GameObjects.GameObject;
   private lit?: Phaser.GameObjects.Arc;
+  private visitBtn?: Phaser.GameObjects.Container;
 
   constructor() {
     super(SceneKey.Geo);
@@ -60,6 +61,7 @@ export class GeographyScene extends Phaser.Scene {
         disc.setDepth(1);
         lines.say(line(dot.line));
         markState('geoPlace', dot.id);
+        this.showVisit(dot.village);
       });
     }
 
@@ -70,6 +72,21 @@ export class GeographyScene extends Phaser.Scene {
     markState('geo', '1');
     markState('geoPlace', 'none');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('geo', '0'));
+  }
+
+  private showVisit(village: string | null): void {
+    this.visitBtn?.destroy();
+    this.visitBtn = undefined;
+    if (village !== 'diwali') return;
+    const { x, y, r } = GEO.visit;
+    const c = this.add.container(x, y).setDepth(3).setName('geo-visit');
+    const disc = this.add.circle(0, 0, r, Palette.gold).setInteractive({ useHandCursor: true });
+    c.add(disc);
+    this.onTap(disc, () => {
+      if (this.scene.isActive(SceneKey.Diwali)) return;
+      this.scene.launch(SceneKey.Diwali);
+    });
+    this.visitBtn = c;
   }
 
   private onTap(target: Phaser.GameObjects.GameObject, act: () => void): void {

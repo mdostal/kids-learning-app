@@ -235,8 +235,30 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.italy` | Italy is a country in southern Europe. Sicily is part of it. | [Wikipedia: Italy](https://en.wikipedia.org/wiki/Italy), read 2026-12-09: country in Southern Europe. [Wikipedia: Sicily](https://en.wikipedia.org/wiki/Sicily): the largest island in the Mediterranean, a region of Italy. Dot starts at 42 N, 12 E. |
 | `guide.geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
+| `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819). Adding a country is a new row here and a new place there.
+
+## Diwali place (PANT-1819)
+
+Read 2026-12-09. Every spoken fact in `content/lines/diwali.json` is listed below. **A person from a community that celebrates Diwali has not reviewed these lines yet**; do not treat that check as done. Religious practice is described plainly ("People come here to...") and is not a game to win. Art (flag stripes, lamps, rangoli, temple shape, fox) is original shapes drawn in code, not copied pictures.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `diwali.arrive` | Welcome to Diwali, the festival of lights! People light little clay lamps. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali), read 2026-12-09: festival of lights; celebrations include lighting diyas. [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): clay oil lamp; the name Diwali comes from Sanskrit *deepavali*, a row of lights. |
+| `diwali.food` | Families share sweets at Diwali, and they give them to friends. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): celebrations include gifts and partaking in a feast and sweets. |
+| `diwali.landmark.diyas` | A diya is a small clay lamp. People light rows of them at Diwali. | [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): oil lamp of clay (also brass); houses are decorated with diyas at Diwali; *deepavali* means a row of lights. |
+| `diwali.landmark.rangoli` | Rangoli is a pattern on the floor, made with colored powder or petals. | [Wikipedia: Rangoli](https://en.wikipedia.org/wiki/Rangoli), read 2026-12-09: patterns on the floor using coloured powder, sand or flower petals; usually made during Diwali, often at the entrance. |
+| `diwali.landmark.mandir` | This is a mandir, a Hindu temple. People come here to pray. | Mandir is the common name for a Hindu temple. [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): observed by Hindus (also Jains, Sikhs, and some Buddhists); celebrations include puja (worship and prayer). The line does not say only Hindus use a mandir, and it does not score prayer. |
+| `diwali.landmark.home` | Before Diwali, families clean the house and hang lights by the door. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): celebrations include home cleansing and decoration, and diya lighting. [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): small diyas placed along boundaries and entrances. |
+| `diwali.game.count` | How many lamps are lit? Tap three. | Our own counting ask. The lamps are diyas, already sourced above. Not a religious score. |
+| `diwali.game.match` | Find the rangoli that matches the one by the door. | Our own pattern ask. Rangoli is sourced above. The patterns are our own shapes. |
+| `diwali.game.share` | Share three sweets. Tap the plate three times. | Our own sharing ask. Sharing sweets is sourced on `diwali.food`. |
+| `diwali.game.count-done` | Three lamps! A row of lights. | Completion line. "Row of lights" is the meaning of *deepavali*, sourced on `diwali.arrive`. |
+| `diwali.game.match-done` | That pattern matches. You found the rangoli. | Our own completion line. |
+| `diwali.game.share-done` | Three sweets shared. Friends get some too. | Our own completion line. Sharing sweets is sourced on `diwali.food`. |
+| `diwali.game.try` | Not that one. Try again. | Our own retry line. No fact. |
+| `diwali.all-done` | You walked through every part of our Diwali place! | Our own completion line. The place is our condensed area, not a real city. |
 
 ## Sentences and spelling bee words (PANT-1672)
 

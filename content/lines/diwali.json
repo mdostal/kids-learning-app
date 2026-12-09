@@ -1,0 +1,19 @@
+{
+  "$comment": "Spoken lines for the Diwali area (PANT-1819). Facts are listed in docs/sources.md. Kids never see this text.",
+  "lines": {
+    "arrive": { "text": "Welcome to Diwali, the festival of lights! People light little clay lamps." },
+    "food": { "text": "Families share sweets at Diwali, and they give them to friends." },
+    "landmark.diyas": { "text": "A diya is a small clay lamp. People light rows of them at Diwali." },
+    "landmark.rangoli": { "text": "Rangoli is a pattern on the floor, made with colored powder or petals." },
+    "landmark.mandir": { "text": "This is a mandir, a Hindu temple. People come here to pray." },
+    "landmark.home": { "text": "Before Diwali, families clean the house and hang lights by the door." },
+    "game.count": { "text": "How many lamps are lit? Tap three." },
+    "game.match": { "text": "Find the rangoli that matches the one by the door." },
+    "game.share": { "text": "Share three sweets. Tap the plate three times." },
+    "game.count-done": { "text": "Three lamps! A row of lights." },
+    "game.match-done": { "text": "That pattern matches. You found the rangoli." },
+    "game.share-done": { "text": "Three sweets shared. Friends get some too." },
+    "game.try": { "text": "Not that one. Try again." },
+    "all-done": { "text": "You walked through every part of our Diwali place!" }
+  }
+}

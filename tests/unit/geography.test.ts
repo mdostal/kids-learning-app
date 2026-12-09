@@ -6,7 +6,7 @@ describe('real-world map (PANT-1827)', () => {
   it('names each country once and keeps a village link slot', () => {
     const ids = REAL_PLACES.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['japan', 'china', 'korea', 'greece', 'italy', 'finland', 'norway']);
+    expect(ids).toEqual(['japan', 'china', 'korea', 'greece', 'italy', 'finland', 'norway', 'india']);
     for (const p of REAL_PLACES) {
       expect(p.line).toBe(`guide.geo.${p.id}`);
       expect(p.village === null || typeof p.village === 'string').toBe(true);
