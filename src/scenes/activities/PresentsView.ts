@@ -26,7 +26,7 @@ export class PresentsView implements ActivityView {
   }
 
   intro(): string[] {
-    return [this.s.mode === 'easy' ? line('christmas.presents.intro') : line('christmas.presents.intro-hard')];
+    return [this.s.mode !== 'hard' ? line('christmas.presents.intro') : line('christmas.presents.intro-hard')];
   }
 
   private draw(p: Present, x: number, y: number, w: number, h: number): Phaser.GameObjects.Graphics {

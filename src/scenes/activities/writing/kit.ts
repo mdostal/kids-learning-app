@@ -328,7 +328,7 @@ export class TraceRunner {
     this.star = null;
     // Small letters sit on their handwriting lines, traced or free.
     if (item.lines) drawWritingLines(g, item.lines.left, item.lines.right, item.lines);
-    if (item.kind === 'free') {
+    if (item.kind === 'free' && this.s.mode !== 'play') {
       if (!item.lines) {
         const xs = item.strokes.flat().map((p) => p.x);
         const ys = item.strokes.flat().map((p) => p.y);

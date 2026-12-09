@@ -238,7 +238,7 @@ describe('find the letter', () => {
     const g = new FindLetter(mode, seededRng(9));
     const r = g.current!;
     const wrong = r.choices.find((c) => c !== r.answer)!;
-    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.answer('not-there').verdict).toBe('ignored');
     while (!g.done) expect(g.answer(g.current!.answer).verdict).toBe('right');
@@ -275,7 +275,7 @@ describe('missing letter', () => {
     const r = g.current!;
     expect(g.answer(r.choices.find((c) => c !== r.answer)!)).toMatchObject({
       verdict: 'wrong',
-      hint: 'say',
+      hint: mode === 'play' ? 'show' : 'say',
     });
     while (!g.done) g.answer(g.current!.answer);
     expect(g.star).toBe(true);
@@ -300,7 +300,7 @@ describe('picture and word', () => {
     const [a, b] = g.current!.cards;
     expect(g.place(a.word, b.word)).toMatchObject({
       verdict: 'wrong',
-      hint: 'say',
+      hint: mode === 'play' ? 'show' : 'say',
     });
     expect(g.place(a.word, b.word)).toMatchObject({
       verdict: 'wrong',
