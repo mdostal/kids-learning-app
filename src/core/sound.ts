@@ -99,6 +99,13 @@ export const Tones = {
     { freq: 659, to: 988, ms: 200, wave: 'triangle', vol: 0.6 },
     { freq: 1175, ms: 130, vol: 0.55 },
   ],
+  /** A pirouette on the ice: a rising glissando with a twinkling finish (PANT-2049). */
+  spin: [
+    { freq: 523, to: 1047, ms: 300, wave: 'sine', vol: 0.5 },
+    { freq: 1319, ms: 80, vol: 0.6 },
+    { freq: 1568, ms: 80, vol: 0.5 },
+    { freq: 2093, ms: 120, vol: 0.4 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {

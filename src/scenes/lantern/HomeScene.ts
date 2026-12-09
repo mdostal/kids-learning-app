@@ -3,7 +3,7 @@ import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
@@ -512,19 +512,23 @@ export class LanternHomeScene extends Phaser.Scene {
     this.restedAt = node;
     this.still = 0;
     const rig = parseRig(roundCreature);
-    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS });
+    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
-    // Picked up and set down anywhere: once it lands, the guide strolls back to the nearest trail.
-    // The map holds still while the guide is in the air, so it stays under the finger.
+    // Dragged, the guide lifts off and flies across the map (the camera follows the flight).
     this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, () => {
       this.walkToken++;
       this.setDown = true;
-      this.cameras.main.setLerp(0, 0);
+    });
+    // Released, it glides down and gently lands on the nearest walkable trail.
+    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
+      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+      const at = toScreen(land);
+      this.hero.flyTo(at.x, at.y);
     });
   }
 
@@ -1051,7 +1055,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
   }
 
-  /** Shake, swing, puff or peek: the part plays its reaction once and can be tapped again when it is over. */
+  /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
     if (thing.tap === 'pick') return;
     const key = `${thing.id}/${part.id}`;
@@ -1064,6 +1068,7 @@ export class LanternHomeScene extends Phaser.Scene {
     else if (thing.tap === 'swing') this.swing(part, tex);
     else if (thing.tap === 'puff') this.puff(part);
     else if (thing.tap === 'ride') this.ride(part, tex);
+    else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
@@ -1267,6 +1272,67 @@ export class LanternHomeScene extends Phaser.Scene {
           onUpdate: () => this.hero.setDepth(this.hero.y),
         },
       ],
+    });
+  }
+
+  /**
+   * The guide does a spinning pirouette on the ice pond: it walks to the middle of the pond,
+   * spins round with sparkles flying off, and strikes a little pose at the end.
+   */
+  private spin(part: ThingPart): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    // Walk the guide to the middle of the pond, then spin.
+    this.walkToken++;
+    const token = this.walkToken;
+    this.hero.walkTo(at.x, at.y, () => {
+      if (token !== this.walkToken) return;
+      // The pirouette: a full 360-degree spin with a little hop.
+      const startY = this.hero.y;
+      this.tweens.add({
+        targets: this.hero,
+        angle: 360,
+        duration: this.calm ? 1200 : 900,
+        ease: 'Cubic.easeInOut',
+        onComplete: () => {
+          this.hero.setAngle(0);
+          // A little landing hop.
+          this.tweens.add({
+            targets: this.hero,
+            y: startY - 20,
+            duration: 150,
+            yoyo: true,
+            ease: 'Quad.easeOut',
+          });
+        },
+      });
+      // Sparkles fly off the spinning guide.
+      const count = this.calm ? 6 : 12;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const dist = (30 + Math.random() * 40) * s;
+        const sparkle = this.add
+          .image(at.x, at.y - 40 * s, FX_GLOW)
+          .setDisplaySize(12 * s, 12 * s)
+          .setAlpha(0)
+          .setDepth(at.y + 3);
+        this.tweens.chain({
+          targets: sparkle,
+          tweens: [
+            { alpha: 1, duration: 100, delay: i * 60 },
+            {
+              x: at.x + Math.cos(angle) * dist,
+              y: at.y - 40 * s + Math.sin(angle) * dist * 0.6,
+              alpha: 0,
+              displayWidth: 4 * s,
+              displayHeight: 4 * s,
+              duration: 500 + Math.random() * 300,
+              ease: 'Quad.easeOut',
+            },
+          ],
+          onComplete: () => sparkle.destroy(),
+        });
+      }
     });
   }
 

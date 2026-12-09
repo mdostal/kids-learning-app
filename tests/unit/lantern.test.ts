@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -93,6 +93,29 @@ describe('home base map', () => {
     const path = walkTo(mid, 'letters');
     expect(path[0]).toEqual(TRAIL_NODES.plazaSW);
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
+  });
+
+  it('lands a flown guide on the nearest walkable trail (PANT-2046)', () => {
+    const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+    const onTrail = (p: { x: number; y: number }): number =>
+      Math.min(
+        ...TRAIL_EDGES.flatMap(([a, b]) => {
+          const A = TRAIL_NODES[a];
+          const B = TRAIL_NODES[b];
+          const t = Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / (dist(A, B) ** 2 || 1)));
+          return [dist(p, { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t })];
+        }),
+      );
+    // Released over a junction, it lands on the junction.
+    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n])).toEqual(TRAIL_NODES[n]);
+    // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
+    const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
+    expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
+    // Far off the trail it still comes down somewhere on the trail, not past an end.
+    const far = nearestTrailPoint({ x: 2400, y: 900 });
+    expect(onTrail(far)).toBeLessThanOrEqual(1);
+    // The landing point is the nearest walkable one anywhere on the map.
+    expect(onTrail(nearestTrailPoint({ x: 150, y: 150 }))).toBeLessThanOrEqual(1);
   });
 
   it('every place sign has its own line: a question before going in, or "the games are right here" for a place played on the map', () => {
