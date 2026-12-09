@@ -119,7 +119,7 @@ Every word the app says is in `content/lines/*.json`:
 
 A line's id is `<file>.<key>` (`guide.welcome`). In a scene, speak it with `this.say(line('guide.welcome'))`, or pick one of a group of variants with `this.svc.lines.sayOneOf(lineGroup('guide.hello.'))`. Lines can also be named as data (a world's `arriveLine`). Keep lines short (20 words max) and never show the text on screen.
 
-The unit tests fail if a line id used in `src/` is missing, if a line in `content/lines` is never spoken, or if a file is malformed. To re-voice a line later, add `"audio": "voice/<name>.mp3"` next to its text and put the clip in `public/voice/`; it plays instead of the placeholder text to speech.
+The unit tests fail if a line id used in `src/` is missing, if a line in `content/lines` is never spoken, or if a file is malformed. To re-voice a line with a person's recording (the bare letter sounds first: the device voice cannot say a lone phoneme cleanly), put the clip in the install under `public/audio/` (for example `public/audio/parent/phoneme-b.ogg`, Ogg Opus or MP3) and add `"audio": "audio/parent/phoneme-b.ogg"` next to its text in `content/lines/letters.json`. The recording wins over the Leda voice pack, and the sound rules still apply (nothing before the first tap, mute stops it). `tests/unit/lineAudio.test.ts` fails if a named clip is missing or points outside the install, so a swap can never silently fall back to the device voice. Once every `letters.phoneme.*` line has a clip, letter sounds, first sound and blend it open all their levels by themselves (`playableLevels` in `src/core/activities/letters/phonics.ts`).
 
 ## Installing on a tablet
 
