@@ -5,6 +5,7 @@ import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSi
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
+import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
@@ -665,6 +666,62 @@ test.describe('the lantern look', () => {
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(game).not.toHaveAttribute('data-home-critter', new RegExp(id!));
+  });
+
+  test('a treasure lies across the world: a tap walks the guide over, keeps it on the device, and it stays found (W12, PANT-1781)', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const t = WORLD_TREASURES[0]!; // a coin by the meadow trail
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    // Start with the guide resting at the treasure's junction, where it is in view.
+    await page.evaluate((node) => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = node;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    }, t.node);
+    await page.goto('./');
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    const node = toScreen(TRAIL_NODES[t.node]);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(node.x)},${Math.round(node.y)}`, { timeout: waitFor(5_000) });
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-treasures', '0');
+
+    const mark = ((await game.getAttribute('data-home-treasure')) ?? '').split(' ').find((m) => m.startsWith(`${t.id}:`)) ?? '';
+    expect(mark, 'the treasure is listed').toMatch(new RegExp(`^${t.id}:\\d+,\\d+$`));
+    const [wx, wy] = mark.split(':')[1]!.split(',').map(Number);
+    const x = wx! - Number(await game.getAttribute('data-cam-x'));
+    const y = wy! - Number(await game.getAttribute('data-cam-y'));
+    expect(x).toBeGreaterThan(40);
+    expect(x).toBeLessThan(1140);
+    expect(y).toBeGreaterThan(130);
+    expect(y).toBeLessThan(790);
+
+    // A tap picks it up: the guide walks over, the count goes up, and it is saved.
+    await tapDesign(page, x, y);
+    await expect(game).not.toHaveAttribute('data-home-treasure', new RegExp(t.id), { timeout: waitFor(30_000) });
+    await expect(game).toHaveAttribute('data-treasures', '1');
+    const me = (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'))).children[0];
+    expect(me.treasures).toContain(t.id);
+
+    // Found is found: it does not come back on the next visit.
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await expect(game).not.toHaveAttribute('data-home-treasure', new RegExp(t.id));
+    await expect(game).toHaveAttribute('data-treasures', '1');
+
+    // The Treasures page of the sticker book shows what was picked up.
+    await tapSpot(page, SPOTS.book);
+    await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
+    await tapDesign(page, 290, 170);
+    await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
+    for (let i = 0; i < 10 && (await game.getAttribute('data-book-kind')) !== 'treasures'; i++) {
+      await tapDesign(page, 1096, 440);
+    }
+    await expect(game).toHaveAttribute('data-book-kind', 'treasures');
+    await expect(game).toHaveAttribute('data-treasure-page', new RegExp(t.id));
+    expect(errors).toEqual([]);
   });
 
   test('the farm garden answers a tap: a vegetable pops out, the next tap picks its neighbour, and both grow back (C8, PANT-2048)', async ({ page }) => {

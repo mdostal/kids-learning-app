@@ -226,6 +226,7 @@ export class StickerBookScene extends Phaser.Scene {
       else if (p.kind === 'critters') this.drawCritters();
       else this.drawTreasures();
       markState('finds', services(this).progress.findCount);
+      markState('bookKind', p.kind);
     }
     this.arrows.prev.setVisible(this.sub > 0);
     this.arrows.next.setVisible(this.sub < count - 1);
@@ -429,6 +430,7 @@ export class StickerBookScene extends Phaser.Scene {
       });
     });
     markState('treasures', progress.treasureCount);
+    markState('treasurePage', WORLD_TREASURES.filter((t) => progress.hasTreasure(t.id)).map((t) => t.id).join(' ') || 'none');
   }
 
   /** A shelf item's picture, centred on (0, 0) and about SHELF_ITEM px at its longest. */
