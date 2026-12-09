@@ -165,6 +165,21 @@ export const roundCreature: RigInput = {
       },
       slots: { eyeL: [[0, 'eye.wide']], eyeR: [[0, 'eye.wide']], mouth: [[0, 'mouth.O']] },
     },
+    // Lifted off the ground by the finger: arms out like wings, legs trailing, a happy look.
+    fly: {
+      duration: 0.8,
+      loop: true,
+      bones: {
+        root: { y: [[0, 0], [0.4, -7, 'out'], [0.8, 0, 'in']] },
+        body: { rot: [[0, 8], [0.4, 3], [0.8, 8]], sy: [[0, 1.03], [0.4, 1], [0.8, 1.03]] },
+        head: { rot: [[0, -7], [0.4, -2], [0.8, -7]] },
+        armL: { rot: [[0, 125], [0.4, 145], [0.8, 125]] },
+        armR: { rot: [[0, -125], [0.4, -145], [0.8, -125]] },
+        legL: { rot: [[0, -16], [0.4, -30], [0.8, -16]] },
+        legR: { rot: [[0, 20], [0.4, 34], [0.8, 20]] },
+      },
+      slots: { eyeL: [[0, 'eye.happy']], eyeR: [[0, 'eye.happy']], mouth: [[0, 'mouth.E']] },
+    },
     wave: {
       duration: 1.7,
       bones: {
