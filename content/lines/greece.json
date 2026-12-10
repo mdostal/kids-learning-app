@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Yassas! Welcome to Greece by the blue sea! Here is the flag and warm spanakopita."
+    },
+    "food": {
+      "text": "Spanakopita is a crispy pie filled with spinach and cheese. People in Greece also share olives and warm bread."
+    },
+    "landmark.parthenon": {
+      "text": "This is the Parthenon, a tall marble temple on a rocky hill in Athens, built long, long ago."
+    },
+    "landmark.island-house": {
+      "text": "On Greek islands, many houses are painted bright white with blue doors to stay cool in the sunshine."
+    },
+    "landmark.orthodox-church": {
+      "text": "This is a Greek Orthodox church. People come here to light a candle, sing hymns, and pray."
+    },
+    "landmark.epidaurus": {
+      "text": "This is the ancient theatre of Epidaurus. Even a whisper on stage carries all the way back!"
+    },
+    "landmark.harbour": {
+      "text": "Painted wooden fishing boats called kaikia rock gently in the harbour by the Aegean Sea."
+    },
+    "tradition.pascha": {
+      "text": "At Greek Orthodox Easter, called Pascha, families dye eggs red and gently tap them together."
+    },
+    "tradition.nameday": {
+      "text": "In Greece, many people celebrate their name day, the special feast day of the saint they are named after."
+    },
+    "tradition.epiphany": {
+      "text": "At Epiphany in winter, people gather by the sea for the blessing of the waters."
+    },
+    "all-done": {
+      "text": "Efharisto! You explored every landmark in our Greek village!"
+    }
+  }
+}
