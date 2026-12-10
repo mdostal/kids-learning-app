@@ -140,6 +140,7 @@ test.describe('Letter Garden', () => {
       await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
+    await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
     await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
@@ -149,7 +150,7 @@ test.describe('Letter Garden', () => {
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     await open('find-letter');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });

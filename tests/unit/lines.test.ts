@@ -17,6 +17,7 @@ import {
 } from '../../src/core/lines';
 import { LINES } from '../../src/content';
 import { REAL_PLACES } from '../../src/core/geography';
+import { GREECE_LINES } from '../../src/core/villages/greece';
 import { NORWAY_LINES } from '../../src/core/villages/norway';
 import { WORLDS, worldLines } from '../../src/core/worlds';
 
@@ -331,6 +332,7 @@ describe('the real lines files', () => {
     for (const w of WORLDS) worldLines(w).forEach((id) => used.add(id));
     used.add('guide.geo.open');
     for (const p of REAL_PLACES) used.add(p.line);
+    for (const id of GREECE_LINES) used.add(id);
     for (const id of NORWAY_LINES) used.add(id);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
