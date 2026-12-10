@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
+import { PinStore } from './core/pin';
 import { cardImage } from './parent/cardExport';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
@@ -106,6 +107,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
   pictures,
   season,
   sound,
+  pinStore: new PinStore(deviceStore()),
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
   badgeUrl: (badge) => artUrl(badgeTex(badge)),

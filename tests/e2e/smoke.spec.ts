@@ -33,6 +33,7 @@ test.describe('smoke', () => {
     await tapDesign(page, 1116, 64); // mute button, top right
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1'); // remembered on the device
     await tapDesign(page, 1116, 64);
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '0');
@@ -103,6 +104,7 @@ test.describe('smoke', () => {
     await earnStar(page, SPOTS.star1);
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
     await context.setOffline(false);
   });

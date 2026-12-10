@@ -1,9 +1,12 @@
 /**
  * The grown-up gate in front of the parent area (README kids-safety):
  * hold a button for 3 seconds, then answer a sum by tapping one of four
- * numbers. Pure logic with an injected clock and random source, so it is
- * tested without a browser.
+ * numbers — or, when a grown-up has set a PIN (PANT-2149), type the PIN
+ * on a keypad instead of the sum. Pure logic with an injected clock and
+ * random source, so it is tested without a browser.
  */
+
+import type { PinStore } from './pin';
 
 export const HOLD_MS = 3000;
 /** Wrong answers in a row before the gate starts over at the hold step. */
@@ -17,7 +20,7 @@ export interface Sum {
   choices: number[];
 }
 
-export type GateState = 'idle' | 'holding' | 'question' | 'open';
+export type GateState = 'idle' | 'holding' | 'question' | 'pin' | 'open';
 
 export type Rng = () => number;
 
@@ -50,7 +53,10 @@ export class GrownUpGate {
   private _sum: Sum | null = null;
   private wrong = 0;
 
-  constructor(private readonly rng: Rng = Math.random) {}
+  constructor(
+    private readonly rng: Rng = Math.random,
+    private readonly pinStore?: PinStore,
+  ) {}
 
   get state(): GateState {
     return this._state;
@@ -104,6 +110,23 @@ export class GrownUpGate {
     return false;
   }
 
+  /**
+   * Type a PIN digit. Returns true when the PIN is complete and correct (gate opens).
+   * Returns false for a wrong digit or a wrong complete PIN. Too many wrong PINs
+   * starts over at the hold, same as wrong sums.
+   */
+  async answerPin(pin: string): Promise<boolean> {
+    if (this._state !== 'pin' || !this.pinStore) return false;
+    const ok = await this.pinStore.check(pin);
+    if (ok) {
+      this._state = 'open';
+      return true;
+    }
+    this.wrong++;
+    if (this.wrong >= MAX_WRONG) this.close();
+    return false;
+  }
+
   /** Back to the start (parent area closed or gate cancelled). */
   close(): void {
     this._state = 'idle';
@@ -112,8 +135,13 @@ export class GrownUpGate {
   }
 
   private ask(): void {
-    this._state = 'question';
-    this._sum = makeSum(this.rng);
     this.wrong = 0;
+    if (this.pinStore?.hasPin) {
+      this._state = 'pin';
+      this._sum = null;
+    } else {
+      this._state = 'question';
+      this._sum = makeSum(this.rng);
+    }
   }
 }

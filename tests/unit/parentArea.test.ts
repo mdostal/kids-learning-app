@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
+import { PinStore, PIN_KEY } from '../../src/core/pin';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { ParentArea } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
@@ -9,7 +10,7 @@ function memoryStore() {
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<string>) {
+function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<string>, pinStore?: PinStore) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -17,7 +18,7 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage });
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore });
   return { host, store, progress, sound, clock, onClose, area };
 }
 
@@ -372,5 +373,135 @@ describe('ParentArea: the first name for My name (WR-19)', () => {
     expect(q('.p-name-note')!.textContent).toBe('Optional. Stays on this device. My name and greeting cards use it.');
     button('See progress').click();
     expect(q('.p-name-note')).toBeNull();
+  });
+});
+
+describe('ParentArea: the grown-up PIN', () => {
+  function pinSetup() {
+    const mem = memoryStore();
+    const pinStore = new PinStore(mem);
+    const s = setup(undefined, undefined, pinStore);
+    return { ...s, pinStore, pinMem: mem };
+  }
+
+  /** Type a PIN on the keypad and tap OK. */
+  async function typePin(pin: string) {
+    for (const d of pin) {
+      const key = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-pin-key')].find((b) => b.textContent === d)!;
+      key.click();
+    }
+    const ok = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-pin-key')].find((b) => b.textContent === 'OK')!;
+    ok.click();
+    // Wait for the async hash check to complete.
+    await vi.waitFor(() => {
+      // The gate either opened (settings) or stayed on pin (wrong) or went back to hold.
+      const state = document.querySelector('#parent .p-settings') || document.querySelector('#parent .p-pin-pad') || document.querySelector('#parent .p-hold');
+      expect(state).not.toBeNull();
+    });
+  }
+
+  it('without a pinStore dep, no PIN section appears', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-settings')!.textContent).not.toContain('Grown-up PIN');
+  });
+
+  it('with no PIN set, the settings show "Set a PIN"', () => {
+    const s = pinSetup();
+    unlock(s);
+    expect(s.area.unlocked).toBe(true);
+    expect(button('Set a PIN')).toBeTruthy();
+    expect(q('.p-settings')!.textContent).toContain('No PIN set');
+  });
+
+  it('setting a PIN: type twice, then it is saved', async () => {
+    const s = pinSetup();
+    unlock(s);
+    button('Set a PIN').click();
+    // Type the PIN the first time.
+    await typePin('5678');
+    // Now it asks to confirm.
+    expect(q('.p-card')!.textContent).toContain('Type it again');
+    await typePin('5678');
+    // Back to settings with the PIN set.
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    expect(s.pinStore.hasPin).toBe(true);
+    expect(button('Change PIN')).toBeTruthy();
+    expect(button('Remove PIN')).toBeTruthy();
+  });
+
+  it('mismatched confirmation starts over', async () => {
+    const s = pinSetup();
+    unlock(s);
+    button('Set a PIN').click();
+    await typePin('1234');
+    expect(q('.p-card')!.textContent).toContain('Type it again');
+    await typePin('4321');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    expect(q('.p-wrong')!.textContent).toContain('do not match');
+    expect(s.pinStore.hasPin).toBe(false);
+  });
+
+  it('with a PIN set, the gate shows the keypad instead of the sum', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(q('.p-pin-pad')).not.toBeNull();
+    expect(q('.p-sum')).toBeNull();
+  });
+
+  it('the right PIN opens settings', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    await typePin('1234');
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    expect(s.area.unlocked).toBe(true);
+  });
+
+  it('a wrong PIN shows an error; three wrong go back to the hold', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    // First wrong
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    // Second wrong
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    // Third wrong: back to hold
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-hold')).not.toBeNull());
+    expect(q('.p-pin-pad')).toBeNull();
+  });
+
+  it('removing the PIN restores the sum flow', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    // Open with PIN
+    s.area.open();
+    hold(s, HOLD_MS);
+    await typePin('1234');
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    // Remove the PIN
+    button('Remove PIN').click();
+    await vi.waitFor(() => expect(button('Set a PIN')).toBeTruthy());
+    expect(s.pinStore.hasPin).toBe(false);
+    // Close and reopen: sum flow
+    button('Back to play').click();
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(q('.p-sum')).not.toBeNull();
+    expect(q('.p-pin-pad')).toBeNull();
+  });
+
+  it('the PIN is never stored in plaintext in localStorage', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('9876');
+    const raw = s.pinMem.data.get(PIN_KEY)!;
+    expect(raw).not.toContain('9876');
   });
 });
