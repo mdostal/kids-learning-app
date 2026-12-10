@@ -96,6 +96,8 @@ async function hearLines(page: Page): Promise<void> {
   });
 }
 
+test.describe.configure({ mode: 'parallel' });
+
 test.describe('nothing is closed (classic)', () => {
   test.beforeEach(async ({ page }) => {
     await hearLines(page);
