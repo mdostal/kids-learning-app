@@ -13,7 +13,7 @@
  * The only "wrong" is tapping the picture before picking a color.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Ladder, type Mode } from '../progress';
 import { FillPage, starPoints, type PaintRegion } from './paint';
 import { Activity, IGNORED, type Outcome } from './rules';
 
@@ -37,7 +37,7 @@ const PRESENT: Region = { id: 'present', shape: { kind: 'rect', x: 860, y: 600, 
 const BOW: Region = { id: 'bow', shape: { kind: 'circle', cx: 930, cy: 590, r: 26 } };
 
 /** Parts of the picture, back to front (later parts are drawn on top and win a tap). */
-export const PAGES: Record<Mode, readonly Region[]> = {
+export const PAGES: Record<Ladder, readonly Region[]> = {
   easy: [
     TRUNK,
     { id: 'tree', shape: { kind: 'poly', points: [660, 250, 780, 450, 740, 450, 850, 650, 470, 650, 580, 450, 540, 450] } },
@@ -83,7 +83,7 @@ const FLAMES: Region[] = CANDLE_X.map((x, i) => ({
   preset: 'yellow',
 }));
 
-export const KWANZAA_PAGES: Record<Mode, readonly Region[]> = {
+export const KWANZAA_PAGES: Record<Ladder, readonly Region[]> = {
   easy: [
     MAT,
     {
@@ -112,7 +112,7 @@ export const KWANZAA_PAGES: Record<Mode, readonly Region[]> = {
 
 /** A world's coloring page and its crayon box. */
 export interface ColoringPage {
-  pages: Record<Mode, readonly Region[]>;
+  pages: Record<Ladder, readonly Region[]>;
   crayons: readonly Crayon[];
 }
 
@@ -129,7 +129,7 @@ export class ColoringGame extends Activity {
 
   constructor(mode: Mode, page: ColoringPage = COLORING_PAGES.christmas) {
     super(mode);
-    this.regions = page.pages[mode];
+    this.regions = contentOf(page.pages, mode);
     this.crayons = page.crayons;
     this.page = new FillPage(this.regions);
   }

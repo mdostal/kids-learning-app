@@ -60,10 +60,11 @@ export interface ParentAreaDeps {
   cardImage?: (p: SavedPicture) => Promise<string>;
 }
 
-const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard' };
+const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
 const MODE_HELP: Record<Mode, string> = {
   easy: 'Easy: letters and pictures are shown to copy from, numbers up to 5.',
   hard: 'Hard: no letters to copy, numbers up to 20.',
+  play: 'Play: no ladder and no wrong-answer pressure. The child explores, and still earns the star by finishing.',
 };
 const CONFIRM_MS = 4000;
 

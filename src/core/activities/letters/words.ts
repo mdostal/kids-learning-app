@@ -41,7 +41,7 @@ export type LetterActivity = Exclude<keyof typeof levels, 'about'>;
 
 /** Easy plays the first level, Hard the last (the child can switch in the panel). */
 export function levelIndex(mode: Mode, count: number): number {
-  return mode === 'easy' ? 0 : count - 1;
+  return mode === 'hard' ? count - 1 : 0;
 }
 
 export function levelFor<K extends LetterActivity>(activity: K, mode: Mode, level?: number): (typeof levels)[K][number] {

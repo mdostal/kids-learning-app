@@ -19,7 +19,7 @@ export class LetterSounds extends ChoiceGame {
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
     const max = playableLevels('letter-sounds', LEVELS['letter-sounds'].length);
-    const c = (this.config = levelFor('letter-sounds', mode, Math.min(level ?? (mode === 'easy' ? 1 : max), max)));
+    const c = (this.config = levelFor('letter-sounds', mode, Math.min(level ?? (mode === 'hard' ? max : 1), max)));
     let last = '';
     this.rounds = Array.from({ length: c.rounds }, () => {
       // Never the same sound twice in a row.

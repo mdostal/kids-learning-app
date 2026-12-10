@@ -6,7 +6,7 @@
  * Hard: 5 spots, 5 colors, the ring is plain and the guide only says the color.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Mode } from '../progress';
 import { Activity, IGNORED, shuffle, XMAS_COLORS, type Outcome, type Rng, type XmasColor } from './rules';
 
 export const DECORATE = {
@@ -24,14 +24,14 @@ export class DecorateGame extends Activity {
 
   constructor(mode: Mode, rng: Rng) {
     super(mode);
-    const n = DECORATE[mode];
+    const n = contentOf(DECORATE, mode);
     this.tray = shuffle(rng, XMAS_COLORS).slice(0, n.tray);
     this.spots = shuffle(rng, this.tray).slice(0, n.spots);
   }
 
   /** The ring shows the color in Easy; in Hard the child has to listen. */
   get ringShowsColor(): boolean {
-    return this.mode === 'easy';
+    return this.mode !== 'hard';
   }
 
   /** The color the glowing spot wants (undefined once done). */

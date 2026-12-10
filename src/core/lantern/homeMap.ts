@@ -127,6 +127,8 @@ export const TRAIL_NODES = {
   canyon: { x: 1070, y: 232 },
   shoreBend: { x: 1030, y: 606 },
   maker: { x: 1150, y: 585 },
+  // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
+  house: { x: 2420, y: 1320 },
   shore: { x: 1255, y: 700 },
   coastGate: { x: 1500, y: 758 },
   beachPath: { x: 1800, y: 690 },
@@ -174,6 +176,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['coastGate', 'meadowTurn'],
   ['meadowTurn', 'meadowPath'],
   ['meadowPath', 'farm'],
+  ['farm', 'house'],
   ['meadowPath', 'market'],
   ['market', 'marketMid'],
   ['plazaSW', 'letters'],
@@ -188,6 +191,8 @@ export interface HomeSpot {
   id: TrailNode;
   /** The place in `places.ts` this sign leads to; none for somewhere still to come. */
   placeId?: string;
+  /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
+  room?: boolean;
   /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
   word: string;
   /** Where the signpost's foot stands. */
@@ -206,6 +211,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
   { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 255, y: 615 } },
   { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2280, y: 1380 } },
 ];
 
 /**
@@ -290,6 +296,8 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
   { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+  // The lower cottage on the farm tile (painting pixels of the world, not the tile).
+  { id: 'house', x: 2520, y: 1288, width: 200, height: 160 },
 ];
 
 /** Where the guide stands on a fresh launch. */

@@ -16,6 +16,11 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
     expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
     expect(paintedPlace('letters', 'main')).toBeUndefined();
+    expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
+    const house = paintedPlace('house', 'main')!;
+    expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['lantern', 'toy-box']);
+    expect(Object.keys(house.spots)).toEqual([]);
   });
 
   for (const place of PAINTED_PLACES) {
@@ -66,7 +71,8 @@ describe('painted places (lantern look, PANT-1834)', () => {
       });
 
       it('standing at a game, the guide does not cover the thing it came for', () => {
-        for (const [id, at] of Object.entries(place.spots)) {
+        const things = { ...place.spots, ...place.seats, ...place.props };
+        for (const [id, at] of Object.entries(things)) {
           const top = at.standAt.y - GUIDE_HEIGHT * guideScaleAt(place, at.standAt.y);
           expect(top, id).toBeGreaterThanOrEqual(box(at).bottom);
         }

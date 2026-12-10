@@ -99,7 +99,8 @@ export abstract class TraceActivity extends Activity {
     const model = this.item.strokes;
     // The dot of an i or a j is a tap: landing near it is enough, whether or not the finger slid.
     const tapped = isDot(model, this.stroke) && pathLength(line) < TAP && model[this.stroke].some((p) => dist(p, line[0]) <= this.tolerance.start);
-    const v = tapped ? 'ok' : checkTrace(model, this.stroke, line, this.tolerance);
+    // Play: the model stays up and a stroke is never scored wrong.
+    const v = this.mode === 'play' ? (pathLength(line) < TAP && !tapped ? 'short' : 'ok') : tapped ? 'ok' : checkTrace(model, this.stroke, line, this.tolerance);
     if (v !== 'ok' && pathLength(line) < TAP) return IGNORED;
     if (v !== 'ok') {
       this.why = v;
@@ -120,7 +121,7 @@ export abstract class TraceActivity extends Activity {
     const dotted = model.some((_, i) => isDot(model, i));
     if (!strokes.some((s) => pathLength(s) >= TAP)) return IGNORED;
     const lines = dotted ? strokes.filter((s) => s.length > 0) : strokes.filter((s) => pathLength(s) >= TAP);
-    const v = freeMatch(this.item.strokes, lines, this.free, this.strokesMatter);
+    const v = this.mode === 'play' ? 'ok' : freeMatch(this.item.strokes, lines, this.free, this.strokesMatter);
     if (v !== 'ok') {
       this.why = v;
       return this.wrong();
