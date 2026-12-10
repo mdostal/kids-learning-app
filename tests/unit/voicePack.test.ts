@@ -66,8 +66,8 @@ describe('recorded voice', () => {
     expect(files.size).toBe(LEDA.hashes.length);
     expect(existsSync(`${dir}/${textHash('nope')}.ogg`)).toBe(false);
     // New or changed lines are spoken by the device until the voice is run again (tools/voice/pack.py);
-    // this only notices when that has drifted a long way. (0.92 since PANT-1831 added the 110 game
-    // "what you do" lines and PANT-1819 added the Diwali lines; put it back to 0.95 after the next voice run.)
+    // this only notices when that has drifted a long way. (0.92 since PANT-1831, PANT-1826 and
+    // PANT-1819 added unrecorded lines; put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;

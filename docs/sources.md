@@ -237,7 +237,7 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 | `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819) and Norway is linked to `norway` (PANT-1826). Adding a country is a new row here and a new place there.
 
 ## Diwali place (PANT-1819)
 
@@ -259,6 +259,24 @@ Read 2026-12-09. Every spoken fact in `content/lines/diwali.json` is listed belo
 | `diwali.game.share-done` | Three sweets shared. Friends get some too. | Our own completion line. Sharing sweets is sourced on `diwali.food`. |
 | `diwali.game.try` | Not that one. Try again. | Our own retry line. No fact. |
 | `diwali.all-done` | You walked through every part of our Diwali place! | Our own completion line. The place is our condensed area, not a real city. |
+
+## Norwegian village (PANT-1826)
+
+Read 2026-12-09. Every spoken fact in the Norwegian village (`content/lines/norway.json`) is listed below. **A person from Norway has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("People come to church to..."). Art (flag, landmarks, traditions, puffin) is original shapes drawn in code, not copied pictures.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `norway.arrive` | Welcome to Norway! Here is the flag, and a waffle for the national day. | Flag: red field with a white-bordered navy Nordic cross shifted to the hoist: [Wikipedia: Flag of Norway](https://en.wikipedia.org/wiki/Flag_of_Norway), read 2026-12-09. Waffles on the national day: [Wikipedia: Constitution Day (Norway)](https://en.wikipedia.org/wiki/Constitution_Day_(Norway)), read 2026-12-09. |
+| `norway.food` | On Norway's national day, people eat waffles, ice cream and hot dogs. | [Wikipedia: Constitution Day (Norway)](https://en.wikipedia.org/wiki/Constitution_Day_(Norway)), read 2026-12-09: "people eat hot dogs, waffles and ice cream". |
+| `norway.landmark.stave` | Urnes Stave Church is a wooden church by the Sognefjord. People still come for some weddings. | [UNESCO: Urnes Stave Church](https://whc.unesco.org/en/list/58/), read 2026-12-09: wooden stave church by the Sognefjord, 12th–13th centuries; no longer a parish church, still used for some christenings and weddings. |
+| `norway.landmark.fjord` | A fjord is a deep sea inlet between steep mountains. Geirangerfjord is one in western Norway. | [UNESCO: West Norwegian Fjords](https://whc.unesco.org/en/list/1195/), read 2026-12-09: "Fjord, a word of Norwegian origin, refers to a long, deep inlet of the sea between high cliffs"; Geirangerfjord in south-western Norway. |
+| `norway.landmark.opera` | The Oslo Opera House has a white sloping roof that people can walk up, by the harbour. | [Wikipedia: Oslo Opera House](https://en.wikipedia.org/wiki/Oslo_Opera_House), read 2026-12-09: at the head of the Oslofjord; "The roof of the building angles to ground level, creating a large plaza that invites pedestrians to walk up". |
+| `norway.landmark.palace` | In Oslo the children's parade passes the Royal Palace. The royal family waves from the balcony. | [Wikipedia: Constitution Day (Norway)](https://en.wikipedia.org/wiki/Constitution_Day_(Norway)), read 2026-12-09: in Oslo the children's parade passes the Royal Palace and the royal family greet them from the balcony. |
+| `norway.landmark.eidsvoll` | The Norwegian constitution was signed at Eidsvoll on 17 May 1814. | [Wikipedia: Constitution Day (Norway)](https://en.wikipedia.org/wiki/Constitution_Day_(Norway)), read 2026-12-09: signed at Eidsvoll on 17 May 1814. |
+| `norway.tradition.may17` | On 17 May, Norway's Constitution Day, children walk in parades through their towns. | Same page, read 2026-12-09: public holiday on 17 May; children's parades are the central celebration. |
+| `norway.tradition.bunad` | A bunad is a traditional Norwegian outfit. Many people wear one on Constitution Day. | Same page, read 2026-12-09: participants wear the bunad, the national costume. |
+| `norway.tradition.hurra` | In the parade, children shout hurra and wave small flags. | Same page, read 2026-12-09: children shout "Hurra!" and carry hand-held flags. |
+| `norway.all-done` | You visited every landmark in our Norwegian village! | Completion line for our app. No fact. |
 
 ## Sentences and spelling bee words (PANT-1672)
 
