@@ -235,8 +235,30 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.italy` | Italy is a country in southern Europe. Sicily is part of it. | [Wikipedia: Italy](https://en.wikipedia.org/wiki/Italy), read 2026-12-09: country in Southern Europe. [Wikipedia: Sicily](https://en.wikipedia.org/wiki/Sicily): the largest island in the Mediterranean, a region of Italy. Dot starts at 42 N, 12 E. |
 | `guide.geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
+| `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Greece is linked to `greece` (PANT-1823) and Norway is linked to `norway` (PANT-1826). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), Norway is linked to `norway` (PANT-1826), Finland is linked to `finland` (PANT-1825), and China is linked to `china` (PANT-1821). Adding a country is a new row here and a new place there.
+
+## Diwali place (PANT-1819)
+
+Read 2026-12-09. Every spoken fact in `content/lines/diwali.json` is listed below. **A person from a community that celebrates Diwali has not reviewed these lines yet**; do not treat that check as done. Religious practice is described plainly ("People come here to...") and is not a game to win. Art (flag stripes, lamps, rangoli, temple shape, fox) is original shapes drawn in code, not copied pictures.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `diwali.arrive` | Welcome to Diwali, the festival of lights! People light little clay lamps. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali), read 2026-12-09: festival of lights; celebrations include lighting diyas. [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): clay oil lamp; the name Diwali comes from Sanskrit *deepavali*, a row of lights. |
+| `diwali.food` | Families share sweets at Diwali, and they give them to friends. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): celebrations include gifts and partaking in a feast and sweets. |
+| `diwali.landmark.diyas` | A diya is a small clay lamp. People light rows of them at Diwali. | [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): oil lamp of clay (also brass); houses are decorated with diyas at Diwali; *deepavali* means a row of lights. |
+| `diwali.landmark.rangoli` | Rangoli is a pattern on the floor, made with colored powder or petals. | [Wikipedia: Rangoli](https://en.wikipedia.org/wiki/Rangoli), read 2026-12-09: patterns on the floor using coloured powder, sand or flower petals; usually made during Diwali, often at the entrance. |
+| `diwali.landmark.mandir` | This is a mandir, a Hindu temple. People come here to pray. | Mandir is the common name for a Hindu temple. [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): observed by Hindus (also Jains, Sikhs, and some Buddhists); celebrations include puja (worship and prayer). The line does not say only Hindus use a mandir, and it does not score prayer. |
+| `diwali.landmark.home` | Before Diwali, families clean the house and hang lights by the door. | [Wikipedia: Diwali](https://en.wikipedia.org/wiki/Diwali): celebrations include home cleansing and decoration, and diya lighting. [Wikipedia: Diya (lamp)](https://en.wikipedia.org/wiki/Diya_(lamp)): small diyas placed along boundaries and entrances. |
+| `diwali.game.count` | How many lamps are lit? Tap three. | Our own counting ask. The lamps are diyas, already sourced above. Not a religious score. |
+| `diwali.game.match` | Find the rangoli that matches the one by the door. | Our own pattern ask. Rangoli is sourced above. The patterns are our own shapes. |
+| `diwali.game.share` | Share three sweets. Tap the plate three times. | Our own sharing ask. Sharing sweets is sourced on `diwali.food`. |
+| `diwali.game.count-done` | Three lamps! A row of lights. | Completion line. "Row of lights" is the meaning of *deepavali*, sourced on `diwali.arrive`. |
+| `diwali.game.match-done` | That pattern matches. You found the rangoli. | Our own completion line. |
+| `diwali.game.share-done` | Three sweets shared. Friends get some too. | Our own completion line. Sharing sweets is sourced on `diwali.food`. |
+| `diwali.game.try` | Not that one. Try again. | Our own retry line. No fact. |
+| `diwali.all-done` | You walked through every part of our Diwali place! | Our own completion line. The place is our condensed area, not a real city. |
 
 ## Greek village (PANT-1823)
 
@@ -273,6 +295,42 @@ Read 2026-12-09. Every spoken fact in the Norwegian village (`content/lines/norw
 | `norway.tradition.bunad` | A bunad is a traditional Norwegian outfit. Many people wear one on Constitution Day. | Same page, read 2026-12-09: participants wear the bunad, the national costume. |
 | `norway.tradition.hurra` | In the parade, children shout hurra and wave small flags. | Same page, read 2026-12-09: children shout "Hurra!" and carry hand-held flags. |
 | `norway.all-done` | You visited every landmark in our Norwegian village! | Completion line for our app. No fact. |
+
+## Finnish village (PANT-1825)
+
+Read 2026-12-10. Every spoken fact in the Finnish village (`content/lines/finland.json`) is listed below. **A person from Finland has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("People come here in the summer."). Art (flag, landmarks, traditions, lake bird) is original shapes drawn in code, not copied pictures. Sources are UNESCO and thisisFINLAND, published by Finland's Ministry for Foreign Affairs.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `finland.arrive` | Welcome to Finland! Here is the flag, blue like the lakes and white like the snow, and a Karelian pasty. | Flag: blue cross on white; Zacharias Topelius called the colours "the blue of our lakes and the white snow of our winters": [thisisFINLAND: The Finnish flag](https://finland.fi/facts-stats-and-info/the-finnish-flag/), read 2026-12-10. Karelian pasty: see `finland.food`. |
+| `finland.food` | A Karelian pasty is a small rye pie filled with rice. People eat them all over Finland. | [thisisFINLAND: Rolling out pies, rye bread and other essential eastern Finnish recipes](https://finland.fi/life-society/rolling-out-pies-rye-bread-and-other-essential-eastern-finnish-recipes/), read 2026-12-10: "The Karelian pasty, a small, thin-crusted pie filled with rice, is available in every grocery store across the nation." |
+| `finland.landmark.suomenlinna` | Suomenlinna is a sea fortress on islands by Helsinki's harbour. People live there now. | [UNESCO: Fortress of Suomenlinna](https://whc.unesco.org/en/list/583/), read 2026-12-10: sea fortress on islands at the entrance of Helsinki's harbour; a district of Helsinki with inhabitants. |
+| `finland.landmark.church` | Petäjävesi Old Church is a wooden church in central Finland, built of logs. People come here in the summer. | [UNESCO: Petäjävesi Old Church](https://whc.unesco.org/en/list/584/), read 2026-12-10: Lutheran country church in central Finland, built of logs 1763–1765; used only in the summer. |
+| `finland.landmark.saimaa` | Lake Saimaa is a huge maze of lakes in eastern Finland. | Same thisisFINLAND recipes page, read 2026-12-10: "Lake Saimaa is an extensive, magnificent labyrinth of interconnected lakes, bays and islands" in eastern Finland. |
+| `finland.landmark.sauna` | A sauna is a warm wooden room. People in Finland wash there and sit in the steam. | [UNESCO: Sauna culture in Finland](https://ich.unesco.org/en/RL/sauna-culture-in-finland-01596), read 2026-12-10: sauna culture involves washing; steam (löyly) from water on heated stones; in homes or public places. |
+| `finland.landmark.cottage` | Many people in Finland have a cottage by the water, where they swim and go to the sauna. | [thisisFINLAND: Enjoying Midsummer the Finnish way](https://finland.fi/life-society/enjoying-midsummer-the-finnish-way/), read 2026-12-10: "Many Finns spend Midsummer at a waterside cottage where they can swim, relax and visit the sauna." |
+| `finland.tradition.juhannus` | At Juhannus, midsummer, people light a bonfire by the water. | Same page, read 2026-12-10: Finnish name Juhannus; bonfires are an age-old Midsummer Eve ritual that continues today. |
+| `finland.tradition.loyly` | In the sauna, people pour water on hot stones to make steam, called loyly. | UNESCO sauna page, read 2026-12-10: "löyly, the spirit or steam released by casting water onto a stack of heated stones." Spoken as "loyly" so a child can hear it. |
+| `finland.tradition.homes` | Saunas are in many Finnish homes, not only at the cottage. | UNESCO sauna page, read 2026-12-10: sauna culture "can take place in homes or public places"; "With 3.3 million saunas in a country of 5.5 million inhabitants." |
+| `finland.all-done` | You visited every landmark in our Finnish village! | Completion line for our app. No fact. |
+
+## Chinese village (PANT-1821)
+
+Read 2026-12-10. Every spoken fact in the Chinese village (`content/lines/china.json`) is listed below. **A person from China has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("Emperors came here to pray..."). Art (flag, landmarks, customs, magpie) is original shapes drawn in code, not copied pictures. The spoken lines do not describe the flag.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `china.arrive` | Welcome to China! Here is the flag, and a bowl of rice. | Our own welcome. Rice as a food the canal carried: [UNESCO: The Grand Canal](https://whc.unesco.org/en/list/1443/), read 2026-12-10: "supplying rice to feed the population". |
+| `china.food` | Boats on the Grand Canal carried rice so people could eat. | Same page, read 2026-12-10: transporting grain and supplying rice to feed the population. |
+| `china.landmark.great-wall` | The Great Wall is a long wall in northern China, built long ago to guard the land. | [UNESCO: The Great Wall](https://whc.unesco.org/en/list/438/), read 2026-12-10: continuously built on the northern border as a military defence, 3rd century BC to the 17th century. Chinese description on the same page. |
+| `china.landmark.forbidden-city` | The Forbidden City is a huge palace in Beijing. Emperors lived here for hundreds of years. | [UNESCO: Imperial Palaces of the Ming and Qing Dynasties](https://whc.unesco.org/en/list/439/), read 2026-12-10: the Forbidden City in Beijing, seat of supreme power for over five centuries (1416-1911). |
+| `china.landmark.suzhou-garden` | In Suzhou, gardens tuck hills, ponds and plants into a small home. | [UNESCO: Classical Gardens of Suzhou](https://whc.unesco.org/en/list/813/), read 2026-12-10: classical garden design recreates natural landscapes in miniature; limited to the space within a single residence, with water, stones and plants. |
+| `china.landmark.temple-of-heaven` | The Temple of Heaven is in Beijing. Emperors came here to pray for a good harvest. | [UNESCO: Temple of Heaven](https://whc.unesco.org/en/list/881/), read 2026-12-10: in Beijing; Ming and Qing emperors offered sacrifice to heaven and prayed for bumper harvests. |
+| `china.landmark.grand-canal` | The Grand Canal is a long waterway from Beijing to the south. Boats still use it. | [UNESCO: The Grand Canal](https://whc.unesco.org/en/list/1443/), read 2026-12-10: from Beijing in the north to Zhejiang in the south; still in use as a major means of communication. |
+| `china.tradition.harvest` | At the Temple of Heaven, an emperor prayed to heaven for a good harvest. | Same Temple of Heaven page, read 2026-12-10. |
+| `china.tradition.rice` | Rice travelled on the Grand Canal to feed people far from the fields. | Same Grand Canal page, read 2026-12-10: supplying rice to feed the population. |
+| `china.tradition.home-garden` | A Suzhou garden sits inside a home, a tiny world of water, stones and plants. | Same Suzhou gardens page, read 2026-12-10: a microcosm of the natural world inside a residence, with water, stones and plants. |
+| `china.all-done` | You explored every landmark in our Chinese village! | Completion line for our app. No fact. |
 
 ## Sentences and spelling bee words (PANT-1672)
 

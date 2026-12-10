@@ -1,0 +1,126 @@
+/**
+ * Outfit layers on the one shared body plan (docs/lantern/cast.md, "dress").
+ * Hat, scarf and mittens are the same pictures for every skin, so a new
+ * character gets every outfit without new art. Winter is the first seasonal
+ * set; later seasons add a set, and a child's own choice is remembered on
+ * the device (PANT-2145).
+ */
+import { CAST_SKINS, GUIDE_TEXELS, roundCreature, type CastSkin } from '../../lantern/rig';
+import type { Attachment } from '../../puppet/schema';
+import type { Puppet } from '../../puppet/puppet';
+
+export const OUTFIT_LAYERS = ['hat', 'scarf', 'mittens'] as const;
+export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
+
+export interface WornLayers {
+  hat: boolean;
+  scarf: boolean;
+  mittens: boolean;
+}
+
+/** Where one picture sits on the shared skeleton. Mittens are two mounts. */
+export interface LayerMount {
+  slot: string;
+  bone: string;
+  z: number;
+  texture: string;
+  file: string;
+  x: number;
+  y: number;
+  ox: number;
+  oy: number;
+}
+
+export interface Outfit {
+  readonly id: string;
+  readonly season: 'winter';
+  readonly layers: readonly OutfitLayer[];
+}
+
+const S = 1 / GUIDE_TEXELS;
+
+function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: string, place: Pick<LayerMount, 'x' | 'y' | 'ox' | 'oy'>): LayerMount {
+  return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? 'mitten' : layer}`, file, ...place };
+}
+
+/** Winter pictures, drawn once and worn by every character. */
+export const WINTER_MOUNTS: readonly LayerMount[] = [
+  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -36, ox: 0.5, oy: 0.82 }),
+  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -58, ox: 0.5, oy: 0.35 }),
+  mount('mittens', 'mittenL', 'armL', 8, 'outfits/winter/mitten.png', { x: 8, y: 36, ox: 0.5, oy: 0.2 }),
+  mount('mittens', 'mittenR', 'armR', 8, 'outfits/winter/mitten.png', { x: -8, y: 36, ox: 0.5, oy: 0.2 }),
+];
+
+export const OUTFITS: readonly Outfit[] = [
+  { id: 'winter', season: 'winter', layers: ['hat', 'scarf', 'mittens'] },
+];
+
+export const WINTER_WORN: WornLayers = { hat: true, scarf: true, mittens: true };
+
+const bones = new Set(roundCreature.bones.map((b) => b.id));
+const slots = new Set(roundCreature.slots.map((s) => s.id));
+
+/** Each layer's pictures ride a bone and a slot that already exist on the shared plan. */
+export function mountsOf(layer: OutfitLayer): readonly LayerMount[] {
+  return WINTER_MOUNTS.filter((m) => layerOf(m) === layer);
+}
+
+function layerOf(m: LayerMount): OutfitLayer {
+  if (m.slot === 'hat') return 'hat';
+  if (m.slot === 'scarf') return 'scarf';
+  return 'mittens';
+}
+
+export function layerMapsOntoBodyPlan(layer: OutfitLayer): boolean {
+  const mounts = mountsOf(layer);
+  return mounts.length > 0 && mounts.every((m) => bones.has(m.bone) && slots.has(m.slot));
+}
+
+/** Every character wears the same outfit pictures. */
+export function outfitFor(skin: CastSkin): readonly Outfit[] {
+  if (!isCastSkin(skin)) return [];
+  return OUTFITS;
+}
+
+export function isCastSkin(id: string): id is CastSkin {
+  return (CAST_SKINS as readonly string[]).includes(id);
+}
+
+export function seasonalDefault(): WornLayers {
+  return { ...WINTER_WORN };
+}
+
+const CYCLE: readonly WornLayers[] = [
+  { hat: true, scarf: true, mittens: true },
+  { hat: false, scarf: true, mittens: true },
+  { hat: true, scarf: false, mittens: true },
+  { hat: true, scarf: true, mittens: false },
+  { hat: false, scarf: false, mittens: false },
+];
+
+export function sameWorn(a: WornLayers, b: WornLayers): boolean {
+  return OUTFIT_LAYERS.every((layer) => a[layer] === b[layer]);
+}
+
+/** The next layer swap a tap in the Dress-up House makes. */
+export function swapLayers(worn: WornLayers): WornLayers {
+  const i = CYCLE.findIndex((c) => sameWorn(c, worn));
+  return { ...(CYCLE[(i + 1) % CYCLE.length] ?? CYCLE[0]!) };
+}
+
+export function wornLabel(worn: WornLayers): string {
+  const on = OUTFIT_LAYERS.filter((layer) => worn[layer]);
+  return on.length ? on.join(',') : 'none';
+}
+
+function attachment(m: LayerMount): Attachment {
+  return { texture: m.texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: S, sy: S, rot: 0 };
+}
+
+/** Put the worn layers on a puppet. The same mounts fit every skin. */
+export function dressPuppet(puppet: Puppet, worn: WornLayers): void {
+  for (const m of WINTER_MOUNTS) {
+    const on = worn[layerOf(m)];
+    puppet.setCover(m.slot, on ? attachment(m) : null);
+  }
+}

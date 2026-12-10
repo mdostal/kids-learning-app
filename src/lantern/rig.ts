@@ -144,6 +144,9 @@ export const roundCreature: RigInput = {
     { id: 'earR', bone: 'earR', z: 6, attachment: 'earR' },
     // The scarf goes round the neck: over the body and arms, under the chin.
     { id: 'scarf', bone: 'scarf', z: 6, attachment: 'scarf' },
+    { id: 'hat', bone: 'head', z: 12, attachment: null },
+    { id: 'mittenL', bone: 'armL', z: 8, attachment: null },
+    { id: 'mittenR', bone: 'armR', z: 8, attachment: null },
     { id: 'head', bone: 'head', z: 7, attachment: 'head' },
     { id: 'cheekL', bone: 'head', z: 9, attachment: 'cheekL' },
     { id: 'cheekR', bone: 'head', z: 9, attachment: 'cheekR' },

@@ -11,6 +11,7 @@ import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
+import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -90,9 +91,12 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
-    for (const at of [...Object.values(place.seats ?? {}), ...Object.values(place.props ?? {})]) {
-      const img = this.halo(at, HALO_WAY);
-      this.addSpot(img, at.standAt, () => this.svc.sound.play(Tones.tap));
+    for (const at of Object.values(place.seats ?? {})) {
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
+    }
+    for (const [id, at] of Object.entries(place.props ?? {})) {
+      const dress = place.id === 'dress-up-house' && id === 'outfits';
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
     }
   }
 
@@ -203,6 +207,7 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
     this.bubble.setAlpha(0);
@@ -243,6 +248,7 @@ export class LanternWorldScene extends WorldScene {
       view.setScale(place.guideScale[0]);
       view.setDepth(seat.y);
       view.setName(`friend-${spot.id}`);
+      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.leaving) return;
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
@@ -282,12 +288,34 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
+    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+  }
+
+  /** Swap the walker's outfit layers and keep the choice on this device. */
+  private dressUp(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    const skin = hero.puppet.skin;
+    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    this.svc.progress.setOutfit(skin, next);
+    dressPuppet(hero.puppet, next);
+    hero.puppet.play('cheer');
+    this.svc.sound.play(Tones.tap);
+    markState('outfit', wornLabel(next));
+  }
+
+  private applyOutfit(): void {
+    const hero = this.hero;
+    if (!hero) return;
+    const worn = this.svc.progress.outfitOf(hero.puppet.skin);
+    dressPuppet(hero.puppet, worn);
+    markState('outfit', wornLabel(worn));
   }
 
   protected override dance(): void {

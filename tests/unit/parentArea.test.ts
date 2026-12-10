@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { PinStore, PIN_KEY } from '../../src/core/pin';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
+import { gameName } from '../../src/core/gameList';
+import { isOpen, PLACES } from '../../src/core/places';
+import { allActivities, findWorld } from '../../src/core/worlds';
 import { ParentArea } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
 
@@ -30,7 +33,7 @@ const button = (text: string | RegExp) =>
 const fire = (node: Element, type: string) => node.dispatchEvent(new Event(type, { bubbles: true }));
 
 /** Hold for `ms`, then lift the finger. */
-function hold(s: ReturnType<typeof setup>, ms: number) {
+function hold(s: { clock: { t: number } }, ms: number) {
   const b = q('.p-hold')!;
   fire(b, 'pointerdown');
   s.clock.t += ms;
@@ -46,7 +49,7 @@ function answerSum(right: boolean) {
   pick.click();
 }
 
-function unlock(s: ReturnType<typeof setup>) {
+function unlock(s: { area: ParentArea; clock: { t: number } }) {
   s.area.open();
   hold(s, HOLD_MS);
   answerSum(true);
@@ -498,10 +501,70 @@ describe('ParentArea: the grown-up PIN', () => {
     expect(q('.p-pin-pad')).toBeNull();
   });
 
+  it('hides Jump to a place when no jump dep is given', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-jumps')).toBeNull();
+  });
+
   it('the PIN is never stored in plaintext in localStorage', async () => {
     const s = pinSetup();
     await s.pinStore.set('9876');
     const raw = s.pinMem.data.get(PIN_KEY)!;
     expect(raw).not.toContain('9876');
+  });
+});
+
+describe('ParentArea: jump to a place', () => {
+  function withJump() {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const jump = { place: vi.fn(), activity: vi.fn() };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, jump });
+    return { host, clock, area, jump };
+  }
+
+  it('lists every place and every activity, and marks closed places', () => {
+    const s = withJump();
+    unlock(s);
+    const places = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-place')];
+    expect(places.map((b) => b.dataset.place)).toEqual(PLACES.map((p) => p.id));
+    for (const place of PLACES) {
+      const b = places.find((x) => x.dataset.place === place.id)!;
+      expect(b.dataset.open).toBe(isOpen(place) ? '1' : '0');
+      expect(b.textContent).toContain(place.name);
+      if (!isOpen(place)) expect(b.textContent).toContain('coming soon');
+      const world = findWorld(place.id);
+      const acts = [...document.querySelectorAll<HTMLButtonElement>(`#parent .p-jump-act[data-place="${place.id}"]`)];
+      const expected = world ? allActivities(world) : [];
+      expect(acts.map((a) => a.dataset.activity)).toEqual(expected.map((a) => a.id));
+      for (const a of expected) {
+        const button = acts.find((x) => x.dataset.activity === a.id)!;
+        if (a.kind) expect(button.textContent).toBe(gameName(a.kind));
+      }
+    }
+  });
+
+  it('closes the area and calls the jump dep with the place or activity ids', () => {
+    const s = withJump();
+    unlock(s);
+    const place = document.querySelector<HTMLButtonElement>('#parent .p-jump-place[data-place="letters"]')!;
+    place.click();
+    expect(s.area.isOpen).toBe(false);
+    expect(s.host.dataset.parent).toBe('closed');
+    expect(s.jump.place).toHaveBeenCalledWith('letters');
+    expect(s.jump.activity).not.toHaveBeenCalled();
+
+    s.area.open();
+    hold(s, HOLD_MS);
+    answerSum(true);
+    const act = document.querySelector<HTMLButtonElement>('#parent .p-jump-act[data-place="letters"]')!;
+    const id = act.dataset.activity;
+    act.click();
+    expect(s.area.isOpen).toBe(false);
+    expect(s.jump.activity).toHaveBeenCalledWith('letters', id);
   });
 });
