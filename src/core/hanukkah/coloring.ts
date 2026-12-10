@@ -107,7 +107,7 @@ export const MENORAH_PAGE: ColoringPage = {
 };
 
 export function pageFor(mode: Mode): ColoringPage {
-  return mode === 'easy' ? DREIDEL_PAGE : MENORAH_PAGE;
+  return mode === 'hard' ? MENORAH_PAGE : DREIDEL_PAGE;
 }
 
 export function bounds(points: readonly Point[]): { x: number; y: number; width: number; height: number } {

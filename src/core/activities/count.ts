@@ -7,7 +7,7 @@
  * Hard: 3 to 10, four choices, numbers only.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Mode } from '../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from './rules';
 
 export const COUNT = {
@@ -43,7 +43,7 @@ export class CountGame extends Activity {
 
   constructor(mode: Mode, rng: Rng) {
     super(mode);
-    const c = COUNT[mode];
+    const c = contentOf(COUNT, mode);
     const all = Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i);
     // Different amounts each round, so it's never the same tree twice in a row.
     const ns = shuffle(rng, all).slice(0, c.rounds);
@@ -51,7 +51,7 @@ export class CountGame extends Activity {
   }
 
   get showDots(): boolean {
-    return COUNT[this.mode].dots;
+    return contentOf(COUNT, this.mode).dots;
   }
 
   get current(): CountRound | undefined {

@@ -139,6 +139,7 @@ export class CollectView<K extends string> implements ActivityView {
     this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE).setDepth(5).setName('finds-nubbin');
     this.repeat(this.askLines(0));
     this.refresh();
+    if (this.s.mode === 'play') this.showNext();
     spec.ready?.(this);
   }
 
