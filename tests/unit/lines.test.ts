@@ -18,6 +18,7 @@ import {
 import { LINES } from '../../src/content';
 import { REAL_PLACES } from '../../src/core/geography';
 import { CHINA_LINES } from '../../src/core/villages/china';
+import { DIWALI_LINES } from '../../src/core/villages/diwali';
 import { GREECE_LINES } from '../../src/core/villages/greece';
 import { NORWAY_LINES } from '../../src/core/villages/norway';
 import { WORLDS, worldLines } from '../../src/core/worlds';
@@ -333,6 +334,7 @@ describe('the real lines files', () => {
     for (const w of WORLDS) worldLines(w).forEach((id) => used.add(id));
     used.add('guide.geo.open');
     for (const p of REAL_PLACES) used.add(p.line);
+    for (const id of DIWALI_LINES) used.add(id);
     for (const id of GREECE_LINES) used.add(id);
     for (const id of NORWAY_LINES) used.add(id);
     for (const id of CHINA_LINES) used.add(id);
