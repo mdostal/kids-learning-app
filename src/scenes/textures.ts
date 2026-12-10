@@ -287,6 +287,7 @@ import badgeHedgehog from '../../docs/art/badge-hedgehog.svg?url';
 import badgeTurtle from '../../docs/art/badge-turtle.svg?url';
 import badgeCat from '../../docs/art/badge-cat.svg?url';
 import badgeDuck from '../../docs/art/badge-duck.svg?url';
+import bigKid from '../../docs/art/big-kid.svg?url';
 import doorClosed from '../../docs/art/door-closed.svg?url';
 import mapButton from '../../docs/art/map.svg?url';
 // Whisper Woods, Shell Shore and the hub's finds (K14).
@@ -469,6 +470,7 @@ export const Tex = {
   BadgeTurtle: 'badge-turtle',
   BadgeCat: 'badge-cat',
   BadgeDuck: 'badge-duck',
+  BigKid: 'big-kid',
   DoorClosed: 'door-closed',
   Map: 'map',
   Crab: 'crab',
@@ -786,6 +788,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.BadgeTurtle]: { url: badgeTurtle, width: 120, height: 120 },
   [Tex.BadgeCat]: { url: badgeCat, width: 120, height: 120 },
   [Tex.BadgeDuck]: { url: badgeDuck, width: 120, height: 120 },
+  [Tex.BigKid]: { url: bigKid, width: 48, height: 48 },
   [Tex.DoorClosed]: { url: doorClosed, width: 160, height: 220 },
   [Tex.Map]: { url: mapButton, width: 96, height: 88 },
   [Tex.Crab]: { url: crab, width: 160, height: 140 },

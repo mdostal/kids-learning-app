@@ -18,12 +18,13 @@ import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
 import { resolveLook } from './core/look';
 import { GeographyScene } from './scenes/GeographyScene';
+import { NorwayScene } from './scenes/NorwayScene';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
-import { artUrl, badgeTex } from './scenes/textures';
+import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
@@ -72,7 +73,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, NorwayScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
@@ -107,6 +108,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
+  bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
   onClose: ({ reset, changed }) => {

@@ -130,7 +130,8 @@ test.describe('Letter Garden', () => {
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Easy and Hard are hidden there (only Play is shown), so tapping where Hard used to be does nothing.
+    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
+    // Play (PANT-2148) is always on the bar, so mode buttons stay shown; Easy and Hard are the ones that hide.
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
