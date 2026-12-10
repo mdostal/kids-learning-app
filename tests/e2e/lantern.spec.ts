@@ -1191,5 +1191,43 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
     expect(errors).toEqual([]);
   });
+
+  test('the Dress-up House opens from its cottage, the guide walks in, and the door leads home', async ({ page }) => {
+    test.setTimeout(waitFor(180_000));
+    const errors: string[] = [];
+    const outside: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => {
+      const u = new URL(r.url());
+      if (u.protocol === 'data:' || u.protocol === 'blob:') return;
+      const here = new URL(page.url());
+      if (here.href !== 'about:blank' && u.origin !== here.origin) outside.push(u.href);
+    });
+    const game = page.locator('#game');
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'house';
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    });
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    const houseAt = toScreen(TRAIL_NODES.house);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(houseAt.x)},${Math.round(houseAt.y)}`, { timeout: waitFor(15_000) });
+    await mapSettled(page);
+    await tapSign(page, 'house');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:house');
+    await expect(game).toHaveAttribute('data-place', 'dress-up-house');
+    const place = paintedPlace('house', 'main')!;
+    await page.waitForTimeout(600);
+    await tapDesign(page, 900, 740);
+    await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(15_000) }).toBe('900,740');
+    await tapDesign(page, place.wayBack.x, place.wayBack.y);
+    await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
+    expect(outside).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 });
 

@@ -19,6 +19,8 @@
     "ask.numbers": { "text": "Counting! This way to Counting Cove. Shall we go?" },
     "ask.woods": { "text": "The woods! Bramble lives in there. Shall we go?" },
     "ask.calm": { "text": "Clouds! A quiet place to rest. Shall we go?" },
+    "ask.house": { "text": "The dress-up house! Shall we go in?" },
+    "house.arrive": { "text": "A warm room, with seats for friends. Nobody is home yet." },
     "here.any": { "text": "The games are right here. Tap a picture!" },
     "here.maker": { "text": "Making! The making games are right here. Tap a picture!" },
     "here.shore": { "text": "Shell Shore! The games are right here on the sand. Tap a picture!" },

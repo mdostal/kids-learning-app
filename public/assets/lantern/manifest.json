@@ -1935,6 +1935,24 @@
       "prompt": "see docs/lantern/art-pipeline.md",
       "steps": "used as generated",
       "approved_by": null
+    },
+    "places/dress-up-house.jpg": {
+      "provider": "pillow",
+      "model": "Pillow (original, no image model)",
+      "made": "2026-12-09",
+      "prompt": "A warm wooden dress-up room, stage-set, 3:2. Left: a rounded wooden door. Then a bench, a chair, a window seat under a snowy window, a round stool, and a toy box. A wall lantern. Empty floor on the bottom third with a round rug. No people, no letters, no numbers, no words. Original.",
+      "reference": "none",
+      "steps": "Drawn in code with Pillow to the cabin size (2360x1640) so seats and props land on the hotspots in src/core/lantern/places.ts. No image-model output, so nothing copied from a show or app.",
+      "approved_by": null
+    },
+    "signs/house.png": {
+      "provider": "pillow",
+      "model": "Pillow (original, no image model)",
+      "made": "2026-12-09",
+      "prompt": "A wooden sign on a post with a small cottage shape and no words, matching the other home-map signs in size.",
+      "reference": "none",
+      "steps": "Drawn in code with Pillow at 233x320, transparent outside the board. No letters.",
+      "approved_by": null
     }
   }
 }
