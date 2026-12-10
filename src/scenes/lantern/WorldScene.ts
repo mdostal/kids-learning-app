@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { lineGroup } from '../../content';
+import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
 import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
@@ -77,7 +78,15 @@ export class LanternWorldScene extends WorldScene {
 
   protected override buildPlace(): void {
     markState('place', this.place?.id ?? 'none');
+    // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
+    if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
+    const place = this.place;
+    if (!place) return;
+    for (const at of [...Object.values(place.seats ?? {}), ...Object.values(place.props ?? {})]) {
+      const img = this.halo(at, HALO_WAY);
+      this.addSpot(img, at.standAt, () => this.svc.sound.play(Tones.tap));
+    }
   }
 
   /**

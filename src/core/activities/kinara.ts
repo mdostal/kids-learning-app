@@ -12,7 +12,7 @@
  * is a wrong answer (a hint, then the right candle glows).
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Mode } from '../progress';
 import { Activity, IGNORED, type Outcome } from './rules';
 
 export type CandleColor = 'red' | 'black' | 'green';
@@ -51,7 +51,7 @@ export class KinaraGame extends Activity {
 
   /** Easy shows the next candle before any wrong tap. */
   get glowNext(): boolean {
-    return KINARA[this.mode].glowNext;
+    return contentOf(KINARA, this.mode).glowNext;
   }
 
   /** The candle to light next, or undefined when all seven are lit. */

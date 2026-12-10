@@ -3,7 +3,7 @@ import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
@@ -181,7 +181,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Out of a place (or sent to one played on the map): its node. Otherwise where this child left the guide last time. */
   private startNode(): TrailNode {
-    const spot = this.at ? spotForPlace(this.at) : undefined;
+    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     return (spot ? spotNode(spot) : undefined) ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
@@ -291,7 +291,7 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     const welcome = () => this.say(line('lantern.welcome'));
-    const arrivedFrom = this.at ? spotForPlace(this.at) : undefined;
+    const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     if (arrivedFrom) {
       const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
       this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
@@ -510,7 +510,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
-    const spot = this.at ? spotForPlace(this.at) : undefined;
+    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     const node = this.startNode();
     const start = toScreen(TRAIL_NODES[node]);
     this.childId = this.svc.progress.childId;
@@ -709,6 +709,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private ask(spot: HomeSpot): void {
     if (this.card || this.leaving) return;
+    if (spot.room) {
+      this.askRoom(spot);
+      return;
+    }
     const place = spot.placeId ? findPlace(spot.placeId) : undefined;
     const open = place !== undefined && isOpen(place);
     if (!open) {
@@ -744,6 +748,33 @@ export class LanternHomeScene extends Phaser.Scene {
       calm: this.calm,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => this.closeCard('go', place.id),
+      onStay: () => this.closeCard('stay'),
+    });
+    this.card = shown.container;
+    markState('cardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('cardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('cardSide', placed.side);
+    markState('card', spot.id);
+  }
+
+  /** The same "go in?" card as a holiday cottage, for a painted room that is not a learning place. */
+  private askRoom(spot: HomeSpot): void {
+    const asks = lineGroup('lantern.ask.');
+    const askId = `lantern.ask.${spot.id}`;
+    this.say(asks.includes(askId) ? askId : line('lantern.ask.any'));
+    const minScroll = WORLD_SCREEN.x;
+    const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
+    const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
+    this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: signKey(spot.id),
+      word: spot.word,
+      stars: 0,
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => this.closeCard('go', spot.id),
       onStay: () => this.closeCard('stay'),
     });
     this.card = shown.container;

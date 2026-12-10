@@ -1789,6 +1789,24 @@ export function signLook(worldId: string, spot: ActivitySpot): SignLook {
   return { picture: gameArt(worldId, spot.id) ?? spot.sticker, family: spot.kind && gameFamily(spot.kind) };
 }
 
+/**
+ * The Dress-up House (PANT-2141). Not a learning world: no games, no stars, no
+ * hub door. It exists so the lantern room can open through the same door as a
+ * world and the guide can walk back out. Friends are not here yet.
+ */
+export const DRESS_UP_WORLD: WorldDef = {
+  id: 'house',
+  sky: Palette.sky,
+  ground: Palette.wood,
+  door: Palette.wood,
+  props: [],
+  activities: [],
+  arriveLine: 'lantern.house.arrive',
+  starLine: 'lantern.stay',
+  againLine: 'lantern.stay',
+  allDoneLine: 'lantern.stay',
+};
+
 export function findWorld(id: string): WorldDef | undefined {
-  return WORLDS.find((w) => w.id === id);
+  return WORLDS.find((w) => w.id === id) ?? (id === DRESS_UP_WORLD.id ? DRESS_UP_WORLD : undefined);
 }

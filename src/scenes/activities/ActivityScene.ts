@@ -300,10 +300,12 @@ export class ActivityScene extends Phaser.Scene {
   }
 
   /**
+   * Play is the child's chosen way, at whatever level they are on. Otherwise
    * Easy at the lowest level, Hard at the highest; in between, the child's
    * default. Activities without level tables play their Easy or Hard rules by this.
    */
   get mode(): Mode {
+    if (this.svc?.progress.mode === 'play') return 'play';
     if (this.level <= 0) return 'easy';
     if (this.level >= this.levels - 1) return 'hard';
     return this.svc.progress.mode;
@@ -334,7 +336,7 @@ export class ActivityScene extends Phaser.Scene {
     this.addNamePlate();
 
     this.view = VIEWS[this.launch.kind](this);
-    const modeLine = this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
+    const modeLine = this.mode === 'play' ? line('activity.mode.play') : this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
     const start = this.view.start?.bind(this.view);
     if (start) {
       if (this.launch.switched) this.sayThen(modeLine, start);
@@ -433,29 +435,38 @@ export class ActivityScene extends Phaser.Scene {
       else this.sayChain(again.length ? again : this.view.intro());
     });
 
-    // A game with one level has nothing to choose: no Easy and Hard buttons (both used to show lit, and neither did anything).
+    // A game with one level has nothing to choose between Easy and Hard. Play is always there: every engine defines it.
     const choice = this.levels > 1;
-    markState('modeButtons', choice ? 'shown' : 'hidden');
-    for (const mode of choice ? (['easy', 'hard'] as const) : []) {
+    markState('modeButtons', 'shown');
+    markState('levelButtons', choice ? 'shown' : 'hidden');
+    const buttons = choice ? (['easy', 'hard', 'play'] as const) : (['play'] as const);
+    const playing = this.svc.progress.mode === 'play';
+    for (const mode of buttons) {
       const at = b[mode];
-      const on = mode === 'easy' ? this.level === 0 : this.level === this.levels - 1;
-      const g = this.add.graphics();
+      const on = mode === 'play' ? playing : !playing && (mode === 'easy' ? this.level === 0 : this.level === this.levels - 1);
+      const g = this.add.graphics().setName(`mode-${mode}-mark`);
       g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
       g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
-      const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
-      for (const [dx, dy] of stars)
-        this.add
-          .image(at.x + dx, at.y + dy, Tex.Star)
-          .setScale(mode === 'easy' ? 0.42 : 0.26)
-          .setAlpha(on ? 1 : 0.5);
+      if (mode === 'play') this.drawPlayMark(at.x, at.y, on);
+      else {
+        const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
+        for (const [dx, dy] of stars)
+          this.add
+            .image(at.x + dx, at.y + dy, Tex.Star)
+            .setScale(mode === 'easy' ? 0.42 : 0.26)
+            .setAlpha(on ? 1 : 0.5);
+      }
       const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
       zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         if (on) return;
         this.svc.sound.play(Tones.tap);
-        // Easy goes to the lowest level and Hard to the highest; new activities follow the pick too.
         const { worldId, activityId, kind } = this.launch;
-        this.svc.progress.setLevel(worldId, activityId, kind, mode === 'easy' ? 0 : this.levels - 1);
-        this.svc.progress.setMode(mode);
+        if (mode === 'play') this.svc.progress.setMode('play');
+        else {
+          // Easy goes to the lowest level and Hard to the highest; new activities follow the pick too.
+          this.svc.progress.setLevel(worldId, activityId, kind, mode === 'easy' ? 0 : this.levels - 1);
+          this.svc.progress.setMode(mode);
+        }
         this.scene.restart({ ...this.launch, switched: true });
       });
     }
@@ -466,6 +477,22 @@ export class ActivityScene extends Phaser.Scene {
       this.svc.lines.stop();
       this.closePanel(false);
     });
+  }
+
+  /** A kite: Play's own picture, not a count of stars. */
+  private drawPlayMark(x: number, y: number, on: boolean): void {
+    const g = this.add.graphics().setName('mode-play-picture');
+    const ink = on ? Palette.sunDark : Palette.snowShade;
+    g.fillStyle(Palette.coral, on ? 1 : 0.55);
+    g.fillTriangle(x, y - 16, x - 16, y + 2, x + 16, y + 2);
+    g.fillStyle(Palette.sky, on ? 1 : 0.55);
+    g.fillTriangle(x, y + 18, x - 16, y + 2, x + 16, y + 2);
+    g.lineStyle(4, ink, 1);
+    g.strokeTriangle(x, y - 16, x - 16, y + 2, x + 16, y + 2);
+    g.strokeTriangle(x, y + 18, x - 16, y + 2, x + 16, y + 2);
+    g.lineStyle(3, ink, 1);
+    g.lineBetween(x, y + 18, x - 8, y + 28);
+    g.lineBetween(x, y + 18, x + 8, y + 28);
   }
 
   update(_time: number, delta: number): void {
