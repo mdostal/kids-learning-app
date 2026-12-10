@@ -107,6 +107,9 @@ html, body {
 #parent .p-child span { font-size: 15px; }
 #parent .p-child img, #parent .p-badge img { width: 56px; height: 56px; pointer-events: none; }
 #parent .p-badge { padding: 4px; }
+/* The big-kid mark sits on the lower-right of a D/E child's badge; it is not a button, just a picture. */
+#parent .p-child, #parent .p-badge { position: relative; }
+#parent .p-big-kid { position: absolute; right: 0; bottom: 0; width: 22px !important; height: 22px !important; }
 #parent .p-child[aria-pressed="true"], #parent .p-badge[aria-pressed="true"] { background: #3cc7a8; }
 #parent .p-badge:disabled { opacity: 0.3; cursor: default; }
 #parent .p-add { background: #ffd34d; }
