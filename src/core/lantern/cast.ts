@@ -27,6 +27,8 @@ export interface CastMember {
   readonly mainColor: string;
   /** Recognizable silhouette feature (distinct per character). */
   readonly silhouette: string;
+  /** Distinct voice id for this character (PANT-2146). */
+  readonly voiceId: string;
 }
 
 export const GUIDE_ID: CastSkin = 'lantern';
@@ -42,6 +44,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'bead',
     mainColor: '#F2C14E',
     silhouette: 'twin glowing antennae and knit teal scarf',
+    voiceId: 'voice.lantern',
   },
   {
     id: 'nubbin',
@@ -53,6 +56,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'large',
     mainColor: '#E09145',
     silhouette: 'long floppy plush ears and cozy head tuft',
+    voiceId: 'voice.nubbin',
   },
   {
     id: 'puff',
@@ -63,6 +67,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'large',
     mainColor: '#89CFF0',
     silhouette: 'big round ears, whipped-cream swirl tuft, and cotton-cloud tail',
+    voiceId: 'voice.puff',
   },
   {
     id: 'sprout',
@@ -73,6 +78,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'bead',
     mainColor: '#7ED6A7',
     silhouette: 'twin leaf ears and curly berry tail',
+    voiceId: 'voice.sprout',
   },
   {
     id: 'plum',
@@ -83,6 +89,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'large',
     mainColor: '#B388EB',
     silhouette: 'three crown pom-poms and fluffy swirl tail',
+    voiceId: 'voice.plum',
   },
   {
     id: 'pip',
@@ -93,6 +100,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'bead',
     mainColor: '#F4978E',
     silhouette: 'stubby horn-ears and speckled cream tummy',
+    voiceId: 'voice.pip',
   },
   {
     id: 'bramble',
@@ -103,6 +111,7 @@ export const CAST: readonly CastMember[] = [
     eyeStyle: 'bead',
     mainColor: '#D96B27',
     silhouette: 'pointed fox ears and big white-tipped bushy tail',
+    voiceId: 'voice.bramble',
   },
 ] as const;
 
