@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
+import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
@@ -15,7 +16,7 @@ import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { dressPuppet } from '../../core/lantern/outfits';
-import { CAST_SKINS, roundCreature } from '../../lantern/rig';
+import { roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -108,7 +109,9 @@ const GAME_CARD = 'game-card';
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
   private hero!: PuppetView;
-  private friend!: PuppetView;
+  private friends = new Map<FriendId, PuppetView>();
+  private buddyView: PuppetView | null = null;
+  private buddyId: FriendId | null = null;
   private at: string | undefined;
   private walkToken = 0;
   private leaving = false;
@@ -222,8 +225,8 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
     this.addTopBand();
-    this.addFriend();
     this.addHero();
+    this.addFriend();
     addWalkerSwitcher(this, this.hero);
     this.addGames();
     this.addThings();
@@ -354,7 +357,21 @@ export class LanternHomeScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     if (this.uiCam) this.routeToCameras();
     this.hero.tick(dt);
-    this.friend.tick(dt);
+    for (const f of this.friends.values()) {
+      if (f.visible) f.tick(dt);
+    }
+    if (this.buddyView) {
+      this.buddyView.tick(dt);
+      if (!this.hero.airborne) {
+        const target = buddyTarget(
+          { x: this.hero.x, y: this.hero.y },
+          this.hero.facing,
+          { x: this.buddyView.x, y: this.buddyView.y },
+          WALK_BOUNDS,
+        );
+        if (target) this.buddyView.walkTo(target.x, target.y);
+      }
+    }
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
@@ -384,8 +401,14 @@ export class LanternHomeScene extends Phaser.Scene {
   /** `?guide=still`: the guide alone and still, facing the child. */
   private holdStill(): void {
     this.hero.freeze(0);
-    this.friend.setVisible(false);
-    this.friend.zone.disableInteractive();
+    for (const f of this.friends.values()) {
+      f.setVisible(false);
+      f.zone.disableInteractive();
+    }
+    if (this.buddyView) {
+      this.buddyView.setVisible(false);
+      this.buddyView.zone.disableInteractive();
+    }
     this.snow?.destroy();
     this.snow = null;
     this.markedParts = '';
@@ -542,20 +565,69 @@ export class LanternHomeScene extends Phaser.Scene {
     });
   }
 
-  /** Bramble the fox waits by the trail to the woods and waves when tapped. */
+  /** Friends waiting on the home map (Nubbin by the plaza, Bramble by the woods trail), plus any saved travel buddy. */
   private addFriend(): void {
-    const at = toScreen({ x: 668, y: 350 });
+    this.friends.clear();
+    this.buddyView = null;
+    this.buddyId = null;
     const rig = parseRig(roundCreature);
-    this.friend = new PuppetView(this, at.x, at.y, new Puppet(rig, CAST_SKINS[1], { seed: 5 }), { interactive: false, bounds: WALK_BOUNDS });
-    this.friend.facing = -1;
-    this.friend.setDepth(this.friend.y);
-    this.friend.setName('friend-bramble');
-    dressPuppet(this.friend.puppet, this.svc.progress.outfitOf(this.friend.puppet.skin));
-    this.friend.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+    for (const spot of friendsAtHome()) {
+      const at = toScreen(spot.at);
+      const view = new PuppetView(this, at.x, at.y, new Puppet(rig, spot.id, { seed: 5 + spot.id.length }), { interactive: false, bounds: WALK_BOUNDS });
+      view.facing = spot.facing;
+      view.setDepth(view.y);
+      view.setName(`friend-${spot.id}`);
+      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.card) return;
+        this.meetAndFollow(spot.id);
+      });
+      this.friends.set(spot.id, view);
+    }
+    this.syncBuddy();
+  }
+
+  private meetAndFollow(id: FriendId): void {
+    this.svc.sound.play(FRIEND_GREET_TONES[id]);
+    this.friends.get(id)?.puppet.play('wave');
+    this.svc.progress.meetFriend(id);
+    this.svc.progress.setBuddy(id);
+    if (id === 'bramble') this.say(line('lantern.friend.bramble'));
+    this.syncBuddy();
+  }
+
+  private syncBuddy(): void {
+    const id = this.svc.progress.buddy ?? null;
+    markState('metFriends', this.svc.progress.metFriends.join(','));
+    markState('buddy', id ?? '');
+    for (const [fid, view] of this.friends) {
+      const away = fid === id;
+      view.setVisible(!away);
+      if (view.zone.input) view.zone.input.enabled = !away;
+    }
+    if (id === this.buddyId) return;
+    this.buddyView?.destroy();
+    this.buddyView = null;
+    this.buddyId = id;
+    if (!id) return;
+    const start = buddyTarget(
+      { x: this.hero.x, y: this.hero.y },
+      this.hero.facing,
+      { x: -10_000, y: -10_000 },
+      WALK_BOUNDS,
+    ) ?? { x: this.hero.x, y: this.hero.y };
+    const rig = parseRig(roundCreature);
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    buddy.facing = this.hero.facing;
+    buddy.setDepth(buddy.y);
+    buddy.setName('buddy');
+    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
-      this.svc.sound.play(Tones.sparkle);
-      this.say(line('lantern.friend.bramble'));
+      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      buddy.puppet.play('cheer');
     });
+    this.buddyView = buddy;
   }
 
   /** A feathered warm light and a feathered cool shade: round gradients that fade to nothing at the rim. */
