@@ -237,7 +237,7 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 | `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), Norway is linked to `norway` (PANT-1826), Finland is linked to `finland` (PANT-1825), and China is linked to `china` (PANT-1821). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), Italy is linked to `italy` (PANT-1824), Norway is linked to `norway` (PANT-1826), Finland is linked to `finland` (PANT-1825), and China is linked to `china` (PANT-1821). Adding a country is a new row here and a new place there.
 
 ## Diwali place (PANT-1819)
 
@@ -295,6 +295,24 @@ Read 2026-12-09. Every spoken fact in the Norwegian village (`content/lines/norw
 | `norway.tradition.bunad` | A bunad is a traditional Norwegian outfit. Many people wear one on Constitution Day. | Same page, read 2026-12-09: participants wear the bunad, the national costume. |
 | `norway.tradition.hurra` | In the parade, children shout hurra and wave small flags. | Same page, read 2026-12-09: children shout "Hurra!" and carry hand-held flags. |
 | `norway.all-done` | You visited every landmark in our Norwegian village! | Completion line for our app. No fact. |
+
+## Italian and Sicilian village (PANT-1824)
+
+Read 2026-12-10. Every spoken fact in the Italian and Sicilian village (`content/lines/italy.json`) is listed below. **A person from Italian / Sicilian culture has not reviewed these lines yet**; do not treat that cultural review as done. Traditions are described plainly and respectfully. All illustrations (flag, landmarks, traditions, swallow guide) are original shapes drawn in code.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `italy.arrive` | Ciao! Welcome to Italy and the island of Sicily! Here is the flag and warm pizza. | Greeting "Ciao" (informal hello in Italian); Italian tricolore flag (three equal vertical pales of green, white, and red): [Wikipedia: Flag of Italy](https://en.wikipedia.org/wiki/Flag_of_Italy), read 2026-12-10. |
+| `italy.food` | Pizza Margherita comes from Naples, with red tomatoes, white mozzarella cheese, and green basil. | [Wikipedia: Pizza Margherita](https://en.wikipedia.org/wiki/Pizza_Margherita), read 2026-12-10 (Neapolitan pizza topped with tomatoes, mozzarella, and basil, evoking the colors of the Italian flag). |
+| `italy.landmark.colosseum` | This is the Colosseum in Rome, a giant round stone arena built nearly two thousand years ago. | [UNESCO World Heritage Centre: Historic Centre of Rome](https://whc.unesco.org/en/list/91/) and [Wikipedia: Colosseum](https://en.wikipedia.org/wiki/Colosseum), read 2026-12-10 (elliptical amphitheatre in Rome, completed in 80 AD). |
+| `italy.landmark.venice` | In Venice, narrow boats called gondolas glide along water canals instead of roads. | [UNESCO World Heritage Centre: Venice and its Lagoon](https://whc.unesco.org/en/list/394/) and [Wikipedia: Gondola](https://en.wikipedia.org/wiki/Gondola), read 2026-12-10 (traditional flat-bottomed Venetian rowing boat used on the city's canals). |
+| `italy.landmark.pisa` | This is the Leaning Tower of Pisa, a white marble bell tower that tilts to one side. | [UNESCO World Heritage Centre: Piazza del Duomo, Pisa](https://whc.unesco.org/en/list/395/) and [Wikipedia: Leaning Tower of Pisa](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa), read 2026-12-10 (freestanding bell tower known for its tilt). |
+| `italy.landmark.etna` | On the island of Sicily rises Mount Etna, one of the tallest active volcanoes in Europe. | [UNESCO World Heritage Centre: Mount Etna](https://whc.unesco.org/en/list/1427/), read 2026-12-10 (active stratovolcano on the east coast of Sicily, Italy). |
+| `italy.landmark.agrigento` | In Agrigento on Sicily, ancient stone temples still stand on a sunny ridge by the sea. | [UNESCO World Heritage Centre: Archaeological Area of Agrigento](https://whc.unesco.org/en/list/831/), read 2026-12-10 (Valley of the Temples on a ridge in Agrigento, Sicily). |
+| `italy.tradition.passeggiata` | In the evening, families stroll together through the town square for a walk called the passeggiata. | [Wikipedia: Passeggiata](https://en.wikipedia.org/wiki/Passeggiata), read 2026-12-10 (traditional Italian evening stroll through the town centre or piazza). |
+| `italy.tradition.carretto` | In Sicily, artists paint wooden carts called carretti in bright colors with flowers and stories. | [Wikipedia: Sicilian cart](https://en.wikipedia.org/wiki/Sicilian_cart), read 2026-12-10 (ornate, colorfully painted horse-drawn wooden cart traditional to Sicily). |
+| `italy.tradition.befana` | In January, many Italian families celebrate Epiphany with La Befana, a friendly folk figure who leaves sweets. | [Wikipedia: Befana](https://en.wikipedia.org/wiki/Befana), read 2026-12-10 (Italian folklore figure who delivers sweets to children on Epiphany Eve, January 5–6). |
+| `italy.all-done` | Grazie! You explored every landmark in Italy and Sicily! | "Grazie" (thank you in Italian); completion line for our app. |
 
 ## Finnish village (PANT-1825)
 

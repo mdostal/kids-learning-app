@@ -21,6 +21,7 @@ import { CHINA_LINES } from '../../src/core/villages/china';
 import { DIWALI_LINES } from '../../src/core/villages/diwali';
 import { GREECE_LINES } from '../../src/core/villages/greece';
 import { FINLAND_LINES } from '../../src/core/villages/finland';
+import { ITALY_LINES } from '../../src/core/villages/italy';
 import { NORWAY_LINES } from '../../src/core/villages/norway';
 import { WORLDS, worldLines } from '../../src/core/worlds';
 
@@ -337,6 +338,7 @@ describe('the real lines files', () => {
     for (const p of REAL_PLACES) used.add(p.line);
     for (const id of DIWALI_LINES) used.add(id);
     for (const id of GREECE_LINES) used.add(id);
+    for (const id of ITALY_LINES) used.add(id);
     for (const id of NORWAY_LINES) used.add(id);
     for (const id of FINLAND_LINES) used.add(id);
     for (const id of CHINA_LINES) used.add(id);

@@ -77,7 +77,7 @@ export class GeographyScene extends Phaser.Scene {
   private showVisit(village: string | null): void {
     this.visitBtn?.destroy();
     this.visitBtn = undefined;
-    const target = village === 'diwali' ? SceneKey.Diwali : village === 'greece' ? SceneKey.Greece : village === 'norway' ? SceneKey.Norway : village === 'finland' ? SceneKey.Finland : village === 'china' ? SceneKey.China : null;
+    const target = village === 'diwali' ? SceneKey.Diwali : village === 'greece' ? SceneKey.Greece : village === 'italy' ? SceneKey.Italy : village === 'norway' ? SceneKey.Norway : village === 'finland' ? SceneKey.Finland : village === 'china' ? SceneKey.China : null;
     if (!target) return;
     const { x, y, r } = GEO.visit;
     const c = this.add.container(x, y).setDepth(3).setName('geo-visit');
