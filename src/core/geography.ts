@@ -22,7 +22,7 @@ export interface GeoPlace {
  */
 export const REAL_PLACES: readonly GeoPlace[] = [
   { id: 'japan', lon: 138, lat: 36, village: null, line: 'guide.geo.japan' },
-  { id: 'china', lon: 104, lat: 35, village: null, line: 'guide.geo.china' },
+  { id: 'china', lon: 104, lat: 35, village: 'china', line: 'guide.geo.china' },
   { id: 'korea', lon: 128, lat: 37, village: null, line: 'guide.geo.korea' },
   { id: 'greece', lon: 22, lat: 39, village: 'greece', line: 'guide.geo.greece' },
   { id: 'italy', lon: 12, lat: 42, village: null, line: 'guide.geo.italy' },

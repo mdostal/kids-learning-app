@@ -237,7 +237,7 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 | `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), Norway is linked to `norway` (PANT-1826), and Finland is linked to `finland` (PANT-1825). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), Norway is linked to `norway` (PANT-1826), Finland is linked to `finland` (PANT-1825), and China is linked to `china` (PANT-1821). Adding a country is a new row here and a new place there.
 
 ## Diwali place (PANT-1819)
 
@@ -313,6 +313,24 @@ Read 2026-12-10. Every spoken fact in the Finnish village (`content/lines/finlan
 | `finland.tradition.loyly` | In the sauna, people pour water on hot stones to make steam, called loyly. | UNESCO sauna page, read 2026-12-10: "löyly, the spirit or steam released by casting water onto a stack of heated stones." Spoken as "loyly" so a child can hear it. |
 | `finland.tradition.homes` | Saunas are in many Finnish homes, not only at the cottage. | UNESCO sauna page, read 2026-12-10: sauna culture "can take place in homes or public places"; "With 3.3 million saunas in a country of 5.5 million inhabitants." |
 | `finland.all-done` | You visited every landmark in our Finnish village! | Completion line for our app. No fact. |
+
+## Chinese village (PANT-1821)
+
+Read 2026-12-10. Every spoken fact in the Chinese village (`content/lines/china.json`) is listed below. **A person from China has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("Emperors came here to pray..."). Art (flag, landmarks, customs, magpie) is original shapes drawn in code, not copied pictures. The spoken lines do not describe the flag.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `china.arrive` | Welcome to China! Here is the flag, and a bowl of rice. | Our own welcome. Rice as a food the canal carried: [UNESCO: The Grand Canal](https://whc.unesco.org/en/list/1443/), read 2026-12-10: "supplying rice to feed the population". |
+| `china.food` | Boats on the Grand Canal carried rice so people could eat. | Same page, read 2026-12-10: transporting grain and supplying rice to feed the population. |
+| `china.landmark.great-wall` | The Great Wall is a long wall in northern China, built long ago to guard the land. | [UNESCO: The Great Wall](https://whc.unesco.org/en/list/438/), read 2026-12-10: continuously built on the northern border as a military defence, 3rd century BC to the 17th century. Chinese description on the same page. |
+| `china.landmark.forbidden-city` | The Forbidden City is a huge palace in Beijing. Emperors lived here for hundreds of years. | [UNESCO: Imperial Palaces of the Ming and Qing Dynasties](https://whc.unesco.org/en/list/439/), read 2026-12-10: the Forbidden City in Beijing, seat of supreme power for over five centuries (1416-1911). |
+| `china.landmark.suzhou-garden` | In Suzhou, gardens tuck hills, ponds and plants into a small home. | [UNESCO: Classical Gardens of Suzhou](https://whc.unesco.org/en/list/813/), read 2026-12-10: classical garden design recreates natural landscapes in miniature; limited to the space within a single residence, with water, stones and plants. |
+| `china.landmark.temple-of-heaven` | The Temple of Heaven is in Beijing. Emperors came here to pray for a good harvest. | [UNESCO: Temple of Heaven](https://whc.unesco.org/en/list/881/), read 2026-12-10: in Beijing; Ming and Qing emperors offered sacrifice to heaven and prayed for bumper harvests. |
+| `china.landmark.grand-canal` | The Grand Canal is a long waterway from Beijing to the south. Boats still use it. | [UNESCO: The Grand Canal](https://whc.unesco.org/en/list/1443/), read 2026-12-10: from Beijing in the north to Zhejiang in the south; still in use as a major means of communication. |
+| `china.tradition.harvest` | At the Temple of Heaven, an emperor prayed to heaven for a good harvest. | Same Temple of Heaven page, read 2026-12-10. |
+| `china.tradition.rice` | Rice travelled on the Grand Canal to feed people far from the fields. | Same Grand Canal page, read 2026-12-10: supplying rice to feed the population. |
+| `china.tradition.home-garden` | A Suzhou garden sits inside a home, a tiny world of water, stones and plants. | Same Suzhou gardens page, read 2026-12-10: a microcosm of the natural world inside a residence, with water, stones and plants. |
+| `china.all-done` | You explored every landmark in our Chinese village! | Completion line for our app. No fact. |
 
 ## Sentences and spelling bee words (PANT-1672)
 
