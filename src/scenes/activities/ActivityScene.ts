@@ -437,7 +437,7 @@ export class ActivityScene extends Phaser.Scene {
 
     // A game with one level has nothing to choose between Easy and Hard. Play is always there: every engine defines it.
     const choice = this.levels > 1;
-    markState('modeButtons', 'shown');
+    markState('modeButtons', choice ? 'shown' : 'hidden');
     const buttons = choice ? (['easy', 'hard', 'play'] as const) : (['play'] as const);
     const playing = this.svc.progress.mode === 'play';
     for (const mode of buttons) {
