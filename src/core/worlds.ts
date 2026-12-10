@@ -14,6 +14,7 @@ export const SceneKey = {
   Diwali: 'diwali',
   Greece: 'greece',
   Norway: 'norway',
+  Finland: 'finland',
   Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
