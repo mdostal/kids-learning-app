@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Look and find (W10) sticker: a little painted meadow in a round wooden frame, a ladybug on the grass under a white cloud. -->
+  <circle cx="64" cy="64" r="56" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="64" cy="64" r="46" fill="#bfe8ff"/>
+  <path d="M20 78 C36 66 92 66 108 78 C104 96 88 110 64 110 C40 110 24 96 20 78 Z" fill="#8fd16a"/>
+  <path d="M40 44 C34 44 32 36 38 34 C36 28 44 24 48 28 C50 20 62 20 64 28 C70 24 78 30 74 36 C80 38 78 46 72 44 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="84" r="14" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="64" cy="72" r="7" fill="#2b3a55"/>
+  <path d="M64 78 L64 98" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="57" cy="84" r="3" fill="#2b3a55"/>
+  <circle cx="71" cy="84" r="3" fill="#2b3a55"/>
+  <circle cx="36" cy="88" r="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="2.5"/>
+  <circle cx="92" cy="90" r="5" fill="#ff9fb0" stroke="#2b3a55" stroke-width="2.5"/>
+</svg>

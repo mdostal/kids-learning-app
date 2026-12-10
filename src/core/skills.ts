@@ -108,6 +108,7 @@ export const SKILLS: Record<string, SkillDef> = {
   money: { id: 'money', label: 'Pays and counts with coins', tag: 'Money' },
   measure: { id: 'measure', label: 'Measures length and weight', tag: 'Measuring' },
   explore: { id: 'explore', label: 'Finds things from a list', tag: 'Exploring' },
+  'look-find': { id: 'look-find', label: 'Finds named things in a picture', tag: 'Looking closely' },
   directions: { id: 'directions', label: 'Follows a map and left and right', tag: 'Maps and directions' },
 };
 
@@ -182,6 +183,7 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'sentence-builder': { levels: L['sentence-builder'].length },
   'spelling-bee': { levels: L['spelling-bee'].length },
   'letter-tiles': { levels: L['letter-tiles'].length },
+  'look-find': { levels: L['look-find'].length },
   'count-tap': { levels: N['count-tap'].length },
   'match-amount': { levels: N['match-amount'].length },
   'ten-frame': { levels: N['ten-frame'].length },

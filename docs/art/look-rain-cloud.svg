@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Look and find (W10): a silver rain cloud with three blue drops, the white cloud's look-alike at L3. -->
+  <path d="M30 78 C14 78 10 58 24 52 C20 36 38 26 50 34 C54 16 82 14 88 32 C102 26 118 38 110 54 C124 60 118 80 102 78 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 92 L36 106 M64 92 L60 106 M88 92 L84 106" stroke="#4a8fe0" stroke-width="7" stroke-linecap="round"/>
+</svg>

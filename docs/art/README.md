@@ -273,6 +273,10 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `speech-bubble.svg` | Sticker (sentence builder, K9): a light blue speech bubble with a big tail holding three word tiles. (128 x 128). Filled in PANT-1836: the white bubble vanished on the white sign and the tester saw only three coloured squares. |
 | `bee-badge.svg` | Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. (128 x 128). |
 | `letter-tiles.svg` | Sticker (letter tiles, W10): three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them. (128 x 128). |
+| `look-find.svg` | Sticker (look and find, W10): a little painted meadow in a round wooden frame, a ladybug on the grass under a white cloud. (128 x 128). |
+| `leaf.svg` | Find (look and find, W10): a round green leaf on a short stem, with its middle vein (96 x 96). |
+| `look-cloud.svg` | Find (look and find, W10): a plain white cloud with an ink outline, so it reads on the cream panel and the sky alike (128 x 128). Not the sky decoration `cloud.svg`, which has no outline. |
+| `look-rain-cloud.svg` | Find (look and find, W10): a silver rain cloud with three blue drops, the white cloud's look-alike at L3 (128 x 128). |
 | `notebook.svg` | Sticker (write words, K9): an open spiral notebook with handwriting lines and a short word scribble. (128 x 128). |
 | `name-sign.svg` | Sticker (my name, K9): a name badge on a red lanyard with a blue top band, a smiling face and blank name lines (128 x 128). Redrawn in PANT-1836: the tester read the old wooden door sign as a picture frame. |
 | `card-envelope.svg` | Sticker (greeting card, K9): a folded card with a star peeking out of an open envelope. (128 x 128). |

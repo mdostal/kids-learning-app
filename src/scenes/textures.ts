@@ -213,6 +213,10 @@ import traceCursiveC from '../../docs/art/trace-cursive-c.svg?url';
 import traceCursiveJoin from '../../docs/art/trace-cursive-join.svg?url';
 import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
 import letterTiles from '../../docs/art/letter-tiles.svg?url';
+import lookFind from '../../docs/art/look-find.svg?url';
+import leaf from '../../docs/art/leaf.svg?url';
+import lookCloud from '../../docs/art/look-cloud.svg?url';
+import lookRainCloud from '../../docs/art/look-rain-cloud.svg?url';
 import letterSound from '../../docs/art/letter-sound.svg?url';
 import firstSoundApple from '../../docs/art/first-sound-apple.svg?url';
 import dotFlash from '../../docs/art/dot-flash.svg?url';
@@ -536,6 +540,10 @@ export const Tex = {
   TraceCursiveJoin: 'trace-cursive-join',
   LetterPairTiles: 'letter-pair-tiles',
   LetterTiles: 'letter-tiles',
+  LookFind: 'look-find',
+  Leaf: 'leaf',
+  LookCloud: 'look-cloud',
+  LookRainCloud: 'look-rain-cloud',
   LetterSound: 'letter-sound',
   FirstSoundApple: 'first-sound-apple',
   DotFlash: 'dot-flash',
@@ -852,6 +860,10 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.TraceCursiveJoin]: { url: traceCursiveJoin, width: 128, height: 128 },
   [Tex.LetterPairTiles]: { url: letterPairTiles, width: 128, height: 128 },
   [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
+  [Tex.LookFind]: { url: lookFind, width: 128, height: 128 },
+  [Tex.Leaf]: { url: leaf, width: 96, height: 96 },
+  [Tex.LookCloud]: { url: lookCloud, width: 128, height: 128 },
+  [Tex.LookRainCloud]: { url: lookRainCloud, width: 128, height: 128 },
   [Tex.LetterSound]: { url: letterSound, width: 128, height: 128 },
   [Tex.FirstSoundApple]: { url: firstSoundApple, width: 128, height: 128 },
   [Tex.DotFlash]: { url: dotFlash, width: 128, height: 128 },
