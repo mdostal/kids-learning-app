@@ -263,8 +263,7 @@ export class LanternWorldScene extends WorldScene {
     for (const [fid, view] of this.placeFriends) {
       const away = fid === id;
       view.setVisible(!away);
-      if (away) view.zone.disableInteractive();
-      else view.zone.setInteractive({ useHandCursor: true });
+      if (view.zone.input) view.zone.input.enabled = !away;
     }
     if (id === this.buddyId) return;
     this.buddyView?.destroy();

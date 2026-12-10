@@ -223,8 +223,8 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
     this.addTopBand();
-    this.addFriend();
     this.addHero();
+    this.addFriend();
     this.addGames();
     this.addThings();
     this.addTreasures();
@@ -598,8 +598,7 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const [fid, view] of this.friends) {
       const away = fid === id;
       view.setVisible(!away);
-      if (away) view.zone.disableInteractive();
-      else view.zone.setInteractive({ useHandCursor: true });
+      if (view.zone.input) view.zone.input.enabled = !away;
     }
     if (id === this.buddyId) return;
     this.buddyView?.destroy();
