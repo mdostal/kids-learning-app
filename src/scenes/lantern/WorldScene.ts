@@ -9,7 +9,7 @@ import { clampToArea, type Point, type Rect } from '../../core/walk';
 import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
-import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
+import { roundCreature } from '../../lantern/rig';
 import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
@@ -18,6 +18,7 @@ import { markState } from '../../services';
 import { signTexture } from '../spotSign';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
+import { addWalkerSwitcher } from './walkerSwitch';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 1;
@@ -184,7 +185,7 @@ export class LanternWorldScene extends WorldScene {
     this.guide.setVisible(false).disableInteractive().setName('guide-anchor');
     const { floor } = place;
     const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
-    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), DEFAULT_SKIN, { seed: 11 }), { interactive: false, bounds });
+    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds });
     hero.setDepth(hero.y).setName('guide');
     // Tap the guide: a wave and a hello. Only a press that began on the guide counts, so a finger
     // dragged across the floor and lifted where the guide caught it up says nothing.
@@ -200,6 +201,7 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    addWalkerSwitcher(this, hero);
     this.applyOutfit();
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
     this.bubble.setAlpha(0);
