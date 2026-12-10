@@ -19,6 +19,7 @@ import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
 import { resolveLook } from './core/look';
 import { GeographyScene } from './scenes/GeographyScene';
+import { ChinaScene } from './scenes/ChinaScene';
 import { GreeceScene } from './scenes/GreeceScene';
 import { NorwayScene } from './scenes/NorwayScene';
 import { MapScene } from './scenes/MapScene';
@@ -75,7 +76,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, GreeceScene, NorwayScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, GreeceScene, NorwayScene, ChinaScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
