@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { ACTIVITY_AREA, ACTIVITY_BAR, ACTIVITY_NAME, HUD, QUESTION_NOTE } from '../../src/core/layout';
 import { POINTS } from '../../src/scenes/activities/letters/layout';
-import { ACTIVITY_KINDS, gameArt, gameAskLine, gameDoLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
+import { readFileSync } from 'node:fs';
+import { ACTIVITY_KINDS, allActivities, gameArt, gameAskLine, gameDoLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
 import { GAME_LIST, gameCard, gamePicture, gameSkills } from '../../src/core/gameList';
 import { KINDS, kindSkills, SKILLS } from '../../src/core/skills';
 import { STICKER_TEX } from '../../src/scenes/stickers';
@@ -140,6 +141,23 @@ describe('the one list of every game (W21b): picture, name, skill, what you do',
       expect(c.skills, kind).toEqual(gameSkills(kind));
       expect([c.nameLine, c.askLine, c.doLine]).toEqual([gameNameLine(kind), gameAskLine(kind), gameDoLine(kind)]);
     }
+  });
+
+  it('every activity in every world has a view, a list entry, a name, an ask and level data (nothing closed)', () => {
+    const src = readFileSync('src/scenes/activities/ActivityScene.ts', 'utf8');
+    const views = src.slice(src.indexOf('const VIEWS'), src.indexOf('export class ActivityScene'));
+    expect(views.length).toBeGreaterThan(100);
+    for (const w of WORLDS)
+      for (const a of allActivities(w)) {
+        const where = `${w.id}/${a.id}`;
+        expect(a.kind, where).toBeTruthy();
+        const kind = a.kind!;
+        expect(GAME_LIST[kind], where).toBeTruthy();
+        expect(LINES.get(gameNameLine(kind))?.text, where).toBeTruthy();
+        expect(LINES.get(gameAskLine(kind))?.text, where).toBeTruthy();
+        expect(KINDS[kind].levels, where).toBeGreaterThan(0);
+        expect(views.includes(`${kind}:`) || views.includes(`'${kind}':`), where).toBe(true);
+      }
   });
 
   it('the list is the only place a game gets its skill or name (KINDS keeps only levels)', () => {

@@ -136,6 +136,23 @@ export class WorldScene extends WalkScene {
       if (label) labels.push(label);
     }
     markState('gameLabels', labelList(labels));
+    // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
+    markState(
+      'spots',
+      this.zone.activities
+        .map((a) => {
+          const img = this.children.getByName(`activity-${a.id}`) as Phaser.GameObjects.Image | null;
+          return `${a.id}@${a.kind ?? 'none'}@${Math.round(img?.x ?? a.x)},${Math.round(img?.y ?? a.y)}`;
+        })
+        .join(' '),
+    );
+    const next = this.children.getByName('zone-next') as Phaser.GameObjects.Image | null;
+    markState('zoneNext', next ? `${Math.round(next.x)},${Math.round(next.y)}` : 'none');
+    const back = this.children.getByName('zone-back') as Phaser.GameObjects.Image | null;
+    markState('zoneBack', back ? `${Math.round(back.x)},${Math.round(back.y)}` : 'none');
+    const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
+    // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
+    markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
