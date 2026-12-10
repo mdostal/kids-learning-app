@@ -236,7 +236,7 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.finland` | Finland is a country in northern Europe. | [Wikipedia: Finland](https://en.wikipedia.org/wiki/Finland): country in Northern Europe. Dot starts at 64 N, 26 E. |
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Greece is linked to `greece` (PANT-1823) and Norway is linked to `norway` (PANT-1826). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). Greece is linked to `greece` (PANT-1823), Norway is linked to `norway` (PANT-1826), and Finland is linked to `finland` (PANT-1825). Adding a country is a new row here and a new place there.
 
 ## Greek village (PANT-1823)
 
@@ -273,6 +273,24 @@ Read 2026-12-09. Every spoken fact in the Norwegian village (`content/lines/norw
 | `norway.tradition.bunad` | A bunad is a traditional Norwegian outfit. Many people wear one on Constitution Day. | Same page, read 2026-12-09: participants wear the bunad, the national costume. |
 | `norway.tradition.hurra` | In the parade, children shout hurra and wave small flags. | Same page, read 2026-12-09: children shout "Hurra!" and carry hand-held flags. |
 | `norway.all-done` | You visited every landmark in our Norwegian village! | Completion line for our app. No fact. |
+
+## Finnish village (PANT-1825)
+
+Read 2026-12-10. Every spoken fact in the Finnish village (`content/lines/finland.json`) is listed below. **A person from Finland has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("People come here in the summer."). Art (flag, landmarks, traditions, lake bird) is original shapes drawn in code, not copied pictures. Sources are UNESCO and thisisFINLAND, published by Finland's Ministry for Foreign Affairs.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `finland.arrive` | Welcome to Finland! Here is the flag, blue like the lakes and white like the snow, and a Karelian pasty. | Flag: blue cross on white; Zacharias Topelius called the colours "the blue of our lakes and the white snow of our winters": [thisisFINLAND: The Finnish flag](https://finland.fi/facts-stats-and-info/the-finnish-flag/), read 2026-12-10. Karelian pasty: see `finland.food`. |
+| `finland.food` | A Karelian pasty is a small rye pie filled with rice. People eat them all over Finland. | [thisisFINLAND: Rolling out pies, rye bread and other essential eastern Finnish recipes](https://finland.fi/life-society/rolling-out-pies-rye-bread-and-other-essential-eastern-finnish-recipes/), read 2026-12-10: "The Karelian pasty, a small, thin-crusted pie filled with rice, is available in every grocery store across the nation." |
+| `finland.landmark.suomenlinna` | Suomenlinna is a sea fortress on islands by Helsinki's harbour. People live there now. | [UNESCO: Fortress of Suomenlinna](https://whc.unesco.org/en/list/583/), read 2026-12-10: sea fortress on islands at the entrance of Helsinki's harbour; a district of Helsinki with inhabitants. |
+| `finland.landmark.church` | Petäjävesi Old Church is a wooden church in central Finland, built of logs. People come here in the summer. | [UNESCO: Petäjävesi Old Church](https://whc.unesco.org/en/list/584/), read 2026-12-10: Lutheran country church in central Finland, built of logs 1763–1765; used only in the summer. |
+| `finland.landmark.saimaa` | Lake Saimaa is a huge maze of lakes in eastern Finland. | Same thisisFINLAND recipes page, read 2026-12-10: "Lake Saimaa is an extensive, magnificent labyrinth of interconnected lakes, bays and islands" in eastern Finland. |
+| `finland.landmark.sauna` | A sauna is a warm wooden room. People in Finland wash there and sit in the steam. | [UNESCO: Sauna culture in Finland](https://ich.unesco.org/en/RL/sauna-culture-in-finland-01596), read 2026-12-10: sauna culture involves washing; steam (löyly) from water on heated stones; in homes or public places. |
+| `finland.landmark.cottage` | Many people in Finland have a cottage by the water, where they swim and go to the sauna. | [thisisFINLAND: Enjoying Midsummer the Finnish way](https://finland.fi/life-society/enjoying-midsummer-the-finnish-way/), read 2026-12-10: "Many Finns spend Midsummer at a waterside cottage where they can swim, relax and visit the sauna." |
+| `finland.tradition.juhannus` | At Juhannus, midsummer, people light a bonfire by the water. | Same page, read 2026-12-10: Finnish name Juhannus; bonfires are an age-old Midsummer Eve ritual that continues today. |
+| `finland.tradition.loyly` | In the sauna, people pour water on hot stones to make steam, called loyly. | UNESCO sauna page, read 2026-12-10: "löyly, the spirit or steam released by casting water onto a stack of heated stones." Spoken as "loyly" so a child can hear it. |
+| `finland.tradition.homes` | Saunas are in many Finnish homes, not only at the cottage. | UNESCO sauna page, read 2026-12-10: sauna culture "can take place in homes or public places"; "With 3.3 million saunas in a country of 5.5 million inhabitants." |
+| `finland.all-done` | You visited every landmark in our Finnish village! | Completion line for our app. No fact. |
 
 ## Sentences and spelling bee words (PANT-1672)
 
