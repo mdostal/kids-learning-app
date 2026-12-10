@@ -75,7 +75,7 @@ export class DreidelView implements ActivityView {
     if (this.spinning) return;
     if (this.rules.phase === 'move') {
       // Already landed: remind what to do with this letter.
-      this.host.say(this.rules.mode === 'easy' && this.rules.letter ? MEANS[this.rules.letter] : line('hanukkah.dreidel.what'));
+      this.host.say(this.rules.mode !== 'hard' && this.rules.letter ? MEANS[this.rules.letter] : line('hanukkah.dreidel.what'));
       return;
     }
     if (this.rules.phase !== 'spin') return;
@@ -103,7 +103,7 @@ export class DreidelView implements ActivityView {
       this.letter.setTexture(LETTER_TEX[landed]).setScale(1);
       this.host.pop(this.letter);
       this.spinning = false;
-      const then = this.rules.mode === 'easy' ? MEANS[landed] : line('hanukkah.dreidel.what');
+      const then = this.rules.mode !== 'hard' ? MEANS[landed] : line('hanukkah.dreidel.what');
       this.host.sayThen(NAME[landed], () => this.host.instruct(then));
       this.showCards();
       this.mark();

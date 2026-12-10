@@ -33,7 +33,7 @@ export const SIDE_TWO_MS = 1800;
 export type LatkeState = 'pale' | 'golden' | 'flipped' | 'cooked';
 
 export function latkesFor(mode: Mode): number {
-  return mode === 'easy' ? 3 : 5;
+  return mode === 'hard' ? 5 : 3;
 }
 
 export class Latkes {
@@ -51,7 +51,7 @@ export class Latkes {
 
   /** In Easy the next tool glows; in Hard nothing does. */
   get glowing(): LatkeStep | null {
-    return this.mode === 'easy' && !this.score.done ? this.step : null;
+    return this.mode !== 'hard' && !this.score.done ? this.step : null;
   }
 
   /** Use a tool: the potato (grate), the bowl (mix), the spoon (scoop). */
