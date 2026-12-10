@@ -77,7 +77,8 @@ export class GeographyScene extends Phaser.Scene {
   private showVisit(village: string | null): void {
     this.visitBtn?.destroy();
     this.visitBtn = undefined;
-    if (village !== 'greece') return;
+    const target = village === 'greece' ? SceneKey.Greece : village === 'norway' ? SceneKey.Norway : null;
+    if (!target) return;
     const { x, y, r } = GEO.visit;
     const c = this.add.container(x, y).setDepth(3).setName('geo-visit');
     const bg = this.add.circle(0, 0, r, Palette.gold).setStrokeStyle(5, Palette.ink).setInteractive({ useHandCursor: true });
@@ -86,8 +87,8 @@ export class GeographyScene extends Phaser.Scene {
     icon.fillStyle(Palette.wood, 1).fillCircle(6, 2, 3);
     c.add([bg, icon]);
     this.onTap(bg, () => {
-      if (this.scene.isActive(SceneKey.Greece)) return;
-      this.scene.launch(SceneKey.Greece);
+      if (this.scene.isActive(target)) return;
+      this.scene.launch(target);
       this.scene.bringToTop(SceneKey.Ui);
     });
     this.visitBtn = c;

@@ -27,7 +27,7 @@ export const REAL_PLACES: readonly GeoPlace[] = [
   { id: 'greece', lon: 22, lat: 39, village: 'greece', line: 'guide.geo.greece' },
   { id: 'italy', lon: 12, lat: 42, village: null, line: 'guide.geo.italy' },
   { id: 'finland', lon: 26, lat: 64, village: null, line: 'guide.geo.finland' },
-  { id: 'norway', lon: 8, lat: 62, village: null, line: 'guide.geo.norway' },
+  { id: 'norway', lon: 8, lat: 62, village: 'norway', line: 'guide.geo.norway' },
 ];
 
 export const GEO = {
