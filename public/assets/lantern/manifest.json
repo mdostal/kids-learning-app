@@ -1953,6 +1953,30 @@
       "reference": "none",
       "steps": "Drawn in code with Pillow at 233x320, transparent outside the board. No letters.",
       "approved_by": null
+    },
+    "outfits/winter/hat.png": {
+      "provider": "procedural",
+      "model": "none",
+      "made": "2026-12-10",
+      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
+      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "approved_by": null
+    },
+    "outfits/winter/mitten.png": {
+      "provider": "procedural",
+      "model": "none",
+      "made": "2026-12-10",
+      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
+      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "approved_by": null
+    },
+    "outfits/winter/scarf.png": {
+      "provider": "procedural",
+      "model": "none",
+      "made": "2026-12-10",
+      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
+      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "approved_by": null
     }
   }
 }
