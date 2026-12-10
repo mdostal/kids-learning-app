@@ -67,7 +67,7 @@ describe('recorded voice', () => {
     expect(existsSync(`${dir}/${textHash('nope')}.ogg`)).toBe(false);
     // New or changed lines are spoken by the device until the voice is run again (tools/voice/pack.py);
     // this only notices when that has drifted a long way. (0.89 since PANT-1831, PANT-1819, PANT-1823,
-    // PANT-1826 and PANT-1821 added unrecorded lines; put it back to 0.95 after the next voice run.)
+    // PANT-1825, PANT-1826 and PANT-1821 added unrecorded lines; put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
