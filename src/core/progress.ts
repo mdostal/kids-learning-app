@@ -20,6 +20,7 @@ import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 
 export const PROGRESS_KEY = 'kla.progress';
 export const PROGRESS_VERSION = 2;
@@ -106,6 +107,8 @@ export interface Child {
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
    */
   homeAt?: string;
+  /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
+  outfits?: Record<string, WornLayers>;
 }
 
 /** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
@@ -198,6 +201,8 @@ function parseChild(v: unknown): Child | null {
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   if (typeof o.homeAt === 'string' && HOME_AT_RE.test(o.homeAt)) child.homeAt = o.homeAt;
+  const outfits = parseOutfits(o.outfits);
+  if (outfits) child.outfits = outfits;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -250,6 +255,22 @@ export function dayOf(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+function parseOutfits(v: unknown): Record<string, WornLayers> | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const out: Record<string, WornLayers> = {};
+  for (const [id, raw] of Object.entries(o)) {
+    const worn = obj(raw);
+    if (!isCastSkin(id) || !worn) continue;
+    out[id] = {
+      hat: worn.hat === true,
+      scarf: worn.scarf === true,
+      mittens: worn.mittens === true,
+    };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function isPiece(v: unknown): v is Piece {
   const o = obj(v);
   const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
@@ -261,6 +282,10 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.outfits) {
+    copy.outfits = {};
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn };
+  }
   return copy;
 }
 
@@ -429,6 +454,22 @@ export class Progress {
    * Remember where the guide stands on the home map. Saved quietly: nothing a listener shows
    * (stars, stickers, settings) has changed. Ids that are not a plain word are ignored.
    */
+  /** Layers this child has on `skin`. No saved choice means the seasonal default (winter, all three on). */
+  outfitOf(skin: string): WornLayers {
+    const saved = isCastSkin(skin) ? this.me.outfits?.[skin] : undefined;
+    return saved ? { ...saved } : seasonalDefault();
+  }
+
+  /** Remember which outfit layers this child put on `skin`. Unknown skins are ignored. */
+  setOutfit(skin: string, worn: WornLayers): void {
+    if (!isCastSkin(skin)) return;
+    const next = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+    const prev = this.me.outfits?.[skin];
+    if (prev && prev.hat === next.hat && prev.scarf === next.scarf && prev.mittens === next.mittens) return;
+    this.me.outfits = { ...this.me.outfits, [skin]: next };
+    this.save();
+  }
+
   setHomeAt(id: string): void {
     if (!HOME_AT_RE.test(id) || this.me.homeAt === id) return;
     this.me.homeAt = id;
@@ -549,13 +590,14 @@ export class Progress {
   /** Forget the current child's stars, stickers, finds, treasures, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
-    if (me.done.length === 0 && me.finds.length === 0 && me.treasures.length === 0 && Object.keys(me.skills).length === 0 && !me.room && !me.homeAt) return;
+    if (me.done.length === 0 && me.finds.length === 0 && me.treasures.length === 0 && Object.keys(me.skills).length === 0 && !me.room && !me.homeAt && !me.outfits) return;
     me.done = [];
     me.finds = [];
     me.treasures = [];
     me.skills = {};
     delete me.room;
     delete me.homeAt;
+    delete me.outfits;
     this.changed();
   }
 

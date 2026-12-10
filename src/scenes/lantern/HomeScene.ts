@@ -14,6 +14,7 @@ import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { dressPuppet } from '../../core/lantern/outfits';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
@@ -521,6 +522,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
+    dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
@@ -546,6 +548,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.friend.facing = -1;
     this.friend.setDepth(this.friend.y);
     this.friend.setName('friend-bramble');
+    dressPuppet(this.friend.puppet, this.svc.progress.outfitOf(this.friend.puppet.skin));
     this.friend.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
       this.svc.sound.play(Tones.sparkle);
