@@ -33,8 +33,7 @@ test.describe('smoke', () => {
     await tapDesign(page, 1116, 64); // mute button, top right
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
     await page.reload();
-    // A loaded suite can still be on the loading scene well past the usual 10s; mute is set once the hub is up.
-    await expect(page.locator('#game')).toHaveAttribute('data-scene', 'hub', { timeout: waitFor(45_000) });
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1'); // remembered on the device
     await tapDesign(page, 1116, 64);
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '0');

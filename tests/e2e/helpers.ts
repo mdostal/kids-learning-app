@@ -30,7 +30,7 @@ export async function audioContexts(page: Page): Promise<number> {
 }
 
 export async function expectScene(page: Page, scene: string): Promise<void> {
-  await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: waitFor(10_000) });
+  await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: waitFor(45_000) });
 }
 
 /** The arrow sign to the next zone, at the bottom right of every zone that has one. */
