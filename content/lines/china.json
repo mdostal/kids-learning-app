@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Welcome to China! Here is the flag, and a bowl of rice."
+    },
+    "food": {
+      "text": "Boats on the Grand Canal carried rice so people could eat."
+    },
+    "landmark.great-wall": {
+      "text": "The Great Wall is a long wall in northern China, built long ago to guard the land."
+    },
+    "landmark.forbidden-city": {
+      "text": "The Forbidden City is a huge palace in Beijing. Emperors lived here for hundreds of years."
+    },
+    "landmark.suzhou-garden": {
+      "text": "In Suzhou, gardens tuck hills, ponds and plants into a small home."
+    },
+    "landmark.temple-of-heaven": {
+      "text": "The Temple of Heaven is in Beijing. Emperors came here to pray for a good harvest."
+    },
+    "landmark.grand-canal": {
+      "text": "The Grand Canal is a long waterway from Beijing to the south. Boats still use it."
+    },
+    "tradition.harvest": {
+      "text": "At the Temple of Heaven, an emperor prayed to heaven for a good harvest."
+    },
+    "tradition.rice": {
+      "text": "Rice travelled on the Grand Canal to feed people far from the fields."
+    },
+    "tradition.home-garden": {
+      "text": "A Suzhou garden sits inside a home, a tiny world of water, stones and plants."
+    },
+    "all-done": {
+      "text": "You explored every landmark in our Chinese village!"
+    }
+  }
+}

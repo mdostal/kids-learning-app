@@ -16,6 +16,9 @@ import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
+import { gameName } from '../core/gameList';
+import { isOpen, PLACES } from '../core/places';
+import { allActivities, findWorld } from '../core/worlds';
 
 /** WR-19 and WR-20 use the child's first name; with none we can draw, the animal's name stands in. */
 const nameNote = (c: Child): string => {
@@ -41,6 +44,14 @@ export interface ParentAreaDeps {
   frame?: (cb: () => void) => void;
   /** The optional grown-up PIN store (device-only). Without it the gate always uses the sum. */
   pinStore?: PinStore;
+  /**
+   * Grown-up quick jump: one tap to a place or a game, then the area closes.
+   * Without it the Jump section is hidden (tests, and any host that has no navigator).
+   */
+  jump?: {
+    place(placeId: string): void;
+    activity(worldId: string, activityId: string): void;
+  };
   /**
    * Called when the area closes: `reset` is true if progress was reset while it
    * was open, `changed` if anything about the children changed (who is
@@ -503,6 +514,7 @@ export class ParentArea {
         section('Sound', soundButtons),
         this.pinSection(),
         this.seasonSection(),
+        this.jumpSection(),
         section(
           'Progress',
           el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
@@ -533,6 +545,50 @@ export class ParentArea {
         this.seasonChanged = true;
       }),
       el('p', { className: 'p-help', textContent: "The tree on Learning Lane follows this device's date (northern seasons). Pick a season to change it." }),
+    );
+  }
+
+  /**
+   * Every place, and under each its games. A tap closes this area and jumps.
+   * Closed places ("coming soon") are listed and marked; jumping goes to their door.
+   * Hidden when no jump dep was given.
+   */
+  private jumpSection(): HTMLElement | string {
+    const jump = this.deps.jump;
+    if (!jump) return '';
+    const places = PLACES.map((place) => {
+      const open = isOpen(place);
+      const world = findWorld(place.id);
+      const go = el('button', {
+        type: 'button',
+        className: 'p-jump-place',
+        textContent: open ? place.name : `${place.name} (coming soon)`,
+      });
+      go.dataset.place = place.id;
+      go.dataset.open = open ? '1' : '0';
+      go.addEventListener('click', () => {
+        this.close();
+        jump.place(place.id);
+      });
+      const acts = (world ? allActivities(world) : []).map((a) => {
+        const name = a.kind ? gameName(a.kind) : a.id;
+        const b = el('button', { type: 'button', className: 'p-jump-act', textContent: name });
+        b.dataset.place = place.id;
+        b.dataset.activity = a.id;
+        b.addEventListener('click', () => {
+          this.close();
+          jump.activity(place.id, a.id);
+        });
+        return b;
+      });
+      return el('div', { className: 'p-jump-group' }, go, acts.length ? el('div', { className: 'p-jump-acts' }, ...acts) : '');
+    });
+    return el(
+      'section',
+      { className: 'p-jumps' },
+      el('h2', { textContent: 'Jump to a place' }),
+      el('p', { className: 'p-help', textContent: 'One tap takes you there, then this page closes. A coming-soon place goes to its door. Nothing here unlocks a game.' }),
+      ...places,
     );
   }
 
