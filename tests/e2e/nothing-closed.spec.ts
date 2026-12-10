@@ -1,6 +1,6 @@
 import { expect, test, waitFor, type Page } from './test';
 import { answerCard, gameOnScreen, mapSettled } from './lantern-helpers';
-import { answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, SPOTS, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
+import { answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
 import { playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
@@ -36,6 +36,29 @@ async function playZone(page: Page): Promise<void> {
     await openSign(page, { x: x!, y: y! }, kind!);
     await closeActivity(page, id ?? spot);
   }
+}
+
+/** Follow the way-back signs to the first zone, then the door home. */
+async function goHome(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  for (let i = 0; i < 4; i++) {
+    const home = (await game.getAttribute('data-way-home')) ?? 'none';
+    if (home !== 'none') {
+      const [x, y] = home.split(',').map(Number);
+      await tapDesign(page, x!, y!);
+      return;
+    }
+    const back = (await game.getAttribute('data-zone-back')) ?? 'none';
+    expect(back, 'no way home and no way back').not.toBe('none');
+    const [x, y] = back.split(',').map(Number);
+    const from = await game.getAttribute('data-scene');
+    await expect(async () => {
+      const now = await game.getAttribute('data-scene');
+      if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, x!, y!);
+      await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
+    }).toPass({ timeout: waitFor(20_000) });
+  }
+  throw new Error('never found the door home');
 }
 
 /** Walk every zone of the world the child is in. */
@@ -87,9 +110,7 @@ test.describe('nothing is closed (classic)', () => {
       await expectScene(page, 'hub');
       await enterPlace(page, id);
       await walkWorld(page);
-      const home = (await page.locator('#game').getAttribute('data-way-home')) ?? '';
-      const [x, y] = home.split(',').map(Number);
-      await tapDesign(page, Number.isNaN(x) ? SPOTS.homeDoor.x : x!, Number.isNaN(y) ? SPOTS.homeDoor.y : y!);
+      await goHome(page);
       await expectScene(page, 'hub');
       expect(errors).toEqual([]);
     });
@@ -138,9 +159,7 @@ test.describe('nothing is closed (lantern)', () => {
       await expectScene(page, `world:${id}`);
       const painted = (await game.getAttribute('data-place')) ?? 'none';
       if (painted !== 'none') await walkWorld(page);
-      const home = (await game.getAttribute('data-way-home')) ?? '';
-      const [x, y] = home.split(',').map(Number);
-      await tapDesign(page, x!, y!);
+      await goHome(page);
       await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
       await noSoon(page, id);
     }

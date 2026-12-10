@@ -148,6 +148,8 @@ export class WorldScene extends WalkScene {
     );
     const next = this.children.getByName('zone-next') as Phaser.GameObjects.Image | null;
     markState('zoneNext', next ? `${Math.round(next.x)},${Math.round(next.y)}` : 'none');
+    const back = this.children.getByName('zone-back') as Phaser.GameObjects.Image | null;
+    markState('zoneBack', back ? `${Math.round(back.x)},${Math.round(back.y)}` : 'none');
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
     markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y)}` : 'none');
     this.addCritter();
