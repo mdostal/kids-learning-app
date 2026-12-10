@@ -114,7 +114,7 @@ export class MenorahView implements ActivityView {
     if (fb.kind !== 'right') return;
     this.host.pop(this.shamash);
     this.refresh();
-    this.host.instruct(this.rules.mode === 'easy' ? line('hanukkah.menorah.shamash') : line('hanukkah.menorah.shamash-hard'));
+    this.host.instruct(this.rules.mode !== 'hard' ? line('hanukkah.menorah.shamash') : line('hanukkah.menorah.shamash-hard'));
   }
 
   private tapHolder(h: number): void {
@@ -159,7 +159,7 @@ export class MenorahView implements ActivityView {
     this.dots.forEach((d, i) => d.setFillStyle(i < r.night ? Palette.gold : Palette.white));
 
     // Easy only: glow behind the shamash until it is lit.
-    const easyShamash = r.mode === 'easy' && r.phase === 'shamash';
+    const easyShamash = r.mode !== 'hard' && r.phase === 'shamash';
     this.glow.setVisible(easyShamash);
     markState('menorah', `${r.night}|${r.phase}|${r.placed.size}|${r.lit.size}`);
   }

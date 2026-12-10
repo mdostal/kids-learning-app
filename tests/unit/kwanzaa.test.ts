@@ -4,7 +4,7 @@ import { CANDLES, KinaraGame, LIGHTING_ORDER, PRINCIPLES } from '../../src/core/
 import { HARVEST, HARVEST_MAX_ITEMS, HarvestGame } from '../../src/core/activities/harvest';
 import { BEADS, PATTERN, PatternGame, UNITS, type Bead } from '../../src/core/activities/pattern';
 import { ColoringGame, COLORING_PAGES, KWANZAA_CRAYONS, regionPoint, shapeContains } from '../../src/core/activities/coloring';
-import { MODES } from '../../src/core/progress';
+import { contentOf, MODES } from '../../src/core/progress';
 import { ACTIVITY_AREA, doorStarAt, HARVEST_MAT, HUB_DOOR, QUESTION_NOTE } from '../../src/core/layout';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
@@ -46,13 +46,13 @@ describe('light the kinara', () => {
 
   it.each(MODES)('%s: a candle out of turn gets a gentle hint, then show-me, and costs nothing', (mode) => {
     const g = new KinaraGame(mode);
-    expect(g.light(0)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.light(0)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say', done: false });
     expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.lit.some(Boolean)).toBe(false);
     expect(g.points).toBe(0);
     // Day one is still the black candle, and the next day starts with a fresh ladder.
     expect(g.light(3).verdict).toBe('right');
-    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.light(6)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
   });
 
   it('a candle that is already lit, or a tap off the kinara, is ignored', () => {
@@ -67,7 +67,7 @@ describe('light the kinara', () => {
 
 describe('harvest mat counting (muhindi and mazao)', () => {
   it.each(MODES)('%s: the number cards stand inside the panel, beside the mat, under the note, clear of each other', (mode) => {
-    const c = HARVEST[mode];
+    const c = contentOf(HARVEST, mode);
     const { mat, note, card } = HARVEST_MAT;
     const h = c.dots ? card.dotsH : card.h;
     const cards = Array.from({ length: c.choices }, (_, i) => HARVEST_MAT.cardAt(i, c.choices)).map((p) => ({ l: p.x - card.w / 2, r: p.x + card.w / 2, t: p.y - card.top, b: p.y - card.top + h }));
@@ -82,7 +82,7 @@ describe('harvest mat counting (muhindi and mazao)', () => {
   });
 
   it.each(MODES)('%s: rounds stay in range with distinct choices that include the answer', (mode) => {
-    const c = HARVEST[mode];
+    const c = contentOf(HARVEST, mode);
     for (const seed of SEEDS) {
       const g = new HarvestGame(mode, seededRng(seed));
       expect(g.rounds).toHaveLength(c.rounds);
@@ -133,7 +133,7 @@ describe('harvest mat counting (muhindi and mazao)', () => {
     const g = new HarvestGame(mode, seededRng(5));
     const r = g.current!;
     const wrong = r.choices.find((k) => k !== r.n)!;
-    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
     expect(g.answer(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.answer(99).verdict).toBe('ignored');
     // Hard: the total on the mat is not the answer when the other kind is mixed in.
@@ -147,7 +147,7 @@ describe('red, black and green bead patterns', () => {
   it.each(MODES)('%s: every string repeats its pattern and the gap has one right bead', (mode) => {
     for (const seed of SEEDS) {
       const g = new PatternGame(mode, seededRng(seed));
-      expect(g.rounds).toHaveLength(PATTERN[mode].rounds);
+      expect(g.rounds).toHaveLength(contentOf(PATTERN, mode).rounds);
       for (const r of g.rounds) {
         r.beads.forEach((b, i) => expect(b).toBe(r.unit[i % r.unit.length]));
         expect(r.beads.length % r.unit.length).toBe(0);
@@ -190,7 +190,7 @@ describe('red, black and green bead patterns', () => {
   it.each(MODES)('%s: a wrong bead gets a hint, then show-me, and costs nothing', (mode) => {
     const g = new PatternGame(mode, seededRng(11));
     const wrong = BEADS.find((b) => b !== g.answer)!;
-    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
     expect(g.pick(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
     expect(g.round).toBe(0);
@@ -239,7 +239,7 @@ describe('Kwanzaa coloring page', () => {
     const g = new ColoringGame(mode, page);
     const parts = g.regions.filter((r) => !r.preset).length;
     const c0 = regionPoint(g.nextBlank!);
-    expect(g.tapAt(c0.x, c0.y)).toMatchObject({ verdict: 'wrong', hint: 'say' });
+    expect(g.tapAt(c0.x, c0.y)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say' });
     g.pickColor('green');
     let out;
     for (let i = 0; i < g.regions.length && g.nextBlank; i++) {

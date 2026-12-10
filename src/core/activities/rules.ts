@@ -36,6 +36,12 @@ export class HintLadder {
     return this.wrongs >= 2 ? 'show' : 'say';
   }
 
+  /** Play: the glow is on from the first wrong tap. */
+  show(): HintLevel {
+    this.wrongs++;
+    return 'show';
+  }
+
   reset(): void {
     this.wrongs = 0;
   }
@@ -67,7 +73,8 @@ export abstract class Activity {
   }
 
   protected wrong(): Outcome {
-    return { verdict: 'wrong', hint: this.hints.wrong(), done: false, roundDone: false };
+    const hint = this.mode === 'play' ? this.hints.show() : this.hints.wrong();
+    return { verdict: 'wrong', hint, done: false, roundDone: false };
   }
 }
 

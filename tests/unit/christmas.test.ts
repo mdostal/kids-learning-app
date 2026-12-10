@@ -5,7 +5,7 @@ import { COUNT, CountGame } from '../../src/core/activities/count';
 import { PRESENTS, PresentsGame, samePresent } from '../../src/core/activities/presents';
 import { adjacent, MazeGame, MazeGrid, MAZES, sameCell } from '../../src/core/activities/maze';
 import { ColoringGame, CRAYONS, PAGES, regionPoint, shapeContains } from '../../src/core/activities/coloring';
-import { MODES } from '../../src/core/progress';
+import { contentOf, MODES } from '../../src/core/progress';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
 
@@ -33,27 +33,27 @@ describe('decorate the tree', () => {
   it.each(MODES)('%s: wrong color gets a gentle hint, then show-me, and costs nothing', (mode) => {
     const g = new DecorateGame(mode, seededRng(7));
     const wrong = g.tray.find((c) => c !== g.target)!;
-    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'say', done: false });
+    expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: mode === 'play' ? 'show' : 'say', done: false });
     expect(g.choose(wrong)).toMatchObject({ verdict: 'wrong', hint: 'show' });
     expect(g.points).toBe(0);
     expect(g.current).toBe(0);
     // A right answer after hints still counts, and the next spot starts with a fresh ladder.
     g.choose(g.target!);
     expect(g.points).toBe(1);
-    expect(g.choose(g.tray.find((c) => c !== g.target)!).hint).toBe('say');
+    expect(g.choose(g.tray.find((c) => c !== g.target)!).hint).toBe(mode === 'play' ? 'show' : 'say');
   });
 
   it.each(MODES)('%s: filling every spot finishes it with a star', (mode) => {
     for (const seed of SEEDS) {
       const g = new DecorateGame(mode, seededRng(seed));
-      expect(g.spots).toHaveLength(DECORATE[mode].spots);
-      expect(g.tray).toHaveLength(DECORATE[mode].tray);
+      expect(g.spots).toHaveLength(contentOf(DECORATE, mode).spots);
+      expect(g.tray).toHaveLength(contentOf(DECORATE, mode).tray);
       for (const c of g.spots) expect(g.tray).toContain(c);
       let last;
       for (let i = 0; i < g.spots.length; i++) last = g.choose(g.target!);
       expect(last!.done).toBe(true);
       expect(g.star).toBe(true);
-      expect(g.points).toBe(DECORATE[mode].spots);
+      expect(g.points).toBe(contentOf(DECORATE, mode).spots);
       expect(g.choose(g.tray[0]).verdict).toBe('ignored');
     }
   });
@@ -72,7 +72,7 @@ describe('decorate the tree', () => {
 
 describe('count the ornaments', () => {
   it.each(MODES)('%s: rounds stay in range with the answer among distinct choices', (mode) => {
-    const c = COUNT[mode];
+    const c = contentOf(COUNT, mode);
     for (const seed of SEEDS) {
       const g = new CountGame(mode, seededRng(seed));
       expect(g.rounds).toHaveLength(c.rounds);
@@ -108,7 +108,7 @@ describe('count the ornaments', () => {
     while (g.current) out = g.answer(g.current.n);
     expect(out!.done).toBe(true);
     expect(g.star).toBe(true);
-    expect(g.points).toBe(COUNT[mode].rounds);
+    expect(g.points).toBe(contentOf(COUNT, mode).rounds);
     expect(g.answer(1).verdict).toBe('ignored');
   });
 
@@ -127,9 +127,9 @@ describe('match the presents', () => {
   it.each(MODES)('%s: each round has exactly one twin of the target', (mode) => {
     for (const seed of SEEDS) {
       const g = new PresentsGame(mode, seededRng(seed));
-      expect(g.rounds).toHaveLength(PRESENTS[mode].rounds);
+      expect(g.rounds).toHaveLength(contentOf(PRESENTS, mode).rounds);
       for (const r of g.rounds) {
-        expect(r.choices).toHaveLength(PRESENTS[mode].choices);
+        expect(r.choices).toHaveLength(contentOf(PRESENTS, mode).choices);
         expect(r.choices.filter((p) => samePresent(p, r.target))).toHaveLength(1);
       }
     }
@@ -175,14 +175,14 @@ describe('match the presents', () => {
     while (g.current) out = g.pick(g.answerIndex);
     expect(out!.done).toBe(true);
     expect(g.star).toBe(true);
-    expect(g.points).toBe(PRESENTS[mode].rounds);
+    expect(g.points).toBe(contentOf(PRESENTS, mode).rounds);
     expect(g.pick(0).verdict).toBe('ignored');
   });
 });
 
 describe('snowy maze', () => {
   it.each(MODES)('%s maze is rectangular and the present can be reached', (mode) => {
-    const grid = new MazeGrid(MAZES[mode]);
+    const grid = new MazeGrid(contentOf(MAZES, mode));
     const path = grid.path(grid.start);
     expect(path.length).toBeGreaterThan(2);
     expect(sameCell(path[0], grid.start)).toBe(true);

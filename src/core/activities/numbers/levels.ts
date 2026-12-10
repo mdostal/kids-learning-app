@@ -16,7 +16,7 @@ export type AnswerLook = 'dots' | 'both' | 'numerals';
 
 export function levelFor<K extends NumbersActivity>(activity: K, mode: Mode, level?: number): (typeof levels)[K][number] {
   const all = levels[activity] as (typeof levels)[K];
-  const i = level === undefined ? (mode === 'easy' ? 0 : all.length - 1) : Math.min(all.length, Math.max(1, level)) - 1;
+  const i = level === undefined ? (mode === 'hard' ? all.length - 1 : 0) : Math.min(all.length, Math.max(1, level)) - 1;
   return all[i] as (typeof levels)[K][number];
 }
 

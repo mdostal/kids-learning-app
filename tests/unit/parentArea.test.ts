@@ -124,6 +124,10 @@ describe('ParentArea: settings', () => {
     expect(new Progress(s.store).mode).toBe('hard');
     button('Easy').click();
     expect(s.progress.mode).toBe('easy');
+    button('Play').click();
+    expect(s.progress.mode).toBe('play');
+    expect(button('Play').getAttribute('aria-pressed')).toBe('true');
+    expect([...document.querySelectorAll('.p-help')].some((el) => el.textContent?.includes('no ladder'))).toBe(true);
   });
 
   it('sound on and off', () => {

@@ -24,8 +24,19 @@ import { validRoom } from './activities/maker/room';
 export const PROGRESS_KEY = 'kla.progress';
 export const PROGRESS_VERSION = 2;
 
-export type Mode = 'easy' | 'hard';
-export const MODES: readonly Mode[] = ['easy', 'hard'];
+export type Mode = 'easy' | 'hard' | 'play';
+export const MODES: readonly Mode[] = ['easy', 'hard', 'play'];
+
+/** Easy and Hard pick a level table. Play uses the Easy table (gentlest toys) and its own rules. */
+export type Ladder = 'easy' | 'hard';
+export function ladder(mode: Mode): Ladder {
+  return mode === 'hard' ? 'hard' : 'easy';
+}
+
+/** A table keyed by Easy / Hard, read for Play as Easy. */
+export function contentOf<T extends Record<Ladder, unknown>>(table: T, mode: Mode): T[Ladder] {
+  return table[ladder(mode)];
+}
 export type Style = 'print' | 'cursive';
 export const STYLES: readonly Style[] = ['print', 'cursive'];
 export type Hand = 'right' | 'left';
@@ -71,7 +82,7 @@ export interface Child {
   name?: string;
   band: Band;
   style: Style;
-  /** The grown-up's Easy / Hard default: Hard starts new activities at their top level. */
+  /** The grown-up's Easy / Hard / Play default. Hard starts new activities at their top level. Play does not. */
   mode: Mode;
   hand: Hand;
   /** Fewer animations. */
@@ -488,9 +499,14 @@ export class Progress {
   recordRound(worldId: string, activityId: string, kind: ActivityKind, result: RoundResult): 'up' | 'down' | null {
     if (!ROUND_RESULTS.includes(result)) return null;
     const rec = this.record(worldId, activityId, kind);
+    rec.day = dayOf(this.now());
+    // Play rounds are not a ladder: they never move the level, and they do not count toward Easy/Hard later.
+    if (this.me.mode === 'play') {
+      this.changed();
+      return null;
+    }
     rec.rounds = [...rec.rounds, result].slice(-KEEP_ROUNDS);
     rec.since = Math.min(rec.since + 1, rec.rounds.length);
-    rec.day = dayOf(this.now());
     const levels = KINDS[kind].levels;
     const step = adapt(rec.rounds.slice(rec.rounds.length - rec.since), rec.level, levels);
     if (step) {

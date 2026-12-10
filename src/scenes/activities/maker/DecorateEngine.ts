@@ -196,6 +196,7 @@ export class DecorateEngine {
 
   /** The first goal line, for the view's intro. */
   firstGoalLine(): string[] {
+    if (this.s.mode === 'play') return [];
     const g = this.openGoals[0];
     return g && this.o.goalLine ? [this.o.goalLine(g)] : [];
   }
@@ -479,7 +480,7 @@ export class DecorateEngine {
     if (met.length) {
       this.s.svc.sound.play(Tones.sparkle);
       this.s.praise();
-      const next = this.openGoals[0];
+      const next = this.s.mode === 'play' ? undefined : this.openGoals[0];
       if (next && this.o.goalLine) this.s.sayThen(line('maker.goal-yes'), this.o.goalLine(next));
       else this.s.say(line('maker.goal-yes'));
       markState('goal', met[met.length - 1].id);
