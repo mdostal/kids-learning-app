@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Ciao! Welcome to Italy and the island of Sicily! Here is the flag and warm pizza."
+    },
+    "food": {
+      "text": "Pizza Margherita comes from Naples, with red tomatoes, white mozzarella cheese, and green basil."
+    },
+    "landmark.colosseum": {
+      "text": "This is the Colosseum in Rome, a giant round stone arena built nearly two thousand years ago."
+    },
+    "landmark.venice": {
+      "text": "In Venice, narrow boats called gondolas glide along water canals instead of roads."
+    },
+    "landmark.pisa": {
+      "text": "This is the Leaning Tower of Pisa, a white marble bell tower that tilts to one side."
+    },
+    "landmark.etna": {
+      "text": "On the island of Sicily rises Mount Etna, one of the tallest active volcanoes in Europe."
+    },
+    "landmark.agrigento": {
+      "text": "In Agrigento on Sicily, ancient stone temples still stand on a sunny ridge by the sea."
+    },
+    "tradition.passeggiata": {
+      "text": "In the evening, families stroll together through the town square for a walk called the passeggiata."
+    },
+    "tradition.carretto": {
+      "text": "In Sicily, artists paint wooden carts called carretti in bright colors with flowers and stories."
+    },
+    "tradition.befana": {
+      "text": "In January, many Italian families celebrate Epiphany with La Befana, a friendly folk figure who leaves sweets."
+    },
+    "all-done": {
+      "text": "Grazie! You explored every landmark in Italy and Sicily!"
+    }
+  }
+}
