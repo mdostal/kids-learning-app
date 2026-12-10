@@ -151,7 +151,8 @@ export class WorldScene extends WalkScene {
     const back = this.children.getByName('zone-back') as Phaser.GameObjects.Image | null;
     markState('zoneBack', back ? `${Math.round(back.x)},${Math.round(back.y)}` : 'none');
     const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
-    markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y)}` : 'none');
+    // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
+    markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
