@@ -123,8 +123,6 @@ export const TRAIL_NODES = {
   christmas: { x: 540, y: 455 },
   kwanzaa: { x: 1032, y: 486 },
   woods: { x: 582, y: 322 },
-  canyonBend: { x: 985, y: 315 },
-  canyon: { x: 1070, y: 232 },
   shoreBend: { x: 1030, y: 606 },
   maker: { x: 1150, y: 585 },
   // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
@@ -163,8 +161,6 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaNW', 'christmas'],
   ['plazaE', 'kwanzaa'],
   ['plazaNW', 'woods'],
-  ['plazaNE', 'canyonBend'],
-  ['canyonBend', 'canyon'],
   ['plazaSE', 'shoreBend'],
   ['shoreBend', 'maker'],
   ['shoreBend', 'shore'],
@@ -189,7 +185,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
 export interface HomeSpot {
   /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
   id: TrailNode;
-  /** The place in `places.ts` this sign leads to; none for somewhere still to come. */
+  /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;
   /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
   room?: boolean;
@@ -210,7 +206,6 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
   { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 255, y: 615 } },
-  { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
   { id: 'house', room: true, word: 'House', sign: { x: 2280, y: 1380 } },
 ];
 

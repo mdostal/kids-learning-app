@@ -682,15 +682,6 @@
       "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
       "approved_by": null
     },
-    "signs/canyon.png": {
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-03",
-      "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a smiling orange sun over a sand-colored rock arch. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
-      "reference": "worlds/winter-isometric-map.jpg",
-      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
-    },
     "signs/christmas.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",

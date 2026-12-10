@@ -8,7 +8,7 @@ import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
-import { PLACES } from '../../src/core/places';
+import { findPlace, isOpen, PLACES } from '../../src/core/places';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
 import { LINES } from '../../src/content';
 
@@ -59,6 +59,15 @@ describe('home base map', () => {
     for (const place of PLACES) expect(spotForPlace(place.id), `no sign for ${place.id}`).toBeDefined();
     const ids = HOME_SPOTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('every sign on the map leads to an open place or a room (no coming-soon paths, PANT-2163)', () => {
+    for (const spot of HOME_SPOTS) {
+      if (spot.room) continue;
+      expect(spot.placeId, `${spot.id} has no place behind it`).toBeDefined();
+      const place = findPlace(spot.placeId!);
+      expect(place && isOpen(place), `${spot.id} is not open`).toBe(true);
+    }
   });
 
   it('every sign and junction is inside a tile, and signs are a full tap apart', () => {
