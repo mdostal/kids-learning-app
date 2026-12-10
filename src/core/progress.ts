@@ -16,6 +16,9 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
 import { isTreasureId } from './lantern/worldTreasures';
+import { FIRST_FRIEND_ID, GUIDE_ID } from './lantern/cast';
+import { chooseWalker, isWalkerSkin, resolvedWalker } from './lantern/walker';
+import type { CastSkin } from '../lantern/rig';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
@@ -112,6 +115,8 @@ export interface Child {
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
    */
   homeAt?: string;
+  /** Who walks on the home map (W2d). Missing means the guide. A skin id, never a name. */
+  walker?: CastSkin;
   /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
   outfits?: Record<string, WornLayers>;
 }
@@ -212,6 +217,9 @@ function parseChild(v: unknown): Child | null {
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
   }
   if (typeof o.homeAt === 'string' && HOME_AT_RE.test(o.homeAt)) child.homeAt = o.homeAt;
+  if (typeof o.walker === 'string' && isWalkerSkin(o.walker) && o.walker !== GUIDE_ID && resolvedWalker(o.walker, [o.walker]) === o.walker) {
+    child.walker = o.walker;
+  }
   const outfits = parseOutfits(o.outfits);
   if (outfits) child.outfits = outfits;
   if (Array.isArray(o.room)) {
@@ -487,6 +495,25 @@ export class Progress {
     this.save();
   }
 
+  /** Who walks for the current child. Missing or not allowed means the guide. */
+  get walker(): CastSkin {
+    return resolvedWalker(this.me.walker, this.me.walker ? [this.me.walker, FIRST_FRIEND_ID] : [FIRST_FRIEND_ID]);
+  }
+
+  /**
+   * Remember who walks, on this device, for this child. The guide is always
+   * allowed. A friend must be in `met`. Returns false when the id is not allowed.
+   */
+  setWalker(id: string, met: readonly string[] = [FIRST_FRIEND_ID]): boolean {
+    if (chooseWalker(this.me.walker, id, met) !== id || !isWalkerSkin(id)) return false;
+    if (this.walker === id) return true;
+    if (id === GUIDE_ID) delete this.me.walker;
+    else this.me.walker = id;
+    this.save();
+    this.listeners.forEach((fn) => fn(this));
+    return true;
+  }
+
   /** How many kinds of things are on the shelf. */
   get findCount(): number {
     return this.me.finds.length;
@@ -655,6 +682,7 @@ export class Progress {
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.homeAt &&
+      !me.walker &&
       !me.outfits
     ) {
       return;
@@ -667,6 +695,7 @@ export class Progress {
     me.skills = {};
     delete me.room;
     delete me.homeAt;
+    delete me.walker;
     delete me.outfits;
     this.changed();
   }

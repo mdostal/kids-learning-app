@@ -13,6 +13,7 @@ export const SceneKey = {
   Geo: 'geo',
   Diwali: 'diwali',
   Greece: 'greece',
+  Italy: 'italy',
   Norway: 'norway',
   Finland: 'finland',
   China: 'china',

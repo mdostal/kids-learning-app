@@ -23,6 +23,7 @@ import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
 import { ChinaScene } from './scenes/ChinaScene';
 import { GreeceScene } from './scenes/GreeceScene';
+import { ItalyScene } from './scenes/ItalyScene';
 import { NorwayScene } from './scenes/NorwayScene';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
@@ -33,6 +34,7 @@ import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
+import { bindCastVoices, createCastVoices } from './core/lantern/voices';
 import { canPlayClips, resolveVoice, withVoicePack } from './core/voicePack';
 import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
@@ -78,7 +80,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, NorwayScene, FinlandScene, ChinaScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
@@ -98,7 +100,9 @@ const nav = new Navigator((place) => {
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
 const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : LINES;
-const lines = new LinePlayer(voiced, createBrowserVoice(nativeSpeaker()), sound);
+const native = nativeSpeaker();
+const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
+bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.

@@ -62,8 +62,26 @@ export function buildCatalog(files: Record<string, unknown>): LineCatalog {
   return lines;
 }
 
+/** Parameters for a character's placeholder on-device TTS voice. */
+export interface VoiceProfile {
+  readonly id: string;
+  readonly rate: number;
+  readonly pitch: number;
+  readonly lang?: string;
+}
+
+/** The guide's clear instructional placeholder voice (default). */
+export const GUIDE_VOICE_PROFILE: VoiceProfile = {
+  id: 'voice.lantern',
+  rate: 0.9,
+  pitch: 1.25,
+  lang: 'en-US',
+};
+
 /** Something that can speak a line out loud. Swap the implementation to re-voice the app. */
 export interface Voice {
+  /** Stable identifier for this voice (e.g. "voice.lantern", "voice.nubbin"). */
+  readonly id?: string;
   /** Start speaking; call onEnd when finished (or when cancelled). */
   speak(line: Line, onEnd: () => void): void;
   /** Stop whatever is being spoken right now. */
@@ -82,6 +100,9 @@ export type SpeakListener = (line: Line, speaking: boolean) => void;
 /** The one audio helper for spoken lines. */
 export class LinePlayer {
   private current: Line | null = null;
+  private activeVoice: Voice;
+  private speakerId: string | null = null;
+  private readonly characterVoices = new Map<string, Voice>();
   private listeners = new Set<SpeakListener>();
   /** Values for {slot} marks in line texts (the child's name). Kept in memory only, never stored or sent. */
   private readonly slots = new Map<string, string>();
@@ -91,6 +112,7 @@ export class LinePlayer {
     private voice: Voice,
     private readonly gate: SpeakGate,
   ) {
+    this.activeVoice = voice;
     gate.onMuteChange((muted) => {
       if (muted) this.stop();
     });
@@ -110,10 +132,36 @@ export class LinePlayer {
     return this.current;
   }
 
-  /** Swap the voice (placeholder TTS now, recorded clips later). */
+  /** The current default speaker id, or null for the guide's default voice. */
+  get speaker(): string | null {
+    return this.speakerId;
+  }
+
+  /** Set who is currently speaking (null returns to the default guide voice). */
+  setSpeaker(characterId: string | null): void {
+    this.speakerId = characterId;
+  }
+
+  /** Bind a voice to a character id (placeholder TTS now, recorded clips per character later). */
+  registerVoice(characterId: string, voice: Voice): void {
+    this.characterVoices.set(characterId, voice);
+  }
+
+  /** Resolve the voice for a character id, falling back to the current speaker or default voice. */
+  voiceFor(characterId?: string | null): Voice {
+    const id = characterId === undefined ? this.speakerId : characterId;
+    if (id) {
+      const bound = this.characterVoices.get(id);
+      if (bound) return bound;
+    }
+    return this.voice;
+  }
+
+  /** Swap the default voice (placeholder TTS now, recorded clips later). */
   setVoice(voice: Voice): void {
     this.stop();
     this.voice = voice;
+    this.activeVoice = voice;
   }
 
   /**
@@ -138,14 +186,17 @@ export class LinePlayer {
    * Speak a line, interrupting any line already playing.
    * Returns false (and stays silent) before the first tap or while muted.
    * Unknown ids throw: every line must come from a lines file.
+   * When `speakerId` is given, speaks in that character's bound voice.
    */
-  say(id: string): boolean {
+  say(id: string, speakerId?: string): boolean {
     const line = this.fill(this.get(id));
     if (!this.gate.unlocked || this.gate.muted) return false;
     this.stop();
+    const voice = this.voiceFor(speakerId);
+    this.activeVoice = voice;
     this.current = line;
     this.emit(line, true);
-    this.voice.speak(line, () => {
+    voice.speak(line, () => {
       if (this.current !== line) return; // a newer line already took over
       this.current = null;
       this.emit(line, false);
@@ -153,17 +204,26 @@ export class LinePlayer {
     return true;
   }
 
+  /** Speak a line as a specific character without changing the default speaker. */
+  sayAs(characterId: string, id: string): boolean {
+    return this.say(id, characterId);
+  }
+
   /** Say one of several lines, picked by `pick` (default random). */
-  sayOneOf(ids: readonly string[], pick: (n: number) => number = (n) => Math.floor(Math.random() * n)): boolean {
+  sayOneOf(
+    ids: readonly string[],
+    pick: (n: number) => number = (n) => Math.floor(Math.random() * n),
+    speakerId?: string,
+  ): boolean {
     if (ids.length === 0) return false;
-    return this.say(ids[Math.min(ids.length - 1, Math.max(0, pick(ids.length)))]);
+    return this.say(ids[Math.min(ids.length - 1, Math.max(0, pick(ids.length)))], speakerId);
   }
 
   stop(): void {
     const line = this.current;
     if (!line) return;
     this.current = null;
-    this.voice.cancel();
+    this.activeVoice.cancel();
     this.emit(line, false);
   }
 
@@ -193,10 +253,15 @@ export interface SpeechLike {
  * bright for little ears. Silently does nothing where speech isn't available.
  */
 export class TtsVoice implements Voice {
+  readonly id: string;
+
   constructor(
     private readonly synth: SpeechLike | null,
     private readonly makeUtterance: (text: string) => SpeechSynthesisUtterance,
-  ) {}
+    private readonly profile: VoiceProfile = GUIDE_VOICE_PROFILE,
+  ) {
+    this.id = profile.id;
+  }
 
   speak(line: Line, onEnd: () => void): void {
     if (!this.synth) {
@@ -204,9 +269,9 @@ export class TtsVoice implements Voice {
       return;
     }
     const u = this.makeUtterance(line.text);
-    u.rate = 0.9;
-    u.pitch = 1.25;
-    u.lang = 'en-US';
+    u.rate = this.profile.rate;
+    u.pitch = this.profile.pitch;
+    u.lang = this.profile.lang ?? 'en-US';
     let done = false;
     const finish = () => {
       if (done) return;
@@ -236,12 +301,16 @@ export interface ClipAudio {
  * and falls back to another voice (TTS) for lines not yet recorded.
  */
 export class ClipVoice implements Voice {
+  readonly id?: string;
   private playing: ClipAudio | null = null;
 
   constructor(
     private readonly fallback: Voice,
     private readonly makeAudio: (src: string) => ClipAudio,
-  ) {}
+    id?: string,
+  ) {
+    this.id = id ?? fallback.id;
+  }
 
   speak(line: Line, onEnd: () => void): void {
     if (!line.audio) {
@@ -288,10 +357,16 @@ export interface NativeSpeaker {
  * Android app would be silent. Speech is made on the device; nothing is sent anywhere.
  */
 export class NativeTtsVoice implements Voice {
+  readonly id: string;
   /** onEnd of the line being spoken, so a cancel can end it right away. */
   private pending: (() => void) | null = null;
 
-  constructor(private readonly speaker: NativeSpeaker) {}
+  constructor(
+    private readonly speaker: NativeSpeaker,
+    private readonly profile: VoiceProfile = GUIDE_VOICE_PROFILE,
+  ) {
+    this.id = profile.id;
+  }
 
   speak(line: Line, onEnd: () => void): void {
     let done = false;
@@ -304,7 +379,14 @@ export class NativeTtsVoice implements Voice {
     this.pending = finish;
     // 'ambient' on iOS: follows the silent switch and mixes with other audio, like the web voice.
     this.speaker
-      .speak({ text: line.text, lang: 'en-US', rate: 0.9, pitch: 1.25, volume: 1, category: 'ambient' })
+      .speak({
+        text: line.text,
+        lang: this.profile.lang ?? 'en-US',
+        rate: this.profile.rate,
+        pitch: this.profile.pitch,
+        volume: 1,
+        category: 'ambient',
+      })
       .then(finish, finish);
   }
 
@@ -317,9 +399,12 @@ export class NativeTtsVoice implements Voice {
 }
 
 /** Browser wiring: placeholder TTS, wrapped so recorded clips win once they exist. */
-export function createBrowserVoice(native: NativeSpeaker | null = null): Voice {
-  if (native) return new ClipVoice(new NativeTtsVoice(native), (src) => new Audio(src));
+export function createBrowserVoice(
+  native: NativeSpeaker | null = null,
+  profile: VoiceProfile = GUIDE_VOICE_PROFILE,
+): Voice {
+  if (native) return new ClipVoice(new NativeTtsVoice(native, profile), (src) => new Audio(src));
   const synth = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
-  const tts = new TtsVoice(synth, (text) => new SpeechSynthesisUtterance(text));
+  const tts = new TtsVoice(synth, (text) => new SpeechSynthesisUtterance(text), profile);
   return new ClipVoice(tts, (src) => new Audio(src));
 }

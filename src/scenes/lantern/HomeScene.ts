@@ -16,7 +16,7 @@ import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { dressPuppet } from '../../core/lantern/outfits';
-import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
+import { roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -32,6 +32,7 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
+import { addWalkerSwitcher } from './walkerSwitch';
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -226,6 +227,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addTopBand();
     this.addHero();
     this.addFriend();
+    addWalkerSwitcher(this, this.hero);
     this.addGames();
     this.addThings();
     this.addTreasures();
@@ -542,7 +544,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.restedAt = node;
     this.still = 0;
     const rig = parseRig(roundCreature);
-    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
+    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
