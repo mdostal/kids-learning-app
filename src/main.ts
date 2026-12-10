@@ -105,6 +105,22 @@ const progress = new Progress(deviceStore());
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
 const season = new SeasonSetting(deviceStore());
+/** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
+function parentJump(go: () => void): void {
+  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Norway, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
+  if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
+    game.scene.stop(SceneKey.Activity);
+    if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
+  }
+  go();
+}
+
+/** From home the map walks to the door; jumpTo only works once a world is already open. */
+function hubGo(placeId: string): void {
+  const hub = game.scene.getScene(SceneKey.Hub) as { goToPlace?(id: string): void };
+  hub.goToPlace?.(placeId);
+}
+
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
@@ -117,6 +133,16 @@ const parent = new ParentArea(document.getElementById('game')!, {
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
+  jump: {
+    place: (placeId) => parentJump(() => {
+      if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
+      else nav.jumpTo(placeId);
+    }),
+    activity: (worldId, activityId) => parentJump(() => {
+      if (nav.openActivity(worldId, activityId)) return;
+      if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
+    }),
+  },
   onClose: ({ reset, changed }) => {
     if (!reset && !changed) return;
     // Progress was erased, or another child is playing, or a child's settings changed: redraw the
