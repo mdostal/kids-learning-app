@@ -153,6 +153,366 @@
       "steps": "parts cut from the character sheet with dostal-tools art slice-parts; shrunk with Lanczos to 2 texture px per rig px (tools/lantern/guide/parts.py, PANT-2038)",
       "approved_by": null
     },
+    "characters/nubbin/armL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin armL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/armR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin armR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/body.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin body (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/earL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin earL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/earR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin earR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/head.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin head (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/legL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin legL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/legR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin legR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/nubbin/tail.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush nubbin tail (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/armL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip armL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/armR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip armR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/body.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip body (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/earL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip earL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/earR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip earR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/head.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip head (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/legL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip legL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/legR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip legR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/pip/tail.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush pip tail (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/armL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum armL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/armR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum armR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/body.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum body (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/earL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum earL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/earR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum earR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/head.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum head (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/legL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum legL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/legR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum legR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/plum/tail.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush plum tail (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/armL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff armL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/armR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff armR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/body.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff body (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/earL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff earL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/earR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff earR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/head.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff head (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/legL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff legL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/legR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff legR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/puff/tail.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush puff tail (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/armL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout armL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/armR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout armR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/body.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout body (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/earL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout earL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/earR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout earR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/head.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout head (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/legL.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout legL (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/legR.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout legR (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "characters/sprout/tail.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original plush sprout tail (docs/lantern/cast.md, docs/lantern/world-lore.md)",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
     "faces/eye_closed.png": {
       "provider": "none",
       "model": "none",
@@ -175,6 +535,46 @@
       "made": "2026-12-07",
       "prompt": "none: drawn in code to match docs/lantern/sheets/lantern-model-sheet.jpg",
       "steps": "glossy bead eyes, lid and lash arcs drawn at 16x and box-filtered to 2 texture px per rig px; all five share one size and middle (tools/lantern/guide/parts.py, PANT-2038)",
+      "approved_by": null
+    },
+    "faces/eye_large_closed.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original large storybook eye (closed), matching PANT-2142 founder decision for bead-eye/large-eye mix",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "faces/eye_large_half.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original large storybook eye (half), matching PANT-2142 founder decision for bead-eye/large-eye mix",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "faces/eye_large_happy.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original large storybook eye (happy), matching PANT-2142 founder decision for bead-eye/large-eye mix",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "faces/eye_large_open.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original large storybook eye (open), matching PANT-2142 founder decision for bead-eye/large-eye mix",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
+      "approved_by": null
+    },
+    "faces/eye_large_wide.png": {
+      "provider": "procedural",
+      "model": "tools/lantern/cast/parts.py",
+      "made": "2026-12-09",
+      "prompt": "original large storybook eye (wide), matching PANT-2142 founder decision for bead-eye/large-eye mix",
+      "steps": "procedurally rendered plush part at 2 texture px per rig px (tools/lantern/cast/parts.py, PANT-2142)",
       "approved_by": null
     },
     "faces/eye_open.png": {

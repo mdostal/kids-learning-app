@@ -237,7 +237,7 @@ Read 2026-12-09. Location only. No food, festival or religious line is spoken he
 | `guide.geo.norway` | Norway is a country in northern Europe. | [Wikipedia: Norway](https://en.wikipedia.org/wiki/Norway): country in Northern Europe. Dot starts at 62 N, 8 E. |
 | `guide.geo.india` | India is a large country in South Asia. | [Wikipedia: India](https://en.wikipedia.org/wiki/India), read 2026-12-09: country in South Asia. Dot starts at 21 N, 78 E. |
 
-Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819) and Norway is linked to `norway` (PANT-1826). Adding a country is a new row here and a new place there.
+Village links stay empty until that area exists (`village` on each place in `src/core/geography.ts`). India is linked to the Diwali place (`diwali`, PANT-1819), Greece is linked to `greece` (PANT-1823), and Norway is linked to `norway` (PANT-1826). Adding a country is a new row here and a new place there.
 
 ## Diwali place (PANT-1819)
 
@@ -259,6 +259,24 @@ Read 2026-12-09. Every spoken fact in `content/lines/diwali.json` is listed belo
 | `diwali.game.share-done` | Three sweets shared. Friends get some too. | Our own completion line. Sharing sweets is sourced on `diwali.food`. |
 | `diwali.game.try` | Not that one. Try again. | Our own retry line. No fact. |
 | `diwali.all-done` | You walked through every part of our Diwali place! | Our own completion line. The place is our condensed area, not a real city. |
+
+## Greek village (PANT-1823)
+
+Read 2026-12-09. Every spoken fact in the Greek village (`content/lines/greece.json`) is listed below. **A person from Greek / Greek Orthodox culture has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly and respectfully ("People come here to..."). All illustrations (flag, landmarks, traditions, owl guide) are original shapes drawn in code.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `greece.arrive` | Yassas! Welcome to Greece by the blue sea! Here is the flag and warm spanakopita. | Greeting "Yassas" (*Γεια σας*, polite hello in Greek); Greek flag (nine blue and white stripes with white cross in the canton): [Wikipedia: Flag of Greece](https://en.wikipedia.org/wiki/Flag_of_Greece). |
+| `greece.food` | Spanakopita is a crispy pie filled with spinach and cheese. People in Greece also share olives and warm bread. | [Wikipedia: Spanakopita](https://en.wikipedia.org/wiki/Spanakopita) (Greek savory spinach pie with phyllo and feta cheese). |
+| `greece.landmark.parthenon` | This is the Parthenon, a tall marble temple on a rocky hill in Athens, built long, long ago. | [UNESCO World Heritage Centre: Acropolis, Athens](https://whc.unesco.org/en/list/404/) (marble temple on the Acropolis of Athens, 5th century BC). |
+| `greece.landmark.island-house` | On Greek islands, many houses are painted bright white with blue doors to stay cool in the sunshine. | [Visit Greece: Cyclades](https://www.visitgreece.gr/islands/cyclades/) (traditional Cycladic whitewashed architecture with blue domes and doors). |
+| `greece.landmark.orthodox-church` | This is a Greek Orthodox church. People come here to light a candle, sing hymns, and pray. | [Greek Orthodox Archdiocese of America (GOARCH): Lighting Candles](https://www.goarch.org/-/lighting-candles) and [Introduction to the Divine Liturgy](https://www.goarch.org/-/the-divine-liturgy) (beeswax candles, hymns, and prayer in Orthodox worship). |
+| `greece.landmark.epidaurus` | This is the ancient theatre of Epidaurus. Even a whisper on stage carries all the way back! | [UNESCO World Heritage Centre: Sanctuary of Asklepios at Epidaurus](https://whc.unesco.org/en/list/491/) (ancient Greek theatre renowned for its acoustics). |
+| `greece.landmark.harbour` | Painted wooden fishing boats called kaikia rock gently in the harbour by the Aegean Sea. | [Wikipedia: Kaiki](https://en.wikipedia.org/wiki/Kaiki) (traditional Greek painted wooden fishing boat in the Aegean). |
+| `greece.tradition.pascha` | At Greek Orthodox Easter, called Pascha, families dye eggs red and gently tap them together. | [Greek Orthodox Archdiocese of America (GOARCH): Red Eggs at Pascha](https://www.goarch.org/-/red-eggs-at-pascha) (red eggs and the *tsougrisma* egg-tapping tradition at Pascha). |
+| `greece.tradition.nameday` | In Greece, many people celebrate their name day, the special feast day of the saint they are named after. | [Greek Orthodox Archdiocese of America (GOARCH): Name Days](https://www.goarch.org/-/name-days) (celebrating the feast day of one's patron saint). |
+| `greece.tradition.epiphany` | At Epiphany in winter, people gather by the sea for the blessing of the waters. | [Greek Orthodox Archdiocese of America (GOARCH): Theophany / Epiphany](https://www.goarch.org/-/theophany) (Great Blessing of the Waters on January 6). |
+| `greece.all-done` | Efharisto! You explored every landmark in our Greek village! | "Efharisto" (*Ευχαριστώ*, thank you in Greek); completion line for our app. |
 
 ## Norwegian village (PANT-1826)
 

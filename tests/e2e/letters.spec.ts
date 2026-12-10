@@ -140,8 +140,8 @@ test.describe('Letter Garden', () => {
       await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);

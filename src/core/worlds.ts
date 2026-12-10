@@ -12,6 +12,7 @@ export const SceneKey = {
   Map: 'map',
   Geo: 'geo',
   Diwali: 'diwali',
+  Greece: 'greece',
   Norway: 'norway',
   Who: 'who',
 } as const;

@@ -35,7 +35,7 @@ export class UiScene extends Phaser.Scene {
     // Sticker book: opens over whatever scene is showing.
     const book = this.add.image(HUD.book.x, HUD.book.y, Tex.Book).setName('book').setInteractive({ useHandCursor: true }); // 96x88
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Who)) return;
+      if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       this.tweens.add({ targets: book, scale: 1.12, duration: 90, yoyo: true });
       this.scene.launch(SceneKey.Book);
@@ -45,7 +45,7 @@ export class UiScene extends Phaser.Scene {
     // Map: a picture map of every place; tap one to go there.
     const map = this.add.image(HUD.map.x, HUD.map.y, Tex.Map).setName('map').setInteractive({ useHandCursor: true }); // 96x88
     map.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
+      if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       this.tweens.add({ targets: map, scale: 1.12, duration: 90, yoyo: true });
       this.scene.launch(SceneKey.Map);
