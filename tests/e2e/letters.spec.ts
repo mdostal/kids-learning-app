@@ -131,7 +131,7 @@ test.describe('Letter Garden', () => {
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
     // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
-    // Play (PANT-2148) is always on the bar, so mode buttons stay shown; Easy and Hard are the ones that hide.
+    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
@@ -140,7 +140,7 @@ test.describe('Letter Garden', () => {
       await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);

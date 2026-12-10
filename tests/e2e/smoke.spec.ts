@@ -104,6 +104,7 @@ test.describe('smoke', () => {
     await earnStar(page, SPOTS.star1);
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
     await context.setOffline(false);
   });
