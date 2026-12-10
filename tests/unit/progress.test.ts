@@ -22,7 +22,7 @@ describe('Progress: save and load on the device', () => {
     expect(p.snapshot()).toEqual(freshProgress());
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] }],
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] }],
       current: 'c1',
     });
   });
@@ -429,6 +429,7 @@ describe('parseProgress: broken or old data never breaks the app', () => {
       done: ['a/b'],
       finds: ['gelt'],
       treasures: [],
+      metFriends: [],
       skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
     });
     expect(data.children[1].name).toBeUndefined();
