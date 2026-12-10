@@ -1,0 +1,117 @@
+/**
+ * The Lantern cast: the guide, the first five core-spot residents (Family A,
+ * docs/lantern/cast.md & docs/lantern/world-lore.md), Nubbin redrawn as the
+ * first friend, and visiting forest/meadow friends.
+ *
+ * Every member shares the one "round-creature" body plan in src/lantern/rig.ts
+ * and is recognizable by silhouette and one main color.
+ */
+import type { CastSkin } from '../../lantern/rig';
+
+export type EyeStyle = 'bead' | 'large';
+export type CastRole = 'guide' | 'friend';
+export type CastFamily = 'A' | 'B';
+
+export interface CastMember {
+  readonly id: CastSkin;
+  readonly name: string;
+  readonly role: CastRole;
+  readonly family: CastFamily;
+  /** True for the five Family A original creatures who live in the core spot. */
+  readonly coreResident: boolean;
+  /** True for Nubbin, redrawn from the old guide as the first friend the child meets. */
+  readonly isFirstFriend?: boolean;
+  /** Founder decision: a mix of bead-eye and large-eye creatures. */
+  readonly eyeStyle: EyeStyle;
+  /** One distinct main color per character (hex). */
+  readonly mainColor: string;
+  /** Recognizable silhouette feature (distinct per character). */
+  readonly silhouette: string;
+}
+
+export const GUIDE_ID: CastSkin = 'lantern';
+export const FIRST_FRIEND_ID: CastSkin = 'nubbin';
+
+export const CAST: readonly CastMember[] = [
+  {
+    id: 'lantern',
+    name: 'Lantern Sprite',
+    role: 'guide',
+    family: 'A',
+    coreResident: true,
+    eyeStyle: 'bead',
+    mainColor: '#F2C14E',
+    silhouette: 'twin glowing antennae and knit teal scarf',
+  },
+  {
+    id: 'nubbin',
+    name: 'Nubbin',
+    role: 'friend',
+    family: 'A',
+    coreResident: false,
+    isFirstFriend: true,
+    eyeStyle: 'large',
+    mainColor: '#E09145',
+    silhouette: 'long floppy plush ears and cozy head tuft',
+  },
+  {
+    id: 'puff',
+    name: 'Cloud Puff',
+    role: 'friend',
+    family: 'A',
+    coreResident: true,
+    eyeStyle: 'large',
+    mainColor: '#89CFF0',
+    silhouette: 'big round ears, whipped-cream swirl tuft, and cotton-cloud tail',
+  },
+  {
+    id: 'sprout',
+    name: 'Leaf Sprout',
+    role: 'friend',
+    family: 'A',
+    coreResident: true,
+    eyeStyle: 'bead',
+    mainColor: '#7ED6A7',
+    silhouette: 'twin leaf ears and curly berry tail',
+  },
+  {
+    id: 'plum',
+    name: 'Pom-Pom Plum',
+    role: 'friend',
+    family: 'A',
+    coreResident: true,
+    eyeStyle: 'large',
+    mainColor: '#B388EB',
+    silhouette: 'three crown pom-poms and fluffy swirl tail',
+  },
+  {
+    id: 'pip',
+    name: 'Coral Pip',
+    role: 'friend',
+    family: 'A',
+    coreResident: true,
+    eyeStyle: 'bead',
+    mainColor: '#F4978E',
+    silhouette: 'stubby horn-ears and speckled cream tummy',
+  },
+  {
+    id: 'bramble',
+    name: 'Bramble',
+    role: 'friend',
+    family: 'B',
+    coreResident: false,
+    eyeStyle: 'bead',
+    mainColor: '#D96B27',
+    silhouette: 'pointed fox ears and big white-tipped bushy tail',
+  },
+] as const;
+
+/** The first five residents of the core spot (Family A original creatures). */
+export const CORE_RESIDENTS: readonly CastMember[] = CAST.filter((m) => m.coreResident);
+
+/** All non-guide friends in the cast. */
+export const FRIENDS: readonly CastMember[] = CAST.filter((m) => m.role === 'friend');
+
+export function findCastMember(id: string): CastMember | undefined {
+  return CAST.find((m) => m.id === id);
+}
