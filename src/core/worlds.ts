@@ -11,6 +11,7 @@ export const SceneKey = {
   Book: 'book',
   Map: 'map',
   Geo: 'geo',
+  Diwali: 'diwali',
   Greece: 'greece',
   Norway: 'norway',
   Finland: 'finland',
