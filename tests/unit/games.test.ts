@@ -144,7 +144,7 @@ describe('the one list of every game (W21b): picture, name, skill, what you do',
   });
 
   it('every activity in every world has a view, a list entry, a name, an ask and level data (nothing closed)', () => {
-    const src = readFileSync(new URL('../../src/scenes/activities/ActivityScene.ts', import.meta.url), 'utf8');
+    const src = readFileSync('src/scenes/activities/ActivityScene.ts', 'utf8');
     const views = src.slice(src.indexOf('const VIEWS'), src.indexOf('export class ActivityScene'));
     expect(views.length).toBeGreaterThan(100);
     for (const w of WORLDS)

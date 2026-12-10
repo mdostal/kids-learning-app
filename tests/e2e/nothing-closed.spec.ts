@@ -1,6 +1,6 @@
 import { expect, test, waitFor, type Page } from './test';
-import { gameOnScreen, mapSettled } from './lantern-helpers';
-import { answerCard, answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, SPOTS, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
+import { answerCard, gameOnScreen, mapSettled } from './lantern-helpers';
+import { answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, SPOTS, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
 import { playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
