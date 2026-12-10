@@ -68,8 +68,11 @@ export class LookFindGame extends Activity {
         picked.push(a, b);
       }
     }
+    const partners = new Set(Object.keys(LOOK_ALIKE_THINGS));
     for (const t of pool) {
       if (picked.length >= c.things) break;
+      // Without look-alikes, only one of each pair is in the meadow, so no two things look alike.
+      if (!c.lookAlikes && partners.has(t.name) && picked.some((p) => LOOK_ALIKE_THINGS[p.name] === t.name)) continue;
       if (!picked.includes(t)) picked.push(t);
     }
     this.finds = shuffle(rng, picked)
