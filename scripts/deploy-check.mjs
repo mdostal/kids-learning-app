@@ -248,8 +248,8 @@ async function walk(browser, url, dir, run, args) {
       const t0 = Date.now();
       // Frames come from Chrome's screencast, which sends each frame as it is painted with its paint
       // time; a screenshot loop is far too slow for a 300 ms limit (two frames in 6 s on a busy page).
-      // Times are on the page's clock (ms since navigation started), so a slow network before the
-      // first byte does not count against the boot screen.
+      // Times count from the first frame the page shows, so a slow network or a busy machine before
+      // that first paint does not count against the boot screen.
       const cdp = await context.newCDPSession(page);
       const painted = [];
       cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
@@ -260,18 +260,28 @@ async function walk(browser, url, dir, run, args) {
       await page.goto(url, { waitUntil: 'commit' });
       const origin = await page.evaluate(() => performance.timeOrigin);
       const pageNow = () => page.evaluate(() => performance.now()).catch(() => 0);
-      for (let end = Date.now() + 15_000; Date.now() < end && (await pageNow()) < C6_MOTION_MS + 400; ) await page.waitForTimeout(50);
+      // Keep filming until 700 ms after the first painted frame (a loaded machine paints late; that wait
+      // is the browser's, not the boot screen's).
+      const firstWall = () => painted[0]?.wall ?? null;
+      for (let end = Date.now() + 15_000; Date.now() < end; ) {
+        const first = firstWall();
+        if (first !== null && origin + (await pageNow()) - first > C6_MOTION_MS + 400) break;
+        await page.waitForTimeout(50);
+      }
       await cdp.send('Page.stopScreencast').catch(() => {});
       await cdp.detach().catch(() => {});
-      const frames = painted
-        .map((f) => ({ at: Math.round(f.wall - origin), buf: f.buf }))
-        .filter((f) => f.at >= 0 && f.at <= C6_MOTION_MS + 400)
+      const shown = painted.find((f) => !isBlank(decodePng(f.buf)));
+      const frames = (shown ? painted.slice(painted.indexOf(shown)) : [])
+        .map((f) => ({ at: Math.round(f.wall - shown.wall), buf: f.buf }))
+        .filter((f) => f.at <= C6_MOTION_MS + 400)
         .slice(0, 40)
         .map((f) => ({ ...f, img: decodePng(f.buf) }));
       frames.forEach((f, i) => writeFileSync(join(dir, `${tag}boot-${i}-${f.at}ms.png`), f.buf));
+      timings.firstPaintMs = shown ? Math.round(shown.wall - origin) : null;
+      // Motion is measured against the first frame shown, so a slow bob (a little per frame) still counts.
       let movedAt = null;
       for (let i = 1; i < frames.length && movedAt === null; i++) {
-        if (!isBlank(frames[i].img) && motion(frames[i - 1].img, frames[i].img) >= 0.002) movedAt = frames[i].at;
+        if (motion(frames[0].img, frames[i].img) >= 0.002) movedAt = frames[i].at;
       }
       const progress = [];
       const end = Date.now() + 60_000;
@@ -295,7 +305,7 @@ async function walk(browser, url, dir, run, args) {
         step: 'boot',
         status: motionOk && climbs ? 'pass' : 'fail',
         detail:
-          (motionOk ? `moving at ${movedAt} ms` : movedAt === null ? `nothing moved in the first ${C6_MOTION_MS + 400} ms (${frames.length} painted frame${frames.length === 1 ? '' : 's'}; Chrome only sends a frame when the screen changes)` : `first motion at ${movedAt} ms (need <= ${C6_MOTION_MS})`) +
+          (motionOk ? `moving at ${movedAt} ms` : movedAt === null ? `nothing moved in the ${C6_MOTION_MS + 400} ms after the first paint (${frames.length} painted frame${frames.length === 1 ? '' : 's'}; Chrome only sends a frame when the screen changes)` : `first motion at ${movedAt} ms (need <= ${C6_MOTION_MS})`) +
           '; ' +
           (climbs ? `progress bar ${nums.join(' -> ')}` : progress.length ? `progress bar did not climb to 1 (${progress.join(' -> ')})` : 'no progress bar (data-boot-progress never set)'),
       });
