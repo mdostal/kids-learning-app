@@ -45,11 +45,18 @@ describe('outfit layers (PANT-2145)', () => {
     const puppet = new Puppet(parseRig(roundCreature), 'lantern');
     dressPuppet(puppet, progress.outfitOf('lantern'));
     const textures = () => new Set(puppet.draw().map((d) => d.texture));
-    expect(textures().has('outfit.winter.hat')).toBe(true);
+    // Before a child dresses it: the scarf only, as on the model sheet.
+    expect(textures().has('outfit.winter.hat')).toBe(false);
     expect(textures().has('outfit.winter.scarf')).toBe(true);
-    expect(textures().has('outfit.winter.mitten')).toBe(true);
+    expect(textures().has('outfit.winter.mitten')).toBe(false);
 
-    const next = swapLayers(progress.outfitOf('lantern'));
+    // The first tap in the Dress-up House puts everything on; the next takes the hat off.
+    const all = swapLayers(progress.outfitOf('lantern'));
+    expect(wornLabel(all)).toBe('hat,scarf,mittens');
+    dressPuppet(puppet, all);
+    expect(textures().has('outfit.winter.hat')).toBe(true);
+    expect(textures().has('outfit.winter.mitten')).toBe(true);
+    const next = swapLayers(all);
     expect(next.hat).toBe(false);
     progress.setOutfit('lantern', next);
     dressPuppet(puppet, progress.outfitOf('lantern'));
