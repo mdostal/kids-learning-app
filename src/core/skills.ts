@@ -261,15 +261,20 @@ export const KEEP_ROUNDS = 10;
 /** The rule looks at the last five. */
 export const WINDOW = 5;
 
-export type Band = 'a' | 'b' | 'c';
-export const BANDS: readonly Band[] = ['a', 'b', 'c'];
+export type Band = 'a' | 'b' | 'c' | 'd' | 'e';
+export const BANDS: readonly Band[] = ['a', 'b', 'c', 'd', 'e'];
 
-/** Band A starts at the lowest level, C at the highest, B in the middle (rounded down). */
+/** Band A starts at the lowest level, C and the big-kid bands D and E at the highest, B in the middle (rounded down). */
 export function bandLevel(band: Band, levels: number): number {
   if (levels <= 1) return 0;
   if (band === 'a') return 0;
-  if (band === 'c') return levels - 1;
+  if (band === 'c' || band === 'd' || band === 'e') return levels - 1;
   return Math.floor((levels - 1) / 2);
+}
+
+/** True for the big-kid bands (D and E): their badge wears the big-kid marker on the child's screens. */
+export function isBigKid(band: Band): boolean {
+  return band === 'd' || band === 'e';
 }
 
 /**

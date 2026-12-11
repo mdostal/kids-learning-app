@@ -7,14 +7,18 @@
  */
 
 import { GrownUpGate, type Rng } from '../core/gate';
+import { PinStore, PIN_MIN, PIN_MAX, validPin } from '../core/pin';
 import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
 import { childReport, dayWords } from '../core/report';
-import { BANDS, type Band } from '../core/skills';
+import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
+import { gameName } from '../core/gameList';
+import { isOpen, PLACES } from '../core/places';
+import { allActivities, findWorld } from '../core/worlds';
 
 /** WR-19 and WR-20 use the child's first name; with none we can draw, the animal's name stands in. */
 const nameNote = (c: Child): string => {
@@ -38,6 +42,16 @@ export interface ParentAreaDeps {
   rng?: Rng;
   /** Frame loop for the hold ring; tests leave it out and drive the clock directly. */
   frame?: (cb: () => void) => void;
+  /** The optional grown-up PIN store (device-only). Without it the gate always uses the sum. */
+  pinStore?: PinStore;
+  /**
+   * Grown-up quick jump: one tap to a place or a game, then the area closes.
+   * Without it the Jump section is hidden (tests, and any host that has no navigator).
+   */
+  jump?: {
+    place(placeId: string): void;
+    activity(worldId: string, activityId: string): void;
+  };
   /**
    * Called when the area closes: `reset` is true if progress was reset while it
    * was open, `changed` if anything about the children changed (who is
@@ -46,6 +60,8 @@ export interface ParentAreaDeps {
   onClose?: (result: { reset: boolean; changed: boolean }) => void;
   /** Picture for a badge (the same SVG the game draws); without it the buttons show the animal's name. */
   badgeUrl?: (badge: Badge) => string;
+  /** The big-kid mark SVG (docs/art/big-kid.svg): shown on a D/E child's badge. */
+  bigKidUrl?: () => string;
   onOpen?: () => void;
   /** Saved decorating pictures; grown-ups can remove them to make room. */
   pictures?: Pictures;
@@ -66,11 +82,13 @@ const MODE_HELP: Record<Mode, string> = {
 };
 const CONFIRM_MS = 4000;
 
-const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)' };
+const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)', d: 'D (9 to 11)', e: 'E (11 and up)' };
 const BAND_HELP: Record<Band, string> = {
   a: 'Band A: no reading. Every choice is a picture, a shape or a sound.',
   b: 'Band B: letters and numbers, always spoken.',
   c: 'Band C: reading short words is part of the game; everything is still spoken.',
+  d: 'Band D: starts each game at its top level. Their badge wears a small big-kid mark.',
+  e: 'Band E: the oldest band, also at the top level. Their badge wears the big-kid mark.',
 };
 const STYLE_LABEL: Record<Style, string> = { print: 'Print', cursive: 'Cursive' };
 const HAND_LABEL: Record<Hand, string> = { right: 'Right', left: 'Left' };
@@ -135,7 +153,7 @@ export class ParentArea {
     private readonly deps: ParentAreaDeps,
   ) {
     this.now = deps.now ?? (() => performance.now());
-    this.gate = new GrownUpGate(deps.rng);
+    this.gate = new GrownUpGate(deps.rng, deps.pinStore);
     this.root = el('div', { id: 'parent', hidden: true });
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
@@ -197,12 +215,17 @@ export class ParentArea {
     return el('div', { className: 'p-row', role: 'group' }, ...buttons);
   }
 
-  private badgeButton(badge: Badge, className: string): HTMLButtonElement {
+  private badgeButton(badge: Badge, className: string, opts: { bigKid?: boolean } = {}): HTMLButtonElement {
     const b = el('button', { type: 'button', className });
     b.setAttribute('aria-label', BADGE_NAME[badge]);
     const url = this.deps.badgeUrl?.(badge);
     if (url) b.append(el('img', { src: url, alt: '', draggable: false }));
     else b.textContent = BADGE_NAME[badge];
+    if (opts.bigKid) {
+      const mark = this.deps.bigKidUrl?.();
+      if (mark) b.append(el('img', { src: mark, alt: '', draggable: false, className: 'p-big-kid' }));
+      b.dataset.bigKid = '1';
+    }
     return b;
   }
 
@@ -211,7 +234,7 @@ export class ParentArea {
     const { progress } = this.deps;
     const me = progress.child;
     const kids = progress.children.map((c) => {
-      const b = this.badgeButton(c.badge, 'p-child');
+      const b = this.badgeButton(c.badge, 'p-child', { bigKid: isBigKid(c.band) });
       b.dataset.child = c.id;
       b.setAttribute('aria-pressed', String(c.id === me.id));
       b.append(el('span', { textContent: childName(c) }));
@@ -246,6 +269,7 @@ export class ParentArea {
     const s = this.gate.state;
     if (s === 'open') return this.renderSettings();
     if (s === 'question') return this.renderQuestion();
+    if (s === 'pin') return this.renderPin();
 
     this.holdRing = el('div', { className: 'p-ring' });
     const hold = el('button', { type: 'button', className: 'p-hold', textContent: 'Hold' });
@@ -318,6 +342,63 @@ export class ParentArea {
     );
   }
 
+  /** The PIN keypad: big digit buttons, dots for what's typed, backspace and OK. */
+  private renderPin(wrong = false): void {
+    let typed = '';
+    const dots = el('p', { className: 'p-pin-dots', textContent: '' });
+    const wrongMsg = el('p', { className: 'p-help p-wrong', hidden: !wrong, textContent: 'Not quite. Try again.' });
+    const update = () => {
+      dots.textContent = typed.split('').map(() => '●').join(' ');
+    };
+    const submit = async () => {
+      if (!validPin(typed)) return;
+      const ok = await this.gate.answerPin(typed);
+      if (ok) return this.renderSettings();
+      if (this.gate.state === 'pin') {
+        this.renderPin(true);
+      } else {
+        this.renderGate(); // too many wrong: back to the hold
+      }
+    };
+    const digit = (d: string) => {
+      const b = el('button', { type: 'button', className: 'p-pin-key', textContent: d });
+      b.addEventListener('click', () => {
+        if (typed.length < PIN_MAX) {
+          typed += d;
+          update();
+        }
+      });
+      return b;
+    };
+    const backspace = el('button', { type: 'button', className: 'p-pin-key p-pin-back', textContent: '⌫' });
+    backspace.setAttribute('aria-label', 'Delete last digit');
+    backspace.addEventListener('click', () => {
+      typed = typed.slice(0, -1);
+      update();
+    });
+    const ok = el('button', { type: 'button', className: 'p-pin-key p-pin-ok', textContent: 'OK' });
+    ok.addEventListener('click', () => void submit());
+    const keys = [
+      ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit),
+      backspace,
+      digit('0'),
+      ok,
+    ];
+
+    this.root.replaceChildren(
+      el(
+        'div',
+        { className: 'p-card p-gate' },
+        el('h1', { textContent: 'Grown-ups only' }),
+        el('p', { textContent: 'Type your PIN.' }),
+        dots,
+        el('div', { className: 'p-pin-pad' }, ...keys),
+        wrongMsg,
+        this.closeButton('Back to play'),
+      ),
+    );
+  }
+
   private renderSettings(): void {
     this.host.dataset.parent = 'settings';
     const { progress, sound } = this.deps;
@@ -325,7 +406,7 @@ export class ParentArea {
     const set = (settings: Parameters<Progress['updateChild']>[1]) => progress.updateChild(me.id, settings);
 
     const badges = BADGES.map((badge) => {
-      const b = this.badgeButton(badge, 'p-badge');
+      const b = this.badgeButton(badge, 'p-badge', { bigKid: badge === me.badge && isBigKid(me.band) });
       b.dataset.badge = badge;
       b.setAttribute('aria-pressed', String(badge === me.badge));
       b.disabled = badge !== me.badge && !progress.freeBadges().includes(badge);
@@ -431,7 +512,9 @@ export class ParentArea {
           remove,
         ),
         section('Sound', soundButtons),
+        this.pinSection(),
         this.seasonSection(),
+        this.jumpSection(),
         section(
           'Progress',
           el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
@@ -462,6 +545,172 @@ export class ParentArea {
         this.seasonChanged = true;
       }),
       el('p', { className: 'p-help', textContent: "The tree on Learning Lane follows this device's date (northern seasons). Pick a season to change it." }),
+    );
+  }
+
+  /**
+   * Every place, and under each its games. A tap closes this area and jumps.
+   * Closed places ("coming soon") are listed and marked; jumping goes to their door.
+   * Hidden when no jump dep was given.
+   */
+  private jumpSection(): HTMLElement | string {
+    const jump = this.deps.jump;
+    if (!jump) return '';
+    const places = PLACES.map((place) => {
+      const open = isOpen(place);
+      const world = findWorld(place.id);
+      const go = el('button', {
+        type: 'button',
+        className: 'p-jump-place',
+        textContent: open ? place.name : `${place.name} (coming soon)`,
+      });
+      go.dataset.place = place.id;
+      go.dataset.open = open ? '1' : '0';
+      go.addEventListener('click', () => {
+        this.close();
+        jump.place(place.id);
+      });
+      const acts = (world ? allActivities(world) : []).map((a) => {
+        const name = a.kind ? gameName(a.kind) : a.id;
+        const b = el('button', { type: 'button', className: 'p-jump-act', textContent: name });
+        b.dataset.place = place.id;
+        b.dataset.activity = a.id;
+        b.addEventListener('click', () => {
+          this.close();
+          jump.activity(place.id, a.id);
+        });
+        return b;
+      });
+      return el('div', { className: 'p-jump-group' }, go, acts.length ? el('div', { className: 'p-jump-acts' }, ...acts) : '');
+    });
+    return el(
+      'section',
+      { className: 'p-jumps' },
+      el('h2', { textContent: 'Jump to a place' }),
+      el('p', { className: 'p-help', textContent: 'One tap takes you there, then this page closes. A coming-soon place goes to its door. Nothing here unlocks a game.' }),
+      ...places,
+    );
+  }
+
+  /**
+   * The grown-up PIN section: set, change or remove the optional PIN that replaces
+   * the sum on the gate. Setting or changing asks for the PIN twice to confirm.
+   * Removing is a settings action (already behind the gate).
+   */
+  private pinSection(): HTMLElement | string {
+    const store = this.deps.pinStore;
+    if (!store) return '';
+    const hasPin = store.hasPin;
+
+    const section = el('section', {}, el('h2', { textContent: 'Grown-up PIN' }));
+
+    if (hasPin) {
+      section.append(
+        el('p', { className: 'p-help', textContent: 'A PIN is set. The gate asks for it instead of a sum.' }),
+      );
+      const change = el('button', { type: 'button', className: 'p-see', textContent: 'Change PIN' });
+      change.addEventListener('click', () => this.renderPinSetup(store, 'change'));
+      const remove = el('button', { type: 'button', className: 'p-reset', textContent: 'Remove PIN' });
+      remove.addEventListener('click', () => {
+        store.clear();
+        this.renderSettings();
+      });
+      section.append(el('div', { className: 'p-row' }, change, remove));
+    } else {
+      section.append(
+        el('p', { className: 'p-help', textContent: 'No PIN set. The gate asks a sum. Set a PIN so older children cannot open settings.' }),
+      );
+      const set = el('button', { type: 'button', className: 'p-see', textContent: 'Set a PIN' });
+      set.addEventListener('click', () => this.renderPinSetup(store, 'set'));
+      section.append(set);
+    }
+    section.append(
+      el('p', { className: 'p-help', textContent: `${PIN_MIN} to ${PIN_MAX} digits. Stored on this device only, as a hash — never plaintext. If you forget it, clear the app's storage to start over.` }),
+    );
+    return section;
+  }
+
+  /** The set/change PIN form: type the new PIN twice, then save. */
+  private renderPinSetup(store: PinStore, mode: 'set' | 'change'): void {
+    let first = '';
+    let second = '';
+    let step: 'first' | 'second' = 'first';
+
+    const dots = el('p', { className: 'p-pin-dots', textContent: '' });
+    const prompt = el('p', { textContent: mode === 'set' ? 'Choose a PIN.' : 'Type the new PIN.' });
+    const error = el('p', { className: 'p-help p-wrong', hidden: true, textContent: '' });
+    const update = () => {
+      const current = step === 'first' ? first : second;
+      dots.textContent = current.split('').map(() => '●').join(' ');
+    };
+    const submit = async () => {
+      const current = step === 'first' ? first : second;
+      if (!validPin(current)) {
+        error.textContent = `The PIN must be ${PIN_MIN} to ${PIN_MAX} digits.`;
+        error.hidden = false;
+        return;
+      }
+      if (step === 'first') {
+        step = 'second';
+        prompt.textContent = 'Type it again to confirm.';
+        error.hidden = true;
+        update();
+        return;
+      }
+      if (first !== second) {
+        error.textContent = 'The two PINs do not match. Start over.';
+        error.hidden = false;
+        first = '';
+        second = '';
+        step = 'first';
+        prompt.textContent = mode === 'set' ? 'Choose a PIN.' : 'Type the new PIN.';
+        update();
+        return;
+      }
+      await store.set(first);
+      this.renderSettings();
+    };
+    const digit = (d: string) => {
+      const b = el('button', { type: 'button', className: 'p-pin-key', textContent: d });
+      b.addEventListener('click', () => {
+        const current = step === 'first' ? first : second;
+        if (current.length < PIN_MAX) {
+          if (step === 'first') first += d;
+          else second += d;
+          update();
+        }
+      });
+      return b;
+    };
+    const backspace = el('button', { type: 'button', className: 'p-pin-key p-pin-back', textContent: '⌫' });
+    backspace.setAttribute('aria-label', 'Delete last digit');
+    backspace.addEventListener('click', () => {
+      if (step === 'first') first = first.slice(0, -1);
+      else second = second.slice(0, -1);
+      update();
+    });
+    const ok = el('button', { type: 'button', className: 'p-pin-key p-pin-ok', textContent: 'OK' });
+    ok.addEventListener('click', () => void submit());
+    const keys = [
+      ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit),
+      backspace,
+      digit('0'),
+      ok,
+    ];
+    const cancel = el('button', { type: 'button', className: 'p-close', textContent: 'Cancel' });
+    cancel.addEventListener('click', () => this.renderSettings());
+
+    this.root.replaceChildren(
+      el(
+        'div',
+        { className: 'p-card p-gate' },
+        el('h1', { textContent: mode === 'set' ? 'Set a PIN' : 'Change PIN' }),
+        prompt,
+        dots,
+        el('div', { className: 'p-pin-pad' }, ...keys),
+        error,
+        cancel,
+      ),
     );
   }
 

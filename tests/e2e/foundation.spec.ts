@@ -66,9 +66,11 @@ test.describe('seasons', () => {
   test('Jan 6 is still winter, Jan 7 is not', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-06T18:00:00'));
     await page.goto('./');
+    await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-season', 'winter');
     await page.clock.setFixedTime(new Date('2027-01-07T08:00:00'));
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-season', 'none');
   });
 });
@@ -203,7 +205,8 @@ test.describe('grown-ups: children and the Progress page', () => {
     await expect(game(page)).toHaveAttribute('data-parent', 'closed');
 
     await page.reload();
-    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
+    await expectScene(page, 'hub');
+    await expect(game(page)).toHaveAttribute('data-who', '1');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
     expect(saved.children.map((c: { badge: string; name?: string }) => [c.badge, c.name ?? ''])).toEqual([
       ['fox', ''],

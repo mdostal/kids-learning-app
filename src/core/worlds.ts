@@ -11,6 +11,12 @@ export const SceneKey = {
   Book: 'book',
   Map: 'map',
   Geo: 'geo',
+  Diwali: 'diwali',
+  Greece: 'greece',
+  Italy: 'italy',
+  Norway: 'norway',
+  Finland: 'finland',
+  China: 'china',
   Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];

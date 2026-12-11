@@ -179,6 +179,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | File | Use |
 | --- | --- |
 | `badge-fox.svg`, `badge-owl.svg`, `badge-bear.svg`, `badge-bunny.svg`, `badge-hedgehog.svg`, `badge-turtle.svg`, `badge-cat.svg`, `badge-duck.svg` | Child badges (120 x 120): the badge picker, the grown-ups' child list and the Progress page. |
+| `big-kid.svg` | Big-kid mark (48 x 48): a star-yellow ring with two chevrons pointing up. Worn on the lower-right of a band D or E child's badge, on the who-is-playing picker and the grown-ups' badge buttons. Wordless, no numbers, not a score. |
 | `door-closed.svg` | A Learning Lane door that is not open yet: a shut plank door in a wooden arch with a little sprout sign ("coming soon", no words). Drawn smaller than an open door. |
 | `map.svg` | The map button (top bar, 96 x 88): a folded map with a dotted path and a red spot. |
 | `crab.svg` | Counting Cove: a little round coral crab, claws up (160 x 140). Counted in count and tap; also its sticker. |

@@ -22,7 +22,7 @@ describe('Progress: save and load on the device', () => {
     expect(p.snapshot()).toEqual(freshProgress());
     expect(p.snapshot()).toEqual({
       v: 2,
-      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] }],
+      children: [{ id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] }],
       current: 'c1',
     });
   });
@@ -51,6 +51,40 @@ describe('Progress: save and load on the device', () => {
     expect(again.starsIn('other')).toBe(1);
     expect(again.starsIn('st')).toBe(0); // world ids match whole, not by prefix
     expect(again.isDone('stub', 'star-2')).toBe(false);
+  });
+
+  it('an A/B/C save from before bands D/E existed loads unchanged', () => {
+    // The shape `kla.progress` had when only A, B and C existed: same version, same fields.
+    const legacy = JSON.stringify({
+      v: 2,
+      children: [
+        { id: 'c1', badge: 'fox', band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] },
+        { id: 'c2', badge: 'owl', band: 'b', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [] },
+        { id: 'c3', badge: 'bear', band: 'c', style: 'cursive', mode: 'hard', hand: 'left', calm: true, tempo: 'slow', breaths: 10, done: [], skills: {}, finds: [], treasures: [] },
+      ],
+      current: 'c1',
+    });
+    const p = new Progress(memoryStore({ [PROGRESS_KEY]: legacy }));
+    expect(p.children.map((c) => c.band)).toEqual(['a', 'b', 'c']);
+    expect(p.children[2]).toMatchObject({ badge: 'bear', style: 'cursive', mode: 'hard', hand: 'left', calm: true });
+  });
+
+  it('bands D and E survive a save / load round-trip on the device', () => {
+    const store = memoryStore();
+    const one = new Progress(store);
+    const d = one.addChild('owl', { band: 'd' })!;
+    const e = one.addChild('bear', { band: 'e' })!;
+    expect(d).toBeTruthy();
+    expect(e).toBeTruthy();
+
+    const again = new Progress(store);
+    const byId = Object.fromEntries(again.children.map((c) => [c.id, c.band]));
+    expect(byId[d]).toBe('d');
+    expect(byId[e]).toBe('e');
+
+    // Updating an existing child to a big-kid band also persists.
+    again.updateChild('c1', { band: 'e' });
+    expect(new Progress(store).children.find((c) => c.id === 'c1')?.band).toBe('e');
   });
 
   it('reset clears stars, stickers and levels but keeps the settings', () => {
@@ -296,6 +330,14 @@ describe('Progress: skill records and the adapting rule', () => {
     expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2);
     expect(p.levelOf('christmas', 'count', 'count')).toBe(1);
 
+    // The big-kid bands D and E start at the top level too, like C.
+    p.updateChild('c1', { band: 'd' });
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2);
+    expect(p.levelOf('christmas', 'count', 'count')).toBe(1);
+    p.updateChild('c1', { band: 'e' });
+    expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2);
+    expect(p.levelOf('christmas', 'count', 'count')).toBe(1);
+
     p.updateChild('c1', { band: 'a' });
     p.setLevel('letters', 'spin-blocks', 'spin-blocks', 2); // spell-cvc
     expect(p.levelOf('letters', 'letter-wheel', 'letter-wheel')).toBe(2); // spell-cvc too
@@ -387,6 +429,7 @@ describe('parseProgress: broken or old data never breaks the app', () => {
       done: ['a/b'],
       finds: ['gelt'],
       treasures: [],
+      metFriends: [],
       skills: { 'letters/find-letter': { level: 1, best: 2, rounds: ['first', 'glow'], since: 2, day: '2026-12-01' } },
     });
     expect(data.children[1].name).toBeUndefined();

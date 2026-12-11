@@ -4,6 +4,7 @@ import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../.
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { friendsAtHome } from '../../src/core/lantern/friends';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
@@ -271,21 +272,12 @@ test.describe('the lantern look', () => {
     await expect.poll(async () => (await spoken(page)).length, { timeout: waitFor(15_000) }).toBeGreaterThan(0);
   });
 
-  test('a path that is not open yet says so and stays home', async ({ page }) => {
+  test('the home map has no coming-soon canyon sign (PANT-2163)', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    // Walk north first so the canyon sign comes into view.
-    await openMap(page);
-    await tapSpot(page, mapSpot('hanukkah'));
-    await expect(page.locator('#game')).toHaveAttribute('data-card', 'hanukkah', { timeout: waitFor(30_000) });
-    await answerCard(page, 'stay');
-    await mapSettled(page);
-    const canyon = await signOnScreen(page, 'canyon');
-    expect(canyon).not.toBeNull();
-    await tapDesign(page, canyon!.x, canyon!.y);
-    await page.waitForTimeout(6000);
-    await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
-    await expectScene(page, 'home');
+    const signs = (await page.locator('#game').getAttribute('data-signs')) ?? '';
+    expect(signs.length).toBeGreaterThan(0);
+    expect(signs.split(' ').some((s) => s.startsWith('canyon:'))).toBe(false);
   });
 
   test('Doodle Path is places: each game is a thing in the cabin, the star lands on it, the archway leads on through the garden room, attic and porch, and the door leads home', async ({ page }) => {
@@ -1226,6 +1218,41 @@ test.describe('the lantern look', () => {
     await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(15_000) }).toBe('900,740');
     await tapDesign(page, place.wayBack.x, place.wayBack.y);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
+    expect(outside).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('meeting Nubbin makes them a travel buddy saved on the device and restored on a fresh session (PANT-2143)', async ({ page }) => {
+    const errors: string[] = [];
+    const outside: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (req) => {
+      const url = new URL(req.url());
+      if ((url.protocol === 'http:' || url.protocol === 'https:') && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') outside.push(req.url());
+    });
+    const game = page.locator('#game');
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-buddy', '');
+    await expect(game).toHaveAttribute('data-met-friends', '');
+
+    const nubbin = friendsAtHome().find((f) => f.id === 'nubbin')!;
+    const pos = toScreen(nubbin.at);
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    // Tap Nubbin's body (slightly above feet y)
+    await tapDesign(page, pos.x - camX, pos.y - camY - 40);
+
+    await expect(game).toHaveAttribute('data-met-friends', 'nubbin', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-buddy', 'nubbin', { timeout: waitFor(10_000) });
+
+    // Reload: fresh session restores the saved buddy and met friend from the device
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-met-friends', 'nubbin', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-buddy', 'nubbin', { timeout: waitFor(10_000) });
+
     expect(outside).toEqual([]);
     expect(errors).toEqual([]);
   });

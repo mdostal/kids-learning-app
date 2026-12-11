@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
+import { PinStore } from './core/pin';
 import { cardImage } from './parent/cardExport';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
@@ -17,16 +18,23 @@ import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
 import { resolveLook } from './core/look';
+import { DiwaliScene } from './scenes/DiwaliScene';
+import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
+import { ChinaScene } from './scenes/ChinaScene';
+import { GreeceScene } from './scenes/GreeceScene';
+import { ItalyScene } from './scenes/ItalyScene';
+import { NorwayScene } from './scenes/NorwayScene';
 import { MapScene } from './scenes/MapScene';
 import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
-import { artUrl, badgeTex } from './scenes/textures';
+import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { FIRST_TAP, markState, setServices } from './services';
 import { createBrowserVoice, LinePlayer } from './core/lines';
+import { bindCastVoices, createCastVoices } from './core/lantern/voices';
 import { canPlayClips, resolveVoice, withVoicePack } from './core/voicePack';
 import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
@@ -72,7 +80,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
@@ -92,23 +100,53 @@ const nav = new Navigator((place) => {
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
 const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : LINES;
-const lines = new LinePlayer(voiced, createBrowserVoice(nativeSpeaker()), sound);
+const native = nativeSpeaker();
+const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
+bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
 const season = new SeasonSetting(deviceStore());
+/** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
+function parentJump(go: () => void): void {
+  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Norway, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
+  if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
+    game.scene.stop(SceneKey.Activity);
+    if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
+  }
+  go();
+}
+
+/** From home the map walks to the door; jumpTo only works once a world is already open. */
+function hubGo(placeId: string): void {
+  const hub = game.scene.getScene(SceneKey.Hub) as { goToPlace?(id: string): void };
+  hub.goToPlace?.(placeId);
+}
+
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
   season,
   sound,
+  pinStore: new PinStore(deviceStore()),
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
+  bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
+  jump: {
+    place: (placeId) => parentJump(() => {
+      if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
+      else nav.jumpTo(placeId);
+    }),
+    activity: (worldId, activityId) => parentJump(() => {
+      if (nav.openActivity(worldId, activityId)) return;
+      if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
+    }),
+  },
   onClose: ({ reset, changed }) => {
     if (!reset && !changed) return;
     // Progress was erased, or another child is playing, or a child's settings changed: redraw the

@@ -22,12 +22,13 @@ export interface GeoPlace {
  */
 export const REAL_PLACES: readonly GeoPlace[] = [
   { id: 'japan', lon: 138, lat: 36, village: null, line: 'guide.geo.japan' },
-  { id: 'china', lon: 104, lat: 35, village: null, line: 'guide.geo.china' },
+  { id: 'china', lon: 104, lat: 35, village: 'china', line: 'guide.geo.china' },
   { id: 'korea', lon: 128, lat: 37, village: null, line: 'guide.geo.korea' },
-  { id: 'greece', lon: 22, lat: 39, village: null, line: 'guide.geo.greece' },
-  { id: 'italy', lon: 12, lat: 42, village: null, line: 'guide.geo.italy' },
-  { id: 'finland', lon: 26, lat: 64, village: null, line: 'guide.geo.finland' },
-  { id: 'norway', lon: 8, lat: 62, village: null, line: 'guide.geo.norway' },
+  { id: 'greece', lon: 22, lat: 39, village: 'greece', line: 'guide.geo.greece' },
+  { id: 'italy', lon: 12, lat: 42, village: 'italy', line: 'guide.geo.italy' },
+  { id: 'finland', lon: 26, lat: 64, village: 'finland', line: 'guide.geo.finland' },
+  { id: 'norway', lon: 8, lat: 62, village: 'norway', line: 'guide.geo.norway' },
+  { id: 'india', lon: 78, lat: 21, village: 'diwali', line: 'guide.geo.india' },
 ];
 
 export const GEO = {
@@ -41,6 +42,8 @@ export const GEO = {
   open: { x: 150, y: 160, r: 36 },
   /** Below the top bar, so the always-on HUD does not cover it. */
   close: { x: 1106, y: 160 },
+  /** Village portal button shown when the selected country has a village to visit. */
+  visit: { x: 590, y: 690, r: 44 },
 } as const;
 
 export interface GeoDot {

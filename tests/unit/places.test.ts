@@ -34,7 +34,7 @@ describe('places (plan section 2)', () => {
     expect(dy + outer).toBeLessThan(250 - HUB_DOOR.starWidth / 2);
   });
 
-  it('lists every built world; with the Maker Barn built (K16) no place is still to come', () => {
+  it('nothing is closed: every place on the map has a built world', () => {
     for (const w of WORLDS) expect(findPlace(w.id), w.id).toBeDefined();
     expect(PLACES.filter((p) => !isOpen(p)).map((p) => p.id)).toEqual([]);
     // A place without a world (none today) stays shut.

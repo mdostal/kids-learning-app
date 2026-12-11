@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
+import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
@@ -9,7 +10,8 @@ import { clampToArea, type Point, type Rect } from '../../core/walk';
 import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
-import { DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
+import { roundCreature } from '../../lantern/rig';
+import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -17,6 +19,7 @@ import { markState } from '../../services';
 import { signTexture } from '../spotSign';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
+import { addWalkerSwitcher } from './walkerSwitch';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 1;
@@ -40,12 +43,18 @@ const SHORT_WALK = 30;
 export class LanternWorldScene extends WorldScene {
   private place: PaintedPlace | null = null;
   private hero: PuppetView | null = null;
+  private placeFriends = new Map<FriendId, PuppetView>();
+  private buddyView: PuppetView | null = null;
+  private buddyId: FriendId | null = null;
   private markedAt = '';
 
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
     this.place = paintedPlace(this.world.id, this.zone.id) ?? null;
     this.hero = null;
+    this.placeFriends.clear();
+    this.buddyView = null;
+    this.buddyId = null;
     this.markedAt = '';
   }
 
@@ -83,9 +92,12 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
-    for (const at of [...Object.values(place.seats ?? {}), ...Object.values(place.props ?? {})]) {
-      const img = this.halo(at, HALO_WAY);
-      this.addSpot(img, at.standAt, () => this.svc.sound.play(Tones.tap));
+    for (const at of Object.values(place.seats ?? {})) {
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
+    }
+    for (const [id, at] of Object.entries(place.props ?? {})) {
+      const dress = place.id === 'dress-up-house' && id === 'outfits';
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
     }
   }
 
@@ -180,7 +192,7 @@ export class LanternWorldScene extends WorldScene {
     this.guide.setVisible(false).disableInteractive().setName('guide-anchor');
     const { floor } = place;
     const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
-    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), DEFAULT_SKIN, { seed: 11 }), { interactive: false, bounds });
+    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds });
     hero.setDepth(hero.y).setName('guide');
     // Tap the guide: a wave and a hello. Only a press that began on the guide counts, so a finger
     // dragged across the floor and lifted where the guide caught it up says nothing.
@@ -196,6 +208,9 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    addWalkerSwitcher(this, hero);
+    this.applyOutfit();
+    this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
     this.bubble.setAlpha(0);
     const talk = (spoken: Line | null, speaking: boolean): void => {
@@ -211,7 +226,98 @@ export class LanternWorldScene extends WorldScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
       this.hero = null;
+      this.placeFriends.clear();
+      this.buddyView = null;
+      this.buddyId = null;
     });
+  }
+
+  private addPlaceFriends(place: PaintedPlace): void {
+    this.placeFriends.clear();
+    this.buddyView = null;
+    this.buddyId = null;
+    const { floor } = place;
+    const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
+    const rig = parseRig(roundCreature);
+    for (const spot of friendsInPlace(place.id)) {
+      const seat = place.seats?.[spot.seatId];
+      if (!seat) continue;
+      const view = new PuppetView(this, seat.x, seat.y + seat.height * 0.35, new Puppet(rig, spot.id, { seed: 7 + spot.id.length }), {
+        interactive: false,
+        bounds: { ...bounds, minY: 0, maxY: GAME_HEIGHT },
+      });
+      view.facing = spot.facing;
+      view.setScale(place.guideScale[0]);
+      view.setDepth(seat.y);
+      view.setName(`friend-${spot.id}`);
+      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.leaving) return;
+        this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
+        view.puppet.play('wave');
+        this.svc.progress.meetFriend(spot.id);
+        this.svc.progress.setBuddy(spot.id);
+        this.syncBuddy(place);
+      });
+      this.placeFriends.set(spot.id, view);
+    }
+    this.syncBuddy(place);
+  }
+
+  private syncBuddy(place: PaintedPlace): void {
+    const id = this.svc.progress.buddy ?? null;
+    markState('metFriends', this.svc.progress.metFriends.join(','));
+    markState('buddy', id ?? '');
+    for (const [fid, view] of this.placeFriends) {
+      const away = fid === id;
+      view.setVisible(!away);
+      if (view.zone.input) view.zone.input.enabled = !away;
+    }
+    if (id === this.buddyId) return;
+    this.buddyView?.destroy();
+    this.buddyView = null;
+    this.buddyId = id;
+    if (!id || !this.hero) return;
+    const { floor } = place;
+    const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
+    const start = buddyTarget(
+      { x: this.hero.x, y: this.hero.y },
+      this.hero.facing,
+      { x: -10_000, y: -10_000 },
+      bounds,
+    ) ?? { x: this.hero.x, y: this.hero.y };
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(parseRig(roundCreature), id, { seed: 19 + id.length }), { interactive: false, bounds });
+    buddy.facing = this.hero.facing;
+    buddy.setDepth(buddy.y);
+    buddy.setName('buddy');
+    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+      if (this.leaving) return;
+      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      buddy.puppet.play('cheer');
+    });
+    this.buddyView = buddy;
+  }
+
+  /** Swap the walker's outfit layers and keep the choice on this device. */
+  private dressUp(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    const skin = hero.puppet.skin;
+    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    this.svc.progress.setOutfit(skin, next);
+    dressPuppet(hero.puppet, next);
+    hero.puppet.play('cheer');
+    this.svc.sound.play(Tones.tap);
+    markState('outfit', wornLabel(next));
+  }
+
+  private applyOutfit(): void {
+    const hero = this.hero;
+    if (!hero) return;
+    const worn = this.svc.progress.outfitOf(hero.puppet.skin);
+    dressPuppet(hero.puppet, worn);
+    markState('outfit', wornLabel(worn));
   }
 
   protected override dance(): void {
@@ -231,11 +337,26 @@ export class LanternWorldScene extends WorldScene {
   override update(time: number, delta: number): void {
     // Leaving happens mid-frame (everything is destroyed), and Phaser still calls update once more.
     if (!this.sys.isActive()) return;
+    const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
-      this.hero.tick(Math.min(delta / 1000, 1 / 20));
+      this.hero.tick(dt);
       this.guide.setPosition(this.hero.x, this.hero.y);
       const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
+    }
+    for (const f of this.placeFriends.values()) {
+      if (f.visible) f.tick(dt);
+    }
+    if (this.buddyView && this.hero && this.place) {
+      this.buddyView.tick(dt);
+      const { floor } = this.place;
+      const target = buddyTarget(
+        { x: this.hero.x, y: this.hero.y },
+        this.hero.facing,
+        { x: this.buddyView.x, y: this.buddyView.y },
+        { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height },
+      );
+      if (target) this.buddyView.walkTo(target.x, target.y);
     }
     super.update(time, delta);
   }

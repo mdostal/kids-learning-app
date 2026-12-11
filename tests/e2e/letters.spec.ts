@@ -130,7 +130,8 @@ test.describe('Letter Garden', () => {
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Both buttons used to show lit there, and neither did anything.
+    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
+    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
@@ -139,7 +140,8 @@ test.describe('Letter Garden', () => {
       await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);
@@ -148,7 +150,7 @@ test.describe('Letter Garden', () => {
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     await open('find-letter');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });
