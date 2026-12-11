@@ -461,6 +461,17 @@ Letters are drawn from the shared stroke data and always spoken with their name;
 - **Accept:** the extra tiles are never letters the word already has; a word with a doubled letter (pup) gets one tile per letter.
 - **Story:** W10 (PANT-1776), tiles first.
 
+#### SP-24 `letters/look-find` Look and find
+- **Where:** Letter Garden, Sprout Patch. **Ages:** A, B. **Skill:** `look-find`. **Mechanic:** tap.
+- **Goal:** find named things in one busy painted picture.
+- **Play:** one painted meadow (default flat look, original art) holds many small things: flowers, bugs, a leaf, clouds, a kite. Nubbin names one ("Can you find the ladybug?"); the child taps it; it pops and is ticked on a little picture checklist in the corner. A wrong tap says the name again and the right thing glows; never a loss. No timer. Tapping the checklist repeats the ask.
+- **Levels:** L1 four things (band A, 96 px targets); L2 six things, voice only (band B, 80 px); L3 eight things, with look-alikes (ladybug and bee, white cloud and rain cloud).
+- **Reward:** sticker `look-find` (a painted meadow in a round frame; `magnifier` is already used on another sign).
+- **Lines:** `letters.lookfind.intro`, `.ask`, `.again`, `.found`, `.done`, plus the shared `words.*` names.
+- **Assets:** `look-find.svg`, `leaf.svg`, `look-cloud.svg`, `look-rain-cloud.svg`; the rest are existing art.
+- **Accept:** every thing is tappable at its band's minimum size; never the same thing asked twice in a row; things never overlap.
+- **Story:** W10 (PANT-1776), look and find (PANT-2156).
+
 ### 5.2 Letter tracing and handwriting (20): Doodle Path
 
 All use the trace engine (section 4). "Model" is the gray letter with the start dot and numbered arrows. Every letter has a line naming it and a line describing its strokes ("Big line down. Little line across.").
