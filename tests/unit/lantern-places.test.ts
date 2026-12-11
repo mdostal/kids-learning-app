@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, type Hotspot } from '../../src/core/lantern/places';
+import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot } from '../../src/core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
-import { findWorld, zonesOf } from '../../src/core/worlds';
+import { findWorld, SPOT_SIGN, zonesOf } from '../../src/core/worlds';
 
 const box = (h: Hotspot) => ({ left: h.x - h.width / 2, right: h.x + h.width / 2, top: h.y - h.height / 2, bottom: h.y + h.height / 2 });
 const overlap = (a: Hotspot, b: Hotspot): number => {
@@ -10,9 +10,17 @@ const overlap = (a: Hotspot, b: Hotspot): number => {
 };
 
 describe('painted places (lantern look, PANT-1834)', () => {
-  it('Big Letters is one', () => {
+  it('every Doodle Path zone is one, and an unpainted zone is not', () => {
     expect(paintedPlace('writing', 'main')?.id).toBe('big-letters-cabin');
-    expect(paintedPlace('writing', 'little-letters')).toBeUndefined();
+    expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');
+    expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
+    expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
+    expect(paintedPlace('letters', 'main')).toBeUndefined();
+    expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
+    const house = paintedPlace('house', 'main')!;
+    expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['lantern', 'outfits', 'toy-box']);
+    expect(Object.keys(house.spots)).toEqual([]);
   });
 
   for (const place of PAINTED_PLACES) {
@@ -63,7 +71,8 @@ describe('painted places (lantern look, PANT-1834)', () => {
       });
 
       it('standing at a game, the guide does not cover the thing it came for', () => {
-        for (const [id, at] of Object.entries(place.spots)) {
+        const things = { ...place.spots, ...place.seats, ...place.props };
+        for (const [id, at] of Object.entries(things)) {
           const top = at.standAt.y - GUIDE_HEIGHT * guideScaleAt(place, at.standAt.y);
           expect(top, id).toBeGreaterThanOrEqual(box(at).bottom);
         }
@@ -81,6 +90,25 @@ describe('painted places (lantern look, PANT-1834)', () => {
         for (let i = 0; i < pins.length; i++) {
           for (let j = i + 1; j < pins.length; j++) {
             expect(Math.hypot(pins[i]!.x - pins[j]!.x, pins[i]!.y - pins[j]!.y), `${pins[i]!.id} and ${pins[j]!.id}`).toBeGreaterThan(60);
+          }
+        }
+      });
+
+      it("each thing wears its game's picture sign, inside its box, clear of the top bar, the stars and the other things", () => {
+        const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
+        const plaques = Object.entries(place.spots).map(([id, at]) => ({ id, at, ...plaqueAt(at) }));
+        for (const p of plaques) {
+          const b = box(p.at);
+          // Its middle is on the thing, so tapping the picture opens the game.
+          expect(p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom, p.id).toBe(true);
+          expect(p.y - r, p.id).toBeGreaterThan(40);
+          for (const hud of HUD_BOXES) expect(p.x + r > hud.left && p.x - r < hud.right && p.y - r < hud.bottom, p.id).toBe(false);
+          for (const [id, at] of Object.entries(place.spots)) {
+            const pin = pinAt(at);
+            expect(Math.hypot(p.x - pin.x, p.y - pin.y), `${p.id} and the star of ${id}`).toBeGreaterThan(r + 24);
+            if (id === p.id) continue;
+            const o = box(at);
+            expect(p.x + r > o.left && p.x - r < o.right && p.y + r > o.top && p.y - r < o.bottom, `${p.id} on ${id}`).toBe(false);
           }
         }
       });

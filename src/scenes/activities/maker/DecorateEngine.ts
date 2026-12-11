@@ -12,6 +12,7 @@ import type { ActivityScene } from '../ActivityScene';
 import { tapZone } from '../common';
 import { DONE_AT, PAGE_AT, PAGE_TAP, PICTURES_SCALE, TOOLS, TRAY, TRAY_CARD, TRAY_FOOT } from './layout';
 import { makePiece, pieceBox } from './pieces';
+import { screenAt } from '../../hiDpi';
 
 export { DONE_AT, TOOLS, TRAY } from './layout';
 
@@ -195,6 +196,7 @@ export class DecorateEngine {
 
   /** The first goal line, for the view's intro. */
   firstGoalLine(): string[] {
+    if (this.s.mode === 'play') return [];
     const g = this.openGoals[0];
     return g && this.o.goalLine ? [this.o.goalLine(g)] : [];
   }
@@ -252,7 +254,8 @@ export class DecorateEngine {
   private pressTray(kind: string, p: Phaser.Input.Pointer): void {
     if (this.s.locked || this.finished) return;
     this.select(kind, null);
-    this.pending = { kind, pointer: p.id, x: p.x, y: p.y, ghost: null };
+    const pt = screenAt(p);
+    this.pending = { kind, pointer: p.id, x: pt.x, y: pt.y, ghost: null };
   }
 
   private select(kind: string | null, uid: number | null): void {
@@ -272,7 +275,8 @@ export class DecorateEngine {
       if (this.selectedUid !== null) this.select(null, null);
       return;
     }
-    this.placeAt(this.selectedKind, p.x, p.y);
+    const pt = screenAt(p);
+    this.placeAt(this.selectedKind, pt.x, pt.y);
   }
 
   private placeAt(kind: string, x: number, y: number): void {
@@ -307,13 +311,14 @@ export class DecorateEngine {
     if (!piece) return;
     // A second finger on the selected piece starts a pinch.
     if (this.dragging && this.dragging.uid === uid && this.dragging.pointer !== p.id) return this.startPinch(uid);
-    if (this.selectedKind && this.o.under?.includes(piece.kind)) return this.placeAt(this.selectedKind, p.x, p.y);
+    const pt = screenAt(p);
+    if (this.selectedKind && this.o.under?.includes(piece.kind)) return this.placeAt(this.selectedKind, pt.x, pt.y);
     if (this.selectedKind) this.select(null, uid);
     else {
       this.selectedUid = uid;
       this.render();
     }
-    this.dragging = { uid, pointer: p.id, dx: piece.x - p.x, dy: piece.y - p.y, moved: false };
+    this.dragging = { uid, pointer: p.id, dx: piece.x - pt.x, dy: piece.y - pt.y, moved: false };
   }
 
   private startPinch(uid: number): void {
@@ -345,19 +350,21 @@ export class DecorateEngine {
     }
     const pending = this.pending;
     if (pending && pending.pointer === p.id) {
-      if (!pending.ghost && Phaser.Math.Distance.Between(p.x, p.y, pending.x, pending.y) > DRAG_START) {
-        pending.ghost = makePiece(this.s, pending.kind, p.x, p.y).setDepth(60).setAlpha(0.85);
+      const pt = screenAt(p);
+      if (!pending.ghost && Phaser.Math.Distance.Between(pt.x, pt.y, pending.x, pending.y) > DRAG_START) {
+        pending.ghost = makePiece(this.s, pending.kind, pt.x, pt.y).setDepth(60).setAlpha(0.85);
       }
-      pending.ghost?.setPosition(p.x, p.y);
+      pending.ghost?.setPosition(pt.x, pt.y);
       return;
     }
     const d = this.dragging;
     if (d && d.pointer === p.id) {
       const view = this.views.get(d.uid);
       if (!view) return;
-      if (!d.moved && Phaser.Math.Distance.Between(p.x + d.dx, p.y + d.dy, view.x, view.y) < DRAG_START) return;
+      const pt = screenAt(p);
+      if (!d.moved && Phaser.Math.Distance.Between(pt.x + d.dx, pt.y + d.dy, view.x, view.y) < DRAG_START) return;
       d.moved = true;
-      view.setPosition(p.x + d.dx, p.y + d.dy).setDepth(60);
+      view.setPosition(pt.x + d.dx, pt.y + d.dy).setDepth(60);
     }
   }
 
@@ -372,7 +379,8 @@ export class DecorateEngine {
       this.pending = null;
       if (pending.ghost) {
         pending.ghost.destroy();
-        this.placeAt(pending.kind, p.x, p.y);
+        const pt = screenAt(p);
+        this.placeAt(pending.kind, pt.x, pt.y);
       }
       return;
     }
@@ -380,9 +388,10 @@ export class DecorateEngine {
     if (d && d.pointer === p.id) {
       this.dragging = null;
       if (!d.moved) return;
-      const x = Math.round(p.x + d.dx);
-      const y = Math.round(p.y + d.dy);
-      if (p.x >= TRAY.left - 10) {
+      const pt = screenAt(p);
+      const x = Math.round(pt.x + d.dx);
+      const y = Math.round(pt.y + d.dy);
+      if (pt.x >= TRAY.left - 10) {
         // Back to the tray.
         this.board.remove(d.uid);
         this.selectedUid = null;
@@ -471,7 +480,7 @@ export class DecorateEngine {
     if (met.length) {
       this.s.svc.sound.play(Tones.sparkle);
       this.s.praise();
-      const next = this.openGoals[0];
+      const next = this.s.mode === 'play' ? undefined : this.openGoals[0];
       if (next && this.o.goalLine) this.s.sayThen(line('maker.goal-yes'), this.o.goalLine(next));
       else this.s.say(line('maker.goal-yes'));
       markState('goal', met[met.length - 1].id);

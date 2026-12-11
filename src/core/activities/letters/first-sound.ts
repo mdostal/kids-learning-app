@@ -41,7 +41,7 @@ export class FirstSound extends ChoiceGame<FirstSoundRound> {
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
     const max = playableLevels('first-sound', LEVELS['first-sound'].length);
-    const c = (this.config = levelFor('first-sound', mode, Math.min(level ?? (mode === 'easy' ? 1 : max), max)));
+    const c = (this.config = levelFor('first-sound', mode, Math.min(level ?? (mode === 'hard' ? max : 1), max)));
     // Words with different first letters, so no two rounds in a row sound alike.
     const words: Word[] = [];
     for (const w of shuffle(rng, FIRST_SOUND_WORDS)) {

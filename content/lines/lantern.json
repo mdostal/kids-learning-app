@@ -19,8 +19,14 @@
     "ask.numbers": { "text": "Counting! This way to Counting Cove. Shall we go?" },
     "ask.woods": { "text": "The woods! Bramble lives in there. Shall we go?" },
     "ask.calm": { "text": "Clouds! A quiet place to rest. Shall we go?" },
+    "ask.house": { "text": "The dress-up house! Shall we go in?" },
+    "house.arrive": { "text": "A warm room, with seats for friends. Tap a friend to say hello!" },
     "here.any": { "text": "The games are right here. Tap a picture!" },
     "here.maker": { "text": "Making! The making games are right here. Tap a picture!" },
-    "here.shore": { "text": "Shell Shore! The games are right here on the sand. Tap a picture!" }
+    "here.shore": { "text": "Shell Shore! The games are right here on the sand. Tap a picture!" },
+    "treasure.coin": { "text": "A shiny coin! It goes in your treasure book." },
+    "treasure.ring": { "text": "A pretty ring! It goes in your treasure book." },
+    "treasure.star": { "text": "A little star! It goes in your treasure book." },
+    "treasure.all": { "text": "You found every treasure! What a wonderful explorer!" }
   }
 }

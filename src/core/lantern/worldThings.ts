@@ -1,0 +1,238 @@
+/**
+ * Things in the Lantern home world that answer a tap (playtest check C8).
+ *
+ * Founder, 2026-12-05: "the entire common environment has to be interactive,
+ * fun". Every interactive thing painted on the map is listed here with its tap
+ * reaction, and `tests/unit/worldThings.test.ts` checks the list: each thing
+ * stands on a tile a child can walk to, is in view from its trail junction,
+ * and has touch areas big enough for a small finger. A browser test taps each one.
+ *
+ * Pure data and maths (no Phaser). Points are in the painting's own pixels,
+ * like `homeMap.ts`.
+ */
+
+import { type Pt, type TrailNode } from './homeMap';
+
+/**
+ * What a tap does:
+ * - `pick`: the part pops out of the ground and grows back a little later (garden vegetables).
+ * - `shake`: the tree shivers from its foot and drops puffs of snow (snowy firs).
+ * - `swing`: the lantern swings from its hook and glows brighter.
+ * - `puff`: the chimney puffs a few rings of smoke.
+ * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
+ * - `ride`: the guide hops onto the sled for a short, joyful ride down the snowy hill.
+ * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
+ */
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin';
+
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin'];
+
+/** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
+export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, ride: 2600, spin: 2200 };
+
+/** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
+export interface ThingPart {
+  id: string;
+  /** Middle of the part in the painting (a chimney: the top of its pot, where the smoke comes out). */
+  at: Pt;
+  /** Radius of the part in the painting: how much of the painting pops out with it, and of the soil left behind. */
+  r: number;
+  /**
+   * The picture cut out of the painting that moves (centre and size): a whole tree for `shake`,
+   * the lantern and its hook for `swing`, the door leaf for `peek`. It turns about its foot,
+   * its top and its left edge.
+   */
+  cut?: Pt & { width: number; height: number };
+}
+
+export interface WorldThing {
+  id: string;
+  tap: ThingTap;
+  /** The trail junction the guide stands on to see the thing. */
+  node: TrailNode;
+  /** The touch area in the painting (centre and size). A tap anywhere in it reaches the nearest part. */
+  area: Pt & { width: number; height: number };
+  parts: readonly ThingPart[];
+  /**
+   * The painted house this thing is part of (a door, a chimney). A tap on it plays its reaction and
+   * then does what a tap on the house does: the guide walks over and asks "go in?".
+   */
+  house?: TrailNode;
+}
+
+/** The world tile the farm garden is painted on: one east and one south of the village. */
+export const GARDEN_TILE = { col: 1, row: 1 } as const;
+
+/** A point on the farm tile (its own pixels) as a world point. */
+const farm = (x: number, y: number): Pt => ({ x: 1376 * GARDEN_TILE.col + x, y: 768 * GARDEN_TILE.row + y });
+
+/**
+ * The farm garden by the meadow trail: two raised beds. The front bed has round
+ * vegetables and carrots in rows, the back bed heads of lettuce. Each part sits
+ * on a vegetable in the painting.
+ */
+export const GARDEN: WorldThing = {
+  id: 'garden',
+  tap: 'pick',
+  node: 'farm',
+  area: { ...farm(855, 245), width: 300, height: 220 },
+  parts: [
+    { id: 'tomato', at: farm(782, 288), r: 15 },
+    { id: 'beet', at: farm(818, 257), r: 16 },
+    { id: 'turnip', at: farm(806, 301), r: 15 },
+    { id: 'onion', at: farm(828, 287), r: 12 },
+    { id: 'carrot', at: farm(845, 273), r: 13 },
+    { id: 'cabbage', at: farm(850, 299), r: 14 },
+    { id: 'squash', at: farm(834, 316), r: 14 },
+    { id: 'pepper', at: farm(871, 282), r: 14 },
+    { id: 'sprout', at: farm(899, 293), r: 14 },
+    { id: 'kohlrabi', at: farm(879, 314), r: 14 },
+    { id: 'pumpkin', at: farm(865, 330), r: 14 },
+    { id: 'lettuce-1', at: farm(905, 205), r: 17 },
+    { id: 'lettuce-2', at: farm(931, 188), r: 17 },
+    { id: 'lettuce-3', at: farm(937, 245), r: 18 },
+    { id: 'lettuce-4', at: farm(961, 218), r: 17 },
+    { id: 'lettuce-5', at: farm(986, 210), r: 16 },
+  ],
+};
+
+/** Snow-laden firs at the bottom-left of the village, below the Clouds sign. */
+export const FIRS_WEST: WorldThing = {
+  id: 'firs-west',
+  tap: 'shake',
+  node: 'calm',
+  area: { x: 115, y: 705, width: 230, height: 126 },
+  parts: [
+    { id: 'fir-1', at: { x: 45, y: 700 }, r: 42, cut: { x: 45, y: 646, width: 96, height: 244 } },
+    { id: 'fir-2', at: { x: 165, y: 705 }, r: 48, cut: { x: 168, y: 684, width: 140, height: 168 } },
+  ],
+};
+
+/** The two snowy firs at the bottom of the plaza, between the Counting sign and the Making games. */
+export const FIRS_SOUTH: WorldThing = {
+  id: 'firs-south',
+  tap: 'shake',
+  node: 'maker',
+  area: { x: 1012, y: 735, width: 166, height: 66 },
+  parts: [
+    { id: 'fir-1', at: { x: 950, y: 735 }, r: 30, cut: { x: 925, y: 683, width: 116, height: 170 } },
+    { id: 'fir-2', at: { x: 1045, y: 735 }, r: 40, cut: { x: 1042, y: 714, width: 92, height: 108 } },
+  ],
+};
+
+/** A snowy fir past the Kwanzaa house, where the village meets the coast. */
+export const FIRS_EAST: WorldThing = {
+  id: 'firs-east',
+  tap: 'shake',
+  node: 'maker',
+  // Only the fir clear of the Shore signpost: the one behind the sign would steal its taps.
+  area: { x: 1440, y: 500, width: 76, height: 110 },
+  parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
+};
+
+/** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
+export const PORCH_LANTERNS: WorldThing = {
+  id: 'porch-lanterns',
+  tap: 'swing',
+  node: 'christmas',
+  area: { x: 553, y: 372, width: 54, height: 90 },
+  parts: [
+    { id: 'hanging', at: { x: 535, y: 342 }, r: 12, cut: { x: 535, y: 337, width: 22, height: 34 } },
+    { id: 'standing', at: { x: 550, y: 400 }, r: 12, cut: { x: 550, y: 399, width: 20, height: 28 } },
+  ],
+};
+
+/** The Hanukkah house's chimney, poking out of the snow on its roof. */
+export const HANUKKAH_CHIMNEY: WorldThing = {
+  id: 'hanukkah-chimney',
+  tap: 'puff',
+  node: 'hanukkah',
+  house: 'hanukkah',
+  area: { x: 818, y: 140, width: 56, height: 56 },
+  parts: [{ id: 'chimney', at: { x: 818, y: 134 }, r: 16 }],
+};
+
+/** The three houses' front doors. */
+export const DOORS: readonly WorldThing[] = [
+  {
+    id: 'christmas-door',
+    tap: 'peek',
+    node: 'christmas',
+    house: 'christmas',
+    // The Christmas signpost stands just below the door, so only the top of the door answers.
+    area: { x: 460, y: 358, width: 56, height: 52 },
+    parts: [{ id: 'door', at: { x: 460, y: 382 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
+  },
+  {
+    id: 'hanukkah-door',
+    tap: 'peek',
+    node: 'hanukkah',
+    house: 'hanukkah',
+    area: { x: 742, y: 262, width: 56, height: 56 },
+    parts: [{ id: 'door', at: { x: 746, y: 267 }, r: 16, cut: { x: 746, y: 267, width: 30, height: 46 } }],
+  },
+  {
+    id: 'kwanzaa-door',
+    tap: 'peek',
+    node: 'kwanzaa',
+    house: 'kwanzaa',
+    // The Kwanzaa signpost stands in front of the door's foot, so only the top of the door answers.
+    area: { x: 1077, y: 392, width: 56, height: 52 },
+    parts: [{ id: 'door', at: { x: 1077, y: 400 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
+  },
+];
+
+/** The sled's path down Sled Hill (painting pixels): crest, mid-slope groove, and snowy landing. */
+export const SLED_RIDE: readonly Pt[] = [
+  { x: 98, y: 452 },
+  { x: 245, y: 548 },
+  { x: 375, y: 638 },
+];
+
+/** The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). */
+export const SLED: WorldThing = {
+  id: 'sled',
+  tap: 'ride',
+  node: 'calm',
+  area: { x: 98, y: 452, width: 100, height: 76 },
+  parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
+};
+
+/** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */
+export const ICE_POND: WorldThing = {
+  id: 'ice-pond',
+  tap: 'spin',
+  node: 'plazaN',
+  // The touch area sits just below and to the left of the guide's resting spot at plaza so
+  // it never swallows a drag on the guide (PANT-2049 review: the pond blocked guide carry).
+  area: { x: 700, y: 540, width: 140, height: 80 },
+  parts: [{ id: 'ice', at: { x: 700, y: 540 }, r: 40 }],
+};
+
+/** Every interactive thing on the home map. */
+export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS, SLED];
+
+/** How long a picked part takes to grow back (ms). */
+export const REGROW_MS = 6000;
+
+/** How far from a tap (painting px) a part can still be reached: a finger is wider than a radish. */
+export const PICK_REACH = 40;
+
+/**
+ * The part a tap at `p` reaches: the nearest one not already busy (picked, or still
+ * moving), if it is within reach of the tap (a part growing back is skipped, so
+ * tapping on picks its neighbours). Undefined for a tap on bare ground.
+ */
+export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>): ThingPart | undefined {
+  let best: ThingPart | undefined;
+  let bestFar = Infinity;
+  for (const part of thing.parts) {
+    if (picked.has(part.id)) continue;
+    const far = Math.hypot(part.at.x - p.x, part.at.y - p.y) - part.r;
+    if (far < bestFar) {
+      best = part;
+      bestFar = far;
+    }
+  }
+  return bestFar <= PICK_REACH ? best : undefined;
+}

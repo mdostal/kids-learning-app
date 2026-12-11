@@ -65,6 +65,47 @@ export const Tones = {
     { freq: 1180, ms: 45 },
   ],
   stomp: [{ freq: 110, ms: 160 }],
+  /** A vegetable pops out of the garden on the home map: a low "plop" sliding up (PANT-2048). */
+  pick: [
+    { freq: 300, to: 760, ms: 90, wave: 'triangle' },
+    { freq: 990, ms: 80, vol: 0.7 },
+  ],
+  /** A snowy fir shivers and its snow slides off: a soft run down (PANT-2050). */
+  shake: [
+    { freq: 520, to: 380, ms: 70, wave: 'triangle', vol: 0.6 },
+    { freq: 460, to: 300, ms: 90, wave: 'triangle', vol: 0.5 },
+    { freq: 400, to: 240, ms: 120, wave: 'triangle', vol: 0.4 },
+  ],
+  /** A lantern swings on its hook: two little bell notes (PANT-2050). */
+  swing: [
+    { freq: 1047, ms: 110, vol: 0.6 },
+    { freq: 1319, ms: 160, vol: 0.5 },
+  ],
+  /** A chimney puffs: low soft breaths (PANT-2050). */
+  puff: [
+    { freq: 180, to: 140, ms: 110, wave: 'triangle', vol: 0.6 },
+    { freq: 0, ms: 60 },
+    { freq: 200, to: 150, ms: 110, wave: 'triangle', vol: 0.5 },
+  ],
+  /** A door creaks open and someone peeks out: a slow slide up, then a bright "hi" (PANT-2050). */
+  peek: [
+    { freq: 240, to: 420, ms: 220, wave: 'triangle', vol: 0.5 },
+    { freq: 784, ms: 90 },
+    { freq: 988, ms: 120 },
+  ],
+  /** A sled rides down the snowy hill: a joyful rising whoosh and a bright chime (PANT-2047). */
+  ride: [
+    { freq: 392, to: 659, ms: 180, wave: 'triangle', vol: 0.65 },
+    { freq: 659, to: 988, ms: 200, wave: 'triangle', vol: 0.6 },
+    { freq: 1175, ms: 130, vol: 0.55 },
+  ],
+  /** A pirouette on the ice: a rising glissando with a twinkling finish (PANT-2049). */
+  spin: [
+    { freq: 523, to: 1047, ms: 300, wave: 'sine', vol: 0.5 },
+    { freq: 1319, ms: 80, vol: 0.6 },
+    { freq: 1568, ms: 80, vol: 0.5 },
+    { freq: 2093, ms: 120, vol: 0.4 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {

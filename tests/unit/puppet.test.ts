@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { roundCreature, CAST_SKINS } from '../../src/lantern/rig'
+import { roundCreature, CAST_SKINS, GUIDE_TEXELS } from '../../src/lantern/rig'
 import { clipTime, ease, sampleKeys, sampleSlot } from '../../src/puppet/clip'
 import { apply, decompose, mul, trs } from '../../src/puppet/math'
 import { blinkTimes, eyeAt, stepSpring, visemeAt, visemeTrack } from '../../src/puppet/motion'
@@ -260,7 +260,8 @@ describe('turning like a round body', () => {
       const a = at(yaw)
       const b = at(yaw + 0.05)
       for (const slot of ['head', 'eyeL', 'eyeR', 'mouth', 'armL', 'armR', 'earL', 'earR', 'legL', 'legR', 'scarf', 'tail']) expect(Math.abs(a.x(slot) - b.x(slot)), `${slot} at ${yaw}`).toBeLessThan(5)
-      for (const slot of ['eyeL', 'eyeR', 'mouth', 'tail']) expect(Math.abs(a.wide(slot) - b.wide(slot)), `${slot} width at ${yaw}`).toBeLessThan(0.06)
+      // Width as a share of the part's full width (every part is drawn at 1 / GUIDE_TEXELS).
+      for (const slot of ['eyeL', 'eyeR', 'mouth', 'tail']) expect(Math.abs(a.wide(slot) - b.wide(slot)) * GUIDE_TEXELS, `${slot} width at ${yaw}`).toBeLessThan(0.16)
     }
   })
 
@@ -276,8 +277,8 @@ describe('turning like a round body', () => {
 
   it('the far eye stays inside the head: its outer rim is at least 8 px from the edge at a full turn', () => {
     const right = at(1)
-    const headHalf = (316 * 0.45) / 2 // head.png is 316 px wide, drawn at 0.45
-    const eyeHalf = (175 * right.sx('eyeR')) / 2 // eye_open.png is 175 px wide
+    const headHalf = (284 * right.sx('head')) / 2 // head.png is 284 px wide
+    const eyeHalf = (36 * right.sx('eyeR')) / 2 // eye_open.png is 36 px wide
     expect(right.x('eyeR') + eyeHalf).toBeLessThan(right.x('head') + headHalf - 8)
     // The mouth stays between the eyes.
     expect(right.x('mouth')).toBeGreaterThan(right.x('eyeL'))

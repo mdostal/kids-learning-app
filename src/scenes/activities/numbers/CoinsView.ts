@@ -9,6 +9,7 @@ import { addPicture, checkMark, Points, roundBox, sayThenRun } from '../letters/
 import { numberLine } from './kit';
 import { COIN_TAP, COUNTER, PRICE_TAG, paidAt, trayAt, type Pt } from './layout';
 import { drawCoin, priceLines, SHOP_TOYS } from './shop-kit';
+import { pointerTravel } from '../../hiDpi';
 
 interface TrayCoin {
   value: number;
@@ -88,7 +89,7 @@ export class CoinsView implements ActivityView {
     box.setInteractive({ useHandCursor: true, draggable: true });
     const c = { value, home, box };
     box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-      if (p.getDistance() < 12) this.pay(c);
+      if (pointerTravel(p) < 12) this.pay(c);
     });
     this.roundObjects.push(box);
     return c;

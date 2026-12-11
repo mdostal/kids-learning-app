@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (letter sounds): a small m tile with sound waves coming out of it: the letter makes a sound. -->
+  <rect x="10" y="30" width="66" height="70" rx="10" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M 24.7 48.4 V 82.4 M 24.7 58.6 C 28.1 45 43.4 45 43.4 58.6 V 82.4 M 43.4 58.6 C 46.8 45 62.1 45 62.1 58.6 V 82.4" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M88 50 C96 58 96 72 88 80 M100 40 C114 54 114 76 100 90" fill="none" stroke="#4a8fe0" stroke-width="7" stroke-linecap="round"/>
+</svg>

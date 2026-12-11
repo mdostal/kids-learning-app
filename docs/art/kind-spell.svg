@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, spelling: three letter tiles side by side on a wooden tray, the last one waiting for its letter. -->
+  <rect x="6" y="84" width="116" height="24" rx="10" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="10" y="40" width="34" height="44" rx="6" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="47" y="40" width="34" height="44" rx="6" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="84" y="40" width="34" height="44" rx="6" fill="#fff3d6" stroke="#2b3a55" stroke-width="5" stroke-dasharray="8 6"/>
+  <circle cx="27" cy="62" r="9" fill="none" stroke="#ffffff" stroke-width="6"/>
+  <path d="M58 50 V74 M58 62 Q58 54 70 54" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+</svg>

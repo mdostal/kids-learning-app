@@ -8,6 +8,7 @@ import { tapZone } from '../common';
 import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
 import { BEAD_CHOICE, BEAD_SIZE, BEAD_STRING_Y, beadAt, beadChoiceAt, beadTapWidth, type Pt } from './layout';
 import { beadLine, drawBead, drawHole, isSoundBead, playBead } from './shop-kit';
+import { pointerTravel } from '../../hiDpi';
 
 interface Choice {
   bead: ShopBead;
@@ -85,7 +86,7 @@ export class PatternsView implements ActivityView {
       box.setInteractive({ useHandCursor: true, draggable: true });
       const c = { bead, box, home };
       box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
-        if (p.getDistance() < 12) this.pick(c);
+        if (pointerTravel(p) < 12) this.pick(c);
       });
       this.roundObjects.push(box);
       return c;

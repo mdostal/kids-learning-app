@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { ACTIVITY_AREA, ACTIVITY_BAR, ACTIVITY_NAME, HUD, QUESTION_NOTE } from '../../src/core/layout';
 import { POINTS } from '../../src/scenes/activities/letters/layout';
-import { ACTIVITY_KINDS, gameArt, gameAskLine, gameDoLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
+import { readFileSync } from 'node:fs';
+import { ACTIVITY_KINDS, allActivities, gameArt, gameAskLine, gameDoLine, gameNameLine, WORLDS, zonesOf } from '../../src/core/worlds';
 import { GAME_LIST, gameCard, gamePicture, gameSkills } from '../../src/core/gameList';
 import { KINDS, kindSkills, SKILLS } from '../../src/core/skills';
 import { STICKER_TEX } from '../../src/scenes/stickers';
@@ -142,6 +143,23 @@ describe('the one list of every game (W21b): picture, name, skill, what you do',
     }
   });
 
+  it('every activity in every world has a view, a list entry, a name, an ask and level data (nothing closed)', () => {
+    const src = readFileSync('src/scenes/activities/ActivityScene.ts', 'utf8');
+    const views = src.slice(src.indexOf('const VIEWS'), src.indexOf('export class ActivityScene'));
+    expect(views.length).toBeGreaterThan(100);
+    for (const w of WORLDS)
+      for (const a of allActivities(w)) {
+        const where = `${w.id}/${a.id}`;
+        expect(a.kind, where).toBeTruthy();
+        const kind = a.kind!;
+        expect(GAME_LIST[kind], where).toBeTruthy();
+        expect(LINES.get(gameNameLine(kind))?.text, where).toBeTruthy();
+        expect(LINES.get(gameAskLine(kind))?.text, where).toBeTruthy();
+        expect(KINDS[kind].levels, where).toBeGreaterThan(0);
+        expect(views.includes(`${kind}:`) || views.includes(`'${kind}':`), where).toBe(true);
+      }
+  });
+
   it('the list is the only place a game gets its skill or name (KINDS keeps only levels)', () => {
     for (const kind of ACTIVITY_KINDS) expect(Object.keys(KINDS[kind]), kind).toEqual(['levels']);
     // One file: the lines and the list sit together.
@@ -177,5 +195,23 @@ describe('the "how many?" note in the bar row', () => {
       expect(N.boxDx * k + size.box / 2).toBeLessThanOrEqual(size.w / 2 - 8);
       expect(size.box).toBeLessThanOrEqual(size.h - 16);
     }
+  });
+});
+
+describe('signs that show the task (PANT-2044)', () => {
+  // Founder playtest 2026-12-05: a kite on a tracing game says nothing about tracing.
+  const TRACING = new Set(['pre-writing', 'print-upper', 'print-lower', 'write-numerals', 'cursive-strokes', 'cursive-lower', 'cursive-upper', 'cursive-joins']);
+  const games = Object.entries(GAMES_FILE.games) as [string, { picture: string; skill: string }][];
+
+  it('every tracing game shows a tracing card, and only tracing games do', () => {
+    for (const [kind, g] of games) {
+      const traces = TRACING.has(g.skill) || kind === 'letter-partners';
+      expect(g.picture.startsWith('trace-'), `${kind} shows ${g.picture}`).toBe(traces);
+    }
+  });
+
+  it('no two tracing games show the same card', () => {
+    const cards = games.filter(([, g]) => g.picture.startsWith('trace-')).map(([, g]) => g.picture);
+    expect(new Set(cards).size).toBe(cards.length);
   });
 });

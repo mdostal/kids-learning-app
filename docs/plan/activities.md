@@ -450,6 +450,17 @@ Letters are drawn from the shared stroke data and always spoken with their name;
 - **Accept:** meanings sourced in `docs/sources.md`; each world's sign uses only that world's words, nothing mixed together.
 - **Story:** K3.
 
+#### SP-22 `letters/letter-tiles` Letter tiles
+- **Where:** Block Bridge. **Ages:** B. **Skill:** `spell-cvc`. **Mechanic:** drag (tap also works).
+- **Goal:** build a word from its picture by placing each letter tile in its slot.
+- **Play:** the word's picture sits above a tray of empty slots, one per letter; the word's letters (plus a few extras from L2) lie below as tiles. The child drags or taps each tile into the slot it belongs in, in any order; a wrong tile floats back with a hint. When the tray is full, the word is spelled out loud.
+- **Levels:** L1 3-letter words, only the word's own tiles; L2 3-letter words with two extra tiles; L3 4-letter words with three extra tiles.
+- **Reward:** sticker `letter-tiles`.
+- **Lines:** `letters.tiles.intro`, `.again`, `.done`, plus the shared word and letter-name lines.
+- **Assets:** none beyond the shared word pictures and the sticker.
+- **Accept:** the extra tiles are never letters the word already has; a word with a doubled letter (pup) gets one tile per letter.
+- **Story:** W10 (PANT-1776), tiles first.
+
 ### 5.2 Letter tracing and handwriting (20): Doodle Path
 
 All use the trace engine (section 4). "Model" is the gray letter with the start dot and numbered arrows. Every letter has a line naming it and a line describing its strokes ("Big line down. Little line across.").

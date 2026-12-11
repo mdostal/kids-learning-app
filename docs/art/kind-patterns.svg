@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, patterns: a string of beads that go round, square, round, square. -->
+  <path d="M4 64 H124" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="22" cy="64" r="15" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="38" y="49" width="26" height="30" rx="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="82" cy="64" r="15" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="98" y="49" width="26" height="30" rx="5" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-dasharray="7 6"/>
+</svg>

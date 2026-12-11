@@ -12,9 +12,71 @@
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <title>Kids Learning App</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <!--
+      The boot screen (C6): inline so it paints and moves on the very first frame, before the
+      stylesheet or the game's script arrive. src/ui/bootScreen.ts fills the bar and removes it.
+    -->
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+        background: #bfe8ff;
+        pointer-events: none;
+        transition: opacity 0.3s ease-out;
+      }
+      #boot.boot-done { opacity: 0; }
+      #boot .boot-lantern { animation: boot-bob 1.1s ease-in-out infinite alternate; }
+      #boot .boot-glow { transform-origin: 60px 92px; animation: boot-glow 0.9s ease-in-out infinite alternate; }
+      #boot .boot-bar {
+        position: relative;
+        width: min(520px, 60vw);
+        height: 34px;
+        border: 6px solid #223355;
+        border-radius: 23px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      #boot .boot-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--boot-progress, 0) * 100%);
+        min-width: 34px;
+        border-radius: 17px;
+        background: #ffd34d;
+        transition: width 0.25s ease-out;
+      }
+      #boot .boot-shine {
+        position: absolute;
+        inset: 0;
+        width: 30%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+        animation: boot-shine 1.2s linear infinite;
+      }
+      @keyframes boot-bob { from { transform: translateY(-14px) rotate(-6deg); } to { transform: translateY(14px) rotate(6deg); } }
+      @keyframes boot-glow { from { transform: scale(0.8); opacity: 0.55; } to { transform: scale(1.15); opacity: 1; } }
+      @keyframes boot-shine { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+    </style>
   </head>
   <body>
-    <div id="game" data-scene="loading"></div>
+    <div id="game" data-scene="loading" data-boot-progress="0"></div>
+    <!-- While the game loads: a swinging lantern and a bar that fills. Pictures only, no reading needed. -->
+    <div id="boot" aria-hidden="true">
+      <svg class="boot-lantern" viewBox="0 0 120 170" width="150" height="212">
+        <path d="M60 4 v18" stroke="#223355" stroke-width="6" stroke-linecap="round" />
+        <circle cx="60" cy="92" r="58" fill="#ffe9a3" class="boot-glow" />
+        <rect x="38" y="22" width="44" height="16" rx="6" fill="#e85d5d" stroke="#223355" stroke-width="6" />
+        <rect x="30" y="38" width="60" height="96" rx="16" fill="#ffd34d" stroke="#223355" stroke-width="6" />
+        <path d="M60 70 q14 18 0 38 q-14 -20 0 -38z" fill="#ff9a3c" />
+        <rect x="38" y="134" width="44" height="14" rx="6" fill="#e85d5d" stroke="#223355" stroke-width="6" />
+      </svg>
+      <div class="boot-bar"><div class="boot-fill"></div><div class="boot-shine"></div></div>
+    </div>
     <!-- Shown only in portrait: a picture asking to turn the tablet, no reading needed. -->
     <div id="rotate" aria-hidden="true">
       <svg viewBox="0 0 200 200" width="200" height="200">

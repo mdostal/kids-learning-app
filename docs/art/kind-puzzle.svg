@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, puzzles: a little square maze with a path drawn from its start to its end. -->
+  <rect x="10" y="10" width="108" height="108" rx="12" fill="#2f3f7a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M30 30 H98 V60 M30 30 V98 H64 M64 64 V98 M64 64 H98 V98" fill="none" stroke="#d9f2ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 98 H64 V64 H98 V98" fill="none" stroke="#ffd34d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 10"/>
+  <circle cx="98" cy="98" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+</svg>

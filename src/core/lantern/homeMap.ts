@@ -46,6 +46,18 @@ export function toScreen(p: Pt): Pt {
   return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
 }
 
+/** How big the guide and friends are on the home map (one size everywhere: the painting has no perspective). */
+export const HOME_GUIDE_SCALE = 0.63;
+
+/**
+ * `?guide=still` holds the guide in its first pose, facing the child, with the friend and the snow
+ * away, and marks where its parts are on the screen: scripts/guide-check.mjs compares that crop
+ * with the test bed's render (PANT-2038, playtest check C4). Not remembered.
+ */
+export function guideStill(search: string): boolean {
+  return new URLSearchParams(search).get('guide') === 'still';
+}
+
 export const HOME_MAP_WIDTH = HOME_MAP.image.width * HOME_MAP.scale;
 export const HOME_MAP_HEIGHT = HOME_MAP.image.height * HOME_MAP.scale;
 
@@ -111,10 +123,10 @@ export const TRAIL_NODES = {
   christmas: { x: 540, y: 455 },
   kwanzaa: { x: 1032, y: 486 },
   woods: { x: 582, y: 322 },
-  canyonBend: { x: 985, y: 315 },
-  canyon: { x: 1070, y: 232 },
   shoreBend: { x: 1030, y: 606 },
   maker: { x: 1150, y: 585 },
+  // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
+  house: { x: 2420, y: 1320 },
   shore: { x: 1255, y: 700 },
   coastGate: { x: 1500, y: 758 },
   beachPath: { x: 1800, y: 690 },
@@ -149,8 +161,6 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaNW', 'christmas'],
   ['plazaE', 'kwanzaa'],
   ['plazaNW', 'woods'],
-  ['plazaNE', 'canyonBend'],
-  ['canyonBend', 'canyon'],
   ['plazaSE', 'shoreBend'],
   ['shoreBend', 'maker'],
   ['shoreBend', 'shore'],
@@ -162,6 +172,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['coastGate', 'meadowTurn'],
   ['meadowTurn', 'meadowPath'],
   ['meadowPath', 'farm'],
+  ['farm', 'house'],
   ['meadowPath', 'market'],
   ['market', 'marketMid'],
   ['plazaSW', 'letters'],
@@ -174,8 +185,10 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
 export interface HomeSpot {
   /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
   id: TrailNode;
-  /** The place in `places.ts` this sign leads to; none for somewhere still to come. */
+  /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;
+  /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
+  room?: boolean;
   /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
   word: string;
   /** Where the signpost's foot stands. */
@@ -192,8 +205,8 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 585, y: 272 } },
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 140, y: 545 } },
-  { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 255, y: 615 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2280, y: 1380 } },
 ];
 
 /**
@@ -278,6 +291,8 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
   { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+  // The lower cottage on the farm tile (painting pixels of the world, not the tile).
+  { id: 'house', x: 2520, y: 1288, width: 200, height: 160 },
 ];
 
 /** Where the guide stands on a fresh launch. */
@@ -343,6 +358,29 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
     path.unshift(prev);
   }
   return path;
+}
+
+/**
+ * The nearest walkable point of the trails to anywhere on the map (map
+ * pixels): the guide is flown to the finger and released, then glides down
+ * and lands here, on the trail itself rather than the nearest junction.
+ */
+export function nearestTrailPoint(p: Pt): Pt {
+  let best: Pt = TRAIL_NODES[HOME_START];
+  let bestD = dist(p, best);
+  for (const [a, b] of TRAIL_EDGES) {
+    const A = TRAIL_NODES[a];
+    const B = TRAIL_NODES[b];
+    const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / len2));
+    const q = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+    const d = dist(p, q);
+    if (d < bestD) {
+      best = q;
+      bestD = d;
+    }
+  }
+  return best;
 }
 
 /**

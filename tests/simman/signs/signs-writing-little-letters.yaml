@@ -30,41 +30,41 @@ steps:
     expected: "Several round white signs, each with a small picture, are on screen (some stand on posts, some lie flat on the ground), and each one opens a game for a young child. Set pass to true if you can see them, and make your reason a list of every round white sign from left to right, each as: <number>. <what you guess a child does in that game, in three to eight plain words>"
     do: { wait: 500 }
 
-  - action: "[print-lower-c] Tap the picture sign that shows a snail with a spiral shell"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a snail with a spiral shell."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a snail with a spiral shell" }
+  - action: "[print-lower-c] Tap the picture sign that shows a dotted small letter a on blue writing lines, its round part traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter a on blue writing lines, its round part traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter a on blue writing lines, its round part traced in red from a green dot" }
 
   - action: "[print-lower-c] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-lower-down] Tap the picture sign that shows a wooden ladder"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden ladder."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden ladder" }
+  - action: "[print-lower-down] Tap the picture sign that shows a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot" }
 
   - action: "[print-lower-down] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-lower-humps] Tap the picture sign that shows two big rolling green hills under a sun"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two big rolling green hills under a sun."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two big rolling green hills under a sun" }
+  - action: "[print-lower-humps] Tap the picture sign that shows a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot" }
 
   - action: "[print-lower-humps] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-lower-rest] Tap the picture sign that shows a sideways orange zigzag ribbon with a lilac bow on its end"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sideways orange zigzag ribbon with a lilac bow on its end."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sideways orange zigzag ribbon with a lilac bow on its end" }
+  - action: "[print-lower-rest] Tap the picture sign that shows a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot" }
 
   - action: "[print-lower-rest] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[letter-partners] Tap the picture sign that shows a big heart and a little heart side by side"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a big heart and a little heart side by side."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a big heart and a little heart side by side" }
+  - action: "[letter-partners] Tap the picture sign that shows a capital A traced in red beside a dotted small a, on blue writing lines"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a capital A traced in red beside a dotted small a, on blue writing lines."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a capital A traced in red beside a dotted small a, on blue writing lines" }
 
   - action: "[letter-partners] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

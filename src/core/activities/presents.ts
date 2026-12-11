@@ -8,7 +8,7 @@
  *       one with the same bow but other paper, and one different. Paper AND bow must match.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Mode } from '../progress';
 import { Activity, IGNORED, shuffle, XMAS_COLORS, type Outcome, type Rng, type XmasColor } from './rules';
 
 export type BowColor = XmasColor | 'gold';
@@ -43,11 +43,11 @@ export class PresentsGame extends Activity {
 
   constructor(mode: Mode, rng: Rng) {
     super(mode);
-    const c = PRESENTS[mode];
+    const c = contentOf(PRESENTS, mode);
     const papers = shuffle(rng, XMAS_COLORS);
     this.rounds = Array.from({ length: c.rounds }, (_, i) => {
       const paper = papers[i % papers.length];
-      if (mode === 'easy') {
+      if (mode !== 'hard') {
         const others = shuffle(
           rng,
           XMAS_COLORS.filter((p) => p !== paper),

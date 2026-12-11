@@ -9,7 +9,7 @@
  * for, 3 to 8 of it (plus 2 to 4 of the other kind), four choices, numbers only.
  */
 
-import type { Mode } from '../progress';
+import { contentOf, type Mode } from '../progress';
 import { Activity, IGNORED, randInt, shuffle, type Outcome, type Rng } from './rules';
 import { numberChoices } from './count';
 
@@ -42,7 +42,7 @@ export class HarvestGame extends Activity {
 
   constructor(mode: Mode, rng: Rng) {
     super(mode);
-    const c = HARVEST[mode];
+    const c = contentOf(HARVEST, mode);
     const all = Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i);
     const ns = shuffle(rng, all).slice(0, c.rounds);
     // Corn and fruit take turns, starting with either one.
@@ -57,7 +57,7 @@ export class HarvestGame extends Activity {
   }
 
   get showDots(): boolean {
-    return HARVEST[this.mode].dots;
+    return contentOf(HARVEST, this.mode).dots;
   }
 
   get current(): HarvestRound | undefined {

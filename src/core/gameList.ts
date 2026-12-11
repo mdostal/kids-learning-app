@@ -9,7 +9,12 @@
  * - what it asks, in a few words, for the header (`games.ask.<kind>`);
  * - what you do, one spoken line of 20 words or fewer (`games.do.<kind>`);
  * - the skill it practises (`skill`, and `also` for a second one), ids of
- *   SKILLS in skills.ts.
+ *   SKILLS in skills.ts;
+ * - its game kind (`kind`: counting, letters, writing...), one of GAME_KINDS.
+ *   Every kind has its own icon family (`kinds`: an emblem and a ring color),
+ *   badged on every sign and name plate of its games, so games of one kind
+ *   look alike everywhere and games of different kinds never do (playtest
+ *   Epic 2, check C7; tests/unit/gameIcons.test.ts).
  *
  * The signs, the name card, the game header and the grown-ups' report all
  * read from here. The unit tests (tests/unit/games.test.ts) hold the list
@@ -18,21 +23,54 @@
 
 import { z } from 'zod';
 import GAMES_FILE from '../../content/lines/games.json';
+import type { PaletteHex } from './palette';
 import type { ActivityKind, StickerArt } from './worlds';
 
+/**
+ * The kinds of game, by what a child does in them. Not ActivityKind: that
+ * names one game ("count-tap"); a game kind is the family it belongs to
+ * ("count").
+ */
+export const GAME_KINDS = ['letters', 'phonics', 'spell', 'read', 'trace', 'count', 'numbers', 'add', 'money', 'measure', 'shapes', 'patterns', 'sort', 'match', 'hunt', 'build', 'art', 'puzzle', 'music', 'calm'] as const;
+export type GameKind = (typeof GAME_KINDS)[number];
+
+const Kind = z.enum(GAME_KINDS);
+
 const Entry = z.strictObject({
+  kind: Kind,
   picture: z.string().min(1),
   pictureIn: z.record(z.string(), z.string().min(1)).optional(),
   skill: z.string().min(1),
   also: z.string().min(1).optional(),
 });
 
+const Family = z.strictObject({
+  /** A grown-up's word for the kind, e.g. "Counting". */
+  label: z.string().min(1),
+  /** The kind's emblem: docs/art/<icon>.svg. */
+  icon: z.string().regex(/^kind-[a-z]+$/),
+  /** The badge's ring, a palette color name. */
+  ring: z.string().min(1),
+});
+
 const File = z.object({
   lines: z.record(z.string(), z.object({ text: z.string() })),
+  kinds: z.record(Kind, Family),
   games: z.record(z.string(), Entry),
 });
 
+/** A game kind's icon family: the emblem and ring every sign of its games wears. */
+export interface KindFamily {
+  kind: GameKind;
+  label: string;
+  /** The emblem's art, `kind-<kind>` (docs/art/kind-<kind>.svg). */
+  icon: `kind-${GameKind}`;
+  ring: keyof typeof PaletteHex;
+}
+
 export interface GameEntry {
+  /** The kind of game it is (its icon family). */
+  kind: GameKind;
   /** The game's picture (a sticker art). */
   picture: StickerArt;
   /** A world whose spot of this game shows another picture (Kwanzaa's coloring page is a unity cup). */
@@ -47,6 +85,19 @@ const file = File.parse(GAMES_FILE);
 
 /** Every game in the list, by activity kind (the tests check every kind is here, and nothing else). */
 export const GAME_LIST = file.games as Readonly<Record<ActivityKind, GameEntry>>;
+
+/** Every game kind's icon family, by kind. */
+export const KIND_FAMILIES = Object.fromEntries(Object.entries(file.kinds).map(([kind, f]) => [kind, { kind, ...f }])) as unknown as Readonly<Record<GameKind, KindFamily>>;
+
+/** The kind of game a game is. */
+export function gameKind(kind: ActivityKind): GameKind {
+  return GAME_LIST[kind].kind;
+}
+
+/** The icon family a game's sign and name plate wear: its kind's. */
+export function gameFamily(kind: ActivityKind): KindFamily {
+  return KIND_FAMILIES[gameKind(kind)];
+}
 
 /** The line that names a game: the guide says it, and the name plate shows its text. */
 export function gameNameLine(kind: ActivityKind): string {
@@ -90,6 +141,8 @@ export function gameName(kind: ActivityKind): string {
 export interface GameCard {
   kind: ActivityKind;
   picture: StickerArt;
+  /** Its kind's icon family. */
+  family: KindFamily;
   /** Written name, without the full stop. */
   name: string;
   ask: string;
@@ -105,6 +158,7 @@ export function gameCard(kind: ActivityKind, worldId?: string): GameCard {
   return {
     kind,
     picture: gamePicture(kind, worldId),
+    family: gameFamily(kind),
     name: gameName(kind),
     ask: text(gameAskLine(kind)),
     does: text(gameDoLine(kind)),

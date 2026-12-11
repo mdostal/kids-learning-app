@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Welcome to Finland! Here is the flag, blue like the lakes and white like the snow, and a Karelian pasty."
+    },
+    "food": {
+      "text": "A Karelian pasty is a small rye pie filled with rice. People eat them all over Finland."
+    },
+    "landmark.suomenlinna": {
+      "text": "Suomenlinna is a sea fortress on islands by Helsinki's harbour. People live there now."
+    },
+    "landmark.church": {
+      "text": "Petäjävesi Old Church is a wooden church in central Finland, built of logs. People come here in the summer."
+    },
+    "landmark.saimaa": {
+      "text": "Lake Saimaa is a huge maze of lakes in eastern Finland."
+    },
+    "landmark.sauna": {
+      "text": "A sauna is a warm wooden room. People in Finland wash there and sit in the steam."
+    },
+    "landmark.cottage": {
+      "text": "Many people in Finland have a cottage by the water, where they swim and go to the sauna."
+    },
+    "tradition.juhannus": {
+      "text": "At Juhannus, midsummer, people light a bonfire by the water."
+    },
+    "tradition.loyly": {
+      "text": "In the sauna, people pour water on hot stones to make steam, called loyly."
+    },
+    "tradition.homes": {
+      "text": "Saunas are in many Finnish homes, not only at the cottage."
+    },
+    "all-done": {
+      "text": "You visited every landmark in our Finnish village!"
+    }
+  }
+}
