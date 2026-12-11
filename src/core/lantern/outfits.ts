@@ -29,6 +29,8 @@ export interface LayerMount {
   y: number;
   ox: number;
   oy: number;
+  /** Drawn mirrored left to right. */
+  flip?: boolean;
 }
 
 export interface Outfit {
@@ -43,19 +45,26 @@ function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: 
   return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? 'mitten' : layer}`, file, ...place };
 }
 
-/** Winter pictures, drawn once and worn by every character. */
+/**
+ * Winter pictures, painted once and worn by every character: a knitted bobble hat, the guide's own
+ * knitted scarf, and a pair of mittens (one is the other mirrored, thumbs inward).
+ */
 export const WINTER_MOUNTS: readonly LayerMount[] = [
-  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -36, ox: 0.5, oy: 0.82 }),
-  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -58, ox: 0.5, oy: 0.35 }),
-  mount('mittens', 'mittenL', 'armL', 8, 'outfits/winter/mitten.png', { x: 8, y: 36, ox: 0.5, oy: 0.2 }),
-  mount('mittens', 'mittenR', 'armR', 8, 'outfits/winter/mitten.png', { x: -8, y: 36, ox: 0.5, oy: 0.2 }),
+  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -93, ox: 0.5, oy: 0.86 }),
+  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -60, ox: 0.5, oy: 0.34 }),
+  { ...mount('mittens', 'mittenL', 'armL', 8, 'outfits/winter/mitten.png', { x: 6, y: 34, ox: 0.5, oy: 0.3 }), flip: true },
+  mount('mittens', 'mittenR', 'armR', 8, 'outfits/winter/mitten.png', { x: -6, y: 34, ox: 0.5, oy: 0.3 }),
 ];
 
 export const OUTFITS: readonly Outfit[] = [
   { id: 'winter', season: 'winter', layers: ['hat', 'scarf', 'mittens'] },
 ];
 
-export const WINTER_WORN: WornLayers = { hat: true, scarf: true, mittens: true };
+/**
+ * What a character wears before a child dresses it: the scarf only, as on the model sheet. The hat and
+ * mittens go on in the Dress-up House.
+ */
+export const WINTER_WORN: WornLayers = { hat: false, scarf: true, mittens: false };
 
 const bones = new Set(roundCreature.bones.map((b) => b.id));
 const slots = new Set(roundCreature.slots.map((s) => s.id));
@@ -114,7 +123,7 @@ export function wornLabel(worn: WornLayers): string {
 }
 
 function attachment(m: LayerMount): Attachment {
-  return { texture: m.texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: S, sy: S, rot: 0 };
+  return { texture: m.texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: m.flip ? -S : S, sy: S, rot: 0 };
 }
 
 /** Put the worn layers on a puppet. The same mounts fit every skin. */

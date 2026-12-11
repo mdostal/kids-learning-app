@@ -1946,27 +1946,30 @@
       "approved_by": null
     },
     "outfits/winter/hat.png": {
-      "provider": "procedural",
-      "model": "none",
-      "made": "2026-12-10",
-      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
-      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "One small knitted winter bobble hat for a fluffy storybook creature, seen straight from the front, sitting as if on a round head (the brim curves gently down at the sides). Thick soft teal wool with the same chunky knit stitches and the same teal colour as the scarf in the reference picture, a folded ribbed brim, and one fluffy cream pom-pom on top. Soft warm light from the upper left, gentle 3D storybook render, no outline. The hat is alone, centred, filling most of the picture, on a perfectly flat pure magenta (#FF00FF) background with no shadow, no floor, no head, no face, no writing.",
+      "reference": "characters/lantern/scarf.png (our own painted scarf, for the wool and colour)",
+      "steps": "painted on flat magenta, keyed out, edge trimmed 2 px, shrunk with Lanczos to 2 texture px per rig px",
       "approved_by": null
     },
     "outfits/winter/mitten.png": {
-      "provider": "procedural",
-      "model": "none",
-      "made": "2026-12-10",
-      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
-      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "One small knitted winter mitten for a fluffy storybook creature, seen from the front, hanging straight down with the cuff at the top and the rounded hand at the bottom, thumb on the left side. Thick soft teal wool with the same chunky knit stitches and the same teal colour as the scarf in the reference picture, and a cream ribbed cuff. Soft warm light from the upper left, gentle 3D storybook render, no outline. The mitten is alone, centred, filling most of the picture, on a perfectly flat pure magenta (#FF00FF) background with no shadow, no floor, no arm, no writing.",
+      "reference": "characters/lantern/scarf.png (our own painted scarf, for the wool and colour)",
+      "steps": "painted on flat magenta, keyed out, edge trimmed 2 px, shrunk with Lanczos to 2 texture px per rig px",
       "approved_by": null
     },
     "outfits/winter/scarf.png": {
-      "provider": "procedural",
+      "provider": "copy",
       "model": "none",
-      "made": "2026-12-10",
-      "prompt": "original winter clothes drawn in code for the shared body plan: chunky shapes, no letters, no logos, nothing copied (PANT-2145)",
-      "steps": "solid ellipses and bands, no glyphs (PANT-2145)",
+      "made": "2026-12-11",
+      "prompt": "the guide's own painted knitted scarf, worn by every character",
+      "reference": "characters/lantern/scarf.png",
+      "steps": "copied unchanged",
       "approved_by": null
     }
   }
