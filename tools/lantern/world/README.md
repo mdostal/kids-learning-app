@@ -25,3 +25,11 @@ Ring 1 took the world from 6 x 6 tiles to 12 x 12 (columns and rows -5 to 6). Th
 - A 2 x 2 window with three finished tiles and one empty one does not work: the painter shrinks the whole scene into the empty tile.
 - Skip `clean_all.py` for new tiles: its edit pass also changes things that are not writing (it took the threads off the craft meadow's spools). Instead, `find_text.py` asks a vision model which tiles show writing, people or animals; look at each flagged tile, and paint out only real problems with `spot_fix.py <tile> <x> <y> <half box> "<what>"`, which keeps the edit inside a small feathered box.
 - After adding tiles, list each new snowy tile in `snow.py` and run it again.
+
+## Smeared joins (2026-12-07): check C3
+
+Playtest 2026-12-05 found thin streaks hanging off the joins where a tree crosses them (top of `c0r1`). The `seams.py` heal carried the whole colour difference on the join line 64 px into the new tile, so each tree edge on the line became a streak. Now only the broad part of it reaches that far; the fine part fades within 6 px.
+
+- `c3.py public/assets/lantern/worlds [--block]` lists every smeared strip on the shipped tiles (`--block`: the 3 x 3 launch block only) and exits 1 when there are any. Run it after `build.py`. A strip is a lead, not proof: it also flags some bamboo and birch trunks when run on cuts through the middle of tiles, so look at each one.
+- `repaint_strip.py [--block] [--dry] [--apply]`, from the working folder, repaints each flagged strip in `tiles/`: the painter gets a crop across the join and only a feathered band on the smeared side is kept. Look at `out/strip-*/compare.jpg`; with `--apply` a tile is copied into `tiles/` only when C3 passes on that join. Run it again for strips that still fail (each run is a new take), then `build.py` and `c3.py`.
+- `python3 -m unittest discover -s tools/lantern/world -p 'test_*.py'` (from the repo root) tests the detector and holds the launch block to C3.
