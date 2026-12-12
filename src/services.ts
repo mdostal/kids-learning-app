@@ -38,12 +38,22 @@ export function markScene(name: string): void {
   if (name !== 'loading') boot.finish();
   const el = document.getElementById('game');
   if (el) el.dataset.scene = name;
+  stateWatchers.forEach((fn) => fn('scene', name));
+}
+
+const stateWatchers = new Set<(key: string, value: string) => void>();
+
+/** Hear every marked state (`scene`, `activity`, ...) as it changes: the background music follows the screens this way. */
+export function watchState(fn: (key: string, value: string) => void): () => void {
+  stateWatchers.add(fn);
+  return () => stateWatchers.delete(fn);
 }
 
 /** Sets a data attribute on the game element (used by the smoke tests and handy when debugging). */
 export function markState(key: string, value: string | number): void {
   const el = document.getElementById('game');
   if (el) el.dataset[key] = String(value);
+  stateWatchers.forEach((fn) => fn(key, String(value)));
 }
 
 /** Game event fired once, on the child's first tap (the moment sound may start). */
