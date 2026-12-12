@@ -17,7 +17,7 @@ import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
-import { resolveLook } from './core/look';
+import { resolveLook, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
@@ -48,14 +48,14 @@ import { boot } from './ui/bootScreen';
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
 
-// The painted Lantern look opens; `?look=classic` switches this device to the first flat look (src/core/look.ts).
+// The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
 let lookStore: Storage | null = null;
 try {
   lookStore = window.localStorage;
 } catch {
   // Private windows: the address bar alone decides.
 }
-const look = resolveLook(window.location.search, lookStore);
+const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
 // Home base is the hub scene in either look: same key, so the rest of the app does not care which.
 const Home = look === 'lantern' ? LanternHomeScene : HubScene;
 // Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).

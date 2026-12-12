@@ -152,3 +152,14 @@ html, body {
 #view-tools .vt-btn svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 #view-tools .vt-open { width: 56px; height: 56px; opacity: 0.85; }
 #view-tools .vt-readout { font: 600 14px/1.2 system-ui, sans-serif; color: #fff6e3; font-variant-numeric: tabular-nums; min-width: 80px; }
+
+/* The "new version" bar (src/ui/updateBar.ts). */
+#update-bar { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 16; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 40px; background: #fff6e3; border: 3px solid #2b3a55; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); color: #2b3a55; font: 700 16px/1.2 system-ui, sans-serif; white-space: nowrap; }
+#update-bar[hidden] { display: none; }
+#update-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#update-bar[data-state='getting'] svg, #update-bar[data-state='updating'] svg { animation: ub-turn 1.2s linear infinite; }
+#update-bar .ub-btn { min-width: 110px; height: 64px; padding: 0 22px; border-radius: 32px; border: 0; background: #3f9b4b; color: #fff; font: inherit; cursor: pointer; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18); }
+#update-bar .ub-btn:active { transform: translateY(2px); box-shadow: none; }
+#update-bar .ub-btn:disabled { background: #9aa3b1; cursor: default; }
+@keyframes ub-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #update-bar svg { animation: none !important; } }

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cpus, loadavg } from 'node:os';
@@ -18,8 +19,24 @@ const outerTiles = readdirSync(fileURLToPath(new URL('./public/assets/lantern/wo
   })
   .map((f) => `assets/lantern/worlds/tiles/${f}`);
 
+/**
+ * This build's name: the commit it was made from. Shown on the grown-ups page and set on the game
+ * element (`data-build`), so anyone can tell which version a device is running (src/core/update.ts).
+ */
+function buildName(): string {
+  const given = process.env.BUILD_ID ?? process.env.VERCEL_GIT_COMMIT_SHA;
+  if (given) return given.slice(0, 12);
+  try {
+    return execSync('git rev-parse --short=12 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return 'unknown';
+  }
+}
+const BUILD = buildName();
+
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify(BUILD) },
   build: {
     target: 'es2022',
     // Phaser is one big chunk; that's expected.
@@ -29,6 +46,8 @@ export default defineConfig({
   },
   plugins: [
     VitePWA({
+      // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
+      // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
       registerType: 'autoUpdate',
       injectRegister: false, // registered in src/pwa.ts
       includeAssets: ['icons/icon.svg'],
@@ -53,6 +72,7 @@ export default defineConfig({
         globIgnores: ['**/node_modules/**', ...outerTiles],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
+        importScripts: ['sw-update.js'],
       },
     }),
   ],

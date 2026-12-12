@@ -1,45 +1,49 @@
 /**
  * Which look the app wears.
  *
- * `lantern` is the painted storybook look (docs/lantern) and is what opens
- * (founder, 2026-12-05). `classic` is the first flat look (docs/art); it is
- * still there with `?look=classic`, which stays on for that device until
- * `?look=lantern`. Places not yet painted open as their classic screens.
+ * `lantern` is the painted isometric look (docs/lantern). It is the game, and it
+ * is what every device opens (founder, 2026-12-05 and 2026-12-12). `classic` is
+ * the first flat look (docs/art). It is released on its own as Ramble Hollow
+ * Classic and is not a choice in this app: no device is ever left in it.
  *
- * The choice is saved under its own key, apart from a child's progress, so
- * switching looks never touches stars, stickers or levels.
+ * `?look=classic` in the address still shows the flat screens for that one
+ * launch, because the tester walks and most browser specs drive them. Nothing
+ * is remembered: the next launch without it is the painted look again. A choice
+ * saved by an earlier build (`kla.look.v1`) is removed on launch, so a device
+ * that was switched to the flat look comes back by itself.
+ *
+ * Inside the painted look, a place that has no painted inside yet still opens
+ * as its flat screen (triage t-009 is painting them).
  */
 
 export type Look = 'classic' | 'lantern';
 
 export const LOOKS: readonly Look[] = ['classic', 'lantern'];
 export const DEFAULT_LOOK: Look = 'lantern';
-export const LOOK_KEY = 'kla.look.v1';
+/** Where earlier builds saved the look. Only ever removed now. */
+export const OLD_LOOK_KEY = 'kla.look.v1';
+/**
+ * The name of a page global the browser specs set before the app starts (tests/e2e/test.ts), to begin a spec
+ * in the flat screens. It lives for one page load and is never stored, so it cannot leave a device anywhere.
+ */
+export const TEST_LOOK_GLOBAL = '__klaTestLook';
 
-type LookStore = Pick<Storage, 'getItem' | 'setItem'>;
+type LookStore = Pick<Storage, 'removeItem'>;
 
 export function parseLook(value: string | null | undefined): Look | null {
   return LOOKS.find((look) => look === value) ?? null;
 }
 
 /**
- * The look for this launch: the address bar wins (and is remembered), then
- * the remembered choice, then the default. A store that throws (private
- * windows) is treated as empty.
+ * The look for this launch: the address bar, then the specs' pin, then the
+ * painted look. Nothing is saved. A store that throws (private windows) is
+ * treated as empty.
  */
-export function resolveLook(search: string, store: LookStore | null): Look {
-  const asked = parseLook(new URLSearchParams(search).get('look'));
-  if (asked) {
-    try {
-      store?.setItem(LOOK_KEY, asked);
-    } catch {
-      // Not remembered; the address still decides this launch.
-    }
-    return asked;
-  }
+export function resolveLook(search: string, store: LookStore | null, pin?: unknown): Look {
   try {
-    return parseLook(store?.getItem(LOOK_KEY)) ?? DEFAULT_LOOK;
+    store?.removeItem(OLD_LOOK_KEY);
   } catch {
-    return DEFAULT_LOOK;
+    // Nothing to forget.
   }
+  return parseLook(new URLSearchParams(search).get('look')) ?? parseLook(typeof pin === 'string' ? pin : null) ?? DEFAULT_LOOK;
 }

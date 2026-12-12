@@ -44,19 +44,15 @@ export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinV
   /**
    * The look a fresh device opens in for this test. The app opens in the Lantern look, but most
    * specs were written for the classic screens, so they start there unless they say otherwise
-   * (`test.use({ pinLook: null })`). It only fills an empty choice: `?look=lantern` in a test is
-   * remembered as usual, and a reload keeps it.
+   * (`test.use({ pinLook: null })`). The pin is a page global only the specs set, gone with the page; `?look=` in the address
+   * still wins for that launch.
    */
   pinLook: ['classic', { option: true }],
   lookPin: [
     async ({ page, pinLook }, use) => {
       if (pinLook) {
         await page.addInitScript((look) => {
-          try {
-            if (!localStorage.getItem('kla.look.v1')) localStorage.setItem('kla.look.v1', look);
-          } catch {
-            // No storage: the app's own default applies.
-          }
+          (window as unknown as Record<string, unknown>).__klaTestLook = look;
         }, pinLook);
       }
       await use();

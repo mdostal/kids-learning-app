@@ -1,7 +1,133 @@
-import { registerSW } from 'virtual:pwa-register';
+/**
+ * The saved copy of the app, and moving a device on to a newer one.
+ *
+ * The service worker (built by vite-plugin-pwa) saves everything so the app runs
+ * offline after the first visit. A returning device therefore opens its saved
+ * copy. The rule for getting it onto a newer version is in core/update.ts.
+ *
+ * How it works. The browser checks for a newer version at launch, whenever the
+ * app comes back into view and every quarter of an hour. A newer version is
+ * fetched in the background and then WAITS: it does not take over a page that is
+ * being played. This file shows the bar as soon as the fetch starts, says "ready"
+ * when the version is waiting, and on one tap tells it to take over and reloads
+ * into it. (Before 2026-12-12 nothing told it, so it waited until every tab was
+ * closed and a reload kept showing the old build. `public/sw-update.js` moves
+ * pages saved from those builds on.)
+ *
+ * The bar is only shown on the home map and the hub. A child in the middle of a
+ * game or inside a place is not interrupted, and a reload from the map loses
+ * nothing: stars and stickers are saved as they are earned.
+ */
+import { BUILD, UpdateWatch, type UpdateState } from './core/update';
+import { markState, watchState } from './services';
+import { mountUpdateBar } from './ui/updateBar';
 
-/** Precache everything so the app runs offline after the first visit. */
+/** How often an open app asks again (it also asks at launch and each time it comes back into view). */
+const ASK_EVERY_MS = 15 * 60 * 1000;
+/** A fetch of the new version that failed (a dropped connection) is tried again this often until it works. */
+const RETRY_MS = 30 * 1000;
+/** After the tap, how long to wait for the new version to take over before reloading anyway. */
+const TAKE_OVER_MS = 4000;
+/** The screens the bar may show on. */
+const BAR_SCENES = new Set(['home', 'hub']);
+/** What a new version asks open pages while it is fetched (public/sw-update.js): "do you have the bar?" */
+const HAS_BAR = 'KLA_HAS_UPDATE_BAR';
+
 export function registerServiceWorker(): void {
+  markState('build', BUILD);
   if (!('serviceWorker' in navigator)) return;
-  registerSW({ immediate: true });
+  const sw = navigator.serviceWorker;
+
+  // This page has the bar: a new version must wait for its tap (public/sw-update.js).
+  sw.addEventListener('message', (event) => {
+    if ((event.data as { type?: string } | null)?.type === HAS_BAR) event.ports[0]?.postMessage(true);
+  });
+
+  // What the bar shows: the state, but nothing while a child is in a game or a place.
+  let state: UpdateState = 'none';
+  let scene = document.getElementById('game')?.dataset.scene ?? '';
+  let activity = 'none';
+  const show = mountUpdateBar(document.body, () => watch.tap());
+  const paint = () => show(BAR_SCENES.has(scene) && activity === 'none' ? state : 'none');
+  watchState((key, value) => {
+    if (key === 'scene') scene = value;
+    else if (key === 'activity') activity = value;
+    else return;
+    paint();
+  });
+
+  let registration: ServiceWorkerRegistration | null = null;
+  let retry: number | null = null;
+  let tapped = false;
+
+  // The tap: tell the waiting version to take over; the page reloads when it has (`controllerchange`).
+  const changeOver = () => {
+    tapped = true;
+    const waiting = registration?.waiting;
+    if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
+    // Already in charge (another tab changed over), or the word was lost: reload anyway.
+    window.setTimeout(() => window.location.reload(), waiting ? TAKE_OVER_MS : 0);
+  };
+  const watch = new UpdateWatch(changeOver, (next) => {
+    state = next;
+    markState('update', next);
+    paint();
+  });
+  markState('update', 'none');
+
+  // The browser's own check: it asks the server for the service worker file and, when it has changed,
+  // starts fetching the new version (`updatefound` below). No other request is made, so the rule that
+  // the app's code never talks to a server holds (tests/unit/privacy.test.ts).
+  const ask = () => void registration?.update().catch(() => undefined);
+
+  const follow = (worker: ServiceWorker | null) => {
+    if (!worker || !registration) return;
+    // A worker found while another is already in charge of this app is a newer version. The very first
+    // one (a first visit) is not. Asked of the registration, not of the page: a hard reload leaves the
+    // page with no worker in charge even on a returning device.
+    const newer = registration.active !== null && registration.active !== worker;
+    if (!newer) return;
+    watch.sawNewer();
+    const settled = () => {
+      if (worker.state === 'installed' || worker.state === 'activated') {
+        // Fetched: waiting for the tap (or, with no page left to ask, already in charge).
+        if (retry !== null) window.clearInterval(retry);
+        retry = null;
+        watch.fetchedNewer();
+      } else if (worker.state === 'redundant' && !tapped) {
+        // The fetch failed part way (2,000 or so files): keep asking until it works; what did arrive is kept.
+        watch.fetchFailed();
+        retry ??= window.setInterval(ask, RETRY_MS);
+      }
+    };
+    worker.addEventListener('statechange', settled);
+    settled();
+  };
+
+  void sw
+    .register('./sw.js', { scope: './' })
+    .then((reg) => {
+      registration = reg;
+      reg.addEventListener('updatefound', () => follow(reg.installing));
+      follow(reg.installing);
+      // Fetched during an earlier visit and still waiting: ready straight away.
+      follow(reg.waiting);
+      ask();
+    })
+    .catch(() => undefined);
+
+  // A newer version took charge of this page. After a tap here: reload into it. Otherwise another tab
+  // changed over: this page is now the old one, and its bar says ready.
+  // A first visit also gets here once (nothing in charge, then the first worker); that is not an update.
+  let inCharge = sw.controller !== null;
+  sw.addEventListener('controllerchange', () => {
+    if (tapped) window.location.reload();
+    else if (inCharge) watch.fetchedNewer();
+    inCharge = true;
+  });
+
+  window.setInterval(ask, ASK_EVERY_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') ask();
+  });
 }

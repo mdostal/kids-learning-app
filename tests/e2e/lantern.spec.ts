@@ -13,7 +13,7 @@ import { writeToEnd } from './trace';
 test.describe('which look opens', () => {
   test.use({ pinLook: null });
 
-  test('a fresh device opens in the Lantern look; ?look=classic switches to the first look and is remembered, and ?look=lantern switches back', async ({ page }) => {
+  test('every device opens in the painted look: ?look=classic shows the flat screens for one launch and is not remembered, and a device an earlier build left in the flat look comes back', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(page.locator('#game')).toHaveAttribute('data-look', 'lantern');
@@ -21,17 +21,22 @@ test.describe('which look opens', () => {
     await page.goto('./?look=classic');
     await expectScene(page, 'hub');
     await page.goto('./');
-    await expectScene(page, 'hub');
-
-    await page.goto('./?look=lantern');
     await expectScene(page, 'home');
+    await expect(page.locator('#game')).toHaveAttribute('data-look', 'lantern');
+
+    // What an earlier build saved when a device opened ?look=classic.
+    await page.evaluate(() => localStorage.setItem('kla.look.v1', 'classic'));
     await page.goto('./');
     await expectScene(page, 'home');
     await expect(page.locator('#game')).toHaveAttribute('data-look', 'lantern');
+    expect(await page.evaluate(() => localStorage.getItem('kla.look.v1'))).toBeNull();
   });
 });
 
 test.describe('the lantern look', () => {
+  // These specs reload and reopen the bare address, as a child's device does: no pin, so it is the painted look.
+  test.use({ pinLook: null });
+
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'speechSynthesis', { value: { speak() {}, cancel() {} }, configurable: true });
@@ -60,6 +65,20 @@ test.describe('the lantern look', () => {
     await expect(page.locator('#game')).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'none');
     expect(errors).toEqual([]);
+  });
+
+  test('a place with no painted inside yet: the painted guide stands at its normal size, not three times it (founder, 2026-12-12)', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await tapSign(page, 'christmas');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:christmas');
+    await expect(page.locator('#game')).toHaveAttribute('data-guide-picture', 'lantern');
+    // GUIDE.height is 170. The height is marked again at the top of each breath (1.4 s), so wait for two.
+    await page.waitForTimeout(3200);
+    const tall = Number(await page.locator('#game').getAttribute('data-guide-height'));
+    expect(tall).toBeGreaterThan(160);
+    expect(tall).toBeLessThanOrEqual(170);
   });
 
   test('skill labels (C7): every signpost and every game on the map says what it teaches, and so does every game in a place', async ({ page }) => {

@@ -17,10 +17,14 @@ export async function signOnScreen(page: Page, id: string): Promise<{ x: number;
 /** Wait until the map has stopped sliding (the camera glides when a card opens or closes). */
 export async function mapSettled(page: Page): Promise<void> {
   const game = page.locator('#game');
+  // Three readings the same, not two: on a busy machine a frame can stall for longer than one wait,
+  // and a tap made while the map is still sliding misses its sign.
   let last = '';
-  for (let i = 0; i < 40; i++) {
+  let same = 0;
+  for (let i = 0; i < 60; i++) {
     const now = `${await game.getAttribute('data-cam-x')},${await game.getAttribute('data-cam-y')}`;
-    if (now === last) return;
+    same = now === last ? same + 1 : 0;
+    if (same >= 2) return;
     last = now;
     await page.waitForTimeout(150);
   }
