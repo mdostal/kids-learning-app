@@ -126,7 +126,8 @@ test.describe('recorded voice', () => {
         }
       };
     });
-    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips);
+    // Voice clips only: the background music is an Audio element too (tests/e2e/music.spec.ts).
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips.filter((c) => c.includes('audio/voice/')));
     const welcome = `audio/voice/leda/${textHash(guideLines.welcome.text.trim())}.ogg`;
 
     await page.goto('./');
