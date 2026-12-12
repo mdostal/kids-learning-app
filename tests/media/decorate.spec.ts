@@ -8,7 +8,7 @@ const OUT = 'docs/media';
 const SIZE = { width: 1180, height: 820 };
 type Pt = { x: number; y: number };
 const NEXT: Pt = { x: 1110, y: 795 };
-const TOOL_CAMERA: Pt = { x: 545, y: 178 };
+const TOOL_CAMERA: Pt = { x: 614, y: 178 };
 
 interface Act {
   name: string;

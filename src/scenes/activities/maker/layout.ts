@@ -24,8 +24,8 @@ export const TRAY_CARD = 96;
 export const DONE_AT = { x: 1000, y: 742 } as const;
 export const PAGE_AT = { prev: { x: 940, y: 638 }, next: { x: 1060, y: 638 } } as const;
 export const PAGE_TAP = 70;
-/** Toolbar in the panel's top bar (after Easy / Hard, before close). */
-export const TOOLS = { undo: 450, camera: 545, pictures: 640, shrink: 760, grow: 850, turn: 940, y: 178 } as const;
+/** Toolbar in the panel's top bar: after Easy, Hard and Play (ACTIVITY_BAR), before close. */
+export const TOOLS = { undo: 526, camera: 614, pictures: 702, shrink: 790, grow: 878, turn: 966, y: 178 } as const;
 /** The tool and done buttons are 88 px art (docs/art); the pictures frame is 130 x 120 shown at 0.68. */
 export const TOOL_SIZE = 88;
 export const PICTURES_SCALE = 0.68;
