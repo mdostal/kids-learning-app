@@ -13,6 +13,7 @@ import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
+import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
 export interface PaintedFile {
   key: string;
@@ -53,6 +54,11 @@ export function critterKey(art: Critter): string {
   return PAINTED_CRITTERS.includes(art) ? `lantern.critter.${art}` : `critter-${art}`;
 }
 
+/** A treasure's painting on the home map (treasures/<kind>.png). The sticker book keeps the flat pictures. */
+export function treasureKey(kind: TreasureKind): string {
+  return `lantern.treasure.${kind}`;
+}
+
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
@@ -64,6 +70,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
   ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),
+  ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.png` })),
   ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
 ];
 
