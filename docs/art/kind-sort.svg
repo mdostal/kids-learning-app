@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, sorting: two bins, red balls dropping into one and green leaves into the other. -->
+  <path d="M8 70 H58 L52 116 H14 Z" fill="#e85d5d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M70 70 H120 L114 116 H76 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="33" cy="44" r="13" fill="#e85d5d" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="33" cy="14" r="9" fill="#e85d5d" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M95 30 Q112 40 95 58 Q78 40 95 30 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

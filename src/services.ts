@@ -6,6 +6,7 @@ import type { Progress } from './core/progress';
 import type { ParentArea } from './parent/parentArea';
 import type { Pictures } from './core/pictures';
 import type { SeasonSetting } from './core/season';
+import { boot } from './ui/bootScreen';
 
 export interface Services {
   nav: Navigator;
@@ -32,16 +33,27 @@ export function services(scene: Phaser.Scene): Services {
   return scene.registry.get(KEY) as Services;
 }
 
-/** Marks the visible scene on the page (used by the smoke test and handy when debugging). */
+/** Marks the visible scene on the page (used by the smoke test and handy when debugging). The first place shown ends the boot screen. */
 export function markScene(name: string): void {
+  if (name !== 'loading') boot.finish();
   const el = document.getElementById('game');
   if (el) el.dataset.scene = name;
+  stateWatchers.forEach((fn) => fn('scene', name));
+}
+
+const stateWatchers = new Set<(key: string, value: string) => void>();
+
+/** Hear every marked state (`scene`, `activity`, ...) as it changes: the background music follows the screens this way. */
+export function watchState(fn: (key: string, value: string) => void): () => void {
+  stateWatchers.add(fn);
+  return () => stateWatchers.delete(fn);
 }
 
 /** Sets a data attribute on the game element (used by the smoke tests and handy when debugging). */
 export function markState(key: string, value: string | number): void {
   const el = document.getElementById('game');
   if (el) el.dataset[key] = String(value);
+  stateWatchers.forEach((fn) => fn(key, String(value)));
 }
 
 /** Game event fired once, on the child's first tap (the moment sound may start). */

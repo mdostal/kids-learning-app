@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readdirSync } from 'node:fs';
+import { buildCatalog } from '../../src/core/lines';
+import { LINES } from '../../src/content';
+import { canPlayClips, DEFAULT_VOICE, resolveVoice, textHash, VOICE_KEY, withVoicePack } from '../../src/core/voicePack';
+import LEDA from '../../content/voice/leda.json';
+
+function memStore(init: Record<string, string> = {}) {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
+}
+
+describe('recorded voice', () => {
+  it('hashes words the same way as tools/voice/pack.py', () => {
+    expect(textHash('')).toBe('811c9dc5');
+    expect(textHash('Hello!')).toBe('aa21c9de');
+    expect(textHash('Find the letter B.')).toBe('bfe71085');
+    expect(textHash('Café — très bien 🎄')).toBe('d874a114');
+  });
+
+  it('Leda speaks unless the device voice is asked for, and the choice is remembered', () => {
+    const store = memStore();
+    expect(DEFAULT_VOICE).toBe('leda');
+    expect(resolveVoice('', store)).toBe('leda');
+    expect(resolveVoice('?voice=device', store)).toBe('device');
+    expect(store.m.get(VOICE_KEY)).toBe('device');
+    expect(resolveVoice('', store)).toBe('device');
+    expect(resolveVoice('?voice=robot', store)).toBe('device');
+    expect(resolveVoice('?voice=leda', store)).toBe('leda');
+    const broken = { getItem: () => { throw new Error('no'); }, setItem: () => { throw new Error('no'); } };
+    expect(resolveVoice('', broken)).toBe('leda');
+    expect(resolveVoice('?voice=device', broken)).toBe('device');
+  });
+
+  it('clips are used only where the browser can play Ogg Opus', () => {
+    expect(canPlayClips({ canPlayType: (t) => (t.includes('opus') ? 'probably' : '') })).toBe(true);
+    expect(canPlayClips({ canPlayType: () => 'maybe' })).toBe(true);
+    expect(canPlayClips({ canPlayType: () => '' })).toBe(false);
+    expect(canPlayClips(null)).toBe(false);
+    expect(canPlayClips({ canPlayType: () => { throw new Error('no'); } })).toBe(false);
+  });
+
+  it('a clip is used only for the exact words it says; a recording and a name line keep their own way', () => {
+    const catalog = buildCatalog({
+      '/content/lines/a.json': {
+        lines: {
+          hello: { text: 'Hello!' },
+          changed: { text: 'Hello there!' },
+          mine: { text: 'Hello!', audio: 'audio/founder/hello.ogg' },
+          name: { text: '{name}.' },
+        },
+      },
+    });
+    const voiced = withVoicePack(catalog, { voice: 'test', hashes: [textHash('Hello!'), textHash('{name}.')] }, 'audio/voice/test/');
+    expect(voiced.get('a.hello')?.audio).toBe(`audio/voice/test/${textHash('Hello!')}.ogg`);
+    expect(voiced.get('a.changed')?.audio).toBeUndefined();
+    expect(voiced.get('a.mine')?.audio).toBe('audio/founder/hello.ogg');
+    expect(voiced.get('a.name')?.audio).toBeUndefined();
+    expect(voiced.size).toBe(catalog.size);
+  });
+
+  it('the Leda pack has a file for every clip it lists and nothing else, and speaks nearly every line in the game', () => {
+    const dir = 'public/audio/voice/leda';
+    const files = new Set(readdirSync(dir));
+    for (const h of LEDA.hashes) expect(files.has(`${h}.ogg`), h).toBe(true);
+    expect(files.size).toBe(LEDA.hashes.length);
+    expect(existsSync(`${dir}/${textHash('nope')}.ogg`)).toBe(false);
+    // New or changed lines are spoken by the device until the voice is run again (tools/voice/pack.py);
+    // this only notices when that has drifted a long way. (0.88 since PANT-1831, PANT-1819, PANT-1823,
+    // PANT-1824, PANT-1825, PANT-1826 and PANT-1821 added unrecorded lines; put it back to 0.95 after the next voice run.)
+    const voiced = withVoicePack(LINES, LEDA, 'x/');
+    const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
+    const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
+    expect(covered / plain.length).toBeGreaterThan(0.88);
+  });
+});

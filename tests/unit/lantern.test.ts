@@ -2,13 +2,14 @@ import { Progress } from '../../src/core/progress';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LANTERN_ASSETS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
-import { findTile, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
+import { CRITTERS } from '../../src/core/activities/finds/everywhere';
+import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
-import { PLACES } from '../../src/core/places';
+import { findPlace, isOpen, PLACES } from '../../src/core/places';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
 import { LINES } from '../../src/content';
 
@@ -20,10 +21,10 @@ function memoryStore(start: Record<string, string> = {}) {
 }
 
 describe('the look switch', () => {
-  it('is classic unless asked', () => {
-    expect(DEFAULT_LOOK).toBe('classic');
-    expect(resolveLook('', memoryStore())).toBe('classic');
-    expect(resolveLook('?look=sparkly', memoryStore())).toBe('classic');
+  it('is lantern unless asked', () => {
+    expect(DEFAULT_LOOK).toBe('lantern');
+    expect(resolveLook('', memoryStore())).toBe('lantern');
+    expect(resolveLook('?look=sparkly', memoryStore())).toBe('lantern');
     expect(parseLook('lantern')).toBe('lantern');
   });
 
@@ -45,7 +46,8 @@ describe('the look switch', () => {
         throw new Error('blocked');
       },
     };
-    expect(resolveLook('', broken)).toBe('classic');
+    expect(resolveLook('', broken)).toBe('lantern');
+    expect(resolveLook('?look=classic', broken)).toBe('classic');
     expect(resolveLook('?look=lantern', broken)).toBe('lantern');
     expect(resolveLook('?look=lantern', null)).toBe('lantern');
   });
@@ -58,6 +60,15 @@ describe('home base map', () => {
     for (const place of PLACES) expect(spotForPlace(place.id), `no sign for ${place.id}`).toBeDefined();
     const ids = HOME_SPOTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('every sign on the map leads to an open place or a room (no coming-soon paths, PANT-2163)', () => {
+    for (const spot of HOME_SPOTS) {
+      if (spot.room) continue;
+      expect(spot.placeId, `${spot.id} has no place behind it`).toBeDefined();
+      const place = findPlace(spot.placeId!);
+      expect(place && isOpen(place), `${spot.id} is not open`).toBe(true);
+    }
   });
 
   it('every sign and junction is inside a tile, and signs are a full tap apart', () => {
@@ -92,6 +103,29 @@ describe('home base map', () => {
     const path = walkTo(mid, 'letters');
     expect(path[0]).toEqual(TRAIL_NODES.plazaSW);
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
+  });
+
+  it('lands a flown guide on the nearest walkable trail (PANT-2046)', () => {
+    const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
+    const onTrail = (p: { x: number; y: number }): number =>
+      Math.min(
+        ...TRAIL_EDGES.flatMap(([a, b]) => {
+          const A = TRAIL_NODES[a];
+          const B = TRAIL_NODES[b];
+          const t = Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / (dist(A, B) ** 2 || 1)));
+          return [dist(p, { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t })];
+        }),
+      );
+    // Released over a junction, it lands on the junction.
+    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n])).toEqual(TRAIL_NODES[n]);
+    // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
+    const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
+    expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
+    // Far off the trail it still comes down somewhere on the trail, not past an end.
+    const far = nearestTrailPoint({ x: 2400, y: 900 });
+    expect(onTrail(far)).toBeLessThanOrEqual(1);
+    // The landing point is the nearest walkable one anywhere on the map.
+    expect(onTrail(nearestTrailPoint({ x: 150, y: 150 }))).toBeLessThanOrEqual(1);
   });
 
   it('every place sign has its own line: a question before going in, or "the games are right here" for a place played on the map', () => {
@@ -294,7 +328,11 @@ describe('painted art (docs/lantern/README.md)', () => {
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
     const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS];
-    expect(all.map((a) => a.file).sort()).toEqual(onDisk);
+    // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
+    const loaded = new Set(all.map((a) => a.file));
+    const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
+    expect(unshown.length).toBeGreaterThan(0);
+    expect([...loaded, ...unshown].sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);
@@ -315,6 +353,23 @@ describe('painted art (docs/lantern/README.md)', () => {
       for (const [slot, attachment] of Object.entries(roundCreature.skins[skin] ?? {})) {
         if (attachment) expect(keys.has((attachment as { texture: string }).texture), `${skin}.${slot}`).toBe(true);
       }
+    }
+  });
+
+  it('a painted critter is loaded and worn; one without a painting keeps its flat picture (PANT-2051)', () => {
+    const files = new Map(LANTERN_ASSETS.map((a) => [a.key, a.file]));
+    for (const art of CRITTERS) {
+      if (PAINTED_CRITTERS.includes(art)) {
+        expect(critterKey(art), art).toBe(`lantern.critter.${art}`);
+        expect(files.get(critterKey(art)), art).toBe(`critters/${art}.png`);
+      } else {
+        expect(critterKey(art), art).toBe(`critter-${art}`);
+      }
+    }
+    expect(new Set(PAINTED_CRITTERS).size).toBe(PAINTED_CRITTERS.length);
+    // The map and the painted rooms both ask for the critter's texture through critterKey.
+    for (const scene of ['src/scenes/lantern/HomeScene.ts', 'src/scenes/lantern/WorldScene.ts']) {
+      expect(readFileSync(scene, 'utf8'), scene).not.toMatch(/`critter-\$\{c\.art\}`/);
     }
   });
 

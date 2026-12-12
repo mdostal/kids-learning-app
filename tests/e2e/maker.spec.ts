@@ -1,8 +1,8 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { PUZZLE_PICTURES } from '../../src/core/activities/calm/jigsawPictures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign } from './helpers';
+import { DESIGN, enterPlace, expectScene, recordSpeech, spoken, SPOTS, tapDesign, openSign, answerGameCard } from './helpers';
 
 /*
  * Story K16 (PANT-1670): the Maker Barn's three activities, the jigsaw in
@@ -38,11 +38,7 @@ const ACTIVITIES: Record<string, Spot> = {
 const MEMORY = { at: { x: 1000, y: 540 }, standAt: { x: 900, y: 650 } };
 
 async function open(page: Page, at: Pt, kind: string): Promise<void> {
-  // Tap the spot until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, at, kind);
 }
 
 /** Tap data-target until the panel closes. */
@@ -57,7 +53,7 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
     }
     await page.waitForTimeout(400);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 35_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(35_000) });
 }
 
 async function closeEarly(page: Page): Promise<void> {
@@ -73,7 +69,7 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 test.describe('Maker Barn and the jigsaw (K16)', () => {
   for (const [id, a] of Object.entries(ACTIVITIES)) {
     test(`${a.world}/${id}: plays to the star in Easy`, async ({ page }) => {
-      test.setTimeout(150_000);
+      test.setTimeout(waitFor(150_000));
       await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
       await recordSpeech(page);
       await page.goto('./');
@@ -85,7 +81,7 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
       // With no pictures of the child's own yet, the puzzle is one of the jigsaw's full sticker scenes.
       if (a.kind === 'jigsaw') await expect(game).toHaveAttribute('data-jigsaw-picture', new RegExp(`^(${PUZZLE_PICTURES.map((p) => p.id).join('|')})$`));
       await playToEnd(page, a.kind);
-      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
       await expectScene(page, `world:${a.world}`);
       const heard = await spoken(page);
       expect(heard).toContain(said(a.intro));
@@ -119,7 +115,9 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     await expect(game).toHaveAttribute('data-guide-rest', `${MEMORY.standAt.x},${MEMORY.standAt.y}`);
     // One tap on the sign's middle, no retries: it reaches the sign itself, not by way of the guide.
     await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
-    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: 10_000 });
+    // The tap brings the name card (W21c); Play opens the game.
+    await answerGameCard(page, 'go');
+    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: waitFor(10_000) });
     expect(await game.getAttribute('data-tap-passed')).toBeNull();
   });
 
@@ -135,17 +133,18 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     await expect(async () => {
       await tapDesign(page, ground.x, ground.y);
       await expect(game).toHaveAttribute('data-guide-rest', `${ground.x},${ground.y}`, { timeout: 4_000 });
-    }).toPass({ timeout: 20_000 });
+    }).toPass({ timeout: waitFor(20_000) });
     await tapDesign(page, MEMORY.at.x, MEMORY.at.y);
     await expect(game).toHaveAttribute('data-tap-passed', '1:activity-memory');
-    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: 10_000 });
+    await answerGameCard(page, 'go');
+    await expect(game).toHaveAttribute('data-activity', 'memory:play', { timeout: waitFor(10_000) });
     // The guide named the game; it did not say hello.
     const hello = ['hello.1', 'hello.2', 'hello.3'].map((id) => said(`guide.${id}`));
     expect((await spoken(page)).filter((h) => hello.includes(h))).toHaveLength(0);
   });
 
   test('my room is saved for the child and shows through Nubbin\'s window', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
     await recordSpeech(page);
     await page.goto('./');
@@ -162,7 +161,7 @@ test.describe('Maker Barn and the jigsaw (K16)', () => {
     await expect(game).toHaveAttribute('data-room', String(me.room.length));
     const [win] = (await game.getAttribute('data-corner'))!.split(' ').map((p) => p.split(',').map(Number));
     await tapInHub(page, win[0], win[1]);
-    await expect.poll(async () => spoken(page), { timeout: 15_000 }).toContain(said('maker.my-room.window'));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(15_000) }).toContain(said('maker.my-room.window'));
   });
 });
 
@@ -172,7 +171,7 @@ async function goToCorner(page: Page): Promise<void> {
   await expect(async () => {
     await tapDesign(page, SPOTS.homeDoor.x, SPOTS.homeDoor.y);
     await expectScene(page, 'hub');
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: waitFor(20_000) });
 }
 
 /** Tap a spot given in hub coordinates, walking Nubbin until it is on screen. */
@@ -205,13 +204,13 @@ async function openSeasonTree(page: Page): Promise<void> {
   const [, tree] = (await game.getAttribute('data-corner'))!.split(' ').map((p) => p.split(',').map(Number));
   await expect(async () => {
     await tapInHub(page, tree[0], tree[1]);
-    await expect(game).toHaveAttribute('data-activity', 'season-tree:play', { timeout: 6_000 });
-  }).toPass({ timeout: 40_000 });
+    await expect(game).toHaveAttribute('data-activity', 'season-tree:play', { timeout: waitFor(6_000) });
+  }).toPass({ timeout: waitFor(40_000) });
 }
 
 test.describe("Nubbin's corner: the seasonal tree (BD-10)", () => {
   test('in June the tree is summer; decorating it earns the summer badge in the hub', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
     await recordSpeech(page);
     await page.goto('./');
@@ -223,7 +222,7 @@ test.describe("Nubbin's corner: the seasonal tree (BD-10)", () => {
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await playToEnd(page, 'season-tree');
     await expectScene(page, 'hub');
-    await expect(game).toHaveAttribute('data-season-badge', 'summer', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-season-badge', 'summer', { timeout: waitFor(8_000) });
     await expect(game).toHaveAttribute('data-stars', '1');
     const me = (await saved(page)).children[0];
     expect(me.done).toContain('hub/season-tree-summer');
@@ -234,7 +233,7 @@ test.describe("Nubbin's corner: the seasonal tree (BD-10)", () => {
   });
 
   test('closing the tree early gives no badge', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(waitFor(90_000));
     await page.clock.setFixedTime(new Date('2027-06-15T10:00:00'));
     await page.goto('./');
     await expectScene(page, 'hub');

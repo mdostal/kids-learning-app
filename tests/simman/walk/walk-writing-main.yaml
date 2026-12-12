@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -18,9 +18,9 @@ steps:
     expected: "The map has closed. The screen shows an outdoor place with the round teal creature and several round white signs that each have a small picture on them."
     do: { vision: "the round place picture on the map that shows a yellow pencil" }
 
-  - action: "[warm-up-lines] Tap the picture sign that shows a round red ladybug"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round red ladybug."
-    do: { vision: "the round white sign on a post whose picture is a round red ladybug" }
+  - action: "[warm-up-lines] Tap the picture sign that shows a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot" }
 
   - action: "[warm-up-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -30,9 +30,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[trace-shapes] Tap the picture sign that shows a smiling yellow sun"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling yellow sun."
-    do: { vision: "the round white sign on a post whose picture is a smiling yellow sun" }
+  - action: "[trace-shapes] Tap the picture sign that shows a white tracing card with a dotted triangle, one side traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted triangle, one side traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white tracing card with a dotted triangle, one side traced in red from a green dot" }
 
   - action: "[trace-shapes] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -42,9 +42,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-upper-lines] Tap the picture sign that shows three triangle pennant flags on a string"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of three triangle pennant flags on a string."
-    do: { vision: "the round white sign on a post whose picture is three triangle pennant flags on a string" }
+  - action: "[print-upper-lines] Tap the picture sign that shows a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot" }
 
   - action: "[print-upper-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -54,9 +54,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-upper-slants] Tap the picture sign that shows a diamond kite with a bow tail"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a diamond kite with a bow tail."
-    do: { vision: "the round white sign on a post whose picture is a diamond kite with a bow tail" }
+  - action: "[print-upper-slants] Tap the picture sign that shows a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot" }
 
   - action: "[print-upper-slants] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -66,9 +66,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[print-upper-curves] Tap the picture sign that shows a rainbow on two clouds"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a rainbow on two clouds."
-    do: { vision: "the round white sign on a post whose picture is a rainbow on two clouds" }
+  - action: "[print-upper-curves] Tap the picture sign that shows a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot" }
 
   - action: "[print-upper-curves] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -78,9 +78,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[trace-numbers] Tap the picture sign that shows a round glass fish bowl with a fish"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round glass fish bowl with a fish."
-    do: { vision: "the round white sign on a post whose picture is a round glass fish bowl with a fish" }
+  - action: "[trace-numbers] Tap the picture sign that shows a dotted number 2 on blue writing lines, its top curve traced in red from a green dot"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted number 2 on blue writing lines, its top curve traced in red from a green dot."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted number 2 on blue writing lines, its top curve traced in red from a green dot" }
 
   - action: "[trace-numbers] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

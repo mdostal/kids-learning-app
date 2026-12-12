@@ -1,0 +1,25 @@
+/**
+ * Which blocks of world tiles exist and which one a child walks. This file imports
+ * nothing, so the build settings (vite.config.ts) can read it too.
+ */
+
+/** First and last column, first and last row of a block of tiles. */
+export interface TileBlock {
+  readonly cols: readonly [number, number];
+  readonly rows: readonly [number, number];
+}
+
+/** The painted block round the village (first and last column, first and last row). It grows land by land. */
+export const PAINTED_BLOCK = { cols: [-5, 6], rows: [-5, 6] } as const satisfies TileBlock;
+
+/**
+ * The block a child walks at launch: the village and the eight tiles round it
+ * (founder, 2026-12-05). The rest of the painted world keeps being improved
+ * behind it and opens up later.
+ */
+export const LAUNCH_BLOCK = { cols: [-1, 1], rows: [-1, 1] } as const satisfies TileBlock;
+
+/** Whether a tile is inside a block. */
+export function inBlock(block: TileBlock, col: number, row: number): boolean {
+  return col >= block.cols[0] && col <= block.cols[1] && row >= block.rows[0] && row <= block.rows[1];
+}

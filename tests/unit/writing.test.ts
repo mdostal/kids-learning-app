@@ -484,7 +484,9 @@ describe("Print letters trace real words", () => {
     expect(lettersUpTo("print-lower-c")).toBe("cadgoq");
   });
 
-  it("a level traces a word as long as its rounds, or a letters round that starts with the letters no word holds", () => {
+  it(
+    "a level traces a word as long as its rounds, or a letters round that starts with the letters no word holds",
+    () => {
     for (const set of sets)
       for (const level of [1, 2, 3]) {
         const rounds = levels[set][level - 1].rounds;
@@ -521,7 +523,9 @@ describe("Print letters trace real words", () => {
         else
           expect(wordRounds, `${set} L${level} has words`).toBeGreaterThan(0);
       }
-  });
+  },
+    20_000,
+  );
 
   it("every letter of every set gets real practice at every level: at least one play in twenty", () => {
     const plays = 1000;

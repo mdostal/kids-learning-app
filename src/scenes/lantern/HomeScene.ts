@@ -1,33 +1,41 @@
 import Phaser from 'phaser';
-import { line, lineGroup } from '../../content';
-import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
+import { gameFamily } from '../../core/gameList';
+import { gameName, line, lineGroup } from '../../content';
+import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey, treasureKey } from '../../core/lantern/assets';
+import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
-import { findTile, HOME_TILE_ID, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
+import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
-import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, type ActivitySpot, type WorldDef } from '../../core/worlds';
-import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../lantern/rig';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { dressPuppet } from '../../core/lantern/outfits';
+import { roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activities/ActivityScene';
-import { emptyStar, signTexture } from '../spotSign';
+import { CARD_BADGE, showAskCard } from '../askCard';
+import { createCanvasTexture } from '../canvasTexture';
+import { badgeTexture, emptyStar } from '../spotSign';
+import { addSkillLabel, labelList, labelOverlaps, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels } from '../skillLabel';
+import { kindSkillLabel } from '../../core/skills';
+import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { paceWords } from './shared';
+import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
-
-const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
-const INK = '#3b2a1c';
-const CREAM = 0xfff6e2;
-const WOOD = 0x9a6a3c;
-const GO_GREEN = 0x3fae5a;
-const STAY_BLUE = 0x7f9bb8;
+import { viewSetting, type View } from '../../core/viewTools';
+import { addWalkerSwitcher } from './walkerSwitch';
 
 const WORLD_SCREEN = worldScreenBounds();
+/** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
+const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
@@ -46,27 +54,29 @@ const WALK_BOUNDS: WalkBounds = {
   maxX: WORLD_SCREEN.x + WORLD_SCREEN.width - 60,
   minY: WORLD_SCREEN.y + HOME_MAP_HEIGHT * 0.22,
   maxY: WORLD_SCREEN.y + WORLD_SCREEN.height - 20,
-  scaleRange: [0.63, 0.63],
+  scaleRange: [HOME_GUIDE_SCALE, HOME_GUIDE_SCALE],
 };
+/** `?guide=still`: the guide holds one pose so the check can compare it with the test bed. */
+const GUIDE_STILL = guideStill(typeof location === 'undefined' ? '' : location.search);
 const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
 /** How quickly the camera catches up with the guide (0 to 1 a frame). */
 const CAM_LERP = 0.08;
 const CARD_DEPTH = 50_000;
-const CARD_W = HOME_CARD.width;
-const CARD_H = HOME_CARD.height;
 /** Soft-edged light and shade, painted once and reused under every sign. */
 const FX_GLOW = 'lantern.fx.glow';
 const FX_SHADE = 'lantern.fx.shade';
-const FX_BAND = 'lantern.fx.band';
+/** A soft patch of garden soil, laid over a picked vegetable until it grows back. */
+const FX_SOIL = 'lantern.fx.soil';
+/** A soft puff of snow shaken off a fir, and a soft puff of chimney smoke (greyer, so it shows over snowy roofs). */
+const FX_PUFF = 'lantern.fx.puff';
+const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
 const GLOW_BRIGHT = 0.68;
 const GLOW_DIM = 0.36;
-/** Height of the band behind the top bar (design px). */
+/** Height of the strip under the top bar that swallows taps (design px). */
 const TOP_BAND = 118;
-/** A game on the map opens once its name has been heard, at most this long after the guide arrives (ms). */
-const NAME_HOLD = 1400;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
 
@@ -92,10 +102,15 @@ interface Flake {
  * the map scrolls with it. Tap the guide for a cheer, or pick it up and let
  * it dangle.
  */
+/** Names the card that asks before a game (the other card asks before a place). */
+const GAME_CARD = 'game-card';
+
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
   private hero!: PuppetView;
-  private friend!: PuppetView;
+  private friends = new Map<FriendId, PuppetView>();
+  private buddyView: PuppetView | null = null;
+  private buddyId: FriendId | null = null;
   private at: string | undefined;
   private walkToken = 0;
   private leaving = false;
@@ -111,6 +126,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = Number.NaN;
   private markedCamY = Number.NaN;
+  private markedParts = '';
   /** World tiles whose picture is currently on screen, keyed by tile id. */
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
@@ -126,11 +142,21 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Seconds the guide has stood still, the junction it last rested at (at the start: where it was put), and whose map this is. */
   private still = 0;
   private restedAt: TrailNode = HOME_START;
+  /** View tools (?tools=1): a second camera for the on-screen parts, so only the world zooms. Made the first time the view leaves normal. */
+  private uiCam: Phaser.Cameras.Scene2D.Camera | null = null;
   private childId = '';
   /** Games on the map whose star is earned, for the tests. */
   private earned: string[] = [];
   private critters: string[] = [];
+  /** Treasures still lying on the map (`id:x,y`), for the tests. */
+  private treasures: string[] = [];
   private readonly showEarned = new Map<string, () => void>();
+  /** Parts of world things picked and still growing back (`thing/part`). */
+  private readonly picked = new Set<string>();
+  /** Parts of world things still shaking, swinging, puffing or peeking (`thing/part`). */
+  private readonly moving = new Set<string>();
+  /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
+  private readonly tapped = new Set<string>();
 
   constructor() {
     super(SceneKey.Hub);
@@ -145,6 +171,8 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The first time only: the boot screen's bar follows the world loading (ignored once it is gone).
+    if (!boot.done) this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('world', v));
     for (const asset of LANTERN_ASSETS) {
       if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
     }
@@ -157,7 +185,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Out of a place (or sent to one played on the map): its node. Otherwise where this child left the guide last time. */
   private startNode(): TrailNode {
-    const spot = this.at ? spotForPlace(this.at) : undefined;
+    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     return (spot ? spotNode(spot) : undefined) ?? trailNode(services(this).progress.homeAt) ?? HOME_START;
   }
 
@@ -171,7 +199,14 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = false;
     this.earned = [];
     this.critters = [];
+    this.treasures = [];
+    this.placeLabels = [];
+    this.gameLabels = [];
+    this.labelViews = [];
     this.showEarned.clear();
+    this.picked.clear();
+    this.moving.clear();
+    this.tapped.clear();
     this.markedCamX = Number.NaN;
     this.markedCamY = Number.NaN;
     this.tileImages.clear();
@@ -182,17 +217,22 @@ export class LanternHomeScene extends Phaser.Scene {
     this.markedWorldTile = '';
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
-    this.add.image(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(WORLD_SCREEN.width, WORLD_SCREEN.height).setDepth(BACKDROP_DEPTH);
+    this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
     const homeTile = TILE_BY_ID.get(HOME_TILE_ID);
     if (homeTile) this.showTile(homeTile, false);
     this.makeSoftTextures();
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
+    markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
     this.addTopBand();
-    this.addFriend();
     this.addHero();
+    this.addFriend();
+    addWalkerSwitcher(this, this.hero);
     this.addGames();
+    this.addThings();
+    this.addTreasures();
     this.addSnow();
+    if (GUIDE_STILL) this.holdStill();
 
     const onTileLoaded = (key: string): void => {
       if (!this.sys.isActive()) return;
@@ -224,11 +264,21 @@ export class LanternHomeScene extends Phaser.Scene {
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
     cam.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
     cam.fadeIn(250, 255, 255, 255);
+    // View tools (zoom and tilt); normal unless someone changed them with ?tools=1.
+    const view = viewSetting();
+    this.applyView(view.get());
+    const offView = view.onChange((v) => this.applyView(v));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offView();
+      this.uiCam = null;
+    });
 
     // Tap open snow, or hold a finger down and drag: the guide follows along the trails, junction
     // by junction, and the camera follows the guide. That is how a child scrolls the world.
     const follow = (p: Phaser.Input.Pointer): void => {
-      const node = nearestNode({ x: p.worldX / HOME_MAP.scale, y: p.worldY / HOME_MAP.scale });
+      // The world point under the finger as the world camera sees it (the view tools' second camera, when there is one, would give screen points).
+      const at = this.cameras.main.getWorldPoint(p.x, p.y);
+      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale });
       if (node === this.dragNode) return;
       this.dragNode = node;
       this.walkAlong(node);
@@ -247,7 +297,7 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     const welcome = () => this.say(line('lantern.welcome'));
-    const arrivedFrom = this.at ? spotForPlace(this.at) : undefined;
+    const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     if (arrivedFrom) {
       const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
       this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
@@ -266,13 +316,38 @@ export class LanternHomeScene extends Phaser.Scene {
       this.tileImages.clear();
       this.loadingTiles.clear();
       markState('card', 'none');
+      markState('gameCard', 'none');
     });
 
     markScene('home');
     markState('look', 'lantern');
     markState('card', 'none');
+    markState('gameCard', 'none');
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
+  }
+
+  /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
+  private applyView(v: View): void {
+    const cam = this.cameras.main;
+    if (v.zoom === 1 && v.tilt === 1 && !this.uiCam) return;
+    if (!this.uiCam) {
+      this.uiCam = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, 'view-tools-ui');
+      this.routeToCameras();
+    }
+    cam.setZoom(v.zoom, v.zoom * v.tilt);
+    markState('view', `${v.zoom},${v.tilt}`);
+  }
+
+  /** Each object is drawn by one camera: fixed-to-screen parts by the UI camera, the world by the main one. */
+  private routeToCameras(): void {
+    const ui = this.uiCam;
+    if (!ui) return;
+    const main = this.cameras.main;
+    for (const obj of this.children.list) {
+      const fixed = (obj as unknown as { scrollFactorX?: number }).scrollFactorX === 0;
+      obj.cameraFilter = fixed ? main.id : ui.id;
+    }
   }
 
   override update(_time: number, deltaMs: number): void {
@@ -280,8 +355,23 @@ export class LanternHomeScene extends Phaser.Scene {
     // everything in it is destroyed), and Phaser still calls update once more for that frame.
     if (!this.sys.isActive()) return;
     const dt = Math.min(deltaMs / 1000, 1 / 20);
+    if (this.uiCam) this.routeToCameras();
     this.hero.tick(dt);
-    this.friend.tick(dt);
+    for (const f of this.friends.values()) {
+      if (f.visible) f.tick(dt);
+    }
+    if (this.buddyView) {
+      this.buddyView.tick(dt);
+      if (!this.hero.airborne) {
+        const target = buddyTarget(
+          { x: this.hero.x, y: this.hero.y },
+          this.hero.facing,
+          { x: this.buddyView.x, y: this.buddyView.y },
+          WALK_BOUNDS,
+        );
+        if (target) this.buddyView.walkTo(target.x, target.y);
+      }
+    }
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
@@ -305,6 +395,35 @@ export class LanternHomeScene extends Phaser.Scene {
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
     this.syncTiles();
     this.tickSnow(dt);
+    if (GUIDE_STILL) this.markParts();
+  }
+
+  /** `?guide=still`: the guide alone and still, facing the child. */
+  private holdStill(): void {
+    this.hero.freeze(0);
+    for (const f of this.friends.values()) {
+      f.setVisible(false);
+      f.zone.disableInteractive();
+    }
+    if (this.buddyView) {
+      this.buddyView.setVisible(false);
+      this.buddyView.zone.disableInteractive();
+    }
+    this.snow?.destroy();
+    this.snow = null;
+    this.markedParts = '';
+  }
+
+  /** Where the still guide and its eyes are on the screen (design px), for scripts/guide-check.mjs. */
+  private markParts(): void {
+    const cam = this.cameras.main;
+    const box = (r: Phaser.Geom.Rectangle | null): string => (r ? [r.x - cam.scrollX, r.y - cam.scrollY, r.width, r.height].map((v) => v.toFixed(1)).join(',') : '');
+    const parts = `${box(this.hero.partBounds())};${box(this.hero.partBounds(['eyeL', 'eyeR']))}`;
+    if (parts === this.markedParts) return;
+    const [guide, eyes] = parts.split(';');
+    markState('guideBox', guide!);
+    markState('guideEyes', eyes!);
+    this.markedParts = parts;
   }
 
   /**
@@ -392,6 +511,8 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** The map button, while at home: walk to the place's sign (or its games, if played on the map) and ask or greet there. */
   goToPlace(id: string): void {
+    // A game's name card left open under the map: the child picked somewhere else instead.
+    if (this.card?.name === GAME_CARD) this.closeGameCard();
     const spot = spotForPlace(id);
     if (spot) this.visit(spot);
   }
@@ -415,7 +536,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addHero(): void {
-    const spot = this.at ? spotForPlace(this.at) : undefined;
+    const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     const node = this.startNode();
     const start = toScreen(TRAIL_NODES[node]);
     this.childId = this.svc.progress.childId;
@@ -423,35 +544,90 @@ export class LanternHomeScene extends Phaser.Scene {
     this.restedAt = node;
     this.still = 0;
     const rig = parseRig(roundCreature);
-    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, DEFAULT_SKIN, { seed: 11 }), { bounds: WALK_BOUNDS });
+    this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
+    dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
-    // Picked up and set down anywhere: once it lands, the guide strolls back to the nearest trail.
-    // The map holds still while the guide is in the air, so it stays under the finger.
+    // Dragged, the guide lifts off and flies across the map (the camera follows the flight).
     this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_START, () => {
       this.walkToken++;
       this.setDown = true;
-      this.cameras.main.setLerp(0, 0);
+    });
+    // Released, it glides down and gently lands on the nearest walkable trail.
+    this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
+      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+      const at = toScreen(land);
+      this.hero.flyTo(at.x, at.y);
     });
   }
 
-  /** Bramble the fox waits by the trail to the woods and waves when tapped. */
+  /** Friends waiting on the home map (Nubbin by the plaza, Bramble by the woods trail), plus any saved travel buddy. */
   private addFriend(): void {
-    const at = toScreen({ x: 668, y: 350 });
+    this.friends.clear();
+    this.buddyView = null;
+    this.buddyId = null;
     const rig = parseRig(roundCreature);
-    this.friend = new PuppetView(this, at.x, at.y, new Puppet(rig, CAST_SKINS[1], { seed: 5 }), { interactive: false, bounds: WALK_BOUNDS });
-    this.friend.facing = -1;
-    this.friend.setDepth(this.friend.y);
-    this.friend.setName('friend-bramble');
-    this.friend.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+    for (const spot of friendsAtHome()) {
+      const at = toScreen(spot.at);
+      const view = new PuppetView(this, at.x, at.y, new Puppet(rig, spot.id, { seed: 5 + spot.id.length }), { interactive: false, bounds: WALK_BOUNDS });
+      view.facing = spot.facing;
+      view.setDepth(view.y);
+      view.setName(`friend-${spot.id}`);
+      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.card) return;
+        this.meetAndFollow(spot.id);
+      });
+      this.friends.set(spot.id, view);
+    }
+    this.syncBuddy();
+  }
+
+  private meetAndFollow(id: FriendId): void {
+    this.svc.sound.play(FRIEND_GREET_TONES[id]);
+    this.friends.get(id)?.puppet.play('wave');
+    this.svc.progress.meetFriend(id);
+    this.svc.progress.setBuddy(id);
+    if (id === 'bramble') this.say(line('lantern.friend.bramble'));
+    this.syncBuddy();
+  }
+
+  private syncBuddy(): void {
+    const id = this.svc.progress.buddy ?? null;
+    markState('metFriends', this.svc.progress.metFriends.join(','));
+    markState('buddy', id ?? '');
+    for (const [fid, view] of this.friends) {
+      const away = fid === id;
+      view.setVisible(!away);
+      if (view.zone.input) view.zone.input.enabled = !away;
+    }
+    if (id === this.buddyId) return;
+    this.buddyView?.destroy();
+    this.buddyView = null;
+    this.buddyId = id;
+    if (!id) return;
+    const start = buddyTarget(
+      { x: this.hero.x, y: this.hero.y },
+      this.hero.facing,
+      { x: -10_000, y: -10_000 },
+      WALK_BOUNDS,
+    ) ?? { x: this.hero.x, y: this.hero.y };
+    const rig = parseRig(roundCreature);
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    buddy.facing = this.hero.facing;
+    buddy.setDepth(buddy.y);
+    buddy.setName('buddy');
+    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
-      this.svc.sound.play(Tones.sparkle);
-      this.say(line('lantern.friend.bramble'));
+      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      buddy.puppet.play('cheer');
     });
+    this.buddyView = buddy;
   }
 
   /** A feathered warm light and a feathered cool shade: round gradients that fade to nothing at the rim. */
@@ -459,7 +635,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const soft = (key: string, rgb: string, stops: [number, number][]): void => {
       if (this.textures.exists(key)) return;
       const size = 128;
-      const tex = this.textures.createCanvas(key, size, size);
+      const tex = createCanvasTexture(this, key, size, size);
       if (!tex) return;
       const ctx = tex.getContext();
       const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
@@ -468,21 +644,6 @@ export class LanternHomeScene extends Phaser.Scene {
       ctx.fillRect(0, 0, size, size);
       tex.refresh();
     };
-    // The band behind the top bar: white that fades out downward. (Painted here because gradient
-    // fills on a Graphics object only draw on WebGL.)
-    if (!this.textures.exists(FX_BAND)) {
-      const tex = this.textures.createCanvas(FX_BAND, 4, 64);
-      if (tex) {
-        const ctx = tex.getContext();
-        const grad = ctx.createLinearGradient(0, 0, 0, 64);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-        grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.8)');
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 4, 64);
-        tex.refresh();
-      }
-    }
     // Lantern amber, strongest in a ring just past the board so it shows on white snow.
     soft(FX_GLOW, '255, 204, 112', [
       [0, 0.75],
@@ -495,18 +656,57 @@ export class LanternHomeScene extends Phaser.Scene {
       [0.55, 0.36],
       [1, 0],
     ]);
+    // The garden beds' dark soil, solid in the middle so the vegetable under it is gone.
+    soft(FX_SOIL, '62, 42, 32', [
+      [0, 1],
+      [0.6, 0.95],
+      [1, 0],
+    ]);
+    soft(FX_PUFF, '251, 253, 254', [
+      [0, 1],
+      [0.5, 0.85],
+      [1, 0],
+    ]);
+    soft(FX_SMOKE, '200, 204, 218', [
+      [0, 0.9],
+      [0.5, 0.7],
+      [1, 0],
+    ]);
+  }
+
+  /** The skill labels over the signposts and under the game signs (tests read them as data-place-labels / data-game-labels). */
+  private placeLabels: { id: string; text: string }[] = [];
+  private gameLabels: { id: string; text: string }[] = [];
+  /** The drawn labels: a place's can move to make room, a game's stays under its sign. */
+  private labelViews: { view: Phaser.GameObjects.Container; fixed: boolean }[] = [];
+
+  /** No two skill labels may touch: the place labels move up or down until they are clear (tests read data-label-overlaps). */
+  private spreadSkillLabels(): void {
+    const boxes = this.labelViews.map((l) => ({ ...skillLabelBox(l.view), fixed: l.fixed }));
+    spreadLabels(boxes).forEach((dy, i) => {
+      this.labelViews[i]!.view.y += dy;
+    });
+    markState('labelOverlaps', String(labelOverlaps(this.labelViews.map((l) => skillLabelBox(l.view)))));
   }
 
   /**
-   * A signpost: the symbol only. Its word shows on the card after a tap, so the
-   * map stays a picture. Every sign sways a little and takes a small hop now
-   * and then, so a child can see it is something to tap.
+   * A signpost: the symbol, with the place's skill in big words over it
+   * (playtest check C7). The place's name shows on the card after a tap. Every
+   * sign sways a little and takes a small hop now and then, so a child can see
+   * it is something to tap.
    */
   private addSign(spot: HomeSpot, index: number): void {
     const foot = toScreen(spot.sign);
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
+    const place = spot.placeId ? findPlace(spot.placeId) : undefined;
+    if (place) {
+      // Clear of the sign's hop, so the words stay still while the board moves.
+      const view = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      this.labelViews.push({ view, fixed: false });
+      this.placeLabels.push({ id: place.id, text: place.skill });
+    }
     // The "you can tap this" cue that does not depend on movement, so it is still there with fewer
     // animations: a soft warm light behind the board and a soft shadow at its foot. Both fade to
     // nothing at the rim, so trees and houses next to a sign show through instead of being
@@ -562,11 +762,11 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * A soft band of snow light behind the top bar. The map scrolls under the bar, so without it
-   * the bar's buttons sit on top of signs and friends; the band also swallows taps there.
+   * An invisible strip under the top bar's buttons that swallows taps, so a tap on a button never
+   * also walks to a sign under it. Nothing is painted there: a white band behind the bar washed out
+   * the top of the map and showed a line along its edge on WebGL (founder playtest 2026-12-05).
    */
   private addTopBand(): void {
-    this.add.image(0, 0, FX_BAND).setOrigin(0).setDisplaySize(GAME_WIDTH, TOP_BAND + 40).setScrollFactor(0).setDepth(45_000);
     this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 
@@ -598,6 +798,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private ask(spot: HomeSpot): void {
     if (this.card || this.leaving) return;
+    if (spot.room) {
+      this.askRoom(spot);
+      return;
+    }
     const place = spot.placeId ? findPlace(spot.placeId) : undefined;
     const open = place !== undefined && isOpen(place);
     if (!open) {
@@ -624,77 +828,49 @@ export class LanternHomeScene extends Phaser.Scene {
     const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
     const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
     this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
-    const cx = placed.cardX;
-    const cy = GAME_HEIGHT / 2 + 44;
-    const card = this.add.container(0, 0).setDepth(CARD_DEPTH);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.28).setOrigin(0).setInteractive();
-    shade.on(Phaser.Input.Events.POINTER_UP, () => this.closeCard('stay'));
-    const panel = this.add.graphics();
-    panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
-    panel.fillStyle(WOOD, 1).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 14, CARD_W + 28, CARD_H + 28, 50);
-    panel.fillStyle(CREAM, 1).fillRoundedRect(cx - CARD_W / 2, cy - CARD_H / 2, CARD_W, CARD_H, 38);
-    const block = this.add.zone(cx, cy, CARD_W + 28, CARD_H + 28).setInteractive();
-    const picture = this.add.image(cx, cy - 150, signKey(spot.id));
-    picture.setScale(236 / picture.height);
-    const word = this.add.text(cx, cy - 24, spot.word, { fontFamily: FONT, fontSize: '52px', fontStyle: 'bold', color: INK }).setOrigin(0.5, 0);
-    card.add([shade, panel, block, picture, word]);
-
-    // Stars this child has earned there. Only earned ones are drawn: a row of empty marks reads as "disabled".
-    const found = Math.min(this.svc.progress.starsIn(place.id), starTotal(place));
-    if (found > 0) {
-      const stars = this.add.text(cx, cy + 44, '★'.repeat(Math.min(found, 12)), { fontFamily: FONT, fontSize: '30px', color: '#e0a21a' }).setOrigin(0.5, 0);
-      card.add(stars);
-    }
-
-    const goAt = { x: cx + 62, y: cy + 150 };
-    const stayAt = { x: cx - 122, y: cy + 166 };
-    const go = this.cardButton(goAt.x, goAt.y, 82, GO_GREEN, 'go', () => this.closeCard('go', place.id));
-    card.add(go);
-    if (!this.calm) this.tweens.add({ targets: go[0], alpha: { from: 1, to: 0.86 }, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    card.add(this.cardButton(stayAt.x, stayAt.y, 50, STAY_BLUE, 'stay', () => this.closeCard('stay')));
-
-    // The card stays put while the map scrolls. Each child is pinned by hand: Phaser hit-tests a
-    // child by its own scroll factor (so unpinned buttons drift away from their pictures), and
-    // the container's own "update children" switch skips objects that still hold the default.
-    card.setScrollFactor(0);
-    for (const child of card.list) (child as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
-    card.setAlpha(0);
-    this.tweens.add({ targets: card, alpha: 1, duration: 160 });
-    this.card = card;
-    markState('cardGo', `${goAt.x},${goAt.y}`);
-    markState('cardStay', `${stayAt.x},${stayAt.y}`);
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: signKey(spot.id),
+      word: spot.word,
+      stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => this.closeCard('go', place.id),
+      onStay: () => this.closeCard('stay'),
+    });
+    this.card = shown.container;
+    markState('cardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('cardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
     markState('cardSide', placed.side);
     markState('card', spot.id);
   }
 
-  /**
-   * A round button with a picture and no words: a forward arrow for go, a turn-back arrow for
-   * stay (not a cross, which children read as "wrong"). They differ by size, shape and place,
-   * not only by color.
-   */
-  private cardButton(x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
-    const g = this.add.graphics();
-    g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6, r);
-    g.fillStyle(color, 1).fillCircle(x, y, r);
-    g.lineStyle(6, 0xffffff, 0.95).strokeCircle(x, y, r - 6);
-    g.fillStyle(0xffffff, 1);
-    if (kind === 'go') {
-      g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
-    } else {
-      // A U-turn: an arc open to the left with an arrowhead on its lower end.
-      g.lineStyle(9, 0xffffff, 1);
-      g.beginPath();
-      g.arc(x + r * 0.04, y, r * 0.34, -Math.PI / 2, Math.PI / 2, false);
-      g.strokePath();
-      g.lineBetween(x + r * 0.04, y - r * 0.34, x - r * 0.3, y - r * 0.34);
-      g.fillTriangle(x - r * 0.42, y + r * 0.34, x + r * 0.06, y + r * 0.08, x + r * 0.06, y + r * 0.6);
-    }
-    const hit = this.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
-    hit.on(Phaser.Input.Events.POINTER_UP, () => {
-      this.svc.sound.play(Tones.tap);
-      action();
+  /** The same "go in?" card as a holiday cottage, for a painted room that is not a learning place. */
+  private askRoom(spot: HomeSpot): void {
+    const asks = lineGroup('lantern.ask.');
+    const askId = `lantern.ask.${spot.id}`;
+    this.say(asks.includes(askId) ? askId : line('lantern.ask.any'));
+    const minScroll = WORLD_SCREEN.x;
+    const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
+    const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
+    this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: signKey(spot.id),
+      word: spot.word,
+      stars: 0,
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => this.closeCard('go', spot.id),
+      onStay: () => this.closeCard('stay'),
     });
-    return [g, hit];
+    this.card = shown.container;
+    markState('cardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('cardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('cardSide', placed.side);
+    markState('card', spot.id);
   }
 
   private closeCard(answer: 'go' | 'stay', placeId?: string): void {
@@ -746,6 +922,8 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
+    markState('gameLabels', labelList(this.gameLabels));
+    this.spreadSkillLabels();
     markState('homeEarned', this.earned.join(' '));
 
     // A finished game reports back; the reward happens here on the map.
@@ -773,23 +951,34 @@ export class LanternHomeScene extends Phaser.Scene {
     const S = HOME_GAME_SIGN;
     const at = toScreen(g.at);
     const foot = at.y + S.size / 2;
-    const scale = S.size / (SPOT_SIGN.r * 2);
     this.add
       .image(at.x + 8, foot, FX_SHADE)
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
       .setDepth(foot - 1);
-    const sign = this.add.image(at.x, at.y, signTexture(this, spot)).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    // The painted medallion (wood, with a cap of snow), sized so its round face is the sign's size; the kind's
+    // badge (C7) sits on its lower left, as it does on the flat signs.
+    const sign = this.add.image(at.x, at.y, gameSignKey(spot.id)).setOrigin(0.5, 0.54).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    const scale = (S.size + 10) / sign.width;
+    sign.setScale(scale);
+    const badge = this.add
+      .image(at.x - S.pin.dx, at.y + S.size / 2 - 14, badgeTexture(this, gameFamily(spot.kind!), 15))
+      .setDepth(foot + 1);
     const pin = this.add
       .image(at.x + S.pin.dx, at.y + S.pin.dy, emptyStar(this))
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
       .setName(`game-star-${play.placeId}/${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const key = `${play.placeId}/${spot.id}`;
+    // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
+    const skill = kindSkillLabel(spot.kind!);
+    this.labelViews.push({ view: addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH }), fixed: true });
+    this.gameLabels.push({ id: key, text: skill });
     this.showEarned.set(key, () => {
       bob?.stop();
       sign.setY(at.y);
+      badge.setY(at.y + S.size / 2 - 14);
       pin.setY(at.y + S.pin.dy).setTexture(Tex.Star);
       this.earned.push(key);
       markState('homeEarned', this.earned.join(' '));
@@ -802,11 +991,55 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card || this.leaving || this.playing) return;
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
-      // The guide says the game's name on the way over, so the child hears what the picture is.
-      const name = gameNameLine(kind);
-      if (this.svc.lines.speaking?.id !== name) this.say(name);
-      this.walkBeside(play, g.stand, () => this.afterLine(name, () => this.open(play.placeId, spot)));
+      // The guide walks over, then the name card asks: the big picture, the game's name said and written.
+      this.walkBeside(play, g.stand, () => this.askGame(play.placeId, spot, kind));
     });
+  }
+
+  /**
+   * The name card before a game (W21c): the same card as before a place,
+   * with the game's big picture and its name, said as the card opens. Play
+   * opens the game; Not now (or a tap outside) stays on the map.
+   */
+  private askGame(placeId: string, spot: ActivitySpot, kind: ActivityKind): void {
+    if (this.card || this.leaving || this.playing) return;
+    const name = gameNameLine(kind);
+    if (this.svc.lines.speaking?.id !== name) this.say(name);
+    const minScroll = WORLD_SCREEN.x;
+    const maxScroll = Math.max(minScroll, WORLD_SCREEN.x + WORLD_SCREEN.width - GAME_WIDTH);
+    const placed = placeCard(this.hero.x, this.cameras.main.scrollX, GAME_WIDTH, minScroll, maxScroll);
+    this.cameras.main.setFollowOffset(placed.guideX - GAME_WIDTH / 2, 0);
+    const key = `${placeId}/${spot.id}`;
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: STICKER_TEX[gameArt(placeId, spot.id) ?? spot.sticker],
+      badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
+      word: gameName(kind),
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => {
+        this.closeGameCard();
+        this.open(placeId, spot);
+      },
+      onStay: () => {
+        this.closeGameCard();
+        this.say(line('lantern.stay'));
+      },
+    });
+    this.card = shown.container.setName(GAME_CARD);
+    markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('gameCardName', gameName(kind));
+    markState('gameCardKind', gameFamily(kind).kind);
+    markState('gameCard', key);
+  }
+
+  private closeGameCard(): void {
+    this.card?.destroy(true);
+    this.card = null;
+    this.cameras.main.setFollowOffset(0, 0);
+    markState('gameCard', 'none');
   }
 
   /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
@@ -820,35 +1053,6 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkToken++;
       last();
     } else this.walkAlong(play.node, last);
-  }
-
-  /**
-   * Run `go` once a line has been heard: a game's first line would cut its
-   * name off. Waits for the line to end, at most NAME_HOLD; a tap that sends
-   * the guide somewhere else calls it off.
-   */
-  private afterLine(id: string, go: () => void): void {
-    const lines = this.svc.lines;
-    if (lines.speaking?.id !== id) return go();
-    const token = this.walkToken;
-    let over = false;
-    const done = (): void => {
-      if (over) return;
-      over = true;
-      off();
-      timer.remove();
-      // On the scene's own clock, which stops while the map is paused: a name cut off by the picture
-      // map, the sticker book or the grown-up gate must not open the game underneath them. It opens
-      // when they close, unless the child picked somewhere else to go (a new walk, a new token).
-      this.time.delayedCall(0, () => {
-        if (token === this.walkToken && !this.card && !this.leaving && !this.playing) go();
-      });
-    };
-    const off = lines.onSpeak((spoken, speaking) => {
-      if (!speaking && spoken.id === id) done();
-    });
-    const timer = this.time.delayedCall(NAME_HOLD, done);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
   /** The game's panel opens over the map, which waits under it until the panel closes. */
@@ -903,7 +1107,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private addCritter(play: HomePlay, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
     const { progress } = this.svc;
     const at = toScreen(spot);
-    const img = this.add.image(at.x, at.y, `critter-${c.art}`).setDepth(at.y).setName(c.id);
+    const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
     if (!this.calm) this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
     const mark = `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`;
@@ -937,6 +1141,522 @@ export class LanternHomeScene extends Phaser.Scene {
         this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
       });
     });
+  }
+
+  /**
+   * Treasures lying on the ground across the world (W12, PANT-1781): coins, rings
+   * and stars. A tap walks the guide over and keeps the treasure for good; it flies
+   * into the sticker book, where the Treasures page shows what has been found.
+   */
+  private addTreasures(): void {
+    for (const t of WORLD_TREASURES) {
+      if (!this.svc.progress.hasTreasure(t.id)) this.addTreasure(t);
+    }
+    markState('homeTreasure', this.treasures.join(' ') || 'none');
+    markState('treasures', this.svc.progress.treasureCount);
+  }
+
+  private addTreasure(t: WorldTreasure): void {
+    const at = toScreen(t.at);
+    const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
+    art.setScale(Math.min(TREASURE_SIZE / art.width, TREASURE_SIZE / art.height));
+    if (!this.calm) this.tweens.add({ targets: art, y: at.y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
+    this.treasures.push(mark);
+    const hit = this.add.zone(at.x, at.y, TREASURE_TOUCH, TREASURE_TOUCH).setInteractive({ useHandCursor: true });
+    hit.on(Phaser.Input.Events.POINTER_UP, () => {
+      if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
+      this.svc.sound.play(Tones.tap);
+      this.walkToTreasure(t, () => {
+        hit.disableInteractive();
+        this.svc.progress.addTreasure(t.id);
+        this.treasures = this.treasures.filter((m) => m !== mark);
+        markState('homeTreasure', this.treasures.join(' ') || 'none');
+        markState('treasures', this.svc.progress.treasureCount);
+        this.svc.sound.play(Tones.sparkle);
+        this.tweens.killTweensOf(art);
+        // Into the sticker book (which stays put while the map scrolls).
+        const cam = this.cameras.main;
+        art.setPosition(art.x - cam.scrollX, art.y - cam.scrollY).setScrollFactor(0).setDepth(CARD_DEPTH);
+        this.tweens.chain({
+          targets: art,
+          tweens: [
+            { y: art.y - 60, duration: 220, ease: 'Quad.easeOut' },
+            { x: HUD.book.x, y: HUD.book.y, scale: art.scale * 0.3, duration: 650, ease: 'Cubic.easeIn' },
+          ],
+          onComplete: () => art.destroy(),
+        });
+        const all = this.svc.progress.treasureCount === WORLD_TREASURES.length;
+        if (all) this.hero.puppet.play('cheer');
+        const id = all ? 'lantern.treasure.all' : `lantern.treasure.${t.kind}`;
+        this.say(lineGroup('lantern.treasure.').includes(id) ? id : line('lantern.treasure.coin'));
+      });
+    });
+  }
+
+  /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
+  private walkToTreasure(t: WorldTreasure, done: () => void): void {
+    const to = toScreen(t.at);
+    const last = (): void => {
+      const token = this.walkToken;
+      this.hero.walkTo(to.x, to.y, () => token === this.walkToken && done());
+    };
+    if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
+      this.walkToken++;
+      last();
+    } else this.walkAlong(t.node, last);
+  }
+
+  /**
+   * Things painted on the map that answer a tap (`WORLD_THINGS`, playtest check C8). The
+   * farm garden: a tap in the beds pops the nearest vegetable out of the soil, and a
+   * little later it grows back where it was. Snowy firs shake off their snow, lanterns
+   * swing, the chimney puffs and the doors open for someone to peek out. A door or a
+   * chimney is part of its house, so after its reaction the guide walks over as for the house.
+   */
+  private addThings(): void {
+    for (const thing of WORLD_THINGS) {
+      const at = toScreen(thing.area);
+      const zone = this.add
+        .zone(at.x, at.y, thing.area.width * HOME_MAP.scale, thing.area.height * HOME_MAP.scale)
+        .setInteractive({ useHandCursor: true })
+        .setName(`thing-${thing.id}`);
+      zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+        if (this.card || this.leaving) return;
+        const house = thing.house ? HOME_SPOTS.find((s) => s.id === thing.house) : undefined;
+        if (this.playing && !house) return;
+        const w = this.cameras.main.getWorldPoint(p.x, p.y);
+        const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
+        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
+        if (!part) this.svc.sound.play(Tones.tap);
+        else if (thing.tap === 'pick') this.pick(thing, part);
+        else this.react(thing, part);
+        if (house) this.visit(house);
+      });
+    }
+    this.markThings();
+  }
+
+  /** Parts ready to tap (`thing/part:x,y`, world screen px) and parts growing back, for the tests. */
+  private markThings(): void {
+    const ripe: string[] = [];
+    for (const thing of WORLD_THINGS) {
+      for (const part of thing.parts) {
+        if (this.picked.has(`${thing.id}/${part.id}`)) continue;
+        const at = toScreen(part.at);
+        ripe.push(`${thing.id}/${part.id}:${Math.round(at.x)},${Math.round(at.y)}`);
+      }
+    }
+    markState('worldThings', ripe.join(' '));
+    markState('picked', [...this.picked].sort().join(' ') || 'none');
+    markState('thingsMoving', [...this.moving].sort().join(' ') || 'none');
+    markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
+  }
+
+  /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
+  private react(thing: WorldThing, part: ThingPart): void {
+    if (thing.tap === 'pick') return;
+    const key = `${thing.id}/${part.id}`;
+    this.moving.add(key);
+    this.tapped.add(key);
+    this.markThings();
+    this.svc.sound.play(Tones[thing.tap]);
+    const tex = part.cut ? this.cutTexture(`lantern.thing.${thing.id}.${part.id}`, part.cut) : null;
+    if (thing.tap === 'shake') this.shake(part, tex);
+    else if (thing.tap === 'swing') this.swing(part, tex);
+    else if (thing.tap === 'puff') this.puff(part);
+    else if (thing.tap === 'ride') this.ride(part, tex);
+    else if (thing.tap === 'spin') this.spin(part);
+    else this.peek(part, tex);
+    this.time.delayedCall(TAP_MS[thing.tap], () => {
+      this.moving.delete(key);
+      this.markThings();
+    });
+  }
+
+  /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. */
+  private shake(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const box = part.cut ?? { ...part.at, width: part.r * 2, height: part.r * 3 };
+    const foot = toScreen({ x: box.x, y: box.y + box.height / 2 });
+    if (tex) {
+      const tree = this.add.image(foot.x, foot.y, tex).setOrigin(0.5, 1).setScale(s).setDepth(foot.y + 1);
+      const a = this.calm ? 1.5 : 4;
+      this.tweens.chain({
+        targets: tree,
+        tweens: [
+          { angle: a, duration: 90, ease: 'Sine.easeOut' },
+          { angle: -a * 0.8, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: a * 0.5, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: -a * 0.25, duration: 150, ease: 'Sine.easeInOut' },
+          { angle: 0, duration: 130, ease: 'Sine.easeIn' },
+        ],
+        onComplete: () => tree.destroy(),
+      });
+    }
+    const puffs = this.calm ? 4 : 9;
+    for (let i = 0; i < puffs; i++) {
+      const at = toScreen({ x: box.x + (Math.random() - 0.5) * box.width * 0.7, y: box.y - box.height / 2 + Math.random() * box.height * 0.6 });
+      const size = (10 + Math.random() * 12) * s;
+      const puff = this.add.image(at.x, at.y, FX_PUFF).setDisplaySize(size, size).setAlpha(0).setDepth(foot.y + 2);
+      this.tweens.chain({
+        targets: puff,
+        tweens: [
+          { alpha: 1, duration: 80, delay: i * 45 },
+          { y: Math.min(foot.y, at.y + box.height * s * 0.45), x: at.x + (Math.random() - 0.5) * size, alpha: 0, displayWidth: size * 1.8, displayHeight: size * 1.4, duration: 650 + Math.random() * 200, ease: 'Quad.easeIn' },
+        ],
+        onComplete: () => puff.destroy(),
+      });
+    }
+  }
+
+  /** A lantern swings on its hook, slower each time, and its light flares warm and settles. */
+  private swing(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    const glow = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(part.r * s * 6, part.r * s * 6).setDepth(at.y + 1);
+    this.tweens.add({ targets: glow, alpha: 0, displayWidth: part.r * s * 3, displayHeight: part.r * s * 3, duration: 1600, ease: 'Sine.easeIn', onComplete: () => glow.destroy() });
+    if (!tex || !part.cut) return;
+    const hook = toScreen({ x: part.cut.x, y: part.cut.y - part.cut.height / 2 });
+    const lantern = this.add.image(hook.x, hook.y, tex).setOrigin(0.5, 0).setScale(s).setDepth(at.y + 2);
+    const a = this.calm ? 6 : 16;
+    this.tweens.chain({
+      targets: lantern,
+      tweens: [a, -a * 0.75, a * 0.5, -a * 0.3, a * 0.12, 0].map((angle) => ({ angle, duration: 290, ease: 'Sine.easeInOut' })),
+      onComplete: () => lantern.destroy(),
+    });
+  }
+
+  /** The chimney puffs a few soft rings of smoke that drift up and away with the breeze. */
+  private puff(part: ThingPart): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    const puffs = this.calm ? 2 : 4;
+    for (let i = 0; i < puffs; i++) {
+      const smoke = this.add.image(at.x, at.y, FX_SMOKE).setDisplaySize(part.r * s * 1.2, part.r * s * 1.2).setAlpha(0).setDepth(at.y + 1);
+      this.tweens.chain({
+        targets: smoke,
+        tweens: [
+          { alpha: 0.95, duration: 120, delay: i * 220 },
+          { x: at.x + part.r * s * (1.2 + i * 0.4), y: at.y - part.r * s * (4.5 + i), displayWidth: part.r * s * 3.4, displayHeight: part.r * s * 3, alpha: 0, duration: 1000, ease: 'Sine.easeOut' },
+        ],
+        onComplete: () => smoke.destroy(),
+      });
+    }
+  }
+
+  /**
+   * The door swings open on its left edge onto a warm lit room, a pair of eyes peeks out and
+   * blinks, and the door shuts again. The room and the eyes cover the painted door while it is open.
+   */
+  private peek(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const box = part.cut ?? { ...part.at, width: part.r * 1.6, height: part.r * 2.6 };
+    const at = toScreen(box);
+    const w = box.width * s;
+    const h = box.height * s;
+    const depth = at.y + 1;
+    const room = this.add.rectangle(at.x, at.y, w, h, 0x5a3a24).setDepth(depth).setAlpha(0);
+    const light = this.add.image(at.x, at.y + h * 0.1, FX_GLOW).setDisplaySize(w * 1.3, h * 1.1).setDepth(depth + 0.1).setAlpha(0);
+    const eyes = this.add.graphics({ x: at.x, y: at.y - h * 0.12 }).setDepth(depth + 0.2).setAlpha(0);
+    const eye = Math.max(2.5, w * 0.12);
+    for (const dx of [-eye * 1.3, eye * 1.3]) {
+      eyes.fillStyle(0xfbfdfe, 1).fillEllipse(dx, 0, eye * 2, eye * 2.4);
+      eyes.fillStyle(0x23232a, 1).fillCircle(dx + eye * 0.2, eye * 0.2, eye * 0.6);
+      eyes.fillStyle(0xffffff, 1).fillCircle(dx - eye * 0.1, -eye * 0.25, eye * 0.22);
+    }
+    const leaf = tex ? this.add.image(at.x - w / 2, at.y, tex).setOrigin(0, 0.5).setScale(s).setDepth(depth + 0.3) : null;
+    const open = 380;
+    const hold = 1400;
+    this.tweens.add({ targets: [room, light], alpha: 1, duration: 120 });
+    if (leaf) this.tweens.add({ targets: leaf, scaleX: s * 0.18, duration: open, ease: this.calm ? 'Sine.easeOut' : 'Back.easeOut' });
+    this.tweens.add({ targets: eyes, alpha: 1, duration: 200, delay: open });
+    this.tweens.add({ targets: eyes, scaleY: 0.1, duration: 90, delay: open + 600, yoyo: true });
+    this.tweens.add({ targets: eyes, alpha: 0, duration: 150, delay: open + hold - 150 });
+    if (leaf) this.tweens.add({ targets: leaf, scaleX: s, duration: open, delay: open + hold, ease: 'Sine.easeIn' });
+    this.tweens.add({
+      targets: [room, light],
+      alpha: 0,
+      duration: 120,
+      delay: open * 2 + hold - 60,
+      onComplete: () => {
+        room.destroy();
+        light.destroy();
+        eyes.destroy();
+        leaf?.destroy();
+      },
+    });
+  }
+
+  /**
+   * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
+   * trailing puffs of snow, bounces happily at the bottom, and returns to where it stood (PANT-2047).
+   */
+  private ride(part: ThingPart, tex: string | null): void {
+    const s = HOME_MAP.scale;
+    const pts = SLED_RIDE.map(toScreen);
+    const [crest, mid, end] = pts as [Pt, Pt, Pt];
+    const start = { x: this.hero.x, y: this.hero.y };
+    const seatDy = -16 * s;
+    const tilt = this.calm ? 8 : 16;
+
+    // A soft snow patch covers the painted sled at the crest while it is sliding down the hill.
+    const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
+    const patch = this.add.ellipse(crest.x, crest.y + 4 * s, box.width * s * 0.9, box.height * s * 0.7, 0xeef3f8, 0.92).setDepth(crest.y - 1).setAlpha(0);
+    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(crest.y + 1) : null;
+
+    this.tweens.add({ targets: patch, alpha: 0.92, duration: 180 });
+    this.hero.puppet.play('cheer');
+
+    const puffAt = (x: number, y: number) => {
+      const size = (12 + Math.random() * 10) * s;
+      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.9).setDepth(y + 2);
+      this.tweens.add({
+        targets: puff,
+        x: x - 18 * s,
+        y: y - 10 * s,
+        alpha: 0,
+        displayWidth: size * 1.9,
+        displayHeight: size * 1.5,
+        duration: 520,
+        ease: 'Quad.easeOut',
+        onComplete: () => puff.destroy(),
+      });
+    };
+
+    // Hop the guide onto the sled, then slide together down the hill and return cleanly.
+    this.tweens.chain({
+      targets: this.hero,
+      tweens: [
+        { x: crest.x, y: crest.y + seatDy, duration: 260, ease: 'Quad.easeOut', onUpdate: () => this.hero.setDepth(this.hero.y + 4) },
+        {
+          x: mid.x,
+          y: mid.y + seatDy,
+          duration: 560,
+          ease: 'Quad.easeIn',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn', onUpdate: () => sled.setDepth(sled.y + 1) });
+            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
+        },
+        {
+          x: end.x,
+          y: end.y + seatDy,
+          duration: 640,
+          ease: 'Quad.easeOut',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut', onUpdate: () => sled.setDepth(sled.y + 1) });
+            puffAt(mid.x, mid.y + 8 * s);
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
+          onComplete: () => {
+            this.svc.sound.play(Tones.sparkle);
+            puffAt(end.x, end.y + 8 * s);
+            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(end.y + 3);
+            this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+          },
+        },
+        { y: end.y + seatDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
+        {
+          x: start.x,
+          y: start.y,
+          duration: 600,
+          ease: 'Sine.easeInOut',
+          onStart: () => {
+            if (sled) this.tweens.add({ targets: sled, alpha: 0, duration: 280, onComplete: () => sled.destroy() });
+            this.tweens.add({ targets: patch, alpha: 0, duration: 280, onComplete: () => patch.destroy() });
+          },
+          onUpdate: () => this.hero.setDepth(this.hero.y),
+        },
+      ],
+    });
+  }
+
+  /**
+   * The guide does a spinning pirouette on the ice pond: it walks to the middle of the pond,
+   * spins round with sparkles flying off, and strikes a little pose at the end.
+   */
+  private spin(part: ThingPart): void {
+    const s = HOME_MAP.scale;
+    const at = toScreen(part.at);
+    // Walk the guide to the middle of the pond, then spin.
+    this.walkToken++;
+    const token = this.walkToken;
+    this.hero.walkTo(at.x, at.y, () => {
+      if (token !== this.walkToken) return;
+      // The pirouette: a full 360-degree spin with a little hop.
+      const startY = this.hero.y;
+      this.tweens.add({
+        targets: this.hero,
+        angle: 360,
+        duration: this.calm ? 1200 : 900,
+        ease: 'Cubic.easeInOut',
+        onComplete: () => {
+          this.hero.setAngle(0);
+          // A little landing hop.
+          this.tweens.add({
+            targets: this.hero,
+            y: startY - 20,
+            duration: 150,
+            yoyo: true,
+            ease: 'Quad.easeOut',
+          });
+        },
+      });
+      // Sparkles fly off the spinning guide.
+      const count = this.calm ? 6 : 12;
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const dist = (30 + Math.random() * 40) * s;
+        const sparkle = this.add
+          .image(at.x, at.y - 40 * s, FX_GLOW)
+          .setDisplaySize(12 * s, 12 * s)
+          .setAlpha(0)
+          .setDepth(at.y + 3);
+        this.tweens.chain({
+          targets: sparkle,
+          tweens: [
+            { alpha: 1, duration: 100, delay: i * 60 },
+            {
+              x: at.x + Math.cos(angle) * dist,
+              y: at.y - 40 * s + Math.sin(angle) * dist * 0.6,
+              alpha: 0,
+              displayWidth: 4 * s,
+              displayHeight: 4 * s,
+              duration: 500 + Math.random() * 300,
+              ease: 'Quad.easeOut',
+            },
+          ],
+          onComplete: () => sparkle.destroy(),
+        });
+      }
+    });
+  }
+
+  /**
+   * A piece of the painted world (centre and size in painting px) as a picture of its own,
+   * its edges feathered so it blends into the painting as it moves. It may span tiles.
+   * Made once; null while any tile under it is not loaded.
+   */
+  private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
+    if (this.textures.exists(key)) return key;
+    const left = cut.x - cut.width / 2;
+    const top = cut.y - cut.height / 2;
+    const from = tileAt({ x: left, y: top });
+    const to = tileAt({ x: left + cut.width - 1, y: top + cut.height - 1 });
+    const tiles: WorldTile[] = [];
+    for (let row = from.row; row <= to.row; row++) {
+      for (let col = from.col; col <= to.col; col++) {
+        const tile = findTile(col, row);
+        if (!tile) continue;
+        if (!this.textures.exists(tile.texture)) return null;
+        tiles.push(tile);
+      }
+    }
+    const w = Math.ceil(cut.width);
+    const h = Math.ceil(cut.height);
+    const tex = createCanvasTexture(this, key, w, h);
+    if (!tex) return null;
+    const ctx = tex.getContext();
+    for (const tile of tiles) {
+      const rect = tileRect(tile);
+      ctx.drawImage(this.textures.get(tile.texture).getSourceImage() as CanvasImageSource, rect.x - left, rect.y - top, rect.width, rect.height);
+    }
+    ctx.globalCompositeOperation = 'destination-in';
+    for (const [x1, y1] of [
+      [w, 0],
+      [0, h],
+    ] as const) {
+      const grad = ctx.createLinearGradient(0, 0, x1, y1);
+      grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(0.12, 'rgba(0, 0, 0, 1)');
+      grad.addColorStop(0.88, 'rgba(0, 0, 0, 1)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    tex.refresh();
+    return key;
+  }
+
+  /**
+   * Pop a vegetable out of the garden: it jumps up out of the soil with a spin and fades,
+   * a patch of soil is left where it grew, and after `REGROW_MS` it grows back up through
+   * the soil. The vegetable is cut from the painting itself, so it is the one the child tapped.
+   */
+  private pick(thing: WorldThing, part: ThingPart): void {
+    const key = `${thing.id}/${part.id}`;
+    this.picked.add(key);
+    this.markThings();
+    this.svc.sound.play(Tones.pick);
+    const at = toScreen(part.at);
+    const r = part.r * HOME_MAP.scale;
+    const depth = at.y;
+    const soil = this.add.image(at.x, at.y + r * 0.1, FX_SOIL).setDisplaySize(r * 2.6, r * 2).setDepth(depth - 1);
+    const tex = this.partTexture(thing, part);
+    const flash = this.add.image(at.x, at.y, FX_GLOW).setDisplaySize(r * 3, r * 3).setDepth(depth + 1);
+    this.tweens.add({ targets: flash, alpha: 0, displayWidth: r * 7, displayHeight: r * 7, duration: 420, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+    if (tex) {
+      const veg = this.add.image(at.x, at.y, tex).setScale(HOME_MAP.scale).setDepth(depth + 2);
+      if (this.calm) {
+        this.tweens.add({ targets: veg, y: at.y - r * 2, alpha: 0, duration: 450, onComplete: () => veg.destroy() });
+      } else {
+        // Up out of the soil, squashed then stretched, with a spin; a sparkle at the top, then it fades away.
+        const big = HOME_MAP.scale * 1.5;
+        this.tweens.chain({
+          targets: veg,
+          tweens: [
+            { scaleX: HOME_MAP.scale * 1.25, scaleY: HOME_MAP.scale * 0.75, duration: 70, ease: 'Quad.easeOut' },
+            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut', onComplete: () => this.svc.sound.play(Tones.sparkle) },
+            { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn' },
+          ],
+          onComplete: () => veg.destroy(),
+        });
+      }
+    }
+    this.time.delayedCall(REGROW_MS, () => {
+      // Grows back up to the painting's own vegetable, then the soil and the copy go and the painting shows again.
+      const back = tex ? this.add.image(at.x, at.y, tex).setScale(0).setDepth(depth) : null;
+      const done = (): void => {
+        back?.destroy();
+        soil.destroy();
+        this.picked.delete(key);
+        this.markThings();
+      };
+      this.tweens.add({ targets: soil, alpha: 0, duration: 500, delay: 150 });
+      if (back) this.tweens.add({ targets: back, scale: HOME_MAP.scale, duration: this.calm ? 400 : 650, ease: this.calm ? 'Quad.easeOut' : 'Back.easeOut', onComplete: done });
+      else this.time.delayedCall(650, done);
+    });
+  }
+
+  /**
+   * A picture of one vegetable cut out of the painted tile, fading to nothing at the rim so it
+   * carries a little soil with it. Made once; null while the tile is not loaded.
+   */
+  private partTexture(thing: WorldThing, part: ThingPart): string | null {
+    const key = `lantern.thing.${thing.id}.${part.id}`;
+    if (this.textures.exists(key)) return key;
+    const tile = findTile(GARDEN_TILE.col, GARDEN_TILE.row);
+    if (!tile || !this.textures.exists(tile.texture)) return null;
+    const source = this.textures.get(tile.texture).getSourceImage() as CanvasImageSource;
+    const size = Math.ceil(part.r * 2.6);
+    const tex = createCanvasTexture(this, key, size, size);
+    if (!tex) return null;
+    const ctx = tex.getContext();
+    const rect = tileRect(tile);
+    ctx.drawImage(source, part.at.x - rect.x - size / 2, part.at.y - rect.y - size / 2, size, size, 0, 0, size, size);
+    ctx.globalCompositeOperation = 'destination-in';
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    grad.addColorStop(0.62, 'rgba(0, 0, 0, 1)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    ctx.globalCompositeOperation = 'source-over';
+    tex.refresh();
+    return key;
   }
 
   private addSnow(): void {

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, finding: a magnifying glass looking for something. -->
+  <path d="M78 78 L114 114" fill="none" stroke="#2b3a55" stroke-width="18" stroke-linecap="round"/>
+  <path d="M78 78 L114 114" fill="none" stroke="#a0643a" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="52" cy="52" r="38" fill="#d9f2ff" stroke="#2b3a55" stroke-width="7"/>
+  <path d="M34 40 Q40 28 54 28" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+</svg>

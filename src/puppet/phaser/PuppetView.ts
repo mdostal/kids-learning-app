@@ -12,7 +12,7 @@ import Phaser from 'phaser'
 import { decompose } from '../math'
 import type { Puppet } from '../puppet'
 
-type State = 'ground' | 'walking' | 'held' | 'falling'
+type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling'
 
 export interface WalkBounds {
   minX: number
@@ -55,15 +55,23 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private downAt = 0
   /** The ground line where the puppet was picked up. */
   private heldFrom = 0
+  /** Held in its first pose (freeze): tick does nothing. */
+  private frozen = false
   /** How sideways the current walk is: 0 straight up or down the map, 1 straight across. */
   private sideways = 1
 
-  constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds }) {
+  /** Lift off when dragged (rather than be carried) and, released, glide down to a landing point. */
+  flyOnDrag = false
+  private glide: Phaser.Math.Vector2 | null = null
+  private onLandCb: (() => void) | null = null
+
+  constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds; flyOnDrag?: boolean }) {
     super(scene, x, y)
     this.puppet = puppet
     this.groundY = y
     this.prevX = x
     if (opts?.bounds) this.walkBounds = opts.bounds
+    if (opts?.flyOnDrag) this.flyOnDrag = true
     if (puppet.turns) puppet.yaw = YAW_STANDING
     puppet.setBase('idle')
 
@@ -91,9 +99,33 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
-  /** True while the puppet is held or falling (it cannot walk until it lands). */
+  /** True while the puppet is held, flying or falling (it cannot walk until it lands). */
   get airborne(): boolean {
-    return this.mode === 'held' || this.mode === 'falling'
+    return this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling'
+  }
+
+  /**
+   * Hold the puppet in its first pose, turned `yaw` (0 = to the viewer), so a screenshot of it can
+   * be compared pixel for pixel with the test bed's (PANT-2038, scripts/guide-check.mjs).
+   */
+  freeze(yaw = 0): void {
+    this.frozen = true
+    this.stopWalk()
+    this.facing = 1
+    this.puppet.yaw = this.puppet.turns ? yaw : 0
+    this.rigLayer.scaleX = 1
+    this.redraw()
+  }
+
+  /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */
+  partBounds(slots: readonly string[] = []): Phaser.Geom.Rectangle | null {
+    let box: Phaser.Geom.Rectangle | null = null
+    for (const [slot, img] of this.images) {
+      if (!img.visible || (slots.length > 0 && !slots.includes(slot))) continue
+      const b = img.getBounds()
+      box = box ? Phaser.Geom.Rectangle.Union(box, b, box) : b
+    }
+    return box
   }
 
   /** Switch to another character skin on the shared skeleton. */
@@ -111,6 +143,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.stopWalk()
     this.walkBounds = bounds
     this.mode = 'ground'
+    this.glide = null
     this.groundY = y
     this.prevX = x
     this.prevVx = 0
@@ -123,7 +156,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Walk smoothly across the ground to (x, y) and optionally invoke onArrive. */
   walkTo(x: number, y = this.groundY, onArrive?: () => void): void {
-    if (this.mode === 'held' || this.mode === 'falling') return
+    if (this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
     const tx = Phaser.Math.Clamp(x, this.walkBounds.minX, this.walkBounds.maxX)
     const ty = Phaser.Math.Clamp(y, this.walkBounds.minY, this.walkBounds.maxY)
     if (Math.hypot(tx - this.x, ty - this.y) < 14) {
@@ -149,7 +182,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Drive velocity directly (e.g. keyboard arrows / WASD). */
   moveByInput(dx: number, dy: number, dt: number): void {
-    if (this.mode === 'held' || this.mode === 'falling') return
+    if (this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
     if (dx === 0 && dy === 0) {
       if (this.mode === 'walking' && !this.walkTarget) {
         this.mode = 'ground'
@@ -181,13 +214,30 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.mode = 'held'
     this.heldFrom = this.groundY
     this.target.set(this.x, this.y)
-    this.puppet.setBase('held', 0.12)
+    // Lifted to fly (or picked up to be carried, in the places).
+    this.puppet.setBase(this.flyOnDrag ? 'fly' : 'held', 0.12)
     this.setDepth(10_000)
   }
 
   private drop(): void {
-    this.mode = 'falling'
-    this.puppet.setBase('idle', 0.3)
+    if (this.flyOnDrag) {
+      // Released mid-flight: the scene names the landing point; until then it glides toward the ground it left.
+      this.mode = 'flying'
+      this.glide = new Phaser.Math.Vector2(this.x, this.heldFrom)
+      this.onLandCb = null
+      this.puppet.setBase('fly', 0.3)
+    } else {
+      this.mode = 'falling'
+      this.puppet.setBase('idle', 0.3)
+    }
+  }
+
+  /** While flying (flyOnDrag): glide gently down to (x, y) and land there. */
+  flyTo(x: number, y: number, onLand?: () => void): void {
+    if (this.mode !== 'flying' && this.mode !== 'held') return
+    if (this.mode === 'held') this.drop()
+    this.glide = new Phaser.Math.Vector2(Phaser.Math.Clamp(x, this.walkBounds.minX, this.walkBounds.maxX), Phaser.Math.Clamp(y, this.walkBounds.minY, this.walkBounds.maxY))
+    this.onLandCb = onLand ?? null
   }
 
   private applyPerspectiveScale(): void {
@@ -210,16 +260,53 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
+    if (this.frozen) return
     if (this.mode === 'held') {
       const k = 1 - Math.exp(-dt / FOLLOW)
-      // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
-      // viewer. Carried above where it was picked up, it hangs in the air and falls back there.
-      const ground = Phaser.Math.Clamp(this.target.y, this.heldFrom, Math.max(this.heldFrom, this.walkBounds.maxY))
-      this.groundY += (ground - this.groundY) * k
-      const nx = this.x + (this.target.x - this.x) * k
-      const ny = Math.min(this.groundY, this.y + (this.target.y - this.y) * k)
-      this.vel.set((nx - this.x) / Math.max(dt, 1e-4), (ny - this.y) / Math.max(dt, 1e-4))
-      this.setPosition(nx, ny)
+      if (this.flyOnDrag) {
+        // It has lifted off: it flies wherever the finger goes, across the map, off the ground.
+        const tx = Phaser.Math.Clamp(this.target.x, this.walkBounds.minX, this.walkBounds.maxX)
+        const ty = Phaser.Math.Clamp(this.target.y, this.walkBounds.minY, this.walkBounds.maxY)
+        const nx = this.x + (tx - this.x) * k
+        const ny = this.y + (ty - this.y) * k
+        this.vel.set((nx - this.x) / Math.max(dt, 1e-4), (ny - this.y) / Math.max(dt, 1e-4))
+        this.setPosition(nx, ny)
+      } else {
+        // Carried down the screen, the ground comes along, so the puppet can be set down nearer the
+        // viewer. Carried above where it was picked up, it hangs in the air and falls back there.
+        const ground = Phaser.Math.Clamp(this.target.y, this.heldFrom, Math.max(this.heldFrom, this.walkBounds.maxY))
+        this.groundY += (ground - this.groundY) * k
+        const nx = this.x + (this.target.x - this.x) * k
+        const ny = Math.min(this.groundY, this.y + (this.target.y - this.y) * k)
+        this.vel.set((nx - this.x) / Math.max(dt, 1e-4), (ny - this.y) / Math.max(dt, 1e-4))
+        this.setPosition(nx, ny)
+      }
+    } else if (this.mode === 'flying') {
+      // Released: a slow, easing glide down to the landing point, then a gentle touchdown.
+      const g = this.glide ?? new Phaser.Math.Vector2(this.x, this.heldFrom)
+      const dx = g.x - this.x
+      const dy = g.y - this.y
+      const d = Math.hypot(dx, dy)
+      const speed = Math.min(760, Math.max(50, d * 2.6))
+      const step = speed * dt
+      if (d <= Math.max(step, 5)) {
+        this.vel.set(0, 0)
+        this.setPosition(g.x, g.y)
+        this.groundY = g.y
+        this.glide = null
+        this.mode = 'ground'
+        this.setDepth(this.y)
+        this.puppet.setBase('idle', 0.25)
+        this.puppet.play('land')
+        const landed = this.onLandCb
+        this.onLandCb = null
+        landed?.()
+      } else {
+        const nx = this.x + (dx / d) * step
+        const ny = this.y + (dy / d) * step
+        this.vel.set((nx - this.x) / Math.max(dt, 1e-4), (ny - this.y) / Math.max(dt, 1e-4))
+        this.setPosition(nx, ny)
+      }
     } else if (this.mode === 'falling') {
       this.vel.y += GRAVITY * dt
       this.vel.x *= Math.exp(-dt * 3)
@@ -285,7 +372,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.prevVx = vx
     this.prevX = this.x
     const dir = this.rigLayer.scaleX < 0 ? -1 : 1
-    this.puppet.update(dt, { vx: vx * dir, ax: this.accX * dir, held: this.mode === 'held' })
+    this.puppet.update(dt, { vx: vx * dir, ax: this.accX * dir, held: this.mode === 'held' || this.mode === 'flying' })
     this.syncHitZone()
     this.redraw()
   }

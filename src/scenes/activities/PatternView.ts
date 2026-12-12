@@ -40,7 +40,7 @@ export class PatternView implements ActivityView {
   }
 
   intro(): string[] {
-    return [this.s.mode === 'easy' ? line('kwanzaa.pattern.intro') : line('kwanzaa.pattern.intro-hard')];
+    return [this.s.mode !== 'hard' ? line('kwanzaa.pattern.intro') : line('kwanzaa.pattern.intro-hard')];
   }
 
   private showRound(): void {

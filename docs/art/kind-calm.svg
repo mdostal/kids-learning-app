@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, calm: a soft heart with a slow breath curling round it. -->
+  <path d="M64 106 Q12 72 22 40 Q34 14 64 38 Q94 14 106 40 Q116 72 64 106 Z" fill="#d9f7ee" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M40 62 Q52 50 64 62 Q76 74 88 62" fill="none" stroke="#2a9f86" stroke-width="7" stroke-linecap="round"/>
+</svg>

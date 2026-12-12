@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -28,7 +28,7 @@ steps:
 
   - action: "[snow-friend] Tap the picture sign that shows a snowman of three snowballs wearing a hat and scarf"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a snowman of three snowballs wearing a hat and scarf."
-    do: { vision: "the round white sign on a post whose picture is a snowman of three snowballs wearing a hat and scarf" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a snowman of three snowballs wearing a hat and scarf" }
 
   - action: "[snow-friend] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -40,7 +40,7 @@ steps:
 
   - action: "[sticker-scene] Tap the picture sign that shows a picture frame with a little landscape and a star in it"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a picture frame with a little landscape and a star in it."
-    do: { vision: "the round white sign on a post whose picture is a picture frame with a little landscape and a star in it" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a picture frame with a little landscape and a star in it" }
 
   - action: "[sticker-scene] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

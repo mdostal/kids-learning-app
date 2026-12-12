@@ -11,7 +11,7 @@ import type { CollectSetup, FindSetup } from './collect';
 
 /** The level a mode starts at (0-based): Easy the first, Hard the last. */
 export function startLevel(mode: Mode, levels: number): number {
-  return mode === 'easy' ? 0 : levels - 1;
+  return mode === 'hard' ? levels - 1 : 0;
 }
 
 const many = <K extends string>(n: number, f: FindSetup<K>): FindSetup<K>[] => Array.from({ length: n }, () => ({ ...f }));

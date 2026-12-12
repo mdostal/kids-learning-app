@@ -1,7 +1,7 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone, openSign } from './helpers';
 
 /*
  * Counting Cove (stories K5 and K12, plan 5.3): thirteen counting and number
@@ -55,24 +55,23 @@ async function playAll(page: Page, spots: Record<string, { x: number; y: number 
   for (const [kind, at] of Object.entries(spots)) {
     await open(page, at, kind);
     await expect(game).toHaveAttribute('data-mode', 'easy');
+    // More or less shows what it asks on a card too: the wanted pile of dots, gold under a hand.
+    if (kind === 'more-or-less') await expect(game).toHaveAttribute('data-ask-card', /^(more|fewer)$/);
     await playToEnd(page, kind, 200);
+    if (kind === 'more-or-less') await expect(game).toHaveAttribute('data-ask-card', 'none');
     stars++;
-    await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
   }
   return stars;
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, at, kind);
 }
 
 test.describe('Counting Cove', () => {
   test('Tide Pools and Hop Dock: all eight activities play to their star in Easy; each gives a sticker', async ({ page }) => {
-    test.setTimeout(540_000); // eight whole games in one test; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(540_000)); // eight whole games in one test; the shared build box is often heavily loaded
     await enterCove(page);
     const game = page.locator('#game');
     const stars = await playAll(page, TIDE_POOLS, 0);
@@ -88,7 +87,7 @@ test.describe('Counting Cove', () => {
   });
 
   test('Number Pier: all five number sense activities play to their star in Easy; each gives a sticker', async ({ page }) => {
-    test.setTimeout(480_000);
+    test.setTimeout(waitFor(480_000));
     await enterCove(page);
     const game = page.locator('#game');
     await walkToPier(page);
@@ -141,7 +140,7 @@ test.describe('Counting Cove', () => {
     const game = page.locator('#game');
     await open(page, HOP_DOCK['hop-in'], 'hop-in');
     await expect(game).toHaveAttribute('data-count-note', '?');
-    await expect(game).toHaveAttribute('data-target', /\d+,\d+/, { timeout: 20_000 });
+    await expect(game).toHaveAttribute('data-target', /\d+,\d+/, { timeout: waitFor(20_000) });
     const [, start, change] = (await game.getAttribute('data-story'))!.split(':').map(Number);
     await expect(game).toHaveAttribute('data-critters', String(start + change));
     // A wrong button: the choices sit in a row at y 702; tap one that is not the target.
@@ -154,7 +153,7 @@ test.describe('Counting Cove', () => {
     await expect(game).toHaveAttribute('data-points', '1');
     // The right number lands in the "how many?" note, and the next round asks again.
     await expect(game).toHaveAttribute('data-count-note', `${start + change}:found`);
-    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 20_000 });
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: waitFor(20_000) });
   });
 
   for (const [kind, at] of [...Object.entries(TIDE_POOLS), ...Object.entries(HOP_DOCK), ...Object.entries(NUMBER_PIER)]) {

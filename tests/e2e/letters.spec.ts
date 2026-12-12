@@ -1,6 +1,6 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
-import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone } from './helpers';
+import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone, openSign } from './helpers';
 
 /** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
@@ -8,11 +8,13 @@ const SPROUT_PATCH = {
   'letter-pairs': { x: 560, y: 520 },
   'letter-sounds': { x: 800, y: 540 },
   'abc-train': { x: 1040, y: 580 },
+  'look-find': { x: 620, y: 700 },
 } as const;
 const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
   'letter-wheel': { x: 820, y: 620 },
   'holiday-words': { x: 640, y: 500 },
+  'letter-tiles': { x: 240, y: 730 },
   'big-blocks': { x: 940, y: 720 },
 } as const;
 const PICTURE_POND = {
@@ -87,12 +89,7 @@ async function open(page: Page, kind: Kind): Promise<void> {
 
 /** Tap an activity's spot until it opens: a tap that lands while the walk into a zone is still running is ignored. */
 async function openWhenReady(page: Page, kind: Kind): Promise<void> {
-  const game = page.locator('#game');
-  await expect(async () => {
-    const now = (await game.getAttribute('data-activity')) ?? 'none';
-    if (now === 'none' || now === '') await tapSpot(page, GARDEN[kind]);
-    await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, GARDEN[kind], kind);
 }
 
 /** Play every activity in one zone to its star in Easy, counting stars from `stars`. */
@@ -103,7 +100,7 @@ async function playZone(page: Page, spots: Partial<Record<Kind, unknown>>, stars
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await playToEnd(page, kind, 200);
     stars++;
-    await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
   }
   return stars;
 }
@@ -121,57 +118,54 @@ async function tapTarget(page: Page): Promise<void> {
 }
 
 test.describe('Letter Garden', () => {
-  test('the Sprout Patch: find the letter and the three phonics games play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(480_000); // four whole games in one test; the shared build box is often heavily loaded
+  test('the Sprout Patch: find the letter, the three phonics games and look and find play to their star in Easy; each gives its sticker', async ({ page }) => {
+    test.setTimeout(waitFor(600_000)); // five whole games in one test; the shared build box is often heavily loaded
     await enterGarden(page);
     const game = page.locator('#game');
-    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(4);
-    await heardAll(page, ['Letter Garden', 'Letters are growing']);
+    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(5);
+    await heardAll(page, ['Letter Garden', 'Letters are growing', 'busy meadow']);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.children[0].done).toHaveLength(4);
+    expect(saved.children[0].done).toHaveLength(5);
     await tapSpot(page, SPOTS.book);
-    await expect(game).toHaveAttribute('data-stickers', '4');
+    await expect(game).toHaveAttribute('data-stickers', '5');
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Both buttons used to show lit there, and neither did anything.
+    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
+    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
     const game = page.locator('#game');
     const open = async (kind: keyof typeof SPROUT_PATCH) => {
-      await expect(async () => {
-        // Tap the sign only while no game is open: a second tap would land inside the game.
-        const now = (await game.getAttribute('data-activity')) ?? 'none';
-        if (now === 'none' || now === '') await tapDesign(page, SPROUT_PATCH[kind].x, SPROUT_PATCH[kind].y);
-        await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-      }).toPass({ timeout: 20_000 });
+      await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
-    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     await open('find-letter');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
-    await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });
 
-  test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(900_000); // four whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
+  test('Block Bridge: the five spelling games play to their star in Easy', async ({ page }) => {
+    test.setTimeout(waitFor(1_100_000)); // five whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
-    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(4);
+    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(5);
     await heardAll(page, ['Spin each block', 'You spelled it']);
   });
 
   test('Word Tree: word families, sight word pop, sight word memory and word puzzles play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(900_000); // four whole games in one test, on a shared, often loaded box
+    test.setTimeout(waitFor(900_000)); // four whole games in one test, on a shared, often loaded box
     await enterGarden(page);
     const game = page.locator('#game');
     await walkToWordTree(page);
@@ -183,7 +177,7 @@ test.describe('Letter Garden', () => {
   });
 
   test('Word Tree: sentence builder and spelling bee play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(600_000); // two whole games in one test, on a shared, often loaded box
+    test.setTimeout(waitFor(600_000)); // two whole games in one test, on a shared, often loaded box
     await enterGarden(page);
     const game = page.locator('#game');
     await walkToWordTree(page);
@@ -203,7 +197,7 @@ test.describe('Letter Garden', () => {
       await tapTarget(page);
       await page.waitForTimeout(300);
     }
-    await expect(game).toHaveAttribute('data-fruit', '1', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-fruit', '1', { timeout: waitFor(5_000) });
     await tapDesign(page, CLOSE.x, CLOSE.y);
     await expect(game).toHaveAttribute('data-activity', 'none');
     await expectScene(page, 'world:letters:word-tree');
@@ -237,7 +231,7 @@ test.describe('Letter Garden', () => {
   });
 
   test('Picture Pond: the picture and sound games play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(900_000); // six whole games in one test, on a shared, often loaded box
+    test.setTimeout(waitFor(900_000)); // six whole games in one test, on a shared, often loaded box
     await enterGarden(page);
     const game = page.locator('#game');
     await walkTo(page, 'block-bridge');
@@ -268,12 +262,12 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-check', 'shown');
     await expect(game).toHaveAttribute('data-points', String(word.length));
     // The word is said, spelled letter by letter, and said again.
-    await expect.poll(async () => (await spoken(page)).filter((s) => s.toLowerCase().includes(word)).length, { timeout: 8_000 }).toBeGreaterThanOrEqual(2);
+    await expect.poll(async () => (await spoken(page)).filter((s) => s.toLowerCase().includes(word)).length, { timeout: waitFor(8_000) }).toBeGreaterThanOrEqual(2);
     await expect(game).toHaveAttribute('data-hint', 'none');
   });
 
   test('spin blocks: resting on a wrong letter gets the letter sound, then the letter glows on the sign', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(waitFor(120_000));
     await enterGarden(page);
     const game = page.locator('#game');
     await open(page, 'spin-blocks');
@@ -285,7 +279,7 @@ test.describe('Letter Garden', () => {
       if (Number(await attr(page, 'steps')) >= 2) break;
       const was = await state();
       await tapTarget(page);
-      await expect.poll(state, { timeout: 10_000 }).not.toBe(was);
+      await expect.poll(state, { timeout: waitFor(10_000) }).not.toBe(was);
       if ((await attr(page, 'check')) === 'shown') {
         // A word is done. The check clears when the next word comes; after the last word it never
         // does, the game ends (a couple of seconds later) and closes. Each Easy block starts one or
@@ -294,9 +288,9 @@ test.describe('Letter Garden', () => {
         const activity = async () => (await game.getAttribute('data-activity')) ?? 'none';
         let now = 'wait';
         const look = async () => (now = (await activity()) !== 'spin-blocks:play' ? 'over' : (await attr(page, 'check')) === 'none' ? 'next' : 'wait');
-        await expect.poll(look, { timeout: 30_000 }).not.toBe('wait');
+        await expect.poll(look, { timeout: waitFor(30_000) }).not.toBe('wait');
         if (now === 'over') {
-          await expect.poll(activity, { timeout: 30_000 }).toMatch(/^(none)?$/);
+          await expect.poll(activity, { timeout: waitFor(30_000) }).toMatch(/^(none)?$/);
           await openWhenReady(page, 'spin-blocks');
         }
       }
@@ -311,9 +305,9 @@ test.describe('Letter Garden', () => {
     // caps a frame's step at 1/5 s, so when a loaded box draws fewer than 5 frames a second the game
     // clock falls behind the wall clock: about a third of real speed has been seen on the build box.
     // Wait for the game clock, not a wall-clock guess of it.
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 30_000 });
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: waitFor(30_000) });
     await expect(game).toHaveAttribute('data-points', before);
-    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: 45_000 });
+    await expect(game).toHaveAttribute('data-hint', 'show', { timeout: waitFor(45_000) });
     expect((await spoken(page)).some((s) => /sign/i.test(s))).toBe(true);
   });
 
@@ -383,7 +377,7 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-target', target);
     const sound = await attr(page, 'letter');
     const phoneme = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
-    await expect.poll(async () => (await spoken(page)).filter((s) => s === phoneme).length, { timeout: 8_000 }).toBeGreaterThanOrEqual(2); // asked, then again
+    await expect.poll(async () => (await spoken(page)).filter((s) => s === phoneme).length, { timeout: waitFor(8_000) }).toBeGreaterThanOrEqual(2); // asked, then again
     // Founder question 2: bare sounds wait for a recorded voice, so there is one level and Hard is that level too.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(800);
@@ -403,7 +397,7 @@ test.describe('Letter Garden', () => {
     const drum = { x: box.x + (590 / 1180) * box.width, y: box.y + (650 / 820) * box.height };
     for (let i = 0; i <= beats; i++) await page.touchscreen.tap(drum.x, drum.y);
     await expect(game).toHaveAttribute('data-taps', String(beats + 1));
-    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-hint', 'say', { timeout: waitFor(5_000) });
     await expect(game).toHaveAttribute('data-taps', '0');
     await expect(game).toHaveAttribute('data-target', '590,650'); // tap the drum again
   });
@@ -415,6 +409,6 @@ test.describe('Letter Garden', () => {
     const before = (await spoken(page)).length;
     await tapDesign(page, 220, 480);
     // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
-    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
   });
 });

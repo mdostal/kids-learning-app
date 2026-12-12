@@ -283,3 +283,34 @@ export const MEASURE_ASK = {
   block: { w: 0.82, h: 0.58 },
   plants: { xs: [-44, 0, 44], heights: [14, 26, 38], width: 18, base: 32, number: 13 },
 } as const;
+
+/**
+ * More or less: what is asked, on a card under the name plate (as measuring
+ * does it). A pile of two dots beside a pile of five on one line; the pile to
+ * find is gold, with a hand pointing down at it. The nets look the same
+ * whether more or fewer is wanted, so without this only the spoken words said
+ * which. `x` is each pile's middle from the card's middle, `n` its dots.
+ */
+export const MORE_ASK = {
+  piles: { few: { x: -66, n: 2 }, many: { x: 40, n: 5 } },
+  dot: { r: 9, gap: 5 },
+  dy: 24,
+  hand: { dy: -11, size: 40, wide: 28 },
+} as const;
+
+/** The width of a pile of `n` dots on the more-or-less card. */
+export const morePileWidth = (n: number): number => n * MORE_ASK.dot.r * 2 + (n - 1) * MORE_ASK.dot.gap;
+
+/**
+ * Heavier or lighter: a small tipped balance on the card under the name
+ * plate. The pan to find (the low one for heavier, the high one for lighter)
+ * is gold, with a hand pointing down at it. Offsets are from the card's middle.
+ */
+export const BALANCE_ASK = {
+  /** Each pan's middle: the low pan sits `low` below the card's middle, the high one at `high`. */
+  pan: { x: 54, low: 26, high: 6, w: 44, thick: 8 },
+  /** The post rises from `foot` to the beam's middle. */
+  post: { foot: 36, w: 6 },
+  /** The hand's tip stops `gap` above its pan. */
+  hand: { size: 30, wide: 21, gap: 2 },
+} as const;

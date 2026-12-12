@@ -7,6 +7,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { drawWord, wordWidth } from './draw';
 import { addPicture, Points, roundBox, sayThenRun } from './kit';
 import { SENTENCE_PICTURE, SENTENCE_PICTURE_BOX, SENTENCE_TILE_H, sentenceSlotAt, sentenceTileAt, sentenceTileW } from './layout';
+import { pointerTravel } from '../../hiDpi';
 
 // Every sentence is spoken (the lines test reads this prefix).
 const SENTENCE_LINES = new Set(lineGroup('letters.sentence.'));
@@ -98,7 +99,7 @@ export class SentenceBuilderView implements ActivityView {
       const tile = { i, word, box, home };
       box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (p: Phaser.Input.Pointer) => {
         // A tap (not the end of a drag) places the tile.
-        if (p.getDistance() < 12) this.place(tile);
+        if (pointerTravel(p) < 12) this.place(tile);
       });
       box.setScale(0);
       this.s.tweens.add({ targets: box, scale: 1, duration: 260, delay: i * 80, ease: 'Back.easeOut' });

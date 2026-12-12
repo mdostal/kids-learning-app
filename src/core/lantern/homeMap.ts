@@ -17,6 +17,19 @@ export interface Pt {
   y: number;
 }
 
+/**
+ * How far the home map is zoomed against its first size (1.45 screen heights).
+ * Playtest 2026-12-05: at 1.45 the painted tiles looked rough, so the map moved
+ * back by about 0.3 to roughly 1.15 screen heights.
+ */
+export const HOME_ZOOM = 0.8;
+
+/**
+ * The most a painted tile may be blown up over its own pixels. Past this the
+ * painting goes soft and blocky on a tablet; keep `HOME_MAP.scale` under it.
+ */
+export const HOME_MAX_TILE_SCALE = 1.25;
+
 export const HOME_MAP = {
   /** Texture key and size of the painting. */
   texture: 'lantern.world.home-winter',
@@ -24,13 +37,25 @@ export const HOME_MAP = {
   /**
    * The painting is shown larger than the screen, so the camera pans both ways
    * as the guide walks: there is room between the signs, and more to find down
-   * each trail.
+   * each trail. Every painted tile is drawn at this scale over its own pixels.
    */
-  scale: (GAME_HEIGHT / 768) * 1.45,
+  scale: (GAME_HEIGHT / 768) * 1.45 * HOME_ZOOM,
 } as const;
 
 export function toScreen(p: Pt): Pt {
   return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
+}
+
+/** How big the guide and friends are on the home map (one size everywhere: the painting has no perspective). */
+export const HOME_GUIDE_SCALE = 0.63;
+
+/**
+ * `?guide=still` holds the guide in its first pose, facing the child, with the friend and the snow
+ * away, and marks where its parts are on the screen: scripts/guide-check.mjs compares that crop
+ * with the test bed's render (PANT-2038, playtest check C4). Not remembered.
+ */
+export function guideStill(search: string): boolean {
+  return new URLSearchParams(search).get('guide') === 'still';
 }
 
 export const HOME_MAP_WIDTH = HOME_MAP.image.width * HOME_MAP.scale;
@@ -98,10 +123,10 @@ export const TRAIL_NODES = {
   christmas: { x: 540, y: 455 },
   kwanzaa: { x: 1032, y: 486 },
   woods: { x: 582, y: 322 },
-  canyonBend: { x: 985, y: 315 },
-  canyon: { x: 1070, y: 232 },
   shoreBend: { x: 1030, y: 606 },
   maker: { x: 1150, y: 585 },
+  // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
+  house: { x: 2420, y: 1320 },
   shore: { x: 1255, y: 700 },
   coastGate: { x: 1500, y: 758 },
   beachPath: { x: 1800, y: 690 },
@@ -136,8 +161,6 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['plazaNW', 'christmas'],
   ['plazaE', 'kwanzaa'],
   ['plazaNW', 'woods'],
-  ['plazaNE', 'canyonBend'],
-  ['canyonBend', 'canyon'],
   ['plazaSE', 'shoreBend'],
   ['shoreBend', 'maker'],
   ['shoreBend', 'shore'],
@@ -149,6 +172,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['coastGate', 'meadowTurn'],
   ['meadowTurn', 'meadowPath'],
   ['meadowPath', 'farm'],
+  ['farm', 'house'],
   ['meadowPath', 'market'],
   ['market', 'marketMid'],
   ['plazaSW', 'letters'],
@@ -161,8 +185,10 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
 export interface HomeSpot {
   /** Sign art file (public/assets/lantern/signs/<id>.png) and the node the guide stands on. */
   id: TrailNode;
-  /** The place in `places.ts` this sign leads to; none for somewhere still to come. */
+  /** The place in `places.ts` this sign leads to; omitted for a painted `room`. */
   placeId?: string;
+  /** A painted room that is not a learning place (the Dress-up House). Opens with the same card. */
+  room?: boolean;
   /** The short word shown with the sign's picture on the "go in?" card, after a tap. */
   word: string;
   /** Where the signpost's foot stands. */
@@ -179,8 +205,8 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 585, y: 272 } },
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 140, y: 545 } },
-  { id: 'canyon', word: 'Canyon', sign: { x: 1012, y: 262 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 255, y: 615 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2280, y: 1380 } },
 ];
 
 /**
@@ -210,24 +236,24 @@ export const HOME_PLAYS: readonly HomePlay[] = [
     placeId: 'maker',
     node: 'maker',
     games: [
-      { activityId: 'build-house', at: { x: 1070, y: 655 }, stand: { x: 1076, y: 612 } },
-      { activityId: 'my-room', at: { x: 1146, y: 694 }, stand: { x: 1152, y: 650 } },
-      { activityId: 'pattern-quilt', at: { x: 1222, y: 726 }, stand: { x: 1226, y: 683 } },
+      { activityId: 'build-house', at: { x: 1056, y: 655 }, stand: { x: 1062, y: 605 } },
+      { activityId: 'my-room', at: { x: 1150, y: 694 }, stand: { x: 1156, y: 644 } },
+      { activityId: 'pattern-quilt', at: { x: 1244, y: 726 }, stand: { x: 1248, y: 676 } },
     ],
-    critters: [{ x: 995, y: 656 }],
+    critters: [{ x: 962, y: 656 }],
   },
   {
     placeId: 'shore',
     node: 'sands',
     games: [
-      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 477 } },
-      { activityId: 'color-hunt', at: { x: 2130, y: 590 }, stand: { x: 2134, y: 547 } },
-      { activityId: 'rhyme-basket', at: { x: 2210, y: 560 }, stand: { x: 2214, y: 517 } },
-      { activityId: 'tide-pool-count', at: { x: 2290, y: 590 }, stand: { x: 2294, y: 547 } },
-      { activityId: 'treasure-map', at: { x: 2370, y: 560 }, stand: { x: 2374, y: 517 } },
+      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 470 } },
+      { activityId: 'color-hunt', at: { x: 2134, y: 590 }, stand: { x: 2138, y: 540 } },
+      { activityId: 'rhyme-basket', at: { x: 2228, y: 560 }, stand: { x: 2232, y: 510 } },
+      { activityId: 'tide-pool-count', at: { x: 2322, y: 590 }, stand: { x: 2326, y: 540 } },
+      { activityId: 'treasure-map', at: { x: 2416, y: 560 }, stand: { x: 2420, y: 510 } },
     ],
     // By the rocks where the trail meets the sand, and by the tide pool past the last game.
-    critters: [{ x: 1965, y: 455 }, { x: 2455, y: 560 }],
+    critters: [{ x: 1948, y: 455 }, { x: 2508, y: 560 }],
   },
 ];
 
@@ -265,6 +291,8 @@ export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height:
   { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
   { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
   { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+  // The lower cottage on the farm tile (painting pixels of the world, not the tile).
+  { id: 'house', x: 2520, y: 1288, width: 200, height: 160 },
 ];
 
 /** Where the guide stands on a fresh launch. */
@@ -330,6 +358,29 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
     path.unshift(prev);
   }
   return path;
+}
+
+/**
+ * The nearest walkable point of the trails to anywhere on the map (map
+ * pixels): the guide is flown to the finger and released, then glides down
+ * and lands here, on the trail itself rather than the nearest junction.
+ */
+export function nearestTrailPoint(p: Pt): Pt {
+  let best: Pt = TRAIL_NODES[HOME_START];
+  let bestD = dist(p, best);
+  for (const [a, b] of TRAIL_EDGES) {
+    const A = TRAIL_NODES[a];
+    const B = TRAIL_NODES[b];
+    const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
+    const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - A.x) * (B.x - A.x) + (p.y - A.y) * (B.y - A.y)) / len2));
+    const q = { x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t };
+    const d = dist(p, q);
+    if (d < bestD) {
+      best = q;
+      bestD = d;
+    }
+  }
+  return best;
 }
 
 /**

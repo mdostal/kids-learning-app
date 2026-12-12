@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -24,7 +24,7 @@ steps:
 
   - action: "[tide-pool-count] Tap the picture sign that shows an open notebook with a starfish drawing and a crab drawing"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open notebook with a starfish drawing and a crab drawing."
-    do: { vision: "the round white sign on a post whose picture is an open notebook with a starfish drawing and a crab drawing" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open notebook with a starfish drawing and a crab drawing" }
 
   - action: "[tide-pool-count] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[treasure-map] Tap the picture sign that shows an open wooden treasure chest with gold coins"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open wooden treasure chest with gold coins."
-    do: { vision: "the round white sign on a post whose picture is an open wooden treasure chest with gold coins" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open wooden treasure chest with gold coins" }
 
   - action: "[treasure-map] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

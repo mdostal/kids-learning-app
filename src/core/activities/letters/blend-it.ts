@@ -32,7 +32,7 @@ export class BlendIt extends ChoiceGame<BlendRound> {
   constructor(mode: Mode, rng: Rng, level?: number) {
     super(mode);
     const max = playableLevels('blend-it', LEVELS['blend-it'].length);
-    const c = (this.config = levelFor('blend-it', mode, Math.min(level ?? (mode === 'easy' ? 1 : max), max)));
+    const c = (this.config = levelFor('blend-it', mode, Math.min(level ?? (mode === 'hard' ? max : 1), max)));
     const answers = shuffle(
       rng,
       BLEND_WORDS.filter((w) => w.word.length === c.sounds),

@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -28,7 +28,7 @@ steps:
 
   - action: "[number-line] Tap the picture sign that shows wooden pier planks over water with a jumping frog"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of wooden pier planks over water with a jumping frog."
-    do: { vision: "the round white sign on a post whose picture is wooden pier planks over water with a jumping frog" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is wooden pier planks over water with a jumping frog" }
 
   - action: "[number-line] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -38,9 +38,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[missing-number] Tap the picture sign that shows a red and white life ring"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a red and white life ring."
-    do: { vision: "the round white sign on a post whose picture is a red and white life ring" }
+  - action: "[missing-number] Tap the picture sign that shows cream number tiles 1 and 3 with a blank yellow dashed tile between them"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of cream number tiles 1 and 3 with a blank yellow dashed tile between them."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is cream number tiles 1 and 3 with a blank yellow dashed tile between them" }
 
   - action: "[missing-number] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -52,7 +52,7 @@ steps:
 
   - action: "[hungry-fish] Tap the picture sign that shows an orange fish with its mouth open"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an orange fish with its mouth open."
-    do: { vision: "the round white sign on a post whose picture is an orange fish with its mouth open" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an orange fish with its mouth open" }
 
   - action: "[hungry-fish] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -62,9 +62,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[order-numbers] Tap the picture sign that shows a grey seal sitting up"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a grey seal sitting up."
-    do: { vision: "the round white sign on a post whose picture is a grey seal sitting up" }
+  - action: "[order-numbers] Tap the picture sign that shows number tiles 1, 2 and 3 standing as steps, each one taller (cream, light blue, yellow)"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of number tiles 1, 2 and 3 standing as steps, each one taller (cream, light blue, yellow)."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is number tiles 1, 2 and 3 standing as steps, each one taller (cream, light blue, yellow)" }
 
   - action: "[order-numbers] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -74,9 +74,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[skip-count] Tap the picture sign that shows stepping stones across water"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of stepping stones across water."
-    do: { vision: "the round white sign on a post whose picture is stepping stones across water" }
+  - action: "[skip-count] Tap the picture sign that shows three grey stepping stones marked 2, 4 and 6 in blue water, with red dotted hop arcs between them"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of three grey stepping stones marked 2, 4 and 6 in blue water, with red dotted hop arcs between them."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is three grey stepping stones marked 2, 4 and 6 in blue water, with red dotted hop arcs between them" }
 
   - action: "[skip-count] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

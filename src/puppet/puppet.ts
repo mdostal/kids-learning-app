@@ -13,7 +13,7 @@
 import { clipTime, sampleClip, sampleSlot } from './clip'
 import { identity, mul, trs, type Mat } from './math'
 import { blinkTimes, eyeAt, stepSpring, visemeAt, visemeTrack, type SpringState } from './motion'
-import type { Bone, Rig, Slot, Viseme, WordTiming } from './schema'
+import type { Attachment, Bone, Rig, Slot, Viseme, WordTiming } from './schema'
 
 export interface DrawItem {
   slot: string
@@ -74,6 +74,8 @@ export class Puppet {
    * right. Only a rig with a `turn` section moves with it.
    */
   yaw = 0
+  /** Outfit pictures drawn in a slot instead of the skin's own attachment (PANT-2145). */
+  private readonly covers = new Map<string, Attachment>()
 
   /** True when this rig and skin turn like a round body; otherwise the art is one fixed view. */
   get turns(): boolean {
@@ -97,6 +99,12 @@ export class Puppet {
   setSkin(skin: string): void {
     if (!this.rig.skins[skin]) throw new Error(`unknown skin "${skin}"`)
     this.skin = skin
+  }
+
+  /** Show an outfit picture in a slot, or clear it so the skin's attachment shows again. */
+  setCover(slot: string, attachment: Attachment | null): void {
+    if (attachment) this.covers.set(slot, attachment)
+    else this.covers.delete(slot)
   }
 
   /** Set the looping base clip (idle, walk, held...). Cross-fades over `fade` seconds. */
@@ -195,9 +203,9 @@ export class Puppet {
     const skin = this.rig.skins[this.skin]!
     const out: DrawItem[] = []
     for (const slot of this.slots) {
-      const name = this.slotAttachment(slot)
-      if (!name) continue
-      const a = skin[name]
+      const covered = this.covers.get(slot.id)
+      const name = covered ? null : this.slotAttachment(slot)
+      const a = covered ?? (name ? skin[name] : undefined)
       if (!a) continue
       const z = far?.has(slot.bone) ? turn!.bones[slot.bone]!.farZ! : slot.z
       out.push({ slot: slot.id, texture: a.texture, m: mul(world.get(slot.bone)!, trs(a.x, a.y, a.rot, a.sx, a.sy)), ox: a.ox, oy: a.oy, z })

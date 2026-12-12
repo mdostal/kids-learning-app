@@ -1,10 +1,10 @@
 # The lantern look
 
-The painted, soft-3D storybook look the game is moving to, place by place. The flat look in `docs/art` is still what ships and what opens by default.
+The painted, soft-3D storybook look. It is what opens (founder, 2026-12-05); places not painted yet open as their flat screens from `docs/art`.
 
 ## Seeing it
 
-Add `?look=lantern` to the address. The device remembers it until you open `?look=classic`. The choice is stored under its own key (`src/core/look.ts`) and never touches a child's stars, stickers or levels.
+Just open the app. To see the first flat look instead, add `?look=classic`; the device remembers it until you open `?look=lantern`. Most browser tests still start in the classic look (`pinLook` in `tests/e2e/test.ts`); a test that is about the Lantern look says `?look=lantern` or `test.use({ pinLook: null })`. The choice is stored under its own key (`src/core/look.ts`) and never touches a child's stars, stickers or levels.
 
 ## What is built
 
@@ -16,9 +16,10 @@ Add `?look=lantern` to the address. The device remembers it until you open `?loo
   - The map button still jumps anywhere. That is the quick way for a grown-up.
   - The guide is where the child left it: the trail junction where it last came to rest is saved on the device with that child's progress, and a fresh start opens the map there. Coming out of a place puts the guide by that place.
 - **The guide** is the Lantern Sprite (a working name). **Bramble** the fox stands by the trail to the woods. Both are skins on one shared rig (`src/lantern/rig.ts`) drawn by the puppet engine (`src/puppet`, Phaser-free, tested in `tests/unit/puppet.test.ts`).
+  - Its part pictures are stored at the size they are drawn: `GUIDE_TEXELS` (2) picture pixels per rig pixel, each drawn at 1 / `GUIDE_TEXELS`. Without that, the GPU shrinks a big picture several times over with no mipmaps and it sparkles and crunches, which is what broke the old eyes. `tools/lantern/guide/parts.py` writes them: body parts are shrunk from the original slices (read from git), and the five eyes are drawn in code to match `sheets/lantern-model-sheet.jpg`, all one size so a blink never moves them. `tests/unit/guideParts.test.ts` checks that no part is stretched past one picture pixel per screen pixel on a 2x screen at the largest size the app shows the guide, and checks the eyes' size and spacing.
 - **Painted places** (`src/core/lantern/places.ts`, `src/scenes/lantern/WorldScene.ts`): a zone of a world shown as the inside of somewhere, with each game on a thing in the picture.
   - Built so far: **Big Letters** (Doodle Path's first zone) is a writing cabin. The ladybug, the sun, the bunting, the kite, the rainbow and the goldfish bowl are its six games: the same things as the stickers they give and the pictures on the games' name plates.
-  - Each thing has a soft ring of light (it breathes; it rests once the star is earned) and the game's star pinned to it, pale until earned. The door is the way out and the archway the way on.
+  - Each thing has a soft ring of light (it breathes; it rests once the star is earned) the game's star pinned to it, pale until earned, and a small plaque with the game's picture sign, so a child can tell which game a thing opens (PANT-2044; the painted things predate signs that show the task). The door is the way out and the archway the way on.
   - Tap a thing: the guide says the game's name, walks over and the game opens. The guide is the Lantern Sprite here too.
   - The top bar, the stars, the shy critter and the game panel are still the flat set.
   - A finished game leaves its gold star on the thing. The flat view's pop-up decorations are not shown in a painted room; something lasting in the room itself would need painted art.
@@ -43,7 +44,8 @@ The home map is a grid of 1376 x 768 paintings laid side by side (`src/core/lant
   5. Join its trail junctions to a neighbouring tile in `src/core/lantern/homeMap.ts`. `tests/unit/worldMap.test.ts` checks that tiles join cleanly and every point and edge sits on the grid.
 
 - **How tiles are painted** (scripts in `tools/lantern/world/`): new tiles are painted outwards from finished ones, never one at a time on their own. `window.py` builds a canvas of 4 x 4 tiles with the finished tiles in place and the empty cells filled with a soft smear; an image model paints the rest from a short description of what lies where; `seams.py` pastes the finished tiles back, undoes the model's small colour shift and heals each join, then prints how big the step across each join is next to ordinary neighbouring pixels (about 1 is invisible). At least a quarter of the canvas must already be finished or the model redraws everything at a different size. `paint.py` runs one window end to end and `accept.py` takes its new tiles; with `CUT_DEPTH` set, `seams.py` also stitches each join along the line where the old and new paint agree best, without touching a finished tile's other edges. `find_text.py` asks a vision model which tiles show writing, people or animals, and `spot_fix.py` paints out a real one inside a small box. `build.py` writes the WebP tiles and the backdrop. The model and prompt for each tile are in the manifest, and `tools/lantern/world/README.md` lists what ring 1 taught (words rather than the plan picture, open ground below a finished row, three takes picked by eye).
-- **Painted so far:** 12 x 12 tiles, columns and rows -5 to 6 (ring 1, 2026-12-05), round the first 6 x 6 core. The whole-world plan is 20 x 20 tiles. Trails reach only the core so far; the new lands show round its edges until places and trails are added there.
+- **Painted so far:** 12 x 12 tiles, columns and rows -5 to 6 (ring 1, 2026-12-05), round the first 6 x 6 core (`PAINTED_BLOCK`). The whole-world plan is now 24 x 24 tiles, after launch. Painted is not the same as shown: see the next line.
+- **Shown at launch:** only the village and the eight tiles round it (`LAUNCH_BLOCK`, columns and rows -1 to 1; founder, 2026-12-05). Every place and trail is inside it. The rest of the painted world keeps being improved behind it: add `?world=all` to the address to walk the whole painted map (not remembered, so a child's device always opens on the launch block). Tiles outside the launch block are left out of the install download.
 - **The guide is one size everywhere.** The paintings have no perspective, so a size that changed down the map would not match them across a tall world.
 
 ## Rules for painted art
@@ -107,3 +109,5 @@ No scene code is needed. Games and stars are kept by place and game, so two plac
 ## Checking it like a person would
 
 `tests/simman/lantern-home-map.yaml` is a SimMan walk of the home map. SimMan looks at the screen and taps what it sees, so it works inside the game canvas, where page-structure tools cannot. Its verdicts come from a vision model: read a failure before acting on it. How to run it is at the top of the file.
+
+`scripts/guide-check.mjs` (playtest check C4) checks that the guide looks as good in the app as in its test bed. It opens the app with `?guide=still` (the guide holds one pose facing the child) on a 2x screen, crops the guide and its eyes, and compares them with `tests/reference/guide-c4/`, which `proof/guide.html` renders. Run `npm run check:guide -- <app url>` (default `npm run preview`'s address). After the guide's look changes on purpose, render new references with `node scripts/guide-check.mjs --update <dev server url>` and look at them before committing. The crops and a side by side go to `test-results/guide-c4/`.

@@ -3,6 +3,7 @@ import { line } from '../../content';
 import { DecorateGame } from '../../core/activities/decorate';
 import type { XmasColor } from '../../core/activities/rules';
 import { Palette } from '../../core/palette';
+import { contentOf } from '../../core/progress';
 import { Tex } from '../textures';
 import type { ActivityScene, ActivityView } from './ActivityScene';
 import { COLOR, drawOrnament } from './shapes';
@@ -63,12 +64,12 @@ export class DecorateView implements ActivityView {
 
   intro(): string[] {
     const first = this.game.target;
-    const intro = this.s.mode === 'easy' ? line('christmas.tree.intro') : line('christmas.tree.intro-hard');
+    const intro = this.s.mode !== 'hard' ? line('christmas.tree.intro') : line('christmas.tree.intro-hard');
     return first ? [intro, FIND[first]] : [intro];
   }
 
   private spot(i: number): { x: number; y: number } {
-    const [x, y] = SPOTS[this.s.mode][i];
+    const [x, y] = contentOf(SPOTS, this.s.mode)[i];
     return { x, y };
   }
 

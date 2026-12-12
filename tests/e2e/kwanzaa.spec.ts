@@ -1,5 +1,5 @@
-import { expect, test, type Page } from './test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expect, test, type Page, waitFor } from './test';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /** Design-pixel spots in the Kwanzaa world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const KWANZAA = {
@@ -27,8 +27,7 @@ async function enterKwanzaa(page: Page): Promise<void> {
 }
 
 async function open(page: Page, spot: keyof typeof KINDS): Promise<void> {
-  await tapSpot(page, KWANZAA[spot]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KINDS[spot]}:play`, { timeout: 10_000 });
+  await openSign(page, KWANZAA[spot], KINDS[spot]);
 }
 
 /** Play an open activity to the end by tapping the right answer the game marks in data-target. */
@@ -43,12 +42,12 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
     }
     await page.waitForTimeout(450);
   }
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
 }
 
 test.describe('Kwanzaa world', () => {
   test('all four activities can be played in Easy; each gives one star and its sticker', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await enterKwanzaa(page);
     const game = page.locator('#game');
     let stars = 0;
@@ -57,7 +56,7 @@ test.describe('Kwanzaa world', () => {
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, KINDS[spot]);
       stars++;
-      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
     const said = await spoken(page);
     for (const words of ['Habari gani', 'light the kinara', 'Day one is Umoja', 'Day seven is Imani', 'ears of corn', 'bead pattern', 'Coloring time', 'A new Kwanzaa sticker'])

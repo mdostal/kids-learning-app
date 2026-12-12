@@ -86,7 +86,7 @@ Night colors (`night`, `nightHigh`, `star`) for the sky, `gold` for the menorah 
 | `arrow.svg` | "Put one in": an arrow from a coin to the pot. |
 | `potato.svg`, `shreds.svg`, `spoon.svg`, `pan.svg` | The latke kitchen: potato to grate, grated potato, spoon to scoop, the (pretend) pan. |
 | `latke-pale.svg`, `latke.svg` | A latke before and after it turns golden. |
-| `latke-plate.svg` | A plate of latkes with applesauce: sticker and world decoration. |
+| `latke-plate.svg` | A plate of hot latkes with applesauce and rising steam: sticker and world decoration. Steam added in PANT-1836 (the tester read "round treats"). |
 | `applesauce.svg`, `sour-cream.svg` | The two toppings to choose from. |
 | `crayon.svg` | The coloring page sticker. The crayons in the activity are drawn in palette colors. |
 
@@ -153,7 +153,7 @@ Each holiday world has a second zone, joined to the first by an arrow-sign path.
 | `fence.svg` | Harvest Yard (Kwanzaa zone 2): a low garden fence. |
 | `collect-basket.svg` | The empty basket found things fly into. |
 | `pinecone.svg`, `holly.svg`, `wreath.svg` | Wreath walk: the pinecones and holly to collect, and the wreath they go on (also its sticker). |
-| `pouch.svg` | Gelt hunt: the cloth pouch coins fly into (also its sticker). |
+| `pouch.svg` | Gelt hunt: the drawstring bag coins fly into, tied with a red cord, coins in front (also its sticker). Redrawn in PANT-1836: the tester read the old one as a cup with a lemon. |
 | `apple.svg`, `banana.svg`, `carrot.svg`, `greens.svg`, `wheat.svg` | Harvest walk: fruit, vegetables and a grain to sort into baskets. |
 | `child-a.svg`, `child-b.svg`, `child-c.svg`, `child-d.svg`, `parent-a.svg`, `parent-b.svg` | Corn for each child: simple family figures in palette skin tones. Original shapes, no real people. |
 | `ornament-basket.svg`, `dreidel-letters.svg`, `mazao.svg`, `muhindi.svg` | Stickers for the ornament hunt, dreidel letter hunt, harvest walk and corn for each child. |
@@ -165,7 +165,7 @@ The decorate activities (plan 5.5) put pieces on a scene. The scenes and most pi
 | File | Use |
 | --- | --- |
 | `big-tree.svg` | Trim the big tree (BD-01) sticker: a fir with a star, a garland and ornaments. |
-| `window.svg` | Hanukkah window (BD-03) sticker: a night window with a lit menorah and paper stars. |
+| `window.svg` | Hanukkah window (BD-03) sticker: a four-pane night window with curtains, a lit menorah and paper stars. Panes and curtains added in PANT-1836: the tester read the old one as a picture of a menorah. |
 | `kwanzaa-table.svg` | Kwanzaa table (BD-04) sticker: the mat, the kinara with seven candles, corn and the unity cup. |
 | `scene-frame.svg` | Sticker scene (BD-05) sticker, and the My pictures button and book tab: a picture frame. |
 | `snow-friend.svg` | Snow friend (BD-08) sticker: three snowballs, biggest at the bottom, with a hat and scarf. |
@@ -179,6 +179,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | File | Use |
 | --- | --- |
 | `badge-fox.svg`, `badge-owl.svg`, `badge-bear.svg`, `badge-bunny.svg`, `badge-hedgehog.svg`, `badge-turtle.svg`, `badge-cat.svg`, `badge-duck.svg` | Child badges (120 x 120): the badge picker, the grown-ups' child list and the Progress page. |
+| `big-kid.svg` | Big-kid mark (48 x 48): a star-yellow ring with two chevrons pointing up. Worn on the lower-right of a band D or E child's badge, on the who-is-playing picker and the grown-ups' badge buttons. Wordless, no numbers, not a score. |
 | `door-closed.svg` | A Learning Lane door that is not open yet: a shut plank door in a wooden arch with a little sprout sign ("coming soon", no words). Drawn smaller than an open door. |
 | `map.svg` | The map button (top bar, 96 x 88): a folded map with a dotted path and a red spot. |
 | `crab.svg` | Counting Cove: a little round coral crab, claws up (160 x 140). Counted in count and tap; also its sticker. |
@@ -194,7 +195,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `shop-awning.svg` | Sticker (find the shape): a shop window under a striped awning, with a circle, a square and a triangle on the shelf. |
 | `sorter-box.svg` | Sticker (shape sorting): a wooden sorter box with three holes, and a star block beside it. |
 | `bead-string.svg` | Sticker (what comes next): a string of beads, red circle, blue square, red circle, blue square. |
-| `coin-purse.svg` | Sticker (play coins): a cloth coin purse with a clasp, and two of our own coins. |
+| `coin-purse.svg` | Sticker (play coins): a purple coin purse, clasp open, full of gold coins, with a stack of coins beside it. Redrawn in PANT-1836: the tester read the old coins at its corners as wheels ("purple stroller"). |
 | `shop-bell.svg` | Sticker (shopkeeper): a round counter bell, ringing, on a wooden counter. |
 | `ruler-ribbon.svg` | Sticker (measuring): a ribbon with a bow lying along a row of measuring blocks. |
 | `weigh-scale.svg` | Sticker (heavier or lighter): a balance tipped down under a stone, with a feather up high. |
@@ -204,8 +205,8 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |
 | `buoy.svg` | Counting Cove: a red and white life ring (120 x 120) a number sits on. The missing-number buoys; also its sticker. |
 | `hungry-fish.svg` | Counting Cove: a round orange fish facing right, mouth open (180 x 130). Hungry fish turns it to the bigger number; also its sticker. |
-| `seal.svg` | Counting Cove: a round grey seal sitting up (160 x 150). Seals hold the number balls in put in order; also its sticker. |
-| `stepping-stones.svg` | Sticker (skip count): stepping stones across the water with footprints. |
+| `seal.svg` | Counting Cove: a grey seal lying on its belly side-on with a red ball on its nose (160 x 150). Seals hold the number balls in put in order; also its sticker. Redrawn in PANT-1836: the tester read the old sitting-up front view as a penguin. |
+| `stepping-stones.svg` | Sticker (skip count): stepping stones across a river between grassy banks, footprints on every other stone. Redrawn in PANT-1836 without the frame: the tester read the old one as a blue pool with circles. |
 
 ## Cloud Meadow (story K17)
 
@@ -214,8 +215,8 @@ Cloud Meadow's first zone is Crayon Hill: coloring, drawing, mazes, dot to dot a
 | File | Use |
 | --- | --- |
 | `crayon-box.svg` | Sticker (tap to color): an open coral crayon box with five crayon tips (128 x 128). |
-| `paintbrush.svg` | Sticker (free draw): a paintbrush with a blue tip over a red and yellow swoosh (128 x 128). |
-| `maze.svg` | Sticker (mazes): a little square maze with a dotted path from Nubbin's green dot to a star (128 x 128). |
+| `paintbrush.svg` | Sticker (free draw): a fat paintbrush painting a wavy blue stroke (128 x 128). Redrawn in PANT-1836: the tester could not name the old one. |
+| `maze.svg` | Sticker (mazes): a square maze whose dotted path winds between the walls from Nubbin's green dot to a star (128 x 128). Redrawn in PANT-1836: the tester could not name the old one. |
 | `dot-picture.svg` | Sticker (dot to dot): a star outline on dots, half joined in red (128 x 128). |
 | `cards.svg` | Sticker (memory match): a face-down card and two matching flower cards (128 x 128). |
 
@@ -245,11 +246,11 @@ Doodle Path's first zone is Big Letters (Loop Lane, K8, adds cursive: its letter
 | `fishbowl.svg` | Sticker (trace numbers): a round glass bowl with one fish (128 x 128). |
 | `fishbowl-empty.svg` | The same bowl with no fish, shown bigger in trace numbers: the fish that are counted swim into it, so it starts empty (128 x 128). |
 | `ladder.svg` | Sticker (little letters: down lines): a wooden ladder of straight rails and rungs with a leaf at the top (128 x 128). |
-| `camel-hills.svg` | Sticker (little letters: humps): rolling green hills in a frame, hump after hump like n and m, under a small sun; hills, not an animal (128 x 128). |
-| `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon folded in a zigzag like z, v and w, with a bow (128 x 128). |
+| `camel-hills.svg` | Sticker (little letters: humps): two big rolling green hills on open ground under a sun, hump after hump like n and m; hills, not an animal (128 x 128). Frame removed in PANT-1836: the tester read the old one as a picture in a frame. |
+| `zigzag-ribbon.svg` | Sticker (little letters: the rest): a ribbon lying sideways in a many-fold zigzag like z, v and w, with a bow on its end (128 x 128). Redrawn in PANT-1836: the tester read the old upright two-fold one as the letter W. |
 | `two-hearts.svg` | Sticker (letter partners): a big heart and a little heart side by side, like a capital and its small letter (128 x 128). |
 | `pencil.svg` | Sticker (write it yourself): a yellow pencil writing a little loop (128 x 128). |
-| `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a lilac ribbon swinging up in three loops (128 x 128). |
+| `loop-ribbon.svg` | Sticker (cursive warm-up, Loop Lane): a pink dancing ribbon on a stick, swinging in two big loops (128 x 128). Redrawn in PANT-1836: three tight loops read as "a coiled spring". |
 | `quill.svg` | Sticker (cursive swing-up letters): a feather pen writing a swing-up loop (128 x 128). |
 | `ink-pot.svg` | Sticker (cursive over-and-around letters): a round ink pot with a curly drip (128 x 128). |
 | `crown.svg` | Sticker (cursive capitals): a golden crown with curled points (128 x 128). |
@@ -268,12 +269,17 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `rhyme-basket.svg` | Sticker (learning walks, K15): a beach basket with a coral rim and two matching lilac music notes above it, for words that sound alike. (128 x 128). |
 | `sound-basket.svg` | Sticker (learning walks, K15): a woven basket with an ear shape and blue sound waves over it. (128 x 128). |
 | `checklist.svg` | Sticker (learning walks, K15): a clipboard list with three ticked boxes. (128 x 128). |
-| `season-tree.svg` | Sticker (learning walks, K15): a round tree in four quarters: pink blossom, summer green, orange fall and snowy white. (128 x 128). |
+| `season-tree.svg` | Sticker (learning walks, K15): a leafy tree on a trunk whose bumpy crown is in four clumps: pink blossom, summer green, orange fall (one leaf falling) and snowy white. (128 x 128). Redrawn in PANT-1836: the tester read the old round quartered one as a colour wheel. |
 | `treasure-chest.svg` | Sticker (learning walks, K15): an open wooden chest with gold coins and a pink shell inside. (128 x 128). |
-| `speech-bubble.svg` | Sticker (sentence builder, K9): a round speech bubble holding three word tiles. (128 x 128). |
+| `speech-bubble.svg` | Sticker (sentence builder, K9): a light blue speech bubble with a big tail holding three word tiles. (128 x 128). Filled in PANT-1836: the white bubble vanished on the white sign and the tester saw only three coloured squares. |
 | `bee-badge.svg` | Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. (128 x 128). |
+| `letter-tiles.svg` | Sticker (letter tiles, W10): three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them. (128 x 128). |
+| `look-find.svg` | Sticker (look and find, W10): a little painted meadow in a round wooden frame, a ladybug on the grass under a white cloud. (128 x 128). |
+| `leaf.svg` | Find (look and find, W10): a round green leaf on a short stem, with its middle vein (96 x 96). |
+| `look-cloud.svg` | Find (look and find, W10): a plain white cloud with an ink outline, so it reads on the cream panel and the sky alike (128 x 128). Not the sky decoration `cloud.svg`, which has no outline. |
+| `look-rain-cloud.svg` | Find (look and find, W10): a silver rain cloud with three blue drops, the white cloud's look-alike at L3 (128 x 128). |
 | `notebook.svg` | Sticker (write words, K9): an open spiral notebook with handwriting lines and a short word scribble. (128 x 128). |
-| `name-sign.svg` | Sticker (my name, K9): a little wooden door sign on a string, with a heart and blank name lines. (128 x 128). |
+| `name-sign.svg` | Sticker (my name, K9): a name badge on a red lanyard with a blue top band, a smiling face and blank name lines (128 x 128). Redrawn in PANT-1836: the tester read the old wooden door sign as a picture frame. |
 | `card-envelope.svg` | Sticker (greeting card, K9): a folded card with a star peeking out of an open envelope. (128 x 128). |
 | `field-book.svg` | Sticker: an open field notebook with a starfish drawing and a crab drawing (128 x 128). |
 | `color-bucket.svg` | Sticker: a sand bucket holding a red ball, a blue flag and a yellow star (128 x 128). |
@@ -312,8 +318,9 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 | `word-tree.svg` | Word Tree zone sticker and the big tree in its activities (drawn up to about 420 px): a round leafy tree with a brown trunk and three red fruits (128 x 128). |
 | `bubble-wand.svg` | Sticker (word families): a bubble wand with a coral handle and three soap bubbles (128 x 128). |
 | `word-card.svg` | Sticker (sight-word memory): one tilted playing card with a smiling star on its face (128 x 128). |
-| `big-block.svg` | Sticker (bigger spelling): two tall wooden toy blocks, one with a red dot and one with a blue stripe, no letters (128 x 128). |
-| `puzzle-piece.svg` | Sticker: one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
+| `big-block.svg` | Sticker (bigger spelling): a tower of three toy blocks, a dot, a stripe and a star on their cream faces (128 x 128). Redrawn in PANT-1836: the tester read the old two tall blocks as books. |
+| `puzzle-piece.svg` | Sticker (jigsaw): one coral jigsaw puzzle piece with knobs and a socket (128 x 128). |
+| `word-pieces.svg` | Sticker (word puzzles, the compound words game): two puzzle pieces clicked together, a sun on one and a flower on the other, sun + flower (128 x 128). Its own picture since PANT-2042, so a puzzle game and a reading game no longer share one sign. |
 | `card-back.svg` | Game piece: the back of a sight-word memory card, sky blue with a white inner border and a four-leaf pattern in the middle (160 x 200). |
 | `word-milk.svg` | "milk" (bigger words): a white milk carton with a blue band and a milk drop. |
 | `word-stop.svg` | "stop": a red eight-sided stop sign with a white rim on a grey pole, no writing. |
@@ -335,12 +342,68 @@ The Word Tree zone's sticker and big tree, the stickers for its word-family, sig
 
 ## Maker Barn's Workbench, the seasonal hub tree and the jigsaw (story K16)
 
-The Workbench prop and the stickers for building a house, furnishing a room, the pattern quilt and the seasonal hub tree. The jigsaw reuses `puzzle-piece.svg` (shared with the letters world's compound-words spot). Season pieces that are not stickers already (icicle, blossom, raindrop, leaves, acorn) are drawn in `src/scenes/activities/maker/pieces.ts` from palette colors.
+The Workbench prop and the stickers for building a house, furnishing a room, the pattern quilt and the seasonal hub tree. The jigsaw uses `puzzle-piece.svg` (the compound-words game has its own `word-pieces.svg`, PANT-2042). Season pieces that are not stickers already (icicle, blossom, raindrop, leaves, acorn) are drawn in `src/scenes/activities/maker/pieces.ts` from palette colors.
 
 | File | What it is |
 | --- | --- |
 | `workbench.svg` | Prop: the Maker Barn workbench, a wooden table with a shelf, shape blocks and a crayon cup on top (240 x 160). |
 | `block-house.svg` | Sticker (build a house): a toy house of shape blocks, a blue square wall, a red triangle roof, a round window and a door (128 x 128). |
 | `my-room.svg` | Sticker (my room): a cozy lilac room with a bed, a round rug and a lamp beside the bed (128 x 128). |
-| `quilt.svg` | Sticker (pattern quilt): a four by four patchwork quilt; each color has its own mark (dots, stripes, cross, ring) so color is never the only cue (128 x 128). |
+| `quilt.svg` | Sticker (pattern quilt): a three by three patchwork quilt with stitched seams and a folded corner; each patch has its own mark (hearts, dots, flowers, stripes) so color is never the only cue (128 x 128). Redrawn in PANT-1836: the tester read the old X-and-O one as tic-tac-toe. |
 | `season-badge.svg` | Sticker (seasonal hub tree, one per season): a round badge with a tree whose crown is split in four, snow, blossom, green and orange (128 x 128). |
+
+## Game kinds and their icon families (playtest Epic 2, check C7; PANT-2042)
+
+Every game has a kind (`kind` in `content/lines/games.json`), and every kind has its own icon family: an emblem and a ring color (`kinds` in the same file). The emblem sits in a small white badge, ringed in the kind's color, at the bottom left of the game's round sign, on the "shall we?" card and on the name plate inside the game (`src/scenes/spotSign.ts`). So games of one kind look alike everywhere, while each game keeps its own picture to tell it apart from its neighbours. `tests/unit/gameIcons.test.ts` holds every game to a kind, every kind to an emblem of its own, and every sign to its kind's badge. Emblems are drawn bold and simple: they are shown at about 30 to 70 px.
+
+| File | Kind | What it is (128 x 128) |
+| --- | --- | --- |
+| `kind-letters.svg` | letters | two letter blocks stacked, a big A and a little b. |
+| `kind-phonics.svg` | sounds | an open singing mouth with three sound waves. |
+| `kind-spell.svg` | spelling | three letter tiles on a wooden tray, the last one waiting for its letter. |
+| `kind-read.svg` | reading | an open book with lines of words. |
+| `kind-trace.svg` | writing | a notepad with a dashed line traced over in pencil, and the pencil. |
+| `kind-count.svg` | counting | a pile of number blocks, 1, 2 and 3. |
+| `kind-numbers.svg` | numbers (order, compare, number line) | a number line with a hop from one mark to the next. |
+| `kind-add.svg` | adding and taking away | a plus counter and a minus counter. |
+| `kind-money.svg` | money | a stack of gold coins and one standing coin. |
+| `kind-measure.svg` | measuring and sizes | a slanted ruler. |
+| `kind-shapes.svg` | shapes | a circle, a triangle and a square. |
+| `kind-patterns.svg` | patterns | a bead string going round, square, round, square. |
+| `kind-sort.svg` | sorting | two bins, red balls into one and green leaves into the other. |
+| `kind-match.svg` | matching | two cards showing the same heart. |
+| `kind-hunt.svg` | finding | a magnifying glass. |
+| `kind-build.svg` | building and decorating | a hammer. |
+| `kind-art.svg` | coloring and drawing | a painter's palette. |
+| `kind-puzzle.svg` | puzzles and mazes | a small maze with its path. |
+| `kind-music.svg` | music | two joined music notes. |
+| `kind-calm.svg` | calm | a soft heart with a slow breath. |
+## Game signs that show the task (PANT-2044)
+
+The founder's playtest (2026-12-05) found signs that did not match their games: a kite on a tracing game in the Big Letters cabin, a turtle on quick look, a seal on putting numbers in order. These signs show what the game asks instead. Tracing games share one look: a white card or blue writing lines, the letter, number or shape still to trace as a grey dotted lane, the first stroke traced in red from a green start dot. Generated by `tools/signs/make_signs.py` (run `python3 tools/signs/make_signs.py` from the repo root after a change). The old pictures stay for the places that still use them (jigsaws, finds, beats).
+
+| File | What it is |
+| --- | --- |
+| `trace-zigzag.svg` | Sign (warm-up lines, WR-01): a tracing card with a zigzag path in pale, its first leg traced from the green start dot. (128 x 128) |
+| `trace-triangle.svg` | Sign (trace shapes, WR-02): a tracing card with a triangle in pale, one side traced from the green start dot. (128 x 128) |
+| `trace-big-e.svg` | Sign (big letters with lines, WR-03): a capital E in pale on writing lines, its down stroke traced from the green start dot. (128 x 128) |
+| `trace-big-a.svg` | Sign (big letters with slants, WR-04): a capital A in pale on writing lines, its first slant traced from the green start dot. (128 x 128) |
+| `trace-big-d.svg` | Sign (big letters with curves, WR-05): a capital D in pale on writing lines, its down stroke traced from the green start dot. (128 x 128) |
+| `trace-two.svg` | Sign (trace numbers, WR-06): the number 2 in pale on writing lines, its top curve traced from the green start dot. (128 x 128) |
+| `trace-small-a.svg` | Sign (round little letters, WR-07): a small a in pale on writing lines, its round c stroke traced from the green start dot. (128 x 128) |
+| `trace-small-t.svg` | Sign (little letters going down, WR-08): a small t in pale on writing lines, its down stroke traced from the green start dot. (128 x 128) |
+| `trace-small-n.svg` | Sign (little letters with humps, WR-09): a small n in pale on writing lines, its down stroke traced from the green start dot. (128 x 128) |
+| `trace-small-e.svg` | Sign (more little letters, WR-10): a small e in pale on writing lines, its middle bar traced from the green start dot. (128 x 128) |
+| `trace-big-small.svg` | Sign (letter partners, WR-11): a big A traced in red beside a small a still in pale: write big, then small. (128 x 128) |
+| `trace-loops.svg` | Sign (loops and swings, WR-13): a tracing card with a row of joined loops in pale, the first loop traced from the green start dot. (128 x 128) |
+| `trace-cursive-u.svg` | Sign (swing-up letters, WR-14): a joined-up small u in pale on writing lines, its swing up traced from the green start dot. (128 x 128) |
+| `trace-cursive-a.svg` | Sign (over and around letters, WR-15): a joined-up small a in pale on writing lines, its round part traced from the green start dot. (128 x 128) |
+| `trace-cursive-c.svg` | Sign (joined-up big letters, WR-16): a joined-up capital C with its little top curl, in pale on writing lines, the curl traced from the green start dot. (128 x 128) |
+| `trace-cursive-join.svg` | Sign (join the letters, WR-17): two joined-up small e letters in a row, the first traced from the green start dot and the join and second e in pale. (128 x 128) |
+| `letter-pair-tiles.svg` | Sign (big and little letters): a big A tile and a small a tile side by side, joined by a red link: they go together. (128 x 128) |
+| `letter-sound.svg` | Sign (letter sounds): a small m tile with sound waves coming out of it: the letter makes a sound. (128 x 128) |
+| `first-sound-apple.svg` | Sign (first sound): a small a tile and a red apple, an arrow from the letter to the apple: apple starts with a. (128 x 128) |
+| `dot-flash.svg` | Sign (quick look): a card with five dots, like a dice face, and a wide-open eye above it: look quickly, how many? (128 x 128) |
+| `number-gap.svg` | Sign (missing numbers): number tiles 1 and 3 with an empty dashed tile between them: which number goes in the gap? (128 x 128) |
+| `number-steps.svg` | Sign (small to big): number tiles 1, 2 and 3 standing as steps, each one taller: put the numbers in order. (128 x 128) |
+| `skip-stones.svg` | Sign (skip counting): three stepping stones marked 2, 4 and 6 in the water, with hop arcs over the numbers in between. (128 x 128) |

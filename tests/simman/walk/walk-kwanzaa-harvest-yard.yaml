@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -22,9 +22,9 @@ steps:
     expected: "The round teal creature has walked on and the screen now shows a different set of round white picture signs than before."
     do: { vision: "the wooden arrow sign pointing right, near the bottom right corner of the screen" }
 
-  - action: "[harvest-walk] Tap the picture sign that shows a bowl or pile of fruit"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a bowl or pile of fruit."
-    do: { vision: "the round white sign on a post whose picture is a bowl or pile of fruit" }
+  - action: "[harvest-walk] Tap the picture sign that shows a wooden crate of harvest food: a carrot, greens, an apple and wheat"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden crate of harvest food: a carrot, greens, an apple and wheat."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden crate of harvest food: a carrot, greens, an apple and wheat" }
 
   - action: "[harvest-walk] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -36,7 +36,7 @@ steps:
 
   - action: "[corn-for-each] Tap the picture sign that shows ears of yellow corn"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of ears of yellow corn."
-    do: { vision: "the round white sign on a post whose picture is ears of yellow corn" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is ears of yellow corn" }
 
   - action: "[corn-for-each] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -48,7 +48,7 @@ steps:
 
   - action: "[kwanzaa-table] Tap the picture sign that shows a table mat with a candle holder, corn and a cup on it"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a table mat with a candle holder, corn and a cup on it."
-    do: { vision: "the round white sign on a post whose picture is a table mat with a candle holder, corn and a cup on it" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a table mat with a candle holder, corn and a cup on it" }
 
   - action: "[kwanzaa-table] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

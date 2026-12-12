@@ -8,7 +8,7 @@ baseUrl: http://127.0.0.1:4620
 steps:
   - action: "Open the game"
     expected: "A flat cartoon outdoor scene with a round teal creature and arched wooden doors."
-    do: { goto: "/" }
+    do: { goto: "/?look=classic" }
 
   - action: "Tap the map button in the top bar"
     expected: "A picture map is open with two rows of round place pictures."
@@ -20,7 +20,7 @@ steps:
 
   - action: "[decorate] Tap the picture sign that shows a plain green fir tree"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plain green fir tree."
-    do: { vision: "the round white sign on a post whose picture is a plain green fir tree" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a plain green fir tree" }
 
   - action: "[decorate] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -32,7 +32,7 @@ steps:
 
   - action: "[count] Tap the picture sign that shows a single red round ornament"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single red round ornament."
-    do: { vision: "the round white sign on a post whose picture is a single red round ornament" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a single red round ornament" }
 
   - action: "[count] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -44,7 +44,7 @@ steps:
 
   - action: "[presents] Tap the picture sign that shows a wrapped present with a bow"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wrapped present with a bow."
-    do: { vision: "the round white sign on a post whose picture is a wrapped present with a bow" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wrapped present with a bow" }
 
   - action: "[presents] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -56,7 +56,7 @@ steps:
 
   - action: "[maze] Tap the picture sign that shows a small wooden sled"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a small wooden sled."
-    do: { vision: "the round white sign on a post whose picture is a small wooden sled" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a small wooden sled" }
 
   - action: "[maze] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -68,7 +68,7 @@ steps:
 
   - action: "[coloring] Tap the picture sign that shows a smiling snowman with a blue scarf"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling snowman with a blue scarf."
-    do: { vision: "the round white sign on a post whose picture is a smiling snowman with a blue scarf" }
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a smiling snowman with a blue scarf" }
 
   - action: "[coloring] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

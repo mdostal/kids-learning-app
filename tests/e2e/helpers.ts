@@ -1,3 +1,4 @@
+import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
 
 export const DESIGN = { width: 1180, height: 820 };
@@ -29,7 +30,7 @@ export async function audioContexts(page: Page): Promise<number> {
 }
 
 export async function expectScene(page: Page, scene: string): Promise<void> {
-  await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: 10_000 });
+  await expect(page.locator('#game')).toHaveAttribute('data-scene', scene, { timeout: waitFor(45_000) });
 }
 
 /** The arrow sign to the next zone, at the bottom right of every zone that has one. */
@@ -50,7 +51,7 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
     if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
     if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
     else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: waitFor(20_000) });
   await welcomed(page);
 }
 
@@ -60,7 +61,7 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
  * right for a child in a hurry, but a test that checks the welcome must not race it.
  */
 export async function welcomed(page: Page): Promise<void> {
-  await expect(page.locator('#game')).not.toHaveAttribute('data-welcome', 'pending', { timeout: 15_000 });
+  await expect(page.locator('#game')).not.toHaveAttribute('data-welcome', 'pending', { timeout: waitFor(15_000) });
 }
 
 /**
@@ -123,7 +124,7 @@ export async function passGate(page: Page): Promise<void> {
   const box = (await hold.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await expect(page.locator('#parent .p-sum')).toBeVisible({ timeout: 6_000 });
+  await expect(page.locator('#parent .p-sum')).toBeVisible({ timeout: waitFor(6_000) });
   await page.mouse.up();
   const text = (await page.locator('#parent .p-sum').textContent())!;
   const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(text)!;
@@ -149,7 +150,7 @@ export async function playToEnd(page: Page, kind: string, maxTaps = 120): Promis
   }
   // A finished activity closes after its done line, or at the latest 12 s later on the game clock,
   // which on a loaded box runs about 2.5 times slower than the wall clock.
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 35_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(35_000) });
 }
 
 /**
@@ -174,15 +175,48 @@ async function clapOnce(page: Page): Promise<void> {
   for (let b = 0; b < beats; b++) await page.touchscreen.tap(at.x, at.y);
   // Wait for the check: the taps go back to 0, or the game moves on.
   await expect
-    .poll(async () => Number((await game.getAttribute('data-taps')) ?? 0) === 0 || (await game.getAttribute('data-activity')) !== 'syllable-clap:play', { timeout: 10_000 })
+    .poll(async () => Number((await game.getAttribute('data-taps')) ?? 0) === 0 || (await game.getAttribute('data-activity')) !== 'syllable-clap:play', { timeout: waitFor(10_000) })
     .toBe(true)
     .catch(() => undefined);
 }
 
 /** Open an activity spot in a world and wait for it to start. */
 export async function openActivity(page: Page, spot: { x: number; y: number }, kind: string): Promise<void> {
-  await tapSpot(page, spot);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 10_000 });
+  await openSign(page, spot, kind);
+}
+
+/**
+ * Open a game from its sign: tap the sign until its name card shows (a tap that lands while
+ * the guide is still walking in is ignored), then tap Play on the card.
+ */
+export async function openSign(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
+  const game = page.locator('#game');
+  await expect(async () => {
+    const card = (await game.getAttribute('data-game-card')) ?? 'none';
+    const now = (await game.getAttribute('data-activity')) ?? 'none';
+    // Tap only while nothing is open: a tap on the card's shade means Not now.
+    if ((card === 'none' || card === '') && (now === 'none' || now === '')) await tapDesign(page, at.x, at.y);
+    await expect(game).not.toHaveAttribute('data-game-card', /^(none)?$/, { timeout: 3_000 });
+  }).toPass({ timeout: waitFor(30_000) });
+  await answerGameCard(page, 'go');
+  await expect(game).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(10_000) });
+}
+
+/**
+ * Wait for a game sign's name card (W21c, PANT-1832: the guide walks over first) and tap
+ * Play ('go') or Not now ('stay'). Returns the name the card showed.
+ */
+export async function answerGameCard(page: Page, answer: 'go' | 'stay'): Promise<string> {
+  const game = page.locator('#game');
+  await expect(game).not.toHaveAttribute('data-game-card', /^(none)?$/, { timeout: waitFor(30_000) });
+  await page.waitForTimeout(250); // the card fades in
+  const name = (await game.getAttribute('data-game-card-name')) ?? '';
+  const at = (await game.getAttribute(answer === 'go' ? 'data-game-card-go' : 'data-game-card-stay')) ?? '';
+  const [x, y] = at.split(',').map(Number);
+  if (x === undefined || y === undefined || Number.isNaN(x) || Number.isNaN(y)) throw new Error('the game card is not open');
+  await tapDesign(page, x, y);
+  await expect(game).toHaveAttribute('data-game-card', 'none');
+  return name;
 }
 
 /** Earn a Letter Garden star by playing a quick activity (star1: find the letter, star2: letter pairs). */

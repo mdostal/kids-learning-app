@@ -1,0 +1,55 @@
+/**
+ * The boot screen's progress (C6; founder playtest 2026-12-05: "loading bar and whatnot is
+ * needed"). The lantern and the empty bar are plain HTML in index.html, so they move from the first
+ * paint, before any script has loaded; this fills the bar as the game loads.
+ *
+ * Loading happens in steps, each with its share of the bar: the game's script (done once main.ts
+ * runs), the art (BootScene's loader) and the world round the guide (the home scene's loader).
+ * The bar never goes back and reads 1 only when the first place is on screen.
+ */
+export const BOOT_STEPS = {
+  script: [0, 0.1],
+  art: [0.1, 0.5],
+  world: [0.5, 0.95],
+} as const satisfies Record<string, readonly [number, number]>;
+
+export type BootStep = keyof typeof BOOT_STEPS;
+
+export class BootProgress {
+  private value = 0;
+  private finished = false;
+
+  /** `show` gets every new value, 0 to 1, and is told when the boot is done. */
+  constructor(private readonly show: (value: number, done: boolean) => void) {}
+
+  get progress(): number {
+    return this.value;
+  }
+
+  get done(): boolean {
+    return this.finished;
+  }
+
+  /** A step is `fraction` (0 to 1) of the way through. Ignored once the boot is done, so a later reload of a scene does not touch the bar. */
+  step(name: BootStep, fraction: number): void {
+    const [from, to] = BOOT_STEPS[name];
+    const f = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
+    this.set(from + (to - from) * f);
+  }
+
+  /** The first place is on screen: the bar fills and the boot screen goes. */
+  finish(): void {
+    if (this.finished) return;
+    this.value = 1;
+    this.finished = true;
+    this.show(1, true);
+  }
+
+  private set(v: number): void {
+    // Two decimals: what the page shows, and small loader steps do not flood it.
+    const rounded = Math.round(v * 100) / 100;
+    if (this.finished || rounded <= this.value) return;
+    this.value = rounded;
+    this.show(rounded, false);
+  }
+}

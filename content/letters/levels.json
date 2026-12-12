@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level. sentence-builder (SP-14): words is how many words the sentence has (content/words/sentences.json), extra how many words not in it are mixed in, firstGlow makes the first word glow. spelling-bee (SP-18): list is cvc (3-letter words) or long (4 and 5 letter words, content/words/big.json, and the sight words in content/words/bee.json); board subset shows the word's letters plus others, in one row; full the whole alphabet in three rows.",
+  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level. sentence-builder (SP-14): words is how many words the sentence has (content/words/sentences.json), extra how many words not in it are mixed in, firstGlow makes the first word glow. spelling-bee (SP-18): list is cvc (3-letter words) or long (4 and 5 letter words, content/words/big.json, and the sight words in content/words/bee.json); board subset shows the word's letters plus others, in one row; full the whole alphabet in three rows. letter-tiles (SP-22): list cvc (3-letter words) or four (4-letter words); extra how many letters not in the word are mixed in among the tiles. look-find (SP-24): things is how many things the meadow holds (each asked for once); target is the smallest tap size in px for the level's band (A 96, B 80); lookAlikes puts the two bug and two cloud look-alikes in the meadow.",
   "find-letter": [
     {
       "flowers": 3,
@@ -394,6 +394,40 @@
       "board": "full",
       "others": 0,
       "rounds": 4
+    }
+  ],
+  "letter-tiles": [
+    {
+      "list": "cvc",
+      "extra": 0,
+      "rounds": 3
+    },
+    {
+      "list": "cvc",
+      "extra": 2,
+      "rounds": 3
+    },
+    {
+      "list": "four",
+      "extra": 3,
+      "rounds": 4
+    }
+  ],
+  "look-find": [
+    {
+      "things": 4,
+      "target": 96,
+      "lookAlikes": false
+    },
+    {
+      "things": 6,
+      "target": 80,
+      "lookAlikes": false
+    },
+    {
+      "things": 8,
+      "target": 80,
+      "lookAlikes": true
     }
   ]
 }

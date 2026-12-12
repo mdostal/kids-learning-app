@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <!-- Hub sticker (four seasons): one round tree split in four quarters, pink blossom, summer green, orange fall and snowy white. -->
-  <path d="M56 122 V80 H72 V122 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M64 50 V8 A42 42 0 0 0 22 50 Z" fill="#ff9fb0"/>
-  <path d="M64 50 V8 A42 42 0 0 1 106 50 Z" fill="#6fd14f"/>
-  <path d="M64 50 H106 A42 42 0 0 1 64 92 Z" fill="#ff8a5c"/>
-  <path d="M64 50 H22 A42 42 0 0 0 64 92 Z" fill="#f5fbff"/>
-  <circle cx="64" cy="50" r="42" fill="none" stroke="#2b3a55" stroke-width="6"/>
-  <path d="M64 10 V90 M24 50 H104" fill="none" stroke="#2b3a55" stroke-width="3"/>
-  <circle cx="40" cy="30" r="5" fill="#ffffff" stroke="#e85d5d" stroke-width="2"/>
-  <circle cx="52" cy="22" r="4" fill="#ffffff" stroke="#e85d5d" stroke-width="2"/>
-  <circle cx="88" cy="30" r="5" fill="#e85d5d"/>
-  <path d="M80 66 L86 72 M94 62 L98 70" fill="none" stroke="#e0a100" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="40" cy="66" r="4" fill="#cfe2f2"/>
-  <circle cx="52" cy="76" r="4" fill="#cfe2f2"/>
+  <!-- Hub sticker (four seasons): one leafy tree on a trunk with branches, its bumpy crown in four clumps: pink spring blossom, green summer leaves, orange fall leaves (one falling) and snowy winter white. Redrawn in PANT-1836 (the tester read the round quartered version as "a wheel in four colors"). -->
+  <path d="M8 122 H120" stroke="#2b3a55" stroke-width="5" stroke-linecap="round"/>
+  <path d="M54 122 Q58 98 56 80 L72 80 Q70 98 76 122 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M60 86 L46 72 M68 86 L82 70" stroke="#7a4a2a" stroke-width="6" stroke-linecap="round"/>
+  <path d="M62 48 Q62 8 38 12 Q20 6 14 26 Q2 34 12 48 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M66 48 Q66 8 90 12 Q108 6 114 26 Q126 34 116 48 Z" fill="#6fd14f" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M66 50 H116 Q126 64 114 74 Q108 90 88 84 Q70 90 66 74 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M62 50 H12 Q2 64 14 74 Q20 90 40 84 Q58 90 62 74 Z" fill="#f5fbff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#ffffff" stroke="#e85d5d" stroke-width="2"><circle cx="28" cy="26" r="5"/><circle cx="44" cy="20" r="4"/><circle cx="40" cy="38" r="4"/></g>
+  <g fill="#4a9e35"><ellipse cx="84" cy="26" rx="6" ry="4"/><ellipse cx="100" cy="34" rx="6" ry="4"/><ellipse cx="86" cy="40" rx="5" ry="3"/></g>
+  <g fill="#e0a100"><ellipse cx="86" cy="64" rx="6" ry="4"/><ellipse cx="102" cy="70" rx="5" ry="3"/></g>
+  <path d="M108 100 Q116 96 118 104 Q110 110 108 100 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="2.5"/>
+  <g fill="#cfe2f2"><circle cx="26" cy="64" r="4"/><circle cx="40" cy="72" r="4"/><circle cx="50" cy="60" r="3"/></g>
 </svg>

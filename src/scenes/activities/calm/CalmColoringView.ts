@@ -8,6 +8,7 @@ import { Tones } from '../../../core/sound';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
+import { screenAt } from '../../hiDpi';
 import { Points } from '../letters/kit';
 import { drawCrayon } from '../shapes';
 import { drawShape, PAINT_HEX, savePicture } from './kit';
@@ -44,7 +45,10 @@ export class CalmColoringView implements ActivityView {
     this.arrow(PAGE_PREV.x, PAGE_PREV.y, -1);
     this.arrow(PAGE_NEXT.x, PAGE_NEXT.y, 1);
 
-    tapZone(s, PAGE_AT.x + PAGE_SIZE.w / 2, PAGE_AT.y + PAGE_SIZE.h / 2, PAGE_SIZE.w, PAGE_SIZE.h, (p) => this.tap(p.x, p.y)).setName('picture');
+    tapZone(s, PAGE_AT.x + PAGE_SIZE.w / 2, PAGE_AT.y + PAGE_SIZE.h / 2, PAGE_SIZE.w, PAGE_SIZE.h, (p) => {
+      const pt = screenAt(p);
+      this.tap(pt.x, pt.y);
+    }).setName('picture');
     this.drawPicture();
     this.markTarget();
   }

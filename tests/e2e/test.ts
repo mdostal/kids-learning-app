@@ -2,6 +2,11 @@ import { expect, test as base, type Page } from '@playwright/test';
 
 export { expect, type Page };
 
+/** How much longer than usual to wait on a busy machine (set by playwright.config.ts). */
+export const SCALE = Number(process.env.E2E_SCALE) || 1;
+/** A wait for something to happen, stretched on a busy machine. */
+export const waitFor = (ms: number): number => ms * SCALE;
+
 /** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
 const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
 
@@ -14,7 +19,50 @@ const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
  * - the game drew with the renderer the run claims (`metadata.renderer`, Canvas when unset), so a
  *   run of a few specs cannot quietly fall back to the other renderer.
  */
-export const test = base.extend<{ rendererWatch: void }>({
+export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinVoice: 'device' | null; voicePin: void; rendererWatch: void }>({
+  /**
+   * The voice a fresh device speaks with in this test. The app speaks with recorded clips, but the
+   * tests hear what is said through the device speech stub (helpers.ts recordSpeech) and time lines
+   * by it, so they use the device voice unless they say otherwise (`test.use({ pinVoice: null })`).
+   */
+  pinVoice: ['device', { option: true }],
+  voicePin: [
+    async ({ page, pinVoice }, use) => {
+      if (pinVoice) {
+        await page.addInitScript((voice) => {
+          try {
+            if (!localStorage.getItem('kla.voice.v1')) localStorage.setItem('kla.voice.v1', voice);
+          } catch {
+            // No storage: the app's own default applies.
+          }
+        }, pinVoice);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
+  /**
+   * The look a fresh device opens in for this test. The app opens in the Lantern look, but most
+   * specs were written for the classic screens, so they start there unless they say otherwise
+   * (`test.use({ pinLook: null })`). It only fills an empty choice: `?look=lantern` in a test is
+   * remembered as usual, and a reload keeps it.
+   */
+  pinLook: ['classic', { option: true }],
+  lookPin: [
+    async ({ page, pinLook }, use) => {
+      if (pinLook) {
+        await page.addInitScript((look) => {
+          try {
+            if (!localStorage.getItem('kla.look.v1')) localStorage.setItem('kla.look.v1', look);
+          } catch {
+            // No storage: the app's own default applies.
+          }
+        }, pinLook);
+      }
+      await use();
+    },
+    { auto: true },
+  ],
   rendererWatch: [
     async ({ page }, use, info) => {
       const faults: string[] = [];

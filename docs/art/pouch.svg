@@ -1,8 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
-  <!-- Hanukkah world: a cloth pouch for gelt, a coin peeking out (also the gelt-pouch sticker). -->
-  <circle cx="92" cy="40" r="20" fill="#f2c230" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M30 50 Q20 70 22 96 Q26 130 70 132 Q114 130 118 96 Q120 70 110 50 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M28 50 Q70 64 112 50" fill="none" stroke="#fff6b0" stroke-width="8" stroke-linecap="round"/>
-  <path d="M48 48 Q40 30 52 22 M92 48 Q102 32 112 36" fill="none" stroke="#fff6b0" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="50" cy="84" r="5" fill="#ffffff"/>
+  <!-- Hanukkah world: a drawstring bag tied with a red cord, gold coins spilling out in front (also the gelt-pouch sticker). -->
+  <path d="M52 50 Q24 66 20 98 Q20 128 70 130 Q120 128 120 98 Q116 66 88 50 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M52 50 L40 22 Q48 30 56 22 Q63 32 70 22 Q77 32 84 22 Q92 30 100 22 L88 50 Z" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M48 50 Q70 58 92 50" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round"/>
+  <path d="M70 54 Q56 70 50 78 M70 54 Q82 70 88 76" fill="none" stroke="#e85d5d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="44" cy="80" r="5" fill="#e85d5d" stroke="#2b3a55" stroke-width="2"/>
+  <circle cx="92" cy="78" r="5" fill="#e85d5d" stroke="#2b3a55" stroke-width="2"/>
+  <ellipse cx="102" cy="124" rx="22" ry="9" fill="#c9971a" stroke="#2b3a55" stroke-width="4"/>
+  <circle cx="110" cy="106" r="17" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M110 96 L113 103 L120 103 L114 108 L116 115 L110 111 L104 115 L106 108 L100 103 L107 103 Z" fill="#fff6b0" stroke="#c9971a" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="80" cy="118" r="13" fill="#f2c230" stroke="#2b3a55" stroke-width="4"/>
 </svg>

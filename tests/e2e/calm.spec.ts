@@ -1,7 +1,7 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, openSign } from './helpers';
 
 /*
  * Cloud Meadow (story K17, plan 5.6): five calm activities on Crayon Hill.
@@ -37,11 +37,7 @@ async function enterMeadow(page: Page): Promise<void> {
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, at, kind);
 }
 
 /** How many pictures are in My pictures (IndexedDB on this device). */
@@ -65,7 +61,7 @@ async function savedPictures(page: Page): Promise<{ activity: string }[]> {
 
 test.describe('Cloud Meadow', () => {
   test('all five activities play to their star in Easy; each gives a sticker', async ({ page }) => {
-    test.setTimeout(480_000); // five whole games in one test; the shared build box is often heavily loaded
+    test.setTimeout(waitFor(480_000)); // five whole games in one test; the shared build box is often heavily loaded
     await enterMeadow(page);
     const game = page.locator('#game');
     let stars = 0;
@@ -74,7 +70,7 @@ test.describe('Cloud Meadow', () => {
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, kind, 200);
       stars++;
-      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
     const heard = await spoken(page);
     for (const id of ['worlds.calm.arrive', 'calm.coloring.done', 'calm.free-draw.done', 'calm.mazes.done', 'calm.dot-to-dot.done', 'calm.memory.done', 'maker.saved', 'numbers.1'])

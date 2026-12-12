@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, counting: a pile of number blocks, 1 and 2 at the bottom and 3 on top. -->
+  <rect x="10" y="66" width="52" height="52" rx="8" fill="#ffd34d" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="66" y="66" width="52" height="52" rx="8" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5"/>
+  <rect x="38" y="12" width="52" height="52" rx="8" fill="#3cc7a8" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M30 82 L38 76 V108" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M82 82 Q92 72 100 82 Q102 90 82 108 H104" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54 26 Q64 18 72 26 Q74 34 62 38 Q76 40 72 50 Q64 58 54 52" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

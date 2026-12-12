@@ -7,6 +7,7 @@ import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { addPicture, checkMark, Points, roundBox } from '../letters/kit';
+import { moreAskCard } from './askCard';
 import { isCalm } from './kit';
 import { fishAt, NET, NETS, pairAt, SAME, type Pt } from './layout';
 
@@ -33,6 +34,8 @@ export class MoreOrLessView implements ActivityView {
     s.setInstruction(this.asks()[0]);
     // The guide says the whole question again, not only its first line.
     s.setAsk(this.asks().slice(1));
+    // Nothing is being asked once the game closes.
+    s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('askCard', 'none'));
     this.showRound();
   }
 
@@ -56,6 +59,9 @@ export class MoreOrLessView implements ActivityView {
     markState('check', 'none');
     markState('nets', `${r.left},${r.right}`);
     markState('ask', r.ask);
+    // The nets look the same whether more or fewer is wanted: a card under the name plate shows which.
+    this.roundObjects.push(...moreAskCard(this.s, r.ask));
+    markState('askCard', r.ask);
     const amounts = { left: r.left, right: r.right };
     const nets = {} as Record<'left' | 'right', Phaser.GameObjects.Container>;
     for (const side of SIDES) {

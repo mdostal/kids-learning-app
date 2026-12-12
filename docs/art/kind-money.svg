@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, money: a stack of gold coins with one coin standing in front. -->
+  <ellipse cx="44" cy="100" rx="34" ry="12" fill="#c9971a" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="44" cy="84" rx="34" ry="12" fill="#c9971a" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="44" cy="68" rx="34" ry="12" fill="#f2c230" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="88" cy="70" r="32" fill="#f2c230" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="88" cy="70" r="20" fill="none" stroke="#c9971a" stroke-width="5"/>
+  <circle cx="80" cy="60" r="5" fill="#ffffff"/>
+</svg>

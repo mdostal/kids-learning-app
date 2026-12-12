@@ -1,7 +1,7 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, welcomed } from './helpers';
+import { enterPlace, expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, welcomed, openSign } from './helpers';
 
 /*
  * Music Pond (story K18, PANT-1671): the calm world's second zone, with the
@@ -38,21 +38,17 @@ async function enterPond(page: Page): Promise<void> {
   await expect(async () => {
     await tapDesign(page, NEXT_SIGN.x, NEXT_SIGN.y);
     await expectScene(page, 'world:calm:music-pond');
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: waitFor(20_000) });
   await welcomed(page);
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, at, kind);
 }
 
 test.describe('Music Pond', () => {
   test('all four activities play to their star in Easy; each gives a sticker', async ({ page }) => {
-    test.setTimeout(600_000); // four whole games (five slow breaths among them) on a shared, often loaded box
+    test.setTimeout(waitFor(600_000)); // four whole games (five slow breaths among them) on a shared, often loaded box
     await enterPond(page);
     const game = page.locator('#game');
     let stars = 0;
@@ -62,7 +58,7 @@ test.describe('Music Pond', () => {
       // Breathing has nothing to tap after the first tap: the loop just waits out the breaths.
       await playToEnd(page, kind, kind === 'breathing' ? 400 : 200);
       stars++;
-      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
     const heard = await spoken(page);
     for (const id of ['calm.zone.music-pond', 'calm.music.done', 'calm.sound.done', 'calm.rhythm.done', 'calm.breathe.in', 'calm.breathe.out', 'calm.breathe.done'])
@@ -81,7 +77,7 @@ test.describe('Music Pond', () => {
     await expect(async () => {
       await tapDesign(page, BREATHE_BUTTON.x, BREATHE_BUTTON.y);
       await expect(game).toHaveAttribute('data-activity', 'breathing:play', { timeout: 3_000 });
-    }).toPass({ timeout: 20_000 });
+    }).toPass({ timeout: waitFor(20_000) });
     await expect(game).toHaveAttribute('data-breaths', '5');
     await expect(game).toHaveAttribute('data-breath', 'wait');
     // Closing it leaves the child in Music Pond, with no star.

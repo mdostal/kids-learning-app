@@ -1,7 +1,7 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone } from './helpers';
+import { enterPlace, expectScene, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, walkToZone, openSign, answerGameCard, DESIGN } from './helpers';
 import { drag, parse, writeToEnd } from './trace';
 
 /*
@@ -75,11 +75,7 @@ async function walkTo(page: Page, zones: readonly ZoneId[]): Promise<void> {
 }
 
 async function open(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
-  // Tap the star until the panel opens (taps wait while Nubbin is still walking in).
-  await expect(async () => {
-    await tapDesign(page, at.x, at.y);
-    await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  await openSign(page, at, kind);
 }
 
 test.describe('Doodle Path', () => {
@@ -90,35 +86,35 @@ test.describe('Doodle Path', () => {
     await enterPath(page);
     const game = page.locator('#game');
     await open(page, BIG_LETTERS['print-upper-lines'], 'print-upper-lines');
-    await expect(game).not.toHaveAttribute('data-trace', '', { timeout: 10_000 });
+    await expect(game).not.toHaveAttribute('data-trace', '', { timeout: waitFor(10_000) });
     const due = parse((await game.getAttribute('data-trace'))!);
     // Draw the stroke backwards: from its end to its start.
     await drag(page, [...due].reverse());
-    await expect.poll(async () => spoken(page), { timeout: 8_000 }).toContainEqual(expect.stringMatching(/./));
+    await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContainEqual(expect.stringMatching(/./));
     const heard = await spoken(page);
     expect(heard.some((t) => [said('writing.trace.again.start'), said('writing.trace.again.direction')].includes(t))).toBe(true);
     await expect(game).toHaveAttribute('data-activity', 'print-upper-lines:play');
   });
 
   test('Hard: free writing gets no wrong sound; a miss shows the model, and a good numeral moves on', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await enterPath(page);
     const game = page.locator('#game');
     await open(page, BIG_LETTERS['trace-numbers'], 'trace-numbers');
     await tapDesign(page, ACTIVITY_BAR.hard.x, ACTIVITY_BAR.hard.y);
     await expect(game).toHaveAttribute('data-mode', 'hard');
-    await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: waitFor(10_000) });
     const first = await game.getAttribute('data-item');
     // No model is on the lines, so the game asks which number: a "fish = ?" note, and Nubbin names it.
     await expect(game).toHaveAttribute('data-count-note', '?');
     const asks = async () => (await spoken(page)).filter((t) => t === said('writing.trace-numbers.write')).length;
-    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    await expect.poll(asks, { timeout: waitFor(15_000) }).toBe(1);
     // A tap on the guide says again which number to write.
     await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
-    await expect.poll(asks, { timeout: 8_000 }).toBe(2);
+    await expect.poll(asks, { timeout: waitFor(8_000) }).toBe(2);
     // A little scribble in the corner is not the numeral.
     await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
-    await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.again')), { timeout: 8_000 }).toBe(true);
+    await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.again')), { timeout: waitFor(8_000) }).toBe(true);
     await expect(game).toHaveAttribute('data-hint', /.+/);
     await expect(game).toHaveAttribute('data-activity', 'trace-numbers:play');
     await expect(game).toHaveAttribute('data-item', first!);
@@ -127,42 +123,42 @@ test.describe('Doodle Path', () => {
     await page.waitForTimeout(2500);
     await expect(async () => {
       for (const stroke of (await game.getAttribute('data-trace'))!.split('|')) await drag(page, parse(stroke));
-      await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.yes')), { timeout: 8_000 }).toBe(true);
-    }).toPass({ timeout: 60_000 });
+      await expect.poll(async () => (await spoken(page)).includes(said('writing.trace.free.yes')), { timeout: waitFor(8_000) }).toBe(true);
+    }).toPass({ timeout: waitFor(60_000) });
   });
 
   test('WR-12: three not-yet tries are never a wrong sound; the model writes itself and the letter counts', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await enterPath(page);
     await walkTo(page, ['little-letters', 'loop-lane', 'paper-porch']);
     const game = page.locator('#game');
     await open(page, ZONES['paper-porch']['free-letters'], 'free-letters');
-    await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-item', /^free:/, { timeout: waitFor(10_000) });
     const first = await game.getAttribute('data-item');
     // A tap on the guide says again which letter to write (it used to repeat only the game's opening line).
     const asks = async () => (await spoken(page)).filter((t) => [said('writing.free-letters.ask.big'), said('writing.free-letters.ask.small')].includes(t)).length;
-    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    await expect.poll(asks, { timeout: waitFor(15_000) }).toBe(1);
     await tapDesign(page, ACTIVITY_BAR.guide.x, ACTIVITY_BAR.guide.y);
-    await expect.poll(asks, { timeout: 8_000 }).toBe(2);
+    await expect.poll(asks, { timeout: waitFor(8_000) }).toBe(2);
     const heard = (id: string) => async () => (await spoken(page)).filter((t) => t === said(id)).length;
     for (let i = 1; i <= 2; i++) {
       // A little scribble in the corner is not the letter; wait out the model each time.
       await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
-      await expect.poll(heard('writing.free-letters.again'), { timeout: 8_000 }).toBe(i);
+      await expect.poll(heard('writing.free-letters.again'), { timeout: waitFor(8_000) }).toBe(i);
       await expect(game).toHaveAttribute('data-item', first!);
       await page.waitForTimeout(4500);
     }
     await drag(page, [{ x: 900, y: 700 }, { x: 960, y: 720 }, { x: 910, y: 740 }]);
-    await expect.poll(heard('writing.free-letters.model'), { timeout: 8_000 }).toBe(1);
+    await expect.poll(heard('writing.free-letters.model'), { timeout: waitFor(8_000) }).toBe(1);
     await expect(game).toHaveAttribute('data-hint', 'show');
     // After the model the letter counts and the next one is asked for.
-    await expect(game).not.toHaveAttribute('data-item', first!, { timeout: 15_000 });
+    await expect(game).not.toHaveAttribute('data-item', first!, { timeout: waitFor(15_000) });
     await expect(game).toHaveAttribute('data-activity', 'free-letters:play');
     expect(await spoken(page)).not.toContain(said('writing.trace.again.path'));
   });
 
   test('WR-19 and WR-20: the name is said but never stored; a kept card holds the child\'s ink, not the word or the name', async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(waitFor(300_000));
     await recordSpeech(page);
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -184,7 +180,7 @@ test.describe('Doodle Path', () => {
     expect(db).not.toContain(word);
     await open(page, ZONES['paper-porch']['my-name'], 'my-name');
     await writeToEnd(page, 'my-name');
-    await expect(game).toHaveAttribute('data-stars', '2', { timeout: 8_000 });
+    await expect(game).toHaveAttribute('data-stars', '2', { timeout: waitFor(8_000) });
     // Saving the card as an image is a grown-up action, behind the gate: drawn on the device as a PNG.
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
@@ -201,7 +197,7 @@ test.describe('Doodle Path', () => {
 
   for (const { kind, at, zones } of ALL) {
     test(`${kind}: plays to its star in Easy`, async ({ page }) => {
-      test.setTimeout(240_000);
+      test.setTimeout(waitFor(240_000));
       await enterPath(page);
       await walkTo(page, zones);
       const game = page.locator('#game');
@@ -209,8 +205,11 @@ test.describe('Doodle Path', () => {
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await expect(game).toHaveAttribute('data-game', kind);
       await expect(game).toHaveAttribute('data-game-ask', said(`games.ask.${kind}`));
+      // The header in the game's corner: the picture of its sign and its name, beside what is asked (W21d).
+      await expect(game).toHaveAttribute('data-game-picture', /^(?!none$)[a-z0-9-]+$/); // its sign's sticker art (gameArt, unit-tested)
+      await expect(game).toHaveAttribute('data-game-name', said(`games.name.${kind}`).replace(/\.$/, ''));
       await writeToEnd(page, kind);
-      await expect(game).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
       // The spot's picture sign now shows its star as earned.
       await expect(game).toHaveAttribute('data-earned', kind);
       const heard = await spoken(page);
@@ -243,7 +242,7 @@ test.describe('Doodle Path', () => {
     });
   }
 
-  test('a sign tapped from where Nubbin already stands: the name is said first, then the game opens with its instruction', async ({ page }) => {
+  test('a sign tapped from where Nubbin already stands: the name card says the name, then Play opens the game with its instruction', async ({ page }) => {
     await enterPath(page);
     const game = page.locator('#game');
     const at = BIG_LETTERS['warm-up-lines'];
@@ -254,11 +253,45 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-game', 'none');
     await page.waitForTimeout(700); // the last line ends
     const before = (await spoken(page)).length;
-    await tapDesign(page, at.x, at.y); // no walk: the game would open on this very tap
-    await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: 10_000 });
-    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: 8_000 }).toContain(said('writing.warm-up-lines.intro'));
+    await tapDesign(page, at.x, at.y); // no walk: the card asks on this very tap
+    expect(await answerGameCard(page, 'go')).toBe('Warm-up lines');
+    await expect(game).toHaveAttribute('data-activity', 'warm-up-lines:play', { timeout: waitFor(10_000) });
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('writing.warm-up-lines.intro'));
     const heard = (await spoken(page)).slice(before);
     expect(heard[0]).toBe(said('games.name.warm-up-lines'));
     expect(heard.indexOf(said('writing.warm-up-lines.intro'))).toBeGreaterThan(0);
+  });
+
+  test('the name card (W21c): it shows the game and says its name; Not now, or a tap beside the card, stays; Play opens the game', async ({ page }) => {
+    await enterPath(page);
+    const game = page.locator('#game');
+    const at = BIG_LETTERS['warm-up-lines'];
+    await page.waitForTimeout(700); // the welcome ends
+    const before = (await spoken(page)).length;
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-game-card-name', 'Warm-up lines');
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('games.name.warm-up-lines'));
+    // Nothing is on a timer: the card waits, and the game has not opened.
+    await page.waitForTimeout(1500);
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
+
+    // Not now: the card goes, the game stays shut, and the guide says so.
+    await answerGameCard(page, 'stay');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(said('lantern.stay'));
+
+    // A tap beside the card means Not now too.
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-game-card', 'writing/warm-up-lines', { timeout: waitFor(10_000) });
+    await page.waitForTimeout(250);
+    const go = ((await game.getAttribute('data-game-card-go')) ?? '').split(',').map(Number);
+    const side = go[0]! > DESIGN.width / 2 ? 40 : DESIGN.width - 40;
+    await tapDesign(page, side, 420);
+    await expect(game).toHaveAttribute('data-game-card', 'none');
+    await expect(game).not.toHaveAttribute('data-activity', /:play$/);
+
+    // Play opens it.
+    await openSign(page, at, 'warm-up-lines');
   });
 });

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { expectScene, mapSpot, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 
@@ -29,14 +29,14 @@ test.describe('the guide', () => {
     // Walk him to where he stands to use the Kwanzaa door (src/core/places.ts: doorX 230, doorStand 40 px below the door's foot).
     await expect(async () => {
       await tapDesign(page, 230, 640);
-      await expect(game(page)).toHaveAttribute('data-guide-rest', '230,640', { timeout: 15_000 });
-    }).toPass({ timeout: 60_000 });
+      await expect(game(page)).toHaveAttribute('data-guide-rest', '230,640', { timeout: waitFor(15_000) });
+    }).toPass({ timeout: waitFor(60_000) });
     // His chest is now over the lower part of the door. A tap there is for him.
     await tapDesign(page, 230, 560);
     const hello = Object.entries(JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>)
       .filter(([key]) => key.startsWith('hello.'))
       .map(([, l]) => l.text);
-    await expect.poll(async () => (await spoken(page)).some((t) => hello.includes(t)), { timeout: 10_000 }).toBe(true);
+    await expect.poll(async () => (await spoken(page)).some((t) => hello.includes(t)), { timeout: waitFor(10_000) }).toBe(true);
     await page.waitForTimeout(1200);
     await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-leaving', 'no');
@@ -66,15 +66,17 @@ test.describe('seasons', () => {
   test('Jan 6 is still winter, Jan 7 is not', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2027-01-06T18:00:00'));
     await page.goto('./');
+    await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-season', 'winter');
     await page.clock.setFixedTime(new Date('2027-01-07T08:00:00'));
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(game(page)).toHaveAttribute('data-season', 'none');
   });
 });
 
 test.describe('picture map', () => {
-  test.setTimeout(90_000);
+  test.setTimeout(waitFor(90_000));
 
   test('opens from the top bar and closes with the X', async ({ page }) => {
     await page.goto('./');
@@ -136,7 +138,7 @@ test.describe('who is playing', () => {
   test('two children: the picker shows their badges and a tap picks who plays', async ({ page }) => {
     await seed(page, TWO_CHILDREN);
     await page.goto('./');
-    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: 10_000 });
+    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
     await expect(game(page)).toHaveAttribute('data-stars', '0');
     // Badges sit in one row, 240 px apart, centred: the owl (second child) is right of centre.
     await tapDesign(page, 590 + 120, 550);
@@ -149,7 +151,7 @@ test.describe('who is playing', () => {
 });
 
 test.describe('grown-ups: children and the Progress page', () => {
-  test.setTimeout(90_000);
+  test.setTimeout(waitFor(90_000));
 
   test('the Progress page shows the current child per place and per skill', async ({ page }) => {
     await seed(page, {
@@ -167,7 +169,7 @@ test.describe('grown-ups: children and the Progress page', () => {
       ],
     });
     await page.goto('./');
-    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: 10_000 });
+    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: waitFor(10_000) });
     await tapDesign(page, 590 - 120, 550); // Ada's bear
     await expect(game(page)).toHaveAttribute('data-who', '0');
 
@@ -203,7 +205,8 @@ test.describe('grown-ups: children and the Progress page', () => {
     await expect(game(page)).toHaveAttribute('data-parent', 'closed');
 
     await page.reload();
-    await expect(game(page)).toHaveAttribute('data-who', '1', { timeout: 10_000 });
+    await expectScene(page, 'hub');
+    await expect(game(page)).toHaveAttribute('data-who', '1');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
     expect(saved.children.map((c: { badge: string; name?: string }) => [c.badge, c.name ?? ''])).toEqual([
       ['fox', ''],

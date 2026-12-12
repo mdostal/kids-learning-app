@@ -1,11 +1,10 @@
 /**
  * Which look the app wears.
  *
- * `classic` is the flat look that ships today (docs/art). `lantern` is the
- * painted storybook look being built place by place (docs/lantern). The
- * classic look stays the default until home base is finished; the new one is
- * switched on with `?look=lantern` and stays on for that device until
- * `?look=classic`.
+ * `lantern` is the painted storybook look (docs/lantern) and is what opens
+ * (founder, 2026-12-05). `classic` is the first flat look (docs/art); it is
+ * still there with `?look=classic`, which stays on for that device until
+ * `?look=lantern`. Places not yet painted open as their classic screens.
  *
  * The choice is saved under its own key, apart from a child's progress, so
  * switching looks never touches stars, stickers or levels.
@@ -14,7 +13,7 @@
 export type Look = 'classic' | 'lantern';
 
 export const LOOKS: readonly Look[] = ['classic', 'lantern'];
-export const DEFAULT_LOOK: Look = 'classic';
+export const DEFAULT_LOOK: Look = 'lantern';
 export const LOOK_KEY = 'kla.look.v1';
 
 type LookStore = Pick<Storage, 'getItem' | 'setItem'>;

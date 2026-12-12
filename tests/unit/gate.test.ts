@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GrownUpGate, HOLD_MS, makeSum, MAX_WRONG } from '../../src/core/gate';
+import { PinStore } from '../../src/core/pin';
 
 /** A repeatable random source. */
 function seeded(seed = 1) {
@@ -96,5 +97,93 @@ describe('GrownUpGate', () => {
     expect(gate.state).toBe('idle');
     gate.press(0);
     expect(gate.isOpen).toBe(false);
+  });
+});
+
+describe('GrownUpGate with a PIN', () => {
+  function memoryStore() {
+    const data = new Map<string, string>();
+    return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+  }
+
+  async function pinGate(pin = '1234') {
+    const mem = memoryStore();
+    const store = new PinStore(mem);
+    await store.set(pin);
+    const gate = new GrownUpGate(seeded(), store);
+    return { gate, store, mem };
+  }
+
+  function toPin(gate: GrownUpGate) {
+    gate.press(0);
+    gate.tick(HOLD_MS);
+  }
+
+  it('with a PIN set, the hold leads to the pin state, not a sum', async () => {
+    const { gate } = await pinGate();
+    toPin(gate);
+    expect(gate.state).toBe('pin');
+    expect(gate.sum).toBeNull();
+  });
+
+  it('the right PIN opens the gate', async () => {
+    const { gate } = await pinGate('5678');
+    toPin(gate);
+    expect(await gate.answerPin('5678')).toBe(true);
+    expect(gate.isOpen).toBe(true);
+  });
+
+  it('a wrong PIN does not open; too many wrong goes back to the hold', async () => {
+    const { gate } = await pinGate('1234');
+    toPin(gate);
+    for (let i = 1; i < MAX_WRONG; i++) {
+      expect(await gate.answerPin('9999')).toBe(false);
+      expect(gate.state).toBe('pin');
+    }
+    expect(await gate.answerPin('9999')).toBe(false);
+    expect(gate.state).toBe('idle');
+    expect(gate.isOpen).toBe(false);
+  });
+
+  it('answerPin returns false when not in pin state', async () => {
+    const { gate } = await pinGate();
+    expect(await gate.answerPin('1234')).toBe(false); // idle, not pin
+  });
+
+  it('close() locks it again after PIN opens', async () => {
+    const { gate } = await pinGate('1234');
+    toPin(gate);
+    await gate.answerPin('1234');
+    expect(gate.isOpen).toBe(true);
+    gate.close();
+    expect(gate.state).toBe('idle');
+  });
+
+  it('without a PIN store, the gate uses the sum (unchanged)', () => {
+    const gate = new GrownUpGate(seeded());
+    gate.press(0);
+    gate.tick(HOLD_MS);
+    expect(gate.state).toBe('question');
+    expect(gate.sum).not.toBeNull();
+  });
+
+  it('with a PIN store but no PIN set, the gate uses the sum', () => {
+    const store = new PinStore(memoryStore());
+    const gate = new GrownUpGate(seeded(), store);
+    gate.press(0);
+    gate.tick(HOLD_MS);
+    expect(gate.state).toBe('question');
+    expect(gate.sum).not.toBeNull();
+  });
+
+  it('corrupt PIN data falls back to the sum (never a lockout)', () => {
+    const mem = memoryStore();
+    mem.data.set('kla.pin', 'corrupt!');
+    const store = new PinStore(mem);
+    const gate = new GrownUpGate(seeded(), store);
+    gate.press(0);
+    gate.tick(HOLD_MS);
+    expect(gate.state).toBe('question');
+    expect(gate.sum).not.toBeNull();
   });
 });

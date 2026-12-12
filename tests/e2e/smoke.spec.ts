@@ -1,5 +1,6 @@
-import { expect, test } from './test';
+import { expect, test, waitFor } from './test';
 import { readFileSync } from 'node:fs';
+import { textHash } from '../../src/core/voicePack';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
@@ -32,6 +33,7 @@ test.describe('smoke', () => {
     await tapDesign(page, 1116, 64); // mute button, top right
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1'); // remembered on the device
     await tapDesign(page, 1116, 64);
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '0');
@@ -100,9 +102,82 @@ test.describe('smoke', () => {
     await enterPlace(page, 'letters');
     // Earning a star and saving it needs no network either.
     await earnStar(page, SPOTS.star1);
-    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: 8_000 });
+    await expect(page.locator('#game')).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
     await page.reload();
+    await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
+    await context.setOffline(false);
+  });
+});
+
+test.describe('recorded voice', () => {
+  test.use({ pinVoice: null });
+
+  test('a fresh device hears the guide in the recorded voice (a clip from the install, not device speech); ?voice=device switches to device speech and is remembered', async ({ page, request }) => {
+    await recordSpeech(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clips: string[]; Audio: typeof Audio };
+      w.__clips = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (src) w.__clips.push(src);
+        }
+      };
+    });
+    // Voice clips only: the background music is an Audio element too (tests/e2e/music.spec.ts).
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips.filter((c) => c.includes('audio/voice/')));
+    const welcome = `audio/voice/leda/${textHash(guideLines.welcome.text.trim())}.ogg`;
+
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700); // first tap: welcome
+    await expect.poll(clips, { timeout: waitFor(5_000) }).toContain(welcome);
+    expect(await spoken(page)).not.toContain(guideLines.welcome.text);
+    const res = await request.get(welcome);
+    expect(res.ok(), welcome).toBe(true);
+    expect((await res.body()).subarray(0, 4).toString()).toBe('OggS');
+
+    await page.goto('./?voice=device');
+    await expectScene(page, 'hub');
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700);
+    await expect.poll(() => spoken(page), { timeout: waitFor(5_000) }).toContain(guideLines.welcome.text);
+    expect(await clips()).toEqual([]);
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    expect(await page.evaluate(() => localStorage.getItem('kla.voice.v1'))).toBe('device');
+  });
+});
+
+test.describe('offline in the look a child opens', () => {
+  test.use({ pinLook: null, pinVoice: null });
+
+  test('after the first visit the Lantern village, its eight tiles and the recorded voice all work with no network', async ({ page, context }) => {
+    test.slow();
+    await recordSpeech(page);
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expectScene(page, 'home');
+    const round = ['c-1r-1', 'c-1r0', 'c-1r1', 'c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
+    await expect(page.locator('#game')).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
+    // The welcome clip comes from the install, not the network.
+    const welcome = `audio/voice/leda/${textHash(guideLines.welcome.text.trim())}.ogg`;
+    const head = await page.evaluate(async (src) => {
+      const r = await fetch(src);
+      return r.ok ? new TextDecoder().decode((await r.arrayBuffer()).slice(0, 4)) : `HTTP ${r.status}`;
+    }, welcome);
+    expect(head).toBe('OggS');
     await context.setOffline(false);
   });
 });

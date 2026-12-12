@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, building: a hammer. -->
+  <path d="M58 52 L106 112" fill="none" stroke="#2b3a55" stroke-width="20" stroke-linecap="round"/>
+  <path d="M58 52 L106 112" fill="none" stroke="#a0643a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M18 44 L60 10 L82 36 L40 70 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M18 44 L8 34 L20 20 L36 30" fill="#9aa9c0" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+</svg>

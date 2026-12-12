@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, numbers: a number line with tick marks and a hop arcing from one mark to the next. -->
+  <path d="M8 92 H120" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+  <path d="M20 80 V104 M46 80 V104 M72 80 V104 M98 80 V104" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M22 74 Q48 14 72 70" fill="none" stroke="#3cc7a8" stroke-width="8" stroke-linecap="round"/>
+  <path d="M60 60 L72 74 L80 56" fill="none" stroke="#3cc7a8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="98" cy="92" r="9" fill="#ffd34d" stroke="#2b3a55" stroke-width="4"/>
+</svg>

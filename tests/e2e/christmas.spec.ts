@@ -1,5 +1,5 @@
-import { expect, test, type Page } from './test';
-import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace } from './helpers';
+import { expect, test, type Page, waitFor } from './test';
+import { expectScene, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /** Design-pixel spots in the Christmas world (src/core/worlds.ts, src/core/layout.ts ACTIVITY_BAR). */
 const XMAS = {
@@ -24,8 +24,7 @@ async function enterChristmas(page: Page): Promise<void> {
 }
 
 async function open(page: Page, spot: keyof typeof KINDS): Promise<void> {
-  await tapSpot(page, XMAS[spot]);
-  await expect(page.locator('#game')).toHaveAttribute('data-activity', `${KINDS[spot]}:play`, { timeout: 10_000 });
+  await openSign(page, XMAS[spot], KINDS[spot]);
 }
 
 /** Play an open activity to the end by tapping the right answer the game marks in data-target. */
@@ -41,7 +40,7 @@ async function playToEnd(page: Page, kind: string): Promise<void> {
     await page.waitForTimeout(350);
   }
   // The panel closes by itself after the done line and the world gives the star.
-  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: 15_000 });
+  await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
 }
 
 test.describe('Christmas world', () => {
@@ -71,17 +70,17 @@ test.describe('Christmas world', () => {
       }
     }
     for (let n = 1; n <= right.k; n++) expect([...seen]).toContain(String(n));
-    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: waitFor(10_000) });
 
     // The right card puts its own number in the box.
     await tapDesign(page, right.x, right.y);
     await expect(game).toHaveAttribute('data-count-note', `${right.k}:found`);
     // The next tree asks again.
-    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: 5_000 });
+    await expect(game).toHaveAttribute('data-count-note', '?', { timeout: waitFor(5_000) });
   });
 
   test('all five activities can be played in Easy; each gives one star and its sticker', async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(waitFor(150_000));
     await enterChristmas(page);
     const game = page.locator('#game');
     let stars = 0;
@@ -90,7 +89,7 @@ test.describe('Christmas world', () => {
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, KINDS[spot]);
       stars++;
-      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: 8_000 });
+      await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
     const said = await spoken(page);
     // Spoken instructions for each activity, and the star line ("every star" waits for the finds in the next zone, tests/e2e/finds.spec.ts).

@@ -1,0 +1,29 @@
+{
+  "$comment": "Where each piece of background music came from (src/core/music.ts). Made once, at build time, with a music model; chosen by the founder on 2026-12-05. A person signs off each piece in approved_by.",
+  "files": {
+    "audio/music/home.ogg": {
+      "provider": "gemini",
+      "model": "lyria-3-pro-preview",
+      "made": "2026-12-04",
+      "prompt": "A gentle, cozy instrumental loop for a snowy storybook village in a game for young children: soft celesta, warm felt piano, light sleigh bells, slow and calm, about 80 bpm, no vocals, no drums, seamless loop.",
+      "steps": "two minutes; 1.5 s fade in and 2 s fade out so the loop restarts gently; loudness set to -20 LUFS; Ogg Opus at 56 kbit/s (ffmpeg)",
+      "approved_by": null
+    },
+    "audio/music/shore.ogg": {
+      "provider": "gemini",
+      "model": "lyria-3-clip-preview",
+      "made": "2026-12-04",
+      "prompt": "A sunny, playful instrumental loop for a sandy beach in a game for young children: ukulele, soft marimba, light shaker, gentle waves, happy and calm, about 96 bpm, no vocals, seamless loop.",
+      "steps": "30 seconds; 1.5 s fade in and 2 s fade out so the loop restarts gently; loudness set to -20 LUFS; Ogg Opus at 56 kbit/s (ffmpeg)",
+      "approved_by": null
+    },
+    "audio/music/indoors.ogg": {
+      "provider": "gemini",
+      "model": "lyria-3-clip-preview",
+      "made": "2026-12-04",
+      "prompt": "A gentle, cozy instrumental loop for a snowy storybook village in a game for young children: soft celesta, warm felt piano, light sleigh bells, slow and calm, about 80 bpm, no vocals, no drums, seamless loop.",
+      "steps": "30 seconds; 1.5 s fade in and 2 s fade out so the loop restarts gently; loudness set to -20 LUFS; Ogg Opus at 56 kbit/s (ffmpeg)",
+      "approved_by": null
+    }
+  }
+}

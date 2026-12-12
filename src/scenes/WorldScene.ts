@@ -1,11 +1,17 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
-import { line } from '../content';
+import { gameFamily } from '../core/gameList';
+import { gameName, line } from '../content';
 import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
-import type { Point } from '../core/walk';
+import { placeCard } from '../core/lantern/homeMap';
+import { CARD_BADGE, showAskCard } from './askCard';
+import { STICKER_TEX } from './stickers';
+import type { Point, Rect } from '../core/walk';
 import { Tex } from './textures';
-import { emptyStar, signTexture } from './spotSign';
+import { badgeTexture, emptyStar, signTexture } from './spotSign';
+import { addSkillLabel, labelList, moveSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, type SkillLabelSpot } from './skillLabel';
+import { kindSkillLabel } from '../core/skills';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
@@ -45,10 +51,19 @@ export interface SpotSign {
 /** The ids of the lines that name the games (content/lines/games.json). */
 const GAME_NAME_LINES = 'games.name.';
 
-/** A game waits this long (ms) at most for its name to be said before it opens. */
-const NAME_HOLD = 1400;
+/** The name card sits over everything in the world, under the top bar (its own scene). */
+const CARD_DEPTH = 50_000;
 
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
+/** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
+const HUD_BOTTOM = 124;
+/** Two skill labels keep at least this far apart. */
+const LABEL_GAP = 6;
+
+function overlaps(a: Rect, b: Rect, gap: number): boolean {
+  return a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
+}
+
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 
 /** The zone shown last, so the next one knows which edge Nubbin walked in from. */
@@ -78,6 +93,7 @@ export class WorldScene extends WalkScene {
     this.enterAt = prev === null || prev === this.zoneIndex ? null : prev < this.zoneIndex ? ENTER_AT.fromLeft : ENTER_AT.fromRight;
     lastZone = { worldId: this.world.id, zone: this.zoneIndex };
     this.showDone.clear();
+    this.card = null;
   }
 
   protected sceneName(): string {
@@ -112,7 +128,31 @@ export class WorldScene extends WalkScene {
 
     this.earned = [];
     markState('earned', '');
-    for (const spot of this.zone.activities) this.addActivity(spot);
+    markState('gameCard', 'none');
+    const labels: { id: string; text: string; box: Rect }[] = [];
+    for (const spot of this.zone.activities) {
+      this.addActivity(spot);
+      const label = this.addSkillLabel(spot, labels.map((l) => l.box));
+      if (label) labels.push(label);
+    }
+    markState('gameLabels', labelList(labels));
+    // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
+    markState(
+      'spots',
+      this.zone.activities
+        .map((a) => {
+          const img = this.children.getByName(`activity-${a.id}`) as Phaser.GameObjects.Image | null;
+          return `${a.id}@${a.kind ?? 'none'}@${Math.round(img?.x ?? a.x)},${Math.round(img?.y ?? a.y)}`;
+        })
+        .join(' '),
+    );
+    const next = this.children.getByName('zone-next') as Phaser.GameObjects.Image | null;
+    markState('zoneNext', next ? `${Math.round(next.x)},${Math.round(next.y)}` : 'none');
+    const back = this.children.getByName('zone-back') as Phaser.GameObjects.Image | null;
+    markState('zoneBack', back ? `${Math.round(back.x)},${Math.round(back.y)}` : 'none');
+    const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
+    // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
+    markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
@@ -133,11 +173,11 @@ export class WorldScene extends WalkScene {
     }
 
     // Let the door's line finish first, then Nubbin introduces the new place (unless a sign was
-    // tapped already and its game's name is being said).
+    // tapped already: its name card is up, or its game's name is being said).
     // (data-welcome tells the tests when the welcome is over, so their first tap does not race it.)
     markState('welcome', 'pending');
     this.time.delayedCall(this.zoneIndex === 0 ? 900 : 300, () => {
-      const naming = this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false;
+      const naming = this.card !== null || (this.svc.lines.speaking?.id.startsWith(GAME_NAME_LINES) ?? false);
       if (!naming) this.say(this.zone.arriveLine);
       markState('welcome', naming ? 'skipped' : 'said');
     });
@@ -186,7 +226,7 @@ export class WorldScene extends WalkScene {
    * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
    */
   protected spotSign(spot: ActivitySpot): SpotSign {
-    const sign = this.add.image(spot.x, spot.y, signTexture(this, spot)).setDepth(1);
+    const sign = this.add.image(spot.x, spot.y, signTexture(this, signLook(this.world.id, spot))).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)
@@ -198,6 +238,32 @@ export class WorldScene extends WalkScene {
       pin.setY(spot.y + SPOT_SIGN.pin.dy);
     };
     return { sign, pin, standAt: spot.standAt, rest };
+  }
+
+  /**
+   * Where a game's skill label may go, best first: over its round sign, clear
+   * of the sign's bob. A painted place offers spots round the thing in the room instead.
+   */
+  protected skillLabelSpots(spot: ActivitySpot): SkillLabelSpot[] {
+    return [{ x: spot.x, y: spot.y - SPOT_SIGN.size / 2 - 18, side: 'over' }];
+  }
+
+  /**
+   * The game's skill in big words by its sign (playtest check C7), e.g. "Letter
+   * sounds": at the first of its spots that keeps clear of the top bar and of
+   * the labels already drawn (`taken`), or the first spot when none does.
+   */
+  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[]): { id: string; text: string; box: Rect } | null {
+    if (!spot.kind) return null;
+    const text = kindSkillLabel(spot.kind);
+    const [first, ...rest] = this.skillLabelSpots(spot);
+    const label = addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...first });
+    const clear = () => {
+      const box = skillLabelBox(label);
+      return box.y >= HUD_BOTTOM && !taken.some((t) => overlaps(box, t, LABEL_GAP));
+    };
+    if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
+    return { id: spot.id, text, box: skillLabelBox(label) };
   }
 
   /** What a finished game leaves in the world: its decorations, popping up out of the ground when just earned. */
@@ -228,58 +294,58 @@ export class WorldScene extends WalkScene {
       this.addSurprise(spot, false);
     }
 
-    // The guide says the game's name on the way over, so the child hears what the picture is.
     const kind = spot.kind;
-    let saidAt = Number.NEGATIVE_INFINITY;
-    if (kind)
-      sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        if (this.leaving) return;
-        this.opening++; // a tap on any sign calls off a game that was waiting to open
-        const name = gameNameLine(kind);
-        if (this.svc.lines.speaking?.id === name) return; // tapped again: no stutter
-        if (this.svc.lines.say(name)) saidAt = this.time.now;
-      });
     this.addSpot(sign, standAt, () => {
       // The star pin squishes with its sign (addSpot squishes the sign); no spin, so the picture stays readable.
       this.tweens.add({ targets: pin, scale: SPOT_SIGN.pin.scale * 1.2, duration: 90, yoyo: true });
       if (!kind) return this.reward(spot);
-      this.afterName(gameNameLine(kind), saidAt, () => this.launch(spot));
+      this.askGame(spot, kind);
     }, SEEN_THROUGH_GUIDE);
   }
 
-  /** Counts up whenever the child asks for something else, so a game waiting for its name to end stays shut. */
-  private opening = 0;
-
-  /** The child asked for something else: a game waiting for its name to end stays shut. */
-  protected callOffOpening(): void {
-    this.opening++;
-  }
-
-  protected override walkTo(p: Point, onArrive?: () => void): void {
-    this.callOffOpening();
-    super.walkTo(p, onArrive);
-  }
+  /** The name card while it is up. */
+  protected card: Phaser.GameObjects.Container | null = null;
 
   /**
-   * Open a game once its name has been heard: the game's first line would cut
-   * the name off (a short walk, or none when the guide already stands at the
-   * sign). Waits for the name to end, at most NAME_HOLD after it began.
+   * The name card before a game (W21c, PANT-1832): once the guide is at the
+   * sign, the card shows the game's big picture and its name, and the guide
+   * says the name. Play opens the game; Not now (or a tap outside) stays.
+   * The same card as before a place on the Lantern map, placed off the guide.
    */
-  private afterName(name: string, saidAt: number, go: () => void): void {
-    const lines = this.svc.lines;
-    const left = NAME_HOLD - (this.time.now - saidAt);
-    if (lines.speaking?.id !== name || left <= 0) return go();
-    const token = ++this.opening;
-    const done = (): void => {
-      off();
-      timer.remove();
-      if (token === this.opening && !this.leaving) go();
-    };
-    const off = lines.onSpeak((spoken, speaking) => {
-      if (!speaking && spoken.id === name) done();
+  private askGame(spot: ActivitySpot, kind: NonNullable<ActivitySpot['kind']>): void {
+    if (this.card || this.leaving) return;
+    const name = gameNameLine(kind);
+    if (this.svc.lines.speaking?.id !== name) this.svc.lines.say(name);
+    const placed = placeCard(this.guide.x, this.cameras.main.scrollX, GAME_WIDTH, this.cameras.main.scrollX, this.cameras.main.scrollX);
+    const shown = showAskCard(this, {
+      cardX: placed.cardX,
+      picture: STICKER_TEX[gameArt(this.world.id, spot.id) ?? spot.sticker],
+      badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
+      word: gameName(kind),
+      depth: CARD_DEPTH,
+      calm: this.calm,
+      onTap: () => this.svc.sound.play(Tones.tap),
+      onGo: () => {
+        this.closeCard();
+        this.launch(spot);
+      },
+      onStay: () => {
+        this.closeCard();
+        this.say(line('lantern.stay'));
+      },
     });
-    const timer = this.time.delayedCall(left, done);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+    this.card = shown.container;
+    markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
+    markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
+    markState('gameCardName', gameName(kind));
+    markState('gameCardKind', gameFamily(kind).kind);
+    markState('gameCard', `${this.world.id}/${spot.id}`);
+  }
+
+  private closeCard(): void {
+    this.card?.destroy(true);
+    this.card = null;
+    markState('gameCard', 'none');
   }
 
   /** The activity panel opens over the world (which pauses until it closes). */

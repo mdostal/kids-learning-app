@@ -22,6 +22,8 @@ export interface Hotspot extends Pt {
   standAt: Pt;
   /** Where the game's star is pinned, when the box's top right corner would cover the thing's face. */
   pin?: Pt;
+  /** Where the game's little picture sign sits, when the box's top left corner would cover the thing's face or crowd its star. */
+  plaque?: Pt;
 }
 
 export interface PaintedPlace {
@@ -44,6 +46,13 @@ export interface PaintedPlace {
   wayOn?: Hotspot;
   /** One thing per game, by the game's spot id. */
   spots: Readonly<Record<string, Hotspot>>;
+  /**
+   * Seats a friend can snap onto later (W2). Not games: tapping one only walks
+   * the guide there. Empty on a learning place.
+   */
+  seats?: Readonly<Record<string, Hotspot>>;
+  /** Props in the room, tappable so a small finger can find them. Not games. */
+  props?: Readonly<Record<string, Hotspot>>;
   /** Where the zone's shy critter peeks up (from under the bottom edge of the screen). */
   critter: Pt;
 }
@@ -56,6 +65,18 @@ export const PIN_INSET = 6;
 
 export function pinAt(h: Hotspot): Pt {
   return h.pin ?? { x: h.x + h.width / 2 - PIN_INSET, y: h.y - h.height / 2 + PIN_INSET };
+}
+
+/**
+ * The game's picture sign, small, on its thing (PANT-2044). The thing in the
+ * painting is the room's decor (a kite, a snail); the plaque is what says which
+ * game it opens, the same picture as on a flat screen's sign. It sits in the
+ * box's top left corner, across from the star, by default.
+ */
+export const PLAQUE = { scale: 0.6, inset: 26 } as const;
+
+export function plaqueAt(h: Hotspot): Pt {
+  return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
 }
 
 export const PAINTED_PLACES: readonly PaintedPlace[] = [
@@ -74,19 +95,120 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     wayOn: { x: 1062, y: 372, width: 188, height: 350, standAt: { x: 1050, y: 600 } },
     spots: {
       // The ladybug on the left sill.
-      'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 } },
+      'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 }, plaque: { x: 453, y: 382 } },
       // The felt sun on the wall.
-      'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 } },
+      'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 }, plaque: { x: 370, y: 213 } },
       // The bunting.
       'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 } },
       // The kite, with the top of its tail.
       'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
-      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 } },
+      'print-upper-curves': { x: 708, y: 413, width: 130, height: 68, standAt: { x: 760, y: 680 }, plaque: { x: 690, y: 420 } },
       // The goldfish bowl.
       'trace-numbers': { x: 873, y: 405, width: 106, height: 92, standAt: { x: 900, y: 700 } },
     },
     critter: { x: 255, y: 792 },
+  },
+  {
+    // Little Letters: a glass garden room behind the cabin. The door goes back to the cabin, the steps go up to the attic.
+    id: 'little-letters-garden-room',
+    worldId: 'writing',
+    zoneId: 'little-letters',
+    texture: 'lantern.place.little-letters-garden-room',
+    file: 'places/little-letters-garden-room.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 125, y: 420, width: 190, height: 340, standAt: { x: 170, y: 620 } },
+    wayOn: { x: 1075, y: 425, width: 180, height: 330, standAt: { x: 1050, y: 620 } },
+    spots: {
+      // The snail on its flowerpot (the snail only, so the guide can stand in front of the pot).
+      'print-lower-c': { x: 355, y: 415, width: 180, height: 130, standAt: { x: 340, y: 720 } },
+      // The top of the ladder against the plant shelf.
+      'print-lower-down': { x: 515, y: 470, width: 90, height: 90, standAt: { x: 520, y: 760 }, plaque: { x: 490, y: 488 } },
+      // The framed picture of three hills.
+      'print-lower-humps': { x: 590, y: 282, width: 170, height: 135, standAt: { x: 620, y: 650 } },
+      // The gift box with the zigzag ribbon.
+      'print-lower-rest': { x: 840, y: 452, width: 110, height: 105, standAt: { x: 850, y: 740 } },
+      // The two hanging hearts.
+      'letter-partners': { x: 790, y: 300, width: 160, height: 115, standAt: { x: 760, y: 650 } },
+    },
+    critter: { x: 255, y: 792 },
+  },
+  {
+    // Loop Lane: an attic study under the roof. The stairs go back down, the little door goes out to the porch.
+    id: 'loop-lane-attic',
+    worldId: 'writing',
+    zoneId: 'loop-lane',
+    texture: 'lantern.place.loop-lane-attic',
+    file: 'places/loop-lane-attic.jpg',
+    floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 125, y: 560, width: 200, height: 160, standAt: { x: 200, y: 680 } },
+    wayOn: { x: 1085, y: 490, width: 150, height: 300, standAt: { x: 1060, y: 680 } },
+    spots: {
+      // The ribbon in three loops on its hook.
+      'cursive-warm-up': { x: 215, y: 397, width: 70, height: 155, standAt: { x: 250, y: 700 }, plaque: { x: 215, y: 450 } },
+      // The quill in its stand.
+      'cursive-lower-1': { x: 330, y: 400, width: 120, height: 200, standAt: { x: 340, y: 740 }, plaque: { x: 290, y: 470 } },
+      // The ink pot on the little table.
+      'cursive-lower-2': { x: 495, y: 436, width: 96, height: 96, standAt: { x: 500, y: 720 } },
+      // The crown on its cushion.
+      'cursive-upper': { x: 688, y: 450, width: 150, height: 110, standAt: { x: 690, y: 740 } },
+      // The toy caterpillar on the shelf.
+      'cursive-joins': { x: 890, y: 460, width: 220, height: 80, standAt: { x: 880, y: 740 } },
+    },
+    critter: { x: 960, y: 792 },
+  },
+  {
+    // Paper Porch: the cabin's covered front porch, the end of the path (no way on). The front door goes back inside.
+    id: 'paper-porch',
+    worldId: 'writing',
+    zoneId: 'paper-porch',
+    texture: 'lantern.place.paper-porch',
+    file: 'places/paper-porch.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 125, y: 380, width: 210, height: 340, standAt: { x: 170, y: 620 } },
+    spots: {
+      // The pencil in its cup.
+      'free-letters': { x: 318, y: 408, width: 70, height: 115, standAt: { x: 320, y: 700 }, plaque: { x: 318, y: 440 } },
+      // The open notebook on the desk.
+      'write-words': { x: 472, y: 416, width: 176, height: 80, standAt: { x: 480, y: 700 } },
+      // The blank name sign on the middle post.
+      'my-name': { x: 592, y: 275, width: 145, height: 100, standAt: { x: 620, y: 640 } },
+      // The mailbox with a card in it.
+      'greeting-card': { x: 862, y: 390, width: 126, height: 100, standAt: { x: 860, y: 700 } },
+    },
+    critter: { x: 1000, y: 792 },
+  },
+  {
+    // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
+    // Seats and props are here so the room reads as a home; friends arrive later.
+    id: 'dress-up-house',
+    worldId: 'house',
+    zoneId: 'main',
+    texture: 'lantern.place.dress-up-house',
+    file: 'places/dress-up-house.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 124, y: 372, width: 180, height: 300, standAt: { x: 170, y: 640 } },
+    spots: {},
+    seats: {
+      bench: { x: 400, y: 430, width: 180, height: 80, standAt: { x: 400, y: 760 } },
+      chair: { x: 600, y: 440, width: 90, height: 100, standAt: { x: 600, y: 760 } },
+      'window-seat': { x: 800, y: 390, width: 150, height: 70, standAt: { x: 800, y: 760 } },
+      'beside-toy-box': { x: 960, y: 450, width: 80, height: 80, standAt: { x: 960, y: 760 } },
+    },
+    props: {
+      'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
+      lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
+      outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
+    },
+    critter: { x: 250, y: 792 },
   },
 ];
 
@@ -101,6 +223,8 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
     { name: 'way back', at: p.wayBack },
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
+    ...Object.entries(p.seats ?? {}).map(([id, at]) => ({ name: id, at })),
+    ...Object.entries(p.props ?? {}).map(([id, at]) => ({ name: id, at })),
   ];
 }
 
