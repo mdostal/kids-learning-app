@@ -177,8 +177,27 @@ async function walk(browser, url, dir, run, args) {
     if (m.type() === 'error') errors.console.push(m.text());
     if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text()) && !GPU_NOTE.test(m.text())) errors.gpu.push(m.text());
   });
-  page.on('requestfailed', (r) => errors.requests.push(`${r.failure()?.errorText ?? 'failed'} ${r.url()}`));
+  // Chrome stops a music file's first download once it has buffered enough and asks for the rest later; that
+  // stop is reported as an aborted request and is not a fault. The music check below asks for the positive proof.
+  const music = [];
+  page.on('requestfailed', (r) => {
+    const why = r.failure()?.errorText ?? 'failed';
+    if (why === 'net::ERR_ABORTED' && r.resourceType() === 'media') return;
+    errors.requests.push(`${why} ${r.url()}`);
+  });
+  // The boot bar's values, written down in the page itself: on a fast load the bar is full before this
+  // script's first look, and a look from outside then sees only the last value.
+  await page.addInitScript(() => {
+    window.__bootProgress = [];
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const v = m.target.getAttribute?.('data-boot-progress');
+        if (v !== null && v !== undefined && window.__bootProgress.at(-1) !== v) window.__bootProgress.push(v);
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-boot-progress'] });
+  });
   page.on('response', (r) => {
+    if (r.url().includes('/audio/music/')) music.push(`${r.status()} ${r.url().split('/').pop()}`);
     if (r.status() >= 400 && r.url().startsWith(origin)) errors.requests.push(`${r.status()} ${r.url()}`);
   });
 
@@ -285,12 +304,9 @@ async function walk(browser, url, dir, run, args) {
       for (let i = 1; i < frames.length && movedAt === null; i++) {
         if (motion(frames[0].img, frames[i].img) >= 0.002) movedAt = frames[i].at;
       }
-      const progress = [];
       const end = Date.now() + 60_000;
       for (;;) {
         const scene = await attr('scene');
-        const p = await attr('boot-progress');
-        if (p !== null && progress[progress.length - 1] !== p) progress.push(p);
         if (scene && scene !== 'loading') {
           timings.homeShownMs = Date.now() - t0;
           break;
@@ -299,6 +315,7 @@ async function walk(browser, url, dir, run, args) {
         await page.waitForTimeout(25);
       }
       timings.firstMotionMs = movedAt;
+      const progress = await page.evaluate(() => window.__bootProgress ?? []).catch(() => []);
       const nums = progress.map(Number);
       const climbs = nums.length >= 2 && nums.every((v, i) => i === 0 || v >= nums[i - 1]) && nums[nums.length - 1] >= 1;
       const motionOk = movedAt !== null && movedAt <= C6_MOTION_MS;
@@ -356,6 +373,17 @@ async function walk(browser, url, dir, run, args) {
     });
   } catch {
     // The failed step is already a check; the error checks below still run on what was seen.
+  }
+
+  // Music: after the taps above the home piece is playing (data-music has no ":silent") and its file came from the site.
+  const playing = await attr('music');
+  if (playing !== null) {
+    const got = music.some((m) => /^(200|206|304) /.test(m));
+    checks.push({
+      id: 'music',
+      status: playing && !playing.endsWith(':silent') && playing !== 'none' && got ? 'pass' : 'fail',
+      detail: `data-music is ${playing}; ${music.length ? `music files: ${[...new Set(music)].join(', ')}` : 'no music file was asked for'}`,
+    });
   }
 
   // C10 covers the route; it is tallied before C4 reloads the page, whose navigation cancels requests.
