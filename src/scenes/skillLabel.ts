@@ -70,6 +70,49 @@ export function skillLabelBox(label: Phaser.GameObjects.Container): { x: number;
   return { x: label.x - label.width / 2, y: label.y - label.height / 2, width: label.width, height: label.height };
 }
 
+/** A label's box for spreadLabels: `fixed` ones stay where they are (a game's label belongs under its own sign). */
+export interface LabelBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  fixed?: boolean;
+}
+
+const boxesTouch = (a: LabelBox, b: LabelBox, gap: number): boolean =>
+  a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
+
+/** How many pairs of labels touch (closer than `gap`). */
+export function labelOverlaps(boxes: readonly LabelBox[], gap = 0): number {
+  let n = 0;
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (boxesTouch(boxes[i]!, boxes[j]!, gap)) n++;
+  return n;
+}
+
+/**
+ * Move labels up or down so that no two touch (playtest 2026-12-11: "Learning to write" sat on top of
+ * the next signpost's label). Returns how far each box moves down (negative: up). Of two touching
+ * labels the upper one goes up, unless it is fixed: then the other goes down. Two fixed labels are left.
+ */
+export function spreadLabels(boxes: readonly LabelBox[], gap = 8): number[] {
+  const b = boxes.map((o) => ({ ...o }));
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < b.length; i++) {
+      for (let j = i + 1; j < b.length; j++) {
+        const [up, down] = b[i]!.y + b[i]!.height / 2 <= b[j]!.y + b[j]!.height / 2 ? [b[i]!, b[j]!] : [b[j]!, b[i]!];
+        if (!boxesTouch(up, down, gap) || (up.fixed && down.fixed)) continue;
+        const by = up.y + up.height + gap - down.y;
+        if (!up.fixed) up.y -= by;
+        else down.y += by;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  return b.map((o, i) => o.y - boxes[i]!.y);
+}
+
 /** Labels sit over the map and the world (houses, trees, the guide) and under the snow, the top bar and the name card. */
 export const SKILL_LABEL_DEPTH = 30_000;
 
