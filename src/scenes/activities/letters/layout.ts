@@ -245,3 +245,24 @@ export function tileSlotAt(i: number, n: number): Pt {
 export function tileAt(i: number, n: number): Pt {
   return rowAt(i, n, tileW(n) + K9_GAP, TILES_TILE_Y);
 }
+
+// Look and find (SP-24): one busy meadow on the left, the picture checklist in the corner on the right.
+/** The painted meadow (design pixels): sky above, grass below, things lie on both. */
+export const LOOK_MEADOW = { left: 70, top: 240, right: 850, bottom: 780 } as const;
+/** The picture checklist card in the corner: one small picture per thing, ticked when found. */
+export const LOOK_LIST = { left: 880, top: 240, right: 1110, bottom: 780 } as const;
+/** Where a checklist picture sits: two columns, up to four rows. */
+export function lookListAt(i: number, n: number): Pt {
+  const rows = Math.ceil(n / 2);
+  const rowH = (LOOK_LIST.bottom - LOOK_LIST.top - 30) / rows;
+  return {
+    x: LOOK_LIST.left + (LOOK_LIST.right - LOOK_LIST.left) * (i % 2 ? 0.7 : 0.3),
+    y: LOOK_LIST.top + 15 + rowH * (Math.floor(i / 2) + 0.5),
+  };
+}
+/**
+ * Spots a thing may lie on in the meadow: four across in two staggered rows.
+ * Neighbours are 180 px apart in a row and over 200 px between rows, so even
+ * a band A target (96 px) keeps more than 24 px of air on every side.
+ */
+export const LOOK_SPOTS: readonly Pt[] = [0, 1].flatMap((row) => [0, 1, 2, 3].map((col) => ({ x: 160 + col * 180 + row * 90, y: 350 + row * 300 })));

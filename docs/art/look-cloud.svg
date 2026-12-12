@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Look and find (W10): a plain white cloud with an ink outline so it reads on the cream panel and the sky alike. -->
+  <path d="M30 92 C14 92 10 72 24 66 C20 50 38 40 50 48 C54 30 82 28 88 46 C102 40 118 52 110 68 C124 74 118 94 102 92 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+</svg>
