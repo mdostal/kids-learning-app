@@ -31,32 +31,48 @@ steps:
     do: { wait: 500 }
 
   - action: "[xylophone] Tap the picture sign that shows a xylophone with five rainbow bars"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a xylophone with five rainbow bars."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a xylophone with five rainbow bars and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a xylophone with five rainbow bars" }
+
+  - action: "[xylophone] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a xylophone with five rainbow bars."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[xylophone] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[sound-match] Tap the picture sign that shows an ear with blue sound waves"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an ear with blue sound waves."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of an ear with blue sound waves and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an ear with blue sound waves" }
+
+  - action: "[sound-match] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an ear with blue sound waves."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[sound-match] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[rhythm] Tap the picture sign that shows a little green frog sitting on a red drum"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little green frog sitting on a red drum."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a little green frog sitting on a red drum and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little green frog sitting on a red drum" }
+
+  - action: "[rhythm] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little green frog sitting on a red drum."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[rhythm] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[breathing] Tap the picture sign that shows a sleepy sky-blue cloud blowing out a puff"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sleepy sky-blue cloud blowing out a puff."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a sleepy sky-blue cloud blowing out a puff and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sleepy sky-blue cloud blowing out a puff" }
+
+  - action: "[breathing] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sleepy sky-blue cloud blowing out a puff."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[breathing] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

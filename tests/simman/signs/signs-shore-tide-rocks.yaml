@@ -31,16 +31,24 @@ steps:
     do: { wait: 500 }
 
   - action: "[tide-pool-count] Tap the picture sign that shows an open notebook with a starfish drawing and a crab drawing"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open notebook with a starfish drawing and a crab drawing."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of an open notebook with a starfish drawing and a crab drawing and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open notebook with a starfish drawing and a crab drawing" }
+
+  - action: "[tide-pool-count] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open notebook with a starfish drawing and a crab drawing."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[tide-pool-count] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[treasure-map] Tap the picture sign that shows an open wooden treasure chest with gold coins"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open wooden treasure chest with gold coins."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of an open wooden treasure chest with gold coins and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open wooden treasure chest with gold coins" }
+
+  - action: "[treasure-map] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open wooden treasure chest with gold coins."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[treasure-map] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

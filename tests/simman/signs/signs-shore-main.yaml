@@ -27,24 +27,36 @@ steps:
     do: { wait: 500 }
 
   - action: "[shell-sort] Tap the picture sign that shows a cream scallop shell with pink ridges"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream scallop shell with pink ridges."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a cream scallop shell with pink ridges and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream scallop shell with pink ridges" }
+
+  - action: "[shell-sort] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream scallop shell with pink ridges."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[shell-sort] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[color-hunt] Tap the picture sign that shows a sand bucket holding a red ball, a blue flag and a yellow star"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sand bucket holding a red ball, a blue flag and a yellow star."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a sand bucket holding a red ball, a blue flag and a yellow star and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sand bucket holding a red ball, a blue flag and a yellow star" }
+
+  - action: "[color-hunt] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sand bucket holding a red ball, a blue flag and a yellow star."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[color-hunt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[rhyme-basket] Tap the picture sign that shows a beach basket with two music notes above it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a beach basket with two music notes above it."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a beach basket with two music notes above it and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a beach basket with two music notes above it" }
+
+  - action: "[rhyme-basket] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a beach basket with two music notes above it."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[rhyme-basket] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
