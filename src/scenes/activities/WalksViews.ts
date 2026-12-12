@@ -1,3 +1,4 @@
+import { guideScale } from '../lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import type { Find } from '../../core/activities/finds/collect';
@@ -471,7 +472,7 @@ class Walk {
 
   constructor(private readonly s: ActivityScene) {
     this.ground = s.add.graphics().setDepth(0);
-    this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE).setDepth(5);
+    this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE * guideScale(s)).setDepth(5);
   }
 
   paint(ground: number, patch: number): void {

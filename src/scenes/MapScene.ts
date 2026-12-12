@@ -1,3 +1,4 @@
+import { guideScale, paintGuide } from './lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
@@ -35,6 +36,7 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     const { lines, nav } = services(this);
+    paintGuide(this);
     this.paused = WALK_SCENES.filter((key) => this.scene.isActive(key));
     for (const key of this.paused) this.scene.pause(key);
 
@@ -122,7 +124,7 @@ export class MapScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true }); // 112 px across
     if (open) this.addPicture(place, at);
     else this.add.image(at.x, at.y + 6, Tex.DoorClosed).setScale(0.36).setAlpha(0.8);
-    if (here) this.add.image(at.x + MAP.radius - 6, at.y - MAP.radius + 4, Tex.Guide).setScale(0.38);
+    if (here) this.add.image(at.x + MAP.radius - 6, at.y - MAP.radius + 4, Tex.Guide).setScale(0.38 * guideScale(this));
 
     const total = starTotal(place);
     const found = Math.min(progress.starsIn(place.id), total);
