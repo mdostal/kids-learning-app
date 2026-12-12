@@ -1972,6 +1972,78 @@
       "steps": "copied unchanged",
       "approved_by": null
     },
+    "critters/mouse.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round grey mouse with big round pink-lined ears, a small pink nose, a few soft whiskers and a curly pink tail.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side; the leftover magenta ground shadow removed by hand",
+      "approved_by": null
+    },
+    "critters/beetle.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round ladybird-like beetle with a glossy cherry-red shell with a few big black spots, a round dark head and six short stubby legs.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/chick.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round fluffy yellow chick with a tiny orange beak, two small stubby wings and little orange feet.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/mole.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round velvety dark-brown mole with a big soft pink nose, tiny round eyes, and two big pink digging paws held up.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/caterpillar.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little chubby green caterpillar made of five round soft segments in a curve, with a round head, two short antennae with little balls on the ends, and tiny stubby feet.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/owlet.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round fluffy owl chick with soft caramel-brown and cream feathers, two tiny ear tufts, huge round amber eyes and a tiny beak.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/lizard.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round friendly gecko lizard in soft leaf green with a pale yellow belly, little round toe pads and a curled tail.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
+    "critters/bat.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/critters/prompt.txt with the critter: a little round fluffy bat with soft lavender-grey fur, big rounded ears, a tiny pink nose and two small soft wings spread a little, a friendly baby fruit-bat look.",
+      "reference": "worlds/winter-isometric-map.jpg, signs/calm.png",
+      "steps": "painted at 1K, 1:1 on flat magenta (tools/lantern/critters/gen_all.py); originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 256 px on the long side",
+      "approved_by": null
+    },
     "signs/games/build-house.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",

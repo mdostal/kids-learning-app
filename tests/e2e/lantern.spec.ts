@@ -1,6 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
-import { HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -263,7 +263,10 @@ test.describe('the lantern look', () => {
     };
     await expect.poll(offTrail, { timeout: waitFor(20_000) }).toBeLessThanOrEqual(14); // a landing counts as arrived within 14 px
     const landed = await at();
-    expect(Math.abs(landed.x - across.x)).toBeLessThan(Math.abs(start.x - across.x)); // it landed where it was released, not where it started
+    // It landed on the trail point nearest to where it was let go. (Which point that is depends on how far it
+    // flew, and that depends on the frame rate, so it is worked out from the release point, not assumed.)
+    const want = toScreen(nearestTrailPoint({ x: across.x / HOME_MAP.scale, y: across.y / HOME_MAP.scale }));
+    expect(Math.hypot(landed.x - want.x, landed.y - want.y)).toBeLessThan(60);
     await mapSettled(page);
 
     // The map still works after the flight: tap the guide and it says hello again.
