@@ -25,7 +25,8 @@
  *   node scripts/deploy-check.mjs --target dev                the Vercel preview of origin/dev
  *   node scripts/deploy-check.mjs --target pr-80 --url https://kids-learning-app-xyz.vercel.app
  *
- * Options: --url <url>, --out <dir>, --runs <n> (repeat and report the median timings),
+ * Options: --url <url>, --out <dir>, --runs <n> (repeat and report the median timings), --tries <n>
+ * (walk again when a walk fails, default 3; earlier failures are listed as RETRIED),
  * --software (WebGL in software, for a machine without a GPU: slow), --canvas (allow Canvas; for
  * trying the script against a local build only).
  *
@@ -73,6 +74,7 @@ function parseArgs(argv) {
     else if (k === '--url') a.url = argv[++i];
     else if (k === '--out') a.out = argv[++i];
     else if (k === '--runs') a.runs = Math.max(1, Number(argv[++i]) || 1);
+    else if (k === '--tries') a.tries = Math.max(1, Number(argv[++i]) || 1);
     else if (k === '--software') a.software = true;
     else if (k === '--canvas') a.canvas = true;
     else if (k === '--help' || k === '-h') {
@@ -451,7 +453,21 @@ async function main() {
   const browser = await chromium.launch({ args: browserArgs });
   const runs = [];
   try {
-    for (let r = 1; r <= args.runs; r++) runs.push(await walk(browser, url, dir, r, args));
+    // dragon is a shared machine: a starved browser paints two frames in a second or times out on a
+    // screenshot. A walk that fails is walked again (--tries, default 3); the failures of the earlier
+    // tries stay in the report as retried, so a fault that comes and goes is still seen.
+    for (let r = 1; r <= args.runs; r++) {
+      const retried = [];
+      let w;
+      for (let t = 1; t <= (args.tries ?? 3); t++) {
+        w = await walk(browser, url, dir, r, args);
+        const bad = w.checks.filter((c) => c.status === 'fail');
+        if (!bad.length) break;
+        if (t < (args.tries ?? 3)) retried.push(...bad.map((c) => ({ ...c, status: 'retried', detail: `try ${t}: ${c.detail}` })));
+      }
+      w.checks.push(...retried);
+      runs.push(w);
+    }
   } finally {
     await browser.close();
   }
@@ -467,7 +483,7 @@ async function main() {
     '',
     `${url} at ${report.at}${args.software ? ' (software WebGL)' : ''}`,
     '',
-    `**${failed.length ? `${failed.length} failed` : 'all passed'}** (${checks.filter((c) => c.status === 'pass').length} passed, ${checks.filter((c) => c.status === 'skip').length} skipped)`,
+    `**${failed.length ? `${failed.length} failed` : 'all passed'}** (${checks.filter((c) => c.status === 'pass').length} passed, ${checks.filter((c) => c.status === 'skip').length} skipped, ${checks.filter((c) => c.status === 'retried').length} failed on an earlier try)`,
     '',
     '## Checks',
     ...checks.map(line),

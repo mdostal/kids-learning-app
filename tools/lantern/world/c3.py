@@ -34,6 +34,12 @@ WINDOW = 32
 COLUMNS = 3
 GAP = 40
 LAUNCH_BLOCK = range(-1, 2)  # src/core/lantern/worldMap.ts
+# Strips a person looked at and found to be real painted shapes, not smears: (tile, edge) and what it is.
+# A flagged strip on one of these edges is printed as "seen" and does not fail the check.
+SEEN = {
+    ((-4, -2), 'bottom'): 'the planks of the rope bridge (looked at 2026-12-11)',
+    ((-2, 5), 'bottom'): 'the grain of a hut wall board (looked at 2026-12-11)',
+}
 
 
 def rgb(path) -> np.ndarray:
@@ -136,8 +142,16 @@ def main(argv):
     block = '--block' in argv
     tiles = load(worlds)
     bad = check(tiles, LAUNCH_BLOCK, LAUNCH_BLOCK) if block else check(tiles)
-    for s in bad:
-        print(f"FAIL {name(s['tile'])} {s['edge']} edge, {s['at']}..{s['at'] + s['width']} px along it")
+    found = bad
+    bad = []
+    for s in found:
+        seen = SEEN.get((tuple(s['tile']), s['edge']))
+        where = f"{name(s['tile'])} {s['edge']} edge, {s['at']}..{s['at'] + s['width']} px along it"
+        if seen:
+            print(f'seen {where}: {seen}')
+        else:
+            bad.append(s)
+            print(f'FAIL {where}')
     if '--json' in argv:
         with open(argv[argv.index('--json') + 1], 'w') as f:
             json.dump(bad, f, indent=1)
