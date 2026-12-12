@@ -78,9 +78,10 @@ function basics() {
 }
 
 function tileAudit() {
-  const audit = 'tools/lantern/world/audit.py';
-  if (existsSync(join(ROOT, audit))) run('tile audit (C2 quality, C3 smeared joins, every tile against its source)', 'python3', [audit]);
-  else skip('tile audit (C2, C3)', `${audit} is not built yet (PANT-2035, PANT-2036)`);
+  const world = 'tools/lantern/world';
+  const worlds = 'public/assets/lantern/worlds';
+  run('tile audit C2 (every tile close to its painting, no 8 x 8 blocks)', 'python3', [`${world}/audit.py`]);
+  run('tile audit C3 (no smeared joins, every tile)', 'python3', [`${world}/c3.py`, worlds]);
 }
 
 function simmanWalks() {

@@ -156,7 +156,7 @@ Every step runs even when an earlier one fails, and the summary lists PASS, FAIL
 - **`verify:pr`:** lint, typecheck and unit tests (the unit run includes the art and tile checks). Then only the browser specs this branch changed, on Canvas and on WebGL. Then the deploy check on this branch's preview.
 - **`verify:epic`:** lint, types and unit tests, the full Canvas suite (`test:e2e`), the full WebGL suite (`test:webgl`), then deploy checks on dev and prod.
 - **`verify:weekly`:**
-  - The full tile audit (`tools/lantern/world/audit.py`). It is skipped until PANT-2035/2036 add the audit.
+  - The full tile audit: C2 (`tools/lantern/world/audit.py`, every tile against its painting; the paintings are on dragon, `$LANTERN_TILES` names another folder) and C3 (`tools/lantern/world/c3.py`, smeared joins on every tile; strips a person has looked at are listed in `SEEN`).
   - Every SimMan walk against prod: every game's opening screen, plus the name-it signs. It needs `GEMINI_API_KEY`. The JSON goes to `/pantheon/scratch/kids-learning-app/simman/<date>/`, then the report and score are printed.
   - A three-run deploy check on prod for timings.
 
