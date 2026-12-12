@@ -35,16 +35,24 @@ steps:
     do: { wait: 500 }
 
   - action: "[snow-friend] Tap the picture sign that shows a snowman of three snowballs wearing a hat and scarf"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a snowman of three snowballs wearing a hat and scarf."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a snowman of three snowballs wearing a hat and scarf and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a snowman of three snowballs wearing a hat and scarf" }
+
+  - action: "[snow-friend] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a snowman of three snowballs wearing a hat and scarf."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[snow-friend] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[sticker-scene] Tap the picture sign that shows a picture frame with a little landscape and a star in it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a picture frame with a little landscape and a star in it."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a picture frame with a little landscape and a star in it and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a picture frame with a little landscape and a star in it" }
+
+  - action: "[sticker-scene] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a picture frame with a little landscape and a star in it."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[sticker-scene] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

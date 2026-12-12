@@ -90,12 +90,19 @@ function walks() {
         'steps:',
       ];
       const stepper = (out) => (action, expected, act) => out.push(`  - action: ${q(action)}`, `    expected: ${q(expected)}`, `    do: ${act}`, '');
-      const open = (step, kind) =>
+      // A sign first shows the game's name card (W21c): its picture, its name and a round green Play button.
+      const open = (step, kind) => {
         step(
           `[${kind}] Tap the picture sign that shows ${picture(kind)}`,
-          `A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of ${picture(kind)}.`,
+          `A small cream card with a brown border has appeared. It shows a big picture of ${picture(kind)} and has a round green button with a white triangle on it.`,
           `{ vision: ${q(`the round white picture sign (on a post or lying flat) whose picture is ${picture(kind)}`)} }`,
         );
+        step(
+          `[${kind}] Tap the round green button with the white triangle on the card`,
+          `A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of ${picture(kind)}.`,
+          '{ vision: "the round green button with a white triangle pointing right, on the small cream card" }',
+        );
+      };
       const close = (step, kind) =>
         step(`[${kind}] Tap the round close button with the white X`, 'The cream panel is gone and the round white picture signs are visible again.', '{ vision: "the round orange button with a white X at the top right of the cream panel" }');
 
@@ -184,6 +191,11 @@ function report(dir) {
     for (const m of misses) console.log(m);
   }
   console.log(`\n${passed} of ${steps} steps passed; ${doubted} of ${judged} opening screens questioned. Read each one: most are the tester's own.`);
+  // No steps at all means the walks never ran (no browser, no key): that is a failed gate, not a clean one.
+  if (steps === 0) {
+    console.error('no walk results: the tester walks did not run');
+    process.exit(1);
+  }
 }
 
 /** The tester's list ("1. a crab 2. a blue bucket ...") as its items. */
@@ -276,6 +288,10 @@ function score(dir) {
     for (const l of lines) console.log(l);
   }
   console.log(`\n${got} of ${all} signs named before tapping (target four in five, ${Math.ceil((all * 4) / 5)}); ${opened} opened from their sign.`);
+  if (opened === 0) {
+    console.error('no sign was opened: the name-it walks did not run');
+    process.exit(1);
+  }
 }
 
 // Run as a command only (a unit test imports namesIn and named).

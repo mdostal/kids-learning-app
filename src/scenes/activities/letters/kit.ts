@@ -1,3 +1,4 @@
+import { guideScale } from '../../lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../../content';
 import { phonemeId } from '../../../core/activities/letters/phonics';
@@ -107,7 +108,9 @@ export function checkMark(s: ActivityScene, x: number, y: number): void {
 /** A word's picture, fitted into a box. */
 export function addPicture(s: ActivityScene, key: string, x: number, y: number, w: number, h: number): Phaser.GameObjects.Image {
   const size = artSize(key);
-  return s.add.image(x, y, key).setScale(Math.min(w / size.width, h / size.height));
+  // The guide's picture is drawn larger than its art size in the painted look (guidePortrait.ts).
+  const res = key === Tex.Guide ? guideScale(s) : 1;
+  return s.add.image(x, y, key).setScale(Math.min(w / size.width, h / size.height) * res);
 }
 
 /** A card, sign or block: a rounded box with an outline. */

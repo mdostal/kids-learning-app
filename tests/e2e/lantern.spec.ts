@@ -438,6 +438,9 @@ test.describe('the lantern look', () => {
     // A game opens over the map: still the home scene, no flat screen. Closing early gives no star.
     await openHomeGame(page, 'maker/my-room', 'my-room');
     await expectScene(page, 'home');
+    // Inside the game the guide's picture is the painted character the child walks the map as, not the flat drawing.
+    await expect(game).toHaveAttribute('data-guide-picture', 'lantern');
+    if (process.env.GUIDE_SHOT) await page.screenshot({ path: process.env.GUIDE_SHOT });
     await expect(game).toHaveAttribute('data-home-game', 'maker/my-room');
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await page.waitForTimeout(500);

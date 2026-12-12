@@ -1,3 +1,4 @@
+import { guideScale, paintGuide } from './lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
@@ -25,12 +26,13 @@ export class WhoScene extends Phaser.Scene {
 
   create(): void {
     const { progress, lines, sound } = services(this);
+    paintGuide(this);
     if (this.scene.isActive(SceneKey.Hub)) this.scene.pause(SceneKey.Hub);
 
     // Covers the hub and the top bar and catches every tap.
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.sky).setOrigin(0).setInteractive();
     this.add.ellipse(GAME_WIDTH / 2, GAME_HEIGHT + 120, GAME_WIDTH * 1.6, 820, Palette.grass);
-    this.add.image(GAME_WIDTH / 2, 250, Tex.Guide).setName('who-guide');
+    this.add.image(GAME_WIDTH / 2, 250, Tex.Guide).setScale(guideScale(this)).setName('who-guide');
 
     const kids = progress.children;
     kids.forEach((child, i) => {

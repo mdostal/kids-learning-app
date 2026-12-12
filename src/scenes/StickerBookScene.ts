@@ -119,12 +119,18 @@ export class StickerBookScene extends Phaser.Scene {
       .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45)
       .setOrigin(0)
       .setInteractive()
-      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
+      // Only a tap outside the page closes the book. Phaser picks the top thing under a finger from what the
+      // camera last drew, and this camera has drawn nothing in its first moment (it fades in from clear), so
+      // a tap on the page then reaches this shade instead of the page; the place of the tap is what decides.
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
+        if (!onPage.contains(p.worldX, p.worldY)) this.close();
+      });
 
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2 + 30;
     const left = cx - PAGE.width / 2;
     const top = cy - PAGE.height / 2;
+    const onPage = new Phaser.Geom.Rectangle(left, top, PAGE.width, PAGE.height);
     const page = this.add.graphics();
     page.fillStyle(Palette.wood, 1).fillRoundedRect(left - 14, top - 14, PAGE.width + 28, PAGE.height + 28, 40);
     page.fillStyle(Palette.cream, 1).fillRoundedRect(left, top, PAGE.width, PAGE.height, 30);

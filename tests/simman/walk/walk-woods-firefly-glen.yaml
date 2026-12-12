@@ -23,8 +23,12 @@ steps:
     do: { vision: "the wooden arrow sign pointing right, near the bottom right corner of the screen" }
 
   - action: "[firefly-numbers] Tap the picture sign that shows a glass jar with glowing fireflies inside"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a glass jar with glowing fireflies inside."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a glass jar with glowing fireflies inside and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a glass jar with glowing fireflies inside" }
+
+  - action: "[firefly-numbers] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a glass jar with glowing fireflies inside."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[firefly-numbers] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -35,8 +39,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[scavenger-list] Tap the picture sign that shows a clipboard with a list of ticked boxes"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a clipboard with a list of ticked boxes."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a clipboard with a list of ticked boxes and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a clipboard with a list of ticked boxes" }
+
+  - action: "[scavenger-list] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a clipboard with a list of ticked boxes."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[scavenger-list] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

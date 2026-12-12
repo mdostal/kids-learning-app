@@ -1,3 +1,4 @@
+import { guideScale } from '../lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { CollectGame, type CollectSetup, type Find } from '../../core/activities/finds/collect';
@@ -136,7 +137,7 @@ export class CollectView<K extends string> implements ActivityView {
     if (spec.shared) this.drawSharedCard();
     else this.drawBins();
     for (const f of this.game.finds) this.placeFind(f);
-    this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE).setDepth(5).setName('finds-nubbin');
+    this.nubbin = s.add.image(FIELD_START.x, FIELD_START.y, Tex.Guide).setOrigin(0.5, 1).setScale(NUBBIN_SCALE * guideScale(s)).setDepth(5).setName('finds-nubbin');
     this.repeat(this.askLines(0));
     this.refresh();
     if (this.s.mode === 'play') this.showNext();
@@ -273,7 +274,7 @@ export class CollectView<K extends string> implements ActivityView {
       },
     });
     // A little bounce in the step.
-    this.s.tweens.add({ targets: this.nubbin, scaleY: NUBBIN_SCALE * 0.94, duration: 110, yoyo: true, repeat: Math.max(0, Math.round(d / 120) - 1) });
+    this.s.tweens.add({ targets: this.nubbin, scaleY: NUBBIN_SCALE * guideScale(this.s) * 0.94, duration: 110, yoyo: true, repeat: Math.max(0, Math.round(d / 120) - 1) });
   }
 
   private tapFind(f: Find<K>): void {

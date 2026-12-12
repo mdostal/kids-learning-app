@@ -31,40 +31,60 @@ steps:
     do: { wait: 500 }
 
   - action: "[print-lower-c] Tap the picture sign that shows a dotted small letter a on blue writing lines, its round part traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter a on blue writing lines, its round part traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted small letter a on blue writing lines, its round part traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter a on blue writing lines, its round part traced in red from a green dot" }
+
+  - action: "[print-lower-c] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter a on blue writing lines, its round part traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-lower-c] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-lower-down] Tap the picture sign that shows a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot" }
+
+  - action: "[print-lower-down] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter t on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-lower-down] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-lower-humps] Tap the picture sign that shows a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot" }
+
+  - action: "[print-lower-humps] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter n on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-lower-humps] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-lower-rest] Tap the picture sign that shows a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot" }
+
+  - action: "[print-lower-rest] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted small letter e on blue writing lines, its middle bar traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-lower-rest] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[letter-partners] Tap the picture sign that shows a capital A traced in red beside a dotted small a, on blue writing lines"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a capital A traced in red beside a dotted small a, on blue writing lines."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a capital A traced in red beside a dotted small a, on blue writing lines and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a capital A traced in red beside a dotted small a, on blue writing lines" }
+
+  - action: "[letter-partners] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a capital A traced in red beside a dotted small a, on blue writing lines."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[letter-partners] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

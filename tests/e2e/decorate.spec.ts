@@ -17,7 +17,7 @@ const said = (id: string): string => {
 
 type Pt = { x: number; y: number };
 /** The toolbar and done button (src/scenes/activities/maker/DecorateEngine.ts TOOLS, DONE_AT). */
-const TOOL = { undo: { x: 450, y: 178 }, camera: { x: 545, y: 178 }, pictures: { x: 640, y: 178 } } as const;
+const TOOL = { undo: { x: 526, y: 178 }, camera: { x: 614, y: 178 }, pictures: { x: 702, y: 178 } } as const;
 const DONE: Pt = { x: 1000, y: 742 };
 
 interface Spot {

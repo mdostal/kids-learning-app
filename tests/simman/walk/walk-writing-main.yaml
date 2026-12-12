@@ -19,8 +19,12 @@ steps:
     do: { vision: "the round place picture on the map that shows a yellow pencil" }
 
   - action: "[warm-up-lines] Tap the picture sign that shows a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot" }
+
+  - action: "[warm-up-lines] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[warm-up-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -31,8 +35,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[trace-shapes] Tap the picture sign that shows a white tracing card with a dotted triangle, one side traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted triangle, one side traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a white tracing card with a dotted triangle, one side traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white tracing card with a dotted triangle, one side traced in red from a green dot" }
+
+  - action: "[trace-shapes] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted triangle, one side traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[trace-shapes] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -43,8 +51,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-upper-lines] Tap the picture sign that shows a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot" }
+
+  - action: "[print-upper-lines] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-upper-lines] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -55,8 +67,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-upper-slants] Tap the picture sign that shows a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot" }
+
+  - action: "[print-upper-slants] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter A on blue writing lines, its first slant traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-upper-slants] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -67,8 +83,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[print-upper-curves] Tap the picture sign that shows a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot" }
+
+  - action: "[print-upper-curves] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted capital letter D on blue writing lines, its down stroke traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[print-upper-curves] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -79,8 +99,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[trace-numbers] Tap the picture sign that shows a dotted number 2 on blue writing lines, its top curve traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted number 2 on blue writing lines, its top curve traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted number 2 on blue writing lines, its top curve traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted number 2 on blue writing lines, its top curve traced in red from a green dot" }
+
+  - action: "[trace-numbers] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted number 2 on blue writing lines, its top curve traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[trace-numbers] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

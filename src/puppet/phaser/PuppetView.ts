@@ -65,7 +65,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private glide: Phaser.Math.Vector2 | null = null
   private onLandCb: (() => void) | null = null
 
-  constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds; flyOnDrag?: boolean }) {
+  constructor(scene: Phaser.Scene, x: number, y: number, puppet: Puppet, opts?: { interactive?: boolean; bounds?: WalkBounds; flyOnDrag?: boolean; shadow?: boolean }) {
     super(scene, x, y)
     this.puppet = puppet
     this.groundY = y
@@ -77,6 +77,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
     this.shadow = scene.add.ellipse(0, 6, 128, 30, 0x1e3550, 0.24)
     this.rigLayer = scene.add.container(0, 0)
+    if (opts?.shadow === false) this.shadow.setVisible(false)
     this.add([this.shadow, this.rigLayer])
     scene.add.existing(this)
 

@@ -35,48 +35,72 @@ steps:
     do: { wait: 500 }
 
   - action: "[picture-word] Tap the picture sign that shows a friendly green frog"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a friendly green frog."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a friendly green frog and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a friendly green frog" }
+
+  - action: "[picture-word] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a friendly green frog."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[picture-word] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[missing-letter] Tap the picture sign that shows a soap bubble with a lowercase letter b inside"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a soap bubble with a lowercase letter b inside."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a soap bubble with a lowercase letter b inside and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a soap bubble with a lowercase letter b inside" }
+
+  - action: "[missing-letter] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a soap bubble with a lowercase letter b inside."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[missing-letter] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[first-sound] Tap the picture sign that shows a cream tile with a small letter a, an arrow and a red apple"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter a, an arrow and a red apple."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a cream tile with a small letter a, an arrow and a red apple and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter a, an arrow and a red apple" }
+
+  - action: "[first-sound] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter a, an arrow and a red apple."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[first-sound] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[rhyme-time] Tap the picture sign that shows a red drum with two drumsticks"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a red drum with two drumsticks."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a red drum with two drumsticks and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a red drum with two drumsticks" }
+
+  - action: "[rhyme-time] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a red drum with two drumsticks."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[rhyme-time] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[syllable-clap] Tap the picture sign that shows two crossed drumsticks with music notes"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two crossed drumsticks with music notes."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of two crossed drumsticks with music notes and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two crossed drumsticks with music notes" }
+
+  - action: "[syllable-clap] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two crossed drumsticks with music notes."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[syllable-clap] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[blend-it] Tap the picture sign that shows a little robot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little robot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a little robot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little robot" }
+
+  - action: "[blend-it] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little robot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[blend-it] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
