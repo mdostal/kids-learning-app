@@ -116,8 +116,13 @@ if (tier === 'pr') {
   basics();
   run('browser suite, Canvas', 'npm', ['run', 'test:e2e']);
   run('browser suite, WebGL', 'npm', ['run', 'test:webgl']);
+  run('update check (a device with a saved copy moves on to a newer build)', 'npm', ['run', 'update-check']);
   deploy('dev');
   deploy('prod');
+  // Pictures of every place, taken the way the founder looks (desktop window, mouse). They are for looking at:
+  // a release is not ready until someone has opened the contact sheet (docs/dev.md).
+  if (noDeploy) skip("founder's-eye pass", '--no-deploy');
+  else for (const target of ['dev', 'prod']) run(`founder's-eye pass (${target})`, 'node', ['scripts/founders-eye.mjs', '--target', target]);
 } else if (tier === 'weekly') {
   tileAudit();
   simmanWalks();
