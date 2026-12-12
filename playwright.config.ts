@@ -52,6 +52,7 @@ export default defineConfig({
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
-    timeout: 120_000,
+    // The build is slow when the machine is busy; E2E_SERVER_TIMEOUT (ms) gives it longer.
+    timeout: Number(process.env.E2E_SERVER_TIMEOUT ?? 120_000),
   },
 });
