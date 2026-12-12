@@ -9,7 +9,7 @@
  * from a server while a child plays.
  */
 
-import { HOME_MAP, HOME_SPOTS } from './homeMap';
+import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 
@@ -36,6 +36,11 @@ export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }
 
+/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.png): every game there has one. */
+export function gameSignKey(activityId: string): string {
+  return `lantern.gamesign.${activityId}`;
+}
+
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
@@ -46,6 +51,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
+  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),
 ];
 
 /** A painted place's own picture: loaded when the place opens, not at home (each is a big texture). */

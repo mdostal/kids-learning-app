@@ -1971,6 +1971,78 @@
       "reference": "characters/lantern/scarf.png",
       "steps": "copied unchanged",
       "approved_by": null
+    },
+    "signs/games/build-house.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a small toy house built from chunky wooden blocks: red walls, a blue triangle roof, a yellow door",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/my-room.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a cosy little bedroom corner: a small bed with a purple blanket, a round rug and a standing lamp",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/pattern-quilt.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a folded patchwork quilt of squares in red, yellow, green and blue with simple hearts, dots and stripes",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/shell-sort.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: three seashells side by side: a spiral shell, a fan scallop shell and a small cone shell",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/color-hunt.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a round paint palette with five bright blobs of paint (red, yellow, green, blue, purple) and a paintbrush",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/rhyme-basket.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a woven picnic basket with a round handle, with a toy cat and a toy hat peeking out of it",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/tide-pool-count.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a little rock pool of clear blue water with three orange starfish and a few pebbles",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
+    },
+    "signs/games/treasure-map.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a rolled-open old parchment map with a dotted trail of footsteps leading to a small treasure chest, no writing on it",
+      "reference": "signs/maker.png, signs/numbers.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
+      "approved_by": null
     }
   }
 }

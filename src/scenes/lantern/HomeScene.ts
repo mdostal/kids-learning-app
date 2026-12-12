@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
-import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
+import { gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
@@ -14,7 +14,7 @@ import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
-import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { dressPuppet } from '../../core/lantern/outfits';
 import { roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
@@ -23,8 +23,8 @@ import { parseRig } from '../../puppet/schema';
 import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activities/ActivityScene';
 import { CARD_BADGE, showAskCard } from '../askCard';
 import { createCanvasTexture } from '../canvasTexture';
-import { badgeTexture, emptyStar, signTexture } from '../spotSign';
-import { addSkillLabel, labelList, SKILL_LABEL_DEPTH } from '../skillLabel';
+import { badgeTexture, emptyStar } from '../spotSign';
+import { addSkillLabel, labelList, labelOverlaps, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels } from '../skillLabel';
 import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -203,6 +203,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.treasures = [];
     this.placeLabels = [];
     this.gameLabels = [];
+    this.labelViews = [];
     this.showEarned.clear();
     this.picked.clear();
     this.moving.clear();
@@ -677,6 +678,17 @@ export class LanternHomeScene extends Phaser.Scene {
   /** The skill labels over the signposts and under the game signs (tests read them as data-place-labels / data-game-labels). */
   private placeLabels: { id: string; text: string }[] = [];
   private gameLabels: { id: string; text: string }[] = [];
+  /** The drawn labels: a place's can move to make room, a game's stays under its sign. */
+  private labelViews: { view: Phaser.GameObjects.Container; fixed: boolean }[] = [];
+
+  /** No two skill labels may touch: the place labels move up or down until they are clear (tests read data-label-overlaps). */
+  private spreadSkillLabels(): void {
+    const boxes = this.labelViews.map((l) => ({ ...skillLabelBox(l.view), fixed: l.fixed }));
+    spreadLabels(boxes).forEach((dy, i) => {
+      this.labelViews[i]!.view.y += dy;
+    });
+    markState('labelOverlaps', String(labelOverlaps(this.labelViews.map((l) => skillLabelBox(l.view)))));
+  }
 
   /**
    * A signpost: the symbol, with the place's skill in big words over it
@@ -692,7 +704,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const place = spot.placeId ? findPlace(spot.placeId) : undefined;
     if (place) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      const view = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      this.labelViews.push({ view, fixed: false });
       this.placeLabels.push({ id: place.id, text: place.skill });
     }
     // The "you can tap this" cue that does not depend on movement, so it is still there with fewer
@@ -911,6 +924,7 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
     markState('gameLabels', labelList(this.gameLabels));
+    this.spreadSkillLabels();
     markState('homeEarned', this.earned.join(' '));
 
     // A finished game reports back; the reward happens here on the map.
@@ -938,27 +952,34 @@ export class LanternHomeScene extends Phaser.Scene {
     const S = HOME_GAME_SIGN;
     const at = toScreen(g.at);
     const foot = at.y + S.size / 2;
-    const scale = S.size / (SPOT_SIGN.r * 2);
     this.add
       .image(at.x + 8, foot, FX_SHADE)
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
       .setDepth(foot - 1);
-    const sign = this.add.image(at.x, at.y, signTexture(this, signLook(play.placeId, spot))).setScale(scale).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    // The painted medallion (wood, with a cap of snow), sized so its round face is the sign's size; the kind's
+    // badge (C7) sits on its lower left, as it does on the flat signs.
+    const sign = this.add.image(at.x, at.y, gameSignKey(spot.id)).setOrigin(0.5, 0.54).setDepth(foot).setName(`game-${play.placeId}/${spot.id}`);
+    const scale = (S.size + 10) / sign.width;
+    sign.setScale(scale);
+    const badge = this.add
+      .image(at.x - S.pin.dx, at.y + S.size / 2 - 14, badgeTexture(this, gameFamily(spot.kind!), 15))
+      .setDepth(foot + 1);
     const pin = this.add
       .image(at.x + S.pin.dx, at.y + S.pin.dy, emptyStar(this))
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
       .setName(`game-star-${play.placeId}/${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const key = `${play.placeId}/${spot.id}`;
     // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
     const skill = kindSkillLabel(spot.kind!);
-    addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
+    this.labelViews.push({ view: addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH }), fixed: true });
     this.gameLabels.push({ id: key, text: skill });
     this.showEarned.set(key, () => {
       bob?.stop();
       sign.setY(at.y);
+      badge.setY(at.y + S.size / 2 - 14);
       pin.setY(at.y + S.pin.dy).setTexture(Tex.Star);
       this.earned.push(key);
       markState('homeEarned', this.earned.join(' '));
