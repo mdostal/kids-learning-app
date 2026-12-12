@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
+import { critterKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
@@ -178,7 +178,7 @@ export class LanternWorldScene extends WorldScene {
   protected override critterImage(c: CritterSpot): Phaser.GameObjects.Image {
     if (!this.place) return super.critterImage(c);
     const at = this.place.critter;
-    const img = this.add.image(at.x, at.y, `critter-${c.art}`).setDepth(2000);
+    const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(2000);
     img.setScale(Math.min(96 / img.width, 96 / img.height));
     if (!this.calm) this.tweens.add({ targets: img, y: at.y - 16, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
     return img;

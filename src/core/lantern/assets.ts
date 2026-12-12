@@ -9,6 +9,7 @@
  * from a server while a child plays.
  */
 
+import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
@@ -36,6 +37,17 @@ export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }
 
+/**
+ * The peek-a-boo critters that have a painting (critters/<art>.png). The rest
+ * keep their flat picture until theirs is painted (tools/lantern/critters/).
+ */
+export const PAINTED_CRITTERS: readonly Critter[] = ['mouse', 'beetle', 'chick', 'mole', 'caterpillar', 'owlet', 'lizard', 'bat'];
+
+/** The texture a critter wears in the lantern look: its painting, or the flat picture while it has none. */
+export function critterKey(art: Critter): string {
+  return PAINTED_CRITTERS.includes(art) ? `lantern.critter.${art}` : `critter-${art}`;
+}
+
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
@@ -46,6 +58,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
+  ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
 ];
 
 /** A painted place's own picture: loaded when the place opens, not at home (each is a big texture). */
