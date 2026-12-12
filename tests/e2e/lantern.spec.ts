@@ -83,6 +83,8 @@ test.describe('the lantern look', () => {
         'shore/rhyme-basket=Rhyming|shore/tide-pool-count=Counting|shore/treasure-map=Maps and directions',
     );
     expect(ids(await game.getAttribute('data-game-labels'))).toEqual(HOME_PLAYS.flatMap((p) => p.games.map((g) => `${p.placeId}/${g.activityId}`)));
+    // No label sits on another (playtest 2026-12-11).
+    await expect(game).toHaveAttribute('data-label-overlaps', '0');
 
     // Inside Doodle Path's cabin, every game (a thing in the room) wears its label.
     await tapSign(page, 'writing');

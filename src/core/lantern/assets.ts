@@ -10,7 +10,7 @@
  */
 
 import type { Critter } from '../activities/finds/everywhere';
-import { HOME_MAP, HOME_SPOTS } from './homeMap';
+import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 
@@ -37,6 +37,11 @@ export function signKey(spotId: string): string {
   return `lantern.sign.${spotId}`;
 }
 
+/** A game's painted sign on the home map (a round wooden medallion, signs/games/<game>.png): every game there has one. */
+export function gameSignKey(activityId: string): string {
+  return `lantern.gamesign.${activityId}`;
+}
+
 /**
  * The peek-a-boo critters that have a painting (critters/<art>.png). The rest
  * keep their flat picture until theirs is painted (tools/lantern/critters/).
@@ -58,6 +63,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
+  ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),
   ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
 ];
 

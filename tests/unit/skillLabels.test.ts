@@ -4,7 +4,7 @@ import { GAME_LIST } from '../../src/core/gameList';
 import { kindSkillLabel, SKILLS } from '../../src/core/skills';
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from '../../src/core/lantern/homeMap';
-import { SKILL_LABEL } from '../../src/scenes/skillLabel';
+import { labelOverlaps, SKILL_LABEL, spreadLabels } from '../../src/scenes/skillLabel';
 
 /*
  * Playtest check C7: every place and every one of its games carries a big,
@@ -77,5 +77,22 @@ describe('skill labels (C7)', () => {
         if (next) expect(Math.abs(next.at.x - g.at.x) * HOME_MAP.scale, `${play.placeId}/${g.activityId}`).toBeGreaterThanOrEqual(widest);
       });
     }
+  });
+
+  it('spreadLabels moves touching labels apart and leaves fixed ones where they are', () => {
+    const boxes = [
+      { x: 0, y: 100, width: 200, height: 40 },
+      { x: 50, y: 120, width: 200, height: 40 },
+      { x: 60, y: 150, width: 100, height: 30, fixed: true },
+      { x: 600, y: 100, width: 100, height: 30 },
+    ];
+    expect(labelOverlaps(boxes)).toBe(2);
+    const dy = spreadLabels(boxes);
+    expect(dy[2]).toBe(0);
+    expect(dy[3]).toBe(0);
+    expect(labelOverlaps(boxes.map((b, i) => ({ ...b, y: b.y + dy[i]! })))).toBe(0);
+    // a fixed label on top pushes the other one down
+    const under = spreadLabels([{ x: 0, y: 0, width: 100, height: 30, fixed: true }, { x: 0, y: 20, width: 100, height: 30 }]);
+    expect(under).toEqual([0, 18]);
   });
 });

@@ -68,13 +68,16 @@ describe('game kinds and icon families (C7)', () => {
   });
 
   it('every place that shows a game draws it with its kind badge', () => {
-    for (const scene of ['src/scenes/WorldScene.ts', 'src/scenes/lantern/HomeScene.ts']) {
-      const s = src(scene);
-      // Signs only come from signLook, and the ask card wears the badge.
-      expect(s, scene).toMatch(/signTexture\(this, signLook\(/);
-      expect(s, scene).not.toMatch(/signTexture\(this, (?!signLook\()/);
-      expect(s, scene).toMatch(/badge: badgeTexture\(this, gameFamily\(kind\)/);
-    }
+    const world = src('src/scenes/WorldScene.ts');
+    // Signs only come from signLook, and the ask card wears the badge.
+    expect(world).toMatch(/signTexture\(this, signLook\(/);
+    expect(world).not.toMatch(/signTexture\(this, (?!signLook\()/);
+    expect(world).toMatch(/badge: badgeTexture\(this, gameFamily\(kind\)/);
+    // The Lantern home map shows a painted medallion for each game, with the kind's badge drawn on it.
+    const home = src('src/scenes/lantern/HomeScene.ts');
+    expect(home).toMatch(/gameSignKey\(spot\.id\)/);
+    expect(home).toMatch(/badgeTexture\(this, gameFamily\(spot\.kind!\), \d+\)/);
+    expect(home).toMatch(/badge: badgeTexture\(this, gameFamily\(kind\)/);
     expect(src('src/scenes/activities/ActivityScene.ts')).toMatch(/badgeTexture\(this, family/);
     const sign = src('src/scenes/spotSign.ts');
     expect(sign).toMatch(/drawBadge\(/);
