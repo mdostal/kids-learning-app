@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Board, rectArea } from '../../src/core/activities/maker/board';
 import { sceneTray, SCENE_STARTERS } from '../../src/core/activities/maker/levels';
 import { BALL_SIZES, KWANZAA_SYMBOLS } from '../../src/core/activities/maker/steps';
-import { ACTIVITY_AREA, GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk } from '../../src/core/layout';
+import { ACTIVITY_AREA, ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk } from '../../src/core/layout';
 import {
   BACKDROP_AT,
   BACKDROP_SIZE,
@@ -61,6 +61,9 @@ describe('decorating touch targets (README: at least 64 px)', () => {
   it('the toolbar buttons do not overlap', () => {
     const xs = [TOOLS.undo, TOOLS.camera, TOOLS.pictures, TOOLS.shrink, TOOLS.grow, TOOLS.turn];
     for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(TOOL_SIZE);
+    // Nor the buttons either side of them in the bar: Play on the left (it used to sit under Undo), close on the right.
+    expect(xs[0] - ACTIVITY_BAR.play.x).toBeGreaterThanOrEqual(TOOL_SIZE);
+    expect(ACTIVITY_BAR.close.x - xs[xs.length - 1]).toBeGreaterThanOrEqual(TOOL_SIZE);
   });
 
   it('tray cards, page arrows and done fit the tray without overlapping', () => {
