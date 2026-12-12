@@ -32,7 +32,8 @@ import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
-import { FIRST_TAP, markState, setServices } from './services';
+import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { bindCastVoices, createCastVoices } from './core/lantern/voices';
 import { canPlayClips, resolveVoice, withVoicePack } from './core/voicePack';
@@ -163,6 +164,33 @@ const parent = new ParentArea(document.getElementById('game')!, {
 });
 setServices(game, { nav, sound, lines, progress, parent, pictures, season });
 
+// Quiet background music, one piece per area (src/core/music.ts). It follows the screens, starts only after
+// the first tap, and obeys the mute button. The files are in the app; a device that cannot play them has none.
+const canMusic = canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
+const music = new MusicPlayer({
+  make: (file) => (canMusic ? new Audio(file) : null),
+  unlocked: () => sound.unlocked,
+  muted: () => sound.muted,
+  every: (ms, fn) => {
+    const id = window.setInterval(fn, ms);
+    return () => window.clearInterval(id);
+  },
+});
+const markMusic = (): void => markState('music', `${music.track ?? 'none'}${sound.unlocked && !sound.muted ? '' : ':silent'}`);
+watchState((key, value) => {
+  if (key === 'scene') music.scene(value);
+  else if (key === 'worldTile') music.tile(value);
+  else if (key === 'activity') music.game(value !== 'none');
+  else return;
+  markMusic();
+});
+sound.onMuteChange(() => {
+  music.refresh();
+  markMusic();
+});
+// The page going to the background (the tablet's home button) stops the music at once; coming back fades it in again.
+document.addEventListener('visibilitychange', () => music.away(document.hidden));
+
 // View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
 // With the panel off the saved view is not read, so a device handed to a child always shows the normal view.
 const tools = toolsOn(window.location.search, deviceStore());
@@ -175,6 +203,8 @@ window.addEventListener(
   () => {
     if (sound.unlocked) return;
     sound.unlock();
+    music.refresh();
+    markMusic();
     game.events.emit(FIRST_TAP);
   },
   { capture: true },

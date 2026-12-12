@@ -125,6 +125,15 @@ A line's id is `<file>.<key>` (`guide.welcome`). In a scene, speak it with `this
 
 The unit tests fail if a line id used in `src/` is missing, if a line in `content/lines` is never spoken, or if a file is malformed. To re-voice a line with a person's recording (the bare letter sounds first: the device voice cannot say a lone phoneme cleanly), put the clip in the install under `public/audio/` (for example `public/audio/parent/phoneme-b.ogg`, Ogg Opus or MP3) and add `"audio": "audio/parent/phoneme-b.ogg"` next to its text in `content/lines/letters.json`. The recording wins over the Leda voice pack, and the sound rules still apply (nothing before the first tap, mute stops it). `tests/unit/lineAudio.test.ts` fails if a named clip is missing or points outside the install, so a swap can never silently fall back to the device voice. Once every `letters.phoneme.*` line has a clip, letter sounds, first sound and blend it open all their levels by themselves (`playableLevels` in `src/core/activities/letters/phonics.ts`).
 
+## Background music
+
+`src/core/music.ts` plays one quiet piece per area and fades between them: `home` on the home map and the hub, `shore` on the beach tile of the home map (`c1r0`) and in Shell Shore, `indoors` in every other place. Inside a game it drops low so the guide's words are clear.
+
+- The pieces are files in the app (`public/audio/music/*.ogg`, in the install cache). `content/music.json` records the model and prompt for each; a person signs off in `approved_by`.
+- Nothing plays before the first tap. The mute button silences it at once, and so does the page going to the background.
+- It follows the screens through `watchState` (`src/services.ts`): `scene`, `worldTile` and `activity`. `data-music` on `#game` is the piece for this screen, with `:silent` while nothing may sound; tests read it.
+- To change a piece, replace its file (Ogg Opus, about 56 kbit/s, a short fade in and out so the loop restarts gently) and update `content/music.json`.
+
 ## Verifying a deploy
 
 Founder rule: verify the app on the deploy, don't just say it is done. Passing tests on a laptop is not the same as the tablet seeing it right, so `scripts/deploy-check.mjs` opens the **deployed** site the way the tablet does. It uses a real GPU browser (WebGL, the same Vulkan flags as `npm run test:webgl`), at 1180x820 @2x with touch. It walks a fixed route: boot, home map, map open, Maker Barn, a game (Maker Barn > my room) and closed again. It saves a screenshot of every step and checks the frames.
