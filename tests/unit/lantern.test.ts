@@ -7,7 +7,7 @@ import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
-import { DEFAULT_LOOK, LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
+import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
@@ -17,10 +17,15 @@ const ROOT = 'public/assets/lantern';
 
 function memoryStore(start: Record<string, string> = {}) {
   const data = new Map(Object.entries(start));
-  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), data };
+  return {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+    data,
+  };
 }
 
-describe('the look switch', () => {
+describe('the look', () => {
   it('is lantern unless asked', () => {
     expect(DEFAULT_LOOK).toBe('lantern');
     expect(resolveLook('', memoryStore())).toBe('lantern');
@@ -28,27 +33,36 @@ describe('the look switch', () => {
     expect(parseLook('lantern')).toBe('lantern');
   });
 
-  it('the address bar wins and is remembered on the device', () => {
+  it('the address bar decides one launch and nothing is remembered', () => {
     const store = memoryStore();
-    expect(resolveLook('?look=lantern', store)).toBe('lantern');
-    expect(resolveLook('', store)).toBe('lantern');
     expect(resolveLook('?look=classic', store)).toBe('classic');
-    expect(resolveLook('', store)).toBe('classic');
+    expect(store.data.size).toBe(0);
+    expect(resolveLook('', store)).toBe('lantern');
   });
 
-  it('is saved apart from progress, and survives a store that throws', () => {
-    expect(LOOK_KEY).not.toMatch(/progress/);
+  it('a device an earlier build left in the flat look comes back to the painted one', () => {
+    const store = memoryStore({ [OLD_LOOK_KEY]: 'classic' });
+    expect(resolveLook('', store)).toBe('lantern');
+    expect(store.data.has(OLD_LOOK_KEY)).toBe(false);
+  });
+
+  it('the specs can pin the flat screens for one page, and the address bar still wins', () => {
+    const store = memoryStore();
+    expect(resolveLook('', store, 'classic')).toBe('classic');
+    expect(resolveLook('?look=lantern', store, 'classic')).toBe('lantern');
+    expect(resolveLook('', store, 'sparkly')).toBe('lantern');
+    expect(resolveLook('', store, 42)).toBe('lantern');
+    expect(store.data.size).toBe(0);
+  });
+
+  it('survives a store that throws', () => {
     const broken = {
-      getItem: () => {
-        throw new Error('blocked');
-      },
-      setItem: () => {
+      removeItem: () => {
         throw new Error('blocked');
       },
     };
     expect(resolveLook('', broken)).toBe('lantern');
     expect(resolveLook('?look=classic', broken)).toBe('classic');
-    expect(resolveLook('?look=lantern', broken)).toBe('lantern');
     expect(resolveLook('?look=lantern', null)).toBe('lantern');
   });
 });

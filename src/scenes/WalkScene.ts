@@ -7,6 +7,7 @@ import type { Prop, PropArt } from '../core/worlds';
 import { lineGroup } from '../content';
 import { markScene, markState, services, type Services } from '../services';
 import { Tex } from './textures';
+import { guideScale } from './lantern/guidePortrait';
 
 const WALK_SPEED = 360; // design px per second
 
@@ -249,8 +250,13 @@ export abstract class WalkScene extends Phaser.Scene {
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
   protected addGuide(): void {
     const start = this.guideStart() ?? { x: GAME_WIDTH / 2 - 200, y: 640 };
-    this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, GUIDE.feet).setDepth(10).setName('guide');
-    this.tweens.add({ targets: this.guide, scaleY: 0.96, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    // In the painted look the picture is the painted walker on a bigger texture (lantern/guidePortrait.ts): shown at GUIDE's size.
+    const k = guideScale(this);
+    this.guide = this.add.image(start.x, start.y, Tex.Guide).setOrigin(0.5, GUIDE.feet).setScale(k).setDepth(10).setName('guide');
+    // The tallest the guide gets, marked each breath: a browser test reads it to see the picture is at GUIDE's size.
+    const tall = () => markState('guideHeight', Math.round(this.guide.displayHeight));
+    this.tweens.add({ targets: this.guide, scaleY: 0.96 * k, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onRepeat: tall });
+    tall();
     this.bubble = this.add.image(0, 0, Tex.Bubble).setOrigin(0, 1).setDepth(30).setVisible(false);
     this.guide.setInteractive({ useHandCursor: true }); // 140x170, above the 64 px minimum
     this.guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
@@ -273,7 +279,8 @@ export abstract class WalkScene extends Phaser.Scene {
     this.talkTimer = null;
     this.bubble.setVisible(on);
     this.guide.setTexture(Tex.Guide);
-    if (on) {
+    // The talking picture is the flat guide's; the painted walker keeps its own face while a line plays.
+    if (on && guideScale(this) === 1) {
       this.talkTimer = this.time.addEvent({
         delay: 180,
         loop: true,

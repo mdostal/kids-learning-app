@@ -3,7 +3,7 @@
  * public/privacy.html for the store listings (docs/store.md). A unit test keeps the two the same.
  */
 
-export const PRIVACY_UPDATED = '2026-12-02';
+export const PRIVACY_UPDATED = '2026-12-12';
 
 export interface PolicyPart {
   readonly heading: string;
@@ -36,6 +36,7 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
     text: [
       'The app asks for no camera, microphone, location, contacts or photos. Its in-game camera only saves a picture of what the child made, inside the app.',
       "The app makes no network requests. On Android the app framework's standard network permission is listed, but the app does not use it.",
+      "When the app is used in a web browser, the browser downloads the app's own files and, while the app is open, looks now and then for a newer version of them. That request carries nothing about your child or what was played.",
       'There are no links out of the app, no chat and no ads in any screen.',
     ],
   },

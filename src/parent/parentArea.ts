@@ -13,6 +13,7 @@ import { childReport, dayWords } from '../core/report';
 import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
+import { BUILD } from '../core/update';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
@@ -527,6 +528,7 @@ export class ParentArea {
         ),
         this.picturesSection(),
         privacySection(),
+        el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
         this.closeButton('Back to play'),
       ),
     );
