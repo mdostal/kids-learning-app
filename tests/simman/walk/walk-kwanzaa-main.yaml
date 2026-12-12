@@ -19,8 +19,12 @@ steps:
     do: { vision: "the round place picture on the map that shows a wooden candle holder with seven candles: three red, one black in the middle, three green" }
 
   - action: "[kinara] Tap the picture sign that shows a wooden candle holder with seven candles (red, black and green)"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden candle holder with seven candles (red, black and green)."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a wooden candle holder with seven candles (red, black and green) and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden candle holder with seven candles (red, black and green)" }
+
+  - action: "[kinara] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden candle holder with seven candles (red, black and green)."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[kinara] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -31,8 +35,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[harvest] Tap the picture sign that shows a woven basket full of fruit and vegetables"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven basket full of fruit and vegetables."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a woven basket full of fruit and vegetables and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a woven basket full of fruit and vegetables" }
+
+  - action: "[harvest] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven basket full of fruit and vegetables."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[harvest] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -43,8 +51,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[pattern] Tap the picture sign that shows a woven mat with red, black and green stripes"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven mat with red, black and green stripes."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a woven mat with red, black and green stripes and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a woven mat with red, black and green stripes" }
+
+  - action: "[pattern] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a woven mat with red, black and green stripes."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[pattern] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
@@ -55,8 +67,12 @@ steps:
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[coloring] Tap the picture sign that shows a big wooden cup"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a big wooden cup."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a big wooden cup and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a big wooden cup" }
+
+  - action: "[coloring] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a big wooden cup."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[coloring] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."

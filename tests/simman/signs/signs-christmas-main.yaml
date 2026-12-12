@@ -27,40 +27,60 @@ steps:
     do: { wait: 500 }
 
   - action: "[decorate] Tap the picture sign that shows a plain green fir tree"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plain green fir tree."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a plain green fir tree and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a plain green fir tree" }
+
+  - action: "[decorate] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plain green fir tree."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[decorate] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[count] Tap the picture sign that shows a single red round ornament"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single red round ornament."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a single red round ornament and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a single red round ornament" }
+
+  - action: "[count] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single red round ornament."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[count] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[presents] Tap the picture sign that shows a wrapped present with a bow"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wrapped present with a bow."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a wrapped present with a bow and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wrapped present with a bow" }
+
+  - action: "[presents] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wrapped present with a bow."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[presents] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[maze] Tap the picture sign that shows a small wooden sled"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a small wooden sled."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a small wooden sled and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a small wooden sled" }
+
+  - action: "[maze] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a small wooden sled."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[maze] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[coloring] Tap the picture sign that shows a smiling snowman with a blue scarf"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling snowman with a blue scarf."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a smiling snowman with a blue scarf and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a smiling snowman with a blue scarf" }
+
+  - action: "[coloring] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a smiling snowman with a blue scarf."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

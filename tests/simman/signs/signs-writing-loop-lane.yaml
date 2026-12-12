@@ -35,40 +35,60 @@ steps:
     do: { wait: 500 }
 
   - action: "[cursive-warm-up] Tap the picture sign that shows a white tracing card with a dotted row of joined loops, the first loop traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted row of joined loops, the first loop traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a white tracing card with a dotted row of joined loops, the first loop traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white tracing card with a dotted row of joined loops, the first loop traced in red from a green dot" }
+
+  - action: "[cursive-warm-up] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white tracing card with a dotted row of joined loops, the first loop traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[cursive-warm-up] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[cursive-lower-1] Tap the picture sign that shows a dotted joined-up small letter u on blue writing lines, its swing up traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up small letter u on blue writing lines, its swing up traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted joined-up small letter u on blue writing lines, its swing up traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted joined-up small letter u on blue writing lines, its swing up traced in red from a green dot" }
+
+  - action: "[cursive-lower-1] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up small letter u on blue writing lines, its swing up traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[cursive-lower-1] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[cursive-lower-2] Tap the picture sign that shows a dotted joined-up small letter a on blue writing lines, its round part traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up small letter a on blue writing lines, its round part traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted joined-up small letter a on blue writing lines, its round part traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted joined-up small letter a on blue writing lines, its round part traced in red from a green dot" }
+
+  - action: "[cursive-lower-2] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up small letter a on blue writing lines, its round part traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[cursive-lower-2] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[cursive-upper] Tap the picture sign that shows a dotted joined-up capital letter C with a little top curl, on blue writing lines, the curl traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up capital letter C with a little top curl, on blue writing lines, the curl traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a dotted joined-up capital letter C with a little top curl, on blue writing lines, the curl traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a dotted joined-up capital letter C with a little top curl, on blue writing lines, the curl traced in red from a green dot" }
+
+  - action: "[cursive-upper] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a dotted joined-up capital letter C with a little top curl, on blue writing lines, the curl traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[cursive-upper] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[cursive-joins] Tap the picture sign that shows two joined-up small letter e in a row on blue writing lines, the first traced in red from a green dot"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two joined-up small letter e in a row on blue writing lines, the first traced in red from a green dot."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of two joined-up small letter e in a row on blue writing lines, the first traced in red from a green dot and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two joined-up small letter e in a row on blue writing lines, the first traced in red from a green dot" }
+
+  - action: "[cursive-joins] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two joined-up small letter e in a row on blue writing lines, the first traced in red from a green dot."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[cursive-joins] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

@@ -27,32 +27,48 @@ steps:
     do: { wait: 500 }
 
   - action: "[menorah] Tap the picture sign that shows a lit menorah with a row of candles"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lit menorah with a row of candles."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a lit menorah with a row of candles and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a lit menorah with a row of candles" }
+
+  - action: "[menorah] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a lit menorah with a row of candles."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[menorah] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[dreidel] Tap the picture sign that shows a blue spinning top (a dreidel)"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue spinning top (a dreidel)."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a blue spinning top (a dreidel) and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue spinning top (a dreidel)" }
+
+  - action: "[dreidel] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue spinning top (a dreidel)."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[dreidel] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[latkes] Tap the picture sign that shows a plate of round golden potato pancakes with steam rising"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes with steam rising."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a plate of round golden potato pancakes with steam rising and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a plate of round golden potato pancakes with steam rising" }
+
+  - action: "[latkes] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a plate of round golden potato pancakes with steam rising."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[latkes] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[hanukkah-coloring] Tap the picture sign that shows a single crayon"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single crayon."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a single crayon and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a single crayon" }
+
+  - action: "[hanukkah-coloring] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a single crayon."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[hanukkah-coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

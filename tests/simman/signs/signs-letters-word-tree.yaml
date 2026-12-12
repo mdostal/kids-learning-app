@@ -39,48 +39,72 @@ steps:
     do: { wait: 500 }
 
   - action: "[word-family] Tap the picture sign that shows a round leafy tree"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round leafy tree."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a round leafy tree and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round leafy tree" }
+
+  - action: "[word-family] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round leafy tree."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[word-family] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[sight-pop] Tap the picture sign that shows a bubble wand with three soap bubbles"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a bubble wand with three soap bubbles."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a bubble wand with three soap bubbles and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a bubble wand with three soap bubbles" }
+
+  - action: "[sight-pop] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a bubble wand with three soap bubbles."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[sight-pop] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[sight-memory] Tap the picture sign that shows one tilted playing card"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of one tilted playing card."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of one tilted playing card and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is one tilted playing card" }
+
+  - action: "[sight-memory] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of one tilted playing card."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[sight-memory] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[compound-words] Tap the picture sign that shows two puzzle pieces joined, a sun on one and a flower on the other"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two puzzle pieces joined, a sun on one and a flower on the other."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of two puzzle pieces joined, a sun on one and a flower on the other and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is two puzzle pieces joined, a sun on one and a flower on the other" }
+
+  - action: "[compound-words] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of two puzzle pieces joined, a sun on one and a flower on the other."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[compound-words] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[sentence-builder] Tap the picture sign that shows a light blue speech bubble with three colored tiles inside"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a light blue speech bubble with three colored tiles inside."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a light blue speech bubble with three colored tiles inside and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a light blue speech bubble with three colored tiles inside" }
+
+  - action: "[sentence-builder] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a light blue speech bubble with three colored tiles inside."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[sentence-builder] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[spelling-bee] Tap the picture sign that shows a round gold medal with a striped bee on it and two lilac ribbons"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round gold medal with a striped bee on it and two lilac ribbons."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a round gold medal with a striped bee on it and two lilac ribbons and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round gold medal with a striped bee on it and two lilac ribbons" }
+
+  - action: "[spelling-bee] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round gold medal with a striped bee on it and two lilac ribbons."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[spelling-bee] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

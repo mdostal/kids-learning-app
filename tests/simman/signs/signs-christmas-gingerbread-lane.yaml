@@ -31,32 +31,48 @@ steps:
     do: { wait: 500 }
 
   - action: "[ornament-hunt] Tap the picture sign that shows a basket holding round ornaments"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a basket holding round ornaments."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a basket holding round ornaments and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a basket holding round ornaments" }
+
+  - action: "[ornament-hunt] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a basket holding round ornaments."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[ornament-hunt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[wreath-walk] Tap the picture sign that shows a green wreath ring with a bow"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green wreath ring with a bow."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a green wreath ring with a bow and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green wreath ring with a bow" }
+
+  - action: "[wreath-walk] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green wreath ring with a bow."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[wreath-walk] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[trim-tree] Tap the picture sign that shows a fir tree with a star on top, a garland and ornaments"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fir tree with a star on top, a garland and ornaments."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a fir tree with a star on top, a garland and ornaments and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a fir tree with a star on top, a garland and ornaments" }
+
+  - action: "[trim-tree] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fir tree with a star on top, a garland and ornaments."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[trim-tree] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[gingerbread] Tap the picture sign that shows a gingerbread house"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a gingerbread house."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a gingerbread house and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a gingerbread house" }
+
+  - action: "[gingerbread] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a gingerbread house."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[gingerbread] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

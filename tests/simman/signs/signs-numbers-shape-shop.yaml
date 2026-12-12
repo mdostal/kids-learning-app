@@ -39,48 +39,72 @@ steps:
     do: { wait: 500 }
 
   - action: "[shape-hunt] Tap the picture sign that shows a shop window under a striped awning with shapes on a shelf"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a shop window under a striped awning with shapes on a shelf."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a shop window under a striped awning with shapes on a shelf and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a shop window under a striped awning with shapes on a shelf" }
+
+  - action: "[shape-hunt] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a shop window under a striped awning with shapes on a shelf."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[shape-hunt] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[shape-sort] Tap the picture sign that shows a wooden box with shaped holes and a star block"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden box with shaped holes and a star block."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a wooden box with shaped holes and a star block and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a wooden box with shaped holes and a star block" }
+
+  - action: "[shape-sort] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a wooden box with shaped holes and a star block."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[shape-sort] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[patterns] Tap the picture sign that shows a string of red and blue beads"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a string of red and blue beads."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a string of red and blue beads and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a string of red and blue beads" }
+
+  - action: "[patterns] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a string of red and blue beads."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[patterns] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[coins] Tap the picture sign that shows a purple coin purse full of gold coins, with a stack of coins beside it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a purple coin purse full of gold coins, with a stack of coins beside it."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a purple coin purse full of gold coins, with a stack of coins beside it and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a purple coin purse full of gold coins, with a stack of coins beside it" }
+
+  - action: "[coins] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a purple coin purse full of gold coins, with a stack of coins beside it."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[coins] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[shop-change] Tap the picture sign that shows a round counter bell"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round counter bell."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a round counter bell and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round counter bell" }
+
+  - action: "[shop-change] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round counter bell."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[shop-change] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[measure] Tap the picture sign that shows a ribbon with a bow lying along a row of blocks"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a ribbon with a bow lying along a row of blocks."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a ribbon with a bow lying along a row of blocks and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a ribbon with a bow lying along a row of blocks" }
+
+  - action: "[measure] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a ribbon with a bow lying along a row of blocks."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[measure] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

@@ -27,40 +27,60 @@ steps:
     do: { wait: 500 }
 
   - action: "[count-tap] Tap the picture sign that shows a little orange crab"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little orange crab."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a little orange crab and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little orange crab" }
+
+  - action: "[count-tap] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little orange crab."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[count-tap] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[match-amount] Tap the picture sign that shows a blue sand bucket"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue sand bucket."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a blue sand bucket and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue sand bucket" }
+
+  - action: "[match-amount] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue sand bucket."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[match-amount] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[ten-frame] Tap the picture sign that shows a sailboat with round seats"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sailboat with round seats."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a sailboat with round seats and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sailboat with round seats" }
+
+  - action: "[ten-frame] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sailboat with round seats."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[ten-frame] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[more-or-less] Tap the picture sign that shows a round fishing net on a pole"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round fishing net on a pole."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a round fishing net on a pole and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round fishing net on a pole" }
+
+  - action: "[more-or-less] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round fishing net on a pole."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[more-or-less] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[quick-look] Tap the picture sign that shows a white dice face with five dots and a wide-open eye above it"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white dice face with five dots and a wide-open eye above it."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a white dice face with five dots and a wide-open eye above it and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a white dice face with five dots and a wide-open eye above it" }
+
+  - action: "[quick-look] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a white dice face with five dots and a wide-open eye above it."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[quick-look] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

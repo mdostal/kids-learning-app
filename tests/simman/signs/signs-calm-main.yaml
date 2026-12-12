@@ -27,48 +27,72 @@ steps:
     do: { wait: 500 }
 
   - action: "[calm-coloring] Tap the picture sign that shows an open box of crayons"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open box of crayons."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of an open box of crayons and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is an open box of crayons" }
+
+  - action: "[calm-coloring] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of an open box of crayons."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[calm-coloring] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[free-draw] Tap the picture sign that shows a fat paintbrush painting a wavy blue stroke"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fat paintbrush painting a wavy blue stroke."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a fat paintbrush painting a wavy blue stroke and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a fat paintbrush painting a wavy blue stroke" }
+
+  - action: "[free-draw] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a fat paintbrush painting a wavy blue stroke."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[free-draw] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[calm-maze] Tap the picture sign that shows a square maze with a winding dotted path from a green dot to a star"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a square maze with a winding dotted path from a green dot to a star."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a square maze with a winding dotted path from a green dot to a star and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a square maze with a winding dotted path from a green dot to a star" }
+
+  - action: "[calm-maze] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a square maze with a winding dotted path from a green dot to a star."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[calm-maze] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[dot-to-dot] Tap the picture sign that shows a star outline drawn on dots"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a star outline drawn on dots."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a star outline drawn on dots and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a star outline drawn on dots" }
+
+  - action: "[dot-to-dot] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a star outline drawn on dots."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[dot-to-dot] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[memory] Tap the picture sign that shows a face-down card and two matching flower cards"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a face-down card and two matching flower cards."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a face-down card and two matching flower cards and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a face-down card and two matching flower cards" }
+
+  - action: "[memory] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a face-down card and two matching flower cards."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[memory] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
   - action: "[jigsaw] Tap the picture sign that shows a coral jigsaw puzzle piece"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a coral jigsaw puzzle piece."
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a coral jigsaw puzzle piece and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a coral jigsaw puzzle piece" }
+
+  - action: "[jigsaw] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a coral jigsaw puzzle piece."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
   - action: "[jigsaw] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
