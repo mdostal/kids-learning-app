@@ -16,6 +16,7 @@ import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
 import { dressPuppet } from '../../core/lantern/outfits';
 import { roundCreature } from '../../lantern/rig';
+import { paintGuide } from './guidePortrait';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -191,6 +192,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   create(): void {
     this.svc = services(this);
+    paintGuide(this, true);
     this.leaving = false;
     this.card = null;
     this.walkToken = 0;
@@ -935,6 +937,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
+      for (const l of this.labelViews) l.view.setVisible(true);
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
@@ -1061,6 +1064,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.rested(); // the map stops under the game before the guide has stood still long enough
     this.playing = true;
     this.dragging = false;
+    // The map's word labels sit above everything on the map, so they would show through round the game's name card.
+    for (const l of this.labelViews) l.view.setVisible(false);
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);

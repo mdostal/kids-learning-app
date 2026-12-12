@@ -1,3 +1,4 @@
+import { guideScale, paintGuide } from '../lantern/guidePortrait';
 import Phaser from 'phaser';
 import type { Feedback } from '../../core/activity';
 import { line, lineGroup, LINES } from '../../content';
@@ -327,6 +328,7 @@ export class ActivityScene extends Phaser.Scene {
 
   create(): void {
     this.svc = services(this);
+    paintGuide(this);
     this.level = this.svc.progress.levelOf(this.launch.worldId, this.launch.activityId, this.launch.kind);
     // Dim the world and catch every tap so nothing reaches it.
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.4).setOrigin(0).setInteractive();
@@ -428,7 +430,7 @@ export class ActivityScene extends Phaser.Scene {
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
   private addBar(): void {
     const b = ACTIVITY_BAR;
-    const guide = this.add.image(b.guide.x, b.guide.y, Tex.Guide).setScale(0.55).setName('activity-guide');
+    const guide = this.add.image(b.guide.x, b.guide.y, Tex.Guide).setScale(0.55 * guideScale(this)).setName('activity-guide');
     guide.setInteractive({ useHandCursor: true }); // 77x94 shown
     guide.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       this.tweens.add({ targets: guide, y: b.guide.y - 14, duration: 140, yoyo: true });
