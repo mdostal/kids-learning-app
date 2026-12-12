@@ -1,14 +1,13 @@
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
-import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey } from '../../core/lantern/assets';
+import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
-import { treasureArt } from '../treasureArt';
 import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
@@ -1159,7 +1158,8 @@ export class LanternHomeScene extends Phaser.Scene {
 
   private addTreasure(t: WorldTreasure): void {
     const at = toScreen(t.at);
-    const art = treasureArt(this, t.kind, TREASURE_SIZE).setPosition(at.x, at.y).setDepth(at.y).setName(t.id);
+    const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
+    art.setScale(Math.min(TREASURE_SIZE / art.width, TREASURE_SIZE / art.height));
     if (!this.calm) this.tweens.add({ targets: art, y: at.y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
     this.treasures.push(mark);

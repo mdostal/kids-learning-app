@@ -2115,6 +2115,33 @@
       "reference": "signs/maker.png, signs/numbers.png",
       "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
       "approved_by": null
+    },
+    "treasures/coin.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/treasures/prompt.txt with the treasure: a thick round gold coin with a raised rim and a simple five-point star embossed in its middle, like a chocolate coin made of shiny gold clay.",
+      "reference": "signs/numbers.png, critters/chick.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 160 px on the long side",
+      "approved_by": null
+    },
+    "treasures/ring.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/treasures/prompt.txt with the treasure: a chunky gold ring standing upright, with one big round ruby-red gem on top, made of shiny gold clay.",
+      "reference": "signs/numbers.png, critters/chick.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); the magenta inside the ring's hole removed; shrunk with Lanczos to 160 px on the long side",
+      "approved_by": null
+    },
+    "treasures/star.png": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-11",
+      "prompt": "tools/lantern/treasures/prompt.txt with the treasure: a chunky five-point star cut from warm honey-brown carved wood with a thick rim of shiny gold clay around its edge and a small round sky-blue gem set in its middle. It has no face, no eyes and no mouth.",
+      "reference": "signs/numbers.png, treasures/coin.png",
+      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 160 px on the long side; a first take (a felt star with a face) was thrown away because the originality check said it looked like a film character",
+      "approved_by": null
     }
   }
 }
