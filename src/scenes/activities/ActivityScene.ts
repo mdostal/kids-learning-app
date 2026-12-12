@@ -42,6 +42,7 @@ import { BlendItView } from './letters/BlendItView';
 import { FirstSoundView } from './letters/FirstSoundView';
 import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterTilesView } from './letters/LetterTilesView';
+import { LookFindView } from './letters/LookFindView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
@@ -173,6 +174,7 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'compound-words': (s) => new CompoundWordsView(s),
   'letter-pairs': (s) => new LetterPairsView(s),
   'letter-tiles': (s) => new LetterTilesView(s),
+  'look-find': (s) => new LookFindView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
   'abc-train': (s) => new AbcTrainView(s),
