@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Welcome to Norway! Here is the flag, and a waffle for the national day."
+    },
+    "food": {
+      "text": "On Norway's national day, people eat waffles, ice cream and hot dogs."
+    },
+    "landmark.stave": {
+      "text": "Urnes Stave Church is a wooden church by the Sognefjord. People still come for some weddings."
+    },
+    "landmark.fjord": {
+      "text": "A fjord is a deep sea inlet between steep mountains. Geirangerfjord is one in western Norway."
+    },
+    "landmark.opera": {
+      "text": "The Oslo Opera House has a white sloping roof that people can walk up, by the harbour."
+    },
+    "landmark.palace": {
+      "text": "In Oslo the children's parade passes the Royal Palace. The royal family waves from the balcony."
+    },
+    "landmark.eidsvoll": {
+      "text": "The Norwegian constitution was signed at Eidsvoll on 17 May 1814."
+    },
+    "tradition.may17": {
+      "text": "On 17 May, Norway's Constitution Day, children walk in parades through their towns."
+    },
+    "tradition.bunad": {
+      "text": "A bunad is a traditional Norwegian outfit. Many people wear one on Constitution Day."
+    },
+    "tradition.hurra": {
+      "text": "In the parade, children shout hurra and wave small flags."
+    },
+    "all-done": {
+      "text": "You visited every landmark in our Norwegian village!"
+    }
+  }
+}

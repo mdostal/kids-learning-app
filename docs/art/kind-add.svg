@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, adding and taking away: a plus sign and a minus sign on two round counters. -->
+  <circle cx="40" cy="64" r="32" fill="#d8403a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M40 46 V82 M22 64 H58" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="92" cy="64" r="28" fill="#4a8fe0" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M76 64 H108" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -1,14 +1,17 @@
 import Phaser from 'phaser';
-import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
+import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SPOT_SIGN, WORLDS, zonesOf, type ActivitySpot, type WorldDef, type ZoneDef } from '../core/worlds';
 import { Tones } from '../core/sound';
+import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
 import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
-import { showAskCard } from './askCard';
+import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
-import type { Point } from '../core/walk';
+import type { Point, Rect } from '../core/walk';
 import { Tex } from './textures';
-import { emptyStar, signTexture } from './spotSign';
+import { badgeTexture, emptyStar, signTexture } from './spotSign';
+import { addSkillLabel, labelList, moveSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, type SkillLabelSpot } from './skillLabel';
+import { kindSkillLabel } from '../core/skills';
 import { WalkScene } from './WalkScene';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../core/activities/finds/everywhere';
 import { markState } from '../services';
@@ -52,6 +55,15 @@ const GAME_NAME_LINES = 'games.name.';
 const CARD_DEPTH = 50_000;
 
 /** Where Nubbin appears after walking along a zone path: at the edge it came in by. */
+/** The top bar's buttons reach down to here (screen px); a skill label must not go under them. */
+const HUD_BOTTOM = 124;
+/** Two skill labels keep at least this far apart. */
+const LABEL_GAP = 6;
+
+function overlaps(a: Rect, b: Rect, gap: number): boolean {
+  return a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
+}
+
 const ENTER_AT = { fromLeft: { x: 170, y: 690 }, fromRight: { x: GAME_WIDTH - 170, y: 690 } } as const;
 
 /** The zone shown last, so the next one knows which edge Nubbin walked in from. */
@@ -117,7 +129,30 @@ export class WorldScene extends WalkScene {
     this.earned = [];
     markState('earned', '');
     markState('gameCard', 'none');
-    for (const spot of this.zone.activities) this.addActivity(spot);
+    const labels: { id: string; text: string; box: Rect }[] = [];
+    for (const spot of this.zone.activities) {
+      this.addActivity(spot);
+      const label = this.addSkillLabel(spot, labels.map((l) => l.box));
+      if (label) labels.push(label);
+    }
+    markState('gameLabels', labelList(labels));
+    // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
+    markState(
+      'spots',
+      this.zone.activities
+        .map((a) => {
+          const img = this.children.getByName(`activity-${a.id}`) as Phaser.GameObjects.Image | null;
+          return `${a.id}@${a.kind ?? 'none'}@${Math.round(img?.x ?? a.x)},${Math.round(img?.y ?? a.y)}`;
+        })
+        .join(' '),
+    );
+    const next = this.children.getByName('zone-next') as Phaser.GameObjects.Image | null;
+    markState('zoneNext', next ? `${Math.round(next.x)},${Math.round(next.y)}` : 'none');
+    const back = this.children.getByName('zone-back') as Phaser.GameObjects.Image | null;
+    markState('zoneBack', back ? `${Math.round(back.x)},${Math.round(back.y)}` : 'none');
+    const home = this.children.getByName('home') as Phaser.GameObjects.Image | null;
+    // A door drawn from its foot is tapped above that foot (the opening). A painted way out is tapped at its middle.
+    markState('wayHome', home ? `${Math.round(home.x)},${Math.round(home.y - (home.originY > 0.6 ? 80 : 0))}` : 'none');
     this.addCritter();
 
     // A finished activity panel reports back; the reward happens here in the world.
@@ -191,7 +226,7 @@ export class WorldScene extends WalkScene {
    * to its corner (pale until it is earned). Both bob, so a child sees they can be tapped.
    */
   protected spotSign(spot: ActivitySpot): SpotSign {
-    const sign = this.add.image(spot.x, spot.y, signTexture(this, gameArt(this.world.id, spot.id) ?? spot.sticker)).setDepth(1);
+    const sign = this.add.image(spot.x, spot.y, signTexture(this, signLook(this.world.id, spot))).setDepth(1);
     const pin = this.add
       .image(spot.x + SPOT_SIGN.pin.dx, spot.y + SPOT_SIGN.pin.dy, this.emptyStar())
       .setDepth(2)
@@ -203,6 +238,32 @@ export class WorldScene extends WalkScene {
       pin.setY(spot.y + SPOT_SIGN.pin.dy);
     };
     return { sign, pin, standAt: spot.standAt, rest };
+  }
+
+  /**
+   * Where a game's skill label may go, best first: over its round sign, clear
+   * of the sign's bob. A painted place offers spots round the thing in the room instead.
+   */
+  protected skillLabelSpots(spot: ActivitySpot): SkillLabelSpot[] {
+    return [{ x: spot.x, y: spot.y - SPOT_SIGN.size / 2 - 18, side: 'over' }];
+  }
+
+  /**
+   * The game's skill in big words by its sign (playtest check C7), e.g. "Letter
+   * sounds": at the first of its spots that keeps clear of the top bar and of
+   * the labels already drawn (`taken`), or the first spot when none does.
+   */
+  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[]): { id: string; text: string; box: Rect } | null {
+    if (!spot.kind) return null;
+    const text = kindSkillLabel(spot.kind);
+    const [first, ...rest] = this.skillLabelSpots(spot);
+    const label = addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...first });
+    const clear = () => {
+      const box = skillLabelBox(label);
+      return box.y >= HUD_BOTTOM && !taken.some((t) => overlaps(box, t, LABEL_GAP));
+    };
+    if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
+    return { id: spot.id, text, box: skillLabelBox(label) };
   }
 
   /** What a finished game leaves in the world: its decorations, popping up out of the ground when just earned. */
@@ -259,6 +320,7 @@ export class WorldScene extends WalkScene {
     const shown = showAskCard(this, {
       cardX: placed.cardX,
       picture: STICKER_TEX[gameArt(this.world.id, spot.id) ?? spot.sticker],
+      badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
       word: gameName(kind),
       depth: CARD_DEPTH,
       calm: this.calm,
@@ -276,6 +338,7 @@ export class WorldScene extends WalkScene {
     markState('gameCardGo', `${shown.goAt.x},${shown.goAt.y}`);
     markState('gameCardStay', `${shown.stayAt.x},${shown.stayAt.y}`);
     markState('gameCardName', gameName(kind));
+    markState('gameCardKind', gameFamily(kind).kind);
     markState('gameCard', `${this.world.id}/${spot.id}`);
   }
 

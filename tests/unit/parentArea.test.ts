@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
+import { PinStore, PIN_KEY } from '../../src/core/pin';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
+import { gameName } from '../../src/core/gameList';
+import { isOpen, PLACES } from '../../src/core/places';
+import { allActivities, findWorld } from '../../src/core/worlds';
 import { ParentArea } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
 
@@ -9,7 +13,7 @@ function memoryStore() {
   return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
 }
 
-function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<string>) {
+function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<string>, pinStore?: PinStore) {
   document.body.innerHTML = '<div id="game"></div>';
   const host = document.getElementById('game')!;
   const store = memoryStore();
@@ -17,7 +21,7 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage });
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore });
   return { host, store, progress, sound, clock, onClose, area };
 }
 
@@ -29,7 +33,7 @@ const button = (text: string | RegExp) =>
 const fire = (node: Element, type: string) => node.dispatchEvent(new Event(type, { bubbles: true }));
 
 /** Hold for `ms`, then lift the finger. */
-function hold(s: ReturnType<typeof setup>, ms: number) {
+function hold(s: { clock: { t: number } }, ms: number) {
   const b = q('.p-hold')!;
   fire(b, 'pointerdown');
   s.clock.t += ms;
@@ -45,7 +49,7 @@ function answerSum(right: boolean) {
   pick.click();
 }
 
-function unlock(s: ReturnType<typeof setup>) {
+function unlock(s: { area: ParentArea; clock: { t: number } }) {
   s.area.open();
   hold(s, HOLD_MS);
   answerSum(true);
@@ -124,6 +128,10 @@ describe('ParentArea: settings', () => {
     expect(new Progress(s.store).mode).toBe('hard');
     button('Easy').click();
     expect(s.progress.mode).toBe('easy');
+    button('Play').click();
+    expect(s.progress.mode).toBe('play');
+    expect(button('Play').getAttribute('aria-pressed')).toBe('true');
+    expect([...document.querySelectorAll('.p-help')].some((el) => el.textContent?.includes('no ladder'))).toBe(true);
   });
 
   it('sound on and off', () => {
@@ -368,5 +376,195 @@ describe('ParentArea: the first name for My name (WR-19)', () => {
     expect(q('.p-name-note')!.textContent).toBe('Optional. Stays on this device. My name and greeting cards use it.');
     button('See progress').click();
     expect(q('.p-name-note')).toBeNull();
+  });
+});
+
+describe('ParentArea: the grown-up PIN', () => {
+  function pinSetup() {
+    const mem = memoryStore();
+    const pinStore = new PinStore(mem);
+    const s = setup(undefined, undefined, pinStore);
+    return { ...s, pinStore, pinMem: mem };
+  }
+
+  /** Type a PIN on the keypad and tap OK. */
+  async function typePin(pin: string) {
+    for (const d of pin) {
+      const key = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-pin-key')].find((b) => b.textContent === d)!;
+      key.click();
+    }
+    const ok = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-pin-key')].find((b) => b.textContent === 'OK')!;
+    ok.click();
+    // Wait for the async hash check to complete.
+    await vi.waitFor(() => {
+      // The gate either opened (settings) or stayed on pin (wrong) or went back to hold.
+      const state = document.querySelector('#parent .p-settings') || document.querySelector('#parent .p-pin-pad') || document.querySelector('#parent .p-hold');
+      expect(state).not.toBeNull();
+    });
+  }
+
+  it('without a pinStore dep, no PIN section appears', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-settings')!.textContent).not.toContain('Grown-up PIN');
+  });
+
+  it('with no PIN set, the settings show "Set a PIN"', () => {
+    const s = pinSetup();
+    unlock(s);
+    expect(s.area.unlocked).toBe(true);
+    expect(button('Set a PIN')).toBeTruthy();
+    expect(q('.p-settings')!.textContent).toContain('No PIN set');
+  });
+
+  it('setting a PIN: type twice, then it is saved', async () => {
+    const s = pinSetup();
+    unlock(s);
+    button('Set a PIN').click();
+    // Type the PIN the first time.
+    await typePin('5678');
+    // Now it asks to confirm.
+    expect(q('.p-card')!.textContent).toContain('Type it again');
+    await typePin('5678');
+    // Back to settings with the PIN set.
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    expect(s.pinStore.hasPin).toBe(true);
+    expect(button('Change PIN')).toBeTruthy();
+    expect(button('Remove PIN')).toBeTruthy();
+  });
+
+  it('mismatched confirmation starts over', async () => {
+    const s = pinSetup();
+    unlock(s);
+    button('Set a PIN').click();
+    await typePin('1234');
+    expect(q('.p-card')!.textContent).toContain('Type it again');
+    await typePin('4321');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    expect(q('.p-wrong')!.textContent).toContain('do not match');
+    expect(s.pinStore.hasPin).toBe(false);
+  });
+
+  it('with a PIN set, the gate shows the keypad instead of the sum', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(q('.p-pin-pad')).not.toBeNull();
+    expect(q('.p-sum')).toBeNull();
+  });
+
+  it('the right PIN opens settings', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    await typePin('1234');
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    expect(s.area.unlocked).toBe(true);
+  });
+
+  it('a wrong PIN shows an error; three wrong go back to the hold', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    s.area.open();
+    hold(s, HOLD_MS);
+    // First wrong
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    // Second wrong
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-wrong')!.hidden).toBe(false));
+    // Third wrong: back to hold
+    await typePin('9999');
+    await vi.waitFor(() => expect(q('.p-hold')).not.toBeNull());
+    expect(q('.p-pin-pad')).toBeNull();
+  });
+
+  it('removing the PIN restores the sum flow', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('1234');
+    // Open with PIN
+    s.area.open();
+    hold(s, HOLD_MS);
+    await typePin('1234');
+    await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    // Remove the PIN
+    button('Remove PIN').click();
+    await vi.waitFor(() => expect(button('Set a PIN')).toBeTruthy());
+    expect(s.pinStore.hasPin).toBe(false);
+    // Close and reopen: sum flow
+    button('Back to play').click();
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(q('.p-sum')).not.toBeNull();
+    expect(q('.p-pin-pad')).toBeNull();
+  });
+
+  it('hides Jump to a place when no jump dep is given', () => {
+    const s = setup();
+    unlock(s);
+    expect(q('.p-jumps')).toBeNull();
+  });
+
+  it('the PIN is never stored in plaintext in localStorage', async () => {
+    const s = pinSetup();
+    await s.pinStore.set('9876');
+    const raw = s.pinMem.data.get(PIN_KEY)!;
+    expect(raw).not.toContain('9876');
+  });
+});
+
+describe('ParentArea: jump to a place', () => {
+  function withJump() {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const jump = { place: vi.fn(), activity: vi.fn() };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, jump });
+    return { host, clock, area, jump };
+  }
+
+  it('lists every place and every activity, and marks closed places', () => {
+    const s = withJump();
+    unlock(s);
+    const places = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-place')];
+    expect(places.map((b) => b.dataset.place)).toEqual(PLACES.map((p) => p.id));
+    for (const place of PLACES) {
+      const b = places.find((x) => x.dataset.place === place.id)!;
+      expect(b.dataset.open).toBe(isOpen(place) ? '1' : '0');
+      expect(b.textContent).toContain(place.name);
+      if (!isOpen(place)) expect(b.textContent).toContain('coming soon');
+      const world = findWorld(place.id);
+      const acts = [...document.querySelectorAll<HTMLButtonElement>(`#parent .p-jump-act[data-place="${place.id}"]`)];
+      const expected = world ? allActivities(world) : [];
+      expect(acts.map((a) => a.dataset.activity)).toEqual(expected.map((a) => a.id));
+      for (const a of expected) {
+        const button = acts.find((x) => x.dataset.activity === a.id)!;
+        if (a.kind) expect(button.textContent).toBe(gameName(a.kind));
+      }
+    }
+  });
+
+  it('closes the area and calls the jump dep with the place or activity ids', () => {
+    const s = withJump();
+    unlock(s);
+    const place = document.querySelector<HTMLButtonElement>('#parent .p-jump-place[data-place="letters"]')!;
+    place.click();
+    expect(s.area.isOpen).toBe(false);
+    expect(s.host.dataset.parent).toBe('closed');
+    expect(s.jump.place).toHaveBeenCalledWith('letters');
+    expect(s.jump.activity).not.toHaveBeenCalled();
+
+    s.area.open();
+    hold(s, HOLD_MS);
+    answerSum(true);
+    const act = document.querySelector<HTMLButtonElement>('#parent .p-jump-act[data-place="letters"]')!;
+    const id = act.dataset.activity;
+    act.click();
+    expect(s.area.isOpen).toBe(false);
+    expect(s.jump.activity).toHaveBeenCalledWith('letters', id);
   });
 });

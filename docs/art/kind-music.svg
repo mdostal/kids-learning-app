@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Kind emblem, music: two joined music notes. -->
+  <path d="M44 92 V26 L108 12 V78" fill="none" stroke="#2b3a55" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M44 34 L108 20" fill="none" stroke="#2b3a55" stroke-width="14"/>
+  <ellipse cx="30" cy="94" rx="18" ry="14" fill="#9fdaff" stroke="#2b3a55" stroke-width="5" transform="rotate(-20 30 94)"/>
+  <ellipse cx="94" cy="80" rx="18" ry="14" fill="#9fdaff" stroke="#2b3a55" stroke-width="5" transform="rotate(-20 94 80)"/>
+</svg>

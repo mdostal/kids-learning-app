@@ -7,6 +7,7 @@ Big Letters is the sample: a writing cabin, one painting, one entry in `src/core
 ### The rules every place follows
 
 - **The thing is the sticker.** Each game is the same thing as the sticker it gives (`sticker` in `src/core/worlds.ts`), so the room, the name plate and the sticker book all show one picture.
+  - *Since PANT-2044 (founder playtest, 2026-12-05):* a game's sign must show the task (a tracing game shows the letter to trace), and the Doodle Path rooms were painted before that, with a kite or a snail on a tracing game. Until those rooms are repainted, the painted thing is decor and a small plaque with the game's own sign sits on it (`PLAQUE` and `plaqueAt` in `src/core/lantern/places.ts`). A repaint should make the thing match the sign (a slate with an E on it, an alphabet block), and then the plaque can go.
 - **No letters or numbers in a painting** (style bible, art pipeline). Things whose sticker carries a letter or number (the letter block, the letter wheel, the name sign, the pier) are painted blank. The game's sign and name card give the letter.
 - **Holidays:** things are drawn accurately from `docs/sources.md` and the style bible's holiday accents. No people in any painting, no faces on holiday objects.
 - **Layout:** 3:2. The way back is on the left, the way on is on the right when there is a next zone, and the bottom third is empty floor or ground. 3 to 6 things spread at about the same height, with clear space between them.
@@ -41,7 +42,7 @@ The things are listed left to right in the order the prompt places them. The gam
 | Zone | Place | Things (game) |
 |---|---|---|
 | main (Sprout Patch) | A potting shed opening onto the garden | a big felt flower (find-letter), seed pot (letter-pairs), toy bee by a hive (letter-sounds), little wooden toy train on a track (abc-train) |
-| block-bridge | A playroom with a toy-block bridge across it | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), one big soft block (big-blocks) |
+| block-bridge | A playroom with a toy-block bridge across it | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), letter tiles on a tray (letter-tiles), one big soft block (big-blocks) |
 | picture-pond | A garden pond clearing | toy frog (picture-word), big bubble (missing-letter), lily pad (first-sound), toy drum (rhyme-time), drum sticks (syllable-clap), toy robot on a stump (blend-it) |
 | word-tree | A little library inside a hollow tree | small tree in a pot (word-family), bubble wand (sight-pop), cards on a table (sight-memory), big puzzle piece (compound-words), blank speech-bubble sign (sentence-builder), bee badge on a cushion (spelling-bee) |
 
@@ -115,7 +116,7 @@ Reference: `worlds/winter-isometric-map.jpg`, and the cabin itself so the places
 2. `fit.py <in.png> <out.jpg>` fits the 2K picture to 2360x1640 (the ceiling's edge fills the few rows the 3:2 picture is short) and writes a 1180x820 `-design.png` for measuring hotspots in design pixels.
 3. `check.py <image>...` is the originality check: a vision model is asked whether the picture resembles a known character, brand or game, and whether it has writing, numbers, people or live animals in it. Anything it flags is fixed (painted out or redrawn) and checked again before the picture goes in.
 
-Then measure each thing's box and where the guide stands, add the entry to `places.ts`, and run `tests/unit/lantern-places.test.ts`: it checks touch size, overlap, that the guide doesn't cover the thing it came for, star pins, and the critter.
+Then measure each thing's box and where the guide stands, add the entry to `places.ts`, and run `tests/unit/lantern-places.test.ts`: it checks touch size, overlap, that the guide doesn't cover the thing it came for, star pins, the picture plaques (set `plaque` on a thing whose top left corner is crowded), and the critter.
 
 ### Questions for the founder
 

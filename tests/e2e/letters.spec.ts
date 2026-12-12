@@ -13,6 +13,7 @@ const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
   'letter-wheel': { x: 820, y: 620 },
   'holiday-words': { x: 640, y: 500 },
+  'letter-tiles': { x: 240, y: 730 },
   'big-blocks': { x: 940, y: 720 },
 } as const;
 const PICTURE_POND = {
@@ -129,7 +130,8 @@ test.describe('Letter Garden', () => {
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Both buttons used to show lit there, and neither did anything.
+    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
+    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
     await enterPlace(page, 'letters');
@@ -138,7 +140,8 @@ test.describe('Letter Garden', () => {
       await openSign(page, SPROUT_PATCH[kind], kind);
     };
     await open('letter-sounds');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
+    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);
@@ -147,16 +150,16 @@ test.describe('Letter Garden', () => {
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
     await open('find-letter');
-    await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
+    await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });
 
-  test('Block Bridge: the four spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(waitFor(900_000)); // four whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
+  test('Block Bridge: the five spelling games play to their star in Easy', async ({ page }) => {
+    test.setTimeout(waitFor(1_100_000)); // five whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
-    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(4);
+    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(5);
     await heardAll(page, ['Spin each block', 'You spelled it']);
   });
 

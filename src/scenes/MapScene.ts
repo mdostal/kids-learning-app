@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { SceneKey } from '../core/worlds';
+import { GEO } from '../core/geography';
 import { isOpen, LANES, MAP, mapDotAt, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { Palette } from '../core/palette';
 import { SIGN_BOARD, signKey } from '../core/lantern/assets';
@@ -68,6 +69,14 @@ export class MapScene extends Phaser.Scene {
     const here = nav.place;
     const hereId = here.scene === SceneKey.World ? here.worldId : null;
     for (const place of PLACES) this.addPlace(place, place.id === hereId);
+
+    const globe = this.add.circle(GEO.open.x, GEO.open.y, GEO.open.r, Palette.skyHigh).setName('map-world').setInteractive({ useHandCursor: true });
+    this.add.circle(GEO.open.x, GEO.open.y, 16, Palette.grass).setName('map-world-land');
+    this.onTap(globe, () => {
+      if (this.scene.isActive(SceneKey.Geo)) return;
+      this.scene.launch(SceneKey.Geo);
+      this.scene.bringToTop(SceneKey.Ui);
+    });
 
     const close = this.add.image(left + width - 24, top + 24, Tex.Close).setName('map-close').setInteractive({ useHandCursor: true }); // 88x88
     this.onTap(close, () => this.close());
@@ -165,6 +174,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private close(): void {
+    if (this.scene.isActive(SceneKey.Geo) || this.scene.isPaused(SceneKey.Geo)) this.scene.stop(SceneKey.Geo);
     for (const key of this.paused) this.scene.resume(key);
     this.paused = [];
     markState('map', '0');

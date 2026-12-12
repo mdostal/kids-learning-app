@@ -40,70 +40,75 @@ export interface SkillDef {
   id: string;
   /** For the grown-up's Progress page: what the child is practicing, in plain words. */
   label: string;
+  /**
+   * The same skill in two or three big words, for the label over a game's sign
+   * (playtest check C7: every game says what it teaches, e.g. "Letter sounds").
+   */
+  tag: string;
 }
 
 export const SKILLS: Record<string, SkillDef> = {
-  'letter-names': { id: 'letter-names', label: 'Knows letter names' },
-  'letter-shapes': { id: 'letter-shapes', label: 'Spots letter shapes' },
-  'spell-cvc': { id: 'spell-cvc', label: 'Spells three-letter words' },
-  'read-cvc': { id: 'read-cvc', label: 'Reads three-letter words' },
-  'spell-words': { id: 'spell-words', label: 'Spells longer words' },
-  count: { id: 'count', label: 'Counts things' },
-  numerals: { id: 'numerals', label: 'Matches numbers to amounts' },
-  'ten-frame': { id: 'ten-frame', label: 'Makes numbers to ten' },
-  add: { id: 'add', label: 'Adds by counting on' },
-  subtract: { id: 'subtract', label: 'Takes away by counting back' },
-  compare: { id: 'compare', label: 'Compares amounts' },
-  'one-to-one': { id: 'one-to-one', label: 'Matches one to one' },
-  colors: { id: 'colors', label: 'Knows colors' },
-  sorting: { id: 'sorting', label: 'Sorts things into groups' },
-  size: { id: 'size', label: 'Compares sizes' },
-  patterns: { id: 'patterns', label: 'Continues patterns' },
-  planning: { id: 'planning', label: 'Plans a path' },
-  create: { id: 'create', label: 'Makes and decorates' },
-  'number-order': { id: 'number-order', label: 'Puts numbers and letters in order' },
-  memory: { id: 'memory', label: 'Remembers where things are' },
-  'pre-writing': { id: 'pre-writing', label: 'Controls a pencil line' },
-  'print-upper': { id: 'print-upper', label: 'Writes capital letters' },
-  'print-lower': { id: 'print-lower', label: 'Writes small letters' },
-  'free-writing': { id: 'free-writing', label: 'Writes letters from memory' },
-  'write-numerals': { id: 'write-numerals', label: 'Writes numbers' },
-  'cursive-strokes': { id: 'cursive-strokes', label: 'Makes the cursive strokes' },
-  'cursive-lower': { id: 'cursive-lower', label: 'Writes small cursive letters' },
-  'cursive-upper': { id: 'cursive-upper', label: 'Writes cursive capitals' },
-  'cursive-joins': { id: 'cursive-joins', label: 'Joins letters in cursive' },
-  'letter-case': { id: 'letter-case', label: 'Matches big and little letters' },
-  'letter-sounds': { id: 'letter-sounds', label: 'Knows letter sounds' },
-  'initial-sound': { id: 'initial-sound', label: 'Hears the first sound in a word' },
-  'alphabet-order': { id: 'alphabet-order', label: 'Knows the order of the alphabet' },
-  rhyme: { id: 'rhyme', label: 'Hears words that rhyme' },
-  syllables: { id: 'syllables', label: 'Claps the beats in words' },
-  blending: { id: 'blending', label: 'Blends sounds into words' },
-  'word-families': { id: 'word-families', label: 'Makes new words by changing one letter' },
-  'sight-words': { id: 'sight-words', label: 'Reads sight words' },
-  'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends' },
-  'compound-words': { id: 'compound-words', label: 'Joins two words into one' },
-  sentences: { id: 'sentences', label: 'Builds short sentences' },
-  'write-words': { id: 'write-words', label: 'Writes whole words' },
-  'write-name': { id: 'write-name', label: 'Writes their own name' },
-  music: { id: 'music', label: 'Plays and copies tunes' },
-  listening: { id: 'listening', label: 'Listens carefully to sounds' },
-  rhythm: { id: 'rhythm', label: 'Keeps a beat' },
-  calm: { id: 'calm', label: 'Calms down with slow breaths' },
-  shapes: { id: 'shapes', label: 'Knows shapes' },
-  position: { id: 'position', label: 'Follows position words' },
-  symmetry: { id: 'symmetry', label: 'Makes mirror images' },
-  seasons: { id: 'seasons', label: 'Knows the seasons' },
-  spatial: { id: 'spatial', label: 'Fits pieces together' },
-  subitize: { id: 'subitize', label: 'Sees small amounts at a glance' },
-  'number-bonds': { id: 'number-bonds', label: 'Makes five and ten' },
-  'number-line': { id: 'number-line', label: 'Jumps along a number line' },
-  'compare-numerals': { id: 'compare-numerals', label: 'Compares numbers' },
-  'skip-count': { id: 'skip-count', label: 'Skip counts' },
-  money: { id: 'money', label: 'Pays and counts with coins' },
-  measure: { id: 'measure', label: 'Measures length and weight' },
-  explore: { id: 'explore', label: 'Finds things from a list' },
-  directions: { id: 'directions', label: 'Follows a map and left and right' },
+  'letter-names': { id: 'letter-names', label: 'Knows letter names', tag: 'Letter names' },
+  'letter-shapes': { id: 'letter-shapes', label: 'Spots letter shapes', tag: 'Letter shapes' },
+  'spell-cvc': { id: 'spell-cvc', label: 'Spells three-letter words', tag: 'Spelling' },
+  'read-cvc': { id: 'read-cvc', label: 'Reads three-letter words', tag: 'Reading words' },
+  'spell-words': { id: 'spell-words', label: 'Spells longer words', tag: 'Spelling' },
+  count: { id: 'count', label: 'Counts things', tag: 'Counting' },
+  numerals: { id: 'numerals', label: 'Matches numbers to amounts', tag: 'Numbers' },
+  'ten-frame': { id: 'ten-frame', label: 'Makes numbers to ten', tag: 'Numbers to ten' },
+  add: { id: 'add', label: 'Adds by counting on', tag: 'Adding' },
+  subtract: { id: 'subtract', label: 'Takes away by counting back', tag: 'Taking away' },
+  compare: { id: 'compare', label: 'Compares amounts', tag: 'More or less' },
+  'one-to-one': { id: 'one-to-one', label: 'Matches one to one', tag: 'One for each' },
+  colors: { id: 'colors', label: 'Knows colors', tag: 'Colors' },
+  sorting: { id: 'sorting', label: 'Sorts things into groups', tag: 'Sorting' },
+  size: { id: 'size', label: 'Compares sizes', tag: 'Big and small' },
+  patterns: { id: 'patterns', label: 'Continues patterns', tag: 'Patterns' },
+  planning: { id: 'planning', label: 'Plans a path', tag: 'Finding the way' },
+  create: { id: 'create', label: 'Makes and decorates', tag: 'Making' },
+  'number-order': { id: 'number-order', label: 'Puts numbers and letters in order', tag: 'Putting in order' },
+  memory: { id: 'memory', label: 'Remembers where things are', tag: 'Memory' },
+  'pre-writing': { id: 'pre-writing', label: 'Controls a pencil line', tag: 'Learning to write' },
+  'print-upper': { id: 'print-upper', label: 'Writes capital letters', tag: 'Writing capitals' },
+  'print-lower': { id: 'print-lower', label: 'Writes small letters', tag: 'Writing small letters' },
+  'free-writing': { id: 'free-writing', label: 'Writes letters from memory', tag: 'Writing letters' },
+  'write-numerals': { id: 'write-numerals', label: 'Writes numbers', tag: 'Writing numbers' },
+  'cursive-strokes': { id: 'cursive-strokes', label: 'Makes the cursive strokes', tag: 'Cursive' },
+  'cursive-lower': { id: 'cursive-lower', label: 'Writes small cursive letters', tag: 'Cursive letters' },
+  'cursive-upper': { id: 'cursive-upper', label: 'Writes cursive capitals', tag: 'Cursive capitals' },
+  'cursive-joins': { id: 'cursive-joins', label: 'Joins letters in cursive', tag: 'Joined writing' },
+  'letter-case': { id: 'letter-case', label: 'Matches big and little letters', tag: 'Big and little letters' },
+  'letter-sounds': { id: 'letter-sounds', label: 'Knows letter sounds', tag: 'Letter sounds' },
+  'initial-sound': { id: 'initial-sound', label: 'Hears the first sound in a word', tag: 'First sounds' },
+  'alphabet-order': { id: 'alphabet-order', label: 'Knows the order of the alphabet', tag: 'ABC order' },
+  rhyme: { id: 'rhyme', label: 'Hears words that rhyme', tag: 'Rhyming' },
+  syllables: { id: 'syllables', label: 'Claps the beats in words', tag: 'Word beats' },
+  blending: { id: 'blending', label: 'Blends sounds into words', tag: 'Blending sounds' },
+  'word-families': { id: 'word-families', label: 'Makes new words by changing one letter', tag: 'Word families' },
+  'sight-words': { id: 'sight-words', label: 'Reads sight words', tag: 'Sight words' },
+  'spell-ccvc': { id: 'spell-ccvc', label: 'Spells words with blends', tag: 'Spelling' },
+  'compound-words': { id: 'compound-words', label: 'Joins two words into one', tag: 'Two-part words' },
+  sentences: { id: 'sentences', label: 'Builds short sentences', tag: 'Sentences' },
+  'write-words': { id: 'write-words', label: 'Writes whole words', tag: 'Writing words' },
+  'write-name': { id: 'write-name', label: 'Writes their own name', tag: 'Writing my name' },
+  music: { id: 'music', label: 'Plays and copies tunes', tag: 'Music' },
+  listening: { id: 'listening', label: 'Listens carefully to sounds', tag: 'Listening' },
+  rhythm: { id: 'rhythm', label: 'Keeps a beat', tag: 'Rhythm' },
+  calm: { id: 'calm', label: 'Calms down with slow breaths', tag: 'Calm breathing' },
+  shapes: { id: 'shapes', label: 'Knows shapes', tag: 'Shapes' },
+  position: { id: 'position', label: 'Follows position words', tag: 'Position words' },
+  symmetry: { id: 'symmetry', label: 'Makes mirror images', tag: 'Mirror pictures' },
+  seasons: { id: 'seasons', label: 'Knows the seasons', tag: 'Seasons' },
+  spatial: { id: 'spatial', label: 'Fits pieces together', tag: 'Puzzles' },
+  subitize: { id: 'subitize', label: 'Sees small amounts at a glance', tag: 'Quick looking' },
+  'number-bonds': { id: 'number-bonds', label: 'Makes five and ten', tag: 'Making ten' },
+  'number-line': { id: 'number-line', label: 'Jumps along a number line', tag: 'Number line' },
+  'compare-numerals': { id: 'compare-numerals', label: 'Compares numbers', tag: 'Bigger number' },
+  'skip-count': { id: 'skip-count', label: 'Skip counts', tag: 'Skip counting' },
+  money: { id: 'money', label: 'Pays and counts with coins', tag: 'Money' },
+  measure: { id: 'measure', label: 'Measures length and weight', tag: 'Measuring' },
+  explore: { id: 'explore', label: 'Finds things from a list', tag: 'Exploring' },
+  directions: { id: 'directions', label: 'Follows a map and left and right', tag: 'Maps and directions' },
 };
 
 /**
@@ -119,6 +124,11 @@ export interface KindDef {
 /** Every skill an activity kind feeds, its own first (from the list of games). */
 export function kindSkills(kind: ActivityKind): string[] {
   return gameSkills(kind);
+}
+
+/** The big label over a game's sign: its own skill in a few words ("Counting", "Letter sounds"). */
+export function kindSkillLabel(kind: ActivityKind): string {
+  return SKILLS[gameSkills(kind)[0]].tag;
 }
 
 const L = letterLevels;
@@ -171,6 +181,7 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'compound-words': { levels: L['compound-words'].length },
   'sentence-builder': { levels: L['sentence-builder'].length },
   'spelling-bee': { levels: L['spelling-bee'].length },
+  'letter-tiles': { levels: L['letter-tiles'].length },
   'count-tap': { levels: N['count-tap'].length },
   'match-amount': { levels: N['match-amount'].length },
   'ten-frame': { levels: N['ten-frame'].length },
@@ -248,15 +259,20 @@ export const KEEP_ROUNDS = 10;
 /** The rule looks at the last five. */
 export const WINDOW = 5;
 
-export type Band = 'a' | 'b' | 'c';
-export const BANDS: readonly Band[] = ['a', 'b', 'c'];
+export type Band = 'a' | 'b' | 'c' | 'd' | 'e';
+export const BANDS: readonly Band[] = ['a', 'b', 'c', 'd', 'e'];
 
-/** Band A starts at the lowest level, C at the highest, B in the middle (rounded down). */
+/** Band A starts at the lowest level, C and the big-kid bands D and E at the highest, B in the middle (rounded down). */
 export function bandLevel(band: Band, levels: number): number {
   if (levels <= 1) return 0;
   if (band === 'a') return 0;
-  if (band === 'c') return levels - 1;
+  if (band === 'c' || band === 'd' || band === 'e') return levels - 1;
   return Math.floor((levels - 1) / 2);
+}
+
+/** True for the big-kid bands (D and E): their badge wears the big-kid marker on the child's screens. */
+export function isBigKid(band: Band): boolean {
+  return band === 'd' || band === 'e';
 }
 
 /**

@@ -1,4 +1,4 @@
-import { gamePicture } from './gameList';
+import { gameFamily, gamePicture, type KindFamily } from './gameList';
 import { Palette } from './palette';
 
 /** Scene keys used by Phaser. Kept here so logic and tests don't need Phaser. */
@@ -10,6 +10,13 @@ export const SceneKey = {
   Ui: 'ui',
   Book: 'book',
   Map: 'map',
+  Geo: 'geo',
+  Diwali: 'diwali',
+  Greece: 'greece',
+  Italy: 'italy',
+  Norway: 'norway',
+  Finland: 'finland',
+  China: 'china',
   Who: 'who',
 } as const;
 export type SceneKey = (typeof SceneKey)[keyof typeof SceneKey];
@@ -25,18 +32,19 @@ export interface Prop {
 }
 
 /** Art shown on a sticker (texture keys of docs/art files). No cloud: it is white, like the sticker backing. */
-export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'shop-awning' | 'sorter-box' | 'bead-string' | 'coin-purse' | 'shop-bell' | 'ruler-ribbon' | 'weigh-scale' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'loop-ribbon' | 'quill' | 'ink-pot' | 'crown' | 'caterpillar' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud' | 'letter-leaf' | 'shape-sign' | 'rhyme-basket' | 'sound-basket' | 'checklist' | 'season-tree' | 'treasure-chest' | 'speech-bubble' | 'bee-badge' | 'notebook' | 'name-sign' | 'card-envelope';
+export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'shop-awning' | 'sorter-box' | 'bead-string' | 'coin-purse' | 'shop-bell' | 'ruler-ribbon' | 'weigh-scale' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'word-pieces' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'loop-ribbon' | 'quill' | 'ink-pot' | 'crown' | 'caterpillar' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud' | 'letter-leaf' | 'shape-sign' | 'rhyme-basket' | 'sound-basket' | 'checklist' | 'season-tree' | 'treasure-chest' | 'speech-bubble' | 'bee-badge' | 'notebook' | 'name-sign' | 'card-envelope' | 'trace-zigzag' | 'trace-triangle' | 'trace-big-e' | 'trace-big-a' | 'trace-big-d' | 'trace-two' | 'trace-small-a' | 'trace-small-t' | 'trace-small-n' | 'trace-small-e' | 'trace-big-small' | 'trace-loops' | 'trace-cursive-u' | 'trace-cursive-a' | 'trace-cursive-c' | 'trace-cursive-join' | 'letter-pair-tiles' | 'letter-tiles' | 'letter-sound' | 'first-sound-apple' | 'dot-flash' | 'number-gap' | 'number-steps' | 'skip-stones';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'shape-hunt' | 'shape-sort' | 'patterns' | 'coins' | 'shop-change' | 'measure' | 'balance' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'cursive-warm-up' | 'cursive-lower-1' | 'cursive-lower-2' | 'cursive-upper' | 'cursive-joins' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing' | 'letter-leaves' | 'shape-walk' | 'rhyme-basket' | 'first-sound-hunt' | 'scavenger-list' | 'season-sort' | 'treasure-map' | 'sentence-builder' | 'spelling-bee' | 'write-words' | 'my-name' | 'greeting-card';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'cursive-warm-up', 'cursive-lower-1', 'cursive-lower-2', 'cursive-upper', 'cursive-joins', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing', 'letter-leaves', 'shape-walk', 'rhyme-basket', 'first-sound-hunt', 'scavenger-list', 'season-sort', 'treasure-map', 'sentence-builder', 'spelling-bee', 'write-words', 'my-name', 'greeting-card'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-tiles' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'shape-hunt' | 'shape-sort' | 'patterns' | 'coins' | 'shop-change' | 'measure' | 'balance' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'cursive-warm-up' | 'cursive-lower-1' | 'cursive-lower-2' | 'cursive-upper' | 'cursive-joins' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing' | 'letter-leaves' | 'shape-walk' | 'rhyme-basket' | 'first-sound-hunt' | 'scavenger-list' | 'season-sort' | 'treasure-map' | 'sentence-builder' | 'spelling-bee' | 'write-words' | 'my-name' | 'greeting-card';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-tiles', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'cursive-warm-up', 'cursive-lower-1', 'cursive-lower-2', 'cursive-upper', 'cursive-joins', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing', 'letter-leaves', 'shape-walk', 'rhyme-basket', 'first-sound-hunt', 'scavenger-list', 'season-sort', 'treasure-map', 'sentence-builder', 'spelling-bee', 'write-words', 'my-name', 'greeting-card'];
 
 /**
  * A spot's picture sign (WorldScene draws it): a round disc of radius `r` with
  * the sticker's art, and the star the game gives pinned to its corner. Spots
  * are placed so discs keep clear of each other and of the home door.
  */
-export const SPOT_SIGN = { size: 132, r: 58, art: 86, pin: { dx: 44, dy: -44, scale: 0.36 } } as const;
+/** A game's round sign. The pale star pins to its top right corner; its game kind's badge (icon family) sits at the bottom left. */
+export const SPOT_SIGN = { size: 132, r: 58, art: 86, pin: { dx: 44, dy: -44, scale: 0.36 }, badge: { dx: -40, dy: 40, r: 23 } } as const;
 
 /**
  * A place in a world where an activity starts. Finishing it gives a star, the
@@ -187,7 +195,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 560,
         y: 520,
         standAt: { x: 460, y: 640 },
-        sticker: 'seed-pot',
+        sticker: 'letter-pair-tiles',
         surprise: [{ art: 'flower', x: 640, y: 480, scale: 0.8 }],
       },
       {
@@ -197,7 +205,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 800,
         y: 540,
         standAt: { x: 700, y: 650 },
-        sticker: 'bee',
+        sticker: 'letter-sound',
         surprise: [{ art: 'flower', x: 860, y: 480, scale: 0.8 }],
       },
       {
@@ -259,6 +267,16 @@ export const WORLDS: readonly WorldDef[] = [
             surprise: [{ art: 'present', x: 300, y: 470, scale: 0.6 }],
           },
           {
+            // Letter tiles (SP-22, story W10): drag the word's letter tiles into their slots.
+            id: 'letter-tiles',
+            kind: 'letter-tiles',
+            x: 240,
+            y: 730,
+            standAt: { x: 150, y: 645 },
+            sticker: 'letter-tiles',
+            surprise: [{ art: 'flower', x: 170, y: 560, scale: 0.8 }],
+          },
+          {
             // Bigger words (SP-17, story K11): spin blocks with 4 and 5 letters.
             id: 'big-blocks',
             kind: 'big-blocks',
@@ -310,7 +328,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 820,
             y: 520,
             standAt: { x: 720, y: 610 },
-            sticker: 'lily-pad',
+            sticker: 'first-sound-apple',
             surprise: [{ art: 'flower', x: 900, y: 470, scale: 0.7 }],
           },
           {
@@ -391,7 +409,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 640,
             y: 720,
             standAt: { x: 540, y: 740 },
-            sticker: 'puzzle-piece',
+            sticker: 'word-pieces',
             surprise: [{ art: 'flower', x: 480, y: 470, scale: 0.7 }],
           },
           {
@@ -481,7 +499,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 680,
         y: 700,
         standAt: { x: 590, y: 745 },
-        sticker: 'turtle',
+        sticker: 'dot-flash',
         surprise: [{ art: 'rock-pool', x: 420, y: 470, scale: 0.5 }],
       },
     ],
@@ -575,7 +593,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 600,
             y: 580,
             standAt: { x: 500, y: 680 },
-            sticker: 'buoy',
+            sticker: 'number-gap',
             surprise: [{ art: 'shell', x: 480, y: 470, scale: 0.6 }],
           },
           {
@@ -595,7 +613,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 430,
             y: 730,
             standAt: { x: 340, y: 740 },
-            sticker: 'seal',
+            sticker: 'number-steps',
             surprise: [{ art: 'shell', x: 740, y: 480, scale: 0.6 }],
           },
           {
@@ -605,7 +623,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 790,
             y: 730,
             standAt: { x: 700, y: 745 },
-            sticker: 'stepping-stones',
+            sticker: 'skip-stones',
             surprise: [{ art: 'shell', x: 960, y: 790, scale: 0.7 }],
           },
         ],
@@ -900,7 +918,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 190,
         y: 690,
         standAt: { x: 300, y: 730 },
-        sticker: 'ladybug',
+        sticker: 'trace-zigzag',
         surprise: [{ art: 'flower', x: 250, y: 480, scale: 0.8 }],
       },
       {
@@ -910,7 +928,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 272,
         y: 520,
         standAt: { x: 372, y: 630 },
-        sticker: 'sun-shape',
+        sticker: 'trace-triangle',
         surprise: [{ art: 'bush', x: 340, y: 470, scale: 0.6 }],
       },
       {
@@ -920,7 +938,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 560,
         y: 520,
         standAt: { x: 460, y: 640 },
-        sticker: 'banner',
+        sticker: 'trace-big-e',
         surprise: [{ art: 'flower', x: 680, y: 470, scale: 0.7 }],
       },
       {
@@ -930,7 +948,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 780,
         y: 540,
         standAt: { x: 680, y: 650 },
-        sticker: 'kite',
+        sticker: 'trace-big-a',
         surprise: [{ art: 'tree', x: 880, y: 470, scale: 0.5 }],
       },
       {
@@ -940,7 +958,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 1000,
         y: 540,
         standAt: { x: 900, y: 650 },
-        sticker: 'rainbow',
+        sticker: 'trace-big-d',
         surprise: [{ art: 'flower', x: 960, y: 470, scale: 0.7 }],
       },
       {
@@ -950,7 +968,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 930,
         y: 710,
         standAt: { x: 830, y: 745 },
-        sticker: 'fishbowl',
+        sticker: 'trace-two',
         surprise: [{ art: 'flower', x: 740, y: 800, scale: 0.8 }],
       },
     ],
@@ -983,7 +1001,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 290,
             y: 540,
             standAt: { x: 190, y: 650 },
-            sticker: 'snail',
+            sticker: 'trace-small-a',
             surprise: [{ art: 'flower', x: 300, y: 450, scale: 0.7 }],
           },
           {
@@ -993,7 +1011,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 490,
             y: 520,
             standAt: { x: 390, y: 640 },
-            sticker: 'ladder',
+            sticker: 'trace-small-t',
             surprise: [{ art: 'bush', x: 560, y: 470, scale: 0.6 }],
           },
           {
@@ -1003,7 +1021,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 690,
             y: 540,
             standAt: { x: 790, y: 640 },
-            sticker: 'camel-hills',
+            sticker: 'trace-small-n',
             surprise: [{ art: 'flower', x: 780, y: 470, scale: 0.7 }],
           },
           {
@@ -1013,7 +1031,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 890,
             y: 540,
             standAt: { x: 790, y: 650 },
-            sticker: 'zigzag-ribbon',
+            sticker: 'trace-small-e',
             surprise: [{ art: 'tree', x: 980, y: 470, scale: 0.5 }],
           },
           {
@@ -1023,7 +1041,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 850,
             y: 700,
             standAt: { x: 760, y: 745 },
-            sticker: 'two-hearts',
+            sticker: 'trace-big-small',
             surprise: [{ art: 'flower', x: 560, y: 800, scale: 0.8 }],
           },
         ],
@@ -1050,7 +1068,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 290,
             y: 540,
             standAt: { x: 190, y: 650 },
-            sticker: 'loop-ribbon',
+            sticker: 'trace-loops',
             surprise: [{ art: 'flower', x: 300, y: 450, scale: 0.7 }],
           },
           {
@@ -1060,7 +1078,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 490,
             y: 520,
             standAt: { x: 390, y: 640 },
-            sticker: 'quill',
+            sticker: 'trace-cursive-u',
             surprise: [{ art: 'bush', x: 560, y: 470, scale: 0.6 }],
           },
           {
@@ -1070,7 +1088,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 690,
             y: 540,
             standAt: { x: 790, y: 640 },
-            sticker: 'ink-pot',
+            sticker: 'trace-cursive-a',
             surprise: [{ art: 'flower', x: 780, y: 470, scale: 0.7 }],
           },
           {
@@ -1080,7 +1098,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 890,
             y: 540,
             standAt: { x: 790, y: 650 },
-            sticker: 'crown',
+            sticker: 'trace-cursive-c',
             surprise: [{ art: 'tree', x: 980, y: 470, scale: 0.5 }],
           },
           {
@@ -1090,7 +1108,7 @@ export const WORLDS: readonly WorldDef[] = [
             x: 850,
             y: 700,
             standAt: { x: 760, y: 745 },
-            sticker: 'caterpillar',
+            sticker: 'trace-cursive-join',
             surprise: [{ art: 'flower', x: 560, y: 800, scale: 0.8 }],
           },
         ],
@@ -1761,6 +1779,39 @@ export function gameArt(worldId: string, activityId: string): StickerArt | undef
   return kind ? gamePicture(kind, worldId) : undefined;
 }
 
+/**
+ * What a spot's round sign shows: the game's picture, and the icon family of
+ * its game kind badged on the sign (none for a spot with no game). Every sign
+ * is drawn from this (src/scenes/spotSign.ts), so a sign cannot wear another
+ * kind's badge.
+ */
+export interface SignLook {
+  picture: StickerArt;
+  family?: KindFamily;
+}
+
+export function signLook(worldId: string, spot: ActivitySpot): SignLook {
+  return { picture: gameArt(worldId, spot.id) ?? spot.sticker, family: spot.kind && gameFamily(spot.kind) };
+}
+
+/**
+ * The Dress-up House (PANT-2141). Not a learning world: no games, no stars, no
+ * hub door. It exists so the lantern room can open through the same door as a
+ * world and the guide can walk back out. Friends are not here yet.
+ */
+export const DRESS_UP_WORLD: WorldDef = {
+  id: 'house',
+  sky: Palette.sky,
+  ground: Palette.wood,
+  door: Palette.wood,
+  props: [],
+  activities: [],
+  arriveLine: 'lantern.house.arrive',
+  starLine: 'lantern.stay',
+  againLine: 'lantern.stay',
+  allDoneLine: 'lantern.stay',
+};
+
 export function findWorld(id: string): WorldDef | undefined {
-  return WORLDS.find((w) => w.id === id);
+  return WORLDS.find((w) => w.id === id) ?? (id === DRESS_UP_WORLD.id ? DRESS_UP_WORLD : undefined);
 }

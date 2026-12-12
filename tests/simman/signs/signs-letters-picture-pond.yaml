@@ -50,9 +50,9 @@ steps:
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[first-sound] Tap the picture sign that shows a green lily pad"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a green lily pad."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a green lily pad" }
+  - action: "[first-sound] Tap the picture sign that shows a cream tile with a small letter a, an arrow and a red apple"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter a, an arrow and a red apple."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter a, an arrow and a red apple" }
 
   - action: "[first-sound] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."

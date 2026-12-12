@@ -96,6 +96,8 @@ export const ACTIVITY_NAME = {
   y: 88,
   height: 72,
   art: 48,
+  /** The radius of the game kind's badge at the picture's corner. */
+  badge: 15,
   font: 26,
   askFont: 19,
   /** How far the two lines sit above and below the middle. */
@@ -110,6 +112,8 @@ export const ACTIVITY_BAR = {
   guide: { x: 120, y: 178 },
   easy: { x: 230, y: 178 },
   hard: { x: 330, y: 178 },
+  /** Play sits beside Hard, clear of the "how many?" note. */
+  play: { x: 430, y: 178 },
   close: { x: GAME_WIDTH - 105, y: 178 },
 } as const;
 

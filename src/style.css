@@ -99,6 +99,11 @@ html, body {
 #parent .p-sum { font-size: 34px; font-weight: 700; margin: 16px 0; }
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
+#parent .p-pin-dots { font-size: 32px; letter-spacing: 8px; min-height: 44px; margin: 12px 0; }
+#parent .p-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+#parent .p-pin-key { font-size: 28px; padding: 0; min-height: 72px; }
+#parent .p-pin-ok { background: #3cc7a8; color: #ffffff; font-size: 22px; }
+#parent .p-pin-back { font-size: 24px; }
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
@@ -107,12 +112,21 @@ html, body {
 #parent .p-child span { font-size: 15px; }
 #parent .p-child img, #parent .p-badge img { width: 56px; height: 56px; pointer-events: none; }
 #parent .p-badge { padding: 4px; }
+/* The big-kid mark sits on the lower-right of a D/E child's badge; it is not a button, just a picture. */
+#parent .p-child, #parent .p-badge { position: relative; }
+#parent .p-big-kid { position: absolute; right: 0; bottom: 0; width: 22px !important; height: 22px !important; }
 #parent .p-child[aria-pressed="true"], #parent .p-badge[aria-pressed="true"] { background: #3cc7a8; }
 #parent .p-badge:disabled { opacity: 0.3; cursor: default; }
 #parent .p-add { background: #ffd34d; }
 #parent .p-name { font: inherit; min-height: 56px; width: min(320px, 70%); border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; }
 #parent .p-child-settings { border-top: 3px dashed #2b3a55; border-bottom: 3px dashed #2b3a55; margin: 16px 0; padding-bottom: 12px; }
 #parent .p-see, #parent .p-back { background: #ffffff; margin: 8px 0; }
+#parent .p-jumps { text-align: left; }
+#parent .p-jump-group { margin: 10px 0; }
+#parent .p-jump-place { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
+#parent .p-jump-place[data-open="0"] { opacity: 0.7; }
+#parent .p-jump-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+#parent .p-jump-act { min-height: 48px; font-size: 16px; padding: 0 14px; }
 #parent .p-progress { width: min(860px, 94vw); }
 #parent .p-table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 6px 0 10px; }
 #parent .p-table th, #parent .p-table td { border-bottom: 2px solid #e8d9b5; padding: 6px 8px; text-align: left; }

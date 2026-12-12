@@ -124,3 +124,72 @@ test.describe('grown-up gate and parent area', () => {
     expect((await saved(page)).children[0].done).toEqual([]);
   });
 });
+
+test.describe('bands D and E, and the big-kid marker (W4a)', () => {
+  test('a grown-up sets band D; the badge wears the big-kid mark and the save persists', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+
+    // Band D appears in the Age band toggles with its plain label.
+    const bandD = page.locator('#parent [data-band="d"]');
+    await expect(bandD).toHaveText('D (9 to 11)');
+    await expect(bandD).toHaveAttribute('aria-pressed', 'false');
+    // No big-kid mark while the child is still in band A.
+    await expect(page.locator('#parent .p-big-kid')).toHaveCount(0);
+
+    await bandD.click();
+    await expect(bandD).toHaveAttribute('aria-pressed', 'true');
+    // The big-kid mark now sits on the child's badge in the picker and on the children row.
+    await expect(page.locator('#parent .p-badge[data-badge="fox"] .p-big-kid')).toHaveCount(1);
+    await expect(page.locator('#parent .p-child[data-child="c1"] .p-big-kid')).toHaveCount(1);
+
+    expect((await saved(page)).children[0].band).toBe('d');
+
+    // Closing and reopening: band D and the mark are still there.
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expect(page.locator('#game')).toHaveAttribute('data-parent', 'closed');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await expect(page.locator('#parent [data-band="d"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#parent .p-child[data-child="c1"] .p-big-kid')).toHaveCount(1);
+
+    // Switching back to band A removes the mark.
+    await page.locator('#parent [data-band="a"]').click();
+    await expect(page.locator('#parent .p-big-kid')).toHaveCount(0);
+    expect((await saved(page)).children[0].band).toBe('a');
+  });
+
+  test('band E is also a big-kid band: the mark appears and the band persists across a reload', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+
+    await page.locator('#parent [data-band="e"]').click();
+    await expect(page.locator('#parent [data-band="e"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#parent .p-child[data-child="c1"] .p-big-kid')).toHaveCount(1);
+
+    await page.reload();
+    await expectScene(page, 'hub');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await expect(page.locator('#parent [data-band="e"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#parent .p-child[data-child="c1"] .p-big-kid')).toHaveCount(1);
+    expect((await saved(page)).children[0].band).toBe('e');
+  });
+
+  test('bands B and C do not wear the big-kid mark', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+
+    for (const band of ['b', 'c']) {
+      await page.locator(`#parent [data-band="${band}"]`).click();
+      await expect(page.locator(`#parent [data-band="${band}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#parent .p-big-kid')).toHaveCount(0);
+    }
+  });
+});
