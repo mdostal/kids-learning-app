@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/**
+ * Joins the single voice clips into a few pack files, so a first visit downloads tens of files
+ * for the voice instead of one per spoken line (1,839 on 2026-12-13).
+ *
+ *   node scripts/pack-voice.mjs [--public public] [--out <dir>]
+ *
+ * For each voice folder `public/audio/voice/<voice>/` it writes `public/audio/voice/<voice>.packs/`:
+ *   <digit>-<content hash>.pack   the clips whose name starts with that hex digit, end to end
+ *   index.json                    { v, packs: [file...], clips: { <clip>: [pack, offset, length] } }
+ *
+ * The packs go into the install copy; the single clips do not (vite.config.ts) but stay on the
+ * server. The service worker cuts a clip out of its pack when the game asks for
+ * `audio/voice/<voice>/<clip>.ogg` (public/sw-update.js), so the game code does not know about packs.
+ *
+ * Grouping by the first digit keeps packs steady between releases: a new or changed line
+ * changes one pack, and the others are not downloaded again.
+ *
+ * The output is made by `npm run build` and is not kept in git.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const CLIP_RE = /^([0-9a-f]{8})\.ogg$/;
+export const PACK_DIR_SUFFIX = '.packs';
+
+/** Packs one voice folder into `outDir`. Returns the index it wrote. */
+export function packVoice(clipDir, outDir) {
+  const clips = readdirSync(clipDir)
+    .map((f) => CLIP_RE.exec(f)?.[1])
+    .filter(Boolean)
+    .sort();
+  rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+  const index = { v: 1, packs: [], clips: {} };
+  for (const digit of '0123456789abcdef') {
+    const mine = clips.filter((c) => c[0] === digit);
+    if (mine.length === 0) continue;
+    const parts = [];
+    let offset = 0;
+    const at = index.packs.length;
+    for (const clip of mine) {
+      const bytes = readFileSync(join(clipDir, `${clip}.ogg`));
+      parts.push(bytes);
+      index.clips[clip] = [at, offset, bytes.length];
+      offset += bytes.length;
+    }
+    const all = Buffer.concat(parts);
+    const name = `${digit}-${createHash('sha256').update(all).digest('hex').slice(0, 10)}.pack`;
+    writeFileSync(join(outDir, name), all);
+    index.packs.push(name);
+  }
+  writeFileSync(join(outDir, 'index.json'), JSON.stringify(index));
+  return index;
+}
+
+/** Packs every voice under `<publicDir>/audio/voice`. Returns [{ voice, clips, packs, bytes }]. */
+export function packAll(publicDir) {
+  const root = join(publicDir, 'audio', 'voice');
+  if (!existsSync(root)) return [];
+  const done = [];
+  for (const voice of readdirSync(root)) {
+    const dir = join(root, voice);
+    if (voice.endsWith(PACK_DIR_SUFFIX) || !statSync(dir).isDirectory()) continue;
+    const index = packVoice(dir, join(root, voice + PACK_DIR_SUFFIX));
+    const bytes = Object.values(index.clips).reduce((n, c) => n + c[2], 0);
+    done.push({ voice, clips: Object.keys(index.clips).length, packs: index.packs.length, bytes });
+  }
+  return done;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const arg = (name, fallback) => {
+    const i = process.argv.indexOf(name);
+    return i > 0 ? process.argv[i + 1] : fallback;
+  };
+  const publicDir = resolve(arg('--public', fileURLToPath(new URL('../public', import.meta.url))));
+  for (const r of packAll(publicDir)) {
+    console.log(`voice ${r.voice}: ${r.clips} clips in ${r.packs} packs, ${(r.bytes / 1e6).toFixed(1)} MB`);
+  }
+}

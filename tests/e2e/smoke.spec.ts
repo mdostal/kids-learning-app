@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { textHash } from '../../src/core/voicePack';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
@@ -106,6 +107,76 @@ test.describe('smoke', () => {
     await page.reload();
     await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
+    await context.setOffline(false);
+  });
+});
+
+/**
+ * What a first visit downloads (founder, 2026-12-12: the host counted tens of thousands of requests).
+ * The install list is every file a new device fetches once; this is the one place its limits are set.
+ */
+const INSTALL_BUDGET = { files: 520, megabytes: 45 };
+
+test.describe('the install copy stays small in requests', () => {
+  test('the install list is within the budget, and holds the voice as packs, not one file per line', async ({ request }) => {
+    const sw = await (await request.get('sw.js')).text();
+    const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(50);
+    expect(urls.length, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
+    expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
+    const packs = urls.filter((u) => u.endsWith('.pack'));
+    expect(packs.length).toBeGreaterThan(0);
+    expect(packs.length).toBeLessThanOrEqual(16);
+    expect(urls).toContain('audio/voice/leda.packs/index.json');
+    // The size on disk of the build the test server is serving (playwright.config.ts builds `dist`).
+    const bytes = [...new Set(urls)].reduce((n, u) => n + statSync(join('dist', u)).size, 0);
+    expect(bytes / 1e6, 'megabytes in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.megabytes);
+  });
+
+  test('offline, a spoken line plays from its pack: the same bytes as the clip on the server, whole and in part', async ({ page, context, request }) => {
+    test.slow();
+    const index = (await (await request.get('audio/voice/leda.packs/index.json')).json()) as { clips: Record<string, [number, number, number]> };
+    const picks = [Object.keys(index.clips)[0], Object.keys(index.clips)[900], Object.keys(index.clips).at(-1)!];
+    const real = new Map<string, Buffer>();
+    for (const clip of picks) real.set(clip, await (await request.get(`audio/voice/leda/${clip}.ogg`)).body());
+
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await context.setOffline(true);
+
+    for (const clip of picks) {
+      const got = await page.evaluate(async (url) => {
+        const whole = await fetch(url);
+        const part = await fetch(url, { headers: { Range: 'bytes=100-299' } });
+        const hex = async (r: Response) => [...new Uint8Array(await r.arrayBuffer())].map((b) => b.toString(16).padStart(2, '0')).join('');
+        return { status: whole.status, type: whole.headers.get('content-type'), whole: await hex(whole), partStatus: part.status, range: part.headers.get('content-range'), part: await hex(part) };
+      }, `audio/voice/leda/${clip}.ogg`);
+      const want = real.get(clip)!;
+      expect(got.status, clip).toBe(200);
+      expect(got.type).toBe('audio/ogg');
+      expect(got.whole === want.toString('hex'), `${clip} whole`).toBe(true);
+      expect(got.partStatus).toBe(206);
+      expect(got.range).toBe(`bytes 100-299/${want.length}`);
+      expect(got.part === want.subarray(100, 300).toString('hex'), `${clip} part`).toBe(true);
+    }
+
+    // And a real media element plays one, offline.
+    const played = await page.evaluate(
+      (url) =>
+        new Promise<string>((done) => {
+          const a = new Audio(url);
+          a.addEventListener('loadedmetadata', () => done(`ok ${a.duration > 0}`));
+          a.addEventListener('error', () => done('error'));
+          setTimeout(() => done('timeout'), 15000);
+        }),
+      `audio/voice/leda/${picks[1]}.ogg`,
+    );
+    expect(played).toBe('ok true');
     await context.setOffline(false);
   });
 });

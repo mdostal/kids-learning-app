@@ -67,3 +67,79 @@ self.addEventListener('activate', (event) => {
     })(),
   );
 });
+
+/**
+ * Voice clips out of packs.
+ *
+ * The install copy holds the recorded voice as a few pack files, not one file per spoken line
+ * (scripts/pack-voice.mjs), so a first visit asks the server for tens of files and not thousands.
+ * The game still asks for `audio/voice/<voice>/<clip>.ogg`; this cuts those bytes out of the saved
+ * pack. Anything that goes wrong (pack not saved yet, a clip the index does not know) sends the
+ * request to the server as before, where the single clips still are.
+ */
+const CLIP_URL = /\/audio\/voice\/([a-z0-9_-]+)\/([0-9a-f]{8})\.ogg$/;
+const packIndexes = new Map();
+
+const saved = (path) => caches.match(new URL(path, self.registration.scope).href, { ignoreSearch: true });
+
+async function packIndex(voice) {
+  if (packIndexes.has(voice)) return packIndexes.get(voice);
+  const res = await saved(`audio/voice/${voice}.packs/index.json`);
+  if (!res) return null;
+  const index = await res.json();
+  packIndexes.set(voice, index);
+  return index;
+}
+
+/** `bytes=a-b`, `bytes=a-` or `bytes=-n` against a clip of `size` bytes: [first, last], or null. */
+function byteRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header ?? '');
+  if (!m || (m[1] === '' && m[2] === '')) return null;
+  let first = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+  let last = m[1] === '' || m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
+  if (first > last || first >= size) return null;
+  return [first, last];
+}
+
+async function clipFromPack(request, voice, clip) {
+  const index = await packIndex(voice);
+  const where = index?.clips?.[clip];
+  if (!where) return null;
+  const [pack, offset, size] = where;
+  const res = await saved(`audio/voice/${voice}.packs/${index.packs[pack]}`);
+  if (!res) {
+    // The index is from a version whose packs are gone: read it again next time.
+    packIndexes.delete(voice);
+    return null;
+  }
+  const blob = await res.blob();
+  const headers = { 'Content-Type': 'audio/ogg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' };
+  const asked = request.headers.get('range');
+  const range = byteRange(asked, size);
+  if (asked && !range) {
+    return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+  }
+  const [first, last] = range ?? [0, size - 1];
+  const body = blob.slice(offset + first, offset + last + 1, 'audio/ogg');
+  return new Response(body, {
+    status: range ? 206 : 200,
+    headers: {
+      ...headers,
+      'Content-Length': String(last - first + 1),
+      ...(range ? { 'Content-Range': `bytes ${first}-${last}/${size}` } : {}),
+    },
+  });
+}
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  const m = CLIP_URL.exec(url.pathname);
+  if (!m) return;
+  event.respondWith(
+    clipFromPack(event.request, m[1], m[2])
+      .catch(() => null)
+      .then((res) => res ?? fetch(event.request)),
+  );
+});
