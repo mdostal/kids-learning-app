@@ -15,7 +15,8 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');
     expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
     expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
-    expect(paintedPlace('letters', 'main')).toBeUndefined();
+    expect(paintedPlace('letters', 'main')?.id).toBe('sprout-patch-shed');
+    expect(paintedPlace('letters', 'block-bridge')).toBeUndefined();
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
