@@ -42,7 +42,7 @@ The things are listed left to right in the order the prompt places them. The gam
 | Zone | Place | Things (game) |
 |---|---|---|
 | main (Sprout Patch) | A potting shed opening onto the garden (**done**) | a big felt flower (find-letter), seed pot (letter-pairs), toy bee by a hive (letter-sounds), little wooden toy train on a track (abc-train), a magnifying glass on a flower pot (look-find) |
-| block-bridge | A playroom with a toy-block bridge across it | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), letter tiles on a tray (letter-tiles), a big toy die on a rug (letter-dice), one big soft block (big-blocks) |
+| block-bridge | A playroom with a toy-block bridge across it (**done**) | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), letter tiles on a tray (letter-tiles), a big toy die on a rug (letter-dice), one big soft block (big-blocks) |
 | picture-pond | A garden pond clearing | toy frog (picture-word), big bubble (missing-letter), lily pad (first-sound), toy drum (rhyme-time), drum sticks (syllable-clap), toy robot on a stump (blend-it) |
 | word-tree | A little library inside a hollow tree | small tree in a pot (word-family), bubble wand (sight-pop), cards on a table (sight-memory), big puzzle piece (compound-words), blank speech-bubble sign (sentence-builder), bee badge on a cushion (spelling-bee) |
 

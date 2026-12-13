@@ -212,6 +212,35 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 255, y: 792 },
   },
   {
+    // Block Bridge (Letter Garden's second zone): a playroom with a toy-block bridge across it.
+    // The door goes back to Sprout Patch, the archway goes on to Picture Pond.
+    id: 'block-bridge-playroom',
+    worldId: 'letters',
+    zoneId: 'block-bridge',
+    texture: 'lantern.place.block-bridge-playroom',
+    file: 'places/block-bridge-playroom.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 110, y: 380, width: 200, height: 340, standAt: { x: 170, y: 630 } },
+    wayOn: { x: 1072, y: 380, width: 190, height: 340, standAt: { x: 1035, y: 630 } },
+    spots: {
+      // The blank wooden letter block on a low stool.
+      'spin-blocks': { x: 303, y: 430, width: 104, height: 90, standAt: { x: 303, y: 720 } },
+      // The blank colourful wooden spinning wheel on a stand.
+      'letter-wheel': { x: 445, y: 416, width: 138, height: 136, standAt: { x: 445, y: 730 }, plaque: { x: 445, y: 420 } },
+      // The blank wooden block with a holiday ribbon bow on a pedestal.
+      'holiday-words': { x: 580, y: 410, width: 96, height: 132, standAt: { x: 580, y: 725 }, plaque: { x: 580, y: 420 } },
+      // The wooden tray of blank letter tiles on a low table.
+      'letter-tiles': { x: 712, y: 432, width: 136, height: 76, standAt: { x: 712, y: 725 } },
+      // The big chunky pastel toy die on a round mat.
+      'letter-dice': { x: 808, y: 500, width: 102, height: 76, standAt: { x: 808, y: 778 }, plaque: { x: 816, y: 520 } },
+      // The big soft plush patchwork block on a low bench.
+      'big-blocks': { x: 902, y: 414, width: 128, height: 100, standAt: { x: 902, y: 725 } },
+    },
+    critter: { x: 245, y: 792 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
