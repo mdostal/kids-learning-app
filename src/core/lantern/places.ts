@@ -298,6 +298,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 792 },
   },
   {
+    // Tide Pools (Counting Cove's first zone): a cosy beach hut by the water.
+    // The porthole door goes back to the map, the archway goes on to Hop Dock.
+    id: 'tide-pools-hut',
+    worldId: 'numbers',
+    zoneId: 'main',
+    texture: 'lantern.place.tide-pools-hut',
+    file: 'places/tide-pools-hut.jpg',
+    floor: { x: 70, y: 580, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 690 },
+    wayBack: { x: 80, y: 400, width: 140, height: 380, standAt: { x: 155, y: 650 } },
+    wayOn: { x: 1100, y: 400, width: 140, height: 380, standAt: { x: 1025, y: 650 } },
+    spots: {
+      // The stitched red felt plush toy crab on a wooden crate.
+      'count-tap': { x: 262, y: 448, width: 170, height: 130, standAt: { x: 262, y: 750 } },
+      // The pastel blue sand bucket on a wooden stool.
+      'match-amount': { x: 435, y: 460, width: 120, height: 110, standAt: { x: 435, y: 750 } },
+      // The painted wooden toy boat with a cream felt sail on a low table.
+      'ten-frame': { x: 590, y: 430, width: 130, height: 145, standAt: { x: 590, y: 750 } },
+      // The woven rope toy fishing net leaning on a wooden barrel.
+      'more-or-less': { x: 728, y: 458, width: 110, height: 145, standAt: { x: 728, y: 770 } },
+      // The stitched green felt plush toy turtle on a woven mat on a bench.
+      'quick-look': { x: 915, y: 475, width: 165, height: 100, standAt: { x: 915, y: 760 } },
+    },
+    critter: { x: 245, y: 792 },
+  },
+  {
     // Hop Dock (Counting Cove's second zone): a wooden dock over calm winter water.
     // The left gate goes back to Tide Pools, the right archway goes on to Number Pier.
     id: 'hop-dock',
