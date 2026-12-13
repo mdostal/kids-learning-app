@@ -129,10 +129,11 @@ export class WorldScene extends WalkScene {
     this.earned = [];
     markState('earned', '');
     markState('gameCard', 'none');
+    const avoid = this.skillLabelAvoid();
     const labels: { id: string; text: string; box: Rect }[] = [];
     for (const spot of this.zone.activities) {
       this.addActivity(spot);
-      const label = this.addSkillLabel(spot, labels.map((l) => l.box));
+      const label = this.addSkillLabel(spot, [...avoid, ...labels.map((l) => l.box)]);
       if (label) labels.push(label);
     }
     markState('gameLabels', labelList(labels));
@@ -248,6 +249,11 @@ export class WorldScene extends WalkScene {
     return [{ x: spot.x, y: spot.y - SPOT_SIGN.size / 2 - 18, side: 'over' }];
   }
 
+  /** Extra screen boxes (such as painted room plaques) that game skill labels should stay clear of. */
+  protected skillLabelAvoid(): Rect[] {
+    return [];
+  }
+
   /**
    * The game's skill in big words by its sign (playtest check C7), e.g. "Letter
    * sounds": at the first of its spots that keeps clear of the top bar and of
@@ -260,7 +266,12 @@ export class WorldScene extends WalkScene {
     const label = addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...first });
     const clear = () => {
       const box = skillLabelBox(label);
-      return box.y >= HUD_BOTTOM && !taken.some((t) => overlaps(box, t, LABEL_GAP));
+      return (
+        box.y >= HUD_BOTTOM &&
+        box.x >= 8 &&
+        box.x + box.width <= GAME_WIDTH - 8 &&
+        !taken.some((t) => overlaps(box, t, LABEL_GAP))
+      );
     };
     if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
     return { id: spot.id, text, box: skillLabelBox(label) };

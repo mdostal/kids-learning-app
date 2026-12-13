@@ -7,7 +7,7 @@ import type { Prop, PropArt } from '../core/worlds';
 import { lineGroup } from '../content';
 import { markScene, markState, services, type Services } from '../services';
 import { Tex } from './textures';
-import { guideScale } from './lantern/guidePortrait';
+import { guideScale, paintGuide } from './lantern/guidePortrait';
 
 const WALK_SPEED = 360; // design px per second
 
@@ -249,6 +249,7 @@ export abstract class WalkScene extends Phaser.Scene {
 
   /** Nubbin, the guide. Tap Nubbin to hear hello; while a line plays the mouth moves and a picture bubble shows. */
   protected addGuide(): void {
+    paintGuide(this);
     const start = this.guideStart() ?? { x: GAME_WIDTH / 2 - 200, y: 640 };
     // In the painted look the picture is the painted walker on a bigger texture (lantern/guidePortrait.ts): shown at GUIDE's size.
     const k = guideScale(this);

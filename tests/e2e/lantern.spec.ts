@@ -1322,5 +1322,33 @@ test.describe('the lantern look', () => {
     expect(outside).toEqual([]);
     expect(errors).toEqual([]);
   });
+
+  test('the bottom-left walker switcher medallion opens on tap, switches the walker, and updates the guide portrait in other worlds', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-walker', 'lantern');
+    await expect(game).toHaveAttribute('data-guide-picture', 'lantern');
+
+    // Tap the bottom-left walker medallion (center 60, 760) and pick Nubbin (second choice at 228, 760).
+    await tapDesign(page, 60, 760);
+    await page.waitForTimeout(200);
+    await tapDesign(page, 228, 760);
+    await expect(game).toHaveAttribute('data-walker', 'nubbin');
+    await expect(game).toHaveAttribute('data-guide-picture', 'nubbin');
+
+    // Entering an unpainted world keeps the chosen walker portrait instead of reverting to Lantern or the flat guide.
+    await openMap(page);
+    await tapDesign(page, mapSpot('letters').x, mapSpot('letters').y);
+    await expect(game).toHaveAttribute('data-map', '0');
+    await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:letters');
+    await expect(game).toHaveAttribute('data-guide-picture', 'nubbin');
+    expect(errors).toEqual([]);
+  });
 });
 

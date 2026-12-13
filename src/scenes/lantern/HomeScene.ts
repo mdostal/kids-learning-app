@@ -11,7 +11,7 @@ import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '.
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
-import { findTile, HOME_TILE_ID, LARGE_TILE_SCALE, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -53,6 +53,9 @@ const LARGE_MAX = 4;
 const LARGE_RETRY_MS = 30_000;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
 const TILE_DEPTH = -1_000_000;
+/** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
+const RIDE_DEPTH = SKILL_LABEL_DEPTH + 10;
+const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
 const TILE_FADE = 250;
@@ -502,11 +505,18 @@ export class LanternHomeScene extends Phaser.Scene {
     return { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
   }
 
+  /** Tile display size with a 1px overlap so fractional HOME_MAP.scale never opens a WebGL hairline seam between tiles. */
+  private tileDisplaySize(tile: WorldTile): { width: number; height: number } {
+    const rect = tileRect(tile);
+    return { width: rect.width * HOME_MAP.scale + 1, height: rect.height * HOME_MAP.scale + 1 };
+  }
+
   /** Draw a loaded tile at its world position and fade it in over the blurred backdrop. */
   private showTile(tile: WorldTile, fade: boolean): void {
     if (this.tileImages.has(tile.id) || !this.textures.exists(tile.texture)) return;
     const rect = tileRect(tile);
-    const img = this.add.image(rect.x * HOME_MAP.scale, rect.y * HOME_MAP.scale, tile.texture).setOrigin(0).setScale(HOME_MAP.scale).setDepth(TILE_DEPTH);
+    const size = this.tileDisplaySize(tile);
+    const img = this.add.image(rect.x * HOME_MAP.scale, rect.y * HOME_MAP.scale, tile.texture).setOrigin(0).setDisplaySize(size.width, size.height).setDepth(TILE_DEPTH);
     this.tileImages.set(tile.id, img);
     if (fade) {
       img.setAlpha(0);
@@ -525,7 +535,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.textures.remove(large.texture);
       return;
     }
-    img.setTexture(large.texture).setScale(HOME_MAP.scale / LARGE_TILE_SCALE);
+    const size = this.tileDisplaySize(tile);
+    img.setTexture(large.texture).setDisplaySize(size.width, size.height);
     this.largeShown.add(tile.id);
     this.markLarge();
   }
@@ -536,7 +547,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const tile = TILE_BY_ID.get(id);
     const img = this.tileImages.get(id);
     // img.scene is gone once the picture is destroyed (the scene is closing): then there is nothing to put back
-    if (img?.scene && tile && this.largeShown.has(id) && this.textures.exists(tile.texture)) img.setTexture(tile.texture).setScale(HOME_MAP.scale);
+    if (img?.scene && tile && this.largeShown.has(id) && this.textures.exists(tile.texture)) {
+      const size = this.tileDisplaySize(tile);
+      img.setTexture(tile.texture).setDisplaySize(size.width, size.height);
+    }
     this.largeShown.delete(id);
     if (large && this.textures.exists(large.texture)) this.textures.remove(large.texture);
     this.markLarge();
@@ -794,7 +808,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (beat?.bubble === 'prop' && friend) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
-      const bubble = this.add.container(friend.x, friend.y - 135, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
+      const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
       if ((sp?.beat ?? 0) === 3) {
         this.tweens.add({ targets: bubble, scale: 1.12, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
@@ -840,7 +854,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private tickStory(): void {
     if (this.storyBubble) {
       const friend = this.storyFriendView(MITTEN_STORY.friend);
-      if (friend) this.storyBubble.setPosition(friend.x, friend.y - 135).setDepth(friend.y + 40);
+      if (friend) this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
     }
     if (this.storyProp && this.storyProp.name === 'story-prop-held') {
       this.storyProp.setPosition(this.hero.x + this.hero.facing * 26, this.hero.y - 46).setDepth(this.hero.y + 6);
@@ -1672,26 +1686,37 @@ export class LanternHomeScene extends Phaser.Scene {
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
     const start = { x: this.hero.x, y: this.hero.y };
     const riderStart = rider ? { x: rider.x, y: rider.y } : null;
-    const seatDy = -16 * s;
+    const seatDy = -4 * s;
     const riderDx = -26 * s;
     const riderDy = -20 * s;
     const tilt = this.calm ? 8 : 16;
 
-    // A soft snow patch covers the painted sled at the crest while it is sliding down the hill.
-    const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
-    const patch = this.add.ellipse(crest.x, crest.y + 4 * s, box.width * s * 0.9, box.height * s * 0.7, 0xeef3f8, 0.92).setDepth(crest.y - 1).setAlpha(0);
-    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(crest.y + 1) : null;
+    // Cancel any walk in progress so the puppet does not fight the sled ride tween, and face downhill.
+    this.walkToken++;
+    this.hero.stopWalk();
+    this.hero.facing = 1;
 
-    this.tweens.add({ targets: patch, alpha: 0.92, duration: 180 });
+    // A feathered snow patch blends over the painted sled at the crest while it is sliding down the hill.
+    const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
+    const patch = this.add
+      .image(crest.x, crest.y, this.snowPatchTexture())
+      .setDisplaySize(box.width * s * 1.4, box.height * s * 1.4)
+      .setDepth(crest.y - 1)
+      .setAlpha(0);
+    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(RIDE_DEPTH) : null;
+
+    this.tweens.add({ targets: patch, alpha: 1, duration: 180 });
     this.hero.puppet.play('cheer');
     if (rider) {
+      rider.stopWalk();
+      rider.facing = 1;
       rider.puppet.play('seat');
       this.tweens.chain({
         targets: rider,
         tweens: [
-          { x: crest.x + riderDx, y: crest.y + riderDy, duration: 260, ease: 'Quad.easeOut', onUpdate: () => rider.setDepth(rider.y + 3) },
-          { x: mid.x + riderDx, y: mid.y + riderDy, duration: 560, ease: 'Quad.easeIn', onUpdate: () => rider.setDepth(rider.y + 3) },
-          { x: end.x + riderDx, y: end.y + riderDy, duration: 640, ease: 'Quad.easeOut', onUpdate: () => rider.setDepth(rider.y + 3) },
+          { x: crest.x + riderDx, y: crest.y + riderDy, duration: 260, ease: 'Quad.easeOut', onStart: () => rider.setDepth(RIDE_DEPTH + 1) },
+          { x: mid.x + riderDx, y: mid.y + riderDy, duration: 560, ease: 'Quad.easeIn' },
+          { x: end.x + riderDx, y: end.y + riderDy, duration: 640, ease: 'Quad.easeOut' },
           { y: end.y + riderDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
           {
             x: riderStart!.x,
@@ -1706,8 +1731,8 @@ export class LanternHomeScene extends Phaser.Scene {
     }
 
     const puffAt = (x: number, y: number) => {
-      const size = (12 + Math.random() * 10) * s;
-      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.9).setDepth(y + 2);
+      const size = (14 + Math.random() * 10) * s;
+      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.95).setDepth(RIDE_DEPTH + 3);
       this.tweens.add({
         targets: puff,
         x: x - 18 * s,
@@ -1721,21 +1746,20 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     };
 
-    // Hop the guide onto the sled, then slide together down the hill and return cleanly.
+    // Hop the guide onto the sled, then slide together down the hill above the signposts and return cleanly.
     this.tweens.chain({
       targets: this.hero,
       tweens: [
-        { x: crest.x, y: crest.y + seatDy, duration: 260, ease: 'Quad.easeOut', onUpdate: () => this.hero.setDepth(this.hero.y + 4) },
+        { x: crest.x, y: crest.y + seatDy, duration: 260, ease: 'Quad.easeOut', onStart: () => this.hero.setDepth(RIDE_DEPTH + 2) },
         {
           x: mid.x,
           y: mid.y + seatDy,
           duration: 560,
           ease: 'Quad.easeIn',
           onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn', onUpdate: () => sled.setDepth(sled.y + 1) });
+            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn' });
             if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
           },
-          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
         },
         {
           x: end.x,
@@ -1743,14 +1767,13 @@ export class LanternHomeScene extends Phaser.Scene {
           duration: 640,
           ease: 'Quad.easeOut',
           onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut', onUpdate: () => sled.setDepth(sled.y + 1) });
+            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut' });
             puffAt(mid.x, mid.y + 8 * s);
           },
-          onUpdate: () => this.hero.setDepth(this.hero.y + 4),
           onComplete: () => {
             this.svc.sound.play(Tones.sparkle);
             puffAt(end.x, end.y + 8 * s);
-            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(end.y + 3);
+            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(RIDE_DEPTH + 3);
             this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
           },
         },
@@ -1836,6 +1859,32 @@ export class LanternHomeScene extends Phaser.Scene {
    * its edges feathered so it blends into the painting as it moves. It may span tiles.
    * Made once; null while any tile under it is not loaded.
    */
+  /** Soft radial snow patch used to cover the painted sled at the crest while it slides downhill. */
+  private snowPatchTexture(): string {
+    if (this.textures.exists(FX_SNOW_PATCH)) return FX_SNOW_PATCH;
+    const w = 128;
+    const h = 96;
+    const tex = createCanvasTexture(this, FX_SNOW_PATCH, w, h);
+    if (tex) {
+      const ctx = tex.getContext();
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(1, h / w);
+      const grad = ctx.createRadialGradient(0, 0, w * 0.12, 0, 0, w * 0.48);
+      grad.addColorStop(0, 'rgba(238, 243, 248, 0.98)');
+      grad.addColorStop(0.58, 'rgba(238, 243, 248, 0.92)');
+      grad.addColorStop(0.82, 'rgba(238, 243, 248, 0.45)');
+      grad.addColorStop(1, 'rgba(238, 243, 248, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      tex.refresh();
+    }
+    return FX_SNOW_PATCH;
+  }
+
   private cutTexture(key: string, cut: Pt & { width: number; height: number }): string | null {
     if (this.textures.exists(key)) return key;
     const left = cut.x - cut.width / 2;

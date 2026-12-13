@@ -19,6 +19,7 @@ import { markState } from '../../services';
 import { signTexture } from '../spotSign';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
+import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
@@ -157,12 +158,25 @@ export class LanternWorldScene extends WorldScene {
     if (!at) return super.skillLabelSpots(spot);
     const top = at.y - at.height / 2;
     const bottom = at.y + at.height / 2;
+    const left = at.x - at.width / 2;
+    const right = at.x + at.width / 2;
     return [
       { x: at.x, y: top - 8, side: 'over' },
       { x: at.x, y: bottom + 8, side: 'under' },
       { x: at.x, y: top + 8, side: 'under' },
       { x: at.x, y: bottom - 8, side: 'over' },
+      { x: left - 110, y: Math.max(128, at.y - 34), side: 'under' },
+      { x: right + 110, y: Math.max(128, at.y - 34), side: 'under' },
     ];
+  }
+
+  protected override skillLabelAvoid(): Rect[] {
+    if (!this.place) return [];
+    const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
+    return Object.values(this.place.spots).map((at) => {
+      const tag = plaqueAt(at);
+      return { x: tag.x - r, y: tag.y - r, width: r * 2, height: r * 2 };
+    });
   }
 
   /**
@@ -186,6 +200,7 @@ export class LanternWorldScene extends WorldScene {
 
   /** The lantern puppet walks the floor; the flat guide picture stays as its unseen anchor, so the world scene's own code still knows where the guide is. */
   protected override addGuide(): void {
+    paintGuide(this, true);
     super.addGuide();
     const place = this.place;
     if (!place) return;

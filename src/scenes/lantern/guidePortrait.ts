@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GUIDE } from '../../core/layout';
 import { dressPuppet } from '../../core/lantern/outfits';
-import { roundCreature } from '../../lantern/rig';
+import { roundCreature, type CastSkin } from '../../lantern/rig';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -60,4 +60,35 @@ export function paintGuide(scene: Phaser.Scene, start = false): void {
 /** What a screen multiplies its scale for Tex.Guide by, so the picture is shown at GUIDE's size in either look. */
 export function guideScale(scene: Phaser.Scene): number {
   return scene.textures.exists(Tex.Guide) ? GUIDE.width / scene.textures.getFrame(Tex.Guide).width : 1;
+}
+
+const BADGE_SIZE = 128;
+const BADGE_PAD = 12;
+
+/**
+ * Draw a character portrait (full face, eyes, smile, ears/antennae, and worn outfit)
+ * onto a cached square texture for the wordless walker-switcher medallion.
+ */
+export function paintWalkerBadge(scene: Phaser.Scene, id: CastSkin): string {
+  const key = `lantern.badge.${id}`;
+  if (!scene.textures.exists(key) || !(scene.textures.get(key) instanceof Phaser.Textures.DynamicTexture)) {
+    if (scene.textures.exists(key)) scene.textures.remove(key);
+    scene.textures.addDynamicTexture(key, BADGE_SIZE, BADGE_SIZE);
+  }
+  const tex = scene.textures.get(key) as Phaser.Textures.DynamicTexture;
+  const { progress } = services(scene);
+  const view = new PuppetView(scene, 0, 0, new Puppet(parseRig(roundCreature), id, { seed: 11 }), { interactive: false, shadow: false });
+  dressPuppet(view.puppet, progress.outfitOf(id));
+  view.freeze(0);
+  const box = view.partBounds();
+  tex.clear();
+  if (box && box.width > 0 && box.height > 0) {
+    const inner = BADGE_SIZE - BADGE_PAD * 2;
+    const fit = Math.min(inner / box.width, inner / box.height);
+    view.setScale(fit);
+    view.setPosition(BADGE_SIZE / 2 - box.centerX * fit, BADGE_SIZE / 2 - box.centerY * fit);
+    tex.draw(view);
+  }
+  view.destroy();
+  return key;
 }
