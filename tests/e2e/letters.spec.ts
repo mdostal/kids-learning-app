@@ -15,6 +15,7 @@ const BLOCK_BRIDGE = {
   'letter-wheel': { x: 820, y: 620 },
   'holiday-words': { x: 640, y: 500 },
   'letter-tiles': { x: 240, y: 730 },
+  'letter-dice': { x: 330, y: 520 },
   'big-blocks': { x: 940, y: 720 },
 } as const;
 const PICTURE_POND = {
@@ -156,11 +157,11 @@ test.describe('Letter Garden', () => {
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });
 
-  test('Block Bridge: the five spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(waitFor(1_100_000)); // five whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
+  test('Block Bridge: the five spelling games and letter dice play to their star in Easy', async ({ page }) => {
+    test.setTimeout(waitFor(1_250_000)); // six whole games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
-    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(5);
+    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(6);
     await heardAll(page, ['Spin each block', 'You spelled it']);
   });
 

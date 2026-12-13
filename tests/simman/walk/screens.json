@@ -58,6 +58,7 @@
     "compound-words": "two puzzle pieces joined, a sun on one and a flower on the other",
     "sentence-builder": "a light blue speech bubble with three colored tiles inside",
     "spelling-bee": "a round gold medal with a striped bee on it and two lilac ribbons",
+    "letter-dice": "a big cream die with dots in its corners, a coral side and a red capital A on its front",
     "letter-tiles": "three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them",
     "look-find": "a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud",
     "warm-up-lines": "a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot",
@@ -157,7 +158,7 @@
       "name": "Letter Garden",
       "zones": [
         { "id": "main", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find"] },
-        { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "letter-tiles", "big-blocks"] },
+        { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "letter-tiles", "letter-dice", "big-blocks"] },
         { "id": "picture-pond", "games": ["picture-word", "missing-letter", "first-sound", "rhyme-time", "syllable-clap", "blend-it"] },
         { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words", "sentence-builder", "spelling-bee"] }
       ]
