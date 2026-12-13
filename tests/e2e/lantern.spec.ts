@@ -33,6 +33,45 @@ test.describe('which look opens', () => {
   });
 });
 
+test.describe('map tiles in two sizes', () => {
+  // The saved copy would answer for the large pictures and hide the failure this test makes.
+  test.use({ serviceWorkers: 'block' });
+
+  const held = async (page: import('@playwright/test').Page): Promise<string[]> => ((await page.locator('#game').getAttribute('data-tiles-large')) ?? '').split(' ').filter(Boolean);
+
+  test('the large pictures replace the small ones in view, never more than four; small on request; a large one that fails leaves the small one', async ({ page }) => {
+    const game = page.locator('#game');
+    await page.goto('./?look=lantern&tiles=large');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-tiles', 'large');
+    // the village tile is in view: its large picture arrives
+    await expect.poll(() => held(page), { timeout: waitFor(30_000) }).toContain('home');
+    // and while the rest arrive there are never more than four
+    for (let i = 0; i < 12; i++) {
+      const n = (await held(page)).length;
+      expect(n).toBeGreaterThanOrEqual(1);
+      expect(n).toBeLessThanOrEqual(4);
+      await page.waitForTimeout(250);
+    }
+
+    await page.goto('./?look=lantern&tiles=small');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-tiles', 'small');
+    await page.waitForTimeout(1500);
+    expect(await held(page)).toEqual([]);
+
+    let asked = 0;
+    await page.route('**/worlds/tiles2x/**', (route) => { asked++; return route.abort(); });
+    await page.goto('./?look=lantern&tiles=large');
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-tiles', 'large');
+    await expect.poll(() => asked, { timeout: waitFor(30_000) }).toBeGreaterThan(0); // the game did ask, and was refused
+    await page.waitForTimeout(1500);
+    expect(await held(page)).toEqual([]);
+    expect((await game.getAttribute('data-world-tiles')) ?? '').toContain('home');
+  });
+});
+
 test.describe('the lantern look', () => {
   // These specs reload and reopen the bare address, as a child's device does: no pin, so it is the painted look.
   test.use({ pinLook: null });

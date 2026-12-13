@@ -123,6 +123,8 @@ if (tier === 'pr') {
   // a release is not ready until someone has opened the contact sheet (docs/dev.md).
   if (noDeploy) skip("founder's-eye pass", '--no-deploy');
   else for (const target of ['dev', 'prod']) run(`founder's-eye pass (${target})`, 'node', ['scripts/founders-eye.mjs', '--target', target]);
+  if (noDeploy) skip('join sheet', '--no-deploy');
+  else for (const target of ['dev', 'prod']) run(`join sheet (${target})`, 'node', ['scripts/join-sheet.mjs', '--target', target, '--out', `${process.env.JOIN_SHEET_OUT ?? '/pantheon/scratch/kids-learning-app/join-sheet'}/${target}`]);
 } else if (tier === 'weekly') {
   tileAudit();
   simmanWalks();
