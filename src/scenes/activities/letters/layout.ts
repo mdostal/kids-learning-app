@@ -266,3 +266,23 @@ export function lookListAt(i: number, n: number): Pt {
  * a band A target (96 px) keeps more than 24 px of air on every side.
  */
 export const LOOK_SPOTS: readonly Pt[] = [0, 1].flatMap((row) => [0, 1, 2, 3].map((col) => ({ x: 160 + col * 180 + row * 90, y: 350 + row * 300 })));
+
+// Letter dice (SP-23): the dice land on a table; with Nubbin's sign they move right, like the flowers.
+/** A die's side, in design px (bigger than band A's 96 px tap target). */
+export const DIE = 130;
+/** The table the dice land on. */
+export const DICE_TABLE = { x: 600, y: 760, width: 1000, height: 60 };
+/** Where die i of n lands (n is 3, 4 or 6): one row, or two rows of three. */
+export function dieAt(i: number, n: number, sign: boolean): Pt {
+  const left = sign ? 420 : 160;
+  const right = 1040;
+  const perRow = n > 4 ? 3 : n;
+  const row = Math.floor(i / perRow);
+  const col = i % perRow;
+  const step = (right - left) / perRow;
+  const rows = Math.ceil(n / perRow);
+  return {
+    x: left + step * (col + 0.5),
+    y: rows === 1 ? 560 : 440 + row * 210,
+  };
+}

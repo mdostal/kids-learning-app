@@ -213,6 +213,7 @@ import traceCursiveC from '../../docs/art/trace-cursive-c.svg?url';
 import traceCursiveJoin from '../../docs/art/trace-cursive-join.svg?url';
 import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
 import letterTiles from '../../docs/art/letter-tiles.svg?url';
+import letterDice from '../../docs/art/letter-dice.svg?url';
 import lookFind from '../../docs/art/look-find.svg?url';
 import leaf from '../../docs/art/leaf.svg?url';
 import lookCloud from '../../docs/art/look-cloud.svg?url';
@@ -542,6 +543,7 @@ export const Tex = {
   TraceCursiveJoin: 'trace-cursive-join',
   LetterPairTiles: 'letter-pair-tiles',
   LetterTiles: 'letter-tiles',
+  LetterDice: 'letter-dice',
   LookFind: 'look-find',
   Leaf: 'leaf',
   LookCloud: 'look-cloud',
@@ -863,6 +865,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.TraceCursiveJoin]: { url: traceCursiveJoin, width: 128, height: 128 },
   [Tex.LetterPairTiles]: { url: letterPairTiles, width: 128, height: 128 },
   [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
+  [Tex.LetterDice]: { url: letterDice, width: 128, height: 128 },
   [Tex.LookFind]: { url: lookFind, width: 128, height: 128 },
   [Tex.Leaf]: { url: leaf, width: 96, height: 96 },
   [Tex.LookCloud]: { url: lookCloud, width: 128, height: 128 },

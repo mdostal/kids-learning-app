@@ -1,5 +1,5 @@
 {
-  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level. sentence-builder (SP-14): words is how many words the sentence has (content/words/sentences.json), extra how many words not in it are mixed in, firstGlow makes the first word glow. spelling-bee (SP-18): list is cvc (3-letter words) or long (4 and 5 letter words, content/words/big.json, and the sight words in content/words/bee.json); board subset shows the word's letters plus others, in one row; full the whole alphabet in three rows. letter-tiles (SP-22): list cvc (3-letter words) or four (4-letter words); extra how many letters not in the word are mixed in among the tiles. look-find (SP-24): things is how many things the meadow holds (each asked for once); target is the smallest tap size in px for the level's band (A 96, B 80); lookAlikes puts the two bug and two cloud look-alikes in the meadow.",
+  "about": "Levels of the Letter Garden activities (docs/plan/activities.md section 5.1). Easy starts at level 1, Hard at the last level. sentence-builder (SP-14): words is how many words the sentence has (content/words/sentences.json), extra how many words not in it are mixed in, firstGlow makes the first word glow. spelling-bee (SP-18): list is cvc (3-letter words) or long (4 and 5 letter words, content/words/big.json, and the sight words in content/words/bee.json); board subset shows the word's letters plus others, in one row; full the whole alphabet in three rows. letter-tiles (SP-22): list cvc (3-letter words) or four (4-letter words); extra how many letters not in the word are mixed in among the tiles. look-find (SP-24): things is how many things the meadow holds (each asked for once); target is the smallest tap size in px for the level's band (A 96, B 80); lookAlikes puts the two bug and two cloud look-alikes in the meadow. letter-dice (SP-23): dice is how many letter dice are rolled each round; sign shows the asked letter on Nubbin's sign; lookAlikes puts a letter's look-alike (E/F, O/Q, M/W) on the table, and only L3 does.",
   "find-letter": [
     {
       "flowers": 3,
@@ -411,6 +411,26 @@
       "list": "four",
       "extra": 3,
       "rounds": 4
+    }
+  ],
+  "letter-dice": [
+    {
+      "dice": 3,
+      "sign": true,
+      "lookAlikes": false,
+      "rounds": 5
+    },
+    {
+      "dice": 4,
+      "sign": false,
+      "lookAlikes": false,
+      "rounds": 5
+    },
+    {
+      "dice": 6,
+      "sign": false,
+      "lookAlikes": true,
+      "rounds": 5
     }
   ],
   "look-find": [
