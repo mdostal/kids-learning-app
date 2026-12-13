@@ -183,6 +183,7 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'sentence-builder': { levels: L['sentence-builder'].length },
   'spelling-bee': { levels: L['spelling-bee'].length },
   'letter-tiles': { levels: L['letter-tiles'].length },
+  'letter-dice': { levels: L['letter-dice'].length },
   'look-find': { levels: L['look-find'].length },
   'count-tap': { levels: N['count-tap'].length },
   'match-amount': { levels: N['match-amount'].length },
