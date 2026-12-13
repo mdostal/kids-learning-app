@@ -192,3 +192,23 @@ The app is hosted on Vercel in a project under the founder's personal account (h
 `vercel.json` holds the settings: `npm ci`, `npm run build`, output `dist/`. Every path sends `X-Robots-Tag: noindex`, `sw.js` is never cached (so a new deploy reaches the tablet on its next launch) and the hashed files in `assets/` are cached forever. `index.html` also carries a robots `noindex` meta and `public/robots.txt` disallows everything. `tests/unit/deploy.test.ts` checks all three. The app stays unlisted until the founder says it is public; then remove those three and the test.
 
 One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
+
+## Playtest / debug feedback mode
+
+Hidden from children by default, built to stay in the shipped app as a zero-network feedback tool (COPPA-safe: nothing leaves the device until a grown-up shares or downloads it).
+
+- **Turn on/off:** open the app with `?debug=1` or `?feedback=1` (saved on the device; `?debug=0` turns it off), or toggle **Feedback & playtest -> Screenshot button on screen** inside the **Grown-ups' area** (works in installed iPad/Android PWAs too).
+- **Capture fast:** tap the bottom-right camera button or press `Shift+F`. The app snaps the live WebGL or Canvas frame into a compact JPEG (`<= 640px` wide), lets you draw red circles directly on the mini-screenshot, pick a category and severity, type or dictate a comment (`Cmd/Ctrl+Enter` to save), and stores up to 1,000 items locally in IndexedDB (`kla-feedback`) with automatic game context (scene, world/zone/tile, activity, build, renderer, viewport, audio state, recent console errors).
+- **Send 1 or hundreds:** open the Feedback Tray to filter (`Unsent` / `All` / `Sent` + category), edit, `Copy MD`, or `Send 1` for an individual issue, or batch-export `Send unsent JSON` / `All JSON` / `Visual HTML` (uses the native Share Sheet on iPad/mobile and file download on desktop).
+- **Unpack or file individual tickets:**
+
+```bash
+# Unpack 1 or hundreds of items into images/, index.md, index.html, and issues.json
+npm run feedback:import -- path/to/ramble-hollow-feedback-*.json
+
+# Also create one individual Multica ticket per item with its screenshot attached (idempotent via imported-ids.json)
+npm run feedback:import -- path/to/bundle.json --multica --parent PANT-1768
+
+# Or file individual GitHub issues (add --dry-run to preview first)
+npm run feedback:import -- path/to/bundle.json --github --dry-run
+```

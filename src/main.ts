@@ -42,6 +42,9 @@ import { LINES } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
 import { mountViewTools } from './ui/viewToolsPanel';
+import { deviceFeedbackStore, ErrorLog, feedbackOn, setFeedbackEnabled } from './core/feedback';
+import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/feedbackCapture';
+import { mountFeedbackUi } from './ui/feedbackPanel';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
 
@@ -126,6 +129,22 @@ function hubGo(placeId: string): void {
   hub.goToPlace?.(placeId);
 }
 
+// Playtest debug & feedback capture (?debug=1 / ?feedback=1, or toggled inside Grown-ups' area).
+// Stored on this device only (IndexedDB); zero network requests.
+const feedbackErrors = new ErrorLog();
+installErrorLog(feedbackErrors);
+const feedbackStore = deviceFeedbackStore();
+const feedbackPrefStore = deviceStore();
+const feedbackUi = mountFeedbackUi(document.body, {
+  store: feedbackStore,
+  initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
+  capture: async () => ({
+    screenshot: await captureMiniScreenshot(game),
+    context: readGameContext(feedbackErrors, document.getElementById('game')),
+  }),
+});
+markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
@@ -138,6 +157,18 @@ const parent = new ParentArea(document.getElementById('game')!, {
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
+  feedback: {
+    enabled: () => feedbackUi.isHudVisible(),
+    setEnabled: (on) => {
+      setFeedbackEnabled(on, feedbackPrefStore);
+      feedbackUi.setHudVisible(on);
+      markState('feedback', on ? 'on' : 'off');
+    },
+    openTray: () => {
+      void feedbackUi.openTray();
+    },
+    counts: () => feedbackStore.counts(),
+  },
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);

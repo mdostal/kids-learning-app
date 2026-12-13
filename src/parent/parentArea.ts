@@ -54,6 +54,16 @@ export interface ParentAreaDeps {
     activity(worldId: string, activityId: string): void;
   };
   /**
+   * Optional on-device playtest & feedback report tool (src/core/feedback.ts).
+   * Hidden when omitted (existing unit tests).
+   */
+  feedback?: {
+    enabled(): boolean;
+    setEnabled(on: boolean): void;
+    openTray(): void;
+    counts(): Promise<{ total: number; unsent: number }>;
+  };
+  /**
    * Called when the area closes: `reset` is true if progress was reset while it
    * was open, `changed` if anything about the children changed (who is
    * playing, a setting, a child added or removed, the season), so the game can redraw.
@@ -527,10 +537,39 @@ export class ParentArea {
           }),
         ),
         this.picturesSection(),
+        this.feedbackSection(),
         privacySection(),
         el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
         this.closeButton('Back to play'),
       ),
+    );
+  }
+
+  /** Playtest & feedback report tool: toggle the floating capture button or open saved reports. */
+  private feedbackSection(): HTMLElement | string {
+    const fb = this.deps.feedback;
+    if (!fb) return '';
+    const open = el('button', { type: 'button', className: 'p-see', textContent: 'Open feedback tray' });
+    open.dataset.view = 'feedback';
+    open.addEventListener('click', () => {
+      this.close();
+      fb.openTray();
+    });
+    const note = el('p', {
+      className: 'p-help',
+      textContent: 'Take mini screenshots and add comments while playing. Saved on this device only until you choose to export or share.',
+    });
+    void fb.counts().then(({ total, unsent }) => {
+      if (total > 0) open.textContent = `Open feedback tray (${unsent} unsent · ${total} saved)`;
+    });
+    return el(
+      'section',
+      { className: 'p-feedback' },
+      el('h2', { textContent: 'Feedback & playtest' }),
+      el('h3', { textContent: 'Screenshot button on screen' }),
+      this.toggles('feedback', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), fb.enabled() ? 'on' : 'off', (v) => fb.setEnabled(v === 'on')),
+      open,
+      note,
     );
   }
 
