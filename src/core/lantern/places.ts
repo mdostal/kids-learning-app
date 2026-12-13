@@ -241,6 +241,34 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 245, y: 792 },
   },
   {
+    // Word Tree (Letter Garden's fourth and final zone): a cosy library inside a hollow tree (no way on).
+    // The door goes back to Picture Pond.
+    id: 'word-tree-library',
+    worldId: 'letters',
+    zoneId: 'word-tree',
+    texture: 'lantern.place.word-tree-library',
+    file: 'places/word-tree-library.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 170, y: 650 } },
+    spots: {
+      // The small potted tree on a low wooden stool.
+      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 308, y: 745 } },
+      // The colourful bubble wand in a wooden cup with floating bubbles.
+      'sight-pop': { x: 460, y: 425, width: 110, height: 175, standAt: { x: 460, y: 745 } },
+      // The neat row of blank colourful cards on a low wooden table.
+      'sight-memory': { x: 590, y: 470, width: 136, height: 90, standAt: { x: 590, y: 755 }, plaque: { x: 590, y: 470 } },
+      // The big colourful wooden jigsaw puzzle piece on a small easel.
+      'compound-words': { x: 748, y: 458, width: 130, height: 130, standAt: { x: 748, y: 760 }, plaque: { x: 748, y: 458 } },
+      // The blank cream wooden speech-bubble sign on a post.
+      'sentence-builder': { x: 900, y: 440, width: 140, height: 118, standAt: { x: 900, y: 745 }, plaque: { x: 900, y: 440 } },
+      // The round golden felt bee badge on a red velvet cushion.
+      'spelling-bee': { x: 1070, y: 452, width: 130, height: 120, standAt: { x: 1070, y: 750 }, plaque: { x: 1070, y: 452 } },
+    },
+    critter: { x: 960, y: 792 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
