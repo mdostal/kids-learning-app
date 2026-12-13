@@ -27,6 +27,11 @@
     "treasure.coin": { "text": "A shiny coin! It goes in your treasure book." },
     "treasure.ring": { "text": "A pretty ring! It goes in your treasure book." },
     "treasure.star": { "text": "A little star! It goes in your treasure book." },
-    "treasure.all": { "text": "You found every treasure! What a wonderful explorer!" }
+    "treasure.all": { "text": "You found every treasure! What a wonderful explorer!" },
+    "story.mitten.1": { "text": "Oh! Nubbin lost a mitten." },
+    "story.mitten.2": { "text": "Shake the trees. Look!" },
+    "story.mitten.3": { "text": "Let's take it back!" },
+    "story.mitten.4": { "text": "One, two. A pair of mittens!" },
+    "story.mitten.5": { "text": "Thank you for helping, friend!" }
   }
 }

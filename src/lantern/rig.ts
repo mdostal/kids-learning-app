@@ -250,6 +250,31 @@ export const roundCreature: RigInput = {
         armR: { rot: [[0, 0], [0.5, -35], [1.1, -25], [1.6, 0]] },
       },
     },
+    // Chilly friend moment (Story 1, PANT-2382): a gentle shivery wiggle, hugging one paw.
+    shiver: {
+      duration: 1.1,
+      bones: {
+        body: { rot: [[0, 0], [0.15, -5], [0.3, 5], [0.45, -5], [0.6, 5], [0.75, -3], [0.95, 2], [1.1, 0]], sy: [[0, 1], [0.3, 0.96], [0.75, 0.97], [1.1, 1]] },
+        head: { rot: [[0, 0], [0.15, 4], [0.3, -4], [0.45, 4], [0.6, -4], [1.1, 0]] },
+        armL: { rot: [[0, 0], [0.2, -32], [0.85, -32], [1.1, 0]] },
+        armR: { rot: [[0, 0], [0.2, 42], [0.85, 42], [1.1, 0]] },
+      },
+      slots: { eyeL: [[0.1, 'eye.wide'], [0.95, 'eye.open']], eyeR: [[0.1, 'eye.wide'], [0.95, 'eye.open']], mouth: [[0.1, 'mouth.O'], [0.95, 'mouth.rest']] },
+    },
+    // Riding behind the guide on the sled (Story 1, PANT-2382): tucked legs, happy face.
+    seat: {
+      duration: 0.9,
+      loop: true,
+      bones: {
+        body: { rot: [[0, -6], [0.45, -2], [0.9, -6]], sy: [[0, 0.96], [0.45, 1], [0.9, 0.96]] },
+        head: { rot: [[0, 4], [0.45, -2], [0.9, 4]] },
+        armL: { rot: [[0, 35], [0.45, 45], [0.9, 35]] },
+        armR: { rot: [[0, -35], [0.45, -45], [0.9, -35]] },
+        legL: { rot: [[0, -52], [0.45, -46], [0.9, -52]] },
+        legR: { rot: [[0, 52], [0.45, 46], [0.9, 52]] },
+      },
+      slots: { eyeL: [[0, 'eye.happy']], eyeR: [[0, 'eye.happy']], mouth: [[0, 'mouth.E']] },
+    },
   },
   springs: [
     { bone: 'earL', stiffness: 180, damping: 7, inertia: -0.03, heldGain: 1.6, limit: 40 },

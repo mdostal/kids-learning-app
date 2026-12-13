@@ -7,7 +7,9 @@ import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '.
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
+import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
 import { findTile, HOME_TILE_ID, LARGE_TILE_SCALE, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
@@ -168,6 +170,12 @@ export class LanternHomeScene extends Phaser.Scene {
   private critters: string[] = [];
   /** Treasures still lying on the map (`id:x,y`), for the tests. */
   private treasures: string[] = [];
+  /** Story 1 (PANT-2382): friend's picture bubble, mitten prop (on snow or in paw), and delayed hint ring. */
+  private storyBubble: Phaser.GameObjects.Container | null = null;
+  private storyProp: Phaser.GameObjects.Container | null = null;
+  private storyHintRing: Phaser.GameObjects.Arc | null = null;
+  private storyHintTimer: Phaser.Time.TimerEvent | null = null;
+  private storyTaps = 0;
   private readonly showEarned = new Map<string, () => void>();
   /** Parts of world things picked and still growing back (`thing/part`). */
   private readonly picked = new Set<string>();
@@ -219,6 +227,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.earned = [];
     this.critters = [];
     this.treasures = [];
+    this.storyBubble = null;
+    this.storyProp = null;
+    this.storyHintRing = null;
+    this.storyHintTimer = null;
+    this.storyTaps = 0;
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
@@ -250,6 +263,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addGames();
     this.addThings();
     this.addTreasures();
+    this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
 
@@ -438,6 +452,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
     this.syncTiles();
     this.syncLarge();
+    this.tickStory();
     this.tickSnow(dt);
     if (GUIDE_STILL) this.markParts();
   }
@@ -713,6 +728,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.progress.setBuddy(id);
     if (id === 'bramble') this.say(line('lantern.friend.bramble'));
     this.syncBuddy();
+    if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
   }
 
   private syncBuddy(): void {
@@ -745,8 +761,140 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
       buddy.puppet.play('cheer');
+      if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
     });
     this.buddyView = buddy;
+  }
+
+  // Story 1: Nubbin's Missing Mitten (PANT-2382) ------------------------------
+
+  /** The friend puppet currently visible on the map (either waiting at home or following as a buddy). */
+  private storyFriendView(id: FriendId): PuppetView | null {
+    if (this.buddyId === id && this.buddyView) return this.buddyView;
+    return this.friends.get(id) ?? null;
+  }
+
+  /** Sync the Story 1 picture bubble, mitten prop layer (on snow or in paw), and delayed breathing hint ring. */
+  private syncStory(): void {
+    this.storyBubble?.destroy();
+    this.storyBubble = null;
+    this.storyProp?.destroy();
+    this.storyProp = null;
+    this.storyHintRing?.destroy();
+    this.storyHintRing = null;
+    this.storyHintTimer?.remove(false);
+    this.storyHintTimer = null;
+
+    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const beat = nextBeat(MITTEN_STORY, sp);
+    markState('storyMitten', sp ? `${sp.beat}/${MITTEN_STORY.beats.length}${sp.keepsake ? ':kept' : ''}` : `0/${MITTEN_STORY.beats.length}`);
+    if (GUIDE_STILL) return;
+
+    const friend = this.storyFriendView(MITTEN_STORY.friend);
+    if (beat?.bubble === 'prop' && friend) {
+      const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
+      const art = storyPropArt(this, MITTEN_STORY.prop, 42);
+      const bubble = this.add.container(friend.x, friend.y - 135, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
+      if ((sp?.beat ?? 0) === 3) {
+        this.tweens.add({ targets: bubble, scale: 1.12, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      }
+      this.storyBubble = bubble;
+    }
+
+    const place = propPlace(MITTEN_STORY, sp?.beat ?? 0);
+    if (place && typeof place === 'object' && 'lie' in place) {
+      const at = toScreen(place.lie);
+      const glow = this.add.image(0, 0, FX_GLOW).setDisplaySize(76, 76).setAlpha(0.75);
+      const art = storyPropArt(this, MITTEN_STORY.prop, 44);
+      const prop = this.add
+        .container(at.x, at.y, [glow, art])
+        .setSize(80, 80)
+        .setDepth(at.y + 2)
+        .setName('story-prop-mitten')
+        .setInteractive({ useHandCursor: true });
+      prop.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.card || this.leaving) return;
+        this.svc.sound.play(Tones.sparkle);
+        this.handleStoryEvent({ trigger: 'tapProp' });
+      });
+      this.storyProp = prop;
+    } else if (place === 'hold') {
+      const art = storyPropArt(this, MITTEN_STORY.prop, 36);
+      this.storyProp = this.add.container(this.hero.x + this.hero.facing * 26, this.hero.y - 46, [art]).setDepth(this.hero.y + 6).setName('story-prop-held');
+    }
+
+    if (beat?.trigger === 'tapThing' && beat.thing) {
+      const target = WORLD_THINGS.find((t) => t.id === beat.thing);
+      if (target) {
+        this.storyHintTimer = this.time.delayedCall(8000, () => {
+          const at = toScreen(target.area);
+          const ring = this.add.circle(at.x, at.y, Math.max(44, (target.area.width * HOME_MAP.scale) / 2), 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(at.y + 10);
+          this.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.storyHintRing = ring;
+        });
+      }
+    }
+  }
+
+  /** Keep the friend's picture bubble and the held mitten prop riding with their characters. */
+  private tickStory(): void {
+    if (this.storyBubble) {
+      const friend = this.storyFriendView(MITTEN_STORY.friend);
+      if (friend) this.storyBubble.setPosition(friend.x, friend.y - 135).setDepth(friend.y + 40);
+    }
+    if (this.storyProp && this.storyProp.name === 'story-prop-held') {
+      this.storyProp.setPosition(this.hero.x + this.hero.facing * 26, this.hero.y - 46).setDepth(this.hero.y + 6);
+    }
+  }
+
+  /** Advance Story 1 when the waiting beat's trigger happens. */
+  private handleStoryEvent(event: { trigger: BeatTrigger; thing?: string }): boolean {
+    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const beat = nextBeat(MITTEN_STORY, sp);
+    if (!beat) return false;
+    let tapCount = 1;
+    if (beat.trigger === 'tapThing' && event.trigger === 'tapThing' && event.thing === beat.thing) {
+      this.storyTaps += 1;
+      tapCount = this.storyTaps;
+    }
+    if (!beatDone(beat, { ...event, tapCount })) return false;
+
+    this.storyTaps = 0;
+    const friend = this.storyFriendView(MITTEN_STORY.friend);
+    if (beat.moment === 'shiver' && friend) {
+      friend.puppet.play('shiver');
+      this.driftStorySnow(friend);
+    } else if (beat.moment === 'cheer' && friend) {
+      friend.puppet.play('cheer');
+      this.svc.sound.play(FRIEND_GREET_TONES[MITTEN_STORY.friend]);
+    }
+    const storyLines = lineGroup('lantern.story.');
+    this.say(storyLines.includes(beat.line) ? beat.line : line('lantern.story.mitten.1'));
+    const earned = this.svc.progress.advanceStory(MITTEN_STORY.id);
+    if (earned) this.svc.sound.play(Tones.sparkle);
+    this.syncStory();
+    return true;
+  }
+
+  /** A small gust of snow drifting from Nubbin toward the west firs after Beat 1. */
+  private driftStorySnow(from: PuppetView): void {
+    const firs = WORLD_THINGS.find((t) => t.id === 'firs-west');
+    if (!firs) return;
+    const to = toScreen(firs.area);
+    const count = this.calm ? 3 : 6;
+    for (let i = 0; i < count; i++) {
+      const puff = this.add.image(from.x, from.y - 40, FX_PUFF).setDisplaySize(18, 18).setAlpha(0.85).setDepth(from.y + 20);
+      this.tweens.add({
+        targets: puff,
+        x: Phaser.Math.Linear(from.x, to.x, 0.55) + (Math.random() - 0.5) * 40,
+        y: Phaser.Math.Linear(from.y - 40, to.y, 0.55) + (Math.random() - 0.5) * 30,
+        alpha: 0,
+        delay: i * 90,
+        duration: 800,
+        ease: 'Sine.easeOut',
+        onComplete: () => puff.destroy(),
+      });
+    }
   }
 
   /** A feathered warm light and a feathered cool shade: round gradients that fade to nothing at the rim. */
@@ -1387,9 +1535,13 @@ export class LanternHomeScene extends Phaser.Scene {
     if (thing.tap === 'shake') this.shake(part, tex);
     else if (thing.tap === 'swing') this.swing(part, tex);
     else if (thing.tap === 'puff') this.puff(part);
-    else if (thing.tap === 'ride') this.ride(part, tex);
-    else if (thing.tap === 'spin') this.spin(part);
+    else if (thing.tap === 'ride') {
+      const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
+      const rider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
+      this.ride(part, tex, rider);
+    } else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
+    this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
       this.markThings();
@@ -1514,12 +1666,15 @@ export class LanternHomeScene extends Phaser.Scene {
    * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
    * trailing puffs of snow, bounces happily at the bottom, and returns to where it stood (PANT-2047).
    */
-  private ride(part: ThingPart, tex: string | null): void {
+  private ride(part: ThingPart, tex: string | null, rider: PuppetView | null = null): void {
     const s = HOME_MAP.scale;
     const pts = SLED_RIDE.map(toScreen);
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
     const start = { x: this.hero.x, y: this.hero.y };
+    const riderStart = rider ? { x: rider.x, y: rider.y } : null;
     const seatDy = -16 * s;
+    const riderDx = -26 * s;
+    const riderDy = -20 * s;
     const tilt = this.calm ? 8 : 16;
 
     // A soft snow patch covers the painted sled at the crest while it is sliding down the hill.
@@ -1529,6 +1684,26 @@ export class LanternHomeScene extends Phaser.Scene {
 
     this.tweens.add({ targets: patch, alpha: 0.92, duration: 180 });
     this.hero.puppet.play('cheer');
+    if (rider) {
+      rider.puppet.play('seat');
+      this.tweens.chain({
+        targets: rider,
+        tweens: [
+          { x: crest.x + riderDx, y: crest.y + riderDy, duration: 260, ease: 'Quad.easeOut', onUpdate: () => rider.setDepth(rider.y + 3) },
+          { x: mid.x + riderDx, y: mid.y + riderDy, duration: 560, ease: 'Quad.easeIn', onUpdate: () => rider.setDepth(rider.y + 3) },
+          { x: end.x + riderDx, y: end.y + riderDy, duration: 640, ease: 'Quad.easeOut', onUpdate: () => rider.setDepth(rider.y + 3) },
+          { y: end.y + riderDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
+          {
+            x: riderStart!.x,
+            y: riderStart!.y,
+            duration: 600,
+            ease: 'Sine.easeInOut',
+            onStart: () => rider.puppet.play('cheer'),
+            onUpdate: () => rider.setDepth(rider.y),
+          },
+        ],
+      });
+    }
 
     const puffAt = (x: number, y: number) => {
       const size = (12 + Math.random() * 10) * s;

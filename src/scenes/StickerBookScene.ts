@@ -6,7 +6,9 @@ import { Tones } from '../core/sound';
 import { SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../core/worlds';
 import { DAILY_SHELF, SHELF, type ShelfRow } from '../core/finds';
 import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures';
+import { STORIES } from '../core/lantern/stories';
 import { treasureArt } from './treasureArt';
+import { storyKeepsakeArt } from './storyArt';
 import { drawLeaf, drawThing } from './activities/WoodsShoreViews';
 import type { LeafShape } from '../core/activities/finds/woods';
 import type { HUNT_THINGS } from '../core/activities/finds/shore';
@@ -76,8 +78,8 @@ interface StickerRow {
   slots: readonly StickerSlot[];
 }
 
-/** The finds side's pages: the worlds' shelves three to a page, then the hub's daily finds, then the critter parade, then the world's treasures. */
-type ShelfPage = { kind: 'shelves'; rows: readonly ShelfRow[] } | { kind: 'daily' } | { kind: 'critters' } | { kind: 'treasures' };
+/** The finds side's pages: the worlds' shelves three to a page, then the hub's daily finds, then the critter parade, then the world's treasures, then stories. */
+type ShelfPage = { kind: 'shelves'; rows: readonly ShelfRow[] } | { kind: 'daily' } | { kind: 'critters' } | { kind: 'treasures' } | { kind: 'stories' };
 
 function chunk<T>(list: readonly T[], size: number): T[][] {
   const out: T[][] = [];
@@ -205,7 +207,7 @@ export class StickerBookScene extends Phaser.Scene {
   }
 
   private shelfPages(): ShelfPage[] {
-    return [...chunk(SHELF, SHELVES_PER_PAGE).map((rows): ShelfPage => ({ kind: 'shelves', rows })), { kind: 'daily' }, { kind: 'critters' }, { kind: 'treasures' }];
+    return [...chunk(SHELF, SHELVES_PER_PAGE).map((rows): ShelfPage => ({ kind: 'shelves', rows })), { kind: 'daily' }, { kind: 'critters' }, { kind: 'treasures' }, { kind: 'stories' }];
   }
 
   private pageCount(): number {
@@ -230,7 +232,8 @@ export class StickerBookScene extends Phaser.Scene {
       if (p.kind === 'shelves') this.drawShelf(p.rows);
       else if (p.kind === 'daily') this.drawDaily();
       else if (p.kind === 'critters') this.drawCritters();
-      else this.drawTreasures();
+      else if (p.kind === 'treasures') this.drawTreasures();
+      else this.drawStories();
       markState('finds', services(this).progress.findCount);
       markState('bookKind', p.kind);
     }
@@ -437,6 +440,50 @@ export class StickerBookScene extends Phaser.Scene {
     });
     markState('treasures', progress.treasureCount);
     markState('treasurePage', WORLD_TREASURES.filter((t) => progress.hasTreasure(t.id)).map((t) => t.id).join(' ') || 'none');
+  }
+
+  /**
+   * The "Stories" page (PANT-2382): one keepsake sticker per story (Story 1's pair
+   * of mittens first). Earned keepsakes shine and wiggle when tapped; the rest are
+   * dashed empty spots.
+   */
+  private drawStories(): void {
+    const { left, top } = this.frame;
+    const { progress, lines, sound } = services(this);
+    const c = this.content!;
+    c.add(this.add.circle(left + 70, top + 200, 30, Palette.berry).setStrokeStyle(6, Palette.white));
+    const base = top + 250;
+    this.drawPlank(left + 130, base, PAGE.width - 170);
+    const earned = new Set(progress.storyKeepsakes);
+    const step = (PAGE.width - 230) / Math.max(1, STORIES.length - 1);
+    STORIES.forEach((story, k) => {
+      const x = STORIES.length === 1 ? left + 220 : left + 175 + k * step;
+      const y = base - SHELF_ITEM / 2 - 4;
+      if (!earned.has(story.id)) {
+        c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.75).setName(`story-slot-${story.id}`));
+        return;
+      }
+      const sticker = this.add
+        .container(x, y, [this.add.image(0, 0, Tex.Sticker).setScale(0.85), storyKeepsakeArt(this, story.keepsake, ART_BOX * 0.9)])
+        .setName(`story-sticker-${story.id}`)
+        .setSize(120, 120)
+        .setAngle(k % 2 ? 4 : -4)
+        .setInteractive({ useHandCursor: true });
+      sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        sound.play(Tones.sparkle);
+        lines.say(line('guide.sticker.tap'));
+        this.tweens.add({
+          targets: sticker,
+          angle: { from: -12, to: 12 },
+          scale: 1.15,
+          duration: 120,
+          yoyo: true,
+          repeat: 1,
+        });
+      });
+      c.add(sticker);
+    });
+    markState('storyKeepsakes', progress.storyKeepsakes.join(' ') || 'none');
   }
 
   /** A shelf item's picture, centred on (0, 0) and about SHELF_ITEM px at its longest. */
