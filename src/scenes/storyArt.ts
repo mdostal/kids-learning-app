@@ -1,0 +1,46 @@
+/**
+ * Story prop and keepsake sticker art (PANT-2382), shared by the home map
+ * (prop on the snow, carried in the guide's paw, and in the friend's picture
+ * bubble) and the sticker book's "Stories" page.
+ *
+ * Uses the painted winter mitten (`outfit.winter.mitten`) when loaded in the
+ * lantern look, with a warm palette fallback so the sticker book and tests
+ * always have a clear picture.
+ */
+
+import Phaser from 'phaser';
+import { Palette } from '../core/palette';
+
+const MITTEN_TEX = 'outfit.winter.mitten';
+
+function drawMittenFallback(g: Phaser.GameObjects.Graphics, r: number): void {
+  g.fillStyle(Palette.berry, 1).fillRoundedRect(-r * 0.55, -r * 0.72, r * 1.1, r * 1.25, r * 0.48);
+  g.fillCircle(-r * 0.62, r * 0.02, r * 0.3);
+  g.fillStyle(Palette.cream, 1).fillRoundedRect(-r * 0.62, r * 0.34, r * 1.24, r * 0.38, r * 0.16);
+  g.lineStyle(Math.max(2, r * 0.08), Palette.ink, 1)
+    .strokeRoundedRect(-r * 0.55, -r * 0.72, r * 1.1, r * 1.25, r * 0.48)
+    .strokeRoundedRect(-r * 0.62, r * 0.34, r * 1.24, r * 0.38, r * 0.16);
+}
+
+/** One mitten picture, centred on (0, 0) and about `size` px at its longest. */
+export function storyPropArt(scene: Phaser.Scene, _propKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  if (scene.textures.exists(MITTEN_TEX)) {
+    const img = scene.add.image(0, 0, MITTEN_TEX);
+    return img.setScale(Math.min(size / img.width, size / img.height));
+  }
+  const g = scene.add.graphics();
+  drawMittenFallback(g, size / 2);
+  return g;
+}
+
+/** A keepsake sticker picture (a pair of mittens for Story 1), centred on (0, 0) and about `size` px wide. */
+export function storyKeepsakeArt(scene: Phaser.Scene, _keepsakeKey: string, size: number): Phaser.GameObjects.Container {
+  const half = size * 0.56;
+  const left = storyPropArt(scene, _keepsakeKey, half);
+  const right = storyPropArt(scene, _keepsakeKey, half);
+  left.setPosition(-size * 0.22, 0);
+  right.setPosition(size * 0.22, 0);
+  if (left instanceof Phaser.GameObjects.Image) left.setAngle(-12);
+  if (right instanceof Phaser.GameObjects.Image) right.setFlipX(true).setAngle(12);
+  return scene.add.container(0, 0, [left, right]);
+}
