@@ -185,6 +185,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 1000, y: 792 },
   },
   {
+    // Sprout Patch (Letter Garden's first zone): a potting shed opening onto the garden.
+    // The door goes back to the map, the archway goes on to Block Bridge.
+    id: 'sprout-patch-shed',
+    worldId: 'letters',
+    zoneId: 'main',
+    texture: 'lantern.place.sprout-patch-shed',
+    file: 'places/sprout-patch-shed.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 680 },
+    wayBack: { x: 115, y: 375, width: 200, height: 340, standAt: { x: 170, y: 620 } },
+    wayOn: { x: 1070, y: 375, width: 190, height: 340, standAt: { x: 1040, y: 620 } },
+    spots: {
+      // The big felt flower in its pot.
+      'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 296, y: 710 } },
+      // The terracotta seed pot with sprouts.
+      'letter-pairs': { x: 426, y: 416, width: 100, height: 96, standAt: { x: 426, y: 710 } },
+      // The plush toy bee beside its beehive.
+      'letter-sounds': { x: 590, y: 419, width: 152, height: 106, standAt: { x: 590, y: 715 } },
+      // The wooden toy train on its track.
+      'abc-train': { x: 773, y: 436, width: 162, height: 80, standAt: { x: 773, y: 720 } },
+      // The magnifying glass on its flower pot.
+      'look-find': { x: 917, y: 410, width: 106, height: 128, standAt: { x: 917, y: 720 }, plaque: { x: 917, y: 440 } },
+    },
+    critter: { x: 255, y: 792 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
