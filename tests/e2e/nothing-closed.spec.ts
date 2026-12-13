@@ -146,6 +146,7 @@ test.describe('nothing is closed (lantern)', () => {
         expect(games.length, id).toBeGreaterThan(0);
         for (const entry of games) {
           const key = entry.split(':')[0]!;
+          await mapSettled(page); // back from the last game the map may still be sliding to the guide
           const at = await gameOnScreen(page, key);
           expect(at, `${key} is off screen after the map walk`).not.toBeNull();
           await tapDesign(page, at!.x, at!.y);

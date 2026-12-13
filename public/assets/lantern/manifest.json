@@ -780,7 +780,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c-1r-2.webp": {
@@ -820,7 +820,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c-1r1.webp": {
@@ -828,7 +828,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c-1r2.webp": {
@@ -1260,7 +1260,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c0r-2.webp": {
@@ -1300,7 +1300,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c0r2.webp": {
@@ -1348,7 +1348,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c1r-2.webp": {
@@ -1388,7 +1388,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c1r1.webp": {
@@ -1396,7 +1396,7 @@
       "model": "gemini-3-pro-image",
       "made": "2026-12-04",
       "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
-      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80",
+      "steps": "cut from a 4 x 4 tile canvas, finished tiles pasted back, joins healed (seams.py); writing removed by a second pass that keeps every other pixel (clean_all.py); WebP quality 80 Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "worlds/tiles/c1r2.webp": {
@@ -1924,7 +1924,7 @@
       "model": "gemini-4-neon (Antigravity image tool)",
       "made": "2026-12-02",
       "prompt": "see docs/lantern/art-pipeline.md",
-      "steps": "used as generated",
+      "steps": "used as generated Restored 2026-12-12 (restore_block.py): the launch block was repainted in four 2 x 2 windows at 4K with the layout kept, so every inside join was painted across, and one master was composed with least-error cuts through the middle of tiles; drift against the earlier tile 0 px; every join looked at.",
       "approved_by": null
     },
     "places/dress-up-house.jpg": {
@@ -2141,6 +2141,78 @@
       "prompt": "tools/lantern/treasures/prompt.txt with the treasure: a chunky five-point star cut from warm honey-brown carved wood with a thick rim of shiny gold clay around its edge and a small round sky-blue gem set in its middle. It has no face, no eyes and no mouth.",
       "reference": "signs/numbers.png, treasures/coin.png",
       "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 160 px on the long side; a first take (a felt star with a face) was thrown away because the originality check said it looked like a film character",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c-1r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c-1r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c-1r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c0r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c0r0.webp": {
+      "provider": "antigravity",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "made": "2026-12-12",
+      "prompt": "see docs/lantern/art-pipeline.md",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c0r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c1r-1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c1r0.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
+      "approved_by": null
+    },
+    "worlds/tiles2x/c1r1.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-12",
+      "prompt": "painted outwards from the finished village tile; method and prompt frame in tools/lantern/world/ and docs/lantern/README.md (The world is tiles)",
+      "steps": "the same tile at twice the size (2752 x 1536), cut from the restore master (restore_block.py, build.py); shown where the screen would stretch the small tile; WebP at the lowest quality that passes check C2, never lossless",
       "approved_by": null
     }
   }

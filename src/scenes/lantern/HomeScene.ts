@@ -8,7 +8,8 @@ import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HO
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
-import { findTile, HOME_TILE_ID, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { DPR } from '../hiDpi';
+import { findTile, HOME_TILE_ID, LARGE_TILE_SCALE, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -39,6 +40,15 @@ const WORLD_SCREEN = worldScreenBounds();
 const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
 const TILE_BY_ID = new Map(WORLD_TILES.map((t) => [t.id, t]));
 const TILE_BY_TEXTURE = new Map(WORLD_TILES.map((t) => [t.texture, t]));
+/** Each tile's large picture (twice the size), where it has one. */
+const LARGE_OF = new Map(WORLD_TILES.flatMap((t) => { const large = largeTile(t); return large ? [[t.id, large] as const] : []; }));
+const TILE_BY_LARGE_TEXTURE = new Map(WORLD_TILES.flatMap((t) => { const large = LARGE_OF.get(t.id); return large ? [[large.texture, t] as const] : []; }));
+/** A large picture is let go when its tile is this many painting pixels outside the view (the view itself never touches more than four tiles). */
+const LARGE_FAR = 120;
+/** The most large pictures held at once: each is about 17 MB once decoded. */
+const LARGE_MAX = 4;
+/** A large picture that failed to load is asked for again after this long. */
+const LARGE_RETRY_MS = 30_000;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
 const TILE_DEPTH = -1_000_000;
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
@@ -132,6 +142,13 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
   /** World tiles currently queued in the scene loader, keyed by tile id. */
   private readonly loadingTiles = new Set<string>();
+  /** Whether this screen gets the large tiles; which are shown, loading, or failed (not asked for again). */
+  private largeOn = false;
+  private readonly largeShown = new Set<string>();
+  private readonly largeLoading = new Set<string>();
+  private readonly largeFailed = new Map<string, number>();
+  private largeCheckedAt = -Infinity;
+  private markedLarge = '';
   private tileCol = Number.NaN;
   private tileRow = Number.NaN;
   /** Where the guide stood when the tiles were last planned (painting px). */
@@ -237,6 +254,9 @@ export class LanternHomeScene extends Phaser.Scene {
     if (GUIDE_STILL) this.holdStill();
 
     const onTileLoaded = (key: string): void => {
+      // A large picture may arrive while a game on the map has this scene paused: it is still put in place.
+      const sharp = TILE_BY_LARGE_TEXTURE.get(key);
+      if (sharp) return this.showLarge(sharp);
       if (!this.sys.isActive()) return;
       const tile = TILE_BY_TEXTURE.get(key);
       if (!tile) return;
@@ -253,9 +273,29 @@ export class LanternHomeScene extends Phaser.Scene {
       const tile = TILE_BY_TEXTURE.get(file.key);
       // Leave the backdrop in place; the tile will be requested again the next time the plan wants it.
       if (tile) this.loadingTiles.delete(tile.id);
+      // A large picture that will not load: the small one stays, and it is not asked for again.
+      const sharp = TILE_BY_LARGE_TEXTURE.get(file.key);
+      if (sharp) {
+        this.largeLoading.delete(sharp.id);
+        this.largeFailed.set(sharp.id, this.time.now);
+      }
     };
     this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
+    this.largeShown.clear();
+    this.largeLoading.clear();
+    this.largeFailed.clear();
+    this.largeCheckedAt = -Infinity;
+    for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
+    const renderer = this.game.renderer;
+    this.largeOn = wantLargeTiles({
+      pxPerPaintingPx: HOME_MAP.scale * DPR,
+      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
+      search: location.search,
+    });
+    markState('tiles', this.largeOn ? 'large' : 'small');
+    markState('tilesLarge', (this.markedLarge = ''));
     this.syncTiles();
     // Pictures an earlier run of this scene left decoded, and this one does not show, are let go.
     for (const tile of WORLD_TILES) {
@@ -315,6 +355,7 @@ export class LanternHomeScene extends Phaser.Scene {
       off();
       this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
+      this.dropAllLarge();
       this.tileImages.clear();
       this.loadingTiles.clear();
       markState('card', 'none');
@@ -396,6 +437,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (camX !== this.markedCamX) markState('camX', (this.markedCamX = camX));
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
     this.syncTiles();
+    this.syncLarge();
     this.tickSnow(dt);
     if (GUIDE_STILL) this.markParts();
   }
@@ -458,6 +500,80 @@ export class LanternHomeScene extends Phaser.Scene {
     this.markWorldTiles();
   }
 
+  /** A large picture has arrived: it takes the place of the small one on its tile, drawn at the same size. */
+  private showLarge(tile: WorldTile): void {
+    const large = LARGE_OF.get(tile.id);
+    const img = this.tileImages.get(tile.id);
+    this.largeLoading.delete(tile.id);
+    if (!large || !this.textures.exists(large.texture)) return;
+    if (!img || !this.largeOn || !this.sys.settings.active) {
+      this.textures.remove(large.texture);
+      return;
+    }
+    img.setTexture(large.texture).setScale(HOME_MAP.scale / LARGE_TILE_SCALE);
+    this.largeShown.add(tile.id);
+    this.markLarge();
+  }
+
+  /** Back to the small picture, and the large one is let go. */
+  private dropLarge(id: string): void {
+    const large = LARGE_OF.get(id);
+    const tile = TILE_BY_ID.get(id);
+    const img = this.tileImages.get(id);
+    // img.scene is gone once the picture is destroyed (the scene is closing): then there is nothing to put back
+    if (img?.scene && tile && this.largeShown.has(id) && this.textures.exists(tile.texture)) img.setTexture(tile.texture).setScale(HOME_MAP.scale);
+    this.largeShown.delete(id);
+    if (large && this.textures.exists(large.texture)) this.textures.remove(large.texture);
+    this.markLarge();
+  }
+
+  /**
+   * Large pictures for the tiles in view, a few times a second: asked for when a tile is near the
+   * view, let go when it leaves it. Never more than LARGE_MAX are held, so memory stays small.
+   */
+  private syncLarge(): void {
+    if (!this.largeOn || this.time.now - this.largeCheckedAt < 250) return;
+    const v = this.cameras.main.worldView;
+    if (v.width === 0) return; // before the first frame is drawn the camera has no view yet
+    this.largeCheckedAt = this.time.now;
+    const s = HOME_MAP.scale;
+    const view = { x: v.x / s, y: v.y / s, width: v.width / s, height: v.height / s };
+    // The view is smaller than a tile each way, so it touches at most two columns and two rows.
+    const near = new Set(tilesTouching(view, 0).map((t) => t.id));
+    const keep = new Set(tilesTouching(view, LARGE_FAR).map((t) => t.id));
+    for (const id of [...this.largeShown]) if (!keep.has(id)) this.dropLarge(id);
+    let queued = false;
+    for (const id of near) {
+      const large = LARGE_OF.get(id);
+      const failedAt = this.largeFailed.get(id);
+      if (!large || !this.tileImages.has(id) || this.largeShown.has(id) || this.largeLoading.has(id)) continue;
+      if (failedAt !== undefined && this.time.now - failedAt < LARGE_RETRY_MS) continue;
+      this.largeFailed.delete(id);
+      this.largeLoading.add(id);
+      this.load.image(large.texture, LANTERN_ASSET_ROOT + large.file);
+      queued = true;
+    }
+    // Never more than LARGE_MAX: the ones out of view go first.
+    for (const id of [...this.largeShown]) {
+      if (this.largeShown.size + this.largeLoading.size <= LARGE_MAX) break;
+      if (!near.has(id)) this.dropLarge(id);
+    }
+    if (queued) this.load.start();
+  }
+
+  /** Every large picture is let go (the scene is closing). */
+  private dropAllLarge(): void {
+    // The pictures on the tiles are already destroyed with the scene: only the textures are left to free.
+    this.largeShown.clear();
+    this.largeLoading.clear();
+    for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
+  }
+
+  private markLarge(): void {
+    const shown = [...this.largeShown].sort().join(' ');
+    if (shown !== this.markedLarge) markState('tilesLarge', (this.markedLarge = shown));
+  }
+
   /**
    * Recompute which world tiles should be loaded or dropped when the guide
    * enters a different cell. Cheap to call every frame: returns immediately
@@ -490,6 +606,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     let dropped = false;
     for (const id of plan.drop) {
+      if (this.largeShown.has(id)) this.dropLarge(id);
       const img = this.tileImages.get(id);
       if (img) {
         this.tweens.killTweensOf(img);

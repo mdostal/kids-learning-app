@@ -33,3 +33,19 @@ Playtest 2026-12-05 found thin streaks hanging off the joins where a tree crosse
 - `c3.py public/assets/lantern/worlds [--block]` lists every smeared strip on the shipped tiles (`--block`: the 3 x 3 launch block only) and exits 1 when there are any. Run it after `build.py`. A strip is a lead, not proof: it also flags some bamboo and birch trunks when run on cuts through the middle of tiles, so look at each one.
 - `repaint_strip.py [--block] [--dry] [--apply]`, from the working folder, repaints each flagged strip in `tiles/`: the painter gets a crop across the join and only a feathered band on the smeared side is kept. Look at `out/strip-*/compare.jpg`; with `--apply` a tile is copied into `tiles/` only when C3 passes on that join. Run it again for strips that still fail (each run is a new take), then `build.py` and `c3.py`.
 - `python3 -m unittest discover -s tools/lantern/world -p 'test_*.py'` (from the repo root) tests the detector and holds the launch block to C3.
+
+## Restoring a block (2026-12-12): joins painted across, not patched
+
+Playtest 2026-12-12: the launch block still showed streaked and banded trees, doubled things and straight haze lines at 9 of its 12 inside joins, and `c3.py` reported none. Pasting a window over finished tiles and blending the difference on the line, then repainting strips and feathering them in, is what made them: two pictures that do not agree are being mixed. `seams.py` healing and `repaint_strip.py` are kept for history; do not use them on tiles a child will see.
+
+`restore_block.py` does it the other way round, from the working folder:
+
+1. `restore_block.py paint 3` gives the painter four 2 x 2 windows of the block (top-left cells (-1,-1), (0,-1), (-1,0), (0,0)), three takes each, at 4K. Every inside join of the block is inside a window, so it is painted across. Each tile comes back at twice its size.
+2. `restore_block.py review` prints how far each take moved things (it must stay under 6 px; ours were 0 to 4) and writes a small copy of each take. Pick one per window by eye: the one that mends the damage and adds or changes nothing.
+3. `restore_block.py compose -1,-1=3 0,-1=1 -1,0=1 0,0=1 keep=-1,0@1356,1000` composes one master (8256 x 4608). Where two windows hold the same tile, the pictures are cut where they agree best, through the middle of tiles. `keep=<window>@<x>,<y>` says which window's paint to use at a spot when only one take mended it. It writes `cuts.jpg` (look at where the cuts run), `changed/` (the 20 most changed spots, before and after: each must be a repair) and the working tiles `restored/` and `restored2x/`.
+4. Copy `restored/` over `tiles/` (keep the old ones in `backup/`), then `HOME_TILE=1 build.py tiles <worlds> restored2x` writes the small tiles, the home tile and the large tiles (`worlds/tiles2x`).
+5. `npm run join-sheet -- --out <dir>` cuts a close-up of every inside join from the shipped files. Look at each.
+
+What a number can and cannot tell: drift and the changed-spots list catch a moved or lost thing. Nothing here measures a streak; `c3.py` passed the damaged tiles. Streaks, ghosts and haze are caught by looking at the join sheet, which is why the release rule in `docs/dev.md` names it.
+
+What the whole-canvas trial showed: one 4 x 4 window of the whole block also removes the streaks and moves nothing, but small things (cabins, stalls, the sled) lose their detail. Windows of 2 x 2 keep it.

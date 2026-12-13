@@ -272,3 +272,48 @@ describe('launch block', () => {
     expect(PAINTED_BOUNDS.width).toBeGreaterThan(WORLD_BOUNDS.width);
   });
 });
+
+describe('large tiles (twice the size, for screens that would stretch the small ones)', () => {
+  it('every launch tile has a large file on disk at twice the size, and tiles outside the block have none', async () => {
+    const { largeTile } = await import('../../src/core/lantern/worldMap');
+    const { existsSync, readFileSync } = await import('node:fs');
+    for (const t of blockTiles(LAUNCH_BLOCK)) {
+      const large = largeTile(t);
+      expect(large, t.id).not.toBeNull();
+      const file = `public/assets/lantern/${large!.file}`;
+      expect(existsSync(file), file).toBe(true);
+      // WebP (VP8 lossy): the size is in the frame header, 14 bits each, at bytes 26 to 29
+      const b = readFileSync(file);
+      expect(b.readUInt16LE(26) & 0x3fff, file).toBe(2752);
+      expect(b.readUInt16LE(28) & 0x3fff, file).toBe(1536);
+    }
+    expect(largeTile({ col: 2, row: 0 })).toBeNull();
+    expect(largeTile({ col: 0, row: 0 })?.file).toBe('worlds/tiles2x/c0r0.webp');
+  });
+
+  it('are used when the small tile would be stretched, unless the device is short of memory or cannot take the picture', async () => {
+    const { wantLargeTiles } = await import('../../src/core/lantern/worldMap');
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48 })).toBe(true); // a tablet at pixel ratio 2
+    expect(wantLargeTiles({ pxPerPaintingPx: 1.24 })).toBe(true); // a desktop window at pixel ratio 1
+    expect(wantLargeTiles({ pxPerPaintingPx: 1.0 })).toBe(false);
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48, deviceMemory: 2 })).toBe(false);
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48, deviceMemory: 8 })).toBe(true);
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48, maxTexture: 2048 })).toBe(false);
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48, maxTexture: 4096 })).toBe(true);
+    expect(wantLargeTiles({ pxPerPaintingPx: 2.48, search: '?tiles=small' })).toBe(false);
+    expect(wantLargeTiles({ pxPerPaintingPx: 1.0, search: '?tiles=large' })).toBe(true);
+  });
+
+  it('tilesTouching: the game view (952 x 661 painting px) touches one tile inside it, two on an edge, four at a corner, never more', async () => {
+    const { tilesTouching } = await import('../../src/core/lantern/worldMap');
+    const tiles = blockTiles(LAUNCH_BLOCK);
+    const ids = (x: number, y: number, margin = 0): string[] => tilesTouching({ x, y, width: 952, height: 661 }, margin, tiles).map((t) => t.id).sort();
+    expect(ids(200, 50)).toEqual(['home']);
+    expect(ids(200, 50, 55)).toEqual(['c0r-1', 'home'].sort());
+    expect(ids(1000, 50)).toEqual(['c1r0', 'home'].sort());
+    expect(ids(1000, 400)).toEqual(['c0r1', 'c1r0', 'c1r1', 'home'].sort());
+    expect(ids(-5000, -5000, 160)).toEqual([]);
+    // wherever the view sits in the block it never needs more than four large pictures
+    for (let x = -1376; x <= 1376 * 2 - 952; x += 97) for (let y = -768; y <= 768 * 2 - 661; y += 53) expect(ids(x, y).length, `${x},${y}`).toBeLessThanOrEqual(4);
+  });
+});
