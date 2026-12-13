@@ -9,6 +9,8 @@ export const waitFor = (ms: number): number => ms * SCALE;
 
 /** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
 const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
+/** Benign driver performance notes (e.g. ReadPixels stall during screenshots), matching scripts/deploy-check.mjs. */
+const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
 
 /**
  * Every browser test goes through this `test`. Two things are checked on each one, whatever it is
@@ -63,7 +65,7 @@ export const test = base.extend<{ pinLook: 'classic' | null; lookPin: void; pinV
     async ({ page }, use, info) => {
       const faults: string[] = [];
       page.on('console', (m) => {
-        if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text())) faults.push(m.text());
+        if ((m.type() === 'warning' || m.type() === 'error') && GPU_FAULT.test(m.text()) && !GPU_NOTE.test(m.text())) faults.push(m.text());
       });
       await use();
       const want = (info.config.metadata as { renderer?: string }).renderer ?? 'canvas';
