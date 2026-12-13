@@ -68,6 +68,9 @@ async function run(view) {
       const context = await browser.newContext({
         viewport: view.viewport,
         deviceScaleFactor: view.deviceScaleFactor,
+        // No saved copy: with it every fresh visit downloads the whole install copy (about 2,300 files),
+        // and this check makes 24 fresh visits. That was 50,000 requests a run on Vercel (2026-12-12).
+        serviceWorkers: 'block',
         extraHTTPHeaders: secret ? { 'x-vercel-protection-bypass': secret, 'x-vercel-set-bypass-cookie': 'true' } : {},
       });
       const page = await context.newPage();
