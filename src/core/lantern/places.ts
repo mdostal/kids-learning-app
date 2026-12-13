@@ -241,6 +241,35 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 245, y: 792 },
   },
   {
+    // Picture Pond (Letter Garden's third zone): a garden pond clearing.
+    // The left door goes back to Block Bridge, the upper-right archway goes on to Word Tree.
+    id: 'picture-pond-clearing',
+    worldId: 'letters',
+    zoneId: 'picture-pond',
+    texture: 'lantern.place.picture-pond-clearing',
+    file: 'places/picture-pond-clearing.jpg',
+    floor: { x: 70, y: 620, width: GAME_WIDTH - 140, height: 180 },
+    guideScale: [0.5, 0.6],
+    start: { x: 590, y: 740 },
+    wayBack: { x: 125, y: 482, width: 210, height: 265, standAt: { x: 185, y: 730 } },
+    wayOn: { x: 1035, y: 248, width: 190, height: 265, standAt: { x: 960, y: 730 } },
+    spots: {
+      // The plush toy frog on its mossy stone.
+      'picture-word': { x: 358, y: 465, width: 126, height: 160, standAt: { x: 358, y: 775 } },
+      // The big iridescent soap bubble on its wand.
+      'missing-letter': { x: 518, y: 378, width: 146, height: 146, standAt: { x: 518, y: 760 } },
+      // The felt lily pad with pink blossom on the pond.
+      'first-sound': { x: 748, y: 425, width: 250, height: 100, standAt: { x: 748, y: 760 } },
+      // The colourful toy drum on a flat rock.
+      'rhyme-time': { x: 702, y: 532, width: 116, height: 96, standAt: { x: 702, y: 790 }, plaque: { x: 702, y: 545 } },
+      // The crossed wooden toy drum sticks on a bench.
+      'syllable-clap': { x: 880, y: 556, width: 180, height: 102, standAt: { x: 880, y: 795 } },
+      // The wooden toy robot sitting on a tree stump.
+      'blend-it': { x: 1068, y: 468, width: 126, height: 166, standAt: { x: 1068, y: 780 } },
+    },
+    critter: { x: 240, y: 792 },
+  },
+  {
     // Word Tree (Letter Garden's fourth and final zone): a cosy library inside a hollow tree (no way on).
     // The door goes back to Picture Pond.
     id: 'word-tree-library',
