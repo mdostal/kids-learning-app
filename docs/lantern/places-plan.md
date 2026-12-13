@@ -50,7 +50,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Tide Pools) | A beach hut by the water | toy crab (count-tap), bucket (match-amount), little toy boat (ten-frame), fishing net (more-or-less), toy turtle (quick-look) |
+| main (Tide Pools) | A beach hut by the water (**done**) | toy crab (count-tap), bucket (match-amount), little toy boat (ten-frame), fishing net (more-or-less), toy turtle (quick-look) |
 | hop-dock | A wooden dock | log with a toy frog (hop-in), bird on a post (fly-away), apple basket (make-ten), balance scale (balance) |
 | number-pier | The end of the pier | a blank pier post (number-line), buoy (missing-number), toy fish (hungry-fish), toy seal (order-numbers), stepping stones in the water (skip-count) |
 | shape-shop | A little corner shop | striped awning (shape-hunt), shape sorter box (shape-sort), string of beads (patterns), coin purse (coins), shop bell on the counter (shop-change), ribbon tape measure (measure) |
