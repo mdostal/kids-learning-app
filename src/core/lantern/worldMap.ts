@@ -16,7 +16,7 @@
  */
 
 import { HOME_MAP, type Pt } from './homeMap';
-import { LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
+import { inBlock, LAUNCH_BLOCK, PAINTED_BLOCK, type TileBlock } from './tileBlocks';
 
 export interface TileCell {
   readonly col: number;
@@ -90,6 +90,53 @@ export function blockTiles(block: TileBlock): WorldTile[] {
 
 /** Every tile in this launch's world (SHOWN_BLOCK). A new painted tile needs its file, a manifest.json record and a fresh backdrop. */
 export const WORLD_TILES: readonly WorldTile[] = blockTiles(SHOWN_BLOCK);
+
+/** How many times the tile size a large tile is, each way. */
+export const LARGE_TILE_SCALE = 2;
+
+/**
+ * The same tile painted at twice the size, for screens where the small one would be stretched.
+ * Only the launch block has them. The small tile is always shown first and stays the fallback.
+ */
+export function largeTile(tile: TileCell): { readonly file: string; readonly texture: string } | null {
+  if (!inBlock(LAUNCH_BLOCK, tile.col, tile.row)) return null;
+  const id = tileId(tile.col, tile.row);
+  return { file: `worlds/tiles2x/${id}.webp`, texture: `lantern.world.tile2x.${id}` };
+}
+
+export interface ScreenFacts {
+  /** Screen pixels one painting pixel covers on the home map. */
+  readonly pxPerPaintingPx: number;
+  /** `navigator.deviceMemory` in GB, where the browser tells. */
+  readonly deviceMemory?: number;
+  /** The largest picture the renderer takes, where there is a limit. */
+  readonly maxTexture?: number;
+  /** The address's query: `?tiles=small` or `?tiles=large` decides, for tests and for looking. */
+  readonly search?: string;
+}
+
+/**
+ * Whether to draw large tiles: when the small ones would be stretched (more than 1.1 screen pixels
+ * to a painting pixel), the device is not short of memory and the renderer takes a picture that size.
+ */
+export function wantLargeTiles(f: ScreenFacts): boolean {
+  const asked = new URLSearchParams(f.search ?? '').get('tiles');
+  if (asked === 'small') return false;
+  if (asked === 'large') return true;
+  if (f.deviceMemory !== undefined && f.deviceMemory < 4) return false;
+  if (f.maxTexture !== undefined && f.maxTexture < HOME_MAP.image.width * LARGE_TILE_SCALE) return false;
+  return f.pxPerPaintingPx > 1.1;
+}
+
+/** The tiles a rectangle of the painting touches, the rectangle grown by `margin` painting pixels each way. */
+export function tilesTouching(view: TileRect, margin: number, tiles: readonly WorldTile[] = WORLD_TILES): WorldTile[] {
+  const { width, height } = HOME_MAP.image;
+  const c0 = Math.floor((view.x - margin) / width);
+  const c1 = Math.floor((view.x + view.width + margin - 1) / width);
+  const r0 = Math.floor((view.y - margin) / height);
+  const r1 = Math.floor((view.y + view.height + margin - 1) / height);
+  return tiles.filter((t) => t.col >= c0 && t.col <= c1 && t.row >= r0 && t.row <= r1);
+}
 
 /** Small blurred picture of the whole world, stretched under the tiles so unloaded cells never show a hole. */
 export const WORLD_BACKDROP = {

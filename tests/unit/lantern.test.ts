@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
-import { blockTiles, findTile, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
 import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
@@ -346,7 +346,9 @@ describe('painted art (docs/lantern/README.md)', () => {
     const loaded = new Set(all.map((a) => a.file));
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
     expect(unshown.length).toBeGreaterThan(0);
-    expect([...loaded, ...unshown].sort()).toEqual(onDisk);
+    // Launch tiles also exist at twice the size, loaded where the screen needs them.
+    const large = blockTiles(LAUNCH_BLOCK).map((t) => largeTile(t)!.file);
+    expect([...loaded, ...unshown, ...large].sort()).toEqual(onDisk);
     for (const a of all) expect(existsSync(join(ROOT, a.file)), a.file).toBe(true);
     const keys = all.map((a) => a.key);
     expect(new Set(keys).size).toBe(keys.length);
