@@ -16,6 +16,7 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
 import { isTreasureId } from './lantern/worldTreasures';
+import { findStory, isStoryId, STORY_IDS, type StoryProgress } from './lantern/stories';
 import { FIRST_FRIEND_ID, GUIDE_ID } from './lantern/cast';
 import { chooseWalker, isWalkerSkin, resolvedWalker } from './lantern/walker';
 import type { CastSkin } from '../lantern/rig';
@@ -106,6 +107,8 @@ export interface Child {
   treasures: string[];
   /** Friends this child has met in the world (W2c; ids from FRIEND_IDS), in the order met. */
   metFriends: FriendId[];
+  /** Stories this child has started (PANT-2382; ids from STORIES): the beat reached and whether the keepsake was earned. */
+  stories?: Record<string, StoryProgress>;
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
@@ -183,6 +186,22 @@ const friendIds = (v: unknown): FriendId[] => (Array.isArray(v) ? [...new Set(v.
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
 
+/** Saved story progress, keeping only known stories and beats each story still has. */
+function parseStories(v: unknown): Record<string, StoryProgress> | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const out: Record<string, StoryProgress> = {};
+  for (const [id, raw] of Object.entries(o)) {
+    const story = isStoryId(id) ? findStory(id) : undefined;
+    const rec = obj(raw);
+    if (!story || !rec) continue;
+    const keepsake = rec.keepsake === true;
+    const beat = int(rec.beat, story.beats.length) ?? 0;
+    if (beat > 0 || keepsake) out[id] = { beat, keepsake };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function parseSkill(v: unknown): SkillRecord | null {
   const o = obj(v);
   if (!o) return null;
@@ -222,6 +241,8 @@ function parseChild(v: unknown): Child | null {
   }
   const outfits = parseOutfits(o.outfits);
   if (outfits) child.outfits = outfits;
+  const stories = parseStories(o.stories);
+  if (stories) child.stories = stories;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -301,6 +322,10 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.stories) {
+    copy.stories = {};
+    for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
+  }
   if (c.outfits) {
     copy.outfits = {};
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn };
@@ -536,6 +561,46 @@ export class Progress {
     return this.me.treasures.length;
   }
 
+  // Stories (PANT-2382, current child) ---------------------------------------
+
+  /** How far this child got in a story; undefined when never started. */
+  storyProgress(id: string): StoryProgress | undefined {
+    const sp = this.me.stories?.[id];
+    return sp ? { ...sp } : undefined;
+  }
+
+  /**
+   * One beat of a story done: saves the beat reached. On the last beat the
+   * keepsake is earned. Returns true only when this beat earned the keepsake
+   * for the first time (replays just play). Unknown stories, and a story
+   * already finished in this play, are ignored.
+   */
+  advanceStory(id: string): boolean {
+    const story = findStory(id);
+    if (!story) return false;
+    const sp = this.me.stories?.[id] ?? { beat: 0, keepsake: false };
+    if (sp.beat >= story.beats.length) return false;
+    sp.beat += 1;
+    const earned = sp.beat === story.beats.length && !sp.keepsake;
+    if (earned) sp.keepsake = true;
+    this.me.stories = { ...this.me.stories, [id]: sp };
+    this.changed();
+    return earned;
+  }
+
+  /** Play a finished story again from its first beat; the keepsake is kept. */
+  replayStory(id: string): void {
+    const sp = this.me.stories?.[id];
+    if (!sp || sp.beat === 0) return;
+    sp.beat = 0;
+    this.changed();
+  }
+
+  /** Ids of the stories whose keepsake this child has earned, in story order (the sticker book's "Stories" page). */
+  get storyKeepsakes(): string[] {
+    return STORY_IDS.filter((id) => this.me.stories?.[id]?.keepsake);
+  }
+
   // Friends and travel buddies (W2c, current child) ---------------------------
 
   /** Friends this child has met in the world, in the order met. */
@@ -670,13 +735,14 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
       me.done.length === 0 &&
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
+      !me.stories &&
       me.metFriends.length === 0 &&
       !me.buddy &&
       Object.keys(me.skills).length === 0 &&
@@ -690,6 +756,7 @@ export class Progress {
     me.done = [];
     me.finds = [];
     me.treasures = [];
+    delete me.stories;
     me.metFriends = [];
     delete me.buddy;
     me.skills = {};
