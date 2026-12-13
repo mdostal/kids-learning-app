@@ -3,6 +3,7 @@ import { line } from '../../../content';
 import { RhymeTime } from '../../../core/activities/letters/rhyme-time';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
+import { guideScale } from '../../lantern/guidePortrait';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
@@ -19,7 +20,8 @@ export class RhymeTimeView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new RhymeTime(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.add.image(RHYME_PROMPT.x - 230, RHYME_PROMPT.y + 70, Tex.GuideTalk).setScale(0.8).setOrigin(0.5, 1);
+    const k = guideScale(s);
+    s.add.image(RHYME_PROMPT.x - 230, RHYME_PROMPT.y + 70, k < 1 ? Tex.Guide : Tex.GuideTalk).setScale(0.8 * k).setOrigin(0.5, 1);
     this.showRound();
   }
 
