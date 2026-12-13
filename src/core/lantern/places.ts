@@ -241,6 +241,63 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 245, y: 792 },
   },
   {
+    // Picture Pond (Letter Garden's third zone): a garden pond clearing.
+    // The left door goes back to Block Bridge, the upper-right archway goes on to Word Tree.
+    id: 'picture-pond-clearing',
+    worldId: 'letters',
+    zoneId: 'picture-pond',
+    texture: 'lantern.place.picture-pond-clearing',
+    file: 'places/picture-pond-clearing.jpg',
+    floor: { x: 70, y: 620, width: GAME_WIDTH - 140, height: 180 },
+    guideScale: [0.5, 0.6],
+    start: { x: 590, y: 740 },
+    wayBack: { x: 125, y: 482, width: 210, height: 265, standAt: { x: 185, y: 730 } },
+    wayOn: { x: 1035, y: 248, width: 190, height: 265, standAt: { x: 960, y: 730 } },
+    spots: {
+      // The plush toy frog on its mossy stone.
+      'picture-word': { x: 358, y: 465, width: 126, height: 160, standAt: { x: 358, y: 775 } },
+      // The big iridescent soap bubble on its wand.
+      'missing-letter': { x: 518, y: 378, width: 146, height: 146, standAt: { x: 518, y: 760 } },
+      // The felt lily pad with pink blossom on the pond.
+      'first-sound': { x: 748, y: 425, width: 250, height: 100, standAt: { x: 748, y: 760 } },
+      // The colourful toy drum on a flat rock.
+      'rhyme-time': { x: 702, y: 532, width: 116, height: 96, standAt: { x: 702, y: 790 }, plaque: { x: 702, y: 545 } },
+      // The crossed wooden toy drum sticks on a bench.
+      'syllable-clap': { x: 880, y: 556, width: 180, height: 102, standAt: { x: 880, y: 795 } },
+      // The wooden toy robot sitting on a tree stump.
+      'blend-it': { x: 1068, y: 468, width: 126, height: 166, standAt: { x: 1068, y: 780 } },
+    },
+    critter: { x: 240, y: 792 },
+  },
+  {
+    // Word Tree (Letter Garden's fourth and final zone): a cosy library inside a hollow tree (no way on).
+    // The door goes back to Picture Pond.
+    id: 'word-tree-library',
+    worldId: 'letters',
+    zoneId: 'word-tree',
+    texture: 'lantern.place.word-tree-library',
+    file: 'places/word-tree-library.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 115, y: 405, width: 200, height: 340, standAt: { x: 170, y: 650 } },
+    spots: {
+      // The small potted tree on a low wooden stool.
+      'word-family': { x: 308, y: 408, width: 130, height: 205, standAt: { x: 308, y: 745 } },
+      // The colourful bubble wand in a wooden cup with floating bubbles.
+      'sight-pop': { x: 460, y: 425, width: 110, height: 175, standAt: { x: 460, y: 745 } },
+      // The neat row of blank colourful cards on a low wooden table.
+      'sight-memory': { x: 590, y: 470, width: 136, height: 90, standAt: { x: 590, y: 755 }, plaque: { x: 590, y: 470 } },
+      // The big colourful wooden jigsaw puzzle piece on a small easel.
+      'compound-words': { x: 748, y: 458, width: 130, height: 130, standAt: { x: 748, y: 760 }, plaque: { x: 748, y: 458 } },
+      // The blank cream wooden speech-bubble sign on a post.
+      'sentence-builder': { x: 900, y: 440, width: 140, height: 118, standAt: { x: 900, y: 745 }, plaque: { x: 900, y: 440 } },
+      // The round golden felt bee badge on a red velvet cushion.
+      'spelling-bee': { x: 1070, y: 452, width: 130, height: 120, standAt: { x: 1070, y: 750 }, plaque: { x: 1070, y: 452 } },
+    },
+    critter: { x: 960, y: 792 },
+  },
+  {
     // Tide Pools (Counting Cove's first zone): a cosy beach hut by the water.
     // The porthole door goes back to the map, the archway goes on to Hop Dock.
     id: 'tide-pools-hut',
