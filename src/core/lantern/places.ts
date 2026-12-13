@@ -325,6 +325,31 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 245, y: 792 },
   },
   {
+    // Hop Dock (Counting Cove's second zone): a wooden dock over calm winter water.
+    // The left gate goes back to Tide Pools, the right archway goes on to Number Pier.
+    id: 'hop-dock',
+    worldId: 'numbers',
+    zoneId: 'hop-dock',
+    texture: 'lantern.place.hop-dock',
+    file: 'places/hop-dock.jpg',
+    floor: { x: 70, y: 515, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.58, 0.72],
+    start: { x: 590, y: 640 },
+    wayBack: { x: 160, y: 325, width: 195, height: 240, standAt: { x: 185, y: 585 } },
+    wayOn: { x: 1048, y: 270, width: 210, height: 310, standAt: { x: 1015, y: 585 } },
+    spots: {
+      // The mossy wooden log with the stitched green plush toy frog.
+      'hop-in': { x: 398, y: 375, width: 190, height: 175, standAt: { x: 398, y: 690 } },
+      // The colourful stitched plush toy bird perched on the rope-wrapped dock post.
+      'fly-away': { x: 540, y: 328, width: 105, height: 200, standAt: { x: 540, y: 675 }, plaque: { x: 540, y: 390 } },
+      // The woven basket of red and green felt apples on a wooden crate.
+      'make-ten': { x: 665, y: 368, width: 120, height: 185, standAt: { x: 665, y: 690 }, plaque: { x: 665, y: 405 } },
+      // The chunky wooden balance scale with two hanging pans on a low wooden table.
+      balance: { x: 840, y: 352, width: 170, height: 210, standAt: { x: 840, y: 690 }, plaque: { x: 840, y: 405 } },
+    },
+    critter: { x: 960, y: 700 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
