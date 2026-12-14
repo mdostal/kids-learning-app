@@ -378,6 +378,31 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Hanukkah Family Dining Room (Hanukkah's first zone): an evening family dining room.
+    // The left door goes back to the home map; the right archway leads to Window Street.
+    id: 'hanukkah-dining-room',
+    worldId: 'hanukkah',
+    zoneId: 'main',
+    texture: 'lantern.place.hanukkah-dining-room',
+    file: 'places/hanukkah-dining-room.jpg',
+    floor: { x: 70, y: 660, width: GAME_WIDTH - 140, height: 145 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 745 },
+    wayBack: { x: 115, y: 430, width: 170, height: 340, standAt: { x: 150, y: 760 } },
+    wayOn: { x: 1055, y: 430, width: 170, height: 340, standAt: { x: 1030, y: 760 } },
+    spots: {
+      // The glowing golden Hanukkah menorah on the evening window sill.
+      menorah: { x: 590, y: 370, width: 165, height: 150, standAt: { x: 590, y: 735 } },
+      // The chunky blue-and-gold wooden dreidel resting on a low wooden stool.
+      dreidel: { x: 305, y: 480, width: 120, height: 155, standAt: { x: 305, y: 775 } },
+      // The plate of golden potato latkes and bowl of applesauce on the dining table.
+      latkes: { x: 545, y: 525, width: 195, height: 100, standAt: { x: 520, y: 785 } },
+      // The colourful crayons and blank drawing paper on the dining table.
+      coloring: { x: 780, y: 530, width: 220, height: 90, standAt: { x: 780, y: 790 } },
+    },
+    critter: { x: 920, y: 775 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
