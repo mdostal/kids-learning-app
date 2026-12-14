@@ -405,6 +405,28 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Harvest Yard (Kwanzaa's second and last zone): a cosy outdoor harvest yard at twilight.
+    // The left garden gate goes back to the Family Room; there is no next zone.
+    id: 'harvest-yard',
+    worldId: 'kwanzaa',
+    zoneId: 'harvest-yard',
+    texture: 'lantern.place.harvest-yard',
+    file: 'places/harvest-yard.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 170, y: 395, width: 200, height: 250, standAt: { x: 175, y: 760 } },
+    spots: {
+      // Woven harvest basket brimming with colourful felt mazao produce on a wooden bench.
+      'harvest-walk': { x: 478, y: 440, width: 220, height: 190, standAt: { x: 478, y: 785 } },
+      // Chunky golden felt muhindi ears of corn with green husks in a low wooden crate.
+      'corn-for-each': { x: 732, y: 462, width: 205, height: 175, standAt: { x: 732, y: 785 } },
+      // Low wooden Kwanzaa celebration table with mkeka mat, kinara, and unity cup.
+      table: { x: 995, y: 470, width: 280, height: 200, standAt: { x: 995, y: 785 }, plaque: { x: 995, y: 495 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
     // Window Street (Hanukkah's second and last zone): a quiet night street of lit house windows.
     // The left door goes back to the Family Dining Room; there is no next zone.
     id: 'window-street',
