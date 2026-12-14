@@ -97,8 +97,17 @@ try {
   const game = page.locator('#game');
   const attr = (name) => game.getAttribute(name);
   const bar = page.locator('#update-bar');
+  // Note: waitForFunction does not await an async predicate (a Promise is truthy), so poll inside evaluate.
   const saved = () =>
-    page.waitForFunction(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated' && navigator.serviceWorker.controller !== null, null, { timeout: WAIT });
+    page.evaluate(async (timeoutMs) => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg?.active?.state === 'activated' && navigator.serviceWorker.controller !== null) return;
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      throw new Error('service worker did not activate in time');
+    }, WAIT);
   const onHome = () => page.waitForFunction(() => ['home', 'hub'].includes(document.getElementById('game')?.dataset.scene ?? ''), null, { timeout: WAIT });
 
   // A first visit saves the app. No bar, then or after: the first copy is not an update.

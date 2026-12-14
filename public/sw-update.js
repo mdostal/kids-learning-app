@@ -7,31 +7,63 @@
  * a reload kept showing the old build (what the founder met). This closes that hole: while it is
  * being fetched, the new version asks every open page whether it has the bar. If none answers, it
  * takes over by itself, and those older pages reload themselves into it.
+ *
+ * On activation, this script also purges any pre-`kla-v2-` Cache Storage buckets (whose precache
+ * entries had `revision: null` on `assets/lantern/**`) and claims open clients.
  */
 const ASK = 'KLA_HAS_UPDATE_BAR';
-const ANSWER_MS = 3000;
+const PROBE_EVERY_MS = 500;
+const PROBE_TRIES = 7; // 3.5 s total so a reloading page has time to attach its listener.
+const CACHE_PREFIX = 'kla-v2-';
+
+function askPage(page, timeoutMs) {
+  return new Promise((done) => {
+    const line = new MessageChannel();
+    const giveUp = setTimeout(() => done(false), timeoutMs);
+    line.port1.onmessage = () => {
+      clearTimeout(giveUp);
+      done(true);
+    };
+    try {
+      page.postMessage({ type: ASK }, [line.port2]);
+    } catch {
+      clearTimeout(giveUp);
+      done(false);
+    }
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       // The first copy on a device: nothing to take over from.
       if (!self.registration.active) return;
-      const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      const answers = await Promise.all(
-        pages.map(
-          (page) =>
-            new Promise((done) => {
-              const line = new MessageChannel();
-              const giveUp = setTimeout(() => done(false), ANSWER_MS);
-              line.port1.onmessage = () => {
-                clearTimeout(giveUp);
-                done(true);
-              };
-              page.postMessage({ type: ASK }, [line.port2]);
-            }),
-        ),
+      let sawPages = false;
+      for (let i = 0; i < PROBE_TRIES; i++) {
+        const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+        if (pages.length > 0) {
+          sawPages = true;
+          const answers = await Promise.all(pages.map((page) => askPage(page, PROBE_EVERY_MS)));
+          if (answers.some(Boolean)) return;
+        } else {
+          await new Promise((r) => setTimeout(r, PROBE_EVERY_MS));
+        }
+      }
+      if (sawPages) await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((name) => !name.startsWith(CACHE_PREFIX))
+          .map((name) => caches.delete(name)),
       );
-      if (!answers.some(Boolean)) await self.skipWaiting();
+      await self.clients.claim();
     })(),
   );
 });

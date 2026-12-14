@@ -33,10 +33,33 @@ const BAR_SCENES = new Set(['home', 'hub']);
 /** What a new version asks open pages while it is fetched (public/sw-update.js): "do you have the bar?" */
 const HAS_BAR = 'KLA_HAS_UPDATE_BAR';
 
+/** Escape hatch (?refresh=1): drop every saved cache and service worker, then reload clean. */
+async function resetSavedApp(sw: ServiceWorkerContainer): Promise<void> {
+  try {
+    const regs = await sw.getRegistrations();
+    await Promise.all(regs.map((r) => r.unregister()));
+    if ('caches' in window) {
+      const names = await caches.keys();
+      await Promise.all(names.map((name) => caches.delete(name)));
+    }
+  } catch {
+    // Best-effort cleanup before reloading.
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.delete('refresh');
+  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  window.location.reload();
+}
+
 export function registerServiceWorker(): void {
   markState('build', BUILD);
   if (!('serviceWorker' in navigator)) return;
   const sw = navigator.serviceWorker;
+
+  if (new URLSearchParams(window.location.search).has('refresh')) {
+    void resetSavedApp(sw);
+    return;
+  }
 
   // This page has the bar: a new version must wait for its tap (public/sw-update.js).
   sw.addEventListener('message', (event) => {
@@ -105,7 +128,7 @@ export function registerServiceWorker(): void {
   };
 
   void sw
-    .register('./sw.js', { scope: './' })
+    .register('./sw.js', { scope: './', updateViaCache: 'none' })
     .then((reg) => {
       registration = reg;
       reg.addEventListener('updatefound', () => follow(reg.installing));
