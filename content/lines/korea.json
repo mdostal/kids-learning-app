@@ -1,0 +1,37 @@
+{
+  "lines": {
+    "arrive": {
+      "text": "Welcome to Korea! Here is the flag, and a bowl of kimchi."
+    },
+    "food": {
+      "text": "Kimchi is spiced vegetables that Korean families make together and share at meals."
+    },
+    "landmark.gyeongbokgung": {
+      "text": "Gyeongbokgung is a grand palace in Seoul, with a big wooden hall and stone courtyard."
+    },
+    "landmark.hanok-village": {
+      "text": "A hanok is a traditional Korean home with a curved tile roof and a warm heated floor."
+    },
+    "landmark.bulguksa": {
+      "text": "Bulguksa is a mountain temple in Gyeongju. People come here to pray and enjoy the quiet."
+    },
+    "landmark.hwaseong": {
+      "text": "Hwaseong Fortress is a long stone wall with arched gates built around Suwon."
+    },
+    "landmark.jeju": {
+      "text": "Jeju is an island south of Korea, with a tall volcano and blue sea all around."
+    },
+    "tradition.ondol": {
+      "text": "In many Korean homes, warm air under the floor keeps rooms cozy in winter."
+    },
+    "tradition.hangul": {
+      "text": "Hangul is the Korean alphabet. King Sejong helped make it so everyone could learn to read."
+    },
+    "tradition.chuseok": {
+      "text": "At Chuseok, families gather in autumn to give thanks for the harvest and share sweet rice cakes."
+    },
+    "all-done": {
+      "text": "You explored every landmark in our Korean village!"
+    }
+  }
+}

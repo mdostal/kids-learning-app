@@ -24,6 +24,7 @@ import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
 import { ChinaScene } from './scenes/ChinaScene';
 import { JapanScene } from './scenes/JapanScene';
+import { KoreaScene } from './scenes/KoreaScene';
 import { GreeceScene } from './scenes/GreeceScene';
 import { ItalyScene } from './scenes/ItalyScene';
 import { NorwayScene } from './scenes/NorwayScene';
@@ -86,7 +87,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
@@ -119,7 +120,7 @@ const season = new SeasonSetting(deviceStore());
 const areaLock = new AreaLockStore(deviceStore());
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
-  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
+  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
