@@ -350,6 +350,90 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 700 },
   },
   {
+    // Number Pier (Counting Cove's third zone): the end of the pier over calm winter water.
+    // The left archway goes back to Hop Dock, the right archway goes on to Shape Shop.
+    id: 'number-pier',
+    worldId: 'numbers',
+    zoneId: 'number-pier',
+    texture: 'lantern.place.number-pier',
+    file: 'places/number-pier.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.58, 0.72],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 135, y: 260, width: 200, height: 340, standAt: { x: 165, y: 685 } },
+    wayOn: { x: 1040, y: 270, width: 220, height: 340, standAt: { x: 1015, y: 685 } },
+    spots: {
+      // The sturdy blank wooden pier post wrapped with thick rope.
+      'number-line': { x: 358, y: 292, width: 110, height: 205, standAt: { x: 358, y: 720 } },
+      // The red-and-white striped plush felt buoy on a low wooden crate.
+      'missing-number': { x: 488, y: 298, width: 100, height: 195, standAt: { x: 488, y: 720 } },
+      // The colourful stitched plush felt toy fish on a low wooden bench.
+      'hungry-fish': { x: 648, y: 320, width: 175, height: 150, standAt: { x: 648, y: 720 } },
+      // The soft grey stitched plush felt toy seal on a wooden pier piling.
+      'order-numbers': { x: 834, y: 338, width: 132, height: 135, standAt: { x: 834, y: 720 } },
+      // Smooth rounded stepping stones rising above the calm water on the lower right.
+      'skip-count': { x: 1000, y: 518, width: 250, height: 100, standAt: { x: 960, y: 795 } },
+    },
+    critter: { x: 220, y: 785 },
+  },
+  {
+    // Shape Shop (Counting Cove's fourth and last zone): a cosy little seaside corner shop.
+    // The left door goes back to Number Pier; there is no next zone.
+    id: 'shape-shop',
+    worldId: 'numbers',
+    zoneId: 'shape-shop',
+    texture: 'lantern.place.shape-shop',
+    file: 'places/shape-shop.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 130, y: 760 } },
+    spots: {
+      // The red-and-cream striped fabric awning over the seaside display shelf.
+      'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
+      // The chunky wooden shape-sorter box with cutout shapes and felt blocks on a stool.
+      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 265, y: 785 } },
+      // The colourful string of beads on a wooden peg stand on a crate.
+      patterns: { x: 578, y: 485, width: 135, height: 150, standAt: { x: 578, y: 785 } },
+      // The stitched felt coin purse with brass clasp and blank golden coins on a table.
+      coins: { x: 735, y: 480, width: 145, height: 160, standAt: { x: 735, y: 785 }, plaque: { x: 735, y: 505 } },
+      // The shiny brass shop bell resting on a wooden counter.
+      'shop-change': { x: 900, y: 492, width: 145, height: 144, standAt: { x: 900, y: 785 }, plaque: { x: 900, y: 510 } },
+      // The coiled colourful cloth ribbon tape measure on a low wooden bench.
+      measure: { x: 1080, y: 508, width: 175, height: 112, standAt: { x: 1080, y: 785 }, plaque: { x: 1080, y: 515 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
+    // Crayon Hill (Cloud Meadow's first zone): a quiet cosy wooden art room.
+    // The left door goes back to the map, the right archway goes on to Music Pond.
+    id: 'crayon-hill-art-room',
+    worldId: 'calm',
+    zoneId: 'main',
+    texture: 'lantern.place.crayon-hill-art-room',
+    file: 'places/crayon-hill-art-room.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.58, 0.72],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 122, y: 385, width: 190, height: 320, standAt: { x: 185, y: 650 } },
+    wayOn: { x: 1070, y: 385, width: 180, height: 320, standAt: { x: 1005, y: 650 } },
+    spots: {
+      // The chunky open wooden crayon box with colourful upright crayons on a low stool.
+      coloring: { x: 298, y: 465, width: 96, height: 120, standAt: { x: 298, y: 740 } },
+      // The small wooden art easel with a blank cream canvas and chunky wooden paintbrush.
+      'free-draw': { x: 418, y: 428, width: 136, height: 200, standAt: { x: 418, y: 745 } },
+      // The chunky circular wooden maze toy on a low wooden table under the round window.
+      mazes: { x: 578, y: 472, width: 136, height: 118, standAt: { x: 578, y: 745 } },
+      // The framed picture of a circle of colourful round dots on the wall.
+      'dot-to-dot': { x: 785, y: 282, width: 138, height: 140, standAt: { x: 785, y: 640 } },
+      // The four blank colourful rounded cards laid out neatly on a tilted low wooden table.
+      memory: { x: 742, y: 474, width: 148, height: 112, standAt: { x: 742, y: 745 }, plaque: { x: 742, y: 474 } },
+      // The colourful chunky wooden jigsaw puzzle resting on a low cushioned bench.
+      jigsaw: { x: 888, y: 462, width: 130, height: 140, standAt: { x: 888, y: 745 }, plaque: { x: 888, y: 462 } },
+    },
+    critter: { x: 960, y: 760 },
+  },
+  {
     // Music Pond (Cloud Meadow's second zone): a quiet pond clearing at dusk.
     // The left gate goes back to Crayon Hill; there is no next zone.
     id: 'music-pond',
