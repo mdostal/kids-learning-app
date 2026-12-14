@@ -23,12 +23,27 @@ test.describe('debug / playtest feedback mode', () => {
 
     const canvas = page.locator('[data-fb="canvas"]');
     await expect(canvas).toBeVisible();
-    const box = (await canvas.boundingBox())!;
-    expect(box.width).toBeGreaterThan(100);
-    await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.35);
+    const metrics = await canvas.evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      const r = c.getBoundingClientRect();
+      return { w: c.width, h: c.height, rw: r.width, rh: r.height };
+    });
+    expect(metrics.rw).toBeGreaterThan(100);
+    // Canvas CSS box must match its bitmap aspect ratio with zero object-fit letterbox drift.
+    expect(Math.abs(metrics.rw / metrics.rh - metrics.w / metrics.h)).toBeLessThan(0.03);
+
+    // Expand to full-screen draw mode over the game, verify it enlarges cleanly, draw, and return.
+    await page.locator('[data-fb="expand-draw"]').click();
+    await expect(page.locator('[data-fb="composer"]')).toHaveClass(/fb-annotating/);
+    const fullBox = (await canvas.boundingBox())!;
+    expect(fullBox.width).toBeGreaterThan(metrics.rw * 1.15);
+    expect(Math.abs(fullBox.width / fullBox.height - metrics.w / metrics.h)).toBeLessThan(0.03);
+    await page.mouse.move(fullBox.x + fullBox.width * 0.35, fullBox.y + fullBox.height * 0.35);
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.55, { steps: 5 });
+    await page.mouse.move(fullBox.x + fullBox.width * 0.55, fullBox.y + fullBox.height * 0.55, { steps: 5 });
     await page.mouse.up();
+    await page.locator('[data-fb="expand-draw"]').click();
+    await expect(page.locator('[data-fb="composer"]')).not.toHaveClass(/fb-annotating/);
 
     await page.locator('[data-fb-cat="bug"]').click();
     await page.locator('[data-fb-sev="major"]').click();

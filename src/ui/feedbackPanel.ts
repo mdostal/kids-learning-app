@@ -137,6 +137,32 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+/** Map pointer client coordinates onto the backing canvas pixel space, clamped to bounds. */
+export function clientPointToCanvas(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+  canvasWidth: number,
+  canvasHeight: number,
+): { x: number; y: number } {
+  const sx = rect.width > 0 ? canvasWidth / rect.width : 1;
+  const sy = rect.height > 0 ? canvasHeight / rect.height : 1;
+  const x = Math.max(0, Math.min(canvasWidth, (clientX - rect.left) * sx));
+  const y = Math.max(0, Math.min(canvasHeight, (clientY - rect.top) * sy));
+  return { x, y };
+}
+
+/** Let DOM visibility changes paint before grabbing a fresh screenshot of the game underneath. */
+function waitPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame !== "function") {
+      resolve();
+      return;
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}
+
 /** Mount the feedback HUD, Quick Composer, and Feedback Tray onto the document. */
 export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): FeedbackUiHandle {
   const root = el('div', { id: 'feedback-ui' });
@@ -247,10 +273,20 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
     let drawing: Stroke | null = null;
     let baseImage: HTMLImageElement | null = null;
 
+    let currentScreenshot = draft.screenshot;
+    let currentContext = draft.context;
+    let fullScreenDraw = false;
+
     const canvas = el('canvas', { className: 'fb-canvas' });
     canvas.dataset.fb = 'canvas';
-    canvas.width = 640;
-    canvas.height = 445;
+    const syncCanvasSize = (w: number, h: number) => {
+      canvas.width = w;
+      canvas.height = h;
+      // Keep the CSS box strictly matched to the bitmap ratio so pointer coords never drift into letterbox bars.
+      canvas.style.aspectRatio = `${w} / ${h}`;
+      canvas.style.setProperty('--fb-ar', String(h > 0 ? w / h : 640 / 445));
+    };
+    syncCanvasSize(640, 445);
 
     const redraw = () => {
       const ctx = canvas.getContext('2d');
@@ -286,23 +322,24 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
       ctx.restore();
     };
 
-    if (draft.screenshot) {
+    const loadBaseShot = (src: string) => {
+      baseImage = null;
+      if (!src) {
+        redraw();
+        return;
+      }
       const img = new Image();
       img.onload = () => {
-        canvas.width = img.naturalWidth || 640;
-        canvas.height = img.naturalHeight || 445;
+        syncCanvasSize(img.naturalWidth || 640, img.naturalHeight || 445);
         baseImage = img;
         redraw();
       };
-      img.src = draft.screenshot;
-    }
-
-    const canvasPoint = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const sx = rect.width > 0 ? canvas.width / rect.width : 1;
-      const sy = rect.height > 0 ? canvas.height / rect.height : 1;
-      return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+      img.src = src;
     };
+    loadBaseShot(currentScreenshot);
+
+    const canvasPoint = (e: PointerEvent) =>
+      clientPointToCanvas(e.clientX, e.clientY, canvas.getBoundingClientRect(), canvas.width, canvas.height);
 
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -339,6 +376,18 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
       redraw();
     });
 
+    const shotHint = el('span', { textContent: 'Draw on screenshot to circle issue' });
+    const expandBtn = el('button', { type: 'button', className: 'fb-mini-btn', textContent: 'Full screen' });
+    expandBtn.dataset.fb = 'expand-draw';
+    const setFullScreenDraw = (on: boolean) => {
+      fullScreenDraw = on;
+      composerOverlay.classList.toggle('fb-annotating', on);
+      expandBtn.textContent = on ? 'Done drawing' : 'Full screen';
+      expandBtn.className = on ? 'fb-mini-btn fb-mini-primary' : 'fb-mini-btn';
+      shotHint.textContent = on ? 'Draw directly on the game to circle issue' : 'Draw on screenshot to circle issue';
+    };
+    expandBtn.addEventListener('click', () => setFullScreenDraw(!fullScreenDraw));
+
     const catButtons = FEEDBACK_CATEGORIES.map((c) => {
       const b = el('button', { type: 'button', className: 'fb-chip', textContent: CATEGORY_LABEL[c] });
       b.dataset.fbCat = c;
@@ -372,6 +421,7 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
     textarea.dataset.fb = 'comment';
 
     const closeComposer = () => {
+      composerOverlay.classList.remove('fb-annotating');
       composerOverlay.hidden = true;
       composerOverlay.replaceChildren();
     };
@@ -379,7 +429,7 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
     const save = async () => {
       saveBtn.disabled = true;
       const hasNewMarks = strokes.length > 0;
-      const screenshot = hasNewMarks ? canvas.toDataURL('image/jpeg', 0.8) : draft.screenshot;
+      const screenshot = hasNewMarks ? canvas.toDataURL('image/jpeg', 0.8) : currentScreenshot;
       const annotated = draft.annotated || hasNewMarks;
       if (draft.editId) {
         await deps.store.update(draft.editId, {
@@ -398,7 +448,7 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
           severity,
           screenshot,
           annotated,
-          context: draft.context,
+          context: currentContext,
         });
         const counts = await refreshCounts();
         closeComposer();
@@ -428,11 +478,44 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
     cancelBtn.dataset.fb = 'cancel';
     cancelBtn.addEventListener('click', closeComposer);
 
-    const loc = itemLocation(draft.context);
+    const ctxPill = el('span', {
+      className: 'fb-ctx-pill',
+      textContent: `${itemLocation(currentContext)} · ${currentContext.renderer ?? '?'} · ${currentContext.build}`,
+    });
     const errBadge =
-      draft.context.recentErrors.length > 0
-        ? el('span', { className: 'fb-err-pill', textContent: `${draft.context.recentErrors.length} err` })
+      currentContext.recentErrors.length > 0
+        ? el('span', { className: 'fb-err-pill', textContent: `${currentContext.recentErrors.length} err` })
         : '';
+
+    let retakeBtn: HTMLButtonElement | string = '';
+    if (!draft.editId) {
+      const btn = el('button', { type: 'button', className: 'fb-mini-btn', textContent: 'Retake' });
+      btn.dataset.fb = 'retake';
+      btn.addEventListener('click', async () => {
+        if (snapping) return;
+        snapping = true;
+        const wasFull = fullScreenDraw;
+        composerOverlay.hidden = true;
+        drawerOverlay.hidden = true;
+        lightbox.hidden = true;
+        hud.hidden = true;
+        try {
+          await waitPaint();
+          const fresh = await deps.capture();
+          currentScreenshot = fresh.screenshot;
+          currentContext = fresh.context;
+          strokes.length = 0;
+          ctxPill.textContent = `${itemLocation(currentContext)} · ${currentContext.renderer ?? '?'} · ${currentContext.build}`;
+          loadBaseShot(currentScreenshot);
+        } finally {
+          hud.hidden = !hudVisible;
+          composerOverlay.hidden = false;
+          setFullScreenDraw(wasFull);
+          snapping = false;
+        }
+      });
+      retakeBtn = btn;
+    }
 
     const card = el(
       'div',
@@ -441,14 +524,14 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
         'div',
         { className: 'fb-head' },
         el('strong', { textContent: draft.editId ? 'Edit feedback' : 'Log feedback' }),
-        el('span', { className: 'fb-ctx-pill', textContent: `${loc} · ${draft.context.renderer ?? '?'} · ${draft.context.build}` }),
+        ctxPill,
         errBadge,
       ),
       el(
         'div',
         { className: 'fb-shot-wrap' },
-        canvas,
-        el('div', { className: 'fb-shot-bar' }, el('span', { textContent: 'Draw on screenshot to circle issue' }), undoBtn, clearBtn),
+        el('div', { className: 'fb-shot-stage' }, canvas),
+        el('div', { className: 'fb-shot-bar' }, shotHint, retakeBtn, expandBtn, undoBtn, clearBtn),
       ),
       el('div', { className: 'fb-chips', role: 'group', 'aria-label': 'Category' } as Partial<HTMLDivElement>, ...catButtons),
       el('div', { className: 'fb-chips', role: 'group', 'aria-label': 'Severity' } as Partial<HTMLDivElement>, ...sevButtons),
@@ -456,6 +539,7 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
       el('div', { className: 'fb-actions' }, cancelBtn, saveBtn),
     );
 
+    composerOverlay.classList.remove('fb-annotating');
     composerOverlay.replaceChildren(card);
     composerOverlay.hidden = false;
     window.setTimeout(() => textarea.focus(), 20);
@@ -464,11 +548,14 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
   async function openSnap(): Promise<void> {
     if (snapping) return;
     snapping = true;
-    // Briefly hide our own HUD & overlays so nothing covers the canvas snapshot.
+    // Briefly hide our own HUD & overlays and let the browser paint so nothing covers the live game snapshot.
     const prevDrawer = drawerOverlay.hidden;
     drawerOverlay.hidden = true;
+    composerOverlay.hidden = true;
+    lightbox.hidden = true;
     hud.hidden = true;
     try {
+      await waitPaint();
       const { screenshot, context } = await deps.capture();
       openComposer({
         screenshot,
@@ -719,6 +806,11 @@ export function mountFeedbackUi(host: HTMLElement, deps: FeedbackUiDeps): Feedba
 
   // Desktop keyboard shortcut: Shift+F triggers instant snap while feedback HUD is enabled.
   const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && !composerOverlay.hidden && composerOverlay.classList.contains('fb-annotating')) {
+      e.preventDefault();
+      (composerOverlay.querySelector('[data-fb="expand-draw"]') as HTMLButtonElement | null)?.click();
+      return;
+    }
     if (!hudVisible || !composerOverlay.hidden) return;
     const tag = (e.target as HTMLElement | null)?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;

@@ -18,6 +18,7 @@ import {
 import { HOLD_MS } from '../../src/core/gate';
 import { Progress } from '../../src/core/progress';
 import { ParentArea } from '../../src/parent/parentArea';
+import { clientPointToCanvas } from '../../src/ui/feedbackPanel';
 
 function memStore(init: Record<string, string> = {}) {
   const m = new Map(Object.entries(init));
@@ -227,5 +228,15 @@ describe('ParentArea feedback integration', () => {
     openBtn.click();
     expect(area.isOpen).toBe(false);
     expect(openTray).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('annotation canvas coordinate mapping', () => {
+  it('maps client points proportionally and clamps to canvas bounds', () => {
+    const rect = { left: 100, top: 50, width: 320, height: 222.5 };
+    expect(clientPointToCanvas(100, 50, rect, 640, 445)).toEqual({ x: 0, y: 0 });
+    expect(clientPointToCanvas(260, 161.25, rect, 640, 445)).toEqual({ x: 320, y: 222.5 });
+    expect(clientPointToCanvas(500, 400, rect, 640, 445)).toEqual({ x: 640, y: 445 });
+    expect(clientPointToCanvas(10, 10, rect, 640, 445)).toEqual({ x: 0, y: 0 });
   });
 });
