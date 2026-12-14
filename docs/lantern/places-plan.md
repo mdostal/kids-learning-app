@@ -89,7 +89,7 @@ The things are listed left to right in the order the prompt places them. The gam
 | Zone | Place | Things (game) |
 |---|---|---|
 | main | A family room | kinara (kinara), harvest basket (harvest), mkeka mat (pattern), unity cup (coloring) |
-| harvest-yard | A harvest yard | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
+| harvest-yard | A harvest yard (**done**) | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
 
 ### Prompt template
 
