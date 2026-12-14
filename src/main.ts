@@ -39,7 +39,7 @@ import { FIRST_TAP, markState, setServices, watchState } from './services';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { bindCastVoices, createCastVoices } from './core/lantern/voices';
-import { canPlayClips, resolveVoice, withVoicePack } from './core/voicePack';
+import { canPlayClips, resolveVoice, withoutClips, withVoicePack } from './core/voicePack';
 import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
 import { PaletteHex } from './core/palette';
@@ -106,7 +106,7 @@ const nav = new Navigator((place) => {
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
-const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : LINES;
+const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : withoutClips(LINES);
 const native = nativeSpeaker();
 const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));

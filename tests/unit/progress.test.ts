@@ -437,3 +437,31 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     expect(data.children[1]).toMatchObject({ tempo: 'normal', breaths: 5 });
   });
 });
+
+describe("seenTutorials persistence", () => {
+  it("tracks seen tutorials per child, persists them, and clears on reset", () => {
+    const store = memoryStore();
+    const p1 = new Progress(store);
+    expect(p1.hasSeenTutorial("picture-word")).toBe(false);
+    expect(p1.markTutorialSeen("picture-word")).toBe(true);
+    expect(p1.markTutorialSeen("picture-word")).toBe(false);
+    expect(p1.hasSeenTutorial("picture-word")).toBe(true);
+    expect(p1.hasSeenTutorial("letter-tiles")).toBe(false);
+
+    // Persists across reload
+    const p2 = new Progress(store);
+    expect(p2.hasSeenTutorial("picture-word")).toBe(true);
+    expect(p2.hasSeenTutorial("letter-tiles")).toBe(false);
+
+    // Separate per child
+    const c2 = p2.addChild("owl")!;
+    p2.selectChild(c2);
+    expect(p2.hasSeenTutorial("picture-word")).toBe(false);
+    p2.selectChild("c1");
+    expect(p2.hasSeenTutorial("picture-word")).toBe(true);
+
+    // Resetting clears seen tutorials so child can see them again
+    p2.reset();
+    expect(p2.hasSeenTutorial("picture-word")).toBe(false);
+  });
+});

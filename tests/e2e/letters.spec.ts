@@ -132,26 +132,24 @@ test.describe('Letter Garden', () => {
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
-    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
+    // Breathing buddy (hub cloud button) has one level, so Easy and Hard stay hidden while Play stays on the bar (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
-    await enterPlace(page, 'letters');
     const game = page.locator('#game');
-    const open = async (kind: keyof typeof SPROUT_PATCH) => {
-      await openSign(page, SPROUT_PATCH[kind], kind);
-    };
-    await open('letter-sounds');
+    await tapDesign(page, 470, 70); // HUD.breathe
+    await expect(game).toHaveAttribute('data-activity', 'breathing:play', { timeout: waitFor(15_000) });
     await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
     await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);
-    await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
+    await expect(game).toHaveAttribute('data-activity', 'breathing:play');
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
-    await open('find-letter');
+    // Now that all 26 bare phonics clips are recorded, letter-sounds has all 3 levels unlocked.
+    await enterPlace(page, 'letters');
+    await openSign(page, SPROUT_PATCH['letter-sounds'], 'letter-sounds');
     await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
@@ -361,7 +359,7 @@ test.describe('Letter Garden', () => {
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-stars', '0');
   });
-  test('letter sounds: a wrong card gets the sound again and no point; Hard is level 1 too until the sounds are recorded', async ({ page }) => {
+  test('letter sounds: a wrong card gets the sound again and no point; Hard jumps to level 3 now that sounds are recorded', async ({ page }) => {
     await enterGarden(page);
     const game = page.locator('#game');
     await open(page, 'letter-sounds');
@@ -379,11 +377,11 @@ test.describe('Letter Garden', () => {
     const sound = await attr(page, 'letter');
     const phoneme = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
     await expect.poll(async () => (await spoken(page)).filter((s) => s === phoneme).length, { timeout: waitFor(8_000) }).toBeGreaterThanOrEqual(2); // asked, then again
-    // Founder question 2: bare sounds wait for a recorded voice, so there is one level and Hard is that level too.
+    // Bare letter sounds are recorded (content/lines/letters.json), so Hard opens level 3.
     await tapDesign(page, HARD.x, HARD.y);
-    await page.waitForTimeout(800);
+    await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
     await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
-    await expect(game).toHaveAttribute('data-level', '1');
+    await expect(game).toHaveAttribute('data-level', '3');
   });
 
   test('syllable clap: one tap too many is checked when the taps stop, and the word is clapped again', async ({ page }) => {
