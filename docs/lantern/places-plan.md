@@ -66,7 +66,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Leafy Trail) | A forest clearing | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
+| main (Leafy Trail) | A forest clearing (**done**) | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
 | firefly-glen | The same woods at night | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
 
 #### Christmas (christmas)
