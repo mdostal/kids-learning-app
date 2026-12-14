@@ -368,6 +368,24 @@ Read 2026-12-14. Every spoken fact in the Japanese village (`content/lines/japan
 | `japan.tradition.festivals` | In spring, families gather under blooming cherry trees for hanami, watching the pink petals fall. | [JNTO: Cherry Blossoms (Sakura)](https://www.japan.travel/en/see-and-do/cherry-blossom-viewing/), read 2026-12-14 (hanami is the spring custom of gathering beneath blooming cherry trees). |
 | `japan.all-done` | Arigato! You explored every landmark in our Japanese village! | "Arigato" (thank you in Japanese); completion line for our app. |
 
+## Korean village (PANT-1822)
+
+Read 2026-12-14. Every spoken fact in the Korean village (`content/lines/korea.json`) is listed below. **A person from Korea has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly ("People come here to pray..."). Art (flag, landmarks, customs, red-crowned crane) is original shapes drawn in code, not copied pictures. The spoken lines do not describe the flag.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `korea.arrive` | Welcome to Korea! Here is the flag, and a bowl of kimchi. | Our own welcome. Kimchi as a shared Korean food: [UNESCO: Kimjang, making and sharing kimchi in the Republic of Korea](https://ich.unesco.org/en/RL/kimjang-making-and-sharing-kimchi-in-the-republic-of-korea-00881), read 2026-12-14. |
+| `korea.food` | Kimchi is spiced vegetables that Korean families make together and share at meals. | Same UNESCO Kimjang page, read 2026-12-14: preparing and preserving spiced vegetables collectively across families and communities to share at meals. |
+| `korea.landmark.gyeongbokgung` | Gyeongbokgung is a grand palace in Seoul, with a big wooden hall and stone courtyard. | [Korea Heritage Service: Gyeongbokgung Palace](https://english.cha.go.kr/chaen/search/selectGeneralSearchDetail.do?sCcebKdcd=13&ccebAsno=01170000&sCcebCtcd=11), read 2026-12-14: main royal palace of the Joseon dynasty in Seoul, centered on Geunjeongjeon wooden throne hall and its stone courtyard. |
+| `korea.landmark.hanok-village` | A hanok is a traditional Korean home with a curved tile roof and a warm heated floor. | [UNESCO: Historic Villages of Korea: Hahoe and Yangdong](https://whc.unesco.org/en/list/1324/), read 2026-12-14: traditional Korean hanok timber-framed houses with tiled roofs and underfloor heating. |
+| `korea.landmark.bulguksa` | Bulguksa is a mountain temple in Gyeongju. People come here to pray and enjoy the quiet. | [UNESCO: Seokguram Grotto and Bulguksa Temple](https://whc.unesco.org/en/list/736/), read 2026-12-14: Buddhist temple on Mount Tohamsan in Gyeongju, built in the 8th century. |
+| `korea.landmark.hwaseong` | Hwaseong Fortress is a long stone wall with arched gates built around Suwon. | [UNESCO: Hwaseong Fortress](https://whc.unesco.org/en/list/817/), read 2026-12-14: late 18th-century stone fortification wall with four main gates surrounding Suwon. |
+| `korea.landmark.jeju` | Jeju is an island south of Korea, with a tall volcano and blue sea all around. | [UNESCO: Jeju Volcanic Island and Lava Tubes](https://whc.unesco.org/en/list/1264/), read 2026-12-14: volcanic island off the southern coast of Korea centered on Mount Hallasan. |
+| `korea.tradition.ondol` | In many Korean homes, warm air under the floor keeps rooms cozy in winter. | [Korea Heritage Service: Ondol Culture](https://english.cha.go.kr/), read 2026-12-14: traditional Korean underfloor heating (National Intangible Cultural Heritage) channeling warm air beneath the floor. |
+| `korea.tradition.hangul` | Hangul is the Korean alphabet. King Sejong helped make it so everyone could learn to read. | [UNESCO Memory of the World: Hunminjeongeum Manuscript](https://www.unesco.org/en/memory-world/hunminjeongeum-manuscript), read 2026-12-14: created under King Sejong in the 15th century so all people could easily learn to read and write. |
+| `korea.tradition.chuseok` | At Chuseok, families gather in autumn to give thanks for the harvest and share sweet rice cakes. | [National Folk Museum of Korea: Chuseok](https://folkency.nfm.go.kr/en/topic/detail/4134), read 2026-12-14: autumn harvest holiday where families gather, give thanks for the harvest, and make and share songpyeon (rice cakes). |
+| `korea.all-done` | You explored every landmark in our Korean village! | Completion line for our app. No fact. |
+
 ## Sentences and spelling bee words (PANT-1672)
 
 Written 2026-12-03. The sentence builder's sentences (`content/words/sentences.json`), the spelling bee's sentence for each word (`letters.bee.say.<word>` in `content/lines/letters.json`) and the card words (love, joy, hi) are our own writing. The bee's sight words (`content/words/bee.json`) are common words from the Dolch lists above. The card fronts' holiday icons (fir tree, menorah, kinara) are the original art already used for those holidays (`docs/art/`); they show no religious text.
