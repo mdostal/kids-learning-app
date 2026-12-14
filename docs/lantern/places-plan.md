@@ -82,7 +82,7 @@ The things are listed left to right in the order the prompt places them. The gam
 | Zone | Place | Things (game) |
 |---|---|---|
 | main | A family dining room at evening (**done**) | menorah on the window sill (menorah), dreidel (dreidel), plate of latkes (latkes), crayons on the table (coloring) |
-| window-street | A street of house windows at night | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
+| window-street | A street of house windows at night (**done**) | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
 
 #### Kwanzaa (kwanzaa)
 
