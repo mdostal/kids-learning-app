@@ -427,6 +427,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 890, y: 775 },
   },
   {
+    // Leafy Trail (Whisper Woods's first zone): a cosy woodland forest clearing.
+    // The left gate goes back to the home map; the right archway leads on to Firefly Glen.
+    id: 'leafy-trail',
+    worldId: 'woods',
+    zoneId: 'main',
+    texture: 'lantern.place.leafy-trail',
+    file: 'places/leafy-trail.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 112, y: 408, width: 175, height: 290, standAt: { x: 130, y: 760 } },
+    wayOn: { x: 1068, y: 408, width: 175, height: 290, standAt: { x: 1050, y: 760 } },
+    spots: {
+      // The woven wicker basket overflowing with colourful stitched felt leaves on a mossy log.
+      'leaf-sort': { x: 315, y: 455, width: 165, height: 175, standAt: { x: 315, y: 780 } },
+      // The big chunky stitched felt green-and-gold leaf hanging from a curved wooden branch.
+      'letter-leaves': { x: 472, y: 382, width: 130, height: 150, standAt: { x: 472, y: 750 }, plaque: { x: 472, y: 405 } },
+      // The small woven foraging basket sitting beside a chunky wooden tree stump.
+      'first-sound-hunt': { x: 605, y: 505, width: 124, height: 96, standAt: { x: 605, y: 785 }, plaque: { x: 605, y: 505 } },
+      // The chunky wooden garden signpost carved with a circle, triangle and square.
+      'shape-walk': { x: 725, y: 452, width: 112, height: 165, standAt: { x: 725, y: 780 } },
+      // The small plush four-seasons tree in a round mossy patch.
+      'season-sort': { x: 875, y: 408, width: 165, height: 275, standAt: { x: 875, y: 780 } },
+    },
+    critter: { x: 960, y: 780 },
+  },
+  {
     // Firefly Glen (Whisper Woods' second and last zone): the woods at night.
     // The left trail archway goes back to Leafy Trail; there is no next zone.
     id: 'firefly-glen',
@@ -526,6 +553,26 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'gingerbread-house': { x: 855, y: 438, width: 155, height: 210, standAt: { x: 855, y: 760 } },
     },
     critter: { x: 960, y: 790 },
+  },
+  {
+    // Snow Yard (Christmas's third and last zone): a cosy snowy back yard behind a winter cottage.
+    // The left cottage door goes back to Gingerbread Lane; there is no next zone.
+    id: 'snow-yard',
+    worldId: 'christmas',
+    zoneId: 'snow-yard',
+    texture: 'lantern.place.snow-yard',
+    file: 'places/snow-yard.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 } },
+    spots: {
+      // The plump stitched white felt plush snow friend with a knitted green beanie and striped scarf.
+      'snow-friend': { x: 460, y: 410, width: 200, height: 320, standAt: { x: 460, y: 785 } },
+      // The empty wooden picture frame on a chunky wooden easel.
+      'sticker-scene': { x: 800, y: 365, width: 320, height: 410, standAt: { x: 800, y: 785 } },
+    },
+    critter: { x: 1020, y: 790 },
   },
   {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.

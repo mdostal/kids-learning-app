@@ -66,7 +66,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Leafy Trail) | A forest clearing | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
+| main (Leafy Trail) | A forest clearing (**done**) | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
 | firefly-glen | The same woods at night (**done**) | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
 
 #### Christmas (christmas)
@@ -75,7 +75,7 @@ The things are listed left to right in the order the prompt places them. The gam
 |---|---|---|
 | main | A living room with a fir tree (**done**) | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
 | gingerbread-lane | A warm kitchen (**done**) | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
-| snow-yard | A snowy back yard | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
+| snow-yard | A snowy back yard (**done**) | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
 
 #### Hanukkah (hanukkah)
 
