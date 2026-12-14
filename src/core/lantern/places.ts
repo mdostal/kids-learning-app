@@ -454,6 +454,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 760 },
   },
   {
+    // Christmas Living Room (christmas/main): a cosy wooden living room with a fir tree.
+    // The left door goes back to the Lantern home map; the right archway goes on to Gingerbread Lane.
+    id: 'christmas-living-room',
+    worldId: 'christmas',
+    zoneId: 'main',
+    texture: 'lantern.place.christmas-living-room',
+    file: 'places/christmas-living-room.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 115, y: 380, width: 170, height: 320, standAt: { x: 135, y: 720 } },
+    wayOn: { x: 1068, y: 380, width: 170, height: 320, standAt: { x: 1045, y: 720 } },
+    spots: {
+      // The plush green fir tree with warm golden fairy lights in a round wooden stand.
+      tree: { x: 390, y: 350, width: 190, height: 350, standAt: { x: 390, y: 750 } },
+      // The large berry-red and gold striped Christmas ornament on a wooden stand and stool.
+      count: { x: 558, y: 425, width: 105, height: 210, standAt: { x: 558, y: 750 } },
+      // The chunky green-and-cream felt Christmas present with a red bow on a low wooden table.
+      presents: { x: 682, y: 440, width: 115, height: 185, standAt: { x: 682, y: 750 } },
+      // The chunky curved wooden sled with red felt trim leaning on a low wooden bench.
+      maze: { x: 875, y: 488, width: 135, height: 135, standAt: { x: 875, y: 785 } },
+      // The plump snowman in a red scarf and cap seen outside through the right cottage window.
+      coloring: { x: 800, y: 340, width: 95, height: 130, standAt: { x: 780, y: 750 } },
+    },
+    critter: { x: 960, y: 760 },
+  },
+  {
     // Gingerbread Lane (Christmas's second zone): a warm cosy wooden kitchen.
     // The left archway goes back to Living Room; the right door goes on to Snow Yard.
     id: 'gingerbread-lane',
