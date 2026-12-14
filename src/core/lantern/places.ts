@@ -378,6 +378,35 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Crayon Hill (Cloud Meadow's first zone): a quiet cosy wooden art room.
+    // The left door goes back to the map, the right archway goes on to Music Pond.
+    id: 'crayon-hill-art-room',
+    worldId: 'calm',
+    zoneId: 'main',
+    texture: 'lantern.place.crayon-hill-art-room',
+    file: 'places/crayon-hill-art-room.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.58, 0.72],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 122, y: 385, width: 190, height: 320, standAt: { x: 185, y: 650 } },
+    wayOn: { x: 1070, y: 385, width: 180, height: 320, standAt: { x: 1005, y: 650 } },
+    spots: {
+      // The chunky open wooden crayon box with colourful upright crayons on a low stool.
+      coloring: { x: 298, y: 465, width: 96, height: 120, standAt: { x: 298, y: 740 } },
+      // The small wooden art easel with a blank cream canvas and chunky wooden paintbrush.
+      'free-draw': { x: 418, y: 428, width: 136, height: 200, standAt: { x: 418, y: 745 } },
+      // The chunky circular wooden maze toy on a low wooden table under the round window.
+      mazes: { x: 578, y: 472, width: 136, height: 118, standAt: { x: 578, y: 745 } },
+      // The framed picture of a circle of colourful round dots on the wall.
+      'dot-to-dot': { x: 785, y: 282, width: 138, height: 140, standAt: { x: 785, y: 640 } },
+      // The four blank colourful rounded cards laid out neatly on a tilted low wooden table.
+      memory: { x: 742, y: 474, width: 148, height: 112, standAt: { x: 742, y: 745 }, plaque: { x: 742, y: 474 } },
+      // The colourful chunky wooden jigsaw puzzle resting on a low cushioned bench.
+      jigsaw: { x: 888, y: 462, width: 130, height: 140, standAt: { x: 888, y: 745 }, plaque: { x: 888, y: 462 } },
+    },
+    critter: { x: 960, y: 760 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
