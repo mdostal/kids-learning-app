@@ -477,12 +477,16 @@ export class ActivityScene extends Phaser.Scene {
       });
     }
 
-    const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
-    close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      this.svc.sound.play(Tones.tap);
-      this.svc.lines.stop();
-      this.closePanel(false);
-    });
+    const allowsClose = this.svc.areaLock.allowsActivityClose();
+    markState('activityClose', allowsClose ? 'shown' : 'hidden');
+    if (allowsClose) {
+      const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
+      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        this.svc.sound.play(Tones.tap);
+        this.svc.lines.stop();
+        this.closePanel(false);
+      });
+    }
   }
 
   /** A kite: Play's own picture, not a count of stars. */
@@ -684,6 +688,12 @@ export class ActivityScene extends Phaser.Scene {
     const done = () => {
       if (closed) return;
       closed = true;
+      if (!this.svc.areaLock.allowsActivityClose()) {
+        // Locked to this single activity: award the star directly and replay cleanly.
+        this.svc.progress.complete(this.launch.worldId, this.launch.activityId);
+        this.scene.restart({ ...this.launch, switched: true });
+        return;
+      }
       this.closePanel(true);
     };
     star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);

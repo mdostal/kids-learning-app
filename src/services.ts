@@ -6,6 +6,7 @@ import type { Progress } from './core/progress';
 import type { ParentArea } from './parent/parentArea';
 import type { Pictures } from './core/pictures';
 import type { SeasonSetting } from './core/season';
+import type { AreaLockStore } from './core/areaLock';
 import { boot } from './ui/bootScreen';
 
 export interface Services {
@@ -21,6 +22,8 @@ export interface Services {
   pictures: Pictures;
   /** The hub tree's season (device date, or a grown-up's pick). */
   season: SeasonSetting;
+  /** Optional parental area / game lock (PANT-2430), saved on this device only. */
+  areaLock: AreaLockStore;
 }
 
 const KEY = 'services';
