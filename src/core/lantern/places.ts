@@ -434,6 +434,31 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 760 },
   },
   {
+    // Gingerbread Lane (Christmas's second zone): a warm cosy wooden kitchen.
+    // The left archway goes back to Living Room; the right door goes on to Snow Yard.
+    id: 'gingerbread-lane',
+    worldId: 'christmas',
+    zoneId: 'gingerbread-lane',
+    texture: 'lantern.place.gingerbread-lane',
+    file: 'places/gingerbread-lane.jpg',
+    floor: { x: 70, y: 575, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 108, y: 392, width: 175, height: 320, standAt: { x: 130, y: 740 } },
+    wayOn: { x: 1070, y: 392, width: 175, height: 320, standAt: { x: 1040, y: 740 } },
+    spots: {
+      // The woven wicker basket filled with colourful glossy round Christmas ornaments on a low stool.
+      'ornament-hunt': { x: 300, y: 460, width: 130, height: 170, standAt: { x: 300, y: 760 } },
+      // The lush evergreen holiday wreath with a bright red felt bow hanging on the pantry door.
+      'wreath-walk': { x: 450, y: 348, width: 145, height: 170, standAt: { x: 450, y: 740 } },
+      // The big lush evergreen Christmas tree with a golden star on top in a wooden tub.
+      'trim-the-tree': { x: 662, y: 372, width: 185, height: 340, standAt: { x: 662, y: 760 } },
+      // The frosted gingerbread house with icing trim and gumdrops on a low wooden table.
+      'gingerbread-house': { x: 855, y: 438, width: 155, height: 210, standAt: { x: 855, y: 760 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
