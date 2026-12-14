@@ -31,15 +31,15 @@ export const JAPAN_VILLAGE = {
  * non-grid neighbourhood, plus three customs and a food spot.
  */
 export const JAPAN_SPOTS: readonly JapanSpot[] = [
-  { id: 'food', kind: 'food', x: 260, y: 166, r: 42, line: 'japan.food' },
-  { id: 'garden', kind: 'landmark', x: 240, y: 315, r: 54, line: 'japan.landmark.garden' },
-  { id: 'shrine', kind: 'landmark', x: 465, y: 265, r: 54, line: 'japan.landmark.shrine' },
-  { id: 'onsen', kind: 'landmark', x: 740, y: 280, r: 54, line: 'japan.landmark.onsen' },
-  { id: 'historic-house', kind: 'landmark', x: 945, y: 385, r: 54, line: 'japan.landmark.historic-house' },
-  { id: 'tokyo-tower', kind: 'landmark', x: 235, y: 545, r: 54, line: 'japan.landmark.tokyo-tower' },
-  { id: 'greetings', kind: 'tradition', x: 485, y: 615, r: 46, line: 'japan.tradition.greetings' },
-  { id: 'shoes-off', kind: 'tradition', x: 690, y: 600, r: 46, line: 'japan.tradition.shoes-off' },
-  { id: 'festivals', kind: 'tradition', x: 895, y: 615, r: 46, line: 'japan.tradition.festivals' },
+  { id: 'food', kind: 'food', x: 365, y: 160, r: 42, line: 'japan.food' },
+  { id: 'garden', kind: 'landmark', x: 225, y: 335, r: 54, line: 'japan.landmark.garden' },
+  { id: 'shrine', kind: 'landmark', x: 500, y: 295, r: 54, line: 'japan.landmark.shrine' },
+  { id: 'onsen', kind: 'landmark', x: 775, y: 265, r: 54, line: 'japan.landmark.onsen' },
+  { id: 'historic-house', kind: 'landmark', x: 960, y: 420, r: 54, line: 'japan.landmark.historic-house' },
+  { id: 'tokyo-tower', kind: 'landmark', x: 240, y: 560, r: 54, line: 'japan.landmark.tokyo-tower' },
+  { id: 'greetings', kind: 'tradition', x: 475, y: 668, r: 46, line: 'japan.tradition.greetings' },
+  { id: 'shoes-off', kind: 'tradition', x: 700, y: 645, r: 46, line: 'japan.tradition.shoes-off' },
+  { id: 'festivals', kind: 'tradition', x: 915, y: 662, r: 46, line: 'japan.tradition.festivals' },
 ];
 
 export const JAPAN_LANDMARK_IDS: readonly string[] = JAPAN_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);
