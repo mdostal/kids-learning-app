@@ -18,6 +18,7 @@ import {
 import { LINES } from '../../src/content';
 import { REAL_PLACES } from '../../src/core/geography';
 import { CHINA_LINES } from '../../src/core/villages/china';
+import { JAPAN_LINES } from '../../src/core/villages/japan';
 import { DIWALI_LINES } from '../../src/core/villages/diwali';
 import { GREECE_LINES } from '../../src/core/villages/greece';
 import { FINLAND_LINES } from '../../src/core/villages/finland';
@@ -342,6 +343,7 @@ describe('the real lines files', () => {
     for (const id of NORWAY_LINES) used.add(id);
     for (const id of FINLAND_LINES) used.add(id);
     for (const id of CHINA_LINES) used.add(id);
+    for (const id of JAPAN_LINES) used.add(id);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {

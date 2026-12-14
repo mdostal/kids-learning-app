@@ -350,6 +350,24 @@ Read 2026-12-10. Every spoken fact in the Chinese village (`content/lines/china.
 | `china.tradition.home-garden` | A Suzhou garden sits inside a home, a tiny world of water, stones and plants. | Same Suzhou gardens page, read 2026-12-10: a microcosm of the natural world inside a residence, with water, stones and plants. |
 | `china.all-done` | You explored every landmark in our Chinese village! | Completion line for our app. No fact. |
 
+## Japanese village (PANT-1820)
+
+Read 2026-12-14. Every spoken fact in the Japanese village (`content/lines/japan.json`) is listed below. **A person from Japan has not reviewed these lines yet**; do not treat that cultural review as done. Religious practice is described plainly and respectfully ("People come here to pause and give thanks."). Art (flag, landmarks, customs, bush warbler guide) is original shapes drawn in code, not copied pictures.
+
+| Line | What the child hears | Checked against |
+|---|---|---|
+| `japan.arrive` | Konnichiwa! Welcome to Japan! Here is the flag, and a warm rice ball. | Greeting "Konnichiwa" (daytime hello in Japanese); Japanese flag (red sun disc on white): [Japan National Tourism Organization (JNTO)](https://www.japan.travel/en/guide/basic-information/), read 2026-12-14. |
+| `japan.food` | Onigiri is a rice ball shaped by hand, often wrapped in crisp seaweed. | [Japan National Tourism Organization (JNTO): Japanese Food](https://www.japan.travel/en/guide/japanese-food/), read 2026-12-14 (onigiri are hand-formed rice balls commonly wrapped in nori seaweed). |
+| `japan.landmark.garden` | A Japanese garden in Kyoto uses stones, water, and trees to make a quiet place. | [UNESCO: Historic Monuments of Ancient Kyoto](https://whc.unesco.org/en/list/688/), read 2026-12-14 (Kyoto's historic gardens compose stones, water, and vegetation into tranquil landscapes). |
+| `japan.landmark.shrine` | A Shinto shrine has a red torii gate. People come here to pause and give thanks. | [JNTO: Shrines and Temples](https://www.japan.travel/en/guide/shrines-and-temples/), read 2026-12-14 (Shinto shrines are marked by torii gates and are places where people visit to pray and offer gratitude). |
+| `japan.landmark.onsen` | An onsen is a natural hot spring bath from volcanic hills, like Hakone and Beppu. | [JNTO: Onsen Guide](https://www.japan.travel/en/guide/onsen/), read 2026-12-14 (onsen are geothermally heated natural hot springs found across volcanic regions including Hakone and Beppu). |
+| `japan.landmark.historic-house` | In Shirakawa-go, old wooden farmhouses have steep thatched roofs to shed heavy winter snow. | [UNESCO: Historic Villages of Shirakawa-go and Gokayama](https://whc.unesco.org/en/list/734/), read 2026-12-14 (gassho-zukuri wooden farmhouses with steep thatched roofs designed to withstand heavy snowfall). |
+| `japan.landmark.tokyo-tower` | Tokyo Tower is a tall red and white lattice tower standing in the heart of Tokyo. | [Tokyo Tower Official Site](https://www.tokyotower.co.jp/en/), read 2026-12-14 (communications and observation lattice tower painted international orange/red and white in Minato, Tokyo). |
+| `japan.tradition.greetings` | In Japan, people often bow gently and say Konnichiwa to greet each other. | [JNTO: Etiquette in Japan](https://www.japan.travel/en/plan/manners/), read 2026-12-14 (bowing is the customary greeting alongside spoken greetings such as Konnichiwa). |
+| `japan.tradition.shoes-off` | People take off their shoes at the doorway, called a genkan, to keep homes clean. | [JNTO: Etiquette in Japan](https://www.japan.travel/en/plan/manners/), read 2026-12-14 (shoes are removed at the sunken entryway, genkan, before stepping into indoor living spaces). |
+| `japan.tradition.festivals` | In spring, families gather under blooming cherry trees for hanami, watching the pink petals fall. | [JNTO: Cherry Blossoms (Sakura)](https://www.japan.travel/en/see-and-do/cherry-blossom-viewing/), read 2026-12-14 (hanami is the spring custom of gathering beneath blooming cherry trees). |
+| `japan.all-done` | Arigato! You explored every landmark in our Japanese village! | "Arigato" (thank you in Japanese); completion line for our app. |
+
 ## Sentences and spelling bee words (PANT-1672)
 
 Written 2026-12-03. The sentence builder's sentences (`content/words/sentences.json`), the spelling bee's sentence for each word (`letters.bee.say.<word>` in `content/lines/letters.json`) and the card words (love, joy, hi) are our own writing. The bee's sight words (`content/words/bee.json`) are common words from the Dolch lists above. The card fronts' holiday icons (fir tree, menorah, kinara) are the original art already used for those holidays (`docs/art/`); they show no religious text.
