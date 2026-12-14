@@ -43,25 +43,25 @@ export const WORLD_TREASURES: readonly WorldTreasure[] = [
   { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1220, y: 855 }, node: 'marketMid' },
   { id: 'treasure-star-meadow-path', kind: 'star', at: { x: 1795, y: 1235 }, node: 'meadowPath' },
   { id: 'treasure-coin-meadow-turn', kind: 'coin', at: { x: 1805, y: 905 }, node: 'meadowTurn' },
-  { id: 'treasure-ring-farm', kind: 'ring', at: { x: 1965, y: 1320 }, node: 'farm' },
+  { id: 'treasure-ring-farm', kind: 'ring', at: { x: 1965, y: 1415 }, node: 'farm' },
   // East Shell Shore coast path (1, 0).
-  { id: 'treasure-ring-coast-gate', kind: 'ring', at: { x: 1425, y: 730 }, node: 'shore' },
-  { id: 'treasure-star-beach-path', kind: 'star', at: { x: 1795, y: 615 }, node: 'beachPath' },
-  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2430, y: 715 }, node: 'coast' },
+  { id: 'treasure-ring-coast-gate', kind: 'ring', at: { x: 1445, y: 755 }, node: 'shore' },
+  { id: 'treasure-star-beach-path', kind: 'star', at: { x: 1995, y: 745 }, node: 'beachPath' },
+  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2255, y: 765 }, node: 'coast' },
   // Center plaza (0, 0).
   { id: 'treasure-star-plaza-s', kind: 'star', at: { x: 685, y: 710 }, node: 'plazaS' },
   // South & South-west meadow yards (0, 1) and (-1, 1).
-  { id: 'treasure-ring-numbers', kind: 'ring', at: { x: 435, y: 1225 }, node: 'numbers' },
+  { id: 'treasure-ring-numbers', kind: 'ring', at: { x: 545, y: 1405 }, node: 'numbers' },
   { id: 'treasure-star-letters', kind: 'star', at: { x: -65, y: 1185 }, node: 'letters' },
-  { id: 'treasure-coin-sw-meadow', kind: 'coin', at: { x: -965, y: 1185 }, node: 'swMeadow' },
+  { id: 'treasure-coin-sw-meadow', kind: 'coin', at: { x: -895, y: 1130 }, node: 'swMeadow' },
   // West Town trail (-1, 0).
-  { id: 'treasure-coin-writing', kind: 'coin', at: { x: -335, y: 615 }, node: 'writing' },
-  { id: 'treasure-star-west-meadow', kind: 'star', at: { x: -1025, y: 645 }, node: 'calm' },
+  { id: 'treasure-coin-writing', kind: 'coin', at: { x: -640, y: 220 }, node: 'writing' },
+  { id: 'treasure-star-west-meadow', kind: 'star', at: { x: -985, y: 865 }, node: 'swMeadow' },
   // North Whisper Woods, NW Pine Forest & NE Headlands ((0, -1), (-1, -1), (1, -1)).
-  { id: 'treasure-ring-woods', kind: 'ring', at: { x: 415, y: -465 }, node: 'woods' },
+  { id: 'treasure-ring-woods', kind: 'ring', at: { x: 435, y: -345 }, node: 'woods' },
   { id: 'treasure-ring-north-trail', kind: 'ring', at: { x: 755, y: -185 }, node: 'northTrail' },
-  { id: 'treasure-coin-nw-pines', kind: 'coin', at: { x: -785, y: -275 }, node: 'nwClearing' },
-  { id: 'treasure-star-ne-coast', kind: 'star', at: { x: 2110, y: -185 }, node: 'neCoast' },
+  { id: 'treasure-coin-nw-pines', kind: 'coin', at: { x: -420, y: -225 }, node: 'nwClearing' },
+  { id: 'treasure-star-ne-coast', kind: 'star', at: { x: 1995, y: -335 }, node: 'neCoast' },
 ];
 
 export const TREASURE_IDS: readonly string[] = WORLD_TREASURES.map((t) => t.id);

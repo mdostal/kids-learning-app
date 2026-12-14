@@ -912,31 +912,32 @@
     "signs/maker.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-03",
+      "made": "2026-12-14",
       "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a toy hammer crossed with a paintbrush. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
-      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free sunny wooden signpost (hammer & paint brush, warm green grass tuft at base, no snow) for Maker Meadow."
     },
     "signs/numbers.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-03",
+      "made": "2026-12-14",
       "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a big chunky numeral 3 with three round dots under it, all in the same bright blue. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
-      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
       "approved_by": null,
-      "note": "second version, after the kid-review panel found the first symbol unclear"
+      "note": "Repainted snow-free sunny wooden signpost (bright carved 1 2 3, warm green grass tuft at base, no snow) for sunny South Market."
     },
     "signs/shore.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-03",
+      "made": "2026-12-14",
       "prompt": "One single wooden signpost for a children's storybook game, in exactly the same soft 3D plush, felt-and-clay storybook style, warm lighting and material quality as the reference picture.\nThe sign is a chunky rounded wooden board on one short wooden post with a little cap of snow on top and a small mound of snow at the foot.\nOn the board is ONE big, simple, friendly symbol that a two-year-old can read from far away: a fan-shaped scallop seashell in soft pink with a small blue wave under it. The symbol fills most of the board, is slightly raised like painted carved wood, and has bold clear colors.\nNo letters, no words, no numbers other than those named in the symbol. No characters. Nothing else in the picture.\nFront view, the whole signpost centered and fully inside the frame with space around it.\nBackground: one perfectly flat solid pure magenta color (#FF00FF), no gradient, no floor, no cast shadow on the background.",
       "reference": "worlds/winter-isometric-map.jpg",
-      "steps": "background removed with dostal-tools art clean-sprite, resized to 320 px high",
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
       "approved_by": null,
-      "note": "second version, after the kid-review panel found the first symbol unclear"
+      "note": "Repainted snow-free warm sandy beach signpost (scallop shell & blue wave, warm sand mound at base, no snow) for sunny Shell Shore."
     },
     "signs/woods.png": {
       "provider": "gemini",
@@ -2127,13 +2128,14 @@
       "approved_by": null
     },
     "signs/house.png": {
-      "provider": "pillow",
-      "model": "Pillow (original, no image model)",
-      "made": "2026-12-09",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-14",
       "prompt": "A wooden sign on a post with a small cottage shape and no words, matching the other home-map signs in size.",
       "reference": "none",
-      "steps": "Drawn in code with Pillow at 233x320, transparent outside the board. No letters.",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Upgraded from Pillow placeholder to full painted 3D storybook cottage signpost on warm green grass tuft (no snow) for sunny SE Farm."
     },
     "outfits/winter/hat.png": {
       "provider": "gemini",
@@ -2237,74 +2239,82 @@
     "signs/games/build-house.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a small toy house built from chunky wooden blocks: red walls, a blue triangle roof, a yellow door",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (wooden toy block house, no snow on rim) for sunny Maker Meadow."
     },
     "signs/games/my-room.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a cosy little bedroom corner: a small bed with a purple blanket, a round rug and a standing lamp",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (cozy painted bed & rug, no snow on rim) for sunny Maker Meadow."
     },
     "signs/games/pattern-quilt.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a folded patchwork quilt of squares in red, yellow, green and blue with simple hearts, dots and stripes",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (colorful patchwork quilt, no snow on rim) for sunny Maker Meadow."
     },
     "signs/games/shell-sort.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: three seashells side by side: a spiral shell, a fan scallop shell and a small cone shell",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (three scallop shells, no snow on rim) for sunny Shell Shore."
     },
     "signs/games/color-hunt.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a round paint palette with five bright blobs of paint (red, yellow, green, blue, purple) and a paintbrush",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (rainbow beach ball, no snow on rim) for sunny Shell Shore."
     },
     "signs/games/rhyme-basket.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a woven picnic basket with a round handle, with a toy cat and a toy hat peeking out of it",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (woven basket with red apples, no snow on rim) for sunny Shell Shore."
     },
     "signs/games/tide-pool-count.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a little rock pool of clear blue water with three orange starfish and a few pebbles",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (blue tide pool with starfish, no snow on rim) for sunny Shell Shore."
     },
     "signs/games/treasure-map.png": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
-      "made": "2026-12-11",
+      "made": "2026-12-14",
       "prompt": "tools/lantern/signs/game-prompt.txt with the picture: a rolled-open old parchment map with a dotted trail of footsteps leading to a small treasure chest, no writing on it",
       "reference": "signs/maker.png, signs/numbers.png",
-      "steps": "painted at 1K, 1:1 on flat magenta; originality checked with tools/lantern/places/check.py; background removed with dostal-tools art clean-sprite (tolerance 110, feather 2, trim); shrunk with Lanczos to 240 px high",
-      "approved_by": null
+      "steps": "generated on flat magenta (#FF00FF), chroma-keyed cleanly with despill & tight trim, resized Lanczos to target height",
+      "approved_by": null,
+      "note": "Repainted snow-free warm wooden game medallion (rolled parchment treasure map with red X, no snow on rim) for sunny Shell Shore."
     },
     "treasures/coin.png": {
       "provider": "gemini",
