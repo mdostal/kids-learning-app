@@ -31,15 +31,15 @@ export const KOREA_VILLAGE = {
  * plus three customs and a food plate.
  */
 export const KOREA_SPOTS: readonly KoreaSpot[] = [
-  { id: 'food', kind: 'food', x: 260, y: 166, r: 42, line: 'korea.food' },
-  { id: 'gyeongbokgung', kind: 'landmark', x: 240, y: 315, r: 54, line: 'korea.landmark.gyeongbokgung' },
-  { id: 'hanok-village', kind: 'landmark', x: 465, y: 265, r: 54, line: 'korea.landmark.hanok-village' },
-  { id: 'bulguksa', kind: 'landmark', x: 740, y: 280, r: 54, line: 'korea.landmark.bulguksa' },
-  { id: 'hwaseong', kind: 'landmark', x: 945, y: 385, r: 54, line: 'korea.landmark.hwaseong' },
-  { id: 'jeju', kind: 'landmark', x: 235, y: 545, r: 54, line: 'korea.landmark.jeju' },
-  { id: 'ondol', kind: 'tradition', x: 485, y: 615, r: 46, line: 'korea.tradition.ondol' },
-  { id: 'hangul', kind: 'tradition', x: 690, y: 600, r: 46, line: 'korea.tradition.hangul' },
-  { id: 'chuseok', kind: 'tradition', x: 895, y: 615, r: 46, line: 'korea.tradition.chuseok' },
+  { id: 'food', kind: 'food', x: 345, y: 164, r: 42, line: 'korea.food' },
+  { id: 'gyeongbokgung', kind: 'landmark', x: 215, y: 345, r: 54, line: 'korea.landmark.gyeongbokgung' },
+  { id: 'hanok-village', kind: 'landmark', x: 465, y: 285, r: 54, line: 'korea.landmark.hanok-village' },
+  { id: 'bulguksa', kind: 'landmark', x: 735, y: 295, r: 54, line: 'korea.landmark.bulguksa' },
+  { id: 'hwaseong', kind: 'landmark', x: 950, y: 395, r: 54, line: 'korea.landmark.hwaseong' },
+  { id: 'jeju', kind: 'landmark', x: 245, y: 565, r: 54, line: 'korea.landmark.jeju' },
+  { id: 'ondol', kind: 'tradition', x: 490, y: 650, r: 46, line: 'korea.tradition.ondol' },
+  { id: 'hangul', kind: 'tradition', x: 715, y: 668, r: 46, line: 'korea.tradition.hangul' },
+  { id: 'chuseok', kind: 'tradition', x: 935, y: 652, r: 46, line: 'korea.tradition.chuseok' },
 ];
 
 export const KOREA_LANDMARK_IDS: readonly string[] = KOREA_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);
