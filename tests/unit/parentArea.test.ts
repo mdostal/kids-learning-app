@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS } from '../../src/core/gate';
 import { PinStore, PIN_KEY } from '../../src/core/pin';
+import { AreaLockStore } from '../../src/core/areaLock';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { gameName } from '../../src/core/gameList';
 import { isOpen, PLACES } from '../../src/core/places';
@@ -135,6 +136,7 @@ describe('ParentArea: settings', () => {
   });
 
   it('sound on and off', () => {
+    q('[data-tab="device"]')!.click();
     expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
     q('[data-sound="off"]')!.click();
     expect(s.sound.setMuted).toHaveBeenLastCalledWith(true);
@@ -148,6 +150,7 @@ describe('ParentArea: settings', () => {
     s.area.open();
     expect(q('.p-privacy')).toBeNull();
     unlock(s);
+    q('[data-tab="device"]')!.click();
     const details = q('.p-privacy') as HTMLDetailsElement;
     expect(details.open).toBe(false);
     expect(details.querySelector('summary')!.textContent).toBe('Privacy policy');
@@ -191,6 +194,7 @@ describe('ParentArea: My pictures', () => {
     await pictures.save('kwanzaa/table', {}, []);
     const s = setup(pictures);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
     expect(q('.p-picture-count')!.textContent).toContain('2 of 30');
     expect(q('.p-pictures')!.textContent).toContain('Kwanzaa table');
@@ -207,6 +211,7 @@ describe('ParentArea: My pictures', () => {
     const cardImage = vi.fn(async () => 'data:image/png;base64,AAAA');
     const s = setup(pictures, cardImage);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
     expect(q('.p-pictures')!.textContent).toContain('Card');
     expect(document.querySelectorAll('#parent .p-card-print')).toHaveLength(1);
@@ -239,6 +244,7 @@ describe('ParentArea: My pictures', () => {
     await pictures.save('writing/greeting-card', { front: 'winter' }, []);
     const s = setup(pictures);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(1));
     expect(document.querySelector('#parent .p-card-print')).toBeNull();
   });
@@ -246,6 +252,7 @@ describe('ParentArea: My pictures', () => {
   it('hides the section without a picture store', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="device"]')!.click();
     expect(q('.p-picture-count')!.closest('section')!.hidden).toBe(true);
   });
 });
@@ -406,12 +413,14 @@ describe('ParentArea: the grown-up PIN', () => {
   it('without a pinStore dep, no PIN section appears', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     expect(q('.p-settings')!.textContent).not.toContain('Grown-up PIN');
   });
 
   it('with no PIN set, the settings show "Set a PIN"', () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     expect(s.area.unlocked).toBe(true);
     expect(button('Set a PIN')).toBeTruthy();
     expect(q('.p-settings')!.textContent).toContain('No PIN set');
@@ -420,6 +429,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('setting a PIN: type twice, then it is saved', async () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     button('Set a PIN').click();
     // Type the PIN the first time.
     await typePin('5678');
@@ -436,6 +446,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('mismatched confirmation starts over', async () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     button('Set a PIN').click();
     await typePin('1234');
     expect(q('.p-card')!.textContent).toContain('Type it again');
@@ -489,6 +500,7 @@ describe('ParentArea: the grown-up PIN', () => {
     hold(s, HOLD_MS);
     await typePin('1234');
     await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    q('[data-tab="lock"]')!.click();
     // Remove the PIN
     button('Remove PIN').click();
     await vi.waitFor(() => expect(button('Set a PIN')).toBeTruthy());
@@ -504,6 +516,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('hides Jump to a place when no jump dep is given', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     expect(q('.p-jumps')).toBeNull();
   });
 
@@ -530,6 +543,7 @@ describe('ParentArea: jump to a place', () => {
   it('lists every place and every activity, and marks closed places', () => {
     const s = withJump();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     const places = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-place')];
     expect(places.map((b) => b.dataset.place)).toEqual(PLACES.map((p) => p.id));
     for (const place of PLACES) {
@@ -551,6 +565,7 @@ describe('ParentArea: jump to a place', () => {
   it('closes the area and calls the jump dep with the place or activity ids', () => {
     const s = withJump();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     const place = document.querySelector<HTMLButtonElement>('#parent .p-jump-place[data-place="letters"]')!;
     place.click();
     expect(s.area.isOpen).toBe(false);
@@ -561,10 +576,92 @@ describe('ParentArea: jump to a place', () => {
     s.area.open();
     hold(s, HOLD_MS);
     answerSum(true);
+    q('[data-tab="jump"]')!.click();
     const act = document.querySelector<HTMLButtonElement>('#parent .p-jump-act[data-place="letters"]')!;
     const id = act.dataset.activity;
     act.click();
     expect(s.area.isOpen).toBe(false);
     expect(s.jump.activity).toHaveBeenCalledWith('letters', id);
+  });
+});
+
+describe('ParentArea: 4-tab layout & Jump search (PANT-2483)', () => {
+  it('renders 4 tabs and filters Jump worlds live via search', () => {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const jump = { place: vi.fn(), activity: vi.fn() };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, jump });
+    unlock({ area, clock });
+
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('#parent [role="tab"]')];
+    expect(tabs.map((t) => t.dataset.tab)).toEqual(['kids', 'jump', 'lock', 'device']);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+
+    // Switch to Jump tab: all world accordions start collapsed
+    q('[data-tab="jump"]')!.click();
+    const accordions = [...document.querySelectorAll<HTMLDetailsElement>('#parent details.p-jump-world')];
+    expect(accordions.length).toBeGreaterThan(0);
+    expect(accordions.every((d) => !d.open)).toBe(true);
+
+    // Search narrows places and auto-opens matching accordion
+    const search = document.querySelector<HTMLInputElement>('#parent .p-jump-search')!;
+    search.value = 'find-letter';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    const lettersDetails = document.querySelector<HTMLDetailsElement>('#parent details.p-jump-world[data-place="letters"]')!;
+    expect(lettersDetails.hidden).toBe(false);
+    expect(lettersDetails.open).toBe(true);
+    const numbersDetails = document.querySelector<HTMLDetailsElement>('#parent details.p-jump-world[data-place="numbers"]')!;
+    expect(numbersDetails.hidden).toBe(true);
+  });
+});
+
+describe('ParentArea: Parental Area / Game Lock (PANT-2430)', () => {
+  it('locks to a selected world or activity, calls onAreaLockChange, and unlocks cleanly', () => {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const areaLock = new AreaLockStore(memoryStore());
+    const onAreaLockChange = vi.fn();
+    const clock = { t: 0 };
+    const area = new ParentArea(host, {
+      progress,
+      sound,
+      areaLock,
+      onAreaLockChange,
+      currentLocation: () => ({ kind: 'world', worldId: 'letters', zoneId: 'main' }),
+      now: () => clock.t,
+      rng: () => 0.3,
+    });
+    unlock({ area, clock });
+    q('[data-tab="lock"]')!.click();
+
+    expect(q('.p-lock-status')!.getAttribute('data-locked')).toBe('0');
+    // Quick-lock to current location closes settings and persists lock
+    q('[data-lock-current="1"]')!.click();
+    expect(area.isOpen).toBe(false);
+    expect(areaLock.lock).toEqual({ kind: 'world', worldId: 'letters', zoneId: 'main' });
+    expect(onAreaLockChange).toHaveBeenLastCalledWith({ kind: 'world', worldId: 'letters', zoneId: 'main' });
+
+    // Reopen, switch to Lock tab, and unlock
+    unlock({ area, clock });
+    q('[data-tab="lock"]')!.click();
+    expect(q('.p-lock-status')!.getAttribute('data-locked')).toBe('1');
+    q('[data-lock-clear="1"]')!.click();
+    expect(areaLock.locked).toBe(false);
+    expect(onAreaLockChange).toHaveBeenLastCalledWith(null);
+
+    // Pick a single activity via dropdowns and lock
+    const worldSel = document.querySelector<HTMLSelectElement>('#parent [data-lock-world]')!;
+    worldSel.value = 'letters';
+    worldSel.dispatchEvent(new Event('change'));
+    const scopeSel = document.querySelector<HTMLSelectElement>('#parent [data-lock-scope]')!;
+    scopeSel.value = 'activity:find-letter';
+    scopeSel.dispatchEvent(new Event('change'));
+    q('[data-lock-apply="1"]')!.click();
+    expect(areaLock.lock).toEqual({ kind: 'activity', worldId: 'letters', activityId: 'find-letter' });
   });
 });

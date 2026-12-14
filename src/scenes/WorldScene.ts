@@ -114,17 +114,23 @@ export class WorldScene extends WalkScene {
   }
 
   protected buildPlace(): void {
+    const { areaLock } = this.svc;
+    const zones = zonesOf(this.world);
     if (this.zoneIndex === 0) {
-      const home = this.homeDoor();
-      this.addSpot(home.img.setName('home'), home.standAt, () => {
-        this.svc.sound.play(Tones.door);
-        this.say(line('guide.home.back'));
-        this.leave(() => this.svc.nav.goHome());
-      });
-    } else {
+      if (areaLock.allowsHome()) {
+        const home = this.homeDoor();
+        this.addSpot(home.img.setName('home'), home.standAt, () => {
+          this.svc.sound.play(Tones.door);
+          this.say(line('guide.home.back'));
+          this.leave(() => this.svc.nav.goHome());
+        });
+      }
+    } else if (areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex - 1].id)) {
       this.addZoneSign('back', this.zoneIndex - 1);
     }
-    if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
+    if (this.zoneIndex < zones.length - 1 && areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex + 1].id)) {
+      this.addZoneSign('next', this.zoneIndex + 1);
+    }
 
     this.earned = [];
     markState('earned', '');
