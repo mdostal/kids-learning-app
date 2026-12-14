@@ -1,11 +1,11 @@
 /**
  * The parent area: plain DOM and CSS (README stack), behind the grown-up gate.
- * Grown-ups manage up to four children (badge, name, band, print or cursive,
- * Easy or Hard, hand, fewer animations), see each child's Progress page, turn
- * sound on or off, and reset progress.
+ * Organized into four focused tabs (Kids, Jump, Lock, Device) so each view stays
+ * calm and scannable (PANT-2483), with Parental Area / Game Lock (PANT-2430).
  * Nothing here talks to the network; everything stays on the device.
  */
 
+import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
 import { GrownUpGate, type Rng } from '../core/gate';
 import { PinStore, PIN_MIN, PIN_MAX, validPin } from '../core/pin';
 import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
@@ -19,7 +19,16 @@ import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/s
 import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
-import { allActivities, findWorld } from '../core/worlds';
+import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
+
+export type ParentTab = 'kids' | 'jump' | 'lock' | 'device';
+
+const PARENT_TABS: readonly { id: ParentTab; label: string }[] = [
+  { id: 'kids', label: 'Kids' },
+  { id: 'jump', label: 'Jump' },
+  { id: 'lock', label: 'Lock' },
+  { id: 'device', label: 'Device' },
+];
 
 /** WR-19 and WR-20 use the child's first name; with none we can draw, the animal's name stands in. */
 const nameNote = (c: Child): string => {
@@ -46,8 +55,17 @@ export interface ParentAreaDeps {
   /** The optional grown-up PIN store (device-only). Without it the gate always uses the sum. */
   pinStore?: PinStore;
   /**
+   * Optional parental area / game lock store (PANT-2430, device-only).
+   * Lets a grown-up keep the child inside one world, room, or single game.
+   */
+  areaLock?: AreaLockStore;
+  /** Where the child is right now, for one-tap "Lock to current place". */
+  currentLocation?: () => AreaLock | null;
+  /** Called whenever a grown-up locks or unlocks the area so scenes update immediately. */
+  onAreaLockChange?: (lock: AreaLock | null) => void;
+  /**
    * Grown-up quick jump: one tap to a place or a game, then the area closes.
-   * Without it the Jump section is hidden (tests, and any host that has no navigator).
+   * Without it the Jump list is hidden (tests, and any host that has no navigator).
    */
   jump?: {
     place(placeId: string): void;
@@ -158,6 +176,11 @@ export class ParentArea {
   /** The children as they were when the area opened, to tell whether anything changed. */
   private before = '';
   private holdRing!: HTMLDivElement;
+  private activeTab: ParentTab = 'kids';
+  private moreOpen = false;
+  private jumpQuery = '';
+  private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
+  private lockScope = 'world';
 
   constructor(
     private readonly host: HTMLElement,
@@ -183,12 +206,26 @@ export class ParentArea {
     return this.gate.isOpen;
   }
 
+  get tab(): ParentTab {
+    return this.activeTab;
+  }
+
+  /** Switch to a tab while settings are open. */
+  selectTab(tab: ParentTab): void {
+    this.activeTab = tab;
+    if (this.isOpen && this.gate.isOpen) this.renderSettings();
+  }
+
   /** Show the gate. The settings appear only after the gate is passed. */
   open(): void {
     if (this.isOpen) return;
     this.gate.close();
     this.didReset = false;
     this.seasonChanged = false;
+    this.activeTab = 'kids';
+    this.moreOpen = false;
+    this.jumpQuery = '';
+    this.syncLockDraft();
     this.before = this.childrenKey();
     this.root.hidden = false;
     this.host.dataset.parent = 'gate';
@@ -202,7 +239,22 @@ export class ParentArea {
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
+    delete this.host.dataset.parentTab;
     this.deps.onClose?.({ reset: this.didReset, changed: this.didReset || this.seasonChanged || this.childrenKey() !== this.before });
+  }
+
+  /** Initialize the Area Lock dropdown draft from the active lock or current location. */
+  private syncLockDraft(): void {
+    const active = this.deps.areaLock?.lock ?? this.deps.currentLocation?.() ?? null;
+    if (active && findWorld(active.worldId)) {
+      this.lockWorldId = active.worldId;
+      if (active.kind === 'activity') this.lockScope = `activity:${active.activityId}`;
+      else if (active.zoneId) this.lockScope = `room:${active.zoneId}`;
+      else this.lockScope = 'world';
+    } else {
+      this.lockWorldId = WORLDS[0]?.id ?? 'letters';
+      this.lockScope = 'world';
+    }
   }
 
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
@@ -410,9 +462,68 @@ export class ParentArea {
     );
   }
 
+  private renderTabBar(): HTMLElement {
+    const tabs = PARENT_TABS.map(({ id, label }) => {
+      const selected = this.activeTab === id;
+      const b = el('button', {
+        type: 'button',
+        className: 'p-tab',
+        textContent: id === 'lock' && this.deps.areaLock?.locked ? `${label} ●` : label,
+      });
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(selected));
+      b.dataset.tab = id;
+      b.addEventListener('click', () => {
+        if (this.activeTab === id) return;
+        this.activeTab = id;
+        this.renderSettings();
+      });
+      return b;
+    });
+    const bar = el('div', { className: 'p-tabs' }, ...tabs);
+    bar.setAttribute('role', 'tablist');
+    bar.setAttribute('aria-label', 'Grown-up sections');
+    return bar;
+  }
+
   private renderSettings(): void {
     this.host.dataset.parent = 'settings';
-    const { progress, sound } = this.deps;
+    this.host.dataset.parentTab = this.activeTab;
+
+    let body: (Node | string)[];
+    switch (this.activeTab) {
+      case 'kids':
+        body = this.kidsTabContent();
+        break;
+      case 'jump':
+        body = this.jumpTabContent();
+        break;
+      case 'lock':
+        body = this.lockTabContent();
+        break;
+      case 'device':
+        body = this.deviceTabContent();
+        break;
+    }
+
+    const panel = el('div', { className: 'p-tab-panel' }, ...body);
+    panel.setAttribute('role', 'tabpanel');
+    panel.dataset.panel = this.activeTab;
+
+    this.root.replaceChildren(
+      el(
+        'div',
+        { className: 'p-card p-settings' },
+        el('h1', { textContent: 'Grown-ups' }),
+        this.renderTabBar(),
+        panel,
+        this.closeButton('Back to play'),
+      ),
+    );
+  }
+
+  private kidsTabContent(): (Node | string)[] {
+    const { progress } = this.deps;
     const me = progress.child;
     const set = (settings: Parameters<Progress['updateChild']>[1]) => progress.updateChild(me.id, settings);
 
@@ -459,7 +570,23 @@ export class ParentArea {
       this.renderSettings();
     });
 
-    const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    const more = el(
+      'details',
+      { className: 'p-more-settings', open: this.moreOpen },
+      el('summary', { textContent: 'Comfort & pacing options' }),
+      el('h3', { textContent: 'Hand' }),
+      this.toggles('hand', HANDS, (v) => HAND_LABEL[v], me.hand, (hand) => set({ hand })),
+      el('h3', { textContent: 'Fewer animations' }),
+      this.toggles('calm', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.calm ? 'on' : 'off', (v) => set({ calm: v === 'on' })),
+      el('h3', { textContent: 'Music Pond drums' }),
+      this.toggles('tempo', TEMPOS, (v) => TEMPO_LABEL[v], me.tempo, (tempo) => set({ tempo })),
+      el('p', { className: 'p-help', textContent: 'Slow gives more time between beats and a wider window for each tap.' }),
+      el('h3', { textContent: 'Breaths with Nubbin' }),
+      this.toggles('breaths', BREATH_COUNTS.map(String), (v) => v, String(me.breaths), (v) => set({ breaths: Number(v) as (typeof BREATH_COUNTS)[number] })),
+    );
+    more.addEventListener('toggle', () => {
+      this.moreOpen = more.open;
+    });
 
     const confirming = this.now() < this.confirmUntil;
     const reset = el('button', {
@@ -483,65 +610,202 @@ export class ParentArea {
     seeProgress.addEventListener('click', () => this.renderProgress());
 
     const stars = progress.totalStars;
-    const section = (title: string, ...kids: (Node | string)[]) => el('section', {}, el('h2', { textContent: title }), ...kids);
-    this.root.replaceChildren(
+    return [
       el(
-        'div',
-        { className: 'p-card p-settings' },
-        el('h1', { textContent: 'Grown-ups' }),
-        section(
-          'Children',
-          this.childrenRow(() => this.renderSettings()),
-          el('p', { className: 'p-help', textContent: `Up to ${MAX_CHILDREN}. With more than one, each child taps their own animal when the app starts.` }),
-        ),
-        el(
-          'section',
-          { className: 'p-child-settings' },
-          el('h2', { textContent: `${childName(me)}'s settings` }),
-          el('h3', { textContent: 'Animal' }),
-          el('div', { className: 'p-row p-badges', role: 'group' }, ...badges),
-          el('h3', { textContent: 'First name' }),
-          name,
-          el('p', { className: 'p-help p-name-note', textContent: nameNote(me) }),
-          el('h3', { textContent: 'Age band' }),
-          this.toggles('band', BANDS, (b) => BAND_LABEL[b], me.band, (band) => set({ band })),
-          el('p', { className: 'p-help', textContent: BAND_HELP[me.band] }),
-          el('h3', { textContent: 'Letters' }),
-          this.toggles('style', STYLES, (v) => STYLE_LABEL[v], me.style, (style) => set({ style })),
-          el('h3', { textContent: 'Mode' }),
-          this.toggles('mode', MODES, (v) => MODE_LABEL[v], me.mode, (mode) => progress.setMode(mode)),
-          el('p', { className: 'p-help', textContent: MODE_HELP[me.mode] }),
-          el('h3', { textContent: 'Hand' }),
-          this.toggles('hand', HANDS, (v) => HAND_LABEL[v], me.hand, (hand) => set({ hand })),
-          el('h3', { textContent: 'Fewer animations' }),
-          this.toggles('calm', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.calm ? 'on' : 'off', (v) => set({ calm: v === 'on' })),
-          el('h3', { textContent: 'Music Pond drums' }),
-          this.toggles('tempo', TEMPOS, (v) => TEMPO_LABEL[v], me.tempo, (tempo) => set({ tempo })),
-          el('p', { className: 'p-help', textContent: 'Slow gives more time between beats and a wider window for each tap.' }),
-          el('h3', { textContent: 'Breaths with Nubbin' }),
-          this.toggles('breaths', BREATH_COUNTS.map(String), (v) => v, String(me.breaths), (v) => set({ breaths: Number(v) as (typeof BREATH_COUNTS)[number] })),
-          remove,
-        ),
-        section('Sound', soundButtons),
-        this.pinSection(),
-        this.seasonSection(),
-        this.jumpSection(),
-        section(
-          'Progress',
-          el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
-          seeProgress,
-          reset,
-          el('p', {
-            className: 'p-help',
-            textContent: 'Progress is saved on this device only. Nothing is sent anywhere: no accounts, no ads, no tracking.',
-          }),
-        ),
-        this.picturesSection(),
-        this.feedbackSection(),
-        privacySection(),
-        el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
-        this.closeButton('Back to play'),
+        'section',
+        {},
+        el('h2', { textContent: 'Children' }),
+        this.childrenRow(() => this.renderSettings()),
+        el('p', { className: 'p-help', textContent: `Up to ${MAX_CHILDREN}. With more than one, each child taps their own animal when the app starts.` }),
       ),
+      el(
+        'section',
+        { className: 'p-child-settings' },
+        el('h2', { textContent: `${childName(me)}'s settings` }),
+        el('h3', { textContent: 'Animal' }),
+        el('div', { className: 'p-row p-badges', role: 'group' }, ...badges),
+        el('h3', { textContent: 'First name' }),
+        name,
+        el('p', { className: 'p-help p-name-note', textContent: nameNote(me) }),
+        el('h3', { textContent: 'Age band' }),
+        this.toggles('band', BANDS, (b) => BAND_LABEL[b], me.band, (band) => set({ band })),
+        el('p', { className: 'p-help', textContent: BAND_HELP[me.band] }),
+        el('h3', { textContent: 'Letters' }),
+        this.toggles('style', STYLES, (v) => STYLE_LABEL[v], me.style, (style) => set({ style })),
+        el('h3', { textContent: 'Mode' }),
+        this.toggles('mode', MODES, (v) => MODE_LABEL[v], me.mode, (mode) => progress.setMode(mode)),
+        el('p', { className: 'p-help', textContent: MODE_HELP[me.mode] }),
+        more,
+        remove,
+      ),
+      el(
+        'section',
+        {},
+        el('h2', { textContent: 'Progress' }),
+        el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
+        el('div', { className: 'p-row' }, seeProgress, reset),
+        el('p', {
+          className: 'p-help',
+          textContent: 'Progress is saved on this device only. Nothing is sent anywhere: no accounts, no ads, no tracking.',
+        }),
+      ),
+    ];
+  }
+
+  private jumpTabContent(): (Node | string)[] {
+    const s = this.jumpSection();
+    return s ? [s] : [el('p', { className: 'p-help', textContent: 'Quick jump is not available here.' })];
+  }
+
+  private lockTabContent(): (Node | string)[] {
+    const out: (Node | string)[] = [];
+    const area = this.areaLockSection();
+    if (area) out.push(area);
+    const pin = this.pinSection();
+    if (pin) out.push(pin);
+    if (!out.length) out.push(el('p', { className: 'p-help', textContent: 'Lock settings are not available here.' }));
+    return out;
+  }
+
+  private deviceTabContent(): (Node | string)[] {
+    const { sound } = this.deps;
+    const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
+    return [
+      el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
+      this.seasonSection(),
+      this.picturesSection(),
+      this.feedbackSection(),
+      privacySection(),
+      el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
+    ];
+  }
+
+  /**
+   * Parental Area / Game Lock (PANT-2430): lock the child into a world, room,
+   * or single activity so they stay focused until a grown-up unlocks it here.
+   */
+  private areaLockSection(): HTMLElement | string {
+    const store = this.deps.areaLock;
+    if (!store) return '';
+
+    const applyLock = (next: AreaLock | null) => {
+      const saved = store.set(next);
+      this.deps.onAreaLockChange?.(saved);
+      if (saved) {
+        this.close();
+      } else {
+        this.syncLockDraft();
+        this.renderSettings();
+      }
+    };
+
+    const status = el('p', { className: 'p-lock-status', textContent: store.describe() });
+    status.dataset.locked = store.locked ? '1' : '0';
+
+    const quickRow: HTMLElement[] = [];
+    if (store.locked) {
+      const unlock = el('button', { type: 'button', className: 'p-see p-lock-clear', textContent: 'Unlock (free play)' });
+      unlock.dataset.lockClear = '1';
+      unlock.addEventListener('click', () => applyLock(null));
+      quickRow.push(unlock);
+    }
+
+    const here = this.deps.currentLocation?.() ?? null;
+    if (here) {
+      const hereBtn = el('button', {
+        type: 'button',
+        className: 'p-see p-lock-current',
+        textContent: `Lock here (${describeAreaLock(here).replace(/^Locked to /, '')})`,
+      });
+      hereBtn.dataset.lockCurrent = '1';
+      hereBtn.addEventListener('click', () => applyLock(here));
+      quickRow.push(hereBtn);
+    }
+
+    const worldSelect = document.createElement('select');
+    worldSelect.className = 'p-select';
+    worldSelect.dataset.lockWorld = '1';
+    worldSelect.setAttribute('aria-label', 'Choose a place to lock');
+    for (const w of WORLDS) {
+      const opt = document.createElement('option');
+      opt.value = w.id;
+      opt.textContent = worldLabel(w.id);
+      if (w.id === this.lockWorldId) opt.selected = true;
+      worldSelect.append(opt);
+    }
+
+    const selectedWorld = findWorld(this.lockWorldId) ?? WORLDS[0]!;
+    const scopeSelect = document.createElement('select');
+    scopeSelect.className = 'p-select';
+    scopeSelect.dataset.lockScope = '1';
+    scopeSelect.setAttribute('aria-label', 'Choose whole place, room, or single game');
+
+    const fillScopes = () => {
+      const w = findWorld(this.lockWorldId) ?? WORLDS[0]!;
+      const zones = zonesOf(w);
+      const acts = allActivities(w).filter((a) => a.kind);
+      const options: { value: string; label: string }[] = [{ value: 'world', label: `Whole world (${worldLabel(w.id)})` }];
+      if (zones.length > 1) {
+        for (const z of zones) options.push({ value: `room:${z.id}`, label: `Room: ${zoneLabel(z.id)}` });
+      }
+      for (const a of acts) {
+        if (a.kind) options.push({ value: `activity:${a.id}`, label: `Single game: ${gameName(a.kind)}` });
+      }
+      if (!options.some((o) => o.value === this.lockScope)) this.lockScope = 'world';
+      scopeSelect.replaceChildren(
+        ...options.map((o) => {
+          const opt = document.createElement('option');
+          opt.value = o.value;
+          opt.textContent = o.label;
+          if (o.value === this.lockScope) opt.selected = true;
+          return opt;
+        }),
+      );
+    };
+    fillScopes();
+
+    worldSelect.addEventListener('change', () => {
+      this.lockWorldId = worldSelect.value;
+      this.lockScope = 'world';
+      fillScopes();
+    });
+    scopeSelect.addEventListener('change', () => {
+      this.lockScope = scopeSelect.value;
+    });
+
+    const lockBtn = el('button', { type: 'button', className: 'p-lock-apply', textContent: 'Lock to selection' });
+    lockBtn.dataset.lockApply = '1';
+    lockBtn.addEventListener('click', () => {
+      const wId = worldSelect.value || selectedWorld.id;
+      const scope = scopeSelect.value || 'world';
+      if (scope.startsWith('activity:')) {
+        applyLock({ kind: 'activity', worldId: wId, activityId: scope.slice('activity:'.length) });
+      } else if (scope.startsWith('room:')) {
+        applyLock({ kind: 'world', worldId: wId, zoneId: scope.slice('room:'.length) });
+      } else {
+        applyLock({ kind: 'world', worldId: wId });
+      }
+    });
+
+    const controls = el(
+      'div',
+      { className: 'p-lock-form' },
+      el('label', { className: 'p-field' }, el('span', { textContent: 'Place' }), worldSelect),
+      el('label', { className: 'p-field' }, el('span', { textContent: 'Room or game' }), scopeSelect),
+      lockBtn,
+    );
+
+    return el(
+      'section',
+      { className: 'p-area-lock' },
+      el('h2', { textContent: 'Area & game lock' }),
+      status,
+      quickRow.length ? el('div', { className: 'p-row p-lock-quick' }, ...quickRow) : '',
+      controls,
+      el('p', {
+        className: 'p-help',
+        textContent: 'While locked, the home door, map, and sticker book stay hidden. Only the grown-ups padlock stays reachable.',
+      }),
     );
   }
 
@@ -590,13 +854,22 @@ export class ParentArea {
   }
 
   /**
-   * Every place, and under each its games. A tap closes this area and jumps.
-   * Closed places ("coming soon") are listed and marked; jumping goes to their door.
-   * Hidden when no jump dep was given.
+   * Every place, folded by default into one clean accordion per world with live
+   * search so grown-ups never face a 120-button wall (PANT-2483).
    */
   private jumpSection(): HTMLElement | string {
     const jump = this.deps.jump;
     if (!jump) return '';
+
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'p-jump-search';
+    search.placeholder = 'Search places or games…';
+    search.value = this.jumpQuery;
+    search.setAttribute('aria-label', 'Search places or games');
+
+    const rows: { el: HTMLElement; details?: HTMLDetailsElement; placeText: string; acts: { btn: HTMLButtonElement; text: string }[] }[] = [];
+
     const places = PLACES.map((place) => {
       const open = isOpen(place);
       const world = findWorld(place.id);
@@ -607,10 +880,13 @@ export class ParentArea {
       });
       go.dataset.place = place.id;
       go.dataset.open = open ? '1' : '0';
-      go.addEventListener('click', () => {
+      go.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         this.close();
         jump.place(place.id);
       });
+
       const acts = (world ? allActivities(world) : []).map((a) => {
         const name = a.kind ? gameName(a.kind) : a.id;
         const b = el('button', { type: 'button', className: 'p-jump-act', textContent: name });
@@ -620,16 +896,72 @@ export class ParentArea {
           this.close();
           jump.activity(place.id, a.id);
         });
-        return b;
+        return { btn: b, text: `${name} ${a.id}`.toLowerCase() };
       });
-      return el('div', { className: 'p-jump-group' }, go, acts.length ? el('div', { className: 'p-jump-acts' }, ...acts) : '');
+
+      if (!acts.length) {
+        const item = el('div', { className: 'p-jump-world p-jump-coming' }, go);
+        item.dataset.place = place.id;
+        rows.push({ el: item, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+        return item;
+      }
+
+      const summary = el(
+        'summary',
+        { className: 'p-jump-summary' },
+        go,
+        el('span', { className: 'p-jump-count', textContent: `${acts.length} ${acts.length === 1 ? 'game' : 'games'}` }),
+      );
+      const details = el(
+        'details',
+        { className: 'p-jump-world' },
+        summary,
+        el('div', { className: 'p-jump-acts' }, ...acts.map((a) => a.btn)),
+      );
+      details.dataset.place = place.id;
+      rows.push({ el: details, details, placeText: `${place.name} ${place.id}`.toLowerCase(), acts });
+      return details;
     });
+
+    const empty = el('p', { className: 'p-help p-jump-empty', hidden: true, textContent: 'No matching places or games.' });
+
+    const applyFilter = () => {
+      const q = search.value.trim().toLowerCase();
+      this.jumpQuery = search.value;
+      let shown = 0;
+      for (const r of rows) {
+        if (!q) {
+          r.el.hidden = false;
+          for (const a of r.acts) a.btn.hidden = false;
+          shown++;
+          continue;
+        }
+        const placeMatch = r.placeText.includes(q);
+        let anyAct = false;
+        for (const a of r.acts) {
+          const match = placeMatch || a.text.includes(q);
+          a.btn.hidden = !match;
+          if (match) anyAct = true;
+        }
+        const visible = placeMatch || anyAct;
+        r.el.hidden = !visible;
+        if (r.details && visible && anyAct) r.details.open = true;
+        if (visible) shown++;
+      }
+      empty.hidden = shown > 0;
+    };
+
+    search.addEventListener('input', applyFilter);
+    if (this.jumpQuery) applyFilter();
+
     return el(
       'section',
       { className: 'p-jumps' },
       el('h2', { textContent: 'Jump to a place' }),
-      el('p', { className: 'p-help', textContent: 'One tap takes you there, then this page closes. A coming-soon place goes to its door. Nothing here unlocks a game.' }),
+      el('p', { className: 'p-help', textContent: 'Tap a place name to go there, or open a place to jump straight to a game.' }),
+      search,
       ...places,
+      empty,
     );
   }
 
