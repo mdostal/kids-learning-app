@@ -21,7 +21,7 @@ export interface GeoPlace {
  * small finger can tap each one. Sicily is part of the Italy place, not its own country.
  */
 export const REAL_PLACES: readonly GeoPlace[] = [
-  { id: 'japan', lon: 138, lat: 36, village: null, line: 'guide.geo.japan' },
+  { id: 'japan', lon: 138, lat: 36, village: 'japan', line: 'guide.geo.japan' },
   { id: 'china', lon: 104, lat: 35, village: 'china', line: 'guide.geo.china' },
   { id: 'korea', lon: 128, lat: 37, village: null, line: 'guide.geo.korea' },
   { id: 'greece', lon: 22, lat: 39, village: 'greece', line: 'guide.geo.greece' },
