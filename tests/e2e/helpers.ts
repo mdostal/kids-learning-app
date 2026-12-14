@@ -230,15 +230,21 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
  * Each place's spot on the picture map (src/core/places.ts MAP and mapSpot, copied: places.ts
  * pulls in modules that read JSON Playwright can't import). Winter Lane on the top row, Learning Lane below.
  */
-const WINTER = ['kwanzaa', 'christmas', 'hanukkah'] as const;
-const LEARNING = ['letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'calm'] as const;
-export type PlaceId = (typeof WINTER)[number] | (typeof LEARNING)[number];
+export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
+const MAP_COORDS: Record<PlaceId, { x: number; y: number }> = {
+  woods: { x: 585, y: 195 },
+  hanukkah: { x: 590, y: 330 },
+  christmas: { x: 450, y: 405 },
+  kwanzaa: { x: 730, y: 405 },
+  calm: { x: 235, y: 240 },
+  writing: { x: 290, y: 425 },
+  letters: { x: 240, y: 585 },
+  numbers: { x: 535, y: 575 },
+  maker: { x: 725, y: 570 },
+  shore: { x: 955, y: 385 },
+};
 export function mapSpot(id: PlaceId): { x: number; y: number } {
-  const w = WINTER.indexOf(id as (typeof WINTER)[number]);
-  if (w >= 0) return { x: 590 + (w - 1) * 210, y: 256 };
-  const l = LEARNING.indexOf(id as (typeof LEARNING)[number]);
-  if (l < 4) return { x: 590 + (l - 1.5) * 210, y: 468 };
-  return { x: 590 + (l - 4 - 1) * 210, y: 646 };
+  return { ...MAP_COORDS[id] };
 }
 
 /** Open the picture map from the top bar. */

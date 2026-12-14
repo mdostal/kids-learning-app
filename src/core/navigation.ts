@@ -68,6 +68,15 @@ export class Navigator {
     return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
   }
 
+  /** Jump directly to a specific zone inside a world (e.g. Block Bridge or Picture Pond from the world map). */
+  enterZone(worldId: string, zoneId: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    const zone = zonesOf(world).findIndex((z) => z.id === zoneId);
+    if (zone < 0) return false;
+    return this.go({ scene: SceneKey.World, worldId, zone });
+  }
+
   /** Back to the hub from anywhere; Nubbin comes out in front of the world's own door. */
   goHome(): boolean {
     const here = this.current;

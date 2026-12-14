@@ -663,12 +663,76 @@ export class LanternHomeScene extends Phaser.Scene {
     if (shown !== this.markedWorldTiles) markState('worldTiles', (this.markedWorldTiles = shown));
   }
 
-  /** The map button, while at home: walk to the place's sign (or its games, if played on the map) and ask or greet there. */
+  /** Current guide position in painting pixels, for the "you are here" pin on the world map. */
+  currentMapPt(): Pt {
+    return this.guideMapPt();
+  }
+
+  /** The map button, while at home: fast-hop straight to the place's landmark and ask or greet there. */
   goToPlace(id: string): void {
     // A game's name card left open under the map: the child picked somewhere else instead.
     if (this.card?.name === GAME_CARD) this.closeGameCard();
-    const spot = spotForPlace(id);
-    if (spot) this.visit(spot);
+    const spot = spotForPlace(id) ?? findSpot(id);
+    if (spot) this.hopToSpot(spot);
+  }
+
+  /** Fast-hop to any open point tapped on the world map, landing on the nearest walkable trail node. */
+  hopToMapPoint(mapPt: Pt): void {
+    if (this.card?.name === GAME_CARD) this.closeGameCard();
+    const node = nearestNode(mapPt);
+    this.hopToNode(node);
+  }
+
+  private hopToSpot(spot: HomeSpot): void {
+    this.hopToNode(spotNode(spot), () => this.ask(spot));
+  }
+
+  private hopToNode(node: TrailNode, after?: () => void): void {
+    this.walkToken++;
+    if (this.card) {
+      this.card.destroy(true);
+      this.card = null;
+      this.cameras.main.setFollowOffset(0, 0);
+      markState('card', 'none');
+    }
+    const dest = toScreen(TRAIL_NODES[node]);
+    this.hero.stopWalk();
+    this.hero.setPosition(dest.x, dest.y);
+    this.hero.setDepth(dest.y);
+    this.hero.puppet.play('land');
+    if (this.buddyView) {
+      this.buddyView.stopWalk();
+      this.buddyView.setPosition(dest.x - 90, dest.y + 12);
+      this.buddyView.setDepth(dest.y + 12);
+    }
+    this.restedAt = node;
+    this.still = 0;
+    this.svc.progress.setHomeAt(node);
+    this.cameras.main.centerOn(dest.x, dest.y);
+    this.syncTiles();
+    this.syncLarge();
+    const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
+    markState('guideAt', (this.markedAt = at));
+    markState('camX', (this.markedCamX = Math.round(this.cameras.main.scrollX)));
+    markState('camY', (this.markedCamY = Math.round(this.cameras.main.scrollY)));
+    // Playful golden sparkle burst on landing.
+    if (!this.calm) {
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI * 2 * i) / 6;
+        const star = this.add.circle(dest.x, dest.y - 36, 7, 0xffe066, 0.95).setDepth(dest.y + 40);
+        this.tweens.add({
+          targets: star,
+          x: dest.x + Math.cos(a) * 48,
+          y: dest.y - 36 + Math.sin(a) * 32 - 14,
+          alpha: 0,
+          scale: 0.2,
+          duration: 420,
+          ease: 'Quad.easeOut',
+          onComplete: () => star.destroy(),
+        });
+      }
+    }
+    after?.();
   }
 
   private get calm(): boolean {

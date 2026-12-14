@@ -442,26 +442,19 @@ test.describe('the lantern look', () => {
     await expect(page.locator('#game')).toHaveAttribute('data-guide-at', `${Math.round(makerAt.x)},${Math.round(makerAt.y)}`, { timeout: waitFor(30_000) });
   };
 
-  /** From the village, walk the guide east over the bridge to the coast junction (Maker, then the coast gate, the beach path and the sand). */
+  /** From the village, walk the guide east over the bridge to the coast junction (Kwanzaa, then shore, coastGate, beachPath and coast). */
   const walkToCoast = async (page: import('@playwright/test').Page): Promise<void> => {
     const game = page.locator('#game');
-    // Walk to the east edge of the village (Maker) so the east tile is in view.
+    // Hop to the east edge of the village (Kwanzaa) so the east coast tile is in view.
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
-    await atMaker(page);
+    await tapSpot(page, mapSpot('kwanzaa'));
+    await expect(game).toHaveAttribute('data-card', 'kwanzaa', { timeout: waitFor(20_000) });
+    await answerCard(page, 'stay');
     await mapSettled(page);
 
-    // Tap the snow on the east tile to cross onto coastGate, then walk on to coast.
-    const gate = toScreen(TRAIL_NODES.coastGate);
-    const camX1 = Number(await game.getAttribute('data-cam-x'));
-    const camY1 = Number(await game.getAttribute('data-cam-y'));
-    await tapDesign(page, Math.round(gate.x - camX1), Math.round(gate.y - camY1));
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(gate.x)},${Math.round(gate.y)}`, { timeout: waitFor(20_000) });
-    await mapSettled(page);
-
-    // The trail runs on to the sand in two short walks (each junction is on screen from the one before).
+    // Walk across the east border onto shore, coastGate, beachPath and coast (each stop is on screen from the one before).
     const coast = toScreen(TRAIL_NODES.coast);
-    for (const stop of [toScreen(TRAIL_NODES.beachPath), coast]) {
+    for (const stop of [toScreen(TRAIL_NODES.shore), toScreen(TRAIL_NODES.coastGate), toScreen(TRAIL_NODES.beachPath), coast]) {
       const camX = Number(await game.getAttribute('data-cam-x'));
       const camY = Number(await game.getAttribute('data-cam-y'));
       await tapDesign(page, Math.round(stop.x - camX), Math.round(stop.y - camY));
@@ -1073,10 +1066,10 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-world-tile', 'c1r0');
     await expect(game).toHaveAttribute('data-world-tiles', /c2r-1 c2r0 c2r1/, { timeout: waitFor(15_000) });
 
-    // A long walk west (the picture map sends the guide to Cloud sign): the far column by the sea is let go on the way.
+    // Return west to the village (Christmas sign on home tile): the far column by the sea is let go.
     await openMap(page);
-    await tapSpot(page, mapSpot('calm'));
-    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(60_000) });
+    await tapSpot(page, mapSpot('christmas'));
+    await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
     await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
@@ -1117,10 +1110,10 @@ test.describe('the lantern look', () => {
     const atCoast = ['c0r-1', 'c0r1', 'c1r-1', 'c1r0', 'c1r1', 'home'].join(' ');
     await expect(game).toHaveAttribute('data-world-tiles', atCoast, { timeout: waitFor(15_000) });
 
-    // Back west at Cloud sign the village and its eight tiles are held again.
+    // Back west at Christmas sign on the village tile, the village and its eight tiles are held again.
     await openMap(page);
-    await tapSpot(page, mapSpot('calm'));
-    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(60_000) });
+    await tapSpot(page, mapSpot('christmas'));
+    await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
     await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
