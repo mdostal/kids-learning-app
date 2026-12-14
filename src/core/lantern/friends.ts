@@ -49,8 +49,8 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
-  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 875, y: 515 }, facing: -1 },
-  { id: 'bramble', where: 'home', at: { x: 668, y: 350 }, facing: -1 },
+  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 870, y: 600 }, facing: -1 },
+  { id: 'bramble', where: 'home', at: { x: 430, y: -215 }, facing: 1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
   { id: 'plum', where: 'place', placeId: 'dress-up-house', seatId: 'window-seat', facing: -1 },

@@ -88,13 +88,13 @@ export const MITTEN_STORY: Story = {
     // 1. Chilly friend: Nubbin by the plaza with one mitten on.
     { trigger: 'tapFriend', node: 'plaza', line: 'lantern.story.mitten.1', moment: 'shiver', bubble: 'prop' },
     // 2. Where did it go? The firs drop the mitten on the second shake.
-    { trigger: 'tapThing', thing: 'firs-west', taps: 2, node: 'calm', line: 'lantern.story.mitten.2', prop: { lie: MITTEN_DROP }, bubble: 'prop' },
+    { trigger: 'tapThing', thing: 'firs-west', taps: 2, node: 'sledHill', line: 'lantern.story.mitten.2', prop: { lie: MITTEN_DROP }, bubble: 'prop' },
     // 3. Pick it up: the guide carries it.
-    { trigger: 'tapProp', node: 'calm', line: 'lantern.story.mitten.3', prop: 'hold', bubble: 'prop' },
+    { trigger: 'tapProp', node: 'sledHill', line: 'lantern.story.mitten.3', prop: 'hold', bubble: 'prop' },
     // 4. Give it back: a pair of mittens.
     { trigger: 'reachFriend', node: 'plaza', line: 'lantern.story.mitten.4', moment: 'cheer', prop: 'worn' },
     // 5. Warm and happy: ride the sled together.
-    { trigger: 'tapThing', thing: 'sled', taps: 1, node: 'calm', line: 'lantern.story.mitten.5', moment: 'seat' },
+    { trigger: 'tapThing', thing: 'sled', taps: 1, node: 'sledHill', line: 'lantern.story.mitten.5', moment: 'seat' },
   ],
 };
 

@@ -5,7 +5,7 @@ import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSi
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome } from '../../src/core/lantern/friends';
-import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
+import { SLED, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { writeToEnd } from './trace';
@@ -89,14 +89,14 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const start = await page.locator('#game').getAttribute('data-guide-at');
 
-    await tapSign(page, 'letters');
+    await tapSign(page, 'hanukkah');
     expect(await page.locator('#game').getAttribute('data-guide-at')).not.toBe(start); // it walked
     await answerCard(page, 'stay');
     await expectScene(page, 'home');
 
-    await tapSign(page, 'letters');
+    await tapSign(page, 'hanukkah');
     await answerCard(page, 'go');
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:hanukkah');
     expect(errors).toEqual([]); // leaving home must not break the frame it happens in
 
     await page.waitForTimeout(600); // the place fades in
@@ -145,7 +145,9 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-label-overlaps', '0');
 
     // Inside Doodle Path's cabin, every game (a thing in the room) wears its label.
-    await tapSign(page, 'writing');
+    await openMap(page);
+    await tapSpot(page, mapSpot('writing'));
+    await expect(game).toHaveAttribute('data-card', 'writing', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await expectScene(page, 'world:writing');
     await expect(game).toHaveAttribute(
@@ -261,7 +263,7 @@ test.describe('the lantern look', () => {
     };
     await expect.poll(offTrail, { timeout: waitFor(20_000) }).toBeLessThanOrEqual(14); // a walk counts as arrived within 14 px
     await mapSettled(page);
-    await tapSign(page, 'letters');
+    await tapSign(page, 'kwanzaa');
     await answerCard(page, 'stay');
     await expectScene(page, 'home');
   });
@@ -532,9 +534,9 @@ test.describe('the lantern look', () => {
   test('from inside another place, the picture map brings the child home beside the small place, never to a flat screen', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    await tapSign(page, 'letters');
+    await tapSign(page, 'hanukkah');
     await answerCard(page, 'go');
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:hanukkah');
     await page.waitForTimeout(600);
 
     await openMap(page);
@@ -553,9 +555,9 @@ test.describe('the lantern look', () => {
     await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    await tapSign(page, 'letters');
+    await tapSign(page, 'hanukkah');
     await answerCard(page, 'go');
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:hanukkah');
     await page.waitForTimeout(600);
 
     await openMap(page);
@@ -905,15 +907,15 @@ test.describe('the lantern look', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    await page.evaluate(() => {
+    await page.evaluate((node) => {
       const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
-      saved.children[0].homeAt = 'calm';
+      saved.children[0].homeAt = node;
       localStorage.setItem('kla.progress', JSON.stringify(saved));
-    });
+    }, SLED.node);
     await page.goto('./');
     await expectScene(page, 'home');
     const game = page.locator('#game');
-    const calm = toScreen(TRAIL_NODES.calm);
+    const calm = toScreen(TRAIL_NODES[SLED.node]);
     const atCalm = `${Math.round(calm.x)},${Math.round(calm.y)}`;
     await expect(game).toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(5_000) });
     await mapSettled(page);

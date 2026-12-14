@@ -16,7 +16,7 @@ test('capture the lantern look: home map, the go-in card, a walk east, Shell Sho
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/lantern-01-home-map.png` });
 
-  await tapSign(page, 'letters');
+  await tapSign(page, 'hanukkah');
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/lantern-02-go-in-card.png` });
   await answerCard(page, 'stay');
