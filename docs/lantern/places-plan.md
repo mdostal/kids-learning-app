@@ -73,7 +73,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A living room with a fir tree | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
+| main | A living room with a fir tree (**done**) | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
 | gingerbread-lane | A warm kitchen | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
 | snow-yard | A snowy back yard | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
 
