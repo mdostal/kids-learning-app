@@ -4,8 +4,8 @@ import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { SceneKey } from '../core/worlds';
 import { GEO } from '../core/geography';
-import { isOpen, LANES, MAP, mapDotAt, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
-import { Palette } from '../core/palette';
+import { isOpen, MAP, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
+import { Palette, PaletteHex } from '../core/palette';
 import { SIGN_BOARD, signKey } from '../core/lantern/assets';
 import { spotForPlace } from '../core/lantern/homeMap';
 import { Tones } from '../core/sound';
@@ -59,28 +59,58 @@ export class MapScene extends Phaser.Scene {
     g.fillStyle(Palette.cream, 1).fillRoundedRect(left, top, width, height, 30);
     this.add.zone(x, y, width, height).setInteractive();
 
-    // Each lane is a soft band (snow for Winter Lane, grass for Learning Lane) with a dotted path along it.
-    for (const lane of LANES) {
-      const row = MAP.rows[lane];
-      g.fillStyle(LANE_COLOR[lane], 1).fillRoundedRect(left + 30, row - MAP.radius - 24, width - 60, 2 * MAP.radius + 92, 26);
-      const spots = PLACES.filter((p) => p.lane === lane).map((p) => mapSpot(p.id).x);
-      g.fillStyle(Palette.wood, 0.6);
-      for (let px = spots[0]!; px <= spots[spots.length - 1]!; px += 22) g.fillCircle(px, row, 4);
+    // Winter Lane band (top row) and Learning Lane band (two spacious rows, PANT-2487).
+    const winterY = MAP.rows.winter;
+    g.fillStyle(LANE_COLOR.winter, 1).fillRoundedRect(left + 32, winterY - MAP.radius - 20, width - 64, 2 * MAP.radius + 78, 26);
+    const winterXs = PLACES.filter((p) => p.lane === 'winter').map((p) => mapSpot(p.id).x);
+    g.fillStyle(Palette.wood, 0.5);
+    for (let px = winterXs[0]!; px <= winterXs[winterXs.length - 1]!; px += 22) g.fillCircle(px, winterY, 4);
+
+    const learnTop = MAP.rows.learning - MAP.radius - 22;
+    const learnBottom = MAP.learningRow2 + MAP.radius + 54;
+    g.fillStyle(LANE_COLOR.learning, 1).fillRoundedRect(left + 32, learnTop, width - 64, learnBottom - learnTop, 26);
+    for (const rowY of [MAP.rows.learning, MAP.learningRow2]) {
+      const rowXs = PLACES.filter((p) => p.lane === 'learning' && mapSpot(p.id).y === rowY).map((p) => mapSpot(p.id).x);
+      if (rowXs.length >= 2) {
+        g.fillStyle(Palette.wood, 0.5);
+        for (let px = rowXs[0]!; px <= rowXs[rowXs.length - 1]!; px += 22) g.fillCircle(px, rowY, 4);
+      }
     }
 
     const here = nav.place;
     const hereId = here.scene === SceneKey.World ? here.worldId : null;
     for (const place of PLACES) this.addPlace(place, place.id === hereId);
 
-    const globe = this.add.circle(GEO.open.x, GEO.open.y, GEO.open.r, Palette.skyHigh).setName('map-world').setInteractive({ useHandCursor: true });
-    this.add.circle(GEO.open.x, GEO.open.y, 16, Palette.grass).setName('map-world-land');
+    // Clear World Globe button in the top-left corner (ocean + continents + latitude/longitude lines + ink rim).
+    const gx = GEO.open.x;
+    const gy = GEO.open.y;
+    const gr = GEO.open.r;
+    const globe = this.add
+      .circle(gx, gy, gr, Palette.skyHigh)
+      .setStrokeStyle(4, Palette.ink)
+      .setName('map-world')
+      .setInteractive({ useHandCursor: true });
+    const globeArt = this.add.graphics().setName('map-world-land');
+    globeArt.fillStyle(Palette.grass, 1);
+    globeArt.fillEllipse(gx - 11, gy - 8, 18, 22);
+    globeArt.fillEllipse(gx + 11, gy - 6, 20, 16);
+    globeArt.fillEllipse(gx + 6, gy + 12, 16, 14);
+    globeArt.fillEllipse(gx - 8, gy + 12, 12, 10);
+    globeArt.lineStyle(2, Palette.ink, 0.45);
+    globeArt.lineBetween(gx - gr + 4, gy, gx + gr - 4, gy);
+    globeArt.strokeEllipse(gx, gy, gr * 0.95, gr * 1.9);
     this.onTap(globe, () => {
       if (this.scene.isActive(SceneKey.Geo)) return;
       this.scene.launch(SceneKey.Geo);
       this.scene.bringToTop(SceneKey.Ui);
     });
 
-    const close = this.add.image(left + width - 24, top + 24, Tex.Close).setName('map-close').setInteractive({ useHandCursor: true }); // 88x88
+    // Close button cleanly framed inside the top-right corner of the card (1066, 134 = SPOTS.mapClose).
+    const closeX = 1066;
+    const closeY = 134;
+    g.fillStyle(Palette.cream, 1).fillCircle(closeX, closeY, 44);
+    g.lineStyle(4, Palette.wood, 0.7).strokeCircle(closeX, closeY, 44);
+    const close = this.add.image(closeX, closeY, Tex.Close).setScale(0.9).setName('map-close').setInteractive({ useHandCursor: true }); // 88x88
     this.onTap(close, () => this.close());
 
     lines.say(line('guide.map.open'));
@@ -126,14 +156,34 @@ export class MapScene extends Phaser.Scene {
     else this.add.image(at.x, at.y + 6, Tex.DoorClosed).setScale(0.36).setAlpha(0.8);
     if (here) this.add.image(at.x + MAP.radius - 6, at.y - MAP.radius + 4, Tex.Guide).setScale(0.38 * guideScale(this));
 
+    // Compact golden progress arc + single star counter pill (fixes 23-dot row overflow, PANT-2487).
     const total = starTotal(place);
     const found = Math.min(progress.starsIn(place.id), total);
-    for (let i = 0; i < total; i++) {
-      const d = mapDotAt(i, total);
+    if (total > 0) {
+      if (found > 0) {
+        const ring = this.add.graphics().setName(`map-progress-${place.id}`);
+        const frac = found / total;
+        ring.lineStyle(7, Palette.gold, 1);
+        ring.beginPath();
+        ring.arc(at.x, at.y, MAP.radius + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false);
+        ring.strokePath();
+      }
+      const badgeY = at.y + MAP.radius + 22;
+      const doneAll = found >= total;
+      const pill = this.add.graphics().setName(`map-stars-pill-${place.id}`);
+      const pillW = doneAll ? 82 : 76;
+      const pillH = 26;
+      pill.fillStyle(doneAll ? Palette.gold : Palette.cream, 0.96).fillRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 13);
+      pill.lineStyle(2.5, Palette.ink, 0.85).strokeRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 13);
       this.add
-        .circle(at.x + d.dx, at.y + d.dy, MAP.dot.r, i < found ? Palette.gold : Palette.white)
-        .setStrokeStyle(3, Palette.ink, i < found ? 1 : 0.4)
-        .setName(`map-dot-${place.id}-${i}`);
+        .text(at.x, badgeY, `★ ${found}/${total}`, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '15px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5)
+        .setName(`map-stars-${place.id}`);
     }
 
     this.onTap(disc, () => {

@@ -17,9 +17,9 @@ const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
  * together, so the words wrap narrower than the gap between two signs.
  */
 export const SKILL_LABEL = {
-  place: { font: 30, wrap: 280, padX: 18, padY: 6, rim: 4 },
-  game: { font: 24, wrap: 190, padX: 14, padY: 4, rim: 3 },
-  homeGame: { font: 20, wrap: 104, padX: 6, padY: 3, rim: 3 },
+  place: { font: 20, wrap: 170, padX: 11, padY: 4, rim: 2.5 },
+  game: { font: 18, wrap: 150, padX: 10, padY: 3, rim: 2 },
+  homeGame: { font: 16, wrap: 98, padX: 6, padY: 2, rim: 2 },
 } as const;
 export type SkillLabelSize = keyof typeof SKILL_LABEL;
 
@@ -53,9 +53,10 @@ export function addSkillLabel(
   const w = words.width + S.padX * 2;
   const h = words.height + S.padY * 2;
   const tag = scene.add.graphics();
-  tag.fillStyle(0x000000, 0.18).fillRoundedRect(-w / 2, -h / 2 + 4, w, h, Math.min(18, h / 2));
-  tag.fillStyle(Palette.cream, 1).fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
-  tag.lineStyle(S.rim, Palette.ink, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
+  const r = Math.min(14, h / 2);
+  tag.fillStyle(0x000000, 0.14).fillRoundedRect(-w / 2, -h / 2 + 3, w, h, r);
+  tag.fillStyle(Palette.cream, 0.92).fillRoundedRect(-w / 2, -h / 2, w, h, r);
+  tag.lineStyle(S.rim, Palette.wood, 0.88).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
   const label = scene.add.container(0, 0, [tag, words]).setDepth(spec.depth).setSize(w, h).setName(`skill-label-${spec.id}`);
   return moveSkillLabel(label, spec);
 }
