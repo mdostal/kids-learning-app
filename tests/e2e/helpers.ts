@@ -235,9 +235,10 @@ const LEARNING = ['letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'c
 export type PlaceId = (typeof WINTER)[number] | (typeof LEARNING)[number];
 export function mapSpot(id: PlaceId): { x: number; y: number } {
   const w = WINTER.indexOf(id as (typeof WINTER)[number]);
-  if (w >= 0) return { x: 590 + (w - 1) * 200, y: 300 };
+  if (w >= 0) return { x: 590 + (w - 1) * 210, y: 256 };
   const l = LEARNING.indexOf(id as (typeof LEARNING)[number]);
-  return { x: 590 + (l - 3) * 135, y: 570 };
+  if (l < 4) return { x: 590 + (l - 1.5) * 210, y: 468 };
+  return { x: 590 + (l - 4 - 1) * 210, y: 646 };
 }
 
 /** Open the picture map from the top bar. */

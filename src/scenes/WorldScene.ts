@@ -137,9 +137,10 @@ export class WorldScene extends WalkScene {
     markState('gameCard', 'none');
     const avoid = this.skillLabelAvoid();
     const labels: { id: string; text: string; box: Rect }[] = [];
+    const seenTexts = new Set<string>();
     for (const spot of this.zone.activities) {
       this.addActivity(spot);
-      const label = this.addSkillLabel(spot, [...avoid, ...labels.map((l) => l.box)]);
+      const label = this.addSkillLabel(spot, [...avoid, ...labels.map((l) => l.box)], seenTexts);
       if (label) labels.push(label);
     }
     markState('gameLabels', labelList(labels));
@@ -265,9 +266,16 @@ export class WorldScene extends WalkScene {
    * sounds": at the first of its spots that keeps clear of the top bar and of
    * the labels already drawn (`taken`), or the first spot when none does.
    */
-  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[]): { id: string; text: string; box: Rect } | null {
+  /** Hook for painted rooms to hide duplicate skill pills at rest and reveal them on hover/focus. */
+  protected styleSkillLabel(label: Phaser.GameObjects.Container, duplicate: boolean): void {
+    if (duplicate) label.setData('duplicate', true);
+  }
+
+  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[], seenTexts: Set<string>): { id: string; text: string; box: Rect } | null {
     if (!spot.kind) return null;
     const text = kindSkillLabel(spot.kind);
+    const duplicate = seenTexts.has(text);
+    seenTexts.add(text);
     const [first, ...rest] = this.skillLabelSpots(spot);
     const label = addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...first });
     const clear = () => {
@@ -280,6 +288,7 @@ export class WorldScene extends WalkScene {
       );
     };
     if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
+    this.styleSkillLabel(label, duplicate);
     return { id: spot.id, text, box: skillLabelBox(label) };
   }
 

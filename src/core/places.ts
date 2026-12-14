@@ -156,21 +156,30 @@ export function hubStart(d: Date): { x: number; y: number } {
  * coordinates; the e2e helpers tap these.
  */
 export const MAP = {
-  page: { x: 590, y: 440, width: 1000, height: 660 },
-  rows: { winter: 300, learning: 570 } as Record<Lane, number>,
-  gap: { winter: 200, learning: 135 } as Record<Lane, number>,
+  page: { x: 590, y: 440, width: 1060, height: 700 },
+  rows: { winter: 256, learning: 468 } as Record<Lane, number>,
+  learningRow2: 646,
+  learningSplit: 4,
+  gap: { winter: 210, learning: 210 } as Record<Lane, number>,
   radius: 56,
   /** The white disc a place's picture sits on is this much smaller than its ring. */
   pictureInset: 10,
   dot: { r: 8, gap: 20, perRow: 6 },
 } as const;
 
-/** Where a place sits on the map: its lane's row, spread evenly around the middle. */
+/** Where a place sits on the map: Winter Lane across the top, Learning Lane in two spacious rows (PANT-2487). */
 export function mapSpot(id: string): { x: number; y: number } {
   const p = findPlace(id);
   if (!p) throw new Error(`Unknown place "${id}"`);
   const row = PLACES.filter((q) => q.lane === p.lane);
   const i = row.indexOf(p);
+  if (p.lane === 'learning' && row.length > MAP.learningSplit) {
+    const firstRow = i < MAP.learningSplit;
+    const count = firstRow ? MAP.learningSplit : row.length - MAP.learningSplit;
+    const idx = firstRow ? i : i - MAP.learningSplit;
+    const y = firstRow ? MAP.rows.learning : MAP.learningRow2;
+    return { x: MAP.page.x + (idx - (count - 1) / 2) * MAP.gap.learning, y };
+  }
   return { x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane], y: MAP.rows[p.lane] };
 }
 

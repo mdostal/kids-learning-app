@@ -23,11 +23,12 @@ import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
-const HALO_BRIGHT = 1;
-const HALO_DIM = 0.6;
-const HALO_EARNED = 0.4;
+const HALO_BRIGHT = 0.48;
+const HALO_DIM = 0.2;
+const HALO_EARNED = 0.12;
+const HALO_HOVER = 0.85;
 /** The ways out are lit too, but still and fainter: the games are what the room is for. */
-const HALO_WAY = 0.5;
+const HALO_WAY = 0.22;
 /** A walk shorter than this is not worth starting (a finger dragged slowly just ahead of the guide). */
 const SHORT_WALK = 30;
 
@@ -140,12 +141,25 @@ export class LanternWorldScene extends WorldScene {
     const corner = pinAt(at);
     const pin = this.add.image(corner.x, corner.y, this.emptyStar()).setDepth(2).setScale(SPOT_SIGN.pin.scale);
     const hop = this.calm ? null : this.tweens.add({ targets: pin, y: '-=8', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    let earned = false;
     const rest = () => {
+      earned = true;
       hop?.stop();
       pin.setY(corner.y);
       this.tweens.killTweensOf(sign);
       sign.setAlpha(HALO_EARNED);
     };
+    // Subtle hover reveal keeps the painted room calm at rest while clarifying interactive props.
+    sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+      sign.setAlpha(HALO_HOVER);
+      const lbl = this.children.getByName(`skill-label-${spot.id}`) as Phaser.GameObjects.Container | null;
+      if (lbl) lbl.setAlpha(0.96);
+    });
+    sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
+      sign.setAlpha(earned ? HALO_EARNED : HALO_BRIGHT);
+      const lbl = this.children.getByName(`skill-label-${spot.id}`) as Phaser.GameObjects.Container | null;
+      if (lbl && lbl.getData('restAlpha') !== undefined) lbl.setAlpha(lbl.getData('restAlpha') as number);
+    });
     return { sign, pin, standAt: at.standAt, rest };
   }
 
@@ -168,6 +182,17 @@ export class LanternWorldScene extends WorldScene {
       { x: left - 110, y: Math.max(128, at.y - 34), side: 'under' },
       { x: right + 110, y: Math.max(128, at.y - 34), side: 'under' },
     ];
+  }
+
+  /**
+   * In painted rooms (PANT-2486), deduplicate repeating skill pills (e.g. 3× "Writing capitals")
+   * by keeping only the first pill per skill visible at rest and revealing repeats on hover.
+   */
+  protected override styleSkillLabel(label: Phaser.GameObjects.Container, duplicate: boolean): void {
+    if (!this.place) return;
+    const restAlpha = duplicate ? 0 : 0.86;
+    label.setData('restAlpha', restAlpha);
+    label.setAlpha(restAlpha);
   }
 
   protected override skillLabelAvoid(): Rect[] {
