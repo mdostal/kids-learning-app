@@ -646,6 +646,31 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 920, y: 775 },
   },
   {
+    // Kwanzaa Family Room (kwanzaa/main): a warm timber family room with woven banners.
+    // The left door goes back to the map; the right doorway leads out to the Harvest Yard.
+    id: 'kwanzaa-family-room',
+    worldId: 'kwanzaa',
+    zoneId: 'main',
+    texture: 'lantern.place.kwanzaa-family-room',
+    file: 'places/kwanzaa-family-room.jpg',
+    floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 200 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 115, y: 390, width: 190, height: 340, standAt: { x: 130, y: 760 } },
+    wayOn: { x: 1070, y: 390, width: 180, height: 340, standAt: { x: 1050, y: 760 } },
+    spots: {
+      // The chunky wooden kinara with seven lit candles (three red, one black, three green).
+      kinara: { x: 368, y: 420, width: 175, height: 155, standAt: { x: 368, y: 770 } },
+      // The woven harvest basket of crops (mazao) on a low wooden stool.
+      harvest: { x: 538, y: 445, width: 130, height: 125, standAt: { x: 538, y: 770 } },
+      // The woven straw mkeka mat with crimson, black and green stripes on a low bench.
+      pattern: { x: 725, y: 505, width: 195, height: 105, standAt: { x: 725, y: 785 } },
+      // The carved wooden unity cup (kikombe cha umoja) on a small round stool.
+      coloring: { x: 902, y: 455, width: 115, height: 130, standAt: { x: 902, y: 770 } },
+    },
+    critter: { x: 960, y: 785 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
