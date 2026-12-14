@@ -405,6 +405,28 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Window Street (Hanukkah's second and last zone): a quiet night street of lit house windows.
+    // The left door goes back to the Family Dining Room; there is no next zone.
+    id: 'window-street',
+    worldId: 'hanukkah',
+    zoneId: 'window-street',
+    texture: 'lantern.place.window-street',
+    file: 'places/window-street.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 120, y: 422, width: 200, height: 330, standAt: { x: 140, y: 750 } },
+    spots: {
+      // The stitched royal-blue felt gelt pouch with blank golden coins on a low wooden porch step.
+      'gelt-hunt': { x: 450, y: 425, width: 225, height: 210, standAt: { x: 450, y: 750 } },
+      // The chunky blue-and-gold wooden dreidel (blank sides) resting on a stone stoop step.
+      'dreidel-letters': { x: 740, y: 402, width: 170, height: 220, standAt: { x: 740, y: 750 } },
+      // The warm glowing lit house window with a nine-branched menorah on the sill.
+      window: { x: 1038, y: 368, width: 240, height: 260, standAt: { x: 1038, y: 750 } },
+    },
+    critter: { x: 890, y: 775 },
+  },
+  {
     // Leafy Trail (Whisper Woods's first zone): a cosy woodland forest clearing.
     // The left gate goes back to the home map; the right archway leads on to Firefly Glen.
     id: 'leafy-trail',
