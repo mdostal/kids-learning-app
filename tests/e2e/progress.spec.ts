@@ -90,6 +90,7 @@ test.describe('grown-up gate and parent area', () => {
     await expect(page.locator('#parent [data-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
     expect((await saved(page)).children[0].mode).toBe('hard');
 
+    await page.locator('#parent [data-tab="device"]').click();
     await page.locator('#parent [data-sound="off"]').click();
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
 
@@ -98,6 +99,7 @@ test.describe('grown-up gate and parent area', () => {
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page); // locked again after a reload
     await expect(page.locator('#parent [data-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#parent [data-tab="device"]').click();
     await expect(page.locator('#parent [data-sound="off"]')).toHaveAttribute('aria-pressed', 'true');
   });
 

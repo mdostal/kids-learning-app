@@ -214,6 +214,7 @@ describe('ParentArea feedback integration', () => {
     const right = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-choice')].find((x) => Number(x.textContent) === Number(a) + Number(b))!;
     right.click();
 
+    document.querySelector<HTMLButtonElement>('#parent [data-tab="device"]')!.click();
     await Promise.resolve();
     const fbOn = document.querySelector<HTMLButtonElement>('#parent .p-feedback [data-feedback="on"]')!;
     expect(fbOn.getAttribute('aria-pressed')).toBe('false');

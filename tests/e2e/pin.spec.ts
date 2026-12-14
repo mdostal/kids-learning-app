@@ -23,7 +23,8 @@ test.describe('the grown-up PIN', () => {
     await passGate(page);
     await expect(page.locator('#game')).toHaveAttribute('data-parent', 'settings');
 
-    // Set a PIN.
+    // Set a PIN (on Lock tab).
+    await page.locator('#parent [data-tab="lock"]').click();
     await page.locator('#parent button', { hasText: 'Set a PIN' }).click();
     await expect(page.locator('#parent .p-pin-pad')).toBeVisible();
     await typePin(page, '5678');
@@ -68,6 +69,7 @@ test.describe('the grown-up PIN', () => {
     // Set a PIN first.
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
+    await page.locator('#parent [data-tab="lock"]').click();
     await page.locator('#parent button', { hasText: 'Set a PIN' }).click();
     await typePin(page, '1234');
     await expect(page.locator('#parent .p-card')).toContainText('Type it again');
@@ -93,6 +95,7 @@ test.describe('the grown-up PIN', () => {
     await expect(page.locator('#game')).toHaveAttribute('data-parent', 'settings', { timeout: waitFor(5_000) });
 
     // Remove the PIN.
+    await page.locator('#parent [data-tab="lock"]').click();
     await page.locator('#parent button', { hasText: 'Remove PIN' }).click();
     await expect(page.locator('#parent button', { hasText: 'Set a PIN' })).toBeVisible({ timeout: waitFor(5_000) });
 
