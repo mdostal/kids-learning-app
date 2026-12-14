@@ -59,7 +59,7 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Crayon Hill) | A quiet art room | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
+| main (Crayon Hill) | A quiet art room (**done**) | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
 | music-pond | A pond clearing at dusk | toy xylophone (xylophone), big shell to listen to (sound-match), drum shaped like a frog (rhythm), soft cloud floating low (breathing) |
 
 #### Whisper Woods (woods)
