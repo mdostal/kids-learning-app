@@ -350,6 +350,34 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 700 },
   },
   {
+    // Shape Shop (Counting Cove's fourth and last zone): a cosy little seaside corner shop.
+    // The left door goes back to Number Pier; there is no next zone.
+    id: 'shape-shop',
+    worldId: 'numbers',
+    zoneId: 'shape-shop',
+    texture: 'lantern.place.shape-shop',
+    file: 'places/shape-shop.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 100, y: 385, width: 165, height: 320, standAt: { x: 130, y: 760 } },
+    spots: {
+      // The red-and-cream striped fabric awning over the seaside display shelf.
+      'shape-hunt': { x: 435, y: 285, width: 230, height: 120, standAt: { x: 435, y: 690 } },
+      // The chunky wooden shape-sorter box with cutout shapes and felt blocks on a stool.
+      'shape-sort': { x: 265, y: 488, width: 155, height: 148, standAt: { x: 265, y: 785 } },
+      // The colourful string of beads on a wooden peg stand on a crate.
+      patterns: { x: 578, y: 485, width: 135, height: 150, standAt: { x: 578, y: 785 } },
+      // The stitched felt coin purse with brass clasp and blank golden coins on a table.
+      coins: { x: 735, y: 480, width: 145, height: 160, standAt: { x: 735, y: 785 }, plaque: { x: 735, y: 505 } },
+      // The shiny brass shop bell resting on a wooden counter.
+      'shop-change': { x: 900, y: 492, width: 145, height: 144, standAt: { x: 900, y: 785 }, plaque: { x: 900, y: 510 } },
+      // The coiled colourful cloth ribbon tape measure on a low wooden bench.
+      measure: { x: 1080, y: 508, width: 175, height: 112, standAt: { x: 1080, y: 785 }, plaque: { x: 1080, y: 515 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
     // Crayon Hill (Cloud Meadow's first zone): a quiet cosy wooden art room.
     // The left door goes back to the map, the right archway goes on to Music Pond.
     id: 'crayon-hill-art-room',
