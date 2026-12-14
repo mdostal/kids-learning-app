@@ -378,6 +378,26 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Firefly Glen (Whisper Woods' second and last zone): the woods at night.
+    // The left trail archway goes back to Leafy Trail; there is no next zone.
+    id: 'firefly-glen',
+    worldId: 'woods',
+    zoneId: 'firefly-glen',
+    texture: 'lantern.place.firefly-glen',
+    file: 'places/firefly-glen.jpg',
+    floor: { x: 70, y: 655, width: GAME_WIDTH - 140, height: 155 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 745 },
+    wayBack: { x: 180, y: 440, width: 220, height: 380, standAt: { x: 185, y: 760 } },
+    spots: {
+      // The chunky glass mason jar glowing with firefly light specks on a mossy stump.
+      'firefly-numbers': { x: 430, y: 460, width: 160, height: 195, standAt: { x: 430, y: 780 } },
+      // The chunky wooden clipboard with blank cream felt paper and pencil on a mossy stump.
+      'scavenger-list': { x: 805, y: 415, width: 220, height: 265, standAt: { x: 805, y: 780 } },
+    },
+    critter: { x: 980, y: 785 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
