@@ -9,6 +9,7 @@ import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
+import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
 import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
@@ -268,6 +269,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addGames();
     this.addThings();
     this.addTreasures();
+    this.addAmbientCreatures();
     this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
@@ -1569,7 +1571,81 @@ export class LanternHomeScene extends Phaser.Scene {
     });
   }
 
-  /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
+  /**
+   * Lively, interactive ambient wildlife perched across all 9 tiles of the 3x3 launch world.
+   * Each creature has a subtle biome idle motion and responds to a tap with a playful hop,
+   * sparkle, and musical chirp without blocking walking or other interactions.
+   */
+  private addAmbientCreatures(): void {
+    const marks: string[] = [];
+    AMBIENT_CREATURES.forEach((c, idx) => {
+      const at = toScreen(c.at);
+      const shadow = this.add.ellipse(at.x, at.y + c.size * 0.34, c.size * 0.72, c.size * 0.24, 0x1a2639, 0.22).setDepth(at.y - 2);
+      const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(`ambient-${c.id}`);
+      const baseScale = Math.min(c.size / img.width, c.size / img.height);
+      img.setScale(baseScale).setFlipX(Boolean(c.flipX));
+      marks.push(`${c.id}:${Math.round(at.x)},${Math.round(at.y)}`);
+
+      const startIdle = () => {
+        if (this.calm || GUIDE_STILL) return;
+        const delay = (idx * 230) % 1400;
+        if (c.idle === 'flutter') {
+          this.tweens.add({ targets: img, y: at.y - 16, angle: c.flipX ? -7 : 7, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: shadow, scaleX: 0.72, alpha: 0.14, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        } else if (c.idle === 'hop') {
+          this.tweens.add({ targets: img, y: at.y - 14, duration: 320, delay, hold: 120, repeatDelay: 1900, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
+        } else if (c.idle === 'wiggle') {
+          this.tweens.add({ targets: img, angle: 6, scaleX: baseScale * 1.05, duration: 750, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        } else {
+          this.tweens.add({ targets: img, y: at.y - 6, duration: 1350, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        }
+      };
+      startIdle();
+
+      let reacting = false;
+      const hit = this.add.zone(at.x, at.y, Math.max(76, c.size + 14), Math.max(76, c.size + 14)).setDepth(at.y + 1).setInteractive({ useHandCursor: true });
+      hit.on(Phaser.Input.Events.POINTER_UP, () => {
+        if (this.card || this.leaving || this.playing || reacting) return;
+        reacting = true;
+        this.svc.sound.play([
+          { freq: c.chirpHz, ms: 90, to: c.chirpHz * 1.24, wave: 'triangle', vol: 0.7 },
+          { freq: c.chirpHz * 1.32, ms: 110, to: c.chirpHz * 1.5, wave: 'sine', vol: 0.65 },
+        ]);
+        this.tweens.killTweensOf(img);
+        img.setPosition(at.x, at.y).setAngle(0).setScale(baseScale);
+        this.tweens.chain({
+          targets: img,
+          tweens: [
+            { y: at.y - 26, scaleX: baseScale * 1.14, scaleY: baseScale * 1.14, angle: c.flipX ? -12 : 12, duration: 180, ease: 'Back.easeOut' },
+            { y: at.y, scaleX: baseScale, scaleY: baseScale, angle: 0, duration: 240, ease: 'Bounce.easeOut' },
+          ],
+          onComplete: () => {
+            reacting = false;
+            startIdle();
+          },
+        });
+        if (!this.calm) {
+          for (let i = 0; i < 4; i++) {
+            const a = -Math.PI * 0.85 + (Math.PI * 0.7 * i) / 3;
+            const spark = this.add.circle(at.x, at.y - 18, 5, 0xffe066, 0.95).setDepth(at.y + 20);
+            this.tweens.add({
+              targets: spark,
+              x: at.x + Math.cos(a) * 34,
+              y: at.y - 18 + Math.sin(a) * 28,
+              alpha: 0,
+              scale: 0.2,
+              duration: 380,
+              ease: 'Quad.easeOut',
+              onComplete: () => spark.destroy(),
+            });
+          }
+        }
+      });
+    });
+    markState('ambientCreatures', marks.join(' ') || 'none');
+  }
+
+    /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
   private walkToTreasure(t: WorldTreasure, done: () => void): void {
     const to = toScreen(t.at);
     const last = (): void => {

@@ -137,9 +137,9 @@ export const TRAIL_NODES = {
 
   // West town (-1, 0): Doodle Path (Writing) & Cloud Meadow (Calm).
   westGate: { x: -175, y: 545 },
-  writing: { x: -520, y: 470 },
+  writing: { x: -490, y: 465 },
   westMeadow: { x: -860, y: 390 },
-  calm: { x: -1120, y: 505 },
+  calm: { x: -1120, y: 355 },
 
   // East town (1, 0): Shell Shore coast & full east beach.
   shore: { x: 1470, y: 655 },
@@ -147,14 +147,14 @@ export const TRAIL_NODES = {
   beachPath: { x: 1880, y: 705 },
   coast: { x: 2040, y: 690 },
   // Behind the middle of Shell Shore's spread-out row of 5 games, so the guide hides none.
-  sands: { x: 2325, y: 435 },
+  sands: { x: 2235, y: 585 },
 
   // South-west & South town (-1, 1) & (0, 1): Letter Garden, Counting Cove & Maker Barn yard.
   southWestBend: { x: 240, y: 865 },
-  letters: { x: -240, y: 1050 },
-  swMeadow: { x: -780, y: 1085 },
-  numbers: { x: 510, y: 1070 },
-  maker: { x: 1090, y: 1165 },
+  letters: { x: -340, y: 970 },
+  swMeadow: { x: -820, y: 1085 },
+  numbers: { x: 540, y: 1150 },
+  maker: { x: 1085, y: 1235 },
   marketMid: { x: 1265, y: 970 },
 
   // South-east town (1, 1): Market, Farm Garden & Dress-up House.
@@ -245,14 +245,14 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 668, y: 442 } },
   { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1105, y: 635 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
-  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -420, y: 1095 } },
+  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -540, y: 960 } },
   { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -520, y: 340 } },
-  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 675, y: 1110 } },
-  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 680, y: -555 } },
-  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1580, y: 730 } },
-  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1090, y: 1020 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1120, y: 365 } },
-  { id: 'house', room: true, word: 'House', sign: { x: 2225, y: 1425 } },
+  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 675, y: 1365 } },
+  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 600, y: -520 } },
+  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1855, y: 620 } },
+  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1245, y: 1185 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1130, y: 235 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2435, y: 1520 } },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -281,24 +281,24 @@ export const HOME_PLAYS: readonly HomePlay[] = [
     placeId: 'maker',
     node: 'maker',
     games: [
-      { activityId: 'build-house', at: { x: 890, y: 1320 }, stand: { x: 890, y: 1260 } },
-      { activityId: 'my-room', at: { x: 1090, y: 1350 }, stand: { x: 1090, y: 1290 } },
-      { activityId: 'pattern-quilt', at: { x: 1290, y: 1320 }, stand: { x: 1290, y: 1260 } },
+      { activityId: 'build-house', at: { x: 960, y: 1365 }, stand: { x: 960, y: 1300 } },
+      { activityId: 'my-room', at: { x: 1145, y: 1385 }, stand: { x: 1145, y: 1320 } },
+      { activityId: 'pattern-quilt', at: { x: 1330, y: 1355 }, stand: { x: 1330, y: 1290 } },
     ],
-    critters: [{ x: 1275, y: 1155 }],
+    critters: [{ x: 1480, y: 1355 }],
   },
   {
     placeId: 'shore',
     node: 'sands',
     games: [
-      { activityId: 'shell-sort', at: { x: 1995, y: 470 }, stand: { x: 1995, y: 415 } },
-      { activityId: 'color-hunt', at: { x: 2155, y: 605 }, stand: { x: 2155, y: 550 } },
-      { activityId: 'rhyme-basket', at: { x: 2325, y: 515 }, stand: { x: 2325, y: 460 } },
-      { activityId: 'tide-pool-count', at: { x: 2495, y: 605 }, stand: { x: 2495, y: 550 } },
-      { activityId: 'treasure-map', at: { x: 2655, y: 495 }, stand: { x: 2655, y: 440 } },
+      { activityId: 'shell-sort', at: { x: 1995, y: 490 }, stand: { x: 1995, y: 435 } },
+      { activityId: 'color-hunt', at: { x: 2145, y: 615 }, stand: { x: 2145, y: 560 } },
+      { activityId: 'rhyme-basket', at: { x: 2335, y: 605 }, stand: { x: 2335, y: 550 } },
+      { activityId: 'tide-pool-count', at: { x: 2655, y: 740 }, stand: { x: 2655, y: 685 } },
+      { activityId: 'treasure-map', at: { x: 2450, y: 745 }, stand: { x: 2450, y: 690 } },
     ],
     // By the rocky headland west of the warm beach, and by the tide pool past the easternmost game.
-    critters: [{ x: 1965, y: 330 }, { x: 2645, y: 355 }],
+    critters: [{ x: 1965, y: 330 }, { x: 2650, y: 855 }],
   },
 ];
 
