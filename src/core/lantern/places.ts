@@ -525,6 +525,30 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 760 },
   },
   {
+    // Music Pond (Cloud Meadow's second zone): a quiet pond clearing at dusk.
+    // The left gate goes back to Crayon Hill; there is no next zone.
+    id: 'music-pond',
+    worldId: 'calm',
+    zoneId: 'music-pond',
+    texture: 'lantern.place.music-pond',
+    file: 'places/music-pond.jpg',
+    floor: { x: 110, y: 595, width: GAME_WIDTH - 220, height: 205 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 715 },
+    wayBack: { x: 158, y: 478, width: 235, height: 235, standAt: { x: 180, y: 650 } },
+    spots: {
+      // The colourful wooden toy xylophone with two mallets on a low mossy stone.
+      xylophone: { x: 392, y: 500, width: 205, height: 96, standAt: { x: 392, y: 780 } },
+      // The big cream-and-peach spiral seashell on a woven cushion on a wooden stump.
+      'sound-match': { x: 605, y: 472, width: 180, height: 150, standAt: { x: 605, y: 780 }, plaque: { x: 605, y: 472 } },
+      // The stitched green felt plush frog-shaped toy drum on a wooden log.
+      rhythm: { x: 812, y: 478, width: 175, height: 150, standAt: { x: 812, y: 780 } },
+      // The soft puffy white stitched felt cloud floating low above the pond edge.
+      breathing: { x: 1038, y: 486, width: 215, height: 138, standAt: { x: 1015, y: 780 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
     // Christmas Living Room (christmas/main): a cosy wooden living room with a fir tree.
     // The left door goes back to the Lantern home map; the right archway goes on to Gingerbread Lane.
     id: 'christmas-living-room',

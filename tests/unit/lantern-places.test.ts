@@ -26,6 +26,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('woods', 'main')?.id).toBe('leafy-trail');
     expect(paintedPlace('woods', 'firefly-glen')?.id).toBe('firefly-glen');
     expect(paintedPlace('calm', 'main')?.id).toBe('crayon-hill-art-room');
+    expect(paintedPlace('calm', 'music-pond')?.id).toBe('music-pond');
     expect(paintedPlace('kwanzaa', 'harvest-yard')?.id).toBe('harvest-yard');
     expect(paintedPlace('christmas', 'main')?.id).toBe('christmas-living-room');
     expect(paintedPlace('christmas', 'gingerbread-lane')?.id).toBe('gingerbread-lane');

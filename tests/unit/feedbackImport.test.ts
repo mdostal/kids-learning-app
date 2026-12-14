@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
@@ -9,7 +10,7 @@ import {
   unpackBundles,
 } from '../../tools/feedback/import.mjs';
 
-const SCRATCH = '/pantheon/scratch/tmp/kla-feedback-import-test';
+const SCRATCH = join(tmpdir(), 'kla-feedback-import-test');
 const TINY_JPEG = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).toString('base64')}`;
 
 afterEach(() => {
