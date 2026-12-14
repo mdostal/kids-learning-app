@@ -378,6 +378,26 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Snow Yard (Christmas's third and last zone): a cosy snowy back yard behind a winter cottage.
+    // The left cottage door goes back to Gingerbread Lane; there is no next zone.
+    id: 'snow-yard',
+    worldId: 'christmas',
+    zoneId: 'snow-yard',
+    texture: 'lantern.place.snow-yard',
+    file: 'places/snow-yard.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 } },
+    spots: {
+      // The plump stitched white felt plush snow friend with a knitted green beanie and striped scarf.
+      'snow-friend': { x: 460, y: 410, width: 200, height: 320, standAt: { x: 460, y: 785 } },
+      // The empty wooden picture frame on a chunky wooden easel.
+      'sticker-scene': { x: 800, y: 365, width: 320, height: 410, standAt: { x: 800, y: 785 } },
+    },
+    critter: { x: 1020, y: 790 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
