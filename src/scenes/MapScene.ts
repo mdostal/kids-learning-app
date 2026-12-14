@@ -1,90 +1,164 @@
-import { guideScale, paintGuide } from './lantern/guidePortrait';
 import Phaser from 'phaser';
 import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
+import { paintGuide, guideScale } from './lantern/guidePortrait';
 import { SceneKey } from '../core/worlds';
 import { GEO } from '../core/geography';
 import { isOpen, MAP, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { Palette, PaletteHex } from '../core/palette';
-import { SIGN_BOARD, signKey } from '../core/lantern/assets';
-import { spotForPlace } from '../core/lantern/homeMap';
+import { LANTERN_ASSET_ROOT, SIGN_BOARD, signKey } from '../core/lantern/assets';
+import { HOME_MAP, spotForPlace, type Pt } from '../core/lantern/homeMap';
+import { blockTiles, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
-import type { HubScene } from './HubScene';
 import { Tex } from './textures';
 import { addPlacePicture } from './placePicture';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
-const LANE_COLOR = { winter: Palette.snow, learning: Palette.grassLight } as const;
+
+interface MapHub extends Phaser.Scene {
+  goToPlace(id: string): void;
+  currentMapPt?: () => Pt;
+  hopToMapPoint?: (mapPt: Pt) => void;
+}
+
+/** Total pixel span of the 3x3 launch world (`col -1..1`, `row -1..1`). */
+const WORLD_ORIGIN_X = -HOME_MAP.image.width;
+const WORLD_ORIGIN_Y = -HOME_MAP.image.height;
+const WORLD_SPAN_W = HOME_MAP.image.width * 3;
+const WORLD_SPAN_H = HOME_MAP.image.height * 3;
+
+/** Dress-up House pin on the sunny southeast farm tile (only shown on the painted lantern map). */
+const HOUSE_PIN = { x: 975, y: 585, r: 32 } as const;
+
+/** Dotted trail connectors drawn gently over the world map between neighbouring hubs. */
+const TRAIL_LINKS: ReadonlyArray<readonly [string, string]> = [
+  ['woods', 'hanukkah'],
+  ['hanukkah', 'christmas'],
+  ['hanukkah', 'kwanzaa'],
+  ['christmas', 'writing'],
+  ['writing', 'calm'],
+  ['writing', 'letters'],
+  ['christmas', 'numbers'],
+  ['numbers', 'maker'],
+  ['kwanzaa', 'maker'],
+  ['kwanzaa', 'shore'],
+];
+
+/** Bottom quick-hop rooms into Clarabel's Reading, Phonics, Letter Blocks & Word games. */
+const READING_QUICK_HOPS = [
+  { zoneId: 'main', label: 'Sprout Patch', color: Palette.coral, icon: 'abc' },
+  { zoneId: 'block-bridge', label: 'Block Bridge', color: Palette.gold, icon: 'blocks' },
+  { zoneId: 'picture-pond', label: 'Picture Pond', color: Palette.skyHigh, icon: 'phonics' },
+  { zoneId: 'word-tree', label: 'Word Tree', color: Palette.leaf, icon: 'book' },
+] as const;
+
+/** Project a home painting pixel (`Pt`) into `MAP.world` screen coordinates. */
+function paintingToMap(pt: Pt): Pt {
+  const { x, y, width, height } = MAP.world;
+  return {
+    x: x + ((pt.x - WORLD_ORIGIN_X) / WORLD_SPAN_W) * width,
+    y: y + ((pt.y - WORLD_ORIGIN_Y) / WORLD_SPAN_H) * height,
+  };
+}
+
+/** Project a tap inside `MAP.world` back into home painting pixels (`Pt`). */
+function mapToPainting(pt: Pt): Pt {
+  const { x, y, width, height } = MAP.world;
+  return {
+    x: ((pt.x - x) / width) * WORLD_SPAN_W + WORLD_ORIGIN_X,
+    y: ((pt.y - y) / height) * WORLD_SPAN_H + WORLD_ORIGIN_Y,
+  };
+}
 
 /**
- * The picture map (plan section 2), from the map button. Two rows, one per
- * lane; each place is a ring in its door color holding the place's own
- * picture, with a dot under it for each of its stars (bright once found). No
- * words (the counting place's picture is a numeral). Tapping a place walks
- * Nubbin there (in the hub) or jumps there.
+ * The interactive World Map (HUD map button): shows the real painted 3x3 Ramble
+ * Hollow world inside a wooden storybook frame with every place pinned directly
+ * to its landmark, a live "You Are Here" walker portrait, tap-anywhere hopping,
+ * and a quick-hop ribbon straight to the Reading & Phonics rooms.
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
   /** What the finger went down on (see `onTap`). */
   private pressed?: Phaser.GameObjects.GameObject;
+  private downPt?: Pt;
+  private readonly loadedMapTiles = new Map<string, WorldTile>();
 
   constructor() {
     super(SceneKey.Map);
   }
 
   create(): void {
-    const { lines, nav } = services(this);
+    const { lines, nav, sound } = services(this);
     paintGuide(this);
     this.paused = WALK_SCENES.filter((key) => this.scene.isActive(key));
     for (const key of this.paused) this.scene.pause(key);
 
-    // Dim the place behind and catch every tap; tapping outside the page closes the map.
+    // Dim the scene behind and catch taps outside the frame to close.
     this.pressed = undefined;
-    // Let go anywhere (these fire after the thing under the finger has had its say): the press is over.
+    this.downPt = undefined;
     const letGo = (): void => {
       this.pressed = undefined;
+      this.downPt = undefined;
     };
     this.input.on(Phaser.Input.Events.POINTER_UP, letGo);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, letGo);
-    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.45).setOrigin(0).setInteractive();
+    const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, Palette.ink, 0.5).setOrigin(0).setInteractive();
     this.onTap(shade, () => this.close());
 
+    // Wooden storybook frame.
     const { x, y, width, height } = MAP.page;
     const left = x - width / 2;
     const top = y - height / 2;
-    const g = this.add.graphics();
-    g.fillStyle(Palette.wood, 1).fillRoundedRect(left - 14, top - 14, width + 28, height + 28, 40);
-    g.fillStyle(Palette.cream, 1).fillRoundedRect(left, top, width, height, 30);
+    const frame = this.add.graphics();
+    frame.fillStyle(0x3a2415, 0.32).fillRoundedRect(left - 10, top - 6, width + 24, height + 26, 42);
+    frame.fillStyle(Palette.wood, 1).fillRoundedRect(left - 14, top - 14, width + 28, height + 28, 40);
+    frame.lineStyle(4, Palette.ink, 0.55).strokeRoundedRect(left - 14, top - 14, width + 28, height + 28, 40);
+    frame.fillStyle(Palette.cream, 1).fillRoundedRect(left, top, width, height, 30);
+    // Swallow taps on the wooden/cream border so they do not accidentally dismiss the map.
     this.add.zone(x, y, width, height).setInteractive();
 
-    // Winter Lane band (top row) and Learning Lane band (two spacious rows, PANT-2487).
-    const winterY = MAP.rows.winter;
-    g.fillStyle(LANE_COLOR.winter, 1).fillRoundedRect(left + 32, winterY - MAP.radius - 20, width - 64, 2 * MAP.radius + 78, 26);
-    const winterXs = PLACES.filter((p) => p.lane === 'winter').map((p) => mapSpot(p.id).x);
-    g.fillStyle(Palette.wood, 0.5);
-    for (let px = winterXs[0]!; px <= winterXs[winterXs.length - 1]!; px += 22) g.fillCircle(px, winterY, 4);
+    const painted = this.textures.exists(HOME_MAP.texture);
+    this.drawWorldCanvas(painted);
 
-    const learnTop = MAP.rows.learning - MAP.radius - 22;
-    const learnBottom = MAP.learningRow2 + MAP.radius + 54;
-    g.fillStyle(LANE_COLOR.learning, 1).fillRoundedRect(left + 32, learnTop, width - 64, learnBottom - learnTop, 26);
-    for (const rowY of [MAP.rows.learning, MAP.learningRow2]) {
-      const rowXs = PLACES.filter((p) => p.lane === 'learning' && mapSpot(p.id).y === rowY).map((p) => mapSpot(p.id).x);
-      if (rowXs.length >= 2) {
-        g.fillStyle(Palette.wood, 0.5);
-        for (let px = rowXs[0]!; px <= rowXs[rowXs.length - 1]!; px += 22) g.fillCircle(px, rowY, 4);
-      }
+    // Tap-anywhere open painted terrain to fast-hop right there (when on the home map).
+    const inHub = nav.place.scene === SceneKey.Hub;
+    if (painted && inHub) {
+      const worldZone = this.add
+        .zone(MAP.world.x + MAP.world.width / 2, MAP.world.y + MAP.world.height / 2, MAP.world.width, MAP.world.height)
+        .setName('map-world-tap')
+        .setInteractive({ useHandCursor: true });
+      this.onTap(worldZone, (pointer) => {
+        if (this.downPt && Phaser.Math.Distance.Between(this.downPt.x, this.downPt.y, pointer.x, pointer.y) > 28) return;
+        sound.play(Tones.tap);
+        this.hopToPoint(mapToPainting({ x: pointer.x, y: pointer.y }));
+      });
     }
 
+    this.drawTrailConnectors(painted);
+    this.drawCompassRose();
+
+    // Place pins anchored to their geographic landmarks.
     const here = nav.place;
     const hereId = here.scene === SceneKey.World ? here.worldId : null;
     for (const place of PLACES) this.addPlace(place, place.id === hereId);
 
-    // Clear World Globe button in the top-left corner (ocean + continents + latitude/longitude lines + ink rim).
+    // Extra Dress-up House pin in the sunny southeast farm corner (painted lantern map).
+    if (painted) this.addHousePin();
+
+    // Live bouncing "You Are Here" guide portrait when standing on the home map.
+    if (painted && inHub) this.addGuideMarker();
+
+    // Bottom Quick-Hop ribbon for Clarabel's Reading & Phonics rooms.
+    this.addQuickHopBar();
+
+    // World Globe button (top-left of the map viewport, preserves GEO.open coords).
     const gx = GEO.open.x;
     const gy = GEO.open.y;
     const gr = GEO.open.r;
+    const globeHalo = this.add.graphics();
+    globeHalo.fillStyle(Palette.cream, 0.92).fillCircle(gx, gy, gr + 6);
     const globe = this.add
       .circle(gx, gy, gr, Palette.skyHigh)
       .setStrokeStyle(4, Palette.ink)
@@ -105,24 +179,145 @@ export class MapScene extends Phaser.Scene {
       this.scene.bringToTop(SceneKey.Ui);
     });
 
-    // Close button cleanly framed inside the top-right corner of the card (1066, 134 = SPOTS.mapClose).
+    // Close button in top-right corner (`1066, 134` = `SPOTS.mapClose`).
     const closeX = 1066;
     const closeY = 134;
-    g.fillStyle(Palette.cream, 1).fillCircle(closeX, closeY, 44);
-    g.lineStyle(4, Palette.wood, 0.7).strokeCircle(closeX, closeY, 44);
-    const close = this.add.image(closeX, closeY, Tex.Close).setScale(0.9).setName('map-close').setInteractive({ useHandCursor: true }); // 88x88
+    const closeFrame = this.add.graphics();
+    closeFrame.fillStyle(Palette.cream, 0.98).fillCircle(closeX, closeY, 44);
+    closeFrame.lineStyle(4, Palette.wood, 0.85).strokeCircle(closeX, closeY, 44);
+    const close = this.add.image(closeX, closeY, Tex.Close).setScale(0.9).setName('map-close').setInteractive({ useHandCursor: true });
     this.onTap(close, () => this.close());
 
     lines.say(line('guide.map.open'));
     markState('map', '1');
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => markState('map', '0'));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.loadedMapTiles.clear();
+      markState('map', '0');
+    });
+  }
+
+  /** Render the 3x3 painted Ramble Hollow map (or an illustrated storybook fallback in classic look). */
+  private drawWorldCanvas(painted: boolean): void {
+    const { x, y, width, height } = MAP.world;
+    const bg = this.add.graphics();
+    bg.fillStyle(painted ? 0xdbe6d5 : Palette.grassLight, 1).fillRoundedRect(x, y, width, height, 22);
+
+    if (painted) {
+      const worldGroup = this.add.container(0, 0).setName('map-painted-world');
+      const maskShape = this.make.graphics({}, false).fillStyle(0xffffff).fillRoundedRect(x, y, width, height, 22);
+      worldGroup.setMask(maskShape.createGeometryMask());
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => maskShape.destroy());
+
+      const tileW = width / 3;
+      const tileH = height / 3;
+      const placeTile = (tile: WorldTile, fadeIn: boolean): void => {
+        if (!this.textures.exists(tile.texture)) return;
+        const tx = x + (tile.col + 1) * tileW;
+        const ty = y + (tile.row + 1) * tileH;
+        const img = this.add
+          .image(tx, ty, tile.texture)
+          .setOrigin(0, 0)
+          .setDisplaySize(tileW + 0.6, tileH + 0.6);
+        worldGroup.add(img);
+        if (fadeIn) {
+          img.setAlpha(0);
+          this.tweens.add({ targets: img, alpha: 1, duration: 180, ease: 'Sine.easeOut' });
+        }
+      };
+
+      let queued = false;
+      this.loadedMapTiles.clear();
+      for (const tile of blockTiles(LAUNCH_BLOCK)) {
+        if (this.textures.exists(tile.texture)) {
+          placeTile(tile, false);
+        } else {
+          this.loadedMapTiles.set(tile.texture, tile);
+          this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file);
+          queued = true;
+        }
+      }
+      if (queued) {
+        const onFile = (key: string): void => {
+          const tile = this.loadedMapTiles.get(key);
+          if (!tile) return;
+          this.loadedMapTiles.delete(key);
+          placeTile(tile, true);
+        };
+        this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onFile);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+          this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onFile);
+        });
+        this.load.start();
+      }
+    } else {
+      // Illustrated biome backdrop for the classic look (`?look=classic`), clipped to MAP.world.
+      const art = this.add.graphics();
+      const maskShape = this.make.graphics({}, false).fillStyle(0xffffff).fillRoundedRect(x, y, width, height, 22);
+      art.setMask(maskShape.createGeometryMask());
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => maskShape.destroy());
+      // Snowy winter northern uplands
+      art.fillStyle(Palette.snow, 1).fillRoundedRect(x, y, width, height * 0.56, { tl: 22, tr: 22, bl: 0, br: 0 });
+      // Rolling green southern meadow
+      art.fillStyle(Palette.grassLight, 1).fillRoundedRect(x, y + height * 0.48, width, height * 0.52, { tl: 0, tr: 0, bl: 22, br: 22 });
+      art.fillStyle(Palette.snow, 1).fillEllipse(x + width * 0.35, y + height * 0.48, width * 0.55, 110);
+      art.fillStyle(Palette.grassLight, 1).fillEllipse(x + width * 0.68, y + height * 0.55, width * 0.48, 95);
+      // Sunny sandy eastern cove & turquoise water
+      art.fillStyle(0xf2d9a0, 1).fillEllipse(x + width - 90, y + height * 0.47, 250, 290);
+      art.fillStyle(Palette.skyHigh, 0.72).fillRoundedRect(x + width - 68, y + 60, 68, height - 130, { tl: 36, tr: 0, bl: 36, br: 0 });
+    }
+
+    // Crisp wooden inner rim framing the world canvas.
+    const rim = this.add.graphics();
+    rim.lineStyle(4, Palette.wood, 0.75).strokeRoundedRect(x, y, width, height, 22);
+  }
+
+  /** Subtle golden dotted walking trails connecting neighbouring landmarks. */
+  private drawTrailConnectors(painted: boolean): void {
+    const g = this.add.graphics();
+    const dotColor = painted ? 0xfff5d6 : Palette.wood;
+    const dotAlpha = painted ? 0.78 : 0.45;
+    const shadowAlpha = painted ? 0.35 : 0;
+    const links: Array<readonly [Pt, Pt]> = TRAIL_LINKS.map(([a, b]) => [mapSpot(a), mapSpot(b)]);
+    if (painted) links.push([mapSpot('maker'), { x: HOUSE_PIN.x, y: HOUSE_PIN.y }]);
+
+    for (const [a, b] of links) {
+      const dist = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
+      const steps = Math.max(2, Math.floor(dist / 20));
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const px = a.x + (b.x - a.x) * t;
+        const py = a.y + (b.y - a.y) * t;
+        if (shadowAlpha > 0) g.fillStyle(Palette.ink, shadowAlpha).fillCircle(px, py + 1.5, 4);
+        g.fillStyle(dotColor, dotAlpha).fillCircle(px, py, 3.2);
+      }
+    }
+  }
+
+  /** Small storybook compass rose tucked into the bottom-left corner of the map. */
+  private drawCompassRose(): void {
+    const cx = MAP.world.x + 42;
+    const cy = MAP.world.y + MAP.world.height - 40;
+    const g = this.add.graphics();
+    g.fillStyle(Palette.cream, 0.9).fillCircle(cx, cy, 24);
+    g.lineStyle(2.5, Palette.wood, 0.85).strokeCircle(cx, cy, 24);
+    // North pointer (berry) and South pointer (wood)
+    g.fillStyle(Palette.berry, 1).fillTriangle(cx, cy - 17, cx - 5, cy, cx + 5, cy);
+    g.fillStyle(Palette.wood, 0.85).fillTriangle(cx, cy + 17, cx - 5, cy, cx + 5, cy);
+    g.fillStyle(Palette.gold, 1).fillCircle(cx, cy, 3.5);
+    this.add
+      .text(cx, cy - 30, 'N', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '12px',
+        fontStyle: 'bold',
+        color: PaletteHex.ink,
+      })
+      .setOrigin(0.5);
   }
 
   /**
    * The place's own picture on a white disc inside its colored ring, so the
-   * ten places can be told apart (they used to be ten of the same door). In
-   * the lantern look it is the board of the place's signpost, the same symbol
-   * as on the home map; otherwise a sticker of the place, or a numeral.
+   * ten places can be told apart. In the lantern look it is the board of the
+   * place's signpost; otherwise a sticker of the place, or a numeral.
    */
   private addPicture(place: PlaceDef, at: { x: number; y: number }): void {
     const inner = MAP.radius - MAP.pictureInset;
@@ -130,7 +325,6 @@ export class MapScene extends Phaser.Scene {
     const sign = spot ? signKey(spot.id) : '';
     if (sign && this.textures.exists(sign)) {
       this.add.circle(at.x, at.y, inner, Palette.white).setName(`map-picture-${place.id}`);
-      // The board fills the disc and the disc clips it, so the post and the board's corners fall away.
       const img = this.add.image(at.x, at.y, sign).setOrigin(0.5, SIGN_BOARD / 2);
       img.setScale((inner * 2.1) / img.width);
       const clip = this.make.graphics({}, false).fillStyle(0xffffff).fillCircle(at.x, at.y, inner);
@@ -147,38 +341,51 @@ export class MapScene extends Phaser.Scene {
     const { progress, sound } = services(this);
     const at = mapSpot(place.id);
     const open = isOpen(place);
+
+    // Soft drop shadow + crisp white halo so pins pop clearly over painted terrain.
+    const backing = this.add.graphics();
+    backing.fillStyle(Palette.ink, 0.28).fillEllipse(at.x, at.y + MAP.radius + 3, MAP.radius * 1.45, 16);
+    backing.fillStyle(Palette.cream, 0.95).fillCircle(at.x, at.y, MAP.radius + 4);
+
     const disc = this.add
       .circle(at.x, at.y, MAP.radius, place.color, open ? 1 : 0.55)
-      .setStrokeStyle(5, Palette.ink)
+      .setStrokeStyle(4.5, Palette.ink)
       .setName(`map-${place.id}`)
-      .setInteractive({ useHandCursor: true }); // 112 px across
+      .setInteractive({ useHandCursor: true });
     if (open) this.addPicture(place, at);
-    else this.add.image(at.x, at.y + 6, Tex.DoorClosed).setScale(0.36).setAlpha(0.8);
-    if (here) this.add.image(at.x + MAP.radius - 6, at.y - MAP.radius + 4, Tex.Guide).setScale(0.38 * guideScale(this));
+    else this.add.image(at.x, at.y + 6, Tex.DoorClosed).setScale(0.32).setAlpha(0.8);
 
-    // Compact golden progress arc + single star counter pill (fixes 23-dot row overflow, PANT-2487).
+    if (here) {
+      const marker = this.add
+        .image(at.x + MAP.radius - 4, at.y - MAP.radius + 2, Tex.Guide)
+        .setScale(0.34 * guideScale(this))
+        .setName('map-guide-here');
+      this.tweens.add({ targets: marker, y: marker.y - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+
+    // Compact golden progress arc + single star counter pill.
     const total = starTotal(place);
     const found = Math.min(progress.starsIn(place.id), total);
     if (total > 0) {
       if (found > 0) {
         const ring = this.add.graphics().setName(`map-progress-${place.id}`);
         const frac = found / total;
-        ring.lineStyle(7, Palette.gold, 1);
+        ring.lineStyle(6, Palette.gold, 1);
         ring.beginPath();
-        ring.arc(at.x, at.y, MAP.radius + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false);
+        ring.arc(at.x, at.y, MAP.radius + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac, false);
         ring.strokePath();
       }
-      const badgeY = at.y + MAP.radius + 22;
+      const badgeY = at.y + MAP.radius + 16;
       const doneAll = found >= total;
       const pill = this.add.graphics().setName(`map-stars-pill-${place.id}`);
-      const pillW = doneAll ? 82 : 76;
-      const pillH = 26;
-      pill.fillStyle(doneAll ? Palette.gold : Palette.cream, 0.96).fillRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 13);
-      pill.lineStyle(2.5, Palette.ink, 0.85).strokeRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 13);
+      const pillW = doneAll ? 76 : 70;
+      const pillH = 24;
+      pill.fillStyle(doneAll ? Palette.gold : Palette.cream, 0.97).fillRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 12);
+      pill.lineStyle(2, Palette.ink, 0.85).strokeRoundedRect(at.x - pillW / 2, badgeY - pillH / 2, pillW, pillH, 12);
       this.add
         .text(at.x, badgeY, `★ ${found}/${total}`, {
           fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '15px',
+          fontSize: '14px',
           fontStyle: 'bold',
           color: PaletteHex.ink,
         })
@@ -192,37 +399,189 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  /**
-   * A tap is a press and a release on the same thing. Acting on the press alone
-   * closed the map while the finger was still down, and the release then landed
-   * on whatever was under it in the place behind (a signpost, a game sign): the
-   * child picked Letters and the guide walked to Counting.
-   */
-  private onTap(target: Phaser.GameObjects.GameObject, act: () => void): void {
-    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      this.pressed = target;
-    });
-    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      const tapped = this.pressed === target;
-      this.pressed = undefined;
-      if (tapped) act();
+  /** Cozy Dress-up House pin on the southeast sunny farm tile. */
+  private addHousePin(): void {
+    const { sound } = services(this);
+    const { x, y, r } = HOUSE_PIN;
+    const backing = this.add.graphics();
+    backing.fillStyle(Palette.ink, 0.25).fillEllipse(x, y + r + 2, r * 1.4, 12);
+    backing.fillStyle(Palette.cream, 0.95).fillCircle(x, y, r + 3);
+    const disc = this.add
+      .circle(x, y, r, Palette.wood)
+      .setStrokeStyle(4, Palette.ink)
+      .setName('map-house')
+      .setInteractive({ useHandCursor: true });
+    const inner = r - 6;
+    const sign = signKey('house');
+    if (this.textures.exists(sign)) {
+      this.add.circle(x, y, inner, Palette.white);
+      const img = this.add.image(x, y, sign).setOrigin(0.5, SIGN_BOARD / 2);
+      img.setScale((inner * 2.1) / img.width);
+      const clip = this.make.graphics({}, false).fillStyle(0xffffff).fillCircle(x, y, inner);
+      img.setMask(clip.createGeometryMask());
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => clip.destroy());
+    } else {
+      const icon = this.add.graphics();
+      icon.fillStyle(Palette.cream, 1).fillRect(x - 10, y - 2, 20, 14);
+      icon.fillStyle(Palette.berry, 1).fillTriangle(x, y - 15, x - 14, y - 2, x + 14, y - 2);
+    }
+    this.onTap(disc, () => {
+      sound.play(Tones.tap);
+      this.go('house');
     });
   }
 
-  /** Close the map, then walk to the place (hub) or jump there (anywhere else). */
+  /** Live bouncing guide portrait showing where the player currently stands in Ramble Hollow. */
+  private addGuideMarker(): void {
+    const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
+    const pt = hub?.currentMapPt?.();
+    if (!pt) return;
+    const raw = paintingToMap(pt);
+    const pad = 26;
+    const mx = Phaser.Math.Clamp(raw.x, MAP.world.x + pad, MAP.world.x + MAP.world.width - pad);
+    const my = Phaser.Math.Clamp(raw.y, MAP.world.y + pad, MAP.world.y + MAP.world.height - pad);
+
+    const pulse = this.add.circle(mx, my, 24, Palette.gold, 0.35).setStrokeStyle(3, Palette.gold);
+    this.tweens.add({ targets: pulse, scale: 1.32, alpha: 0.12, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const guide = this.add
+      .image(mx, my - 4, Tex.Guide)
+      .setScale(0.36 * guideScale(this))
+      .setName('map-guide-here');
+    this.tweens.add({ targets: guide, y: my - 11, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  /** Bottom ribbon for 1-tap hops directly into Clarabel's Reading, Phonics, Letter Blocks & Word Tree rooms. */
+  private addQuickHopBar(): void {
+    const { sound } = services(this);
+    const barY = MAP.quickBarY;
+    const count = READING_QUICK_HOPS.length;
+    const gap = 18;
+    const totalW = MAP.world.width;
+    const btnW = (totalW - gap * (count - 1)) / count;
+    const btnH = 54;
+    const startX = MAP.world.x + btnW / 2;
+
+    READING_QUICK_HOPS.forEach((item, idx) => {
+      const cx = startX + idx * (btnW + gap);
+      const pill = this.add.graphics();
+      pill.fillStyle(Palette.ink, 0.14).fillRoundedRect(cx - btnW / 2, barY - btnH / 2 + 3, btnW, btnH, 27);
+      pill.fillStyle(Palette.white, 0.98).fillRoundedRect(cx - btnW / 2, barY - btnH / 2, btnW, btnH, 27);
+      pill.lineStyle(3.5, item.color, 1).strokeRoundedRect(cx - btnW / 2, barY - btnH / 2, btnW, btnH, 27);
+
+      // Left colored icon disc inside the pill.
+      const iconX = cx - btnW / 2 + 28;
+      pill.fillStyle(item.color, 1).fillCircle(iconX, barY, 18);
+      this.drawQuickIcon(item.icon, iconX, barY);
+
+      this.add
+        .text(cx + 16, barY, item.label, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5);
+
+      const hit = this.add
+        .zone(cx, barY, btnW, btnH)
+        .setName(`map-quick-${item.zoneId}`)
+        .setInteractive({ useHandCursor: true });
+      this.onTap(hit, () => {
+        sound.play(Tones.tap);
+        this.goZone('letters', item.zoneId);
+      });
+    });
+  }
+
+  private drawQuickIcon(kind: (typeof READING_QUICK_HOPS)[number]['icon'], x: number, y: number): void {
+    const g = this.add.graphics();
+    if (kind === 'abc') {
+      this.add
+        .text(x, y, 'A', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '19px',
+          fontStyle: 'bold',
+          color: PaletteHex.white,
+        })
+        .setOrigin(0.5);
+    } else if (kind === 'blocks') {
+      g.fillStyle(Palette.white, 0.95);
+      g.fillRoundedRect(x - 10, y + 1, 9, 9, 2);
+      g.fillRoundedRect(x + 1, y + 1, 9, 9, 2);
+      g.fillRoundedRect(x - 4.5, y - 10, 9, 9, 2);
+    } else if (kind === 'phonics') {
+      g.fillStyle(Palette.white, 0.95).fillTriangle(x - 9, y, x - 1, y - 7, x - 1, y + 7);
+      g.fillRect(x - 10, y - 3, 5, 6);
+      g.lineStyle(2.2, Palette.white, 0.95);
+      g.beginPath();
+      g.arc(x + 1, y, 5, -0.7, 0.7);
+      g.strokePath();
+      g.beginPath();
+      g.arc(x + 1, y, 9.5, -0.7, 0.7);
+      g.strokePath();
+    } else {
+      g.fillStyle(Palette.white, 0.95);
+      g.fillRoundedRect(x - 10, y - 7, 9, 14, 2);
+      g.fillRoundedRect(x + 1, y - 7, 9, 14, 2);
+    }
+  }
+
+  /**
+   * A tap is a press and a release on the same thing. Acting on the press alone
+   * closed the map while the finger was still down, and the release then landed
+   * on whatever was under it in the place behind.
+   */
+  private onTap(target: Phaser.GameObjects.GameObject, act: (pointer: Phaser.Input.Pointer) => void): void {
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+      this.pressed = target;
+      this.downPt = { x: pointer.x, y: pointer.y };
+    });
+    target.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      const tapped = this.pressed === target;
+      this.pressed = undefined;
+      if (tapped) act(pointer);
+      this.downPt = undefined;
+    });
+  }
+
+  /** Close the map, then fast-hop to the place (hub) or jump there (anywhere else). */
   private go(id: string): void {
     const { nav } = services(this);
     const inHub = nav.place.scene === SceneKey.Hub;
-    // A game open over the hub (the season tree; in the lantern look a small place's games) is
-    // put away first: the hub was already paused under it, so it is not in `paused`.
     const overHub = inHub && this.paused.includes(SceneKey.Activity);
     this.close();
     if (overHub) {
       this.scene.stop(SceneKey.Activity);
       this.scene.resume(SceneKey.Hub);
     }
-    if (inHub) (this.scene.get(SceneKey.Hub) as HubScene).goToPlace(id);
+    if (inHub) (this.scene.get(SceneKey.Hub) as MapHub).goToPlace(id);
     else nav.jumpTo(id);
+  }
+
+  /** Close the map and fast-hop to any tapped open point on the home map. */
+  private hopToPoint(mapPt: Pt): void {
+    const { nav } = services(this);
+    const inHub = nav.place.scene === SceneKey.Hub;
+    const overHub = inHub && this.paused.includes(SceneKey.Activity);
+    this.close();
+    if (overHub) {
+      this.scene.stop(SceneKey.Activity);
+      this.scene.resume(SceneKey.Hub);
+    }
+    if (inHub) (this.scene.get(SceneKey.Hub) as MapHub).hopToMapPoint?.(mapPt);
+  }
+
+  /** Close the map and jump straight into a world zone (e.g. Block Bridge or Picture Pond). */
+  private goZone(worldId: string, zoneId: string): void {
+    const { nav } = services(this);
+    const inHub = nav.place.scene === SceneKey.Hub;
+    const overHub = inHub && this.paused.includes(SceneKey.Activity);
+    this.close();
+    if (overHub) {
+      this.scene.stop(SceneKey.Activity);
+      this.scene.resume(SceneKey.Hub);
+    }
+    nav.enterZone(worldId, zoneId);
   }
 
   private close(): void {

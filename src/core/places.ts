@@ -151,36 +151,45 @@ export function hubStart(d: Date): { x: number; y: number } {
 }
 
 /**
- * The picture map (HUD map button): one row per lane on a page, each place a
- * circle in its color with dots for its stars under it (no numbers). Screen
- * coordinates; the e2e helpers tap these.
+ * The interactive world map (HUD map button): shows the real painted 3x3 Ramble Hollow
+ * world inside a wooden storybook frame, with every place pinned to its actual landmark
+ * plus a bottom quick-hop bar for Clarabel's Reading & Phonics rooms.
  */
 export const MAP = {
-  page: { x: 590, y: 440, width: 1060, height: 700 },
-  rows: { winter: 256, learning: 468 } as Record<Lane, number>,
-  learningRow2: 646,
-  learningSplit: 4,
-  gap: { winter: 210, learning: 210 } as Record<Lane, number>,
-  radius: 56,
+  page: { x: 590, y: 444, width: 1084, height: 696 },
+  /** The painted 3x3 world viewport inside the storybook map frame (1.794:1, matches 4128x2304 tiles). */
+  world: { x: 68, y: 114, width: 1044, height: 582 },
+  radius: 42,
   /** The white disc a place's picture sits on is this much smaller than its ring. */
-  pictureInset: 10,
+  pictureInset: 8,
+  /** Bottom ribbon inside the frame for 1-tap hops straight to Reading & Phonics rooms. */
+  quickBarY: 744,
   dot: { r: 8, gap: 20, perRow: 6 },
 } as const;
 
-/** Where a place sits on the map: Winter Lane across the top, Learning Lane in two spacious rows (PANT-2487). */
+/**
+ * Each place's geographic pin position inside MAP.world, anchored to its real landmark
+ * on the 3x3 painted launch map with >=135 px spacing and clear of Globe and Close buttons.
+ */
+export const MAP_SPOTS: Readonly<Record<string, { x: number; y: number }>> = {
+  woods: { x: 585, y: 195 },
+  hanukkah: { x: 590, y: 330 },
+  christmas: { x: 450, y: 405 },
+  kwanzaa: { x: 730, y: 405 },
+  calm: { x: 235, y: 240 },
+  writing: { x: 290, y: 425 },
+  letters: { x: 240, y: 585 },
+  numbers: { x: 535, y: 575 },
+  maker: { x: 725, y: 570 },
+  shore: { x: 955, y: 385 },
+};
+
+/** Where a place sits on the world map (geographic pin on the 3x3 launch world). */
 export function mapSpot(id: string): { x: number; y: number } {
   const p = findPlace(id);
-  if (!p) throw new Error(`Unknown place "${id}"`);
-  const row = PLACES.filter((q) => q.lane === p.lane);
-  const i = row.indexOf(p);
-  if (p.lane === 'learning' && row.length > MAP.learningSplit) {
-    const firstRow = i < MAP.learningSplit;
-    const count = firstRow ? MAP.learningSplit : row.length - MAP.learningSplit;
-    const idx = firstRow ? i : i - MAP.learningSplit;
-    const y = firstRow ? MAP.rows.learning : MAP.learningRow2;
-    return { x: MAP.page.x + (idx - (count - 1) / 2) * MAP.gap.learning, y };
-  }
-  return { x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane], y: MAP.rows[p.lane] };
+  const spot = MAP_SPOTS[id];
+  if (!p || !spot) throw new Error(`Unknown place "${id}"`);
+  return { ...spot };
 }
 
 /** Star dot `i` of `total` under a map spot, relative to the spot's centre (rows of six, centred). */
