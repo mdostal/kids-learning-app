@@ -71,8 +71,10 @@ export default defineConfig({
         // drop the old precache bucket completely on activation (see public/sw-update.js).
         cacheId: 'kla-v2',
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg}'],
-        globIgnores: ['**/node_modules/**', ...outerTiles],
+        // The recorded voice goes in as a few packs (scripts/pack-voice.mjs), never as one file per line:
+        // public/sw-update.js cuts each clip out of its pack.
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg,pack}'],
+        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', ...outerTiles],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.
