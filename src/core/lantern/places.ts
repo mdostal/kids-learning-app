@@ -350,6 +350,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 700 },
   },
   {
+    // Number Pier (Counting Cove's third zone): the end of the pier over calm winter water.
+    // The left archway goes back to Hop Dock, the right archway goes on to Shape Shop.
+    id: 'number-pier',
+    worldId: 'numbers',
+    zoneId: 'number-pier',
+    texture: 'lantern.place.number-pier',
+    file: 'places/number-pier.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.58, 0.72],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 135, y: 260, width: 200, height: 340, standAt: { x: 165, y: 685 } },
+    wayOn: { x: 1040, y: 270, width: 220, height: 340, standAt: { x: 1015, y: 685 } },
+    spots: {
+      // The sturdy blank wooden pier post wrapped with thick rope.
+      'number-line': { x: 358, y: 292, width: 110, height: 205, standAt: { x: 358, y: 720 } },
+      // The red-and-white striped plush felt buoy on a low wooden crate.
+      'missing-number': { x: 488, y: 298, width: 100, height: 195, standAt: { x: 488, y: 720 } },
+      // The colourful stitched plush felt toy fish on a low wooden bench.
+      'hungry-fish': { x: 648, y: 320, width: 175, height: 150, standAt: { x: 648, y: 720 } },
+      // The soft grey stitched plush felt toy seal on a wooden pier piling.
+      'order-numbers': { x: 834, y: 338, width: 132, height: 135, standAt: { x: 834, y: 720 } },
+      // Smooth rounded stepping stones rising above the calm water on the lower right.
+      'skip-count': { x: 1000, y: 518, width: 250, height: 100, standAt: { x: 960, y: 795 } },
+    },
+    critter: { x: 220, y: 785 },
+  },
+  {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
     // Seats and props are here so the room reads as a home; friends arrive later.
     id: 'dress-up-house',
