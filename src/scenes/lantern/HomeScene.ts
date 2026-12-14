@@ -12,6 +12,8 @@ import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } fr
 import { storyPropArt } from '../storyArt';
 import { DPR } from '../hiDpi';
 import { findTile, HOME_TILE_ID, largeTile, PAINTED_BOUNDS, tileAt, tilePlan, tileRect, tilesTouching, wantLargeTiles, WORLD_BACKDROP, WORLD_TILES, worldScreenBounds, type WorldTile } from '../../core/lantern/worldMap';
+import { inBlock, LAUNCH_BLOCK } from '../../core/lantern/tileBlocks';
+import { BUILD } from '../../core/update';
 import { GAME_HEIGHT, GAME_WIDTH, HUD } from '../../core/layout';
 import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
@@ -630,7 +632,10 @@ export class LanternHomeScene extends Phaser.Scene {
         this.showTile(tile, false);
       } else if (!this.loadingTiles.has(tile.id)) {
         this.loadingTiles.add(tile.id);
-        this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file);
+        // Outer world tiles are outside the precache manifest (see vite.config.ts), so tag them
+        // with the build id to bypass any pre-fix 1-year HTTP cache entries on returning devices.
+        const suffix = inBlock(LAUNCH_BLOCK, tile.col, tile.row) ? '' : `?v=${encodeURIComponent(BUILD)}`;
+        this.load.image(tile.texture, LANTERN_ASSET_ROOT + tile.file + suffix);
         queued = true;
       }
     }

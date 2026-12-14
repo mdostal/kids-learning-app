@@ -67,9 +67,16 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Bump cacheId so returning devices that precached unhashed assets/lantern/** with revision: null
+        // drop the old precache bucket completely on activation (see public/sw-update.js).
+        cacheId: 'kla-v2',
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg}'],
         globIgnores: ['**/node_modules/**', ...outerTiles],
+        // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
+        // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
+        // matched them and emitted revision: null, freezing painted art across deploys.
+        dontCacheBustURLsMatching: /^assets\/[^/]+-[A-Za-z0-9_-]{8}\.[^/]+$/,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
         importScripts: ['sw-update.js'],
