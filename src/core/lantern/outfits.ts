@@ -50,8 +50,8 @@ function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: 
  * knitted scarf, and a pair of mittens (one is the other mirrored, thumbs inward).
  */
 export const WINTER_MOUNTS: readonly LayerMount[] = [
-  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -93, ox: 0.5, oy: 0.86 }),
-  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -60, ox: 0.5, oy: 0.34 }),
+  mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -84, ox: 0.5, oy: 0.86 }),
+  mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -49, ox: 0.5, oy: 0.34 }),
   { ...mount('mittens', 'mittenL', 'armL', 8, 'outfits/winter/mitten.png', { x: 6, y: 34, ox: 0.5, oy: 0.3 }), flip: true },
   mount('mittens', 'mittenR', 'armR', 8, 'outfits/winter/mitten.png', { x: -6, y: 34, ox: 0.5, oy: 0.3 }),
 ];
