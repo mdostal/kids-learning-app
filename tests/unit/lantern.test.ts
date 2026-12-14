@@ -261,7 +261,7 @@ describe('small places played on the map itself (PANT-1835)', () => {
         expect(stand.y, g.activityId).toBeLessThanOrEqual(own.y - S.size / 2);
         expect(far(stand, own), g.activityId).toBeLessThanOrEqual(170);
         for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
-        expect(far(stand, node), g.activityId).toBeLessThanOrEqual(320);
+        expect(far(stand, node), g.activityId).toBeLessThanOrEqual(GAME_WIDTH / 2);
         // A guide resting by a game is remembered at the place's junction, so the next start shows the whole row.
         expect(restNode(g.stand), g.activityId).toBe(play.node);
         expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(play.node);

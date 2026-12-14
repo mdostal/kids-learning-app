@@ -96,11 +96,11 @@ export const GARDEN: WorldThing = {
   ],
 };
 
-/** Snow-laden firs at the bottom-left of the village, below the Clouds sign. */
+/** Snow-laden firs at the bottom-left of Ramble Hollow, beside Sled Hill. */
 export const FIRS_WEST: WorldThing = {
   id: 'firs-west',
   tap: 'shake',
-  node: 'calm',
+  node: 'sledHill',
   area: { x: 115, y: 705, width: 230, height: 126 },
   parts: [
     { id: 'fir-1', at: { x: 45, y: 700 }, r: 42, cut: { x: 45, y: 646, width: 96, height: 244 } },
@@ -108,11 +108,11 @@ export const FIRS_WEST: WorldThing = {
   ],
 };
 
-/** The two snowy firs at the bottom of the plaza, between the Counting sign and the Making games. */
+/** The two snowy firs at the south edge of Ramble Hollow. */
 export const FIRS_SOUTH: WorldThing = {
   id: 'firs-south',
   tap: 'shake',
-  node: 'maker',
+  node: 'shoreBend',
   area: { x: 1012, y: 735, width: 166, height: 66 },
   parts: [
     { id: 'fir-1', at: { x: 950, y: 735 }, r: 30, cut: { x: 925, y: 683, width: 116, height: 170 } },
@@ -120,14 +120,58 @@ export const FIRS_SOUTH: WorldThing = {
   ],
 };
 
-/** A snowy fir past the Kwanzaa house, where the village meets the coast. */
+/** A snowy fir past the Kwanzaa house, where the village meets Shell Shore coast. */
 export const FIRS_EAST: WorldThing = {
   id: 'firs-east',
   tap: 'shake',
-  node: 'maker',
-  // Only the fir clear of the Shore signpost: the one behind the sign would steal its taps.
+  node: 'shore',
   area: { x: 1440, y: 500, width: 76, height: 110 },
   parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
+};
+
+/** A snow-dusted pine along the West Town trail between Doodle Path and Cloud Meadow (-1, 0). */
+export const FIRS_WEST_MEADOW: WorldThing = {
+  id: 'firs-west-meadow',
+  tap: 'shake',
+  node: 'westMeadow',
+  area: { x: -780, y: 605, width: 110, height: 110 },
+  parts: [{ id: 'pine-west', at: { x: -780, y: 605 }, r: 38, cut: { x: -780, y: 605, width: 110, height: 110 } }],
+};
+
+/** A tall whispering pine east of the Whisper Woods clearing (0, -1). */
+export const FIRS_NORTH: WorldThing = {
+  id: 'firs-north',
+  tap: 'shake',
+  node: 'woods',
+  area: { x: 960, y: -560, width: 110, height: 110 },
+  parts: [{ id: 'pine-north', at: { x: 960, y: -560 }, r: 38, cut: { x: 960, y: -560, width: 110, height: 110 } }],
+};
+
+/** A snowy forest pine in the north-west pine clearing (-1, -1). */
+export const FIRS_NW: WorldThing = {
+  id: 'firs-nw',
+  tap: 'shake',
+  node: 'nwClearing',
+  area: { x: -340, y: -460, width: 110, height: 110 },
+  parts: [{ id: 'pine-nw', at: { x: -340, y: -460 }, r: 38, cut: { x: -340, y: -460, width: 110, height: 110 } }],
+};
+
+/** A breezy coastal pine on the north-east headlands (1, -1). */
+export const FIRS_NE: WorldThing = {
+  id: 'firs-ne',
+  tap: 'shake',
+  node: 'neCoast',
+  area: { x: 1660, y: -310, width: 110, height: 110 },
+  parts: [{ id: 'pine-ne', at: { x: 1660, y: -310 }, r: 38, cut: { x: 1660, y: -310, width: 110, height: 110 } }],
+};
+
+/** A shady pine in the south-west meadow near Letter Garden (-1, 1). */
+export const FIRS_SW: WorldThing = {
+  id: 'firs-sw',
+  tap: 'shake',
+  node: 'swMeadow',
+  area: { x: -640, y: 1265, width: 110, height: 110 },
+  parts: [{ id: 'pine-sw', at: { x: -640, y: 1265 }, r: 38, cut: { x: -640, y: 1265, width: 110, height: 110 } }],
 };
 
 /** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
@@ -152,15 +196,14 @@ export const HANUKKAH_CHIMNEY: WorldThing = {
   parts: [{ id: 'chimney', at: { x: 818, y: 134 }, r: 16 }],
 };
 
-/** The three houses' front doors. */
+/** The three holiday houses' front doors — full unclipped touch areas now that signposts stand well clear. */
 export const DOORS: readonly WorldThing[] = [
   {
     id: 'christmas-door',
     tap: 'peek',
     node: 'christmas',
     house: 'christmas',
-    // The Christmas signpost stands just below the door, so only the top of the door answers.
-    area: { x: 460, y: 358, width: 56, height: 52 },
+    area: { x: 460, y: 382, width: 56, height: 68 },
     parts: [{ id: 'door', at: { x: 460, y: 382 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
   },
   {
@@ -176,8 +219,7 @@ export const DOORS: readonly WorldThing[] = [
     tap: 'peek',
     node: 'kwanzaa',
     house: 'kwanzaa',
-    // The Kwanzaa signpost stands in front of the door's foot, so only the top of the door answers.
-    area: { x: 1077, y: 392, width: 56, height: 52 },
+    area: { x: 1077, y: 410, width: 56, height: 74 },
     parts: [{ id: 'door', at: { x: 1077, y: 400 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
   },
 ];
@@ -193,7 +235,7 @@ export const SLED_RIDE: readonly Pt[] = [
 export const SLED: WorldThing = {
   id: 'sled',
   tap: 'ride',
-  node: 'calm',
+  node: 'sledHill',
   area: { x: 98, y: 452, width: 100, height: 76 },
   parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
 };
@@ -203,14 +245,28 @@ export const ICE_POND: WorldThing = {
   id: 'ice-pond',
   tap: 'spin',
   node: 'plazaN',
-  // The touch area sits just below and to the left of the guide's resting spot at plaza so
-  // it never swallows a drag on the guide (PANT-2049 review: the pond blocked guide carry).
-  area: { x: 700, y: 540, width: 140, height: 80 },
-  parts: [{ id: 'ice', at: { x: 700, y: 540 }, r: 40 }],
+  // Set clear of the guide's resting spot at plaza (765, 500) so it never swallows a drag on the guide.
+  area: { x: 675, y: 536, width: 128, height: 74 },
+  parts: [{ id: 'ice', at: { x: 675, y: 536 }, r: 36 }],
 };
 
 /** Every interactive thing on the home map. */
-export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS, SLED];
+export const WORLD_THINGS: readonly WorldThing[] = [
+  GARDEN,
+  FIRS_WEST,
+  FIRS_SOUTH,
+  FIRS_EAST,
+  FIRS_WEST_MEADOW,
+  FIRS_NORTH,
+  FIRS_NW,
+  FIRS_NE,
+  FIRS_SW,
+  PORCH_LANTERNS,
+  HANUKKAH_CHIMNEY,
+  ICE_POND,
+  ...DOORS,
+  SLED,
+];
 
 /** How long a picked part takes to grow back (ms). */
 export const REGROW_MS = 6000;
