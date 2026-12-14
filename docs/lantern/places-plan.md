@@ -66,30 +66,30 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Leafy Trail) | A forest clearing | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
-| firefly-glen | The same woods at night | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
+| main (Leafy Trail) | A forest clearing (**done**) | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
+| firefly-glen | The same woods at night (**done**) | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
 
 #### Christmas (christmas)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A living room with a fir tree | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
-| gingerbread-lane | A warm kitchen | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
-| snow-yard | A snowy back yard | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
+| main | A living room with a fir tree (**done**) | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
+| gingerbread-lane | A warm kitchen (**done**) | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
+| snow-yard | A snowy back yard (**done**) | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
 
 #### Hanukkah (hanukkah)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A family dining room at evening | menorah on the window sill (menorah), dreidel (dreidel), plate of latkes (latkes), crayons on the table (coloring) |
-| window-street | A street of house windows at night | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
+| main | A family dining room at evening (**done**) | menorah on the window sill (menorah), dreidel (dreidel), plate of latkes (latkes), crayons on the table (coloring) |
+| window-street | A street of house windows at night (**done**) | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
 
 #### Kwanzaa (kwanzaa)
 
 | Zone | Place | Things (game) |
 |---|---|---|
 | main | A family room | kinara (kinara), harvest basket (harvest), mkeka mat (pattern), unity cup (coloring) |
-| harvest-yard | A harvest yard | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
+| harvest-yard | A harvest yard (**done**) | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
 
 ### Prompt template
 

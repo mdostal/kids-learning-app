@@ -417,6 +417,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     if (this.uiCam) this.routeToCameras();
     this.hero.tick(dt);
+    this.updateSkillLabelVisibility();
     for (const f of this.friends.values()) {
       if (f.visible) f.tick(dt);
     }
@@ -968,6 +969,27 @@ export class LanternHomeScene extends Phaser.Scene {
       this.labelViews[i]!.view.y += dy;
     });
     markState('labelOverlaps', String(labelOverlaps(this.labelViews.map((l) => skillLabelBox(l.view)))));
+    this.updateSkillLabelVisibility();
+  }
+
+  /**
+   * Tame always-on skill-pill soup (PANT-2485): keep nearby sign labels crisp around
+   * the guide while fading distant ones into subtle hints, and hide all labels while
+   * a "go in?" card is open so nothing bleeds around the modal.
+   */
+  private updateSkillLabelVisibility(): void {
+    if (!this.hero || !this.labelViews.length) return;
+    if (this.card) {
+      for (const l of this.labelViews) l.view.setAlpha(0);
+      return;
+    }
+    const hx = this.hero.x;
+    const hy = this.hero.y;
+    for (const l of this.labelViews) {
+      const dist = Math.hypot(l.view.x - hx, l.view.y - hy);
+      const t = Phaser.Math.Clamp((dist - 360) / 420, 0, 1);
+      l.view.setAlpha(Phaser.Math.Linear(0.95, 0.24, t));
+    }
   }
 
   /**

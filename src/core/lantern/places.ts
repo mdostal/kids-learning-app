@@ -405,6 +405,97 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 960, y: 790 },
   },
   {
+    // Harvest Yard (Kwanzaa's second and last zone): a cosy outdoor harvest yard at twilight.
+    // The left garden gate goes back to the Family Room; there is no next zone.
+    id: 'harvest-yard',
+    worldId: 'kwanzaa',
+    zoneId: 'harvest-yard',
+    texture: 'lantern.place.harvest-yard',
+    file: 'places/harvest-yard.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 170, y: 395, width: 200, height: 250, standAt: { x: 175, y: 760 } },
+    spots: {
+      // Woven harvest basket brimming with colourful felt mazao produce on a wooden bench.
+      'harvest-walk': { x: 478, y: 440, width: 220, height: 190, standAt: { x: 478, y: 785 } },
+      // Chunky golden felt muhindi ears of corn with green husks in a low wooden crate.
+      'corn-for-each': { x: 732, y: 462, width: 205, height: 175, standAt: { x: 732, y: 785 } },
+      // Low wooden Kwanzaa celebration table with mkeka mat, kinara, and unity cup.
+      table: { x: 995, y: 470, width: 280, height: 200, standAt: { x: 995, y: 785 }, plaque: { x: 995, y: 495 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
+    // Window Street (Hanukkah's second and last zone): a quiet night street of lit house windows.
+    // The left door goes back to the Family Dining Room; there is no next zone.
+    id: 'window-street',
+    worldId: 'hanukkah',
+    zoneId: 'window-street',
+    texture: 'lantern.place.window-street',
+    file: 'places/window-street.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 120, y: 422, width: 200, height: 330, standAt: { x: 140, y: 750 } },
+    spots: {
+      // The stitched royal-blue felt gelt pouch with blank golden coins on a low wooden porch step.
+      'gelt-hunt': { x: 450, y: 425, width: 225, height: 210, standAt: { x: 450, y: 750 } },
+      // The chunky blue-and-gold wooden dreidel (blank sides) resting on a stone stoop step.
+      'dreidel-letters': { x: 740, y: 402, width: 170, height: 220, standAt: { x: 740, y: 750 } },
+      // The warm glowing lit house window with a nine-branched menorah on the sill.
+      window: { x: 1038, y: 368, width: 240, height: 260, standAt: { x: 1038, y: 750 } },
+    },
+    critter: { x: 890, y: 775 },
+  },
+  {
+    // Leafy Trail (Whisper Woods's first zone): a cosy woodland forest clearing.
+    // The left gate goes back to the home map; the right archway leads on to Firefly Glen.
+    id: 'leafy-trail',
+    worldId: 'woods',
+    zoneId: 'main',
+    texture: 'lantern.place.leafy-trail',
+    file: 'places/leafy-trail.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 112, y: 408, width: 175, height: 290, standAt: { x: 130, y: 760 } },
+    wayOn: { x: 1068, y: 408, width: 175, height: 290, standAt: { x: 1050, y: 760 } },
+    spots: {
+      // The woven wicker basket overflowing with colourful stitched felt leaves on a mossy log.
+      'leaf-sort': { x: 315, y: 455, width: 165, height: 175, standAt: { x: 315, y: 780 } },
+      // The big chunky stitched felt green-and-gold leaf hanging from a curved wooden branch.
+      'letter-leaves': { x: 472, y: 382, width: 130, height: 150, standAt: { x: 472, y: 750 }, plaque: { x: 472, y: 405 } },
+      // The small woven foraging basket sitting beside a chunky wooden tree stump.
+      'first-sound-hunt': { x: 605, y: 505, width: 124, height: 96, standAt: { x: 605, y: 785 }, plaque: { x: 605, y: 505 } },
+      // The chunky wooden garden signpost carved with a circle, triangle and square.
+      'shape-walk': { x: 725, y: 452, width: 112, height: 165, standAt: { x: 725, y: 780 } },
+      // The small plush four-seasons tree in a round mossy patch.
+      'season-sort': { x: 875, y: 408, width: 165, height: 275, standAt: { x: 875, y: 780 } },
+    },
+    critter: { x: 960, y: 780 },
+  },
+  {
+    // Firefly Glen (Whisper Woods' second and last zone): the woods at night.
+    // The left trail archway goes back to Leafy Trail; there is no next zone.
+    id: 'firefly-glen',
+    worldId: 'woods',
+    zoneId: 'firefly-glen',
+    texture: 'lantern.place.firefly-glen',
+    file: 'places/firefly-glen.jpg',
+    floor: { x: 70, y: 655, width: GAME_WIDTH - 140, height: 155 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 745 },
+    wayBack: { x: 180, y: 440, width: 220, height: 380, standAt: { x: 185, y: 760 } },
+    spots: {
+      // The chunky glass mason jar glowing with firefly light specks on a mossy stump.
+      'firefly-numbers': { x: 430, y: 460, width: 160, height: 195, standAt: { x: 430, y: 780 } },
+      // The chunky wooden clipboard with blank cream felt paper and pencil on a mossy stump.
+      'scavenger-list': { x: 805, y: 415, width: 220, height: 265, standAt: { x: 805, y: 780 } },
+    },
+    critter: { x: 980, y: 785 },
+  },
+  {
     // Crayon Hill (Cloud Meadow's first zone): a quiet cosy wooden art room.
     // The left door goes back to the map, the right archway goes on to Music Pond.
     id: 'crayon-hill-art-room',
@@ -456,6 +547,103 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       breathing: { x: 1038, y: 486, width: 215, height: 138, standAt: { x: 1015, y: 780 } },
     },
     critter: { x: 960, y: 790 },
+  },
+  {
+    // Christmas Living Room (christmas/main): a cosy wooden living room with a fir tree.
+    // The left door goes back to the Lantern home map; the right archway goes on to Gingerbread Lane.
+    id: 'christmas-living-room',
+    worldId: 'christmas',
+    zoneId: 'main',
+    texture: 'lantern.place.christmas-living-room',
+    file: 'places/christmas-living-room.jpg',
+    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 700 },
+    wayBack: { x: 115, y: 380, width: 170, height: 320, standAt: { x: 135, y: 720 } },
+    wayOn: { x: 1068, y: 380, width: 170, height: 320, standAt: { x: 1045, y: 720 } },
+    spots: {
+      // The plush green fir tree with warm golden fairy lights in a round wooden stand.
+      tree: { x: 390, y: 350, width: 190, height: 350, standAt: { x: 390, y: 750 } },
+      // The large berry-red and gold striped Christmas ornament on a wooden stand and stool.
+      count: { x: 558, y: 425, width: 105, height: 210, standAt: { x: 558, y: 750 } },
+      // The chunky green-and-cream felt Christmas present with a red bow on a low wooden table.
+      presents: { x: 682, y: 440, width: 115, height: 185, standAt: { x: 682, y: 750 } },
+      // The chunky curved wooden sled with red felt trim leaning on a low wooden bench.
+      maze: { x: 875, y: 488, width: 135, height: 135, standAt: { x: 875, y: 785 } },
+      // The plump snowman in a red scarf and cap seen outside through the right cottage window.
+      coloring: { x: 800, y: 340, width: 95, height: 130, standAt: { x: 780, y: 750 } },
+    },
+    critter: { x: 960, y: 760 },
+  },
+  {
+    // Gingerbread Lane (Christmas's second zone): a warm cosy wooden kitchen.
+    // The left archway goes back to Living Room; the right door goes on to Snow Yard.
+    id: 'gingerbread-lane',
+    worldId: 'christmas',
+    zoneId: 'gingerbread-lane',
+    texture: 'lantern.place.gingerbread-lane',
+    file: 'places/gingerbread-lane.jpg',
+    floor: { x: 70, y: 575, width: GAME_WIDTH - 140, height: 215 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 108, y: 392, width: 175, height: 320, standAt: { x: 130, y: 740 } },
+    wayOn: { x: 1070, y: 392, width: 175, height: 320, standAt: { x: 1040, y: 740 } },
+    spots: {
+      // The woven wicker basket filled with colourful glossy round Christmas ornaments on a low stool.
+      'ornament-hunt': { x: 300, y: 460, width: 130, height: 170, standAt: { x: 300, y: 760 } },
+      // The lush evergreen holiday wreath with a bright red felt bow hanging on the pantry door.
+      'wreath-walk': { x: 450, y: 348, width: 145, height: 170, standAt: { x: 450, y: 740 } },
+      // The big lush evergreen Christmas tree with a golden star on top in a wooden tub.
+      'trim-the-tree': { x: 662, y: 372, width: 185, height: 340, standAt: { x: 662, y: 760 } },
+      // The frosted gingerbread house with icing trim and gumdrops on a low wooden table.
+      'gingerbread-house': { x: 855, y: 438, width: 155, height: 210, standAt: { x: 855, y: 760 } },
+    },
+    critter: { x: 960, y: 790 },
+  },
+  {
+    // Snow Yard (Christmas's third and last zone): a cosy snowy back yard behind a winter cottage.
+    // The left cottage door goes back to Gingerbread Lane; there is no next zone.
+    id: 'snow-yard',
+    worldId: 'christmas',
+    zoneId: 'snow-yard',
+    texture: 'lantern.place.snow-yard',
+    file: 'places/snow-yard.jpg',
+    floor: { x: 70, y: 605, width: GAME_WIDTH - 140, height: 195 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 710 },
+    wayBack: { x: 165, y: 345, width: 210, height: 400, standAt: { x: 185, y: 760 } },
+    spots: {
+      // The plump stitched white felt plush snow friend with a knitted green beanie and striped scarf.
+      'snow-friend': { x: 460, y: 410, width: 200, height: 320, standAt: { x: 460, y: 785 } },
+      // The empty wooden picture frame on a chunky wooden easel.
+      'sticker-scene': { x: 800, y: 365, width: 320, height: 410, standAt: { x: 800, y: 785 } },
+    },
+    critter: { x: 1020, y: 790 },
+  },
+  {
+    // Hanukkah Family Dining Room (Hanukkah's first zone): an evening family dining room.
+    // The left door goes back to the home map; the right archway leads to Window Street.
+    id: 'hanukkah-dining-room',
+    worldId: 'hanukkah',
+    zoneId: 'main',
+    texture: 'lantern.place.hanukkah-dining-room',
+    file: 'places/hanukkah-dining-room.jpg',
+    floor: { x: 70, y: 660, width: GAME_WIDTH - 140, height: 145 },
+    guideScale: [0.56, 0.7],
+    start: { x: 590, y: 745 },
+    wayBack: { x: 115, y: 430, width: 170, height: 340, standAt: { x: 150, y: 760 } },
+    wayOn: { x: 1055, y: 430, width: 170, height: 340, standAt: { x: 1030, y: 760 } },
+    spots: {
+      // The glowing golden Hanukkah menorah on the evening window sill.
+      menorah: { x: 590, y: 370, width: 165, height: 150, standAt: { x: 590, y: 735 } },
+      // The chunky blue-and-gold wooden dreidel resting on a low wooden stool.
+      dreidel: { x: 305, y: 480, width: 120, height: 155, standAt: { x: 305, y: 775 } },
+      // The plate of golden potato latkes and bowl of applesauce on the dining table.
+      latkes: { x: 545, y: 525, width: 195, height: 100, standAt: { x: 520, y: 785 } },
+      // The colourful crayons and blank drawing paper on the dining table.
+      coloring: { x: 780, y: 530, width: 220, height: 90, standAt: { x: 780, y: 790 } },
+    },
+    critter: { x: 920, y: 775 },
   },
   {
     // Dress-up House (PANT-2141): a warm room on the meadow, empty of friends.
