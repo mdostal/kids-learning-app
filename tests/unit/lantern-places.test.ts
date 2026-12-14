@@ -23,8 +23,14 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('numbers', 'hop-dock')?.id).toBe('hop-dock');
     expect(paintedPlace('numbers', 'number-pier')?.id).toBe('number-pier');
     expect(paintedPlace('numbers', 'shape-shop')?.id).toBe('shape-shop');
+    expect(paintedPlace('woods', 'main')?.id).toBe('leafy-trail');
+    expect(paintedPlace('woods', 'firefly-glen')?.id).toBe('firefly-glen');
     expect(paintedPlace('calm', 'main')?.id).toBe('crayon-hill-art-room');
     expect(paintedPlace('kwanzaa', 'harvest-yard')?.id).toBe('harvest-yard');
+    expect(paintedPlace('christmas', 'main')?.id).toBe('christmas-living-room');
+    expect(paintedPlace('christmas', 'gingerbread-lane')?.id).toBe('gingerbread-lane');
+    expect(paintedPlace('christmas', 'snow-yard')?.id).toBe('snow-yard');
+    expect(paintedPlace('hanukkah', 'main')?.id).toBe('hanukkah-dining-room');
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
