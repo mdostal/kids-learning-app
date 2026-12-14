@@ -15,6 +15,7 @@ import { STICKER_TEX } from '../stickers';
 import { badgeTexture } from '../spotSign';
 import { Tex } from '../textures';
 import { FONT } from './common';
+import { TutorialOverlay, type TutorialMode } from './TutorialOverlay';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
@@ -294,6 +295,7 @@ export class ActivityScene extends Phaser.Scene {
   private round: RoundResult | null = null;
   /** The skill record just went up: Nubbin cheers with the done line. */
   private wentUp = false;
+  private tutorial: TutorialOverlay | null = null;
 
   constructor() {
     super(SceneKey.Activity);
@@ -326,6 +328,7 @@ export class ActivityScene extends Phaser.Scene {
     this.finished = false;
     this.round = null;
     this.wentUp = false;
+    this.tutorial = null;
   }
 
   create(): void {
@@ -340,6 +343,7 @@ export class ActivityScene extends Phaser.Scene {
     panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
     this.addBar();
     this.addNamePlate();
+    this.addHelpButton();
 
     this.view = VIEWS[this.launch.kind](this);
     const modeLine = this.mode === 'play' ? line('activity.mode.play') : this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
@@ -359,6 +363,12 @@ export class ActivityScene extends Phaser.Scene {
     markState('mode', this.mode);
     markState('level', String(this.level + 1));
     markState('hint', 'none');
+    markState('tutorial', 'none');
+    // Show the animated 3-step sample tutorial once on a child's first open of each game.
+    if (!this.launch.switched && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
+      this.svc.progress.markTutorialSeen(this.launch.kind);
+      this.openTutorial('auto');
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.chain++;
       off();
@@ -369,6 +379,9 @@ export class ActivityScene extends Phaser.Scene {
       markState('gameName', '');
       markState('gamePicture', 'none');
       markState('gameAsk', '');
+      this.tutorial?.dismiss();
+      this.tutorial = null;
+      markState('tutorial', 'none');
       markState('target', '');
     });
   }
@@ -427,6 +440,41 @@ export class ActivityScene extends Phaser.Scene {
     markState('gamePicture', art ?? 'none');
     markState('gameKind', family.kind);
     markState('gameAsk', ask.text);
+  }
+
+  /** Round "?" button beside the name plate: replays the animated 3-step tutorial anytime. */
+  private addHelpButton(): void {
+    const at = ACTIVITY_BAR.help;
+    const g = this.add.graphics().setDepth(3).setName('activity-help-mark');
+    g.fillStyle(Palette.sun, 1).fillCircle(at.x, at.y, 34);
+    g.lineStyle(5, Palette.wood, 1).strokeCircle(at.x, at.y, 34);
+    this.add
+      .text(at.x, at.y + 1, '?', { fontFamily: FONT, fontSize: '38px', fontStyle: 'bold', color: PaletteHex.ink })
+      .setOrigin(0.5)
+      .setDepth(4)
+      .setName('activity-help-glyph');
+    const zone = this.add
+      .zone(at.x, at.y, 76, 76)
+      .setDepth(5)
+      .setName('activity-help')
+      .setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.svc.sound.play(Tones.tap);
+      this.say(gameDoLine(this.launch.kind));
+      this.openTutorial('replay');
+    });
+  }
+
+  /** Open the animated 3-step tutorial overlay in auto (first-open, non-blocking) or replay ("?") mode. */
+  openTutorial(mode: TutorialMode): void {
+    this.tutorial?.dismiss();
+    this.tutorial = new TutorialOverlay(this, this.launch.kind, mode, {
+      calm: this.svc.progress.child.calm,
+      playTone: (tone) => this.svc.sound.play(tone),
+      onDismiss: () => {
+        this.tutorial = null;
+      },
+    });
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */

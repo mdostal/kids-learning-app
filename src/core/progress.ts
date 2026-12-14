@@ -122,6 +122,8 @@ export interface Child {
   walker?: CastSkin;
   /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
   outfits?: Record<string, WornLayers>;
+  /** Activity kinds whose first-time animated tutorial this child has already seen. */
+  seenTutorials?: string[];
 }
 
 /** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
@@ -150,6 +152,7 @@ export function activityKey(worldId: string, activityId: string): string {
 }
 
 const KEY_RE = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+const TUTORIAL_KIND_RE = /^[a-z0-9-]+$/;
 const ID_RE = /^c[1-9]$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Letters (any language), spaces, hyphens and apostrophes. */
@@ -241,6 +244,10 @@ function parseChild(v: unknown): Child | null {
   }
   const outfits = parseOutfits(o.outfits);
   if (outfits) child.outfits = outfits;
+  if (Array.isArray(o.seenTutorials)) {
+    const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
+    if (seen.length) child.seenTutorials = seen;
+  }
   const stories = parseStories(o.stories);
   if (stories) child.stories = stories;
   if (Array.isArray(o.room)) {
@@ -330,6 +337,7 @@ function cloneChild(c: Child): Child {
     copy.outfits = {};
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn };
   }
+  if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
   return copy;
 }
 
@@ -733,6 +741,22 @@ export class Progress {
     return kindByKey().get(key);
   }
 
+  // Tutorials (current child) -------------------------------------------------
+
+  /** True once this child has seen the first-open animated tutorial for this game kind. */
+  hasSeenTutorial(kind: ActivityKind): boolean {
+    return this.me.seenTutorials?.includes(kind) ?? false;
+  }
+
+  /** Remember that this child has seen this game kind's first-open tutorial. Returns true only the first time. */
+  markTutorialSeen(kind: ActivityKind): boolean {
+    if (!TUTORIAL_KIND_RE.test(kind)) return false;
+    if (this.me.seenTutorials?.includes(kind)) return false;
+    this.me.seenTutorials = [...(this.me.seenTutorials ?? []), kind];
+    this.changed();
+    return true;
+  }
+
   // Reset ---------------------------------------------------------------------
 
   /** Forget the current child's stars, stickers, finds, treasures, stories, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
@@ -749,7 +773,8 @@ export class Progress {
       !me.room &&
       !me.homeAt &&
       !me.walker &&
-      !me.outfits
+      !me.outfits &&
+      !me.seenTutorials
     ) {
       return;
     }
@@ -764,6 +789,7 @@ export class Progress {
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
+    delete me.seenTutorials;
     this.changed();
   }
 

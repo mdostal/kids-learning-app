@@ -114,6 +114,8 @@ export const ACTIVITY_BAR = {
   hard: { x: 330, y: 178 },
   /** Play sits beside Hard, clear of the "how many?" note. */
   play: { x: 430, y: 178 },
+  /** "?" tutorial replay button: sits on the top edge beside the name plate, clear of every y=178 game bar and the grown-up lock. */
+  help: { x: 916, y: 88 },
   close: { x: GAME_WIDTH - 105, y: 178 },
 } as const;
 

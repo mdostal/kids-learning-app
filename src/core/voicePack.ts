@@ -81,3 +81,10 @@ export function withVoicePack(catalog: LineCatalog, pack: VoicePack, dir: string
   }
   return out;
 }
+
+/** Strip clip paths when the device voice is chosen (`?voice=device`) or the browser cannot play Ogg Opus. */
+export function withoutClips(catalog: LineCatalog): LineCatalog {
+  const out = new Map<string, Line>();
+  for (const [id, line] of catalog) out.set(id, line.audio ? { id: line.id, text: line.text } : line);
+  return out;
+}
