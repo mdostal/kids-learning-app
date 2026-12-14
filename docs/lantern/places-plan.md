@@ -52,14 +52,14 @@ The things are listed left to right in the order the prompt places them. The gam
 |---|---|---|
 | main (Tide Pools) | A beach hut by the water (**done**) | toy crab (count-tap), bucket (match-amount), little toy boat (ten-frame), fishing net (more-or-less), toy turtle (quick-look) |
 | hop-dock | A wooden dock (**done**) | log with a toy frog (hop-in), bird on a post (fly-away), apple basket (make-ten), balance scale (balance) |
-| number-pier | The end of the pier | a blank pier post (number-line), buoy (missing-number), toy fish (hungry-fish), toy seal (order-numbers), stepping stones in the water (skip-count) |
+| number-pier | The end of the pier (**done**) | a blank pier post (number-line), buoy (missing-number), toy fish (hungry-fish), toy seal (order-numbers), stepping stones in the water (skip-count) |
 | shape-shop | A little corner shop (**done**) | striped awning (shape-hunt), shape sorter box (shape-sort), string of beads (patterns), coin purse (coins), shop bell on the counter (shop-change), ribbon tape measure (measure) |
 
 #### Cloud Meadow (calm)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Crayon Hill) | A quiet art room | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
+| main (Crayon Hill) | A quiet art room (**done**) | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
 | music-pond | A pond clearing at dusk | toy xylophone (xylophone), big shell to listen to (sound-match), drum shaped like a frog (rhythm), soft cloud floating low (breathing) |
 
 #### Whisper Woods (woods)
@@ -73,8 +73,8 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A living room with a fir tree | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
-| gingerbread-lane | A warm kitchen | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
+| main | A living room with a fir tree (**done**) | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
+| gingerbread-lane | A warm kitchen (**done**) | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
 | snow-yard | A snowy back yard | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
 
 #### Hanukkah (hanukkah)

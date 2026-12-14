@@ -1,3 +1,4 @@
+import type { AreaLock } from './areaLock';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
@@ -85,6 +86,24 @@ export class Navigator {
     if (this.busy || here.scene === SceneKey.Hub || !findPlace(placeId)) return false;
     if (findWorld(placeId)) return this.enterWorld(placeId);
     return this.go({ scene: SceneKey.Hub, at: placeId });
+  }
+
+  /**
+   * Jump straight into a parental-locked destination (PANT-2430), bypassing `atHome`
+   * so even small places like Craft or Shell Shore stay confined inside their world
+   * or single activity with no home map to wander away to.
+   */
+  enterLocked(lock: AreaLock): boolean {
+    const world = findWorld(lock.worldId);
+    if (!world) return false;
+    const zones = zonesOf(world);
+    if (lock.kind === 'activity') {
+      const zone = zones.findIndex((z) => z.activities.some((a) => a.id === lock.activityId));
+      if (zone < 0) return false;
+      return this.go({ scene: SceneKey.World, worldId: world.id, zone, open: lock.activityId });
+    }
+    const zone = lock.zoneId ? Math.max(0, zones.findIndex((z) => z.id === lock.zoneId)) : 0;
+    return this.go({ scene: SceneKey.World, worldId: world.id, zone });
   }
 
   /** The renderer calls this once the new scene is on screen, so double taps can't stack transitions. */

@@ -110,6 +110,7 @@ test.describe('debug / playtest feedback mode', () => {
     await page.locator('[data-fb="close-drawer"]').click();
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
+    await page.locator('#parent [data-tab="device"]').click();
     await page.locator('#parent .p-feedback [data-feedback="off"]').click();
     await page.locator('#parent .p-close').click();
     await expect(page.locator('#game')).toHaveAttribute('data-feedback', 'off');

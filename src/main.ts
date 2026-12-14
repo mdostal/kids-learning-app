@@ -5,11 +5,12 @@ import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { PinStore } from './core/pin';
+import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
-import { SceneKey } from './core/worlds';
+import { findWorld, SceneKey, zonesOf } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
@@ -113,9 +114,11 @@ const progress = new Progress(deviceStore());
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
 const season = new SeasonSetting(deviceStore());
+// Optional parental area / game lock (PANT-2430): saved on this device only.
+const areaLock = new AreaLockStore(deviceStore());
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
-  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Norway, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
+  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
@@ -150,6 +153,33 @@ const parent = new ParentArea(document.getElementById('game')!, {
   pictures,
   season,
   sound,
+  areaLock,
+  currentLocation: (): AreaLock | null => {
+    const act = game.scene.getScene(SceneKey.Activity) as { launch?: { worldId: string; activityId: string } } | null;
+    if (act && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity)) && act.launch) {
+      return { kind: 'activity', worldId: act.launch.worldId, activityId: act.launch.activityId };
+    }
+    if (nav.place.scene === SceneKey.World) {
+      const world = findWorld(nav.place.worldId);
+      const zone = world ? zonesOf(world)[nav.place.zone] : undefined;
+      return zone ? { kind: 'world', worldId: nav.place.worldId, zoneId: zone.id } : { kind: 'world', worldId: nav.place.worldId };
+    }
+    return null;
+  },
+  onAreaLockChange: (lock) => {
+    parentJump(() => {
+      nav.arrived();
+      if (lock) {
+        nav.enterLocked(lock);
+      } else {
+        // Unlocked: refresh active activity or world so close button / home door / zone signs return immediately.
+        const act = game.scene.getScene(SceneKey.Activity);
+        if (act && (act.scene.isActive() || act.scene.isPaused())) act.scene.restart();
+        const worldScene = game.scene.getScene(SceneKey.World);
+        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) worldScene.scene.restart();
+      }
+    });
+  },
   pinStore: new PinStore(deviceStore()),
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => lines.stop(),
@@ -187,13 +217,18 @@ const parent = new ParentArea(document.getElementById('game')!, {
     game.scene.stop(SceneKey.Map);
     game.scene.stop(SceneKey.Book);
     game.scene.stop(SceneKey.Activity);
+    if (areaLock.lock) {
+      nav.arrived();
+      nav.enterLocked(areaLock.lock);
+      return;
+    }
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
       if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures, season });
+setServices(game, { nav, sound, lines, progress, parent, pictures, season, areaLock });
 
 // Quiet background music, one piece per area (src/core/music.ts). It follows the screens, starts only after
 // the first tap, and obeys the mute button. The files are in the app; a device that cannot play them has none.

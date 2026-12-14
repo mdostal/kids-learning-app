@@ -16,7 +16,7 @@ export class UiScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { sound, progress, parent } = services(this);
+    const { sound, progress, parent, areaLock } = services(this);
 
     const mute = this.add
       .image(HUD.mute.x, HUD.mute.y, sound.muted ? Tex.SpeakerOff : Tex.Speaker)
@@ -35,6 +35,7 @@ export class UiScene extends Phaser.Scene {
     // Sticker book: opens over whatever scene is showing.
     const book = this.add.image(HUD.book.x, HUD.book.y, Tex.Book).setName('book').setInteractive({ useHandCursor: true }); // 96x88
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (!areaLock.allowsHudOverlay()) return;
       if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       this.tweens.add({ targets: book, scale: 1.12, duration: 90, yoyo: true });
@@ -45,6 +46,7 @@ export class UiScene extends Phaser.Scene {
     // Map: a picture map of every place; tap one to go there.
     const map = this.add.image(HUD.map.x, HUD.map.y, Tex.Map).setName('map').setInteractive({ useHandCursor: true }); // 96x88
     map.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (!areaLock.allowsHudOverlay()) return;
       if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       this.tweens.add({ targets: map, scale: 1.12, duration: 90, yoyo: true });
@@ -86,9 +88,24 @@ export class UiScene extends Phaser.Scene {
     const lock = this.add.image(HUD.grownUp.x, HUD.grownUp.y, Tex.GrownUp).setName('grownup').setInteractive({ useHandCursor: true }); // 72x72
     lock.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => parent.open());
 
+    // Parental area lock (PANT-2430): hide Picture Map & Sticker Book overlays while locked;
+    // keep sound, stars, and the grown-ups padlock always reachable.
+    const syncAreaLock = () => {
+      const allowed = areaLock.allowsHudOverlay();
+      for (const btn of [book, map]) {
+        btn.setVisible(allowed);
+        if (allowed) btn.setInteractive({ useHandCursor: true });
+        else btn.disableInteractive();
+      }
+      markState('areaLock', areaLock.tag());
+    };
+    syncAreaLock();
+    const offAreaLock = areaLock.onChange(syncAreaLock);
+
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offMute();
       offProgress();
+      offAreaLock();
     });
   }
 }

@@ -184,6 +184,7 @@ test.describe('Doodle Path', () => {
     // Saving the card as an image is a grown-up action, behind the gate: drawn on the device as a PNG.
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
+    await page.locator('#parent [data-tab="device"]').click();
     const save = page.locator('#parent .p-card-save');
     await expect(save).toHaveCount(1);
     const [download] = await Promise.all([page.waitForEvent('download'), save.click()]);
