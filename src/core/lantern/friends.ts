@@ -43,19 +43,19 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
 
 /**
  * Where each friend lives in the world, matching docs/lantern/world-lore.md:
- * - Nubbin (first friend) waits right by the snowy plaza so a child meets them first.
- * - Wick (bead-eye Lantern Kin in a cranberry scarf) stands in Lantern Hollow plaza
- *   beside the main guide so kids can compare, tap, buddy up, or switch walkers right away.
- * - Glim (pine-scarf Lantern Kin) explores the west firs / sled hill trail.
+ * - Nubbin (first friend) waits at the east edge of the snowy plaza with generous breathing room.
+ * - Wick (bead-eye Lantern Kin in a cranberry scarf) greets kids along the southwest snow trail
+ *   toward Sled Hill & Counting Cove, keeping the central plaza uncluttered.
+ * - Glim (pine-scarf Lantern Kin) reads and explores by the Letter Garden / Book area.
  * - Pipkin (plum-scarf Lantern Kin) visits the east market / shell shore trail.
  * - Bramble the red fox waits by the trail to the Whispering Pine Forest.
  * - The four core-spot friends (Cloud Puff, Leaf Sprout, Pom-Pom Plum, Coral Pip)
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
-  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 870, y: 600 }, facing: -1 },
-  { id: 'wick', where: 'home', at: { x: 585, y: 580 }, facing: 1 },
-  { id: 'glim', where: 'home', at: { x: 160, y: 685 }, facing: 1 },
+  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 920, y: 615 }, facing: -1 },
+  { id: 'wick', where: 'home', at: { x: 465, y: 745 }, facing: 1 },
+  { id: 'glim', where: 'home', at: { x: -250, y: 970 }, facing: -1 },
   { id: 'pipkin', where: 'home', at: { x: 1470, y: 905 }, facing: -1 },
   { id: 'bramble', where: 'home', at: { x: 430, y: -215 }, facing: 1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },

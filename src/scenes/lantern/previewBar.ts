@@ -89,7 +89,7 @@ export function addPreviewBar(scene: Phaser.Scene, opts: PreviewBarOptions): Pre
     PILL_H,
     0x2d4a7c,
     0xf5cf7a,
-    opts.tier === 'rich' ? '✨ 3D Swoop' : '✨ Glide In',
+    '▶ Replay Intro',
     '#FFF9ED',
     'preview-swoop-btn',
   );
@@ -102,7 +102,7 @@ export function addPreviewBar(scene: Phaser.Scene, opts: PreviewBarOptions): Pre
     PILL_H,
     Palette.cream,
     Palette.ink,
-    opts.tier === 'rich' ? 'Rich 2.5D+' : 'Lite 2.5D',
+    opts.tier === 'rich' ? '✨ Rich' : '⚡ Lite',
     '#2B334E',
     'preview-quality-btn',
   );
@@ -111,8 +111,8 @@ export function addPreviewBar(scene: Phaser.Scene, opts: PreviewBarOptions): Pre
   tierBtn.container.on(Phaser.Input.Events.POINTER_DOWN, () => opts.onToggleTier());
 
   const setTier = (tier: QualityTier): void => {
-    swoop.text.setText(tier === 'rich' ? '✨ 3D Swoop' : '✨ Glide In');
-    tierBtn.text.setText(tier === 'rich' ? 'Rich 2.5D+' : 'Lite 2.5D');
+    swoop.text.setText('▶ Replay Intro');
+    tierBtn.text.setText(tier === 'rich' ? '✨ Rich' : '⚡ Lite');
   };
 
   const destroy = (): void => {

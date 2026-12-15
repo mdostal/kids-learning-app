@@ -85,5 +85,25 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       speaking: false, blinking: true, walkingNorth: false, vx: 0, facing: 1,
     });
     expect(blink.frame).toBe(PLUSH_FRAME.blink);
+
+    // Grounded walk uses steady subtle forward posture (no alternating seesaw pendulum wobble)
+    const walk1 = selectPlushPose({
+      spec: lantern, time: 0.08, mode: 'walking', action: null, actionTime: 0,
+      speaking: false, blinking: false, walkingNorth: false, vx: 200, facing: 1,
+    });
+    const walk2 = selectPlushPose({
+      spec: lantern, time: 0.26, mode: 'walking', action: null, actionTime: 0,
+      speaking: false, blinking: false, walkingNorth: false, vx: 200, facing: 1,
+    });
+    expect(walk1.rotRad).toBe(walk2.rotRad);
+    expect(Math.abs(walk1.rotRad)).toBeLessThan(0.04);
+
+    // Seated sled-ride pose tucks character firmly onto the sled deck
+    const seated = selectPlushPose({
+      spec: lantern, time: 0.5, mode: 'ground', action: 'seat', actionTime: 0.3,
+      speaking: false, blinking: false, walkingNorth: false, vx: 0, facing: 1,
+    });
+    expect(seated.offsetY).toBeGreaterThan(5);
+    expect(seated.scaleY).toBeLessThan(1);
   });
 });

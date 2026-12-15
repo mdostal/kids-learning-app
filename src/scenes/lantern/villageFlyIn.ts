@@ -22,6 +22,8 @@ import type { QualityTier } from '../../core/lantern/quality';
 
 export interface FlyInOptions {
   readonly tier: QualityTier;
+  /** Current hero position in painting pixels so startup arrival lands where the character is. */
+  readonly heroMapPt?: { readonly x: number; readonly y: number };
   /** Called right as the camera lands into the live 2.5D village so characters can cheer. */
   readonly onLand?: () => void;
   /** Called once the fly-in overlay is completely finished and cleaned up. */
@@ -109,7 +111,9 @@ function makeGlowCanvas(inner: string, mid: string, outer: string): HTMLCanvasEl
  * - `lite` tier: runs the instant 2.5D Phaser camera glide with zero 3D overhead.
  */
 export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyInHandle {
-  if (opts.tier === 'lite' || typeof document === 'undefined') {
+  const heroPt = opts.heroMapPt ?? { x: 765, y: 500 };
+  const inHomeTile = heroPt.x >= 0 && heroPt.x <= TILE_W && heroPt.y >= 0 && heroPt.y <= TILE_H;
+  if (opts.tier === 'lite' || !inHomeTile || typeof document === 'undefined') {
     return runLiteGlide(scene, opts);
   }
 
@@ -149,7 +153,7 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     });
 
     const badge = document.createElement('div');
-    badge.textContent = 'Lantern Hollow · 3D Fly-In (tap to land)';
+    badge.textContent = 'Ramble Hollow · Tap to play';
     Object.assign(badge.style, {
       position: 'absolute',
       left: '50%',
@@ -266,10 +270,9 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
     const castActors: { sprite: import('three').Sprite; baseY: number; phase: number; amp: number }[] = [];
     const castSpecs: readonly { file: string; frame: number; px: number; py: number; h: number; glow: boolean; amp: number }[] = [
-      { file: 'plush/lantern.webp', frame: PLUSH_FRAME.talk, px: 720, py: 520, h: 1.55, glow: true, amp: 0.08 },
-      { file: 'plush/wick.webp', frame: PLUSH_FRAME.cheer, px: 585, py: 580, h: 1.5, glow: true, amp: 0.14 },
-      { file: 'plush/nubbin.webp', frame: PLUSH_FRAME.talk, px: 870, py: 600, h: 1.4, glow: false, amp: 0.1 },
-      { file: 'plush/bramble.webp', frame: PLUSH_FRAME.cheer, px: 525, py: 445, h: 1.32, glow: false, amp: 0.11 },
+      { file: 'plush/lantern.webp', frame: PLUSH_FRAME.talk, px: heroPt.x, py: heroPt.y, h: 1.55, glow: true, amp: 0.08 },
+      { file: 'plush/nubbin.webp', frame: PLUSH_FRAME.talk, px: 920, py: 615, h: 1.4, glow: false, amp: 0.1 },
+      { file: 'plush/wick.webp', frame: PLUSH_FRAME.cheer, px: 465, py: 745, h: 1.48, glow: true, amp: 0.12 },
     ];
     for (let i = 0; i < castSpecs.length; i++) {
       const c = castSpecs[i]!;
@@ -361,12 +364,13 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     threeScene.add(snowPoints);
     disposables.push(snowGeo, snowMat);
 
-    // Smooth camera waypoints: high snowy pine vista -> sweeping low village bank -> isometric plaza landing
+    // Smooth camera waypoints: high snowy pine vista -> sweeping low village bank -> landing on heroPt
+    const heroW = paintToWorld(heroPt.x, heroPt.y);
     const p0 = new THREE.Vector3(-5.2, 5.8, 9.2);
-    const p1 = new THREE.Vector3(1.8, 3.6, 6.6);
-    const p2 = new THREE.Vector3(0.38, 4.45, 6.1);
+    const p1 = new THREE.Vector3(heroW.x + 1.4, 3.6, heroW.z + 5.1);
+    const p2 = new THREE.Vector3(heroW.x, 4.45, heroW.z + 4.55);
     const lookStart = new THREE.Vector3(0.0, 0.2, 0.85);
-    const lookEnd = new THREE.Vector3(0.38, 0.15, 1.95);
+    const lookEnd = new THREE.Vector3(heroW.x, valleyHeight(heroW.x, heroW.z) + 0.15, heroW.z + 0.4);
     const curPos = new THREE.Vector3();
     const curLook = new THREE.Vector3();
 

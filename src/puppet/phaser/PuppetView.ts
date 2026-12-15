@@ -98,6 +98,10 @@ export class PuppetView extends Phaser.GameObjects.Container {
   flyOnDrag = false
   /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
   warmGlowEnabled = true
+  /** Optional footfall listener invoked each time a walking character plants a step. */
+  onStep?: (x: number, y: number, foot: -1 | 1) => void
+  private stepAccum = 0
+  private stepFoot: -1 | 1 = 1
   private glide: Phaser.Math.Vector2 | null = null
   private onLandCb: (() => void) | null = null
 
@@ -422,7 +426,16 @@ export class PuppetView extends Phaser.GameObjects.Container {
         this.setPosition(nx, ny)
         this.groundY = ny
         this.setDepth(this.y)
+        this.stepAccum += step
+        if (this.stepAccum >= 46) {
+          this.stepAccum -= 46
+          this.stepFoot = this.stepFoot === 1 ? -1 : 1
+          this.onStep?.(nx, ny, this.stepFoot)
+        }
       }
+    } else if (this.mode === 'ground') {
+      // Keep depth aligned whenever ground tweens or followers nudge position
+      if (this.depth !== this.y && this.depth < 9000) this.setDepth(this.y)
     }
 
     this.applyPerspectiveScale()

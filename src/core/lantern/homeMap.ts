@@ -240,10 +240,10 @@ export interface HomeSpot {
 }
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
-  // Center town (0, 0): only the 3 Holiday cabins — separated cleanly from doors, houses, and lanterns.
-  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 410, y: 585 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 668, y: 442 } },
-  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1105, y: 635 } },
+  // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
+  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 664, y: 444 } },
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 938, y: 315 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1130, y: 622 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
   { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -540, y: 960 } },
   { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -520, y: 340 } },
@@ -252,7 +252,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1855, y: 620 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1245, y: 1185 } },
   { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1130, y: 235 } },
-  { id: 'house', room: true, word: 'House', sign: { x: 2435, y: 1520 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 } },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -280,22 +280,24 @@ export const HOME_PLAYS: readonly HomePlay[] = [
   {
     placeId: 'maker',
     node: 'maker',
+    // Organically staggered across the Maker Barn meadow instead of a flat horizontal row.
     games: [
-      { activityId: 'build-house', at: { x: 960, y: 1365 }, stand: { x: 960, y: 1300 } },
-      { activityId: 'my-room', at: { x: 1145, y: 1385 }, stand: { x: 1145, y: 1320 } },
-      { activityId: 'pattern-quilt', at: { x: 1330, y: 1355 }, stand: { x: 1330, y: 1290 } },
+      { activityId: 'build-house', at: { x: 955, y: 1335 }, stand: { x: 955, y: 1270 } },
+      { activityId: 'my-room', at: { x: 1150, y: 1420 }, stand: { x: 1150, y: 1355 } },
+      { activityId: 'pattern-quilt', at: { x: 1360, y: 1295 }, stand: { x: 1360, y: 1230 } },
     ],
     critters: [{ x: 1480, y: 1355 }],
   },
   {
     placeId: 'shore',
     node: 'sands',
+    // Staggered organically along the curved coastline & tide pools.
     games: [
-      { activityId: 'shell-sort', at: { x: 1995, y: 490 }, stand: { x: 1995, y: 435 } },
-      { activityId: 'color-hunt', at: { x: 2145, y: 615 }, stand: { x: 2145, y: 560 } },
-      { activityId: 'rhyme-basket', at: { x: 2335, y: 605 }, stand: { x: 2335, y: 550 } },
-      { activityId: 'tide-pool-count', at: { x: 2655, y: 740 }, stand: { x: 2655, y: 685 } },
-      { activityId: 'treasure-map', at: { x: 2450, y: 745 }, stand: { x: 2450, y: 690 } },
+      { activityId: 'shell-sort', at: { x: 2000, y: 470 }, stand: { x: 2000, y: 415 } },
+      { activityId: 'color-hunt', at: { x: 2150, y: 655 }, stand: { x: 2150, y: 600 } },
+      { activityId: 'rhyme-basket', at: { x: 2350, y: 505 }, stand: { x: 2350, y: 450 } },
+      { activityId: 'tide-pool-count', at: { x: 2655, y: 605 }, stand: { x: 2655, y: 550 } },
+      { activityId: 'treasure-map', at: { x: 2495, y: 765 }, stand: { x: 2495, y: 710 } },
     ],
     // By the rocky headland west of the warm beach, and by the tide pool past the easternmost game.
     critters: [{ x: 1965, y: 330 }, { x: 2650, y: 855 }],
