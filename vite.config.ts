@@ -50,20 +50,30 @@ export default defineConfig({
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
       registerType: 'autoUpdate',
       injectRegister: false, // registered in src/pwa.ts
-      includeAssets: ['icons/icon.svg'],
+      includeAssets: [
+        'favicon.ico',
+        'icons/icon.svg',
+        'icons/favicon-16.png',
+        'icons/favicon-32.png',
+        'icons/apple-touch-icon.png',
+        'icons/icon-maskable-512.png',
+        'icons/og-share.jpg',
+      ],
       manifest: {
-        name: 'Kids Learning App',
-        short_name: 'Kids App',
-        description: 'Walk around, step through doors, play and learn.',
+        id: './',
+        name: 'Ramble Hollow',
+        short_name: 'Ramble Hollow',
+        description: 'Walk around Lantern Hollow, step through cozy doors, play and learn.',
         display: 'fullscreen',
         orientation: 'landscape',
-        background_color: '#bfe8ff',
-        theme_color: '#5bb8f0',
+        background_color: '#183054',
+        theme_color: '#183054',
         start_url: './',
         scope: './',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
@@ -73,7 +83,7 @@ export default defineConfig({
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
         // The recorded voice goes in as a few packs (scripts/pack-voice.mjs), never as one file per line:
         // public/sw-update.js cuts each clip out of its pack.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg,pack}'],
+        globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack}'],
         globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', ...outerTiles],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
