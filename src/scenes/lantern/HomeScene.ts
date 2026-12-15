@@ -39,6 +39,17 @@ import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
 import { detectDeviceFacts, qualityProfile, readQualityPreference, resolveQualityTier, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import {
+  DEFAULT_VILLAGE_TREES,
+  effectiveTrees,
+  isDevMapAllowed,
+  loadDevMapPatch,
+  shouldAutoOpenDevMap,
+  treeTextureKey,
+  type DevMapPatch,
+  type DevTreeEdit,
+} from '../../core/lantern/devMapEditor';
+import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
@@ -206,6 +217,12 @@ export class LanternHomeScene extends Phaser.Scene {
   private snowActiveCount = 70;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
+  /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
+  private devAllowed = false;
+  private devEditing = false;
+  private devPatch: DevMapPatch | null = null;
+  private devObjects: DevEditableObject[] = [];
+  private devOverlay: DevMapOverlayHandle | null = null;
 
   constructor() {
     super(SceneKey.Hub);
@@ -277,6 +294,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.footprintCursor = 0;
     this.previewBar = null;
     this.flyIn = null;
+    this.devAllowed = isDevMapAllowed();
+    this.devEditing = false;
+    this.devPatch = this.devAllowed ? loadDevMapPatch() : null;
+    this.devObjects = [];
+    this.devOverlay = null;
     this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
@@ -309,7 +331,8 @@ export class LanternHomeScene extends Phaser.Scene {
       if (!tile) return;
       this.loadingTiles.delete(tile.id);
       if (this.tileImages.has(tile.id)) return;
-      const plan = tilePlan(this.guideMapPt(), new Set([...this.tileImages.keys(), tile.id]));
+      const anchorPt = this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt();
+      const plan = tilePlan(anchorPt, new Set([...this.tileImages.keys(), tile.id]));
       if (plan.drop.includes(tile.id)) {
         if (tile.id !== HOME_TILE_ID && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
         return;
@@ -349,9 +372,39 @@ export class LanternHomeScene extends Phaser.Scene {
         tier: this.qualityTier,
         onSwoop: () => this.triggerFlyIn(true),
         onToggleTier: () => this.toggleQualityTier(),
+        onToggleDevMode: this.devAllowed ? () => this.devOverlay?.toggle() : undefined,
       });
     }
     this.applyQualityTier(this.qualityTier, false);
+
+    if (this.devAllowed && !GUIDE_STILL) {
+      this.devOverlay = attachDevMapOverlay(
+        {
+          scene: this,
+          walkBounds: WALK_BOUNDS,
+          setEditing: (editing) => this.setDevEditing(editing),
+          getObjects: () => this.devObjects,
+          addTree: (edit) => this.spawnVillageTree(edit),
+          resetAllToDefaults: () => {
+            this.devOverlay?.setActive(false);
+            this.scene.restart();
+          },
+          focusOn: (pt) => {
+            const at = toScreen(pt);
+            this.cameras.main.centerOn(at.x, at.y);
+          },
+          syncTilesAt: (pt) => this.syncTiles(pt),
+        },
+        {
+          initialPatch: this.devPatch ?? undefined,
+          onActiveChange: (active) => {
+            this.previewBar?.setDevMode(active);
+            markState('devMapMode', active ? 'on' : 'off');
+          },
+        },
+      );
+      markState('devMapMode', 'off');
+    }
 
     const cam = this.cameras.main;
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
@@ -377,13 +430,13 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkAlong(node);
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (over.length > 0 || this.card || this.leaving || this.playing) return;
+      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing) return;
       this.dragging = true;
       this.dragNode = null;
       follow(p);
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
-      if (this.dragging && p.isDown && !this.card && !this.leaving && !this.playing) follow(p);
+      if (this.dragging && p.isDown && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
     });
     this.input.on(Phaser.Input.Events.POINTER_UP, () => {
       this.dragging = false;
@@ -406,6 +459,12 @@ export class LanternHomeScene extends Phaser.Scene {
       off();
       this.flyIn?.cancel();
       this.flyIn = null;
+      this.devOverlay?.destroy();
+      this.devOverlay = null;
+      this.devEditing = false;
+      this.devObjects = [];
+      const uiScene = this.scene.manager.getScene(SceneKey.Ui);
+      if (uiScene?.input) uiScene.input.enabled = true;
       this.previewBar = null;
       this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
@@ -423,10 +482,16 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
 
+    const autoDevEdit = shouldAutoOpenDevMap(location.search, this.devAllowed);
+    if (autoDevEdit && this.devOverlay) {
+      this.time.delayedCall(80, () => this.devOverlay?.setActive(true));
+    }
+
     // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
     const explicitSwoop = params.get('swoop');
     const shouldAutoArrive =
       !GUIDE_STILL &&
+      !autoDevEdit &&
       !arrivedFrom &&
       !sessionArrivalPlayed &&
       explicitSwoop !== '0' &&
@@ -477,7 +542,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private applyQualityTier(tier: QualityTier, resyncTiles: boolean): void {
     this.qualityTier = tier;
     const profile = qualityProfile(tier);
-    for (const obj of this.richTreeObjs) obj.setVisible(profile.foregroundTrees);
+    for (const obj of this.richTreeObjs) {
+      const hiddenByDev = Boolean(obj.getData('devHidden'));
+      obj.setVisible(profile.foregroundTrees && !hiddenByDev);
+    }
     for (const obj of this.richGlowObjs) obj.setVisible(profile.warmLightPools);
     this.hero.warmGlowEnabled = profile.warmLightPools;
     for (const f of this.friends.values()) f.warmGlowEnabled = profile.warmLightPools;
@@ -508,9 +576,39 @@ export class LanternHomeScene extends Phaser.Scene {
     this.applyQualityTier(next, true);
   }
 
+  /** Enter or exit Dev Map Editor mode cleanly (pauses kid walking & frees camera). */
+  private setDevEditing(active: boolean): void {
+    this.devEditing = active;
+    this.input.enabled = !active;
+    const uiScene = this.scene.manager.getScene(SceneKey.Ui);
+    if (uiScene?.input) uiScene.input.enabled = !active;
+    this.previewBar?.setVisible(!active);
+    const cam = this.cameras.main;
+    if (active) {
+      this.walkToken++;
+      this.dragging = false;
+      this.hero.stopWalk();
+      cam.stopFollow();
+      if (this.card) this.closeCard('stay');
+    } else {
+      cam.setZoom(1);
+      cam.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
+      this.tileCol = Number.NaN;
+      this.syncTiles();
+    }
+  }
+
+  private cameraCenterMapPt(): Pt {
+    const v = this.cameras.main.worldView;
+    return {
+      x: (v.x + v.width / 2) / HOME_MAP.scale,
+      y: (v.y + v.height / 2) / HOME_MAP.scale,
+    };
+  }
+
   /** Run the startup/replay Ramble Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
   private triggerFlyIn(forceVillage = false): void {
-    if (this.card || this.leaving || this.playing || this.flyIn) return;
+    if (this.card || this.leaving || this.playing || this.flyIn || this.devEditing) return;
     this.svc.sound.play(Tones.sparkle);
     markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
     const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
@@ -734,8 +832,8 @@ export class LanternHomeScene extends Phaser.Scene {
    * enters a different cell. Cheap to call every frame: returns immediately
    * when the cell has not changed.
    */
-  private syncTiles(): void {
-    const p = this.guideMapPt();
+  private syncTiles(atPt?: Pt): void {
+    const p = atPt ?? (this.devEditing ? this.cameraCenterMapPt() : this.guideMapPt());
     const cell = tileAt(p);
     // A new plan on a new cell, and every half tile walked inside one (so far tiles are let go on the way).
     const walked = Math.max(Math.abs(p.x - this.plannedAt.x) / HOME_MAP.image.width, Math.abs(p.y - this.plannedAt.y) / HOME_MAP.image.height);
@@ -914,17 +1012,32 @@ export class LanternHomeScene extends Phaser.Scene {
     this.buddyId = null;
     const rig = parseRig(roundCreature);
     for (const spot of friendsAtHome()) {
-      const at = toScreen(spot.at);
+      const mapPt = this.devPatch?.friends[spot.id] ?? spot.at;
+      const at = toScreen(mapPt);
       const view = new PuppetView(this, at.x, at.y, new Puppet(rig, spot.id, { seed: 5 + spot.id.length }), { interactive: false, bounds: WALK_BOUNDS });
       view.facing = spot.facing;
       view.setDepth(view.y);
       view.setName(`friend-${spot.id}`);
       dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
-        if (this.card) return;
+        if (this.card || this.devEditing) return;
         this.meetAndFollow(spot.id);
       });
       this.friends.set(spot.id, view);
+      if (this.devAllowed) {
+        this.devObjects.push({
+          id: spot.id,
+          kind: 'friend',
+          label: spot.id,
+          pt: { x: mapPt.x, y: mapPt.y },
+          radius: 56,
+          moveTo: (nextPt) => {
+            const s = toScreen(nextPt);
+            view.setPosition(s.x, s.y);
+            view.setDepth(s.y);
+          },
+        });
+      }
     }
     this.syncBuddy();
   }
@@ -1393,15 +1506,17 @@ export class LanternHomeScene extends Phaser.Scene {
    * it is something to tap.
    */
   private addSign(spot: HomeSpot, index: number): void {
-    const foot = toScreen(spot.sign);
+    const mapPt = this.devPatch?.signs[spot.id] ?? spot.sign;
+    const foot = toScreen(mapPt);
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
     const place = spot.placeId ? findPlace(spot.placeId) : undefined;
+    let labelView: Phaser.GameObjects.Container | null = null;
     if (place) {
       // Clear of the sign's hop, so the words stay still while the board moves.
-      const view = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
-      this.labelViews.push({ view, fixed: false });
+      labelView = addSkillLabel(this, { id: place.id, x: foot.x, y: foot.y - SIGN_HEIGHT - 20, text: place.skill, size: 'place', side: 'over', depth: SKILL_LABEL_DEPTH });
+      this.labelViews.push({ view: labelView, fixed: false });
       this.placeLabels.push({ id: place.id, text: place.skill });
     }
     // Crisp warm lantern halo behind the board plus two-layer grounded winter shadow
@@ -1411,13 +1526,13 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(sign.displayWidth + 118, SIGN_HEIGHT * 1.28)
       .setAlpha(GLOW_BRIGHT)
       .setDepth(foot.y - 3);
-    this.add
+    const castShade = this.add
       .image(foot.x + 28, foot.y + 4, FX_SHADE)
       .setDisplaySize(sign.displayWidth + 78, 52)
       .setRotation(0.14)
       .setAlpha(0.46)
       .setDepth(foot.y - 2);
-    this.add
+    const baseShade = this.add
       .image(foot.x + 4, foot.y - 2, FX_SHADE)
       .setDisplaySize(sign.displayWidth * 0.72 + 24, 28)
       .setAlpha(0.56)
@@ -1425,11 +1540,31 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (this.card || this.leaving) return;
+      if (this.card || this.leaving || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       this.visit(spot);
     });
+    if (this.devAllowed) {
+      this.devObjects.push({
+        id: spot.id,
+        kind: 'sign',
+        label: `sign:${spot.id}`,
+        pt: { x: mapPt.x, y: mapPt.y },
+        radius: 64,
+        moveTo: (nextPt) => {
+          const nf = toScreen(nextPt);
+          foot.x = nf.x;
+          foot.y = nf.y;
+          sign.setPosition(nf.x, nf.y).setDepth(nf.y);
+          glow.setPosition(nf.x, nf.y - SIGN_HEIGHT * 0.62).setDepth(nf.y - 3);
+          castShade.setPosition(nf.x + 28, nf.y + 4).setDepth(nf.y - 2);
+          baseShade.setPosition(nf.x + 4, nf.y - 2).setDepth(nf.y - 1);
+          hit.setPosition(nf.x, nf.y - SIGN_HEIGHT / 2);
+          labelView?.setPosition(nf.x, nf.y - SIGN_HEIGHT - 20);
+        },
+      });
+    }
     if (this.calm) return;
     this.tweens.add({ targets: sign, angle: { from: -2, to: 2 }, duration: 1700 + index * 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // One sign after another takes a hop, like a wave going round the map.
@@ -1438,7 +1573,7 @@ export class LanternHomeScene extends Phaser.Scene {
       startAt: SIGN_HOP_EVERY - 900 - index * 450,
       loop: true,
       callback: () => {
-        if (this.card || this.leaving) return;
+        if (this.card || this.leaving || this.devEditing) return;
         this.tweens.add({ targets: sign, y: foot.y - 14, scaleX: scale * 0.95, scaleY: scale * 1.07, duration: 170, yoyo: true, ease: 'Quad.easeOut' });
       },
     });
@@ -1450,59 +1585,103 @@ export class LanternHomeScene extends Phaser.Scene {
    * of and behind snow-laden boughs. Non-interactive so trails and signs stay clean.
    */
   private addVillageTrees(): void {
-    const trees: readonly { x: number; y: number; key: string; h: number; flip?: boolean }[] = [
-      { x: 268, y: 475, key: 'lantern.village.tree-spruce', h: 205 },
-      { x: 218, y: 545, key: 'lantern.village.tree-fir', h: 142, flip: true },
-      { x: 520, y: 256, key: 'lantern.village.tree-fir', h: 128 },
-      { x: 968, y: 288, key: 'lantern.village.tree-spruce', h: 196, flip: true },
-      { x: 912, y: 318, key: 'lantern.village.tree-fir', h: 126 },
-      { x: 318, y: 805, key: 'lantern.village.tree-spruce', h: 212 },
-      { x: 1260, y: 538, key: 'lantern.village.tree-spruce', h: 204, flip: true },
-      { x: 1218, y: 748, key: 'lantern.village.tree-fir', h: 148 },
-    ];
+    const trees: readonly DevTreeEdit[] = this.devPatch
+      ? effectiveTrees(this.devPatch, DEFAULT_VILLAGE_TREES)
+      : DEFAULT_VILLAGE_TREES.map((t) => ({ id: t.id, x: t.x, y: t.y, kind: t.kind, h: t.h, flip: t.flip }));
     for (const t of trees) {
-      if (!this.textures.exists(t.key)) continue;
-      const foot = toScreen({ x: t.x, y: t.y });
-      const img = this.add.image(foot.x, foot.y, t.key).setOrigin(0.5, 0.96).setDepth(foot.y);
-      const scale = t.h / img.height;
-      img.setScale(t.flip ? -scale : scale, scale);
-      this.richTreeObjs.push(img);
-      this.villageTrees.push({
-        img,
-        footX: foot.x,
-        footY: foot.y,
-        halfW: Math.abs(img.displayWidth) * 0.44,
-        h: t.h,
-        faded: false,
-      });
-      // Angled winter-blue cast shadow falling lower-right on the snow
-      this.richTreeObjs.push(
-        this.add
-          .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
-          .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
-          .setRotation(0.14)
-          .setAlpha(0.52)
-          .setDepth(foot.y - 2),
-      );
-      // Tight base contact shade right under the trunk so it sits firmly in the snowdrift
-      this.richTreeObjs.push(
-        this.add
-          .image(foot.x, foot.y + 2, FX_SHADE)
-          .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
-          .setAlpha(0.58)
-          .setDepth(foot.y - 1),
-      );
-      // Subtle warm fairy-light pool beneath the fairy-lit spruce trees
-      if (t.key.endsWith('spruce')) {
-        this.richTreeObjs.push(
-          this.add
-            .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
-            .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
-            .setAlpha(0.26)
-            .setDepth(foot.y - 1),
-        );
-      }
+      this.spawnVillageTree(t);
     }
+  }
+
+  private spawnVillageTree(edit: DevTreeEdit): DevEditableObject | null {
+    const key = treeTextureKey(edit.kind);
+    if (!this.textures.exists(key)) return null;
+    const foot = toScreen({ x: edit.x, y: edit.y });
+    const img = this.add.image(foot.x, foot.y, key).setOrigin(0.5, 0.96).setDepth(foot.y);
+    const scale = edit.h / img.height;
+    img.setScale(edit.flip ? -scale : scale, scale);
+    const dispW = Math.abs(img.displayWidth);
+
+    const occEntry = {
+      img,
+      footX: foot.x,
+      footY: foot.y,
+      halfW: dispW * 0.44,
+      h: edit.h,
+      faded: false,
+    };
+    this.villageTrees.push(occEntry);
+
+    // Angled winter-blue cast shadow falling lower-right on the snow
+    const castShade = this.add
+      .image(foot.x + edit.h * 0.16, foot.y + 4, FX_SHADE)
+      .setDisplaySize(dispW * 1.18, edit.h * 0.28)
+      .setRotation(0.14)
+      .setAlpha(0.52)
+      .setDepth(foot.y - 2);
+    // Tight base contact shade right under the trunk so it sits firmly in the snowdrift
+    const baseShade = this.add
+      .image(foot.x, foot.y + 2, FX_SHADE)
+      .setDisplaySize(dispW * 0.65, edit.h * 0.15)
+      .setAlpha(0.58)
+      .setDepth(foot.y - 1);
+    // Subtle warm fairy-light pool beneath the fairy-lit spruce trees
+    const fairyGlow = edit.kind === 'spruce'
+      ? this.add
+          .image(foot.x, foot.y - edit.h * 0.14, FX_GLOW)
+          .setDisplaySize(dispW * 1.15, edit.h * 0.42)
+          .setAlpha(0.26)
+          .setDepth(foot.y - 1)
+      : null;
+
+    const parts: Phaser.GameObjects.Image[] = fairyGlow ? [img, castShade, baseShade, fairyGlow] : [img, castShade, baseShade];
+    for (const p of parts) this.richTreeObjs.push(p);
+
+    const applyTreeTransform = (t: DevTreeEdit): void => {
+      const nf = toScreen({ x: t.x, y: t.y });
+      const sc = t.h / img.height;
+      img.setPosition(nf.x, nf.y).setDepth(nf.y).setScale(t.flip ? -sc : sc, sc);
+      const dw = Math.abs(img.displayWidth);
+      occEntry.footX = nf.x;
+      occEntry.footY = nf.y;
+      occEntry.halfW = dw * 0.44;
+      occEntry.h = t.h;
+      castShade.setPosition(nf.x + t.h * 0.16, nf.y + 4).setDisplaySize(dw * 1.18, t.h * 0.28).setDepth(nf.y - 2);
+      baseShade.setPosition(nf.x, nf.y + 2).setDisplaySize(dw * 0.65, t.h * 0.15).setDepth(nf.y - 1);
+      fairyGlow?.setPosition(nf.x, nf.y - t.h * 0.14).setDisplaySize(dw * 1.15, t.h * 0.42).setDepth(nf.y - 1);
+    };
+
+    const setHidden = (hidden: boolean): void => {
+      const showRich = qualityProfile(this.qualityTier).foregroundTrees;
+      for (const p of parts) {
+        p.setData('devHidden', hidden);
+        p.setVisible(showRich && !hidden);
+      }
+    };
+
+    if (edit.hidden) setHidden(true);
+
+    const meta = { kind: edit.kind, h: edit.h, flip: edit.flip, added: edit.added };
+    const handle: DevEditableObject = {
+      id: edit.id,
+      kind: 'tree',
+      label: edit.id,
+      pt: { x: edit.x, y: edit.y },
+      radius: Math.max(58, edit.h * 0.42),
+      hidden: Boolean(edit.hidden),
+      treeMeta: meta,
+      moveTo: (nextPt) => {
+        applyTreeTransform({ id: edit.id, x: nextPt.x, y: nextPt.y, kind: meta.kind, h: meta.h, flip: meta.flip, added: meta.added });
+      },
+      setHidden,
+      updateTree: (nextEdit) => {
+        meta.h = nextEdit.h;
+        meta.flip = nextEdit.flip;
+        applyTreeTransform(nextEdit);
+      },
+    };
+    if (this.devAllowed) this.devObjects.push(handle);
+    return handle;
   }
 
   /**
@@ -1526,7 +1705,7 @@ export class LanternHomeScene extends Phaser.Scene {
       );
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
-        if (this.card || this.leaving) return;
+        if (this.card || this.leaving || this.devEditing) return;
         this.svc.sound.play(Tones.tap);
         this.visit(spot);
       });
@@ -1722,9 +1901,11 @@ export class LanternHomeScene extends Phaser.Scene {
   /** One game's round picture sign, with its star pinned to the corner (pale until earned). */
   private addGame(play: HomePlay, g: HomePlay['games'][number], spot: ActivitySpot, index: number): void {
     const S = HOME_GAME_SIGN;
-    const at = toScreen(g.at);
+    const key = `${play.placeId}/${spot.id}`;
+    const mapPt = this.devPatch?.games[key] ?? g.at;
+    const at = toScreen(mapPt);
     const foot = at.y + S.size / 2;
-    this.add
+    const shade = this.add
       .image(at.x + 8, foot, FX_SHADE)
       .setDisplaySize(S.size + 34, 36)
       .setAlpha(0.5)
@@ -1742,11 +1923,11 @@ export class LanternHomeScene extends Phaser.Scene {
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
       .setName(`game-star-${play.placeId}/${spot.id}`);
-    const bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const key = `${play.placeId}/${spot.id}`;
+    let bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
     const skill = kindSkillLabel(spot.kind!);
-    this.labelViews.push({ view: addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH }), fixed: true });
+    const labelView = addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
+    this.labelViews.push({ view: labelView, fixed: true });
     this.gameLabels.push({ id: key, text: skill });
     this.showEarned.set(key, () => {
       bob?.stop();
@@ -1761,12 +1942,35 @@ export class LanternHomeScene extends Phaser.Scene {
     const kind = spot.kind!;
     const hit = this.add.zone(at.x, at.y, S.touch, S.touch).setInteractive({ useHandCursor: true }).setName(`game-hit-${key}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (this.card || this.leaving || this.playing) return;
+      if (this.card || this.leaving || this.playing || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       // The guide walks over, then the name card asks: the big picture, the game's name said and written.
       this.walkBeside(play, g.stand, () => this.askGame(play.placeId, spot, kind));
     });
+    if (this.devAllowed) {
+      this.devObjects.push({
+        id: key,
+        kind: 'game',
+        label: spot.id,
+        pt: { x: mapPt.x, y: mapPt.y },
+        radius: 54,
+        moveTo: (nextPt) => {
+          bob?.stop();
+          bob = null;
+          const na = toScreen(nextPt);
+          const nf = na.y + S.size / 2;
+          at.x = na.x;
+          at.y = na.y;
+          shade.setPosition(na.x + 8, nf).setDepth(nf - 1);
+          sign.setPosition(na.x, na.y).setDepth(nf);
+          badge.setPosition(na.x - S.pin.dx, na.y + S.size / 2 - 14).setDepth(nf + 1);
+          pin.setPosition(na.x + S.pin.dx, na.y + S.pin.dy).setDepth(nf + 1);
+          hit.setPosition(na.x, na.y);
+          labelView.setPosition(na.x, nf + 6);
+        },
+      });
+    }
   }
 
   /**
@@ -1881,15 +2085,16 @@ export class LanternHomeScene extends Phaser.Scene {
 
   private addCritter(play: HomePlay, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
     const { progress } = this.svc;
-    const at = toScreen(spot);
+    const mapPt = this.devPatch?.critters[c.id] ?? spot;
+    const at = toScreen(mapPt);
     const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
-    if (!this.calm) this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
+    let hop = this.calm ? null : this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
     const mark = `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`;
     this.critters.push(mark);
     const hit = this.add.zone(at.x, at.y, HOME_GAME_SIGN.critterTouch, HOME_GAME_SIGN.critterTouch).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
+      if (this.card || this.leaving || this.playing || this.devEditing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
       // The guide comes over to where the critter can be seen, and then it is found.
       this.walkBeside(play, stop, () => {
@@ -1916,6 +2121,22 @@ export class LanternHomeScene extends Phaser.Scene {
         this.say(star ? line('finds.peekaboo.star') : line('finds.peekaboo.found'));
       });
     });
+    if (this.devAllowed) {
+      this.devObjects.push({
+        id: c.id,
+        kind: 'critter',
+        label: c.id,
+        pt: { x: mapPt.x, y: mapPt.y },
+        radius: 46,
+        moveTo: (nextPt) => {
+          hop?.stop();
+          hop = null;
+          const na = toScreen(nextPt);
+          img.setPosition(na.x, na.y).setDepth(na.y);
+          hit.setPosition(na.x, na.y);
+        },
+      });
+    }
   }
 
   /**
