@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
 import { CAST, CORE_RESIDENTS, FIRST_FRIEND_ID, GUIDE_ID, findCastMember } from '../../src/core/lantern/cast';
+import { plushSpecFor } from '../../src/core/lantern/plushSprites';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../src/lantern/rig';
 import { Puppet } from '../../src/puppet/puppet';
 import { parseRig } from '../../src/puppet/schema';
@@ -71,14 +72,21 @@ describe('W2 cast: first five residents and Nubbin redrawn as the first friend (
     }
   });
 
-  it('every cast member has art parts on disk and renders on the shared round-creature rig', () => {
+  it('every cast member has art on disk (cohesive plush atlas or legacy parts) and renders on the shared round-creature rig', () => {
     const requiredParts = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
     for (const member of CAST) {
-      for (const part of requiredParts) {
-        const key = `${member.id}.${part}`;
-        const file = assetMap.get(key);
-        expect(file, `missing asset entry for ${key}`).toBeDefined();
-        expect(existsSync(join(ROOT, file!)), `missing PNG on disk: ${file}`).toBe(true);
+      const plush = plushSpecFor(member.id);
+      if (plush) {
+        const file = assetMap.get(plush.key);
+        expect(file, `missing plush atlas entry for ${plush.key}`).toBe(plush.file);
+        expect(existsSync(join(ROOT, file!)), `missing plush WebP on disk: ${file}`).toBe(true);
+      } else {
+        for (const part of requiredParts) {
+          const key = `${member.id}.${part}`;
+          const file = assetMap.get(key);
+          expect(file, `missing asset entry for ${key}`).toBeDefined();
+          expect(existsSync(join(ROOT, file!)), `missing PNG on disk: ${file}`).toBe(true);
+        }
       }
 
       const puppet = new Puppet(rig, member.id, { seed: 1 });

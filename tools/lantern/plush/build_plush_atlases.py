@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""
+Build cohesive 3D plushie sprite sheets (4x2 = 8 poses per character) and
+depth-sorted diorama snowy pine trees with studio-grade flood-fill soft alpha
+matting, color decontamination, knit-preserving scarf recoloring, and exact
+foot-baseline alignment.
+
+Frames (4 cols x 2 rows, each 256x320 -> 1024x640 WebP):
+  0: idle      (front idle standing)
+  1: walkA     (3/4 right walk stride A)
+  2: walkB     (3/4 right walk stride B, fluttering scarf)
+  3: cheer     (joyful cheer hop)
+  4: dangle    (playful picked-up dangling pose)
+  5: walkBack  (3/4 back-right walking pose showing scarf knot & pom-pom tail)
+  6: talk      (front waving & talking pose)
+  7: blink     (cozy giggling blink pose)
+"""
+from collections import deque
+from pathlib import Path
+import os
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ARTIFACTS = Path(
+    os.environ.get(
+        "PLUSH_SOURCE_DIR",
+        "/home/mdostal/.t3/userdata/providers/antigravity/"
+        "ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/"
+        "antigravity-acp/brain/bf31831f-19d3-43ed-8ebc-2acd1222af78",
+    )
+)
+REPO = Path(__file__).resolve().parents[3]
+OUT_PLUSH = REPO / "public/assets/lantern/plush"
+OUT_TREES = REPO / "public/assets/lantern/village"
+SCRATCH = ARTIFACTS / "scratch"
+
+CELL_W, CELL_H = 256, 320
+FRAME_NAMES = ["idle", "walkA", "walkB", "cheer", "dangle", "walkBack", "talk", "blink"]
+
+
+def estimate_bg_field(rgb: np.ndarray) -> np.ndarray:
+    """Fit a smooth bilinear background color plane from the cell's border pixels."""
+    h, w, _ = rgb.shape
+    ys, xs = [], []
+    vals = []
+    # Sample top, left, right edges (skip bottom center where ground shadow can touch)
+    for x in range(0, w, 4):
+        ys.append(2); xs.append(x); vals.append(rgb[2, x])
+    for y in range(0, h, 4):
+        ys.append(y); xs.append(2); vals.append(rgb[y, 2])
+        ys.append(y); xs.append(w - 3); vals.append(rgb[y, w - 3])
+    for x in list(range(0, w // 5, 4)) + list(range(w - w // 5, w, 4)):
+        ys.append(h - 3); xs.append(x); vals.append(rgb[h - 3, x])
+
+    X = np.column_stack([np.ones(len(xs)), np.array(xs) / w, np.array(ys) / h])
+    Y = np.array(vals, dtype=np.float32)
+    coef, _, _, _ = np.linalg.lstsq(X, Y, rcond=None)
+
+    gy, gx = np.mgrid[0:h, 0:w]
+    bg = (
+        coef[0][None, None, :]
+        + coef[1][None, None, :] * (gx[:, :, None] / w)
+        + coef[2][None, None, :] * (gy[:, :, None] / h)
+    )
+    return np.clip(bg, 0, 255).astype(np.float32)
+
+
+def extract_sprite_rgba(
+    cell_img: Image.Image,
+    *,
+    bg_tol: float = 27.0,
+    shadow_chroma_max: float = 22.0,
+    shadow_luma_min: float = 170.0,
+    soft_band: float = 24.0,
+    strip_floor_shadow: bool = True,
+    airborne: bool = False,
+) -> Image.Image:
+    """
+    Flood-fill from the cell border to separate background + soft neutral studio
+    floor shadow from the subject, while preserving 100% of interior highlights
+    (cream belly, eye catchlights, snow caps on pine trees).
+    """
+    rgb = np.array(cell_img.convert("RGB"), dtype=np.float32)
+    h, w, _ = rgb.shape
+    bg = estimate_bg_field(rgb)
+
+    diff = rgb - bg
+    dist = np.sqrt(np.sum(diff * diff, axis=2))
+    chroma = np.max(rgb, axis=2) - np.min(rgb, axis=2)
+    luma = 0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2]
+
+    # Floor zone (bottom 15%, or 20% for jumping/dangling frames) often has soft warm-grey studio shadow
+    gy = np.arange(h)[:, None]
+    floor_start = int(h * (0.80 if airborne else 0.84))
+    in_floor = (gy >= floor_start) if strip_floor_shadow else np.zeros((h, 1), dtype=bool)
+    is_floor_shadow = in_floor & (chroma < (46.0 if airborne else 32.0)) & (luma > (126.0 if airborne else 142.0)) & (dist < (96.0 if airborne else 78.0))
+
+    is_bg_candidate = (
+        (dist < bg_tol)
+        | ((chroma < shadow_chroma_max) & (luma > shadow_luma_min) & (dist < bg_tol * 2.2))
+        | is_floor_shadow
+    )
+
+    visited = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        if is_bg_candidate[0, x]:
+            visited[0, x] = True; q.append((0, x))
+        if is_bg_candidate[h - 1, x]:
+            visited[h - 1, x] = True; q.append((h - 1, x))
+    for y in range(h):
+        if is_bg_candidate[y, 0]:
+            visited[y, 0] = True; q.append((y, 0))
+        if is_bg_candidate[y, w - 1]:
+            visited[y, w - 1] = True; q.append((y, w - 1))
+
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg_candidate[ny, nx]:
+                visited[ny, nx] = True
+                q.append((ny, nx))
+
+    # Remove enclosed paper holes inside the curved antennae (upper 42% only)
+    inner_paper = (~visited) & (dist < bg_tol * 0.88) & (chroma < 18.0) & (luma > 210.0)
+    inner_paper[int(h * 0.42) :, :] = False
+    bg_mask = visited | inner_paper
+
+    # Keep only the largest connected foreground component so detached studio floor
+    # shadows under jumping/dangling feet (cheer, dangle) are 100% eliminated.
+    if strip_floor_shadow:
+        fg_all = ~bg_mask
+        comp = np.zeros((h, w), dtype=np.int32)
+        best_id, best_size, cur_id = 0, 0, 0
+        for sy in range(h):
+            for sx in range(w):
+                if fg_all[sy, sx] and comp[sy, sx] == 0:
+                    cur_id += 1
+                    cq = deque([(sy, sx)])
+                    comp[sy, sx] = cur_id
+                    sz = 0
+                    while cq:
+                        cy, cx = cq.popleft()
+                        sz += 1
+                        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                            if 0 <= ny < h and 0 <= nx < w and fg_all[ny, nx] and comp[ny, nx] == 0:
+                                comp[ny, nx] = cur_id
+                                cq.append((ny, nx))
+                    if sz > best_size:
+                        best_size = sz
+                        best_id = cur_id
+        if best_id > 0:
+            bg_mask = comp != best_id
+
+    # Also trim ultra-pale beige paper contact sliver right beneath grounded soles
+    if strip_floor_shadow:
+        ys_fg = np.where(~bg_mask)[0]
+        if len(ys_fg) > 0:
+            y_bot = int(ys_fg.max())
+            sole_band = np.arange(h)[:, None] >= (y_bot - 12)
+            pale_shadow = sole_band & (chroma < 42.0) & (luma > 165.0)
+            bg_mask = bg_mask | pale_shadow
+
+    # Dilate bg_mask by 3px to build a clean anti-aliased fur transition band
+    bg_pil = Image.fromarray(bg_mask.astype(np.uint8) * 255)
+    bg_dilated = np.array(bg_pil.filter(ImageFilter.MaxFilter(7))) > 0
+    bg_inner1 = np.array(bg_pil.filter(ImageFilter.MaxFilter(3))) > 0
+    fringe = (~bg_mask) & bg_dilated
+
+    alpha = (~bg_mask).astype(np.float32)
+    fringe_a = np.clip((dist - (bg_tol * 0.75)) / soft_band, 0.0, 1.0)
+    alpha[fringe] = np.minimum(alpha[fringe], fringe_a[fringe])
+    # Slightly choke the outermost 1px shell to eliminate any studio paper rim on dark blue
+    alpha[bg_inner1 & (~bg_mask)] *= 0.65
+
+    alpha_img = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=0.75))
+    alpha_soft = np.array(alpha_img, dtype=np.float32) / 255.0
+    core = ~bg_dilated
+    alpha_out = np.where(core, 1.0, np.where(bg_mask, 0.0, alpha_soft))
+    alpha_out = np.where(alpha_out < 0.08, 0.0, alpha_out)
+
+    # Strong color decontamination in the soft fringe so dark backdrops show warm fur, never paper white
+    decon = rgb.copy()
+    semi = (alpha_out > 0.05) & (alpha_out < 0.99)
+    a_safe = np.maximum(alpha_out[semi], 0.35)[:, None]
+    decon[semi] = np.clip((rgb[semi] - (1.0 - alpha_out[semi][:, None]) * bg[semi]) / a_safe, 0, 255)
+    # Also gently warm-desaturate paper bleed on outermost semi-opaque edge pixels
+    very_edge = (alpha_out > 0.05) & (alpha_out < 0.70)
+    decon[very_edge] = np.clip(decon[very_edge] * 0.92, 0, 255)
+
+    rgba = np.dstack([decon.astype(np.uint8), (alpha_out * 255).astype(np.uint8)])
+    return Image.fromarray(rgba, mode="RGBA")
+
+
+def recolor_teal_scarf(rgba_img: Image.Image, target_hue_deg: float, sat_mult: float = 1.0, val_mult: float = 1.0) -> Image.Image:
+    """
+    Knit-preserving HSV recolor targeting ONLY the teal scarf pixels (including
+    its soft yarn borders) while keeping golden fur, lanterns, and eyes untouched.
+    """
+    arr = np.array(rgba_img, dtype=np.float32)
+    rgb = arr[:, :, :3] / 255.0
+    alpha = arr[:, :, 3]
+
+    r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
+    cmax = np.maximum(np.maximum(r, g), b)
+    cmin = np.minimum(np.minimum(r, g), b)
+    delta = cmax - cmin
+
+    hue = np.zeros_like(cmax)
+    nz = delta > 1e-5
+    rm = nz & (cmax == r)
+    gm = nz & (cmax == g)
+    bm = nz & (cmax == b)
+    hue[rm] = (60.0 * ((g[rm] - b[rm]) / delta[rm])) % 360.0
+    hue[gm] = 60.0 * ((b[gm] - r[gm]) / delta[gm]) + 120.0
+    hue[bm] = 60.0 * ((r[bm] - g[bm]) / delta[bm]) + 240.0
+
+    sat = np.where(cmax > 1e-5, delta / cmax, 0.0)
+    val = cmax
+
+    # Generous teal-yarn capture including anti-aliased scarf borders (b >= r * 0.78 and hue in green-cyan-blue band)
+    h_dist = np.abs(((hue - 182.0 + 180.0) % 360.0) - 180.0)
+    h_weight = np.clip((68.0 - h_dist) / 22.0, 0.0, 1.0)
+    s_weight = np.clip((sat - 0.035) / 0.07, 0.0, 1.0)
+    cool_weight = np.clip((g * 0.45 + b * 0.55 - r * 0.84) / 0.07, 0.0, 1.0)
+    # Dilate the core scarf mask by 2px so thin transition pixels between yarn and fur recolor cleanly too
+    raw_mask = h_weight * s_weight * cool_weight * (alpha > 8)
+    core_pil = Image.fromarray((np.clip(raw_mask, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))
+    dilated = np.array(core_pil, dtype=np.float32) / 255.0
+    # Only allow the 1px dilation onto cool-ish pixels (never onto warm golden fur where r >> b)
+    mask = np.maximum(raw_mask, dilated * np.clip((b - r * 0.72) / 0.14, 0.0, 1.0)) * (alpha > 8)
+
+    new_h = (target_hue_deg + (hue - 184.0) * 0.25) % 360.0
+    new_s = np.clip(sat * sat_mult, 0.0, 0.94)
+    new_v = np.clip(val * val_mult, 0.0, 0.98)
+
+    # HSV -> RGB vectorized
+    c = new_v * new_s
+    x = c * (1.0 - np.abs(((new_h / 60.0) % 2.0) - 1.0))
+    m = new_v - c
+    nr = np.zeros_like(c); ng = np.zeros_like(c); nb = np.zeros_like(c)
+    s0 = (new_h >= 0) & (new_h < 60)
+    s1 = (new_h >= 60) & (new_h < 120)
+    s2 = (new_h >= 120) & (new_h < 180)
+    s3 = (new_h >= 180) & (new_h < 240)
+    s4 = (new_h >= 240) & (new_h < 300)
+    s5 = (new_h >= 300) & (new_h < 360)
+    nr[s0], ng[s0], nb[s0] = c[s0], x[s0], 0
+    nr[s1], ng[s1], nb[s1] = x[s1], c[s1], 0
+    nr[s2], ng[s2], nb[s2] = 0, c[s2], x[s2]
+    nr[s3], ng[s3], nb[s3] = 0, x[s3], c[s3]
+    nr[s4], ng[s4], nb[s4] = x[s4], 0, c[s4]
+    nr[s5], ng[s5], nb[s5] = c[s5], 0, x[s5]
+    nr += m; ng += m; nb += m
+
+    out_rgb = np.stack([
+        r * (1 - mask) + nr * mask,
+        g * (1 - mask) + ng * mask,
+        b * (1 - mask) + nb * mask,
+    ], axis=2)
+    out = np.dstack([np.clip(out_rgb * 255.0, 0, 255).astype(np.uint8), alpha.astype(np.uint8)])
+    return Image.fromarray(out, mode="RGBA")
+
+
+def normalize_frame(rgba: Image.Image, target_h: int = 294, foot_y: int = 308, lift_px: int = 0) -> Image.Image:
+    """Trim to non-transparent bbox, scale to consistent height, anchor feet cleanly."""
+    arr = np.array(rgba)
+    ys, xs = np.where(arr[:, :, 3] > 28)
+    if len(ys) == 0:
+        return Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
+    y0, y1 = int(ys.min()), int(ys.max()) + 1
+    x0, x1 = int(xs.min()), int(xs.max()) + 1
+    cropped = rgba.crop((x0, y0, x1, y1))
+
+    # Scale so height matches target_h (clamped so width stays within CELL_W - 12)
+    scale = min(target_h / cropped.height, (CELL_W - 12) / cropped.width)
+    nw = max(1, int(round(cropped.width * scale)))
+    nh = max(1, int(round(cropped.height * scale)))
+    resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
+
+    # Center horizontally by weighted x-centroid of bottom 65% (body core, ignores fluttering scarf tail)
+    rarr = np.array(resized)
+    body_slice = rarr[int(nh * 0.35) :, :, 3] > 100
+    by, bx = np.where(body_slice)
+    cx = float(bx.mean()) if len(bx) > 0 else nw / 2.0
+
+    canvas = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
+    px = int(round(CELL_W / 2.0 - cx))
+    px = max(4, min(CELL_W - nw - 4, px))
+    py = int(round(foot_y - nh - lift_px))
+    py = max(4, min(CELL_H - nh - 2, py))
+    canvas.alpha_composite(resized, (px, py))
+    return canvas
+
+
+def build_character_atlas(
+    sheet_path: Path,
+    out_path: Path,
+    scarf_recolor: tuple[float, float, float] | None = None,
+) -> list[Image.Image]:
+    sheet = Image.open(sheet_path).convert("RGB")
+    sw, sh = sheet.size
+    cw, ch = sw // 4, sh // 2
+
+    # Slight vertical lifts for cheer & dangle so hops feel buoyant while grounded frames lock to foot_y
+    lifts = {"cheer": 10, "dangle": 12}
+    frames: list[Image.Image] = []
+    for idx, name in enumerate(FRAME_NAMES):
+        col = idx % 4
+        row = idx // 4
+        cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
+        rgba = extract_sprite_rgba(cell, airborne=(name in lifts))
+        if scarf_recolor is not None:
+            rgba = recolor_teal_scarf(rgba, *scarf_recolor)
+        frame = normalize_frame(rgba, target_h=286, foot_y=308, lift_px=lifts.get(name, 0))
+        frames.append(frame)
+
+    atlas = Image.new("RGBA", (CELL_W * 4, CELL_H * 2), (0, 0, 0, 0))
+    for idx, fr in enumerate(frames):
+        atlas.alpha_composite(fr, ((idx % 4) * CELL_W, (idx // 4) * CELL_H))
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    atlas.save(out_path, format="WEBP", quality=92, method=6)
+    print(f"Wrote {out_path.name}: {atlas.size}, {out_path.stat().st_size / 1024:.1f} KB")
+    return frames
+
+
+def build_village_trees(sheet_path: Path) -> list[Image.Image]:
+    sheet = Image.open(sheet_path).convert("RGB")
+    sw, sh = sheet.size
+    halves = [
+        ("spruce", sheet.crop((0, 0, sw // 2, sh)), 320),
+        ("fir", sheet.crop((sw // 2, 0, sw, sh)), 250),
+    ]
+    OUT_TREES.mkdir(parents=True, exist_ok=True)
+    results = []
+    for name, crop, target_h in halves:
+        # Tighter bg_tol for snow trees so snow caps stay crisp & bright white
+        rgba = extract_sprite_rgba(crop, bg_tol=15.0, shadow_chroma_max=10.0, shadow_luma_min=226.0, soft_band=14.0, strip_floor_shadow=False)
+        arr = np.array(rgba)
+        ys, xs = np.where(arr[:, :, 3] > 28)
+        trimmed = rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+        scale = target_h / trimmed.height
+        nw, nh = max(1, int(round(trimmed.width * scale))), max(1, int(round(trimmed.height * scale)))
+        resized = trimmed.resize((nw, nh), Image.Resampling.LANCZOS)
+        out = OUT_TREES / f"tree-{name}.webp"
+        resized.save(out, format="WEBP", quality=92, method=6)
+        print(f"Wrote {out.name}: {resized.size}, {out.stat().st_size / 1024:.1f} KB")
+        results.append(resized)
+    return results
+
+
+def main() -> None:
+    look_sheet = ARTIFACTS / "lantern_plush_lookaround_v2_1797300240631.jpg"
+    bead_sheet = ARTIFACTS / "lantern_plush_bead_sheet_1797300199085.jpg"
+    trees_sheet = ARTIFACTS / "village_snowy_pines_sheet_1797307185848.jpg"
+
+    # 4 cohesive Lantern Kin atlases:
+    # 1. lantern (Hero — Option B Look-Around Eyes, Teal Scarf)
+    f_lantern = build_character_atlas(look_sheet, OUT_PLUSH / "lantern.webp", scarf_recolor=None)
+    # 2. wick (Bead-Eye Co-Star in Plaza — Option A Bead Eyes + ^‿^ hop, Cozy Cranberry Red Scarf)
+    f_wick = build_character_atlas(bead_sheet, OUT_PLUSH / "wick.webp", scarf_recolor=(352.0, 1.35, 0.92))
+    # 3. glim (Lantern Kin Villager — Option A Bead Eyes, Pine Forest Green Scarf)
+    f_glim = build_character_atlas(bead_sheet, OUT_PLUSH / "glim.webp", scarf_recolor=(138.0, 1.10, 0.80))
+    # 4. pipkin (Lantern Kin Villager — Option B Look-Around Eyes, Cozy Berry Plum Scarf)
+    f_pipkin = build_character_atlas(look_sheet, OUT_PLUSH / "pipkin.webp", scarf_recolor=(292.0, 1.05, 0.84))
+
+    trees = build_village_trees(trees_sheet)
+
+    # Render QA verification sheet on BOTH dark twilight blue and bright snow
+    qa = Image.new("RGB", (1280, 900), (30, 42, 94))
+    draw = ImageDraw.Draw(qa)
+    # Bottom half = bright snow to test edge halos on light backgrounds too
+    draw.rectangle([0, 450, 1280, 900], fill=(236, 242, 250))
+
+    # Top row (dark twilight blue): idle + cheer of lantern, wick, glim, pipkin
+    for i, (fr, label) in enumerate([
+        (f_lantern[0], "lantern (idle)"),
+        (f_lantern[3], "lantern (cheer)"),
+        (f_wick[0], "wick (bead idle)"),
+        (f_wick[3], "wick (bead ^-^ cheer)"),
+        (f_glim[2], "glim (green walk)"),
+    ]):
+        qa.paste(fr.resize((220, 275), Image.Resampling.LANCZOS), (24 + i * 248, 30), fr.resize((220, 275), Image.Resampling.LANCZOS))
+        draw.text((40 + i * 248, 315), label, fill=(255, 248, 236))
+
+    # Bottom row (bright snow): back walk, dangle, pipkin, and both snowy pine trees
+    for i, (fr, label) in enumerate([
+        (f_lantern[5], "lantern (back walk)"),
+        (f_wick[4], "wick (dangle)"),
+        (f_pipkin[6], "pipkin (plum wave)"),
+    ]):
+        qa.paste(fr.resize((220, 275), Image.Resampling.LANCZOS), (24 + i * 248, 480), fr.resize((220, 275), Image.Resampling.LANCZOS))
+        draw.text((40 + i * 248, 765), label, fill=(30, 42, 94))
+
+    qa.paste(trees[0], (780, 470), trees[0])
+    qa.paste(trees[1], (1030, 540), trees[1])
+    draw.text((820, 800), "tree-spruce.webp", fill=(30, 42, 94))
+    draw.text((1060, 800), "tree-fir.webp", fill=(30, 42, 94))
+
+    SCRATCH.mkdir(parents=True, exist_ok=True)
+    qa_path = SCRATCH / "plush_cutout_qa.png"
+    qa.save(qa_path)
+    print(f"Wrote QA sheet: {qa_path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -44,12 +44,19 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
 /**
  * Where each friend lives in the world, matching docs/lantern/world-lore.md:
  * - Nubbin (first friend) waits right by the snowy plaza so a child meets them first.
+ * - Wick (bead-eye Lantern Kin in a cranberry scarf) stands in Lantern Hollow plaza
+ *   beside the main guide so kids can compare, tap, buddy up, or switch walkers right away.
+ * - Glim (pine-scarf Lantern Kin) explores the west firs / sled hill trail.
+ * - Pipkin (plum-scarf Lantern Kin) visits the east market / shell shore trail.
  * - Bramble the red fox waits by the trail to the Whispering Pine Forest.
  * - The four core-spot friends (Cloud Puff, Leaf Sprout, Pom-Pom Plum, Coral Pip)
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
   { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 870, y: 600 }, facing: -1 },
+  { id: 'wick', where: 'home', at: { x: 585, y: 580 }, facing: 1 },
+  { id: 'glim', where: 'home', at: { x: 160, y: 685 }, facing: 1 },
+  { id: 'pipkin', where: 'home', at: { x: 1470, y: 905 }, facing: -1 },
   { id: 'bramble', where: 'home', at: { x: 430, y: -215 }, facing: 1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
@@ -73,6 +80,18 @@ export const FRIEND_GREET_TONES: Readonly<Record<FriendId, readonly Tone[]>> = {
   nubbin: [
     { freq: 587, to: 784, ms: 90, wave: 'triangle', vol: 0.7 },
     { freq: 880, ms: 110, wave: 'sine', vol: 0.65 },
+  ],
+  wick: [
+    { freq: 740, to: 988, ms: 75, wave: 'sine', vol: 0.68 },
+    { freq: 1175, ms: 95, wave: 'sine', vol: 0.62 },
+  ],
+  glim: [
+    { freq: 622, to: 830, ms: 85, wave: 'triangle', vol: 0.65 },
+    { freq: 932, ms: 105, wave: 'sine', vol: 0.6 },
+  ],
+  pipkin: [
+    { freq: 698, to: 880, ms: 80, wave: 'sine', vol: 0.66 },
+    { freq: 1047, to: 1175, ms: 100, wave: 'triangle', vol: 0.58 },
   ],
   bramble: [
     { freq: 659, ms: 70, wave: 'triangle', vol: 0.65 },
