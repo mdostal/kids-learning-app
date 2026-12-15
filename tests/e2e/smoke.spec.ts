@@ -72,18 +72,55 @@ test.describe('smoke', () => {
     expect((await spoken(page)).length).toBe(before);
   });
 
-  test('installable manifest: landscape, icons present', async ({ page, request }) => {
+  test('installable manifest: Ramble Hollow branding, favicon.ico, Apple touch, standard + maskable icons, and OG share card', async ({ page, request }) => {
     await page.goto('./');
+    await expect(page).toHaveTitle('Ramble Hollow');
+
+    // 1. Multi-resolution favicon.ico (ICO header magic: 00 00 01 00)
+    const fav = await request.get('favicon.ico');
+    expect(fav.ok(), 'favicon.ico').toBe(true);
+    const favBuf = await fav.body();
+    expect(favBuf.subarray(0, 4).toString('hex')).toBe('00000100');
+    expect(favBuf.readUInt16LE(4)).toBeGreaterThanOrEqual(2); // multiple icon sizes packed
+
+    // 2. Apple Touch Icon (180x180 valid PNG for iOS/iPadOS Home Screen)
+    const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+    expect(appleHref).toBeTruthy();
+    const appleRes = await request.get(appleHref!);
+    expect(appleRes.ok(), appleHref!).toBe(true);
+    const appleBuf = await appleRes.body();
+    expect(appleBuf.subarray(0, 4).toString('hex')).toBe('89504e47');
+    expect({ w: appleBuf.readUInt32BE(16), h: appleBuf.readUInt32BE(20) }).toEqual({ w: 180, h: 180 });
+
+    // 3. Web App Manifest (Chrome/Edge/Android/iOS PWA installability)
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     expect(href).toBeTruthy();
     const manifest = await (await request.get(href!)).json();
+    expect(manifest.name).toBe('Ramble Hollow');
+    expect(manifest.short_name).toBe('Ramble Hollow');
     expect(manifest.orientation).toBe('landscape');
     expect(manifest.display).toBe('fullscreen');
-    for (const icon of manifest.icons as { src: string; sizes: string }[]) {
+    expect(manifest.id).toBeTruthy();
+
+    const icons = manifest.icons as { src: string; sizes: string; purpose?: string }[];
+    for (const icon of icons) {
       const res = await request.get(icon.src);
       expect(res.ok(), icon.src).toBe(true);
+      const buf = await res.body();
+      expect(buf.subarray(0, 4).toString('hex'), `${icon.src} PNG header`).toBe('89504e47');
+      const [wantW, wantH] = icon.sizes.split('x').map(Number);
+      expect({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) }, icon.src).toEqual({ w: wantW, h: wantH });
     }
-    expect((manifest.icons as { sizes: string }[]).map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(icons.some((i) => i.purpose?.includes('maskable'))).toBe(true);
+
+    // 4. Open Graph social share card (iMessage / WhatsApp / X link preview)
+    const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(ogImg).toBeTruthy();
+    const ogRes = await request.get(ogImg!);
+    expect(ogRes.ok(), ogImg!).toBe(true);
+    const ogBuf = await ogRes.body();
+    expect(ogBuf.subarray(0, 2).toString('hex')).toBe('ffd8'); // JPEG
   });
 
   test('runs offline after the first visit', async ({ page, context }) => {
