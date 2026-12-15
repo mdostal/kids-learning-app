@@ -50,7 +50,9 @@ export interface PlushSkinSpec {
   readonly key: string;
   /** Path relative to public/assets/lantern/. */
   readonly file: string;
-  /** Warm ground-glow color tint (hex number) under this Lantern Kin's feet. */
+  /** True for Lantern Kin who cast a warm golden lantern snow pool beneath their feet. */
+  readonly hasLanternGlow: boolean;
+  /** Warm ground-glow color tint (hex number) under this character's feet when glowing. */
   readonly glowColor: number;
   /** Distinct movement personality: Option B ('curious') vs Option A ('peppy' ^‿^ hop). */
   readonly personality: PlushPersonality;
@@ -67,6 +69,7 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     skin: 'lantern',
     key: 'lantern.plush.lantern',
     file: 'plush/lantern.webp',
+    hasLanternGlow: true,
     glowColor: 0xffcf70,
     personality: 'curious',
     cheerHopPx: 26,
@@ -77,6 +80,7 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     skin: 'wick',
     key: 'lantern.plush.wick',
     file: 'plush/wick.webp',
+    hasLanternGlow: true,
     glowColor: 0xffbe68,
     personality: 'peppy',
     cheerHopPx: 38,
@@ -87,6 +91,7 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     skin: 'glim',
     key: 'lantern.plush.glim',
     file: 'plush/glim.webp',
+    hasLanternGlow: true,
     glowColor: 0xffe082,
     personality: 'peppy',
     cheerHopPx: 34,
@@ -97,11 +102,34 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     skin: 'pipkin',
     key: 'lantern.plush.pipkin',
     file: 'plush/pipkin.webp',
+    hasLanternGlow: true,
     glowColor: 0xffc878,
     personality: 'curious',
     cheerHopPx: 28,
     walkBouncePx: 8,
     walkRate: 3.2,
+  },
+  {
+    skin: 'nubbin',
+    key: 'lantern.plush.nubbin',
+    file: 'plush/nubbin.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffcf70,
+    personality: 'peppy',
+    cheerHopPx: 36,
+    walkBouncePx: 11,
+    walkRate: 3.5,
+  },
+  {
+    skin: 'bramble',
+    key: 'lantern.plush.bramble',
+    file: 'plush/bramble.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffcf70,
+    personality: 'curious',
+    cheerHopPx: 30,
+    walkBouncePx: 9,
+    walkRate: 3.3,
   },
 ] as const;
 

@@ -16,9 +16,9 @@ import {
 const ROOT = join(__dirname, '../../public/assets/lantern');
 
 describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
-  it('registers all four Lantern Kin plushie spritesheets and both snowy village trees on disk', () => {
+  it('registers all six cohesive 3D plushie spritesheets (Lantern Kin + Nubbin + Bramble) and both snowy village trees on disk', () => {
     const assetByKey = new Map(LANTERN_ASSETS.map((a) => [a.key, a]));
-    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual(['lantern', 'wick', 'glim', 'pipkin']);
+    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual(['lantern', 'wick', 'glim', 'pipkin', 'nubbin', 'bramble']);
 
     for (const spec of PLUSH_SKINS) {
       expect(isPlushSkin(spec.skin)).toBe(true);
@@ -27,6 +27,12 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       expect(entry?.frame).toEqual({ frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height });
       expect(existsSync(join(ROOT, spec.file)), spec.file).toBe(true);
     }
+
+    // Lantern Kin radiate warm golden snow pools; plush animal companions (Nubbin & Bramble) do not
+    expect(plushSpecFor('lantern')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('wick')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('nubbin')?.hasLanternGlow).toBe(false);
+    expect(plushSpecFor('bramble')?.hasLanternGlow).toBe(false);
 
     for (const tree of VILLAGE_TREE_ASSETS) {
       expect(assetByKey.get(tree.key)?.file).toBe(tree.file);

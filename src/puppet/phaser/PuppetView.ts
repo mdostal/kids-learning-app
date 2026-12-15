@@ -96,6 +96,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Lift off when dragged (rather than be carried) and, released, glide down to a landing point. */
   flyOnDrag = false
+  /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
+  warmGlowEnabled = true
   private glide: Phaser.Math.Vector2 | null = null
   private onLandCb: (() => void) | null = null
 
@@ -439,7 +441,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
         .setDisplaySize(118 * shadowScale, 32 * shadowScale)
         .setAlpha(0.58 * shadowScale)
       const spec = plushSpecFor(this.puppet.skin)
-      if (spec) {
+      if (spec?.hasLanternGlow && this.warmGlowEnabled) {
         const pulse = 0.28 + Math.sin(this.puppet.time * 2.4) * 0.05
         this.lanternGlow
           .setVisible(true)
@@ -578,7 +580,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     }
 
     if (this.showShadow) {
-      this.lanternGlow.setVisible(true).setAlpha(0.28)
+      if (spec.hasLanternGlow && this.warmGlowEnabled) {
+        this.lanternGlow.setVisible(true).setAlpha(0.28)
+      } else {
+        this.lanternGlow.setVisible(false)
+      }
     }
   }
 }

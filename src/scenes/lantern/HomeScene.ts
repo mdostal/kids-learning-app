@@ -38,6 +38,9 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
+import { detectDeviceFacts, qualityProfile, readQualityPreference, resolveQualityTier, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import { addPreviewBar, type PreviewBarHandle } from './previewBar';
+import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -189,6 +192,13 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly moving = new Set<string>();
   /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
   private readonly tapped = new Set<string>();
+  /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
+  private qualityTier: QualityTier = 'rich';
+  private richTreeObjs: Phaser.GameObjects.Image[] = [];
+  private richGlowObjs: Phaser.GameObjects.Image[] = [];
+  private snowActiveCount = 70;
+  private previewBar: PreviewBarHandle | null = null;
+  private flyIn: FlyInHandle | null = null;
 
   constructor() {
     super(SceneKey.Hub);
@@ -253,6 +263,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tileRow = Number.NaN;
     this.markedWorldTiles = '';
     this.markedWorldTile = '';
+    this.richTreeObjs = [];
+    this.richGlowObjs = [];
+    this.previewBar = null;
+    this.flyIn = null;
+    this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
     this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
@@ -309,13 +324,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.largeFailed.clear();
     this.largeCheckedAt = -Infinity;
     for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
-    const renderer = this.game.renderer;
-    this.largeOn = wantLargeTiles({
-      pxPerPaintingPx: HOME_MAP.scale * DPR,
-      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
-      search: location.search,
-    });
+    const params = new URLSearchParams(location.search);
+    this.largeOn = this.computeLargeOn(params.has('tiles'));
     markState('tiles', this.largeOn ? 'large' : 'small');
     markState('tilesLarge', (this.markedLarge = ''));
     this.syncTiles();
@@ -323,6 +333,15 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const tile of WORLD_TILES) {
       if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
     }
+
+    if (!GUIDE_STILL) {
+      this.previewBar = addPreviewBar(this, {
+        tier: this.qualityTier,
+        onSwoop: () => this.triggerFlyIn(),
+        onToggleTier: () => this.toggleQualityTier(),
+      });
+    }
+    this.applyQualityTier(this.qualityTier, false);
 
     const cam = this.cameras.main;
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
@@ -375,6 +394,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      this.flyIn?.cancel();
+      this.flyIn = null;
+      this.previewBar = null;
       this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
       this.dropAllLarge();
@@ -390,6 +412,10 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('gameCard', 'none');
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
+
+    if (!GUIDE_STILL && params.get('swoop') === '1') {
+      this.time.delayedCall(120, () => this.triggerFlyIn());
+    }
   }
 
   /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
@@ -413,6 +439,75 @@ export class LanternHomeScene extends Phaser.Scene {
       const fixed = (obj as unknown as { scrollFactorX?: number }).scrollFactorX === 0;
       obj.cameraFilter = fixed ? main.id : ui.id;
     }
+  }
+
+  /** Decide whether 2x large tiles should be active given device facts, ?tiles override, and adaptive quality tier. */
+  private computeLargeOn(explicitTilesQuery: boolean): boolean {
+    const renderer = this.game.renderer;
+    const want = wantLargeTiles({
+      pxPerPaintingPx: HOME_MAP.scale * DPR,
+      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
+      search: location.search,
+    });
+    if (explicitTilesQuery) return want;
+    return want && qualityProfile(this.qualityTier).largeTiles;
+  }
+
+  /** Apply `Rich` or `Lite` quality profile immediately in place (zero scene reload). */
+  private applyQualityTier(tier: QualityTier, resyncTiles: boolean): void {
+    this.qualityTier = tier;
+    const profile = qualityProfile(tier);
+    for (const obj of this.richTreeObjs) obj.setVisible(profile.foregroundTrees);
+    for (const obj of this.richGlowObjs) obj.setVisible(profile.warmLightPools);
+    this.hero.warmGlowEnabled = profile.warmLightPools;
+    for (const f of this.friends.values()) f.warmGlowEnabled = profile.warmLightPools;
+    if (this.buddyView) this.buddyView.warmGlowEnabled = profile.warmLightPools;
+    this.snowActiveCount = Math.max(12, Math.round(70 * profile.snowScale));
+    this.previewBar?.setTier(tier);
+    markState('quality', tier);
+    if (resyncTiles) {
+      const explicitTiles = new URLSearchParams(location.search).has('tiles');
+      this.largeOn = this.computeLargeOn(explicitTiles);
+      markState('tiles', this.largeOn ? 'large' : 'small');
+      if (!this.largeOn) {
+        for (const id of [...this.largeShown]) this.dropLarge(id);
+        this.largeLoading.clear();
+      } else {
+        this.largeCheckedAt = -Infinity;
+        this.syncLarge();
+      }
+    }
+  }
+
+  /** Toggle between `Rich 2.5D+` and `Lite 2.5D` quality tiers and remember the choice. */
+  private toggleQualityTier(): void {
+    if (this.card || this.leaving || this.playing) return;
+    this.svc.sound.play(Tones.tap);
+    const next: QualityTier = this.qualityTier === 'rich' ? 'lite' : 'rich';
+    saveQualityPreference(next);
+    this.applyQualityTier(next, true);
+  }
+
+  /** Run the on-demand 3D Lantern Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
+  private triggerFlyIn(): void {
+    if (this.card || this.leaving || this.playing || this.flyIn) return;
+    this.svc.sound.play(Tones.sparkle);
+    markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
+    this.flyIn = startVillageFlyIn(this, {
+      tier: this.qualityTier,
+      onLand: () => {
+        if (!this.sys.isActive()) return;
+        this.hero.puppet.play('cheer');
+        for (const f of this.friends.values()) {
+          if (f.visible) f.puppet.play('wave');
+        }
+      },
+      onDone: () => {
+        this.flyIn = null;
+        markState('flyIn', 'done');
+      },
+    });
   }
 
   override update(_time: number, deltaMs: number): void {
@@ -840,6 +935,7 @@ export class LanternHomeScene extends Phaser.Scene {
     ) ?? { x: this.hero.x, y: this.hero.y };
     const rig = parseRig(roundCreature);
     const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    buddy.warmGlowEnabled = qualityProfile(this.qualityTier).warmLightPools;
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
@@ -1144,26 +1240,33 @@ export class LanternHomeScene extends Phaser.Scene {
       const img = this.add.image(foot.x, foot.y, t.key).setOrigin(0.5, 0.96).setDepth(foot.y);
       const scale = t.h / img.height;
       img.setScale(t.flip ? -scale : scale, scale);
+      this.richTreeObjs.push(img);
       // Angled winter-blue cast shadow falling lower-right on the snow
-      this.add
-        .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
-        .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
-        .setRotation(0.14)
-        .setAlpha(0.52)
-        .setDepth(foot.y - 2);
+      this.richTreeObjs.push(
+        this.add
+          .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
+          .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
+          .setRotation(0.14)
+          .setAlpha(0.52)
+          .setDepth(foot.y - 2),
+      );
       // Tight base contact shade right under the trunk so it sits firmly in the snowdrift
-      this.add
-        .image(foot.x, foot.y + 2, FX_SHADE)
-        .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
-        .setAlpha(0.58)
-        .setDepth(foot.y - 1);
+      this.richTreeObjs.push(
+        this.add
+          .image(foot.x, foot.y + 2, FX_SHADE)
+          .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
+          .setAlpha(0.58)
+          .setDepth(foot.y - 1),
+      );
       // Subtle warm fairy-light pool beneath the fairy-lit spruce trees
       if (t.key.endsWith('spruce')) {
-        this.add
-          .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
-          .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
-          .setAlpha(0.26)
-          .setDepth(foot.y - 1);
+        this.richTreeObjs.push(
+          this.add
+            .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
+            .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
+            .setAlpha(0.26)
+            .setDepth(foot.y - 1),
+        );
       }
     }
   }
@@ -1180,11 +1283,13 @@ export class LanternHomeScene extends Phaser.Scene {
       const w = house.width * HOME_MAP.scale;
       const h = house.height * HOME_MAP.scale;
       // Warm lamplit snow pool spilling out onto the doorstep
-      this.add
-        .image(at.x, at.y + h * 0.44, FX_GLOW)
-        .setDisplaySize(w * 0.85, h * 0.42)
-        .setAlpha(0.32)
-        .setDepth(at.y + h * 0.35);
+      this.richGlowObjs.push(
+        this.add
+          .image(at.x, at.y + h * 0.44, FX_GLOW)
+          .setDisplaySize(w * 0.85, h * 0.42)
+          .setAlpha(0.32)
+          .setDepth(at.y + h * 0.35),
+      );
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving) return;
@@ -2251,7 +2356,8 @@ export class LanternHomeScene extends Phaser.Scene {
     // Snow falls over the snow only: each flake shows as strongly as the ground under it is snowy,
     // so walking onto the sand or the meadow the snowfall thins out and stops.
     const cam = this.cameras.main;
-    for (let i = 0; i < this.flakes.length; i++) {
+    const count = Math.min(this.flakes.length, this.snowActiveCount);
+    for (let i = 0; i < count; i++) {
       const f = this.flakes[i]!;
       f.y += f.v * dt;
       f.sway += dt;

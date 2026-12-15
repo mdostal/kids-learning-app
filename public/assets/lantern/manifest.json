@@ -2435,6 +2435,16 @@
       "prompt": "Cohesive 8-pose 3D plush look-around-eye Lantern Kin villager (Pipkin) with berry-plum knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
       "approved_by": "founder"
     },
+    "plush/nubbin.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush lop-eared honey-caramel woodland bunny (Nubbin) with expressive eyes and pine-teal knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/bramble.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush red fox (Bramble) with bead eyes, white-tipped bushy tail, and forest-pine knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
     "village/tree-spruce.webp": {
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 3D miniature diorama snow-laden evergreen spruce with warm amber fairy lights for y-sorted Lantern Hollow foreground depth",
