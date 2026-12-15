@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PRIVACY_POLICY, privacyPage } from '../../src/parent/privacy';
 
 const PAGE = 'public/privacy.html';
-const APP_NAME = 'Kids Learning App';
+const APP_NAME = 'Ramble Hollow';
 
 describe('privacy policy', () => {
   it('the published page matches the policy shown in the parent area', () => {
