@@ -11,3 +11,4 @@ build/
 __pycache__/
 # voice packs are made by the build (scripts/pack-voice.mjs)
 public/audio/voice/*.packs/
+.dev-map-layout.json

@@ -1,10 +1,31 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cpus, loadavg } from 'node:os';
 import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
+
+/**
+ * Dev-server-only HMR listener (`ramble:save-dev-map`) so local `npm run dev`
+ * sessions can save Dev Map Editor patches straight to `.dev-map-layout.json`
+ * with zero network APIs (`fetch`/`XHR`) anywhere in `src/`.
+ */
+function devMapSavePlugin() {
+  return {
+    name: 'ramble-dev-map-save',
+    configureServer(server: { ws: { on: (event: string, fn: (data: unknown) => void) => void } }) {
+      server.ws.on('ramble:save-dev-map', (payload) => {
+        try {
+          const outPath = fileURLToPath(new URL('./.dev-map-layout.json', import.meta.url));
+          writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+        } catch {
+          // ignore write errors in dev helper
+        }
+      });
+    },
+  };
+}
 
 /**
  * World tiles outside the launch block stay out of the install download (they are
@@ -45,6 +66,7 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.endsWith('.svg') ? false : undefined),
   },
   plugins: [
+    devMapSavePlugin(),
     VitePWA({
       // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
