@@ -12,6 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
+import { PLUSH_CELL, PLUSH_SKINS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
@@ -19,6 +20,8 @@ export interface PaintedFile {
   key: string;
   /** Path under public/assets/lantern/. */
   file: string;
+  /** When set, Phaser loads this file as a uniform grid spritesheet instead of a single image. */
+  frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
 const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail', 'scarf'] as const;
@@ -62,6 +65,12 @@ export function treasureKey(kind: TreasureKind): string {
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
+  ...PLUSH_SKINS.map((spec) => ({
+    key: spec.key,
+    file: spec.file,
+    frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
+  })),
+  ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
   ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
   ...FRIENDS_WITH_PARTS.flatMap((id) =>
     FRIEND_PARTS.map((part) => ({ key: `${id}.${part}`, file: `characters/${id}/${part}.png` })),
@@ -73,6 +82,13 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...TREASURE_KINDS.map((kind) => ({ key: treasureKey(kind), file: `treasures/${kind}.png` })),
   ...PAINTED_CRITTERS.map((art) => ({ key: critterKey(art), file: `critters/${art}.png` })),
 ];
+
+/** Queue a PaintedFile onto a Phaser Loader (spritesheet when `frame` is set, otherwise image). */
+export function loadPaintedFile(loader: Phaser.Loader.LoaderPlugin, asset: PaintedFile): void {
+  const url = LANTERN_ASSET_ROOT + asset.file;
+  if (asset.frame) loader.spritesheet(asset.key, url, asset.frame);
+  else loader.image(asset.key, url);
+}
 
 /** A painted place's own picture: loaded when the place opens, not at home (each is a big texture). */
 export function placeAsset(place: PaintedPlace): PaintedFile {

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
-import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, signKey, treasureKey } from '../../core/lantern/assets';
+import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
@@ -92,8 +92,8 @@ const FX_SOIL = 'lantern.fx.soil';
 const FX_PUFF = 'lantern.fx.puff';
 const FX_SMOKE = 'lantern.fx.smoke';
 /** The light behind a sign breathes between these (it rests at the bright one with fewer animations). */
-const GLOW_BRIGHT = 0.68;
-const GLOW_DIM = 0.36;
+const GLOW_BRIGHT = 0.5;
+const GLOW_DIM = 0.24;
 /** Height of the strip under the top bar that swallows taps (design px). */
 const TOP_BAND = 118;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
@@ -206,7 +206,7 @@ export class LanternHomeScene extends Phaser.Scene {
     // The first time only: the boot screen's bar follows the world loading (ignored once it is gone).
     if (!boot.done) this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('world', v));
     for (const asset of LANTERN_ASSETS) {
-      if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
+      if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
     // The tiles round where the guide will stand come with the scene, so the first frame is whole
     // wherever the guide was left.
@@ -259,6 +259,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const homeTile = TILE_BY_ID.get(HOME_TILE_ID);
     if (homeTile) this.showTile(homeTile, false);
     this.makeSoftTextures();
+    this.addVillageTrees();
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
@@ -1081,19 +1082,23 @@ export class LanternHomeScene extends Phaser.Scene {
       this.labelViews.push({ view, fixed: false });
       this.placeLabels.push({ id: place.id, text: place.skill });
     }
-    // The "you can tap this" cue that does not depend on movement, so it is still there with fewer
-    // animations: a soft warm light behind the board and a soft shadow at its foot. Both fade to
-    // nothing at the rim, so trees and houses next to a sign show through instead of being
-    // covered by a disc. (Plain transparency, no blend modes: it looks the same on every renderer.)
+    // Crisp warm lantern halo behind the board plus two-layer grounded winter shadow
+    // (angled directional cast shadow matching upper-left sun + tight base contact shade).
     const glow = this.add
       .image(foot.x, foot.y - SIGN_HEIGHT * 0.62, FX_GLOW)
-      .setDisplaySize(sign.displayWidth + 190, SIGN_HEIGHT * 1.7)
+      .setDisplaySize(sign.displayWidth + 118, SIGN_HEIGHT * 1.28)
       .setAlpha(GLOW_BRIGHT)
+      .setDepth(foot.y - 3);
+    this.add
+      .image(foot.x + 28, foot.y + 4, FX_SHADE)
+      .setDisplaySize(sign.displayWidth + 78, 52)
+      .setRotation(0.14)
+      .setAlpha(0.46)
       .setDepth(foot.y - 2);
     this.add
-      .image(foot.x + 12, foot.y - 2, FX_SHADE)
-      .setDisplaySize(sign.displayWidth + 56, 46)
-      .setAlpha(0.5)
+      .image(foot.x + 4, foot.y - 2, FX_SHADE)
+      .setDisplaySize(sign.displayWidth * 0.72 + 24, 28)
+      .setAlpha(0.56)
       .setDepth(foot.y - 1);
     if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
@@ -1118,6 +1123,52 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
+   * Foreground y-sorted 3D snowy diorama pine trees framing Lantern Hollow plaza
+   * with directional winter-blue cast shadows so characters walk naturally in front
+   * of and behind snow-laden boughs. Non-interactive so trails and signs stay clean.
+   */
+  private addVillageTrees(): void {
+    const trees: readonly { x: number; y: number; key: string; h: number; flip?: boolean }[] = [
+      { x: 268, y: 475, key: 'lantern.village.tree-spruce', h: 205 },
+      { x: 218, y: 545, key: 'lantern.village.tree-fir', h: 142, flip: true },
+      { x: 520, y: 256, key: 'lantern.village.tree-fir', h: 128 },
+      { x: 968, y: 288, key: 'lantern.village.tree-spruce', h: 196, flip: true },
+      { x: 912, y: 318, key: 'lantern.village.tree-fir', h: 126 },
+      { x: 318, y: 805, key: 'lantern.village.tree-spruce', h: 212 },
+      { x: 1260, y: 538, key: 'lantern.village.tree-spruce', h: 204, flip: true },
+      { x: 1218, y: 748, key: 'lantern.village.tree-fir', h: 148 },
+    ];
+    for (const t of trees) {
+      if (!this.textures.exists(t.key)) continue;
+      const foot = toScreen({ x: t.x, y: t.y });
+      const img = this.add.image(foot.x, foot.y, t.key).setOrigin(0.5, 0.96).setDepth(foot.y);
+      const scale = t.h / img.height;
+      img.setScale(t.flip ? -scale : scale, scale);
+      // Angled winter-blue cast shadow falling lower-right on the snow
+      this.add
+        .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
+        .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
+        .setRotation(0.14)
+        .setAlpha(0.52)
+        .setDepth(foot.y - 2);
+      // Tight base contact shade right under the trunk so it sits firmly in the snowdrift
+      this.add
+        .image(foot.x, foot.y + 2, FX_SHADE)
+        .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
+        .setAlpha(0.58)
+        .setDepth(foot.y - 1);
+      // Subtle warm fairy-light pool beneath the fairy-lit spruce trees
+      if (t.key.endsWith('spruce')) {
+        this.add
+          .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
+          .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
+          .setAlpha(0.26)
+          .setDepth(foot.y - 1);
+      }
+    }
+  }
+
+  /**
    * The three painted houses are the biggest, warmest things on the map, so a small child taps
    * them first. A tap on a house does the same as a tap on its sign.
    */
@@ -1126,7 +1177,15 @@ export class LanternHomeScene extends Phaser.Scene {
       const spot = HOME_SPOTS.find((s) => s.id === house.id);
       if (!spot) continue;
       const at = toScreen(house);
-      const zone = this.add.zone(at.x, at.y, house.width * HOME_MAP.scale, house.height * HOME_MAP.scale).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
+      const w = house.width * HOME_MAP.scale;
+      const h = house.height * HOME_MAP.scale;
+      // Warm lamplit snow pool spilling out onto the doorstep
+      this.add
+        .image(at.x, at.y + h * 0.44, FX_GLOW)
+        .setDisplaySize(w * 0.85, h * 0.42)
+        .setAlpha(0.32)
+        .setDepth(at.y + h * 0.35);
+      const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving) return;
         this.svc.sound.play(Tones.tap);

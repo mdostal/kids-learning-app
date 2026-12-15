@@ -142,6 +142,29 @@ export class Puppet {
     return this.speech !== null && this.time < this.speech.end
   }
 
+  /** Newest active non-base one-shot action clip (cheer, wave, land, shiver...), or null. */
+  get currentAction(): { clip: string; elapsed: number } | null {
+    for (let i = this.actions.length - 1; i >= 0; i--) {
+      const a = this.actions[i]!
+      if (a.clip === this.base?.clip) continue
+      return { clip: a.clip, elapsed: Math.max(0, this.time - a.start) }
+    }
+    return null
+  }
+
+  /** True when the seeded blink schedule currently closes the eyes. */
+  get blinking(): boolean {
+    const b = this.rig.blink
+    if (!b) return false
+    const state = eyeAt(this.time, this.blinks, b.length)
+    return state === 'closed' || state === 'half'
+  }
+
+  /** Active outfit cover on a slot (e.g. 'hat'), if worn. */
+  coverOf(slot: string): Attachment | null {
+    return this.covers.get(slot) ?? null
+  }
+
   /** A landing or bump: speed in px/s turns into a squash that springs back. */
   impact(speed: number): void {
     this.squash.vel += Math.min(9, Math.abs(speed) / 220)

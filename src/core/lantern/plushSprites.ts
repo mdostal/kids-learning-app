@@ -1,0 +1,288 @@
+/**
+ * Cohesive 3D plushie sprite-atlas definitions & pose selector.
+ *
+ * Replaces the legacy 10-part chroma-sliced cut-out rig for plushie skins
+ * (Lantern Hero + Lantern Kin townsfolk) with a single unified 4x2 WebP sprite
+ * sheet per character driven by continuous Phaser squash-and-stretch, idle
+ * breathing, seeded blinking, walk cadence, north-facing back-walk, and drag
+ * inertia sway.
+ *
+ * Frame layout (4 cols x 2 rows, each cell 256x320, feet anchored at y=308):
+ *   0: idle      — front-facing idle standing pose
+ *   1: walkA     — 3/4 right-facing walk stride A
+ *   2: walkB     — 3/4 right-facing walk stride B (fluttering scarf)
+ *   3: cheer     — joyful cheer hop (Option A has ^‿^ happy squint!)
+ *   4: dangle    — playful picked-up dangling pose
+ *   5: walkBack  — 3/4 back-right walking pose (scarf knot & pom-pom tail)
+ *   6: talk      — front-facing waving & talking pose
+ *   7: blink     — cozy giggling blink pose
+ */
+import type { CastSkin } from '../../lantern/rig';
+
+export const PLUSH_FRAME = {
+  idle: 0,
+  walkA: 1,
+  walkB: 2,
+  cheer: 3,
+  dangle: 4,
+  walkBack: 5,
+  talk: 6,
+  blink: 7,
+} as const;
+
+export type PlushFrameName = keyof typeof PLUSH_FRAME;
+
+export const PLUSH_CELL = {
+  width: 256,
+  height: 320,
+  /** Foot baseline inside the 320 px cell (normalized originY = 308 / 320). */
+  footY: 308,
+  originX: 0.5,
+  originY: 308 / 320,
+  /** Scale from atlas texels to round-creature art px (character ~280 art px tall). */
+  artScale: 0.98,
+} as const;
+
+export type PlushPersonality = 'curious' | 'peppy';
+
+export interface PlushSkinSpec {
+  readonly skin: CastSkin;
+  readonly key: string;
+  /** Path relative to public/assets/lantern/. */
+  readonly file: string;
+  /** Warm ground-glow color tint (hex number) under this Lantern Kin's feet. */
+  readonly glowColor: number;
+  /** Distinct movement personality: Option B ('curious') vs Option A ('peppy' ^‿^ hop). */
+  readonly personality: PlushPersonality;
+  /** Hop height during cheer (art px). */
+  readonly cheerHopPx: number;
+  /** Vertical bounce amplitude per stride while walking (art px). */
+  readonly walkBouncePx: number;
+  /** Stride cycles per second. */
+  readonly walkRate: number;
+}
+
+export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
+  {
+    skin: 'lantern',
+    key: 'lantern.plush.lantern',
+    file: 'plush/lantern.webp',
+    glowColor: 0xffcf70,
+    personality: 'curious',
+    cheerHopPx: 26,
+    walkBouncePx: 7,
+    walkRate: 3.1,
+  },
+  {
+    skin: 'wick',
+    key: 'lantern.plush.wick',
+    file: 'plush/wick.webp',
+    glowColor: 0xffbe68,
+    personality: 'peppy',
+    cheerHopPx: 38,
+    walkBouncePx: 10,
+    walkRate: 3.6,
+  },
+  {
+    skin: 'glim',
+    key: 'lantern.plush.glim',
+    file: 'plush/glim.webp',
+    glowColor: 0xffe082,
+    personality: 'peppy',
+    cheerHopPx: 34,
+    walkBouncePx: 9,
+    walkRate: 3.4,
+  },
+  {
+    skin: 'pipkin',
+    key: 'lantern.plush.pipkin',
+    file: 'plush/pipkin.webp',
+    glowColor: 0xffc878,
+    personality: 'curious',
+    cheerHopPx: 28,
+    walkBouncePx: 8,
+    walkRate: 3.2,
+  },
+] as const;
+
+const BY_SKIN = new Map<string, PlushSkinSpec>(PLUSH_SKINS.map((s) => [s.skin, s]));
+
+export function plushSpecFor(skin: string): PlushSkinSpec | undefined {
+  return BY_SKIN.get(skin);
+}
+
+export function isPlushSkin(skin: string): boolean {
+  return BY_SKIN.has(skin);
+}
+
+/** 3D snowy diorama pine tree sprites placed in the main village for y-sorted foreground depth. */
+export const VILLAGE_TREE_ASSETS = [
+  { key: 'lantern.village.tree-spruce', file: 'village/tree-spruce.webp' },
+  { key: 'lantern.village.tree-fir', file: 'village/tree-fir.webp' },
+] as const;
+
+export interface PlushPoseInput {
+  readonly spec: PlushSkinSpec;
+  readonly time: number;
+  readonly mode: 'ground' | 'walking' | 'held' | 'flying' | 'falling';
+  /** Active one-shot action clip name on the underlying Puppet, if any. */
+  readonly action: string | null;
+  /** Elapsed time inside the active one-shot action (seconds). */
+  readonly actionTime: number;
+  readonly speaking: boolean;
+  /** True during a seeded blink window (from Puppet's eye slot). */
+  readonly blinking: boolean;
+  /** True when walking primarily north/upward away from the camera. */
+  readonly walkingNorth: boolean;
+  /** Horizontal world velocity (px/s) for subtle lean & dangle swing. */
+  readonly vx: number;
+  /** Facing direction (+1 right, -1 left). */
+  readonly facing: 1 | -1;
+}
+
+export interface PlushPoseResult {
+  readonly frame: number;
+  /** Horizontal flip multiplier (+1 right / natural, -1 mirrored left). */
+  readonly flipX: 1 | -1;
+  /** Additional local vertical offset in art px (negative = hop upward). */
+  readonly offsetY: number;
+  /** Squash-and-stretch scale multipliers around foot anchor. */
+  readonly scaleX: number;
+  readonly scaleY: number;
+  /** Subtle body tilt / sway in radians. */
+  readonly rotRad: number;
+}
+
+/**
+ * Compute the cohesive plushie sprite frame and springy secondary motion
+ * (breathing, walk bounce, ^‿^ cheer hop, land squash, and drag dangle swing).
+ */
+export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
+  const { spec, time, mode, action, actionTime, speaking, blinking, walkingNorth, vx, facing } = input;
+  const deg = Math.PI / 180;
+
+  // 1. Airborne: picked up / dragging / gliding down
+  if (mode === 'held' || mode === 'flying' || mode === 'falling') {
+    const sway = Math.max(-18, Math.min(18, -vx * 0.025)) + Math.sin(time * 7.5) * 3.5;
+    const kick = Math.sin(time * 10) * 0.025;
+    return {
+      frame: PLUSH_FRAME.dangle,
+      flipX: facing,
+      offsetY: Math.sin(time * 6) * 3,
+      scaleX: 1 - kick,
+      scaleY: 1 + kick,
+      rotRad: sway * deg,
+    };
+  }
+
+  // 2. Joyful cheer hop (Option A's peppy ^‿^ smile hop / Option B's sparkling cheer)
+  if (action === 'cheer' && actionTime < 0.9) {
+    const u = Math.max(0, Math.min(1, actionTime / 0.85));
+    const arc = Math.sin(u * Math.PI);
+    const stretch = arc * (spec.personality === 'peppy' ? 0.09 : 0.06);
+    const tilt = Math.sin(u * Math.PI * 2) * (spec.personality === 'peppy' ? 5.5 : 3.2);
+    return {
+      frame: PLUSH_FRAME.cheer,
+      flipX: 1,
+      offsetY: -arc * spec.cheerHopPx,
+      scaleX: 1 - stretch * 0.65,
+      scaleY: 1 + stretch,
+      rotRad: tilt * deg,
+    };
+  }
+
+  // 3. Friendly wave / greeting
+  if (action === 'wave' && actionTime < 0.95) {
+    const u = Math.max(0, Math.min(1, actionTime / 0.95));
+    const sway = Math.sin(u * Math.PI * 3) * 4.5;
+    // Peppy bead-eye kin adds an extra happy giggle hop mid-wave
+    const hop = spec.personality === 'peppy' ? Math.sin(u * Math.PI) * 14 : Math.sin(u * Math.PI) * 5;
+    const frame = spec.personality === 'peppy' && u > 0.35 && u < 0.72 ? PLUSH_FRAME.cheer : PLUSH_FRAME.talk;
+    return {
+      frame,
+      flipX: 1,
+      offsetY: -hop,
+      scaleX: 1 - hop * 0.002,
+      scaleY: 1 + hop * 0.003,
+      rotRad: sway * deg,
+    };
+  }
+
+  // 4. Touchdown squash-and-stretch
+  if (action === 'land' && actionTime < 0.36) {
+    const u = Math.max(0, Math.min(1, actionTime / 0.36));
+    const sq = Math.sin(u * Math.PI) * Math.exp(-u * 1.4);
+    return {
+      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
+      flipX: 1,
+      offsetY: sq * 4,
+      scaleX: 1 + sq * 0.14,
+      scaleY: 1 - sq * 0.12,
+      rotRad: 0,
+    };
+  }
+
+  // 5. Shiver (story reaction)
+  if (action === 'shiver') {
+    const vib = Math.sin(time * 42) * 3.5;
+    return {
+      frame: PLUSH_FRAME.blink,
+      flipX: 1,
+      offsetY: 0,
+      scaleX: 0.97,
+      scaleY: 1.02,
+      rotRad: vib * deg,
+    };
+  }
+
+  // 6. Walking across the village trails
+  if (mode === 'walking') {
+    const phase = time * spec.walkRate * Math.PI * 2;
+    const bounce = Math.abs(Math.sin(phase));
+    const waddle = Math.sin(phase) * (spec.personality === 'peppy' ? 4.2 : 2.8);
+    if (walkingNorth) {
+      return {
+        frame: PLUSH_FRAME.walkBack,
+        flipX: facing,
+        offsetY: -bounce * spec.walkBouncePx,
+        scaleX: 1 - bounce * 0.03,
+        scaleY: 1 + bounce * 0.04,
+        rotRad: waddle * deg,
+      };
+    }
+    const strideFrame = Math.sin(phase) >= 0 ? PLUSH_FRAME.walkA : PLUSH_FRAME.walkB;
+    return {
+      frame: strideFrame,
+      flipX: facing,
+      offsetY: -bounce * spec.walkBouncePx,
+      scaleX: 1 - bounce * 0.025,
+      scaleY: 1 + bounce * 0.035,
+      rotRad: (waddle + facing * 1.8) * deg,
+    };
+  }
+
+  // 7. Speaking while standing still (alternates warm open-mouth wave/talk & idle)
+  if (speaking) {
+    const talkBeat = Math.sin(time * 13) > -0.15;
+    const nod = Math.sin(time * 9) * 0.025;
+    return {
+      frame: talkBeat ? PLUSH_FRAME.talk : PLUSH_FRAME.idle,
+      flipX: 1,
+      offsetY: -Math.max(0, nod) * 40,
+      scaleX: 1 - nod * 0.6,
+      scaleY: 1 + nod,
+      rotRad: Math.sin(time * 5.5) * 1.8 * deg,
+    };
+  }
+
+  // 8. Cozy standing idle with gentle breathing & seeded giggling blink
+  const breath = Math.sin(time * 2.6);
+  return {
+    frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
+    flipX: 1,
+    offsetY: 0,
+    scaleX: 1 - breath * 0.014,
+    scaleY: 1 + breath * 0.024,
+    rotRad: Math.sin(time * 1.3) * 0.9 * deg,
+  };
+}

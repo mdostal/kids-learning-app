@@ -9,6 +9,8 @@
  *   - setSkin(skin): hot-swaps character skin on the shared skeleton seamlessly
  */
 import Phaser from 'phaser'
+import { PLUSH_CELL, plushSpecFor, selectPlushPose } from '../../core/lantern/plushSprites'
+import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
 import type { Puppet } from '../puppet'
 
@@ -34,6 +36,26 @@ const YAW_STANDING = 0.5
 const YAW_RATE = 9
 
 const DEFAULT_BOUNDS: WalkBounds = { minX: 110, maxX: 1170, minY: 520, maxY: 725, scaleRange: [0.92, 1.04] }
+const TEX_SOFT_SHADOW = 'puppet.shadow.soft'
+const TEX_SOFT_GLOW = 'puppet.glow.soft'
+
+function ensureSoftRadialTex(scene: Phaser.Scene, key: string, stops: readonly [number, string][]): void {
+  if (scene.textures.exists(key)) return
+  const tex = createCanvasTexture(scene, key, 128, 64)
+  if (!tex) return
+  const ctx = tex.getContext()
+  ctx.save()
+  ctx.translate(64, 32)
+  ctx.scale(1, 0.5)
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 62)
+  for (const [offset, color] of stops) g.addColorStop(offset, color)
+  ctx.fillStyle = g
+  ctx.beginPath()
+  ctx.arc(0, 0, 62, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+  tex.refresh()
+}
 
 export class PuppetView extends Phaser.GameObjects.Container {
   readonly puppet: Puppet
@@ -41,9 +63,19 @@ export class PuppetView extends Phaser.GameObjects.Container {
   groundY: number
   facing: 1 | -1 = 1
   walkBounds: WalkBounds = DEFAULT_BOUNDS
-  private readonly shadow: Phaser.GameObjects.Ellipse
+  /** Soft feathered directional winter-blue cast shadow (sun upper-left -> shadow lower-right). */
+  private readonly castShadow: Phaser.GameObjects.Image
+  /** Tight soft contact shadow right beneath the feet. */
+  private readonly shadow: Phaser.GameObjects.Image
+  /** Soft warm feathered lantern snow glow beneath Lantern Kin feet. */
+  private readonly lanternGlow: Phaser.GameObjects.Image
   private readonly rigLayer: Phaser.GameObjects.Container
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
+  /** Single cohesive 3D plushie sprite used whenever this skin has a plush atlas loaded. */
+  private plushSprite: Phaser.GameObjects.Sprite | null = null
+  /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
+  private plushHat: Phaser.GameObjects.Image | null = null
+  private readonly showShadow: boolean
   private mode: State = 'ground'
   private target = new Phaser.Math.Vector2()
   private walkTarget: Phaser.Math.Vector2 | null = null
@@ -59,6 +91,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private frozen = false
   /** How sideways the current walk is: 0 straight up or down the map, 1 straight across. */
   private sideways = 1
+  /** True while walking primarily north/away from the viewer so plushies show their scarf knot & tail. */
+  private walkingNorth = false
 
   /** Lift off when dragged (rather than be carried) and, released, glide down to a landing point. */
   flyOnDrag = false
@@ -70,15 +104,35 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.puppet = puppet
     this.groundY = y
     this.prevX = x
+    this.showShadow = opts?.shadow !== false
     if (opts?.bounds) this.walkBounds = opts.bounds
     if (opts?.flyOnDrag) this.flyOnDrag = true
     if (puppet.turns) puppet.yaw = YAW_STANDING
     puppet.setBase('idle')
 
-    this.shadow = scene.add.ellipse(0, 6, 128, 30, 0x1e3550, 0.24)
+    ensureSoftRadialTex(scene, TEX_SOFT_SHADOW, [
+      [0, 'rgba(30, 52, 92, 0.72)'],
+      [0.48, 'rgba(38, 66, 114, 0.34)'],
+      [0.82, 'rgba(46, 78, 128, 0.08)'],
+      [1, 'rgba(46, 78, 128, 0)'],
+    ])
+    ensureSoftRadialTex(scene, TEX_SOFT_GLOW, [
+      [0, 'rgba(255, 214, 122, 0.72)'],
+      [0.45, 'rgba(255, 198, 96, 0.34)'],
+      [0.8, 'rgba(255, 184, 82, 0.08)'],
+      [1, 'rgba(255, 184, 82, 0)'],
+    ])
+
+    this.lanternGlow = scene.add.image(0, 6, TEX_SOFT_GLOW).setDisplaySize(220, 72).setAlpha(0.32)
+    this.castShadow = scene.add.image(20, 10, TEX_SOFT_SHADOW).setDisplaySize(176, 48).setRotation(0.14).setAlpha(0.42)
+    this.shadow = scene.add.image(2, 5, TEX_SOFT_SHADOW).setDisplaySize(118, 32).setAlpha(0.56)
     this.rigLayer = scene.add.container(0, 0)
-    if (opts?.shadow === false) this.shadow.setVisible(false)
-    this.add([this.shadow, this.rigLayer])
+    if (!this.showShadow) {
+      this.lanternGlow.setVisible(false)
+      this.castShadow.setVisible(false)
+      this.shadow.setVisible(false)
+    }
+    this.add([this.lanternGlow, this.castShadow, this.shadow, this.rigLayer])
     scene.add.existing(this)
 
     this.zone = scene.add.zone(x, y - HIT_H / 2 + 10, HIT_W, HIT_H)
@@ -100,6 +154,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  /** True when the current skin is rendered by a cohesive 3D plushie sprite atlas. */
+  private usingPlushAtlas(): boolean {
+    const spec = plushSpecFor(this.puppet.skin)
+    return spec !== undefined && this.scene.textures.exists(spec.key)
+  }
+
   /** True while the puppet is held, flying or falling (it cannot walk until it lands). */
   get airborne(): boolean {
     return this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling'
@@ -113,6 +173,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.frozen = true
     this.stopWalk()
     this.facing = 1
+    this.walkingNorth = false
     this.puppet.yaw = this.puppet.turns ? yaw : 0
     this.rigLayer.scaleX = 1
     this.redraw()
@@ -120,6 +181,20 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** The world box round the shown parts in `slots` (every part when empty), or null when none is shown. */
   partBounds(slots: readonly string[] = []): Phaser.Geom.Rectangle | null {
+    if (this.plushSprite && this.plushSprite.visible) {
+      const b = this.plushSprite.getBounds()
+      if (slots.length === 0) return b
+      // Eye-box query from HomeScene.markParts() for cohesive plushie portraits/checks
+      if (slots.includes('eyeL') || slots.includes('eyeR')) {
+        return new Phaser.Geom.Rectangle(
+          b.x + b.width * 0.34,
+          b.y + b.height * 0.36,
+          b.width * 0.32,
+          b.height * 0.11,
+        )
+      }
+      return b
+    }
     let box: Phaser.Geom.Rectangle | null = null
     for (const [slot, img] of this.images) {
       if (!img.visible || (slots.length > 0 && !slots.includes(slot))) continue
@@ -199,6 +274,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const nx = Phaser.Math.Clamp(this.x + (dx / len) * WALK_SPEED * dt, this.walkBounds.minX, this.walkBounds.maxX)
     const ny = Phaser.Math.Clamp(this.y + (dy / len) * (WALK_SPEED * 0.72) * dt, this.walkBounds.minY, this.walkBounds.maxY)
     if (Math.abs(dx) > 0.01) this.facing = dx < 0 ? -1 : 1
+    this.walkingNorth = dy < -Math.abs(dx) * 0.45
     this.groundY = ny
     this.setPosition(nx, ny)
     this.setDepth(this.y)
@@ -330,6 +406,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       const step = WALK_SPEED * dt
       if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
       this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
+      this.walkingNorth = dy < -Math.abs(dx) * 0.45
       if (dist <= step) {
         const arrive = this.onArriveCb
         this.setPosition(this.walkTarget.x, this.walkTarget.y)
@@ -348,11 +425,31 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
     this.applyPerspectiveScale()
 
-    // Soft contact shadow shrinks & fades naturally when lifted above ground
+    // Directional winter-blue cast shadow + contact shadow + warm lantern snow pool
     const s = this.scaleY || 1
     const lift = Math.max(0, (this.groundY - this.y) / s)
     const shadowScale = Phaser.Math.Clamp(1 - lift / 360, 0.35, 1)
-    this.shadow.setPosition(0, 6 + lift).setScale(shadowScale).setAlpha(0.24 * shadowScale)
+    if (this.showShadow) {
+      this.castShadow
+        .setPosition(20 + lift * 0.14, 10 + lift)
+        .setDisplaySize(176 * shadowScale, 48 * shadowScale)
+        .setAlpha(0.46 * shadowScale)
+      this.shadow
+        .setPosition(2, 5 + lift)
+        .setDisplaySize(118 * shadowScale, 32 * shadowScale)
+        .setAlpha(0.58 * shadowScale)
+      const spec = plushSpecFor(this.puppet.skin)
+      if (spec) {
+        const pulse = 0.28 + Math.sin(this.puppet.time * 2.4) * 0.05
+        this.lanternGlow
+          .setVisible(true)
+          .setAlpha(pulse * shadowScale)
+          .setPosition(0, 6 + lift)
+          .setDisplaySize(220 * shadowScale, 72 * shadowScale)
+      } else {
+        this.lanternGlow.setVisible(false)
+      }
+    }
 
     if (this.puppet.turns) {
       // Turn the body round: all the way when walking, part way when standing, to the child when lifted.
@@ -361,6 +458,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
       const want = this.facing * turned
       this.puppet.yaw += (want - this.puppet.yaw) * Math.min(1, dt * YAW_RATE)
       if (Math.abs(want - this.puppet.yaw) < 0.01) this.puppet.yaw = want
+      this.rigLayer.scaleX = 1
+    } else if (this.usingPlushAtlas()) {
       this.rigLayer.scaleX = 1
     } else {
       // Art with no turn: flip the layer to face the walking direction.
@@ -379,6 +478,16 @@ export class PuppetView extends Phaser.GameObjects.Container {
   }
 
   private redraw(): void {
+    const spec = plushSpecFor(this.puppet.skin)
+    if (spec && this.scene.textures.exists(spec.key)) {
+      this.redrawPlush(spec)
+      return
+    }
+    // Hide plush layers when switching back to a legacy cut-out friend skin
+    if (this.plushSprite) this.plushSprite.setVisible(false)
+    if (this.plushHat) this.plushHat.setVisible(false)
+    if (this.showShadow) this.lanternGlow.setVisible(false)
+
     const items = this.puppet.draw()
     const shown = new Set<string>()
     let orderChanged = false
@@ -410,6 +519,66 @@ export class PuppetView extends Phaser.GameObjects.Container {
     }
     for (const [slot, img] of this.images) {
       if (!shown.has(slot)) img.setVisible(false)
+    }
+  }
+
+  /** Render a single cohesive 3D plushie sprite + springy secondary motion + optional Dress-Up hat. */
+  private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>): void {
+    for (const img of this.images.values()) img.setVisible(false)
+
+    if (!this.plushSprite) {
+      this.plushSprite = this.scene.add
+        .sprite(0, 0, spec.key, 0)
+        .setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
+      this.rigLayer.add(this.plushSprite)
+    } else if (this.plushSprite.texture.key !== spec.key) {
+      this.plushSprite.setTexture(spec.key, 0)
+    }
+
+    const action = this.puppet.currentAction
+    const pose = this.frozen
+      ? { frame: 0, flipX: 1 as const, offsetY: 0, scaleX: 1, scaleY: 1, rotRad: 0 }
+      : selectPlushPose({
+          spec,
+          time: this.puppet.time,
+          mode: this.mode,
+          action: action?.clip ?? null,
+          actionTime: action?.elapsed ?? 0,
+          speaking: this.puppet.speaking,
+          blinking: this.puppet.blinking,
+          walkingNorth: this.walkingNorth,
+          vx: this.prevVx,
+          facing: this.facing,
+        })
+
+    this.rigLayer.scaleX = 1
+    this.plushSprite
+      .setVisible(true)
+      .setFrame(pose.frame)
+      .setPosition(0, pose.offsetY)
+      .setRotation(pose.rotRad)
+      .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
+
+    // Optional removable winter bobble hat from the Dress-up House
+    const hat = this.puppet.coverOf('hat')
+    if (hat && this.scene.textures.exists(hat.texture)) {
+      if (!this.plushHat) {
+        this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
+        this.rigLayer.add(this.plushHat)
+      } else if (this.plushHat.texture.key !== hat.texture) {
+        this.plushHat.setTexture(hat.texture)
+      }
+      this.plushHat
+        .setVisible(true)
+        .setPosition(Math.sin(pose.rotRad) * 195, pose.offsetY - 186 * pose.scaleY)
+        .setRotation(pose.rotRad)
+        .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
+    } else if (this.plushHat) {
+      this.plushHat.setVisible(false)
+    }
+
+    if (this.showShadow) {
+      this.lanternGlow.setVisible(true).setAlpha(0.28)
     }
   }
 }

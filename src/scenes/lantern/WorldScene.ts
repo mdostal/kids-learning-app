@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { critterKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
+import { critterKey, LANTERN_ASSETS, loadPaintedFile, placeAsset } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
@@ -64,7 +64,7 @@ export class LanternWorldScene extends WorldScene {
     const place = this.place;
     if (!place) return;
     for (const asset of [...LANTERN_ASSETS, placeAsset(place)]) {
-      if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
+      if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
     // No painting, no place: the flat view still works.
     const failed = (file: Phaser.Loader.File): void => {
