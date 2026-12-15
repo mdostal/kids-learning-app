@@ -146,6 +146,28 @@ export const CAST: readonly CastMember[] = [
     silhouette: 'pointed fox ears and big white-tipped bushy tail',
     voiceId: 'voice.bramble',
   },
+  {
+    id: 'panda',
+    name: 'Rocket Panda',
+    role: 'friend',
+    family: 'B',
+    coreResident: false,
+    eyeStyle: 'large',
+    mainColor: '#2E3440',
+    silhouette: 'round panda ears and stitched red-and-silver toy rocket backpack',
+    voiceId: 'voice.panda',
+  },
+  {
+    id: 'ember',
+    name: 'Ember',
+    role: 'friend',
+    family: 'B',
+    coreResident: false,
+    eyeStyle: 'large',
+    mainColor: '#E86A24',
+    silhouette: 'tiny curved plush horns, felt dragon wings, and golden flame-tuft tail',
+    voiceId: 'voice.ember',
+  },
 ] as const;
 
 /** The first five residents of the core spot (Family A original creatures). */

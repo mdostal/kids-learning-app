@@ -38,6 +38,9 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
+import { detectDeviceFacts, qualityProfile, readQualityPreference, resolveQualityTier, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import { addPreviewBar, type PreviewBarHandle } from './previewBar';
+import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -123,6 +126,10 @@ interface Flake {
  */
 /** Names the card that asks before a game (the other card asks before a place). */
 const GAME_CARD = 'game-card';
+/** Pool size for zero-allocation snow/sand footprint decals. */
+const FOOTPRINT_POOL_MAX = 32;
+/** True once the initial session arrival fly-in has played (never replays on building exit). */
+let sessionArrivalPlayed = false;
 
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
@@ -189,6 +196,16 @@ export class LanternHomeScene extends Phaser.Scene {
   private readonly moving = new Set<string>();
   /** Every part of a world thing tapped since the map opened (`thing/part`), for the tests. */
   private readonly tapped = new Set<string>();
+  /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
+  private qualityTier: QualityTier = 'rich';
+  private richTreeObjs: Phaser.GameObjects.Image[] = [];
+  private villageTrees: { img: Phaser.GameObjects.Image; footX: number; footY: number; halfW: number; h: number; faded: boolean }[] = [];
+  private richGlowObjs: Phaser.GameObjects.Image[] = [];
+  private footprintPool: Phaser.GameObjects.Ellipse[] = [];
+  private footprintCursor = 0;
+  private snowActiveCount = 70;
+  private previewBar: PreviewBarHandle | null = null;
+  private flyIn: FlyInHandle | null = null;
 
   constructor() {
     super(SceneKey.Hub);
@@ -253,6 +270,14 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tileRow = Number.NaN;
     this.markedWorldTiles = '';
     this.markedWorldTile = '';
+    this.richTreeObjs = [];
+    this.villageTrees = [];
+    this.richGlowObjs = [];
+    this.footprintPool = [];
+    this.footprintCursor = 0;
+    this.previewBar = null;
+    this.flyIn = null;
+    this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
     this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
@@ -309,13 +334,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.largeFailed.clear();
     this.largeCheckedAt = -Infinity;
     for (const large of LARGE_OF.values()) if (this.textures.exists(large.texture)) this.textures.remove(large.texture);
-    const renderer = this.game.renderer;
-    this.largeOn = wantLargeTiles({
-      pxPerPaintingPx: HOME_MAP.scale * DPR,
-      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
-      search: location.search,
-    });
+    const params = new URLSearchParams(location.search);
+    this.largeOn = this.computeLargeOn(params.has('tiles'));
     markState('tiles', this.largeOn ? 'large' : 'small');
     markState('tilesLarge', (this.markedLarge = ''));
     this.syncTiles();
@@ -323,6 +343,15 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const tile of WORLD_TILES) {
       if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
     }
+
+    if (!GUIDE_STILL) {
+      this.previewBar = addPreviewBar(this, {
+        tier: this.qualityTier,
+        onSwoop: () => this.triggerFlyIn(true),
+        onToggleTier: () => this.toggleQualityTier(),
+      });
+    }
+    this.applyQualityTier(this.qualityTier, false);
 
     const cam = this.cameras.main;
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
@@ -375,6 +404,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      this.flyIn?.cancel();
+      this.flyIn = null;
+      this.previewBar = null;
       this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onTileLoaded);
       this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, onTileError);
       this.dropAllLarge();
@@ -390,6 +422,19 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('gameCard', 'none');
     markState('signs', HOME_SPOTS.map((s) => `${s.id}:${Math.round(toScreen(s.sign).x)},${Math.round(toScreen(s.sign).y - SIGN_HEIGHT / 2)}`).join(' '));
     this.svc.nav.arrived();
+
+    // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
+    const explicitSwoop = params.get('swoop');
+    const shouldAutoArrive =
+      !GUIDE_STILL &&
+      !arrivedFrom &&
+      !sessionArrivalPlayed &&
+      explicitSwoop !== '0' &&
+      (explicitSwoop === '1' || !navigator.webdriver);
+    if (shouldAutoArrive) {
+      sessionArrivalPlayed = true;
+      this.time.delayedCall(120, () => this.triggerFlyIn());
+    }
   }
 
   /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
@@ -415,6 +460,80 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /** Decide whether 2x large tiles should be active given device facts, ?tiles override, and adaptive quality tier. */
+  private computeLargeOn(explicitTilesQuery: boolean): boolean {
+    const renderer = this.game.renderer;
+    const want = wantLargeTiles({
+      pxPerPaintingPx: HOME_MAP.scale * DPR,
+      deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+      maxTexture: 'getMaxTextureSize' in renderer ? renderer.getMaxTextureSize() : undefined,
+      search: location.search,
+    });
+    if (explicitTilesQuery) return want;
+    return want && qualityProfile(this.qualityTier).largeTiles;
+  }
+
+  /** Apply `Rich` or `Lite` quality profile immediately in place (zero scene reload). */
+  private applyQualityTier(tier: QualityTier, resyncTiles: boolean): void {
+    this.qualityTier = tier;
+    const profile = qualityProfile(tier);
+    for (const obj of this.richTreeObjs) obj.setVisible(profile.foregroundTrees);
+    for (const obj of this.richGlowObjs) obj.setVisible(profile.warmLightPools);
+    this.hero.warmGlowEnabled = profile.warmLightPools;
+    for (const f of this.friends.values()) f.warmGlowEnabled = profile.warmLightPools;
+    if (this.buddyView) this.buddyView.warmGlowEnabled = profile.warmLightPools;
+    this.snowActiveCount = Math.max(12, Math.round(70 * profile.snowScale));
+    this.previewBar?.setTier(tier);
+    markState('quality', tier);
+    if (resyncTiles) {
+      const explicitTiles = new URLSearchParams(location.search).has('tiles');
+      this.largeOn = this.computeLargeOn(explicitTiles);
+      markState('tiles', this.largeOn ? 'large' : 'small');
+      if (!this.largeOn) {
+        for (const id of [...this.largeShown]) this.dropLarge(id);
+        this.largeLoading.clear();
+      } else {
+        this.largeCheckedAt = -Infinity;
+        this.syncLarge();
+      }
+    }
+  }
+
+  /** Toggle between `Rich 2.5D+` and `Lite 2.5D` quality tiers and remember the choice. */
+  private toggleQualityTier(): void {
+    if (this.card || this.leaving || this.playing) return;
+    this.svc.sound.play(Tones.tap);
+    const next: QualityTier = this.qualityTier === 'rich' ? 'lite' : 'rich';
+    saveQualityPreference(next);
+    this.applyQualityTier(next, true);
+  }
+
+  /** Run the startup/replay Ramble Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
+  private triggerFlyIn(forceVillage = false): void {
+    if (this.card || this.leaving || this.playing || this.flyIn) return;
+    this.svc.sound.play(Tones.sparkle);
+    markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
+    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const nubbinHasMittens = (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
+    this.flyIn = startVillageFlyIn(this, {
+      tier: this.qualityTier,
+      heroMapPt: this.guideMapPt(),
+      forceVillage,
+      nubbinVariant: nubbinHasMittens ? 'mittens' : null,
+      onLand: () => {
+        if (!this.sys.isActive()) return;
+        this.hero.puppet.play('cheer');
+        for (const f of this.friends.values()) {
+          if (f.visible) f.puppet.play('wave');
+        }
+      },
+      onDone: () => {
+        this.flyIn = null;
+        markState('flyIn', 'done');
+      },
+    });
+  }
+
   override update(_time: number, deltaMs: number): void {
     // Leaving happens in the middle of a frame (the fade ends, the navigator stops this scene and
     // everything in it is destroyed), and Phaser still calls update once more for that frame.
@@ -438,6 +557,7 @@ export class LanternHomeScene extends Phaser.Scene {
         if (target) this.buddyView.walkTo(target.x, target.y);
       }
     }
+    this.tickTreeOcclusion(dt);
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
@@ -768,6 +888,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
+    this.hero.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, true);
     dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
@@ -840,9 +961,11 @@ export class LanternHomeScene extends Phaser.Scene {
     ) ?? { x: this.hero.x, y: this.hero.y };
     const rig = parseRig(roundCreature);
     const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    buddy.warmGlowEnabled = qualityProfile(this.qualityTier).warmLightPools;
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
+    buddy.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, false);
     dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
@@ -853,6 +976,80 @@ export class LanternHomeScene extends Phaser.Scene {
     this.buddyView = buddy;
   }
 
+  /**
+   * Zero-allocation pooled living footprints stamped beneath walking plushies
+   * (snow dimples on snowy tiles, warm sand dimples on Shell Shore) with subtle
+   * foot-contact snow-crunch foley.
+   */
+  private stampFootprint(x: number, y: number, foot: -1 | 1, playFoley: boolean): void {
+    if (GUIDE_STILL) return;
+    const maxPool = this.qualityTier === 'lite' ? 16 : FOOTPRINT_POOL_MAX;
+    const snowy = snowfallAt({ x: x / HOME_MAP.scale, y: y / HOME_MAP.scale }) >= 0.25;
+    const color = snowy ? 0x6f8db8 : 0x8b6e4e;
+    const fx = x + foot * 9;
+    const fy = y + 3;
+    const idx = this.footprintCursor % maxPool;
+    this.footprintCursor = (this.footprintCursor + 1) % maxPool;
+    let print = this.footprintPool[idx];
+    if (!print || !print.scene) {
+      print = this.add.ellipse(fx, fy, 16, 9, color, 0.34).setDepth(TILE_DEPTH + 1);
+      this.footprintPool[idx] = print;
+    } else {
+      this.tweens.killTweensOf(print);
+      print.setPosition(fx, fy).setFillStyle(color, 0.34).setAlpha(0.34).setScale(1).setVisible(true);
+    }
+    this.tweens.add({
+      targets: print,
+      alpha: 0,
+      scaleX: 0.85,
+      scaleY: 0.85,
+      duration: snowy ? 5200 : 3800,
+      ease: 'Sine.easeIn',
+    });
+    if (playFoley && !this.calm && this.svc.sound.unlocked) {
+      const baseHz = snowy ? 185 + (foot > 0 ? 18 : -14) : 145 + (foot > 0 ? 12 : -10);
+      this.svc.sound.play([{ freq: baseHz, to: baseHz * 0.72, ms: 34, wave: 'triangle', vol: 0.14 }]);
+    }
+  }
+
+  /**
+   * True 2.5D tree occlusion feedback: whenever the hero or buddy walks behind a
+   * 3D snowy pine trunk (actor.y < tree.footY), softly fade that pine's canopy to
+   * peek-a-boo translucency (~42%) and give a subtle branch rustle so toddlers
+   * never lose sight of their plushie while clearly feeling behind-tree depth.
+   */
+  private tickTreeOcclusion(dt: number): void {
+    if (!this.villageTrees.length) return;
+    const actors: PuppetView[] = this.buddyView ? [this.hero, this.buddyView] : [this.hero];
+    const blend = Math.min(1, dt * 8);
+    for (const tree of this.villageTrees) {
+      if (!tree.img.visible) continue;
+      let behind = false;
+      for (const a of actors) {
+        if (a.airborne) continue;
+        if (
+          a.y < tree.footY - 4 &&
+          a.y > tree.footY - tree.h * 0.92 &&
+          Math.abs(a.x - tree.footX) < tree.halfW
+        ) {
+          behind = true;
+          break;
+        }
+      }
+      if (behind && !tree.faded && !this.calm) {
+        this.tweens.add({
+          targets: tree.img,
+          angle: { from: -2.2, to: 0 },
+          duration: 320,
+          ease: 'Sine.easeOut',
+        });
+      }
+      tree.faded = behind;
+      const targetAlpha = behind ? 0.42 : 1;
+      tree.img.alpha += (targetAlpha - tree.img.alpha) * blend;
+    }
+  }
+
   // Story 1: Nubbin's Missing Mitten (PANT-2382) ------------------------------
 
   /** The friend puppet currently visible on the map (either waiting at home or following as a buddy). */
@@ -861,7 +1058,7 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.friends.get(id) ?? null;
   }
 
-  /** Sync the Story 1 picture bubble, mitten prop layer (on snow or in paw), and delayed breathing hint ring. */
+  /** Sync the Story 1 picture bubble, mitten prop layer, and real wearable plushie model swap on Nubbin. */
   private syncStory(): void {
     this.storyBubble?.destroy();
     this.storyBubble = null;
@@ -874,10 +1071,20 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
+    const completed = !beat && (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
     markState('storyMitten', sp ? `${sp.beat}/${MITTEN_STORY.beats.length}${sp.keepsake ? ':kept' : ''}` : `0/${MITTEN_STORY.beats.length}`);
+
+    // Real full-body wearable model swap: whenever Nubbin has his mittens back, swap to nubbin-mittens.webp!
+    const friend = this.storyFriendView(MITTEN_STORY.friend);
+    const nubbinVariant = completed ? 'mittens' : null;
+    if (friend && friend.puppet.skin === MITTEN_STORY.friend) {
+      friend.setPlushVariant(nubbinVariant);
+    }
+    if (this.hero.puppet.skin === MITTEN_STORY.friend) {
+      this.hero.setPlushVariant(nubbinVariant);
+    }
     if (GUIDE_STILL) return;
 
-    const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (beat?.bubble === 'prop' && friend) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
@@ -923,11 +1130,11 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
-  /** Keep the friend's picture bubble and the held mitten prop riding with their characters. */
+  /** Keep the friend's picture bubble and held mitten riding with their characters. */
   private tickStory(): void {
-    if (this.storyBubble) {
-      const friend = this.storyFriendView(MITTEN_STORY.friend);
-      if (friend) this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
+    const friend = this.storyFriendView(MITTEN_STORY.friend);
+    if (this.storyBubble && friend) {
+      this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
     }
     if (this.storyProp && this.storyProp.name === 'story-prop-held') {
       this.storyProp.setPosition(this.hero.x + this.hero.facing * 26, this.hero.y - 46).setDepth(this.hero.y + 6);
@@ -952,8 +1159,7 @@ export class LanternHomeScene extends Phaser.Scene {
       friend.puppet.play('shiver');
       this.driftStorySnow(friend);
     } else if (beat.moment === 'cheer' && friend) {
-      friend.puppet.play('cheer');
-      this.svc.sound.play(FRIEND_GREET_TONES[MITTEN_STORY.friend]);
+      this.celebrateMittenHandoff(friend);
     }
     const storyLines = lineGroup('lantern.story.');
     this.say(storyLines.includes(beat.line) ? beat.line : line('lantern.story.mitten.1'));
@@ -961,6 +1167,122 @@ export class LanternHomeScene extends Phaser.Scene {
     if (earned) this.svc.sound.play(Tones.sparkle);
     this.syncStory();
     return true;
+  }
+
+  /**
+   * Heartfelt 3-beat Beat 4 payoff for Nubbin's Missing Mitten:
+   * 1) Mitten arcs visibly from the guide's paw onto Nubbin -> sparkle bloom swaps
+   *    Nubbin's real plushie model into `nubbin-mittens.webp` wearing full mittens!
+   * 2) Both plushies lean into a cozy warm hug + happy cheer bounce,
+   * 3) Soft painted hearts float skyward with ascending bell harmonics.
+   */
+  private celebrateMittenHandoff(friend: PuppetView): void {
+    const fromX = this.hero.x + this.hero.facing * 24;
+    const fromY = this.hero.y - 46;
+    const toX = friend.x;
+    const toY = friend.y - 54;
+
+    // 1. Arc the knit mitten to Nubbin, then bloom a warm golden sparkle as his full-mitten plush model swaps in
+    const flyingMitten = this.add
+      .container(fromX, fromY, [storyPropArt(this, MITTEN_STORY.prop, 40)])
+      .setDepth(Math.max(this.hero.y, friend.y) + 60);
+    this.tweens.add({
+      targets: flyingMitten,
+      x: toX,
+      y: toY - 22,
+      scale: 1.22,
+      angle: 14,
+      duration: 280,
+      ease: 'Quad.easeOut',
+      onComplete: () => {
+        const bloom = this.add.image(toX, toY, FX_GLOW).setDisplaySize(54, 54).setDepth(friend.y + 55);
+        this.tweens.add({
+          targets: bloom,
+          displayWidth: 148,
+          displayHeight: 148,
+          alpha: 0,
+          duration: 420,
+          ease: 'Quad.easeOut',
+          onComplete: () => bloom.destroy(),
+        });
+        if (friend.puppet.skin === MITTEN_STORY.friend) friend.setPlushVariant('mittens');
+        this.tweens.add({
+          targets: flyingMitten,
+          y: toY,
+          scale: 0.4,
+          angle: 0,
+          alpha: 0,
+          duration: 180,
+          ease: 'Back.easeIn',
+          onComplete: () => flyingMitten.destroy(),
+        });
+      },
+    });
+
+    // 2. Warm lean-in hug + happy cheer bounce
+    const dirToFriend = friend.x >= this.hero.x ? 1 : -1;
+    this.hero.facing = dirToFriend;
+    friend.facing = dirToFriend === 1 ? -1 : 1;
+    this.hero.puppet.play('cheer');
+    friend.puppet.play('cheer');
+    this.svc.sound.play(FRIEND_GREET_TONES[MITTEN_STORY.friend]);
+
+    const lean = this.calm ? 4 : 9;
+    this.tweens.add({
+      targets: this.hero,
+      angle: dirToFriend * lean,
+      duration: 260,
+      hold: 280,
+      yoyo: true,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.hero.setAngle(0),
+    });
+    this.tweens.add({
+      targets: friend,
+      angle: -dirToFriend * lean,
+      duration: 260,
+      hold: 280,
+      yoyo: true,
+      ease: 'Sine.easeInOut',
+      onComplete: () => friend.setAngle(0),
+    });
+
+    // 3. Burst of rising warm floating hearts between both plushies
+    const midX = (this.hero.x + friend.x) / 2;
+    const midY = Math.min(this.hero.y, friend.y) - 95;
+    const heartCount = this.calm ? 3 : 6;
+    const colors = [0xff6b8b, 0xff8fa3, 0xff5c7c, 0xffb3c1];
+    for (let i = 0; i < heartCount; i++) {
+      const hx = midX + (i - (heartCount - 1) / 2) * 24 + (Math.random() - 0.5) * 12;
+      const hy = midY + (Math.random() - 0.5) * 16;
+      const heart = this.add
+        .text(hx, hy, '♥', {
+          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontSize: `${24 + (i % 3) * 6}px`,
+          color: `#${colors[i % colors.length]!.toString(16).padStart(6, '0')}`,
+          stroke: '#fffaf2',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5)
+        .setScale(0.3)
+        .setAlpha(0)
+        .setDepth(Math.max(this.hero.y, friend.y) + 80);
+      this.tweens.chain({
+        targets: heart,
+        tweens: [
+          { alpha: 1, scale: 1.12, y: hy - 26, delay: 140 + i * 110, duration: 280, ease: 'Back.easeOut' },
+          {
+            x: hx + (i % 2 === 0 ? 18 : -18),
+            y: hy - 115 - (i % 3) * 18,
+            scale: 0.78,
+            alpha: 0,
+            duration: 950,
+            ease: 'Sine.easeOut',
+          },
+        ],
+        onComplete: () => heart.destroy(),
+      });
+    }
   }
 
   /** A small gust of snow drifting from Nubbin toward the west firs after Beat 1. */
@@ -1144,26 +1466,41 @@ export class LanternHomeScene extends Phaser.Scene {
       const img = this.add.image(foot.x, foot.y, t.key).setOrigin(0.5, 0.96).setDepth(foot.y);
       const scale = t.h / img.height;
       img.setScale(t.flip ? -scale : scale, scale);
+      this.richTreeObjs.push(img);
+      this.villageTrees.push({
+        img,
+        footX: foot.x,
+        footY: foot.y,
+        halfW: Math.abs(img.displayWidth) * 0.44,
+        h: t.h,
+        faded: false,
+      });
       // Angled winter-blue cast shadow falling lower-right on the snow
-      this.add
-        .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
-        .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
-        .setRotation(0.14)
-        .setAlpha(0.52)
-        .setDepth(foot.y - 2);
+      this.richTreeObjs.push(
+        this.add
+          .image(foot.x + t.h * 0.16, foot.y + 4, FX_SHADE)
+          .setDisplaySize(img.displayWidth * 1.18, t.h * 0.28)
+          .setRotation(0.14)
+          .setAlpha(0.52)
+          .setDepth(foot.y - 2),
+      );
       // Tight base contact shade right under the trunk so it sits firmly in the snowdrift
-      this.add
-        .image(foot.x, foot.y + 2, FX_SHADE)
-        .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
-        .setAlpha(0.58)
-        .setDepth(foot.y - 1);
+      this.richTreeObjs.push(
+        this.add
+          .image(foot.x, foot.y + 2, FX_SHADE)
+          .setDisplaySize(img.displayWidth * 0.65, t.h * 0.15)
+          .setAlpha(0.58)
+          .setDepth(foot.y - 1),
+      );
       // Subtle warm fairy-light pool beneath the fairy-lit spruce trees
       if (t.key.endsWith('spruce')) {
-        this.add
-          .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
-          .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
-          .setAlpha(0.26)
-          .setDepth(foot.y - 1);
+        this.richTreeObjs.push(
+          this.add
+            .image(foot.x, foot.y - t.h * 0.14, FX_GLOW)
+            .setDisplaySize(img.displayWidth * 1.15, t.h * 0.42)
+            .setAlpha(0.26)
+            .setDepth(foot.y - 1),
+        );
       }
     }
   }
@@ -1180,11 +1517,13 @@ export class LanternHomeScene extends Phaser.Scene {
       const w = house.width * HOME_MAP.scale;
       const h = house.height * HOME_MAP.scale;
       // Warm lamplit snow pool spilling out onto the doorstep
-      this.add
-        .image(at.x, at.y + h * 0.44, FX_GLOW)
-        .setDisplaySize(w * 0.85, h * 0.42)
-        .setAlpha(0.32)
-        .setDepth(at.y + h * 0.35);
+      this.richGlowObjs.push(
+        this.add
+          .image(at.x, at.y + h * 0.44, FX_GLOW)
+          .setDisplaySize(w * 0.85, h * 0.42)
+          .setAlpha(0.32)
+          .setDepth(at.y + h * 0.35),
+      );
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving) return;
@@ -1777,7 +2116,8 @@ export class LanternHomeScene extends Phaser.Scene {
     else if (thing.tap === 'puff') this.puff(part);
     else if (thing.tap === 'ride') {
       const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
-      const rider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
+      const storyRider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
+      const rider = storyRider ?? this.buddyView;
       this.ride(part, tex, rider);
     } else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
@@ -1912,10 +2252,13 @@ export class LanternHomeScene extends Phaser.Scene {
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
     const start = { x: this.hero.x, y: this.hero.y };
     const riderStart = rider ? { x: rider.x, y: rider.y } : null;
-    const seatDy = -4 * s;
-    const riderDx = -26 * s;
-    const riderDy = -20 * s;
+    // Snug sled-deck seating: feet/base tucked firmly onto the wooden planks
+    const seatDx = 8 * s;
+    const seatDy = 2 * s;
+    const riderDx = -24 * s;
+    const riderDy = -8 * s;
     const tilt = this.calm ? 8 : 16;
+    const riderTilt = tilt * 0.55;
 
     // Cancel any walk in progress so the puppet does not fight the sled ride tween, and face downhill.
     this.walkToken++;
@@ -1932,7 +2275,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(RIDE_DEPTH) : null;
 
     this.tweens.add({ targets: patch, alpha: 1, duration: 180 });
-    this.hero.puppet.play('cheer');
+    this.hero.puppet.play('seat');
     if (rider) {
       rider.stopWalk();
       rider.facing = 1;
@@ -1940,13 +2283,20 @@ export class LanternHomeScene extends Phaser.Scene {
       this.tweens.chain({
         targets: rider,
         tweens: [
-          { x: crest.x + riderDx, y: crest.y + riderDy, duration: 260, ease: 'Quad.easeOut', onStart: () => rider.setDepth(RIDE_DEPTH + 1) },
-          { x: mid.x + riderDx, y: mid.y + riderDy, duration: 560, ease: 'Quad.easeIn' },
-          { x: end.x + riderDx, y: end.y + riderDy, duration: 640, ease: 'Quad.easeOut' },
-          { y: end.y + riderDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
+          { x: crest.x + riderDx, y: crest.y + riderDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => rider.setDepth(RIDE_DEPTH + 1) },
+          { x: mid.x + riderDx, y: mid.y + riderDy, angle: riderTilt, duration: 560, ease: 'Quad.easeIn' },
+          { x: end.x + riderDx, y: end.y + riderDy, angle: 0, duration: 640, ease: 'Quad.easeOut' },
+          {
+            y: end.y + riderDy - (this.calm ? 8 : 18) * s,
+            duration: 150,
+            ease: 'Sine.easeOut',
+            yoyo: true,
+            onStart: () => rider.puppet.play('cheer'),
+          },
           {
             x: riderStart!.x,
             y: riderStart!.y,
+            angle: 0,
             duration: 600,
             ease: 'Sine.easeInOut',
             onStart: () => rider.puppet.play('cheer'),
@@ -1972,14 +2322,15 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     };
 
-    // Hop the guide onto the sled, then slide together down the hill above the signposts and return cleanly.
+    // Hop the guide onto the sled, seat firmly down the slope, and cheer at the snowy landing.
     this.tweens.chain({
       targets: this.hero,
       tweens: [
-        { x: crest.x, y: crest.y + seatDy, duration: 260, ease: 'Quad.easeOut', onStart: () => this.hero.setDepth(RIDE_DEPTH + 2) },
+        { x: crest.x + seatDx, y: crest.y + seatDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => this.hero.setDepth(RIDE_DEPTH + 2) },
         {
-          x: mid.x,
+          x: mid.x + seatDx,
           y: mid.y + seatDy,
+          angle: riderTilt,
           duration: 560,
           ease: 'Quad.easeIn',
           onStart: () => {
@@ -1988,8 +2339,9 @@ export class LanternHomeScene extends Phaser.Scene {
           },
         },
         {
-          x: end.x,
+          x: end.x + seatDx,
           y: end.y + seatDy,
+          angle: 0,
           duration: 640,
           ease: 'Quad.easeOut',
           onStart: () => {
@@ -1998,6 +2350,7 @@ export class LanternHomeScene extends Phaser.Scene {
           },
           onComplete: () => {
             this.svc.sound.play(Tones.sparkle);
+            this.hero.puppet.play('cheer');
             puffAt(end.x, end.y + 8 * s);
             const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(RIDE_DEPTH + 3);
             this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
@@ -2007,6 +2360,7 @@ export class LanternHomeScene extends Phaser.Scene {
         {
           x: start.x,
           y: start.y,
+          angle: 0,
           duration: 600,
           ease: 'Sine.easeInOut',
           onStart: () => {
@@ -2251,7 +2605,8 @@ export class LanternHomeScene extends Phaser.Scene {
     // Snow falls over the snow only: each flake shows as strongly as the ground under it is snowy,
     // so walking onto the sand or the meadow the snowfall thins out and stops.
     const cam = this.cameras.main;
-    for (let i = 0; i < this.flakes.length; i++) {
+    const count = Math.min(this.flakes.length, this.snowActiveCount);
+    for (let i = 0; i < count; i++) {
       const f = this.flakes[i]!;
       f.y += f.v * dt;
       f.sway += dt;

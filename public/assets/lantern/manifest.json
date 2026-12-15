@@ -2435,6 +2435,16 @@
       "prompt": "Cohesive 8-pose 3D plush look-around-eye Lantern Kin villager (Pipkin) with berry-plum knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
       "approved_by": "founder"
     },
+    "plush/nubbin.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush lop-eared honey-caramel woodland bunny (Nubbin) with expressive eyes and pine-teal knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/bramble.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush red fox (Bramble) with bead eyes, white-tipped bushy tail, and forest-pine knit scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
     "village/tree-spruce.webp": {
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 3D miniature diorama snow-laden evergreen spruce with warm amber fairy lights for y-sorted Lantern Hollow foreground depth",
@@ -2443,6 +2453,51 @@
     "village/tree-fir.webp": {
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 3D miniature diorama plump snowy winter fir sapling for y-sorted Lantern Hollow foreground depth",
+      "approved_by": "founder"
+    },
+    "plush/nubbin-mittens.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Nubbin bunny wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/nubbin-winter.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Nubbin bunny wearing crimson mittens, brown fleece-cuff snow boots, and crimson bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/bramble-boots.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Bramble red fox wearing golden-yellow fleece-cuff winter snow boots, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/panda.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Rocket Panda with golden-red scarf and stitched red-and-silver toy rocket backpack, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/ember.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush baby dragon Ember with curved horns, felt wings, flame-tuft tail, ribbed cream belly, and navy scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/puff.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Cloud Puff sky-blue bear with whipped-cream swirl tuft and cream-gold scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/sprout.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature with felt leaf ears and curly berry tail, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/plum.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Pom-Pom Plum lavender creature with three crown pom-poms and berry-pink scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/pip.webp": {
+      "model": "gemini-3-pro-image-preview",
+      "prompt": "Cohesive 8-pose 3D plush Coral Pip peach creature with stubby horn-ears, speckled tummy, and mustard-gold scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
       "approved_by": "founder"
     }
   }

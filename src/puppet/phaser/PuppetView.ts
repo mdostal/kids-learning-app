@@ -9,7 +9,7 @@
  *   - setSkin(skin): hot-swaps character skin on the shared skeleton seamlessly
  */
 import Phaser from 'phaser'
-import { PLUSH_CELL, plushSpecFor, selectPlushPose } from '../../core/lantern/plushSprites'
+import { PLUSH_CELL, plushSpecFor, plushTextureKey, selectPlushPose, type PlushVariantName } from '../../core/lantern/plushSprites'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
 import type { Puppet } from '../puppet'
@@ -73,6 +73,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   /** Single cohesive 3D plushie sprite used whenever this skin has a plush atlas loaded. */
   private plushSprite: Phaser.GameObjects.Sprite | null = null
+  /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
+  private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
   private plushHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
@@ -96,6 +98,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Lift off when dragged (rather than be carried) and, released, glide down to a landing point. */
   flyOnDrag = false
+  /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
+  warmGlowEnabled = true
+  /** Optional footfall listener invoked each time a walking character plants a step. */
+  onStep?: (x: number, y: number, foot: -1 | 1) => void
+  private stepAccum = 0
+  private stepFoot: -1 | 1 = 1
   private glide: Phaser.Math.Vector2 | null = null
   private onLandCb: (() => void) | null = null
 
@@ -154,10 +162,28 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  /** Switch to a full-body wearable model variant (e.g. 'mittens', 'winter', 'boots'), or null for base model. */
+  setPlushVariant(variant: PlushVariantName | null): void {
+    if (this.plushVariant === variant) return
+    this.plushVariant = variant
+    this.redraw()
+  }
+
+  /** Active wearable plush model variant name, if any. */
+  get activePlushVariant(): PlushVariantName | null {
+    return this.plushVariant
+  }
+
+  /** Resolve the active texture key for a plush spec, falling back cleanly to the base atlas if a variant isn't loaded. */
+  private resolvePlushKey(spec: NonNullable<ReturnType<typeof plushSpecFor>>): string {
+    const wanted = plushTextureKey(spec, this.plushVariant)
+    return this.scene.textures.exists(wanted) ? wanted : spec.key
+  }
+
   /** True when the current skin is rendered by a cohesive 3D plushie sprite atlas. */
   private usingPlushAtlas(): boolean {
     const spec = plushSpecFor(this.puppet.skin)
-    return spec !== undefined && this.scene.textures.exists(spec.key)
+    return spec !== undefined && this.scene.textures.exists(this.resolvePlushKey(spec))
   }
 
   /** True while the puppet is held, flying or falling (it cannot walk until it lands). */
@@ -420,7 +446,16 @@ export class PuppetView extends Phaser.GameObjects.Container {
         this.setPosition(nx, ny)
         this.groundY = ny
         this.setDepth(this.y)
+        this.stepAccum += step
+        if (this.stepAccum >= 46) {
+          this.stepAccum -= 46
+          this.stepFoot = this.stepFoot === 1 ? -1 : 1
+          this.onStep?.(nx, ny, this.stepFoot)
+        }
       }
+    } else if (this.mode === 'ground') {
+      // Keep depth aligned whenever ground tweens or followers nudge position
+      if (this.depth !== this.y && this.depth < 9000) this.setDepth(this.y)
     }
 
     this.applyPerspectiveScale()
@@ -439,7 +474,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
         .setDisplaySize(118 * shadowScale, 32 * shadowScale)
         .setAlpha(0.58 * shadowScale)
       const spec = plushSpecFor(this.puppet.skin)
-      if (spec) {
+      if (spec?.hasLanternGlow && this.warmGlowEnabled) {
         const pulse = 0.28 + Math.sin(this.puppet.time * 2.4) * 0.05
         this.lanternGlow
           .setVisible(true)
@@ -526,13 +561,14 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>): void {
     for (const img of this.images.values()) img.setVisible(false)
 
+    const texKey = this.resolvePlushKey(spec)
     if (!this.plushSprite) {
       this.plushSprite = this.scene.add
-        .sprite(0, 0, spec.key, 0)
+        .sprite(0, 0, texKey, 0)
         .setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
       this.rigLayer.add(this.plushSprite)
-    } else if (this.plushSprite.texture.key !== spec.key) {
-      this.plushSprite.setTexture(spec.key, 0)
+    } else if (this.plushSprite.texture.key !== texKey) {
+      this.plushSprite.setTexture(texKey, 0)
     }
 
     const action = this.puppet.currentAction
@@ -578,7 +614,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     }
 
     if (this.showShadow) {
-      this.lanternGlow.setVisible(true).setAlpha(0.28)
+      if (spec.hasLanternGlow && this.warmGlowEnabled) {
+        this.lanternGlow.setVisible(true).setAlpha(0.28)
+      } else {
+        this.lanternGlow.setVisible(false)
+      }
     }
   }
 }

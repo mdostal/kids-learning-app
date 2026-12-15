@@ -9,7 +9,7 @@
 import type { RigInput } from '../puppet/schema'
 
 export const DEFAULT_SKIN = 'lantern' as const
-export const CAST_SKINS = ['lantern', 'nubbin', 'wick', 'glim', 'pipkin', 'puff', 'sprout', 'plum', 'pip', 'bramble'] as const
+export const CAST_SKINS = ['lantern', 'nubbin', 'wick', 'glim', 'pipkin', 'puff', 'sprout', 'plum', 'pip', 'bramble', 'panda', 'ember'] as const
 export type CastSkin = (typeof CAST_SKINS)[number]
 
 /**
@@ -167,6 +167,8 @@ export const roundCreature: RigInput = {
     plum: plushFriendSkin('plum', 'large', { x: 12, y: 18, oy: 0.88 }),
     pip: plushFriendSkin('pip', 'bead', { x: 14, y: 20, oy: 0.86 }),
     bramble: brambleSkin(),
+    panda: { ...brambleSkin(), ...shared3dFaces(-4, 8, 'large') },
+    ember: { ...brambleSkin(), ...shared3dFaces(-4, 8, 'large') },
   },
   clips: {
     idle: {

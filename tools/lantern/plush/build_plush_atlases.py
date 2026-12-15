@@ -74,6 +74,7 @@ def extract_sprite_rgba(
     soft_band: float = 24.0,
     strip_floor_shadow: bool = True,
     airborne: bool = False,
+    strip_inner_holes: bool = True,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
@@ -121,10 +122,13 @@ def extract_sprite_rgba(
                 visited[ny, nx] = True
                 q.append((ny, nx))
 
-    # Remove enclosed paper holes inside the curved antennae (upper 42% only)
-    inner_paper = (~visited) & (dist < bg_tol * 0.88) & (chroma < 18.0) & (luma > 210.0)
-    inner_paper[int(h * 0.42) :, :] = False
-    bg_mask = visited | inner_paper
+    # Remove enclosed paper holes inside the curved antennae (upper 42% only, Lantern Kin only)
+    if strip_inner_holes:
+        inner_paper = (~visited) & (dist < bg_tol * 0.88) & (chroma < 18.0) & (luma > 210.0)
+        inner_paper[int(h * 0.42) :, :] = False
+        bg_mask = visited | inner_paper
+    else:
+        bg_mask = visited
 
     # Keep only the largest connected foreground component so detached studio floor
     # shadows under jumping/dangling feet (cheer, dangle) are 100% eliminated.
@@ -293,10 +297,43 @@ def normalize_frame(rgba: Image.Image, target_h: int = 294, foot_y: int = 308, l
     return canvas
 
 
+def strip_dangle_string(cell: Image.Image) -> Image.Image:
+    """
+    Erase any thin vertical hanging string/strap touching the top edge of the
+    dangle cell (Row 2 Col 1) without touching ears, pom-poms, or beanie.
+    """
+    rgb = np.array(cell.convert("RGB"), dtype=np.float32)
+    h, w, _ = rgb.shape
+    bg = estimate_bg_field(rgb)
+    dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=2))
+    fg = dist > 22.0
+    # Scan downward from y=0 while the non-background row span in the top central band is a narrow string (< 16% width)
+    out = np.array(cell.convert("RGB"))
+    center_lo, center_hi = int(w * 0.30), int(w * 0.70)
+    cut_y = 0
+    for y in range(min(int(h * 0.28), h)):
+        row_fg = np.where(fg[y, center_lo:center_hi])[0]
+        if len(row_fg) == 0:
+            if cut_y > 0:
+                break
+            continue
+        span = int(row_fg.max() - row_fg.min() + 1)
+        if span <= max(26, int(w * 0.11)):
+            out[y, center_lo + int(row_fg.min()) - 2 : center_lo + int(row_fg.max()) + 3] = 255
+            cut_y = y + 1
+        else:
+            break
+    return Image.fromarray(out, mode="RGB")
+
+
 def build_character_atlas(
     sheet_path: Path,
     out_path: Path,
     scarf_recolor: tuple[float, float, float] | None = None,
+    *,
+    strip_inner_holes: bool = True,
+    target_h: int = 286,
+    clean_dangle_string: bool = False,
 ) -> list[Image.Image]:
     sheet = Image.open(sheet_path).convert("RGB")
     sw, sh = sheet.size
@@ -309,10 +346,12 @@ def build_character_atlas(
         col = idx % 4
         row = idx // 4
         cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
-        rgba = extract_sprite_rgba(cell, airborne=(name in lifts))
+        if clean_dangle_string and name == "dangle":
+            cell = strip_dangle_string(cell)
+        rgba = extract_sprite_rgba(cell, airborne=(name in lifts), strip_inner_holes=strip_inner_holes)
         if scarf_recolor is not None:
             rgba = recolor_teal_scarf(rgba, *scarf_recolor)
-        frame = normalize_frame(rgba, target_h=286, foot_y=308, lift_px=lifts.get(name, 0))
+        frame = normalize_frame(rgba, target_h=target_h, foot_y=308, lift_px=lifts.get(name, 0))
         frames.append(frame)
 
     atlas = Image.new("RGBA", (CELL_W * 4, CELL_H * 2), (0, 0, 0, 0))
@@ -336,7 +375,7 @@ def build_village_trees(sheet_path: Path) -> list[Image.Image]:
     results = []
     for name, crop, target_h in halves:
         # Tighter bg_tol for snow trees so snow caps stay crisp & bright white
-        rgba = extract_sprite_rgba(crop, bg_tol=15.0, shadow_chroma_max=10.0, shadow_luma_min=226.0, soft_band=14.0, strip_floor_shadow=False)
+        rgba = extract_sprite_rgba(crop, bg_tol=15.0, shadow_chroma_max=10.0, shadow_luma_min=226.0, soft_band=14.0, strip_floor_shadow=False, strip_inner_holes=False)
         arr = np.array(rgba)
         ys, xs = np.where(arr[:, :, 3] > 28)
         trimmed = rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
@@ -353,55 +392,81 @@ def build_village_trees(sheet_path: Path) -> list[Image.Image]:
 def main() -> None:
     look_sheet = ARTIFACTS / "lantern_plush_lookaround_v2_1797300240631.jpg"
     bead_sheet = ARTIFACTS / "lantern_plush_bead_sheet_1797300199085.jpg"
+    nubbin_sheet = ARTIFACTS / "nubbin_plush_sheet_1797353696848.jpg"
+    bramble_sheet = ARTIFACTS / "bramble_plush_sheet_1797353712877.jpg"
     trees_sheet = ARTIFACTS / "village_snowy_pines_sheet_1797307185848.jpg"
 
-    # 4 cohesive Lantern Kin atlases:
-    # 1. lantern (Hero — Option B Look-Around Eyes, Teal Scarf)
-    f_lantern = build_character_atlas(look_sheet, OUT_PLUSH / "lantern.webp", scarf_recolor=None)
-    # 2. wick (Bead-Eye Co-Star in Plaza — Option A Bead Eyes + ^‿^ hop, Cozy Cranberry Red Scarf)
-    f_wick = build_character_atlas(bead_sheet, OUT_PLUSH / "wick.webp", scarf_recolor=(352.0, 1.35, 0.92))
-    # 3. glim (Lantern Kin Villager — Option A Bead Eyes, Pine Forest Green Scarf)
-    f_glim = build_character_atlas(bead_sheet, OUT_PLUSH / "glim.webp", scarf_recolor=(138.0, 1.10, 0.80))
-    # 4. pipkin (Lantern Kin Villager — Option B Look-Around Eyes, Cozy Berry Plum Scarf)
-    f_pipkin = build_character_atlas(look_sheet, OUT_PLUSH / "pipkin.webp", scarf_recolor=(292.0, 1.05, 0.84))
+    # Wearable gear variant sheets
+    nubbin_mittens_sheet = ARTIFACTS / "nubbin_mittens_plush_sheet_1797361805807.jpg"
+    nubbin_winter_sheet = ARTIFACTS / "nubbin_full_winter_plush_sheet_1797361893511.jpg"
+    bramble_boots_sheet = ARTIFACTS / "bramble_boots_plush_sheet_1797361900986.jpg"
+
+    # New hero/friend plushies + Dress-Up House cast
+    panda_sheet = ARTIFACTS / "rocket_panda_plush_sheet_1797361814090.jpg"
+    ember_sheet = ARTIFACTS / "ember_dragon_plush_sheet_1797361823348.jpg"
+    puff_sheet = ARTIFACTS / "puff_plush_sheet_1797361847322.jpg"
+    sprout_sheet = ARTIFACTS / "sprout_plush_sheet_1797361856201.jpg"
+    plum_sheet = ARTIFACTS / "plum_plush_sheet_1797361864241.jpg"
+    pip_sheet = ARTIFACTS / "pip_plush_sheet_1797361869810.jpg"
+
+    # 4 cohesive Lantern Kin atlases
+    build_character_atlas(look_sheet, OUT_PLUSH / "lantern.webp", scarf_recolor=None)
+    build_character_atlas(bead_sheet, OUT_PLUSH / "wick.webp", scarf_recolor=(352.0, 1.35, 0.92))
+    build_character_atlas(bead_sheet, OUT_PLUSH / "glim.webp", scarf_recolor=(138.0, 1.10, 0.80))
+    build_character_atlas(look_sheet, OUT_PLUSH / "pipkin.webp", scarf_recolor=(292.0, 1.05, 0.84))
+
+    # Core friends + wearable model variants (real worn gear, never floating stickers!)
+    build_character_atlas(nubbin_sheet, OUT_PLUSH / "nubbin.webp", strip_inner_holes=False, target_h=258)
+    f_nubbin_m = build_character_atlas(nubbin_mittens_sheet, OUT_PLUSH / "nubbin-mittens.webp", strip_inner_holes=False, target_h=258, clean_dangle_string=True)
+    f_nubbin_w = build_character_atlas(nubbin_winter_sheet, OUT_PLUSH / "nubbin-winter.webp", strip_inner_holes=False, target_h=268, clean_dangle_string=True)
+    build_character_atlas(bramble_sheet, OUT_PLUSH / "bramble.webp", strip_inner_holes=False, target_h=268)
+    f_bramble_b = build_character_atlas(bramble_boots_sheet, OUT_PLUSH / "bramble-boots.webp", strip_inner_holes=False, target_h=268, clean_dangle_string=True)
+
+    # Rocket Panda, Ember the Dragon, and Dress-Up House cast
+    f_panda = build_character_atlas(panda_sheet, OUT_PLUSH / "panda.webp", strip_inner_holes=False, target_h=264, clean_dangle_string=True)
+    f_ember = build_character_atlas(ember_sheet, OUT_PLUSH / "ember.webp", strip_inner_holes=False, target_h=266, clean_dangle_string=True)
+    f_puff = build_character_atlas(puff_sheet, OUT_PLUSH / "puff.webp", strip_inner_holes=False, target_h=264, clean_dangle_string=True)
+    f_sprout = build_character_atlas(sprout_sheet, OUT_PLUSH / "sprout.webp", strip_inner_holes=False, target_h=268, clean_dangle_string=True)
+    f_plum = build_character_atlas(plum_sheet, OUT_PLUSH / "plum.webp", strip_inner_holes=False, target_h=266, clean_dangle_string=True)
+    f_pip = build_character_atlas(pip_sheet, OUT_PLUSH / "pip.webp", strip_inner_holes=False, target_h=262, clean_dangle_string=True)
 
     trees = build_village_trees(trees_sheet)
 
     # Render QA verification sheet on BOTH dark twilight blue and bright snow
-    qa = Image.new("RGB", (1280, 900), (30, 42, 94))
+    qa = Image.new("RGB", (1520, 920), (30, 42, 94))
     draw = ImageDraw.Draw(qa)
-    # Bottom half = bright snow to test edge halos on light backgrounds too
-    draw.rectangle([0, 450, 1280, 900], fill=(236, 242, 250))
+    draw.rectangle([0, 460, 1520, 920], fill=(236, 242, 250))
 
-    # Top row (dark twilight blue): idle + cheer of lantern, wick, glim, pipkin
-    for i, (fr, label) in enumerate([
-        (f_lantern[0], "lantern (idle)"),
-        (f_lantern[3], "lantern (cheer)"),
-        (f_wick[0], "wick (bead idle)"),
-        (f_wick[3], "wick (bead ^-^ cheer)"),
-        (f_glim[2], "glim (green walk)"),
-    ]):
-        qa.paste(fr.resize((220, 275), Image.Resampling.LANCZOS), (24 + i * 248, 30), fr.resize((220, 275), Image.Resampling.LANCZOS))
-        draw.text((40 + i * 248, 315), label, fill=(255, 248, 236))
+    row1 = [
+        (f_nubbin_m[0], "nubbin-mittens"),
+        (f_nubbin_w[0], "nubbin-winter"),
+        (f_bramble_b[0], "bramble-boots"),
+        (f_panda[0], "rocket-panda"),
+        (f_panda[5], "panda (back)"),
+        (f_ember[0], "ember-dragon"),
+    ]
+    for i, (fr, label) in enumerate(row1):
+        im = fr.resize((220, 275), Image.Resampling.LANCZOS)
+        qa.paste(im, (24 + i * 246, 30), im)
+        draw.text((40 + i * 246, 318), label, fill=(255, 248, 236))
 
-    # Bottom row (bright snow): back walk, dangle, pipkin, and both snowy pine trees
-    for i, (fr, label) in enumerate([
-        (f_lantern[5], "lantern (back walk)"),
-        (f_wick[4], "wick (dangle)"),
-        (f_pipkin[6], "pipkin (plum wave)"),
-    ]):
-        qa.paste(fr.resize((220, 275), Image.Resampling.LANCZOS), (24 + i * 248, 480), fr.resize((220, 275), Image.Resampling.LANCZOS))
-        draw.text((40 + i * 248, 765), label, fill=(30, 42, 94))
-
-    qa.paste(trees[0], (780, 470), trees[0])
-    qa.paste(trees[1], (1030, 540), trees[1])
-    draw.text((820, 800), "tree-spruce.webp", fill=(30, 42, 94))
-    draw.text((1060, 800), "tree-fir.webp", fill=(30, 42, 94))
+    row2 = [
+        (f_puff[0], "puff (idle)"),
+        (f_sprout[0], "sprout (idle)"),
+        (f_plum[0], "plum (idle)"),
+        (f_pip[0], "pip (idle)"),
+        (f_nubbin_m[4], "mittens (dangle)"),
+        (f_ember[3], "ember (cheer)"),
+    ]
+    for i, (fr, label) in enumerate(row2):
+        im = fr.resize((220, 275), Image.Resampling.LANCZOS)
+        qa.paste(im, (24 + i * 246, 490), im)
+        draw.text((40 + i * 246, 778), label, fill=(30, 42, 94))
 
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    qa_path = SCRATCH / "plush_cutout_qa.png"
+    qa_path = SCRATCH / "all_new_plush_qa.png"
     qa.save(qa_path)
-    print(f"Wrote QA sheet: {qa_path}")
+    print(f"Wrote QA sheet: {qa_path}, trees: {len(trees)}")
 
 
 if __name__ == "__main__":

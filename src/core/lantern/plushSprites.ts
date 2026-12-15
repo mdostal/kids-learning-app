@@ -44,13 +44,21 @@ export const PLUSH_CELL = {
 } as const;
 
 export type PlushPersonality = 'curious' | 'peppy';
+export type PlushVariantName = 'mittens' | 'winter' | 'boots';
+
+export interface PlushVariantAsset {
+  readonly key: string;
+  readonly file: string;
+}
 
 export interface PlushSkinSpec {
   readonly skin: CastSkin;
   readonly key: string;
   /** Path relative to public/assets/lantern/. */
   readonly file: string;
-  /** Warm ground-glow color tint (hex number) under this Lantern Kin's feet. */
+  /** True for Lantern Kin who cast a warm golden lantern snow pool beneath their feet. */
+  readonly hasLanternGlow: boolean;
+  /** Warm ground-glow color tint (hex number) under this character's feet when glowing. */
   readonly glowColor: number;
   /** Distinct movement personality: Option B ('curious') vs Option A ('peppy' ^‿^ hop). */
   readonly personality: PlushPersonality;
@@ -60,6 +68,8 @@ export interface PlushSkinSpec {
   readonly walkBouncePx: number;
   /** Stride cycles per second. */
   readonly walkRate: number;
+  /** Optional alternate full-body plushie models wearing found gear (mittens, snow boots, winter set). */
+  readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
 }
 
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
@@ -67,48 +77,158 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     skin: 'lantern',
     key: 'lantern.plush.lantern',
     file: 'plush/lantern.webp',
+    hasLanternGlow: true,
     glowColor: 0xffcf70,
     personality: 'curious',
     cheerHopPx: 26,
-    walkBouncePx: 7,
-    walkRate: 3.1,
+    walkBouncePx: 4,
+    walkRate: 2.8,
   },
   {
     skin: 'wick',
     key: 'lantern.plush.wick',
     file: 'plush/wick.webp',
+    hasLanternGlow: true,
     glowColor: 0xffbe68,
     personality: 'peppy',
     cheerHopPx: 38,
-    walkBouncePx: 10,
-    walkRate: 3.6,
+    walkBouncePx: 5.5,
+    walkRate: 3.1,
   },
   {
     skin: 'glim',
     key: 'lantern.plush.glim',
     file: 'plush/glim.webp',
+    hasLanternGlow: true,
     glowColor: 0xffe082,
     personality: 'peppy',
     cheerHopPx: 34,
-    walkBouncePx: 9,
-    walkRate: 3.4,
+    walkBouncePx: 5,
+    walkRate: 3.0,
   },
   {
     skin: 'pipkin',
     key: 'lantern.plush.pipkin',
     file: 'plush/pipkin.webp',
+    hasLanternGlow: true,
     glowColor: 0xffc878,
     personality: 'curious',
     cheerHopPx: 28,
-    walkBouncePx: 8,
-    walkRate: 3.2,
+    walkBouncePx: 4.5,
+    walkRate: 2.9,
+  },
+  {
+    skin: 'nubbin',
+    key: 'lantern.plush.nubbin',
+    file: 'plush/nubbin.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffcf70,
+    personality: 'peppy',
+    cheerHopPx: 36,
+    walkBouncePx: 6,
+    walkRate: 3.1,
+    variants: {
+      mittens: { key: 'lantern.plush.nubbin.mittens', file: 'plush/nubbin-mittens.webp' },
+      winter: { key: 'lantern.plush.nubbin.winter', file: 'plush/nubbin-winter.webp' },
+    },
+  },
+  {
+    skin: 'bramble',
+    key: 'lantern.plush.bramble',
+    file: 'plush/bramble.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffcf70,
+    personality: 'curious',
+    cheerHopPx: 30,
+    walkBouncePx: 5,
+    walkRate: 3.0,
+    variants: {
+      boots: { key: 'lantern.plush.bramble.boots', file: 'plush/bramble-boots.webp' },
+    },
+  },
+  {
+    skin: 'panda',
+    key: 'lantern.plush.panda',
+    file: 'plush/panda.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffdf80,
+    personality: 'peppy',
+    cheerHopPx: 40,
+    walkBouncePx: 5.5,
+    walkRate: 3.1,
+  },
+  {
+    skin: 'ember',
+    key: 'lantern.plush.ember',
+    file: 'plush/ember.webp',
+    hasLanternGlow: true,
+    glowColor: 0xff9b4a,
+    personality: 'curious',
+    cheerHopPx: 34,
+    walkBouncePx: 5,
+    walkRate: 2.95,
+  },
+  {
+    skin: 'puff',
+    key: 'lantern.plush.puff',
+    file: 'plush/puff.webp',
+    hasLanternGlow: false,
+    glowColor: 0xb8e2ff,
+    personality: 'peppy',
+    cheerHopPx: 35,
+    walkBouncePx: 5,
+    walkRate: 2.9,
+  },
+  {
+    skin: 'sprout',
+    key: 'lantern.plush.sprout',
+    file: 'plush/sprout.webp',
+    hasLanternGlow: false,
+    glowColor: 0xaef0c8,
+    personality: 'curious',
+    cheerHopPx: 30,
+    walkBouncePx: 4.5,
+    walkRate: 3.0,
+  },
+  {
+    skin: 'plum',
+    key: 'lantern.plush.plum',
+    file: 'plush/plum.webp',
+    hasLanternGlow: false,
+    glowColor: 0xd8c2ff,
+    personality: 'peppy',
+    cheerHopPx: 32,
+    walkBouncePx: 5,
+    walkRate: 2.85,
+  },
+  {
+    skin: 'pip',
+    key: 'lantern.plush.pip',
+    file: 'plush/pip.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffc6b8,
+    personality: 'peppy',
+    cheerHopPx: 34,
+    walkBouncePx: 5.5,
+    walkRate: 3.15,
   },
 ] as const;
+
+/** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
+export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap((spec) => [
+  { key: spec.key, file: spec.file },
+  ...Object.values(spec.variants ?? {}).filter((v): v is PlushVariantAsset => v !== undefined),
+]);
 
 const BY_SKIN = new Map<string, PlushSkinSpec>(PLUSH_SKINS.map((s) => [s.skin, s]));
 
 export function plushSpecFor(skin: string): PlushSkinSpec | undefined {
   return BY_SKIN.get(skin);
+}
+
+export function plushTextureKey(spec: PlushSkinSpec, variant: PlushVariantName | null | undefined): string {
+  if (variant && spec.variants?.[variant]) return spec.variants[variant]!.key;
+  return spec.key;
 }
 
 export function isPlushSkin(skin: string): boolean {
@@ -154,8 +274,9 @@ export interface PlushPoseResult {
 }
 
 /**
- * Compute the cohesive plushie sprite frame and springy secondary motion
- * (breathing, walk bounce, ^‿^ cheer hop, land squash, and drag dangle swing).
+ * Compute the cohesive plushie sprite frame and grounded secondary motion
+ * (planted footstep compression, steady forward lean, ^‿^ cheer hop, cozy sled seat,
+ * land squash, and drag dangle swing).
  */
 export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
   const { spec, time, mode, action, actionTime, speaking, blinking, walkingNorth, vx, facing } = input;
@@ -175,12 +296,25 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     };
   }
 
-  // 2. Joyful cheer hop (Option A's peppy ^‿^ smile hop / Option B's sparkling cheer)
+  // 2. Seated riding pose (e.g. firmly perched on the wooden sled down Sled Hill)
+  if (action === 'seat') {
+    const jolt = Math.sin(time * 10.5) * 1.6;
+    return {
+      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.talk,
+      flipX: facing,
+      offsetY: 10 + jolt,
+      scaleX: 1.04,
+      scaleY: 0.93,
+      rotRad: -facing * 2.5 * deg,
+    };
+  }
+
+  // 3. Joyful cheer hop (Option A's peppy ^‿^ smile hop / Option B's sparkling cheer)
   if (action === 'cheer' && actionTime < 0.9) {
     const u = Math.max(0, Math.min(1, actionTime / 0.85));
     const arc = Math.sin(u * Math.PI);
     const stretch = arc * (spec.personality === 'peppy' ? 0.09 : 0.06);
-    const tilt = Math.sin(u * Math.PI * 2) * (spec.personality === 'peppy' ? 5.5 : 3.2);
+    const tilt = Math.sin(u * Math.PI * 2) * (spec.personality === 'peppy' ? 4.2 : 2.5);
     return {
       frame: PLUSH_FRAME.cheer,
       flipX: 1,
@@ -191,12 +325,11 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     };
   }
 
-  // 3. Friendly wave / greeting
+  // 4. Friendly wave / greeting
   if (action === 'wave' && actionTime < 0.95) {
     const u = Math.max(0, Math.min(1, actionTime / 0.95));
-    const sway = Math.sin(u * Math.PI * 3) * 4.5;
-    // Peppy bead-eye kin adds an extra happy giggle hop mid-wave
-    const hop = spec.personality === 'peppy' ? Math.sin(u * Math.PI) * 14 : Math.sin(u * Math.PI) * 5;
+    const sway = Math.sin(u * Math.PI * 3) * 3.5;
+    const hop = spec.personality === 'peppy' ? Math.sin(u * Math.PI) * 12 : Math.sin(u * Math.PI) * 4;
     const frame = spec.personality === 'peppy' && u > 0.35 && u < 0.72 ? PLUSH_FRAME.cheer : PLUSH_FRAME.talk;
     return {
       frame,
@@ -208,7 +341,7 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     };
   }
 
-  // 4. Touchdown squash-and-stretch
+  // 5. Touchdown squash-and-stretch
   if (action === 'land' && actionTime < 0.36) {
     const u = Math.max(0, Math.min(1, actionTime / 0.36));
     const sq = Math.sin(u * Math.PI) * Math.exp(-u * 1.4);
@@ -222,9 +355,9 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     };
   }
 
-  // 5. Shiver (story reaction)
+  // 6. Shiver (story reaction)
   if (action === 'shiver') {
-    const vib = Math.sin(time * 42) * 3.5;
+    const vib = Math.sin(time * 42) * 3.2;
     return {
       frame: PLUSH_FRAME.blink,
       flipX: 1,
@@ -235,29 +368,33 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     };
   }
 
-  // 6. Walking across the village trails
+  // 7. Grounded walking across the village trails (planted footfalls, zero seesaw wobble)
   if (mode === 'walking') {
     const phase = time * spec.walkRate * Math.PI * 2;
-    const bounce = Math.abs(Math.sin(phase));
-    const waddle = Math.sin(phase) * (spec.personality === 'peppy' ? 4.2 : 2.8);
+    // Planted foot-contact dwell at bottom of stride; brief gentle lift mid-stride
+    const lift = Math.pow(Math.abs(Math.sin(phase)), 1.65);
+    const plant = 1 - lift;
+    const squashX = 1 + plant * 0.042 - lift * 0.018;
+    const squashY = 1 - plant * 0.036 + lift * 0.022;
     if (walkingNorth) {
       return {
         frame: PLUSH_FRAME.walkBack,
         flipX: facing,
-        offsetY: -bounce * spec.walkBouncePx,
-        scaleX: 1 - bounce * 0.03,
-        scaleY: 1 + bounce * 0.04,
-        rotRad: waddle * deg,
+        offsetY: -lift * spec.walkBouncePx,
+        scaleX: squashX,
+        scaleY: squashY,
+        rotRad: 0,
       };
     }
     const strideFrame = Math.sin(phase) >= 0 ? PLUSH_FRAME.walkA : PLUSH_FRAME.walkB;
     return {
       frame: strideFrame,
       flipX: facing,
-      offsetY: -bounce * spec.walkBouncePx,
-      scaleX: 1 - bounce * 0.025,
-      scaleY: 1 + bounce * 0.035,
-      rotRad: (waddle + facing * 1.8) * deg,
+      offsetY: -lift * spec.walkBouncePx,
+      scaleX: squashX,
+      scaleY: squashY,
+      // Steady gentle forward lean into the walk — never side-to-side cardboard rocking
+      rotRad: facing * 1.35 * deg,
     };
   }
 

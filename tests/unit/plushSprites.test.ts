@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
 import { friendsAtHome } from '../../src/core/lantern/friends';
 import {
+  ALL_PLUSH_FILES,
   isPlushSkin,
   PLUSH_CELL,
   PLUSH_FRAME,
   PLUSH_SKINS,
   plushSpecFor,
+  plushTextureKey,
   selectPlushPose,
   VILLAGE_TREE_ASSETS,
 } from '../../src/core/lantern/plushSprites';
@@ -16,9 +18,11 @@ import {
 const ROOT = join(__dirname, '../../public/assets/lantern');
 
 describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
-  it('registers all four Lantern Kin plushie spritesheets and both snowy village trees on disk', () => {
+  it('registers all twelve cohesive 3D plushie spritesheets, wearable variants, and snowy village trees on disk', () => {
     const assetByKey = new Map(LANTERN_ASSETS.map((a) => [a.key, a]));
-    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual(['lantern', 'wick', 'glim', 'pipkin']);
+    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual([
+      'lantern', 'wick', 'glim', 'pipkin', 'nubbin', 'bramble', 'panda', 'ember', 'puff', 'sprout', 'plum', 'pip',
+    ]);
 
     for (const spec of PLUSH_SKINS) {
       expect(isPlushSkin(spec.skin)).toBe(true);
@@ -28,17 +32,41 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       expect(existsSync(join(ROOT, spec.file)), spec.file).toBe(true);
     }
 
+    // Wearable full-body model variants (e.g. Nubbin wearing real mittens / winter gear, Bramble wearing snow boots)
+    expect(ALL_PLUSH_FILES.length).toBe(PLUSH_SKINS.length + 3);
+    for (const file of ALL_PLUSH_FILES) {
+      const entry = assetByKey.get(file.key);
+      expect(entry, file.key).toBeDefined();
+      expect(existsSync(join(ROOT, file.file)), file.file).toBe(true);
+    }
+    const nubbin = plushSpecFor('nubbin')!;
+    expect(plushTextureKey(nubbin, null)).toBe('lantern.plush.nubbin');
+    expect(plushTextureKey(nubbin, 'mittens')).toBe('lantern.plush.nubbin.mittens');
+    expect(plushTextureKey(nubbin, 'winter')).toBe('lantern.plush.nubbin.winter');
+    const bramble = plushSpecFor('bramble')!;
+    expect(plushTextureKey(bramble, 'boots')).toBe('lantern.plush.bramble.boots');
+
+    // Lantern Kin & Ember radiate warm glows; non-glowing companions do not
+    expect(plushSpecFor('lantern')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('wick')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('ember')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('nubbin')?.hasLanternGlow).toBe(false);
+    expect(plushSpecFor('bramble')?.hasLanternGlow).toBe(false);
+    expect(plushSpecFor('panda')?.hasLanternGlow).toBe(false);
+
     for (const tree of VILLAGE_TREE_ASSETS) {
       expect(assetByKey.get(tree.key)?.file).toBe(tree.file);
       expect(existsSync(join(ROOT, tree.file)), tree.file).toBe(true);
     }
   });
 
-  it('places Wick, Glim, and Pipkin across the home map so kids meet Lantern Kin in the village and trails', () => {
+  it('places Lantern Kin, Rocket Panda, and Ember across the home map', () => {
     const homeIds = friendsAtHome().map((s) => s.id);
     expect(homeIds).toContain('wick');
     expect(homeIds).toContain('glim');
     expect(homeIds).toContain('pipkin');
+    expect(homeIds).toContain('panda');
+    expect(homeIds).toContain('ember');
   });
 
   it('selects distinct frames and personalities for Lantern (curious) vs Wick (peppy ^‿^ hop)', () => {
@@ -79,5 +107,25 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       speaking: false, blinking: true, walkingNorth: false, vx: 0, facing: 1,
     });
     expect(blink.frame).toBe(PLUSH_FRAME.blink);
+
+    // Grounded walk uses steady subtle forward posture (no alternating seesaw pendulum wobble)
+    const walk1 = selectPlushPose({
+      spec: lantern, time: 0.08, mode: 'walking', action: null, actionTime: 0,
+      speaking: false, blinking: false, walkingNorth: false, vx: 200, facing: 1,
+    });
+    const walk2 = selectPlushPose({
+      spec: lantern, time: 0.26, mode: 'walking', action: null, actionTime: 0,
+      speaking: false, blinking: false, walkingNorth: false, vx: 200, facing: 1,
+    });
+    expect(walk1.rotRad).toBe(walk2.rotRad);
+    expect(Math.abs(walk1.rotRad)).toBeLessThan(0.04);
+
+    // Seated sled-ride pose tucks character firmly onto the sled deck
+    const seated = selectPlushPose({
+      spec: lantern, time: 0.5, mode: 'ground', action: 'seat', actionTime: 0.3,
+      speaking: false, blinking: false, walkingNorth: false, vx: 0, facing: 1,
+    });
+    expect(seated.offsetY).toBeGreaterThan(5);
+    expect(seated.scaleY).toBeLessThan(1);
   });
 });
