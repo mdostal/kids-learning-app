@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
 import { friendsAtHome } from '../../src/core/lantern/friends';
 import {
+  ALL_PLUSH_FILES,
   isPlushSkin,
   PLUSH_CELL,
   PLUSH_FRAME,
   PLUSH_SKINS,
   plushSpecFor,
+  plushTextureKey,
   selectPlushPose,
   VILLAGE_TREE_ASSETS,
 } from '../../src/core/lantern/plushSprites';
@@ -16,9 +18,11 @@ import {
 const ROOT = join(__dirname, '../../public/assets/lantern');
 
 describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
-  it('registers all six cohesive 3D plushie spritesheets (Lantern Kin + Nubbin + Bramble) and both snowy village trees on disk', () => {
+  it('registers all twelve cohesive 3D plushie spritesheets, wearable variants, and snowy village trees on disk', () => {
     const assetByKey = new Map(LANTERN_ASSETS.map((a) => [a.key, a]));
-    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual(['lantern', 'wick', 'glim', 'pipkin', 'nubbin', 'bramble']);
+    expect(PLUSH_SKINS.map((s) => s.skin)).toEqual([
+      'lantern', 'wick', 'glim', 'pipkin', 'nubbin', 'bramble', 'panda', 'ember', 'puff', 'sprout', 'plum', 'pip',
+    ]);
 
     for (const spec of PLUSH_SKINS) {
       expect(isPlushSkin(spec.skin)).toBe(true);
@@ -28,11 +32,27 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       expect(existsSync(join(ROOT, spec.file)), spec.file).toBe(true);
     }
 
-    // Lantern Kin radiate warm golden snow pools; plush animal companions (Nubbin & Bramble) do not
+    // Wearable full-body model variants (e.g. Nubbin wearing real mittens / winter gear, Bramble wearing snow boots)
+    expect(ALL_PLUSH_FILES.length).toBe(PLUSH_SKINS.length + 3);
+    for (const file of ALL_PLUSH_FILES) {
+      const entry = assetByKey.get(file.key);
+      expect(entry, file.key).toBeDefined();
+      expect(existsSync(join(ROOT, file.file)), file.file).toBe(true);
+    }
+    const nubbin = plushSpecFor('nubbin')!;
+    expect(plushTextureKey(nubbin, null)).toBe('lantern.plush.nubbin');
+    expect(plushTextureKey(nubbin, 'mittens')).toBe('lantern.plush.nubbin.mittens');
+    expect(plushTextureKey(nubbin, 'winter')).toBe('lantern.plush.nubbin.winter');
+    const bramble = plushSpecFor('bramble')!;
+    expect(plushTextureKey(bramble, 'boots')).toBe('lantern.plush.bramble.boots');
+
+    // Lantern Kin & Ember radiate warm glows; non-glowing companions do not
     expect(plushSpecFor('lantern')?.hasLanternGlow).toBe(true);
     expect(plushSpecFor('wick')?.hasLanternGlow).toBe(true);
+    expect(plushSpecFor('ember')?.hasLanternGlow).toBe(true);
     expect(plushSpecFor('nubbin')?.hasLanternGlow).toBe(false);
     expect(plushSpecFor('bramble')?.hasLanternGlow).toBe(false);
+    expect(plushSpecFor('panda')?.hasLanternGlow).toBe(false);
 
     for (const tree of VILLAGE_TREE_ASSETS) {
       expect(assetByKey.get(tree.key)?.file).toBe(tree.file);
@@ -40,11 +60,13 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
     }
   });
 
-  it('places Wick, Glim, and Pipkin across the home map so kids meet Lantern Kin in the village and trails', () => {
+  it('places Lantern Kin, Rocket Panda, and Ember across the home map', () => {
     const homeIds = friendsAtHome().map((s) => s.id);
     expect(homeIds).toContain('wick');
     expect(homeIds).toContain('glim');
     expect(homeIds).toContain('pipkin');
+    expect(homeIds).toContain('panda');
+    expect(homeIds).toContain('ember');
   });
 
   it('selects distinct frames and personalities for Lantern (curious) vs Wick (peppy ^‿^ hop)', () => {

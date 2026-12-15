@@ -22,8 +22,12 @@ import type { QualityTier } from '../../core/lantern/quality';
 
 export interface FlyInOptions {
   readonly tier: QualityTier;
-  /** Current hero position in painting pixels so startup arrival lands where the character is. */
+  /** Current hero position in painting pixels so startup arrival gently favors the hero's spot. */
   readonly heroMapPt?: { readonly x: number; readonly y: number };
+  /** When true (e.g. Replay Intro button), always showcase the 3D Ramble Hollow village swoop in Rich mode. */
+  readonly forceVillage?: boolean;
+  /** Optional plush variant for Nubbin during the 3D swoop (e.g. 'mittens'). */
+  readonly nubbinVariant?: 'mittens' | 'winter' | null;
   /** Called right as the camera lands into the live 2.5D village so characters can cheer. */
   readonly onLand?: () => void;
   /** Called once the fly-in overlay is completely finished and cleaned up. */
@@ -107,13 +111,14 @@ function makeGlowCanvas(inner: string, mid: string, outer: string): HTMLCanvasEl
 
 /**
  * Launch the Hybrid Lantern Hollow Village Fly-In.
- * - `rich` tier: lazy-loads Three.js (`import('three')`) for a 3.6s 3D aerial swoop-in.
+ * - `rich` tier: lazy-loads Three.js (`import('three')`), preloads every 3D texture
+ *   before fading in, and flies a 3.5s 3D aerial swoop across Ramble Hollow.
  * - `lite` tier: runs the instant 2.5D Phaser camera glide with zero 3D overhead.
  */
 export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyInHandle {
   const heroPt = opts.heroMapPt ?? { x: 765, y: 500 };
-  const inHomeTile = heroPt.x >= 0 && heroPt.x <= TILE_W && heroPt.y >= 0 && heroPt.y <= TILE_H;
-  if (opts.tier === 'lite' || !inHomeTile || typeof document === 'undefined') {
+  const inHomeTile = heroPt.x >= -80 && heroPt.x <= TILE_W + 80 && heroPt.y >= -80 && heroPt.y <= TILE_H + 80;
+  if (opts.tier === 'lite' || (!opts.forceVillage && !inHomeTile) || typeof document === 'undefined') {
     return runLiteGlide(scene, opts);
   }
 
@@ -192,20 +197,37 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     document.body.appendChild(wrapper);
 
     const threeScene = new THREE.Scene();
-    threeScene.fog = new THREE.FogExp2(0xdceaf9, 0.026);
+    threeScene.fog = new THREE.FogExp2(0xdceaf9, 0.024);
 
-    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 60);
+    const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
 
     const loader = new THREE.TextureLoader();
     const disposables: { dispose(): void }[] = [];
+    const pendingLoads: Promise<unknown>[] = [];
     const loadTex = (path: string, srgb = true) => {
-      const tex = loader.load(path);
+      let resolveLoad!: () => void;
+      pendingLoads.push(new Promise<void>((res) => { resolveLoad = res; }));
+      const tex = loader.load(
+        path,
+        () => resolveLoad(),
+        undefined,
+        () => resolveLoad(),
+      );
       if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
       disposables.push(tex);
       return tex;
     };
 
-    // 1. Sculpted 3D snow valley terrain textured with the actual Lantern Hollow village painting
+    // 0. Seamless winter snow-skirt beneath the terrain so corners NEVER clip to empty void
+    const skirtGeo = new THREE.PlaneGeometry(64, 48);
+    skirtGeo.rotateX(-Math.PI / 2);
+    const skirtMat = new THREE.MeshBasicMaterial({ color: 0xe3edf8 });
+    const skirt = new THREE.Mesh(skirtGeo, skirtMat);
+    skirt.position.set(0, -0.06, 0);
+    threeScene.add(skirt);
+    disposables.push(skirtGeo, skirtMat);
+
+    // 1. Sculpted 3D snow valley terrain textured with the actual Ramble Hollow village painting
     const terrainGeo = new THREE.PlaneGeometry(PLANE_W, PLANE_D, 48, 32);
     terrainGeo.rotateX(-Math.PI / 2);
     const posAttr = terrainGeo.attributes.position!;
@@ -261,18 +283,28 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       disposables.push(geo);
     }
 
-    // 3. 3D Upright Cohesive Plushie Cast waving in Lantern Hollow Plaza!
+    // 3. 3D Upright Cohesive Plushie Cast waving in Ramble Hollow Plaza!
     const glowTex = new THREE.CanvasTexture(makeGlowCanvas('rgba(255,222,135,0.88)', 'rgba(255,196,96,0.34)', 'rgba(255,180,70,0)'));
     const shadeTex = new THREE.CanvasTexture(makeGlowCanvas('rgba(52,78,120,0.52)', 'rgba(52,78,120,0.22)', 'rgba(52,78,120,0)'));
     const smokeTex = new THREE.CanvasTexture(makeGlowCanvas('rgba(255,252,248,0.68)', 'rgba(226,236,248,0.28)', 'rgba(220,234,248,0)'));
     const flakeTex = new THREE.CanvasTexture(makeGlowCanvas('rgba(255,255,255,1)', 'rgba(242,248,255,0.85)', 'rgba(255,255,255,0)'));
     disposables.push(glowTex, shadeTex, smokeTex, flakeTex);
 
+    const nubbinFile =
+      opts.nubbinVariant === 'winter'
+        ? 'plush/nubbin-winter.webp'
+        : opts.nubbinVariant === 'mittens'
+          ? 'plush/nubbin-mittens.webp'
+          : 'plush/nubbin.webp';
+    const clampedHeroPx = Math.max(360, Math.min(1020, heroPt.x));
+    const clampedHeroPy = Math.max(340, Math.min(620, heroPt.y));
+
     const castActors: { sprite: import('three').Sprite; baseY: number; phase: number; amp: number }[] = [];
     const castSpecs: readonly { file: string; frame: number; px: number; py: number; h: number; glow: boolean; amp: number }[] = [
-      { file: 'plush/lantern.webp', frame: PLUSH_FRAME.talk, px: heroPt.x, py: heroPt.y, h: 1.55, glow: true, amp: 0.08 },
-      { file: 'plush/nubbin.webp', frame: PLUSH_FRAME.talk, px: 920, py: 615, h: 1.4, glow: false, amp: 0.1 },
-      { file: 'plush/wick.webp', frame: PLUSH_FRAME.cheer, px: 465, py: 745, h: 1.48, glow: true, amp: 0.12 },
+      { file: 'plush/lantern.webp', frame: PLUSH_FRAME.talk, px: clampedHeroPx, py: clampedHeroPy, h: 1.55, glow: true, amp: 0.08 },
+      { file: nubbinFile, frame: PLUSH_FRAME.talk, px: 920, py: 615, h: 1.4, glow: false, amp: 0.1 },
+      { file: 'plush/wick.webp', frame: PLUSH_FRAME.cheer, px: 540, py: 645, h: 1.46, glow: true, amp: 0.13 },
+      { file: 'plush/bramble.webp', frame: PLUSH_FRAME.cheer, px: 515, py: 430, h: 1.32, glow: false, amp: 0.11 },
     ];
     for (let i = 0; i < castSpecs.length; i++) {
       const c = castSpecs[i]!;
@@ -364,13 +396,14 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     threeScene.add(snowPoints);
     disposables.push(snowGeo, snowMat);
 
-    // Smooth camera waypoints: high snowy pine vista -> sweeping low village bank -> landing on heroPt
-    const heroW = paintToWorld(heroPt.x, heroPt.y);
+    // Smooth scenic camera waypoints: high snowy pine vista -> sweeping low village bank -> isometric plaza landing
+    const heroW = paintToWorld(clampedHeroPx, clampedHeroPy);
+    const endX = Math.max(-1.2, Math.min(1.6, heroW.x * 0.45 + 0.38));
     const p0 = new THREE.Vector3(-5.2, 5.8, 9.2);
-    const p1 = new THREE.Vector3(heroW.x + 1.4, 3.6, heroW.z + 5.1);
-    const p2 = new THREE.Vector3(heroW.x, 4.45, heroW.z + 4.55);
+    const p1 = new THREE.Vector3(1.8, 3.6, 6.6);
+    const p2 = new THREE.Vector3(endX, 4.45, 6.1);
     const lookStart = new THREE.Vector3(0.0, 0.2, 0.85);
-    const lookEnd = new THREE.Vector3(heroW.x, valleyHeight(heroW.x, heroW.z) + 0.15, heroW.z + 0.4);
+    const lookEnd = new THREE.Vector3(endX, 0.15, 1.95);
     const curPos = new THREE.Vector3();
     const curLook = new THREE.Vector3();
 
@@ -379,7 +412,6 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     let raf = 0;
     let landed = false;
     let finishing = false;
-    const startMs = performance.now();
 
     const cleanup = (): void => {
       if (raf) cancelAnimationFrame(raf);
@@ -407,7 +439,22 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
 
     wrapper.addEventListener('pointerdown', finishEarly, { once: true });
 
-    // Fade in overlay cleanly on first rendered frame
+    // Wait for all 3D textures to decode (up to 2.2s safety cap) BEFORE revealing & starting the swoop!
+    await Promise.race([
+      Promise.all(pendingLoads),
+      new Promise<void>((res) => window.setTimeout(res, 2200)),
+    ]);
+    if (cancelled || !scene.sys.isActive()) {
+      cleanup();
+      return;
+    }
+
+    // Pre-render the exact opening frame before fading the overlay in so there is ZERO blank/black flash
+    camera.position.copy(p0);
+    camera.lookAt(lookStart);
+    renderer.render(threeScene, camera);
+
+    const startMs = performance.now();
     requestAnimationFrame(() => {
       if (!cancelled && !finishing) wrapper.style.opacity = '1';
     });

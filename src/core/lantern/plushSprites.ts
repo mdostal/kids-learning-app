@@ -44,6 +44,12 @@ export const PLUSH_CELL = {
 } as const;
 
 export type PlushPersonality = 'curious' | 'peppy';
+export type PlushVariantName = 'mittens' | 'winter' | 'boots';
+
+export interface PlushVariantAsset {
+  readonly key: string;
+  readonly file: string;
+}
 
 export interface PlushSkinSpec {
   readonly skin: CastSkin;
@@ -62,6 +68,8 @@ export interface PlushSkinSpec {
   readonly walkBouncePx: number;
   /** Stride cycles per second. */
   readonly walkRate: number;
+  /** Optional alternate full-body plushie models wearing found gear (mittens, snow boots, winter set). */
+  readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
 }
 
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
@@ -119,6 +127,10 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     cheerHopPx: 36,
     walkBouncePx: 6,
     walkRate: 3.1,
+    variants: {
+      mittens: { key: 'lantern.plush.nubbin.mittens', file: 'plush/nubbin-mittens.webp' },
+      winter: { key: 'lantern.plush.nubbin.winter', file: 'plush/nubbin-winter.webp' },
+    },
   },
   {
     skin: 'bramble',
@@ -130,13 +142,93 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
     cheerHopPx: 30,
     walkBouncePx: 5,
     walkRate: 3.0,
+    variants: {
+      boots: { key: 'lantern.plush.bramble.boots', file: 'plush/bramble-boots.webp' },
+    },
+  },
+  {
+    skin: 'panda',
+    key: 'lantern.plush.panda',
+    file: 'plush/panda.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffdf80,
+    personality: 'peppy',
+    cheerHopPx: 40,
+    walkBouncePx: 5.5,
+    walkRate: 3.1,
+  },
+  {
+    skin: 'ember',
+    key: 'lantern.plush.ember',
+    file: 'plush/ember.webp',
+    hasLanternGlow: true,
+    glowColor: 0xff9b4a,
+    personality: 'curious',
+    cheerHopPx: 34,
+    walkBouncePx: 5,
+    walkRate: 2.95,
+  },
+  {
+    skin: 'puff',
+    key: 'lantern.plush.puff',
+    file: 'plush/puff.webp',
+    hasLanternGlow: false,
+    glowColor: 0xb8e2ff,
+    personality: 'peppy',
+    cheerHopPx: 35,
+    walkBouncePx: 5,
+    walkRate: 2.9,
+  },
+  {
+    skin: 'sprout',
+    key: 'lantern.plush.sprout',
+    file: 'plush/sprout.webp',
+    hasLanternGlow: false,
+    glowColor: 0xaef0c8,
+    personality: 'curious',
+    cheerHopPx: 30,
+    walkBouncePx: 4.5,
+    walkRate: 3.0,
+  },
+  {
+    skin: 'plum',
+    key: 'lantern.plush.plum',
+    file: 'plush/plum.webp',
+    hasLanternGlow: false,
+    glowColor: 0xd8c2ff,
+    personality: 'peppy',
+    cheerHopPx: 32,
+    walkBouncePx: 5,
+    walkRate: 2.85,
+  },
+  {
+    skin: 'pip',
+    key: 'lantern.plush.pip',
+    file: 'plush/pip.webp',
+    hasLanternGlow: false,
+    glowColor: 0xffc6b8,
+    personality: 'peppy',
+    cheerHopPx: 34,
+    walkBouncePx: 5.5,
+    walkRate: 3.15,
   },
 ] as const;
+
+/** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
+export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap((spec) => [
+  { key: spec.key, file: spec.file },
+  ...Object.values(spec.variants ?? {}).filter((v): v is PlushVariantAsset => v !== undefined),
+]);
 
 const BY_SKIN = new Map<string, PlushSkinSpec>(PLUSH_SKINS.map((s) => [s.skin, s]));
 
 export function plushSpecFor(skin: string): PlushSkinSpec | undefined {
   return BY_SKIN.get(skin);
+}
+
+export function plushTextureKey(spec: PlushSkinSpec, variant: PlushVariantName | null | undefined): string {
+  if (variant && spec.variants?.[variant]) return spec.variants[variant]!.key;
+  return spec.key;
 }
 
 export function isPlushSkin(skin: string): boolean {

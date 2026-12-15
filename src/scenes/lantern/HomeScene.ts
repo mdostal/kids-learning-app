@@ -203,7 +203,6 @@ export class LanternHomeScene extends Phaser.Scene {
   private richGlowObjs: Phaser.GameObjects.Image[] = [];
   private footprintPool: Phaser.GameObjects.Ellipse[] = [];
   private footprintCursor = 0;
-  private storyWornMitten: Phaser.GameObjects.Container | null = null;
   private snowActiveCount = 70;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
@@ -276,7 +275,6 @@ export class LanternHomeScene extends Phaser.Scene {
     this.richGlowObjs = [];
     this.footprintPool = [];
     this.footprintCursor = 0;
-    this.storyWornMitten = null;
     this.previewBar = null;
     this.flyIn = null;
     this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
@@ -349,7 +347,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!GUIDE_STILL) {
       this.previewBar = addPreviewBar(this, {
         tier: this.qualityTier,
-        onSwoop: () => this.triggerFlyIn(),
+        onSwoop: () => this.triggerFlyIn(true),
         onToggleTier: () => this.toggleQualityTier(),
       });
     }
@@ -510,14 +508,18 @@ export class LanternHomeScene extends Phaser.Scene {
     this.applyQualityTier(next, true);
   }
 
-  /** Run the startup/replay Lantern Hollow swoop-in (`rich`) or 2.5D glide (`lite`) landing on the hero. */
-  private triggerFlyIn(): void {
+  /** Run the startup/replay Ramble Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
+  private triggerFlyIn(forceVillage = false): void {
     if (this.card || this.leaving || this.playing || this.flyIn) return;
     this.svc.sound.play(Tones.sparkle);
     markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
+    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const nubbinHasMittens = (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
     this.flyIn = startVillageFlyIn(this, {
       tier: this.qualityTier,
       heroMapPt: this.guideMapPt(),
+      forceVillage,
+      nubbinVariant: nubbinHasMittens ? 'mittens' : null,
       onLand: () => {
         if (!this.sys.isActive()) return;
         this.hero.puppet.play('cheer');
@@ -1056,14 +1058,12 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.friends.get(id) ?? null;
   }
 
-  /** Sync the Story 1 picture bubble, mitten prop layer (on snow, in paw, or worn warmly by Nubbin), and hint ring. */
+  /** Sync the Story 1 picture bubble, mitten prop layer, and real wearable plushie model swap on Nubbin. */
   private syncStory(): void {
     this.storyBubble?.destroy();
     this.storyBubble = null;
     this.storyProp?.destroy();
     this.storyProp = null;
-    this.storyWornMitten?.destroy();
-    this.storyWornMitten = null;
     this.storyHintRing?.destroy();
     this.storyHintRing = null;
     this.storyHintTimer?.remove(false);
@@ -1071,10 +1071,20 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
+    const completed = !beat && (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
     markState('storyMitten', sp ? `${sp.beat}/${MITTEN_STORY.beats.length}${sp.keepsake ? ':kept' : ''}` : `0/${MITTEN_STORY.beats.length}`);
+
+    // Real full-body wearable model swap: whenever Nubbin has his mittens back, swap to nubbin-mittens.webp!
+    const friend = this.storyFriendView(MITTEN_STORY.friend);
+    const nubbinVariant = completed ? 'mittens' : null;
+    if (friend && friend.puppet.skin === MITTEN_STORY.friend) {
+      friend.setPlushVariant(nubbinVariant);
+    }
+    if (this.hero.puppet.skin === MITTEN_STORY.friend) {
+      this.hero.setPlushVariant(nubbinVariant);
+    }
     if (GUIDE_STILL) return;
 
-    const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (beat?.bubble === 'prop' && friend) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
@@ -1105,13 +1115,6 @@ export class LanternHomeScene extends Phaser.Scene {
     } else if (place === 'hold') {
       const art = storyPropArt(this, MITTEN_STORY.prop, 36);
       this.storyProp = this.add.container(this.hero.x + this.hero.facing * 26, this.hero.y - 46, [art]).setDepth(this.hero.y + 6).setName('story-prop-held');
-    } else if (!beat && friend && (sp?.beat ?? 0) >= MITTEN_STORY.beats.length) {
-      // Session memory: once returned, Nubbin visibly wears his cozy knit mitten!
-      const art = storyPropArt(this, MITTEN_STORY.prop, 30);
-      this.storyWornMitten = this.add
-        .container(friend.x + friend.facing * 22, friend.y - 44, [art])
-        .setDepth(friend.y + 6)
-        .setName('story-mitten-worn');
     }
 
     if (beat?.trigger === 'tapThing' && beat.thing) {
@@ -1127,7 +1130,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
-  /** Keep the friend's picture bubble, held mitten, and Nubbin's worn mitten riding with their characters. */
+  /** Keep the friend's picture bubble and held mitten riding with their characters. */
   private tickStory(): void {
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (this.storyBubble && friend) {
@@ -1135,9 +1138,6 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     if (this.storyProp && this.storyProp.name === 'story-prop-held') {
       this.storyProp.setPosition(this.hero.x + this.hero.facing * 26, this.hero.y - 46).setDepth(this.hero.y + 6);
-    }
-    if (this.storyWornMitten && friend) {
-      this.storyWornMitten.setPosition(friend.x + friend.facing * 22, friend.y - 44).setDepth(friend.y + 6);
     }
   }
 
@@ -1171,17 +1171,18 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /**
    * Heartfelt 3-beat Beat 4 payoff for Nubbin's Missing Mitten:
-   * 1) Mitten arcs visibly from the guide's paw right onto Nubbin's paw,
+   * 1) Mitten arcs visibly from the guide's paw onto Nubbin -> sparkle bloom swaps
+   *    Nubbin's real plushie model into `nubbin-mittens.webp` wearing full mittens!
    * 2) Both plushies lean into a cozy warm hug + happy cheer bounce,
    * 3) Soft painted hearts float skyward with ascending bell harmonics.
    */
   private celebrateMittenHandoff(friend: PuppetView): void {
     const fromX = this.hero.x + this.hero.facing * 24;
     const fromY = this.hero.y - 46;
-    const toX = friend.x + friend.facing * 20;
-    const toY = friend.y - 44;
+    const toX = friend.x;
+    const toY = friend.y - 54;
 
-    // 1. Arc the knit mitten directly into Nubbin's paw
+    // 1. Arc the knit mitten to Nubbin, then bloom a warm golden sparkle as his full-mitten plush model swaps in
     const flyingMitten = this.add
       .container(fromX, fromY, [storyPropArt(this, MITTEN_STORY.prop, 40)])
       .setDepth(Math.max(this.hero.y, friend.y) + 60);
@@ -1194,13 +1195,24 @@ export class LanternHomeScene extends Phaser.Scene {
       duration: 280,
       ease: 'Quad.easeOut',
       onComplete: () => {
+        const bloom = this.add.image(toX, toY, FX_GLOW).setDisplaySize(54, 54).setDepth(friend.y + 55);
+        this.tweens.add({
+          targets: bloom,
+          displayWidth: 148,
+          displayHeight: 148,
+          alpha: 0,
+          duration: 420,
+          ease: 'Quad.easeOut',
+          onComplete: () => bloom.destroy(),
+        });
+        if (friend.puppet.skin === MITTEN_STORY.friend) friend.setPlushVariant('mittens');
         this.tweens.add({
           targets: flyingMitten,
           y: toY,
-          scale: 0.9,
+          scale: 0.4,
           angle: 0,
           alpha: 0,
-          duration: 220,
+          duration: 180,
           ease: 'Back.easeIn',
           onComplete: () => flyingMitten.destroy(),
         });

@@ -58,6 +58,8 @@ export const FRIEND_SPOTS: readonly FriendSpot[] = [
   { id: 'glim', where: 'home', at: { x: -250, y: 970 }, facing: -1 },
   { id: 'pipkin', where: 'home', at: { x: 1470, y: 905 }, facing: -1 },
   { id: 'bramble', where: 'home', at: { x: 430, y: -215 }, facing: 1 },
+  { id: 'panda', where: 'home', at: { x: -860, y: 470 }, facing: 1 },
+  { id: 'ember', where: 'home', at: { x: 1020, y: 1125 }, facing: -1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
   { id: 'plum', where: 'place', placeId: 'dress-up-house', seatId: 'window-seat', facing: -1 },
@@ -96,6 +98,14 @@ export const FRIEND_GREET_TONES: Readonly<Record<FriendId, readonly Tone[]>> = {
   bramble: [
     { freq: 659, ms: 70, wave: 'triangle', vol: 0.65 },
     { freq: 988, to: 1175, ms: 110, wave: 'sine', vol: 0.6 },
+  ],
+  panda: [
+    { freq: 523, to: 1047, ms: 120, wave: 'sine', vol: 0.66 },
+    { freq: 1319, ms: 90, wave: 'triangle', vol: 0.62 },
+  ],
+  ember: [
+    { freq: 440, to: 587, ms: 95, wave: 'triangle', vol: 0.68 },
+    { freq: 784, to: 659, ms: 110, wave: 'sine', vol: 0.62 },
   ],
   puff: [
     { freq: 784, to: 1047, ms: 110, wave: 'sine', vol: 0.6 },

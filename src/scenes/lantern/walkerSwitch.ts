@@ -54,7 +54,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
 
   const met = (): string[] => {
     const extra = (progress.child as { metFriends?: readonly string[] }).metFriends ?? [];
-    return [FIRST_FRIEND_ID, 'wick', 'bramble', ...extra];
+    return [FIRST_FRIEND_ID, 'wick', 'bramble', 'panda', 'ember', ...extra];
   };
 
   const main = makeMedallion(scene, MARGIN, GAME_HEIGHT - MARGIN, GUIDE_ID, true, 'walker-switch');

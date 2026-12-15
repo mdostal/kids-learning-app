@@ -12,7 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
-import { PLUSH_CELL, PLUSH_SKINS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import { ALL_PLUSH_FILES, PLUSH_CELL, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
@@ -65,7 +65,7 @@ export function treasureKey(kind: TreasureKind): string {
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
-  ...PLUSH_SKINS.map((spec) => ({
+  ...ALL_PLUSH_FILES.map((spec) => ({
     key: spec.key,
     file: spec.file,
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },

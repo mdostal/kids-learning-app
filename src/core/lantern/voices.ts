@@ -97,6 +97,20 @@ export const CHARACTER_VOICES: Readonly<Record<CastSkin, CharacterVoiceSpec>> = 
     profile: { id: 'voice.bramble', rate: 0.92, pitch: 0.98, lang: 'en-US' },
     greetingStyle: 'warm woodsy hum',
   },
+  panda: {
+    characterId: 'panda',
+    voiceId: 'voice.panda',
+    role: 'friend',
+    profile: { id: 'voice.panda', rate: 0.99, pitch: 1.28, lang: 'en-US' },
+    greetingStyle: 'bouncy starry whoosh-giggle',
+  },
+  ember: {
+    characterId: 'ember',
+    voiceId: 'voice.ember',
+    role: 'friend',
+    profile: { id: 'voice.ember', rate: 0.95, pitch: 1.1, lang: 'en-US' },
+    greetingStyle: 'cozy warm hearth purr-chuckle',
+  },
 };
 
 export function voiceSpecFor(characterId: CastSkin): CharacterVoiceSpec {
