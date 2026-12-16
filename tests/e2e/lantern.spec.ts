@@ -839,7 +839,8 @@ test.describe('the lantern look', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     const game = page.locator('#game');
     // The ice pond (spin) has its own test: the guide walks onto the ice, so it does not stay in place.
-    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick' && t.tap !== 'spin');
+    // The musical props and the dusk bell (note, dusk) have theirs in twilight-toys.spec.ts.
+    const moving = WORLD_THINGS.filter((t) => t.tap !== 'pick' && t.tap !== 'spin' && t.tap !== 'note' && t.tap !== 'dusk');
     const nodes = [...new Set(moving.map((t) => t.node))];
     const tapped: string[] = [];
     await page.goto('./?look=lantern');

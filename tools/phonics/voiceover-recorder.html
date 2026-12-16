@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ramble Hollow — Phonics Voiceover Recorder</title>
+<style>
+  :root {
+    --bg: #161c2e;
+    --panel: #202944;
+    --panel2: #283354;
+    --gold: #f0b23c;
+    --teal: #3e8f95;
+    --text: #f7f3ea;
+    --muted: #b6bfd6;
+    --ok: #5cd69a;
+    --rec: #ff5c5c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    background: radial-gradient(circle at top, #233056, var(--bg) 65%);
+    color: var(--text); min-height: 100vh; padding: 24px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 1.45rem; color: var(--gold); }
+  .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .card {
+    background: var(--panel); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px; padding: 22px; margin-bottom: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    font-weight: 600; background: var(--panel2); color: var(--gold); margin-right: 8px;
+  }
+  .filename { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--teal); font-size: 0.92rem; }
+  .cue-main { font-size: 2rem; font-weight: 700; margin: 14px 0 8px; line-height: 1.2; }
+  .cue-tip { color: var(--muted); font-size: 1rem; margin: 0 0 18px; line-height: 1.45; }
+  .meter-wrap { height: 14px; background: #101524; border-radius: 999px; overflow: hidden; margin-bottom: 18px; border: 1px solid rgba(255,255,255,0.08); }
+  .meter-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--gold), var(--rec)); transition: width 40ms linear; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button {
+    border: 0; border-radius: 10px; padding: 11px 16px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; color: var(--text); background: var(--panel2); transition: transform 80ms ease, opacity 120ms ease;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.1); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-rec { background: var(--rec); color: #fff; }
+  .btn-rec.recording { animation: pulse 1s infinite; }
+  .btn-gold { background: var(--gold); color: #1a1508; }
+  .btn-teal { background: var(--teal); color: #fff; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,92,92,0.7); } 50% { box-shadow: 0 0 0 10px rgba(255,92,92,0); } }
+  audio { width: 100%; margin-top: 14px; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .item {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: var(--panel2); cursor: pointer;
+    border: 1px solid transparent; font-size: 0.88rem;
+  }
+  .item.active { border-color: var(--gold); background: #313e66; }
+  .item.done .badge { color: var(--ok); }
+  .badge { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab { padding: 7px 12px; font-size: 0.85rem; border-radius: 999px; background: var(--panel2); }
+  .tab.active { background: var(--gold); color: #1a1508; }
+  .status { font-size: 0.88rem; color: var(--muted); margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ramble Hollow — Phonics Voiceover Studio</h1>
+      <div class="sub">Zero-setup local WAV recorder (48 kHz mono PCM). Drop exported files into <code>public/audio/voice/founder/</code> or upload to Flayr Voice Studio.</div>
+    </div>
+    <button class="btn-gold" id="downloadAllBtn" disabled>Download All Recorded (0)</button>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="card">
+    <div>
+      <span class="pill" id="cueSection"></span>
+      <span class="pill" id="cueLen"></span>
+      <span class="filename" id="cueFile"></span>
+    </div>
+    <div class="cue-main" id="cueMain"></div>
+    <p class="cue-tip" id="cueTip"></p>
+
+    <div class="meter-wrap"><div class="meter-bar" id="meterBar"></div></div>
+
+    <div class="controls">
+      <button class="btn-rec" id="recBtn">● Record (Space)</button>
+      <button id="playBtn" disabled>▶ Play Take</button>
+      <button class="btn-teal" id="dlBtn" disabled>⬇ Save WAV</button>
+      <button id="prevBtn">← Prev</button>
+      <button id="nextBtn">Next →</button>
+      <span class="status" id="statusText">Ready — click Record or press Space</span>
+    </div>
+    <audio id="player" controls hidden></audio>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>Cue Sheet</strong>
+      <span class="sub" id="progressText">0 / 0 recorded</span>
+    </div>
+    <div class="list" id="cueList"></div>
+  </div>
+</div>
+
+<script>
+const CUES = [
+  // Part 1: Unit 1 SATPIN (12)
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.s', len: '~0.4 s', prompt: '/s/ — "sss"', tip: 'Clean snake hiss, teeth lightly together. No "suh" vowel tail.' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.s.long', len: '~1.2 s', prompt: '/s/ long — "sssssssss"', tip: 'Smooth, steady hiss for finger-slide blending.' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.a', len: '~0.4 s', prompt: '/æ/ — "a" (apple)', tip: 'Short flat a as in apple/ant. Not "ah" or "ay".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.a.long', len: '~1.2 s', prompt: '/æ/ long — "aaaaaaa"', tip: 'Steady short-a stretch as in aaaaant.' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.t', len: '~0.2 s', prompt: '/t/ — "t" (crisp puff)', tip: 'Crisp unvoiced tongue-tip tap. Tiny puff of air, NO "tuh".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.t.bounce', len: '~0.9 s', prompt: '/t/ ×3 — "t · t · t"', tip: 'Three light unvoiced taps. No "tuh".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.p', len: '~0.2 s', prompt: '/p/ — "p" (lip pop)', tip: 'Crisp unvoiced lip pop. Tiny puff of air, NO "puh".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.p.bounce', len: '~0.9 s', prompt: '/p/ ×3 — "p · p · p"', tip: 'Three light lip pops. No "puh".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.i', len: '~0.4 s', prompt: '/ɪ/ — "i" (igloo)', tip: 'Short i as in igloo/pin, relaxed small smile.' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.i.long', len: '~1.2 s', prompt: '/ɪ/ long — "iiiiiii"', tip: 'Steady short-i stretch as in iiiiigloo.' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.n', len: '~0.4 s', prompt: '/n/ — "nnn"', tip: 'Warm nose hum, tongue behind top teeth. No "nuh".' },
+  { group: 'Unit 1 SATPIN (12)', id: 'letters.phoneme.n.long', len: '~1.2 s', prompt: '/n/ long — "nnnnnnnnn"', tip: 'Steady warm hum for finger-slide blending.' },
+
+  // Part 2: Hush-Song Phonemes (5)
+  { group: 'Hush-Song Phonemes (5)', id: 'letters.phoneme.b.bounce', len: '~0.9 s', prompt: '/b/ ×3 — "b · b · b"', tip: 'Three soft bubbling pops — clip the vowel tightly (no "buh").' },
+  { group: 'Hush-Song Phonemes (5)', id: 'letters.phoneme.sh', len: '~0.4 s', prompt: '/ʃ/ — "shh"', tip: 'Soft lullaby hush.' },
+  { group: 'Hush-Song Phonemes (5)', id: 'letters.phoneme.sh.long', len: '~1.2 s', prompt: '/ʃ/ long — "shhhhhhhh"', tip: 'Long gentle wind-in-the-pines hush.' },
+  { group: 'Hush-Song Phonemes (5)', id: 'letters.phoneme.ch', len: '~0.25 s', prompt: '/tʃ/ — "ch"', tip: 'Crisp unvoiced wooden chime click / train puff. No "chuh".' },
+  { group: 'Hush-Song Phonemes (5)', id: 'letters.phoneme.ch.bounce', len: '~0.9 s', prompt: '/tʃ/ ×3 — "ch · ch · ch"', tip: 'Three crisp chimes. No "chuh".' },
+
+  // Part 3: Owlet Story Lines (8)
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.yawn', len: '~2.5 s', prompt: '"Ohhh... I\'m so sleepy..."', tip: 'Small, drowsy, gentle whisper-smile with a soft yawn.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.lost', len: '~3.0 s', prompt: '"My hush-song lost its notes! Will you help me find them?"', tip: 'Warm, inviting, gentle pace.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.found.brook', len: '~2.0 s', prompt: '"Ooh, listen! The brook\'s soft note!"', tip: 'Delighted whisper.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.found.pines', len: '~2.0 s', prompt: '"Mmm... the pines are whispering!"', tip: 'Cozy and calm.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.found.chime', len: '~2.0 s', prompt: '"Oh, lovely... the wooden chime!"', tip: 'Soft awe.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.stitch', len: '~2.0 s', prompt: '"You found all three! Listen..."', tip: 'Warm build into lullaby.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.hug', len: '~1.8 s', prompt: '"Thank you, little friend."', tip: 'Heartfelt, cozy wing-hug.' },
+  { group: 'Owlet Lines (8 optional)', id: 'letters.hush.goodnight', len: '~2.2 s', prompt: '"Goodnight... sweet dreams..."', tip: 'Tiny yawn, trailing softly.' },
+
+  // Part 4: Bonus Stops (9)
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.d', len: '~0.2 s', prompt: '/d/ — "d" (dog)', tip: 'Light clipped /d/, no "duh".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.g', len: '~0.2 s', prompt: '/g/ — "g" (hard, goat)', tip: 'Light clipped hard /g/, no "guh".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.k', len: '~0.2 s', prompt: '/k/ — "k" (cat/kit)', tip: 'Crisp unvoiced /k/ puff, no "kuh".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.h', len: '~0.25 s', prompt: '/h/ — "h" (hat)', tip: 'Soft warm breath, no "hah".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.b', len: '~0.2 s', prompt: '/b/ — "b" (bed)', tip: 'Light clipped /b/, no "buh".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.j', len: '~0.25 s', prompt: '/dʒ/ — "j" (jam / soft g)', tip: 'Light clipped /j/, no "juh".' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.w', len: '~0.25 s', prompt: '/w/ — "w" (web)', tip: 'Quick rounded-lip glide, minimal vowel.' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.y', len: '~0.25 s', prompt: '/j/ — "y" (yes)', tip: 'Quick glide, minimal vowel.' },
+  { group: 'Bonus Stops Units 2-6 (9)', id: 'letters.phoneme.th', len: '~0.4 s', prompt: '/θ/ — "thhh" (moth)', tip: 'Soft unvoiced tongue-between-teeth breath.' }
+];
+
+const groups = ['All', ...new Set(CUES.map(c => c.group))];
+let activeGroup = 'All';
+let currentIdx = 0;
+const takes = new Map(); // id -> { blob, url, duration }
+
+let audioCtx, mediaStream, sourceNode, processorNode, analyserNode;
+let isRecording = false;
+let recordedChunks = [];
+let sampleRate = 48000;
+let rafId = null;
+
+const $ = id => document.getElementById(id);
+const visibleCues = () => activeGroup === 'All' ? CUES : CUES.filter(c => c.group === activeGroup);
+
+function renderTabs() {
+  $('tabs').innerHTML = '';
+  groups.forEach(g => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (g === activeGroup ? ' active' : '');
+    b.textContent = g;
+    b.onclick = () => {
+      activeGroup = g;
+      const list = visibleCues();
+      if (!list.includes(CUES[currentIdx])) currentIdx = CUES.indexOf(list[0]);
+      renderAll();
+    };
+    $('tabs').appendChild(b);
+  });
+}
+
+function renderCue() {
+  const cue = CUES[currentIdx];
+  $('cueSection').textContent = cue.group;
+  $('cueLen').textContent = cue.len;
+  $('cueFile').textContent = cue.id + '.wav';
+  $('cueMain').textContent = cue.prompt;
+  $('cueTip').textContent = cue.tip;
+
+  const take = takes.get(cue.id);
+  $('playBtn').disabled = !take || isRecording;
+  $('dlBtn').disabled = !take || isRecording;
+  if (take) {
+    $('player').src = take.url;
+    $('player').hidden = false;
+  } else {
+    $('player').hidden = true;
+    $('player').removeAttribute('src');
+  }
+  const count = takes.size;
+  $('downloadAllBtn').disabled = count === 0;
+  $('downloadAllBtn').textContent = `Download All Recorded (${count})`;
+  $('progressText').textContent = `${count} / ${CUES.length} recorded`;
+}
+
+function renderList() {
+  $('cueList').innerHTML = '';
+  visibleCues().forEach(cue => {
+    const idx = CUES.indexOf(cue);
+    const take = takes.get(cue.id);
+    const el = document.createElement('div');
+    el.className = 'item' + (idx === currentIdx ? ' active' : '') + (take ? ' done' : '');
+    el.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cue.prompt}</span><span class="badge">${take ? '✓ ' + take.duration.toFixed(2) + 's' : cue.len}</span>`;
+    el.onclick = () => { if (!isRecording) { currentIdx = idx; renderAll(); } };
+    $('cueList').appendChild(el);
+  });
+}
+
+function renderAll() { renderTabs(); renderCue(); renderList(); }
+
+async function ensureMic() {
+  if (audioCtx && mediaStream) return;
+  mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  sampleRate = audioCtx.sampleRate;
+  sourceNode = audioCtx.createMediaStreamSource(mediaStream);
+  analyserNode = audioCtx.createAnalyser();
+  analyserNode.fftSize = 512;
+  sourceNode.connect(analyserNode);
+  const data = new Uint8Array(analyserNode.frequencyBinCount);
+  const tick = () => {
+    analyserNode.getByteTimeDomainData(data);
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128) / 128);
+    $('meterBar').style.width = Math.min(100, Math.round(peak * 160)) + '%';
+    rafId = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function encodeWav(chunks, sr) {
+  const total = chunks.reduce((a, b) => a + b.length, 0);
+  const pcm = new Float32Array(total);
+  let off = 0;
+  for (const c of chunks) { pcm.set(c, off); off += c.length; }
+  // Gentle peak normalization to -1 dBFS so phonemes sit cleanly
+  let max = 0;
+  for (let i = 0; i < pcm.length; i++) max = Math.max(max, Math.abs(pcm[i]));
+  const gain = max > 0.01 ? Math.min(4.0, 0.89 / max) : 1.0;
+
+  const buf = new ArrayBuffer(44 + pcm.length * 2);
+  const view = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); view.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVE');
+  str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  str(36, 'data'); view.setUint32(40, pcm.length * 2, true);
+  let idx = 44;
+  for (let i = 0; i < pcm.length; i++, idx += 2) {
+    const s = Math.max(-1, Math.min(1, pcm[i] * gain));
+    view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return { blob: new Blob([buf], { type: 'audio/wav' }), duration: pcm.length / sr };
+}
+
+async function toggleRecord() {
+  if (!isRecording) {
+    try {
+      await ensureMic();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+    } catch (e) {
+      $('statusText').textContent = 'Mic permission needed: ' + e.message;
+      return;
+    }
+    recordedChunks = [];
+    processorNode = audioCtx.createScriptProcessor(4096, 1, 1);
+    processorNode.onaudioprocess = e => {
+      if (isRecording) recordedChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    };
+    sourceNode.connect(processorNode);
+    processorNode.connect(audioCtx.destination);
+    isRecording = true;
+    $('recBtn').classList.add('recording');
+    $('recBtn').textContent = '■ Stop (Space)';
+    $('statusText').textContent = 'Recording...';
+    renderCue();
+  } else {
+    isRecording = false;
+    if (processorNode) { processorNode.disconnect(); processorNode = null; }
+    $('recBtn').classList.remove('recording');
+    $('recBtn').textContent = '● Record (Space)';
+    const cue = CUES[currentIdx];
+    const prev = takes.get(cue.id);
+    if (prev) URL.revokeObjectURL(prev.url);
+    const { blob, duration } = encodeWav(recordedChunks, sampleRate);
+    takes.set(cue.id, { blob, url: URL.createObjectURL(blob), duration });
+    $('statusText').textContent = `Saved take (${duration.toFixed(2)} s) — press Play or Next`;
+    renderAll();
+  }
+}
+
+function downloadTake(id) {
+  const take = takes.get(id);
+  if (!take) return;
+  const a = document.createElement('a');
+  a.href = take.url;
+  a.download = id + '.wav';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+$('recBtn').onclick = toggleRecord;
+$('playBtn').onclick = () => { $('player').currentTime = 0; $('player').play(); };
+$('dlBtn').onclick = () => downloadTake(CUES[currentIdx].id);
+$('prevBtn').onclick = () => {
+  if (isRecording) return;
+  const list = visibleCues();
+  const pos = list.indexOf(CUES[currentIdx]);
+  currentIdx = CUES.indexOf(list[(pos - 1 + list.length) % list.length]);
+  renderAll();
+};
+$('nextBtn').onclick = () => {
+  if (isRecording) return;
+  const list = visibleCues();
+  const pos = list.indexOf(CUES[currentIdx]);
+  currentIdx = CUES.indexOf(list[(pos + 1) % list.length]);
+  renderAll();
+};
+$('downloadAllBtn').onclick = async () => {
+  for (const id of takes.keys()) {
+    downloadTake(id);
+    await new Promise(r => setTimeout(r, 180));
+  }
+};
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleRecord(); }
+  if (e.code === 'ArrowRight' && !isRecording) $('nextBtn').click();
+  if (e.code === 'ArrowLeft' && !isRecording) $('prevBtn').click();
+});
+
+renderAll();
+</script>
+</body>
+</html>
