@@ -191,7 +191,7 @@ export const WORLDS: readonly WorldDef[] = [
         x: 620,
         y: 540,
         standAt: { x: 720, y: 640 },
-        sticker: 'ear',
+        sticker: 'letter-sound',
         surprise: [
           { art: 'flower', x: 560, y: 790, scale: 0.8 },
           { art: 'flower', x: 700, y: 785 },
@@ -208,13 +208,13 @@ export const WORLDS: readonly WorldDef[] = [
         surprise: [{ art: 'flower', x: 330, y: 480, scale: 0.7 }],
       },
       {
-        // C2: drag the sled along the word, then tap its picture.
+        // C2: drag the sled along the word, then tap its picture (the sign shows stepping stones: the sled picture is the maze's).
         id: 'slide-sled',
         kind: 'slide-sled',
         x: 420,
         y: 710,
         standAt: { x: 300, y: 750 },
-        sticker: 'sled',
+        sticker: 'stepping-stones',
         surprise: [{ art: 'bush', x: 760, y: 470, scale: 0.6 }],
       },
       {
@@ -223,8 +223,8 @@ export const WORLDS: readonly WorldDef[] = [
         kind: 'read-reveal',
         x: 880,
         y: 580,
-        standAt: { x: 960, y: 670 },
-        sticker: 'field-book',
+        standAt: { x: 1000, y: 670 },
+        sticker: 'magnifier',
         surprise: [{ art: 'flower', x: 900, y: 470, scale: 0.7 }],
       },
     ],
