@@ -71,6 +71,8 @@ export interface PlushSkinSpec {
   readonly walkRate: number;
   /** Optional alternate full-body plushie models wearing found gear (mittens, snow boots, winter set). */
   readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
+  /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
+  readonly seatNudge?: { readonly dx: number; readonly dy: number };
 }
 
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
@@ -279,7 +281,15 @@ export interface PlushPoseResult {
   readonly scaleY: number;
   /** Subtle body tilt / sway in radians. */
   readonly rotRad: number;
+  /** Fraction of the cell to crop off the bottom (the fallback sled seat tucks the legs into the sled). */
+  readonly cropBottom?: number;
 }
+
+/**
+ * Fallback sled seat until the seat atlas lands (PANT-2632 plan §5): the idle frame sunk 18 art px
+ * with the bottom 22% of the cell cropped, so the sled's front lip drawn over it reads as tucked in.
+ */
+export const SEAT_FALLBACK = { offsetY: 18, cropBottom: 0.22, joltPx: 1.6 } as const;
 
 /**
  * Compute the cohesive plushie sprite frame and grounded secondary motion
@@ -305,15 +315,17 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
   }
 
   // 2. Seated riding pose (e.g. firmly perched on the wooden sled down Sled Hill)
+  // The rider's tilt is the sled's (the rig turns the whole puppet), so the pose adds none.
   if (action === 'seat') {
-    const jolt = Math.sin(time * 10.5) * 1.6;
+    const jolt = Math.sin(time * 10.5) * SEAT_FALLBACK.joltPx;
     return {
-      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.talk,
+      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
       flipX: facing,
-      offsetY: 10 + jolt,
-      scaleX: 1.04,
-      scaleY: 0.93,
-      rotRad: -facing * 2.5 * deg,
+      offsetY: SEAT_FALLBACK.offsetY + jolt,
+      scaleX: 1,
+      scaleY: 1,
+      rotRad: 0,
+      cropBottom: SEAT_FALLBACK.cropBottom,
     };
   }
 

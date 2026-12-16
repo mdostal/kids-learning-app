@@ -53,6 +53,7 @@ import {
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
 import { hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
+import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
@@ -75,7 +76,8 @@ const LARGE_RETRY_MS = 30_000;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
 const TILE_DEPTH = -1_000_000;
 /** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
-const RIDE_DEPTH = SKILL_LABEL_DEPTH + 10;
+/** The sled's front lip, from this fraction of the sled art's height down, is drawn over the riders. */
+const SLED_LIP_FROM = 0.55;
 const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
@@ -2510,7 +2512,13 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /**
    * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
-   * trailing puffs of snow, bounces happily at the bottom, and returns to where it stood (PANT-2047).
+   * trailing puffs of snow, bounces happily at the bottom, then steps off and walks back (PANT-2047).
+   *
+   * One rig (PANT-2632 plan §5): the sled, its riders and the sled's front lip move and tilt together.
+   * The riders sit on the deck anchors (hero front, buddy back) with the sled's tilt, and everything
+   * sorts at the sled's ground-contact y, so a pine or sign in front of the sled still covers the
+   * riders. The rig drives each puppet's position, which keeps PuppetView's own depth, perspective
+   * scale and hit zone in world space (rather than reparenting the puppets into a Container).
    */
   private ride(part: ThingPart, tex: string | null, rider: PuppetView | null = null): void {
     const s = HOME_MAP.scale;
@@ -2518,18 +2526,16 @@ export class LanternHomeScene extends Phaser.Scene {
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
     const start = { x: this.hero.x, y: this.hero.y };
     const riderStart = rider ? { x: rider.x, y: rider.y } : null;
-    // Snug sled-deck seating: feet/base tucked firmly onto the wooden planks
-    const seatDx = 8 * s;
-    const seatDy = 2 * s;
-    const riderDx = -24 * s;
-    const riderDy = -8 * s;
-    const tilt = this.calm ? 8 : 16;
-    const riderTilt = tilt * 0.55;
+    const heroNudge = seatNudgeFor(this.hero.puppet.skin);
+    const riderNudge = rider ? seatNudgeFor(rider.puppet.skin) : { dx: 0, dy: 0 };
+    const tiltDown = slopeTiltDeg(crest, mid, this.calm);
+    const tiltRun = slopeTiltDeg(mid, end, this.calm);
 
-    // Cancel any walk in progress so the puppet does not fight the sled ride tween, and face downhill.
+    // Cancel any walk in progress so the puppet does not fight the sled, and face downhill.
     this.walkToken++;
     this.hero.stopWalk();
     this.hero.facing = 1;
+    rider?.stopWalk();
 
     // A feathered snow patch blends over the painted sled at the crest while it is sliding down the hill.
     const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
@@ -2538,43 +2544,36 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(box.width * s * 1.4, box.height * s * 1.4)
       .setDepth(crest.y - 1)
       .setAlpha(0);
-    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(RIDE_DEPTH) : null;
-
     this.tweens.add({ targets: patch, alpha: 1, duration: 180 });
-    this.hero.puppet.play('seat');
-    if (rider) {
-      rider.stopWalk();
-      rider.facing = 1;
-      rider.puppet.play('seat');
-      this.tweens.chain({
-        targets: rider,
-        tweens: [
-          { x: crest.x + riderDx, y: crest.y + riderDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => rider.setDepth(RIDE_DEPTH + 1) },
-          { x: mid.x + riderDx, y: mid.y + riderDy, angle: riderTilt, duration: 560, ease: 'Quad.easeIn' },
-          { x: end.x + riderDx, y: end.y + riderDy, angle: 0, duration: 640, ease: 'Quad.easeOut' },
-          {
-            y: end.y + riderDy - (this.calm ? 8 : 18) * s,
-            duration: 150,
-            ease: 'Sine.easeOut',
-            yoyo: true,
-            onStart: () => rider.puppet.play('cheer'),
-          },
-          {
-            x: riderStart!.x,
-            y: riderStart!.y,
-            angle: 0,
-            duration: 600,
-            ease: 'Sine.easeInOut',
-            onStart: () => rider.puppet.play('cheer'),
-            onUpdate: () => rider.setDepth(rider.y),
-          },
-        ],
-      });
-    }
+
+    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s) : null;
+    // The sled's front lip, drawn over the riders so the fallback seat reads as tucked in.
+    const lip = tex
+      ? this.add.image(crest.x, crest.y, tex).setScale(s).setCrop(0, sled!.height * SLED_LIP_FROM, sled!.width, sled!.height * (1 - SLED_LIP_FROM))
+      : null;
+    const contactDy = sled ? sled.displayHeight * 0.3 : 0;
+    const rig = { x: crest.x, y: crest.y, angle: 0 };
+    const seat = { x: 0, y: 0 };
+    let seated = false;
+    const contact = (): number => rig.y + contactDy;
+    const applyRig = (): void => {
+      const depth = contact();
+      sled?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth);
+      lip?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth + 0.03);
+      if (!seated) return;
+      if (rider) {
+        seatPoint(rig.x, rig.y, rig.angle, 'back', riderNudge, s, seat);
+        rider.rideTo(seat.x, seat.y, rig.angle, depth + 0.01);
+      }
+      seatPoint(rig.x, rig.y, rig.angle, 'front', heroNudge, s, seat);
+      this.hero.rideTo(seat.x, seat.y, rig.angle, depth + 0.02);
+    };
+    applyRig();
+    markState('sledRide', 'mount');
 
     const puffAt = (x: number, y: number) => {
       const size = (14 + Math.random() * 10) * s;
-      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.95).setDepth(RIDE_DEPTH + 3);
+      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.95).setDepth(contact() + 0.04);
       this.tweens.add({
         targets: puff,
         x: x - 18 * s,
@@ -2588,53 +2587,79 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     };
 
-    // Hop the guide onto the sled, seat firmly down the slope, and cheer at the snowy landing.
+    // Hop the riders onto the deck, then hand them to the rig.
+    const hop = (who: PuppetView, which: 'front' | 'back', nudge: { dx: number; dy: number }) => {
+      const at = seatPoint(rig.x, rig.y, rig.angle, which, nudge, s, { x: 0, y: 0 });
+      who.mountRide(contact() + (which === 'front' ? 0.02 : 0.01));
+      this.tweens.add({ targets: who, x: at.x, y: at.y, duration: 260, ease: 'Quad.easeOut' });
+    };
+    if (rider) hop(rider, 'back', riderNudge);
+    hop(this.hero, 'front', heroNudge);
+
+    const dismount = () => {
+      seated = false;
+      markState('sledRide', 'dismount');
+      const step = 26 * s;
+      if (rider && riderStart) {
+        rider.dismount(rig.x - step, contact());
+        rider.puppet.play('land');
+        rider.walkTo(riderStart.x, riderStart.y);
+      }
+      this.hero.dismount(rig.x + step, contact());
+      this.hero.puppet.play('land');
+      const token = this.walkToken;
+      this.time.delayedCall(220, () => {
+        if (token === this.walkToken) this.hero.walkTo(start.x, start.y);
+      });
+      const fade = [sled, lip, patch].filter((o): o is Phaser.GameObjects.Image => o !== null);
+      this.tweens.add({ targets: fade, alpha: 0, duration: 280, onComplete: () => fade.forEach((o) => o.destroy()) });
+    };
+
     this.tweens.chain({
-      targets: this.hero,
+      targets: rig,
       tweens: [
-        { x: crest.x + seatDx, y: crest.y + seatDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => this.hero.setDepth(RIDE_DEPTH + 2) },
         {
-          x: mid.x + seatDx,
-          y: mid.y + seatDy,
-          angle: riderTilt,
-          duration: 560,
-          ease: 'Quad.easeIn',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn' });
-            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          angle: tiltDown * 0.4,
+          duration: 260,
+          ease: 'Quad.easeOut',
+          onUpdate: applyRig,
+          onComplete: () => {
+            this.tweens.killTweensOf(this.hero);
+            if (rider) this.tweens.killTweensOf(rider);
+            seated = true;
+            markState('sledRide', 'riding');
+            applyRig();
           },
         },
         {
-          x: end.x + seatDx,
-          y: end.y + seatDy,
-          angle: 0,
+          x: mid.x,
+          y: mid.y,
+          angle: tiltDown,
+          duration: 560,
+          ease: 'Quad.easeIn',
+          onStart: () => {
+            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          },
+          onUpdate: applyRig,
+        },
+        {
+          x: end.x,
+          y: end.y,
+          // Halfway along the run-out the sled still tips with the slope, then it eases level.
+          angle: { getStart: () => tiltRun, getEnd: () => 0 },
           duration: 640,
           ease: 'Quad.easeOut',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut' });
-            puffAt(mid.x, mid.y + 8 * s);
-          },
+          onStart: () => puffAt(mid.x, mid.y + 8 * s),
+          onUpdate: applyRig,
           onComplete: () => {
             this.svc.sound.play(Tones.sparkle);
             this.hero.puppet.play('cheer');
             puffAt(end.x, end.y + 8 * s);
-            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(RIDE_DEPTH + 3);
+            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(contact() + 0.04);
             this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
           },
         },
-        { y: end.y + seatDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
-        {
-          x: start.x,
-          y: start.y,
-          angle: 0,
-          duration: 600,
-          ease: 'Sine.easeInOut',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, alpha: 0, duration: 280, onComplete: () => sled.destroy() });
-            this.tweens.add({ targets: patch, alpha: 0, duration: 280, onComplete: () => patch.destroy() });
-          },
-          onUpdate: () => this.hero.setDepth(this.hero.y),
-        },
+        { y: end.y - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true, onUpdate: applyRig, onComplete: dismount },
       ],
     });
   }
