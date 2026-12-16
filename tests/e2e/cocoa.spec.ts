@@ -1,7 +1,7 @@
 import { expect, test, waitFor } from './test';
-import { DESIGN, expectScene, tapDesign } from './helpers';
+import { DESIGN, expectScene, mapSpot, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { mapSettled } from './lantern-helpers';
+import { answerCard, mapSettled, signOnScreen } from './lantern-helpers';
 
 /** The child's saved record, as the app keeps it. */
 const me = (page: import('@playwright/test').Page) =>
@@ -12,7 +12,8 @@ const me = (page: import('@playwright/test').Page) =>
   });
 
 test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
-  test('tapping the kettle starts a delivery that survives a reload', async ({ page }) => {
+  test('tapping the kettle starts a delivery that survives reload and a map round trip while direct signs still remind', async ({ page }) => {
+    await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await page.evaluate(() => {
@@ -28,6 +29,30 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     const delivery = await game.getAttribute('data-delivery');
     await page.reload();
     await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-delivery', delivery!);
+
+    const pending = (await me(page)).delivery;
+    expect(pending).toBeDefined();
+    await mapSettled(page);
+    await openMap(page);
+    await tapSpot(page, mapSpot('letters'));
+    await expect(game).toHaveAttribute('data-card', 'letters');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:letters');
+    expect((await me(page)).delivery).toEqual(pending);
+    await page.waitForTimeout(600); // Let the world fade in before tapping Home.
+    await tapSpot(page, SPOTS.homeDoor);
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await expect(game).toHaveAttribute('data-delivery', delivery!);
+    expect((await me(page)).delivery).toEqual(pending);
+
+    const sign = await signOnScreen(page, 'letters');
+    expect(sign).not.toBeNull();
+    const before = (await spoken(page)).length;
+    await tapSpot(page, sign!);
+    await expect.poll(async () => (await spoken(page)).slice(before)).toContain("Let's bring the cocoa first!");
+    await expect(game).toHaveAttribute('data-card', 'none');
     await expect(game).toHaveAttribute('data-delivery', delivery!);
   });
 
