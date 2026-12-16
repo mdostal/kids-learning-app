@@ -174,3 +174,17 @@ export const BREATH = { inMs: 3500, outMs: 4500 } as const;
 /** How many breaths a grown-up can pick (plan 5.6: 3, 5 or 10). */
 export const BREATH_COUNTS = [3, 5, 10] as const;
 export type BreathCount = (typeof BREATH_COUNTS)[number];
+
+/**
+ * C major pentatonic C5 D5 E5 G5 A5 C6 D6 E6, as semitones from A4: the
+ * musical toys on the home map (PANT-2650 plan §2.1). No semitone steps and
+ * no tritone, so any notes a child hits together sound pleasant. The Music
+ * Pond keeps its major SCALE, because it teaches tunes.
+ */
+const PENTA_FROM_C5 = [3, 5, 7, 10, 12, 15, 17, 19] as const;
+
+/** Shift of the toys' scale in semitones, to sit in the key of the home track (docs/decisions.md). */
+export const TOY_ROOT_SHIFT = 0;
+
+/** The toys' 8 pentatonic pitches, low to high (scale degrees 0 to 7). */
+export const PENTA: readonly number[] = PENTA_FROM_C5.map((s) => noteFreq(s + TOY_ROOT_SHIFT));

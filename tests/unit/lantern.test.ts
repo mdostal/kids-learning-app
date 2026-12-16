@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { ALL_HIDDEN, critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -102,7 +102,8 @@ describe('home base map', () => {
   it('every junction can be reached from the start along the trails', () => {
     for (const edge of TRAIL_EDGES) for (const n of edge) expect(nodes).toContain(n);
     for (const n of nodes) {
-      const path = trailBetween(HOME_START, n);
+      // The secret shortcut's junctions only once it is found (PANT-2652).
+      const path = trailBetween(HOME_START, n, ALL_HIDDEN);
       expect(path[0]).toBe(HOME_START);
       expect(path.at(-1), `${n} is cut off`).toBe(n);
     }
@@ -131,7 +132,7 @@ describe('home base map', () => {
         }),
       );
     // Released over a junction, it lands on the junction.
-    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n])).toEqual(TRAIL_NODES[n]);
+    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n], ALL_HIDDEN)).toEqual(TRAIL_NODES[n]);
     // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
     const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
     expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
@@ -243,7 +244,7 @@ describe('small places played on the map itself (PANT-1835)', () => {
   });
 
   it('away from the games, the remembered spot is the nearest junction', () => {
-    for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) expect(restNode(TRAIL_NODES[id]), id).toBe(id);
+    for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) expect(restNode(TRAIL_NODES[id], ALL_HIDDEN), id).toBe(id);
     expect(restNode({ x: TRAIL_NODES.coast.x + 10, y: TRAIL_NODES.coast.y + 10 })).toBe('coast');
   });
 

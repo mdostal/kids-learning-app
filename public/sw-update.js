@@ -131,10 +131,50 @@ async function clipFromPack(request, voice, clip) {
   });
 }
 
+/**
+ * The arrival clip (assets/lantern/arrival/*.mp4).
+ *
+ * iOS asks for `<video>` bytes with `Range:` and will not play a plain 200 from the service worker,
+ * so the precached copy is served in ranges here, the same way as the voice clips. Not saved yet:
+ * the request goes to the server as usual.
+ */
+const ARRIVAL_URL = /\/assets\/lantern\/arrival\/[a-z0-9_-]+\.mp4$/;
+
+async function ranged(request, path) {
+  const res = await saved(path);
+  if (!res) return null;
+  const blob = await res.blob();
+  const size = blob.size;
+  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes' };
+  const asked = request.headers.get('range');
+  const range = byteRange(asked, size);
+  if (asked && !range) {
+    return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${size}` } });
+  }
+  const [first, last] = range ?? [0, size - 1];
+  return new Response(blob.slice(first, last + 1, 'video/mp4'), {
+    status: range ? 206 : 200,
+    headers: {
+      ...headers,
+      'Content-Length': String(last - first + 1),
+      ...(range ? { 'Content-Range': `bytes ${first}-${last}/${size}` } : {}),
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  const scope = new URL(self.registration.scope).pathname;
+  if (ARRIVAL_URL.test(url.pathname) && url.pathname.startsWith(scope)) {
+    event.respondWith(
+      ranged(event.request, url.pathname.slice(scope.length))
+        .catch(() => null)
+        .then((res) => res ?? fetch(event.request)),
+    );
+    return;
+  }
   const m = CLIP_URL.exec(url.pathname);
   if (!m) return;
   event.respondWith(

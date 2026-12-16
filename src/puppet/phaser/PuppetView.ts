@@ -10,11 +10,12 @@
  */
 import Phaser from 'phaser'
 import { PLUSH_CELL, plushSpecFor, plushTextureKey, selectPlushPose, type PlushVariantName } from '../../core/lantern/plushSprites'
+import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
 import type { Puppet } from '../puppet'
 
-type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling'
+type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing'
 
 export interface WalkBounds {
   minX: number
@@ -26,7 +27,6 @@ export interface WalkBounds {
 }
 
 const GRAVITY = 2600
-const WALK_SPEED = 245
 const FOLLOW = 1 / 16
 const HIT_W = 190
 const HIT_H = 260
@@ -34,6 +34,8 @@ const HIT_H = 260
 const YAW_STANDING = 0.5
 /** How fast the body turns (1/s): a full turn about takes a third of a second. */
 const YAW_RATE = 9
+/** Walk rate used for the step distance of skins without a plush spec (46 px per plant, as before). */
+const DEFAULT_WALK_RATE = WALK_SPEED / (2 * 46)
 
 const DEFAULT_BOUNDS: WalkBounds = { minX: 110, maxX: 1170, minY: 520, maxY: 725, scaleRange: [0.92, 1.04] }
 const TEX_SOFT_SHADOW = 'puppet.shadow.soft'
@@ -78,6 +80,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
   private plushHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
+  /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
+  private rideDepth: number | null = null
   private mode: State = 'ground'
   private target = new Phaser.Math.Vector2()
   private walkTarget: Phaser.Math.Vector2 | null = null
@@ -101,9 +105,16 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
   warmGlowEnabled = true
   /** Optional footfall listener invoked each time a walking character plants a step. */
-  onStep?: (x: number, y: number, foot: -1 | 1) => void
-  private stepAccum = 0
-  private stepFoot: -1 | 1 = 1
+  onStep?: (x: number, y: number, foot: -1 | 1, dirX: number, dirY: number) => void
+  /** Unit screen direction of the current walk, so prints point the way the puppet walked. */
+  private headX = 1
+  private headY = 0
+  /** Px walked since this walk began: drives the stride phase, the frame swap and the step events. */
+  private strideDist = 0
+  /** strideDist at the last foot plant. */
+  private lastPlantDist = 0
+  /** Forward-lean amount 0…1, eased in when a walk starts and out when it ends. */
+  private lean = 0
   private glide: Phaser.Math.Vector2 | null = null
   private onLandCb: (() => void) | null = null
 
@@ -146,10 +157,14 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.zone = scene.add.zone(x, y - HIT_H / 2 + 10, HIT_W, HIT_H)
     if (opts?.interactive !== false) {
       this.zone.setInteractive({ draggable: true, useHandCursor: true })
-      this.zone.on('dragstart', () => this.pickUp())
+      this.zone.on('dragstart', () => {
+        if (this.rideDepth === null) this.pickUp()
+      })
       // The zone is dragged by its middle; the feet are half a (scaled) zone below that.
       this.zone.on('drag', (_p: Phaser.Input.Pointer, dx: number, dy: number) => this.target.set(dx, dy + (HIT_H / 2 - 10) * (this.scaleY || 1)))
-      this.zone.on('dragend', () => this.drop())
+      this.zone.on('dragend', () => {
+        if (this.mode === 'held') this.drop()
+      })
       this.zone.on('pointerdown', () => (this.downAt = this.puppet.time))
       this.zone.on('pointerup', () => {
         if ((this.mode === 'ground' || this.mode === 'walking') && this.puppet.time - this.downAt < 0.25) this.tap()
@@ -240,6 +255,39 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  /** True while sitting on a sled rig. */
+  get riding(): boolean {
+    return this.rideDepth !== null
+  }
+
+  /**
+   * Sit on a sled rig (PANT-2632 plan §5): the rig owns the position, tilt and depth, so the
+   * puppet stops walking, faces downhill and keeps the depth it is given instead of its own y.
+   */
+  mountRide(depth: number): void {
+    this.stopWalk()
+    this.facing = 1
+    this.rideDepth = depth
+    this.setDepth(depth)
+    this.puppet.play('seat')
+  }
+
+  /** Move with the rig: position, tilt (degrees) and depth, set every frame of the ride. */
+  rideTo(x: number, y: number, angleDeg: number, depth: number): void {
+    this.rideDepth = depth
+    this.setPosition(x, y).setAngle(angleDeg).setDepth(depth)
+    this.groundY = y
+    this.syncHitZone()
+  }
+
+  /** Step off the sled onto the ground at (x, y), upright and walkable again. */
+  dismount(x: number, y: number): void {
+    this.rideDepth = null
+    this.puppet.stop('seat')
+    this.setAngle(0)
+    this.placeInView(x, y, this.walkBounds)
+  }
+
   /** Update walk bounds and teleport smoothly when toggling Map / Close-Up view. */
   placeInView(x: number, y: number, bounds: WalkBounds): void {
     this.stopWalk()
@@ -258,7 +306,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Walk smoothly across the ground to (x, y) and optionally invoke onArrive. */
   walkTo(x: number, y = this.groundY, onArrive?: () => void): void {
-    if (this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
+    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
     const tx = Phaser.Math.Clamp(x, this.walkBounds.minX, this.walkBounds.maxX)
     const ty = Phaser.Math.Clamp(y, this.walkBounds.minY, this.walkBounds.maxY)
     if (Math.hypot(tx - this.x, ty - this.y) < 14) {
@@ -268,6 +316,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     }
     this.walkTarget = new Phaser.Math.Vector2(tx, ty)
     this.onArriveCb = onArrive ?? null
+    if (this.mode !== 'walking') this.resetStride()
     this.mode = 'walking'
     this.puppet.setBase('walk', 0.14)
   }
@@ -276,6 +325,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   stopWalk(): void {
     this.walkTarget = null
     this.onArriveCb = null
+    this.resetStride()
     if (this.mode === 'walking') {
       this.mode = 'ground'
       this.puppet.setBase('idle', 0.16)
@@ -284,9 +334,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Drive velocity directly (e.g. keyboard arrows / WASD). */
   moveByInput(dx: number, dy: number, dt: number): void {
-    if (this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
+    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
     if (dx === 0 && dy === 0) {
       if (this.mode === 'walking' && !this.walkTarget) {
+        this.closeStride()
+        this.resetStride()
         this.mode = 'ground'
         this.puppet.setBase('idle', 0.16)
       }
@@ -294,6 +346,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     }
     this.walkTarget = null
     this.onArriveCb = null
+    if (this.mode !== 'walking') this.resetStride()
     this.mode = 'walking'
     this.puppet.setBase('walk', 0.14)
     const len = Math.hypot(dx, dy) || 1
@@ -301,9 +354,46 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const ny = Phaser.Math.Clamp(this.y + (dy / len) * (WALK_SPEED * 0.72) * dt, this.walkBounds.minY, this.walkBounds.maxY)
     if (Math.abs(dx) > 0.01) this.facing = dx < 0 ? -1 : 1
     this.walkingNorth = dy < -Math.abs(dx) * 0.45
+    const moved = Math.hypot(nx - this.x, ny - this.y)
+    if (moved > 0) {
+      this.headX = (nx - this.x) / moved
+      this.headY = (ny - this.y) / moved
+    }
     this.groundY = ny
     this.setPosition(nx, ny)
     this.setDepth(this.y)
+    this.advanceStride(moved)
+  }
+
+  /** Step distance for the current skin (plan §2: WALK_SPEED / (2 × walkRate)). */
+  get stepPx(): number {
+    return stepPxFor(plushSpecFor(this.puppet.skin)?.walkRate ?? DEFAULT_WALK_RATE)
+  }
+
+  private resetStride(): void {
+    this.strideDist = 0
+    this.lastPlantDist = 0
+  }
+
+  /** Walk `moved` px further along the stride, firing onStep exactly where each foot plants (lift = 0). */
+  private advanceStride(moved: number): void {
+    const stepPx = this.stepPx
+    const before = plantIndex(this.strideDist, stepPx)
+    this.strideDist += moved
+    const after = plantIndex(this.strideDist, stepPx)
+    for (let k = before + 1; k <= after; k++) {
+      this.lastPlantDist = k * stepPx
+      this.onStep?.(this.x, this.y, footForPlant(k), this.headX, this.headY)
+    }
+  }
+
+  /** On arrival, plant the trailing foot with one closing print if the last plant was a while ago. */
+  private closeStride(): void {
+    const stepPx = this.stepPx
+    if (this.strideDist - this.lastPlantDist < CLOSING_STEP_FRACTION * stepPx) return
+    const k = plantIndex(this.strideDist, stepPx) + 1
+    this.lastPlantDist = this.strideDist
+    this.onStep?.(this.x, this.y, footForPlant(k), this.headX, this.headY)
   }
 
   tap(): void {
@@ -314,6 +404,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private pickUp(): void {
     this.walkTarget = null
     this.onArriveCb = null
+    this.resetStride()
     this.mode = 'held'
     this.heldFrom = this.groundY
     this.target.set(this.x, this.y)
@@ -433,11 +524,17 @@ export class PuppetView extends Phaser.GameObjects.Container {
       if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
       this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
       this.walkingNorth = dy < -Math.abs(dx) * 0.45
+      if (dist > 0) {
+        this.headX = dx / dist
+        this.headY = dy / dist
+      }
       if (dist <= step) {
         const arrive = this.onArriveCb
         this.setPosition(this.walkTarget.x, this.walkTarget.y)
         this.groundY = this.walkTarget.y
         this.setDepth(this.y)
+        this.advanceStride(dist)
+        this.closeStride()
         this.stopWalk()
         arrive?.()
       } else {
@@ -446,22 +543,20 @@ export class PuppetView extends Phaser.GameObjects.Container {
         this.setPosition(nx, ny)
         this.groundY = ny
         this.setDepth(this.y)
-        this.stepAccum += step
-        if (this.stepAccum >= 46) {
-          this.stepAccum -= 46
-          this.stepFoot = this.stepFoot === 1 ? -1 : 1
-          this.onStep?.(nx, ny, this.stepFoot)
-        }
+        this.advanceStride(step)
       }
     } else if (this.mode === 'ground') {
       // Keep depth aligned whenever ground tweens or followers nudge position
-      if (this.depth !== this.y && this.depth < 9000) this.setDepth(this.y)
+      const want = this.rideDepth ?? this.y
+      if (this.depth !== want && this.depth < 9000) this.setDepth(want)
     }
 
+    this.lean = this.airborne ? 0 : stepLean(this.lean, this.mode === 'walking', dt)
     this.applyPerspectiveScale()
 
     // Directional winter-blue cast shadow + contact shadow + warm lantern snow pool
     const s = this.scaleY || 1
+    if (this.rideDepth !== null) this.groundY = this.y
     const lift = Math.max(0, (this.groundY - this.y) / s)
     const shadowScale = Phaser.Math.Clamp(1 - lift / 360, 0.35, 1)
     if (this.showShadow) {
@@ -585,6 +680,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
           walkingNorth: this.walkingNorth,
           vx: this.prevVx,
           facing: this.facing,
+          stridePhase: this.mode === 'walking' ? stridePhaseAt(this.strideDist, this.stepPx) : undefined,
+          lean: this.lean,
         })
 
     this.rigLayer.scaleX = 1
@@ -594,6 +691,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
       .setPosition(0, pose.offsetY)
       .setRotation(pose.rotRad)
       .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
+    if (pose.cropBottom) {
+      this.plushSprite.setCrop(0, 0, PLUSH_CELL.width, PLUSH_CELL.height * (1 - pose.cropBottom))
+    } else if (this.plushSprite.isCropped) {
+      this.plushSprite.setCrop()
+    }
 
     // Optional removable winter bobble hat from the Dress-up House
     const hat = this.puppet.coverOf('hat')

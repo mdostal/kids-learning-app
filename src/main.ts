@@ -250,6 +250,7 @@ watchState((key, value) => {
   if (key === 'scene') music.scene(value);
   else if (key === 'worldTile') music.tile(value);
   else if (key === 'activity') music.game(value !== 'none');
+  else if (key === 'duskMusic') music.dusk(value === 'dusk' || value === 'hush' ? value : 'day');
   else return;
   markMusic();
 });
