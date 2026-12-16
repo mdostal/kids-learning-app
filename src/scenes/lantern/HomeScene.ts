@@ -370,7 +370,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!GUIDE_STILL) {
       this.previewBar = addPreviewBar(this, {
         tier: this.qualityTier,
-        onSwoop: () => this.triggerFlyIn(true),
+        onSwoop: () => this.triggerFlyIn(),
         onToggleTier: () => this.toggleQualityTier(),
         onToggleDevMode: this.devAllowed ? () => this.devOverlay?.toggle() : undefined,
       });
@@ -430,7 +430,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkAlong(node);
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing) return;
+      // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
+      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
       this.dragging = true;
       this.dragNode = null;
       follow(p);
@@ -606,18 +607,14 @@ export class LanternHomeScene extends Phaser.Scene {
     };
   }
 
-  /** Run the startup/replay Ramble Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
-  private triggerFlyIn(forceVillage = false): void {
+  /** Run the startup (or preview-bar replay) arrival: the clip, the Lite layers or a fade, then a pan to the guide. */
+  private triggerFlyIn(): void {
     if (this.card || this.leaving || this.playing || this.flyIn || this.devEditing) return;
     this.svc.sound.play(Tones.sparkle);
-    markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
-    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
-    const nubbinHasMittens = (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
     this.flyIn = startVillageFlyIn(this, {
       tier: this.qualityTier,
       heroMapPt: this.guideMapPt(),
-      forceVillage,
-      nubbinVariant: nubbinHasMittens ? 'mittens' : null,
+      mapScale: HOME_MAP.scale,
       onLand: () => {
         if (!this.sys.isActive()) return;
         this.hero.puppet.play('cheer');
@@ -628,6 +625,7 @@ export class LanternHomeScene extends Phaser.Scene {
       onDone: () => {
         this.flyIn = null;
         markState('flyIn', 'done');
+        if (this.sys.isActive() && !this.devEditing) this.cameras.main.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
       },
     });
   }
