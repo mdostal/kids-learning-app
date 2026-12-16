@@ -4,7 +4,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
@@ -60,6 +60,8 @@ import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
 import { heartBurst } from './heartBurst';
 import { HomeErrands } from './homeErrands';
+import { HomeSecrets } from './homeSecrets';
+import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -238,6 +240,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private toys!: HomeToys;
   /** The Firefly Lantern Walk and later errands (PANT-2651). */
   private errands!: HomeErrands;
+  /** The secret woodland trail discoveries: the tea picnic and the lantern-post shortcut (PANT-2652). */
+  private secrets!: HomeSecrets;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
   /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
@@ -372,6 +376,22 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.errands.create();
+    this.secrets = new HomeSecrets({
+      scene: this,
+      progress: this.svc.progress,
+      play: (tones) => this.svc.sound.play(tones),
+      say: (id) => this.say(id),
+      calm: () => this.calm,
+      dusk: () => this.toys.level,
+      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      walkAlong: (to, done) => {
+        this.walkAlong(to, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      mark: markState,
+    });
+    this.secrets.create();
     this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
@@ -478,7 +498,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const follow = (p: Phaser.Input.Pointer): void => {
       // The world point under the finger as the world camera sees it (the view tools' second camera, when there is one, would give screen points).
       const at = this.cameras.main.getWorldPoint(p.x, p.y);
-      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale });
+      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale }, this.openEdges());
       if (node === this.dragNode) return;
       this.dragNode = node;
       this.walkAlong(node);
@@ -711,10 +731,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tickTreeOcclusion(dt);
     this.toys.update(this.time.now, this.hero.airborne ? null : this.hero);
     this.errands.update();
+    this.secrets.update();
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
-      this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
+      this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges()));
     }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
     if (at !== this.markedAt) {
@@ -774,7 +795,7 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private rested(): void {
     if (this.svc.progress.childId !== this.childId || this.hero.airborne) return;
-    const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+    const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges());
     if (node === this.restedAt) return;
     this.restedAt = node;
     this.svc.progress.setHomeAt(node);
@@ -955,7 +976,7 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Fast-hop to any open point tapped on the world map, landing on the nearest walkable trail node. */
   hopToMapPoint(mapPt: Pt): void {
     if (this.card?.name === GAME_CARD) this.closeGameCard();
-    const node = nearestNode(mapPt);
+    const node = nearestNode(mapPt, this.openEdges());
     this.hopToNode(node);
   }
 
@@ -1054,7 +1075,7 @@ export class LanternHomeScene extends Phaser.Scene {
     });
     // Released, it glides down and gently lands on the nearest walkable trail.
     this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
-      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges());
       const at = toScreen(land);
       this.hero.flyTo(at.x, at.y);
     });
@@ -1786,10 +1807,15 @@ export class LanternHomeScene extends Phaser.Scene {
     this.walkAlong(spotNode(spot), () => this.ask(spot));
   }
 
+  /** The trail stretches walkable now: the open trails plus any secret path the child has found (PANT-2652). */
+  private openEdges(): OpenEdges {
+    return openTrailEdges(this.svc.progress.errands);
+  }
+
   private walkAlong(to: keyof typeof TRAIL_NODES, done?: () => void): void {
     const token = ++this.walkToken;
     const from = { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
-    const points = walkTo(from, to).map(toScreen);
+    const points = walkTo(from, to, this.openEdges()).map(toScreen);
     const step = (i: number): void => {
       if (token !== this.walkToken) return;
       const next: Pt | undefined = points[i];

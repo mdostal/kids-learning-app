@@ -151,6 +151,9 @@ export const TRAIL_NODES = {
 
   // South-west & South town (-1, 1) & (0, 1): Letter Garden, Counting Cove & Maker Barn yard.
   southWestBend: { x: 240, y: 865 },
+  // The Winding Lantern-Post Shortcut (PANT-2652): hidden until a child lights its posts (`HIDDEN_EDGES`).
+  postsLow: { x: 195, y: 800 },
+  postsHigh: { x: 205, y: 650 },
   letters: { x: -340, y: 970 },
   swMeadow: { x: -820, y: 1085 },
   numbers: { x: 540, y: 1150 },
@@ -360,9 +363,45 @@ function dist(a: Pt, b: Pt): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-export function nearestNode(p: Pt): TrailNode {
+/**
+ * Secret trails (plan `docs/plan/pentatonic-toys-twilight-secret-trails.md` §4.3, PANT-2652): edges
+ * that are not in `TRAIL_EDGES` and only join the trails once a child has found them. The way
+ * finding takes the set of found edges (`edgeKey`s); with none, it behaves as if they were not there,
+ * and a junction only these edges reach is never walked to, rested at, or landed on.
+ */
+export const HIDDEN_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
+  ['southWestBend', 'postsLow'],
+  ['postsLow', 'postsHigh'],
+  ['postsHigh', 'sledHill'],
+];
+
+/** The found hidden edges, as `edgeKey`s. */
+export type OpenEdges = ReadonlySet<string>;
+
+/** One name for an edge, whichever way round it is written. */
+export function edgeKey(a: TrailNode, b: TrailNode): string {
+  return a < b ? `${a}~${b}` : `${b}~${a}`;
+}
+
+export const NO_HIDDEN: OpenEdges = new Set<string>();
+export const ALL_HIDDEN: OpenEdges = new Set(HIDDEN_EDGES.map(([a, b]) => edgeKey(a, b)));
+
+const OPEN_NODES = new Set<TrailNode>(TRAIL_EDGES.flat());
+
+/** Whether the guide may go to this junction: on the open trails, or at the end of a found edge. */
+export function nodeOpen(node: TrailNode, open: OpenEdges = NO_HIDDEN): boolean {
+  return OPEN_NODES.has(node) || HIDDEN_EDGES.some(([a, b]) => (a === node || b === node) && open.has(edgeKey(a, b)));
+}
+
+/** The trail edges a child can walk now: the open ones plus the hidden ones found. */
+export function walkableEdges(open: OpenEdges = NO_HIDDEN): readonly (readonly [TrailNode, TrailNode])[] {
+  return open.size === 0 ? TRAIL_EDGES : [...TRAIL_EDGES, ...HIDDEN_EDGES.filter(([a, b]) => open.has(edgeKey(a, b)))];
+}
+
+export function nearestNode(p: Pt, open: OpenEdges = NO_HIDDEN): TrailNode {
   let best: TrailNode = HOME_START;
   for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) {
+    if (!nodeOpen(id, open)) continue;
     if (dist(p, TRAIL_NODES[id]) < dist(p, TRAIL_NODES[best])) best = id;
   }
   return best;
@@ -373,17 +412,17 @@ export function nearestNode(p: Pt): TrailNode {
  * of a place's games it is that place's junction (the nearest one may be a
  * bend down the trail, with half the games off screen), otherwise the nearest.
  */
-export function restNode(p: Pt): TrailNode {
+export function restNode(p: Pt, open: OpenEdges = NO_HIDDEN): TrailNode {
   const play = HOME_PLAYS.find((h) => h.games.some((g) => dist(p, g.stand) < 4));
-  return play?.node ?? nearestNode(p);
+  return play?.node ?? nearestNode(p, open);
 }
 
-function neighbours(node: TrailNode): TrailNode[] {
-  return TRAIL_EDGES.flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
+function neighbours(node: TrailNode, open: OpenEdges): TrailNode[] {
+  return walkableEdges(open).flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
 }
 
-/** The shortest way along the trails between two junctions, both ends included. */
-export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
+/** The shortest way along the trails between two junctions, both ends included. Hidden edges count only once found. */
+export function trailBetween(from: TrailNode, to: TrailNode, openEdges: OpenEdges = NO_HIDDEN): TrailNode[] {
   const cost = new Map<TrailNode, number>([[from, 0]]);
   const via = new Map<TrailNode, TrailNode>();
   const open = new Set<TrailNode>([from]);
@@ -392,7 +431,7 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
     for (const n of open) if (here === undefined || cost.get(n)! < cost.get(here)!) here = n;
     if (here === undefined || here === to) break;
     open.delete(here);
-    for (const next of neighbours(here)) {
+    for (const next of neighbours(here, openEdges)) {
       const c = cost.get(here)! + dist(TRAIL_NODES[here], TRAIL_NODES[next]);
       if (c < (cost.get(next) ?? Infinity)) {
         cost.set(next, c);
@@ -415,10 +454,10 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
  * pixels): the guide is flown to the finger and released, then glides down
  * and lands here, on the trail itself rather than the nearest junction.
  */
-export function nearestTrailPoint(p: Pt): Pt {
+export function nearestTrailPoint(p: Pt, open: OpenEdges = NO_HIDDEN): Pt {
   let best: Pt = TRAIL_NODES[HOME_START];
   let bestD = dist(p, best);
-  for (const [a, b] of TRAIL_EDGES) {
+  for (const [a, b] of walkableEdges(open)) {
     const A = TRAIL_NODES[a];
     const B = TRAIL_NODES[b];
     const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
@@ -438,8 +477,8 @@ export function nearestTrailPoint(p: Pt): Pt {
  * standing (it may have been carried off the trail). The first junction is
  * skipped when walking to it would mean doubling back.
  */
-export function walkTo(from: Pt, to: TrailNode): Pt[] {
-  const path = trailBetween(nearestNode(from), to).map((n) => TRAIL_NODES[n]);
+export function walkTo(from: Pt, to: TrailNode, open: OpenEdges = NO_HIDDEN): Pt[] {
+  const path = trailBetween(nearestNode(from, open), to, open).map((n) => TRAIL_NODES[n]);
   if (path.length >= 2 && dist(from, path[1]!) <= dist(path[0]!, path[1]!)) path.shift();
   return path;
 }

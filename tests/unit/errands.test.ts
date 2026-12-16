@@ -41,8 +41,11 @@ describe('lantern errands data (PANT-2651)', () => {
       expect(inBlock(LAUNCH_BLOCK, errand.tile.col, errand.tile.row), `${errand.id} tile`).toBe(true);
       expect(findTile(errand.tile.col, errand.tile.row), `${errand.id} tile`).toBeDefined();
       expect(new Set(errand.spots.map((s) => s.id)).size).toBe(errand.spots.length);
+      const tiles = [errand.tile, ...(errand.moreTiles ?? [])];
+      for (const t of tiles) expect(findTile(t.col, t.row), `${errand.id} tile ${t.col},${t.row}`).toBeDefined();
       for (const spot of errand.spots) {
-        expect(tileAt(spot.at), `${errand.id}/${spot.id} tile`).toEqual(errand.tile);
+        expect(tiles, `${errand.id}/${spot.id} tile`).toContainEqual(tileAt(spot.at));
+        if (spot.node) expect(Object.hasOwn(TRAIL_NODES, spot.node), `${errand.id}/${spot.id} node`).toBe(true);
         expect(spot.touch, `${errand.id}/${spot.id} touch`).toBeGreaterThanOrEqual(64);
       }
       expect(errand.steps.length).toBeGreaterThan(0);
@@ -137,12 +140,14 @@ describe('Progress errand persistence (PANT-2651)', () => {
     const store = memoryStore();
     store.setItem(
       'kla.progress',
-      JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], errands: { 'firefly-lantern': { step: 9 }, nope: { step: 1 }, 'tea-picnic': { step: 1 } } }] }),
+      JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], errands: { 'firefly-lantern': { step: 9 }, nope: { step: 1 }, 'tea-picnic': { step: 1 }, 'lantern-shortcut': { step: 7 } } }] }),
     );
     const p = new Progress(store);
     // A step past the end is dropped, and with nothing done the record goes too.
     expect(p.errandProgress('firefly-lantern')).toBeUndefined();
     expect(p.errandProgress('nope')).toBeUndefined();
-    expect(p.errandProgress('tea-picnic')).toBeUndefined();
+    // A known errand part-way through is kept.
+    expect(p.errandProgress('tea-picnic')).toEqual({ step: 1, done: false });
+    expect(p.errandProgress('lantern-shortcut')).toBeUndefined();
   });
 });
