@@ -47,7 +47,7 @@
     "story.shell.4": { "text": "Too small, too big, just right!" },
     "story.shell.count.1": { "text": "Too small." },
     "story.shell.count.2": { "text": "Too big." },
-    "story.pawsFull": { "text": "My paws are full!" },
+    "story.paws-full": { "text": "My paws are full!" },
     "story.mitten.1": { "text": "Oh! Nubbin lost a mitten." },
     "story.mitten.2": { "text": "Shake the trees. Look!" },
     "story.mitten.3": { "text": "Let's take it back!" },

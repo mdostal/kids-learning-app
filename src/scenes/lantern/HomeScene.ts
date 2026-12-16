@@ -1441,7 +1441,7 @@ export class LanternHomeScene extends Phaser.Scene {
       return false;
     }
     if (beat.trigger === 'tapProp' && heldProp(this.svc.progress.child.stories ?? {})) {
-      this.say(line('lantern.story.pawsFull'));
+      this.say(line('lantern.story.paws-full'));
       return false;
     }
     const friend = this.storyFriendView(MITTEN_STORY.friend);

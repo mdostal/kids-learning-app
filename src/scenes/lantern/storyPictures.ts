@@ -1,10 +1,11 @@
+import { createCanvasTexture } from '../canvasTexture';
 import type Phaser from 'phaser';
 
 /** Paint once per look in a 100-unit square, oversampled for the sticker book. */
 export function storyPicture(scene: Phaser.Scene, key: string, size: number): Phaser.GameObjects.Image {
   const texture = 'lantern.story.' + key;
   if (!scene.textures.exists(texture)) {
-    const canvas = scene.textures.createCanvas(texture, 256, 256)!;
+    const canvas = createCanvasTexture(scene, texture, 256, 256)!;
     const c = canvas.context;
     c.scale(2.56, 2.56);
     c.lineJoin = c.lineCap = 'round';

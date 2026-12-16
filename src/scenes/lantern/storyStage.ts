@@ -165,7 +165,7 @@ export class StoryStage {
       return false;
     }
     if ((beat.trigger === 'tapProp' || beat.trigger === 'bringTo') && held && held.story !== story.id) {
-      lines.say(line('lantern.story.pawsFull'));
+      lines.say(line('lantern.story.paws-full'));
       return false;
     }
     const done = beatDone(beat, { trigger: beat.trigger, target: beat.target, tapCount: step + 1 });
