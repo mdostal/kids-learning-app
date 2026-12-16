@@ -103,7 +103,10 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
   warmGlowEnabled = true
   /** Optional footfall listener invoked each time a walking character plants a step. */
-  onStep?: (x: number, y: number, foot: -1 | 1) => void
+  onStep?: (x: number, y: number, foot: -1 | 1, dirX: number, dirY: number) => void
+  /** Unit screen direction of the current walk, so prints point the way the puppet walked. */
+  private headX = 1
+  private headY = 0
   /** Px walked since this walk began: drives the stride phase, the frame swap and the step events. */
   private strideDist = 0
   /** strideDist at the last foot plant. */
@@ -313,6 +316,10 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (Math.abs(dx) > 0.01) this.facing = dx < 0 ? -1 : 1
     this.walkingNorth = dy < -Math.abs(dx) * 0.45
     const moved = Math.hypot(nx - this.x, ny - this.y)
+    if (moved > 0) {
+      this.headX = (nx - this.x) / moved
+      this.headY = (ny - this.y) / moved
+    }
     this.groundY = ny
     this.setPosition(nx, ny)
     this.setDepth(this.y)
@@ -337,7 +344,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     const after = plantIndex(this.strideDist, stepPx)
     for (let k = before + 1; k <= after; k++) {
       this.lastPlantDist = k * stepPx
-      this.onStep?.(this.x, this.y, footForPlant(k))
+      this.onStep?.(this.x, this.y, footForPlant(k), this.headX, this.headY)
     }
   }
 
@@ -347,7 +354,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (this.strideDist - this.lastPlantDist < CLOSING_STEP_FRACTION * stepPx) return
     const k = plantIndex(this.strideDist, stepPx) + 1
     this.lastPlantDist = this.strideDist
-    this.onStep?.(this.x, this.y, footForPlant(k))
+    this.onStep?.(this.x, this.y, footForPlant(k), this.headX, this.headY)
   }
 
   tap(): void {
@@ -478,6 +485,10 @@ export class PuppetView extends Phaser.GameObjects.Container {
       if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
       this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
       this.walkingNorth = dy < -Math.abs(dx) * 0.45
+      if (dist > 0) {
+        this.headX = dx / dist
+        this.headY = dy / dist
+      }
       if (dist <= step) {
         const arrive = this.onArriveCb
         this.setPosition(this.walkTarget.x, this.walkTarget.y)

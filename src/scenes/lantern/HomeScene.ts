@@ -6,6 +6,8 @@ import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '.
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
+import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
+import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
@@ -137,8 +139,6 @@ interface Flake {
  */
 /** Names the card that asks before a game (the other card asks before a place). */
 const GAME_CARD = 'game-card';
-/** Pool size for zero-allocation snow/sand footprint decals. */
-const FOOTPRINT_POOL_MAX = 32;
 /** True once the initial session arrival fly-in has played (never replays on building exit). */
 let sessionArrivalPlayed = false;
 
@@ -212,7 +212,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private richTreeObjs: Phaser.GameObjects.Image[] = [];
   private villageTrees: { img: Phaser.GameObjects.Image; footX: number; footY: number; halfW: number; h: number; faded: boolean }[] = [];
   private richGlowObjs: Phaser.GameObjects.Image[] = [];
-  private footprintPool: Phaser.GameObjects.Ellipse[] = [];
+  private footprintPool: Phaser.GameObjects.Image[] = [];
+  /** Time (ms) of the last footstep sound, so the hero never crunches more than once every 150 ms. */
+  private lastFoleyAt = -Infinity;
   private footprintCursor = 0;
   private snowActiveCount = 70;
   private previewBar: PreviewBarHandle | null = null;
@@ -292,6 +294,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.richGlowObjs = [];
     this.footprintPool = [];
     this.footprintCursor = 0;
+    this.lastFoleyAt = -Infinity;
     this.previewBar = null;
     this.flyIn = null;
     this.devAllowed = isDevMapAllowed();
@@ -986,7 +989,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
-    this.hero.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, true);
+    this.hero.onStep = (x, y, foot, dx, dy) => this.stampFootprint(this.hero, x, y, foot, dx, dy, true);
     dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
@@ -1078,7 +1081,7 @@ export class LanternHomeScene extends Phaser.Scene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    buddy.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, false);
+    buddy.onStep = (x, y, foot, dx, dy) => this.stampFootprint(buddy, x, y, foot, dx, dy, false);
     dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
@@ -1090,38 +1093,58 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * Zero-allocation pooled living footprints stamped beneath walking plushies
-   * (snow dimples on snowy tiles, warm sand dimples on Shell Shore) with subtle
-   * foot-contact snow-crunch foley.
+   * Zero-allocation pooled living footprints stamped beneath walking plushies (plan §3): soft snow
+   * dimples where the snow lies, sand prints on Shell Shore, nothing on meadow, cobbles, decks or
+   * ice. Each print points the way the plushie walked and is squashed onto the 2.5D ground plane.
+   * The pool is sized so a print has finished fading before its slot is reused.
    */
-  private stampFootprint(x: number, y: number, foot: -1 | 1, playFoley: boolean): void {
+  private stampFootprint(actor: PuppetView, x: number, y: number, foot: -1 | 1, dirX: number, dirY: number, playFoley: boolean): void {
     if (GUIDE_STILL) return;
-    const maxPool = this.qualityTier === 'lite' ? 16 : FOOTPRINT_POOL_MAX;
-    const snowy = snowfallAt({ x: x / HOME_MAP.scale, y: y / HOME_MAP.scale }) >= 0.25;
-    const color = snowy ? 0x6f8db8 : 0x8b6e4e;
-    const fx = x + foot * 9;
-    const fy = y + 3;
-    const idx = this.footprintCursor % maxPool;
-    this.footprintCursor = (this.footprintCursor + 1) % maxPool;
+    const mapPt = { x: x / HOME_MAP.scale, y: y / HOME_MAP.scale };
+    const surface = surfaceAt(mapPt);
+    const foley = playFoley && !this.calm && this.svc.sound.unlocked && this.time.now - this.lastFoleyAt >= 150;
+    if (surface === 'none') {
+      // Ice gets a soft tick instead of a crunch (Rich only); meadow, cobbles and decks stay quiet.
+      if (foley && this.qualityTier === 'rich' && onIce(mapPt)) {
+        this.lastFoleyAt = this.time.now;
+        this.svc.sound.play([{ freq: 1240 + foot * 60, to: 980, ms: 18, wave: 'sine', vol: 0.05 }]);
+      }
+      return;
+    }
+    const tier = FOOTPRINT_TIERS[this.qualityTier];
+    const style = PRINT_STYLE[surface];
+    const key = printTextureKey(surface, printShapeFor(actor.puppet.skin, actor.activePlushVariant));
+    const at = placePrint(x, y, foot, dirX, dirY, actor.scaleY || 1);
+    const idx = this.footprintCursor % tier.pool;
+    this.footprintCursor = (this.footprintCursor + 1) % tier.pool;
     let print = this.footprintPool[idx];
     if (!print || !print.scene) {
-      print = this.add.ellipse(fx, fy, 16, 9, color, 0.34).setDepth(TILE_DEPTH + 1);
+      ensureFootprintTextures(this);
+      print = this.add.image(0, 0, key).setDepth(TILE_DEPTH + 1);
       this.footprintPool[idx] = print;
     } else {
       this.tweens.killTweensOf(print);
-      print.setPosition(fx, fy).setFillStyle(color, 0.34).setAlpha(0.34).setScale(1).setVisible(true);
+      if (print.texture.key !== key) print.setTexture(key);
     }
+    print
+      .setPosition(at.x, at.y)
+      .setRotation(at.rotation)
+      .setScale(at.scaleX, at.scaleY)
+      .setAlpha(style.alpha)
+      .setVisible(true);
     this.tweens.add({
       targets: print,
       alpha: 0,
-      scaleX: 0.85,
-      scaleY: 0.85,
-      duration: snowy ? 5200 : 3800,
+      scaleX: at.scaleX * 0.85,
+      scaleY: at.scaleY * 0.85,
+      duration: tier.fadeMs[surface],
       ease: 'Sine.easeIn',
     });
-    if (playFoley && !this.calm && this.svc.sound.unlocked) {
+    if (foley) {
+      this.lastFoleyAt = this.time.now;
+      const snowy = surface === 'snow';
       const baseHz = snowy ? 185 + (foot > 0 ? 18 : -14) : 145 + (foot > 0 ? 12 : -10);
-      this.svc.sound.play([{ freq: baseHz, to: baseHz * 0.72, ms: 34, wave: 'triangle', vol: 0.14 }]);
+      this.svc.sound.play([{ freq: baseHz, to: baseHz * 0.72, ms: 34, wave: 'triangle', vol: snowy ? 0.14 : 0.1 }]);
     }
   }
 
