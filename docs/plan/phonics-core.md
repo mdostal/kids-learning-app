@@ -1,8 +1,8 @@
 # Phonics Core Call-Out: plan (PANT-2635, Epic PANT-2634)
 
-The Stage 1 plan for Epic 2: the phoneme ladder for Unit 1, how the Reading Cabin room is laid out (the Core Call-Out plus 3 light companions), the *Sleepy Owlet's Hush-Song* story, and the phoneme audio list. Stage 2 builds from this: PANT-2636 (Core Call-Out + companions) and PANT-2637 (Hush-Song), then PANT-2638 runs the verify pass.
+The Stage 1 plan for Epic 2: the SATPIN-first natural phonetic skill tree and adaptive mastery loop, how the Reading Cabin room is laid out (the Core Call-Out plus 3 light companions), the *Sleepy Owlet's Hush-Song* story, and the phoneme audio list + founder voiceover recording kit. Stage 2 builds from this: PANT-2636 (Core Call-Out + companions + adaptive skill-tree engine) and PANT-2637 (Hush-Song), then PANT-2638 runs the verify pass.
 
-The README's rules still hold: free, no reading needed to play, no fail screens, no network, original art only. Anything below marked **(founder)** waits on the questions at the end. The recommended answer is used as the default so Stage 2 is not stuck.
+The README's rules still hold: free, no reading needed to play, no fail screens, no network, original art only. **All founder questions (§7) were signed off on 2026-12-16** — Stage 2 is unblocked.
 
 ## 1. What is on `dev` today (checked 2026-12-15, `9bf9546`)
 
@@ -15,30 +15,47 @@ The README's rules still hold: free, no reading needed to play, no fail screens,
 - **Art I can reuse:** `docs/art/critter-owlet.svg` (the shy critter owlet), `pinecone.svg`, and `badge-owl.svg` (a profile badge, so I won't use it for the story).
 - **Voice pipeline:** lines are spoken by the Leda voice, made at build time and named by a hash of their text (`tools/voice/pack.py`). A line's own `audio` field takes precedence, which is the path for the founder's recordings (`docs/dev.md`, "To re-voice a line"). `tests/unit/lineAudio.test.ts` keeps every named clip present.
 
-## 2. Phoneme ladder (scope and sequence)
+## 2. Natural Phonetic Skill Tree & Adaptive Mastery Engine
 
-**Recommendation: SATPIN first (founder Q1).** With six sounds a child can already read real words (`sat`, `pin`, `tap`, `nap`, `tin`, `ant`, `sit`, `pan`, `tip`, `pat`, `nip`, `pit`, `sip`, `spin`). With A–Z order, `a b c d` gives almost no words until late in the alphabet. The order is the familiar synthetic-phonics one (UK *Letters and Sounds* phase 2/3, also used by Jolly Phonics-style programs). Letter names are never the taught unit; the sound comes first and the name is only a label.
+**Signed off (Q1 — 2026-12-16): SATPIN-first, building upward through a mastery-gated phonetic skill tree.** With six sounds (`s a t p i n`), a child can immediately read 14+ real words (`sat`, `pin`, `tap`, `nap`, `tin`, `ant`, `sit`, `pan`, `tip`, `pat`, `nip`, `pit`, `sip`, `spin`) in their first week. Letter names are never the taught unit; the pure phoneme comes first and the letter name is only a label.
 
-| Unit | New sounds | First words it opens | Notes |
-| :--- | :--- | :--- | :--- |
-| **1** | s a t p i n | sat, pin, tap, pan, nap, tin, ant, sit, tip, pit, sip, nip | **This epic.** Continuous sounds s, a, i, n make blending easy; t, p are the only stops. |
-| 2 | m d g o | mat, dog, dig, mop, map, pod, nod | |
-| 3 | c k ck e | cat, kit, pet, neck, kick | c and k are one sound, two letters |
-| 4 | u r h b | sun, rug, hat, bed, bus, hen | |
-| 5 | f l ff ll ss | fan, log, puff, bell, kiss | doubled ends |
-| 6 | j v w x y z qu | jam, van, web, fox, yes, zip, quiz | |
-| 7 | sh ch th ng | ship, chin, moth, ring | digraphs, which the Hush-Song story previews (§4) |
+Foundational single-letter sounds must be mastered solidly before harder multi-letter patterns and positional/soft-hard rules unlock and interleave.
 
-Each unit is one data entry (sounds, words, distractor sounds), so later units are content only. Within a unit the steps are always the same four:
+| Unit | Tier | New sounds / rules | Prerequisites | First words it opens | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | Foundation 1 (SATPIN) | `s a t p i n` | None | sat, pin, tap, pan, nap, tin, ant, sit, tip, pit, sip, nip, spin | **Built & wired in this epic.** Continuous `s, a, i, n` make early blending click; `t, p` are crisp unvoiced stops. |
+| **2** | Foundation 2 | `m d g o` (hard `/g/`) | Unit 1 mastered | mat, dog, dig, mop, map, pod, nod, gap | Data-defined in skill tree; unlocks automatically on mastery |
+| **3** | Foundation 3 | `c k ck e` (hard `/k/`) | Unit 2 mastered | cat, kit, pet, neck, kick, pen | `c`, `k`, and `ck` map to one sound |
+| **4** | Foundation 4 | `u r h b` | Unit 3 mastered | sun, rug, hat, bed, bus, hen, rub | |
+| **5** | Foundation 5 | `f l ff ll ss` | Unit 4 mastered | fan, log, puff, bell, kiss, hill | Doubled-consonant endings |
+| **6** | Foundation 6 (A–Z complete) | `j v w x y z qu` | Unit 5 mastered | jam, van, web, fox, yes, zip, quiz | Completes all 26 basic single-letter sounds |
+| **7** | Digraphs | `sh ch th ng wh` | Units 1–6 mastered | ship, chin, moth, ring, whip, hush | *Hush-Song* (§4) previews `/sh/` and `/ch/` as sound play earlier |
+| **8** | Blends & Clusters | `st sp sn tr bl gr fl cr` | Unit 7 mastered | stop, spin, snap, frog, clap, grin | Adjacent consonant blending without vowel insertion |
+| **9** | Positional, Soft/Hard & Long Vowels | Soft `g` (`ge/gi/gy` → `/j/`), soft `c` (`ce/ci/cy` → `/s/`), CVCe magic-e (`a_e, i_e, o_e, u_e`), vowel teams (`ai, ee, oa, oo`) | Unit 8 mastered | gem, cage, page, cent, ice, cake, kite, rain, tree, boat, moon | Builds directly on solid hard `g`/`c` & short-vowel mastery so rules contrast cleanly |
 
-1. **Hear it.** Pure sound + mouth cue + a picture that starts with it (/s/: snake hiss).
-2. **Find it.** Hear the sound, tap its letter among 2–3.
-3. **Blend it.** Slide a finger under 2–3 letters; each sound plays and stretches while the finger is on it; the word pops out at the end.
-4. **Read it.** See a decodable word, slide to read it, the picture appears (the payoff).
+Each unit is a pure data node in `phonemeLadder.ts` (sounds, prerequisite unit IDs, words, curated distractors, and mouth cues), so Stage 2 ships the full skill-tree schema and unlock engine immediately while Unit 1 content + art lands first and Units 2–9 drop in cleanly as content packs.
 
-A unit's sounds are added one or two at a time: s a → t → p → i → n. As soon as there are 3 sounds there is a word (`sat`, `at`), so blending starts early.
+Within every unit, the four steps stay consistent:
 
-**Adaptive, no fail states.** A wrong tap gets a gentle replay of the sound and the right letter glows (Easy) or wobbles softly (Hard). Never a buzz, never a lost star. The progress model stays per-child in `localStorage` (existing `progress.ts`). A sound is *known* after 3 correct first tries across two sessions; the Call-Out moves on, and known sounds come back as review 1 in 4 rounds.
+1. **Hear it.** Pure sound + mouth cue + a picture that starts with it (`/s/`: snake hiss).
+2. **Find it.** Hear the sound, tap its letter/grapheme among 2–3 choices.
+3. **Blend it.** Slide a finger under 2–3 tiles; each sound plays and stretches while the finger is on it; the word pops out at the end.
+4. **Read it.** See a decodable word, slide to read it, and the picture paints itself in (the payoff).
+
+Within a unit, sounds introduce 1–2 at a time (`s a → t → p → i → n`). As soon as 3 sounds exist there is a real word (`sat`, `at`), so blending begins right away.
+
+### Adaptive Mastery Heuristic (Healthy ZPD / Variable-Ratio Loop)
+
+Rather than a rigid linear drill, `phonemeLadder.ts` tracks per-node mastery in `localStorage` (`attempts`, `firstTryHits`, `streak`, `consecutiveMisses`, `sessionsSeen`, `state: 'locked' | 'frontier' | 'practicing' | 'mastered'`) and drives every Sound Bench sitting (5–6 prompts) using a healthy Zone of Proximal Development (ZPD) loop:
+
+- **Mastery threshold:** A phoneme/pattern becomes `mastered` after **3 correct first-try responses across at least 2 sessions** (with no miss on the most recent attempt). A unit unlocks its child tier in the skill tree once ≥ 80% of its sounds are `mastered` and every sound in the unit is at least `practicing`.
+- **Expected-win + stretch ratio (healthy engagement loop):** Every 5–6 prompt round blends:
+  - **3–4 expected-win / consolidation prompts** (already `mastered` or high-confidence `practicing` sounds) so the child stays in joyful flow and experiences frequent earned wins.
+  - **1–2 frontier stretch prompts** (a newly introduced sound, a sound with recent hesitation, or a newly unlocked next-tier sound once prerequisites are mastered) so the child is gently pulled upward without hitting a wall.
+- **Automatic step-down on repeated misses (never lose the child):**
+  - **1st miss on a prompt:** Gentle replay of the pure sound + soft visual cue (target glows on Easy, soft wobble on Hard). Never a buzz, never a red X, never a lost star.
+  - **2 consecutive misses:** Immediately step down on the **next prompt** to an easier, already-`mastered` confidence-builder to bring the child right back in with a win. Then re-surface the missed sound 1–2 prompts later with stronger scaffolding (larger mouth cue + stretched audio cue + 2-choice board).
+- **Spaced review:** Mastered sounds from earlier units return periodically (~1 in 4 rounds) so foundations stay warm as the tree grows into digraphs, blends, and soft/hard rules (`g` vs `ge`, `c` vs `ce`).
 
 ## 3. Reading Cabin: Core Call-Out + 3 light companions
 
@@ -146,14 +163,14 @@ About 40 lines: the bench's intro, one prompt per step ("Listen...", "Find the s
 
 ## 6. Build split for Stage 2
 
-- **PANT-2636 (Core + companions):** `phonemeLadder.ts` (unit data and "known" tracking, pure, unit tests), `SoundBench` rules + view, `sound-bee` level entry, `SlideBlend` rules + view, `ReadReveal` rules + view, the `reading-cabin` place and zone order, the medallion prop, Unit 1 word lines and pictures. Ship it behind the existing voice gate: the bench uses the `.long`/`.bounce` lines once they exist and falls back to the short clip otherwise.
-- **PANT-2637 (Hush-Song):** the `whispering-pines` place, `HushSong` rules (landmarks found, any order, done) + view, owlet lines, music and SFX, sticker.
-- **PANT-2638 (Verify):** listen to every phoneme clip for an added vowel; a zero-reading walk by SimMan over the cabin and pines; check target sizes ≥ 96 px; check that nothing fails or buzzes.
+- **PANT-2636 (Core + companions + adaptive skill tree):** `phonemeLadder.ts` (full Units 1–9 skill-tree schema, prerequisite unlock gates, and adaptive ZPD mastery/stretch-ratio/step-down engine, pure, unit-tested), `SoundBench` rules + view, `sound-bee` level entry, `SlideBlend` rules + view, `ReadReveal` rules + view, the `reading-cabin` place and zone order (Reading Cabin 1st, Sprout Patch 2nd), the Letter Garden medallion prop, Unit 1 word lines and pictures. Ship immediately with tuned Leda TTS clips while supporting drop-in founder recordings via each line's `audio` override (`public/audio/voice/founder/<line-id>.ogg|wav`); the bench uses `.long`/`.bounce` lines when present and falls back cleanly otherwise.
+- **PANT-2637 (Hush-Song):** the `whispering-pines` place, `HushSong` rules (landmarks found, any order, done) + view, owlet lines (distinct second higher voice by default, overridable by founder voice pack), music and SFX, sticker.
+- **PANT-2638 (Verify):** listen to every phoneme clip for an added vowel; verify adaptive mastery unlock & 2-miss step-down behavior in unit + E2E tests; a zero-reading walk by SimMan over the cabin and pines; check target sizes ≥ 96 px; check that nothing fails or buzzes.
 
-## 7. Founder questions (answer before Stage 2)
+## 7. Founder decisions (signed off 2026-12-16)
 
-1. **Unit 1 sequence.** SATPIN (recommended) or A–Z with a phoneme focus?
-2. **Call-Out placement.** Cabin interior with the bench and 3 companions in the room, plus a small Letter Garden medallion that walks to it (recommended)? Or no medallion?
-3. **Where the Reading Cabin sits.** A new first room of the Letter Garden, with Sprout Patch moving to second (recommended)? Or a 5th room after Word Tree?
-4. **Story sounds.** Keep /b/, /sh/, /ch/ as sound play with a letter preview only (recommended), or retarget the landmarks to Unit 1 sounds (s, t, p)?
-5. **Who records the pure phonemes?** You offered to voice over (decision 2026-12-05). Unit 1 needs 12 short clips (§5.1) plus 5 for the story (§5.4); the stops (t, p, b) are the ones TTS gets wrong. Will you record them, or should we try Leda with tuned text and accept the risk? Should the owlet use Leda or a second voice?
+1. **Unit 1 sequence & progression (Q1) — SATPIN + upward skill tree.** Start with SATPIN (`s, a, t, p, i, n`) and grow upward through the natural phonetic skill tree (all 26 single-letter foundations → digraphs → blends → positional & soft/hard rules like `ge`, soft `g`/`c`, magic-e, vowel teams), driven by the adaptive ZPD mastery & step-down heuristic (§2).
+2. **Call-Out placement (Q2) — Approved.** Reading Cabin interior with the Sound Bench and 3 companions in the room, plus the small Letter Garden medallion that walks the child to the cabin.
+3. **Where the Reading Cabin sits (Q3) — Approved.** New first zone of the Letter Garden (`reading-cabin`), with Sprout Patch moving to second; review live after build.
+4. **Story sounds (Q4) — Approved.** Keep `/b/`, `/sh/`, `/ch/` in *Sleepy Owlet's Hush-Song* as sound play with letter preview at the end.
+5. **Voice & recordings (Q5) — Dual Voice + Founder Recording Kit.** Ship Stage 2 right away with tuned Leda TTS + a distinct second higher voice for the sleepy owlet so nothing waits, AND wire drop-in founder voiceover support (`audio` override slot). Mathew will record the pure-phoneme + story clips using **Flayr Voice Clone Studio** (and/or the companion browser recorder `tools/phonics/voiceover-recorder.html`) following `docs/plan/phonics-voiceover-script.md`; dropping those takes in replaces the TTS stops cleanly without code changes.
