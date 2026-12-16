@@ -1,6 +1,7 @@
 import { expect, test, waitFor } from './test';
 import { CLOUD_MEADOW_SKY } from '../../src/core/lantern/places';
-import { enterPlace, expectScene, tapDesign } from './helpers';
+import { expectScene, mapSpot, openMap, tapDesign, tapSpot } from './helpers';
+import { answerCard } from './lantern-helpers';
 
 /*
  * PANT-2656 (plan docs/plan/cloud-meadow-sky-archipelago.md §3.5): in the sky
@@ -17,11 +18,14 @@ test.describe('sky archipelago bounce (PANT-2656)', () => {
   test('a tuft bounces the guide, the next tuft hops, and a walk waits for the landing', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('./?place=cloud-meadow-sky');
-    await expectScene(page, 'hub');
-    await enterPlace(page, 'calm');
-    await expectScene(page, 'world:calm');
     const game = page.locator('#game');
+    await page.goto('./?look=lantern&place=cloud-meadow-sky');
+    await expectScene(page, 'home');
+    await openMap(page);
+    await tapSpot(page, mapSpot('calm'));
+    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:calm');
     await expect(game).toHaveAttribute('data-place', 'cloud-meadow-sky');
     await expect(game).toHaveAttribute('data-bounce', 'idle');
 
