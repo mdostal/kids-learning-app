@@ -181,6 +181,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = Number.NaN;
   private markedCamY = Number.NaN;
+  private fpsSampleAt = 0;
+  private markedFps = '';
   private markedParts = '';
   /** World tiles whose picture is currently on screen, keyed by tile id. */
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
@@ -787,6 +789,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.syncLarge();
     this.tickStory();
     this.tickSnow(dt);
+    if (this.time.now - this.fpsSampleAt >= 1000) {
+      this.fpsSampleAt = this.time.now;
+      const fps = String(Math.round(this.game.loop.actualFps));
+      if (fps !== this.markedFps) markState('fps', (this.markedFps = fps));
+    }
     if (GUIDE_STILL) this.markParts();
   }
 
