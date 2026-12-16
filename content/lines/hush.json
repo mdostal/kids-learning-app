@@ -1,0 +1,18 @@
+{
+  "$comment": "Sleepy Owlet's Hush-Song (PANT-2637, docs/plan/phonics-core.md §4). owlet.* lines are spoken in the owlet's own higher voice (src/core/lantern/voices.ts OWLET_VOICE); a founder recording drops in with an \"audio\" field. 20 words max per line.",
+  "lines": {
+    "owlet.yawn": { "text": "Hoo-aah. I'm so sleepy, but I can't fall asleep." },
+    "owlet.lost": { "text": "My hush-song lost its notes! Can you find them in the woods?" },
+    "owlet.thanks.brook": { "text": "The brook's note! Thank you!" },
+    "owlet.thanks.pines": { "text": "The pine trees' note! Thank you!" },
+    "owlet.thanks.chime": { "text": "The chime's note! Thank you!" },
+    "owlet.hug": { "text": "My song is back! A big wing-hug for you." },
+    "owlet.goodnight": { "text": "Goodnight, friend. Hoo." },
+    "owlet.again": { "text": "Sing my hush-song again? Hoo." },
+    "hunt": { "text": "Tap something glowing in the woods to hear its sound." },
+    "free": { "text": "Tap it again to free the note!" },
+    "stitch": { "text": "Listen! The notes fly home to the owlet." },
+    "quiet": { "text": "Shh, the owlet is asleep. Tap the nest to hear the hush-song." },
+    "done": { "text": "Shh. The owlet is fast asleep. You found every sound!" }
+  }
+}
