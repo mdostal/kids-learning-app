@@ -1,0 +1,389 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-15",
+  "project": {
+    "name": "Ramble Hollow",
+    "repo": "mdostal/kids-learning-app",
+    "tagline": "A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7.",
+    "shortPitch": "Walk through a hand-painted snowy village with 12 original 3D plushie friends and play 113 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
+    "license": "MIT",
+    "ageRange": "3–7",
+    "price": "$0 forever",
+    "sustainabilityModel": "Software stays 100% free, ad-free, and open source forever; optional physical plushie toys of the original cast fund future worlds and translations.",
+    "urls": {
+      "playProduction": "https://kids-learning-app-jade.vercel.app",
+      "playDevPreview": "https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app",
+      "devMapPreview": "https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/?devmap=1",
+      "website": "https://mdostal.github.io/kids-learning-app/",
+      "github": "https://github.com/mdostal/kids-learning-app",
+      "dataFeed": "https://mdostal.github.io/kids-learning-app/data/ramble-hollow.json",
+      "launchCampaignDoc": "https://github.com/mdostal/kids-learning-app/blob/dev/docs/LAUNCH_CAMPAIGN.md",
+      "privacyPolicy": "https://kids-learning-app-jade.vercel.app/privacy.html"
+    }
+  },
+  "metrics": {
+    "buildWindow": "2026-11-28 to 2026-12-15",
+    "buildDays": 18,
+    "commits": 896,
+    "mergedPRs": 175,
+    "worlds": 10,
+    "activities": 113,
+    "uniqueActivityKinds": 112,
+    "collectibleStickers": 113,
+    "plushieCharacters": 12,
+    "wearablePlushVariants": 3,
+    "spokenLines": 2141,
+    "recordedVoiceClips": 1839,
+    "voicePrecachePacks": 16,
+    "musicTracks": 3,
+    "srcFiles": 307,
+    "srcLinesOfCode": 61836,
+    "testFiles": 223,
+    "testLinesOfCode": 32727,
+    "unitTestSuites": 99,
+    "passingUnitTests": 1578,
+    "networkCallsInApp": 0,
+    "ads": 0,
+    "accountsRequired": 0,
+    "inAppPurchases": 0
+  },
+  "safetyGuarantees": [
+    {
+      "id": "zero-network",
+      "title": "Zero Network Calls (CI-Enforced)",
+      "detail": "tests/unit/privacy.test.ts scans every TypeScript file in src/ and fails the build if fetch, XMLHttpRequest, WebSocket, sendBeacon, EventSource, window.open, _blank, or any external URL ever appears."
+    },
+    {
+      "id": "coppa-by-design",
+      "title": "COPPA Compliant by Architecture",
+      "detail": "No accounts, no logins, no analytics, no telemetry, no third-party SDKs. Up to 4 child profiles, stars, stickers, and drawings stay strictly on-device in localStorage."
+    },
+    {
+      "id": "no-reading-needed",
+      "title": "No Reading Required & Zero Failure Screens",
+      "detail": "Every prompt is spoken aloud by a warm recorded voice and demonstrated via animated visual tutorials. Touch targets are >=64px; wrong answers give gentle hints, never harsh buzzers."
+    },
+    {
+      "id": "adult-gate",
+      "title": "Grown-Up Gate",
+      "detail": "Parent controls, per-child progress dashboards, Easy/Hard overrides, age bands, and card print/export live behind a hold-and-solve adult gate."
+    }
+  ],
+  "cast": [
+    {
+      "id": "lantern",
+      "name": "Lantern Sprite",
+      "role": "Village Guide",
+      "family": "Lantern Kin",
+      "eyeStyle": "Bead eyes",
+      "color": "#F2C14E",
+      "location": "Village Plaza (Player Guide)",
+      "silhouette": "Twin glowing antennae and knit teal scarf",
+      "portrait": "assets/plush/lantern.webp"
+    },
+    {
+      "id": "nubbin",
+      "name": "Nubbin",
+      "role": "First Friend",
+      "family": "Core Cast",
+      "eyeStyle": "Expressive eyes",
+      "color": "#E09145",
+      "location": "East Plaza Edge (plus Winter & Mittens variants)",
+      "silhouette": "Long floppy plush ears and cozy head tuft",
+      "portrait": "assets/plush/nubbin.webp"
+    },
+    {
+      "id": "wick",
+      "name": "Wick",
+      "role": "Trail Greeter",
+      "family": "Lantern Kin",
+      "eyeStyle": "Bead eyes",
+      "color": "#B93E4A",
+      "location": "Southwest Snow Trail (Sled Hill & Counting Cove)",
+      "silhouette": "Twin glowing antennae and cranberry knit scarf",
+      "portrait": "assets/plush/wick.webp"
+    },
+    {
+      "id": "glim",
+      "name": "Glim",
+      "role": "Bookworm Buddy",
+      "family": "Lantern Kin",
+      "eyeStyle": "Bead eyes",
+      "color": "#2F7D57",
+      "location": "Letter Garden & Reading Corner",
+      "silhouette": "Twin glowing antennae and pine-green knit scarf",
+      "portrait": "assets/plush/glim.webp"
+    },
+    {
+      "id": "pipkin",
+      "name": "Pipkin",
+      "role": "Shore Explorer",
+      "family": "Lantern Kin",
+      "eyeStyle": "Expressive eyes",
+      "color": "#7C4D9E",
+      "location": "East Market & Shell Shore Trail",
+      "silhouette": "Twin glowing antennae and plum knit scarf",
+      "portrait": "assets/plush/pipkin.webp"
+    },
+    {
+      "id": "puff",
+      "name": "Cloud Puff",
+      "role": "Dress-Up Resident",
+      "family": "Core Cast",
+      "eyeStyle": "Expressive eyes",
+      "color": "#89CFF0",
+      "location": "Dress-Up House (Bench)",
+      "silhouette": "Big round ears, whipped-cream swirl tuft, cotton-cloud tail",
+      "portrait": "assets/plush/puff.webp"
+    },
+    {
+      "id": "sprout",
+      "name": "Leaf Sprout",
+      "role": "Dress-Up Resident",
+      "family": "Core Cast",
+      "eyeStyle": "Bead eyes",
+      "color": "#7ED6A7",
+      "location": "Dress-Up House (Chair)",
+      "silhouette": "Twin leaf ears and curly berry tail",
+      "portrait": "assets/plush/sprout.webp"
+    },
+    {
+      "id": "plum",
+      "name": "Pom-Pom Plum",
+      "role": "Dress-Up Resident",
+      "family": "Core Cast",
+      "eyeStyle": "Expressive eyes",
+      "color": "#B388EB",
+      "location": "Dress-Up House (Window Seat)",
+      "silhouette": "Three crown pom-poms and fluffy swirl tail",
+      "portrait": "assets/plush/plum.webp"
+    },
+    {
+      "id": "pip",
+      "name": "Coral Pip",
+      "role": "Dress-Up Resident",
+      "family": "Core Cast",
+      "eyeStyle": "Bead eyes",
+      "color": "#F4978E",
+      "location": "Dress-Up House (Beside Toy Box)",
+      "silhouette": "Stubby horn-ears and speckled cream tummy",
+      "portrait": "assets/plush/pip.webp"
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "role": "Forest Fox",
+      "family": "Woodland Friends",
+      "eyeStyle": "Bead eyes",
+      "color": "#D96B27",
+      "location": "Whispering Pine Trail (plus Rain Boots variant)",
+      "silhouette": "Pointed fox ears and big white-tipped bushy tail",
+      "portrait": "assets/plush/bramble.webp"
+    },
+    {
+      "id": "panda",
+      "name": "Rocket Panda",
+      "role": "Sky Dreamer",
+      "family": "Woodland Friends",
+      "eyeStyle": "Expressive eyes",
+      "color": "#2E3440",
+      "location": "West Snow Meadow",
+      "silhouette": "Round panda ears and stitched red-and-silver toy rocket backpack",
+      "portrait": "assets/plush/panda.webp"
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "role": "Cozy Dragon",
+      "family": "Woodland Friends",
+      "eyeStyle": "Expressive eyes",
+      "color": "#E86A24",
+      "location": "South Meadow Clearing",
+      "silhouette": "Curved plush horns, felt dragon wings, golden flame-tuft tail",
+      "portrait": "assets/plush/ember.webp"
+    }
+  ],
+  "worlds": [
+    {
+      "id": "letters",
+      "name": "Letter Garden",
+      "category": "Phonics & Reading",
+      "zones": ["Sprout Patch", "Block Bridge", "Picture Pond", "Word Tree"],
+      "activityCount": 19,
+      "summary": "Full early-reading progression from letter recognition and phonics sounds to word families, Dolch sight words, compound words, sentence building, and spelling bees.",
+      "highlights": ["Find the Letter", "Letter Sounds & First Sound", "ABC Train", "Spin Blocks (Easy) & Alphabet Wheel (Hard)", "Blend It & Rhyme Time", "Syllable Clap", "Word Families & Dolch Sight Words", "Sentence Builder & Spelling Bee"]
+    },
+    {
+      "id": "numbers",
+      "name": "Counting Cove",
+      "category": "Math & Logic",
+      "zones": ["Tide Pools", "Hop Dock", "Number Pier", "Shape Shop"],
+      "activityCount": 19,
+      "summary": "Animated concrete-to-abstract math covering counting, subitizing, ten-frames, hopping addition and flying subtraction, number lines, skip counting, shapes, coins, and measurement.",
+      "highlights": ["Count & Tap", "Ten-Frame Boats & Quick Look", "Hop In (Addition) & Fly Away (Subtraction)", "Make 5 / Make 10", "Number Line Jumps & Hungry Fish", "Skip Counting", "Shape Hunt & Sort", "Play Coins, Shopkeeper & Measuring"]
+    },
+    {
+      "id": "writing",
+      "name": "Doodle Path",
+      "category": "Writing & Fine Motor",
+      "zones": ["Big Letters", "Little Letters", "Loop Lane (Cursive)", "Paper Porch"],
+      "activityCount": 16,
+      "summary": "Gentle stroke-guided handwriting from ladybug warm-ups and shapes through print capitals, lowercase families, custom-stroke school cursive, writing words, My Name, and greeting cards.",
+      "highlights": ["Warm-Up Lines & Trace Shapes", "Print Capitals & Lowercase Families", "Trace Numbers 0–9", "Letter Partners", "Custom-Stroke School Cursive & Joins", "Free Write with Gentle Point-Cloud Check", "My Name & Make a Card"]
+    },
+    {
+      "id": "calm",
+      "name": "Cloud Meadow & Music Pond",
+      "category": "Calm, Art & Music",
+      "zones": ["Crayon Hill", "Music Pond"],
+      "activityCount": 10,
+      "summary": "Low-stimulation creative and sensory play with a 20-page coloring book, free draw studio, finger-trace mazes, jigsaw puzzles, code-synthesized xylophone & drums, and a breathing buddy.",
+      "highlights": ["20-Page Tap-to-Color Book", "Free Draw (Crayon, Marker, Glitter, Stamps)", "Finger-Trace Mazes & Dot-to-Dot", "Memory Match & 4/9/16-Piece Jigsaws", "Rainbow Xylophone & Rhythm Drums", "Sound Match & Breathing Buddy"]
+    },
+    {
+      "id": "maker",
+      "name": "Maker Barn",
+      "category": "Creative Building",
+      "zones": ["Workbench", "Nubbin's Corner"],
+      "activityCount": 4,
+      "summary": "Spatial reasoning and creative design: build houses from blueprints, furnish a room visible right inside the village window, mirror-symmetry pattern quilts, and a seasonal tree.",
+      "highlights": ["Build a House", "My Room (Live Village Window)", "Pattern Quilt (6×6 Mirror Symmetry)", "Seasonal Tree"]
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas Village",
+      "category": "Winter Holidays",
+      "zones": ["Tree Square", "Gingerbread Lane", "Snow Yard"],
+      "activityCount": 11,
+      "summary": "Respectful, festive holiday play featuring tree decorating, ornament counting, present wrapping, snowy mazes, gingerbread houses, snow friends, and walk-and-collect finds.",
+      "highlights": ["Trim the Tree & Count Ornaments", "Wrap & Match Presents", "Snowy Maze & Coloring", "Gingerbread House & Snow Friend", "Ornament Hunt & Wreath Walk"]
+    },
+    {
+      "id": "hanukkah",
+      "name": "Hanukkah Cove",
+      "category": "Winter Holidays",
+      "zones": ["Menorah Square", "Window Street"],
+      "activityCount": 7,
+      "summary": "Fact-checked Hanukkah traditions: lighting the menorah night-by-night with the shamash, spinning the dreidel (nun, gimel, hei, shin), making latkes, decorating windows, and gelt hunts.",
+      "highlights": ["Light the Menorah (1–8 + Shamash)", "Spin the Dreidel (Letters & Meanings)", "Make Latkes", "Hanukkah Window", "Gelt & Dreidel Hunts"]
+    },
+    {
+      "id": "kwanzaa",
+      "name": "Kwanzaa Meadow",
+      "category": "Winter Holidays",
+      "zones": ["Kinara Circle", "Harvest Yard"],
+      "activityCount": 7,
+      "summary": "Fact-checked Kwanzaa celebration: lighting the seven principles on the kinara (3 red, 1 black, 3 green), counting mazao and muhindi, mkeka patterns, and setting the Kwanzaa table.",
+      "highlights": ["Seven Principles Kinara", "Harvest Basket (Mazao) & Corn (Muhindi)", "Mkeka Patterns", "Kwanzaa Table", "Harvest Walk & Corn Count"]
+    },
+    {
+      "id": "woods",
+      "name": "Whisper Woods",
+      "category": "Nature Walks",
+      "zones": ["Leafy Trail", "Firefly Glen"],
+      "activityCount": 7,
+      "summary": "Outdoor exploration walks blending sorting, counting, letter-catching, shapes, sound hunts, four seasons, and a multi-zone scavenger hunt.",
+      "highlights": ["Leaf Sort & Firefly Numbers", "Letter Leaves & Shape Walk", "Sound Hunt & Four Seasons", "Multi-Zone Scavenger Hunt"]
+    },
+    {
+      "id": "shore",
+      "name": "Shell Shore",
+      "category": "Nature Walks",
+      "zones": ["Sandy Bay", "Tide Rocks"],
+      "activityCount": 5,
+      "summary": "Coastal discovery games for sorting shells, hunting colors, counting tide pools, matching rhymes, and following left/right treasure maps.",
+      "highlights": ["Shell Sort & Color Hunt", "Tide Pool Count", "Rhyme Basket", "Left/Right Treasure Map"]
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2026-11-28",
+      "phase": "Day 1 · Founder Spec & Zero-Money Pledge",
+      "summary": "Mathew Dostal defines the founding principles: original characters, respectful separate holiday worlds, phonics + math + writing, and 100% free with zero data collection."
+    },
+    {
+      "date": "2026-11-29",
+      "phase": "Day 2 · Core PWA + Phaser 3 Architecture",
+      "summary": "Scaffolded TypeScript + Vite + Phaser 3 + Vitest + Playwright + PWA offline service worker + CI-enforced zero-network privacy test."
+    },
+    {
+      "date": "2026-11-30 – 2026-12-03",
+      "phase": "Days 3–6 · 10 Worlds & 113 Activities",
+      "summary": "Pantheon multi-agent sprints ship Letter Garden, Counting Cove, Doodle Path (print + custom-stroke cursive), Cloud Meadow, Music Pond, Maker Barn, Holiday Worlds, Whisper Woods, and Shell Shore."
+    },
+    {
+      "date": "2026-12-04 – 2026-12-10",
+      "phase": "Days 7–13 · Voice Recording, Native Wrappers & Visual Pivot",
+      "summary": "Recorded 1,839 Leda voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a hand-painted isometric storybook world ('Ramble Hollow')."
+    },
+    {
+      "date": "2026-12-12 – 2026-12-14",
+      "phase": "Days 15–17 · 3×3 Painted World, 16 Voice Packs & Universal Tutorials",
+      "summary": "Shipped the seamless 3×3 painted world map with fast-hop, animated '?' tutorials across games, packed 2,300+ voice assets into 16 instant PWA bundles, and verified via SimMan visual QA."
+    },
+    {
+      "date": "2026-12-15",
+      "phase": "Day 18 · 3D Plushie Cast, Three.js Fly-In, Dev Map Editor & Open-Source Launch",
+      "summary": "Completed all 12 cohesive 3D plushie characters + wearable variants, launched the Three.js 3D Village Fly-In with adaptive quality tiers, shipped the Interactive Dev Map Editor (?devmap=1), open-sourced under MIT, and launched GitHub Pages."
+    }
+  ],
+  "engineeringPillars": [
+    {
+      "title": "Pantheon Multi-Agent Orchestration",
+      "metric": "896 commits · 175 PRs · 6 model families",
+      "summary": "Human creative direction paired with parallel build, art-pipeline, and review agents across Claude, Gemini, Grok, Kimi, Qwen, and GLM—every PR gated by TypeScript, ESLint, Vitest, Playwright, and visual QA."
+    },
+    {
+      "title": "Hybrid 2.5D/3D Swoop-In & Adaptive Quality",
+      "metric": "Three.js + Phaser 3 · High / Balanced / Lite",
+      "summary": "Opens with a sweeping 3D Three.js perspective camera descent into the snowy village before seamlessly handing off to 60 fps Phaser 3 gameplay, automatically scaling down cleanly on older tablets."
+    },
+    {
+      "title": "3D Plushie 4×2 Sprite Pipeline",
+      "metric": "12 characters + 3 wearable outfits",
+      "summary": "Custom chroma-key and matting pipeline transforms 3D plushie renders into crisp, feather-edged 4×2 WebP sheets (idle, blink, stride, wave, cheer-hop) with shared grounding shadows."
+    },
+    {
+      "title": "Offline PWA Voice Packing",
+      "metric": "2,141 lines · 1,839 clips -> 16 packs",
+      "summary": "Build-time binary voice packing collapses thousands of individual OGG clips into 16 precache packs so iPads and Android tablets install and play completely offline in seconds."
+    },
+    {
+      "title": "Built-In Interactive Dev Map Editor",
+      "metric": "?devmap=1 · Zero prod overhead",
+      "summary": "Dev/preview-only overlay lets creators drag buildings, signs, plushies, and 3D pines, trace walkable paths, drop pins, sketch notes directly onto the canvas, and export coordinates or annotated PNGs."
+    },
+    {
+      "title": "1,578 Unit Tests + Privacy Gate",
+      "metric": "99 suites · 32.7k LOC tests",
+      "summary": "Every activity rule (right answer, wrong answer, gentle hint, Easy/Hard, star reward), asset manifest, and zero-network privacy invariant is verified automatically on every pull request."
+    }
+  ],
+  "campaignAngles": [
+    {
+      "channel": "Show HN (Hacker News)",
+      "hook": "Show HN: Ramble Hollow – Open-source, zero-network 3D plushie learning world for kids 3–7 (113 games, Phaser 3 + Three.js, built in 18 days)",
+      "focus": "Zero-network CI-enforced privacy test, hybrid Three.js→Phaser 3 fly-in, 16-bundle offline PWA voice packing, and transparent 18-day Pantheon multi-agent engineering metrics."
+    },
+    {
+      "channel": "Reddit (r/parenting, r/homeschool, r/opensource, r/gamedev)",
+      "hook": "I built a 100% free, zero-ads, zero-tracking learning world for ages 3–7 with 113 phonics, math, cursive, and holiday games — and open-sourced the whole thing",
+      "focus": "No paywalls, no accounts, works offline on airplane mode, respectful Christmas/Hanukkah/Kwanzaa worlds, optional physical plushies fund free software forever."
+    },
+    {
+      "channel": "Product Hunt",
+      "hook": "Ramble Hollow — Cozy 3D plushie learning world for ages 3–7. 113 games, $0 forever, 0 tracking.",
+      "focus": "Visual showcase of the 3D fly-in, 12 plushies, instant browser play on iPad/desktop, and open-source mission."
+    },
+    {
+      "channel": "YouTube / TikTok / Reels (60s Demo)",
+      "hook": "Every kids app wanted $12/month and tracked toddlers. So we built 113 games in a 3D plushie winter village and made it free & open source forever.",
+      "focus": "10s 3D fly-in hook -> 15s plushie walk & phonics/math montage -> 15s Dev Map Editor & multi-agent build timelapse -> 10s zero-network test -> 10s Play Free CTA."
+    },
+    {
+      "channel": "LinkedIn / Engineering Blog",
+      "hook": "896 commits, 175 merged PRs, 1,578 unit tests, 113 playable kids' games in 18 days: what actually worked (and broke) building Ramble Hollow with multi-agent orchestration",
+      "focus": "Honest engineering retrospective: rejecting flat 2D placeholders, enforcing privacy in unit tests, solving PWA 2,300-file precache bottlenecks, and human taste as the ultimate bottleneck."
+    }
+  ]
+}

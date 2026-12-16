@@ -121,7 +121,7 @@ export function attachDevMapOverlay(
   let tool: EditorTool = 'move';
   let showPaths = true;
   let drawColor: string = DRAW_COLORS[0];
-  let drawWidth = 6;
+  const drawWidth = 6;
 
   let selectedObjId: string | null = null;
   let hoveredObjId: string | null = null;
