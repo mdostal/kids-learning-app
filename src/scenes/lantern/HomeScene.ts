@@ -2469,7 +2469,16 @@ export class LanternHomeScene extends Phaser.Scene {
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
         const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
-        if (!part) this.svc.sound.play(Tones.tap);
+        if (!part && thing.tap === 'pick') {
+          // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
+          const ready = thing.parts.find(item => !busy.has(item.id));
+          if (ready) {
+            const pos = toScreen(ready.at);
+            const ring = this.add.circle(pos.x, pos.y, ready.r * HOME_MAP.scale + 8).setStrokeStyle(4, 0xffef99).setDepth(pos.y + 1);
+            this.tweens.add({targets:ring,alpha:0,scale:this.calm ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
+          }
+          this.svc.sound.play(Tones.oops);
+        } else if (!part) this.svc.sound.play(Tones.tap);
         else if (thing.tap === 'pick') this.pick(thing, part);
         else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
         else this.react(thing, part);
@@ -2940,7 +2949,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const key = `${thing.id}/${part.id}`;
     this.picked.add(key);
     this.markThings();
-    this.svc.sound.play(Tones.pick);
+    this.svc.sound.play(Tones.tap);
     const at = toScreen(part.at);
     const r = part.r * HOME_MAP.scale;
     const depth = at.y;
@@ -2959,7 +2968,7 @@ export class LanternHomeScene extends Phaser.Scene {
           targets: veg,
           tweens: [
             { scaleX: HOME_MAP.scale * 1.25, scaleY: HOME_MAP.scale * 0.75, duration: 70, ease: 'Quad.easeOut' },
-            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut', onComplete: () => this.svc.sound.play(Tones.sparkle) },
+            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut' },
             { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn' },
           ],
           onComplete: () => veg.destroy(),
