@@ -211,6 +211,16 @@ The per-child Progress page (`src/parent/parentArea.ts`) adds one line: hearts n
 8. **Performance:** 60 fps on Rich and Lite on the gate machine (dragon) while towing with steam and two pointers.
 9. `npx tsc --noEmit`, `npm run lint`, `npx vitest run` and `npm run build` are green. The existing e2e specs that read `stars` are unchanged and green.
 
+### As built in PANT-2642 (Verify checks these, not the lines above they replace)
+
+- **Colour, not tint.** Catalog items and `WornLayers` carry `color` (`WornLayers.color?: { hat?, scarf? }`), not `tint`: the art test forbids the `tint` token in `src`. The colour is painted onto canvas copies of the winter hat and scarf (`src/scenes/lantern/wool.ts`). Star-knit is a recolour only; there is no new sprite.
+- **No `shop.*` art files.** Card pictures reuse existing art (wool recolours, the My room pieces, the carrot and bell textures) and small Graphics drawings in palette colours (`src/scenes/shopArt.ts`). Item 2's "every `art` key has a file" is replaced by "every catalog item draws a picture" until shop art is painted.
+- **Decor is in `ROOM_DECOR`, not `ROOM_PIECES`** (`src/core/activities/maker/room.ts`). The tray shows a decor piece only once it is owned (`roomTray`); `validRoom` accepts both lists. Item 2's decor check reads `ROOM_DECOR`.
+- **The HUD heart counter hides while an activity is open**, because the activity name plate sits where it is.
+- **The HUD count drops at once on a purchase**, not in step with the flying tokens (§5).
+- **Leda voice coverage floor is 0.85** (`tests/unit/voicePack.test.ts`) until the next voice run records the 56 lines in `content/lines/shop.json`; the device voice speaks them meanwhile.
+- **Shop e2e:** `tests/e2e/shop.spec.ts` covers item 6. The double-tap check sends the card and jar presses in one browser task, so the game sees 0 ms between them however busy the machine is.
+
 ## 8. Execute order (small PRs, each resumable)
 
 PANT-2642 goes first, because the sled pays into the wallet.
