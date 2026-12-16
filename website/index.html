@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ramble Hollow — Free, Open-Source 3D Plushie Learning World for Kids 3–7</title>
+    <meta
+      name="description"
+      content="Explore a hand-painted winter village with 12 original 3D plushie friends and 113 voice-guided phonics, math, writing, music, and winter-holiday games. 100% free, zero tracking, offline PWA, MIT open source."
+    />
+    <meta property="og:title" content="Ramble Hollow — Free 3D Plushie Learning World (Ages 3–7)" />
+    <meta
+      property="og:description"
+      content="10 painted worlds, 113 learning activities, 12 original 3D plushie friends, 2,141 spoken lines, 0 network calls. Free & open source under MIT."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mdostal.github.io/kids-learning-app/" />
+    <meta property="og:image" content="https://mdostal.github.io/kids-learning-app/assets/og-share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/icon-512.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <img src="assets/icon-512.png" alt="Ramble Hollow Lantern Icon" />
+          <span>Ramble Hollow</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#cast">Plushie Cast</a></li>
+          <li><a href="#worlds">10 Worlds</a></li>
+          <li><a href="#safety">Kids Safety</a></li>
+          <li><a href="#how-we-built-it">How We Built It</a></li>
+          <li><a href="#campaign">Campaign &amp; Feed</a></li>
+        </ul>
+        <div class="nav-actions">
+          <a
+            class="btn btn-secondary btn-sm"
+            href="https://github.com/mdostal/kids-learning-app"
+            target="_blank"
+            rel="noopener"
+            >GitHub</a
+          >
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://kids-learning-app-jade.vercel.app"
+            target="_blank"
+            rel="noopener"
+            >Play Free Now</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero">
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+        <div class="container hero-grid">
+          <div>
+            <div class="pill-badge">MIT Open Source · Ages 3–7 · Offline PWA &amp; Tablet Ready</div>
+            <h1>
+              A cozy <span class="accent">3D plushie</span> learning world—free for kids forever.
+            </h1>
+            <p class="hero-lead">
+              Walk through a hand-painted winter village with 12 original felt-and-plush friends,
+              step through glowing doors into 10 themed worlds, and play 113 voice-guided phonics,
+              math, handwriting, music, and holiday games—with zero ads, zero accounts, and zero
+              network tracking.
+            </p>
+            <div class="hero-cta">
+              <a
+                class="btn btn-primary"
+                href="https://kids-learning-app-jade.vercel.app"
+                target="_blank"
+                rel="noopener"
+                >Play Free Now (PWA)</a
+              >
+              <a
+                class="btn btn-secondary"
+                href="https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app"
+                target="_blank"
+                rel="noopener"
+                >Try 3D Fly-In Preview</a
+              >
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/mdostal/kids-learning-app"
+                target="_blank"
+                rel="noopener"
+                >Star on GitHub</a
+              >
+            </div>
+            <div class="hero-trust">
+              <span><strong>$0</strong> forever</span>
+              <span><strong>0</strong> network calls (CI-enforced)</span>
+              <span><strong>100%</strong> offline airplane-mode play</span>
+              <span><strong>Up to 4</strong> on-device child profiles</span>
+            </div>
+          </div>
+
+          <div class="showcase-card">
+            <div class="showcase-frame">
+              <img
+                id="showcase-img"
+                src="assets/hero-village.webp"
+                alt="Ramble Hollow snowy village with 3D plushie friends and pine trees"
+              />
+              <div class="showcase-caption">
+                <span id="showcase-caption-text"
+                  >Snowy Village Plaza — 3D plushie friends, soft contact shadows &amp; painted
+                  storybook cabins.</span
+                >
+              </div>
+            </div>
+            <div class="showcase-tabs" role="tablist" aria-label="Game screenshots">
+              <button class="showcase-tab active" data-shot="village" role="tab" aria-selected="true">
+                Village Plaza
+              </button>
+              <button class="showcase-tab" data-shot="flyin" role="tab" aria-selected="false">
+                3D Fly-In
+              </button>
+              <button class="showcase-tab" data-shot="worldmap" role="tab" aria-selected="false">
+                3×3 World Map
+              </button>
+              <button class="showcase-tab" data-shot="phonics" role="tab" aria-selected="false">
+                Phonics Play
+              </button>
+              <button class="showcase-tab" data-shot="devmap" role="tab" aria-selected="false">
+                Dev Map Editor
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- METRICS STRIP -->
+      <section class="metrics-strip" aria-label="Project metrics">
+        <div class="container metrics-grid">
+          <div class="metric-item">
+            <div class="metric-value">10</div>
+            <div class="metric-label">Painted Worlds</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">113</div>
+            <div class="metric-label">Learning Activities</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">12</div>
+            <div class="metric-label">3D Plushie Friends</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">2,141</div>
+            <div class="metric-label">Spoken Voice Lines</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">1,578</div>
+            <div class="metric-label">Passing Unit Tests</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">0</div>
+            <div class="metric-label">Ads · Accounts · Trackers</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAST SHOWCASE -->
+      <section id="cast" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Original 3D Plushie Cast</span>
+            <h2>Meet the 12 Friends of Ramble Hollow</h2>
+            <p>
+              Every creature is 100% original—rendered into feather-edged 4×2 3D felt-and-plush
+              sprite sheets with breathing idles, walking strides, waves, cheer-hops, and wearable
+              winter coats, mittens, and rain boots.
+            </p>
+          </div>
+          <div id="cast-filters" class="filter-bar" role="group" aria-label="Filter plushie cast">
+            <button class="chip active" data-family="all">All 12 Plushies</button>
+            <button class="chip" data-family="Lantern Kin">Lantern Kin (4)</button>
+            <button class="chip" data-family="Core Cast">Core &amp; Dress-Up Cast (5)</button>
+            <button class="chip" data-family="Woodland Friends">Woodland Friends (3)</button>
+          </div>
+          <div id="cast-grid" class="cast-grid"></div>
+        </div>
+      </section>
+
+      <!-- WORLDS & CURRICULUM -->
+      <section id="worlds" class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">10 Worlds · 113 Activities · 113 Collectible Stickers</span>
+            <h2>Full Early-Learning Curriculum—Zero Reading Required</h2>
+            <p>
+              Every game starts with warm spoken instructions and an animated visual tutorial
+              (replayable anytime via the <strong>?</strong> button), adapts gently from Easy to
+              Hard, and celebrates effort without failure screens.
+            </p>
+          </div>
+          <div id="world-filters" class="filter-bar" role="group" aria-label="Filter worlds">
+            <button class="chip active" data-category="all">All 10 Worlds</button>
+            <button class="chip" data-category="Phonics & Reading">Phonics &amp; Reading</button>
+            <button class="chip" data-category="Math & Logic">Math &amp; Logic</button>
+            <button class="chip" data-category="Writing & Fine Motor">Writing &amp; Cursive</button>
+            <button class="chip" data-category="Winter Holidays">Winter Holidays</button>
+            <button class="chip" data-category="Calm, Art & Music">Calm &amp; Music</button>
+            <button class="chip" data-category="Creative Building">Maker Barn</button>
+            <button class="chip" data-category="Nature Walks">Nature Walks</button>
+          </div>
+          <div id="worlds-grid" class="worlds-grid"></div>
+        </div>
+      </section>
+
+      <!-- KIDS SAFETY & FOREVER-FREE PLEDGE -->
+      <section id="safety" class="section section-dark">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">COPPA by Architecture · Forever Free</span>
+            <h2>Privacy Isn't a Policy Page—It's a CI Build Gate</h2>
+            <p>
+              Ramble Hollow was founded on a single rule: <em>"just releasing a free app to kids."</em>
+              We enforce zero-network safety automatically on every pull request.
+            </p>
+          </div>
+          <div class="safety-grid">
+            <div>
+              <div id="safety-cards" class="safety-cards"></div>
+              <div class="plush-mission-box">
+                <strong>How we keep the software $0 forever:</strong> The app, curriculum, and MIT
+                source code will never have paywalls, ads, or subscriptions. Down the road, optional
+                real-world plushies of Lantern Sprite, Nubbin, Bramble, Rocket Panda, and Ember can
+                fund new cultural worlds and translations while keeping digital play 100% free for
+                every child and classroom.
+              </div>
+            </div>
+            <div class="code-proof">
+              <div class="code-proof-bar">
+                <span>tests/unit/privacy.test.ts</span>
+                <span>CI Gate · Passing</span>
+              </div>
+              <pre><code>describe('no network in the app (kids-safety rules)', () => {
+  const files = readdirSync('src', { recursive: true })
+    .filter((f) => f.endsWith('.ts'));
+
+  it('no code that talks to a server or opens a link', () => {
+    const banned = [
+      /\bfetch\s*\(/, /XMLHttpRequest/, /\bWebSocket\b/,
+      /sendBeacon/, /\bEventSource\b/, /window\.open\s*\(/,
+      /_blank/, /location\.href\s*=/
+    ];
+    expect(findHits(files, banned)).toEqual([]);
+  });
+
+  it('no outside addresses in src/ (SVG namespaces aside)', () => {
+    expect(findExternalUrls(files)).toEqual([]);
+  });
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW WE BUILT IT -->
+      <section id="how-we-built-it" class="section">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Engineering Retrospective · Nov 28 – Dec 15, 2026</span>
+            <h2>How We Built It: 18 Days, 896 Commits, 175 Merged PRs</h2>
+            <p>
+              Built by one founder directing <strong>Pantheon</strong>—a multi-agent workflow
+              coordinating Claude, Gemini, Grok, Kimi, Qwen, and GLM across isolated worktrees,
+              61,836 lines of TypeScript, 32,727 lines of tests, and live visual QA.
+            </p>
+          </div>
+
+          <div id="pillars-grid" class="pillars-grid"></div>
+
+          <div class="section-header" style="margin-top: 1rem; margin-bottom: 1.4rem">
+            <span class="eyebrow">18-Day Build Log</span>
+            <h2 style="font-size: 1.75rem">From Day-One Spec to Open-Source Launch</h2>
+          </div>
+          <div id="timeline-grid" class="timeline"></div>
+        </div>
+      </section>
+
+      <!-- CAMPAIGN, PRESS KIT & MACHINE-READABLE FEED -->
+      <section id="campaign" class="section section-alt">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Launch Campaign &amp; Press Kit</span>
+            <h2>Share the Story or Plug Into Our Live Project Feed</h2>
+            <p>
+              Every angle below is grounded in verified repo metrics and ready to drop into Show HN,
+              Reddit, Product Hunt, LinkedIn, X, short-form video, or automated content pipelines
+              like LifeOS and Fama.
+            </p>
+          </div>
+
+          <div id="campaign-grid" class="campaign-grid"></div>
+
+          <div class="feed-box">
+            <div>
+              <h3>Machine-Readable Feed &amp; Full Campaign Playbook</h3>
+              <p>
+                Pull live stats, all 12 character bios, 10 worlds, 18-day timeline, and campaign
+                copy directly from <code>data/ramble-hollow.json</code>, or read the complete
+                4-week launch calendar and LifeOS handoff in <code>docs/LAUNCH_CAMPAIGN.md</code>.
+              </p>
+            </div>
+            <div class="feed-actions">
+              <a class="btn btn-primary" href="data/ramble-hollow.json" target="_blank" rel="noopener"
+                >Open JSON Feed</a
+              >
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/mdostal/kids-learning-app/blob/dev/docs/LAUNCH_CAMPAIGN.md"
+                target="_blank"
+                rel="noopener"
+                >Full Campaign Doc</a
+              >
+              <a
+                class="btn btn-secondary"
+                href="https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/?devmap=1"
+                target="_blank"
+                rel="noopener"
+                >Try ?devmap=1 Editor</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Ramble Hollow</strong> · Released under the MIT License · 100% Free for Kids
+          Forever
+        </div>
+        <div class="footer-links">
+          <a href="https://kids-learning-app-jade.vercel.app" target="_blank" rel="noopener"
+            >Play PWA</a
+          >
+          <a href="https://github.com/mdostal/kids-learning-app" target="_blank" rel="noopener"
+            >GitHub Repo</a
+          >
+          <a
+            href="https://github.com/mdostal/kids-learning-app/blob/dev/CONTRIBUTING.md"
+            target="_blank"
+            rel="noopener"
+            >Contribute</a
+          >
+          <a
+            href="https://kids-learning-app-jade.vercel.app/privacy.html"
+            target="_blank"
+            rel="noopener"
+            >Privacy Policy</a
+          >
+          <a href="data/ramble-hollow.json" target="_blank" rel="noopener">JSON Feed</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
