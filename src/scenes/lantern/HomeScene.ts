@@ -1011,7 +1011,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private hopToSpot(spot: HomeSpot): void {
-    this.hopToNode(spotNode(spot), () => this.ask(spot));
+    this.hopToNode(spotNode(spot), () => this.ask(spot, 'map'));
   }
 
   private hopToNode(node: TrailNode, after?: () => void): void {
@@ -1906,10 +1906,10 @@ export class LanternHomeScene extends Phaser.Scene {
    * earned there, and two buttons. It waits as long as the child likes; nothing is on a
    * timer, and tapping outside it means stay.
    */
-  private ask(spot: HomeSpot): void {
+  private ask(spot: HomeSpot, source: 'trail' | 'map' = 'trail'): void {
     if (this.card || this.leaving) return;
-    // Pulling the cocoa sled: the guide goes to the door or sign, but the cocoa comes first.
-    if (this.cocoa?.carrying) {
+    // The HUD map lets the child leave and resume a delivery. Trail signs still remind them.
+    if (source === 'trail' && this.cocoa?.carrying) {
       this.cocoa.cocoaFirst();
       return;
     }
