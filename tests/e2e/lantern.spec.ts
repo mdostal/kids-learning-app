@@ -1006,6 +1006,8 @@ test.describe('the lantern look', () => {
   });
 
   test('view tools (?tools=1): a corner button opens zoom and tilt buttons; the world zooms, the panel is remembered, and ?tools=0 hides it', async ({ page }) => {
+    // View tools are playtest-only: release builds (the default e2e server) never mount them.
+    test.skip(process.env.VITE_PLAYTEST_TOOLS !== '1', 'View tools require VITE_PLAYTEST_TOOLS=1');
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
