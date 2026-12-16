@@ -69,10 +69,9 @@ export class HomeSecrets {
   private readonly views = new Map<string, SpotView>();
   private hint: Phaser.GameObjects.Arc | null = null;
   private hintTimer: Phaser.Time.TimerEvent | null = null;
-  /** The guide walking over to a spot, or a spot answering: other secret taps wait. */
+  /** The guide walking over to a spot: other secret taps wait. */
   private walking = false;
   private stillWalking: () => boolean = () => false;
-  private answering = 0;
 
   constructor(private readonly host: SecretsHost) {
     this.scene = host.scene;
@@ -81,7 +80,6 @@ export class HomeSecrets {
   create(): void {
     this.views.clear();
     this.walking = false;
-    this.answering = 0;
     // A tea picnic finished on an earlier visit is ready to play again (no second sticker);
     // a finished shortcut stays lit, its path open for good.
     const p = this.host.progress;
@@ -221,7 +219,7 @@ export class HomeSecrets {
   // ── Taps ──────────────────────────────────────────────────────────────
 
   private tap(errand: Errand, spot: ErrandSpot): void {
-    if (this.host.busy() || this.walking || this.answering > 0) return;
+    if (this.host.busy() || this.walking) return;
     const step = nextErrandStep(errand, this.host.progress.errandProgress(errand.id));
     if (!step || !errandStepDone(step, { trigger: 'tapSpot', spot: spot.kind, dusk: this.host.dusk() })) {
       this.notYet(errand, spot);
@@ -262,16 +260,15 @@ export class HomeSecrets {
       this.host.play(Tones.sparkle);
       if (view) {
         // The tuft floats away to show the way on; it is gone from the map once the tween ends.
+        // Its touch goes at once, so a tap on the next tuft during the float is not lost.
         this.views.delete(spot.id);
         view.hit.destroy();
-        this.answering++;
         this.scene.tweens.add({
           targets: view.objs.filter((o) => o !== view.hit),
           alpha: 0,
           y: `-=${calm ? 0 : 30}`,
           duration: 500,
           onComplete: () => {
-            this.answering--;
             for (const o of view.objs) o.destroy();
           },
         });
