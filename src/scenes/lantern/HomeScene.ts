@@ -52,6 +52,7 @@ import {
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
+import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
 import { addWalkerSwitcher } from './walkerSwitch';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -91,6 +92,8 @@ const WALK_BOUNDS: WalkBounds = {
 };
 /** `?guide=still`: the guide holds one pose so the check can compare it with the test bed. */
 const GUIDE_STILL = guideStill(typeof location === 'undefined' ? '' : location.search);
+/** `?arrival=landing`: only the map, held on the arrival's landing frame (tools/arrival/README.md step 1). */
+const LANDING_CAPTURE = landingCapture(typeof location === 'undefined' ? '' : location.search);
 const SIGN_HEIGHT = 166;
 /** Each sign hops this often (ms), one after another. */
 const SIGN_HOP_EVERY = 6500;
@@ -154,6 +157,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private card: Phaser.GameObjects.Container | null = null;
   private flakes: Flake[] = [];
   private snow: Phaser.GameObjects.Graphics | null = null;
+  /** The last `arrivalLanding` mark (`?arrival=landing`). */
+  private markedLanding = '';
   private markedSnow = '';
   private markedAt = '';
   private markedYaw = '';
@@ -320,7 +325,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addAmbientCreatures();
     this.syncStory();
     this.addSnow();
-    if (GUIDE_STILL) this.holdStill();
+    if (GUIDE_STILL || LANDING_CAPTURE) this.holdStill();
 
     const onTileLoaded = (key: string): void => {
       // A large picture may arrive while a game on the map has this scene paused: it is still put in place.
@@ -367,7 +372,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
     }
 
-    if (!GUIDE_STILL) {
+    if (!GUIDE_STILL && !LANDING_CAPTURE) {
       this.previewBar = addPreviewBar(this, {
         tier: this.qualityTier,
         onSwoop: () => this.triggerFlyIn(),
@@ -377,7 +382,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     this.applyQualityTier(this.qualityTier, false);
 
-    if (this.devAllowed && !GUIDE_STILL) {
+    if (this.devAllowed && !GUIDE_STILL && !LANDING_CAPTURE) {
       this.devOverlay = attachDevMapOverlay(
         {
           scene: this,
@@ -409,10 +414,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setBounds(WORLD_SCREEN.x, WORLD_SCREEN.y, WORLD_SCREEN.width, WORLD_SCREEN.height);
     cam.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
-    cam.fadeIn(250, 255, 255, 255);
+    if (!LANDING_CAPTURE) cam.fadeIn(250, 255, 255, 255);
     // View tools (zoom and tilt); normal unless someone changed them with ?tools=1.
     const view = viewSetting();
-    this.applyView(view.get());
+    this.applyView(LANDING_CAPTURE ? { ...view.get(), zoom: 1, tilt: 1 } : view.get());
     const offView = view.onChange((v) => this.applyView(v));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offView();
@@ -492,6 +497,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const explicitSwoop = params.get('swoop');
     const shouldAutoArrive =
       !GUIDE_STILL &&
+      !LANDING_CAPTURE &&
       !autoDevEdit &&
       !arrivedFrom &&
       !sessionArrivalPlayed &&
@@ -501,6 +507,30 @@ export class LanternHomeScene extends Phaser.Scene {
       sessionArrivalPlayed = true;
       this.time.delayedCall(120, () => this.triggerFlyIn());
     }
+    if (LANDING_CAPTURE) this.holdLanding();
+  }
+
+  /** `?arrival=landing`: the camera where the arrival lands (as villageFlyIn.ts puts it), and no input. */
+  private holdLanding(): void {
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    const landing = clampCentre({ x: ARRIVAL.landing.x * HOME_MAP.scale, y: ARRIVAL.landing.y * HOME_MAP.scale }, { width: cam.width, height: cam.height }, cam.getBounds());
+    cam.centerOn(landing.x, landing.y);
+    this.input.enabled = false;
+    this.scene.setVisible(false, SceneKey.Ui);
+    this.markedLanding = '';
+  }
+
+  /** Everything above the tiles is hidden; `arrivalLanding` turns `ready` once the landing tiles are all drawn. */
+  private tickLanding(): void {
+    for (const obj of this.children.list) {
+      const o = obj as unknown as { depth: number; visible?: boolean; setVisible?: (v: boolean) => void };
+      if (o.depth > TILE_DEPTH && o.visible) o.setVisible?.(false);
+    }
+    const fading = [...this.tileImages.values()].some((img) => img.alpha < 1);
+    const busy = fading || this.loadingTiles.size > 0 || this.largeLoading.size > 0 || this.tileImages.size === 0;
+    const state = busy ? 'loading' : 'ready';
+    if (state !== this.markedLanding) markState('arrivalLanding', (this.markedLanding = state));
   }
 
   /** Zoom the world camera; the on-screen parts (fixed to the screen) move to a camera that never zooms. */
@@ -675,11 +705,12 @@ export class LanternHomeScene extends Phaser.Scene {
     const camY = Math.round(this.cameras.main.scrollY);
     if (camX !== this.markedCamX) markState('camX', (this.markedCamX = camX));
     if (camY !== this.markedCamY) markState('camY', (this.markedCamY = camY));
-    this.syncTiles();
+    this.syncTiles(LANDING_CAPTURE ? ARRIVAL.landing : undefined);
     this.syncLarge();
     this.tickStory();
     this.tickSnow(dt);
     if (GUIDE_STILL) this.markParts();
+    if (LANDING_CAPTURE) this.tickLanding();
   }
 
   /** `?guide=still`: the guide alone and still, facing the child. */
