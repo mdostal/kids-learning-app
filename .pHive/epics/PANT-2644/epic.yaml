@@ -29,3 +29,9 @@ stories:
       - Keep the atelier accessible and avoid a second Nubbin during mitten replay.
       - Release the paw on the first basket tap, including after reload.
       - Respect calm mode and avoid hints across scene shutdown.
+    evidence:
+      - tests/unit/stories.test.ts
+      - tests/e2e/button.spec.ts
+      - tests/e2e/numbers.spec.ts
+      - tests/media/button-feedback.spec.ts
+      - docs/media/pant-2647/
