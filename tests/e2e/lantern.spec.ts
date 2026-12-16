@@ -1185,10 +1185,11 @@ test.describe('the lantern look', () => {
     const rocks = await findCritter('main');
     // Resting by the first game is remembered as the sands, not the trail's end behind it.
     await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined)), { timeout: waitFor(10_000) }).toBe('sands');
-    // Walk east along the spread-out beach (PANT-2472) via the middle game so the far-east tide pool comes into view.
+    // Walk east along the spread-out beach (PANT-2472) via the low Colors game so the far-east tide pool comes into view.
+    // Not via Rhyming: it stands up the beach, and from there Treasure Map is at the bottom edge, under the preview bar.
     await mapSettled(page);
-    const midShore = await gameOnScreen(page, 'shore/rhyme-basket');
-    expect(midShore, 'shore/rhyme-basket on screen from west headland').not.toBeNull();
+    const midShore = await gameOnScreen(page, 'shore/color-hunt');
+    expect(midShore, 'shore/color-hunt on screen from west headland').not.toBeNull();
     await tapDesign(page, midShore!.x, midShore!.y);
     await answerGameCard(page, 'stay');
     await openHomeGame(page, 'shore/treasure-map', 'treasure-map');

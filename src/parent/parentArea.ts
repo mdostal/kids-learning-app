@@ -150,6 +150,24 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   return node;
 }
 
+/** Plain-language summary of Ramble Hollow for grown-ups (behind the gate). */
+function aboutSection(): HTMLElement {
+  return el(
+    'section',
+    { className: 'p-about' },
+    el('h2', { textContent: 'About Ramble Hollow' }),
+    el('p', {
+      textContent:
+        'Ramble Hollow is a gentle storybook village where young children walk, play, and learn letters, phonics, numbers, and patterns.',
+    }),
+    el('p', {
+      className: 'p-help',
+      textContent:
+        'It is completely free — no ads, no purchases, no accounts, and no data collected. All progress stays on this device, and there are no outside links on any kid screen.',
+    }),
+  );
+}
+
 /** The privacy policy, folded until a grown-up opens it (the stores ask for it inside the app). */
 function privacySection(): HTMLElement {
   const details = el(
@@ -675,6 +693,7 @@ export class ParentArea {
       this.seasonSection(),
       this.picturesSection(),
       this.feedbackSection(),
+      aboutSection(),
       privacySection(),
       el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
     ];
