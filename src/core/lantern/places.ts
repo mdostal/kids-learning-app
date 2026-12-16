@@ -98,8 +98,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 }, plaque: { x: 453, y: 382 } },
       // The felt sun on the wall.
       'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 }, plaque: { x: 370, y: 213 } },
-      // The bunting.
-      'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 } },
+      // The bunting. Its sign sits right of the middle, clear of the heart counter (PANT-2640).
+      'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 }, plaque: { x: 800, y: 160 } },
       // The kite, with the top of its tail.
       'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
@@ -693,6 +693,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
+      // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
+      atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
     },
     critter: { x: 250, y: 792 },
   },
@@ -715,7 +717,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
+export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.hearts, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;

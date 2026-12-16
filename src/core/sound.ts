@@ -106,6 +106,30 @@ export const Tones = {
     { freq: 1568, ms: 80, vol: 0.5 },
     { freq: 2093, ms: 120, vol: 0.4 },
   ],
+  /** Two mugs clink at the cocoa delivery: a bright tap and its ring (PANT-2641). */
+  clink: [
+    { freq: 2093, ms: 40, vol: 0.55 },
+    { freq: 3136, ms: 180, vol: 0.3 },
+  ],
+  /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
+  pop: [
+    { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },
+    { freq: 880, ms: 50, vol: 0.35 },
+  ],
+  /** The sled rider giggles when tapped (PANT-2641). */
+  giggle: [
+    { freq: 784, to: 880, ms: 70, wave: 'triangle', vol: 0.5 },
+    { freq: 0, ms: 30 },
+    { freq: 880, to: 988, ms: 70, wave: 'triangle', vol: 0.5 },
+    { freq: 0, ms: 30 },
+    { freq: 988, to: 1175, ms: 90, wave: 'triangle', vol: 0.45 },
+  ],
+  /** The kettle bubbles and pours: the cocoa delivery begins (PANT-2641). */
+  cocoa: [
+    { freq: 330, to: 392, ms: 90, wave: 'triangle', vol: 0.5 },
+    { freq: 392, to: 523, ms: 90, wave: 'triangle', vol: 0.5 },
+    { freq: 659, ms: 140, vol: 0.5 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {

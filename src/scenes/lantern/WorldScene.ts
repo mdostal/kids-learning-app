@@ -11,7 +11,7 @@ import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
-import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -21,6 +21,7 @@ import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { dressWorn } from './wool';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -290,7 +291,7 @@ export class LanternWorldScene extends WorldScene {
       view.setScale(place.guideScale[0]);
       view.setDepth(seat.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.leaving) return;
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
@@ -330,7 +331,7 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
@@ -346,7 +347,7 @@ export class LanternWorldScene extends WorldScene {
     const skin = hero.puppet.skin;
     const next = swapLayers(this.svc.progress.outfitOf(skin));
     this.svc.progress.setOutfit(skin, next);
-    dressPuppet(hero.puppet, next);
+    dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
     markState('outfit', wornLabel(next));
@@ -356,7 +357,7 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
-    dressPuppet(hero.puppet, worn);
+    dressWorn(this, hero.puppet, worn);
     markState('outfit', wornLabel(worn));
   }
 
