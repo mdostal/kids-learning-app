@@ -302,3 +302,16 @@ export interface ArrivalFacts {
 export function shouldAutoArrive(f: ArrivalFacts): boolean {
   return !f.guideStill && !f.autoDevEdit && !f.arrivedFrom && !f.sessionArrivalPlayed && f.swoop !== '0' && (f.swoop === '1' || !f.webdriver);
 }
+
+/**
+ * `?exitFrom=<world>.<zone>` (or just `<world>`): the home map opens as if the
+ * child had just walked out of that place, so its exit moment can be looked at
+ * and screenshotted without walking in first. Only for the first opening.
+ */
+export function exitFromQuery(search: string): { at: string; from?: string } | undefined {
+  const raw = new URLSearchParams(search).get('exitFrom');
+  if (!raw) return undefined;
+  const [at, from] = raw.split('.');
+  if (!at) return undefined;
+  return from ? { at, from } : { at };
+}

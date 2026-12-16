@@ -5,6 +5,7 @@ import {
   EXIT_PARTICLE_POOL,
   ExitMomentRun,
   exitFrame,
+  exitFromQuery,
   momentFor,
   planExitMoment,
   shouldAutoArrive,
@@ -192,5 +193,14 @@ describe('the door the moment plays at', () => {
       expect(exitDoor(spot)).toEqual(spot.door ?? TRAIL_NODES[spotNode(spot)]);
     }
     expect(HOME_SPOTS.some((s) => s.door)).toBe(true);
+  });
+});
+
+describe('?exitFrom= (look at a moment without walking in)', () => {
+  it('reads the world and zone', () => {
+    expect(exitFromQuery('?exitFrom=christmas.snow-yard')).toEqual({ at: 'christmas', from: 'snow-yard' });
+    expect(exitFromQuery('?exitFrom=house')).toEqual({ at: 'house' });
+    expect(exitFromQuery('?swoop=0')).toBeUndefined();
+    expect(exitFromQuery('')).toBeUndefined();
   });
 });

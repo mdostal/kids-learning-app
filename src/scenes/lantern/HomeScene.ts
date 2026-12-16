@@ -5,7 +5,7 @@ import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPainte
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { exitDoor, critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
-import { planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
+import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
@@ -144,6 +144,8 @@ const GAME_CARD = 'game-card';
 const FOOTPRINT_POOL_MAX = 32;
 /** True once the initial session arrival fly-in has played (never replays on building exit). */
 let sessionArrivalPlayed = false;
+/** `?exitFrom=` is used by the first home map only. */
+let exitFromOnce = false;
 
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
@@ -238,8 +240,10 @@ export class LanternHomeScene extends Phaser.Scene {
     // "Out of this place" is used once. Phaser hands the same data object back on a restart with
     // no data (the grown-up area restarts the scene for a child switch, a reset or a changed
     // setting), and the guide must then stand where that child left it, not by the last place.
-    this.at = data.at;
-    this.from = data.from;
+    const asked = exitFromOnce ? undefined : exitFromQuery(typeof location === 'undefined' ? '' : location.search);
+    exitFromOnce = true;
+    this.at = data.at ?? asked?.at;
+    this.from = data.from ?? asked?.from;
     delete data.at;
     delete data.from;
   }
