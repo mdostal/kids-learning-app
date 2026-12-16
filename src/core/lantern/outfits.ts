@@ -16,6 +16,8 @@ export interface WornLayers {
   hat: boolean;
   scarf: boolean;
   mittens: boolean;
+  /** Wool colours from the Cozy Shop ("0xrrggbb"), kept only for owned items (PANT-2640). */
+  tint?: { hat?: string; scarf?: string };
 }
 
 /** Where one picture sits on the shared skeleton. Mittens are two mounts. */

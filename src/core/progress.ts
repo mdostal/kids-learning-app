@@ -26,6 +26,8 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
+import { EQUIP_SLOTS, isShopItemId, ownedTint, shopItem, type EquipSlot } from './economy/catalog';
+import { BONUS_STAR_CAP, EARN, HEART_CAP, JARS, POCKET_CAP, type EarnReason, type Jars } from './economy/earn';
 
 export const PROGRESS_KEY = 'kla.progress';
 export const PROGRESS_VERSION = 2;
@@ -80,6 +82,41 @@ export interface SkillRecord {
   day: string;
 }
 
+/** Hearts and stars to spend, and what the Cozy Shop sold this child (PANT-2640 plan section 2). */
+export interface Wallet {
+  /** Hearts to spend now. 0..HEART_CAP. */
+  hearts: number;
+  /** Stars earned outside activities (deliveries), lifetime. 0..BONUS_STAR_CAP. */
+  bonusStars: number;
+  /** Stars spent in the shop, lifetime. Never more than done.length + bonusStars. */
+  starsSpent: number;
+  /** Shop item ids owned, in the order bought (treats are not owned: they wait in `pocket`). */
+  owned: string[];
+  /** Picked per slot, from owned items only. */
+  equip?: Partial<Record<EquipSlot, string>>;
+  /** Treats waiting to be given to a friend, by item id. 1..POCKET_CAP each. */
+  pocket?: Record<string, number>;
+  /** Friends who have had a cocoa delivery (the first time pays a star). */
+  delivered?: FriendId[];
+}
+
+/** A cocoa delivery under way (PANT-2641 draws it; saved so it carries on after a reload). */
+export interface Delivery {
+  /** Who rides the sled holding the mug. */
+  rider: FriendId | 'lantern';
+  /** The shivering friend the cocoa goes to. */
+  to: FriendId;
+}
+
+export type BuyResult = 'bought' | 'owned' | 'short' | 'unknown';
+
+/** What a purchase in this shop visit took, so it can be given back before the shop closes. */
+interface Sale {
+  id: string;
+  hearts: number;
+  stars: number;
+}
+
 export interface Child {
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
@@ -124,6 +161,10 @@ export interface Child {
   outfits?: Record<string, WornLayers>;
   /** Activity kinds whose first-time animated tutorial this child has already seen. */
   seenTutorials?: string[];
+  /** Hearts, spendable stars and shop things (PANT-2640). Missing means none yet. */
+  wallet?: Wallet;
+  /** A cocoa delivery under way, if any (PANT-2640). */
+  delivery?: Delivery;
 }
 
 /** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
@@ -205,6 +246,56 @@ function parseStories(v: unknown): Record<string, StoryProgress> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** A whole number clamped into 0..max; anything else is 0. */
+const count = (v: unknown, max: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);
+
+/** A saved wallet, keeping only known items and numbers that make sense. `earned` is the lifetime activity stars. */
+export function parseWallet(v: unknown, earned: number): Wallet | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const bonusStars = count(o.bonusStars, BONUS_STAR_CAP);
+  const owned = Array.isArray(o.owned) ? [...new Set(o.owned.filter((id): id is string => isShopItemId(id) && shopItem(id)!.slot !== 'treat'))] : [];
+  const wallet: Wallet = { hearts: count(o.hearts, HEART_CAP), bonusStars, starsSpent: Math.min(count(o.starsSpent, BONUS_STAR_CAP * 2), earned + bonusStars), owned };
+  const eq = obj(o.equip);
+  if (eq) {
+    const equip: Partial<Record<EquipSlot, string>> = {};
+    for (const slot of EQUIP_SLOTS) {
+      const id = eq[slot];
+      if (typeof id === 'string' && owned.includes(id) && shopItem(id)?.slot === slot) equip[slot] = id;
+    }
+    if (Object.keys(equip).length) wallet.equip = equip;
+  }
+  const po = obj(o.pocket);
+  if (po) {
+    const pocket: Record<string, number> = {};
+    for (const [id, n] of Object.entries(po)) {
+      const c = count(n, POCKET_CAP);
+      if (c > 0 && shopItem(id)?.slot === 'treat') pocket[id] = c;
+    }
+    if (Object.keys(pocket).length) wallet.pocket = pocket;
+  }
+  const delivered = friendIds(o.delivered);
+  if (delivered.length) wallet.delivered = delivered;
+  return wallet;
+}
+
+/** A saved delivery, or undefined when it no longer makes sense (never an error). */
+export function parseDelivery(v: unknown): Delivery | undefined {
+  const o = obj(v);
+  if (!o || typeof o.to !== 'string' || !isFriendId(o.to)) return undefined;
+  const rider = o.rider;
+  if (typeof rider !== 'string' || (rider !== 'lantern' && !isFriendId(rider)) || rider === o.to) return undefined;
+  return { rider, to: o.to };
+}
+
+function cloneWallet(w: Wallet): Wallet {
+  const copy: Wallet = { ...w, owned: [...w.owned] };
+  if (w.equip) copy.equip = { ...w.equip };
+  if (w.pocket) copy.pocket = { ...w.pocket };
+  if (w.delivered) copy.delivered = [...w.delivered];
+  return copy;
+}
+
 function parseSkill(v: unknown): SkillRecord | null {
   const o = obj(v);
   if (!o) return null;
@@ -242,7 +333,11 @@ function parseChild(v: unknown): Child | null {
   if (typeof o.walker === 'string' && isWalkerSkin(o.walker) && o.walker !== GUIDE_ID && resolvedWalker(o.walker, [o.walker]) === o.walker) {
     child.walker = o.walker;
   }
-  const outfits = parseOutfits(o.outfits);
+  const wallet = parseWallet(o.wallet, child.done.length);
+  if (wallet) child.wallet = wallet;
+  const delivery = parseDelivery(o.delivery);
+  if (delivery) child.delivery = delivery;
+  const outfits = parseOutfits(o.outfits, wallet?.owned ?? []);
   if (outfits) child.outfits = outfits;
   if (Array.isArray(o.seenTutorials)) {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
@@ -302,20 +397,26 @@ export function dayOf(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function parseOutfits(v: unknown): Record<string, WornLayers> | undefined {
+function parseOutfits(v: unknown, owned: readonly string[]): Record<string, WornLayers> | undefined {
   const o = obj(v);
   if (!o) return undefined;
   const out: Record<string, WornLayers> = {};
   for (const [id, raw] of Object.entries(o)) {
     const worn = obj(raw);
     if (!isCastSkin(id) || !worn) continue;
-    out[id] = {
-      hat: worn.hat === true,
-      scarf: worn.scarf === true,
-      mittens: worn.mittens === true,
-    };
+    out[id] = cleanWorn(worn, owned);
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+/** Worn layers as booleans, with a hat or scarf tint kept only when it is an owned shop item's. */
+function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
+  const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+  const t = obj(worn.tint);
+  const hat = ownedTint('hat', t?.hat, owned);
+  const scarf = ownedTint('scarf', t?.scarf, owned);
+  if (hat || scarf) out.tint = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
+  return out;
 }
 
 function isPiece(v: unknown): v is Piece {
@@ -335,9 +436,11 @@ function cloneChild(c: Child): Child {
   }
   if (c.outfits) {
     copy.outfits = {};
-    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn };
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.tint ? { tint: { ...worn.tint } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
+  if (c.wallet) copy.wallet = cloneWallet(c.wallet);
+  if (c.delivery) copy.delivery = { ...c.delivery };
   return copy;
 }
 
@@ -346,6 +449,8 @@ export type ProgressListener = (p: Progress) => void;
 export class Progress {
   private data: ProgressData;
   private listeners = new Set<ProgressListener>();
+  /** Purchases in the open shop visit (in memory only: closing the shop makes them final). */
+  private visit: Sale[] | null = null;
 
   constructor(
     private readonly store: KeyValueStore | null,
@@ -433,6 +538,7 @@ export class Progress {
     if (!this.data.children.some((c) => c.id === id)) return false;
     if (this.data.current !== id) {
       this.data.current = id;
+      this.visit = null;
       this.changed();
     }
     return true;
@@ -462,6 +568,15 @@ export class Progress {
     this.me.done.push(key);
     this.changed();
     return true;
+  }
+
+  /**
+   * An activity already finished was finished again (the "again" cheer): a heart, since the first
+   * finish was its star. Returns the hearts added (0 at the cap or for an unfinished activity).
+   */
+  replayed(worldId: string, activityId: string): number {
+    if (!this.isDone(worldId, activityId)) return 0;
+    return this.earn('activity-replay').hearts;
   }
 
   /** Stars earned in one world. */
@@ -515,9 +630,9 @@ export class Progress {
   /** Remember which outfit layers this child put on `skin`. Unknown skins are ignored. */
   setOutfit(skin: string, worn: WornLayers): void {
     if (!isCastSkin(skin)) return;
-    const next = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+    const next = cleanWorn(worn as unknown as Record<string, unknown>, this.me.wallet?.owned ?? []);
     const prev = this.me.outfits?.[skin];
-    if (prev && prev.hat === next.hat && prev.scarf === next.scarf && prev.mittens === next.mittens) return;
+    if (prev && JSON.stringify(prev) === JSON.stringify(next)) return;
     this.me.outfits = { ...this.me.outfits, [skin]: next };
     this.save();
   }
@@ -592,6 +707,8 @@ export class Progress {
     const earned = sp.beat === story.beats.length && !sp.keepsake;
     if (earned) sp.keepsake = true;
     this.me.stories = { ...this.me.stories, [id]: sp };
+    this.addTokens('story-beat');
+    if (earned) this.addTokens('story-keepsake');
     this.changed();
     return earned;
   }
@@ -624,6 +741,7 @@ export class Progress {
   meetFriend(id: string): boolean {
     if (!isFriendId(id) || this.me.metFriends.includes(id)) return false;
     this.me.metFriends.push(id);
+    this.addTokens('meet-friend');
     this.changed();
     return true;
   }
@@ -652,6 +770,233 @@ export class Progress {
     this.me.buddy = id;
     this.changed();
     return true;
+  }
+
+  // Hearts, stars and the Cozy Shop (PANT-2640, current child) ---------------
+
+  /** Hearts to spend now. */
+  get hearts(): number {
+    return this.me.wallet?.hearts ?? 0;
+  }
+
+  /** Stars to spend now: every star earned (activities and deliveries) minus the ones spent. Lifetime stars stay in `totalStars`. */
+  get starJar(): number {
+    const w = this.me.wallet;
+    return Math.max(0, this.me.done.length + (w?.bonusStars ?? 0) - (w?.starsSpent ?? 0));
+  }
+
+  /** Earn the tokens `reason` pays (src/core/economy/earn.ts). Returns what was actually added (hearts stop at the cap). */
+  earn(reason: EarnReason, n = 1): { hearts: number; stars: number } {
+    const got = this.addTokens(reason, n);
+    if (got.hearts || got.stars) this.changed();
+    return got;
+  }
+
+  /** Add tokens without saving (callers save once for the whole change). */
+  private addTokens(reason: EarnReason, n = 1): { hearts: number; stars: number } {
+    const pay = EARN[reason];
+    const times = Math.max(0, Math.floor(n));
+    if (!pay || times === 0) return { hearts: 0, stars: 0 };
+    const w = this.wallet();
+    const hearts = Math.min(HEART_CAP - w.hearts, pay.hearts * times);
+    const stars = Math.min(BONUS_STAR_CAP - w.bonusStars, pay.stars * times);
+    w.hearts += hearts;
+    w.bonusStars += stars;
+    return { hearts, stars };
+  }
+
+  /** The current child's wallet, made on first use. */
+  private wallet(): Wallet {
+    return (this.me.wallet ??= { hearts: 0, bonusStars: 0, starsSpent: 0, owned: [] });
+  }
+
+  /** Item ids this child owns, in the order bought. */
+  get owned(): string[] {
+    return [...(this.me.wallet?.owned ?? [])];
+  }
+
+  owns(itemId: string): boolean {
+    return this.me.wallet?.owned.includes(itemId) ?? false;
+  }
+
+  /** What `price` of `pay` would take from each jar now, or null when the child is short. */
+  private charge(pay: 'hearts' | 'stars', price: number, jars: Jars): { hearts: number; stars: number } | null {
+    if (jars === 'one') {
+      if (this.hearts + this.starJar < price) return null;
+      const hearts = Math.min(this.hearts, price);
+      return { hearts, stars: price - hearts };
+    }
+    const have = pay === 'hearts' ? this.hearts : this.starJar;
+    if (have < price) return null;
+    return pay === 'hearts' ? { hearts: price, stars: 0 } : { hearts: 0, stars: price };
+  }
+
+  /** Whether the child can buy `itemId` now (the shop shows hollow price icons when not). */
+  canBuy(itemId: string, jars: Jars = JARS): boolean {
+    const item = shopItem(itemId);
+    if (!item || this.ownsAll(itemId)) return false;
+    return this.charge(item.pay, item.price, jars) !== null;
+  }
+
+  /** True when buying more of `itemId` would do nothing: owned, or a treat with a full pocket. */
+  ownsAll(itemId: string): boolean {
+    const item = shopItem(itemId);
+    if (!item) return false;
+    return item.slot === 'treat' ? this.pocketCount(itemId) >= POCKET_CAP : this.owns(itemId);
+  }
+
+  /**
+   * Buy a shop item: the price leaves the jar and the item goes on straight away (ribbons, toppings
+   * and chimes are picked; treats go in the pocket). 'owned' and 'short' change nothing.
+   */
+  buy(itemId: string, jars: Jars = JARS): BuyResult {
+    const item = shopItem(itemId);
+    if (!item) return 'unknown';
+    if (this.ownsAll(itemId)) return 'owned';
+    const cost = this.charge(item.pay, item.price, jars);
+    if (!cost) return 'short';
+    const w = this.wallet();
+    w.hearts -= cost.hearts;
+    w.starsSpent += cost.stars;
+    if (item.slot === 'treat') w.pocket = { ...w.pocket, [itemId]: this.pocketCount(itemId) + 1 };
+    else w.owned.push(itemId);
+    if ((EQUIP_SLOTS as readonly string[]).includes(item.slot)) w.equip = { ...w.equip, [item.slot]: itemId };
+    this.visit?.push({ id: itemId, ...cost });
+    this.changed();
+    return 'bought';
+  }
+
+  /** The shop opened: purchases from now on can be given back until `closeShop()`. */
+  openShop(): void {
+    this.visit = [];
+  }
+
+  /** The shop closed: this visit's purchases are final. */
+  closeShop(): void {
+    this.visit = null;
+  }
+
+  /** Items bought in this shop visit that can still be given back, oldest first. */
+  get boughtThisVisit(): string[] {
+    return (this.visit ?? []).map((s) => s.id);
+  }
+
+  /** Give back an item bought in this shop visit: the full price goes back in the jar. */
+  giveBack(itemId: string): boolean {
+    const i = this.visit ? this.visit.map((s) => s.id).lastIndexOf(itemId) : -1;
+    const item = shopItem(itemId);
+    const w = this.me.wallet;
+    if (i < 0 || !item || !w) return false;
+    const sale = this.visit!.splice(i, 1)[0]!;
+    w.hearts = Math.min(HEART_CAP, w.hearts + sale.hearts);
+    w.starsSpent = Math.max(0, w.starsSpent - sale.stars);
+    if (item.slot === 'treat') {
+      const left = this.pocketCount(itemId) - 1;
+      if (left > 0) w.pocket = { ...w.pocket, [itemId]: left };
+      else if (w.pocket) {
+        delete w.pocket[itemId];
+        if (!Object.keys(w.pocket).length) delete w.pocket;
+      }
+    } else {
+      w.owned = w.owned.filter((id) => id !== itemId);
+      if (w.equip) {
+        for (const slot of EQUIP_SLOTS) if (w.equip[slot] === itemId) delete w.equip[slot];
+        if (!Object.keys(w.equip).length) delete w.equip;
+      }
+      // A tint from the item given back comes off every outfit it was on.
+      if (item.tint && this.me.outfits) {
+        for (const [skin, worn] of Object.entries(this.me.outfits)) this.me.outfits[skin] = cleanWorn(worn as unknown as Record<string, unknown>, w.owned);
+      }
+    }
+    this.changed();
+    return true;
+  }
+
+  /** The item picked for a slot, if any. */
+  equipped(slot: EquipSlot): string | undefined {
+    return this.me.wallet?.equip?.[slot];
+  }
+
+  /** Pick an owned item for a slot, or clear it with null. Returns false for an item not owned or for another slot. */
+  equip(slot: EquipSlot, itemId: string | null): boolean {
+    if (!EQUIP_SLOTS.includes(slot)) return false;
+    const w = this.me.wallet;
+    if (itemId === null) {
+      if (!w?.equip?.[slot]) return false;
+      delete w.equip[slot];
+      if (!Object.keys(w.equip).length) delete w.equip;
+      this.changed();
+      return true;
+    }
+    if (!w || !this.owns(itemId) || shopItem(itemId)?.slot !== slot) return false;
+    if (w.equip?.[slot] === itemId) return true;
+    w.equip = { ...w.equip, [slot]: itemId };
+    this.changed();
+    return true;
+  }
+
+  /** How many of a treat wait in the pocket. */
+  pocketCount(itemId: string): number {
+    return this.me.wallet?.pocket?.[itemId] ?? 0;
+  }
+
+  /** Give a pocketed treat to a friend (a munch and a happy line). Returns false when there is none. */
+  giveTreat(itemId: string, to: FriendId): boolean {
+    const w = this.me.wallet;
+    const n = this.pocketCount(itemId);
+    if (!w?.pocket || n <= 0 || !isFriendId(to)) return false;
+    if (n > 1) w.pocket[itemId] = n - 1;
+    else {
+      delete w.pocket[itemId];
+      if (!Object.keys(w.pocket).length) delete w.pocket;
+    }
+    this.changed();
+    return true;
+  }
+
+  // Cocoa deliveries (PANT-2640 section 4; PANT-2641 draws them) -------------
+
+  /** The delivery under way, if any. */
+  get delivery(): Delivery | undefined {
+    return this.me.delivery ? { ...this.me.delivery } : undefined;
+  }
+
+  /** Start a delivery and save it straight away. False when one is already under way or the pair is not valid. */
+  startDelivery(d: Delivery): boolean {
+    if (this.me.delivery) return false;
+    const ok = parseDelivery(d);
+    if (!ok) return false;
+    this.me.delivery = ok;
+    this.changed();
+    return true;
+  }
+
+  /** The cocoa arrived: pays the delivery (plus a star the first time for this friend), records the friend and clears the delivery. */
+  finishDelivery(): { hearts: number; stars: number } {
+    const d = this.me.delivery;
+    if (!d) return { hearts: 0, stars: 0 };
+    const w = this.wallet();
+    const got = this.addTokens('delivery');
+    if (!w.delivered?.includes(d.to)) {
+      got.stars += this.addTokens('delivery-first').stars;
+      w.delivered = [...(w.delivered ?? []), d.to];
+    }
+    delete this.me.delivery;
+    this.changed();
+    return got;
+  }
+
+  /** Drop the delivery under way (code paths only; there is no child-facing cancel). */
+  cancelDelivery(): void {
+    if (!this.me.delivery) return;
+    delete this.me.delivery;
+    this.changed();
+  }
+
+  /** How many shop things this child has (owned plus pocketed treats), for the grown-up page. */
+  get shopCount(): number {
+    const w = this.me.wallet;
+    return (w?.owned.length ?? 0) + Object.values(w?.pocket ?? {}).reduce((a, b) => a + b, 0);
   }
 
   // Levels (current child) ----------------------------------------------------
@@ -759,7 +1104,7 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, stories, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, met friends, buddy, levels, room, place on the home map, hearts, shop things and delivery (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
@@ -774,7 +1119,9 @@ export class Progress {
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
-      !me.seenTutorials
+      !me.seenTutorials &&
+      !me.wallet &&
+      !me.delivery
     ) {
       return;
     }
@@ -790,6 +1137,9 @@ export class Progress {
     delete me.walker;
     delete me.outfits;
     delete me.seenTutorials;
+    delete me.wallet;
+    delete me.delivery;
+    this.visit = null;
     this.changed();
   }
 
