@@ -18,7 +18,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     mirror = spots.mirror;
   let timer: Phaser.Time.TimerEvent | undefined;
   let ring: Phaser.GameObjects.Arc | undefined;
-  let pressed: number | undefined;
+  let pressed: { id: number; at: Hotspot } | undefined;
 
   function picture(key: string, at: Hotspot, size: number, dx = 0, dy = 0) {
     const art = storyPicture(scene, key, size).setPosition(at.x + dx, at.y + dy);
@@ -123,17 +123,17 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
       const zone = scene.add.zone(at.x, at.y, at.width, at.height).setInteractive({ useHandCursor: true });
       layer.add(zone);
       zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
-        pressed = p.id;
+        pressed = { id: p.id, at };
       });
       if (id === 'boot-tray' && beat.trigger === 'rub') {
         zone.on('pointermove', (p: Phaser.Input.Pointer) => {
-          if (pressed !== p.id || !p.isDown || calm) return;
+          if (pressed?.id !== p.id || pressed.at !== at || !p.isDown || calm) return;
           const snow = scene.add.circle(p.x, p.y, 5, 0xffffff).setDepth(891);
           scene.tweens.add({ targets: snow, y: p.y - 20, alpha: 0, duration: 250, onComplete: () => snow.destroy() });
         });
       }
       zone.on('pointerup', (p: Phaser.Input.Pointer) => {
-        if (pressed !== p.id) return;
+        if (pressed?.id !== p.id || pressed.at !== at) return;
         pressed = undefined;
         if (at !== goal) {
           if (!calm) scene.tweens.add({ targets: friend, angle: 5, yoyo: true, duration: 120 });
@@ -142,7 +142,7 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
           return;
         }
         const held = heldProp(progress.child.stories ?? {});
-        if (beat.trigger === 'tapProp' && held) {
+        if ((beat.trigger === 'tapProp' || beat.trigger === 'bringTo') && held && held.story !== 'button') {
           lines.say(line('lantern.story.paws-full'));
           return;
         }
