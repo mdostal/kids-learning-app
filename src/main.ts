@@ -103,7 +103,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
-  else game.scene.start(SceneKey.Hub, { at: place.at });
+  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());

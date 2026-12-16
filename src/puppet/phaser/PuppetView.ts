@@ -75,6 +75,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   /** Single cohesive 3D plushie sprite used whenever this skin has a plush atlas loaded. */
   private plushSprite: Phaser.GameObjects.Sprite | null = null
+  /** A short squash on top of the perspective scale (an exit moment's flinch); 1 is none. */
+  readonly beat = { sx: 1, sy: 1 }
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
@@ -445,13 +447,13 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private applyPerspectiveScale(): void {
     const range = this.walkBounds.scaleRange
     if (!range) {
-      this.setScale(1)
+      this.setScale(this.beat.sx, this.beat.sy)
       return
     }
     const span = Math.max(1, this.walkBounds.maxY - this.walkBounds.minY)
     const t = Phaser.Math.Clamp((this.groundY - this.walkBounds.minY) / span, 0, 1)
     const s = Phaser.Math.Linear(range[0], range[1], t)
-    this.setScale(s)
+    this.setScale(s * this.beat.sx, s * this.beat.sy)
   }
 
   private syncHitZone(): void {
