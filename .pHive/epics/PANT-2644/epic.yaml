@@ -17,3 +17,15 @@ stories:
       - Reserve story hit areas ahead of garden picks without stealing other taps.
       - Keep replay and carry exclusive across overlapping stories.
       - Leave the sewing room and activity cleanup to PANT-2647.
+  - id: PANT-2647
+    title: Lost Button Stitch-Up and Mirror Twirl
+    depends_on: [PANT-2645, PANT-2646]
+    spec: docs/plan/multi-story-engine.md
+    acceptance:
+      - Find the button in two brushes, carry it, stitch in four taps and twirl.
+      - Restore each step, pay seven hearts then five on replay and keep the sticker.
+      - Give farm, shore, maker and number activities gentle correction and timely hints.
+    risks:
+      - Keep the atelier accessible and avoid a second Nubbin during mitten replay.
+      - Release the paw on the first basket tap, including after reload.
+      - Respect calm mode and avoid hints across scene shutdown.
