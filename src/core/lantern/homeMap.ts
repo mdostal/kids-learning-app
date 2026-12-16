@@ -242,7 +242,8 @@ export interface HomeSpot {
 export const HOME_SPOTS: readonly HomeSpot[] = [
   // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
   { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 664, y: 444 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 938, y: 315 } },
+  // Hanukkah's sign sits low enough to clear the top bar from the plaza start (PANT-2401).
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 938, y: 365 } },
   { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1130, y: 622 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
   { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -540, y: 960 } },
@@ -297,7 +298,8 @@ export const HOME_PLAYS: readonly HomePlay[] = [
       { activityId: 'color-hunt', at: { x: 2150, y: 655 }, stand: { x: 2150, y: 600 } },
       { activityId: 'rhyme-basket', at: { x: 2350, y: 505 }, stand: { x: 2350, y: 450 } },
       { activityId: 'tide-pool-count', at: { x: 2655, y: 605 }, stand: { x: 2655, y: 550 } },
-      { activityId: 'treasure-map', at: { x: 2495, y: 765 }, stand: { x: 2495, y: 710 } },
+      // High enough to stay on screen while the guide stands at Rhyme Basket (PANT-2401).
+      { activityId: 'treasure-map', at: { x: 2495, y: 735 }, stand: { x: 2495, y: 680 } },
     ],
     // By the rocky headland west of the warm beach, and by the tide pool past the easternmost game.
     critters: [{ x: 1965, y: 330 }, { x: 2650, y: 855 }],
