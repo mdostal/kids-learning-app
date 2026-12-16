@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 PLUSH = os.path.join(REPO, 'public', 'assets', 'lantern', 'plush')
 GEN = os.path.join(HERE, '..', 'places', 'gen.py')
-MODEL = os.environ.get('MODEL', 'gemini-3-pro-image')
+MODEL = os.environ.get('MODEL', 'gemini-nano-banana-3')
 CAST = ['puff', 'sprout', 'plum', 'pip']
 GEAR = {
     'mittens': 'a pair of chunky knitted mittens on both paws',

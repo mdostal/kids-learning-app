@@ -75,6 +75,7 @@ def extract_sprite_rgba(
     strip_floor_shadow: bool = True,
     airborne: bool = False,
     strip_inner_holes: bool = True,
+    floor_start_pct: float | None = None,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
@@ -92,7 +93,8 @@ def extract_sprite_rgba(
 
     # Floor zone (bottom 15%, or 20% for jumping/dangling frames) often has soft warm-grey studio shadow
     gy = np.arange(h)[:, None]
-    floor_start = int(h * (0.80 if airborne else 0.84))
+    default_floor_pct = 0.80 if airborne else 0.84
+    floor_start = int(h * (floor_start_pct if floor_start_pct is not None else default_floor_pct))
     in_floor = (gy >= floor_start) if strip_floor_shadow else np.zeros((h, 1), dtype=bool)
     is_floor_shadow = in_floor & (chroma < (46.0 if airborne else 32.0)) & (luma > (126.0 if airborne else 142.0)) & (dist < (96.0 if airborne else 78.0))
 
@@ -334,6 +336,10 @@ def build_character_atlas(
     strip_inner_holes: bool = True,
     target_h: int = 286,
     clean_dangle_string: bool = False,
+    bg_tol: float = 27.0,
+    shadow_chroma_max: float = 22.0,
+    shadow_luma_min: float = 170.0,
+    floor_start_pct: float | None = None,
 ) -> list[Image.Image]:
     sheet = Image.open(sheet_path).convert("RGB")
     sw, sh = sheet.size
@@ -348,7 +354,15 @@ def build_character_atlas(
         cell = sheet.crop((col * cw, row * ch, (col + 1) * cw, (row + 1) * ch))
         if clean_dangle_string and name == "dangle":
             cell = strip_dangle_string(cell)
-        rgba = extract_sprite_rgba(cell, airborne=(name in lifts), strip_inner_holes=strip_inner_holes)
+        rgba = extract_sprite_rgba(
+            cell,
+            bg_tol=bg_tol,
+            shadow_chroma_max=shadow_chroma_max,
+            shadow_luma_min=shadow_luma_min,
+            airborne=(name in lifts),
+            strip_inner_holes=strip_inner_holes,
+            floor_start_pct=floor_start_pct,
+        )
         if scarf_recolor is not None:
             rgba = recolor_teal_scarf(rgba, *scarf_recolor)
         frame = normalize_frame(rgba, target_h=target_h, foot_y=308, lift_px=lifts.get(name, 0))
@@ -486,12 +500,28 @@ def main() -> None:
     legacy = {"puff": puff_sheet, "sprout": sprout_sheet, "plum": plum_sheet, "pip": pip_sheet}
     built = {}
     for cid, target_h in DRESS_UP_CAST.items():
-        built[cid] = build_character_atlas(in_repo_sheet(cid) or legacy[cid], OUT_PLUSH / f"{cid}.webp", strip_inner_holes=False, target_h=target_h, clean_dangle_string=True)
+        repo_base = in_repo_sheet(cid)
+        matting = DRESS_UP_MATTING if repo_base else {}
+        built[cid] = build_character_atlas(
+            repo_base or legacy[cid],
+            OUT_PLUSH / f"{cid}.webp",
+            strip_inner_holes=False,
+            target_h=target_h,
+            clean_dangle_string=True,
+            **matting,
+        )
         # Worn-gear models (PANT-2659 plan, section 4); built once their sheets are painted by gen_sheets.py
         for variant in ("mittens", "winter"):
             sheet = in_repo_sheet(cid, variant)
             if sheet:
-                build_character_atlas(sheet, OUT_PLUSH / f"{cid}-{variant}.webp", strip_inner_holes=False, target_h=target_h, clean_dangle_string=True)
+                build_character_atlas(
+                    sheet,
+                    OUT_PLUSH / f"{cid}-{variant}.webp",
+                    strip_inner_holes=False,
+                    target_h=target_h,
+                    clean_dangle_string=True,
+                    **DRESS_UP_MATTING,
+                )
     f_puff, f_sprout, f_plum, f_pip = (built[c] for c in DRESS_UP_CAST)
 
     trees = build_village_trees(trees_sheet)
@@ -533,9 +563,34 @@ def main() -> None:
     print(f"Wrote QA sheet: {qa_path}, trees: {len(trees)}")
 
 
+# Nano Banana 3 studio-white matting: keeps bright cream cloud tufts & pale cheek highlights solid
+# while sweeping 100% of the soft studio floor shadow under grounded feet.
+DRESS_UP_MATTING = dict(bg_tol=18.0, shadow_chroma_max=12.0, shadow_luma_min=228.0, floor_start_pct=0.76)
+
+
+def build_dress_up_only() -> None:
+    """Rebuild only the 12 Dress-Up House cast atlases from art/characters/*/model-sheet/."""
+    for cid, target_h in DRESS_UP_CAST.items():
+        for variant in (None, "mittens", "winter"):
+            sheet = in_repo_sheet(cid, variant)
+            if not sheet:
+                continue
+            out = OUT_PLUSH / (f"{cid}-{variant}.webp" if variant else f"{cid}.webp")
+            build_character_atlas(
+                sheet,
+                out,
+                strip_inner_holes=False,
+                target_h=target_h,
+                clean_dangle_string=True,
+                **DRESS_UP_MATTING,
+            )
+
+
 if __name__ == "__main__":
     import sys
 
-    if "--anchors-only" not in sys.argv:
+    if "--dress-up-only" in sys.argv:
+        build_dress_up_only()
+    elif "--anchors-only" not in sys.argv:
         main()
     write_hat_anchors()

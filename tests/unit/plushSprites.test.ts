@@ -34,8 +34,8 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       expect(existsSync(join(ROOT, spec.file)), spec.file).toBe(true);
     }
 
-    // Wearable full-body model variants (e.g. Nubbin wearing real mittens / winter gear, Bramble wearing snow boots)
-    expect(ALL_PLUSH_FILES.length).toBe(PLUSH_SKINS.length + 3);
+    // Wearable full-body model variants (Nubbin mittens/winter, Bramble boots, + Puff/Sprout/Plum/Pip mittens/winter)
+    expect(ALL_PLUSH_FILES.length).toBe(PLUSH_SKINS.length + 11);
     for (const file of ALL_PLUSH_FILES) {
       const entry = assetByKey.get(file.key);
       expect(entry, file.key).toBeDefined();
@@ -47,6 +47,11 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
     expect(plushTextureKey(nubbin, 'winter')).toBe('lantern.plush.nubbin.winter');
     const bramble = plushSpecFor('bramble')!;
     expect(plushTextureKey(bramble, 'boots')).toBe('lantern.plush.bramble.boots');
+    for (const cid of ['puff', 'sprout', 'plum', 'pip'] as const) {
+      const spec = plushSpecFor(cid)!;
+      expect(plushTextureKey(spec, 'mittens')).toBe(`lantern.plush.${cid}.mittens`);
+      expect(plushTextureKey(spec, 'winter')).toBe(`lantern.plush.${cid}.winter`);
+    }
 
     // Lantern Kin & Ember radiate warm glows; non-glowing companions do not
     expect(plushSpecFor('lantern')?.hasLanternGlow).toBe(true);

@@ -185,6 +185,10 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'puff',
     key: 'lantern.plush.puff',
     file: 'plush/puff.webp',
+    variants: {
+      mittens: { key: 'lantern.plush.puff.mittens', file: 'plush/puff-mittens.webp' },
+      winter: { key: 'lantern.plush.puff.winter', file: 'plush/puff-winter.webp' },
+    },
     hasLanternGlow: false,
     glowColor: 0xb8e2ff,
     personality: 'peppy',
@@ -196,6 +200,10 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'sprout',
     key: 'lantern.plush.sprout',
     file: 'plush/sprout.webp',
+    variants: {
+      mittens: { key: 'lantern.plush.sprout.mittens', file: 'plush/sprout-mittens.webp' },
+      winter: { key: 'lantern.plush.sprout.winter', file: 'plush/sprout-winter.webp' },
+    },
     hasLanternGlow: false,
     glowColor: 0xaef0c8,
     personality: 'curious',
@@ -207,6 +215,10 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'plum',
     key: 'lantern.plush.plum',
     file: 'plush/plum.webp',
+    variants: {
+      mittens: { key: 'lantern.plush.plum.mittens', file: 'plush/plum-mittens.webp' },
+      winter: { key: 'lantern.plush.plum.winter', file: 'plush/plum-winter.webp' },
+    },
     hasLanternGlow: false,
     glowColor: 0xd8c2ff,
     personality: 'peppy',
@@ -218,6 +230,10 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'pip',
     key: 'lantern.plush.pip',
     file: 'plush/pip.webp',
+    variants: {
+      mittens: { key: 'lantern.plush.pip.mittens', file: 'plush/pip-mittens.webp' },
+      winter: { key: 'lantern.plush.pip.winter', file: 'plush/pip-winter.webp' },
+    },
     hasLanternGlow: false,
     glowColor: 0xffc6b8,
     personality: 'peppy',
