@@ -61,10 +61,10 @@ async function goHome(page: Page): Promise<void> {
   throw new Error('never found the door home');
 }
 
-/** Walk every zone of the world the child is in. */
+/** Walk every zone of the world the child is in (at most MAX_ZONES in src/core/worlds.ts: five since the Reading Cabin, PANT-2636). */
 async function walkWorld(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let zone = 0; zone < 4; zone++) {
+  for (let zone = 0; zone < 5; zone++) {
     await playZone(page);
     const next = (await game.getAttribute('data-zone-next')) ?? 'none';
     if (next === 'none') return;
