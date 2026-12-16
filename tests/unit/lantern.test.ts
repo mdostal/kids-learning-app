@@ -337,6 +337,8 @@ describe('painted art (docs/lantern/README.md)', () => {
   const onDisk = (readdirSync(ROOT, { recursive: true, encoding: 'utf8' }) as string[])
     .map((f) => f.split('\\').join('/'))
     .filter((f) => /\.(png|jpg|webp)$/.test(f))
+    // The arrival's frames are rendered, not painted (tools/arrival/; scripts/arrival-check.mjs checks them).
+    .filter((f) => !f.startsWith('arrival/'))
     .sort();
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { files: Record<string, { model?: string; prompt?: string; approved_by?: string | null }> };
 
