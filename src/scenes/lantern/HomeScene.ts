@@ -53,6 +53,7 @@ import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle }
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { heartBurst } from './heartBurst';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -1375,41 +1376,8 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     // 3. Burst of rising warm floating hearts between both plushies
-    const midX = (this.hero.x + friend.x) / 2;
-    const midY = Math.min(this.hero.y, friend.y) - 95;
-    const heartCount = this.calm ? 3 : 6;
-    const colors = [0xff6b8b, 0xff8fa3, 0xff5c7c, 0xffb3c1];
-    for (let i = 0; i < heartCount; i++) {
-      const hx = midX + (i - (heartCount - 1) / 2) * 24 + (Math.random() - 0.5) * 12;
-      const hy = midY + (Math.random() - 0.5) * 16;
-      const heart = this.add
-        .text(hx, hy, '♥', {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: `${24 + (i % 3) * 6}px`,
-          color: `#${colors[i % colors.length]!.toString(16).padStart(6, '0')}`,
-          stroke: '#fffaf2',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5)
-        .setScale(0.3)
-        .setAlpha(0)
-        .setDepth(Math.max(this.hero.y, friend.y) + 80);
-      this.tweens.chain({
-        targets: heart,
-        tweens: [
-          { alpha: 1, scale: 1.12, y: hy - 26, delay: 140 + i * 110, duration: 280, ease: 'Back.easeOut' },
-          {
-            x: hx + (i % 2 === 0 ? 18 : -18),
-            y: hy - 115 - (i % 3) * 18,
-            scale: 0.78,
-            alpha: 0,
-            duration: 950,
-            ease: 'Sine.easeOut',
-          },
-        ],
-        onComplete: () => heart.destroy(),
-      });
-    }
+    const mid = { x: (this.hero.x + friend.x) / 2, y: Math.min(this.hero.y, friend.y) - 95 };
+    heartBurst(this, mid, this.calm ? 3 : 6, Math.max(this.hero.y, friend.y) + 80);
   }
 
   /** A small gust of snow drifting from Nubbin toward the west firs after Beat 1. */
