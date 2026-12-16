@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc --noEmit && node scripts/pack-voice.mjs && vite build",
+    "build": "tsc --noEmit && node scripts/pack-voice.mjs && node scripts/arrival-check.mjs && vite build",
+    "arrival-check": "node scripts/arrival-check.mjs",
     "pack-voice": "node scripts/pack-voice.mjs",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
