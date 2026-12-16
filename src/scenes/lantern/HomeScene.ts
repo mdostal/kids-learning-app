@@ -6,7 +6,7 @@ import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '.
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
-import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
@@ -53,6 +53,8 @@ import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle }
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { CocoaDelivery } from './cocoaDelivery';
+import { WalkOwner } from '../../core/lantern/cocoa';
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -158,6 +160,11 @@ export class LanternHomeScene extends Phaser.Scene {
   private markedAt = '';
   private markedYaw = '';
   private dragging = false;
+  /** The first finger down on open snow walks the guide until it lifts; a sibling's second finger only taps toys and friends. */
+  private readonly walkOwner = new WalkOwner();
+  /** The tandem sled cocoa delivery (PANT-2641): the kettle, the sled on its rope and the sled toys. */
+  private cocoa: CocoaDelivery | null = null;
+  private markedWalk = '';
   /** The guide was carried and let go; it walks back to a trail when it lands. */
   private setDown = false;
   private dragNode: keyof typeof TRAIL_NODES | null = null;
@@ -316,6 +323,7 @@ export class LanternHomeScene extends Phaser.Scene {
     addWalkerSwitcher(this, this.hero);
     this.addGames();
     this.addThings();
+    this.addCocoa();
     this.addTreasures();
     this.addAmbientCreatures();
     this.syncStory();
@@ -431,16 +439,21 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
       if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing) return;
+      // Another finger already walks the guide: this one's tap on open snow is ignored.
+      if (!this.walkOwner.down(p.id)) return;
       this.dragging = true;
       this.dragNode = null;
       follow(p);
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
-      if (this.dragging && p.isDown && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
+      if (this.dragging && p.isDown && this.walkOwner.current === p.id && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
     });
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
-      this.dragging = false;
-    });
+    const lift = (p: Phaser.Input.Pointer): void => {
+      if (this.walkOwner.current === p.id) this.dragging = false;
+      this.walkOwner.up(p.id);
+    };
+    this.input.on(Phaser.Input.Events.POINTER_UP, lift);
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lift);
 
     const welcome = () => this.say(line('lantern.welcome'));
     const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
@@ -457,6 +470,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      this.cocoa?.destroy();
+      this.cocoa = null;
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -655,6 +670,10 @@ export class LanternHomeScene extends Phaser.Scene {
         if (target) this.buddyView.walkTo(target.x, target.y);
       }
     }
+    this.cocoa?.tick(dt * 1000);
+    const target = this.hero.walkingTo;
+    const walk = target ? `${Math.round(target.x)},${Math.round(target.y)}` : 'none';
+    if (walk !== this.markedWalk) markState('walkTarget', (this.markedWalk = walk));
     this.tickTreeOcclusion(dt);
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
@@ -1046,6 +1065,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(FRIEND_GREET_TONES[id]);
     this.friends.get(id)?.puppet.play('wave');
     this.svc.progress.meetFriend(id);
+    if (this.cocoa?.isWaiting(id)) {
+      markState('metFriends', this.svc.progress.metFriends.join(','));
+      return; // it waits here for the cocoa sled
+    }
     this.svc.progress.setBuddy(id);
     if (id === 'bramble') this.say(line('lantern.friend.bramble'));
     this.syncBuddy();
@@ -1056,11 +1079,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const id = this.svc.progress.buddy ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
-    for (const [fid, view] of this.friends) {
-      const away = fid === id;
-      view.setVisible(!away);
-      if (view.zone.input) view.zone.input.enabled = !away;
-    }
+    this.syncRider();
     if (id === this.buddyId) return;
     this.buddyView?.destroy();
     this.buddyView = null;
@@ -1087,6 +1106,43 @@ export class LanternHomeScene extends Phaser.Scene {
       if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
     });
     this.buddyView = buddy;
+    this.syncRider();
+  }
+
+  /** A friend is shown once: following the guide, riding in the cocoa sled, or waiting at home. */
+  private syncRider(): void {
+    const id = this.svc.progress.buddy ?? null;
+    const riding = this.cocoa?.riderId ?? null;
+    for (const [fid, view] of this.friends) {
+      const away = fid === id || fid === riding;
+      view.setVisible(!away);
+      if (view.zone.input) view.zone.input.enabled = !away;
+    }
+    if (this.buddyView) {
+      const away = this.buddyId === riding;
+      this.buddyView.setVisible(!away);
+      if (this.buddyView.zone.input) this.buddyView.zone.input.enabled = !away;
+    }
+  }
+
+  /** The cocoa kettle by Sled Hill, the sled toys, and a delivery that carries on from before. */
+  private addCocoa(): void {
+    this.cocoa = new CocoaDelivery({
+      scene: this,
+      svc: this.svc,
+      hero: this.hero,
+      walkBounds: WALK_BOUNDS,
+      fx: { puff: FX_PUFF, glow: FX_GLOW },
+      rideDepth: RIDE_DEPTH,
+      calm: () => this.calm,
+      busy: () => this.card !== null || this.leaving || this.playing || this.devEditing,
+      say: (id) => this.say(id),
+      friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
+      sledTexture: () => (SLED.parts[0]?.cut ? this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) : null),
+      walkToNode: (node, done) => this.walkAlong(node, done),
+      riderChanged: () => this.syncRider(),
+    });
+    if (!GUIDE_STILL) this.cocoa.create();
   }
 
   /**
@@ -1749,6 +1805,11 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private ask(spot: HomeSpot): void {
     if (this.card || this.leaving) return;
+    // Pulling the cocoa sled: the guide goes to the door or sign, but the cocoa comes first.
+    if (this.cocoa?.carrying) {
+      this.cocoa.cocoaFirst();
+      return;
+    }
     if (spot.room) {
       this.askRoom(spot);
       return;
@@ -1980,6 +2041,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private askGame(placeId: string, spot: ActivitySpot, kind: ActivityKind): void {
     if (this.card || this.leaving || this.playing) return;
+    if (this.cocoa?.carrying) {
+      this.cocoa.cocoaFirst();
+      return;
+    }
     const name = gameNameLine(kind);
     if (this.svc.lines.speaking?.id !== name) this.say(name);
     const minScroll = WORLD_SCREEN.x;
