@@ -176,7 +176,7 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
     }
   });
 
-  it('keeps each holiday sign tappable from the start, and Treasure Map in view from the middle Shore game (PANT-2402)', () => {
+  it('keeps each holiday sign tappable from the start, and Treasure Map in view from Colors (PANT-2402)', () => {
     // Where a point lands on screen with the camera following the guide at `at` (clamped to the world, as Phaser does).
     // The window is the tests' tappable one (tests/e2e/lantern-helpers.ts): clear of the top band and the screen edges.
     const world = worldScreenBounds();
@@ -198,6 +198,8 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
     const shore = HOME_PLAYS.find((p) => p.placeId === 'shore')!;
     const game = (id: string) => shore.games.find((g) => g.activityId === id)!;
     for (const g of shore.games) expect(onScreen(toScreen(g.at), TRAIL_NODES.sands), `${g.activityId} from the sands`).toBe(true);
-    expect(onScreen(toScreen(game('treasure-map').at), game('rhyme-basket').stand), 'treasure-map from rhyme-basket').toBe(true);
+    // tests/e2e/lantern.spec.ts walks to Treasure Map via Colors, so it must be on screen, clear of the bottom bar, from there.
+    const treasure = toScreen(game('treasure-map').at);
+    expect(onScreen({ x: treasure.x, y: treasure.y + 80 }, game('color-hunt').stand), 'treasure-map from color-hunt').toBe(true);
   });
 });

@@ -297,7 +297,7 @@ export const HOME_PLAYS: readonly HomePlay[] = [
       { activityId: 'color-hunt', at: { x: 2150, y: 655 }, stand: { x: 2150, y: 600 } },
       { activityId: 'rhyme-basket', at: { x: 2350, y: 505 }, stand: { x: 2350, y: 450 } },
       { activityId: 'tide-pool-count', at: { x: 2655, y: 605 }, stand: { x: 2655, y: 550 } },
-      { activityId: 'treasure-map', at: { x: 2495, y: 745 }, stand: { x: 2495, y: 690 } },
+      { activityId: 'treasure-map', at: { x: 2495, y: 765 }, stand: { x: 2495, y: 710 } },
     ],
     // By the rocky headland west of the warm beach, and by the tide pool past the easternmost game.
     critters: [{ x: 1965, y: 330 }, { x: 2650, y: 855 }],
