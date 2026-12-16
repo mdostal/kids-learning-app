@@ -52,7 +52,7 @@ import {
   type DevTreeEdit,
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
-import { hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
+import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
@@ -1214,6 +1214,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const buddy = this.buddyView;
     const now = this.time.now;
     let changed = false;
+    let settled = false;
     for (const tree of this.villageTrees) {
       if (!tree.img.visible) continue;
       const heroBehind = !hero.airborne && hidesBehind(tree, hero.x, hero.y, hero.scaleY || 1, tree.faded);
@@ -1223,10 +1224,14 @@ export class LanternHomeScene extends Phaser.Scene {
         tree.faded = behind;
         changed = true;
       }
-      tree.img.alpha = stepCanopyAlpha(tree.img.alpha, behind, dt);
+      const was = tree.img.alpha;
+      tree.img.alpha = stepCanopyAlpha(was, behind, dt);
+      if (tree.img.alpha !== was && (tree.img.alpha === CANOPY_ALPHA || tree.img.alpha === 1)) settled = true;
     }
     // Only on a change, so the per-frame loop stays allocation-free.
     if (changed) markState('canopyFaded', this.villageTrees.filter((t) => t.faded).map((t) => t.id).join(' ') || 'none');
+    // The alpha each faded canopy came to rest at, for the WebGL verify (PANT-2633, plan §6.3): only when a fade settles.
+    if (settled) markState('canopyAlpha', this.villageTrees.filter((t) => t.img.alpha < 1).map((t) => `${t.id}:${t.img.alpha.toFixed(2)}`).join(' ') || 'none');
   }
 
   private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
