@@ -279,6 +279,9 @@ export class CollectView<K extends string> implements ActivityView {
 
   private tapFind(f: Find<K>): void {
     if (this.s.locked || this.game.done || this.game.isTaken(f.id)) return;
+    // Retire the answer as soon as the walk starts. Repeating a tap at its old
+    // position can hit the new reward star and skip the closing narration.
+    this.s.clearTarget();
     this.walkTo(f.at, () => (this.game.style === 'sort' ? this.pickUp(f) : this.take(f)));
   }
 
@@ -306,7 +309,9 @@ export class CollectView<K extends string> implements ActivityView {
     this.s.feedback(out, { say: this.spec.hint(f, want), show: () => this.showNext() });
     const c = this.pieces.get(f.id)!;
     if (out.verdict === 'wrong') {
-      this.s.tweens.add({ targets: c, y: c.y - 26, duration: 150, yoyo: true, ease: 'Quad.easeOut' });
+      this.refresh();
+      this.s.shake(c);
+      this.s.showGuideRing();
       return;
     }
     if (out.verdict !== 'right') return;

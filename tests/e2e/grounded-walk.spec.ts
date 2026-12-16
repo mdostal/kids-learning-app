@@ -1,0 +1,239 @@
+import { expect, test, waitFor, type Page } from './test';
+import { expectScene, tapDesign } from './helpers';
+import { mapSettled, tapSign } from './lantern-helpers';
+import { toScreen, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
+import { PLUSH_SKINS } from '../../src/core/lantern/plushSprites';
+import { SLED } from '../../src/core/lantern/worldThings';
+
+/*
+ * Verify for the grounded walk, canopy peek-a-boo and sled rig (PANT-2633; plan §6 in
+ * docs/plan/grounded-walk-footprints-occlusion-sled.md). Runs on both renderers; the frame-rate
+ * checks only count on the WebGL run with a real GPU (`npm run test:webgl`, dragon).
+ *
+ * Pictures of the walk-behind and of the ride are attached to each test (and kept in its output
+ * folder) so a person can look at them: the data attributes say the canopy faded, not that the
+ * plushie can be seen through it.
+ */
+test.use({ pinLook: null });
+
+type Quality = 'rich' | 'lite';
+
+/** Open the home map with the guide resting at `node`, a walker skin and a buddy. */
+async function openAt(page: Page, node: TrailNode, quality: Quality, who: { walker?: string; buddy?: string } = {}): Promise<void> {
+  await page.goto(`./?look=lantern&quality=${quality}`);
+  await expectScene(page, 'home');
+  await page.evaluate(
+    ({ node, who }) => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      const child = saved.children[0];
+      child.homeAt = node;
+      child.metFriends = [who.walker, who.buddy].filter((f) => f && f !== 'lantern');
+      if (who.walker && who.walker !== 'lantern') child.walker = who.walker;
+      else delete child.walker;
+      if (who.buddy) child.buddy = who.buddy;
+      else delete child.buddy;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    },
+    { node, who },
+  );
+  await page.goto(`./?quality=${quality}`);
+  await expectScene(page, 'home');
+  const at = toScreen(TRAIL_NODES[node]);
+  await expect(page.locator('#game')).toHaveAttribute('data-guide-at', `${Math.round(at.x)},${Math.round(at.y)}`, { timeout: waitFor(10_000) });
+  await expect(page.locator('#game')).toHaveAttribute('data-quality', quality);
+  await mapSettled(page);
+}
+
+/** Record every change of the given data attributes (and the guide's spot) from now on. */
+async function record(page: Page, attrs: string[]): Promise<void> {
+  await page.evaluate((attrs) => {
+    const g = document.getElementById('game')!;
+    const log: { t: number; attr: string; value: string; at: string }[] = [];
+    (window as unknown as { __verifyLog: typeof log }).__verifyLog = log;
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        if (m.attributeName && attrs.includes(m.attributeName)) log.push({ t: performance.now(), attr: m.attributeName, value: g.getAttribute(m.attributeName) ?? '', at: g.dataset.guideAt ?? '' });
+      }
+    }).observe(g, { attributes: true });
+  }, attrs);
+}
+
+async function recorded(page: Page): Promise<{ t: number; attr: string; value: string; at: string }[]> {
+  return page.evaluate(() => (window as unknown as { __verifyLog: { t: number; attr: string; value: string; at: string }[] }).__verifyLog);
+}
+
+/** How often each tree went from clear to faded in the recorded `data-canopy-faded` changes. */
+function fadesOf(log: { attr: string; value: string }[], tree: string): { fades: number; clears: number } {
+  let on = false;
+  let fades = 0;
+  let clears = 0;
+  for (const e of log) {
+    if (e.attr !== 'data-canopy-faded') continue;
+    const now = e.value.split(' ').includes(tree);
+    if (now && !on) fades++;
+    if (!now && on) clears++;
+    on = now;
+  }
+  return { fades, clears };
+}
+
+/** Tap open snow over a trail junction; the guide walks there along the trails. */
+async function walkTo(page: Page, node: TrailNode): Promise<void> {
+  const game = page.locator('#game');
+  const p = toScreen(TRAIL_NODES[node]);
+  const x = p.x - Number(await game.getAttribute('data-cam-x'));
+  const y = p.y - Number(await game.getAttribute('data-cam-y'));
+  expect(x > 40 && x < 1140 && y > 130 && y < 790, `${node} on screen at ${x},${y}`).toBe(true);
+  await tapDesign(page, x, y);
+}
+
+/** Frame times (ms) from requestAnimationFrame over `ms` milliseconds, starting now. */
+async function frameTimes(page: Page, ms: number): Promise<number[]> {
+  return page.evaluate(
+    (ms) =>
+      new Promise<number[]>((done) => {
+        const t: number[] = [];
+        const tick = (now: number): void => {
+          t.push(now);
+          if (now - t[0]! < ms) requestAnimationFrame(tick);
+          else done(t.slice(1).map((v, i) => v - t[i]!));
+        };
+        requestAnimationFrame(tick);
+      }),
+    ms,
+  );
+}
+
+function fpsSummary(d: number[]): { fps: number; p50: number; p95: number } {
+  const sorted = [...d].sort((a, b) => a - b);
+  const total = d.reduce((a, b) => a + b, 0);
+  return { fps: Math.round((d.length / total) * 1000 * 10) / 10, p50: sorted[sorted.length >> 1]!, p95: sorted[Math.floor(sorted.length * 0.95)]! };
+}
+
+async function snap(page: Page, info: import('@playwright/test').TestInfo, name: string): Promise<void> {
+  const path = info.outputPath(`${name}.png`);
+  await page.locator('#game canvas').screenshot({ path });
+  await info.attach(name, { path, contentType: 'image/png' });
+}
+
+test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
+  test('Rich: resting at Sled Hill behind the fir fades only that canopy to 0.35; the spruce in front stays solid', async ({ page }, info) => {
+    await openAt(page, 'sledHill', 'rich');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-canopy-faded', 'tree-sled-fir');
+    await expect(game).toHaveAttribute('data-canopy-alpha', 'tree-sled-fir:0.35', { timeout: waitFor(5_000) });
+    await snap(page, info, 'sled-hill-behind-fir');
+  });
+
+  test('Rich: walking past tree-north-fir and tree-sw-spruce fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
+    const game = page.locator('#game');
+    // North: from the pine gate down past tree-north-fir to the Christmas cabin (the cabin covers the
+    // plaza ring's north-west junction, so the walk goes to its sign).
+    await openAt(page, 'pineGate', 'rich');
+    await record(page, ['data-canopy-faded', 'data-canopy-alpha']);
+    const toCabin = tapSign(page, 'christmas');
+    await expect.poll(async () => fadesOf(await recorded(page), 'tree-north-fir').fades, { timeout: waitFor(10_000) }).toBe(1);
+    await snap(page, info, 'behind-north-fir');
+    await toCabin;
+    await expect(game).toHaveAttribute('data-canopy-alpha', 'none', { timeout: waitFor(5_000) });
+    expect(fadesOf(await recorded(page), 'tree-north-fir')).toEqual({ fades: 1, clears: 1 });
+
+    // South-west: from the plaza ring down to the south-west bend, past tree-sw-spruce.
+    await openAt(page, 'plazaSW', 'rich');
+    await record(page, ['data-canopy-faded', 'data-canopy-alpha']);
+    await walkTo(page, 'southWestBend');
+    await expect.poll(async () => fadesOf(await recorded(page), 'tree-sw-spruce').fades, { timeout: waitFor(10_000) }).toBe(1);
+    await snap(page, info, 'behind-sw-spruce');
+    const bend = toScreen(TRAIL_NODES.southWestBend);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(bend.x)},${Math.round(bend.y)}`, { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-canopy-alpha', 'none', { timeout: waitFor(5_000) });
+    expect(fadesOf(await recorded(page), 'tree-sw-spruce')).toEqual({ fades: 1, clears: 1 });
+  });
+
+  test('Lite: the foreground pines are not drawn, so nothing fades', async ({ page }) => {
+    await openAt(page, 'sledHill', 'lite');
+    await page.waitForTimeout(1_000);
+    const faded = await page.locator('#game').getAttribute('data-canopy-faded');
+    expect(faded === null || faded === 'none', `canopy faded on Lite: ${faded}`).toBe(true);
+  });
+});
+
+/** The sled ride with `walker` as hero; pictures at 0.3, 0.9 and 1.5 s into the ride. */
+async function ride(page: Page, info: import('@playwright/test').TestInfo, quality: Quality, walker: string, buddy?: string): Promise<{ t: number; attr: string; value: string }[]> {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await openAt(page, SLED.node as TrailNode, quality, { walker, buddy });
+  const game = page.locator('#game');
+  await expect(game).toHaveAttribute('data-walker', walker);
+  if (buddy) await expect(game).toHaveAttribute('data-buddy', buddy);
+  const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+  const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+  await record(page, ['data-sled-ride', 'data-canopy-faded']);
+  await tapDesign(page, x! - Number(await game.getAttribute('data-cam-x')), y! - Number(await game.getAttribute('data-cam-y')));
+  const start = Date.now();
+  for (const at of [300, 900, 1500]) {
+    await page.waitForTimeout(Math.max(0, at - (Date.now() - start)));
+    await snap(page, info, `${walker}-${quality}-${at}ms`);
+  }
+  await expect(game).toHaveAttribute('data-sled-ride', 'dismount', { timeout: waitFor(10_000) });
+  await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
+  expect(errors).toEqual([]);
+  return recorded(page);
+}
+
+test.describe('sled ride (plan §5, §6.4)', () => {
+  // Story 1: the guide rides in front with Nubbin behind.
+  test('Story 1: the guide and Nubbin mount, ride and step off; on Rich the riders pass behind tree-sled-fir', async ({ page }, info) => {
+    const log = await ride(page, info, 'rich', 'lantern', 'nubbin');
+    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+    // The riders start behind the fir at the crest and slide out from behind it.
+    expect(fadesOf(log, 'tree-sled-fir').clears).toBeGreaterThanOrEqual(1);
+  });
+
+  for (const { skin } of PLUSH_SKINS) {
+    test(`${skin} as hero rides the sled on Rich`, async ({ page }, info) => {
+      const buddy = skin === 'nubbin' ? 'wick' : 'nubbin';
+      const log = await ride(page, info, 'rich', skin, buddy);
+      expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+    });
+  }
+
+  test('Story 1 on Lite rides the same way', async ({ page }, info) => {
+    const log = await ride(page, info, 'lite', 'lantern', 'nubbin');
+    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+  });
+});
+
+test.describe('frame rate (plan §6.5)', () => {
+  /*
+   * 60 frames a second on Rich and Lite, measured on the gate machine (dragon, real GPU). Only
+   * the WebGL run on a real GPU asserts; elsewhere the numbers are attached for reading. FPS_MIN
+   * sets the floor (default 55: a 60 Hz display with the odd dropped frame).
+   */
+  const FLOOR = Number(process.env.FPS_MIN) || 55;
+  for (const quality of ['rich', 'lite'] as const) {
+    test(`${quality}: a walk past the trees and a sled ride hold ${FLOOR}+ fps`, async ({ page }, info) => {
+      const meta = info.config.metadata as { renderer?: string; software?: boolean };
+      const asserts = meta.renderer === 'webgl' && !meta.software;
+
+      await openAt(page, 'pineGate', quality);
+      const toCabin = tapSign(page, 'christmas');
+      const walk = fpsSummary(await frameTimes(page, 3_000));
+      await toCabin;
+
+      await openAt(page, SLED.node as TrailNode, quality, { buddy: 'nubbin' });
+      const game = page.locator('#game');
+      const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+      const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+      await tapDesign(page, x! - Number(await game.getAttribute('data-cam-x')), y! - Number(await game.getAttribute('data-cam-y')));
+      const sled = fpsSummary(await frameTimes(page, 2_500));
+
+      const line = `${quality} walk ${JSON.stringify(walk)} sled ${JSON.stringify(sled)}`;
+      info.annotations.push({ type: 'fps', description: line });
+      console.log(`fps ${line}`);
+      if (!asserts) return;
+      expect(walk.fps, `walk fps on ${quality}`).toBeGreaterThanOrEqual(FLOOR);
+      expect(sled.fps, `sled fps on ${quality}`).toBeGreaterThanOrEqual(FLOOR);
+    });
+  }
+});

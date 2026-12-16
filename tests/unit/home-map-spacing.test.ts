@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { friendsAtHome } from '../../src/core/lantern/friends';
 import {
+  ALL_HIDDEN,
   HOME_GAME_SIGN,
   HOME_HOUSES,
   HOME_MAP,
@@ -77,7 +78,7 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
       expect(covered.has(`${cell.col},${cell.row}`), `tile (${cell.col},${cell.row}) needs walkable trail`).toBe(true);
     }
     for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) {
-      const path = trailBetween(HOME_START, id);
+      const path = trailBetween(HOME_START, id, ALL_HIDDEN);
       expect(path[0]).toBe(HOME_START);
       expect(path.at(-1), `${id} unreachable`).toBe(id);
     }

@@ -370,6 +370,7 @@ export class ActivityScene extends Phaser.Scene {
       this.openTutorial('auto');
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.clearTarget();
       this.chain++;
       off();
       this.then?.timer.remove();
@@ -647,12 +648,14 @@ export class ActivityScene extends Phaser.Scene {
    */
   react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
     if (fb.kind === 'wrong') {
+      this.showGuideRing();
       this.noteRound('hint');
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
+      this.hideGuideRing();
       this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
@@ -681,12 +684,14 @@ export class ActivityScene extends Phaser.Scene {
   feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
+      this.hideGuideRing();
       this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
       if (out.roundDone) this.endRound();
       return;
     }
+    this.showGuideRing();
     this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
@@ -709,13 +714,47 @@ export class ActivityScene extends Phaser.Scene {
     this.tweens.add({ targets: target, x: x + 12, duration: 60, yoyo: true, repeat: 2, onComplete: () => target.setX(x) });
   }
 
-  /** Where the right answer is right now (for the e2e tests, and handy when debugging). */
+  private guideTarget?: {x: number; y: number};
+  private guideRing?: Phaser.GameObjects.Arc;
+  private guideTimer?: Phaser.Time.TimerEvent;
+
+  private hideGuideRing(): void {
+    this.guideTimer?.remove();
+    this.guideTimer = undefined;
+    if (this.guideRing) {
+      this.tweens.killTweensOf(this.guideRing);
+      this.guideRing.destroy();
+      this.guideRing = undefined;
+    }
+    markState('guideRing', '');
+  }
+
+  /** A quiet visual cue. Keep the spoken second-try demonstrations and their scoring separate. */
+  showGuideRing(): void {
+    if (!this.guideTarget || this.guideRing || this.finished) return;
+    const {x,y} = this.guideTarget;
+    const ring = this.guideRing = this.add.circle(x,y,56).setStrokeStyle(6,Palette.sun).setDepth(49);
+    markState('guideRing', Math.round(x) + ',' + Math.round(y));
+    if (!this.svc.progress.child.calm) {
+      this.tweens.add({targets:ring,scale:1.13,alpha:.55,duration:800,yoyo:true,repeat:-1});
+    }
+  }
+
+  /** Follow the live answer, including a change from a carried item to its bin. */
   setTarget(x: number, y: number): void {
     markState('target', `${Math.round(x)},${Math.round(y)}`);
+    if (!['numbers', 'woods', 'shore', 'maker'].includes(this.launch.worldId) &&
+        !['harvest', 'harvest-walk', 'corn-for-each'].includes(this.launch.kind)) return;
+    if (this.guideTarget?.x === x && this.guideTarget.y === y && (this.guideTimer || this.guideRing)) return;
+    this.hideGuideRing();
+    this.guideTarget = {x,y};
+    this.guideTimer = this.time.delayedCall(8000, () => this.showGuideRing());
   }
 
   /** Nothing to point at (for instance while the last item flies to its basket). */
   clearTarget(): void {
+    this.hideGuideRing();
+    this.guideTarget = undefined;
     markState('target', '');
   }
 
@@ -728,7 +767,7 @@ export class ActivityScene extends Phaser.Scene {
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
-    markState('target', '');
+    this.clearTarget();
     this.svc.sound.play(Tones.sparkle);
     const star = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, Tex.Star).setScale(0).setDepth(100);
     this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });

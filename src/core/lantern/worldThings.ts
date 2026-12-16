@@ -11,6 +11,7 @@
  * like `homeMap.ts`.
  */
 
+import type { ToyFoley } from './foleyToys';
 import { type Pt, type TrailNode } from './homeMap';
 
 /**
@@ -22,13 +23,24 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
  * - `ride`: the guide hops onto the sled for a short, joyful ride down the snowy hill.
  * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
+ * - `note`: the part plays its pentatonic note (a plank, an icicle or a log) and bounces (PANT-2651).
+ *   It is never busy: the voice budget in foleyToys.ts keeps fast taps from piling up.
+ * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
-export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, ride: 2600, spin: 2200 };
+export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
+  shake: 1100,
+  swing: 2000,
+  puff: 1800,
+  peek: 2400,
+  ride: 2600,
+  spin: 2200,
+  dusk: 1200,
+};
 
 /** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
 export interface ThingPart {
@@ -43,6 +55,10 @@ export interface ThingPart {
    * its top and its left edge.
    */
   cut?: Pt & { width: number; height: number };
+  /** A musical part's scale degree (0..7 of `PENTA`); a `note` part without one is not an instrument (the acorn basket). */
+  note?: number;
+  /** The surface sounds under a musical part's note. */
+  foley?: readonly ToyFoley[];
 }
 
 export interface WorldThing {
@@ -250,6 +266,65 @@ export const ICE_POND: WorldThing = {
   parts: [{ id: 'ice', at: { x: 675, y: 536 }, r: 36 }],
 };
 
+/**
+ * The Frosted Chime Footbridge on the Sled Hill trail, just east of the snowy fir on the
+ * west tile seam (PANT-2651). It is drawn in code over the snow. Six planks rise
+ * C D E G A C from west to east, so walking east plays up the scale and walking west
+ * down it; four icicles hang under the south rail.
+ */
+export const CHIME_BRIDGE: WorldThing = {
+  id: 'chime-bridge',
+  tap: 'note',
+  node: 'sledHill',
+  area: { x: 135, y: 540, width: 130, height: 80 },
+  parts: [
+    ...[0, 1, 2, 3, 4, 5].map((deg): ThingPart => ({ id: `plank-${deg}`, at: { x: 82 + deg * 21, y: 535 }, r: 9, note: deg, foley: ['wood', 'snow'] })),
+    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: { x: 98 + i * 26, y: 568 }, r: 7, note: deg, foley: ['ice'] })),
+  ],
+};
+
+/** A plank's footprint across the bridge (painting px): half its width along the trail, half its length across it. */
+export const PLANK_HALF = { x: 10.5, y: 30 } as const;
+
+/** The plank under a point on the bridge (the guide's feet), if any. */
+export function plankAt(p: Pt): ThingPart | undefined {
+  return CHIME_BRIDGE.parts.find((q) => q.id.startsWith('plank-') && Math.abs(p.x - q.at.x) <= PLANK_HALF.x && Math.abs(p.y - q.at.y) <= PLANK_HALF.y);
+}
+
+/** Where the beaver pops up on the east bank of the bridge to clap. */
+export const BEAVER_AT: Pt = { x: 190, y: 596 };
+
+/**
+ * The Acorn Xylophone in the Whisper Woods clearing, below the hollow log (PANT-2651).
+ * Eight birch logs from the longest and lowest on the left to the shortest and highest
+ * on the right (C5 up to E6), and an acorn basket above the high end: a tap on it rolls
+ * an acorn down the logs.
+ */
+export const ACORN_XYLOPHONE: WorldThing = {
+  id: 'acorn-xylophone',
+  tap: 'note',
+  node: 'woods',
+  area: { x: 640, y: -325, width: 210, height: 100 },
+  parts: [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((deg): ThingPart => ({ id: `log-${deg}`, at: { x: 558 + deg * 22, y: -318 }, r: 10, note: deg, foley: ['wood'] })),
+    { id: 'basket', at: { x: 727, y: -356 }, r: 14 },
+  ],
+};
+
+/** The acorn's falling run down the logs (scale degrees), the gap between notes (ms), and how many may roll at once. */
+export const ACORN_RUN: readonly number[] = [7, 5, 4, 2, 0];
+export const ACORN_GAP_MS = 140;
+export const MAX_ACORNS = { rich: 3, lite: 1 } as const;
+
+/** The Bedtime Twilight Dial: a sun-and-moon bell on a short post on the open snow east of the plaza (PANT-2651). */
+export const DIAL_BELL: WorldThing = {
+  id: 'dial-bell',
+  tap: 'dusk',
+  node: 'plazaNE',
+  area: { x: 900, y: 458, width: 56, height: 70 },
+  parts: [{ id: 'bell', at: { x: 900, y: 450 }, r: 20 }],
+};
+
 /** Every interactive thing on the home map. */
 export const WORLD_THINGS: readonly WorldThing[] = [
   GARDEN,
@@ -266,6 +341,9 @@ export const WORLD_THINGS: readonly WorldThing[] = [
   ICE_POND,
   ...DOORS,
   SLED,
+  CHIME_BRIDGE,
+  ACORN_XYLOPHONE,
+  DIAL_BELL,
 ];
 
 /** How long a picked part takes to grow back (ms). */

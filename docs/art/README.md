@@ -45,6 +45,7 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `door.svg` | A world door: wooden arch around a swirly portal. |
 | `home-door.svg` | The way back to the hub: a little house. |
 | `star.svg` | An activity spot: a plump smiling star. |
+| `heart.svg` | The HUD heart counter and Cozy Shop prices (PANT-2640): a plump smiling heart, the star's partner (128 x 124). |
 | `tree.svg`, `bush.svg`, `flower.svg` | Props placed per scene (`src/core/worlds.ts`). |
 | `cloud.svg` | Sky decoration. |
 | `speaker.svg`, `speaker-off.svg` | The always-on-screen mute button. |

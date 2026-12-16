@@ -148,6 +148,7 @@ export class QuiltView implements ActivityView {
         this.s.glow(at.x, at.y, 60);
       },
     });
+    if (out.verdict === 'wrong') this.s.shake(this.ring);
     this.points.set(q.points);
     this.draw();
     if (out.done) this.s.finish(line('maker.pattern-quilt.done'));
