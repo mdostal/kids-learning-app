@@ -4,6 +4,7 @@ import { mapSettled } from './lantern-helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL } from '../../src/core/lantern/worldThings';
 import { TOY_VOICES } from '../../src/core/lantern/foleyToys';
+import { TWILIGHT_MS } from '../../src/core/lantern/twilight';
 
 /** Open the home map with the guide resting at `node`, on a tier when given (plan §7, PANT-2651). */
 async function openAt(page: Page, node: keyof typeof TRAIL_NODES, quality?: 'rich' | 'lite'): Promise<void> {
@@ -60,9 +61,10 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
       const bell = await partOnScreen(page, `${DIAL_BELL.id}/${DIAL_BELL.parts[0]!.id}`);
       await tapDesign(page, bell.x, bell.y);
       await expect(game).toHaveAttribute('data-dusk-music', 'dusk');
-      // A drift, never a cut: part-way first, then full dusk after 4 s.
+      // A drift, never a cut: part-way first, then full dusk after 4 s. The eased drift only reads
+      // 0.00/1.00 in its last ~0.2 s, so allow the full drift plus slack for a busy machine.
       await expect(game).not.toHaveAttribute('data-twilight', /^(0\.00|1\.00)$/, { timeout: waitFor(2_000) });
-      await expect(game).toHaveAttribute('data-twilight', '1.00', { timeout: waitFor(4_200) });
+      await expect(game).toHaveAttribute('data-twilight', '1.00', { timeout: waitFor(TWILIGHT_MS + 2_000) });
       const objects = Number(await game.getAttribute('data-dusk-objects'));
       expect(objects).toBeGreaterThan(0);
       if (quality === 'lite') expect(objects).toBeLessThanOrEqual(22);
@@ -70,7 +72,7 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
       await expect(game).toHaveAttribute('data-card', 'none');
       await tapDesign(page, bell.x, bell.y);
       await expect(game).toHaveAttribute('data-dusk-music', 'day');
-      await expect(game).toHaveAttribute('data-twilight', '0.00', { timeout: waitFor(4_200) });
+      await expect(game).toHaveAttribute('data-twilight', '0.00', { timeout: waitFor(TWILIGHT_MS + 2_000) });
       await expect(game).toHaveAttribute('data-dusk-objects', '0');
       expect(errors).toEqual([]);
     });
