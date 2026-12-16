@@ -6,9 +6,10 @@ import { Tones } from '../core/sound';
 import { SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../core/worlds';
 import { DAILY_SHELF, SHELF, type ShelfRow } from '../core/finds';
 import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures';
-import { STORIES } from '../core/lantern/stories';
+import { ERRANDS } from '../core/lantern/errands';
+import { heldProp, STORIES } from '../core/lantern/stories';
 import { treasureArt } from './treasureArt';
-import { storyKeepsakeArt } from './storyArt';
+import { errandKeepsakeArt, storyKeepsakeArt } from './storyArt';
 import { drawLeaf, drawThing } from './activities/WoodsShoreViews';
 import type { LeafShape } from '../core/activities/finds/woods';
 import type { HUNT_THINGS } from '../core/activities/finds/shore';
@@ -444,8 +445,8 @@ export class StickerBookScene extends Phaser.Scene {
 
   /**
    * The "Stories" page (PANT-2382): one keepsake sticker per story (Story 1's pair
-   * of mittens first). Earned keepsakes shine and wiggle when tapped; the rest are
-   * dashed empty spots.
+   * of mittens first), then one per errand (PANT-2651: the firefly lantern). Earned
+   * keepsakes shine and wiggle when tapped; the rest are dashed empty spots.
    */
   private drawStories(): void {
     const { left, top } = this.frame;
@@ -454,23 +455,45 @@ export class StickerBookScene extends Phaser.Scene {
     c.add(this.add.circle(left + 70, top + 200, 30, Palette.berry).setStrokeStyle(6, Palette.white));
     const base = top + 250;
     this.drawPlank(left + 130, base, PAGE.width - 170);
-    const earned = new Set(progress.storyKeepsakes);
-    const step = (PAGE.width - 230) / Math.max(1, STORIES.length - 1);
-    STORIES.forEach((story, k) => {
-      const x = STORIES.length === 1 ? left + 220 : left + 175 + k * step;
+    // Story keepsakes first, then the errands' (PANT-2651).
+    let play: Phaser.GameObjects.Container | undefined;
+    const storyEarned = new Set(progress.storyKeepsakes);
+    const errandEarned = new Set(progress.errandKeepsakes);
+    const items = [
+      ...STORIES.map((s) => ({ id: s.id, earned: storyEarned.has(s.id), art: () => storyKeepsakeArt(this, s.keepsake, ART_BOX * 0.9) })),
+      ...ERRANDS.map((e) => ({ id: e.id, earned: errandEarned.has(e.id), art: () => errandKeepsakeArt(this, e.keepsake, ART_BOX * 0.9) })),
+    ];
+    const step = (PAGE.width - 230) / Math.max(1, items.length - 1);
+    items.forEach((item, k) => {
+      const x = items.length === 1 ? left + 220 : left + 175 + k * step;
       const y = base - SHELF_ITEM / 2 - 4;
-      if (!earned.has(story.id)) {
-        c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.75).setName(`story-slot-${story.id}`));
+      if (!item.earned) {
+        c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.75).setName(`story-slot-${item.id}`));
         return;
       }
       const sticker = this.add
-        .container(x, y, [this.add.image(0, 0, Tex.Sticker).setScale(0.85), storyKeepsakeArt(this, story.keepsake, ART_BOX * 0.9)])
-        .setName(`story-sticker-${story.id}`)
+        .container(x, y, [this.add.image(0, 0, Tex.Sticker).setScale(0.85), item.art()])
+        .setName(`story-sticker-${item.id}`)
         .setSize(120, 120)
         .setAngle(k % 2 ? 4 : -4)
         .setInteractive({ useHandCursor: true });
       sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         sound.play(Tones.sparkle);
+        play?.destroy();
+        const story = STORIES.find(s => s.id === item.id);
+        const hub = this.scene.get(SceneKey.Hub);
+        if (story && !heldProp(progress.child.stories ?? {}) && progress.storyProgress(item.id)?.beat === story.beats.length &&
+            this.paused.includes(SceneKey.Hub) && hub.events.listenerCount('story-replay')) {
+          const disc = this.add.circle(0, 0, 46, 0x308977).setStrokeStyle(6, Palette.white);
+          const arrow = this.add.triangle(3, 0, 0, 0, 0, 42, 34, 21, Palette.white);
+          play = this.add.container(x, y+130, [disc, arrow]).setSize(100,100).setInteractive({useHandCursor:true});
+          c.add(play);
+          play.once('pointerdown', () => {
+            progress.replayStory(item.id);
+            this.close();
+            hub.events.emit('story-replay', story.beats[0].node);
+          });
+        }
         lines.say(line('guide.sticker.tap'));
         this.tweens.add({
           targets: sticker,
@@ -484,6 +507,7 @@ export class StickerBookScene extends Phaser.Scene {
       c.add(sticker);
     });
     markState('storyKeepsakes', progress.storyKeepsakes.join(' ') || 'none');
+    markState('errandKeepsakes', progress.errandKeepsakes.join(' ') || 'none');
   }
 
   /** A shelf item's picture, centred on (0, 0) and about SHELF_ITEM px at its longest. */

@@ -37,7 +37,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
-    expect(Object.keys(house.props ?? {}).sort()).toEqual(['lantern', 'outfits', 'toy-box']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'lantern', 'outfits', 'toy-box']);
     expect(Object.keys(house.spots)).toEqual([]);
   });
 
@@ -66,6 +66,19 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(sky.layers?.filter((l) => l.depth > 0).map((l) => l.texture)).toEqual(['lantern.place.cloud-meadow.l4']);
     // Only layers with no hotspots on them move.
     expect(sky.layers?.filter((l) => l.drift || l.sway).map((l) => l.depth)).toEqual([-30, 900]);
+  });
+
+  it('the Cozy Shop counter keeps 24 px between its tap box and every other one, and the top bar (PANT-2640)', () => {
+    const house = paintedPlace('house', 'main')!;
+    const shop = house.props!.atelier!;
+    const edges = (h: Hotspot) => ({ l: h.x - h.width / 2, r: h.x + h.width / 2, t: h.y - h.height / 2, b: h.y + h.height / 2 });
+    const a = edges(shop);
+    for (const { name, at } of hotspotsOf(house).filter((h) => h.name !== 'atelier')) {
+      const o = edges(at);
+      const gap = Math.max(o.l - a.r, a.l - o.r, o.t - a.b, a.t - o.b);
+      expect(gap, name).toBeGreaterThanOrEqual(24);
+    }
+    for (const hud of HUD_BOXES) expect(a.l < hud.right && a.r > hud.left && a.t < hud.bottom + 24).toBe(false);
   });
 
   for (const place of [...PAINTED_PLACES, ...PREVIEW_PLACES]) {

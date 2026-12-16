@@ -1,15 +1,20 @@
+import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, exitDoor, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
+import { paintedPlace } from '../../core/lantern/places';
+import { ExitMomentView } from './exitMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
-import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
-import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
+import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { StoryStage } from "./storyStage";
+import { sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
@@ -22,7 +27,6 @@ import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
-import { dressPuppet } from '../../core/lantern/outfits';
 import { roundCreature } from '../../lantern/rig';
 import { paintGuide } from './guidePortrait';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
@@ -40,7 +44,7 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
-import { currentQualityTier, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import { currentQualityTier, detectDeviceFacts, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
 import {
   DEFAULT_VILLAGE_TREES,
   effectiveTrees,
@@ -52,12 +56,20 @@ import {
   type DevTreeEdit,
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
-import { hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
+import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { CocoaDelivery } from './cocoaDelivery';
+import { WalkOwner } from '../../core/lantern/cocoa';
+import { dressWorn } from './wool';
+import { heartBurst } from './heartBurst';
+import { HomeErrands } from './homeErrands';
+import { HomeSecrets } from './homeSecrets';
+import { openTrailEdges } from '../../core/lantern/errands';
+import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -145,6 +157,8 @@ interface Flake {
 const GAME_CARD = 'game-card';
 /** True once the initial session arrival fly-in has played (never replays on building exit). */
 let sessionArrivalPlayed = false;
+/** `?exitFrom=` is used by the first home map only. */
+let exitFromOnce = false;
 
 export class LanternHomeScene extends Phaser.Scene {
   private svc!: Services;
@@ -153,6 +167,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
   private at: string | undefined;
+  /** The zone of `at` the child walked out of, which picks the exit moment at its door. */
+  private from: string | undefined;
+  private exitMoment: ExitMomentView | null = null;
   private walkToken = 0;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
@@ -162,6 +179,11 @@ export class LanternHomeScene extends Phaser.Scene {
   private markedAt = '';
   private markedYaw = '';
   private dragging = false;
+  /** The first finger down on open snow walks the guide until it lifts; a sibling's second finger only taps toys and friends. */
+  private readonly walkOwner = new WalkOwner();
+  /** The tandem sled cocoa delivery (PANT-2641): the kettle, the sled on its rope and the sled toys. */
+  private cocoa: CocoaDelivery | null = null;
+  private markedWalk = '';
   /** The guide was carried and let go; it walks back to a trail when it lands. */
   private setDown = false;
   private dragNode: keyof typeof TRAIL_NODES | null = null;
@@ -203,7 +225,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private storyProp: Phaser.GameObjects.Container | null = null;
   private storyHintRing: Phaser.GameObjects.Arc | null = null;
   private storyHintTimer: Phaser.Time.TimerEvent | null = null;
-  private storyTaps = 0;
+  private stage!: StoryStage;
   private readonly showEarned = new Map<string, () => void>();
   /** Parts of world things picked and still growing back (`thing/part`). */
   private readonly picked = new Set<string>();
@@ -231,6 +253,12 @@ export class LanternHomeScene extends Phaser.Scene {
   private lastFoleyAt = -Infinity;
   private footprintCursor = 0;
   private snowActiveCount = 70;
+  /** The musical props and the bedtime dusk (PANT-2651). */
+  private toys!: HomeToys;
+  /** The Firefly Lantern Walk and later errands (PANT-2651). */
+  private errands!: HomeErrands;
+  /** The secret woodland trail discoveries: the tea picnic and the lantern-post shortcut (PANT-2652). */
+  private secrets!: HomeSecrets;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
   /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
@@ -244,12 +272,16 @@ export class LanternHomeScene extends Phaser.Scene {
     super(SceneKey.Hub);
   }
 
-  init(data: { at?: string } = {}): void {
+  init(data: { at?: string; from?: string } = {}): void {
     // "Out of this place" is used once. Phaser hands the same data object back on a restart with
     // no data (the grown-up area restarts the scene for a child switch, a reset or a changed
     // setting), and the guide must then stand where that child left it, not by the last place.
-    this.at = data.at;
+    const asked = exitFromOnce ? undefined : exitFromQuery(typeof location === 'undefined' ? '' : location.search);
+    exitFromOnce = true;
+    this.at = data.at ?? asked?.at;
+    this.from = data.from ?? asked?.from;
     delete data.at;
+    delete data.from;
   }
 
   preload(): void {
@@ -287,7 +319,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.storyProp = null;
     this.storyHintRing = null;
     this.storyHintTimer = null;
-    this.storyTaps = 0;
+    this.stage = undefined!;
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
@@ -333,9 +365,65 @@ export class LanternHomeScene extends Phaser.Scene {
     addWalkerSwitcher(this, this.hero);
     this.addGames();
     this.addThings();
+    this.addCocoa();
+    this.toys = new HomeToys({
+      scene: this,
+      play: (tones) => this.svc.sound.play(tones),
+      calm: () => this.calm,
+      tier: () => this.qualityTier,
+      pools: () => this.richGlowObjs,
+      mark: markState,
+    });
+    this.toys.create();
     this.addTreasures();
     this.addAmbientCreatures();
+    this.errands = new HomeErrands({
+      scene: this,
+      progress: this.svc.progress,
+      play: (tones) => this.svc.sound.play(tones),
+      say: (id) => this.say(id),
+      calm: () => this.calm,
+      dusk: () => ({ level: this.toys.level, target: this.toys.target }),
+      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      guide: () => this.hero,
+      walkAlong: (to, done) => {
+        this.walkAlong(to, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      sleepers: () => {
+        const chick = this.children.getByName('ambient-village-chick') as Phaser.GameObjects.Image | null;
+        return [chick, this.buddyView].filter((s): s is NonNullable<typeof s> => s !== null);
+      },
+      mark: markState,
+    });
+    this.errands.create();
+    this.secrets = new HomeSecrets({
+      scene: this,
+      progress: this.svc.progress,
+      play: (tones) => this.svc.sound.play(tones),
+      say: (id) => this.say(id),
+      calm: () => this.calm,
+      dusk: () => this.toys.level,
+      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      walkAlong: (to, done) => {
+        this.walkAlong(to, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      mark: markState,
+    });
+    this.secrets.create();
+    this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
+      () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
+      () => this.syncRider());
     this.syncStory();
+    const replay = (node: TrailNode) => {
+      this.syncStory();
+      this.walkAlong(node);
+    };
+    this.events.on('story-replay', replay);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off('story-replay', replay));
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
 
@@ -387,7 +475,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!GUIDE_STILL) {
       this.previewBar = addPreviewBar(this, {
         tier: this.qualityTier,
-        onSwoop: () => this.triggerFlyIn(true),
+        onSwoop: () => this.triggerFlyIn(),
         onToggleTier: () => this.toggleQualityTier(),
         onToggleDevMode: this.devAllowed ? () => this.devOverlay?.toggle() : undefined,
       });
@@ -441,28 +529,37 @@ export class LanternHomeScene extends Phaser.Scene {
     const follow = (p: Phaser.Input.Pointer): void => {
       // The world point under the finger as the world camera sees it (the view tools' second camera, when there is one, would give screen points).
       const at = this.cameras.main.getWorldPoint(p.x, p.y);
-      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale });
+      const node = nearestNode({ x: at.x / HOME_MAP.scale, y: at.y / HOME_MAP.scale }, this.openEdges());
       if (node === this.dragNode) return;
       this.dragNode = node;
       this.walkAlong(node);
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
-      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing) return;
+      // A tap never waits for an exit moment: it stops at once and the tap does what it always does.
+      this.exitMoment?.cancel();
+      // A tap during the arrival speeds it up (villageFlyIn.ts); it never starts a walk.
+      if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      // Another finger already walks the guide: this one's tap on open snow is ignored.
+      if (!this.walkOwner.down(p.id)) return;
       this.dragging = true;
       this.dragNode = null;
       follow(p);
     });
     this.input.on(Phaser.Input.Events.POINTER_MOVE, (p: Phaser.Input.Pointer) => {
-      if (this.dragging && p.isDown && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
+      if (this.dragging && p.isDown && this.walkOwner.current === p.id && !this.card && !this.leaving && !this.playing && !this.devEditing) follow(p);
     });
-    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
-      this.dragging = false;
-    });
+    const lift = (p: Phaser.Input.Pointer): void => {
+      if (this.walkOwner.current === p.id) this.dragging = false;
+      this.walkOwner.up(p.id);
+    };
+    this.input.on(Phaser.Input.Events.POINTER_UP, lift);
+    this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lift);
 
     const welcome = () => this.say(line('lantern.welcome'));
     const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     if (arrivedFrom) {
       const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
+      if (!here && !GUIDE_STILL) this.playExitMoment(arrivedFrom);
       this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
     }
     else if (!this.svc.sound.unlocked) {
@@ -474,6 +571,10 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      this.exitMoment?.cancel();
+      this.exitMoment = null;
+      this.cocoa?.destroy();
+      this.cocoa = null;
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -505,15 +606,15 @@ export class LanternHomeScene extends Phaser.Scene {
     }
 
     // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
-    const explicitSwoop = params.get('swoop');
-    const shouldAutoArrive =
-      !GUIDE_STILL &&
-      !autoDevEdit &&
-      !arrivedFrom &&
-      !sessionArrivalPlayed &&
-      explicitSwoop !== '0' &&
-      (explicitSwoop === '1' || !navigator.webdriver);
-    if (shouldAutoArrive) {
+    const autoArrive = shouldAutoArrive({
+      guideStill: GUIDE_STILL,
+      autoDevEdit,
+      arrivedFrom: arrivedFrom !== undefined,
+      sessionArrivalPlayed,
+      swoop: params.get('swoop'),
+      webdriver: navigator.webdriver,
+    });
+    if (autoArrive) {
       sessionArrivalPlayed = true;
       this.time.delayedCall(120, () => this.triggerFlyIn());
     }
@@ -568,6 +669,7 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const f of this.friends.values()) f.warmGlowEnabled = profile.warmLightPools;
     if (this.buddyView) this.buddyView.warmGlowEnabled = profile.warmLightPools;
     this.snowActiveCount = Math.max(12, Math.round(70 * profile.snowScale));
+    this.toys.setTier(tier);
     this.previewBar?.setTier(tier);
     markState('quality', tier);
     if (resyncTiles) {
@@ -623,18 +725,14 @@ export class LanternHomeScene extends Phaser.Scene {
     };
   }
 
-  /** Run the startup/replay Ramble Hollow swoop-in (`rich`) or 2.5D glide (`lite`). */
-  private triggerFlyIn(forceVillage = false): void {
+  /** Run the startup (or preview-bar replay) arrival: the clip, the Lite layers or a fade, then a pan to the guide. */
+  private triggerFlyIn(): void {
     if (this.card || this.leaving || this.playing || this.flyIn || this.devEditing) return;
     this.svc.sound.play(Tones.sparkle);
-    markState('flyIn', this.qualityTier === 'rich' ? '3d' : 'lite');
-    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
-    const nubbinHasMittens = (sp?.beat ?? 0) >= MITTEN_STORY.beats.length;
     this.flyIn = startVillageFlyIn(this, {
       tier: this.qualityTier,
       heroMapPt: this.guideMapPt(),
-      forceVillage,
-      nubbinVariant: nubbinHasMittens ? 'mittens' : null,
+      mapScale: HOME_MAP.scale,
       onLand: () => {
         if (!this.sys.isActive()) return;
         this.hero.puppet.play('cheer');
@@ -645,6 +743,7 @@ export class LanternHomeScene extends Phaser.Scene {
       onDone: () => {
         this.flyIn = null;
         markState('flyIn', 'done');
+        if (this.sys.isActive() && !this.devEditing) this.cameras.main.startFollow(this.hero, true, CAM_LERP, CAM_LERP);
       },
     });
   }
@@ -672,11 +771,18 @@ export class LanternHomeScene extends Phaser.Scene {
         if (target) this.buddyView.walkTo(target.x, target.y);
       }
     }
+    this.cocoa?.tick(dt * 1000);
+    const target = this.hero.walkingTo;
+    const walk = target ? `${Math.round(target.x)},${Math.round(target.y)}` : 'none';
+    if (walk !== this.markedWalk) markState('walkTarget', (this.markedWalk = walk));
     this.tickTreeOcclusion(dt);
+    this.toys.update(this.time.now, this.hero.airborne ? null : this.hero);
+    this.errands.update();
+    this.secrets.update();
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
-      this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }));
+      this.walkAlong(nearestNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges()));
     }
     const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
     if (at !== this.markedAt) {
@@ -736,9 +842,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private rested(): void {
     if (this.svc.progress.childId !== this.childId || this.hero.airborne) return;
-    const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+    const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges());
     if (node === this.restedAt) return;
     this.restedAt = node;
+    this.stage?.arrive(node);
     this.svc.progress.setHomeAt(node);
   }
 
@@ -917,12 +1024,12 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Fast-hop to any open point tapped on the world map, landing on the nearest walkable trail node. */
   hopToMapPoint(mapPt: Pt): void {
     if (this.card?.name === GAME_CARD) this.closeGameCard();
-    const node = nearestNode(mapPt);
+    const node = nearestNode(mapPt, this.openEdges());
     this.hopToNode(node);
   }
 
   private hopToSpot(spot: HomeSpot): void {
-    this.hopToNode(spotNode(spot), () => this.ask(spot));
+    this.hopToNode(spotNode(spot), () => this.ask(spot, 'map'));
   }
 
   private hopToNode(node: TrailNode, after?: () => void): void {
@@ -944,6 +1051,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.buddyView.setDepth(dest.y + 12);
     }
     this.restedAt = node;
+
     this.still = 0;
     this.svc.progress.setHomeAt(node);
     this.cameras.main.centerOn(dest.x, dest.y);
@@ -973,6 +1081,23 @@ export class LanternHomeScene extends Phaser.Scene {
     after?.();
   }
 
+  /**
+   * The light little moment at the door of the building the child just walked out of
+   * (PANT-2666): starts now, alongside the welcome-back line, and never holds anything up.
+   */
+  private playExitMoment(spot: HomeSpot): void {
+    const placeId = (this.at && this.from ? paintedPlace(this.at, this.from)?.id : undefined) ?? spot.placeId ?? spot.id;
+    const reduced = this.calm || detectDeviceFacts().reducedMotion;
+    const params = new URLSearchParams(location.search);
+    const hold = Number(params.get('exitHold'));
+    this.exitMoment = new ExitMomentView(this, {
+      door: toScreen(exitDoor(spot)),
+      guide: this.hero,
+      holdAt: params.has('exitHold') && Number.isFinite(hold) ? hold : undefined,
+    });
+    this.exitMoment.play(planExitMoment(placeId, reduced ? 'reduced' : this.qualityTier));
+  }
+
   private get calm(): boolean {
     return this.svc.progress.child.calm;
   }
@@ -998,13 +1123,14 @@ export class LanternHomeScene extends Phaser.Scene {
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);
     this.restedAt = node;
+
     this.still = 0;
     const rig = parseRig(roundCreature);
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     this.hero.onStep = (x, y, foot, dx, dy) => this.stampFootprint(this.hero, x, y, foot, dx, dy, true);
-    dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
+    dressWorn(this, this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
@@ -1016,7 +1142,7 @@ export class LanternHomeScene extends Phaser.Scene {
     });
     // Released, it glides down and gently lands on the nearest walkable trail.
     this.hero.zone.on(Phaser.Input.Events.GAMEOBJECT_DRAG_END, () => {
-      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale });
+      const land = nearestTrailPoint({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges());
       const at = toScreen(land);
       this.hero.flyTo(at.x, at.y);
     });
@@ -1035,7 +1161,7 @@ export class LanternHomeScene extends Phaser.Scene {
       view.facing = spot.facing;
       view.setDepth(view.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.devEditing) return;
         this.meetAndFollow(spot.id);
@@ -1063,6 +1189,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(FRIEND_GREET_TONES[id]);
     this.friends.get(id)?.puppet.play('wave');
     this.svc.progress.meetFriend(id);
+    if (this.cocoa?.isWaiting(id)) {
+      markState('metFriends', this.svc.progress.metFriends.join(','));
+      return; // it waits here for the cocoa sled
+    }
     this.svc.progress.setBuddy(id);
     if (id === 'bramble') this.say(line('lantern.friend.bramble'));
     this.syncBuddy();
@@ -1073,11 +1203,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const id = this.svc.progress.buddy ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
-    for (const [fid, view] of this.friends) {
-      const away = fid === id;
-      view.setVisible(!away);
-      if (view.zone.input) view.zone.input.enabled = !away;
-    }
+    this.syncRider();
     if (id === this.buddyId) return;
     this.buddyView?.destroy();
     this.buddyView = null;
@@ -1096,7 +1222,7 @@ export class LanternHomeScene extends Phaser.Scene {
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
     buddy.onStep = (x, y, foot, dx, dy) => this.stampFootprint(buddy, x, y, foot, dx, dy, false);
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
@@ -1104,6 +1230,44 @@ export class LanternHomeScene extends Phaser.Scene {
       if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
     });
     this.buddyView = buddy;
+    this.syncRider();
+  }
+
+  /** A friend is shown once: following the guide, riding in the cocoa sled, or waiting at home. */
+  private syncRider(): void {
+    const id = this.svc.progress.buddy ?? null;
+    const sewing = sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()));
+    const riding = this.cocoa?.riderId ?? null;
+    for (const [fid, view] of this.friends) {
+      const away = (sewing && fid === 'nubbin') || (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);
+      view.setVisible(!away);
+      if (view.zone.input) view.zone.input.enabled = !away;
+    }
+    if (this.buddyView) {
+      const away = (sewing && this.buddyId === 'nubbin') || this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
+      this.buddyView.setVisible(!away);
+      if (this.buddyView.zone.input) this.buddyView.zone.input.enabled = !away;
+    }
+  }
+
+  /** The cocoa kettle by Sled Hill, the sled toys, and a delivery that carries on from before. */
+  private addCocoa(): void {
+    this.cocoa = new CocoaDelivery({
+      scene: this,
+      svc: this.svc,
+      hero: this.hero,
+      walkBounds: WALK_BOUNDS,
+      fx: { puff: FX_PUFF, glow: FX_GLOW },
+      payoffDepth: SKILL_LABEL_DEPTH + 10,
+      calm: () => this.calm,
+      busy: () => this.card !== null || this.leaving || this.playing || this.devEditing,
+      say: (id) => this.say(id),
+      friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
+      sledTexture: () => (SLED.parts[0]?.cut ? this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) : null),
+      walkToNode: (node, done) => this.walkAlong(node, done),
+      riderChanged: () => this.syncRider(),
+    });
+    if (!GUIDE_STILL) this.cocoa.create();
   }
 
   /**
@@ -1174,6 +1338,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const buddy = this.buddyView;
     const now = this.time.now;
     let changed = false;
+    let settled = false;
     for (const tree of this.villageTrees) {
       if (!tree.img.visible) continue;
       const heroBehind = !hero.airborne && hidesBehind(tree, hero.x, hero.y, hero.scaleY || 1, tree.faded);
@@ -1183,10 +1348,14 @@ export class LanternHomeScene extends Phaser.Scene {
         tree.faded = behind;
         changed = true;
       }
-      tree.img.alpha = stepCanopyAlpha(tree.img.alpha, behind, dt);
+      const was = tree.img.alpha;
+      tree.img.alpha = stepCanopyAlpha(was, behind, dt);
+      if (tree.img.alpha !== was && (tree.img.alpha === CANOPY_ALPHA || tree.img.alpha === 1)) settled = true;
     }
     // Only on a change, so the per-frame loop stays allocation-free.
     if (changed) markState('canopyFaded', this.villageTrees.filter((t) => t.faded).map((t) => t.id).join(' ') || 'none');
+    // The alpha each faded canopy came to rest at, for the WebGL verify (PANT-2633, plan §6.3): only when a fade settles.
+    if (settled) markState('canopyAlpha', this.villageTrees.filter((t) => t.img.alpha < 1).map((t) => `${t.id}:${t.img.alpha.toFixed(2)}`).join(' ') || 'none');
   }
 
   private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
@@ -1219,6 +1388,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Sync the Story 1 picture bubble, mitten prop layer, and real wearable plushie model swap on Nubbin. */
   private syncStory(): void {
+    this.stage.sync();
     this.storyBubble?.destroy();
     this.storyBubble = null;
     this.storyProp?.destroy();
@@ -1235,7 +1405,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
     // Real full-body wearable model swap: whenever Nubbin has his mittens back, swap to nubbin-mittens.webp!
     const friend = this.storyFriendView(MITTEN_STORY.friend);
-    const nubbinVariant = completed ? 'mittens' : null;
+    const nubbinVariant = completed || sp?.keepsake ? 'mittens' : null;
     if (friend && friend.puppet.skin === MITTEN_STORY.friend) {
       friend.setPlushVariant(nubbinVariant);
     }
@@ -1291,6 +1461,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Keep the friend's picture bubble and held mitten riding with their characters. */
   private tickStory(): void {
+    this.stage.tick();
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (this.storyBubble && friend) {
       this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
@@ -1305,14 +1476,16 @@ export class LanternHomeScene extends Phaser.Scene {
     const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
     if (!beat) return false;
-    let tapCount = 1;
-    if (beat.trigger === 'tapThing' && event.trigger === 'tapThing' && event.thing === beat.thing) {
-      this.storyTaps += 1;
-      tapCount = this.storyTaps;
+    const tapCount = (sp?.step ?? 0) + 1;
+    if (!beatDone(beat, { ...event, tapCount })) {
+      if (beat.trigger === 'tapThing' && event.trigger === 'tapThing' && event.thing === beat.thing)
+        this.svc.progress.stepStory(MITTEN_STORY.id);
+      return false;
     }
-    if (!beatDone(beat, { ...event, tapCount })) return false;
-
-    this.storyTaps = 0;
+    if (beat.trigger === 'tapProp' && heldProp(this.svc.progress.child.stories ?? {})) {
+      this.say(line('lantern.story.paws-full'));
+      return false;
+    }
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (beat.moment === 'shiver' && friend) {
       friend.puppet.play('shiver');
@@ -1407,41 +1580,8 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     // 3. Burst of rising warm floating hearts between both plushies
-    const midX = (this.hero.x + friend.x) / 2;
-    const midY = Math.min(this.hero.y, friend.y) - 95;
-    const heartCount = this.calm ? 3 : 6;
-    const colors = [0xff6b8b, 0xff8fa3, 0xff5c7c, 0xffb3c1];
-    for (let i = 0; i < heartCount; i++) {
-      const hx = midX + (i - (heartCount - 1) / 2) * 24 + (Math.random() - 0.5) * 12;
-      const hy = midY + (Math.random() - 0.5) * 16;
-      const heart = this.add
-        .text(hx, hy, '♥', {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: `${24 + (i % 3) * 6}px`,
-          color: `#${colors[i % colors.length]!.toString(16).padStart(6, '0')}`,
-          stroke: '#fffaf2',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5)
-        .setScale(0.3)
-        .setAlpha(0)
-        .setDepth(Math.max(this.hero.y, friend.y) + 80);
-      this.tweens.chain({
-        targets: heart,
-        tweens: [
-          { alpha: 1, scale: 1.12, y: hy - 26, delay: 140 + i * 110, duration: 280, ease: 'Back.easeOut' },
-          {
-            x: hx + (i % 2 === 0 ? 18 : -18),
-            y: hy - 115 - (i % 3) * 18,
-            scale: 0.78,
-            alpha: 0,
-            duration: 950,
-            ease: 'Sine.easeOut',
-          },
-        ],
-        onComplete: () => heart.destroy(),
-      });
-    }
+    const mid = { x: (this.hero.x + friend.x) / 2, y: Math.min(this.hero.y, friend.y) - 95 };
+    heartBurst(this, mid, this.calm ? 3 : 6, Math.max(this.hero.y, friend.y) + 80);
   }
 
   /** A small gust of snow drifting from Nubbin toward the west firs after Beat 1. */
@@ -1776,10 +1916,15 @@ export class LanternHomeScene extends Phaser.Scene {
     this.walkAlong(spotNode(spot), () => this.ask(spot));
   }
 
+  /** The trail stretches walkable now: the open trails plus any secret path the child has found (PANT-2652). */
+  private openEdges(): OpenEdges {
+    return openTrailEdges(this.svc.progress.errands);
+  }
+
   private walkAlong(to: keyof typeof TRAIL_NODES, done?: () => void): void {
     const token = ++this.walkToken;
     const from = { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
-    const points = walkTo(from, to).map(toScreen);
+    const points = walkTo(from, to, this.openEdges()).map(toScreen);
     const step = (i: number): void => {
       if (token !== this.walkToken) return;
       const next: Pt | undefined = points[i];
@@ -1797,8 +1942,13 @@ export class LanternHomeScene extends Phaser.Scene {
    * earned there, and two buttons. It waits as long as the child likes; nothing is on a
    * timer, and tapping outside it means stay.
    */
-  private ask(spot: HomeSpot): void {
+  private ask(spot: HomeSpot, source: 'trail' | 'map' = 'trail'): void {
     if (this.card || this.leaving) return;
+    // The HUD map lets the child leave and resume a delivery. Trail signs still remind them.
+    if (source === 'trail' && this.cocoa?.carrying) {
+      this.cocoa.cocoaFirst();
+      return;
+    }
     if (spot.room) {
       this.askRoom(spot);
       return;
@@ -2030,6 +2180,10 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private askGame(placeId: string, spot: ActivitySpot, kind: ActivityKind): void {
     if (this.card || this.leaving || this.playing) return;
+    if (this.cocoa?.carrying) {
+      this.cocoa.cocoaFirst();
+      return;
+    }
     const name = gameNameLine(kind);
     if (this.svc.lines.speaking?.id !== name) this.say(name);
     const minScroll = WORLD_SCREEN.x;
@@ -2100,6 +2254,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private reward(world: WorldDef, spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(world.id, spot.id)) {
+      progress.replayed(world.id, spot.id); // a heart for playing again (PANT-2640)
       this.say(world.againLine);
       return;
     }
@@ -2348,8 +2503,18 @@ export class LanternHomeScene extends Phaser.Scene {
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
         const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
-        if (!part) this.svc.sound.play(Tones.tap);
+        if (!part && thing.tap === 'pick') {
+          // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
+          const ready = thing.parts.find(item => !busy.has(item.id));
+          if (ready) {
+            const pos = toScreen(ready.at);
+            const ring = this.add.circle(pos.x, pos.y, ready.r * HOME_MAP.scale + 8).setStrokeStyle(4, 0xffef99).setDepth(pos.y + 1);
+            this.tweens.add({targets:ring,alpha:0,scale:this.calm ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
+          }
+          this.svc.sound.play(Tones.oops);
+        } else if (!part) this.svc.sound.play(Tones.tap);
         else if (thing.tap === 'pick') this.pick(thing, part);
+        else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
         else this.react(thing, part);
         if (house) this.visit(house);
       });
@@ -2373,9 +2538,17 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
   }
 
+  /** A musical prop or the sun-and-moon bell: no wait between taps, the voice budget keeps fast taps in hand. */
+  private playToy(thing: WorldThing, part: ThingPart): void {
+    this.tapped.add(`${thing.id}/${part.id}`);
+    this.markThings();
+    this.toys.tap(thing, part);
+    this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
+  }
+
   /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
-    if (thing.tap === 'pick') return;
+    if (thing.tap === 'pick' || thing.tap === 'note' || thing.tap === 'dusk') return;
     const key = `${thing.id}/${part.id}`;
     this.moving.add(key);
     this.tapped.add(key);
@@ -2810,7 +2983,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const key = `${thing.id}/${part.id}`;
     this.picked.add(key);
     this.markThings();
-    this.svc.sound.play(Tones.pick);
+    this.svc.sound.play(Tones.tap);
     const at = toScreen(part.at);
     const r = part.r * HOME_MAP.scale;
     const depth = at.y;
@@ -2829,7 +3002,7 @@ export class LanternHomeScene extends Phaser.Scene {
           targets: veg,
           tweens: [
             { scaleX: HOME_MAP.scale * 1.25, scaleY: HOME_MAP.scale * 0.75, duration: 70, ease: 'Quad.easeOut' },
-            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut', onComplete: () => this.svc.sound.play(Tones.sparkle) },
+            { y: at.y - r * 5, scaleX: big, scaleY: big, angle: Phaser.Math.RND.pick([-1, 1]) * 360, duration: 380, ease: 'Quad.easeOut' },
             { y: at.y - r * 6, alpha: 0, scaleX: big * 0.6, scaleY: big * 0.6, duration: 320, ease: 'Quad.easeIn' },
           ],
           onComplete: () => veg.destroy(),
@@ -2899,7 +3072,7 @@ export class LanternHomeScene extends Phaser.Scene {
     // Snow falls over the snow only: each flake shows as strongly as the ground under it is snowy,
     // so walking onto the sand or the meadow the snowfall thins out and stops.
     const cam = this.cameras.main;
-    const count = Math.min(this.flakes.length, this.snowActiveCount);
+    const count = Math.min(this.flakes.length, Math.round(this.snowActiveCount * this.toys.snowScale));
     for (let i = 0; i < count; i++) {
       const f = this.flakes[i]!;
       f.y += f.v * dt;
