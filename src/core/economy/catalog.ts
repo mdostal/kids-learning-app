@@ -7,7 +7,7 @@
  * Plain TypeScript, no Phaser.
  */
 
-import raw from '../../../content/shop/catalog.json';
+import raw from '../../../content/shop/catalog.json' with { type: 'json' };
 
 export const SHOP_SLOTS = ['hat', 'scarf', 'ribbon', 'topping', 'decor', 'treat', 'chime'] as const;
 export type ShopSlot = (typeof SHOP_SLOTS)[number];
