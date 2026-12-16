@@ -1,0 +1,16 @@
+{
+  "about": "Unit 1 (SATPIN) picture words for the Reading Cabin (docs/plan/phonics-core.md, PANT-2636): every word uses only s a t p i n. The spoken word is words.<word> in content/lines/words.json.",
+  "words": [
+    { "word": "sit", "picture": "word-sit" },
+    { "word": "tap", "picture": "word-tap" },
+    { "word": "pat", "picture": "word-pat" },
+    { "word": "pan", "picture": "word-pan" },
+    { "word": "nap", "picture": "word-nap" },
+    { "word": "ant", "picture": "word-ant" },
+    { "word": "tip", "picture": "word-tip" },
+    { "word": "pit", "picture": "word-pit" },
+    { "word": "sip", "picture": "word-sip" },
+    { "word": "tin", "picture": "word-tin" },
+    { "word": "pin", "picture": "word-pin" }
+  ]
+}
