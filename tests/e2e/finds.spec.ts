@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
-import { ACTIVITY_BAR } from '../../src/core/layout';
+import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
 
 /*
@@ -95,6 +95,27 @@ test.describe('Holiday finds', () => {
       await expect.poll(async () => spoken(page), { timeout: waitFor(8_000) }).toContain(said(`${world}.all`));
     });
   }
+
+  test('a tap on the star as it appears does not skip the done line', async ({ page }) => {
+    test.setTimeout(waitFor(90_000));
+    // A tap meant for the last item can land on the star the moment it shows (PANT-2401).
+    await enterZone(page, 'kwanzaa');
+    const game = page.locator('#game');
+    await open(page, FIRST, 'harvest-walk');
+    for (let i = 0; i < 90; i++) {
+      if ((await game.getAttribute('data-activity')) !== 'harvest-walk:play') break;
+      const target = await game.getAttribute('data-target');
+      if (target) {
+        const [x, y] = target.split(',').map(Number);
+        await tapDesign(page, x, y);
+      }
+      await page.waitForTimeout(450);
+    }
+    await expect(game).toHaveAttribute('data-activity', 'harvest-walk:done');
+    await tapDesign(page, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
+    expect(await spoken(page)).toContain(said('kwanzaa.harvest-walk.done'));
+  });
 
   test('the zone signs walk to the next zone and back', async ({ page }) => {
     await enterZone(page, 'christmas');
