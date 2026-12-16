@@ -661,7 +661,7 @@ export class ParentArea {
         {},
         el('h2', { textContent: 'Progress' }),
         el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
-        el('p', { className: 'p-help p-wallet', textContent: walletText(progress.hearts, progress.starJar, progress.owned.length) }),
+        el('p', { className: 'p-help p-wallet', textContent: walletText(progress.hearts, progress.starJar, progress.shopCount) }),
         el('div', { className: 'p-row' }, seeProgress, reset),
         el('p', {
           className: 'p-help',

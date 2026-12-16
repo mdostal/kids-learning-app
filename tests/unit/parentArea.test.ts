@@ -175,6 +175,18 @@ describe('ParentArea: settings', () => {
     expect(walletText(0, 1, 1)).toBe('In the jar: 0 hearts and 1 star to spend. Cozy Shop: 1 thing bought.');
   });
 
+  it('counts treats in the pocket as shop things bought', () => {
+    const t = setup();
+    t.progress.earn('activity-replay', 3);
+    t.progress.openShop();
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    t.progress.closeShop();
+    expect(t.progress.owned.length).toBe(0);
+    unlock(t);
+    expect(q('.p-wallet')!.textContent).toBe(walletText(1, 0, 2));
+  });
+
   it('the reset confirmation runs out if the grown-up waits', () => {
     s.progress.complete('stub', 'star-1');
     button('Reset progress').click();
