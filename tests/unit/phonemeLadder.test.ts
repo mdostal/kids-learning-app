@@ -224,6 +224,19 @@ describe('ladder store', () => {
     expect(kv.m.has(LADDER_KEY)).toBe(true);
   });
 
+  it('forgets one child and keeps the others', () => {
+    const kv = memStore();
+    const store = new LadderStore(kv);
+    const a = master(freshRecord(), 'u1');
+    store.save('kid-a', a);
+    store.save('kid-b', a);
+    store.forget('kid-a');
+    expect(store.load('kid-a')).toEqual(freshRecord());
+    expect(store.load('kid-b')).toEqual(a);
+    expect(() => store.forget('nobody')).not.toThrow();
+    expect(() => new LadderStore(null).forget('x')).not.toThrow();
+  });
+
   it('loads broken or unknown data as a fresh start', () => {
     expect(parseLadders('nope').children).toEqual({});
     expect(parseLadders('{"children":{"k":{"sittings":-3,"sounds":{"zz":{"attempts":2},"s":{"attempts":1,"firstTryHits":9}}}}}').children.k).toEqual({

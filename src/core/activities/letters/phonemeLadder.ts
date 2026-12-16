@@ -604,4 +604,16 @@ export class LadderStore {
       // A full or blocked store only means the ladder starts over next time.
     }
   }
+
+  /** Drop one child's ladder (the grown-up's "reset progress", or removing the child). */
+  forget(child: string): void {
+    const all = this.read();
+    if (!(child in all.children)) return;
+    delete all.children[child];
+    try {
+      this.store?.setItem(LADDER_KEY, JSON.stringify(all));
+    } catch {
+      // A full or blocked store keeps the old ladder; nothing else is lost.
+    }
+  }
 }
