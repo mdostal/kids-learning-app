@@ -20,7 +20,6 @@ import type { Line } from '../../core/lines';
 import { findPlace, isOpen, starTotal } from '../../core/places';
 import { Tones } from '../../core/sound';
 import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, WORLDS, type ActivityKind, type ActivitySpot, type WorldDef } from '../../core/worlds';
-import { dressPuppet } from '../../core/lantern/outfits';
 import { roundCreature } from '../../lantern/rig';
 import { paintGuide } from './guidePortrait';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
@@ -53,6 +52,7 @@ import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle }
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { dressWorn } from './wool';
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -987,7 +987,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     this.hero.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, true);
-    dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
+    dressWorn(this, this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.card && !this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
@@ -1018,7 +1018,7 @@ export class LanternHomeScene extends Phaser.Scene {
       view.facing = spot.facing;
       view.setDepth(view.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.devEditing) return;
         this.meetAndFollow(spot.id);
@@ -1079,7 +1079,7 @@ export class LanternHomeScene extends Phaser.Scene {
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
     buddy.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, false);
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
