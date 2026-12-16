@@ -26,7 +26,7 @@ import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
-import { EQUIP_SLOTS, isShopItemId, ownedTint, shopItem, type EquipSlot } from './economy/catalog';
+import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
 import { BONUS_STAR_CAP, EARN, HEART_CAP, JARS, POCKET_CAP, type EarnReason, type Jars } from './economy/earn';
 
 export const PROGRESS_KEY = 'kla.progress';
@@ -409,13 +409,13 @@ function parseOutfits(v: unknown, owned: readonly string[]): Record<string, Worn
   return Object.keys(out).length ? out : undefined;
 }
 
-/** Worn layers as booleans, with a hat or scarf tint kept only when it is an owned shop item's. */
+/** Worn layers as booleans, with a hat or scarf color kept only when it is an owned shop item's. */
 function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
   const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
-  const t = obj(worn.tint);
-  const hat = ownedTint('hat', t?.hat, owned);
-  const scarf = ownedTint('scarf', t?.scarf, owned);
-  if (hat || scarf) out.tint = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
+  const t = obj(worn.color);
+  const hat = ownedColor('hat', t?.hat, owned);
+  const scarf = ownedColor('scarf', t?.scarf, owned);
+  if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
   return out;
 }
 
@@ -436,7 +436,7 @@ function cloneChild(c: Child): Child {
   }
   if (c.outfits) {
     copy.outfits = {};
-    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.tint ? { tint: { ...worn.tint } } : {}) };
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
   if (c.wallet) copy.wallet = cloneWallet(c.wallet);
@@ -903,8 +903,8 @@ export class Progress {
         for (const slot of EQUIP_SLOTS) if (w.equip[slot] === itemId) delete w.equip[slot];
         if (!Object.keys(w.equip).length) delete w.equip;
       }
-      // A tint from the item given back comes off every outfit it was on.
-      if (item.tint && this.me.outfits) {
+      // A color from the item given back comes off every outfit it was on.
+      if (item.color && this.me.outfits) {
         for (const [skin, worn] of Object.entries(this.me.outfits)) this.me.outfits[skin] = cleanWorn(worn as unknown as Record<string, unknown>, w.owned);
       }
     }

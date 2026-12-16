@@ -1,5 +1,6 @@
 import { line, lineGroup } from '../../../content';
-import { ROOM_LEVELS, ROOM_PIECES, RoomDirections } from '../../../core/activities/maker/room';
+import { ROOM_LEVELS, RoomDirections, roomTray } from '../../../core/activities/maker/room';
+import { shopItem } from '../../../core/economy/catalog';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { DecorateEngine } from './DecorateEngine';
 import { drawRoomStage } from './stages';
@@ -38,7 +39,8 @@ export class MyRoomView implements ActivityView {
     this.asked = r.direction?.id;
     this.engine = new DecorateEngine(s, {
       board: r.board,
-      tray: ROOM_PIECES.map((kind) => ({ kind })),
+      // Shop decor joins the tray once bought (PANT-2640).
+      tray: roomTray(s.svc.progress.owned.flatMap((id) => shopItem(id)?.room ?? [])).map((kind) => ({ kind })),
       activity: `${s.launch.worldId}/${s.launch.activityId}`,
       doneLine: line('maker.my-room.done'),
       under: ['room-rug'],

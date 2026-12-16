@@ -2050,6 +2050,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private reward(world: WorldDef, spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(world.id, spot.id)) {
+      progress.replayed(world.id, spot.id); // a heart for playing again (PANT-2640)
       this.say(world.againLine);
       return;
     }

@@ -98,8 +98,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'warm-up-lines': { x: 400, y: 408, width: 146, height: 92, standAt: { x: 330, y: 705 }, pin: { x: 344, y: 356 }, plaque: { x: 453, y: 382 } },
       // The felt sun on the wall.
       'trace-shapes': { x: 416, y: 167, width: 132, height: 132, standAt: { x: 470, y: 640 }, plaque: { x: 370, y: 213 } },
-      // The bunting.
-      'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 } },
+      // The bunting. Its sign sits right of the middle, clear of the heart counter (PANT-2640).
+      'print-upper-lines': { x: 705, y: 157, width: 360, height: 110, standAt: { x: 640, y: 620 }, plaque: { x: 800, y: 160 } },
       // The kite, with the top of its tail.
       'print-upper-slants': { x: 597, y: 356, width: 96, height: 200, standAt: { x: 545, y: 705 }, pin: { x: 648, y: 268 } },
       // The felt rainbow on the right sill.
@@ -715,7 +715,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
+export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.hearts, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;

@@ -119,16 +119,16 @@ describe('Wallet: hearts and stars to spend (PANT-2642)', () => {
     const p = rich(5, 0);
     p.openShop();
     p.buy('scarf-berry');
-    p.setOutfit('lantern', { hat: false, scarf: true, mittens: false, tint: { scarf: '0xc0446a' } });
-    expect(p.outfitOf('lantern').tint).toEqual({ scarf: '0xc0446a' });
+    p.setOutfit('lantern', { hat: false, scarf: true, mittens: false, color: { scarf: '0xc0446a' } });
+    expect(p.outfitOf('lantern').color).toEqual({ scarf: '0xc0446a' });
     p.giveBack('scarf-berry');
-    expect(p.outfitOf('lantern').tint).toBeUndefined();
+    expect(p.outfitOf('lantern').color).toBeUndefined();
   });
 
-  it('an outfit tint is kept only when an owned item has it', () => {
+  it('an outfit color is kept only when an owned item has it', () => {
     const p = new Progress(memoryStore());
-    p.setOutfit('lantern', { hat: true, scarf: true, mittens: false, tint: { hat: '0xd8403a', scarf: '0x123456' } });
-    expect(p.outfitOf('lantern').tint).toBeUndefined();
+    p.setOutfit('lantern', { hat: true, scarf: true, mittens: false, color: { hat: '0xd8403a', scarf: '0x123456' } });
+    expect(p.outfitOf('lantern').color).toBeUndefined();
   });
 
   it('one jar mode spends hearts first, then stars', () => {

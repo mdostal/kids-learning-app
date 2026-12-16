@@ -26,7 +26,7 @@ describe('Cozy Shop catalog (PANT-2640 section 3)', () => {
     expect(() => checkCatalog([ok, ok])).toThrow();
     expect(() => checkCatalog([{ ...ok, price: 6 }])).toThrow();
     expect(() => checkCatalog([{ ...ok, price: 0 }])).toThrow();
-    expect(() => checkCatalog([{ ...ok, tint: 'red' }])).toThrow();
+    expect(() => checkCatalog([{ ...ok, color: 'red' }])).toThrow();
     expect(() => checkCatalog([{ ...ok, slot: 'decor' }])).toThrow();
   });
 
