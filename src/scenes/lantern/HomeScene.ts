@@ -50,7 +50,9 @@ import {
   treeTextureKey,
   type DevMapPatch,
   type DevTreeEdit,
+  type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
+import { hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
@@ -210,7 +212,17 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
   private qualityTier: QualityTier = 'rich';
   private richTreeObjs: Phaser.GameObjects.Image[] = [];
-  private villageTrees: { img: Phaser.GameObjects.Image; footX: number; footY: number; halfW: number; h: number; faded: boolean }[] = [];
+  private villageTrees: {
+    img: Phaser.GameObjects.Image;
+    id: string;
+    kind: DevTreeKind;
+    footX: number;
+    footY: number;
+    w: number;
+    h: number;
+    faded: boolean;
+    lastRustleAt: number;
+  }[] = [];
   private richGlowObjs: Phaser.GameObjects.Image[] = [];
   private footprintPool: Phaser.GameObjects.Image[] = [];
   /** Time (ms) of the last footstep sound, so the hero never crunches more than once every 150 ms. */
@@ -1149,40 +1161,46 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * True 2.5D tree occlusion feedback: whenever the hero or buddy walks behind a
-   * 3D snowy pine trunk (actor.y < tree.footY), softly fade that pine's canopy to
-   * peek-a-boo translucency (~42%) and give a subtle branch rustle so toddlers
-   * never lose sight of their plushie while clearly feeling behind-tree depth.
+   * Canopy peek-a-boo fade (PANT-2632, plan §4): when the hero or buddy is behind a pine (feet above
+   * its foot) and their body overlaps the canopy zone, the canopy eases to 35% so toddlers never lose
+   * their plushie. A 12 px hysteresis stops edge flicker; the rustle fires once per entry, at most
+   * once per tree every 1.2 s, and never in calm mode. No allocations per frame.
    */
   private tickTreeOcclusion(dt: number): void {
     if (!this.villageTrees.length) return;
-    const actors: PuppetView[] = this.buddyView ? [this.hero, this.buddyView] : [this.hero];
-    const blend = Math.min(1, dt * 8);
+    const hero = this.hero;
+    const buddy = this.buddyView;
+    const now = this.time.now;
     for (const tree of this.villageTrees) {
       if (!tree.img.visible) continue;
-      let behind = false;
-      for (const a of actors) {
-        if (a.airborne) continue;
-        if (
-          a.y < tree.footY - 4 &&
-          a.y > tree.footY - tree.h * 0.92 &&
-          Math.abs(a.x - tree.footX) < tree.halfW
-        ) {
-          behind = true;
-          break;
-        }
+      const heroBehind = !hero.airborne && hidesBehind(tree, hero.x, hero.y, hero.scaleY || 1, tree.faded);
+      const behind = heroBehind || (!!buddy && !buddy.airborne && hidesBehind(tree, buddy.x, buddy.y, buddy.scaleY || 1, tree.faded));
+      if (behind && !tree.faded) this.rustleTree(tree, heroBehind, now);
+      if (behind !== tree.faded) {
+        tree.faded = behind;
+        markState(`canopy-${tree.id}`, behind ? 'faded' : 'solid');
       }
-      if (behind && !tree.faded && !this.calm) {
-        this.tweens.add({
-          targets: tree.img,
-          angle: { from: -2.2, to: 0 },
-          duration: 320,
-          ease: 'Sine.easeOut',
-        });
-      }
-      tree.faded = behind;
-      const targetAlpha = behind ? 0.42 : 1;
-      tree.img.alpha += (targetAlpha - tree.img.alpha) * blend;
+      tree.img.alpha = stepCanopyAlpha(tree.img.alpha, behind, dt);
+    }
+  }
+
+  private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
+    if (this.calm || now - tree.lastRustleAt < RUSTLE_COOLDOWN_S * 1000) return;
+    tree.lastRustleAt = now;
+    this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut' });
+    if (this.qualityTier === 'rich') {
+      // One small snow puff shaken from the top third of the boughs.
+      const size = tree.w * 0.18;
+      const puff = this.add
+        .image(tree.footX + (Math.random() - 0.5) * tree.w * 0.3, tree.footY - tree.h * 0.78, FX_PUFF)
+        .setDisplaySize(size, size)
+        .setAlpha(0.8)
+        .setDepth(tree.footY + 1);
+      this.tweens.add({ targets: puff, y: puff.y + tree.h * 0.12, alpha: 0, duration: 600, ease: 'Quad.easeIn', onComplete: () => puff.destroy() });
+    }
+    // A soft needle-brush rustle, for the hero only so a following buddy stays quiet.
+    if (byHero && this.svc.sound.unlocked) {
+      this.svc.sound.play([{ freq: 520, to: 340, ms: 70, wave: 'triangle', vol: 0.035 }]);
     }
   }
 
@@ -1627,11 +1645,14 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const occEntry = {
       img,
+      id: edit.id,
+      kind: edit.kind,
       footX: foot.x,
       footY: foot.y,
-      halfW: dispW * 0.44,
+      w: dispW,
       h: edit.h,
       faded: false,
+      lastRustleAt: -Infinity,
     };
     this.villageTrees.push(occEntry);
 
@@ -1667,7 +1688,8 @@ export class LanternHomeScene extends Phaser.Scene {
       const dw = Math.abs(img.displayWidth);
       occEntry.footX = nf.x;
       occEntry.footY = nf.y;
-      occEntry.halfW = dw * 0.44;
+      occEntry.kind = t.kind;
+      occEntry.w = dw;
       occEntry.h = t.h;
       castShade.setPosition(nf.x + t.h * 0.16, nf.y + 4).setDisplaySize(dw * 1.18, t.h * 0.28).setDepth(nf.y - 2);
       baseShade.setPosition(nf.x, nf.y + 2).setDisplaySize(dw * 0.65, t.h * 0.15).setDepth(nf.y - 1);
