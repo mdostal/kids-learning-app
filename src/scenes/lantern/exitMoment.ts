@@ -38,7 +38,8 @@ function bakeTextures(scene: Phaser.Scene): void {
       tex.refresh();
     }
   }
-  const soft = (key: string, rgb: string): void => {
+  // `edge` gives a puff a cool rim so white snow still reads on white snow.
+  const soft = (key: string, rgb: string, edge = rgb): void => {
     if (scene.textures.exists(key)) return;
     const size = 64;
     const tex = createCanvasTexture(scene, key, size, size);
@@ -46,13 +47,13 @@ function bakeTextures(scene: Phaser.Scene): void {
     const ctx = tex.getContext();
     const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
     grad.addColorStop(0, `rgba(${rgb}, 1)`);
-    grad.addColorStop(0.5, `rgba(${rgb}, 0.85)`);
-    grad.addColorStop(1, `rgba(${rgb}, 0)`);
+    grad.addColorStop(0.55, `rgba(${edge}, 0.85)`);
+    grad.addColorStop(1, `rgba(${edge}, 0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
     tex.refresh();
   };
-  soft(TEX_SOFT, '251, 253, 254');
+  soft(TEX_SOFT, '255, 255, 255', '196, 212, 232');
   soft(TEX_RIM, '255, 214, 138');
   // Felt scraps: drawn in their own colours (no tint, so Canvas and WebGL look the same).
   SCRAP_COLORS.forEach((color, i) => {
