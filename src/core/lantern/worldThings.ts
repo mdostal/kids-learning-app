@@ -304,10 +304,10 @@ export const ACORN_XYLOPHONE: WorldThing = {
   id: 'acorn-xylophone',
   tap: 'note',
   node: 'woods',
-  area: { x: 525, y: -325, width: 210, height: 100 },
+  area: { x: 640, y: -325, width: 210, height: 100 },
   parts: [
-    ...[0, 1, 2, 3, 4, 5, 6, 7].map((deg): ThingPart => ({ id: `log-${deg}`, at: { x: 443 + deg * 22, y: -318 }, r: 10, note: deg, foley: ['wood'] })),
-    { id: 'basket', at: { x: 612, y: -356 }, r: 14 },
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((deg): ThingPart => ({ id: `log-${deg}`, at: { x: 558 + deg * 22, y: -318 }, r: 10, note: deg, foley: ['wood'] })),
+    { id: 'basket', at: { x: 727, y: -356 }, r: 14 },
   ],
 };
 
