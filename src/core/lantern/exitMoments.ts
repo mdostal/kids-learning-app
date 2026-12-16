@@ -21,9 +21,8 @@ export const EXIT_MOMENT_MAX_MS = 850;
 
 /** The warm light from an open door (`#ffd68a`). */
 export const SPILL_COLOR = 0xffd68a;
-/** The light spill's peak alpha on WebGL (ADD blend); Canvas draws it NORMAL at 0.6 of that. */
+/** The light spill's peak alpha (drawn with the default NORMAL blend on both renderers). */
 export const SPILL_PEAK = 0.55;
-export const SPILL_CANVAS_FACTOR = 0.6;
 /** The guide's warm rim while the door light spills. */
 export const RIM_ALPHA = 0.08;
 /** Felt colours of the winter outfit (hat, scarf, mittens, lining), drawn as Graphics colours, never tints. */
@@ -101,7 +100,7 @@ export interface ExitParticle {
  * clump and flump from the door, the scraps, flour and dusting from the guide's feet.
  */
 export interface ExitFrame {
-  /** The light spill's alpha (multiply by `SPILL_CANVAS_FACTOR` on Canvas). */
+  /** The light spill's alpha. */
   spill: number;
   rim: number;
   /** The falling snow clump, from the eave to beside the door. */

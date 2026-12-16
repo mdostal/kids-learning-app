@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { EXIT_PARTICLE_POOL, ExitMomentRun, exitFrame, newExitFrame, SCRAP_COLORS, SPILL_CANVAS_FACTOR, SPILL_COLOR, type ExitFrame, type ExitPlan } from '../../core/lantern/exitMoments';
+import { EXIT_PARTICLE_POOL, ExitMomentRun, exitFrame, newExitFrame, SCRAP_COLORS, SPILL_COLOR, type ExitFrame, type ExitPlan } from '../../core/lantern/exitMoments';
 import type { Pt } from '../../core/lantern/homeMap';
 import type { PuppetView } from '../../puppet/phaser/PuppetView';
 import { markState } from '../../services';
@@ -82,7 +82,6 @@ export class ExitMomentView {
   private readonly disc: Phaser.GameObjects.Image;
   private readonly bits: Phaser.GameObjects.Image[] = [];
   private readonly frame: ExitFrame;
-  private readonly webgl: boolean;
   private readonly onUpdate = (_time: number, delta: number): void => this.tick(delta);
 
   constructor(
@@ -90,11 +89,9 @@ export class ExitMomentView {
     private readonly opts: ExitMomentOptions,
   ) {
     bakeTextures(scene);
-    this.webgl = scene.game.renderer.type === Phaser.WEBGL;
     const { door } = opts;
-    const blend = this.webgl ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL;
-    this.spill = scene.add.image(door.x, door.y - 6, TEX_SPILL).setOrigin(0.5, 0).setBlendMode(blend).setDepth(door.y).setVisible(false);
-    this.rim = scene.add.image(0, 0, TEX_RIM).setDisplaySize(170, 210).setBlendMode(blend).setVisible(false);
+    this.spill = scene.add.image(door.x, door.y - 6, TEX_SPILL).setOrigin(0.5, 0).setDepth(door.y).setVisible(false);
+    this.rim = scene.add.image(0, 0, TEX_RIM).setDisplaySize(170, 210).setVisible(false);
     this.clump = scene.add.image(0, 0, TEX_SOFT).setDisplaySize(46, 30).setDepth(door.y + 2).setVisible(false);
     this.disc = scene.add.image(0, 0, TEX_SOFT).setDisplaySize(110, 34).setVisible(false);
     for (let i = 0; i < EXIT_PARTICLE_POOL; i++) this.bits.push(scene.add.image(0, 0, TEX_SOFT).setVisible(false));
@@ -140,7 +137,7 @@ export class ExitMomentView {
 
   private draw(plan: ExitPlan, f: ExitFrame): void {
     const { door, guide } = this.opts;
-    this.spill.setVisible(f.spill > 0).setAlpha(this.webgl ? f.spill : f.spill * SPILL_CANVAS_FACTOR);
+    this.spill.setVisible(f.spill > 0).setAlpha(f.spill);
     this.rim
       .setVisible(f.rim > 0)
       .setAlpha(f.rim)
