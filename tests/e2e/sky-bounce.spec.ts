@@ -1,0 +1,54 @@
+import { expect, test, waitFor } from './test';
+import { CLOUD_MEADOW_SKY } from '../../src/core/lantern/places';
+import { enterPlace, expectScene, tapDesign } from './helpers';
+
+/*
+ * PANT-2656 (plan docs/plan/cloud-meadow-sky-archipelago.md §3.5): in the sky
+ * archipelago preview a tuft tap walks the guide on and bounces it three times,
+ * rising; a tap on the next tuft hops across; a walk asked for mid-bounce waits
+ * for the touchdown. Every touchdown leaves a cotton puff.
+ */
+const tufts = CLOUD_MEADOW_SKY.tufts!;
+const left = tufts['tuft-left']!;
+const middle = tufts['tuft-middle']!;
+const right = tufts['tuft-right']!;
+
+test.describe('sky archipelago bounce (PANT-2656)', () => {
+  test('a tuft bounces the guide, the next tuft hops, and a walk waits for the landing', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('./?place=cloud-meadow-sky');
+    await expectScene(page, 'hub');
+    await enterPlace(page, 'calm');
+    await expectScene(page, 'world:calm');
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-place', 'cloud-meadow-sky');
+    await expect(game).toHaveAttribute('data-bounce', 'idle');
+
+    // Walk onto the middle tuft and bounce: three rising bounces, highest one well up.
+    await tapDesign(page, middle.x, middle.y);
+    await expect(game).toHaveAttribute('data-bounce-landings', '3', { timeout: waitFor(30_000) });
+    await expect(game).toHaveAttribute('data-bounce', 'idle');
+    await expect(game).toHaveAttribute('data-guide-at', `${middle.standAt.x},${middle.standAt.y}`);
+    expect(Number(await game.getAttribute('data-bounce-peak'))).toBeGreaterThan(100);
+    expect(Number(await game.getAttribute('data-cloud-prints'))).toBeGreaterThanOrEqual(3);
+
+    // On a tuft, the next tuft along is one hop across.
+    await tapDesign(page, right.x, right.y);
+    await expect(game).toHaveAttribute('data-bounce-landings', '4', { timeout: waitFor(30_000) });
+    await expect(game).toHaveAttribute('data-bounce-tuft', 'tuft-right');
+    await expect(game).toHaveAttribute('data-guide-at', `${right.standAt.x},${right.standAt.y}`);
+
+    // Bounce again and ask for a walk to the left tuft's foot mid-air: the guide lands first, then walks.
+    await tapDesign(page, right.x, right.y);
+    await expect(game).toHaveAttribute('data-bounce', 'air', { timeout: waitFor(10_000) });
+    await tapDesign(page, left.standAt.x, 770);
+    await expect(game).toHaveAttribute('data-bounce', 'idle', { timeout: waitFor(30_000) });
+    await expect
+      .poll(async () => Number(((await game.getAttribute('data-guide-at')) ?? '0,0').split(',')[0]), { timeout: waitFor(30_000) })
+      .toBeLessThan(right.standAt.x - 100);
+    // The walk cut the run at its next touchdown: fewer than the full three bounces were added.
+    expect(Number(await game.getAttribute('data-bounce-landings'))).toBeLessThan(7);
+    expect(errors).toEqual([]);
+  });
+});
