@@ -59,6 +59,8 @@ const PAYOFF_CALM_MS = 2400;
 /** A shivering friend jitters this much (px) this often (Hz). */
 const SHIVER_PX = 1.2;
 const SHIVER_HZ = 9;
+/** The friend's whole-body shiver plays again this often (s). */
+const SHIVER_EVERY = 2.6;
 const YARN = 0xc8475a;
 const KNIT = 0xf3a6b3;
 
@@ -79,6 +81,8 @@ export class CocoaDelivery {
   private readonly toys: Toy[] = [];
   /** The friend's own spot while it shivers (the jitter is drawn around it). */
   private shiverBase: { view: PuppetView; x: number } | null = null;
+  /** When the waiting friend shivers again (s, on this delivery's clock). */
+  private shiverNext = 0;
   private shownX = 0;
   private shownY = 0;
   private time = 0;
@@ -278,7 +282,7 @@ export class CocoaDelivery {
     this.ring?.destroy();
     this.ring = this.host.scene.add.image(view.x, view.y - 4 * s, this.host.fx.glow).setDisplaySize(130 * s, 46 * s).setAlpha(0.7).setDepth(view.depth - 1).setName('cocoa-ring');
     if (!this.host.calm()) this.host.scene.tweens.add({ targets: this.ring, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    view.puppet.play('shiver');
+    this.shiverNext = this.time;
   }
 
   private stopShiver(): void {
@@ -293,6 +297,8 @@ export class CocoaDelivery {
     this.time += dtMs / 1000;
     this.markDelivery();
     if (!this.sled || this.parked) return;
+    // The rider animates first: its own tick puts its depth back to its feet, and the seat goes over the sled.
+    this.rider?.tick(dtMs / 1000);
     if (!this.paying) {
       this.tow.step(this.host.hero.x, this.host.hero.y);
       this.place(dtMs);
@@ -302,6 +308,10 @@ export class CocoaDelivery {
     if (base && !this.paying) {
       // Shivering is drawn round the friend's spot, so it never wanders.
       base.view.x = base.x + (this.host.calm() ? 0 : Math.sin(this.time * Math.PI * 2 * SHIVER_HZ) * SHIVER_PX * HOME_MAP.scale);
+      if (this.time >= this.shiverNext) {
+        base.view.puppet.play('shiver');
+        this.shiverNext = this.time + SHIVER_EVERY;
+      }
       if (Math.hypot(this.shownX - base.x, this.shownY - base.view.y) <= ARRIVE_REACH * HOME_MAP.scale) this.arrive();
     }
   }
