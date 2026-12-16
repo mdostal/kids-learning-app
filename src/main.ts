@@ -35,6 +35,7 @@ import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
+import { ShopScene } from './scenes/ShopScene';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
@@ -87,7 +88,7 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, ShopScene, UiScene, WhoScene],
 });
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
@@ -249,6 +250,7 @@ watchState((key, value) => {
   if (key === 'scene') music.scene(value);
   else if (key === 'worldTile') music.tile(value);
   else if (key === 'activity') music.game(value !== 'none');
+  else if (key === 'duskMusic') music.dusk(value === 'dusk' || value === 'hush' ? value : 'day');
   else return;
   markMusic();
 });

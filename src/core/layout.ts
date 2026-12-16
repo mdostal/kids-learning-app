@@ -32,6 +32,8 @@ export const HUD = {
   map: { x: 350, y: 70 },
   /** In the hub only: the cloud button that opens the breathing buddy (CA-08). */
   breathe: { x: 470, y: 70 },
+  /** Heart counter (PANT-2640): past the hub's cloud button, with the same 48 px box margin. Hidden with one jar. */
+  hearts: { x: 600, y: 70 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },

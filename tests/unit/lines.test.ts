@@ -25,6 +25,7 @@ import { GREECE_LINES } from '../../src/core/villages/greece';
 import { FINLAND_LINES } from '../../src/core/villages/finland';
 import { ITALY_LINES } from '../../src/core/villages/italy';
 import { NORWAY_LINES } from '../../src/core/villages/norway';
+import { ERRAND_LINES } from '../../src/core/lantern/errands';
 import { WORLDS, worldLines } from '../../src/core/worlds';
 
 const LINES_DIR = 'content/lines';
@@ -346,6 +347,8 @@ describe('the real lines files', () => {
     for (const id of CHINA_LINES) used.add(id);
     for (const id of JAPAN_LINES) used.add(id);
     for (const id of KOREA_LINES) used.add(id);
+    // Errands name their step lines as data (PANT-2651).
+    for (const id of ERRAND_LINES) used.add(id);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {

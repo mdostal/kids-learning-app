@@ -244,6 +244,7 @@ export class DecorateEngine {
       card.lineStyle(selected ? 6 : 3, selected ? Palette.sunDark : Palette.snowShade, 1).strokeRoundedRect(x - 48, y - 48, 96, 96, 18);
       const piece = makePiece(this.s, item.kind, x, y).setDepth(31);
       piece.setScale(Math.min(1, TRAY_BOX / pieceBox(item.kind)));
+      piece.setName('tray-art-' + item.kind);
       this.trayObjects.push(card, piece);
       if (item.marked) this.trayObjects.push(this.s.add.image(x + 34, y - 34, Tex.Star).setScale(0.2).setDepth(32));
       const zone = tapZone(this.s, x, y, TRAY_CARD, TRAY_CARD, (p) => this.pressTray(item.kind, p)).setDepth(33).setName(`tray-${item.kind}`);
@@ -291,6 +292,8 @@ export class DecorateEngine {
             if (at) this.s.glow(at.x, at.y, 60);
           },
         });
+        const art = this.s.children.getByName('tray-art-' + kind);
+        if (art instanceof Phaser.GameObjects.Container) this.s.shake(art);
         markState('refused', kind);
         return;
       }

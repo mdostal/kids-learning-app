@@ -111,9 +111,11 @@ test.describe('Counting Cove', () => {
     await page.waitForTimeout(400);
     await tapDesign(page, 1180 - tx, ty);
     await expect(game).toHaveAttribute('data-hint', 'say');
+    await expect(game).toHaveAttribute('data-guide-ring', tx + ',' + ty);
     expect(await spoken(page)).toContain(said('cove.hungry-fish.again'));
     await tapDesign(page, tx, ty);
     await expect(game).toHaveAttribute('data-points', '1');
+    await expect(game).toHaveAttribute('data-guide-ring', '');
   });
 
   test('count and tap: a crab counts once, and Nubbin says each number', async ({ page }) => {

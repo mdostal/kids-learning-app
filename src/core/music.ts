@@ -22,7 +22,10 @@ export const MUSIC_FILES: Record<Track, string> = {
 };
 
 /** How loud the music is (of the device's full volume): walking about, and inside a game. */
-export const MUSIC_VOLUME = { walk: 0.22, game: 0.09 } as const;
+export const MUSIC_VOLUME = { walk: 0.22, game: 0.09, dusk: 0.15, hush: 0.1 } as const;
+
+/** The home map's bedtime dusk (PANT-2651): the walking music drops at dusk, and lower for a moment at goodnight. */
+export type DuskMusic = 'day' | 'dusk' | 'hush';
 /** A fade from silence to full, or back, takes this long. */
 export const MUSIC_FADE_MS = 1500;
 const STEP_MS = 50;
@@ -67,6 +70,7 @@ export class MusicPlayer {
   private want: Track | undefined;
   private inGame = false;
   private hidden = false;
+  private duskMode: DuskMusic = 'day';
   private stopTimer: (() => void) | null = null;
 
   constructor(private readonly deps: MusicDeps) {}
@@ -105,6 +109,13 @@ export class MusicPlayer {
     this.run();
   }
 
+  /** The home map drifted into dusk or back to day: the walking music gets quieter at dusk. */
+  dusk(mode: DuskMusic): void {
+    if (mode === this.duskMode) return;
+    this.duskMode = mode;
+    this.run();
+  }
+
   /** The page went to the background (true) or came back: silent at once while away. */
   away(hidden: boolean): void {
     if (hidden === this.hidden) return;
@@ -127,7 +138,8 @@ export class MusicPlayer {
   /** How loud a piece should be right now. */
   private target(track: Track): number {
     if (track !== this.want || this.hidden || this.deps.muted() || !this.deps.unlocked()) return 0;
-    return this.inGame ? MUSIC_VOLUME.game : MUSIC_VOLUME.walk;
+    if (this.inGame) return MUSIC_VOLUME.game;
+    return this.duskMode === 'day' ? MUSIC_VOLUME.walk : MUSIC_VOLUME[this.duskMode];
   }
 
   private clip(track: Track): MusicClip | null {
