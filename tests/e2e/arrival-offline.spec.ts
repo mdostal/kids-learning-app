@@ -49,7 +49,7 @@ async function watchArrival(page: Page): Promise<void> {
         log.states.push([state, performance.now()]);
         if (state === 'lite-fallback') log.posterUpAtFallback = !!clip;
       }
-    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fly-in'] });
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fly-in'] });
   });
 }
 
@@ -78,6 +78,11 @@ test.describe('the arrival in airplane mode', () => {
     const log = await arrivalLog(page);
     expect(log.states.map(([s]) => s)).toEqual(['3d', 'lite-fallback', 'done']);
     const at = Object.fromEntries(log.states);
+    const ms = (n?: number) => (n === undefined ? 'none' : `${n.toFixed(1)} ms`);
+    test.info().annotations.push({
+      type: 'fallback',
+      description: `clip up → lite-fallback ${ms(at['lite-fallback'] - log.clipShown!)}; clip failure → lite-fallback ${ms(log.clipFailed === undefined ? undefined : at['lite-fallback'] - log.clipFailed)}`,
+    });
     // Lite takes over no later than the stall window (plus one frame), counted from the clip going up.
     expect(log.clipShown).toBeDefined();
     expect(at['lite-fallback'] - log.clipShown!).toBeLessThanOrEqual(ARRIVAL.stallMs + 16 * waitFor(1));

@@ -131,6 +131,17 @@ Places played on the map (`playedAtHome`) have no door and get no exit moment.
 - **`npm run budget`:** the total precache is ≤ 55 MB, and the real number before and after this change is recorded in the PR.
 - Report the exact total, because the headroom is thin (§1).
 
+**Measured by PANT-2667 (2026-12-16, real `dist/`, `npm run budget`):**
+
+| Build | Install (precache, unique files) | Headroom under 55 MB |
+| --- | --- | --- |
+| Before PANT-2665 (`dev` at `8441c8f`, with the `three` chunk) | 52,235,244 bytes (49.82 MB) | 5.18 MB |
+| After PANT-2665/2666 (`dev` at `d5537e9`) | 51,599,254 bytes (49.21 MB), 524 files | 5.79 MB |
+
+- Dropping `three` removed its 742,280-byte (0.71 MB) chunk. The net change is smaller (−0.61 MB) because other merged work between the two builds added files.
+- No arrival assets are in the install yet: the clip, landing frame and Lite layers are rendered in PANT-2725. At the planned ≤ 1.85 MB, Lantern Hollow leaves about 3.9 MB of headroom; four hubs (about 7.4 MB) still do not fit.
+- `tests/e2e/arrival-offline.spec.ts` covers airplane mode: with the clip evicted, a Rich cold start shows `3d → lite-fallback → done`, Lite takes over within the 300 ms stall window (76 ms measured, from the clip going up), the hand-over happens 0.3 ms after the clip's failure (inside one 16 ms frame), and the poster stays up until Lite has drawn. The ranged-clip-offline test skips until the clip is in the install. Low Power Mode on a real iPad needs a person with a device.
+
 ## 7. Decisions and open question
 
 - **Locked here:** one H.264 clip; precached for all devices; the painting camera-projected from an 18° landing camera; live characters only; `three` removed; Lite uses 4 layers; exit moments run at locked zoom and stay ≤ 850 ms.
