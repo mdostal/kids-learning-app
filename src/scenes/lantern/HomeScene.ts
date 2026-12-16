@@ -6,6 +6,8 @@ import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '.
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
 import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { snowfallAt } from '../../core/lantern/worldSnow';
+import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
+import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
@@ -48,7 +50,10 @@ import {
   treeTextureKey,
   type DevMapPatch,
   type DevTreeEdit,
+  type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
+import { hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
+import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
@@ -71,7 +76,8 @@ const LARGE_RETRY_MS = 30_000;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
 const TILE_DEPTH = -1_000_000;
 /** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
-const RIDE_DEPTH = SKILL_LABEL_DEPTH + 10;
+/** The sled's front lip, from this fraction of the sled art's height down, is drawn over the riders. */
+const SLED_LIP_FROM = 0.55;
 const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
@@ -137,8 +143,6 @@ interface Flake {
  */
 /** Names the card that asks before a game (the other card asks before a place). */
 const GAME_CARD = 'game-card';
-/** Pool size for zero-allocation snow/sand footprint decals. */
-const FOOTPRINT_POOL_MAX = 32;
 /** True once the initial session arrival fly-in has played (never replays on building exit). */
 let sessionArrivalPlayed = false;
 
@@ -210,9 +214,21 @@ export class LanternHomeScene extends Phaser.Scene {
   /** Adaptive quality tier (`rich` | `lite`), tracked rich overlays, preview bar, and active 3D fly-in. */
   private qualityTier: QualityTier = 'rich';
   private richTreeObjs: Phaser.GameObjects.Image[] = [];
-  private villageTrees: { img: Phaser.GameObjects.Image; footX: number; footY: number; halfW: number; h: number; faded: boolean }[] = [];
+  private villageTrees: {
+    img: Phaser.GameObjects.Image;
+    id: string;
+    kind: DevTreeKind;
+    footX: number;
+    footY: number;
+    w: number;
+    h: number;
+    faded: boolean;
+    lastRustleAt: number;
+  }[] = [];
   private richGlowObjs: Phaser.GameObjects.Image[] = [];
-  private footprintPool: Phaser.GameObjects.Ellipse[] = [];
+  private footprintPool: Phaser.GameObjects.Image[] = [];
+  /** Time (ms) of the last footstep sound, so the hero never crunches more than once every 150 ms. */
+  private lastFoleyAt = -Infinity;
   private footprintCursor = 0;
   private snowActiveCount = 70;
   private previewBar: PreviewBarHandle | null = null;
@@ -292,6 +308,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.richGlowObjs = [];
     this.footprintPool = [];
     this.footprintCursor = 0;
+    this.lastFoleyAt = -Infinity;
     this.previewBar = null;
     this.flyIn = null;
     this.devAllowed = isDevMapAllowed();
@@ -986,7 +1003,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
-    this.hero.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, true);
+    this.hero.onStep = (x, y, foot, dx, dy) => this.stampFootprint(this.hero, x, y, foot, dx, dy, true);
     dressPuppet(this.hero.puppet, this.svc.progress.outfitOf(this.hero.puppet.skin));
     const hello = lineGroup('lantern.hello.');
     this.hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
@@ -1078,7 +1095,7 @@ export class LanternHomeScene extends Phaser.Scene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    buddy.onStep = (x, y, foot) => this.stampFootprint(x, y, foot, false);
+    buddy.onStep = (x, y, foot, dx, dy) => this.stampFootprint(buddy, x, y, foot, dx, dy, false);
     dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
@@ -1090,76 +1107,105 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * Zero-allocation pooled living footprints stamped beneath walking plushies
-   * (snow dimples on snowy tiles, warm sand dimples on Shell Shore) with subtle
-   * foot-contact snow-crunch foley.
+   * Zero-allocation pooled living footprints stamped beneath walking plushies (plan §3): soft snow
+   * dimples where the snow lies, sand prints on Shell Shore, nothing on meadow, cobbles, decks or
+   * ice. Each print points the way the plushie walked and is squashed onto the 2.5D ground plane.
+   * The pool is sized so a print has finished fading before its slot is reused.
    */
-  private stampFootprint(x: number, y: number, foot: -1 | 1, playFoley: boolean): void {
+  private stampFootprint(actor: PuppetView, x: number, y: number, foot: -1 | 1, dirX: number, dirY: number, playFoley: boolean): void {
     if (GUIDE_STILL) return;
-    const maxPool = this.qualityTier === 'lite' ? 16 : FOOTPRINT_POOL_MAX;
-    const snowy = snowfallAt({ x: x / HOME_MAP.scale, y: y / HOME_MAP.scale }) >= 0.25;
-    const color = snowy ? 0x6f8db8 : 0x8b6e4e;
-    const fx = x + foot * 9;
-    const fy = y + 3;
-    const idx = this.footprintCursor % maxPool;
-    this.footprintCursor = (this.footprintCursor + 1) % maxPool;
+    const mapPt = { x: x / HOME_MAP.scale, y: y / HOME_MAP.scale };
+    const surface = surfaceAt(mapPt);
+    const foley = playFoley && !this.calm && this.svc.sound.unlocked && this.time.now - this.lastFoleyAt >= 150;
+    if (surface === 'none') {
+      // Ice gets a soft tick instead of a crunch (Rich only); meadow, cobbles and decks stay quiet.
+      if (foley && this.qualityTier === 'rich' && onIce(mapPt)) {
+        this.lastFoleyAt = this.time.now;
+        this.svc.sound.play([{ freq: 1240 + foot * 60, to: 980, ms: 18, wave: 'sine', vol: 0.05 }]);
+      }
+      return;
+    }
+    const tier = FOOTPRINT_TIERS[this.qualityTier];
+    const style = PRINT_STYLE[surface];
+    const key = printTextureKey(surface, printShapeFor(actor.puppet.skin, actor.activePlushVariant));
+    const at = placePrint(x, y, foot, dirX, dirY, actor.scaleY || 1);
+    const idx = this.footprintCursor % tier.pool;
+    this.footprintCursor = (this.footprintCursor + 1) % tier.pool;
     let print = this.footprintPool[idx];
     if (!print || !print.scene) {
-      print = this.add.ellipse(fx, fy, 16, 9, color, 0.34).setDepth(TILE_DEPTH + 1);
+      ensureFootprintTextures(this);
+      print = this.add.image(0, 0, key).setDepth(TILE_DEPTH + 1);
       this.footprintPool[idx] = print;
     } else {
       this.tweens.killTweensOf(print);
-      print.setPosition(fx, fy).setFillStyle(color, 0.34).setAlpha(0.34).setScale(1).setVisible(true);
+      if (print.texture.key !== key) print.setTexture(key);
     }
+    print
+      .setPosition(at.x, at.y)
+      .setRotation(at.rotation)
+      .setScale(at.scaleX, at.scaleY)
+      .setAlpha(style.alpha)
+      .setVisible(true);
     this.tweens.add({
       targets: print,
       alpha: 0,
-      scaleX: 0.85,
-      scaleY: 0.85,
-      duration: snowy ? 5200 : 3800,
+      scaleX: at.scaleX * 0.85,
+      scaleY: at.scaleY * 0.85,
+      duration: tier.fadeMs[surface],
       ease: 'Sine.easeIn',
     });
-    if (playFoley && !this.calm && this.svc.sound.unlocked) {
+    if (foley) {
+      this.lastFoleyAt = this.time.now;
+      const snowy = surface === 'snow';
       const baseHz = snowy ? 185 + (foot > 0 ? 18 : -14) : 145 + (foot > 0 ? 12 : -10);
-      this.svc.sound.play([{ freq: baseHz, to: baseHz * 0.72, ms: 34, wave: 'triangle', vol: 0.14 }]);
+      this.svc.sound.play([{ freq: baseHz, to: baseHz * 0.72, ms: 34, wave: 'triangle', vol: snowy ? 0.14 : 0.1 }]);
     }
   }
 
   /**
-   * True 2.5D tree occlusion feedback: whenever the hero or buddy walks behind a
-   * 3D snowy pine trunk (actor.y < tree.footY), softly fade that pine's canopy to
-   * peek-a-boo translucency (~42%) and give a subtle branch rustle so toddlers
-   * never lose sight of their plushie while clearly feeling behind-tree depth.
+   * Canopy peek-a-boo fade (PANT-2632, plan §4): when the hero or buddy is behind a pine (feet above
+   * its foot) and their body overlaps the canopy zone, the canopy eases to 35% so toddlers never lose
+   * their plushie. A 12 px hysteresis stops edge flicker; the rustle fires once per entry, at most
+   * once per tree every 1.2 s, and never in calm mode. No allocations per frame.
    */
   private tickTreeOcclusion(dt: number): void {
     if (!this.villageTrees.length) return;
-    const actors: PuppetView[] = this.buddyView ? [this.hero, this.buddyView] : [this.hero];
-    const blend = Math.min(1, dt * 8);
+    const hero = this.hero;
+    const buddy = this.buddyView;
+    const now = this.time.now;
+    let changed = false;
     for (const tree of this.villageTrees) {
       if (!tree.img.visible) continue;
-      let behind = false;
-      for (const a of actors) {
-        if (a.airborne) continue;
-        if (
-          a.y < tree.footY - 4 &&
-          a.y > tree.footY - tree.h * 0.92 &&
-          Math.abs(a.x - tree.footX) < tree.halfW
-        ) {
-          behind = true;
-          break;
-        }
+      const heroBehind = !hero.airborne && hidesBehind(tree, hero.x, hero.y, hero.scaleY || 1, tree.faded);
+      const behind = heroBehind || (!!buddy && !buddy.airborne && hidesBehind(tree, buddy.x, buddy.y, buddy.scaleY || 1, tree.faded));
+      if (behind && !tree.faded) this.rustleTree(tree, heroBehind, now);
+      if (behind !== tree.faded) {
+        tree.faded = behind;
+        changed = true;
       }
-      if (behind && !tree.faded && !this.calm) {
-        this.tweens.add({
-          targets: tree.img,
-          angle: { from: -2.2, to: 0 },
-          duration: 320,
-          ease: 'Sine.easeOut',
-        });
-      }
-      tree.faded = behind;
-      const targetAlpha = behind ? 0.42 : 1;
-      tree.img.alpha += (targetAlpha - tree.img.alpha) * blend;
+      tree.img.alpha = stepCanopyAlpha(tree.img.alpha, behind, dt);
+    }
+    // Only on a change, so the per-frame loop stays allocation-free.
+    if (changed) markState('canopyFaded', this.villageTrees.filter((t) => t.faded).map((t) => t.id).join(' ') || 'none');
+  }
+
+  private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
+    if (this.calm || now - tree.lastRustleAt < RUSTLE_COOLDOWN_S * 1000) return;
+    tree.lastRustleAt = now;
+    this.tweens.add({ targets: tree.img, angle: { from: -2.2, to: 0 }, duration: 320, ease: 'Sine.easeOut' });
+    if (this.qualityTier === 'rich') {
+      // One small snow puff shaken from the top third of the boughs.
+      const size = tree.w * 0.18;
+      const puff = this.add
+        .image(tree.footX + (Math.random() - 0.5) * tree.w * 0.3, tree.footY - tree.h * 0.78, FX_PUFF)
+        .setDisplaySize(size, size)
+        .setAlpha(0.8)
+        .setDepth(tree.footY + 1);
+      this.tweens.add({ targets: puff, y: puff.y + tree.h * 0.12, alpha: 0, duration: 600, ease: 'Quad.easeIn', onComplete: () => puff.destroy() });
+    }
+    // A soft needle-brush rustle, for the hero only so a following buddy stays quiet.
+    if (byHero && this.svc.sound.unlocked) {
+      this.svc.sound.play([{ freq: 520, to: 340, ms: 70, wave: 'triangle', vol: 0.035 }]);
     }
   }
 
@@ -1604,11 +1650,14 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const occEntry = {
       img,
+      id: edit.id,
+      kind: edit.kind,
       footX: foot.x,
       footY: foot.y,
-      halfW: dispW * 0.44,
+      w: dispW,
       h: edit.h,
       faded: false,
+      lastRustleAt: -Infinity,
     };
     this.villageTrees.push(occEntry);
 
@@ -1644,7 +1693,8 @@ export class LanternHomeScene extends Phaser.Scene {
       const dw = Math.abs(img.displayWidth);
       occEntry.footX = nf.x;
       occEntry.footY = nf.y;
-      occEntry.halfW = dw * 0.44;
+      occEntry.kind = t.kind;
+      occEntry.w = dw;
       occEntry.h = t.h;
       castShade.setPosition(nf.x + t.h * 0.16, nf.y + 4).setDisplaySize(dw * 1.18, t.h * 0.28).setDepth(nf.y - 2);
       baseShade.setPosition(nf.x, nf.y + 2).setDisplaySize(dw * 0.65, t.h * 0.15).setDepth(nf.y - 1);
@@ -2465,7 +2515,13 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /**
    * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
-   * trailing puffs of snow, bounces happily at the bottom, and returns to where it stood (PANT-2047).
+   * trailing puffs of snow, bounces happily at the bottom, then steps off and walks back (PANT-2047).
+   *
+   * One rig (PANT-2632 plan §5): the sled, its riders and the sled's front lip move and tilt together.
+   * The riders sit on the deck anchors (hero front, buddy back) with the sled's tilt, and everything
+   * sorts at the sled's ground-contact y, so a pine or sign in front of the sled still covers the
+   * riders. The rig drives each puppet's position, which keeps PuppetView's own depth, perspective
+   * scale and hit zone in world space (rather than reparenting the puppets into a Container).
    */
   private ride(part: ThingPart, tex: string | null, rider: PuppetView | null = null): void {
     const s = HOME_MAP.scale;
@@ -2473,18 +2529,16 @@ export class LanternHomeScene extends Phaser.Scene {
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
     const start = { x: this.hero.x, y: this.hero.y };
     const riderStart = rider ? { x: rider.x, y: rider.y } : null;
-    // Snug sled-deck seating: feet/base tucked firmly onto the wooden planks
-    const seatDx = 8 * s;
-    const seatDy = 2 * s;
-    const riderDx = -24 * s;
-    const riderDy = -8 * s;
-    const tilt = this.calm ? 8 : 16;
-    const riderTilt = tilt * 0.55;
+    const heroNudge = seatNudgeFor(this.hero.puppet.skin);
+    const riderNudge = rider ? seatNudgeFor(rider.puppet.skin) : { dx: 0, dy: 0 };
+    const tiltDown = slopeTiltDeg(crest, mid, this.calm);
+    const tiltRun = slopeTiltDeg(mid, end, this.calm);
 
-    // Cancel any walk in progress so the puppet does not fight the sled ride tween, and face downhill.
+    // Cancel any walk in progress so the puppet does not fight the sled, and face downhill.
     this.walkToken++;
     this.hero.stopWalk();
     this.hero.facing = 1;
+    rider?.stopWalk();
 
     // A feathered snow patch blends over the painted sled at the crest while it is sliding down the hill.
     const box = part.cut ?? { ...part.at, width: part.r * 2.4, height: part.r * 2 };
@@ -2493,43 +2547,36 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(box.width * s * 1.4, box.height * s * 1.4)
       .setDepth(crest.y - 1)
       .setAlpha(0);
-    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s).setDepth(RIDE_DEPTH) : null;
-
     this.tweens.add({ targets: patch, alpha: 1, duration: 180 });
-    this.hero.puppet.play('seat');
-    if (rider) {
-      rider.stopWalk();
-      rider.facing = 1;
-      rider.puppet.play('seat');
-      this.tweens.chain({
-        targets: rider,
-        tweens: [
-          { x: crest.x + riderDx, y: crest.y + riderDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => rider.setDepth(RIDE_DEPTH + 1) },
-          { x: mid.x + riderDx, y: mid.y + riderDy, angle: riderTilt, duration: 560, ease: 'Quad.easeIn' },
-          { x: end.x + riderDx, y: end.y + riderDy, angle: 0, duration: 640, ease: 'Quad.easeOut' },
-          {
-            y: end.y + riderDy - (this.calm ? 8 : 18) * s,
-            duration: 150,
-            ease: 'Sine.easeOut',
-            yoyo: true,
-            onStart: () => rider.puppet.play('cheer'),
-          },
-          {
-            x: riderStart!.x,
-            y: riderStart!.y,
-            angle: 0,
-            duration: 600,
-            ease: 'Sine.easeInOut',
-            onStart: () => rider.puppet.play('cheer'),
-            onUpdate: () => rider.setDepth(rider.y),
-          },
-        ],
-      });
-    }
+
+    const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s) : null;
+    // The sled's front lip, drawn over the riders so the fallback seat reads as tucked in.
+    const lip = tex
+      ? this.add.image(crest.x, crest.y, tex).setScale(s).setCrop(0, sled!.height * SLED_LIP_FROM, sled!.width, sled!.height * (1 - SLED_LIP_FROM))
+      : null;
+    const contactDy = sled ? sled.displayHeight * 0.3 : 0;
+    const rig = { x: crest.x, y: crest.y, angle: 0 };
+    const seat = { x: 0, y: 0 };
+    let seated = false;
+    const contact = (): number => rig.y + contactDy;
+    const applyRig = (): void => {
+      const depth = contact();
+      sled?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth);
+      lip?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth + 0.03);
+      if (!seated) return;
+      if (rider) {
+        seatPoint(rig.x, rig.y, rig.angle, 'back', riderNudge, s, seat);
+        rider.rideTo(seat.x, seat.y, rig.angle, depth + 0.01);
+      }
+      seatPoint(rig.x, rig.y, rig.angle, 'front', heroNudge, s, seat);
+      this.hero.rideTo(seat.x, seat.y, rig.angle, depth + 0.02);
+    };
+    applyRig();
+    markState('sledRide', 'mount');
 
     const puffAt = (x: number, y: number) => {
       const size = (14 + Math.random() * 10) * s;
-      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.95).setDepth(RIDE_DEPTH + 3);
+      const puff = this.add.image(x, y, FX_PUFF).setDisplaySize(size, size).setAlpha(0.95).setDepth(contact() + 0.04);
       this.tweens.add({
         targets: puff,
         x: x - 18 * s,
@@ -2543,53 +2590,79 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     };
 
-    // Hop the guide onto the sled, seat firmly down the slope, and cheer at the snowy landing.
+    // Hop the riders onto the deck, then hand them to the rig.
+    const hop = (who: PuppetView, which: 'front' | 'back', nudge: { dx: number; dy: number }) => {
+      const at = seatPoint(rig.x, rig.y, rig.angle, which, nudge, s, { x: 0, y: 0 });
+      who.mountRide(contact() + (which === 'front' ? 0.02 : 0.01));
+      this.tweens.add({ targets: who, x: at.x, y: at.y, duration: 260, ease: 'Quad.easeOut' });
+    };
+    if (rider) hop(rider, 'back', riderNudge);
+    hop(this.hero, 'front', heroNudge);
+
+    const dismount = () => {
+      seated = false;
+      markState('sledRide', 'dismount');
+      const step = 26 * s;
+      if (rider && riderStart) {
+        rider.dismount(rig.x - step, contact());
+        rider.puppet.play('land');
+        rider.walkTo(riderStart.x, riderStart.y);
+      }
+      this.hero.dismount(rig.x + step, contact());
+      this.hero.puppet.play('land');
+      const token = this.walkToken;
+      this.time.delayedCall(220, () => {
+        if (token === this.walkToken) this.hero.walkTo(start.x, start.y);
+      });
+      const fade = [sled, lip, patch].filter((o): o is Phaser.GameObjects.Image => o !== null);
+      this.tweens.add({ targets: fade, alpha: 0, duration: 280, onComplete: () => fade.forEach((o) => o.destroy()) });
+    };
+
     this.tweens.chain({
-      targets: this.hero,
+      targets: rig,
       tweens: [
-        { x: crest.x + seatDx, y: crest.y + seatDy, angle: riderTilt * 0.4, duration: 260, ease: 'Quad.easeOut', onStart: () => this.hero.setDepth(RIDE_DEPTH + 2) },
         {
-          x: mid.x + seatDx,
-          y: mid.y + seatDy,
-          angle: riderTilt,
-          duration: 560,
-          ease: 'Quad.easeIn',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: mid.x, y: mid.y, angle: tilt, duration: 560, ease: 'Quad.easeIn' });
-            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          angle: tiltDown * 0.4,
+          duration: 260,
+          ease: 'Quad.easeOut',
+          onUpdate: applyRig,
+          onComplete: () => {
+            this.tweens.killTweensOf(this.hero);
+            if (rider) this.tweens.killTweensOf(rider);
+            seated = true;
+            markState('sledRide', 'riding');
+            applyRig();
           },
         },
         {
-          x: end.x + seatDx,
-          y: end.y + seatDy,
-          angle: 0,
+          x: mid.x,
+          y: mid.y,
+          angle: tiltDown,
+          duration: 560,
+          ease: 'Quad.easeIn',
+          onStart: () => {
+            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+          },
+          onUpdate: applyRig,
+        },
+        {
+          x: end.x,
+          y: end.y,
+          // Halfway along the run-out the sled still tips with the slope, then it eases level.
+          angle: { getStart: () => tiltRun, getEnd: () => 0 },
           duration: 640,
           ease: 'Quad.easeOut',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, x: end.x, y: end.y, angle: 0, duration: 640, ease: 'Quad.easeOut' });
-            puffAt(mid.x, mid.y + 8 * s);
-          },
+          onStart: () => puffAt(mid.x, mid.y + 8 * s),
+          onUpdate: applyRig,
           onComplete: () => {
             this.svc.sound.play(Tones.sparkle);
             this.hero.puppet.play('cheer');
             puffAt(end.x, end.y + 8 * s);
-            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(RIDE_DEPTH + 3);
+            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(contact() + 0.04);
             this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
           },
         },
-        { y: end.y + seatDy - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true },
-        {
-          x: start.x,
-          y: start.y,
-          angle: 0,
-          duration: 600,
-          ease: 'Sine.easeInOut',
-          onStart: () => {
-            if (sled) this.tweens.add({ targets: sled, alpha: 0, duration: 280, onComplete: () => sled.destroy() });
-            this.tweens.add({ targets: patch, alpha: 0, duration: 280, onComplete: () => patch.destroy() });
-          },
-          onUpdate: () => this.hero.setDepth(this.hero.y),
-        },
+        { y: end.y - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true, onUpdate: applyRig, onComplete: dismount },
       ],
     });
   }
