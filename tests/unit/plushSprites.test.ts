@@ -10,7 +10,9 @@ import {
   PLUSH_FRAME,
   PLUSH_SKINS,
   plushSpecFor,
+  plushHatAnchor,
   plushTextureKey,
+  plushVariantForWorn,
   selectPlushPose,
   VILLAGE_TREE_ASSETS,
 } from '../../src/core/lantern/plushSprites';
@@ -58,6 +60,30 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       expect(assetByKey.get(tree.key)?.file).toBe(tree.file);
       expect(existsSync(join(ROOT, tree.file)), tree.file).toBe(true);
     }
+  });
+
+  it('gives every plush skin a measured head-crown hat anchor for each of its 8 frames', () => {
+    for (const spec of PLUSH_SKINS) {
+      expect(spec.hatAnchor, spec.skin).toHaveLength(8);
+      for (const a of spec.hatAnchor) {
+        // Inside the cell, on the head: well above the feet and below the cell top.
+        expect(Math.abs(a.x), spec.skin).toBeLessThan(PLUSH_CELL.width / 2);
+        expect(a.y, spec.skin).toBeLessThan(-180);
+        expect(a.y, spec.skin).toBeGreaterThan(-PLUSH_CELL.footY);
+      }
+      expect(plushHatAnchor(spec, PLUSH_FRAME.walkBack)).toBe(spec.hatAnchor[PLUSH_FRAME.walkBack]);
+    }
+    // No more one fixed height for every head.
+    expect(new Set(PLUSH_SKINS.map((s) => s.hatAnchor[0]!.y)).size).toBeGreaterThan(1);
+  });
+
+  it('dresses a plush in its worn-gear model when it has one, else the base model', () => {
+    const nubbin = plushSpecFor('nubbin')!;
+    expect(plushVariantForWorn(nubbin, { hat: true, mittens: true })).toBe('winter');
+    expect(plushVariantForWorn(nubbin, { hat: false, mittens: true })).toBe('mittens');
+    expect(plushVariantForWorn(nubbin, { hat: true, mittens: false })).toBeNull();
+    const bramble = plushSpecFor('bramble')!;
+    expect(plushVariantForWorn(bramble, { hat: true, mittens: true })).toBeNull();
   });
 
   it('places Lantern Kin, Rocket Panda, and Ember across the home map', () => {

@@ -12,6 +12,7 @@ import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { isPlushSkin } from '../../core/lantern/plushSprites';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -344,7 +345,7 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero || this.leaving) return;
     const skin = hero.puppet.skin;
-    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin));
     this.svc.progress.setOutfit(skin, next);
     dressPuppet(hero.puppet, next);
     hero.puppet.play('cheer');

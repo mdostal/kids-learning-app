@@ -111,10 +111,17 @@ export function sameWorn(a: WornLayers, b: WornLayers): boolean {
   return OUTFIT_LAYERS.every((layer) => a[layer] === b[layer]);
 }
 
-/** The next layer swap a tap in the Dress-up House makes. */
-export function swapLayers(worn: WornLayers): WornLayers {
-  const i = CYCLE.findIndex((c) => sameWorn(c, worn));
-  return { ...(CYCLE[(i + 1) % CYCLE.length] ?? CYCLE[0]!) };
+/**
+ * Plush models have the scarf knitted on, so taking it off would change nothing on screen: their cycle
+ * keeps the scarf and ends on the scarf alone, as on the model sheet (PANT-2659 plan, section 4).
+ */
+const PLUSH_CYCLE: readonly WornLayers[] = [...CYCLE.filter((c) => c.scarf), WINTER_WORN];
+
+/** The next layer swap a tap in the Dress-up House makes. `plush` is true when the walker is a plush model. */
+export function swapLayers(worn: WornLayers, plush = false): WornLayers {
+  const cycle = plush ? PLUSH_CYCLE : CYCLE;
+  const i = cycle.findIndex((c) => sameWorn(c, worn));
+  return { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
 }
 
 export function wornLabel(worn: WornLayers): string {

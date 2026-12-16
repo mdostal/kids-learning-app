@@ -19,6 +19,7 @@
  */
 import type { CastSkin } from '../../lantern/rig';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
+import { PLUSH_HAT_ANCHORS, type PlushHatAnchor } from './plushAnchors';
 import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
@@ -74,9 +75,17 @@ export interface PlushSkinSpec {
   readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
   /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
+  /**
+   * Head crown per frame (8 entries, atlas cell px relative to the foot origin), measured from the atlas by
+   * tools/lantern/plush/build_plush_atlases.py. The Dress-up hat sits here instead of at one fixed height.
+   */
+  readonly hatAnchor: readonly PlushHatAnchor[];
 }
 
-export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
+/** How far below the head crown the hat's brim origin sits (cell px), so the hat is pulled down onto the head. */
+export const PLUSH_HAT_SINK = 43;
+
+const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
   {
     skin: 'lantern',
     key: 'lantern.plush.lantern',
@@ -218,6 +227,11 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
   },
 ] as const;
 
+export const PLUSH_SKINS: readonly PlushSkinSpec[] = SKINS.map((spec) => ({
+  ...spec,
+  hatAnchor: PLUSH_HAT_ANCHORS[spec.skin] ?? [],
+}));
+
 /** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
 export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap((spec) => [
   { key: spec.key, file: spec.file },
@@ -233,6 +247,25 @@ export function plushSpecFor(skin: string): PlushSkinSpec | undefined {
 export function plushTextureKey(spec: PlushSkinSpec, variant: PlushVariantName | null | undefined): string {
   if (variant && spec.variants?.[variant]) return spec.variants[variant]!.key;
   return spec.key;
+}
+
+/**
+ * The worn-gear model a plush shows for the Dress-up layers it wears: the full winter set (hat, scarf and
+ * mittens knitted on) or mittens, when that skin has the atlas. Gear without a variant falls back to the
+ * base model (plus the anchored hat). Worn gear is part of the plush model, never a floating sticker.
+ */
+export function plushVariantForWorn(
+  spec: PlushSkinSpec,
+  worn: { readonly hat: boolean; readonly mittens: boolean },
+): PlushVariantName | null {
+  if (worn.hat && worn.mittens && spec.variants?.winter) return 'winter';
+  if (worn.mittens && spec.variants?.mittens) return 'mittens';
+  return null;
+}
+
+/** Hat anchor for one atlas frame, or the idle frame's anchor when that frame was not measured. */
+export function plushHatAnchor(spec: PlushSkinSpec, frame: number): PlushHatAnchor | undefined {
+  return spec.hatAnchor[frame] ?? spec.hatAnchor[0];
 }
 
 export function isPlushSkin(skin: string): boolean {

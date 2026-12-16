@@ -9,7 +9,16 @@
  *   - setSkin(skin): hot-swaps character skin on the shared skeleton seamlessly
  */
 import Phaser from 'phaser'
-import { PLUSH_CELL, plushSpecFor, plushTextureKey, selectPlushPose, type PlushVariantName } from '../../core/lantern/plushSprites'
+import {
+  PLUSH_CELL,
+  PLUSH_HAT_SINK,
+  plushHatAnchor,
+  plushSpecFor,
+  plushTextureKey,
+  plushVariantForWorn,
+  selectPlushPose,
+  type PlushVariantName,
+} from '../../core/lantern/plushSprites'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
@@ -189,9 +198,19 @@ export class PuppetView extends Phaser.GameObjects.Container {
     return this.plushVariant
   }
 
+  /**
+   * The model variant to draw: one a story set explicitly, else the one the Dress-up layers call for
+   * (hat, scarf and mittens = winter; mittens = mittens).
+   */
+  private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
+    if (this.plushVariant) return this.plushVariant
+    const worn = { hat: this.puppet.coverOf('hat') !== null, mittens: this.puppet.coverOf('mittenR') !== null }
+    return plushVariantForWorn(spec, worn)
+  }
+
   /** Resolve the active texture key for a plush spec, falling back cleanly to the base atlas if a variant isn't loaded. */
   private resolvePlushKey(spec: NonNullable<ReturnType<typeof plushSpecFor>>): string {
-    const wanted = plushTextureKey(spec, this.plushVariant)
+    const wanted = plushTextureKey(spec, this.effectivePlushVariant(spec))
     return this.scene.textures.exists(wanted) ? wanted : spec.key
   }
 
@@ -697,19 +716,26 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushSprite.setCrop()
     }
 
-    // Optional removable winter bobble hat from the Dress-up House
+    // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
     const hat = this.puppet.coverOf('hat')
-    if (hat && this.scene.textures.exists(hat.texture)) {
+    const anchor = plushHatAnchor(spec, pose.frame)
+    const hatKnittedOn = texKey === spec.variants?.winter?.key
+    if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
       if (!this.plushHat) {
         this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
         this.rigLayer.add(this.plushHat)
       } else if (this.plushHat.texture.key !== hat.texture) {
         this.plushHat.setTexture(hat.texture)
       }
+      // The anchor rides the sprite's scale, flip and tilt around the foot origin.
+      const lx = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const ly = (anchor.y + PLUSH_HAT_SINK) * PLUSH_CELL.artScale * pose.scaleY
+      const cos = Math.cos(pose.rotRad)
+      const sin = Math.sin(pose.rotRad)
       this.plushHat
         .setVisible(true)
-        .setPosition(Math.sin(pose.rotRad) * 195, pose.offsetY - 186 * pose.scaleY)
-        .setRotation(pose.rotRad)
+        .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
+        .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
         .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
     } else if (this.plushHat) {
       this.plushHat.setVisible(false)
