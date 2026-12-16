@@ -14,7 +14,8 @@ import {
   type Pt,
   type TrailNode,
 } from '../../src/core/lantern/homeMap';
-import { blockCells, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
+import { blockCells, LAUNCH_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
+import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { DOORS, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { TREASURE_TOUCH, WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { SKILL_LABEL } from '../../src/scenes/skillLabel';
@@ -173,5 +174,30 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
         expect(overlaps(box, fBox), `friend ${friend.id} vs treasure ${t.id}`).toBe(false);
       }
     }
+  });
+
+  it('keeps each holiday sign tappable from the start, and Treasure Map in view from the middle Shore game (PANT-2402)', () => {
+    // Where a point lands on screen with the camera following the guide at `at` (clamped to the world, as Phaser does).
+    // The window is the tests' tappable one (tests/e2e/lantern-helpers.ts): clear of the top band and the screen edges.
+    const world = worldScreenBounds();
+    const onScreen = (p: Pt, at: Pt): boolean => {
+      const c = toScreen(at);
+      const scrollX = Math.min(world.x + world.width - GAME_WIDTH, Math.max(world.x, c.x - GAME_WIDTH / 2));
+      const scrollY = Math.min(world.y + world.height - GAME_HEIGHT, Math.max(world.y, c.y - GAME_HEIGHT / 2));
+      const x = p.x - scrollX;
+      const y = p.y - scrollY;
+      return x > 40 && x < 1140 && y > 130 && y < 790;
+    };
+    const signPoint = (sign: Pt): Pt => ({ x: toScreen(sign).x, y: toScreen(sign).y - 83 });
+
+    for (const id of ['christmas', 'hanukkah', 'kwanzaa']) {
+      const spot = HOME_SPOTS.find((s) => s.id === id)!;
+      expect(onScreen(signPoint(spot.sign), TRAIL_NODES[HOME_START]), `${id} sign from ${HOME_START}`).toBe(true);
+    }
+
+    const shore = HOME_PLAYS.find((p) => p.placeId === 'shore')!;
+    const game = (id: string) => shore.games.find((g) => g.activityId === id)!;
+    for (const g of shore.games) expect(onScreen(toScreen(g.at), TRAIL_NODES.sands), `${g.activityId} from the sands`).toBe(true);
+    expect(onScreen(toScreen(game('treasure-map').at), game('rhyme-basket').stand), 'treasure-map from rhyme-basket').toBe(true);
   });
 });
