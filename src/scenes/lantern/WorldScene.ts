@@ -7,7 +7,8 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
@@ -17,6 +18,9 @@ import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
 import { signTexture } from '../spotSign';
+import type { ShopLaunch } from '../ShopScene';
+import { shopPicture } from '../shopArt';
+import { Tex } from '../textures';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
@@ -99,8 +103,11 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
-      const dress = place.id === 'dress-up-house' && id === 'outfits';
-      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
+      const house = place.id === 'dress-up-house';
+      // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
+      if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
   }
 
@@ -297,6 +304,7 @@ export class LanternWorldScene extends WorldScene {
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
         view.puppet.play('wave');
         this.svc.progress.meetFriend(spot.id);
+        this.giveTreat(spot.id, view);
         this.svc.progress.setBuddy(spot.id);
         this.syncBuddy(place);
       });
@@ -351,6 +359,35 @@ export class LanternWorldScene extends WorldScene {
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
     markState('outfit', wornLabel(next));
+  }
+
+  /** Open the Cozy Shop over the room (it pauses the room until it closes). */
+  private openShop(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
+    this.scene.pause();
+  }
+
+  /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */
+  private giveTreat(to: FriendId, view: PuppetView): void {
+    const treat = itemsIn('treat').find((it) => this.svc.progress.pocketCount(it.id) > 0);
+    if (!treat || !this.hero || !this.svc.progress.giveTreat(treat.id, to)) return;
+    const pic = shopPicture(this, treat, this.hero.x, this.hero.y - 120, 64).setDepth(view.depth + 1);
+    this.tweens.add({
+      targets: pic,
+      x: view.x,
+      y: view.y - 90,
+      duration: 500,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.tweens.add({ targets: pic, scale: 0, duration: 400, ease: 'Back.easeIn', onComplete: () => pic.destroy() }),
+    });
+    this.time.delayedCall(700, () => {
+      view.puppet.play('cheer');
+      this.svc.lines.sayAs(to, line('shop.treat.thanks'));
+    });
+    markState('pocket', this.svc.progress.pocketCount(treat.id));
   }
 
   private applyOutfit(): void {
