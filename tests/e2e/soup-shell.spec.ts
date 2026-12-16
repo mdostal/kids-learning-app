@@ -37,6 +37,7 @@ function controls(page: Page, id: string) {
     await page.mouse.move(x-40,y);
     await page.mouse.down();
     await page.mouse.move(x+40,y,{ steps: 6 });
+    await page.mouse.move(x-30,y,{ steps: 4 });
     await page.mouse.up();
   }
   return { game, state, tap };

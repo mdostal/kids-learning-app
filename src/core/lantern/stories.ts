@@ -107,7 +107,7 @@ export const GARDEN_STORY = {
   turnips: [{ x: 2110, y: 1040 }, { x: 2180, y: 1030 }, { x: 2250, y: 1040 }],
   barrel: { x: 2346, y: 1118 }, pot: { x: 2126, y: 1338 },
 };
-export const MOUNDS = [{ x: 2080, y: 395 }, { x: 2160, y: 380 }, { x: 2240, y: 395 }];
+export const MOUNDS = [{ x: 2045, y: 560 }, { x: 2118, y: 502 }, { x: 2185, y: 437 }];
 
 export const SOUP_STORY = {
   id: 'soup', after: 'mitten', friend: 'pipkin', waitAt: { x: 2190, y: 1200 },

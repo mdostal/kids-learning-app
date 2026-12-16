@@ -17,7 +17,7 @@ type Actor = PuppetView | Phaser.GameObjects.Image;
 export class StoryStage {
   private layer: Phaser.GameObjects.Layer;
   private carry?: Phaser.GameObjects.Image;
-  private press?: { id: number; x: number; y: number; act: () => void; rub: boolean };
+  private press?: { id: number; last: Pt; distance: number; act: () => void; rub: boolean; at: Pt; radius: number };
   private crab?: Phaser.GameObjects.Image;
   private readonly home: Pt;
   private finishing = false;
@@ -27,14 +27,39 @@ export class StoryStage {
     private busy: () => boolean, private syncFriends: () => void) {
     this.home = { x: pip.x, y: pip.y };
     this.layer = scene.add.layer().setDepth(DEPTH);
+    // Measure travel on the painting, including a back-and-forth scrub. Keep
+    // the whole stroke on one target even when the finger crosses a neighbour.
+    const track = (p: Phaser.Input.Pointer) => {
+      const press = this.press;
+      if (!press || press.id !== p.id) return;
+      const pos = scene.cameras.main.getWorldPoint(p.x, p.y);
+      const length = Math.hypot(pos.x - press.last.x, pos.y - press.last.y);
+      const inside = Math.hypot(pos.x - press.at.x, pos.y - press.at.y) <= press.radius;
+      if (inside && length > 0) {
+        const previous = press.distance;
+        press.distance += length / HOME_MAP.scale;
+        if (press.rub && Math.floor(previous / 18) !== Math.floor(press.distance / 18)) {
+          const fleck = scene.add.circle(pos.x, pos.y, 6, 0xfff7dd).setDepth(DEPTH + 1);
+          scene.tweens.add({ targets: fleck, y: pos.y - 24, alpha: 0, duration: 250, onComplete: () => fleck.destroy() });
+        }
+      }
+      press.last = pos;
+      return inside;
+    };
+    scene.input.on('pointermove', track);
     scene.input.on('pointerup', (p: Phaser.Input.Pointer) => {
       const press = this.press;
       if (!press || press.id !== p.id) return;
+      const inside = track(p);
       this.press = undefined;
-      const d = Math.hypot(p.x - press.x, p.y - press.y) / (HOME_MAP.scale * scene.cameras.main.zoom);
-      if (!this.busy() && (d < 30 || (press.rub && d >= 60 && d <= 180))) press.act();
+      if (!this.busy() && ((inside && press.distance < 30) || (press.rub && press.distance >= 60))) press.act();
     });
-    scene.input.on('pointerupoutside', () => { this.press = undefined; });
+    scene.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => {
+      if (this.press?.id === p.id) this.press = undefined;
+    });
+    const cancel = () => { this.press = undefined; };
+    scene.events.on('pause', cancel);
+    scene.events.once('shutdown', () => scene.events.off('pause', cancel));
   }
 
   private get progress() { return services(this.scene).progress; }
@@ -47,7 +72,9 @@ export class StoryStage {
     const zone = this.scene.add.zone(at.x, at.y, radius*2, radius*2).setInteractive({ useHandCursor: true });
     this.layer.add(zone);
     zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.busy() && !this.finishing && !this.press) this.press = { id: p.id, x: p.x, y: p.y, act, rub };
+      if (this.busy() || this.finishing || (this.press && this.press.id !== p.id)) return;
+      const last = this.scene.cameras.main.getWorldPoint(p.x, p.y);
+      this.press = { id: p.id, last, distance: 0, act, rub, at, radius: radius + 24 * HOME_MAP.scale };
     });
   }
 
