@@ -698,7 +698,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
     },
     storySpots: {
-      mirror: { x: 826, y: 225, width: 144, height: 200, standAt: { x: 826, y: 760 } },
+      mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },
       nubbin: { x: 1040, y: 600, width: 104, height: 110, standAt: { x: 1040, y: 760 } },
       'sewing-basket': { x: 860, y: 600, width: 108, height: 88, standAt: { x: 860, y: 760 } },
       'boot-tray': { x: 250, y: 600, width: 140, height: 84, standAt: { x: 250, y: 740 } },

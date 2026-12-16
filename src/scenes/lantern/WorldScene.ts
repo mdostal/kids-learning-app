@@ -1,3 +1,4 @@
+import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
 import { storyPropArt } from '../storyArt';
@@ -267,7 +268,7 @@ export class LanternWorldScene extends WorldScene {
       this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
       markState('storyCarry', held?.key ?? '');
     };
-    if (place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {})) sewingNook(this, place.storySpots, refreshPaw);
+    if (place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) sewingNook(this, place.storySpots, refreshPaw);
     else refreshPaw();
     addWalkerSwitcher(this, hero);
     this.applyOutfit();
@@ -328,7 +329,7 @@ export class LanternWorldScene extends WorldScene {
 
   private syncBuddy(place: PaintedPlace): void {
     const saved = this.svc.progress.buddy;
-    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}) ? null : saved ?? null;
+    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     for (const [fid, view] of this.placeFriends) {

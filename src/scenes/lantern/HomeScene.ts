@@ -1,3 +1,4 @@
+import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
 import { gameName, line, lineGroup } from '../../content';
@@ -1201,7 +1202,7 @@ export class LanternHomeScene extends Phaser.Scene {
   /** A friend is shown once: following the guide, riding in the cocoa sled, or waiting at home. */
   private syncRider(): void {
     const id = this.svc.progress.buddy ?? null;
-    const sewing = sewingOpen(this.svc.progress.child.stories ?? {});
+    const sewing = sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()));
     const riding = this.cocoa?.riderId ?? null;
     for (const [fid, view] of this.friends) {
       const away = (sewing && fid === 'nubbin') || (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);

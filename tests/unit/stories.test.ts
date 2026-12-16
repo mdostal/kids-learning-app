@@ -213,5 +213,6 @@ describe('the sewing nook', () => {
     expect(heldProp({...saves, button})?.key).toBe('button');
     expect(heldProp({...saves, button: {...button, step: 1}})).toBeUndefined();
     expect(sewingOpen({...saves, button: {beat: 5, keepsake: true}})).toBe(false);
+    expect(sewingOpen({...saves, button: {beat: 5, keepsake: true, day: '2026-12-15'}}, '2026-12-16')).toBe(true);
   });
 });

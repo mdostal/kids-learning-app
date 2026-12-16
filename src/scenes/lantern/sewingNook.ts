@@ -59,14 +59,16 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     return actor;
   }
 
+  // The door also opens on a later day. Visiting the shop alone must not reset the story.
+  let replay = !nextBeat(BUTTON_STORY, progress.storyProgress('button'));
   function draw() {
     timer?.remove();
     if (ring) scene.tweens.killTweensOf(ring);
     ring = undefined;
     layer.removeAll(true);
     const save = progress.storyProgress('button');
-    const n = save?.beat ?? 0, step = save?.step ?? 0;
-    const beat = nextBeat(BUTTON_STORY, save);
+    const n = replay ? 0 : save?.beat ?? 0, step = save?.step ?? 0;
+    const beat = nextBeat(BUTTON_STORY, replay ? undefined : save);
     markState('storyButton', n + '/5' + (step ? ':' + step : '') + (save?.keepsake ? ':kept' : ''));
     refreshPaw();
     picture('mirror', mirror, 204);
@@ -78,7 +80,10 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     }
     picture(n < 2 ? 'snow' : 'boots', tray, 139);
     if (n >= 2 || step) layer.add(scene.add.ellipse(tray.x-31, tray.y+36, 32, 19, 0x778895).setStrokeStyle(3, 0x453b45));
-    if (n === 2) picture('button', tray, 68, 23, 5);
+    if (n === 2) {
+      const found = picture('button', tray, 68, 23, 5);
+      if (!calm) scene.tweens.add({targets: found, y: found.y - 24, duration: 160, yoyo: true});
+    }
     picture('sewing', basket, 118);
     if (n === 3 && step) {
       picture('button', basket, 65, 0, -12);
@@ -92,19 +97,32 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
     if (!beat) {
       heartBurst(scene, {x: friend.x, y: friend.y-64}, calm ? 3 : 6, 900);
       const gift = storyPicture(scene,'button',78).setPosition(friend.x,friend.y).setDepth(901);
-      scene.tweens.add({targets: gift, x: 590, y: 75, scale: .12, alpha: 0, duration: 1100, onComplete: () => gift.destroy()});
+      scene.tweens.add({targets: gift, x: 70, y: 75, scale: .12, alpha: 0, duration: 1100, onComplete: () => gift.destroy()});
       return;
     }
     const goal = spots[beat.target!];
+    if (n === 1 && !step) {
+      scene.tweens.add({targets: friend, angle: calm ? -4 : -10, duration: 240, yoyo: true});
+      const clue = picture('button', spots.nubbin, 32, 0, 8);
+      scene.tweens.add({targets: clue, x: tray.x, y: tray.y-42, alpha: 0, duration: calm ? 350 : 950, onComplete: () => clue.destroy()});
+    }
     timer = scene.time.delayedCall(8000, () => hint(goal));
     for (const [id, at] of Object.entries(spots)) {
       const zone = scene.add.zone(at.x,at.y,at.width,at.height).setInteractive({useHandCursor:true});
       layer.add(zone);
       zone.on('pointerdown', (p: Phaser.Input.Pointer) => { pressed = p.id; });
+      if (id === 'boot-tray' && beat.trigger === 'rub') {
+        zone.on('pointermove', (p: Phaser.Input.Pointer) => {
+          if (pressed !== p.id || !p.isDown || calm) return;
+          const snow = scene.add.circle(p.x,p.y,5,0xffffff).setDepth(891);
+          scene.tweens.add({targets:snow,y:p.y-20,alpha:0,duration:250,onComplete:()=>snow.destroy()});
+        });
+      }
       zone.on('pointerup', (p: Phaser.Input.Pointer) => {
         if (pressed !== p.id) return;
         pressed = undefined;
         if (at !== goal) {
+          if (!calm) scene.tweens.add({targets:friend, angle:5, yoyo:true, duration:120});
           sound.play(Tones.oops);
           hint(goal);
           return;
@@ -113,6 +131,10 @@ export function sewingNook(scene: Phaser.Scene, spots: Readonly<Record<string, H
         if (beat.trigger === 'tapProp' && held) {
           lines.say(line('lantern.story.paws-full'));
           return;
+        }
+        if (replay) {
+          progress.replayStory('button');
+          replay = false;
         }
         const done = beatDone(beat, {trigger: beat.trigger, target: id, tapCount: step+1});
         if (done) progress.advanceStory('button');

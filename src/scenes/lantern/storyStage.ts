@@ -100,7 +100,7 @@ export class StoryStage {
       this.tick();
     }
     markState('storyCarry', held?.key ?? '');
-    if (sewingOpen(saves)) {
+    if (sewingOpen(saves, dayOf(new Date()))) {
       const door = toScreen(HOME_HOUSES.find(h => h.id === 'house')!);
       const y = door.y - 62;
       this.layer.add([this.scene.add.circle(door.x, y, 37, 0xfffae6).setStrokeStyle(4, 0xc18744),

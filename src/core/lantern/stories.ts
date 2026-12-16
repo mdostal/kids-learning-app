@@ -227,7 +227,7 @@ export function heldProp(saves: Saves): { story: string; key: string } | undefin
 }
 
 /** A mitten replay needs Nubbin back on the map. The sewing room resumes afterwards. */
-export function sewingOpen(saves: Saves): boolean {
+export function sewingOpen(saves: Saves, today?: string): boolean {
   return storyOpen(BUTTON_STORY, saves) && !nextBeat(MITTEN_STORY, saves.mitten)
-    && !!nextBeat(BUTTON_STORY, saves.button);
+    && (!!nextBeat(BUTTON_STORY, saves.button) || (!!today && saves.button?.day !== today));
 }
