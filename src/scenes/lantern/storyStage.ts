@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
-import { HOME_HOUSES } from '../../core/lantern/homeMap';
 import { sewingOpen, GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, beatDone, heldProp, nextBeat, storyOpen, type Story } from '../../core/lantern/stories';
-import { HOME_MAP, toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { HOME_HOUSES, HOME_MAP, toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { dayOf } from '../../core/progress';
 import { Tones } from '../../core/sound';
 import type { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -82,6 +81,9 @@ export class StoryStage {
   private hint(at: Pt, radius: number): void {
     const ring = this.scene.add.circle(at.x, at.y, radius, 0xffeb91, .12).setStrokeStyle(5, 0xfff6b2, .95);
     this.layer.add(ring);
+    ring.setVisible(false);
+    const timer = this.scene.time.delayedCall(8000, () => ring.setVisible(true));
+    ring.once('destroy', () => timer.remove());
     if (!this.progress.child.calm) {
       const pulse = this.scene.tweens.add({ targets: ring, scale: 1.13, alpha: .55, duration: 800, yoyo: true, repeat: -1 });
       ring.once('destroy', () => pulse.stop());
@@ -212,7 +214,7 @@ export class StoryStage {
     this.finishing = beat.trigger === 'reachFriend';
     this.sync();
     const actor = soup ? this.pip : this.crab!;
-    sound.play(this.finishing ? Tones.sparkle : target === 'turnips' ? Tones.pick : soup ? Tones.pop : Tones.crabClick);
+    sound.play(this.finishing ? Tones.sparkle : Tones.tap);
     if (this.finishing) this.payoff(actor, soup);
     else if (target === 'friend') {
       if (soup) this.pip.puppet.play('shiver');

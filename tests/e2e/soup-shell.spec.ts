@@ -104,9 +104,9 @@ test('brush in any order, reject the wrong size and hand over the spiral', async
     await page.waitForTimeout(100);
   }
   await expect(game).toHaveAttribute('data-story-keepsakes', 'mitten soup shell');
-  await tapDesign(page, 573, 308);
+  await tapDesign(page, 522, 308);
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath('stickers.png') });
-  await tapDesign(page, 573, 438);
+  await tapDesign(page, 522, 438);
   await state('0/4:kept');
 });
