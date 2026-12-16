@@ -5,7 +5,8 @@ import { PaletteHex } from '../core/palette';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
-import { HudTex, Tex } from './textures';
+import { HudTex } from './hudArt';
+import { Tex } from './textures';
 
 /**
  * Draw a top bar button at its `HUD_SIZE` and, if it is tappable, give it a

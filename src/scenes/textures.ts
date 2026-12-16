@@ -664,36 +664,6 @@ export const Tex = {
   SteppingStones: 'stepping-stones',
 } as const;
 
-/**
- * The top bar's own textures (PANT-2661, #177). They are drawn at `HUD_SIZE`
- * and loaded at twice that, so the bigger buttons stay sharp on a tablet. They
- * are kept apart from `Tex.Book`, `Tex.Star` and the rest, which other scenes
- * show at their own sizes.
- */
-export const HudTex = {
-  Book: 'hud-book',
-  Map: 'hud-map',
-  Star: 'hud-star',
-  GrownUp: 'hud-grownup',
-  Speaker: 'hud-speaker',
-  SpeakerOff: 'hud-speaker-off',
-} as const;
-
-/**
- * HUD texture key -> file and its loaded size in pixels (2x the display size,
- * same aspect as the art). These are the flat docs/art SVGs for now; the
- * sculpted felt set (docs/plan/plushie-parity-and-sculpted-hud.md section 5,
- * tools/ui/hud/README.md) replaces each url with its public/assets/ui/hud PNG.
- */
-const HUD_ART: Record<string, { url: string; width: number; height: number }> = {
-  [HudTex.Book]: { url: book, width: 224, height: 206 },
-  [HudTex.Map]: { url: mapButton, width: 224, height: 206 },
-  [HudTex.Star]: { url: star, width: 144, height: 140 },
-  [HudTex.GrownUp]: { url: grownup, width: 128, height: 128 },
-  [HudTex.Speaker]: { url: speaker, width: 224, height: 224 },
-  [HudTex.SpeakerOff]: { url: speakerOff, width: 224, height: 224 },
-};
-
 /** Texture key -> docs/art file and its size in design pixels. */
 const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Guide]: { url: guide, width: GUIDE.width, height: GUIDE.height },
@@ -1028,20 +998,9 @@ export function artUrl(key: string): string {
   return a.url;
 }
 
-/** Queue every docs/art SVG and the top bar's art for loading (call from a scene's preload). */
+/** Queue every docs/art SVG for loading (call from a scene's preload). */
 export function loadArt(scene: Phaser.Scene): void {
   for (const [key, a] of Object.entries(ART)) scene.load.svg(key, a.url, { width: a.width, height: a.height });
-  for (const [key, a] of Object.entries(HUD_ART)) {
-    if (a.url.endsWith('.png')) scene.load.image(key, a.url);
-    else scene.load.svg(key, a.url, { width: a.width, height: a.height });
-  }
-}
-
-/** A top bar texture's loaded size in pixels (twice its display size). */
-export function hudArtSize(key: string): { width: number; height: number } {
-  const a = HUD_ART[key];
-  if (!a) throw new Error(`No HUD art for texture "${key}"`);
-  return { width: a.width, height: a.height };
 }
 
 /** A texture's size in design pixels. */

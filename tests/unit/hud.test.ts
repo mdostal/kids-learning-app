@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { HUD_ART, HUD_ART_ROOT, HudTex } from '../../src/scenes/hudArt';
 import { ACTIVITY_NAME, GAME_HEIGHT, GAME_WIDTH, HUD, HUD_SIZE, hudBox, KID_HUD_TARGET, MIN_TOUCH_TARGET, type HudButton } from '../../src/core/layout';
 
 const BUTTONS = Object.keys(HUD_SIZE) as HudButton[];
 const KID: HudButton[] = ['book', 'map', 'mute'];
 const UI = readFileSync('src/scenes/UiScene.ts', 'utf8');
-const TEXTURES = readFileSync('src/scenes/textures.ts', 'utf8');
 
 describe('the top bar (#177, PANT-2661)', () => {
   it('gives every kid button a hit area of at least 112 px and the grown-ups padlock at least 64 px', () => {
@@ -64,10 +64,16 @@ describe('the top bar (#177, PANT-2661)', () => {
     expect(UI).toMatch(/hudImage\(this, 'mute', sound\.muted \? HudTex\.SpeakerOff : HudTex\.Speaker, 'mute'\)/);
   });
 
-  it('loads the HUD art at twice its display size', () => {
-    const entries = [...TEXTURES.matchAll(/\[HudTex\.(\w+)\]: \{ url: \w+, width: (\d+), height: (\d+) \}/g)];
-    expect(entries.map((m) => m[1]).sort()).toEqual(['Book', 'GrownUp', 'Map', 'Speaker', 'SpeakerOff', 'Star']);
-    const key: Record<string, HudButton> = { Book: 'book', Map: 'map', Star: 'stars', GrownUp: 'grownUp', Speaker: 'mute', SpeakerOff: 'mute' };
-    for (const [, tex, w, h] of entries) expect(Math.max(Number(w), Number(h)), tex).toBe(2 * HUD_SIZE[key[tex]].art);
+  it('loads the felt HUD art at twice its display size, from PNGs that are that size', () => {
+    expect(Object.values(HudTex).sort()).toEqual(Object.keys(HUD_ART).sort());
+    const key: Record<string, HudButton> = { [HudTex.Book]: 'book', [HudTex.Map]: 'map', [HudTex.Star]: 'stars', [HudTex.GrownUp]: 'grownUp', [HudTex.Speaker]: 'mute', [HudTex.SpeakerOff]: 'mute' };
+    for (const [tex, a] of Object.entries(HUD_ART)) {
+      expect(Math.max(a.width, a.height), tex).toBe(2 * HUD_SIZE[key[tex]].art);
+      const png = readFileSync(`public/${HUD_ART_ROOT}${a.file}`);
+      expect(png.subarray(1, 4).toString('latin1'), tex).toBe('PNG');
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], tex).toEqual([a.width, a.height]);
+    }
+    // The flat look keeps its own textures; the felt set loads beside it.
+    expect(readFileSync('src/scenes/BootScene.ts', 'utf8')).toMatch(/loadHudArt\(this\)/);
   });
 });
