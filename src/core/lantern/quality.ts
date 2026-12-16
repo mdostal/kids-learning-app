@@ -73,6 +73,11 @@ export function resolveQualityTier(pref: QualityPreference, facts: DeviceFacts =
   return 'rich';
 }
 
+/** The tier this device plays at, read the same way by the home map and every painted place. */
+export function currentQualityTier(search = typeof location === 'undefined' ? '' : location.search): QualityTier {
+  return resolveQualityTier(readQualityPreference(search), detectDeviceFacts());
+}
+
 export function qualityProfile(tier: QualityTier): QualityProfile {
   if (tier === 'lite') {
     return {

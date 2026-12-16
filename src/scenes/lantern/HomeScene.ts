@@ -38,7 +38,7 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
-import { detectDeviceFacts, qualityProfile, readQualityPreference, resolveQualityTier, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import { currentQualityTier, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
 import {
   DEFAULT_VILLAGE_TREES,
   effectiveTrees,
@@ -299,7 +299,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.devPatch = this.devAllowed ? loadDevMapPatch() : null;
     this.devObjects = [];
     this.devOverlay = null;
-    this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
+    this.qualityTier = currentQualityTier();
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
     this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
