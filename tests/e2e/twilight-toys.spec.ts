@@ -60,9 +60,10 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
       const bell = await partOnScreen(page, `${DIAL_BELL.id}/${DIAL_BELL.parts[0]!.id}`);
       await tapDesign(page, bell.x, bell.y);
       await expect(game).toHaveAttribute('data-dusk-music', 'dusk');
-      // A drift, never a cut: part-way first, then full dusk after 4 s.
+      // A drift, never a cut: part-way first, then full dusk after 4 s of game time. The game clock
+      // runs behind the wall clock when frames are slow, so the waits leave room (as the walk below does).
       await expect(game).not.toHaveAttribute('data-twilight', /^(0\.00|1\.00)$/, { timeout: waitFor(2_000) });
-      await expect(game).toHaveAttribute('data-twilight', '1.00', { timeout: waitFor(4_200) });
+      await expect(game).toHaveAttribute('data-twilight', '1.00', { timeout: waitFor(6_000) });
       const objects = Number(await game.getAttribute('data-dusk-objects'));
       expect(objects).toBeGreaterThan(0);
       if (quality === 'lite') expect(objects).toBeLessThanOrEqual(22);
@@ -70,7 +71,7 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
       await expect(game).toHaveAttribute('data-card', 'none');
       await tapDesign(page, bell.x, bell.y);
       await expect(game).toHaveAttribute('data-dusk-music', 'day');
-      await expect(game).toHaveAttribute('data-twilight', '0.00', { timeout: waitFor(4_200) });
+      await expect(game).toHaveAttribute('data-twilight', '0.00', { timeout: waitFor(6_000) });
       await expect(game).toHaveAttribute('data-dusk-objects', '0');
       expect(errors).toEqual([]);
     });
