@@ -665,3 +665,23 @@ describe('ParentArea: Parental Area / Game Lock (PANT-2430)', () => {
     expect(areaLock.lock).toEqual({ kind: 'activity', worldId: 'letters', activityId: 'find-letter' });
   });
 });
+
+describe('ParentArea: About Ramble Hollow (PANT-2402)', () => {
+  it('shows the plain-language About Ramble Hollow summary on the Device tab behind the gate', () => {
+    const s = setup();
+    unlock(s);
+    q('[data-tab="device"]')!.click();
+
+    const about = q('.p-about');
+    expect(about).not.toBeNull();
+    const text = about!.textContent ?? '';
+    expect(text).toContain('About Ramble Hollow');
+    expect(text).toContain('free');
+    expect(text).toContain('no ads');
+    expect(text).toContain('no purchases');
+    expect(text).toContain('no accounts');
+    expect(text).toContain('no data collected');
+    expect(text).toContain('stays on this device');
+    expect(text).toContain('no outside links');
+  });
+});

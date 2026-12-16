@@ -85,7 +85,7 @@ export default defineConfig({
         id: './',
         name: 'Ramble Hollow',
         short_name: 'Ramble Hollow',
-        description: 'Walk around Lantern Hollow, step through cozy doors, play and learn.',
+        description: 'Walk around Ramble Hollow, step through cozy doors, play and learn.',
         display: 'fullscreen',
         orientation: 'landscape',
         background_color: '#183054',
