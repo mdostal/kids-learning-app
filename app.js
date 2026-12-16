@@ -1,264 +1,499 @@
-const SHOWCASE_SHOTS = {
-  village: {
-    src: 'assets/hero-village.webp',
-    alt: 'Ramble Hollow snowy village with 3D plushie characters and snowy pines',
-    caption:
-      'Snowy Village Plaza — 3D plushie friends, soft contact shadows & painted storybook cabins.',
-  },
-  flyin: {
-    src: 'assets/flyin-3d.webp',
-    alt: 'Three.js 3D camera swooping down into Ramble Hollow village',
-    caption:
-      'Hybrid 2.5D/3D Swoop-In — Real-time Three.js descent into 60 fps Phaser 3 play with adaptive quality tiers.',
-  },
-  worldmap: {
-    src: 'assets/world-map.webp',
-    alt: 'Painted 3x3 Ramble Hollow world map with fast-hop',
-    caption:
-      'Painted 3×3 Launch World — Seamless storybook map connecting all 10 learning and holiday worlds.',
-  },
-  phonics: {
-    src: 'assets/tutorial-phonics.webp',
-    alt: 'Phonics picture-word game with animated visual tutorial',
-    caption:
-      'Universal Animated Tutorials — Zero reading required, spoken Leda voice narration, and ? replay anytime.',
-  },
-  devmap: {
-    src: 'assets/dev-map-editor.webp',
-    alt: 'Built-in Interactive Dev Map Editor showing draggable objects, paths, and notes',
-    caption:
-      'Built-In Dev Map Editor (?devmap=1) — Drag buildings & plushies, trace paths, annotate & export JSON.',
-  },
-};
+/* Ramble Hollow v2 — Progressive Enhancement Script
+ * - Accessible mobile navigation drawer
+ * - Full WAI-ARIA showcase tabs (roving tabindex + arrow keys + smooth crossfade)
+ * - Balanced 4/4/4 plushie cast filter + authentic Web Audio FRIEND_GREET_TONES chimes + hop animation
+ * - Age-band & subject world explorer filters with aria-live status
+ * - Offscreen-paused, DPR-scaled, deltaTime-normalized snow canvas with WCAG 2.2.2 Pause button
+ * - IntersectionObserver staggered scroll reveals
+ */
 
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('visible');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove('visible'), 2400);
-}
+(function () {
+  'use strict';
 
-function initShowcase() {
-  const img = document.getElementById('showcase-img');
-  const cap = document.getElementById('showcase-caption-text');
-  const tabs = document.querySelectorAll('.showcase-tab');
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.shot;
-      const shot = SHOWCASE_SHOTS[key];
-      if (!shot) return;
-      tabs.forEach((b) => {
-        b.classList.toggle('active', b === btn);
-        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
-      });
-      img.src = shot.src;
-      img.alt = shot.alt;
-      cap.textContent = shot.caption;
+  document.documentElement.classList.add('js-ready');
+
+  /* ---------- Accessible Mobile Drawer ---------- */
+  function initMobileNav() {
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('primary-nav');
+    if (!toggle || !nav) return;
+
+    function closeNav() {
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
     });
-  });
-}
 
-function hexToRgba(hex, alpha) {
-  const clean = hex.replace('#', '');
-  const n = parseInt(clean, 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
-}
+    nav.addEventListener('click', (e) => {
+      if (e.target.closest('a')) closeNav();
+    });
 
-function renderCast(cast, filter = 'all') {
-  const grid = document.getElementById('cast-grid');
-  if (!grid) return;
-  const items = filter === 'all' ? cast : cast.filter((c) => c.family === filter);
-  grid.innerHTML = items
-    .map(
-      (c) => `
-      <article class="cast-card">
-        <div class="cast-portrait-wrap" style="--cast-tint:${hexToRgba(c.color, 0.28)}">
-          <img src="${c.portrait}" alt="${c.name} 3D plushie character" loading="lazy" />
-        </div>
-        <div class="cast-meta">
-          <h3 class="cast-name">${c.name}</h3>
-          <span class="cast-role">${c.role}</span>
-        </div>
-        <p class="cast-silhouette">${c.silhouette} · ${c.eyeStyle}</p>
-        <div class="cast-footer">${c.location}</div>
-      </article>`,
-    )
-    .join('');
-}
-
-function renderWorlds(worlds, category = 'all') {
-  const grid = document.getElementById('worlds-grid');
-  if (!grid) return;
-  const items = category === 'all' ? worlds : worlds.filter((w) => w.category === category);
-  grid.innerHTML = items
-    .map(
-      (w) => `
-      <article class="world-card">
-        <div class="world-top">
-          <h3>${w.name}</h3>
-          <span class="world-badge">${w.category} · ${w.activityCount} games</span>
-        </div>
-        <p class="world-summary">${w.summary}</p>
-        <div class="zone-list">
-          ${w.zones.map((z) => `<span class="zone-pill">${z}</span>`).join('')}
-        </div>
-        <ul class="activity-list">
-          ${w.highlights.map((h) => `<li>${h}</li>`).join('')}
-        </ul>
-      </article>`,
-    )
-    .join('');
-}
-
-function renderSafety(items) {
-  const grid = document.getElementById('safety-cards');
-  if (!grid) return;
-  grid.innerHTML = items
-    .map(
-      (s) => `
-      <article class="safety-card">
-        <h3>${s.title}</h3>
-        <p>${s.detail}</p>
-      </article>`,
-    )
-    .join('');
-}
-
-function renderEngineering(pillars, timeline) {
-  const pGrid = document.getElementById('pillars-grid');
-  if (pGrid) {
-    pGrid.innerHTML = pillars
-      .map(
-        (p) => `
-        <article class="pillar-card">
-          <span class="pillar-metric">${p.metric}</span>
-          <h3>${p.title}</h3>
-          <p>${p.summary}</p>
-        </article>`,
-      )
-      .join('');
-  }
-
-  const tGrid = document.getElementById('timeline-grid');
-  if (tGrid) {
-    tGrid.innerHTML = timeline
-      .map(
-        (t) => `
-        <article class="timeline-step">
-          <div class="timeline-date">${t.date}</div>
-          <h4>${t.phase}</h4>
-          <p>${t.summary}</p>
-        </article>`,
-      )
-      .join('');
-  }
-}
-
-function renderCampaign(angles) {
-  const grid = document.getElementById('campaign-grid');
-  if (!grid) return;
-  grid.innerHTML = angles
-    .map(
-      (a, idx) => `
-      <article class="campaign-card">
-        <div class="campaign-card-head">
-          <span class="campaign-channel">${a.channel}</span>
-          <button class="btn btn-outline-dark btn-sm copy-angle-btn" data-idx="${idx}">Copy Pitch</button>
-        </div>
-        <p class="campaign-hook">${a.hook}</p>
-        <p class="campaign-focus">${a.focus}</p>
-      </article>`,
-    )
-    .join('');
-
-  grid.querySelectorAll('.copy-angle-btn').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const a = angles[Number(btn.dataset.idx)];
-      const text = `${a.hook}\n\n${a.focus}\n\nPlay free: https://kids-learning-app-jade.vercel.app\nWebsite: https://mdostal.github.io/kids-learning-app/\nGitHub (MIT): https://github.com/mdostal/kids-learning-app`;
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(`Copied ${a.channel} pitch to clipboard!`);
-      } catch {
-        showToast('Clipboard blocked — open JSON feed or Launch Campaign doc to copy.');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        closeNav();
+        toggle.focus();
       }
     });
-  });
-}
-
-function initSnow() {
-  const canvas = document.getElementById('snow-canvas');
-  if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ctx = canvas.getContext('2d');
-  let w = 0;
-  let h = 0;
-  const flakes = Array.from({ length: 48 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    r: 1.2 + Math.random() * 2.2,
-    vy: 0.00035 + Math.random() * 0.0006,
-    vx: (Math.random() - 0.5) * 0.00025,
-    a: 0.25 + Math.random() * 0.55,
-  }));
-
-  function resize() {
-    w = canvas.width = canvas.offsetWidth;
-    h = canvas.height = canvas.offsetHeight;
   }
-  resize();
-  window.addEventListener('resize', resize);
 
-  function frame() {
-    ctx.clearRect(0, 0, w, h);
-    for (const f of flakes) {
-      f.y += f.vy;
-      f.x += f.vx;
-      if (f.y > 1) f.y = -0.02;
-      if (f.x < 0) f.x = 1;
-      if (f.x > 1) f.x = 0;
-      ctx.beginPath();
-      ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 249, 239, ${f.a})`;
-      ctx.fill();
+  /* ---------- WAI-ARIA Gameplay Showcase Tabs ---------- */
+  const SHOWCASE_SLIDES = {
+    village: {
+      src: 'assets/hero-village.webp',
+      alt: 'Ramble Hollow winter village plaza with Luma the Lantern Sprite, Nubbin the Lop-Eared Bunny, snow-covered cottages, and 3D pine trees',
+      caption: 'Hand-painted winter village with 12 animated 3D plushie friends.',
+    },
+    flyin: {
+      src: 'assets/flyin-3d.webp',
+      alt: 'Three.js 3D swoop-in opening camera descending over snowy pines toward waving plushie friends in Ramble Hollow',
+      caption: '3D Three.js village fly-in hands off smoothly to 60 fps gameplay.',
+    },
+    phonics: {
+      src: 'assets/tutorial-phonics.webp',
+      alt: 'Picture and word phonics activity showing an animated visual How to Play tutorial matching dog to its picture',
+      caption: 'Animated visual tutorials & spoken prompts — zero reading required.',
+    },
+    map: {
+      src: 'assets/world-map.webp',
+      alt: 'Illustrated 3x3 Ramble Hollow world map showing 10 worlds with star badges and fast-hop navigation',
+      caption: '10 painted worlds connected by a kid-friendly fast-hop map.',
+    },
+  };
+
+  function initShowcase() {
+    const tablist = document.getElementById('showcase-tablist');
+    const img = document.getElementById('showcase-img');
+    const caption = document.getElementById('showcase-caption-text');
+    const panel = document.getElementById('showcase-panel');
+    if (!tablist || !img || !caption || !panel) return;
+
+    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+
+    function activate(tab, moveFocus) {
+      const key = tab.dataset.slide;
+      const slide = SHOWCASE_SLIDES[key];
+      if (!slide) return;
+
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', tab.id);
+
+      img.classList.add('is-fading');
+      window.setTimeout(() => {
+        img.src = slide.src;
+        img.alt = slide.alt;
+        caption.textContent = slide.caption;
+        img.classList.remove('is-fading');
+      }, 110);
+
+      if (moveFocus) tab.focus();
     }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
 
-async function boot() {
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        let next = null;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          activate(tabs[next], true);
+        }
+      });
+    });
+  }
+
+  /* ---------- Web Audio Authentic Plushie Greet Chimes ---------- */
+  let audioCtx = null;
+
+  function playGreetTones(tones) {
+    if (!Array.isArray(tones) || tones.length === 0) return;
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextCtor) return;
+    if (!audioCtx) audioCtx = new AudioContextCtor();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+    let t = audioCtx.currentTime + 0.01;
+    tones.forEach((tone) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const dur = (tone.ms || 90) / 1000;
+      osc.type = tone.wave || 'sine';
+      osc.frequency.setValueAtTime(tone.freq || 660, t);
+      if (tone.to) {
+        osc.frequency.exponentialRampToValueAtTime(tone.to, t + dur);
+      }
+      const peak = Math.min(tone.vol || 0.35, 0.45);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(peak, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+      t += dur * 0.92;
+    });
+  }
+
+  /* ---------- Cast & World Rendering / Filtering ---------- */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function bindChimeButtons(castById) {
+    document.querySelectorAll('.chime-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.castId;
+        const member = castById.get(id);
+        const card = btn.closest('.cast-card');
+        if (card) {
+          card.classList.remove('is-hopping');
+          void card.offsetWidth;
+          card.classList.add('is-hopping');
+          window.setTimeout(() => card.classList.remove('is-hopping'), 650);
+        }
+        if (member && member.greetTones) {
+          playGreetTones(member.greetTones);
+        }
+      });
+    });
+  }
+
+  function initCastFilter(castList) {
+    const grid = document.getElementById('cast-grid');
+    const filterRow = document.getElementById('cast-filters');
+    const status = document.getElementById('cast-status');
+    if (!grid || !filterRow) return;
+
+    const castById = new Map(castList.map((c) => [c.id, c]));
+
+    function render(group) {
+      const items = group === 'all' ? castList : castList.filter((c) => c.group === group);
+      grid.innerHTML = items
+        .map(
+          (c, i) => `
+          <li class="cast-card" style="--plush-tint: ${escapeHtml(c.color)}26; --breathe-delay: ${(i % 4) * -0.85}s;">
+            <div class="cast-stage">
+              <img src="${escapeHtml(c.portrait)}" alt="${escapeHtml(c.name)}, a ${escapeHtml(c.species)} plushie" width="126" height="126" loading="lazy" />
+            </div>
+            <div class="cast-heading">
+              <h3>${escapeHtml(c.name)}</h3>
+              <span class="species-pill">${escapeHtml(c.species)}</span>
+            </div>
+            <p class="cast-bio">${escapeHtml(c.bio)}</p>
+            <div class="cast-foot">
+              <span>${escapeHtml(c.location)}</span>
+              <button type="button" class="chime-btn" data-cast-id="${escapeHtml(c.id)}" aria-label="Play greeting chime for ${escapeHtml(c.name)} the ${escapeHtml(c.species)}">Say hi</button>
+            </div>
+          </li>`,
+        )
+        .join('');
+      bindChimeButtons(castById);
+      if (status) {
+        status.textContent = `Showing ${items.length} of ${castList.length} plushie friends.`;
+      }
+    }
+
+    render('all');
+
+    filterRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('button.chip');
+      if (!btn) return;
+      filterRow.querySelectorAll('button.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      render(btn.dataset.group || 'all');
+    });
+  }
+
+  function initSpeciesGuide(speciesList) {
+    const list = document.getElementById('species-guide-list');
+    if (!list || !Array.isArray(speciesList)) return;
+    list.innerHTML = speciesList
+      .map(
+        (s) => `
+        <li>
+          <strong>${escapeHtml(s.plural)}</strong>
+          <span>${escapeHtml(s.tagline)} Home: ${escapeHtml(s.homeBiome)}.</span>
+        </li>`,
+      )
+      .join('');
+  }
+
+  function initWorldsExplorer(worlds) {
+    const grid = document.getElementById('worlds-grid');
+    const ageRow = document.getElementById('world-age-filters');
+    const subjectRow = document.getElementById('world-subject-filters');
+    const status = document.getElementById('worlds-status');
+    if (!grid) return;
+
+    let activeAge = 'all';
+    let activeSubject = 'all';
+
+    function render() {
+      const items = worlds.filter((w) => {
+        const ageOk = activeAge === 'all' || (Array.isArray(w.ageBands) && w.ageBands.includes(activeAge));
+        const subjOk = activeSubject === 'all' || w.subjectGroup === activeSubject;
+        return ageOk && subjOk;
+      });
+
+      grid.innerHTML = items
+        .map(
+          (w) => `
+          <li class="world-card">
+            <div class="world-meta">
+              <span class="world-pill">${escapeHtml(w.category)} · ${w.activityCount} games</span>
+              <span class="world-age">${escapeHtml(w.ageLabel)}</span>
+            </div>
+            <h3>${escapeHtml(w.name)}</h3>
+            <p class="world-summary">${escapeHtml(w.summary)}</p>
+            <details class="world-details">
+              <summary>See ${w.activityCount} activities &amp; ${w.zones.length} zones</summary>
+              <ul class="world-zones">
+                ${w.zones.map((z) => `<li>${escapeHtml(z)}</li>`).join('')}
+              </ul>
+              <ul class="world-activities">
+                ${w.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+              </ul>
+            </details>
+          </li>`,
+        )
+        .join('');
+
+      if (status) {
+        status.textContent = `Showing ${items.length} of ${worlds.length} learning worlds.`;
+      }
+    }
+
+    render();
+
+    if (ageRow) {
+      ageRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.chip');
+        if (!btn) return;
+        ageRow.querySelectorAll('button.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        activeAge = btn.dataset.age || 'all';
+        render();
+      });
+    }
+
+    if (subjectRow) {
+      subjectRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.chip');
+        if (!btn) return;
+        subjectRow.querySelectorAll('button.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        activeSubject = btn.dataset.subject || 'all';
+        render();
+      });
+    }
+  }
+
+  /* ---------- Engineering Subpage Hydration ---------- */
+  function initEngineeringLists(data) {
+    const pillars = document.getElementById('pillars-grid');
+    if (pillars && Array.isArray(data.engineeringPillars)) {
+      pillars.innerHTML = data.engineeringPillars
+        .map(
+          (p) => `
+          <li class="pillar-card">
+            <span class="pillar-metric">${escapeHtml(p.metric)}</span>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.summary)}</p>
+          </li>`,
+        )
+        .join('');
+    }
+
+    const timeline = document.getElementById('timeline-list');
+    if (timeline && Array.isArray(data.timeline)) {
+      timeline.innerHTML = data.timeline
+        .map(
+          (t) => `
+          <li class="timeline-item">
+            <span class="timeline-date">${escapeHtml(t.date)}</span>
+            <h3>${escapeHtml(t.phase)}</h3>
+            <p>${escapeHtml(t.summary)}</p>
+          </li>`,
+        )
+        .join('');
+    }
+  }
+
+  /* ---------- Offscreen-Paused, DPR-Scaled Snow Canvas with WCAG 2.2.2 Toggle ---------- */
+  function initSnow() {
+    const canvas = document.getElementById('snow-canvas');
+    const toggle = document.getElementById('snow-toggle');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let userPaused = mq.matches;
+    let inViewport = true;
+    let rafId = null;
+    let lastTs = 0;
+
+    function updateToggleUi() {
+      if (!toggle) return;
+      toggle.setAttribute('aria-pressed', String(userPaused));
+      toggle.textContent = userPaused ? 'Resume snow' : 'Pause snow';
+    }
+
+    let w = 0;
+    let h = 0;
+    const flakes = Array.from({ length: 38 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 1.2 + Math.random() * 2.2,
+      vy: 14 + Math.random() * 20,
+      vx: -6 + Math.random() * 12,
+      a: 0.35 + Math.random() * 0.5,
+    }));
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, rect.width);
+      h = Math.max(1, rect.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function stop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function drawStatic() {
+      ctx.clearRect(0, 0, w, h);
+    }
+
+    function tick(ts) {
+      if (userPaused || !inViewport || document.hidden) {
+        stop();
+        return;
+      }
+      const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+      lastTs = ts;
+
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.y += (f.vy * dt) / h;
+        f.x += (f.vx * dt) / w;
+        if (f.y > 1.02) {
+          f.y = -0.02;
+          f.x = Math.random();
+        }
+        if (f.x < -0.02) f.x = 1.02;
+        if (f.x > 1.02) f.x = -0.02;
+        ctx.fillStyle = `rgba(255, 252, 245, ${f.a})`;
+        ctx.beginPath();
+        ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function syncRun() {
+      if (userPaused || !inViewport || document.hidden) {
+        stop();
+        if (userPaused) drawStatic();
+      } else if (rafId === null) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    resize();
+    updateToggleUi();
+    window.addEventListener('resize', resize, { passive: true });
+    document.addEventListener('visibilitychange', syncRun);
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          inViewport = entries.some((entry) => entry.isIntersecting);
+          syncRun();
+        },
+        { threshold: 0.05 },
+      );
+      io.observe(canvas);
+    }
+
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', (e) => {
+        userPaused = e.matches;
+        updateToggleUi();
+        syncRun();
+      });
+    }
+
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        userPaused = !userPaused;
+        updateToggleUi();
+        syncRun();
+      });
+    }
+
+    syncRun();
+  }
+
+  /* ---------- Staggered Scroll Reveals ---------- */
+  function initReveals() {
+    const els = document.querySelectorAll('.reveal');
+    if (!els.length) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -40px 0px', threshold: 0.05 },
+    );
+    els.forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Boot ---------- */
+  initMobileNav();
   initShowcase();
   initSnow();
-  try {
-    const res = await fetch('data/ramble-hollow.json');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+  initReveals();
 
-    renderCast(data.cast, 'all');
-    document.querySelectorAll('#cast-filters .chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#cast-filters .chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        renderCast(data.cast, chip.dataset.family);
-      });
+  fetch('data/ramble-hollow.json')
+    .then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then((data) => {
+      if (Array.isArray(data.cast)) initCastFilter(data.cast);
+      if (Array.isArray(data.speciesCatalog)) initSpeciesGuide(data.speciesCatalog);
+      if (Array.isArray(data.worlds)) initWorldsExplorer(data.worlds);
+      initEngineeringLists(data);
+    })
+    .catch(() => {
+      // Static pre-rendered HTML fallback stays visible seamlessly.
     });
-
-    renderWorlds(data.worlds, 'all');
-    document.querySelectorAll('#world-filters .chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#world-filters .chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        renderWorlds(data.worlds, chip.dataset.category);
-      });
-    });
-
-    renderSafety(data.safetyGuarantees);
-    renderEngineering(data.engineeringPillars, data.timeline);
-    renderCampaign(data.campaignAngles);
-  } catch (err) {
-    console.error('Failed to load ramble-hollow.json:', err);
-  }
-}
-
-boot();
+})();
