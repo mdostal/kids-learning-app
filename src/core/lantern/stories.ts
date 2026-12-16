@@ -43,7 +43,7 @@ export interface StoryBeat {
   trigger: BeatTrigger;
   /** The world thing tapped (`tapThing` only): an id from `WORLD_THINGS`. */
   thing?: string;
-  /** How many taps on the thing it takes (`tapThing`); the earlier ones just play the usual reaction. */
+  /** Counted actions, including washes, brushes and stirs. */
   taps?: number;
   countLines?: readonly string[];
   target?: string;
@@ -107,7 +107,7 @@ export const GARDEN_STORY = {
   turnips: [{ x: 2110, y: 1040 }, { x: 2180, y: 1030 }, { x: 2250, y: 1040 }],
   barrel: { x: 2346, y: 1118 }, pot: { x: 2126, y: 1338 },
 };
-export const MOUNDS = [{ x: 2080, y: 480 }, { x: 2160, y: 470 }, { x: 2240, y: 480 }];
+export const MOUNDS = [{ x: 2080, y: 395 }, { x: 2160, y: 380 }, { x: 2240, y: 395 }];
 
 export const SOUP_STORY = {
   id: 'soup', after: 'mitten', friend: 'pipkin', waitAt: { x: 2190, y: 1200 },
@@ -124,7 +124,7 @@ export const SOUP_STORY = {
 } satisfies Story;
 
 export const SHELL_STORY = {
-  id: 'shell', after: 'soup', friend: 'crab', waitAt: { x: 2340, y: 610 },
+  id: 'shell', after: 'soup', friend: 'crab', waitAt: { x: 2340, y: 650 },
   tile: { col: 1, row: 0 }, prop: 'spiral', keepsake: 'spiral', learning: 'compare sizes',
   beats: [
     { trigger: 'tapFriend', node: 'sands', line: 'lantern.story.shell.1' },

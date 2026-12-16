@@ -405,6 +405,12 @@ export class LanternHomeScene extends Phaser.Scene {
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
     this.syncStory();
+    const replay = (node: TrailNode) => {
+      this.syncStory();
+      this.walkAlong(node);
+    };
+    this.events.on('story-replay', replay);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off('story-replay', replay));
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
 
@@ -1027,7 +1033,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.buddyView.setDepth(dest.y + 12);
     }
     this.restedAt = node;
-    this.stage?.arrive(node);
+
     this.still = 0;
     this.svc.progress.setHomeAt(node);
     this.cameras.main.centerOn(dest.x, dest.y);
@@ -1082,7 +1088,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);
     this.restedAt = node;
-    this.stage?.arrive(node);
+
     this.still = 0;
     const rig = parseRig(roundCreature);
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
@@ -1363,7 +1369,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
     // Real full-body wearable model swap: whenever Nubbin has his mittens back, swap to nubbin-mittens.webp!
     const friend = this.storyFriendView(MITTEN_STORY.friend);
-    const nubbinVariant = completed ? 'mittens' : null;
+    const nubbinVariant = completed || sp?.keepsake ? 'mittens' : null;
     if (friend && friend.puppet.skin === MITTEN_STORY.friend) {
       friend.setPlushVariant(nubbinVariant);
     }

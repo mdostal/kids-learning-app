@@ -32,7 +32,7 @@ export class StoryStage {
       if (!press || press.id !== p.id) return;
       this.press = undefined;
       const d = Math.hypot(p.x - press.x, p.y - press.y) / (HOME_MAP.scale * scene.cameras.main.zoom);
-      if (!this.busy() && (d < 30 || (press.rub && d >= 60))) press.act();
+      if (!this.busy() && (d < 30 || (press.rub && d >= 60 && d <= 180))) press.act();
     });
     scene.input.on('pointerupoutside', () => { this.press = undefined; });
   }
@@ -98,7 +98,7 @@ export class StoryStage {
         this.act(story, 'friend', face);
       };
       if (!beat || replay || beat === story.beats.length - 1) {
-        const bubble = { x: at.x, y: face.y - (soup ? 115 : 94) };
+        const bubble = { x: at.x + (soup ? 0 : 70), y: face.y - (soup ? 115 : 94) };
         this.layer.add([this.scene.add.circle(bubble.x, bubble.y, 39, 0xfffcf0).setStrokeStyle(4, 0xe19b51),
           storyPicture(this.scene, story.prop, 60).setPosition(bubble.x, bubble.y)]);
         this.hit(bubble, 43, friend);
@@ -161,7 +161,7 @@ export class StoryStage {
     const held = heldProp(progress.child.stories ?? {});
     if ((beat.target ?? 'friend') !== target) {
       sound.play(Tones.oops);
-      if (target === 'pot') this.hint(toScreen(GARDEN_STORY.barrel), 55);
+      if (target === 'pot' && beat.target === 'barrel') this.scatter(toScreen(GARDEN_STORY.barrel), 0xb5faff);
       return false;
     }
     if ((beat.trigger === 'tapProp' || beat.trigger === 'bringTo') && held && held.story !== story.id) {
@@ -185,6 +185,17 @@ export class StoryStage {
     } else {
       const source = target === 'mounds' ? toScreen(MOUNDS[step]) : at;
       this.scatter(source, target === 'barrel' ? 0xb5faff : target === 'turnips' ? 0x985a38 : 0xffe5a0);
+      if (target === 'pot' && step) {
+        const ladle = this.scene.add.graphics().setDepth(DEPTH+2).setPosition(at.x, at.y-8);
+        ladle.lineStyle(8, 0x803e26).lineBetween(0,0,26,-52);
+        ladle.fillStyle(0xb67039).fillEllipse(0,0,38,22).fillStyle(0xffce57).fillEllipse(0,-3,29,11);
+        this.scene.tweens.chain({ targets: ladle, tweens: [
+          { x: at.x-24, angle: -35, duration: 180 },
+          { x: at.x+22, angle: 25, duration: 270 },
+          { x: at.x, y: at.y-(done ? 65 : 8), angle: done ? 60 : 0, duration: 220 },
+        ], onComplete: () => ladle.destroy() });
+        if (!done) return true;
+      }
       if (target === 'barrel' || target === 'turnips' || target === 'pot') {
         const key = target === 'barrel' ? 'clean' : target === 'turnips' ? 'muddy' : done ? 'bowl' : 'clean';
         const item = storyPicture(this.scene, key, 60).setPosition(at.x, at.y).setDepth(DEPTH+1);
@@ -212,14 +223,24 @@ export class StoryStage {
     this.hero.puppet.play('cheer');
     if (soup) this.pip.puppet.play('cheer');
     const x = this.hero.x + dir * 88, y = this.hero.y - (soup ? 0 : 53);
-    const at = { x: x-dir*42, y: this.hero.y-85 };
+    const at = { x: x-dir*42, y: this.hero.y-67 };
     const gift = storyPicture(this.scene, soup ? 'bowl' : 'spiral', 70).setPosition(this.hero.x, this.hero.y-46).setDepth(DEPTH+3);
-    this.scene.tweens.add({targets: gift, ...at, duration: 360, hold: 650, onComplete: () => gift.destroy()});
+    this.scene.tweens.add({targets: gift, ...at, duration: 360, hold: soup ? 450 : 0, onComplete: () => {
+      this.scene.tweens.add({targets: gift, x: this.scene.cameras.main.scrollX+72, y: this.scene.cameras.main.scrollY+70,
+        scale: .1, alpha: .3, duration: 600, ease: 'Sine.easeIn', onComplete: () => gift.destroy()});
+    }});
     this.scene.tweens.add({targets: this.hero, angle: dir*(calm ? 4 : 10), delay: 320, duration: 300, hold: 400, yoyo: true});
     this.scene.tweens.chain({ targets: actor, tweens: [
       { x, y, duration: 350, ease: 'Sine.easeOut' },
       { angle: -dir*(calm ? 4 : 15), y: y-(soup ? 0 : 25), duration: soup ? 320 : 130, yoyo: true, repeat: soup ? 0 : 2,
-        onStart: () => heartBurst(this.scene, at, calm ? 3 : 6, DEPTH+5, soup ? [0xffc67b,0xffefa9] : [0x42cfbf,0x94e6fc]) },
+        onStart: () => {
+          if (!soup) {
+            this.hero.puppet.play('wave');
+            this.scatter(at, 0xc2fff5);
+            services(this.scene).sound.play(Tones.clap);
+          }
+          heartBurst(this.scene, {x: at.x, y: at.y-90}, calm ? 3 : 6, DEPTH+5, soup ? [0xffc67b,0xffefa9] : [0x42cfbf,0x94e6fc]);
+        } },
       { angle: 0, duration: 500 },
     ], onComplete: () => { this.finishing = false; this.sync(); } });
   }

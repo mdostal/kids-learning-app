@@ -93,4 +93,19 @@ test('brush in any order, reject the wrong size and hand over the spiral', async
   await state('4/4:kept');
   await page.waitForTimeout(850);
   await page.screenshot({ path: info.outputPath('shimmy.png') });
+  await page.waitForTimeout(1300);
+  await tapDesign(page, 72, 70);
+  await expect(game).toHaveAttribute('data-book', 'open');
+  await tapDesign(page, 290, 170);
+  await expect(game).toHaveAttribute('data-book-page', 'finds');
+  for (let i=0; i<20 && await game.getAttribute('data-book-kind') !== 'stories'; i++) {
+    await tapDesign(page, 1096, 440);
+    await page.waitForTimeout(100);
+  }
+  await expect(game).toHaveAttribute('data-story-keepsakes', 'mitten soup shell');
+  await tapDesign(page, 573, 308);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath('stickers.png') });
+  await tapDesign(page, 573, 438);
+  await state('0/4:kept');
 });
