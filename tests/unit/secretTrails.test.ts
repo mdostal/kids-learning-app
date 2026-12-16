@@ -14,6 +14,7 @@ import {
   walkTo,
   type TrailNode,
 } from '../../src/core/lantern/homeMap';
+import { errandSpotsShown, LANTERN_SHORTCUT_ERRAND, openTrailEdges, TEA_PICNIC_ERRAND } from '../../src/core/lantern/errands';
 import { MITTEN_DROP } from '../../src/core/lantern/stories';
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -88,5 +89,27 @@ describe('the Winding Lantern-Post Shortcut (PANT-2652, plan §4.3)', () => {
         else expect(length(after), `${a}->${b}`).toBeCloseTo(length(before), 6);
       }
     }
+  });
+});
+
+describe('secret errands open the hidden trail (PANT-2652)', () => {
+  it('opens one stretch per lantern post lit, and the whole path for good once finished', () => {
+    expect(openTrailEdges(undefined).size).toBe(0);
+    expect(openTrailEdges({}).size).toBe(0);
+    expect([...openTrailEdges({ 'lantern-shortcut': { step: 1, done: false } })]).toEqual([edgeKey(...HIDDEN_EDGES[0])]);
+    expect(openTrailEdges({ 'lantern-shortcut': { step: 2, done: false } }).size).toBe(2);
+    expect(openTrailEdges({ 'lantern-shortcut': { step: 0, done: true } })).toEqual(ALL_HIDDEN);
+    // A finished shortcut replayed from the start keeps its path open.
+    const open = openTrailEdges({ 'lantern-shortcut': { step: 1, done: true } });
+    expect(trailBetween('letters', 'sledHill', open)).toContain('postsHigh');
+    // The tea picnic opens no path.
+    expect(openTrailEdges({ 'tea-picnic': { step: 5, done: true } }).size).toBe(0);
+  });
+
+  it('shows each spot only once the steps before it are done', () => {
+    expect(errandSpotsShown(TEA_PICNIC_ERRAND, 0).map((s) => s.id)).toEqual(['tuft-1']);
+    expect(errandSpotsShown(TEA_PICNIC_ERRAND, 2).map((s) => s.id)).toEqual(['tuft-1', 'tuft-2', 'tuft-3', 'stump']);
+    expect(errandSpotsShown(LANTERN_SHORTCUT_ERRAND, 3)).toHaveLength(3);
+    expect(LANTERN_SHORTCUT_ERRAND.unlocksEdges).toBe(HIDDEN_EDGES);
   });
 });

@@ -12,7 +12,7 @@
  * tap target is at least 64 px.
  */
 
-import type { Pt, TrailNode } from './homeMap';
+import { edgeKey, HIDDEN_EDGES, type OpenEdges, type Pt, type TrailNode } from './homeMap';
 
 /**
  * What moves a step on:
@@ -37,6 +37,8 @@ export interface ErrandSpot {
   art: string;
   /** Hidden until this many steps are done. */
   hiddenUntilStep?: number;
+  /** The junction the guide walks to before the spot answers (secret trails, PANT-2652). */
+  node?: TrailNode;
 }
 
 export interface ErrandStep {
@@ -53,8 +55,10 @@ export interface ErrandStep {
 
 export interface Errand {
   id: ErrandId;
-  /** The world tile the whole errand is played on. */
+  /** The world tile the errand starts on. */
   tile: { col: number; row: number };
+  /** Further tiles its spots stand on, when the errand winds across a tile edge (PANT-2652). */
+  moreTiles?: readonly { col: number; row: number }[];
   spots: readonly ErrandSpot[];
   steps: readonly ErrandStep[];
   /** The keepsake sticker earned at the end: a texture key. */
@@ -98,8 +102,82 @@ export function lanternGlow(stepsDone: number): number {
   return stepsDone <= 0 ? 0.12 : stepsDone === 1 ? 0.3 : stepsDone === 2 ? 0.6 : 1;
 }
 
+/**
+ * The Pine-Needle Tea Picnic (plan §4.2, PANT-2652): a glinting tuft of pine needles peeks out
+ * behind the north fir; following three tufts up past the pine gate leads to a hollow stump where
+ * a shy owl peeks out. Tapped, it hops out and a blanket tea party appears; the teapot pours tea
+ * for two. Positions are candidates from the plan, to be confirmed in the Dev Map Editor.
+ */
+export const TEA_PICNIC_ERRAND: Errand = {
+  id: 'tea-picnic',
+  tile: { col: 0, row: 0 },
+  moreTiles: [{ col: 0, row: -1 }],
+  spots: [
+    { id: 'tuft-1', kind: 'tuft-1', at: { x: 540, y: 236 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'plazaNW' },
+    { id: 'tuft-2', kind: 'tuft-2', at: { x: 590, y: 140 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'pineGate', hiddenUntilStep: 1 },
+    { id: 'tuft-3', kind: 'tuft-3', at: { x: 610, y: -110 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'stump', kind: 'stump', at: { x: 470, y: -195 }, touch: 104, art: 'lantern.prop.hollow-stump', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'teapot', kind: 'teapot', at: { x: 530, y: -130 }, touch: 96, art: 'lantern.prop.tea-blanket', node: 'northTrail', hiddenUntilStep: 4 },
+  ],
+  steps: [
+    { trigger: 'tapSpot', spot: 'tuft-1', line: 'lantern.secret.needles' },
+    { trigger: 'tapSpot', spot: 'tuft-2' },
+    { trigger: 'tapSpot', spot: 'tuft-3' },
+    { trigger: 'tapSpot', spot: 'stump', line: 'lantern.secret.owl' },
+    { trigger: 'tapSpot', spot: 'teapot', line: 'lantern.secret.tea' },
+  ],
+  keepsake: 'lantern.sticker.tea-set',
+};
+
+/**
+ * The Winding Lantern-Post Shortcut (plan §4.3, PANT-2652): three unlit posts wind up from the
+ * south-west bend to Sled Hill. Each one lit opens the next stretch of the hidden path
+ * (`HIDDEN_EDGES`), and the third opens the shortcut for good.
+ */
+export const LANTERN_SHORTCUT_ERRAND: Errand = {
+  id: 'lantern-shortcut',
+  tile: { col: 0, row: 1 },
+  moreTiles: [{ col: 0, row: 0 }],
+  spots: [
+    { id: 'post-1', kind: 'post-1', at: { x: 290, y: 840 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'southWestBend' },
+    { id: 'post-2', kind: 'post-2', at: { x: 150, y: 790 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'postsLow', hiddenUntilStep: 1 },
+    { id: 'post-3', kind: 'post-3', at: { x: 250, y: 625 }, touch: 88, art: 'lantern.prop.lantern-post', node: 'postsHigh', hiddenUntilStep: 2 },
+  ],
+  steps: [
+    { trigger: 'tapSpot', spot: 'post-1', line: 'lantern.secret.post' },
+    { trigger: 'tapSpot', spot: 'post-2' },
+    { trigger: 'tapSpot', spot: 'post-3', line: 'lantern.secret.shortcut' },
+  ],
+  keepsake: 'lantern.sticker.lantern-post',
+  unlocksEdges: HIDDEN_EDGES,
+};
+
+/** The secret trail discoveries, played by `homeSecrets.ts` (the firefly walk has its own scene code). */
+export const SECRET_ERRANDS: readonly Errand[] = [TEA_PICNIC_ERRAND, LANTERN_SHORTCUT_ERRAND];
+
 /** Every errand, in the order a child meets them. */
-export const ERRANDS: readonly Errand[] = [FIREFLY_ERRAND];
+export const ERRANDS: readonly Errand[] = [FIREFLY_ERRAND, ...SECRET_ERRANDS];
+
+/**
+ * The hidden trail edges a child has found: every edge an errand unlocks once it was ever finished,
+ * and before that the first `step` of them (each lantern post lit opens the next stretch).
+ */
+export function openTrailEdges(all: Record<string, ErrandProgress> | undefined): OpenEdges {
+  const out = new Set<string>();
+  for (const e of ERRANDS) {
+    const edges = e.unlocksEdges ?? [];
+    const p = all?.[e.id];
+    if (!p || edges.length === 0) continue;
+    const n = p.done ? edges.length : Math.min(p.step, edges.length);
+    for (const [a, b] of edges.slice(0, n)) out.add(edgeKey(a, b));
+  }
+  return out;
+}
+
+/** The spots of an errand shown when `stepsDone` steps are done in this play. */
+export function errandSpotsShown(errand: Errand, stepsDone: number): ErrandSpot[] {
+  return errand.spots.filter((s) => (s.hiddenUntilStep ?? 0) <= stepsDone);
+}
 
 export const ERRAND_IDS: readonly string[] = ERRANDS.map((e) => e.id);
 
