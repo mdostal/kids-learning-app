@@ -47,6 +47,9 @@ import { LetterTilesView } from './letters/LetterTilesView';
 import { LetterDiceView } from './letters/LetterDiceView';
 import { LookFindView } from './letters/LookFindView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
+import { ReadRevealView } from './letters/ReadRevealView';
+import { SlideSledView } from './letters/SlideSledView';
+import { SoundBenchView } from './letters/SoundBenchView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
 import { CompoundWordsView } from './letters/CompoundWordsView';
@@ -185,6 +188,11 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'rhyme-time': (s) => new RhymeTimeView(s),
   'syllable-clap': (s) => new SyllableClapView(s),
   'blend-it': (s) => new BlendItView(s),
+  // Reading Cabin (PANT-2636).
+  'sound-bench': (s) => new SoundBenchView(s),
+  'sound-bee': (s) => new LetterSoundsView(s, 'sound-bee'),
+  'slide-sled': (s) => new SlideSledView(s),
+  'read-reveal': (s) => new ReadRevealView(s),
   'ornament-hunt': ornamentHuntView,
   'wreath-walk': wreathWalkView,
   'gelt-hunt': geltHuntView,

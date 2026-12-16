@@ -1,0 +1,203 @@
+import Phaser from 'phaser';
+import { lineGroup } from '../../../content';
+import { LadderStore, SOUNDS, type LadderRecord, type MouthCue } from '../../../core/activities/letters/phonemeLadder';
+import { phonemeId } from '../../../core/activities/letters/phonics';
+import { Palette } from '../../../core/palette';
+import { deviceStore } from '../../../core/sound';
+import { markState, services } from '../../../services';
+import { screenAt } from '../../hiDpi';
+import type { ActivityScene } from '../ActivityScene';
+import { numberStyle } from '../common';
+import { drawLetter, drawWord } from './draw';
+import { roundBox } from './kit';
+import type { Pt } from './layout';
+
+/*
+ * What the Reading Cabin views share (PANT-2636): the child's phonics ladder,
+ * a sound's spoken line, the plush mouth card, sound tiles, and the slide
+ * track the finger (or the sled) runs along.
+ */
+
+const PHONEMES = new Set(lineGroup('letters.phoneme.'));
+
+/**
+ * A sound, spoken: the held (".long") or bounced (".bounce") recording when
+ * there is one, else the plain phoneme line, else (a digraph or pattern with
+ * no line yet) its first letter's sound.
+ */
+export function cabinSoundLine(id: string): string {
+  const base = phonemeId(id.replace('_', ''));
+  for (const v of [`${base}.long`, `${base}.bounce`, base]) if (PHONEMES.has(v)) return v;
+  return phonemeId(id[0]);
+}
+
+/** The child playing now and their ladder; save() after every answer so the next sitting picks up here. */
+export class CabinLadder {
+  readonly rec: LadderRecord;
+  private readonly store = new LadderStore(deviceStore());
+  private readonly child: string;
+
+  constructor(s: ActivityScene) {
+    this.child = services(s).progress.childId;
+    this.rec = this.store.load(this.child);
+  }
+
+  save(): void {
+    this.store.save(this.child, this.rec);
+  }
+}
+
+const MOUTHS = new Map(SOUNDS.map((x) => [x.id, x.mouth]));
+const GRAPHEMES = new Map(SOUNDS.map((x) => [x.id, x.grapheme]));
+
+export const mouthOf = (id: string): MouthCue => MOUTHS.get(id) ?? 'wide-open';
+export const graphemeOf = (id: string): string => GRAPHEMES.get(id) ?? id;
+
+/** The lips' shape for each mouth cue: width, height (open), teeth showing, tongue showing, rounded. */
+const SHAPES: Record<MouthCue, { w: number; h: number; teeth?: boolean; tongue?: 'tip' | 'out' | 'back'; round?: boolean }> = {
+  'smile-teeth': { w: 150, h: 34, teeth: true },
+  'wide-open': { w: 120, h: 100 },
+  'tongue-tip': { w: 120, h: 60, tongue: 'tip' },
+  'lips-pop': { w: 110, h: 14 },
+  'small-smile': { w: 130, h: 36 },
+  'tongue-hum': { w: 110, h: 40, tongue: 'tip' },
+  'lips-hum': { w: 120, h: 8 },
+  round: { w: 70, h: 70, round: true },
+  'back-tongue': { w: 110, h: 70, tongue: 'back' },
+  'lip-bite': { w: 130, h: 30, teeth: true },
+  'tongue-out': { w: 120, h: 50, tongue: 'out' },
+  'lips-push': { w: 60, h: 50, round: true },
+};
+
+/** The plush mouth card (plan section 3, "Mouth cues"), drawn around (0, 0) at size w by h. */
+export function drawMouth(g: Phaser.GameObjects.Graphics, cue: MouthCue, w: number, h: number): void {
+  g.clear();
+  roundBox(g, 0, 0, w, h, Palette.cream, Palette.woodDark, 36);
+  const k = Math.min(w, h) / 240;
+  // A soft cheek either side.
+  g.fillStyle(Palette.cheek, 0.6).fillCircle(-80 * k, -50 * k, 20 * k).fillCircle(80 * k, -50 * k, 20 * k);
+  const m = SHAPES[cue];
+  const mw = m.w * k;
+  const mh = Math.max(8, m.h) * k;
+  // Lips, then the open mouth inside them.
+  g.fillStyle(Palette.coral, 1);
+  if (m.round) g.fillEllipse(0, 20 * k, mw + 30 * k, mh + 30 * k);
+  else g.fillRoundedRect(-mw / 2 - 14 * k, 20 * k - mh / 2 - 14 * k, mw + 28 * k, mh + 28 * k, Math.min(30 * k, (mh + 28 * k) / 2));
+  if (m.h > 10) {
+    g.fillStyle(Palette.berry, 1);
+    if (m.round) g.fillEllipse(0, 20 * k, mw, mh);
+    else g.fillRoundedRect(-mw / 2, 20 * k - mh / 2, mw, mh, Math.min(20 * k, mh / 2));
+  }
+  if (m.teeth) g.fillStyle(Palette.white, 1).fillRect(-mw / 2 + 8 * k, 20 * k - mh / 2, mw - 16 * k, Math.min(16 * k, mh / 2));
+  g.fillStyle(Palette.cheek, 1);
+  if (m.tongue === 'tip') g.fillEllipse(0, 20 * k - mh / 2 + 10 * k, 40 * k, 16 * k);
+  if (m.tongue === 'back') g.fillEllipse(0, 20 * k + mh / 4, mw * 0.6, mh / 2);
+  if (m.tongue === 'out') g.fillEllipse(0, 20 * k + mh / 2 + 6 * k, 46 * k, 30 * k);
+}
+
+/** A sound's letters on a tile: a letter is hand-drawn, a pattern ("a-e") is written. */
+export function drawGrapheme(s: ActivityScene, g: Phaser.GameObjects.Graphics, id: string, size: number): Phaser.GameObjects.Text | undefined {
+  const shown = graphemeOf(id);
+  if (/^[a-z]$/.test(shown)) drawLetter(g, shown, 0, 0, size / 140);
+  else if (/^[a-z]+$/.test(shown)) drawWord(g, shown, 0, 0, size / (110 * shown.length));
+  else return s.add.text(g.x, g.y, shown, numberStyle(Math.round(size * 0.5))).setOrigin(0.5);
+  return undefined;
+}
+
+export interface SlideRowOptions {
+  /** Tile centres. */
+  at: readonly Pt[];
+  width: number;
+  height: number;
+  /** Writes tile i's face (around 0, 0). */
+  face: (i: number, g: Phaser.GameObjects.Graphics) => void;
+  /** The finger (or the sled) is over tile i. */
+  reach: (i: number) => void;
+  /** The finger lifted. */
+  lift?: () => void;
+  /** Texture that rides along under the finger (the sled), if any. */
+  rider?: { key: string; width: number; height: number };
+  name: string;
+}
+
+/**
+ * A row of tiles the child slides a finger along, left to right. One touch
+ * area covers the row: touching or sliding over a tile reaches it. Tapping
+ * tiles one by one works too, so a child who cannot drag yet still reads.
+ */
+export class SlideRow {
+  readonly objects: Phaser.GameObjects.GameObject[] = [];
+  private readonly tiles: Phaser.GameObjects.Graphics[] = [];
+  private readonly rider?: Phaser.GameObjects.Image;
+  private down = false;
+
+  constructor(
+    private readonly s: ActivityScene,
+    private readonly o: SlideRowOptions,
+  ) {
+    o.at.forEach((p, i) => {
+      const g = s.add.graphics({ x: p.x, y: p.y });
+      roundBox(g, 0, 0, o.width, o.height, Palette.white, Palette.snowShade, 26);
+      o.face(i, g);
+      this.tiles.push(g);
+      this.objects.push(g);
+    });
+    const first = o.at[0];
+    const last = o.at[o.at.length - 1];
+    if (o.rider) {
+      this.rider = s.add
+        .image(first.x - o.width, first.y + o.height / 2 + 10, o.rider.key)
+        .setDisplaySize(o.rider.width, o.rider.height)
+        .setDepth(5);
+      this.objects.push(this.rider);
+    }
+    // The touch area runs a tile's width past each end, so starting just left of the word counts.
+    const left = first.x - o.width;
+    const right = last.x + o.width;
+    const zone = s.add
+      .zone((left + right) / 2, first.y + 20, right - left, o.height + 120)
+      .setName(o.name)
+      .setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
+      this.down = true;
+      this.over(screenAt(p).x);
+    });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_MOVE, (p: Phaser.Input.Pointer) => {
+      if (this.down && p.isDown) this.over(screenAt(p).x);
+    });
+    const up = () => {
+      if (!this.down) return;
+      this.down = false;
+      this.o.lift?.();
+    };
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, up);
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, up);
+    this.objects.push(zone);
+  }
+
+  private over(x: number): void {
+    if (this.s.locked) return;
+    if (this.rider) this.rider.x = Phaser.Math.Clamp(x, this.o.at[0].x - this.o.width, this.o.at[this.o.at.length - 1].x + this.o.width);
+    const i = this.o.at.findIndex((p) => Math.abs(p.x - x) <= this.o.width / 2);
+    if (i >= 0) this.o.reach(i);
+  }
+
+  /** Tiles before `passed` light up (they have been said). */
+  light(passed: number): void {
+    this.tiles.forEach((g, i) => {
+      if (i >= passed || g.getData('lit')) return;
+      g.setData('lit', true);
+      const glow = this.s.add.graphics({ x: g.x, y: g.y });
+      glow.fillStyle(Palette.sun, 0.8).fillRoundedRect(-this.o.width / 2 - 10, -this.o.height / 2 - 10, this.o.width + 20, this.o.height + 20, 30);
+      this.s.children.moveBelow(glow, g);
+      this.objects.push(glow);
+      this.s.pop(g);
+    });
+    markState('slid', passed);
+  }
+
+  destroy(): void {
+    this.objects.forEach((o) => o.destroy());
+    this.objects.length = 0;
+  }
+}
