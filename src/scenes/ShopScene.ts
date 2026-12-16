@@ -14,6 +14,7 @@ import {
   isWorn,
   itemLine,
   JAR_SIZE,
+  PICKED_TOKEN,
   PRICE_ICON,
   priceIcons,
   priceRow,
@@ -190,10 +191,10 @@ export class ShopScene extends Phaser.Scene {
   }
 
   /** The price in one row of icons: filled for what the child has, hollow for what is still to earn. */
-  private priceBubble(item: ShopItem, x: number, y: number): Pos[] {
-    const xs = priceRow(item.price, x);
+  private priceBubble(item: ShopItem, x: number, y: number, size = PRICE_ICON): Pos[] {
+    const xs = priceRow(item.price, x, size);
     return priceIcons(item, this.have(item)).map((filled, i) => {
-      const icon = priceIcon(this, item.pay, filled, xs[i]!, y, PRICE_ICON);
+      const icon = priceIcon(this, item.pay, filled, xs[i]!, y, size);
       if (!filled) this.hollow.push(icon);
       return icon;
     });
@@ -238,7 +239,7 @@ export class ShopScene extends Phaser.Scene {
     if (!item) return;
     const { picked, pickedPrice, back } = SHOP_LAYOUT;
     this.counter.push(shopPicture(this, item, picked.x, picked.y, 150));
-    if (!this.svc.progress.ownsAll(item.id)) this.counter.push(...this.priceBubble(item, pickedPrice.x, pickedPrice.y));
+    if (!this.svc.progress.ownsAll(item.id)) this.counter.push(...this.priceBubble(item, pickedPrice.x, pickedPrice.y, PICKED_TOKEN));
     if (this.svc.progress.boughtThisVisit.includes(item.id)) this.counter.push(this.backButton(item, back.x, back.y));
   }
 
@@ -339,7 +340,7 @@ export class ShopScene extends Phaser.Scene {
 
   /** Short: the hollow icons pulse once, the jar wiggles and Pip says how many more and where they come from. No buzz. */
   private short(item: ShopItem): void {
-    for (const icon of this.hollow) this.tweens.add({ targets: icon, scale: icon.scale * 1.35, duration: 160, yoyo: true });
+    for (const icon of this.hollow) this.tweens.add({ targets: icon, scale: icon.scale * 1.2, duration: 160, yoyo: true });
     this.tweens.add({ targets: this.jar, angle: { from: -8, to: 8 }, duration: 90, yoyo: true, repeat: 2, onComplete: () => this.jar.setAngle(0) });
     this.say(shortLine(item.pay, shortBy(item, this.have(item))));
     this.mark();

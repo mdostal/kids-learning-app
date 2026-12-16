@@ -15,9 +15,10 @@ import { itemsIn, SHOP_SLOTS, type Pay, type ShopItem, type ShopSlot } from './c
 /** A jar tap this soon after picking a card is ignored (a double tap never buys). */
 export const TWO_TAP_MS = 400;
 
-export const CARD = { width: 160, height: 200, gap: 24, columns: 4, rows: 2 } as const;
+export const CARD = { width: 160, height: 184, gap: 24, columns: 4, rows: 2 } as const;
 /** A card's picture fits this square; the whole card is the tap box. */
 export const CARD_PICTURE = 112;
+export const PICKED_TOKEN = 112;
 export const PRICE_ICON = 28;
 export const PRICE_GAP = 2;
 export const TAB_SIZE = 96;
@@ -33,7 +34,7 @@ export const SHOP_LAYOUT = {
   shelf: { left: P.x + 40, top: 256 },
   counter: { left: 832, top: 256, right: P.x + P.width - 20, bottom: P.y + P.height - 20 },
   picked: { x: 976, y: 350 },
-  pickedPrice: { x: 976, y: 452 },
+  pickedPrice: { x: P.x + 40 + 356, y: 724 },
   jar: { x: 976, y: 580 },
   back: { x: 976, y: 716 },
 } as const;
@@ -49,9 +50,9 @@ export function cardAt(i: number): { x: number; y: number } {
 }
 
 /** The x of each price icon for a price of `n`, centred on `x`. */
-export function priceRow(n: number, x: number): number[] {
-  const width = n * PRICE_ICON + (n - 1) * PRICE_GAP;
-  return Array.from({ length: n }, (_, i) => x - width / 2 + PRICE_ICON / 2 + i * (PRICE_ICON + PRICE_GAP));
+export function priceRow(n: number, x: number, size = PRICE_ICON): number[] {
+  const step = size + (size === PRICE_ICON ? PRICE_GAP : 32);
+  return Array.from({ length: n }, (_, i) => x + (i - (n - 1) / 2) * step);
 }
 
 /** What the child has towards `pay` (with one jar, every token counts). */

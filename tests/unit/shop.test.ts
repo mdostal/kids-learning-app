@@ -15,6 +15,7 @@ import {
   itemLine,
   JAR_SIZE,
   PRICE_GAP,
+  PICKED_TOKEN,
   PRICE_ICON,
   priceIcons,
   priceRow,
@@ -68,7 +69,17 @@ describe('Cozy Shop layout', () => {
     expect(Math.min(JAR_SIZE, BACK_SIZE, TAB_SIZE)).toBeGreaterThanOrEqual(96);
   });
 
-  it('fits the biggest price row on a card and on the counter', () => {
+  it('shows the selected price at full size below the shelf, even during a shortage pulse', () => {
+    expect(PICKED_TOKEN).toBeGreaterThanOrEqual(112);
+    const { x, y } = SHOP_LAYOUT.pickedPrice;
+    const tokens = priceRow(MAX_PRICE, x, PICKED_TOKEN).map((cx) => around(cx, y, PICKED_TOKEN * 1.2));
+    for (const token of tokens) {
+      expect(inside(token, panel)).toBe(true);
+      expect([...cards, counter, ...tokens].some((box) => box !== token && overlaps(token, box))).toBe(false);
+    }
+  });
+
+  it('fits the biggest price preview on a card', () => {
     const row = priceRow(MAX_PRICE, 0);
     const width = row[row.length - 1]! - row[0]! + PRICE_ICON;
     expect(width).toBeLessThanOrEqual(CARD.width - 8);

@@ -213,6 +213,7 @@ The per-child Progress page (`src/parent/parentArea.ts`) adds one line: hearts n
 
 ### As built in PANT-2642 (Verify checks these, not the lines above they replace)
 
+- **Selected price.** Cards are 160×184 with 28 px previews. Picking one shows the price in 112 px tokens below the shelf before the jar tap.
 - **Colour, not tint.** Catalog items and `WornLayers` carry `color` (`WornLayers.color?: { hat?, scarf? }`), not `tint`: the art test forbids the `tint` token in `src`. The colour is painted onto canvas copies of the winter hat and scarf (`src/scenes/lantern/wool.ts`). Star-knit is a recolour only; there is no new sprite.
 - **No `shop.*` art files.** Card pictures reuse existing art (wool recolours, the My room pieces, the carrot and bell textures) and small Graphics drawings in palette colours (`src/scenes/shopArt.ts`). Item 2's "every `art` key has a file" is replaced by "every catalog item draws a picture" until shop art is painted.
 - **Decor is in `ROOM_DECOR`, not `ROOM_PIECES`** (`src/core/activities/maker/room.ts`). The tray shows a decor piece only once it is owned (`roomTray`); `validRoom` accepts both lists. Item 2's decor check reads `ROOM_DECOR`.
