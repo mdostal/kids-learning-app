@@ -128,27 +128,27 @@
    "letter a"
   ],
   "letter-tiles": [
-  "tile",
-  "tiles",
-  "letter tiles",
-  "cat",
-  "c a t"
- ],
- "letter-dice": [
-  "dice",
-  "die",
-  "letter dice",
-  "letter a"
- ],
- "look-find": [
-  "meadow",
-  "picture",
-  "frame",
-  "ladybug",
-  "scene",
-  "garden"
- ],
- "letter-pairs": [
+   "tile",
+   "tiles",
+   "letter tiles",
+   "cat",
+   "c a t"
+  ],
+  "letter-dice": [
+   "dice",
+   "die",
+   "letter dice",
+   "letter a"
+  ],
+  "look-find": [
+   "meadow",
+   "picture",
+   "frame",
+   "ladybug",
+   "scene",
+   "garden"
+  ],
+  "letter-pairs": [
    "big and small",
    "capital and small",
    "uppercase and lowercase",
@@ -165,6 +165,34 @@
    "m",
    "noise",
    "speak"
+  ],
+  "sound-bench": [
+   "sound",
+   "wave",
+   "letter m",
+   "m",
+   "noise",
+   "speak"
+  ],
+  "sound-bee": [
+   "bee",
+   "bug",
+   "insect",
+   "wasp"
+  ],
+  "slide-sled": [
+   "stepping",
+   "stone",
+   "river",
+   "stream",
+   "rock",
+   "creek"
+  ],
+  "read-reveal": [
+   "magnif",
+   "lens",
+   "glass",
+   "loupe"
   ],
   "abc-train": [
    "train",
