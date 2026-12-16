@@ -1173,6 +1173,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const hero = this.hero;
     const buddy = this.buddyView;
     const now = this.time.now;
+    let changed = false;
     for (const tree of this.villageTrees) {
       if (!tree.img.visible) continue;
       const heroBehind = !hero.airborne && hidesBehind(tree, hero.x, hero.y, hero.scaleY || 1, tree.faded);
@@ -1180,10 +1181,12 @@ export class LanternHomeScene extends Phaser.Scene {
       if (behind && !tree.faded) this.rustleTree(tree, heroBehind, now);
       if (behind !== tree.faded) {
         tree.faded = behind;
-        markState(`canopy-${tree.id}`, behind ? 'faded' : 'solid');
+        changed = true;
       }
       tree.img.alpha = stepCanopyAlpha(tree.img.alpha, behind, dt);
     }
+    // Only on a change, so the per-frame loop stays allocation-free.
+    if (changed) markState('canopyFaded', this.villageTrees.filter((t) => t.faded).map((t) => t.id).join(' ') || 'none');
   }
 
   private rustleTree(tree: (typeof this.villageTrees)[number], byHero: boolean, now: number): void {
