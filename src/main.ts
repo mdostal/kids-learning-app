@@ -48,6 +48,7 @@ import { mountViewTools } from './ui/viewToolsPanel';
 import { deviceFeedbackStore, ErrorLog, feedbackOn, setFeedbackEnabled } from './core/feedback';
 import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/feedbackCapture';
 import { mountFeedbackUi } from './ui/feedbackPanel';
+import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
 
@@ -134,21 +135,41 @@ function hubGo(placeId: string): void {
   hub.goToPlace?.(placeId);
 }
 
-// Playtest debug & feedback capture (?debug=1 / ?feedback=1, or toggled inside Grown-ups' area).
-// Stored on this device only (IndexedDB); zero network requests.
-const feedbackErrors = new ErrorLog();
-installErrorLog(feedbackErrors);
-const feedbackStore = deviceFeedbackStore();
-const feedbackPrefStore = deviceStore();
-const feedbackUi = mountFeedbackUi(document.body, {
-  store: feedbackStore,
-  initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
-  capture: async () => ({
-    screenshot: await captureMiniScreenshot(game),
-    context: readGameContext(feedbackErrors, document.getElementById('game')),
-  }),
-});
-markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+// Playtest debug & feedback capture (#139) and view tools (?tools=1) are gated off
+// in release builds so children cannot reach them via URL params, localStorage, or
+// the Grown-ups' area (src/core/playtestGate.ts).
+const playtestEnabled = isPlaytestToolsEnabled();
+const feedbackDeps = (() => {
+  if (!playtestEnabled) {
+    markState('feedback', 'off');
+    return undefined;
+  }
+  const feedbackErrors = new ErrorLog();
+  installErrorLog(feedbackErrors);
+  const feedbackStore = deviceFeedbackStore();
+  const feedbackPrefStore = deviceStore();
+  const feedbackUi = mountFeedbackUi(document.body, {
+    store: feedbackStore,
+    initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
+    capture: async () => ({
+      screenshot: await captureMiniScreenshot(game),
+      context: readGameContext(feedbackErrors, document.getElementById('game')),
+    }),
+  });
+  markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+  return {
+    enabled: () => feedbackUi.isHudVisible(),
+    setEnabled: (on: boolean) => {
+      setFeedbackEnabled(on, feedbackPrefStore);
+      feedbackUi.setHudVisible(on);
+      markState('feedback', on ? 'on' : 'off');
+    },
+    openTray: () => {
+      void feedbackUi.openTray();
+    },
+    counts: () => feedbackStore.counts(),
+  };
+})();
 
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
@@ -189,18 +210,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
-  feedback: {
-    enabled: () => feedbackUi.isHudVisible(),
-    setEnabled: (on) => {
-      setFeedbackEnabled(on, feedbackPrefStore);
-      feedbackUi.setHudVisible(on);
-      markState('feedback', on ? 'on' : 'off');
-    },
-    openTray: () => {
-      void feedbackUi.openTray();
-    },
-    counts: () => feedbackStore.counts(),
-  },
+  feedback: feedbackDeps,
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
@@ -259,9 +269,9 @@ sound.onMuteChange(() => {
 // The page going to the background (the tablet's home button) stops the music at once; coming back fades it in again.
 document.addEventListener('visibilitychange', () => music.away(document.hidden));
 
-// View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
-// With the panel off the saved view is not read, so a device handed to a child always shows the normal view.
-const tools = toolsOn(window.location.search, deviceStore());
+// View tools (zoom and tilt, for trying how the world is framed): only in dev/playtest builds with ?tools=1.
+// In release builds `playtestEnabled` is false so a device handed to a child always shows the normal view.
+const tools = playtestEnabled && toolsOn(window.location.search, deviceStore());
 const view = viewSetting(tools ? deviceStore() : null);
 if (tools) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
