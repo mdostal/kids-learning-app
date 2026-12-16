@@ -24,9 +24,9 @@ import type { Pt, TrailNode } from './homeMap';
  * - `tapProp`: the child taps the story's prop where it lies.
  * - `reachFriend`: the guide gets to the friend (walked there, or the friend was tapped).
  */
-export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend' | 'rub' | 'bringTo';
+export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend' | 'rub' | 'bringTo' | 'tapSpot';
 
-export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend', 'rub', 'bringTo'];
+export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend', 'rub', 'bringTo', 'tapSpot'];
 
 /**
  * What the friend does when a beat is done, on the shared rig:
@@ -135,8 +135,22 @@ export const SHELL_STORY = {
   ],
 } satisfies Story;
 
+export const BUTTON_STORY = {
+  id: 'button', after: 'shell', friend: 'nubbin',
+  tile: { col: 1, row: 1 }, prop: 'button', keepsake: 'button', learning: 'match sizes',
+  beats: [
+    { trigger: 'tapFriend', target: 'nubbin', node: 'house', line: 'lantern.story.button.1' },
+    { trigger: 'rub', target: 'boot-tray', taps: 2, node: 'house', line: 'lantern.story.button.2',
+      countLines: ['lantern.story.button.count.1'] },
+    { trigger: 'tapProp', target: 'boot-tray', node: 'house', line: 'lantern.story.button.3', prop: 'hold' },
+    { trigger: 'bringTo', target: 'sewing-basket', taps: 4, node: 'house', line: 'lantern.story.button.4',
+      countLines: ['lantern.story.button.count.2', 'lantern.story.button.count.3', 'lantern.story.button.count.4'], prop: 'worn' },
+    { trigger: 'tapSpot', target: 'mirror', node: 'house', line: 'lantern.story.button.5' },
+  ],
+} satisfies Story;
+
 /** Every story, in the order a child meets them. */
-export const STORIES: readonly Story[] = [MITTEN_STORY, SOUP_STORY, SHELL_STORY];
+export const STORIES: readonly Story[] = [MITTEN_STORY, SOUP_STORY, SHELL_STORY, BUTTON_STORY];
 
 export const STORY_IDS: readonly string[] = STORIES.map((s) => s.id);
 
@@ -205,8 +219,15 @@ export function heldProp(saves: Saves): { story: string; key: string } | undefin
   for (const story of STORIES) {
     const p = saves[story.id];
     if (!p) continue;
+    if (story === BUTTON_STORY && p.step && nextBeat(story, p)?.trigger === 'bringTo') continue;
     if (story === SOUP_STORY && basket(p)) return { story: story.id, key: basket(p)! };
     if (story.waitAt ? p.beat === story.beats.length - 1 : propPlace(story, p.beat) === 'hold')
       return { story: story.id, key: story.prop };
   }
+}
+
+/** A mitten replay needs Nubbin back on the map. The sewing room resumes afterwards. */
+export function sewingOpen(saves: Saves, today?: string): boolean {
+  return storyOpen(BUTTON_STORY, saves) && !nextBeat(MITTEN_STORY, saves.mitten)
+    && (!!nextBeat(BUTTON_STORY, saves.button) || (!!today && saves.button?.day !== today));
 }

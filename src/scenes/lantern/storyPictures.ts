@@ -50,7 +50,68 @@ export function storyPicture(scene: Phaser.Scene, key: string, size: number): Ph
         path('M'+x+' 36 q12 -9 2 -16 q-7 -7 1 -14', '#fffdf1', 5);
       }
     }
-    if (key === 'spiral') spiral();
+    if (key === 'button') {
+      oval(50, 53, 44, 42, '#aa552b');
+      oval(50, 48, 44, 42, '#ffce7a');
+      oval(50, 48, 36, 34, '#cf7738', 1);
+      oval(50, 51, 34, 30, '#edaa58', 0);
+      path('M22 36 Q47 19 78 35 M24 68 Q45 55 77 65 M19 56 Q38 39 82 51', '#c98442', 2);
+      path('M17 30 Q28 9 56 11', cream, 3);
+      for (const x of [39,61]) for (const y of [40,60]) {
+        oval(x,y+2,6,6,cream,0);
+        oval(x,y,6,6,ink,0);
+      }
+    } else if (key === 'vest') {
+      const cut = new Path2D('M17 16 L34 10 L50 30 L67 10 L84 16 Q77 39 94 58 L89 85 L57 91 L50 83 L43 91 L10 85 L6 58 Q23 39 17 16Z');
+      c.fillStyle = '#307b78';
+      c.fill(cut);
+      c.save();
+      c.clip(cut);
+      c.fillStyle = '#cd6448';
+      c.fillRect(0,53,50,42);
+      c.fillStyle = '#e6a745';
+      c.fillRect(50,0,60,53);
+      c.setLineDash([4,4]);
+      path('M7 53 H93 M50 27 V86 M12 80 L41 85 M58 85 L89 80',cream,2);
+      c.restore();
+      c.lineWidth = 3;
+      c.strokeStyle = ink;
+      c.stroke(cut);
+      oval(50,55,15,15,'#603b32aa',0);
+      c.setLineDash([4,4]);
+      c.strokeStyle = cream;
+      c.beginPath();
+      c.arc(50,55,15,0,Math.PI*2);
+      c.stroke();
+    } else if (key === 'mirror') {
+      oval(50,50,36,49,ink,0);
+      oval(50,49,34,47,'#d28a46');
+      oval(50,49,31,44,'#ffdd87',0);
+      oval(50,49,28,41,'#b5e1df');
+      path('M27 41 L47 15 M29 50 L54 18 M60 80 L71 65','#ffffff95',3);
+      oval(50,5,5,4,red,1);
+    } else if (key === 'boots' || key === 'snow') {
+      oval(50,72,48,14,'#ba7041');
+      for (const x of [8,34]) {
+        path('M'+x+' 31 v24 q0 8 21 8', ink, 16);
+        path('M'+x+' 31 v24 q0 8 21 8', '#ab4542', 12);
+        oval(x+1,30,8,4,cream,1);
+      }
+      oval(61,67,34,10,'#c5e6ee',0);
+      if (key === 'snow') {
+        oval(70,56,24,18,'#f5ffff',0);
+        oval(48,62,19,12,'#f5ffff',0);
+      }
+    } else if (key === 'sewing') {
+      path('M19 56 C15 0 85 0 81 56',ink,10);
+      path('M19 56 C15 0 85 0 81 56',gold,5);
+      oval(50,61,44,30,'#bf753e');
+      for (const y of [68,78]) path('M17 '+y+' q32 14 66 0',gold,3);
+      oval(50,53,46,16,gold);
+      oval(50,49,41,15,'#a64049');
+      oval(50,44,37,15,'#eb7371',0);
+      path('M24 46 Q51 58 79 46',cream,2);
+    } else if (key === 'spiral') spiral();
     else if (key === 'muddy' || key === 'clean') turnip(key === 'clean');
     else if (key.startsWith('basket')) {
       path('M10 60 Q50 -18 90 60', ink, 7);

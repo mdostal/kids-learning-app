@@ -52,6 +52,7 @@ export interface PaintedPlace {
    */
   seats?: Readonly<Record<string, Hotspot>>;
   /** Props in the room, tappable so a small finger can find them. Not games. */
+  storySpots?: Readonly<Record<string, Hotspot>>;
   props?: Readonly<Record<string, Hotspot>>;
   /** Where the zone's shy critter peeks up (from under the bottom edge of the screen). */
   critter: Pt;
@@ -695,6 +696,12 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
+    },
+    storySpots: {
+      mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },
+      nubbin: { x: 1040, y: 600, width: 104, height: 110, standAt: { x: 1040, y: 760 } },
+      'sewing-basket': { x: 860, y: 600, width: 108, height: 88, standAt: { x: 860, y: 760 } },
+      'boot-tray': { x: 250, y: 600, width: 140, height: 84, standAt: { x: 250, y: 740 } },
     },
     critter: { x: 250, y: 792 },
   },
