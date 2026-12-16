@@ -632,6 +632,12 @@ export class ActivityScene extends Phaser.Scene {
     this.then = { id, run, timer };
   }
 
+  /** Forget the step waiting on a line without running it. */
+  private dropThen(): void {
+    this.then?.timer.remove();
+    this.then = null;
+  }
+
   private flushThen(): void {
     const then = this.then;
     if (!then) return;
@@ -725,6 +731,9 @@ export class ActivityScene extends Phaser.Scene {
     this.endRound();
     // Nothing is being asked any more: the guide goes back to the opening line alone.
     this.setAsk([]);
+    // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
+    // it would cut into the closing lines and the done line would never be said (PANT-2401).
+    this.dropThen();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
