@@ -1,3 +1,4 @@
+import { storyPicture } from './lantern/storyPictures';
 /**
  * Story prop and keepsake sticker art (PANT-2382), shared by the home map
  * (prop on the snow, carried in the guide's paw, and in the friend's picture
@@ -24,6 +25,7 @@ function drawMittenFallback(g: Phaser.GameObjects.Graphics, r: number): void {
 
 /** One mitten picture, centred on (0, 0) and about `size` px at its longest. */
 export function storyPropArt(scene: Phaser.Scene, _propKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  if (!_propKey.includes('mitten')) return storyPicture(scene, _propKey, size);
   if (scene.textures.exists(MITTEN_TEX)) {
     const img = scene.add.image(0, 0, MITTEN_TEX);
     return img.setScale(Math.min(size / img.width, size / img.height));
@@ -35,6 +37,7 @@ export function storyPropArt(scene: Phaser.Scene, _propKey: string, size: number
 
 /** A keepsake sticker picture (a pair of mittens for Story 1), centred on (0, 0) and about `size` px wide. */
 export function storyKeepsakeArt(scene: Phaser.Scene, _keepsakeKey: string, size: number): Phaser.GameObjects.Container {
+  if (!_keepsakeKey.includes('mitten')) return scene.add.container(0, 0, [storyPicture(scene, _keepsakeKey, size)]);
   const half = size * 0.56;
   const left = storyPropArt(scene, _keepsakeKey, half);
   const right = storyPropArt(scene, _keepsakeKey, half);
