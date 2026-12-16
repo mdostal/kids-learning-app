@@ -753,7 +753,14 @@ export class ActivityScene extends Phaser.Scene {
       }
       this.closePanel(true);
     };
-    star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    // The star takes a tap only once the done line has begun: a tap meant for the last item, landing as the
+    // star appears, would otherwise close the panel before the done line is ever said (PANT-2401).
+    const off = this.svc.lines.onSpeak((l, speaking) => {
+      if (l.id !== doneLine || !speaking) return;
+      off();
+      star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
     this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
     this.time.delayedCall(12_000, done);
