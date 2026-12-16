@@ -759,7 +759,7 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
   wayOn: { x: 1070, y: 380, width: 180, height: 280, standAt: { x: 1010, y: 660 } },
   spots: {
     // On the low felt kite's ribbon tail.
-    coloring: { x: 270, y: 440, width: 124, height: 124, standAt: { x: 270, y: 745 } },
+    coloring: { x: 280, y: 440, width: 124, height: 124, standAt: { x: 280, y: 745 } },
     // On the big pinwheel perch's timber stem.
     'free-draw': { x: 400, y: 320, width: 124, height: 124, standAt: { x: 400, y: 745 } },
     // On the star-lantern buoy's rope at the deck's edge.
