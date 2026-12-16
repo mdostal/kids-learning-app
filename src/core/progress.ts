@@ -16,6 +16,7 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
 import { isTreasureId } from './lantern/worldTreasures';
+import { ERRAND_IDS, findErrand, isErrandId, type ErrandProgress } from './lantern/errands';
 import { findStory, isStoryId, STORY_IDS, type StoryProgress } from './lantern/stories';
 import { FIRST_FRIEND_ID, GUIDE_ID } from './lantern/cast';
 import { chooseWalker, isWalkerSkin, resolvedWalker } from './lantern/walker';
@@ -109,6 +110,8 @@ export interface Child {
   metFriends: FriendId[];
   /** Stories this child has started (PANT-2382; ids from STORIES): the beat reached and whether the keepsake was earned. */
   stories?: Record<string, StoryProgress>;
+  /** Errands this child has started (PANT-2651; ids from ERRANDS): the step reached and whether it was ever finished. */
+  errands?: Record<string, ErrandProgress>;
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
@@ -205,6 +208,22 @@ function parseStories(v: unknown): Record<string, StoryProgress> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
+/** Saved errand progress, keeping only known errands and steps each errand still has. */
+function parseErrands(v: unknown): Record<string, ErrandProgress> | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const out: Record<string, ErrandProgress> = {};
+  for (const [id, raw] of Object.entries(o)) {
+    const errand = isErrandId(id) ? findErrand(id) : undefined;
+    const rec = obj(raw);
+    if (!errand || !rec) continue;
+    const done = rec.done === true;
+    const step = int(rec.step, errand.steps.length) ?? 0;
+    if (step > 0 || done) out[id] = { step, done };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 function parseSkill(v: unknown): SkillRecord | null {
   const o = obj(v);
   if (!o) return null;
@@ -250,6 +269,8 @@ function parseChild(v: unknown): Child | null {
   }
   const stories = parseStories(o.stories);
   if (stories) child.stories = stories;
+  const errands = parseErrands(o.errands);
+  if (errands) child.errands = errands;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -332,6 +353,10 @@ function cloneChild(c: Child): Child {
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
+  }
+  if (c.errands) {
+    copy.errands = {};
+    for (const [id, ep] of Object.entries(c.errands)) copy.errands[id] = { ...ep };
   }
   if (c.outfits) {
     copy.outfits = {};
@@ -609,6 +634,53 @@ export class Progress {
     return STORY_IDS.filter((id) => this.me.stories?.[id]?.keepsake);
   }
 
+  // Errands (PANT-2651, current child) ---------------------------------------
+
+  /** How far this child got in an errand; undefined when never started. */
+  errandProgress(id: string): ErrandProgress | undefined {
+    const ep = this.me.errands?.[id];
+    return ep ? { ...ep } : undefined;
+  }
+
+  /** Every errand this child has started, for the `errands` test hook. */
+  get errands(): Record<string, ErrandProgress> {
+    const out: Record<string, ErrandProgress> = {};
+    for (const [id, ep] of Object.entries(this.me.errands ?? {})) out[id] = { ...ep };
+    return out;
+  }
+
+  /**
+   * One step of an errand done: saves the step reached. On the last step the
+   * errand is finished. Returns true only when this step finished it for the
+   * first time, earning the keepsake (replays just play). Unknown errands, and
+   * an errand already finished in this play, are ignored.
+   */
+  advanceErrand(id: string): boolean {
+    const errand = findErrand(id);
+    if (!errand) return false;
+    const ep = this.me.errands?.[id] ?? { step: 0, done: false };
+    if (ep.step >= errand.steps.length) return false;
+    ep.step += 1;
+    const earned = ep.step === errand.steps.length && !ep.done;
+    if (earned) ep.done = true;
+    this.me.errands = { ...this.me.errands, [id]: ep };
+    this.changed();
+    return earned;
+  }
+
+  /** Play a finished errand again from its first step; the keepsake is kept. */
+  replayErrand(id: string): void {
+    const ep = this.me.errands?.[id];
+    if (!ep || ep.step === 0) return;
+    ep.step = 0;
+    this.changed();
+  }
+
+  /** Ids of the errands this child has finished, in errand order (their keepsakes go on the "Stories" page). */
+  get errandKeepsakes(): string[] {
+    return ERRAND_IDS.filter((id) => this.me.errands?.[id]?.done);
+  }
+
   // Friends and travel buddies (W2c, current child) ---------------------------
 
   /** Friends this child has met in the world, in the order met. */
@@ -759,7 +831,7 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, stories, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
@@ -767,6 +839,7 @@ export class Progress {
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
       !me.stories &&
+      !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
       Object.keys(me.skills).length === 0 &&
@@ -782,6 +855,7 @@ export class Progress {
     me.finds = [];
     me.treasures = [];
     delete me.stories;
+    delete me.errands;
     me.metFriends = [];
     delete me.buddy;
     me.skills = {};
