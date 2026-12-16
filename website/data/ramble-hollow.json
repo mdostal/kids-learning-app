@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2.0.0",
+  "schemaVersion": "2.1.0",
   "generatedAt": "2026-12-16",
   "project": {
     "name": "Ramble Hollow",
@@ -19,6 +19,7 @@
     "sustainabilityModel": "Software stays 100% free, ad-free, and open source forever; optional physical plushie toys of the original cast fund future worlds and translations—and will never be advertised or linked inside the kids' app.",
     "urls": {
       "website": "https://ramblehollow.com/",
+      "stories": "https://ramblehollow.com/stories.html",
       "playProduction": "https://ramblehollow.app",
       "playDevPreview": "https://ramblehollow.dev",
       "devMapPreview": "https://ramblehollow.dev/?devmap=1",
@@ -29,14 +30,15 @@
       "engineering": "https://ramblehollow.com/engineering.html",
       "press": "https://ramblehollow.com/press.html",
       "privacyPolicy": "https://ramblehollow.com/privacy.html",
-      "launchCampaignDoc": "https://github.com/mdostal/kids-learning-app/blob/dev/docs/LAUNCH_CAMPAIGN.md"
+      "launchCampaignDoc": "https://github.com/mdostal/kids-learning-app/blob/dev/docs/LAUNCH_CAMPAIGN.md",
+      "contentStoriesDoc": "https://github.com/mdostal/kids-learning-app/blob/dev/docs/CONTENT_STORIES.md"
     }
   },
   "metrics": {
     "buildWindow": "2026-11-28 to 2026-12-16",
     "buildDays": 18,
-    "commits": 896,
-    "mergedPRs": 175,
+    "commits": 898,
+    "mergedPRs": 177,
     "worlds": 10,
     "activities": 113,
     "uniqueActivityKinds": 112,
@@ -211,7 +213,7 @@
       "groupLabel": "Lantern Sprites",
       "role": "Shore Explorer",
       "color": "#7C4D9E",
-      "location": "East Market & Shell Shore",
+      "location": "East Market",
       "bio": "Plum-lavender scarf · cheerful explorer wandering East Market toward Shell Shore.",
       "portrait": "assets/plush/pipkin.webp",
       "greetTones": [
@@ -523,7 +525,7 @@
   "engineeringPillars": [
     {
       "title": "Pantheon Multi-Agent Orchestration",
-      "metric": "896 commits · 175 PRs · 6 model families",
+      "metric": "898 commits · 177 PRs · 6 model families",
       "summary": "Human creative direction paired with parallel build, art-pipeline, and review agents—every PR gated by TypeScript, ESLint, Vitest, Playwright, and visual QA."
     },
     {
@@ -551,5 +553,70 @@
       "metric": "99 suites · 32.7k LOC tests",
       "summary": "Every activity rule (right answer, wrong answer, gentle hint, Easy/Hard, star reward), cast species invariant, asset manifest, and zero-network privacy invariant is verified automatically on every pull request."
     }
-  ]
+  ],
+  "stories": [
+    {
+      "id": "ariadne-cleanup",
+      "title": "Two Ariadne Audits, 28 Contrast Failures & How Objective UI Cleanup Reshaped Everything",
+      "date": "2026-12-13 – 2026-12-16",
+      "category": "Ariadne UI Cleanup",
+      "url": "https://ramblehollow.com/stories.html#ariadne-cleanup",
+      "summary": "Automated Playwright + WCAG/APCA + DOM complexity audits exposed a 171-control Adult Menu and 92.5/100 crowded Village Center inside the app (fixed in PRs #160, #164, #166, #167) and 28 contrast failures on v1 of ramblehollow.com (dropped to 0 fails and CLEAR scores across 3 optimization passes)."
+    },
+    {
+      "id": "18-day-build",
+      "title": "From Blank Repo to 113 Voice-Guided Kids' Games in 18 Days",
+      "date": "2026-11-28 – 2026-12-16",
+      "category": "Build History",
+      "url": "https://ramblehollow.com/stories.html#18-day-build",
+      "summary": "898 commits (peaking at 225/day on Dec 3), 177 merged PRs, 61.8k LOC TypeScript, and 1,579 unit tests built from a single founder pledge to ship a free, zero-tracking learning world."
+    },
+    {
+      "id": "plushie-taxonomy",
+      "title": "\"Wait, That Was a Bunny?!\" — Designing 12 Named Plushies Across 9 Creature Species",
+      "date": "2026-12-10 – 2026-12-15",
+      "category": "Art Direction & Lore",
+      "url": "https://ramblehollow.com/stories.html#plushie-taxonomy",
+      "summary": "How rejecting flat 2D placeholders and discovering Nubbin wearing the guide's teal scarf unlocked our 4/4/4 Name + Species taxonomy powering both worldbuilding and physical plushie sustainability."
+    },
+    {
+      "id": "hybrid-3d-devmap",
+      "title": "Three.js 3D Village Fly-In → 60 fps Phaser 3 + Building a Live ?devmap=1 Editor Inside the Game",
+      "date": "2026-12-15",
+      "category": "WebGL & Tooling",
+      "url": "https://ramblehollow.com/stories.html#hybrid-3d-devmap",
+      "summary": "Hybrid Three.js perspective camera swoop-in handing off cleanly to 60 fps Phaser 3 with 3 adaptive quality tiers, plus a zero-prod-overhead interactive Dev Map Editor."
+    },
+    {
+      "id": "privacy-voice-packs",
+      "title": "Enforcing Zero Network Calls With 15 Lines of CI Code (Plus 16 Offline Voice Packs)",
+      "date": "2026-12-13",
+      "category": "Privacy & Offline PWA",
+      "url": "https://ramblehollow.com/stories.html#privacy-voice-packs",
+      "summary": "How tests/unit/privacy.test.ts enforces zero network calls on every PR and PR #175 binary-packed 1,839 voice clips into 16 offline PWA bundles."
+    },
+    {
+      "id": "free-fall-drop-1",
+      "title": "Buying 5 Clean Domains & Launching Free Fall OSS · Drop #1",
+      "date": "2026-12-16",
+      "category": "Free Fall OSS",
+      "url": "https://ramblehollow.com/stories.html#free-fall-drop-1",
+      "summary": "Wiring ramblehollow.com, .app, .dev, .org, and .kids under MIT open source so families, teachers, and districts can play or self-host forever."
+    }
+  ],
+  "ariadneHistory": {
+    "inAppDec13": {
+      "adultSettingsBefore": { "controls": 171, "status": "HEAVY", "contrastFailRatio": "2.11:1" },
+      "adultSettingsAfter": { "tabs": 4, "maxControlsPerTab": 35, "status": "CLEAR", "pr": 160 },
+      "villageCenterBefore": { "spatialScore": 92.5, "centerObjects": "28/49 (57.1%)", "centerSignposts": "10/11" },
+      "villageCenterAfter": { "tilesPopulated": "9/9", "spacingGuardTest": "tests/unit/home-map-spacing.test.ts", "prs": [164, 166, 167] }
+    },
+    "websitePasses": [
+      { "stage": "v1 Baseline", "desktopScore": 41.3, "mobileScore": 39.3, "desktopControls": 67, "desktopWords": 2108, "contrastFailures": 28, "heavyScreens": 1, "status": "HEAVY" },
+      { "stage": "v2 Rebuild", "desktopScore": 29.7, "mobileScore": 28.3, "desktopControls": 65, "desktopWords": 1210, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
+      { "stage": "Pass 1 (+Stories Hub & Unclipped Hero)", "desktopScore": 29.9, "mobileScore": 28.3, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 66, "desktopWords": 1225, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
+      { "stage": "Pass 2 (3-Col Install & Unified Worlds)", "desktopScore": 28.8, "mobileScore": 27.1, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 53, "desktopWords": 1242, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
+      { "stage": "Pass 3 Final (Mobile Polish & Copy Tightening)", "desktopScore": 28.3, "mobileScore": 26.7, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 53, "desktopWords": 1084, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" }
+    ]
+  }
 }
