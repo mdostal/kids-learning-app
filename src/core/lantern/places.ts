@@ -24,6 +24,8 @@ export interface Hotspot extends Pt {
   pin?: Pt;
   /** Where the game's little picture sign sits, when the box's top left corner would cover the thing's face or crowd its star. */
   plaque?: Pt;
+  /** A medallion hung on a kite tail sways as well as bobbing (Rich only, never in calm). */
+  sway?: true;
 }
 
 /** One layer of a layered place, drawn on the Rich tier only (Lite draws the place's own flat picture). */
@@ -759,13 +761,13 @@ export const CLOUD_MEADOW_SKY: PaintedPlace = {
   wayOn: { x: 1070, y: 380, width: 180, height: 280, standAt: { x: 1010, y: 660 } },
   spots: {
     // On the low felt kite's ribbon tail.
-    coloring: { x: 280, y: 440, width: 124, height: 124, standAt: { x: 280, y: 745 } },
+    coloring: { x: 280, y: 440, width: 124, height: 124, standAt: { x: 280, y: 745 }, sway: true },
     // On the big pinwheel perch's timber stem.
     'free-draw': { x: 400, y: 320, width: 124, height: 124, standAt: { x: 400, y: 745 } },
     // On the star-lantern buoy's rope at the deck's edge.
     mazes: { x: 530, y: 470, width: 124, height: 124, standAt: { x: 530, y: 745 } },
     // On the high kite's tail, hanging to mid height.
-    'dot-to-dot': { x: 660, y: 260, width: 124, height: 124, standAt: { x: 660, y: 745 } },
+    'dot-to-dot': { x: 660, y: 260, width: 124, height: 124, standAt: { x: 660, y: 745 }, sway: true },
     // On the cloud hammock's edge.
     memory: { x: 790, y: 440, width: 124, height: 124, standAt: { x: 790, y: 745 } },
     // On the small pinwheel on its cloud tuft.
