@@ -389,6 +389,17 @@ def build_village_trees(sheet_path: Path) -> list[Image.Image]:
     return results
 
 
+# Dress-Up House cast and build height (PANT-2659 plan, section 3). Pip is the smallest friend, about 10% shorter.
+DRESS_UP_CAST = {"puff": 264, "sprout": 268, "plum": 266, "pip": 236}
+
+
+def in_repo_sheet(cid: str, variant: str | None = None) -> Path | None:
+    """The approved model sheet in art/characters/<id>/model-sheet/ (painted by gen_sheets.py), if there is one."""
+    name = f"{cid}-{variant}" if variant else cid
+    path = REPO / "art/characters" / cid / "model-sheet" / f"{name}_plush_sheet.png"
+    return path if path.exists() else None
+
+
 # Plush skins in PLUSH_SKINS order (src/core/lantern/plushSprites.ts); each gets 8 hat anchors.
 PLUSH_SKIN_IDS = ["lantern", "wick", "glim", "pipkin", "nubbin", "bramble", "panda", "ember", "puff", "sprout", "plum", "pip"]
 OUT_ANCHORS = REPO / "src/core/lantern/plushAnchors.ts"
@@ -472,10 +483,16 @@ def main() -> None:
     # Rocket Panda, Ember the Dragon, and Dress-Up House cast
     f_panda = build_character_atlas(panda_sheet, OUT_PLUSH / "panda.webp", strip_inner_holes=False, target_h=264, clean_dangle_string=True)
     f_ember = build_character_atlas(ember_sheet, OUT_PLUSH / "ember.webp", strip_inner_holes=False, target_h=266, clean_dangle_string=True)
-    f_puff = build_character_atlas(puff_sheet, OUT_PLUSH / "puff.webp", strip_inner_holes=False, target_h=264, clean_dangle_string=True)
-    f_sprout = build_character_atlas(sprout_sheet, OUT_PLUSH / "sprout.webp", strip_inner_holes=False, target_h=268, clean_dangle_string=True)
-    f_plum = build_character_atlas(plum_sheet, OUT_PLUSH / "plum.webp", strip_inner_holes=False, target_h=266, clean_dangle_string=True)
-    f_pip = build_character_atlas(pip_sheet, OUT_PLUSH / "pip.webp", strip_inner_holes=False, target_h=262, clean_dangle_string=True)
+    legacy = {"puff": puff_sheet, "sprout": sprout_sheet, "plum": plum_sheet, "pip": pip_sheet}
+    built = {}
+    for cid, target_h in DRESS_UP_CAST.items():
+        built[cid] = build_character_atlas(in_repo_sheet(cid) or legacy[cid], OUT_PLUSH / f"{cid}.webp", strip_inner_holes=False, target_h=target_h, clean_dangle_string=True)
+        # Worn-gear models (PANT-2659 plan, section 4); built once their sheets are painted by gen_sheets.py
+        for variant in ("mittens", "winter"):
+            sheet = in_repo_sheet(cid, variant)
+            if sheet:
+                build_character_atlas(sheet, OUT_PLUSH / f"{cid}-{variant}.webp", strip_inner_holes=False, target_h=target_h, clean_dangle_string=True)
+    f_puff, f_sprout, f_plum, f_pip = (built[c] for c in DRESS_UP_CAST)
 
     trees = build_village_trees(trees_sheet)
 
