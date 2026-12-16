@@ -1,0 +1,555 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-16",
+  "project": {
+    "name": "Ramble Hollow",
+    "repo": "mdostal/kids-learning-app",
+    "tagline": "A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7.",
+    "shortPitch": "Walk through a hand-painted winter village with 12 named 3D plushie friends across 9 creature species and play 113 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
+    "license": "MIT",
+    "licenseNote": "Source code is MIT licensed. Original plushie character designs, painted artwork, and recorded voices belong to the Ramble Hollow project and may be used freely within the open-source app.",
+    "ageRange": "3–7",
+    "price": "$0 forever",
+    "freeFall": {
+      "series": "Free Fall OSS",
+      "dropNumber": 1,
+      "badge": "Free Fall OSS · Drop #1",
+      "tagline": "Open-source software built to stay free forever."
+    },
+    "sustainabilityModel": "Software stays 100% free, ad-free, and open source forever; optional physical plushie toys of the original cast fund future worlds and translations—and will never be advertised or linked inside the kids' app.",
+    "urls": {
+      "website": "https://ramblehollow.com/",
+      "playProduction": "https://ramblehollow.app",
+      "playDevPreview": "https://ramblehollow.dev",
+      "devMapPreview": "https://ramblehollow.dev/?devmap=1",
+      "orgRedirect": "https://ramblehollow.org",
+      "kidsRedirect": "https://ramblehollow.kids",
+      "github": "https://github.com/mdostal/kids-learning-app",
+      "dataFeed": "https://ramblehollow.com/data/ramble-hollow.json",
+      "engineering": "https://ramblehollow.com/engineering.html",
+      "press": "https://ramblehollow.com/press.html",
+      "privacyPolicy": "https://ramblehollow.com/privacy.html",
+      "launchCampaignDoc": "https://github.com/mdostal/kids-learning-app/blob/dev/docs/LAUNCH_CAMPAIGN.md"
+    }
+  },
+  "metrics": {
+    "buildWindow": "2026-11-28 to 2026-12-16",
+    "buildDays": 18,
+    "commits": 896,
+    "mergedPRs": 175,
+    "worlds": 10,
+    "activities": 113,
+    "uniqueActivityKinds": 112,
+    "collectibleStickers": 113,
+    "plushieCharacters": 12,
+    "creatureSpecies": 9,
+    "wearablePlushVariants": 3,
+    "spokenLines": 2141,
+    "recordedVoiceClips": 1839,
+    "voicePrecachePacks": 16,
+    "musicTracks": 3,
+    "srcFiles": 307,
+    "srcLinesOfCode": 61836,
+    "testFiles": 223,
+    "testLinesOfCode": 32727,
+    "unitTestSuites": 99,
+    "passingUnitTests": 1579,
+    "appInitiatedNetworkCalls": 0,
+    "ads": 0,
+    "accountsRequired": 0,
+    "inAppPurchases": 0
+  },
+  "safetyGuarantees": [
+    {
+      "id": "zero-tracking",
+      "title": "Zero Tracking, Ads, or Accounts",
+      "detail": "No sign-ups, no analytics, no telemetry, no third-party SDKs, and no links out of the kids' app. Up to 4 child profiles, stars, stickers, and drawings stay strictly on your device."
+    },
+    {
+      "id": "calm-screen-time",
+      "title": "Healthy Screen Time — No Dark Patterns",
+      "detail": "No addictive streak timers, no loot boxes, no countdown panic, and no harsh failure buzzers. Wrong taps offer calm visual hints and gentle spoken encouragement."
+    },
+    {
+      "id": "no-reading-needed",
+      "title": "No Reading Required (2,141 Spoken Lines)",
+      "detail": "Every prompt is spoken aloud from bundled offline voice packs and demonstrated with animated visual tutorials. Touch targets are 64px+ for young hands."
+    },
+    {
+      "id": "grownup-gate-offline",
+      "title": "Grown-Up Gate & 100% Offline Play",
+      "detail": "Once added to an iPad or tablet home screen, gameplay runs offline in airplane mode with zero app-initiated network calls—enforced by CI in tests/unit/privacy.test.ts."
+    }
+  ],
+  "speciesCatalog": [
+    {
+      "id": "lantern_sprite",
+      "singular": "Lantern Sprite",
+      "plural": "Lantern Sprites",
+      "homeBiome": "Cobblestone Plaza & Village Trails",
+      "tagline": "Warm golden plush sprites whose twin glowing antennae brighten whenever a friend discovers something new."
+    },
+    {
+      "id": "lop_bunny",
+      "singular": "Lop-Eared Bunny",
+      "plural": "Lop-Eared Bunnies",
+      "homeBiome": "East Plaza Meadow & Maker Barn",
+      "tagline": "Soft-hearted meadow bunnies with long floppy plush ears and cozy head tufts who love welcoming neighbors."
+    },
+    {
+      "id": "cloud_puff",
+      "singular": "Cloud Puff",
+      "plural": "Cloud Puffs",
+      "homeBiome": "Cloud Meadow & Dress-Up House",
+      "tagline": "Marshmallow-soft sky bears with big round ears, whipped-cream swirl tufts, and bouncy cotton-cloud tails."
+    },
+    {
+      "id": "leaf_sprout",
+      "singular": "Leaf Sprout",
+      "plural": "Leaf Sprouts",
+      "homeBiome": "Letter Garden & Whisper Woods",
+      "tagline": "Curious garden sprites with stitched twin leaf ears and curly berry tails who tend seeds and letters."
+    },
+    {
+      "id": "pom_pom_sprite",
+      "singular": "Pom-Pom Sprite",
+      "plural": "Pom-Pom Sprites",
+      "homeBiome": "Music Pond & Dress-Up House",
+      "tagline": "Musical, giggly plush sprites crowned with three fluffy pom-poms and a swirl tail who love rhythm and dress-up."
+    },
+    {
+      "id": "coral_critter",
+      "singular": "Coral Critter",
+      "plural": "Coral Critters",
+      "homeBiome": "Shell Shore & Dress-Up House",
+      "tagline": "Tiny coastal plush critters with stubby rounded horn-ears and speckled cream tummies who collect smooth pebbles."
+    },
+    {
+      "id": "red_fox",
+      "singular": "Red Fox",
+      "plural": "Red Foxes",
+      "homeBiome": "Whispering Pine Trail",
+      "tagline": "Playful woodland plush foxes with dark-tipped pointed ears and fluffy white-tipped tails who scout every forest trail."
+    },
+    {
+      "id": "panda_cub",
+      "singular": "Panda Cub",
+      "plural": "Panda Cubs",
+      "homeBiome": "West Snow Meadow",
+      "tagline": "Round-eared cream-and-charcoal plush pandas with big imaginations who love snowy meadows, tinkering, and stargazing."
+    },
+    {
+      "id": "hearth_dragon",
+      "singular": "Hearth Dragon",
+      "plural": "Hearth Dragons",
+      "homeBiome": "South Meadow Clearing & Ember Canyon",
+      "tagline": "Gentle, huggable plush dragons with curved horns, soft felt wings, and flame-tuft tails from sunlit Ember Canyon."
+    }
+  ],
+  "cast": [
+    {
+      "id": "lantern",
+      "name": "Luma",
+      "speciesId": "lantern_sprite",
+      "species": "Lantern Sprite",
+      "speciesPlural": "Lantern Sprites",
+      "group": "lantern_sprites",
+      "groupLabel": "Lantern Sprites",
+      "role": "Village Guide",
+      "color": "#F2C14E",
+      "location": "Village Plaza",
+      "bio": "Knit teal scarf · the first Lantern Sprite to light the cobblestone plaza for new explorers.",
+      "portrait": "assets/plush/lantern.webp",
+      "greetTones": [
+        { "freq": 659, "to": 880, "ms": 85, "wave": "sine", "vol": 0.42 },
+        { "freq": 1047, "ms": 115, "wave": "triangle", "vol": 0.36 }
+      ]
+    },
+    {
+      "id": "wick",
+      "name": "Wick",
+      "speciesId": "lantern_sprite",
+      "species": "Lantern Sprite",
+      "speciesPlural": "Lantern Sprites",
+      "group": "lantern_sprites",
+      "groupLabel": "Lantern Sprites",
+      "role": "Trail Greeter",
+      "color": "#B93E4A",
+      "location": "Southwest Snow Trail",
+      "bio": "Cranberry-rose scarf · greets walkers heading toward Sled Hill and Counting Cove.",
+      "portrait": "assets/plush/wick.webp",
+      "greetTones": [
+        { "freq": 740, "to": 988, "ms": 75, "wave": "sine", "vol": 0.42 },
+        { "freq": 1175, "ms": 95, "wave": "sine", "vol": 0.36 }
+      ]
+    },
+    {
+      "id": "glim",
+      "name": "Glim",
+      "speciesId": "lantern_sprite",
+      "species": "Lantern Sprite",
+      "speciesPlural": "Lantern Sprites",
+      "group": "lantern_sprites",
+      "groupLabel": "Lantern Sprites",
+      "role": "Bookworm Buddy",
+      "color": "#2F7D57",
+      "location": "Letter Garden Corner",
+      "bio": "Pine-green scarf · loves quiet storybook corners and letter trails in Letter Garden.",
+      "portrait": "assets/plush/glim.webp",
+      "greetTones": [
+        { "freq": 622, "to": 830, "ms": 85, "wave": "triangle", "vol": 0.4 },
+        { "freq": 932, "ms": 105, "wave": "sine", "vol": 0.35 }
+      ]
+    },
+    {
+      "id": "pipkin",
+      "name": "Pipkin",
+      "speciesId": "lantern_sprite",
+      "species": "Lantern Sprite",
+      "speciesPlural": "Lantern Sprites",
+      "group": "lantern_sprites",
+      "groupLabel": "Lantern Sprites",
+      "role": "Shore Explorer",
+      "color": "#7C4D9E",
+      "location": "East Market & Shell Shore",
+      "bio": "Plum-lavender scarf · cheerful explorer wandering East Market toward Shell Shore.",
+      "portrait": "assets/plush/pipkin.webp",
+      "greetTones": [
+        { "freq": 698, "to": 880, "ms": 80, "wave": "sine", "vol": 0.4 },
+        { "freq": 1047, "to": 1175, "ms": 100, "wave": "triangle", "vol": 0.34 }
+      ]
+    },
+    {
+      "id": "puff",
+      "name": "Mallow",
+      "speciesId": "cloud_puff",
+      "species": "Cloud Puff",
+      "speciesPlural": "Cloud Puffs",
+      "group": "hollow_spirits",
+      "groupLabel": "Hollow Spirits",
+      "role": "Dress-Up Bench Friend",
+      "color": "#89CFF0",
+      "location": "Dress-Up House",
+      "bio": "Sky-blue marshmallow bear · one of the bouncy Cloud Puffs who drift over Cloud Meadow.",
+      "portrait": "assets/plush/puff.webp",
+      "greetTones": [
+        { "freq": 784, "to": 1047, "ms": 110, "wave": "sine", "vol": 0.38 },
+        { "freq": 1175, "ms": 90, "wave": "sine", "vol": 0.32 }
+      ]
+    },
+    {
+      "id": "sprout",
+      "name": "Fern",
+      "speciesId": "leaf_sprout",
+      "species": "Leaf Sprout",
+      "speciesPlural": "Leaf Sprouts",
+      "group": "hollow_spirits",
+      "groupLabel": "Hollow Spirits",
+      "role": "Garden Buddy",
+      "color": "#7ED6A7",
+      "location": "Dress-Up House",
+      "bio": "Mint-green leaf-eared sprite · one of the Leaf Sprouts who tend Letter Garden & Whisper Woods.",
+      "portrait": "assets/plush/sprout.webp",
+      "greetTones": [
+        { "freq": 523, "ms": 80, "wave": "triangle", "vol": 0.4 },
+        { "freq": 659, "to": 784, "ms": 100, "wave": "triangle", "vol": 0.35 }
+      ]
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "speciesId": "pom_pom_sprite",
+      "species": "Pom-Pom Sprite",
+      "speciesPlural": "Pom-Pom Sprites",
+      "group": "hollow_spirits",
+      "groupLabel": "Hollow Spirits",
+      "role": "Rhythm & Dress-Up Friend",
+      "color": "#B388EB",
+      "location": "Dress-Up House",
+      "bio": "Soft lavender crown pom-poms · giggly Pom-Pom Sprite who loves Music Pond and silly hats.",
+      "portrait": "assets/plush/plum.webp",
+      "greetTones": [
+        { "freq": 440, "to": 523, "ms": 95, "wave": "sine", "vol": 0.42 },
+        { "freq": 659, "ms": 95, "wave": "sine", "vol": 0.38 },
+        { "freq": 587, "ms": 110, "wave": "sine", "vol": 0.32 }
+      ]
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "speciesId": "coral_critter",
+      "species": "Coral Critter",
+      "speciesPlural": "Coral Critters",
+      "group": "hollow_spirits",
+      "groupLabel": "Hollow Spirits",
+      "role": "Toy-Box Explorer",
+      "color": "#F4978E",
+      "location": "Dress-Up House",
+      "bio": "Warm coral-peach pebble collector · smallest critter in the hollow with a speckled tummy.",
+      "portrait": "assets/plush/pip.webp",
+      "greetTones": [
+        { "freq": 880, "ms": 60, "wave": "sine", "vol": 0.36 },
+        { "freq": 1047, "ms": 60, "wave": "sine", "vol": 0.36 },
+        { "freq": 1319, "ms": 90, "wave": "sine", "vol": 0.32 }
+      ]
+    },
+    {
+      "id": "nubbin",
+      "name": "Nubbin",
+      "speciesId": "lop_bunny",
+      "species": "Lop-Eared Bunny",
+      "speciesPlural": "Lop-Eared Bunnies",
+      "group": "meadow_woodland",
+      "groupLabel": "Meadow & Woodland",
+      "role": "First Friend",
+      "color": "#E09145",
+      "location": "East Plaza Edge",
+      "bio": "Floppy-eared meadow bunny wearing a matching teal scarf gifted by Luma (plus Winter & Mittens outfits).",
+      "portrait": "assets/plush/nubbin.webp",
+      "greetTones": [
+        { "freq": 587, "to": 784, "ms": 90, "wave": "triangle", "vol": 0.42 },
+        { "freq": 880, "ms": 110, "wave": "sine", "vol": 0.38 }
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "speciesId": "red_fox",
+      "species": "Red Fox",
+      "speciesPlural": "Red Foxes",
+      "group": "meadow_woodland",
+      "groupLabel": "Meadow & Woodland",
+      "role": "Forest Trail Scout",
+      "color": "#D96B27",
+      "location": "Whispering Pine Trail",
+      "bio": "Bushy white-tipped tail · scouts Whisper Woods and wears bright yellow Rain Boots in puddle weather.",
+      "portrait": "assets/plush/bramble.webp",
+      "greetTones": [
+        { "freq": 659, "ms": 70, "wave": "triangle", "vol": 0.4 },
+        { "freq": 988, "to": 1175, "ms": 110, "wave": "sine", "vol": 0.36 }
+      ]
+    },
+    {
+      "id": "panda",
+      "name": "Rocket",
+      "speciesId": "panda_cub",
+      "species": "Panda Cub",
+      "speciesPlural": "Panda Cubs",
+      "group": "meadow_woodland",
+      "groupLabel": "Meadow & Woodland",
+      "role": "Sky Dreamer",
+      "color": "#2E3440",
+      "location": "West Snow Meadow",
+      "bio": "Golden red-striped scarf & stitched toy rocket backpack · loves snowy hills, tinkering, and stargazing.",
+      "portrait": "assets/plush/panda.webp",
+      "greetTones": [
+        { "freq": 523, "to": 1047, "ms": 120, "wave": "sine", "vol": 0.4 },
+        { "freq": 1319, "ms": 90, "wave": "triangle", "vol": 0.36 }
+      ]
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "speciesId": "hearth_dragon",
+      "species": "Hearth Dragon",
+      "speciesPlural": "Hearth Dragons",
+      "group": "meadow_woodland",
+      "groupLabel": "Meadow & Woodland",
+      "role": "Cozy Visiting Dragon",
+      "color": "#E86A24",
+      "location": "South Meadow Clearing",
+      "bio": "Soft felt dragon wings & navy scarf · gentle visitor from Ember Canyon who admires snowmen from a warm distance.",
+      "portrait": "assets/plush/ember.webp",
+      "greetTones": [
+        { "freq": 440, "to": 587, "ms": 95, "wave": "triangle", "vol": 0.42 },
+        { "freq": 784, "to": 659, "ms": 110, "wave": "sine", "vol": 0.38 }
+      ]
+    }
+  ],
+  "worlds": [
+    {
+      "id": "letters",
+      "name": "Letter Garden",
+      "category": "Phonics & Reading",
+      "subjectGroup": "phonics",
+      "ageLabel": "Ages 3–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Sprout Patch", "Block Bridge", "Picture Pond", "Word Tree"],
+      "activityCount": 19,
+      "summary": "Full early-reading progression from letter recognition and phonics sounds to word families, Dolch sight words, sentence building, and spelling bees.",
+      "highlights": ["Find the Letter", "Letter Sounds & First Sound", "ABC Train", "Spin Blocks & Alphabet Wheel", "Blend It & Rhyme Time", "Syllable Clap", "Word Families & Sight Words", "Sentence Builder & Spelling Bee"]
+    },
+    {
+      "id": "numbers",
+      "name": "Counting Cove",
+      "category": "Math & Logic",
+      "subjectGroup": "math",
+      "ageLabel": "Ages 3–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Tide Pools", "Hop Dock", "Number Pier", "Shape Shop"],
+      "activityCount": 19,
+      "summary": "Concrete-to-abstract math covering counting, subitizing, ten-frames, hopping addition and flying subtraction, skip counting, shapes, coins, and measurement.",
+      "highlights": ["Count & Tap", "Ten-Frame Boats & Quick Look", "Hop In (Add) & Fly Away (Subtract)", "Make 5 / Make 10", "Number Line Jumps & Hungry Fish", "Skip Counting", "Shape Hunt & Sort", "Play Coins, Shopkeeper & Measuring"]
+    },
+    {
+      "id": "writing",
+      "name": "Doodle Path",
+      "category": "Writing & Fine Motor",
+      "subjectGroup": "writing-art",
+      "ageLabel": "Ages 4–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Big Letters", "Little Letters", "Loop Lane (Cursive)", "Paper Porch"],
+      "activityCount": 16,
+      "summary": "Stroke-guided handwriting from warm-up lines and shapes through print capitals, lowercase families, custom-stroke school cursive, My Name, and greeting cards.",
+      "highlights": ["Warm-Up Lines & Trace Shapes", "Print Capitals & Lowercase", "Trace Numbers 0–9", "Letter Partners", "Custom-Stroke School Cursive & Joins", "Free Write with Gentle Check", "My Name & Make a Card"]
+    },
+    {
+      "id": "calm",
+      "name": "Cloud Meadow & Music Pond",
+      "category": "Calm, Art & Music",
+      "subjectGroup": "writing-art",
+      "ageLabel": "Ages 3–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Crayon Hill", "Music Pond"],
+      "activityCount": 10,
+      "summary": "Low-stimulation creative and sensory play with a 20-page coloring book, free draw studio, finger mazes, jigsaw puzzles, xylophone, drums, and a breathing buddy.",
+      "highlights": ["20-Page Tap-to-Color Book", "Free Draw Studio", "Finger-Trace Mazes & Dot-to-Dot", "Memory Match & 4/9/16-Piece Jigsaws", "Rainbow Xylophone & Rhythm Drums", "Sound Match & Breathing Buddy"]
+    },
+    {
+      "id": "maker",
+      "name": "Maker Barn",
+      "category": "Creative Building",
+      "subjectGroup": "math",
+      "ageLabel": "Ages 4–7",
+      "ageBands": ["5-6", "6-7"],
+      "zones": ["Workbench", "Nubbin's Corner"],
+      "activityCount": 4,
+      "summary": "Spatial reasoning and creative design: build houses from blueprints, furnish a room visible inside the village window, symmetry pattern quilts, and a seasonal tree.",
+      "highlights": ["Build a House", "My Room (Live Village Window)", "Pattern Quilt (6×6 Symmetry)", "Seasonal Tree"]
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas Village",
+      "category": "Winter Holidays",
+      "subjectGroup": "holidays-nature",
+      "ageLabel": "Ages 3–6",
+      "ageBands": ["3-4", "5-6"],
+      "zones": ["Tree Square", "Gingerbread Lane", "Snow Yard"],
+      "activityCount": 11,
+      "summary": "Respectful festive holiday play featuring tree decorating, ornament counting, present wrapping, snowy mazes, gingerbread houses, snow friends, and walk-and-collect finds.",
+      "highlights": ["Trim the Tree & Count Ornaments", "Wrap & Match Presents", "Snowy Maze & Coloring", "Gingerbread House & Snow Friend", "Ornament Hunt & Wreath Walk"]
+    },
+    {
+      "id": "hanukkah",
+      "name": "Hanukkah Cove",
+      "category": "Winter Holidays",
+      "subjectGroup": "holidays-nature",
+      "ageLabel": "Ages 3–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Menorah Square", "Window Street"],
+      "activityCount": 7,
+      "summary": "Fact-checked Hanukkah traditions: lighting the menorah night-by-night with the shamash, spinning the dreidel (nun, gimel, hei, shin), making latkes, and gelt hunts.",
+      "highlights": ["Light the Menorah (1–8 + Shamash)", "Spin the Dreidel (Letters & Meanings)", "Make Latkes", "Hanukkah Window", "Gelt & Dreidel Hunts"]
+    },
+    {
+      "id": "kwanzaa",
+      "name": "Kwanzaa Meadow",
+      "category": "Winter Holidays",
+      "subjectGroup": "holidays-nature",
+      "ageLabel": "Ages 3–7",
+      "ageBands": ["3-4", "5-6", "6-7"],
+      "zones": ["Kinara Circle", "Harvest Yard"],
+      "activityCount": 7,
+      "summary": "Fact-checked Kwanzaa celebration: lighting the seven principles on the kinara (3 red, 1 black, 3 green), counting mazao and muhindi, mkeka patterns, and setting the table.",
+      "highlights": ["Seven Principles Kinara", "Harvest Basket (Mazao) & Corn (Muhindi)", "Mkeka Patterns", "Kwanzaa Table", "Harvest Walk & Corn Count"]
+    },
+    {
+      "id": "woods",
+      "name": "Whisper Woods",
+      "category": "Nature Walks",
+      "subjectGroup": "holidays-nature",
+      "ageLabel": "Ages 3–6",
+      "ageBands": ["3-4", "5-6"],
+      "zones": ["Leafy Trail", "Firefly Glen"],
+      "activityCount": 7,
+      "summary": "Outdoor exploration walks blending sorting, counting, letter-catching, shapes, sound hunts, four seasons, and a multi-zone scavenger hunt.",
+      "highlights": ["Leaf Sort & Firefly Numbers", "Letter Leaves & Shape Walk", "Sound Hunt & Four Seasons", "Multi-Zone Scavenger Hunt"]
+    },
+    {
+      "id": "shore",
+      "name": "Shell Shore",
+      "category": "Nature Walks",
+      "subjectGroup": "holidays-nature",
+      "ageLabel": "Ages 3–6",
+      "ageBands": ["3-4", "5-6"],
+      "zones": ["Sandy Bay", "Tide Rocks"],
+      "activityCount": 5,
+      "summary": "Coastal discovery games for sorting shells, hunting colors, counting tide pools, matching rhymes, and following left/right treasure maps.",
+      "highlights": ["Shell Sort & Color Hunt", "Tide Pool Count", "Rhyme Basket", "Left/Right Treasure Map"]
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2026-11-28",
+      "phase": "Day 1 · Founder Spec & Zero-Money Pledge",
+      "summary": "Mathew Dostal defines the founding principles: original characters, respectful separate holiday worlds, phonics + math + writing, and 100% free with zero data collection."
+    },
+    {
+      "date": "2026-11-29",
+      "phase": "Day 2 · Core PWA + Phaser 3 Architecture",
+      "summary": "Scaffolded TypeScript + Vite + Phaser 3 + Vitest + Playwright + PWA offline service worker + CI-enforced zero-network privacy test."
+    },
+    {
+      "date": "2026-11-30 – 2026-12-03",
+      "phase": "Days 3–6 · 10 Worlds & 113 Activities",
+      "summary": "Pantheon multi-agent sprints ship Letter Garden, Counting Cove, Doodle Path (print + custom-stroke cursive), Cloud Meadow, Music Pond, Maker Barn, Holiday Worlds, Whisper Woods, and Shell Shore."
+    },
+    {
+      "date": "2026-12-04 – 2026-12-10",
+      "phase": "Days 7–13 · Voice Recording, Native Wrappers & Visual Pivot",
+      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a hand-painted isometric storybook world ('Ramble Hollow')."
+    },
+    {
+      "date": "2026-12-12 – 2026-12-14",
+      "phase": "Days 15–17 · 3×3 Painted World, 16 Voice Packs & Universal Tutorials",
+      "summary": "Shipped the seamless 3×3 painted world map with fast-hop, animated '?' tutorials across games, packed 2,300+ voice assets into 16 instant PWA bundles, and verified via visual QA."
+    },
+    {
+      "date": "2026-12-15 – 2026-12-16",
+      "phase": "Day 18 · 12 Named Plushies (9 Species), Three.js Fly-In, Dev Map Editor & Free Fall Drop #1",
+      "summary": "Completed all 12 cohesive 3D plushie characters across 9 creature species, launched the Three.js 3D Village Fly-In with adaptive quality tiers, shipped ?devmap=1, launched ramblehollow.com & ramblehollow.app, and opened Free Fall OSS Drop #1."
+    }
+  ],
+  "engineeringPillars": [
+    {
+      "title": "Pantheon Multi-Agent Orchestration",
+      "metric": "896 commits · 175 PRs · 6 model families",
+      "summary": "Human creative direction paired with parallel build, art-pipeline, and review agents—every PR gated by TypeScript, ESLint, Vitest, Playwright, and visual QA."
+    },
+    {
+      "title": "Hybrid 2.5D/3D Swoop-In & Adaptive Quality",
+      "metric": "Three.js + Phaser 3 · High / Balanced / Lite",
+      "summary": "Opens with a sweeping 3D Three.js perspective camera descent into the snowy village before seamlessly handing off to 60 fps Phaser 3 gameplay, scaling cleanly on older tablets."
+    },
+    {
+      "title": "3D Plushie 4×2 Sprite Pipeline",
+      "metric": "12 friends · 9 species · 3 outfits",
+      "summary": "Custom chroma-key and matting pipeline transforms 3D plushie renders into crisp, feather-edged 4×2 WebP sheets (idle, blink, stride, wave, cheer-hop) with shared grounding shadows."
+    },
+    {
+      "title": "Offline PWA Voice Packing",
+      "metric": "2,141 lines · 1,839 clips -> 16 packs",
+      "summary": "Build-time binary voice packing collapses thousands of individual OGG clips into 16 precache packs so iPads and Android tablets install and play completely offline."
+    },
+    {
+      "title": "Built-In Interactive Dev Map Editor",
+      "metric": "?devmap=1 · Zero prod overhead",
+      "summary": "Dev/preview-only overlay lets creators drag buildings, signs, plushies, and 3D pines, trace walkable paths, drop pins, sketch notes onto the canvas, and export JSON coordinates or annotated PNGs."
+    },
+    {
+      "title": "1,579 Unit Tests + Privacy CI Gate",
+      "metric": "99 suites · 32.7k LOC tests",
+      "summary": "Every activity rule (right answer, wrong answer, gentle hint, Easy/Hard, star reward), cast species invariant, asset manifest, and zero-network privacy invariant is verified automatically on every pull request."
+    }
+  ]
+}

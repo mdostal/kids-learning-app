@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';"
+    />
+    <title>Ramble Hollow — Free, Zero-Tracking 3D Plushie Learning World (Ages 3–7)</title>
+    <meta
+      name="description"
+      content="A cozy winter village with 12 named 3D plushie friends across 9 creature species and 113 voice-guided phonics, math, cursive, music, and winter-holiday games. 100% free, zero tracking, offline iPad PWA, Free Fall OSS Drop #1."
+    />
+    <link rel="canonical" href="https://ramblehollow.com/" />
+    <meta property="og:title" content="Ramble Hollow — Free 3D Plushie Learning World (Ages 3–7)" />
+    <meta
+      property="og:description"
+      content="10 painted worlds, 113 voice-guided games, 12 named plushie friends across 9 species, zero tracking, and 100% offline play. Free Fall OSS Drop #1."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ramblehollow.com/" />
+    <meta property="og:image" content="https://ramblehollow.com/assets/og-share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/icon-512.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="top-ribbon">
+      <div class="container top-ribbon-inner">
+        <span class="ribbon-pill"><span class="ribbon-dot" aria-hidden="true"></span>Free Fall OSS · Drop #1</span>
+        <span>100% free &amp; open source forever · Play right in Safari or Chrome at</span>
+        <a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">ramblehollow.app</a>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/icon-512.png" alt="" width="38" height="38" />
+          <span>Ramble Hollow</span>
+        </a>
+
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <ul>
+            <li><a href="#cast">12 Plushies</a></li>
+            <li><a href="#worlds">10 Worlds</a></li>
+            <li><a href="#safety">Kids Safety</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://ramblehollow.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Play Free</a
+          >
+          <button
+            type="button"
+            id="nav-toggle"
+            class="nav-toggle"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            Menu
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <!-- HERO -->
+      <section class="hero">
+        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+        <div class="lantern-bokeh" aria-hidden="true">
+          <span class="bokeh-orb bokeh-1"></span>
+          <span class="bokeh-orb bokeh-2"></span>
+          <span class="bokeh-orb bokeh-3"></span>
+          <span class="bokeh-orb bokeh-4"></span>
+        </div>
+
+        <div class="container hero-inner">
+          <div>
+            <span class="hero-eyebrow">Ages 3–7 · 113 Voice-Guided Games · $0 Forever</span>
+            <h1>A cozy winter village where 12 plushie friends help kids read, count &amp; create.</h1>
+            <p class="hero-lead">
+              Hand your child an iPad or laptop with zero ads, zero accounts, and zero tracking. Every phonics, math, cursive, music, and winter-holiday game is spoken aloud and runs completely offline.
+            </p>
+            <div class="hero-ctas">
+              <a
+                class="btn btn-primary"
+                href="https://ramblehollow.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Play Free at ramblehollow.app</a
+              >
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/mdostal/kids-learning-app"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub · MIT Open Source</a
+              >
+            </div>
+            <div class="hero-trust-row">
+              <span>Zero ads or paywalls</span>
+              <span>·</span>
+              <span>Offline airplane-mode PWA</span>
+              <span>·</span>
+              <button type="button" id="snow-toggle" class="snow-toggle" aria-pressed="false">
+                Pause snow
+              </button>
+            </div>
+          </div>
+
+          <div class="showcase-shell">
+            <div
+              id="showcase-panel"
+              class="showcase-frame"
+              role="tabpanel"
+              aria-labelledby="tab-village"
+            >
+              <img
+                id="showcase-img"
+                src="assets/hero-village.webp"
+                alt="Ramble Hollow winter village plaza with Luma the Lantern Sprite, Nubbin the Lop-Eared Bunny, snow-covered cottages, and 3D pine trees"
+                width="1180"
+                height="820"
+                fetchpriority="high"
+              />
+              <div class="showcase-caption">
+                <span id="showcase-caption-text" aria-live="polite"
+                  >Hand-painted winter village with 12 animated 3D plushie friends.</span
+                >
+              </div>
+            </div>
+            <div id="showcase-tablist" class="showcase-tabs" role="tablist" aria-label="Gameplay previews">
+              <button
+                type="button"
+                id="tab-village"
+                class="showcase-tab"
+                role="tab"
+                aria-selected="true"
+                aria-controls="showcase-panel"
+                tabindex="0"
+                data-slide="village"
+              >
+                Village Plaza
+              </button>
+              <button
+                type="button"
+                id="tab-flyin"
+                class="showcase-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="showcase-panel"
+                tabindex="-1"
+                data-slide="flyin"
+              >
+                3D Fly-In
+              </button>
+              <button
+                type="button"
+                id="tab-phonics"
+                class="showcase-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="showcase-panel"
+                tabindex="-1"
+                data-slide="phonics"
+              >
+                Phonics Guide
+              </button>
+              <button
+                type="button"
+                id="tab-map"
+                class="showcase-tab"
+                role="tab"
+                aria-selected="false"
+                aria-controls="showcase-panel"
+                tabindex="-1"
+                data-slide="map"
+              >
+                10-World Map
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <svg class="hero-snowdrift" viewBox="0 0 1440 54" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0,26 C260,58 520,2 820,28 C1080,50 1280,10 1440,24 L1440,54 L0,54 Z"
+            fill="#fff9ef"
+          />
+        </svg>
+      </section>
+
+      <!-- 15-SECOND IPAD / TABLET INSTALL STRIP -->
+      <section class="install-strip reveal" aria-labelledby="install-heading">
+        <div class="container">
+          <div class="install-card">
+            <div>
+              <h2 id="install-heading">Put Ramble Hollow on an iPad in 15 seconds</h2>
+              <ol class="install-steps">
+                <li><span class="step-num">1</span> Open <strong>ramblehollow.app</strong> in Safari or Chrome</li>
+                <li><span class="step-num">2</span> Tap <strong>Share</strong> (or browser menu)</li>
+                <li><span class="step-num">3</span> Choose <strong>Add to Home Screen</strong> — works offline in airplane mode</li>
+              </ol>
+            </div>
+            <div class="qr-box">
+              <img
+                src="assets/qr-ramblehollow.svg"
+                alt="QR code to open ramblehollow.app on a tablet or phone"
+                width="76"
+                height="76"
+              />
+              <div class="qr-meta">
+                <strong>Scan on iPad</strong>
+                <span>Opens ramblehollow.app</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 PLUSHIE FRIENDS & 9 CREATURE SPECIES -->
+      <section id="cast" class="band reveal" aria-labelledby="cast-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">12 Named Friends · 9 Creature Species</span>
+            <h2 id="cast-heading">Meet the plushie neighbors of Ramble Hollow</h2>
+            <p>
+              Every resident has both a <strong>personal name</strong> and a <strong>creature species</strong>—so whole neighborhoods of Lantern Sprites, Cloud Puffs, and Leaf Sprouts live across the hollow, while these 12 are the friends your child meets first. Tap <em>Say hi</em> to hear each friend's chime!
+            </p>
+          </div>
+
+          <div id="cast-filters" class="filter-row" role="group" aria-label="Filter plushie friends by group">
+            <button type="button" class="chip" data-group="all" aria-pressed="true">All 12 Friends (9 Species)</button>
+            <button type="button" class="chip" data-group="lantern_sprites" aria-pressed="false">Lantern Sprites (4)</button>
+            <button type="button" class="chip" data-group="hollow_spirits" aria-pressed="false">Hollow Spirits (4)</button>
+            <button type="button" class="chip" data-group="meadow_woodland" aria-pressed="false">Meadow &amp; Woodland (4)</button>
+          </div>
+          <p id="cast-status" class="sr-only" aria-live="polite">Showing 12 of 12 plushie friends.</p>
+
+          <ul id="cast-grid" class="cast-grid">
+            <li class="cast-card">
+              <div class="cast-stage">
+                <img src="assets/plush/lantern.webp" alt="Luma, a Lantern Sprite plushie" width="126" height="126" />
+              </div>
+              <div class="cast-heading">
+                <h3>Luma</h3>
+                <span class="species-pill">Lantern Sprite</span>
+              </div>
+              <p class="cast-bio">Knit teal scarf · the first Lantern Sprite to light the cobblestone plaza for new explorers.</p>
+              <div class="cast-foot"><span>Village Plaza</span></div>
+            </li>
+            <li class="cast-card">
+              <div class="cast-stage">
+                <img src="assets/plush/nubbin.webp" alt="Nubbin, a Lop-Eared Bunny plushie" width="126" height="126" />
+              </div>
+              <div class="cast-heading">
+                <h3>Nubbin</h3>
+                <span class="species-pill">Lop-Eared Bunny</span>
+              </div>
+              <p class="cast-bio">Floppy-eared meadow bunny wearing a matching teal scarf gifted by Luma.</p>
+              <div class="cast-foot"><span>East Plaza Edge</span></div>
+            </li>
+          </ul>
+
+          <details class="disclosure-box">
+            <summary>Explore all 9 Creature Species &amp; their home neighborhoods</summary>
+            <ul id="species-guide-list" class="species-guide-list">
+              <li><strong>Lantern Sprites</strong><span>Warm golden plush sprites with twin glowing antennae. Home: Cobblestone Plaza &amp; Village Trails.</span></li>
+              <li><strong>Lop-Eared Bunnies</strong><span>Soft-hearted meadow bunnies with long floppy ears. Home: East Plaza Meadow &amp; Maker Barn.</span></li>
+              <li><strong>Cloud Puffs</strong><span>Marshmallow-soft sky bears with cotton-cloud tails. Home: Cloud Meadow &amp; Dress-Up House.</span></li>
+              <li><strong>Leaf Sprouts</strong><span>Curious garden sprites with twin stitched leaf ears. Home: Letter Garden &amp; Whisper Woods.</span></li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <!-- 10 PAINTED WORLDS -->
+      <section id="worlds" class="band band-alt reveal" aria-labelledby="worlds-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">10 Painted Worlds · 113 Activities</span>
+            <h2 id="worlds-heading">Playful learning from first letters to cursive &amp; math</h2>
+            <p>
+              Filter by age band or subject. Expand any world to browse its zones and individual activities—all guided by warm voice prompts and gentle hints.
+            </p>
+          </div>
+
+          <div id="world-age-filters" class="filter-row" role="group" aria-label="Filter worlds by child age">
+            <button type="button" class="chip" data-age="all" aria-pressed="true">All Ages 3–7</button>
+            <button type="button" class="chip" data-age="3-4" aria-pressed="false">Ages 3–4 · Early Play</button>
+            <button type="button" class="chip" data-age="5-6" aria-pressed="false">Ages 5–6 · Pre-K &amp; K</button>
+            <button type="button" class="chip" data-age="6-7" aria-pressed="false">Ages 6–7 · Reading &amp; Cursive</button>
+          </div>
+
+          <div id="world-subject-filters" class="filter-row" role="group" aria-label="Filter worlds by subject">
+            <button type="button" class="chip" data-subject="all" aria-pressed="true">All 10 Worlds</button>
+            <button type="button" class="chip" data-subject="phonics" aria-pressed="false">Phonics &amp; Reading</button>
+            <button type="button" class="chip" data-subject="math" aria-pressed="false">Math &amp; Building</button>
+            <button type="button" class="chip" data-subject="writing-art" aria-pressed="false">Writing, Art &amp; Music</button>
+            <button type="button" class="chip" data-subject="holidays-nature" aria-pressed="false">Holidays &amp; Nature</button>
+          </div>
+          <p id="worlds-status" class="sr-only" aria-live="polite">Showing 10 of 10 learning worlds.</p>
+
+          <ul id="worlds-grid" class="worlds-grid">
+            <li class="world-card">
+              <div class="world-meta">
+                <span class="world-pill">Phonics &amp; Reading · 19 games</span>
+                <span class="world-age">Ages 3–7</span>
+              </div>
+              <h3>Letter Garden</h3>
+              <p class="world-summary">Full early-reading progression from letter recognition and phonics sounds to word families, sight words, sentences, and spelling bees.</p>
+            </li>
+            <li class="world-card">
+              <div class="world-meta">
+                <span class="world-pill">Math &amp; Logic · 19 games</span>
+                <span class="world-age">Ages 3–7</span>
+              </div>
+              <h3>Counting Cove</h3>
+              <p class="world-summary">Concrete-to-abstract math covering counting, ten-frames, hopping addition, subtraction, shapes, coins, and measurement.</p>
+            </li>
+          </ul>
+
+          <div class="classroom-banner">
+            <div>
+              <h3>For classrooms, libraries &amp; homeschools</h3>
+              <p>
+                Zero student accounts, zero IT data agreements needed, and up to 4 on-device profiles per shared iPad—with Easy/Hard toggles and progress dashboards behind the Grown-Up Gate.
+              </p>
+            </div>
+            <a class="btn btn-outline-dark btn-sm" href="press.html#schools">School &amp; IT Summary</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- HEALTHY SCREEN TIME & ZERO-TRACKING PLEDGE -->
+      <section id="safety" class="band reveal" aria-labelledby="safety-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Healthy Screen Time &amp; COPPA by Design</span>
+            <h2 id="safety-heading">Built like a storybook, never a slot machine</h2>
+            <p>
+              Once installed on your device, Ramble Hollow runs 100% offline with zero app-initiated network calls, zero telemetry, and zero ads.
+            </p>
+          </div>
+
+          <ul class="safety-grid">
+            <li class="safety-card">
+              <h3>Zero tracking, ads, or accounts</h3>
+              <p>No logins, no analytics, no third-party SDKs, and no links out of the kids' app. Profiles, stars, and drawings stay strictly on your device.</p>
+            </li>
+            <li class="safety-card">
+              <h3>Calm play — no streaks or buzzers</h3>
+              <p>No manipulative streak pressure, no loot boxes, and no harsh failure noises. Wrong taps give warm visual hints and gentle spoken encouragement.</p>
+            </li>
+            <li class="safety-card">
+              <h3>No reading required</h3>
+              <p>2,141 spoken lines from bundled offline voice packs plus animated visual tutorials and 64px+ touch targets designed for young hands.</p>
+            </li>
+            <li class="safety-card">
+              <h3>Grown-up gate &amp; airplane-mode ready</h3>
+              <p>Parent controls, age bands, Easy/Hard overrides, and printable greeting cards stay behind a hold-and-solve Grown-Up Gate.</p>
+            </li>
+          </ul>
+
+          <div class="mission-box">
+            <h3>How does Ramble Hollow stay $0 forever?</h3>
+            <p>
+              The software is open source under MIT and will never carry subscriptions, paywalls, or ads. Optional real-world plushie toys of Luma, Nubbin, and friends fund future worlds and translations—and physical plushies will never be advertised or linked inside the kids' app.
+            </p>
+          </div>
+
+          <details class="disclosure-box">
+            <summary>Inspect the automated CI privacy test (verbatim tests/unit/privacy.test.ts)</summary>
+            <div class="code-proof">
+              <div class="code-proof-head">
+                <span>tests/unit/privacy.test.ts</span>
+                <span>CI-enforced on every PR</span>
+              </div>
+              <pre tabindex="0" role="region" aria-label="Verbatim privacy CI test source code"><code>describe('no network in the app (kids-safety rules)', () =&gt; {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    .filter((f) =&gt; f.endsWith('.ts'))
+    .map((f) =&gt; [f, readFileSync(join('src', f), 'utf8')] as const);
+
+  it('no code that talks to a server or opens a link', () =&gt; {
+    const banned = [/\bfetch\s*\(/, /XMLHttpRequest/, /\bWebSocket\b/, /sendBeacon/, /\bEventSource\b/, /window\.open\s*\(/, /_blank/, /location\.href\s*=/];
+    const hits = files.flatMap(([f, src]) =&gt; banned.filter((re) =&gt; re.test(src)).map((re) =&gt; `${f}: ${re}`));
+    expect(hits).toEqual([]);
+  });
+
+  it('no outside addresses in the code (SVG namespaces aside)', () =&gt; {
+    const hits = files.flatMap(([f, src]) =&gt;
+      [...src.matchAll(/(?:https?|wss?):\/\/[^\s'"`)]+/g)].map((m) =&gt; m[0]).filter((u) =&gt; !u.startsWith('http://www.w3.org/')).map((u) =&gt; `${f}: ${u}`),
+    );
+    expect(hits).toEqual([]);
+  });
+});</code></pre>
+            </div>
+            <p style="margin: 12px 0 0; font-size: 0.9rem;">
+              Read the full plain-English <a href="privacy.html">Ramble Hollow Privacy Policy</a>.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <!-- FREE FALL OSS SERIES BRIDGE -->
+      <section id="open-source" class="dark-band reveal" aria-labelledby="freefall-heading">
+        <div class="container">
+          <div class="freefall-card">
+            <div>
+              <span class="eyebrow">Free Fall OSS · Drop #1</span>
+              <h2 id="freefall-heading">Open-source craft built in 18 days — ready to play, fork &amp; share</h2>
+              <p>
+                896 commits, 175 merged PRs, and 1,579 passing unit tests built with Phaser 3, Three.js, and bundled offline audio. Dive into the architecture, launch the interactive Dev Map Editor, or grab the press kit.
+              </p>
+            </div>
+            <div class="freefall-actions">
+              <a class="btn btn-primary" href="engineering.html">Under the Hood &amp; Sandbox</a>
+              <a class="btn btn-secondary" href="press.html">Press Kit &amp; Feed</a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/mdostal/kids-learning-app"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub Repo</a
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>Ramble Hollow · Free Fall OSS Drop #1</strong>
+          <p>
+            This website is for parents, teachers, and developers; children play in the link-free offline app at
+            <a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer" style="color: #ffd97d;">ramblehollow.app</a>.
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play App</a></li>
+            <li><a href="engineering.html">Engineering &amp; Sandbox</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="data/ramble-hollow.json">JSON Feed</a></li>
+            <li><a href="https://github.com/mdostal/kids-learning-app" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
