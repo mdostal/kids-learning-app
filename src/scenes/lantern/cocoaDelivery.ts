@@ -3,6 +3,7 @@ import { line } from '../../content';
 import { ARRIVE_REACH, bellTone, COCOA_KETTLE, pickDeliveryFriend, pickRider, SLED_TOYS, type CocoaSpot, type SledToy } from '../../core/lantern/cocoa';
 import type { FriendId } from '../../core/lantern/friends';
 import { HOME_MAP, toScreen, TRAIL_NODES } from '../../core/lantern/homeMap';
+import { SLED_SEATS } from '../../core/lantern/sledRig';
 import { REGROW_MS } from '../../core/lantern/worldThings';
 import { ease, ROPE_LEN, Tow } from '../../core/lantern/tow';
 import { JARS } from '../../core/economy/earn';
@@ -33,8 +34,8 @@ export interface CocoaHost {
   readonly walkBounds: WalkBounds;
   /** Soft textures the scene painted (snow puff, warm glow). */
   readonly fx: { puff: string; glow: string };
-  /** Depth above signs and labels, used while the sled glides. */
-  readonly rideDepth: number;
+  /** Depth above signs and labels for the payoff hearts, star, glow and puffs, so the reward always shows. */
+  readonly payoffDepth: number;
   calm(): boolean;
   /** A card, a game, leaving or the map editor is up: taps do nothing here. */
   busy(): boolean;
@@ -53,8 +54,8 @@ export interface CocoaHost {
 export const TOW_SPEED = 0.8;
 /** The shown sled eases toward its tow point with this time constant (ms). */
 const SLED_TAU = 90;
-/** The rider's seat in the sled (back seat, PANT-2631 §5), sled px before the map scale. */
-const SEAT = { x: -22, y: -9 };
+/** The rider's seat in the sled: the sled rig's back seat (PANT-2632), sled px before the map scale. */
+const SEAT = SLED_SEATS.back;
 /** The payoff lasts this long (ms), shorter in calm mode. */
 const PAYOFF_MS = 3600;
 const PAYOFF_CALM_MS = 2400;
@@ -299,7 +300,7 @@ export class CocoaDelivery {
     this.time += dtMs / 1000;
     this.markDelivery();
     if (!this.sled || this.parked) return;
-    // The rider animates first: its own tick puts its depth back to its feet, and the seat goes over the sled.
+    // The rider animates first; place() then seats it on the sled with the rig's ride depth.
     this.rider?.tick(dtMs / 1000);
     if (!this.paying) {
       this.tow.step(this.host.hero.x, this.host.hero.y);
@@ -330,10 +331,9 @@ export class CocoaDelivery {
     sled.setDepth(this.shownY);
     const rider = this.rider;
     if (rider) {
-      rider.setPosition(this.shownX + SEAT.x * s * this.tow.facing, this.shownY + SEAT.y * s);
       rider.facing = this.tow.facing;
-      rider.angle = this.tow.tilt * 0.55;
-      rider.setDepth(this.shownY + 1);
+      // Ground-contact depth just over the sled (PANT-2632): riding, the puppet keeps it instead of its feet.
+      rider.rideTo(this.shownX + SEAT.x * s * this.tow.facing, this.shownY + SEAT.y * s, this.tow.tilt * 0.55, this.shownY + 1);
     }
     // The mug stays upright whatever the tilt (it never spills).
     this.mug?.setPosition(this.shownX + (SEAT.x + 18) * s * this.tow.facing, this.shownY + (SEAT.y - 30) * s).setDepth(this.shownY + 2);
@@ -428,7 +428,7 @@ export class CocoaDelivery {
     const heartsAt = cam.getWorldPoint(JARS === 'one' ? HUD.stars.x : HUD.hearts.x, HUD.hearts.y);
     const starsAt = cam.getWorldPoint(HUD.stars.x, HUD.stars.y);
     for (let i = 0; i < hearts; i++) {
-      const heart = scene.add.text(x + (i - (hearts - 1) / 2) * 34 * s, y, '♥', { fontSize: `${Math.round(40 * s)}px`, color: '#e8485f' }).setOrigin(0.5).setDepth(this.host.rideDepth + 2).setAlpha(0);
+      const heart = scene.add.text(x + (i - (hearts - 1) / 2) * 34 * s, y, '♥', { fontSize: `${Math.round(40 * s)}px`, color: '#e8485f' }).setOrigin(0.5).setDepth(this.host.payoffDepth + 2).setAlpha(0);
       scene.tweens.chain({
         targets: heart,
         tweens: [
@@ -440,8 +440,8 @@ export class CocoaDelivery {
       });
     }
     for (let i = 0; i < stars; i++) {
-      const glow = scene.add.image(x, y - 40 * s, this.host.fx.glow).setDisplaySize(90 * s, 90 * s).setDepth(this.host.rideDepth + 1).setAlpha(0);
-      const star = scene.add.text(x, y - 40 * s, '★', { fontSize: `${Math.round(56 * s)}px`, color: '#ffc93c' }).setOrigin(0.5).setDepth(this.host.rideDepth + 2).setAlpha(0);
+      const glow = scene.add.image(x, y - 40 * s, this.host.fx.glow).setDisplaySize(90 * s, 90 * s).setDepth(this.host.payoffDepth + 1).setAlpha(0);
+      const star = scene.add.text(x, y - 40 * s, '★', { fontSize: `${Math.round(56 * s)}px`, color: '#ffc93c' }).setOrigin(0.5).setDepth(this.host.payoffDepth + 2).setAlpha(0);
       scene.tweens.chain({
         targets: [star, glow],
         tweens: [
@@ -495,7 +495,7 @@ export class CocoaDelivery {
     const s = HOME_MAP.scale;
     const puffs = this.host.calm() ? 1 : 3;
     for (let i = 0; i < puffs; i++) {
-      const p = scene.add.image(x, y, this.host.fx.puff).setDisplaySize(26 * s, 26 * s).setAlpha(0.9).setDepth(this.host.rideDepth);
+      const p = scene.add.image(x, y, this.host.fx.puff).setDisplaySize(26 * s, 26 * s).setAlpha(0.9).setDepth(this.host.payoffDepth);
       scene.tweens.add({ targets: p, x: x + (i - 1) * 26 * s, y: y - 40 * s, displayWidth: 54 * s, displayHeight: 54 * s, alpha: 0, duration: 700, onComplete: () => p.destroy() });
     }
   }
