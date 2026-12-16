@@ -41,6 +41,8 @@ export function tally(files) {
 /** What is over the budget; empty when it passes. */
 export function budgetProblems(t) {
   const out = [];
+  // An empty list means sw.js was not read right (say, a new Workbox output format), not a 0-byte install.
+  if (t.files === 0) out.push('no precache urls found in sw.js');
   if (t.bytes > BUDGET.maxBytes) out.push(`install ${mb(t.bytes)}, want <= ${mb(BUDGET.maxBytes)}`);
   for (const [hub, bytes] of Object.entries(t.arrival)) {
     if (bytes > BUDGET.maxArrivalBytesPerHub) out.push(`${hub} arrival ${mb(bytes)}, want <= ${mb(BUDGET.maxArrivalBytesPerHub)}`);
@@ -63,7 +65,7 @@ function main(dist) {
   console.log(`budget: arrival assets ${hubs.length ? hubs.join(', ') : 'none in the install yet'}`);
   const problems = budgetProblems(t);
   if (problems.length) {
-    for (const p of problems) console.error(`budget: over: ${p}`);
+    for (const p of problems) console.error(`budget: fail: ${p}`);
     process.exit(1);
   }
 }

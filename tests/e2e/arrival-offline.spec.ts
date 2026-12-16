@@ -86,8 +86,9 @@ test.describe('the arrival in airplane mode', () => {
     // Lite takes over no later than the stall window (plus one frame), counted from the clip going up.
     expect(log.clipShown).toBeDefined();
     expect(at['lite-fallback'] - log.clipShown!).toBeLessThanOrEqual(ARRIVAL.stallMs + 16 * waitFor(1));
-    // A clip that fails outright hands over within one frame of the failure.
-    if (log.clipFailed !== undefined) expect(at['lite-fallback'] - log.clipFailed).toBeLessThanOrEqual(16);
+    // The evicted clip fails outright offline, and Lite takes over within one frame of the failure.
+    expect(log.clipFailed).toBeDefined();
+    expect(at['lite-fallback'] - log.clipFailed!).toBeLessThanOrEqual(16);
     // The poster was still up when Lite took over, and came down only after.
     expect(log.posterUpAtFallback).toBe(true);
     expect(log.clipGone).toBeGreaterThanOrEqual(at['lite-fallback']);

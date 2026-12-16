@@ -31,6 +31,12 @@ describe('install budget', () => {
     expect(budgetProblems(t)).toEqual([]);
   });
 
+  it('fails an empty precache list instead of passing it as a 0-byte install', () => {
+    expect(budgetProblems(tally(precacheUrls('precacheAndRoute(self.__WB_MANIFEST)').map((url) => ({ url, bytes: 0 }))))).toEqual([
+      'no precache urls found in sw.js',
+    ]);
+  });
+
   it('passes at the cap and fails one byte over it', () => {
     expect(budgetProblems({ files: 1, bytes: BUDGET.maxBytes, arrival: {} })).toEqual([]);
     expect(budgetProblems({ files: 1, bytes: BUDGET.maxBytes + 1, arrival: {} })).toHaveLength(1);
