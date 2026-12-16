@@ -1,5 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { expectScene, tapDesign } from './helpers';
+import { DESIGN, expectScene, tapDesign } from './helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { mapSettled } from './lantern-helpers';
 
@@ -12,6 +12,25 @@ const me = (page: import('@playwright/test').Page) =>
   });
 
 test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
+  test('tapping the kettle starts a delivery that survives a reload', async ({ page }) => {
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await page.evaluate(() => {
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'sledHill' }] }));
+    });
+    await page.reload();
+    await expectScene(page, 'home');
+    const game = page.locator('#game');
+    await mapSettled(page);
+    const kettle = (await game.getAttribute('data-cocoa-kettle'))!.split(',').map(Number);
+    await tapDesign(page, kettle[0]! - Number(await game.getAttribute('data-cam-x')), kettle[1]! - Number(await game.getAttribute('data-cam-y')));
+    await expect(game).toHaveAttribute('data-delivery', /^nubbin>.+/);
+    const delivery = await game.getAttribute('data-delivery');
+    await page.reload();
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-delivery', delivery!);
+  });
+
   test('a delivery carries on after a reload: the sled is towed past the cold friend, the cocoa pays three hearts and a first-time star', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -24,7 +43,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
       saved.children[0].delivery = { rider: 'nubbin', to: 'wick' };
       localStorage.setItem('kla.progress', JSON.stringify(saved));
     });
-    await page.goto('./');
+    await page.reload();
     await expectScene(page, 'home');
     const game = page.locator('#game');
     const at = toScreen(TRAIL_NODES.plazaSW);
@@ -38,7 +57,33 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     const camY = Number(await game.getAttribute('data-cam-y'));
     const p = { x: past.x - camX, y: past.y - camY };
     expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail past Wick on screen at ${p.x},${p.y}`).toBe(true);
-    await tapDesign(page, p.x, p.y);
+    // Keep the older child's finger down while a sibling pops the cove drift
+    // and taps open snow. Single-touch touchscreen.tap would lift both fingers.
+    const drift = toScreen({ x: 320, y: 717 });
+    await page.locator('#game canvas').evaluate((canvas, { p, drift, design }) => {
+      const box = canvas.getBoundingClientRect();
+      const finger = (identifier: number, x: number, y: number) => {
+        const clientX = box.left + x * box.width / design.width;
+        const clientY = box.top + y * box.height / design.height;
+        // Phaser reads page coordinates for movement and client coordinates for hit testing.
+        return new Touch({ identifier, target: canvas, clientX, clientY, pageX: clientX + window.scrollX, pageY: clientY + window.scrollY });
+      };
+      const send = (type: string, changed: Touch, touches: Touch[]) =>
+        canvas.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [changed], touches, targetTouches: touches }));
+      const start = finger(1, p.x + 5, p.y);
+      const lead = finger(1, p.x, p.y);
+      send('touchstart', start, [start]);
+      send('touchmove', lead, [lead]);
+      for (let i = 0; i < 10; i++) {
+        const other = i === 0 ? finger(2, drift.x, drift.y) : finger(2, 850, 350);
+        send('touchstart', other, [lead, other]);
+        send('touchend', other, [lead]);
+      }
+      send('touchend', lead, []);
+    }, { p, drift: { x: drift.x - camX, y: drift.y - camY }, design: DESIGN });
+    await expect(game).toHaveAttribute('data-sled-toys-popped', /drift-cove/);
+    const bend = toScreen(TRAIL_NODES.southWestBend);
+    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(bend.x)},${Math.round(bend.y)}`);
 
     await expect(game).toHaveAttribute('data-delivery', 'none', { timeout: waitFor(20_000) });
     await expect.poll(async () => (await me(page)).delivery, { timeout: waitFor(5_000) }).toBeUndefined();
