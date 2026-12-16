@@ -90,3 +90,17 @@ describe('twilight dusk (PANT-2651)', () => {
     expect(dialDegrees(0)).toEqual([0, 2, 4]);
   });
 });
+
+describe('window lights (PANT-2651)', () => {
+  it('every house has 1 to 4 lit windows on the house, 16 at most', async () => {
+    const { HOME_HOUSES } = await import('../../src/core/lantern/homeMap');
+    let n = 0;
+    for (const h of HOME_HOUSES) {
+      expect(h.windows.length, h.id).toBeGreaterThanOrEqual(1);
+      expect(h.windows.length, h.id).toBeLessThanOrEqual(4);
+      for (const w of h.windows) expect(Math.abs(w.x - h.x) * 2 <= h.width && Math.abs(w.y - h.y) * 2 <= h.height, `${h.id} window ${w.x},${w.y}`).toBe(true);
+      n += h.windows.length;
+    }
+    expect(n).toBeLessThanOrEqual(16);
+  });
+});

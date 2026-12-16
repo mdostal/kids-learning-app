@@ -163,3 +163,52 @@ export class VoiceBudget {
     this.ends = this.ends.filter((end) => end > t);
   }
 }
+
+/** A full crossing must take no longer than this (ms), and the beaver claps at most this often. */
+export const CROSSING_MS = 6000;
+export const BEAVER_COOLDOWN_MS = 20_000;
+
+/**
+ * Watches the footbridge planks stepped on (by index, west to east) and says when the
+ * guide has crossed the whole bridge one way: every plank in order, from one end to
+ * the other, within `CROSSING_MS`. Standing on a plank adds nothing; turning back starts
+ * over from where the guide turned. After a crossing the beaver rests for `BEAVER_COOLDOWN_MS`.
+ */
+export class CrossingWatch {
+  private from = -1;
+  private last = -1;
+  private dir = 0;
+  private start = 0;
+  private clappedAt = -Infinity;
+
+  constructor(private readonly planks: number) {}
+
+  /** The guide stepped on plank `i` at `now` (ms). True when that completes a crossing and the beaver is ready. */
+  step(i: number, now: number): boolean {
+    if (i === this.last) return false;
+    const d = i - this.last;
+    const next = this.last >= 0 && Math.abs(d) === 1;
+    if (next && (this.dir === 0 || Math.sign(d) === this.dir) && now - this.start <= CROSSING_MS) {
+      this.dir = Math.sign(d);
+      this.last = i;
+    } else if (next) {
+      // Turned back (or dawdled): a new crossing starts from the plank just left.
+      this.from = this.last;
+      this.last = i;
+      this.dir = Math.sign(d);
+      this.start = now;
+    } else {
+      this.from = i;
+      this.last = i;
+      this.dir = 0;
+      this.start = now;
+    }
+    const end = this.planks - 1;
+    const crossed = (this.from === 0 && this.last === end) || (this.from === end && this.last === 0);
+    if (!crossed || now - this.clappedAt < BEAVER_COOLDOWN_MS) return false;
+    this.clappedAt = now;
+    this.from = this.last = -1;
+    this.dir = 0;
+    return true;
+  }
+}

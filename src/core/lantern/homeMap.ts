@@ -333,13 +333,16 @@ export function spotNode(spot: HomeSpot): TrailNode {
   return (spot.placeId ? homePlay(spot.placeId)?.node : undefined) ?? spot.id;
 }
 
-/** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
-export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
-  { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
-  { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
-  { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+/**
+ * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
+ * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
+ */
+export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[] })[] = [
+  { id: 'christmas', x: 400, y: 330, width: 250, height: 210, windows: [{ x: 330, y: 307 }, { x: 425, y: 378 }, { x: 493, y: 362 }] },
+  { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170, windows: [{ x: 746, y: 203 }, { x: 697, y: 262 }, { x: 795, y: 262 }] },
+  { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210, windows: [{ x: 1045, y: 385 }, { x: 1170, y: 438 }, { x: 1213, y: 424 }] },
   // The lower cottage on the farm tile (painting pixels of the world, not the tile).
-  { id: 'house', x: 2520, y: 1288, width: 200, height: 160 },
+  { id: 'house', x: 2520, y: 1288, width: 200, height: 160, windows: [{ x: 2533, y: 1338 }] },
 ];
 
 /** Where the guide stands on a fresh launch. */

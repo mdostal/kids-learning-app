@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PEAK_GAIN } from '../../src/core/sound';
 import { PENTA, TOY_ROOT_SHIFT, noteFreq } from '../../src/core/tune';
 import {
-  CALM_TOY_VOL, RETRIGGER_MS, TOY_VOICES, VoiceBudget, foleyTones, toyFreq, toyNote, toyRun, voiceLimit, voiceMs,
+  BEAVER_COOLDOWN_MS, CALM_TOY_VOL, CROSSING_MS, CrossingWatch, RETRIGGER_MS, TOY_VOICES, VoiceBudget, foleyTones, toyFreq, toyNote, toyRun, voiceLimit, voiceMs,
 } from '../../src/core/lantern/foleyToys';
 
 /** Semitones above A4 of a frequency, as the nearest whole step. */
@@ -131,5 +131,27 @@ describe('VoiceBudget', () => {
     const b = new VoiceBudget(6, () => 0);
     b.setMax(voiceLimit('lite', true));
     expect(b.limit).toBe(3);
+  });
+});
+
+describe('CrossingWatch (the clapping beaver)', () => {
+  const walk = (w: CrossingWatch, order: number[], t0: number, gap: number): boolean[] => order.map((i, k) => w.step(i, t0 + k * gap));
+
+  it('claps once the guide crosses every plank in one direction, either way', () => {
+    expect(walk(new CrossingWatch(6), [0, 1, 2, 3, 4, 5], 0, 300)).toEqual([false, false, false, false, false, true]);
+    expect(walk(new CrossingWatch(6), [5, 4, 3, 2, 1, 0], 0, 300).at(-1)).toBe(true);
+  });
+
+  it('does not clap for half a crossing, a turn back, or a crossing slower than 6 s', () => {
+    expect(walk(new CrossingWatch(6), [0, 1, 2, 1, 2, 3, 4, 5], 0, 300).some(Boolean)).toBe(false);
+    expect(walk(new CrossingWatch(6), [2, 3, 4, 5], 0, 300).some(Boolean)).toBe(false);
+    expect(walk(new CrossingWatch(6), [0, 1, 2, 3, 4, 5], 0, CROSSING_MS / 4).some(Boolean)).toBe(false);
+  });
+
+  it('standing on a plank adds nothing, and the beaver rests 20 s between claps', () => {
+    const w = new CrossingWatch(6);
+    expect(walk(w, [0, 0, 1, 1, 2, 3, 4, 5], 0, 200).at(-1)).toBe(true);
+    expect(walk(w, [5, 4, 3, 2, 1, 0], 2000, 200).some(Boolean)).toBe(false);
+    expect(walk(w, [0, 1, 2, 3, 4, 5], BEAVER_COOLDOWN_MS + 2000, 200).at(-1)).toBe(true);
   });
 });
