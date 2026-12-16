@@ -127,6 +127,25 @@ describe('background music', () => {
     expect(r.clip('home')!.volume).toBeCloseTo(MUSIC_VOLUME.walk);
   });
 
+  it('the walking music drops at bedtime dusk and lower at goodnight (PANT-2651)', () => {
+    const r = rig();
+    r.player.scene('home');
+    r.settle();
+    r.player.dusk('dusk');
+    r.settle();
+    expect(r.clip('home')!.volume).toBeCloseTo(MUSIC_VOLUME.dusk);
+    r.player.dusk('hush');
+    r.settle();
+    expect(r.clip('home')!.volume).toBeCloseTo(MUSIC_VOLUME.hush);
+    r.player.game(true);
+    r.settle();
+    expect(r.clip('home')!.volume).toBeCloseTo(MUSIC_VOLUME.game);
+    r.player.game(false);
+    r.player.dusk('day');
+    r.settle();
+    expect(r.clip('home')!.volume).toBeCloseTo(MUSIC_VOLUME.walk);
+  });
+
   it('mute silences it at once; unmute brings it back', () => {
     const r = rig();
     r.player.scene('home');

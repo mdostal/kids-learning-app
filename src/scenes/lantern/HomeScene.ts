@@ -58,6 +58,9 @@ import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle }
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { heartBurst } from './heartBurst';
+import { HomeErrands } from './homeErrands';
+import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
@@ -231,6 +234,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private lastFoleyAt = -Infinity;
   private footprintCursor = 0;
   private snowActiveCount = 70;
+  /** The musical props and the bedtime dusk (PANT-2651). */
+  private toys!: HomeToys;
+  /** The Firefly Lantern Walk and later errands (PANT-2651). */
+  private errands!: HomeErrands;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
   /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
@@ -333,8 +340,38 @@ export class LanternHomeScene extends Phaser.Scene {
     addWalkerSwitcher(this, this.hero);
     this.addGames();
     this.addThings();
+    this.toys = new HomeToys({
+      scene: this,
+      play: (tones) => this.svc.sound.play(tones),
+      calm: () => this.calm,
+      tier: () => this.qualityTier,
+      pools: () => this.richGlowObjs,
+      mark: markState,
+    });
+    this.toys.create();
     this.addTreasures();
     this.addAmbientCreatures();
+    this.errands = new HomeErrands({
+      scene: this,
+      progress: this.svc.progress,
+      play: (tones) => this.svc.sound.play(tones),
+      say: (id) => this.say(id),
+      calm: () => this.calm,
+      dusk: () => ({ level: this.toys.level, target: this.toys.target }),
+      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      guide: () => this.hero,
+      walkAlong: (to, done) => {
+        this.walkAlong(to, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      sleepers: () => {
+        const chick = this.children.getByName('ambient-village-chick') as Phaser.GameObjects.Image | null;
+        return [chick, this.buddyView].filter((s): s is NonNullable<typeof s> => s !== null);
+      },
+      mark: markState,
+    });
+    this.errands.create();
     this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
@@ -568,6 +605,7 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const f of this.friends.values()) f.warmGlowEnabled = profile.warmLightPools;
     if (this.buddyView) this.buddyView.warmGlowEnabled = profile.warmLightPools;
     this.snowActiveCount = Math.max(12, Math.round(70 * profile.snowScale));
+    this.toys.setTier(tier);
     this.previewBar?.setTier(tier);
     markState('quality', tier);
     if (resyncTiles) {
@@ -673,6 +711,8 @@ export class LanternHomeScene extends Phaser.Scene {
       }
     }
     this.tickTreeOcclusion(dt);
+    this.toys.update(this.time.now, this.hero.airborne ? null : this.hero);
+    this.errands.update();
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);
@@ -1407,41 +1447,8 @@ export class LanternHomeScene extends Phaser.Scene {
     });
 
     // 3. Burst of rising warm floating hearts between both plushies
-    const midX = (this.hero.x + friend.x) / 2;
-    const midY = Math.min(this.hero.y, friend.y) - 95;
-    const heartCount = this.calm ? 3 : 6;
-    const colors = [0xff6b8b, 0xff8fa3, 0xff5c7c, 0xffb3c1];
-    for (let i = 0; i < heartCount; i++) {
-      const hx = midX + (i - (heartCount - 1) / 2) * 24 + (Math.random() - 0.5) * 12;
-      const hy = midY + (Math.random() - 0.5) * 16;
-      const heart = this.add
-        .text(hx, hy, '♥', {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
-          fontSize: `${24 + (i % 3) * 6}px`,
-          color: `#${colors[i % colors.length]!.toString(16).padStart(6, '0')}`,
-          stroke: '#fffaf2',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5)
-        .setScale(0.3)
-        .setAlpha(0)
-        .setDepth(Math.max(this.hero.y, friend.y) + 80);
-      this.tweens.chain({
-        targets: heart,
-        tweens: [
-          { alpha: 1, scale: 1.12, y: hy - 26, delay: 140 + i * 110, duration: 280, ease: 'Back.easeOut' },
-          {
-            x: hx + (i % 2 === 0 ? 18 : -18),
-            y: hy - 115 - (i % 3) * 18,
-            scale: 0.78,
-            alpha: 0,
-            duration: 950,
-            ease: 'Sine.easeOut',
-          },
-        ],
-        onComplete: () => heart.destroy(),
-      });
-    }
+    const mid = { x: (this.hero.x + friend.x) / 2, y: Math.min(this.hero.y, friend.y) - 95 };
+    heartBurst(this, mid, this.calm ? 3 : 6, Math.max(this.hero.y, friend.y) + 80);
   }
 
   /** A small gust of snow drifting from Nubbin toward the west firs after Beat 1. */
@@ -2350,6 +2357,7 @@ export class LanternHomeScene extends Phaser.Scene {
         const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
         if (!part) this.svc.sound.play(Tones.tap);
         else if (thing.tap === 'pick') this.pick(thing, part);
+        else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
         else this.react(thing, part);
         if (house) this.visit(house);
       });
@@ -2373,9 +2381,17 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('thingsTapped', [...this.tapped].sort().join(' ') || 'none');
   }
 
+  /** A musical prop or the sun-and-moon bell: no wait between taps, the voice budget keeps fast taps in hand. */
+  private playToy(thing: WorldThing, part: ThingPart): void {
+    this.tapped.add(`${thing.id}/${part.id}`);
+    this.markThings();
+    this.toys.tap(thing, part);
+    this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
+  }
+
   /** Shake, swing, puff, peek or spin: the part plays its reaction once and can be tapped again when it is over. */
   private react(thing: WorldThing, part: ThingPart): void {
-    if (thing.tap === 'pick') return;
+    if (thing.tap === 'pick' || thing.tap === 'note' || thing.tap === 'dusk') return;
     const key = `${thing.id}/${part.id}`;
     this.moving.add(key);
     this.tapped.add(key);
@@ -2899,7 +2915,7 @@ export class LanternHomeScene extends Phaser.Scene {
     // Snow falls over the snow only: each flake shows as strongly as the ground under it is snowy,
     // so walking onto the sand or the meadow the snowfall thins out and stops.
     const cam = this.cameras.main;
-    const count = Math.min(this.flakes.length, this.snowActiveCount);
+    const count = Math.min(this.flakes.length, Math.round(this.snowActiveCount * this.toys.snowScale));
     for (let i = 0; i < count; i++) {
       const f = this.flakes[i]!;
       f.y += f.v * dt;
