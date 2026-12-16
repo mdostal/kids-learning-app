@@ -36,6 +36,13 @@
     "story.mitten.2": { "text": "Shake the trees. Look!" },
     "story.mitten.3": { "text": "Let's take it back!" },
     "story.mitten.4": { "text": "One, two. A pair of mittens!" },
-    "story.mitten.5": { "text": "Thank you for helping, friend!" }
+    "story.mitten.5": { "text": "Thank you for helping, friend!" },
+    "dusk.lit": { "text": "The lantern is glowing!" },
+    "dusk.goodnight": { "text": "Everyone is cozy. Goodnight!" },
+    "secret.needles": { "text": "Pine needles! Where do they go?" },
+    "secret.owl": { "text": "Hello, little owl!" },
+    "secret.tea": { "text": "Tea for two! Thank you, owl." },
+    "secret.post": { "text": "A lantern post! Let's light it." },
+    "secret.shortcut": { "text": "A secret path to Sled Hill!" }
   }
 }

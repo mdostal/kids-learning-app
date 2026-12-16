@@ -104,8 +104,9 @@ export default defineConfig({
         cacheId: 'kla-v2',
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
         // The recorded voice goes in as a few packs (scripts/pack-voice.mjs), never as one file per line:
-        // public/sw-update.js cuts each clip out of its pack.
-        globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack}'],
+        // public/sw-update.js cuts each clip out of its pack. The arrival clip (mp4) is precached on every
+        // device too, and sw-update.js serves it in byte ranges for iOS.
+        globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
         globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', ...outerTiles],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
