@@ -15,7 +15,7 @@ import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
 import type { Puppet } from '../puppet'
 
-type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling'
+type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing'
 
 export interface WalkBounds {
   minX: number

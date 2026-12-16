@@ -18,6 +18,7 @@
  *   7: blink     — cozy giggling blink pose
  */
 import type { CastSkin } from '../../lantern/rig';
+import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
 import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
@@ -247,7 +248,7 @@ export const VILLAGE_TREE_ASSETS = [
 export interface PlushPoseInput {
   readonly spec: PlushSkinSpec;
   readonly time: number;
-  readonly mode: 'ground' | 'walking' | 'held' | 'flying' | 'falling';
+  readonly mode: 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing';
   /** Active one-shot action clip name on the underlying Puppet, if any. */
   readonly action: string | null;
   /** Elapsed time inside the active one-shot action (seconds). */
@@ -261,6 +262,10 @@ export interface PlushPoseInput {
   readonly vx: number;
   /** Facing direction (+1 right, -1 left). */
   readonly facing: 1 | -1;
+  /** While bouncing: upward speed as a share of launch speed (1 take-off, 0 apex, -1 landing). */
+  readonly bounceV?: number;
+  /** While bouncing: the stretch factor `k` of the bounce profile (scaleY reaches 1 + k). */
+  readonly bounceStretch?: number;
   /**
    * Distance-driven stride phase (radians, a foot plants at every multiple of π). When set it
    * replaces the clock for walking, so the frame swap, plant squash, print and foley line up.
@@ -311,6 +316,32 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
       scaleX: 1 - kick,
       scaleY: 1 + kick,
       rotRad: sway * deg,
+    };
+  }
+
+  // 1b. Bouncing on a cloud tuft: stretch with speed (up or down), round at the apex,
+  // arms up only when the scene marks the top of the highest bounce with 'cheer'.
+  if (mode === 'bouncing') {
+    const { scaleX, scaleY } = stretchAt(input.bounceStretch ?? BOUNCE_PROFILES.playful.stretch, input.bounceV ?? 0);
+    return {
+      frame: action === 'cheer' ? PLUSH_FRAME.cheer : blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
+      flipX: facing,
+      offsetY: 0,
+      scaleX,
+      scaleY,
+      rotRad: 0,
+    };
+  }
+
+  // 1c. Crouch before a bounce (anticipation): squash down with the tuft.
+  if (action === 'crouch') {
+    return {
+      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
+      flipX: facing,
+      offsetY: BOUNCE_CROUCH.offsetY,
+      scaleX: 1.05,
+      scaleY: BOUNCE_CROUCH.scaleY,
+      rotRad: 0,
     };
   }
 
