@@ -244,7 +244,14 @@ function parseStories(v: unknown): Record<string, StoryProgress> | undefined {
     if (!story || !rec) continue;
     const keepsake = rec.keepsake === true;
     const beat = int(rec.beat, story.beats.length) ?? 0;
-    if (beat > 0 || keepsake) out[id] = { beat, keepsake };
+    const step = int(rec.step, (story.beats[beat]?.taps ?? 1) - 1) ?? 0;
+    const sp: StoryProgress = { beat, keepsake, step, plays: int(rec.plays, 999999) ?? 0 };
+    if (typeof rec.day === 'string' && DAY_RE.test(rec.day)) sp.day = rec.day;
+    if (id === 'soup' && beat === 1) {
+      const mask = int(rec.picked, 7) ?? 0;
+      sp.picked = mask.toString(2).replaceAll('0', '').length === step ? mask : (1 << step) - 1;
+    }
+    if (beat > 0 || keepsake) out[id] = sp;
   }
   return Object.keys(out).length ? out : undefined;
 }
@@ -717,6 +724,16 @@ export class Progress {
     return sp ? { ...sp } : undefined;
   }
 
+  /** A counted action saves immediately and pays nothing until the beat finishes. */
+  stepStory(id: string, picked?: number): void {
+    const sp = this.me.stories?.[id];
+    const beat = sp && findStory(id)?.beats[sp.beat];
+    if (!sp || !beat || (sp.step ?? 0) + 1 >= (beat.taps ?? 1)) return;
+    sp.step = (sp.step ?? 0) + 1;
+    if (picked !== undefined) sp.picked = (sp.picked ?? 0) | (1 << picked);
+    this.changed();
+  }
+
   /**
    * One beat of a story done: saves the beat reached. On the last beat the
    * keepsake is earned. Returns true only when this beat earned the keepsake
@@ -729,6 +746,13 @@ export class Progress {
     const sp = this.me.stories?.[id] ?? { beat: 0, keepsake: false };
     if (sp.beat >= story.beats.length) return false;
     sp.beat += 1;
+    sp.step = 0;
+    delete sp.picked;
+    sp.plays ??= 0;
+    if (sp.beat === story.beats.length) {
+      sp.plays++;
+      sp.day = dayOf(this.now());
+    }
     const earned = sp.beat === story.beats.length && !sp.keepsake;
     if (earned) sp.keepsake = true;
     this.me.stories = { ...this.me.stories, [id]: sp };
@@ -741,7 +765,7 @@ export class Progress {
   /** Play a finished story again from its first beat; the keepsake is kept. */
   replayStory(id: string): void {
     const sp = this.me.stories?.[id];
-    if (!sp || sp.beat === 0) return;
+    if (!sp || sp.beat !== findStory(id)?.beats.length) return;
     sp.beat = 0;
     this.changed();
   }

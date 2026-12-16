@@ -1,3 +1,5 @@
+import { heldProp } from '../../core/lantern/stories';
+import { storyPropArt } from '../storyArt';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile, placeAsset } from '../../core/lantern/assets';
@@ -49,6 +51,7 @@ const SHORT_WALK = 30;
  */
 export class LanternWorldScene extends WorldScene {
   private place: PaintedPlace | null = null;
+  private carried?: ReturnType<typeof storyPropArt>;
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
@@ -256,6 +259,8 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    const held = heldProp(this.svc.progress.child.stories ?? {});
+    this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
     addWalkerSwitcher(this, hero);
     this.applyOutfit();
     this.addPlaceFriends(place);
@@ -418,6 +423,7 @@ export class LanternWorldScene extends WorldScene {
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
       this.hero.tick(dt);
+      this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
       this.guide.setPosition(this.hero.x, this.hero.y);
       const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));

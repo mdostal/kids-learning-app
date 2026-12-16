@@ -44,6 +44,7 @@ export const PEAK_GAIN = 0.25;
 
 /** Original little blips, built in code: no copied sounds or songs. */
 export const Tones = {
+  crabClick: [{ freq: 890, ms: 35 }, { freq: 1180, ms: 50 }],
   tap: [{ freq: 660, ms: 70 }],
   door: [
     { freq: 523, ms: 90 },

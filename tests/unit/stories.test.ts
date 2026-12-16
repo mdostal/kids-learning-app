@@ -5,6 +5,9 @@ import { TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import {
   BEAT_TRIGGERS,
   beatDone,
+  heldProp,
+  storyOpen,
+  basket,
   findStory,
   isStoryId,
   MITTEN_DROP,
@@ -37,7 +40,7 @@ describe('lantern stories data (PANT-2382)', () => {
     for (const story of STORIES) {
       expect(isStoryId(story.id)).toBe(true);
       expect(findStory(story.id)).toBe(story);
-      expect(FRIEND_IDS, story.id).toContain(story.friend);
+      expect([...FRIEND_IDS, 'crab'], story.id).toContain(story.friend);
       expect(inBlock(LAUNCH_BLOCK, story.tile.col, story.tile.row), `${story.id} tile`).toBe(true);
       expect(findTile(story.tile.col, story.tile.row), `${story.id} tile`).toBeDefined();
       expect(story.beats.length, story.id).toBeGreaterThanOrEqual(3);
@@ -114,11 +117,11 @@ describe('Progress story persistence (PANT-2382)', () => {
     // Advance beats 1..4: no keepsake yet.
     for (let i = 1; i <= 4; i++) {
       expect(p.advanceStory('mitten')).toBe(false);
-      expect(p.storyProgress('mitten')).toEqual({ beat: i, keepsake: false });
+      expect(p.storyProgress('mitten')).toMatchObject({ beat: i, keepsake: false });
     }
     // Beat 5 earns keepsake for the first time.
     expect(p.advanceStory('mitten')).toBe(true);
-    expect(p.storyProgress('mitten')).toEqual({ beat: 5, keepsake: true });
+    expect(p.storyProgress('mitten')).toMatchObject({ beat: 5, keepsake: true });
     expect(p.storyKeepsakes).toEqual(['mitten']);
     // Extra advance is ignored.
     expect(p.advanceStory('mitten')).toBe(false);
@@ -126,19 +129,60 @@ describe('Progress story persistence (PANT-2382)', () => {
 
     // Reload from store preserves story state.
     const reloaded = new Progress(store);
-    expect(reloaded.storyProgress('mitten')).toEqual({ beat: 5, keepsake: true });
+    expect(reloaded.storyProgress('mitten')).toMatchObject({ beat: 5, keepsake: true });
     expect(reloaded.storyKeepsakes).toEqual(['mitten']);
 
     // Replay resets beat to 0 while keeping the keepsake; re-finishing returns false.
     reloaded.replayStory('mitten');
-    expect(reloaded.storyProgress('mitten')).toEqual({ beat: 0, keepsake: true });
+    expect(reloaded.storyProgress('mitten')).toMatchObject({ beat: 0, keepsake: true });
     expect(reloaded.storyKeepsakes).toEqual(['mitten']);
     for (let i = 1; i <= 5; i++) expect(reloaded.advanceStory('mitten')).toBe(false);
-    expect(reloaded.storyProgress('mitten')).toEqual({ beat: 5, keepsake: true });
+    expect(reloaded.storyProgress('mitten')).toMatchObject({ beat: 5, keepsake: true });
 
     // Reset clears stories.
     reloaded.reset();
     expect(reloaded.storyProgress('mitten')).toBeUndefined();
     expect(reloaded.storyKeepsakes).toEqual([]);
+  });
+});
+
+describe('practical life stories', () => {
+  it('opens one friend at a time and preserves every counted step without paying twice', () => {
+    const store = memoryStore();
+    let p = new Progress(store);
+    for (const [i, story] of STORIES.entries()) {
+      expect(story.id).toMatch(/^[a-z]+$/);
+      expect(story.after).toBe(STORIES[i-1]?.id);
+      expect(storyOpen(story, p.child.stories ?? {})).toBe(true);
+      if (STORIES[i+1]) expect(storyOpen(STORIES[i+1], p.child.stories ?? {})).toBe(false);
+      const start = p.hearts;
+      for (const [j, beat] of story.beats.entries()) {
+        if (beat.countLines) expect(beat.countLines).toHaveLength((beat.taps ?? 1)-1);
+        for (let k=1; k<(beat.taps ?? 1); k++) {
+          p.stepStory(story.id, beat.target === 'turnips' ? 3-k : undefined);
+          const before = p.storyProgress(story.id);
+          p = new Progress(store);
+          expect(p.storyProgress(story.id)).toEqual(before);
+          expect(p.hearts).toBe(start+j);
+          if (beat.target === 'turnips') expect(before?.picked).toBe(k === 1 ? 4 : 6);
+          if (beat.trigger === 'bringTo') expect(heldProp(p.child.stories!)).toBeUndefined();
+        }
+        p.advanceStory(story.id);
+        p = new Progress(store);
+        expect(p.storyProgress(story.id)).toMatchObject({ beat: j+1, step: 0 });
+      }
+      expect(p.hearts).toBe(start+story.beats.length+2);
+      expect(heldProp(p.child.stories!)).toBeUndefined();
+      p.replayStory(story.id);
+      for (let play = 0; play < story.beats.length; play++) p.advanceStory(story.id);
+      expect(p.hearts).toBe(start+2*story.beats.length+2);
+      expect(p.storyProgress(story.id)?.plays).toBe(2);
+    }
+  });
+
+  it('washes one root per stroke and only a clean basket reaches the pot', () => {
+    expect([0,1,2].map(step => basket({ beat: 2, step, keepsake: false }))).toEqual(['basketmmm','basketcmm','basketccm']);
+    expect(basket({beat: 3, keepsake: false})).toBe('basketccc');
+    expect(beatDone(STORIES[1].beats[2], {trigger: 'rub', target: 'pot', tapCount: 3})).toBe(false);
   });
 });

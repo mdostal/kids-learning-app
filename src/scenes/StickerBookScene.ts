@@ -456,6 +456,7 @@ export class StickerBookScene extends Phaser.Scene {
     const base = top + 250;
     this.drawPlank(left + 130, base, PAGE.width - 170);
     // Story keepsakes first, then the errands' (PANT-2651).
+    let play: Phaser.GameObjects.Container | undefined;
     const storyEarned = new Set(progress.storyKeepsakes);
     const errandEarned = new Set(progress.errandKeepsakes);
     const items = [
@@ -478,6 +479,21 @@ export class StickerBookScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
       sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         sound.play(Tones.sparkle);
+        play?.destroy();
+        const story = STORIES.find(s => s.id === item.id);
+        const hub = this.scene.get(SceneKey.Hub);
+        if (story && progress.storyProgress(item.id)?.beat === story.beats.length &&
+            this.paused.includes(SceneKey.Hub) && hub.events.listenerCount('story-replay')) {
+          const disc = this.add.circle(0, 0, 46, 0x308977).setStrokeStyle(6, Palette.white);
+          const arrow = this.add.triangle(3, 0, 0, 0, 0, 42, 34, 21, Palette.white);
+          play = this.add.container(x, y+130, [disc, arrow]).setSize(100,100).setInteractive({useHandCursor:true});
+          c.add(play);
+          play.once('pointerdown', () => {
+            progress.replayStory(item.id);
+            this.close();
+            hub.events.emit('story-replay', story.beats[0].node);
+          });
+        }
         lines.say(line('guide.sticker.tap'));
         this.tweens.add({
           targets: sticker,

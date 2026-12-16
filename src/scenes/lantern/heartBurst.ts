@@ -7,7 +7,7 @@ const HEART_COLORS = [0xff6b8b, 0xff8fa3, 0xff5c7c, 0xffb3c1];
  * (the mitten hand-off's payoff, shared with errands since PANT-2651). Pass 3
  * in calm mode, 6 otherwise.
  */
-export function heartBurst(scene: Phaser.Scene, at: { x: number; y: number }, count: number, depth: number): void {
+export function heartBurst(scene: Phaser.Scene, at: { x: number; y: number }, count: number, depth: number, colors = HEART_COLORS): void {
   for (let i = 0; i < count; i++) {
     const hx = at.x + (i - (count - 1) / 2) * 24 + (Math.random() - 0.5) * 12;
     const hy = at.y + (Math.random() - 0.5) * 16;
@@ -15,7 +15,7 @@ export function heartBurst(scene: Phaser.Scene, at: { x: number; y: number }, co
       .text(hx, hy, '♥', {
         fontFamily: 'system-ui, -apple-system, sans-serif',
         fontSize: `${24 + (i % 3) * 6}px`,
-        color: `#${HEART_COLORS[i % HEART_COLORS.length]!.toString(16).padStart(6, '0')}`,
+        color: `#${colors[i % colors.length]!.toString(16).padStart(6, '0')}`,
         stroke: '#fffaf2',
         strokeThickness: 4,
       })
