@@ -1,6 +1,6 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, tapDesign } from './helpers';
-import { mapSettled } from './lantern-helpers';
+import { mapSettled, tapSign } from './lantern-helpers';
 import { toScreen, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
 import { PLUSH_SKINS } from '../../src/core/lantern/plushSprites';
 import { SLED } from '../../src/core/lantern/worldThings';
@@ -111,8 +111,9 @@ function fpsSummary(d: number[]): { fps: number; p50: number; p95: number } {
 }
 
 async function snap(page: Page, info: import('@playwright/test').TestInfo, name: string): Promise<void> {
-  const body = await page.locator('#game canvas').screenshot();
-  await info.attach(name, { body, contentType: 'image/png' });
+  const path = info.outputPath(`${name}.png`);
+  await page.locator('#game canvas').screenshot({ path });
+  await info.attach(name, { path, contentType: 'image/png' });
 }
 
 test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
@@ -126,13 +127,14 @@ test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
 
   test('Rich: walking past tree-north-fir and tree-sw-spruce fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
     const game = page.locator('#game');
-    // North: from the pine gate down to the plaza ring, past tree-north-fir.
+    // North: from the pine gate down past tree-north-fir to the Christmas cabin (the cabin covers the
+    // plaza ring's north-west junction, so the walk goes to its sign).
     await openAt(page, 'pineGate', 'rich');
     await record(page, ['data-canopy-faded', 'data-canopy-alpha']);
-    await walkTo(page, 'plazaNW');
+    const toCabin = tapSign(page, 'christmas');
     await expect.poll(async () => fadesOf(await recorded(page), 'tree-north-fir').fades, { timeout: waitFor(10_000) }).toBe(1);
     await snap(page, info, 'behind-north-fir');
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(toScreen(TRAIL_NODES.plazaNW).x)},${Math.round(toScreen(TRAIL_NODES.plazaNW).y)}`, { timeout: waitFor(20_000) });
+    await toCabin;
     await expect(game).toHaveAttribute('data-canopy-alpha', 'none', { timeout: waitFor(5_000) });
     expect(fadesOf(await recorded(page), 'tree-north-fir')).toEqual({ fades: 1, clears: 1 });
 
@@ -215,8 +217,9 @@ test.describe('frame rate (plan §6.5)', () => {
       const asserts = meta.renderer === 'webgl' && !meta.software;
 
       await openAt(page, 'pineGate', quality);
-      await walkTo(page, 'plazaNW');
+      const toCabin = tapSign(page, 'christmas');
       const walk = fpsSummary(await frameTimes(page, 3_000));
+      await toCabin;
 
       await openAt(page, SLED.node as TrailNode, quality, { buddy: 'nubbin' });
       const game = page.locator('#game');
@@ -225,7 +228,9 @@ test.describe('frame rate (plan §6.5)', () => {
       await tapDesign(page, x! - Number(await game.getAttribute('data-cam-x')), y! - Number(await game.getAttribute('data-cam-y')));
       const sled = fpsSummary(await frameTimes(page, 2_500));
 
-      info.annotations.push({ type: 'fps', description: `${quality} walk ${JSON.stringify(walk)} sled ${JSON.stringify(sled)}` });
+      const line = `${quality} walk ${JSON.stringify(walk)} sled ${JSON.stringify(sled)}`;
+      info.annotations.push({ type: 'fps', description: line });
+      console.log(`fps ${line}`);
       if (!asserts) return;
       expect(walk.fps, `walk fps on ${quality}`).toBeGreaterThanOrEqual(FLOOR);
       expect(sled.fps, `sled fps on ${quality}`).toBeGreaterThanOrEqual(FLOOR);
