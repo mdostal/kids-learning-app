@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Cut the sculpted HUD sheet into the six top bar PNGs (PANT-2661, #177).
+
+usage: cut.py <hud-sheet.png> [outdir]   (needs numpy and pillow: `uv run --with numpy --with pillow tools/ui/hud/cut.py ...`)
+
+The sheet is 3x2 (see prompt.txt): book, map, star / grownup, speaker, speaker-off.
+Each cell is keyed off the pale studio background with the plush atlases' cutter
+(tools/lantern/plush/build_plush_atlases.py extract_sprite_rgba), trimmed, fitted
+into twice its display size (src/core/layout.ts HUD_SIZE, src/scenes/textures.ts
+HUD_ART) and given a soft warm drop shadow baked into the PNG, so WebGL and
+Canvas draw it the same with no runtime effect. It also writes review.png: the
+set on bright snow and on twilight navy, for the founder's pick.
+"""
+import importlib.util
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageFilter
+
+REPO = Path(__file__).resolve().parents[3]
+_spec = importlib.util.spec_from_file_location('plush', REPO / 'tools/lantern/plush/build_plush_atlases.py')
+plush = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(plush)
+
+# Sheet order, and each texture's box in pixels (2x display: kid buttons 112, star 72, lock 64).
+CELLS = [('book', 224), ('map', 224), ('star', 144), ('grownup', 128), ('speaker', 224), ('speaker-off', 224)]
+SHADOW = {'offset': (0.02, 0.035), 'blur': 0.025, 'alpha': 0.35, 'color': (90, 52, 20)}
+PAD = 0.06  # room for the shadow inside the box
+SNOW, TWILIGHT = (251, 253, 254), (31, 47, 102)
+
+
+def cut(cell: Image.Image) -> Image.Image:
+    rgba = plush.extract_sprite_rgba(cell, strip_floor_shadow=True, strip_inner_holes=False)
+    box = rgba.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
+    if not box:
+        raise SystemExit('a cell came out empty: check the sheet is 3x2 on a flat pale background')
+    return rgba.crop(box)
+
+
+def fit(sprite: Image.Image, size: int) -> Image.Image:
+    inner = round(size * (1 - 2 * PAD))
+    scale = inner / max(sprite.size)
+    sprite = sprite.resize((max(1, round(sprite.width * scale)), max(1, round(sprite.height * scale))), Image.LANCZOS)
+    out = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    at = ((size - sprite.width) // 2, (size - sprite.height) // 2)
+    alpha = Image.new('L', (size, size), 0)
+    alpha.paste(sprite.getchannel('A'), (at[0] + round(size * SHADOW['offset'][0]), at[1] + round(size * SHADOW['offset'][1])))
+    alpha = alpha.filter(ImageFilter.GaussianBlur(size * SHADOW['blur'])).point(lambda a: round(a * SHADOW['alpha']))
+    shadow = Image.new('RGBA', (size, size), SHADOW['color'] + (0,))
+    shadow.putalpha(alpha)
+    out.alpha_composite(shadow)
+    out.alpha_composite(sprite, at)
+    return out
+
+
+def review(icons: list[Image.Image]) -> Image.Image:
+    gap = 24
+    w = sum(i.width for i in icons) + gap * (len(icons) + 1)
+    h = max(i.height for i in icons) + 2 * gap
+    sheet = Image.new('RGBA', (w, 2 * h))
+    for row, bg in enumerate((SNOW, TWILIGHT)):
+        sheet.paste(Image.new('RGBA', (w, h), bg + (255,)), (0, row * h))
+        x = gap
+        for i in icons:
+            sheet.alpha_composite(i, (x, row * h + (h - i.height) // 2))
+            x += i.width + gap
+    return sheet
+
+
+def main() -> None:
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    src = Path(sys.argv[1])
+    outdir = Path(sys.argv[2]) if len(sys.argv) > 2 else REPO / 'public/assets/ui/hud'
+    outdir.mkdir(parents=True, exist_ok=True)
+    sheet = Image.open(src).convert('RGB')
+    cw, ch = sheet.width // 3, sheet.height // 2
+    icons = []
+    for n, (key, size) in enumerate(CELLS):
+        cell = sheet.crop(((n % 3) * cw, (n // 3) * ch, (n % 3 + 1) * cw, (n // 3 + 1) * ch))
+        icon = fit(cut(cell), size)
+        icon.save(outdir / f'{key}.png', optimize=True)
+        icons.append(icon)
+        print('wrote', outdir / f'{key}.png', icon.size)
+    review(icons).save(src.with_name(src.stem + '-review.png'))
+    print('wrote', src.with_name(src.stem + '-review.png'))
+
+
+if __name__ == '__main__':
+    main()
