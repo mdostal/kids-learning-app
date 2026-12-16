@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { HushSong, LANDMARKS, LANDMARK_SFX, lullaby, noteStem, type LandmarkId } from '../../src/core/activities/letters/hush-song';
 import { MODES } from '../../src/core/progress';
+import { CHARACTER_VOICES, OWLET_ID, OWLET_VOICE } from '../../src/core/lantern/voices';
+import { GUIDE_VOICE_PROFILE } from '../../src/core/lines';
 import { tuneMs } from '../../src/core/tune';
 
 const ids = LANDMARKS.map((l) => l.id);
@@ -101,5 +103,14 @@ describe("Sleepy Owlet's Hush-Song (PANT-2637)", () => {
     // The found notes are in it.
     const pitches = new Set(song.map((t) => t.freq));
     for (const l of LANDMARKS) expect(pitches.has(l.note), l.id).toBe(true);
+  });
+
+  it('the owlet talks in its own second voice: higher than the guide, and like no one in the cast', () => {
+    expect(OWLET_ID).toBe('owlet');
+    expect(OWLET_VOICE.pitch).toBeGreaterThan(GUIDE_VOICE_PROFILE.pitch);
+    for (const spec of Object.values(CHARACTER_VOICES)) {
+      expect(spec.voiceId).not.toBe(OWLET_VOICE.id);
+      expect([spec.profile.rate, spec.profile.pitch]).not.toEqual([OWLET_VOICE.rate, OWLET_VOICE.pitch]);
+    }
   });
 });

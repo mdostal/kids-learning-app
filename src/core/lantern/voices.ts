@@ -113,6 +113,14 @@ export const CHARACTER_VOICES: Readonly<Record<CastSkin, CharacterVoiceSpec>> = 
   },
 };
 
+/**
+ * Sleepy Owlet (PANT-2637, Hush-Song story): not a walking friend, so not in
+ * CAST, but it talks in its own second voice, higher and slower than the
+ * guide's. A founder recording drops in per line with an "audio" field.
+ */
+export const OWLET_ID = 'owlet';
+export const OWLET_VOICE: VoiceProfile = { id: 'voice.owlet', rate: 0.85, pitch: 1.6, lang: 'en-US' };
+
 export function voiceSpecFor(characterId: CastSkin): CharacterVoiceSpec {
   return CHARACTER_VOICES[characterId];
 }
