@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "nap": a plush teddy bear curled up asleep on a white pillow, with two blue "z" shapes floating up. -->
+  <rect x="10" y="100" width="140" height="46" rx="23" fill="#ffffff" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="98" cy="108" rx="42" ry="24" fill="#e3b07a" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M64 112 Q98 98 136 106 Q140 126 118 130 H74 Q62 124 64 112 Z" fill="#b99cff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="34" cy="70" r="11" fill="#e3b07a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="72" cy="68" r="11" fill="#e3b07a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="34" cy="70" r="5" fill="#ff9fb0"/>
+  <circle cx="72" cy="68" r="5" fill="#ff9fb0"/>
+  <circle cx="54" cy="96" r="29" fill="#e3b07a" stroke="#2b3a55" stroke-width="6"/>
+  <ellipse cx="52" cy="108" rx="12" ry="9" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="52" cy="104" rx="5" ry="3.5" fill="#2b3a55"/>
+  <path d="M36 92 Q41 98 46 92 M58 92 Q63 98 68 92" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="72" cy="104" r="4" fill="#ff9fb0"/>
+  <path d="M94 22 H116 L94 46 H116 M124 54 H138 L124 70 H138" fill="none" stroke="#2b3a55" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94 22 H116 L94 46 H116 M124 54 H138 L124 70 H138" fill="none" stroke="#7cc8ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

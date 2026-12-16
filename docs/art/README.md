@@ -127,6 +127,15 @@ Word pictures for the spelling words in `content/words/` (each word's `picture` 
 | `word-drum.svg` | "drum": a red drum with two drumsticks. |
 | `word-ship.svg` | "ship": a wooden sailing ship on a wave. |
 | `word-cake.svg` | "cake": a birthday cake with three candles. |
+| `word-tap.svg` | "tap": a silver water tap on a wall with a blue handle and a blue drop falling from the spout. |
+| `word-nap.svg` | "nap": a teddy bear asleep on a white pillow under a lilac blanket, with two blue "z" shapes (drawn, not lettered). |
+| `word-tin.svg` | "tin": a shiny silver tin can with ribbed sides and an open top. |
+| `word-ant.svg` | "ant": a red ant from the side with three round body parts, six legs and two feelers. |
+| `word-sit.svg` | "sit": a lilac plush bunny sitting on a wooden stool, feet dangling. |
+| `word-tip.svg` | "tip": a close-up of a yellow pencil's sharp tip with a short blue line drawn from it. |
+| `word-pit.svg` | "pit": a hole dug in the grass with a dirt pile beside it and a shovel stuck in the pile. |
+| `word-sip.svg` | "sip": a coral paper cup with a lid and a bendy red straw, a blue drop popping from the straw. |
+| `word-pat.svg` | "pat": a hand in a blue sleeve patting a happy brown puppy on the head. |
 | `frog.svg` | A friendly green frog: word picture "frog" and the picture-word sticker. |
 | `letter-flower.svg` | Sticker (find the letter): a pink flower with a capital A in its center. |
 | `letter-block.svg` | Sticker (spin the blocks): a wooden toy block with a lowercase a. |

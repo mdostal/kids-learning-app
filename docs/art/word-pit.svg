@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "pit": a deep hole dug in the grass, with a pile of dirt beside it and a shovel stuck in the pile. -->
+  <rect x="6" y="92" width="148" height="60" rx="20" fill="#8fd16a" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="56" cy="120" rx="42" ry="19" fill="#c48a52" stroke="#2b3a55" stroke-width="5"/>
+  <ellipse cx="56" cy="124" rx="31" ry="12" fill="#7a4a2a"/>
+  <g transform="rotate(14 124 60)">
+    <rect x="120" y="8" width="9" height="46" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+    <rect x="110" y="2" width="29" height="11" rx="5" fill="#a0643a" stroke="#2b3a55" stroke-width="4"/>
+    <path d="M110 50 H139 V68 Q124 92 110 68 Z" fill="#cfd8e6" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  </g>
+  <path d="M94 110 Q100 72 124 68 Q148 72 154 110 Z" fill="#e3b07a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="110" cy="96" r="4" fill="#c48a52"/>
+  <circle cx="134" cy="90" r="4" fill="#c48a52"/>
+  <circle cx="126" cy="102" r="3" fill="#c48a52"/>
+  <path d="M20 104 L24 96 L28 104 M140 132 L144 124 L148 132" fill="none" stroke="#6fb850" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

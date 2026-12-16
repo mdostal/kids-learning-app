@@ -128,6 +128,15 @@ import wordPan from '../../docs/art/word-pan.svg?url';
 import wordPen from '../../docs/art/word-pen.svg?url';
 import wordPig from '../../docs/art/word-pig.svg?url';
 import wordPin from '../../docs/art/word-pin.svg?url';
+import wordTap from '../../docs/art/word-tap.svg?url';
+import wordNap from '../../docs/art/word-nap.svg?url';
+import wordTin from '../../docs/art/word-tin.svg?url';
+import wordAnt from '../../docs/art/word-ant.svg?url';
+import wordSit from '../../docs/art/word-sit.svg?url';
+import wordTip from '../../docs/art/word-tip.svg?url';
+import wordPit from '../../docs/art/word-pit.svg?url';
+import wordSip from '../../docs/art/word-sip.svg?url';
+import wordPat from '../../docs/art/word-pat.svg?url';
 import wordPot from '../../docs/art/word-pot.svg?url';
 import wordShip from '../../docs/art/word-ship.svg?url';
 import wordSun from '../../docs/art/word-sun.svg?url';
@@ -421,6 +430,15 @@ export const Tex = {
   WordPen: 'word-pen',
   WordPig: 'word-pig',
   WordPin: 'word-pin',
+  WordTap: 'word-tap',
+  WordNap: 'word-nap',
+  WordTin: 'word-tin',
+  WordAnt: 'word-ant',
+  WordSit: 'word-sit',
+  WordTip: 'word-tip',
+  WordPit: 'word-pit',
+  WordSip: 'word-sip',
+  WordPat: 'word-pat',
   WordPot: 'word-pot',
   WordShip: 'word-ship',
   WordSun: 'word-sun',
@@ -745,6 +763,15 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordPen]: { url: wordPen, width: 160, height: 160 },
   [Tex.WordPig]: { url: wordPig, width: 160, height: 128 },
   [Tex.WordPin]: { url: wordPin, width: 160, height: 160 },
+  [Tex.WordTap]: { url: wordTap, width: 160, height: 160 },
+  [Tex.WordNap]: { url: wordNap, width: 160, height: 160 },
+  [Tex.WordTin]: { url: wordTin, width: 160, height: 160 },
+  [Tex.WordAnt]: { url: wordAnt, width: 160, height: 160 },
+  [Tex.WordSit]: { url: wordSit, width: 160, height: 160 },
+  [Tex.WordTip]: { url: wordTip, width: 160, height: 160 },
+  [Tex.WordPit]: { url: wordPit, width: 160, height: 160 },
+  [Tex.WordSip]: { url: wordSip, width: 160, height: 160 },
+  [Tex.WordPat]: { url: wordPat, width: 160, height: 160 },
   [Tex.WordPot]: { url: wordPot, width: 160, height: 140 },
   [Tex.WordShip]: { url: wordShip, width: 160, height: 160 },
   [Tex.WordSun]: { url: wordSun, width: 160, height: 160 },
