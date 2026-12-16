@@ -78,7 +78,7 @@ export class CocoaDelivery {
   private sled: Phaser.GameObjects.Container | null = null;
   private rope: Phaser.GameObjects.Graphics | null = null;
   private rider: PuppetView | null = null;
-  private mug: Phaser.GameObjects.Graphics | null = null;
+  private mug: Phaser.GameObjects.Container | null = null;
   private ring: Phaser.GameObjects.Image | null = null;
   private readonly steam: Phaser.GameObjects.Image[] = [];
   private readonly toys: Toy[] = [];
@@ -267,13 +267,30 @@ export class CocoaDelivery {
     rider.zone.on(Phaser.Input.Events.POINTER_UP, () => this.giggle());
     this.rider = rider;
     // The mug, held at the rider's paw: brown cocoa with a cream top (and the topping from the Cozy Shop).
-    const mug = scene.add.graphics().setName('cocoa-mug');
+    const mug = scene.add.graphics();
     mug.fillStyle(0xf6efe4).fillRoundedRect(-7 * s, -9 * s, 14 * s, 16 * s, 3 * s);
     mug.lineStyle(2.5 * s, 0xf6efe4).strokeCircle(8 * s, -1 * s, 4 * s);
     mug.fillStyle(0x7b4a2e).fillEllipse(0, -8 * s, 12 * s, 4 * s);
     const topping = svc.progress.equipped('topping');
     if (topping) mug.fillStyle(topping.includes('marsh') ? 0xffffff : 0xe86a92).fillCircle(0, -10 * s, 3 * s);
-    this.mug = mug;
+    // Keep the steam in mug coordinates so it follows turns and the hand-off.
+    const cup = scene.add.container(0, 0, [mug]).setName('cocoa-mug');
+    if (!this.host.calm()) {
+      for (const side of [-1, 1]) {
+        const puff = scene.add.image(side * 2 * s, -10 * s, this.host.fx.puff).setDisplaySize(9 * s, 9 * s).setAlpha(0);
+        cup.add(puff);
+        scene.tweens.add({
+          targets: puff,
+          y: -32 * s,
+          x: side * 5 * s,
+          alpha: { from: 0.8, to: 0 },
+          duration: 1200,
+          delay: side > 0 ? 600 : 0,
+          repeat: -1,
+        });
+      }
+    }
+    this.mug = cup;
   }
 
   private startShiver(): void {
@@ -464,6 +481,7 @@ export class CocoaDelivery {
     this.host.hero.speedScale = 1;
     this.rope?.destroy();
     this.rope = null;
+    if (this.mug) this.host.scene.tweens.killTweensOf(this.mug.list);
     this.mug?.destroy();
     this.mug = null;
     this.rider?.destroy();
