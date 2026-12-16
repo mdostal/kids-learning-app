@@ -28,8 +28,8 @@ export const HUD = {
   book: { x: 72, y: 70 },
   /** Star counter next to it; earned stars fly here. Its count starts 12 px past the book's hit area. */
   stars: { x: 176, y: 70 },
-  /** The map button, after the star counter (room for a three-digit count). */
-  map: { x: 350, y: 70 },
+  /** The map button, after the star counter (room for a three-digit count beside the 72 px star). */
+  map: { x: 356, y: 70 },
   /** In the hub only: the cloud button that opens the breathing buddy (CA-08). */
   breathe: { x: 470, y: 70 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
@@ -115,7 +115,7 @@ export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, botto
  * the HUD's map button and lock, so every game says what it is (PANT-1829).
  */
 export const ACTIVITY_NAME = {
-  x: GAME_WIDTH / 2 + 34,
+  x: GAME_WIDTH / 2 + 38,
   /** In the hub (the season tree) the plate sits further right, clear of the hub's cloud button. */
   hubX: GAME_WIDTH / 2 + 150,
   /** The plate's middle. It has two lines: the name, and under it what the game asks. Its bottom edge stays above the panel's bar row. */
