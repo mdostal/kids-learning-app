@@ -7,7 +7,7 @@ import { SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../co
 import { DAILY_SHELF, SHELF, type ShelfRow } from '../core/finds';
 import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures';
 import { ERRANDS } from '../core/lantern/errands';
-import { STORIES } from '../core/lantern/stories';
+import { heldProp, STORIES } from '../core/lantern/stories';
 import { treasureArt } from './treasureArt';
 import { errandKeepsakeArt, storyKeepsakeArt } from './storyArt';
 import { drawLeaf, drawThing } from './activities/WoodsShoreViews';
@@ -482,7 +482,7 @@ export class StickerBookScene extends Phaser.Scene {
         play?.destroy();
         const story = STORIES.find(s => s.id === item.id);
         const hub = this.scene.get(SceneKey.Hub);
-        if (story && progress.storyProgress(item.id)?.beat === story.beats.length &&
+        if (story && !heldProp(progress.child.stories ?? {}) && progress.storyProgress(item.id)?.beat === story.beats.length &&
             this.paused.includes(SceneKey.Hub) && hub.events.listenerCount('story-replay')) {
           const disc = this.add.circle(0, 0, 46, 0x308977).setStrokeStyle(6, Palette.white);
           const arrow = this.add.triangle(3, 0, 0, 0, 0, 42, 34, 21, Palette.white);

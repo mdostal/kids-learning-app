@@ -1,9 +1,11 @@
+import { paintedPlace } from '../../src/core/lantern/places';
 import { describe, expect, it } from 'vitest';
 import { line } from '../../src/content';
 import { FRIEND_IDS } from '../../src/core/lantern/friends';
 import { TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import {
   BEAT_TRIGGERS,
+  BUTTON_STORY, sewingOpen,
   beatDone,
   heldProp,
   storyOpen,
@@ -184,5 +186,32 @@ describe('practical life stories', () => {
     expect([0,1,2].map(step => basket({ beat: 2, step, keepsake: false }))).toEqual(['basketmmm','basketcmm','basketccm']);
     expect(basket({beat: 3, keepsake: false})).toBe('basketccc');
     expect(beatDone(STORIES[1].beats[2], {trigger: 'rub', target: 'pot', tapCount: 3})).toBe(false);
+  });
+});
+
+describe('the sewing nook', () => {
+  it('keeps every story target inside the room and clear of the shop and other taps', () => {
+    const room = paintedPlace('house', 'main')!;
+    const spots = room.storySpots!;
+    for (const beat of BUTTON_STORY.beats) expect(spots[beat.target]).toBeDefined();
+    for (const a of Object.values(spots)) {
+      expect(Math.abs(a.x - 590) + a.width / 2).toBeLessThan(590);
+      expect(Math.abs(a.y - 410) + a.height / 2).toBeLessThan(410);
+      for (const b of [room.wayBack, ...Object.values({...room.props, ...room.seats, ...spots})]) {
+        if (a === b) continue;
+        expect(Math.max(Math.abs(a.x-b.x)-(a.width+b.width)/2, Math.abs(a.y-b.y)-(a.height+b.height)/2)).toBeGreaterThanOrEqual(24);
+      }
+    }
+  });
+
+  it('reserves Nubbin only while sewing and releases the button on the first basket tap', () => {
+    const saves = { mitten: {beat: 5, keepsake: true}, shell: {beat: 4, keepsake: true} };
+    expect(sewingOpen({mitten: saves.mitten})).toBe(false);
+    expect(sewingOpen(saves)).toBe(true);
+    expect(sewingOpen({...saves, mitten: {beat: 0, keepsake: true}})).toBe(false);
+    const button = {beat: 3, step: 0, keepsake: false};
+    expect(heldProp({...saves, button})?.key).toBe('button');
+    expect(heldProp({...saves, button: {...button, step: 1}})).toBeUndefined();
+    expect(sewingOpen({...saves, button: {beat: 5, keepsake: true}})).toBe(false);
   });
 });
