@@ -610,7 +610,7 @@ export class ParentArea {
     const reset = el('button', {
       type: 'button',
       className: `p-reset${confirming ? ' p-confirm' : ''}`,
-      textContent: confirming ? `Tap again to erase ${childName(me)}'s stars, stickers and finds` : 'Reset progress',
+      textContent: confirming ? `Tap again to erase ${childName(me)}'s stars, hearts, stickers, finds and shop things` : 'Reset progress',
     });
     reset.addEventListener('click', () => {
       if (this.now() < this.confirmUntil) {
@@ -661,6 +661,7 @@ export class ParentArea {
         {},
         el('h2', { textContent: 'Progress' }),
         el('p', { className: 'p-help p-stars', textContent: `${childName(me)}: ${stars} ${stars === 1 ? 'star' : 'stars'} earned so far.` }),
+        el('p', { className: 'p-help p-wallet', textContent: walletText(progress.hearts, progress.starJar, progress.owned.length) }),
         el('div', { className: 'p-row' }, seeProgress, reset),
         el('p', {
           className: 'p-help',
@@ -1237,4 +1238,11 @@ function downloadImage(url: string, file: string): void {
   document.body.append(a);
   a.click();
   a.remove();
+}
+
+const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/** The Cozy Shop wallet, for grown-ups (the child only ever sees pictures, PANT-2640). */
+export function walletText(hearts: number, starJar: number, owned: number): string {
+  return `In the jar: ${count(hearts, 'heart', 'hearts')} and ${count(starJar, 'star', 'stars')} to spend. Cozy Shop: ${count(owned, 'thing', 'things')} bought.`;
 }
