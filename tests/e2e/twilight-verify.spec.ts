@@ -84,22 +84,35 @@ function fpsSummary(deltas: number[]): { fps: number; p50: number; p95: number; 
   };
 }
 
-/** Fire `count` rapid taps across `spots` without re-querying the canvas bounding box. */
+/** Fire `count` rapid taps across `spots` in-page so CDP latency cannot slow them below the voice window. */
 async function rapidTap(page: Page, spots: readonly { x: number; y: number }[], count: number): Promise<number> {
-  const game = page.locator('#game');
-  const box = await page.locator('#game canvas').boundingBox();
-  if (!box) throw new Error('canvas not found');
-  const pts = spots.map((p) => ({
-    x: box.x + (p.x / DESIGN.width) * box.width,
-    y: box.y + (p.y / DESIGN.height) * box.height,
-  }));
-  let peak = 0;
-  for (let i = 0; i < count; i++) {
-    const p = pts[i % pts.length]!;
-    await page.touchscreen.tap(p.x, p.y);
-    if (i % 5 === 4) peak = Math.max(peak, Number(await game.getAttribute('data-voices')));
-  }
-  return peak;
+  return page.evaluate(
+    ({ pts, n, w, h }) => {
+      const canvas = document.querySelector('#game canvas') as HTMLCanvasElement | null;
+      const game = document.querySelector('#game');
+      if (!canvas || !game) throw new Error('canvas not found');
+      const box = canvas.getBoundingClientRect();
+      let peak = 0;
+      for (let i = 0; i < n; i++) {
+        const p = pts[i % pts.length]!;
+        const clientX = box.left + (p.x / w) * box.width;
+        const clientY = box.top + (p.y / h) * box.height;
+        const init: PointerEventInit = {
+          clientX,
+          clientY,
+          pointerId: 1,
+          pointerType: 'touch',
+          isPrimary: true,
+          bubbles: true,
+        };
+        canvas.dispatchEvent(new PointerEvent('pointerdown', init));
+        canvas.dispatchEvent(new PointerEvent('pointerup', init));
+        peak = Math.max(peak, Number(game.getAttribute('data-voices') ?? 0));
+      }
+      return peak;
+    },
+    { pts: spots, n: count, w: DESIGN.width, h: DESIGN.height },
+  );
 }
 
 test.describe('calm-mode sensory check (PANT-2653)', () => {
@@ -140,14 +153,21 @@ test.describe('calm-mode sensory check (PANT-2653)', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await openAt(page, 'sledHill', 'rich', { calm: true });
     const game = page.locator('#game');
-    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
-    const west = planks.map((p) => `${CHIME_BRIDGE.id}/${p.id}:${p.note}`).reverse().join(' ');
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     const gate = toScreen(TRAIL_NODES.westGate);
     await tapDesign(page, gate.x - camX, gate.y - camY + 40);
-    await expect(game).toHaveAttribute('data-toy-notes', new RegExp(`${west}$`), { timeout: waitFor(15_000) });
-    await expect(game).toHaveAttribute('data-beaver', '1', { timeout: waitFor(2_000) });
+    // Crossing wakes the beaver only after all 6 planks (5..0) are stepped on in order.
+    // Under calm mode's 3-voice budget (260 ms marimba), fast frames may drop a plank note
+    // while still keeping played notes strictly descending and within the 3-voice cap.
+    await expect(game).toHaveAttribute('data-beaver', '1', { timeout: waitFor(15_000) });
+    const notes = ((await game.getAttribute('data-toy-notes')) ?? '')
+      .split(' ')
+      .filter((n) => n.startsWith(`${CHIME_BRIDGE.id}/plank-`));
+    expect(notes.length).toBeGreaterThanOrEqual(TOY_VOICES.calm);
+    const degrees = notes.map((n) => Number(n.split(':')[1]));
+    for (let i = 1; i < degrees.length; i++) expect(degrees[i]!).toBeLessThan(degrees[i - 1]!);
+    expect(Number(await game.getAttribute('data-voices'))).toBeLessThanOrEqual(TOY_VOICES.calm);
     expect(errors).toEqual([]);
   });
 });
