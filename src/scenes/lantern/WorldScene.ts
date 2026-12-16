@@ -184,7 +184,7 @@ export class LanternWorldScene extends WorldScene {
   /**
    * A game as a felt medallion hung on its landmark, showing the game's own
    * picture sign (PANT-2656, plan §2.5). It bobs (and a kite tail sways) unless
-   * calm (a kite tail sways too), but its tap box is the hotspot at rest, so a moving medallion is never missed.
+   * calm, but its tap box is the hotspot at rest, so a moving medallion is never missed.
    */
   private addMedallion(spot: ActivitySpot, at: Hotspot): void {
     const disc = this.add.image(at.x, at.y, medallionTexture(this)).setDepth(2).setName(`medallion-${spot.id}`);

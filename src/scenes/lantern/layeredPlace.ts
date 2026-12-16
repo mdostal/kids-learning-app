@@ -41,8 +41,15 @@ function placeholderLayer(scene: Phaser.Scene, place: PaintedPlace, layer: Place
   const top = bandTop(layer);
   const g = scene.make.graphics({}, false);
   if (index === 0) {
-    g.fillGradientStyle(PLACEHOLDER.sky, PLACEHOLDER.sky, PLACEHOLDER.peach, PLACEHOLDER.peach, 1);
-    g.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    // Sky to peach in flat bands: a gradient fill is WebGL-only (tests/unit/art.test.ts).
+    const bands = 16;
+    const from = Phaser.Display.Color.IntegerToColor(PLACEHOLDER.sky);
+    const to = Phaser.Display.Color.IntegerToColor(PLACEHOLDER.peach);
+    for (let i = 0; i < bands; i++) {
+      const c = Phaser.Display.Color.Interpolate.ColorWithColor(from, to, bands - 1, i);
+      g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(0, Math.floor((GAME_HEIGHT * i) / bands), GAME_WIDTH, Math.ceil(GAME_HEIGHT / bands) + 1);
+    }
   } else if (layer.depth > 0) {
     g.fillStyle(PLACEHOLDER.cream, 1);
     g.fillEllipse(90, GAME_HEIGHT - top, 300, 200);
