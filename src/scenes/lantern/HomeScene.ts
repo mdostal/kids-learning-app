@@ -4,7 +4,10 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { exitDoor, critterStop, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
+import { paintedPlace } from '../../core/lantern/places';
+import { ExitMomentView } from './exitMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
@@ -149,6 +152,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
   private at: string | undefined;
+  /** The zone of `at` the child walked out of, which picks the exit moment at its door. */
+  private from: string | undefined;
+  private exitMoment: ExitMomentView | null = null;
   private walkToken = 0;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
@@ -228,12 +234,14 @@ export class LanternHomeScene extends Phaser.Scene {
     super(SceneKey.Hub);
   }
 
-  init(data: { at?: string } = {}): void {
+  init(data: { at?: string; from?: string } = {}): void {
     // "Out of this place" is used once. Phaser hands the same data object back on a restart with
     // no data (the grown-up area restarts the scene for a child switch, a reset or a changed
     // setting), and the guide must then stand where that child left it, not by the last place.
     this.at = data.at;
+    this.from = data.from;
     delete data.at;
+    delete data.from;
   }
 
   preload(): void {
@@ -430,6 +438,8 @@ export class LanternHomeScene extends Phaser.Scene {
       this.walkAlong(node);
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, (p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      // A tap never waits for an exit moment: it stops at once and the tap does what it always does.
+      this.exitMoment?.cancel();
       if (over.length > 0 || this.card || this.leaving || this.playing || this.devEditing) return;
       this.dragging = true;
       this.dragNode = null;
@@ -446,6 +456,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     if (arrivedFrom) {
       const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
+      if (!here && !GUIDE_STILL) this.playExitMoment(arrivedFrom);
       this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
     }
     else if (!this.svc.sound.unlocked) {
@@ -457,6 +468,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const off = this.svc.lines.onSpeak((spoken, speaking) => this.showTalking(spoken, speaking));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
+      this.exitMoment?.cancel();
+      this.exitMoment = null;
       this.flyIn?.cancel();
       this.flyIn = null;
       this.devOverlay?.destroy();
@@ -488,15 +501,15 @@ export class LanternHomeScene extends Phaser.Scene {
     }
 
     // Startup-only arrival fly-in: runs ONCE on initial session load (never when exiting a building).
-    const explicitSwoop = params.get('swoop');
-    const shouldAutoArrive =
-      !GUIDE_STILL &&
-      !autoDevEdit &&
-      !arrivedFrom &&
-      !sessionArrivalPlayed &&
-      explicitSwoop !== '0' &&
-      (explicitSwoop === '1' || !navigator.webdriver);
-    if (shouldAutoArrive) {
+    const autoArrive = shouldAutoArrive({
+      guideStill: GUIDE_STILL,
+      autoDevEdit,
+      arrivedFrom: arrivedFrom !== undefined,
+      sessionArrivalPlayed,
+      swoop: params.get('swoop'),
+      webdriver: navigator.webdriver,
+    });
+    if (autoArrive) {
       sessionArrivalPlayed = true;
       this.time.delayedCall(120, () => this.triggerFlyIn());
     }
@@ -954,6 +967,23 @@ export class LanternHomeScene extends Phaser.Scene {
       }
     }
     after?.();
+  }
+
+  /**
+   * The light little moment at the door of the building the child just walked out of
+   * (PANT-2666): starts now, alongside the welcome-back line, and never holds anything up.
+   */
+  private playExitMoment(spot: HomeSpot): void {
+    const placeId = (this.at && this.from ? paintedPlace(this.at, this.from)?.id : undefined) ?? spot.placeId ?? spot.id;
+    const reduced = this.calm || detectDeviceFacts().reducedMotion;
+    const params = new URLSearchParams(location.search);
+    const hold = Number(params.get('exitHold'));
+    this.exitMoment = new ExitMomentView(this, {
+      door: toScreen(exitDoor(spot)),
+      guide: this.hero,
+      holdAt: params.has('exitHold') && Number.isFinite(hold) ? hold : undefined,
+    });
+    this.exitMoment.play(planExitMoment(placeId, reduced ? 'reduced' : this.qualityTier));
   }
 
   private get calm(): boolean {
