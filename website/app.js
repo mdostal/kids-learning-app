@@ -186,9 +186,9 @@
       grid.innerHTML = items
         .map(
           (c, i) => `
-          <li class="cast-card" style="--plush-tint: ${escapeHtml(c.color)}26; --breathe-delay: ${(i % 4) * -0.85}s;">
+          <li class="cast-card" style="--plush-tint: ${escapeHtml(c.color)}26; --plush-accent: ${escapeHtml(c.color)}; --breathe-delay: ${(i % 4) * -0.85}s;">
             <div class="cast-stage">
-              <img src="${escapeHtml(c.portrait)}" alt="${escapeHtml(c.name)}, a ${escapeHtml(c.species)} plushie" width="126" height="126" loading="lazy" />
+              <img src="${escapeHtml(c.portrait)}" alt="${escapeHtml(c.name)}, a ${escapeHtml(c.species)} plushie" width="126" height="126" decoding="async" />
             </div>
             <div class="cast-heading">
               <h3>${escapeHtml(c.name)}</h3>
@@ -234,20 +234,27 @@
 
   function initWorldsExplorer(worlds) {
     const grid = document.getElementById('worlds-grid');
-    const ageRow = document.getElementById('world-age-filters');
     const subjectRow = document.getElementById('world-subject-filters');
+    const indexList = document.getElementById('world-index-list');
     const status = document.getElementById('worlds-status');
     if (!grid) return;
 
-    let activeAge = 'all';
     let activeSubject = 'all';
 
+    if (indexList) {
+      indexList.innerHTML = worlds
+        .map(
+          (w) => `
+          <li>
+            <strong>${escapeHtml(w.name)} (${w.activityCount} games)</strong>
+            <span>Zones: ${w.zones.map(escapeHtml).join(', ')}. Highlights: ${w.highlights.map(escapeHtml).join(', ')}.</span>
+          </li>`,
+        )
+        .join('');
+    }
+
     function render() {
-      const items = worlds.filter((w) => {
-        const ageOk = activeAge === 'all' || (Array.isArray(w.ageBands) && w.ageBands.includes(activeAge));
-        const subjOk = activeSubject === 'all' || w.subjectGroup === activeSubject;
-        return ageOk && subjOk;
-      });
+      const items = worlds.filter((w) => activeSubject === 'all' || w.subjectGroup === activeSubject);
 
       grid.innerHTML = items
         .map(
@@ -259,15 +266,6 @@
             </div>
             <h3>${escapeHtml(w.name)}</h3>
             <p class="world-summary">${escapeHtml(w.summary)}</p>
-            <details class="world-details">
-              <summary>See ${w.activityCount} activities &amp; ${w.zones.length} zones</summary>
-              <ul class="world-zones">
-                ${w.zones.map((z) => `<li>${escapeHtml(z)}</li>`).join('')}
-              </ul>
-              <ul class="world-activities">
-                ${w.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
-              </ul>
-            </details>
           </li>`,
         )
         .join('');
@@ -278,16 +276,6 @@
     }
 
     render();
-
-    if (ageRow) {
-      ageRow.addEventListener('click', (e) => {
-        const btn = e.target.closest('button.chip');
-        if (!btn) return;
-        ageRow.querySelectorAll('button.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        activeAge = btn.dataset.age || 'all';
-        render();
-      });
-    }
 
     if (subjectRow) {
       subjectRow.addEventListener('click', (e) => {
@@ -476,11 +464,128 @@
     els.forEach((el) => io.observe(el));
   }
 
+  /* ---------- Interactive Before / After Comparison Slider ---------- */
+  function initBeforeAfterSliders() {
+    document.querySelectorAll('[data-ba-compare]').forEach((root) => {
+      const viewport = root.querySelector('.ba-viewport');
+      const range = root.querySelector('.ba-range');
+      const readout = root.querySelector('[data-ba-readout]');
+      if (!viewport || !range) return;
+
+      function apply(pct) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        viewport.style.setProperty('--split', clamped + '%');
+        range.value = String(clamped);
+        range.setAttribute('aria-valuetext', `${clamped}% before view, ${100 - clamped}% after view`);
+        if (readout) {
+          readout.textContent = `${clamped}% Before / ${100 - clamped}% After`;
+        }
+      }
+
+      apply(Number(range.value) || 50);
+
+      range.addEventListener('input', () => apply(Number(range.value)));
+
+      let dragging = false;
+      function updateFromPointer(clientX) {
+        const rect = viewport.getBoundingClientRect();
+        if (!rect.width) return;
+        apply(((clientX - rect.left) / rect.width) * 100);
+      }
+
+      viewport.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        if (viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX);
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromPointer(e.clientX);
+      });
+
+      const stopDrag = () => {
+        dragging = false;
+      };
+      viewport.addEventListener('pointerup', stopDrag);
+      viewport.addEventListener('pointercancel', stopDrag);
+    });
+  }
+
+  /* ---------- Stories Hub Category Filter Chips ---------- */
+  function initStoryFilters() {
+    const filterRow = document.getElementById('story-filters');
+    const stack = document.getElementById('story-stack');
+    const status = document.getElementById('story-status');
+    if (!filterRow || !stack) return;
+
+    const cards = Array.from(stack.querySelectorAll('.story-card'));
+
+    filterRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('button.chip');
+      if (!btn) return;
+      const cat = btn.dataset.category || 'all';
+      filterRow.querySelectorAll('button.chip').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+      let shown = 0;
+      cards.forEach((card) => {
+        const cats = (card.dataset.categories || '').split(/\s+/).filter(Boolean);
+        const match = cat === 'all' || cats.includes(cat);
+        card.classList.toggle('is-hidden', !match);
+        if (match) shown += 1;
+      });
+      if (status) {
+        status.textContent = `Showing ${shown} of ${cards.length} stories.`;
+      }
+    });
+  }
+
+  /* ---------- Shareable Anchor Copy Buttons ---------- */
+  function initCopyAnchors() {
+    document.querySelectorAll('.copy-link-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const anchor = btn.dataset.anchor || '';
+        const url = `${window.location.origin}${window.location.pathname}#${anchor}`;
+        const orig = btn.textContent;
+        const markCopied = () => {
+          btn.textContent = 'Link copied!';
+          window.setTimeout(() => {
+            btn.textContent = orig;
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(markCopied).catch(markCopied);
+        } else {
+          markCopied();
+        }
+      });
+    });
+  }
+
+  /* ---------- Scroll Reading Progress Bar ---------- */
+  function initReadingProgress() {
+    const fill = document.getElementById('reading-progress-fill');
+    if (!fill) return;
+    function sync() {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.max(0, Math.min(100, (window.scrollY / max) * 100));
+      fill.style.width = pct.toFixed(1) + '%';
+    }
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+  }
+
   /* ---------- Boot ---------- */
   initMobileNav();
   initShowcase();
   initSnow();
   initReveals();
+  initBeforeAfterSliders();
+  initStoryFilters();
+  initCopyAnchors();
+  initReadingProgress();
 
   fetch('data/ramble-hollow.json')
     .then((res) => {
