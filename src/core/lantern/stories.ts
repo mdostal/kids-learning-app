@@ -24,9 +24,9 @@ import type { Pt, TrailNode } from './homeMap';
  * - `tapProp`: the child taps the story's prop where it lies.
  * - `reachFriend`: the guide gets to the friend (walked there, or the friend was tapped).
  */
-export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend';
+export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend' | 'rub' | 'bringTo';
 
-export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend'];
+export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend', 'rub', 'bringTo'];
 
 /**
  * What the friend does when a beat is done, on the shared rig:
@@ -45,6 +45,8 @@ export interface StoryBeat {
   thing?: string;
   /** How many taps on the thing it takes (`tapThing`); the earlier ones just play the usual reaction. */
   taps?: number;
+  countLines?: readonly string[];
+  target?: string;
   /** The trail junction the guide stands on for this beat. */
   node: TrailNode;
   /** The guide's line when the beat is done (8 words or fewer). */
@@ -61,7 +63,9 @@ export interface Story {
   /** Unique id, saved in the child's record. */
   id: string;
   /** The friend who needs help. */
-  friend: FriendId;
+  friend: FriendId | 'crab';
+  after?: string;
+  waitAt?: Pt;
   /** The world tile the whole story is played on. */
   tile: { col: number; row: number };
   /** The story's prop: a texture key for the picture that lies on the snow and rides in the guide's paw. */
@@ -77,7 +81,7 @@ export interface Story {
 export const MITTEN_DROP: Pt = { x: 250, y: 745 };
 
 /** Story 1: Nubbin's Missing Mitten (docs/lantern/stories.md). */
-export const MITTEN_STORY: Story = {
+export const MITTEN_STORY = {
   id: 'mitten',
   friend: 'nubbin',
   tile: { col: 0, row: 0 },
@@ -96,15 +100,48 @@ export const MITTEN_STORY: Story = {
     // 5. Warm and happy: ride the sled together.
     { trigger: 'tapThing', thing: 'sled', taps: 1, node: 'sledHill', line: 'lantern.story.mitten.5', moment: 'seat' },
   ],
+} satisfies Story;
+
+// Leave room for the Shell Sort and Rhyme Basket signs on the east beach.
+export const GARDEN_STORY = {
+  turnips: [{ x: 2110, y: 1040 }, { x: 2180, y: 1030 }, { x: 2250, y: 1040 }],
+  barrel: { x: 2346, y: 1118 }, pot: { x: 2126, y: 1338 },
 };
+export const MOUNDS = [{ x: 2080, y: 480 }, { x: 2160, y: 470 }, { x: 2240, y: 480 }];
+
+export const SOUP_STORY = {
+  id: 'soup', after: 'mitten', friend: 'pipkin', waitAt: { x: 2190, y: 1200 },
+  tile: { col: 1, row: 1 }, prop: 'bowl', keepsake: 'bowl', learning: 'count to three',
+  beats: [
+    { trigger: 'tapFriend', node: 'farm', line: 'lantern.story.soup.1', moment: 'shiver' },
+    { trigger: 'tapProp', target: 'turnips', taps: 3, node: 'farm', line: 'lantern.story.soup.2',
+      countLines: ['lantern.story.soup.count.1', 'lantern.story.soup.count.2'] },
+    { trigger: 'rub', target: 'barrel', taps: 3, node: 'farm', line: 'lantern.story.soup.3' },
+    { trigger: 'bringTo', target: 'pot', taps: 3, node: 'farm', line: 'lantern.story.soup.4',
+      countLines: ['lantern.story.soup.count.3', 'lantern.story.soup.count.4'] },
+    { trigger: 'reachFriend', node: 'farm', line: 'lantern.story.soup.5' },
+  ],
+} satisfies Story;
+
+export const SHELL_STORY = {
+  id: 'shell', after: 'soup', friend: 'crab', waitAt: { x: 2340, y: 610 },
+  tile: { col: 1, row: 0 }, prop: 'spiral', keepsake: 'spiral', learning: 'compare sizes',
+  beats: [
+    { trigger: 'tapFriend', node: 'sands', line: 'lantern.story.shell.1' },
+    { trigger: 'rub', target: 'mounds', taps: 3, node: 'sands', line: 'lantern.story.shell.2',
+      countLines: ['lantern.story.shell.count.1', 'lantern.story.shell.count.2'] },
+    { trigger: 'tapProp', target: 'spiral', node: 'sands', line: 'lantern.story.shell.3' },
+    { trigger: 'reachFriend', node: 'sands', line: 'lantern.story.shell.4' },
+  ],
+} satisfies Story;
 
 /** Every story, in the order a child meets them. */
-export const STORIES: readonly Story[] = [MITTEN_STORY];
+export const STORIES: readonly Story[] = [MITTEN_STORY, SOUP_STORY, SHELL_STORY];
 
 export const STORY_IDS: readonly string[] = STORIES.map((s) => s.id);
 
 /** Every line a story says, for the line catalog check. */
-export const STORY_LINES: readonly string[] = STORIES.flatMap((s) => s.beats.map((b) => b.line));
+export const STORY_LINES: readonly string[] = STORIES.flatMap((s) => s.beats.flatMap((b) => [b.line, ...(b.countLines ?? [])]));
 
 export function isStoryId(id: string): boolean {
   return STORY_IDS.includes(id);
@@ -120,6 +157,11 @@ export interface StoryProgress {
   beat: number;
   /** The keepsake was earned (kept for good; replays don't take it away). */
   keepsake: boolean;
+  step?: number;
+  plays?: number;
+  day?: string;
+  /** Three bits preserve which roots were picked in any order. */
+  picked?: number;
 }
 
 /** The beat waiting for the child, or undefined when the story is finished. */
@@ -138,9 +180,33 @@ export function propPlace(story: Story, beatsDone: number): PropPlace | undefine
  * Whether a tap or arrival moves the waiting beat on. `tapCount` is how many
  * times the beat's thing has been tapped during this beat, this tap included.
  */
-export function beatDone(beat: StoryBeat, event: { trigger: BeatTrigger; thing?: string; tapCount?: number }): boolean {
+export function beatDone(beat: StoryBeat, event: { trigger: BeatTrigger; thing?: string; target?: string; tapCount?: number }): boolean {
   if (beat.trigger === 'reachFriend') return event.trigger === 'reachFriend' || event.trigger === 'tapFriend';
   if (event.trigger !== beat.trigger) return false;
-  if (beat.trigger !== 'tapThing') return true;
+  if (beat.target !== event.target) return false;
   return event.thing === beat.thing && (event.tapCount ?? 1) >= (beat.taps ?? 1);
+}
+
+type Saves = Record<string, StoryProgress>;
+export function storyOpen(story: Story, saves: Saves): boolean {
+  return !story.after || !!saves[story.id] || !!saves[story.after]?.keepsake;
+}
+
+/** Derived basket contents, including a partial wash or a pot already filled. */
+export function basket(p?: StoryProgress): string | undefined {
+  if (!p) return;
+  const step = p.step ?? 0;
+  if (p.beat === 1 && step) return 'basket' + 'm'.repeat(step);
+  if (p.beat === 2) return 'basket' + 'c'.repeat(step) + 'm'.repeat(3 - step);
+  if (p.beat === 3 && !step) return 'basketccc';
+}
+
+export function heldProp(saves: Saves): { story: string; key: string } | undefined {
+  for (const story of STORIES) {
+    const p = saves[story.id];
+    if (!p) continue;
+    if (story === SOUP_STORY && basket(p)) return { story: story.id, key: basket(p)! };
+    if (story.waitAt ? p.beat === story.beats.length - 1 : propPlace(story, p.beat) === 'hold')
+      return { story: story.id, key: story.prop };
+  }
 }
