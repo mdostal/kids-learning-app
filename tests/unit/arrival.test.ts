@@ -229,7 +229,7 @@ function worker(files: Map<string, Uint8Array>) {
   const caches = {
     match: async (url: string) => {
       const body = files.get(new URL(url).pathname.replace('/app/', ''));
-      return body ? new Response(body) : undefined;
+      return body ? new Response(new Uint8Array(body)) : undefined;
     },
   };
   const src = readFileSync(new URL('../../public/sw-update.js', import.meta.url), 'utf8');
