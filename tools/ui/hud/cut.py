@@ -6,7 +6,7 @@ usage: cut.py <hud-sheet.png> [outdir]   (needs numpy and pillow: `uv run --with
 The sheet is 3x2 (see prompt.txt): book, map, star / grownup, speaker, speaker-off.
 Each cell is keyed off the pale studio background with the plush atlases' cutter
 (tools/lantern/plush/build_plush_atlases.py extract_sprite_rgba), trimmed, fitted
-into twice its display size (src/core/layout.ts HUD_SIZE, src/scenes/textures.ts
+into twice its display size (src/core/layout.ts HUD_SIZE, src/scenes/hudArt.ts
 HUD_ART) and given a soft warm drop shadow baked into the PNG, so WebGL and
 Canvas draw it the same with no runtime effect. It also writes review.png: the
 set on bright snow and on twilight navy, for the founder's pick.
