@@ -32,6 +32,22 @@ async function partOnScreen(page: Page, key: string): Promise<{ x: number; y: nu
   return p;
 }
 
+/** Where an errand spot waiting for a tap is on screen now (`data-errand-spots`, world screen px). */
+async function errandSpotOnScreen(page: Page, id: string): Promise<{ x: number; y: number }> {
+  const game = page.locator('#game');
+  const entry = ((await game.getAttribute('data-errand-spots')) ?? '').split(' ').find((e) => e.startsWith(`${id}:`));
+  expect(entry, `${id} is waiting`).toBeDefined();
+  const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+  const p = { x: x! - Number(await game.getAttribute('data-cam-x')), y: y! - Number(await game.getAttribute('data-cam-y')) };
+  expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `${id} on screen at ${p.x},${p.y}`).toBe(true);
+  return p;
+}
+
+/** The firefly walk's saved progress for the current child. */
+async function savedErrand(page: Page): Promise<unknown> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children?.[0]?.errands?.['firefly-lantern'] ?? null);
+}
+
 test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
   for (const quality of ['rich', 'lite'] as const) {
     test(`the sun-and-moon bell drifts the map into dusk and back (${quality})`, async ({ page }) => {
@@ -101,6 +117,50 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
     await tapDesign(page, gate.x - camX, gate.y - camY + 40);
     await expect(game).toHaveAttribute('data-toy-notes', new RegExp(`${west}$`), { timeout: waitFor(15_000) });
     await expect(game).toHaveAttribute('data-beaver', '1', { timeout: waitFor(2_000) });
+    expect(errors).toEqual([]);
+  });
+
+  test('at dusk three fireflies light the hedgehog\'s lantern, and the walk ends in goodnight', async ({ page }) => {
+    test.setTimeout(waitFor(90_000));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await openAt(page, DIAL_BELL.node, 'rich');
+    const game = page.locator('#game');
+    // By day there is no errand on the map.
+    await expect(game).toHaveAttribute('data-errands', 'none');
+    await expect(game).toHaveAttribute('data-errand-spots', 'none');
+    const bell = await partOnScreen(page, `${DIAL_BELL.id}/${DIAL_BELL.parts[0]!.id}`);
+    const toDusk = async (): Promise<void> => {
+      await tapDesign(page, bell.x, bell.y);
+      await expect(game).toHaveAttribute('data-twilight', '1.00', { timeout: waitFor(6_000) });
+      await expect(game).toHaveAttribute('data-errand-spots', /hedgehog:/);
+    };
+    await toDusk();
+    for (const [i, id] of ['firefly-a', 'firefly-b'].entries()) {
+      const fly = await errandSpotOnScreen(page, id);
+      await tapDesign(page, fly.x, fly.y);
+      await expect(game).toHaveAttribute('data-errands', `firefly-lantern:${i + 1}`, { timeout: waitFor(4_000) });
+    }
+    // The dial back to day mid-errand: it all fades, and the step reached is kept.
+    await tapDesign(page, bell.x, bell.y);
+    await expect(game).toHaveAttribute('data-twilight', '0.00', { timeout: waitFor(6_000) });
+    await expect(game).toHaveAttribute('data-errand-spots', 'none');
+    await expect(game).toHaveAttribute('data-errands', 'firefly-lantern:2');
+    expect(await savedErrand(page)).toEqual({ step: 2, done: false });
+    // Dusk again: the two caught fireflies stay in the lantern.
+    await toDusk();
+    const waiting = ((await game.getAttribute('data-errand-spots')) ?? '').split(' ').map((e) => e.split(':')[0]);
+    expect(waiting.sort()).toEqual(['firefly-c', 'hedgehog']);
+    const last = await errandSpotOnScreen(page, 'firefly-c');
+    await tapDesign(page, last.x, last.y);
+    await expect(game).toHaveAttribute('data-errands', 'firefly-lantern:3', { timeout: waitFor(4_000) });
+    const hog = await errandSpotOnScreen(page, 'hedgehog');
+    await tapDesign(page, hog.x, hog.y);
+    await expect(game).toHaveAttribute('data-errands', 'firefly-lantern:done', { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-dusk-music', 'hush');
+    // The keepsake is saved for the sticker book's Stories page, and the music comes back up.
+    expect(await savedErrand(page)).toEqual({ step: 4, done: true });
+    await expect(game).toHaveAttribute('data-dusk-music', 'dusk', { timeout: waitFor(10_000) });
     expect(errors).toEqual([]);
   });
 });
