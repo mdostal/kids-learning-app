@@ -131,6 +131,15 @@ export class WorldScene extends WalkScene {
     if (this.zoneIndex < zones.length - 1 && areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex + 1].id)) {
       this.addZoneSign('next', this.zoneIndex + 1);
     }
+    const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
+    if (medallion) {
+      this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
+        this.svc.sound.play(Tones.door);
+        this.say(line('letters.cabin.medallion'));
+        this.leave(() => this.svc.nav.goZone(0));
+      });
+    }
+    markState('medallion', medallion ? `${Math.round(medallion.img.x)},${Math.round(medallion.img.y - medallion.img.displayHeight / 2)}` : 'none');
 
     this.earned = [];
     markState('earned', '');
@@ -194,6 +203,15 @@ export class WorldScene extends WalkScene {
   /** The door home, in a world's first zone, and where the guide stands to use it. */
   protected homeDoor(): TapSpot {
     return { img: this.add.image(HOME_DOOR.x, HOME_DOOR.y, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1), standAt: HOME_DOOR.standAt };
+  }
+
+  /** The zone's reading medallion (PANT-2636), standing on its post; the guide waits beside it. */
+  protected medallionSpot(): TapSpot | null {
+    const at = this.zone.medallion;
+    if (!at) return null;
+    const img = this.add.image(at.x, at.y, Tex.ReadingMedallion).setOrigin(0.5, 1).setDepth(1);
+    if (!this.calm) this.tweens.add({ targets: img, angle: { from: -4, to: 4 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    return { img, standAt: { x: at.x + 90, y: at.y + 60 } };
   }
 
   /**

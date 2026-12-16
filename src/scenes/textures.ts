@@ -170,6 +170,7 @@ import shopBell from '../../docs/art/shop-bell.svg?url';
 import rulerRibbon from '../../docs/art/ruler-ribbon.svg?url';
 import weighScale from '../../docs/art/weigh-scale.svg?url';
 import shopStall from '../../docs/art/shop-stall.svg?url';
+import readingMedallion from '../../docs/art/reading-medallion.svg?url';
 
 // Cloud Meadow stickers (story K17).
 import crayonBox from '../../docs/art/crayon-box.svg?url';
@@ -516,6 +517,7 @@ export const Tex = {
   RulerRibbon: 'ruler-ribbon',
   WeighScale: 'weigh-scale',
   ShopStall: 'shop-stall',
+  ReadingMedallion: 'reading-medallion',
   CrayonBox: 'crayon-box',
   Paintbrush: 'paintbrush',
   Maze: 'maze',
@@ -849,6 +851,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.RulerRibbon]: { url: rulerRibbon, width: 160, height: 160 },
   [Tex.WeighScale]: { url: weighScale, width: 160, height: 160 },
   [Tex.ShopStall]: { url: shopStall, width: 300, height: 220 },
+  [Tex.ReadingMedallion]: { url: readingMedallion, width: 120, height: 120 },
   [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
   [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },

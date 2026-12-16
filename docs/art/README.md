@@ -210,6 +210,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `ruler-ribbon.svg` | Sticker (measuring): a ribbon with a bow lying along a row of measuring blocks. |
 | `weigh-scale.svg` | Sticker (heavier or lighter): a balance tipped down under a stone, with a feather up high. |
 | `shop-stall.svg` | Counting Cove scenery (Shape Shop): a seaside stall with a striped awning, shapes on the shelf and coins on the counter (300 x 220). |
+| `reading-medallion.svg` | Letter Garden scenery (Sprout Patch): a round gold badge on a post with an open storybook; tapping it walks Nubbin to the Reading Cabin (120 x 120). |
 | `turtle.svg` | Counting Cove: a round green sea turtle with a wide plain shell (200 x 140). Quick look shows its dots on the shell; also its sticker. |
 | `apple-basket.svg` | Sticker (make five, make ten): a level balance with a basket of apples on each pan. |
 | `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |

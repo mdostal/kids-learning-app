@@ -136,6 +136,15 @@ export class LanternWorldScene extends WorldScene {
     return { img: this.halo(this.place.wayBack, HALO_WAY), standAt: this.place.wayBack.standAt };
   }
 
+  /** The medallion is not in the painting: its picture stands in the place's medallion box. */
+  protected override medallionSpot(): TapSpot | null {
+    const at = this.place?.medallion;
+    if (!this.place) return super.medallionSpot();
+    if (!at || !this.zone.medallion) return null;
+    const img = this.add.image(at.x, at.y + at.height / 2, Tex.ReadingMedallion).setOrigin(0.5, 1).setDisplaySize(at.width, at.height).setDepth(1);
+    return { img, standAt: at.standAt };
+  }
+
   protected override zoneSign(side: 'next' | 'back'): TapSpot {
     const at = side === 'next' ? this.place?.wayOn : this.place?.wayBack;
     if (!at) return super.zoneSign(side);
