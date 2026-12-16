@@ -7,7 +7,7 @@ import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
-import { currentQualityTier, type QualityTier } from '../../core/lantern/quality';
+import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
@@ -32,6 +32,9 @@ import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
 import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
 import { dressWorn } from './wool';
+import { PlaceFx } from './placeFx';
+import { SkyBounce } from './skyBounce';
+import { bounceProfile } from '../../core/lantern/bounce';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -62,6 +65,10 @@ export class LanternWorldScene extends WorldScene {
   private buddyId: FriendId | null = null;
   private markedAt = '';
   private tier: QualityTier = 'rich';
+  /** Cloud prints and tuft bounces, only in places that have them (PANT-2656). */
+  private fx: PlaceFx | null = null;
+  private sky: SkyBounce | null = null;
+  private pendingTufts: [string, Phaser.GameObjects.Image, Hotspot][] = [];
 
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
@@ -72,6 +79,9 @@ export class LanternWorldScene extends WorldScene {
     this.buddyView = null;
     this.buddyId = null;
     this.markedAt = '';
+    this.fx = null;
+    this.sky = null;
+    this.pendingTufts = [];
   }
 
   preload(): void {
@@ -123,11 +133,13 @@ export class LanternWorldScene extends WorldScene {
       const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
-    // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto it.
+    // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto
+    // it and bounces (plan §3.5). The bounce needs the guide, so the tufts join it in addGuide.
     for (const [id, at] of Object.entries(place.tufts ?? {})) {
       const tuft = this.add.image(at.x, at.y, tuftTexture(this)).setDepth(0).setName(id);
       tuft.setScale(at.width / tuft.width);
-      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
+      this.pendingTufts.push([id, tuft, at]);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
   }
 
@@ -286,8 +298,30 @@ export class LanternWorldScene extends WorldScene {
     this.guide.setVisible(false).disableInteractive().setName('guide-anchor');
     const { floor } = place;
     const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
-    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds });
+    const sky = (place.tufts && Object.keys(place.tufts).length > 0) || place.fx?.prints === 'cloud';
+    // In the sky the guide's shadow is the place's own sky-blue one (plan §3.3), not the snow one.
+    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds, shadow: !sky });
     hero.setDepth(hero.y).setName('guide');
+    if (place.fx?.prints === 'cloud') {
+      const fx = (this.fx = new PlaceFx(this, this.tier));
+      hero.onStep = (x, y, _foot, dirX, dirY) => fx.print(x, y, dirX, dirY, hero.scaleX || 1);
+    }
+    if (sky) {
+      this.sky = new SkyBounce(this, {
+        place,
+        hero,
+        tier: this.tier,
+        calm: bounceProfile(this.calm, detectDeviceFacts().reducedMotion) === 'calm',
+        fx: this.fx,
+        clamp: (p) => clampToArea(p, this.walkArea),
+        // Hero only, never in calm, never before the first tap unlocks audio (plan §3.4).
+        fwump: (tones) => {
+          if (!this.calm && this.svc.sound.unlocked) this.svc.sound.play(tones);
+        },
+      });
+      for (const [id, img, at] of this.pendingTufts) this.sky.addTuft(id, img, at);
+    }
+    this.pendingTufts = [];
     // Tap the guide: a wave and a hello. Only a press that began on the guide counts, so a finger
     // dragged across the floor and lifted where the guide caught it up says nothing.
     const hello = lineGroup('lantern.hello.');
@@ -329,6 +363,8 @@ export class LanternWorldScene extends WorldScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
       this.hero = null;
+      this.fx = null;
+      this.sky = null;
       this.placeFriends.clear();
       this.buddyView = null;
       this.buddyId = null;
@@ -463,6 +499,8 @@ export class LanternWorldScene extends WorldScene {
     if (!this.hero) return super.walkTo(p, onArrive);
     if (this.leaving) return;
     const to = clampToArea(p, this.walkArea);
+    // Mid-bounce a walk waits for the touchdown; on a tuft, a tap on the next tuft hops across.
+    if (this.sky?.intercept(to, () => this.walkTo(p, onArrive))) return;
     // Open floor a step away: stay put, or a slow drag makes the guide start and stop without end.
     if (!onArrive && Math.hypot(to.x - this.hero.x, to.y - this.hero.y) < SHORT_WALK) return;
     this.hero.walkTo(to.x, to.y, onArrive);
@@ -473,10 +511,13 @@ export class LanternWorldScene extends WorldScene {
     if (!this.sys.isActive()) return;
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
+      this.sky?.tick(dt);
       this.hero.tick(dt);
       this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
-      this.guide.setPosition(this.hero.x, this.hero.y);
-      const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
+      // In the air the guide's anchor is the point on the deck under it, so taps and walks measure from there.
+      const ground = this.sky?.ground ?? this.hero;
+      this.guide.setPosition(ground.x, ground.y);
+      const at = `${Math.round(ground.x)},${Math.round(ground.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
     }
     for (const f of this.placeFriends.values()) {
