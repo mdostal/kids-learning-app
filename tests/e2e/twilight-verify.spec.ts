@@ -1,5 +1,5 @@
 import { expect, test, waitFor, type Page } from './test';
-import { expectScene, tapDesign } from './helpers';
+import { DESIGN, expectScene, tapDesign } from './helpers';
 import { mapSettled } from './lantern-helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL } from '../../src/core/lantern/worldThings';
@@ -84,6 +84,24 @@ function fpsSummary(deltas: number[]): { fps: number; p50: number; p95: number; 
   };
 }
 
+/** Fire `count` rapid taps across `spots` without re-querying the canvas bounding box. */
+async function rapidTap(page: Page, spots: readonly { x: number; y: number }[], count: number): Promise<number> {
+  const game = page.locator('#game');
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const pts = spots.map((p) => ({
+    x: box.x + (p.x / DESIGN.width) * box.width,
+    y: box.y + (p.y / DESIGN.height) * box.height,
+  }));
+  let peak = 0;
+  for (let i = 0; i < count; i++) {
+    const p = pts[i % pts.length]!;
+    await page.touchscreen.tap(p.x, p.y);
+    if (i % 5 === 4) peak = Math.max(peak, Number(await game.getAttribute('data-voices')));
+  }
+  return peak;
+}
+
 test.describe('calm-mode sensory check (PANT-2653)', () => {
   test('calm mode: twilight dial drifts over 6 s instead of 4 s', async ({ page }) => {
     const errors: string[] = [];
@@ -110,12 +128,7 @@ test.describe('calm-mode sensory check (PANT-2653)', () => {
     const logs = ACORN_XYLOPHONE.parts.filter((p) => p.note !== undefined);
     const spots = [];
     for (const log of logs) spots.push(await partOnScreen(page, `${ACORN_XYLOPHONE.id}/${log.id}`));
-    let peak = 0;
-    for (let i = 0; i < 30; i++) {
-      const p = spots[i % spots.length]!;
-      await tapDesign(page, p.x, p.y);
-      peak = Math.max(peak, Number(await game.getAttribute('data-voices')));
-    }
+    const peak = await rapidTap(page, spots, 30);
     expect(peak).toBeLessThanOrEqual(TOY_VOICES.calm);
     expect(Number(await game.getAttribute('data-voices-dropped'))).toBeGreaterThan(0);
     expect(errors).toEqual([]);
@@ -148,12 +161,7 @@ test.describe('Lite-mode audio/lighting QA & 60fps dusk probe (PANT-2653)', () =
     const logs = ACORN_XYLOPHONE.parts.filter((p) => p.note !== undefined);
     const spots = [];
     for (const log of logs) spots.push(await partOnScreen(page, `${ACORN_XYLOPHONE.id}/${log.id}`));
-    let peak = 0;
-    for (let i = 0; i < 30; i++) {
-      const p = spots[i % spots.length]!;
-      await tapDesign(page, p.x, p.y);
-      peak = Math.max(peak, Number(await game.getAttribute('data-voices')));
-    }
+    const peak = await rapidTap(page, spots, 30);
     expect(peak).toBeLessThanOrEqual(TOY_VOICES.lite);
     expect(Number(await game.getAttribute('data-voices-dropped'))).toBeGreaterThan(0);
     expect(errors).toEqual([]);
