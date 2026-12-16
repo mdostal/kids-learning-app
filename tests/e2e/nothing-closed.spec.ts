@@ -38,10 +38,10 @@ async function playZone(page: Page): Promise<void> {
   }
 }
 
-/** Follow the way-back signs to the first zone, then the door home. */
+/** Follow the way-back signs to the first zone, then the door home (four signs back from the fifth zone, then the door). */
 async function goHome(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const home = (await game.getAttribute('data-way-home')) ?? 'none';
     if (home !== 'none') {
       const [x, y] = home.split(',').map(Number);
