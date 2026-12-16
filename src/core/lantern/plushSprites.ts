@@ -18,6 +18,7 @@
  *   7: blink     — cozy giggling blink pose
  */
 import type { CastSkin } from '../../lantern/rig';
+import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
   idle: 0,
@@ -70,6 +71,8 @@ export interface PlushSkinSpec {
   readonly walkRate: number;
   /** Optional alternate full-body plushie models wearing found gear (mittens, snow boots, winter set). */
   readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
+  /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
+  readonly seatNudge?: { readonly dx: number; readonly dy: number };
 }
 
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = [
@@ -258,6 +261,13 @@ export interface PlushPoseInput {
   readonly vx: number;
   /** Facing direction (+1 right, -1 left). */
   readonly facing: 1 | -1;
+  /**
+   * Distance-driven stride phase (radians, a foot plants at every multiple of π). When set it
+   * replaces the clock for walking, so the frame swap, plant squash, print and foley line up.
+   */
+  readonly stridePhase?: number;
+  /** Forward-lean amount 0…1, ramped in when a walk starts and out when it ends (default 1 walking, 0 standing). */
+  readonly lean?: number;
 }
 
 export interface PlushPoseResult {
@@ -271,7 +281,15 @@ export interface PlushPoseResult {
   readonly scaleY: number;
   /** Subtle body tilt / sway in radians. */
   readonly rotRad: number;
+  /** Fraction of the cell to crop off the bottom (the fallback sled seat tucks the legs into the sled). */
+  readonly cropBottom?: number;
 }
+
+/**
+ * Fallback sled seat until the seat atlas lands (PANT-2632 plan §5): the idle frame sunk 18 art px
+ * with the bottom 22% of the cell cropped, so the sled's front lip drawn over it reads as tucked in.
+ */
+export const SEAT_FALLBACK = { offsetY: 18, cropBottom: 0.22, joltPx: 1.6 } as const;
 
 /**
  * Compute the cohesive plushie sprite frame and grounded secondary motion
@@ -279,7 +297,7 @@ export interface PlushPoseResult {
  * land squash, and drag dangle swing).
  */
 export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
-  const { spec, time, mode, action, actionTime, speaking, blinking, walkingNorth, vx, facing } = input;
+  const { spec, time, mode, action, actionTime, speaking, blinking, walkingNorth, vx, facing, stridePhase, lean } = input;
   const deg = Math.PI / 180;
 
   // 1. Airborne: picked up / dragging / gliding down
@@ -297,15 +315,17 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
   }
 
   // 2. Seated riding pose (e.g. firmly perched on the wooden sled down Sled Hill)
+  // The rider's tilt is the sled's (the rig turns the whole puppet), so the pose adds none.
   if (action === 'seat') {
-    const jolt = Math.sin(time * 10.5) * 1.6;
+    const jolt = Math.sin(time * 10.5) * SEAT_FALLBACK.joltPx;
     return {
-      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.talk,
+      frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
       flipX: facing,
-      offsetY: 10 + jolt,
-      scaleX: 1.04,
-      scaleY: 0.93,
-      rotRad: -facing * 2.5 * deg,
+      offsetY: SEAT_FALLBACK.offsetY + jolt,
+      scaleX: 1,
+      scaleY: 1,
+      rotRad: 0,
+      cropBottom: SEAT_FALLBACK.cropBottom,
     };
   }
 
@@ -370,9 +390,9 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
 
   // 7. Grounded walking across the village trails (planted footfalls, zero seesaw wobble)
   if (mode === 'walking') {
-    const phase = time * spec.walkRate * Math.PI * 2;
+    const phase = stridePhase ?? time * spec.walkRate * Math.PI * 2;
     // Planted foot-contact dwell at bottom of stride; brief gentle lift mid-stride
-    const lift = Math.pow(Math.abs(Math.sin(phase)), 1.65);
+    const lift = strideLift(phase);
     const plant = 1 - lift;
     const squashX = 1 + plant * 0.042 - lift * 0.018;
     const squashY = 1 - plant * 0.036 + lift * 0.022;
@@ -394,7 +414,7 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
       scaleX: squashX,
       scaleY: squashY,
       // Steady gentle forward lean into the walk — never side-to-side cardboard rocking
-      rotRad: facing * 1.35 * deg,
+      rotRad: facing * WALK_LEAN_DEG * (lean ?? 1) * deg,
     };
   }
 
@@ -420,6 +440,7 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
     offsetY: 0,
     scaleX: 1 - breath * 0.014,
     scaleY: 1 + breath * 0.024,
-    rotRad: Math.sin(time * 1.3) * 0.9 * deg,
+    // Lean eases back to upright over LEAN_OUT_S after a walk ends
+    rotRad: (Math.sin(time * 1.3) * 0.9 + facing * WALK_LEAN_DEG * (lean ?? 0)) * deg,
   };
 }
