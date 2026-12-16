@@ -33,6 +33,8 @@ export interface QualityProfile {
   readonly cinematic3d: boolean;
   /** Relative density multiplier for falling winter snow particles. */
   readonly snowScale: number;
+  /** Twilight dusk (PANT-2651): `full` adds flickering windows, fireflies and stars; `flat` only static layers. */
+  readonly twilightFx: 'full' | 'flat';
 }
 
 export const QUALITY_STORAGE_KEY = 'kla.quality.v1';
@@ -82,6 +84,7 @@ export function qualityProfile(tier: QualityTier): QualityProfile {
       warmLightPools: false,
       cinematic3d: false,
       snowScale: 0.35,
+      twilightFx: 'flat',
     };
   }
   return {
@@ -91,6 +94,7 @@ export function qualityProfile(tier: QualityTier): QualityProfile {
     warmLightPools: true,
     cinematic3d: true,
     snowScale: 1,
+    twilightFx: 'full',
   };
 }
 
