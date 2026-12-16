@@ -83,7 +83,7 @@ export interface PlushSkinSpec {
 }
 
 /** How far below the head crown the hat's brim origin sits (cell px), so the hat is pulled down onto the head. */
-export const PLUSH_HAT_SINK = 43;
+export const PLUSH_HAT_SINK = 16;
 
 const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
   {
