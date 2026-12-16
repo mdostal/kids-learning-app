@@ -54,6 +54,7 @@ import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { addWalkerSwitcher } from './walkerSwitch';
 import { heartBurst } from './heartBurst';
+import { HomeErrands } from './homeErrands';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -219,6 +220,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private snowActiveCount = 70;
   /** The musical props and the bedtime dusk (PANT-2651). */
   private toys!: HomeToys;
+  /** The Firefly Lantern Walk and later errands (PANT-2651). */
+  private errands!: HomeErrands;
   private previewBar: PreviewBarHandle | null = null;
   private flyIn: FlyInHandle | null = null;
   /** Dev/preview-only Interactive Map Editor state (strictly disabled on production domains). */
@@ -331,6 +334,27 @@ export class LanternHomeScene extends Phaser.Scene {
     this.toys.create();
     this.addTreasures();
     this.addAmbientCreatures();
+    this.errands = new HomeErrands({
+      scene: this,
+      progress: this.svc.progress,
+      play: (tones) => this.svc.sound.play(tones),
+      say: (id) => this.say(id),
+      calm: () => this.calm,
+      dusk: () => ({ level: this.toys.level, target: this.toys.target }),
+      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      guide: () => this.hero,
+      walkAlong: (to, done) => {
+        this.walkAlong(to, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      sleepers: () => {
+        const chick = this.children.getByName('ambient-village-chick') as Phaser.GameObjects.Image | null;
+        return [chick, this.buddyView].filter((s): s is NonNullable<typeof s> => s !== null);
+      },
+      mark: markState,
+    });
+    this.errands.create();
     this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
@@ -671,6 +695,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     this.tickTreeOcclusion(dt);
     this.toys.update(this.time.now, this.hero.airborne ? null : this.hero);
+    this.errands.update();
     if (this.setDown && !this.hero.airborne && !this.card && !this.leaving) {
       this.setDown = false;
       this.cameras.main.setLerp(CAM_LERP, CAM_LERP);

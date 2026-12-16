@@ -150,6 +150,11 @@ export class HomeToys {
     return drift.at(this.scene.time.now);
   }
 
+  /** Where the dial is heading: 1 for dusk, 0 for day. */
+  get target(): number {
+    return drift.target;
+  }
+
   private voiceOf(thing: WorldThing, part: ThingPart): ToyVoice {
     return thing.id === CHIME_BRIDGE.id && part.id.startsWith('icicle-') ? 'celesta' : 'marimba';
   }
