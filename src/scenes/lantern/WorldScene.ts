@@ -298,7 +298,7 @@ export class LanternWorldScene extends WorldScene {
     this.guide.setVisible(false).disableInteractive().setName('guide-anchor');
     const { floor } = place;
     const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
-    const sky = (place.tufts && Object.keys(place.tufts).length > 0) || place.fx?.prints === 'cloud';
+    const sky = Object.keys(place.tufts ?? {}).length > 0 || place.fx?.prints === 'cloud';
     // In the sky the guide's shadow is the place's own sky-blue one (plan §3.3), not the snow one.
     const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds, shadow: !sky });
     hero.setDepth(hero.y).setName('guide');
@@ -311,7 +311,7 @@ export class LanternWorldScene extends WorldScene {
         place,
         hero,
         tier: this.tier,
-        calm: bounceProfile(this.calm, detectDeviceFacts().reducedMotion) === 'calm',
+        calm: bounceProfile(this.calm, detectDeviceFacts().reducedMotion === true) === 'calm',
         fx: this.fx,
         clamp: (p) => clampToArea(p, this.walkArea),
         // Hero only, never in calm, never before the first tap unlocks audio (plan §3.4).
