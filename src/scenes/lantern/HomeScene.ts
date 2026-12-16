@@ -9,7 +9,8 @@ import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
-import { beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
+import { StoryStage } from "./storyStage";
+import { heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
@@ -215,7 +216,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private storyProp: Phaser.GameObjects.Container | null = null;
   private storyHintRing: Phaser.GameObjects.Arc | null = null;
   private storyHintTimer: Phaser.Time.TimerEvent | null = null;
-  private storyTaps = 0;
+  private stage!: StoryStage;
   private readonly showEarned = new Map<string, () => void>();
   /** Parts of world things picked and still growing back (`thing/part`). */
   private readonly picked = new Set<string>();
@@ -305,7 +306,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.storyProp = null;
     this.storyHintRing = null;
     this.storyHintTimer = null;
-    this.storyTaps = 0;
+    this.stage = undefined!;
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
@@ -400,6 +401,9 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.secrets.create();
+    this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
+      () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
+      () => this.syncRider());
     this.syncStory();
     this.addSnow();
     if (GUIDE_STILL) this.holdStill();
@@ -817,6 +821,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const node = restNode({ x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale }, this.openEdges());
     if (node === this.restedAt) return;
     this.restedAt = node;
+    this.stage?.arrive(node);
     this.svc.progress.setHomeAt(node);
   }
 
@@ -1022,6 +1027,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.buddyView.setDepth(dest.y + 12);
     }
     this.restedAt = node;
+    this.stage?.arrive(node);
     this.still = 0;
     this.svc.progress.setHomeAt(node);
     this.cameras.main.centerOn(dest.x, dest.y);
@@ -1076,6 +1082,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);
     this.restedAt = node;
+    this.stage?.arrive(node);
     this.still = 0;
     const rig = parseRig(roundCreature);
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
@@ -1190,12 +1197,12 @@ export class LanternHomeScene extends Phaser.Scene {
     const id = this.svc.progress.buddy ?? null;
     const riding = this.cocoa?.riderId ?? null;
     for (const [fid, view] of this.friends) {
-      const away = fid === id || fid === riding;
+      const away = (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
     if (this.buddyView) {
-      const away = this.buddyId === riding;
+      const away = this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
       this.buddyView.setVisible(!away);
       if (this.buddyView.zone.input) this.buddyView.zone.input.enabled = !away;
     }
@@ -1339,6 +1346,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Sync the Story 1 picture bubble, mitten prop layer, and real wearable plushie model swap on Nubbin. */
   private syncStory(): void {
+    this.stage.sync();
     this.storyBubble?.destroy();
     this.storyBubble = null;
     this.storyProp?.destroy();
@@ -1411,6 +1419,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Keep the friend's picture bubble and held mitten riding with their characters. */
   private tickStory(): void {
+    this.stage.tick();
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (this.storyBubble && friend) {
       this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
@@ -1425,14 +1434,16 @@ export class LanternHomeScene extends Phaser.Scene {
     const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
     if (!beat) return false;
-    let tapCount = 1;
-    if (beat.trigger === 'tapThing' && event.trigger === 'tapThing' && event.thing === beat.thing) {
-      this.storyTaps += 1;
-      tapCount = this.storyTaps;
+    const tapCount = (sp?.step ?? 0) + 1;
+    if (!beatDone(beat, { ...event, tapCount })) {
+      if (beat.trigger === 'tapThing' && event.trigger === 'tapThing' && event.thing === beat.thing)
+        this.svc.progress.stepStory(MITTEN_STORY.id);
+      return false;
     }
-    if (!beatDone(beat, { ...event, tapCount })) return false;
-
-    this.storyTaps = 0;
+    if (beat.trigger === 'tapProp' && heldProp(this.svc.progress.child.stories ?? {})) {
+      this.say(line('lantern.story.pawsFull'));
+      return false;
+    }
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (beat.moment === 'shiver' && friend) {
       friend.puppet.play('shiver');

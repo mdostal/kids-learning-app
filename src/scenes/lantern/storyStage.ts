@@ -1,0 +1,226 @@
+import Phaser from 'phaser';
+import { line } from '../../content';
+import { GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, beatDone, heldProp, nextBeat, storyOpen, type Story } from '../../core/lantern/stories';
+import { HOME_MAP, toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { dayOf } from '../../core/progress';
+import { Tones } from '../../core/sound';
+import type { PuppetView } from '../../puppet/phaser/PuppetView';
+import { markState, services } from '../../services';
+import { heartBurst } from './heartBurst';
+import { storyPicture } from './storyPictures';
+
+const DEPTH = 31000;
+type Actor = PuppetView | Phaser.GameObjects.Image;
+
+/** Home-map stories with a waiting friend. All interactive pictures are rebuilt
+ * from the saved step. Only the current finger and short effects are transient. */
+export class StoryStage {
+  private layer: Phaser.GameObjects.Layer;
+  private carry?: Phaser.GameObjects.Image;
+  private press?: { id: number; x: number; y: number; act: () => void; rub: boolean };
+  private crab?: Phaser.GameObjects.Image;
+  private readonly home: Pt;
+  private finishing = false;
+  waiting = false;
+
+  constructor(private scene: Phaser.Scene, private hero: PuppetView, private pip: PuppetView,
+    private busy: () => boolean, private syncFriends: () => void) {
+    this.home = { x: pip.x, y: pip.y };
+    this.layer = scene.add.layer().setDepth(DEPTH);
+    scene.input.on('pointerup', (p: Phaser.Input.Pointer) => {
+      const press = this.press;
+      if (!press || press.id !== p.id) return;
+      this.press = undefined;
+      const d = Math.hypot(p.x - press.x, p.y - press.y) / (HOME_MAP.scale * scene.cameras.main.zoom);
+      if (!this.busy() && (d < 30 || (press.rub && d >= 60))) press.act();
+    });
+    scene.input.on('pointerupoutside', () => { this.press = undefined; });
+  }
+
+  private get progress() { return services(this.scene).progress; }
+
+  tick(): void {
+    this.carry?.setPosition(this.hero.x + this.hero.facing * 38, this.hero.y - 48);
+  }
+
+  private hit(at: Pt, radius: number, act: () => void, rub = false): void {
+    const zone = this.scene.add.zone(at.x, at.y, radius*2, radius*2).setInteractive({ useHandCursor: true });
+    this.layer.add(zone);
+    zone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!this.busy() && !this.finishing && !this.press) this.press = { id: p.id, x: p.x, y: p.y, act, rub };
+    });
+  }
+
+  private hint(at: Pt, radius: number): void {
+    const ring = this.scene.add.circle(at.x, at.y, radius, 0xffeb91, .12).setStrokeStyle(5, 0xfff6b2, .95);
+    this.layer.add(ring);
+    if (!this.progress.child.calm) {
+      const pulse = this.scene.tweens.add({ targets: ring, scale: 1.13, alpha: .55, duration: 800, yoyo: true, repeat: -1 });
+      ring.once('destroy', () => pulse.stop());
+    }
+  }
+
+  sync(): void {
+    this.press = undefined;
+    this.layer.removeAll(true);
+    const saves = this.progress.child.stories ?? {};
+    const held = heldProp(saves);
+    this.carry = undefined;
+    if (held && held.story !== 'mitten') {
+      this.carry = storyPicture(this.scene, held.key, 66);
+      this.layer.add(this.carry);
+      this.tick();
+    }
+    markState('storyCarry', held?.key ?? '');
+    for (const story of [SOUP_STORY, SHELL_STORY]) {
+      const p = saves[story.id];
+      const beat = p?.beat ?? 0, step = p?.step ?? 0;
+      const state = beat + '/' + story.beats.length + (step ? ':'+step : '') + (p?.keepsake ? ':kept' : '');
+      markState(story === SOUP_STORY ? 'storySoup' : 'storyShell', state);
+      if (!storyOpen(story, saves)) continue;
+      const done = !nextBeat(story, p);
+      const replay = done && p?.day !== dayOf(new Date());
+      const soup = story === SOUP_STORY;
+      const at = toScreen(story.waitAt);
+      const face = { x: at.x, y: at.y - (soup ? 72 : 0) };
+      if (soup) {
+        this.waiting = !done || replay || this.finishing;
+        const pos = this.waiting ? at : this.home;
+        this.pip.setPosition(pos.x, pos.y).setDepth(pos.y);
+        this.syncFriends();
+      } else {
+        this.crab = storyPicture(this.scene, done ? 'snug' : 'crab', 112).setPosition(at.x, at.y);
+        this.layer.add(this.crab);
+      }
+      if (done && !replay) continue;
+      const friend = () => {
+        if (replay) this.progress.replayStory(story.id);
+        this.act(story, 'friend', face);
+      };
+      if (!beat || replay || beat === story.beats.length - 1) {
+        const bubble = { x: at.x, y: face.y - (soup ? 115 : 94) };
+        this.layer.add([this.scene.add.circle(bubble.x, bubble.y, 39, 0xfffcf0).setStrokeStyle(4, 0xe19b51),
+          storyPicture(this.scene, story.prop, 60).setPosition(bubble.x, bubble.y)]);
+        this.hit(bubble, 43, friend);
+        this.hint(face, 65);
+      }
+      this.hit(face, 66, friend);
+      if (!beat || replay) continue;
+      if (soup) {
+        if (beat === 1) GARDEN_STORY.turnips.forEach((pt, i) => {
+          if (!((p?.picked ?? 0) & (1 << i))) this.object(story, 'turnips', pt, 'muddy', 65, true, i);
+        });
+        if (beat <= 3) {
+          this.object(story, 'barrel', GARDEN_STORY.barrel, 'barrel', 98, beat === 2);
+          this.object(story, 'pot', GARDEN_STORY.pot, beat === 3 && step ? 'potOpen' : 'pot', 105, beat === 3);
+        }
+      } else {
+        MOUNDS.forEach((pt, i) => {
+          if (i === 2 && beat === 3) return;
+          const buried = beat === 1 && step <= i;
+          this.object(story, beat === 1 ? 'mounds' : i === 2 ? 'spiral' : 'wrong', pt,
+            buried ? 'mound' : 'spiral', buried ? 84 : [34, 96, 66][i], beat === 1 ? step === i : i === 2);
+        });
+      }
+    }
+  }
+
+  private object(story: Story, target: string, pt: Pt, key: string, size: number, active: boolean, index?: number) {
+    const at = toScreen(pt);
+    if (active) this.hint(at, size/2 + 3);
+    const image = storyPicture(this.scene, key, size).setPosition(at.x, at.y);
+    this.layer.add(image);
+    this.hit(at, Math.max(42, size/2 + 8), () => {
+      if (!this.act(story, target, at, index)) {
+        this.wiggle(image);
+        if (target === 'wrong' && this.crab) this.wiggle(this.crab);
+      }
+    }, target === 'barrel' || target === 'mounds');
+  }
+
+  private wiggle(actor: Actor) {
+    this.scene.tweens.add({ targets: actor, angle: this.progress.child.calm ? 4 : 12, yoyo: true, repeat: 1, duration: 110 });
+  }
+
+  arrive(node: TrailNode) {
+    for (const story of [SOUP_STORY, SHELL_STORY]) {
+      const p = this.progress.storyProgress(story.id);
+      const beat = nextBeat(story, p);
+      if (beat?.node !== node || this.busy() || this.finishing) continue;
+      if (beat.trigger === 'reachFriend') this.act(story, 'friend', toScreen(story.waitAt));
+      if (beat.trigger === 'bringTo' && !p?.step) this.act(story, 'pot', toScreen(GARDEN_STORY.pot));
+    }
+  }
+
+  private act(story: Story, target: string, at: Pt, index?: number): boolean {
+    const { progress, sound, lines } = services(this.scene);
+    const p = progress.storyProgress(story.id);
+    const beat = nextBeat(story, p);
+    if (!beat) return false;
+    const step = p?.step ?? 0;
+    const held = heldProp(progress.child.stories ?? {});
+    if ((beat.target ?? 'friend') !== target) {
+      sound.play(Tones.oops);
+      if (target === 'pot') this.hint(toScreen(GARDEN_STORY.barrel), 55);
+      return false;
+    }
+    if ((beat.trigger === 'tapProp' || beat.trigger === 'bringTo') && held && held.story !== story.id) {
+      lines.say(line('lantern.story.pawsFull'));
+      return false;
+    }
+    const done = beatDone(beat, { trigger: beat.trigger, target: beat.target, tapCount: step + 1 });
+    if (done) progress.advanceStory(story.id);
+    else progress.stepStory(story.id, index);
+    const spoken = done ? beat.line : beat.countLines?.[step];
+    if (spoken) lines.say(line(spoken));
+    const soup = story === SOUP_STORY;
+    this.finishing = beat.trigger === 'reachFriend';
+    this.sync();
+    const actor = soup ? this.pip : this.crab!;
+    sound.play(this.finishing ? Tones.sparkle : target === 'turnips' ? Tones.pick : soup ? Tones.pop : Tones.crabClick);
+    if (this.finishing) this.payoff(actor, soup);
+    else if (target === 'friend') {
+      if (soup) this.pip.puppet.play('shiver');
+      this.wiggle(actor);
+    } else {
+      const source = target === 'mounds' ? toScreen(MOUNDS[step]) : at;
+      this.scatter(source, target === 'barrel' ? 0xb5faff : target === 'turnips' ? 0x985a38 : 0xffe5a0);
+      if (target === 'barrel' || target === 'turnips' || target === 'pot') {
+        const key = target === 'barrel' ? 'clean' : target === 'turnips' ? 'muddy' : done ? 'bowl' : 'clean';
+        const item = storyPicture(this.scene, key, 60).setPosition(at.x, at.y).setDepth(DEPTH+1);
+        this.scene.tweens.add({ targets: item, y: at.y-75, angle: 25, duration: 360, yoyo: true, ease: 'Quad.easeOut', onComplete: () => item.destroy() });
+      }
+    }
+    return true;
+  }
+
+  private scatter(pt: Pt, color: number) {
+    for (let i=0; i<(this.progress.child.calm ? 3 : 9); i++) {
+      const dot = this.scene.add.circle(pt.x, pt.y, 4+i%5, color).setDepth(DEPTH+2);
+      const dx = (Math.random()-.5)*150;
+      this.scene.tweens.chain({ targets: dot, tweens: [
+        { x: pt.x+dx/2, y: pt.y-50-Math.random()*42, duration: 220, ease: 'Quad.easeOut' },
+        { x: pt.x+dx, y: pt.y+12, alpha: 0, duration: 340, ease: 'Quad.easeIn' },
+      ], onComplete: () => dot.destroy() });
+    }
+  }
+
+  private payoff(actor: Actor, soup: boolean) {
+    const calm = this.progress.child.calm;
+    const dir = actor.x < this.hero.x ? -1 : 1;
+    this.hero.facing = dir;
+    this.hero.puppet.play('cheer');
+    if (soup) this.pip.puppet.play('cheer');
+    const x = this.hero.x + dir * 88, y = this.hero.y - (soup ? 0 : 53);
+    const at = { x: x-dir*42, y: this.hero.y-85 };
+    const gift = storyPicture(this.scene, soup ? 'bowl' : 'spiral', 70).setPosition(this.hero.x, this.hero.y-46).setDepth(DEPTH+3);
+    this.scene.tweens.add({targets: gift, ...at, duration: 360, hold: 650, onComplete: () => gift.destroy()});
+    this.scene.tweens.add({targets: this.hero, angle: dir*(calm ? 4 : 10), delay: 320, duration: 300, hold: 400, yoyo: true});
+    this.scene.tweens.chain({ targets: actor, tweens: [
+      { x, y, duration: 350, ease: 'Sine.easeOut' },
+      { angle: -dir*(calm ? 4 : 15), y: y-(soup ? 0 : 25), duration: soup ? 320 : 130, yoyo: true, repeat: soup ? 0 : 2,
+        onStart: () => heartBurst(this.scene, at, calm ? 3 : 6, DEPTH+5, soup ? [0xffc67b,0xffefa9] : [0x42cfbf,0x94e6fc]) },
+      { angle: 0, duration: 500 },
+    ], onComplete: () => { this.finishing = false; this.sync(); } });
+  }
+}
