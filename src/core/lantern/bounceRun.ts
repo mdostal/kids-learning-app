@@ -97,7 +97,6 @@ export class BounceRun {
         const need = this.crouchSeconds - this.t;
         if (left < need) {
           this.t += left;
-          left = 0;
           break;
         }
         left -= need;
@@ -110,7 +109,6 @@ export class BounceRun {
       const need = a.T - this.t;
       if (left < need) {
         this.t += left;
-        left = 0;
         this.sample(a);
         break;
       }
