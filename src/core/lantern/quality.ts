@@ -3,7 +3,7 @@
  *
  * Keeps older / low-RAM tablets on a fast, rock-solid 2.5D baseline (`lite`) while
  * letting modern iPads, phones, and desktops enjoy high-resolution tiles, foreground
- * depth-sorted 3D snowy trees, warm lantern snow pools, and lazy-loaded Three.js 3D
+ * depth-sorted 3D snowy trees, warm lantern snow pools, and the pre-rendered 3D
  * cinematic village fly-ins (`rich`).
  */
 
@@ -29,7 +29,7 @@ export interface QualityProfile {
   readonly foregroundTrees: boolean;
   /** Render breathing golden lantern snow pools & warm cabin doorway light pools. */
   readonly warmLightPools: boolean;
-  /** Allow on-demand lazy-loaded Three.js 3D cinematic village swoop-ins. */
+  /** Play the pre-rendered arrival clip (tools/arrival/) instead of the Lite layers. */
   readonly cinematic3d: boolean;
   /** Relative density multiplier for falling winter snow particles. */
   readonly snowScale: number;
