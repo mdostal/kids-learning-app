@@ -237,13 +237,18 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
+  /**
+   * The foot of the building's front door, where its exit moment plays (PANT-2666).
+   * Only spots with a painted building have one; the others use the spot's node.
+   */
+  door?: Pt;
 }
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
   // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
-  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 664, y: 444 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 945, y: 380 } },
-  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1130, y: 622 } },
+  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 664, y: 444 }, door: { x: 460, y: 410 } },
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 945, y: 380 }, door: { x: 746, y: 284 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1130, y: 622 }, door: { x: 1076, y: 452 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
   { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -540, y: 960 } },
   { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -520, y: 340 } },
@@ -252,7 +257,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1855, y: 620 } },
   { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1245, y: 1185 } },
   { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1130, y: 235 } },
-  { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 }, door: { x: 2526, y: 1376 } },
 ];
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
@@ -331,6 +336,11 @@ export function critterStop(play: HomePlay, index: number): Pt {
  */
 export function spotNode(spot: HomeSpot): TrailNode {
   return (spot.placeId ? homePlay(spot.placeId)?.node : undefined) ?? spot.id;
+}
+
+/** Where a building's exit moment plays (painting pixels): its door, or the spot's node when it has none. */
+export function exitDoor(spot: HomeSpot): Pt {
+  return spot.door ?? TRAIL_NODES[spotNode(spot)];
 }
 
 /** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
