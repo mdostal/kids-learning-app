@@ -48,7 +48,8 @@ const TRAIL_LINKS: ReadonlyArray<readonly [string, string]> = [
 
 /** Bottom quick-hop rooms into Clarabel's Reading, Phonics, Letter Blocks & Word games. */
 const READING_QUICK_HOPS = [
-  { zoneId: 'main', label: 'Sprout Patch', color: Palette.coral, icon: 'abc' },
+  { zoneId: 'main', label: 'Reading Cabin', color: Palette.berry, icon: 'book' },
+  { zoneId: 'sprout-patch', label: 'Sprout Patch', color: Palette.coral, icon: 'abc' },
   { zoneId: 'block-bridge', label: 'Block Bridge', color: Palette.gold, icon: 'blocks' },
   { zoneId: 'picture-pond', label: 'Picture Pond', color: Palette.skyHigh, icon: 'phonics' },
   { zoneId: 'word-tree', label: 'Word Tree', color: Palette.leaf, icon: 'book' },
