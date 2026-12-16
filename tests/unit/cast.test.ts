@@ -2,7 +2,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
-import { CAST, CORE_RESIDENTS, FIRST_FRIEND_ID, GUIDE_ID, findCastMember } from '../../src/core/lantern/cast';
+import {
+  CAST,
+  CORE_RESIDENTS,
+  FIRST_FRIEND_ID,
+  GUIDE_ID,
+  SPECIES_CATALOG,
+  castMembersBySpecies,
+  findCastMember,
+} from '../../src/core/lantern/cast';
 import { plushSpecFor } from '../../src/core/lantern/plushSprites';
 import { CAST_SKINS, DEFAULT_SKIN, roundCreature } from '../../src/lantern/rig';
 import { Puppet } from '../../src/puppet/puppet';
@@ -95,5 +103,39 @@ describe('W2 cast: first five residents and Nubbin redrawn as the first friend (
       const drawList = puppet.draw();
       expect(drawList.length, `${member.id} draw list`).toBeGreaterThanOrEqual(requiredParts.length);
     }
+  });
+
+  it('gives every cast member a distinct personal name and a valid creature species across 9 species', () => {
+    expect(CAST).toHaveLength(12);
+    expect(Object.keys(SPECIES_CATALOG)).toHaveLength(9);
+
+    const names = new Set(CAST.map((m) => m.name));
+    expect(names.size).toBe(12);
+
+    for (const member of CAST) {
+      const spec = SPECIES_CATALOG[member.speciesId];
+      expect(spec, `missing species ${member.speciesId}`).toBeDefined();
+      expect(member.species).toBe(spec.singular);
+      expect(member.speciesPlural).toBe(spec.plural);
+      expect(member.speciesTagline).toBe(spec.tagline);
+      expect(member.variantNote.length).toBeGreaterThan(10);
+    }
+
+    const lanternSprites = castMembersBySpecies('lantern_sprite').map((m) => m.id);
+    expect(lanternSprites).toEqual(['lantern', 'wick', 'glim', 'pipkin']);
+
+    const nubbin = findCastMember('nubbin');
+    expect(nubbin?.speciesId).toBe('lop_bunny');
+    expect(nubbin?.species).toBe('Lop-Eared Bunny');
+
+    const groupCounts = CAST.reduce<Record<string, number>>((acc, m) => {
+      acc[m.group] = (acc[m.group] ?? 0) + 1;
+      return acc;
+    }, {});
+    expect(groupCounts).toEqual({
+      lantern_sprites: 4,
+      hollow_spirits: 4,
+      meadow_woodland: 4,
+    });
   });
 });

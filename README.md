@@ -6,13 +6,13 @@
 
 ### A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7
 
-**10 Worlds · 113 Learning Activities · 12 Original 3D Plushie Friends · 2,141 Spoken Lines · Offline PWA + iPad & Android**
+**Free Fall OSS · Drop #1 · 10 Worlds · 113 Learning Activities · 12 Named 3D Plushie Friends (9 Species) · 2,141 Spoken Lines · Offline PWA**
 
-[![Play Now](https://img.shields.io/badge/Play%20Free%20Now-Live%20PWA-2F7D57?style=for-the-badge)](https://kids-learning-app-jade.vercel.app)
-[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-F2C14E?style=for-the-badge&logoColor=13262F)](https://mdostal.github.io/kids-learning-app/)
+[![Play Now](https://img.shields.io/badge/Play%20Free-ramblehollow.app-2F7D57?style=for-the-badge)](https://ramblehollow.app)
+[![Website](https://img.shields.io/badge/Website-ramblehollow.com-F2C14E?style=for-the-badge&logoColor=13262F)](https://ramblehollow.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-1E6B7B?style=for-the-badge)](LICENSE)
 [![Zero Network](https://img.shields.io/badge/Network%20Calls-0%20(COPPA%20Safe)-B93E4A?style=for-the-badge)](tests/unit/privacy.test.ts)
-[![Tests](https://img.shields.io/badge/Unit%20Tests-1%2C578%20Passing-3B82F6?style=for-the-badge)](tests/unit)
+[![Tests](https://img.shields.io/badge/Unit%20Tests-1%2C579%20Passing-3B82F6?style=for-the-badge)](tests/unit)
 
 <br />
 
@@ -28,13 +28,13 @@
 
 Most kids' learning apps hide phonics behind subscriptions, lock basic games behind paywalls, or silently stream behavioral telemetry off a toddler's tablet.
 
-**Ramble Hollow** is an open-source, MIT-licensed alternative built from scratch in 18 days: a warm, hand-painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **113 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero network requests**.
+**Ramble Hollow** (**Free Fall OSS · Drop #1**) is an open-source, MIT-licensed alternative built from scratch in 18 days: a warm, hand-painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **113 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero app-initiated network requests**.
 
-- **Play right now (production):** [kids-learning-app-jade.vercel.app](https://kids-learning-app-jade.vercel.app)
-- **Latest `dev` preview (3D fly-in + full plushie cast):** [kids-learning-app-git-dev-mathew-dostals-projects.vercel.app](https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app)
-- **Project Website, Cast Showcase & Build Story:** [mdostal.github.io/kids-learning-app](https://mdostal.github.io/kids-learning-app/)
+- **Play right now (production PWA):** [ramblehollow.app](https://ramblehollow.app) *(also reachable via [ramblehollow.org](https://ramblehollow.org) & [ramblehollow.kids](https://ramblehollow.kids))*
+- **Project Website, Cast Showcase & Install Guide:** [ramblehollow.com](https://ramblehollow.com/)
+- **Under the Hood & Dev Sandbox (`?devmap=1`):** [ramblehollow.com/engineering.html](https://ramblehollow.com/engineering.html) · `ramblehollow.dev`
+- **Press Kit, School IT Checklist & Live JSON Feed:** [ramblehollow.com/press.html](https://ramblehollow.com/press.html) · [ramblehollow.com/data/ramble-hollow.json](https://ramblehollow.com/data/ramble-hollow.json)
 - **Full Launch Campaign & Architecture Breakdown:** [docs/LAUNCH_CAMPAIGN.md](docs/LAUNCH_CAMPAIGN.md)
-- **Machine-Readable Project Feed (JSON):** [website/data/ramble-hollow.json](website/data/ramble-hollow.json)
 
 ---
 
@@ -71,17 +71,13 @@ Cultural and holiday facts are researched and documented in [docs/sources.md](do
 
 ---
 
-## Meet the 12 Original 3D Plushie Friends
+## Meet the 12 Named Plushie Friends (Across 9 Creature Species)
 
-Every character is an original felt-and-plush creature rendered into transparent 4×2 3D sprite sheets with idle breathing, walking stride, wave, cheer-hop, and full-body wearable variants (`nubbin-mittens`, `nubbin-winter`, `bramble-boots`):
+Every resident has both a **Personal Name** and a **Creature Species** (defined in [`src/core/lantern/cast.ts`](src/core/lantern/cast.ts)) so whole neighborhoods of Lantern Sprites, Cloud Puffs, and Leaf Sprouts can inhabit the world while these 12 are the friends your child meets first — rendered as transparent 4×2 3D sprite sheets plus full-body wearable outfits (`nubbin-mittens`, `nubbin-winter`, `bramble-boots`):
 
-- **Lantern Sprite** (Guide — glowing antennae, knit teal scarf)
-- **Nubbin** (First Friend — floppy plush ears, warm amber coat, winter scarf & mittens variants)
-- **Wick**, **Glim**, **Pipkin** (Lantern Kin — cranberry, pine-green, and plum scarves)
-- **Cloud Puff**, **Leaf Sprout**, **Pom-Pom Plum**, **Coral Pip** (Dress-Up House core residents)
-- **Bramble** (Red fox with white-tipped bushy tail & rain boots variant)
-- **Rocket Panda** (Stitched red-and-silver toy rocket backpack)
-- **Ember** (Friendly plush dragon with felt wings & flame-tuft tail)
+- **Lantern Sprites (4):** **Luma** (Village Guide · teal scarf), **Wick** (cranberry scarf), **Glim** (pine-green scarf), **Pipkin** (plum scarf)
+- **Hollow Spirits (4):** **Mallow** (*Cloud Puff*), **Fern** (*Leaf Sprout*), **Plum** (*Pom-Pom Sprite*), **Pip** (*Coral Critter*)
+- **Meadow & Woodland Friends (4):** **Nubbin** (*Lop-Eared Bunny* · First Friend wearing Luma's gifted teal scarf + Winter & Mittens variants), **Bramble** (*Red Fox* + Rain Boots variant), **Rocket** (*Panda Cub* · stitched toy rocket backpack), **Ember** (*Hearth Dragon*)
 
 ---
 

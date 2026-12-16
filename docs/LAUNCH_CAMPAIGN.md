@@ -1,7 +1,7 @@
 # Ramble Hollow — Full Project Breakdown, Engineering Story & Launch Campaign
 
 > **Ready-to-ingest handoff pack** for **LifeOS (`life-o`)**, **Fama / Flayr**, press, community launches, and social campaigns.
-> Machine-readable JSON feed: [`website/data/ramble-hollow.json`](../website/data/ramble-hollow.json) · Live JSON endpoint: `https://mdostal.github.io/kids-learning-app/data/ramble-hollow.json`
+> Machine-readable JSON feed: [`website/data/ramble-hollow.json`](../website/data/ramble-hollow.json) · Live JSON endpoint: `https://ramblehollow.com/data/ramble-hollow.json`
 
 ---
 
@@ -18,12 +18,12 @@ Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids 
 4. **Sustainable Forever-Free Model:** The app and source code stay 100% free and MIT-licensed forever; optional physical plushies of the original 12-character cast fund ongoing worlds, translations, and maintenance.
 
 ### Live Links
-- **Play Now (Production PWA):** `https://kids-learning-app-jade.vercel.app`
-- **Latest `dev` Preview (3D Fly-In + Full Plushie Cast):** `https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app`
-- **Interactive Dev Map Editor Preview:** `https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/?devmap=1`
-- **Official Website (GitHub Pages):** `https://mdostal.github.io/kids-learning-app/`
+- **Play Now (Production PWA):** `https://ramblehollow.app`
+- **Latest `dev` Preview (3D Fly-In + Full Plushie Cast):** `https://ramblehollow.dev`
+- **Interactive Dev Map Editor Preview:** `https://ramblehollow.dev/?devmap=1`
+- **Official Website (GitHub Pages):** `https://ramblehollow.com/`
 - **Open-Source Repository (MIT):** `https://github.com/mdostal/kids-learning-app`
-- **Machine-Readable Data Feed:** `https://mdostal.github.io/kids-learning-app/data/ramble-hollow.json`
+- **Machine-Readable Data Feed:** `https://ramblehollow.com/data/ramble-hollow.json`
 
 ---
 
@@ -127,11 +127,11 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
 
 ### Channel 1: Show HN (Hacker News)
 - **Title:** `Show HN: Ramble Hollow – Open-source, zero-network 3D plushie learning world for kids 3–7 (Phaser 3 + Three.js)`
-- **URL:** `https://mdostal.github.io/kids-learning-app/`
+- **URL:** `https://ramblehollow.com/`
 - **First Comment (Author Story):**
   > Hi HN! Over the last 18 days I built **Ramble Hollow**, a free, open-source (MIT) tablet learning world for kids ages 3–7 — no accounts, no ads, no subscriptions, and zero network calls.
   >
-  > Live playable PWA: https://kids-learning-app-jade.vercel.app
+  > Live playable PWA: https://ramblehollow.app
   > Repo: https://github.com/mdostal/kids-learning-app
   >
   > A few engineering choices I thought HN might find interesting:
@@ -168,12 +168,12 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
    > Every kids' learning app wanted \$12/mo and tracked toddlers.
    > So over the last 18 days we built **Ramble Hollow**: a cozy 3D-plushie learning world with **113 voice-guided games** across 10 worlds — and just open-sourced the entire thing under MIT.
    > \$0 forever. 0 ads. 0 accounts. 0 network calls.
-   > Play free right now: https://kids-learning-app-jade.vercel.app
+   > Play free right now: https://ramblehollow.app
 2. **Post 2 (Cast Visual):** Meet the 12 original 3D plushie friends — Lantern Sprite, Nubbin, Wick, Glim, Pipkin, Bramble, Rocket Panda, Ember, and the Dress-Up House crew (plus wearable winter scarves, mittens & rain boots).
 3. **Post 3 (Curriculum):** 113 activities with zero reading required and zero failure screens: full phonics progression, animated math, custom-stroke print & cursive, xylophone & breathing buddy, nature walks, and fact-checked Christmas, Hanukkah & Kwanzaa worlds.
 4. **Post 4 (Privacy Engineering):** Our kids-safety promise isn't a PDF—it's a CI gate (`tests/unit/privacy.test.ts`). Zero `fetch`, zero `WebSocket`, zero external URLs in `src/`. Plays completely offline in airplane mode with 1,839 voice clips packed into 16 PWA bundles.
 5. **Post 5 (How We Built It):** Built in 18 days: 896 commits, 175 merged PRs, 61.8k LOC TypeScript, 1,578 unit tests, hybrid Three.js → Phaser 3 fly-in, and an in-game Dev Map Editor (`?devmap=1`) orchestrated via Pantheon across 6 AI model families.
-6. **Post 6 (CTA):** Fork it, translate it, install it on your kid's iPad, or contribute a new world! Website & build story: https://mdostal.github.io/kids-learning-app/ · Repo: https://github.com/mdostal/kids-learning-app
+6. **Post 6 (CTA):** Fork it, translate it, install it on your kid's iPad, or contribute a new world! Website & build story: https://ramblehollow.com/ · Repo: https://github.com/mdostal/kids-learning-app
 
 ---
 
@@ -196,7 +196,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
   *VO:* "We built it in 18 days—896 commits, 175 PRs, and an automated privacy test that literally blocks any network code from shipping."
 - **0:38–0:52 (Sustainability & Open Source):** Show the 12 plushie cast grid & GitHub repo.
   *VO:* "The entire app and codebase are MIT open source. Zero ads, zero accounts—just optional real plushies down the road to fund even more free worlds."
-- **0:52–0:60 (CTA):** Show `mdostal.github.io/kids-learning-app` & QR / iPad home screen install.
+- **0:52–0:60 (CTA):** Show `ramblehollow.com` & QR / iPad home screen install.
   *VO:* "Tap the link to play free right in your browser or install it on an iPad today."
 
 ---
@@ -215,7 +215,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
 ## 7. LifeOS (`life-o`) / Fama / Flayr Ingestion Checklist
 
 For automated content agents on Mac (`life-o`) or `dragon` (`fama`):
-1. **Canonical Data Source:** Fetch `https://mdostal.github.io/kids-learning-app/data/ramble-hollow.json` for live metrics, URLs, cast bios, world lists, timeline, and campaign angles.
+1. **Canonical Data Source:** Fetch `https://ramblehollow.com/data/ramble-hollow.json` for live metrics, URLs, cast bios, world lists, timeline, and campaign angles.
 2. **Visual Asset Kit (ready to drop into Flayr / social posts):**
    - Hero Village: `website/assets/hero-village.webp`
    - 3D Swoop-In: `website/assets/flyin-3d.webp`
