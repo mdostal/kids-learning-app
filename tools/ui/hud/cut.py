@@ -15,6 +15,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+from collections import deque
+import numpy as np
 from PIL import Image, ImageFilter
 
 REPO = Path(__file__).resolve().parents[3]
@@ -30,8 +32,72 @@ SNOW, TWILIGHT = (251, 253, 254), (31, 47, 102)
 
 
 def cut(cell: Image.Image) -> Image.Image:
-    rgba = plush.extract_sprite_rgba(cell, strip_floor_shadow=True, strip_inner_holes=False)
-    box = rgba.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
+    rgb = np.asarray(cell.convert('RGB'), dtype=np.float32)
+    h, w, _ = rgb.shape
+    # Estimate studio background color from the 4 corners
+    corners = np.concatenate([
+        rgb[:8, :8].reshape(-1, 3), rgb[:8, -8:].reshape(-1, 3),
+        rgb[-8:, :8].reshape(-1, 3), rgb[-8:, -8:].reshape(-1, 3),
+    ], axis=0)
+    bg = np.median(corners, axis=0)
+    bg_chroma = float(bg.max() - bg.min())
+    # Neutral warm-grey background OR studio drop shadow cast onto it:
+    # low chroma (neutral grey/beige) and brighter than dark felt, OR close to bg.
+    chroma = rgb.max(axis=2) - rgb.min(axis=2)
+    lum = rgb.mean(axis=2)
+    dist = np.linalg.norm(rgb - bg, axis=2)
+    # Studio shadow keeps a neutral or faintly warm-tinted hue while staying moderately bright.
+    is_bg_or_shadow = (dist < 28.0) | ((chroma < max(42.0, bg_chroma + 32.0)) & (lum > 120.0))
+
+    # Flood-fill strictly from image borders so interior cream pages/map/lock stay untouched.
+    bg_mask = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if is_bg_or_shadow[y, x] and not bg_mask[y, x]:
+                bg_mask[y, x] = True
+                q.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if is_bg_or_shadow[y, x] and not bg_mask[y, x]:
+                bg_mask[y, x] = True
+                q.append((y, x))
+    while q:
+        cy, cx = q.popleft()
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not bg_mask[ny, nx] and is_bg_or_shadow[ny, nx]:
+                bg_mask[ny, nx] = True
+                q.append((ny, nx))
+
+    # Keep only the largest connected foreground component so stray 1-px specks cannot shrink the crop.
+    fg = ~bg_mask
+    visited = np.zeros((h, w), dtype=bool)
+    best_comp: list[tuple[int, int]] = []
+    ys, xs = np.nonzero(fg)
+    for sy, sx in zip(ys.tolist(), xs.tolist()):
+        if visited[sy, sx]:
+            continue
+        comp: list[tuple[int, int]] = []
+        cq: deque[tuple[int, int]] = deque([(sy, sx)])
+        visited[sy, sx] = True
+        while cq:
+            cy, cx = cq.popleft()
+            comp.append((cy, cx))
+            for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+                if 0 <= ny < h and 0 <= nx < w and fg[ny, nx] and not visited[ny, nx]:
+                    visited[ny, nx] = True
+                    cq.append((ny, nx))
+        if len(comp) > len(best_comp):
+            best_comp = comp
+    clean_fg = np.zeros((h, w), dtype=np.uint8)
+    for cy, cx in best_comp:
+        clean_fg[cy, cx] = 255
+
+    # Build soft anti-aliased alpha: erode 1-px bright fringe and feather softly
+    alpha_img = Image.fromarray(clean_fg, mode='L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
+    rgba = cell.convert('RGBA')
+    rgba.putalpha(alpha_img)
+    box = alpha_img.point(lambda a: 255 if a > 12 else 0).getbbox()
     if not box:
         raise SystemExit('a cell came out empty: check the sheet is 3x2 on a flat pale background')
     return rgba.crop(box)
