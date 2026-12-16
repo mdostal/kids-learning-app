@@ -56,6 +56,23 @@ export function errandKeepsakeArt(scene: Phaser.Scene, keepsakeKey: string, size
   }
   const r = size / 2;
   const g = scene.add.graphics();
+  if (keepsakeKey === 'lantern.sticker.tea-set') {
+    // PANT-2652: a little teapot on a checked blanket.
+    g.fillStyle(0xd9534f, 1).fillRoundedRect(-r * 0.9, r * 0.45, r * 1.8, r * 0.4, r * 0.1);
+    g.fillStyle(0xfff6d8, 1).fillRect(-r * 0.6, r * 0.45, r * 0.3, r * 0.4).fillRect(0, r * 0.45, r * 0.3, r * 0.4);
+    g.fillStyle(0x8fc1e3, 1).fillEllipse(0, r * 0.05, r * 1.1, r * 0.85).fillRoundedRect(-r * 0.2, -r * 0.5, r * 0.4, r * 0.2, r * 0.08);
+    g.lineStyle(Math.max(2, r * 0.08), Palette.ink, 1).strokeEllipse(0, r * 0.05, r * 1.1, r * 0.85).strokeCircle(r * 0.62, 0, r * 0.18);
+    g.lineBetween(-r * 0.55, -r * 0.05, -r * 0.85, -r * 0.3);
+    return g;
+  }
+  if (keepsakeKey === 'lantern.sticker.lantern-post') {
+    // PANT-2652: a lit lantern on a wooden post.
+    g.fillStyle(0xffe9a8, 0.35).fillCircle(0, -r * 0.45, r * 0.55);
+    g.fillStyle(0x6b4a2b, 1).fillRect(-r * 0.1, -r * 0.4, r * 0.2, r * 1.3).fillRect(-r * 0.4, -r * 0.82, r * 0.8, r * 0.12);
+    g.fillStyle(0xffd36b, 1).fillRoundedRect(-r * 0.24, -r * 0.7, r * 0.48, r * 0.5, r * 0.1);
+    g.lineStyle(Math.max(2, r * 0.07), Palette.ink, 1).strokeRoundedRect(-r * 0.24, -r * 0.7, r * 0.48, r * 0.5, r * 0.1);
+    return g;
+  }
   g.fillStyle(0xffe9a8, 0.35).fillCircle(0, r * 0.12, r * 0.9);
   g.lineStyle(Math.max(2, r * 0.08), Palette.ink, 1).strokeCircle(0, -r * 0.78, r * 0.16);
   g.fillStyle(0x6b4a2b, 1).fillRoundedRect(-r * 0.42, -r * 0.62, r * 0.84, r * 0.2, r * 0.08).fillRoundedRect(-r * 0.46, r * 0.62, r * 0.92, r * 0.2, r * 0.08);
