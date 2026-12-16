@@ -242,7 +242,7 @@ export interface HomeSpot {
 export const HOME_SPOTS: readonly HomeSpot[] = [
   // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
   { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 664, y: 444 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 938, y: 315 } },
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 945, y: 380 } },
   { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1130, y: 622 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
   { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -540, y: 960 } },
