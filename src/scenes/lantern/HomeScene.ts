@@ -10,7 +10,7 @@ import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTe
 import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
-import { heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
+import { sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
@@ -1201,14 +1201,15 @@ export class LanternHomeScene extends Phaser.Scene {
   /** A friend is shown once: following the guide, riding in the cocoa sled, or waiting at home. */
   private syncRider(): void {
     const id = this.svc.progress.buddy ?? null;
+    const sewing = sewingOpen(this.svc.progress.child.stories ?? {});
     const riding = this.cocoa?.riderId ?? null;
     for (const [fid, view] of this.friends) {
-      const away = (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);
+      const away = (sewing && fid === 'nubbin') || (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
     if (this.buddyView) {
-      const away = this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
+      const away = (sewing && this.buddyId === 'nubbin') || this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
       this.buddyView.setVisible(!away);
       if (this.buddyView.zone.input) this.buddyView.zone.input.enabled = !away;
     }

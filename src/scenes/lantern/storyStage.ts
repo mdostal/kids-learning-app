@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
-import { GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, beatDone, heldProp, nextBeat, storyOpen, type Story } from '../../core/lantern/stories';
+import { HOME_HOUSES } from '../../core/lantern/homeMap';
+import { sewingOpen, GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY, beatDone, heldProp, nextBeat, storyOpen, type Story } from '../../core/lantern/stories';
 import { HOME_MAP, toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { dayOf } from '../../core/progress';
 import { Tones } from '../../core/sound';
@@ -99,6 +100,13 @@ export class StoryStage {
       this.tick();
     }
     markState('storyCarry', held?.key ?? '');
+    if (sewingOpen(saves)) {
+      const door = toScreen(HOME_HOUSES.find(h => h.id === 'house')!);
+      const y = door.y - 62;
+      this.layer.add([this.scene.add.circle(door.x, y, 37, 0xfffae6).setStrokeStyle(4, 0xc18744),
+        storyPicture(this.scene, 'button', 55).setPosition(door.x, y),
+        this.scene.add.triangle(door.x, y+43, 0,0, 24,0, 12,14, 0xfffae6)]);
+    }
     for (const story of [SOUP_STORY, SHELL_STORY]) {
       const p = saves[story.id];
       const beat = p?.beat ?? 0, step = p?.step ?? 0;
