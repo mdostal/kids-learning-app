@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sleepy Owlet's Hush-Song (PANT-2637) sticker: a sleeping owlet in its twig nest under a moon, a gold music note beside it, on a dusk-blue disc. -->
+  <circle cx="64" cy="64" r="56" fill="#2f3f7a" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="92" cy="34" r="12" fill="#fff6b0"/>
+  <circle cx="98" cy="30" r="10" fill="#2f3f7a"/>
+  <circle cx="30" cy="40" r="2.5" fill="#fff6b0"/>
+  <circle cx="50" cy="26" r="2" fill="#fff6b0"/>
+  <ellipse cx="64" cy="66" rx="22" ry="24" fill="#c48a52" stroke="#2b3a55" stroke-width="4"/>
+  <ellipse cx="64" cy="74" rx="13" ry="13" fill="#fff3d6"/>
+  <path d="M46 46 L52 56 L42 54 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M82 46 L76 56 L86 54 Z" fill="#c48a52" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M52 60 Q57 64 62 60" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M66 60 Q71 64 76 60" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  <path d="M61 66 L67 66 L64 71 Z" fill="#ffb23f" stroke="#2b3a55" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M30 84 C40 78 88 78 98 84 C96 98 82 106 64 106 C46 106 32 98 30 84 Z" fill="#a0643a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M38 90 L60 96 M70 94 L92 88 M44 100 L84 98" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="96" cy="70" rx="7" ry="5" fill="#f2c230" stroke="#2b3a55" stroke-width="2.5"/>
+  <path d="M102 69 L102 52 L110 57" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -216,6 +216,7 @@ import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
 import letterTiles from '../../docs/art/letter-tiles.svg?url';
 import letterDice from '../../docs/art/letter-dice.svg?url';
 import lookFind from '../../docs/art/look-find.svg?url';
+import owletNest from '../../docs/art/owlet-nest.svg?url';
 import leaf from '../../docs/art/leaf.svg?url';
 import lookCloud from '../../docs/art/look-cloud.svg?url';
 import lookRainCloud from '../../docs/art/look-rain-cloud.svg?url';
@@ -547,6 +548,7 @@ export const Tex = {
   LetterTiles: 'letter-tiles',
   LetterDice: 'letter-dice',
   LookFind: 'look-find',
+  OwletNest: 'owlet-nest',
   Leaf: 'leaf',
   LookCloud: 'look-cloud',
   LookRainCloud: 'look-rain-cloud',
@@ -870,6 +872,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
   [Tex.LetterDice]: { url: letterDice, width: 128, height: 128 },
   [Tex.LookFind]: { url: lookFind, width: 128, height: 128 },
+  [Tex.OwletNest]: { url: owletNest, width: 128, height: 128 },
   [Tex.Leaf]: { url: leaf, width: 96, height: 96 },
   [Tex.LookCloud]: { url: lookCloud, width: 128, height: 128 },
   [Tex.LookRainCloud]: { url: lookRainCloud, width: 128, height: 128 },

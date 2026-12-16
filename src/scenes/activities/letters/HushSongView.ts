@@ -87,7 +87,7 @@ export class HushSongView implements ActivityView {
       this.s.setTarget(OWLET.x, OWLET.y);
       return;
     }
-    this.s.setTarget(OWLET.x, OWLET.y);
+    this.retarget();
     this.talk(line('hush.owlet.yawn'), true, () => this.talk(line('hush.owlet.lost'), true, () => this.talk(line('hush.wake'), false)));
   }
 
@@ -97,30 +97,30 @@ export class HushSongView implements ActivityView {
    */
   private talk(id: string, owlet: boolean, then?: () => void): void {
     const token = ++this.talkToken;
-    let ran = false;
-    let off: (() => void) | undefined;
-    let timer: Phaser.Time.TimerEvent | undefined;
-    const go = () => {
-      if (ran || token !== this.talkToken) return;
-      ran = true;
-      off?.();
-      timer?.remove();
-      then?.();
-    };
     const spoke = owlet ? this.s.svc.lines.sayAs(OWLET_ID, id) : this.s.say(id);
     if (!spoke) {
-      this.s.time.delayedCall(400, go);
+      this.s.time.delayedCall(400, () => {
+        if (token === this.talkToken) then?.();
+      });
       return;
     }
     if (owlet) this.bob();
     if (!then) return;
-    off = this.s.svc.lines.onSpeak((l, speaking) => {
+    let ran = false;
+    const go = () => {
+      if (ran || token !== this.talkToken) return;
+      ran = true;
+      off();
+      timer.remove();
+      then();
+    };
+    const off = this.s.svc.lines.onSpeak((l, speaking) => {
       if (l.id === id && !speaking) go();
     });
-    this.s.events.once(Phaser.Scenes.Events.SHUTDOWN, () => off?.());
+    this.s.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     // In case a voice never reports the end of the line, go on after a generous guess.
     const words = this.s.svc.lines.get(id).text.split(/\s+/).length;
-    timer = this.s.time.delayedCall(1500 + words * 500, go);
+    const timer = this.s.time.delayedCall(1500 + words * 500, go);
   }
 
   /** Dusk in the pines: deep blue sky, a moon, stars, dark hills and a ground of needles. */
@@ -262,10 +262,22 @@ export class HushSongView implements ActivityView {
     }
     markState('hush', 'hunt');
     this.s.pop(this.owlet);
-    this.s.clearTarget();
+    this.retarget();
     for (const l of LANDMARKS) this.glowRing(l.id);
     this.s.setInstruction(line('hush.hunt'));
     this.talk(line('hush.hunt'), false);
+  }
+
+  /**
+   * What to tap next (data-target, for the tests and the guide ring): the
+   * owlet, then a landmark that is singing (to free it) or else the first
+   * still asleep; nothing once the notes fly home.
+   */
+  private retarget(): void {
+    if (this.game.phase === 'wake') return this.s.setTarget(OWLET.x, OWLET.y);
+    const next = this.game.waiting.find((l) => this.game.stateOf(l.id) === 'singing') ?? this.game.waiting[0];
+    if (this.game.phase !== 'hunt' || !next) return this.s.clearTarget();
+    this.s.setTarget(SPOTS[next.id].x, SPOTS[next.id].y);
   }
 
   private glowRing(id: LandmarkId): void {
@@ -287,6 +299,7 @@ export class HushSongView implements ActivityView {
       markState(`hush-${l.id}`, 'singing');
       this.s.svc.sound.play(LANDMARK_SFX[l.id]);
       this.wiggle(l.id, art);
+      this.retarget();
       this.s.setInstruction(line('hush.free'));
       this.talk(l.line, false, () => this.talk(line('hush.free'), false));
       return;
@@ -295,6 +308,7 @@ export class HushSongView implements ActivityView {
     markState(`hush-${l.id}`, 'found');
     markState('found', this.game.foundCount);
     this.points.set(this.game.points);
+    this.retarget();
     this.s.svc.sound.play(noteStem(l));
     const ring = this.rings.get(l.id)!;
     this.s.tweens.killTweensOf(ring);
