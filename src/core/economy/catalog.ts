@@ -28,7 +28,7 @@ export interface ShopItem {
   /** Texture key of the card picture. */
   art: string;
   /** Wool or paint colour, "0xrrggbb" (scarves, hats, ribbons). */
-  tint?: string;
+  color?: string;
   /** Decor only: the My room piece it adds to the tray. */
   room?: string;
 }
@@ -44,7 +44,7 @@ export function checkCatalog(items: readonly ShopItem[]): ShopItem[] {
     if (!SHOP_SLOTS.includes(it.slot)) throw new Error(`Shop item "${it.id}" has unknown slot "${it.slot}"`);
     if (it.pay !== 'hearts' && it.pay !== 'stars') throw new Error(`Shop item "${it.id}" pays in "${it.pay}"`);
     if (!Number.isInteger(it.price) || it.price < MIN_PRICE || it.price > MAX_PRICE) throw new Error(`Shop item "${it.id}" costs ${it.price}`);
-    if (it.tint !== undefined && !TINT_RE.test(it.tint)) throw new Error(`Shop item "${it.id}" has tint "${it.tint}"`);
+    if (it.color !== undefined && !TINT_RE.test(it.color)) throw new Error(`Shop item "${it.id}" has color "${it.color}"`);
     if ((it.slot === 'decor') !== (it.room !== undefined)) throw new Error(`Shop item "${it.id}": only decor has a room piece`);
   }
   return [...items];
@@ -67,8 +67,8 @@ export function itemsIn(slot: ShopSlot): ShopItem[] {
   return CATALOG.filter((it) => it.slot === slot);
 }
 
-/** The owned item whose tint is `tint` in `slot`, if any (outfit tints may only come from owned things). */
-export function ownedTint(slot: 'hat' | 'scarf', tint: unknown, owned: readonly string[]): string | undefined {
-  if (typeof tint !== 'string') return undefined;
-  return owned.some((id) => byId.get(id)?.slot === slot && byId.get(id)?.tint === tint) ? tint : undefined;
+/** The owned item whose color is `color` in `slot`, if any (outfit colors may only come from owned things). */
+export function ownedColor(slot: 'hat' | 'scarf', color: unknown, owned: readonly string[]): string | undefined {
+  if (typeof color !== 'string') return undefined;
+  return owned.some((id) => byId.get(id)?.slot === slot && byId.get(id)?.color === color) ? color : undefined;
 }

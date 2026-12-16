@@ -23,6 +23,7 @@ import snowman from '../../docs/art/snowman.svg?url';
 import speakerOff from '../../docs/art/speaker-off.svg?url';
 import speaker from '../../docs/art/speaker.svg?url';
 import star from '../../docs/art/star.svg?url';
+import heart from '../../docs/art/heart.svg?url';
 import stickerSlot from '../../docs/art/sticker-slot.svg?url';
 import sticker from '../../docs/art/sticker.svg?url';
 import tree from '../../docs/art/tree.svg?url';
@@ -348,6 +349,7 @@ export const Tex = {
   Door: 'door',
   HomeDoor: 'home-door',
   Star: 'star',
+  Heart: 'heart',
   Speaker: 'speaker',
   SpeakerOff: 'speaker-off',
   Cloud: 'cloud',
@@ -670,6 +672,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Door]: { url: door, width: 160, height: 220 },
   [Tex.HomeDoor]: { url: homeDoor, width: HOME_DOOR.width, height: HOME_DOOR.height },
   [Tex.Star]: { url: star, width: 128, height: 124 },
+  [Tex.Heart]: { url: heart, width: 128, height: 124 },
   [Tex.Speaker]: { url: speaker, width: 88, height: 88 },
   [Tex.SpeakerOff]: { url: speakerOff, width: 88, height: 88 },
   [Tex.Cloud]: { url: cloud, width: 180, height: 100 },

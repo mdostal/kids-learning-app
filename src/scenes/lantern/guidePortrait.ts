@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { GUIDE } from '../../core/layout';
-import { dressPuppet } from '../../core/lantern/outfits';
 import { roundCreature, type CastSkin } from '../../lantern/rig';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState, services } from '../../services';
 import { Tex } from '../textures';
+import { dressWorn } from './wool';
 
 /**
  * The guide's picture inside the games, in the painted look.
@@ -41,7 +41,7 @@ export function paintGuide(scene: Phaser.Scene, start = false): void {
   const picture = scene.textures.get(Tex.Guide) as Phaser.Textures.DynamicTexture;
   const { progress } = services(scene);
   const view = new PuppetView(scene, 0, 0, new Puppet(parseRig(roundCreature), progress.walker, { seed: 11 }), { interactive: false, shadow: false });
-  dressPuppet(view.puppet, progress.outfitOf(view.puppet.skin));
+  dressWorn(scene, view.puppet, progress.outfitOf(view.puppet.skin));
   view.freeze(0);
   const box = view.partBounds();
   picture.clear();
@@ -78,7 +78,7 @@ export function paintWalkerBadge(scene: Phaser.Scene, id: CastSkin): string {
   const tex = scene.textures.get(key) as Phaser.Textures.DynamicTexture;
   const { progress } = services(scene);
   const view = new PuppetView(scene, 0, 0, new Puppet(parseRig(roundCreature), id, { seed: 11 }), { interactive: false, shadow: false });
-  dressPuppet(view.puppet, progress.outfitOf(id));
+  dressWorn(scene, view.puppet, progress.outfitOf(id));
   view.freeze(0);
   const box = view.partBounds();
   tex.clear();

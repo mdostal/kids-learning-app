@@ -5,9 +5,11 @@ import type { FriendId } from '../../core/lantern/friends';
 import { HOME_MAP, toScreen, TRAIL_NODES } from '../../core/lantern/homeMap';
 import { REGROW_MS } from '../../core/lantern/worldThings';
 import { ease, ROPE_LEN, Tow } from '../../core/lantern/tow';
+import { JARS } from '../../core/economy/earn';
+import { HUD } from '../../core/layout';
 import { dayOf } from '../../core/progress';
 import { Tones } from '../../core/sound';
-import { dressPuppet } from '../../core/lantern/outfits';
+import { dressWorn } from './wool';
 import { roundCreature } from '../../lantern/rig';
 import { PuppetView, type WalkBounds } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
@@ -258,7 +260,7 @@ export class CocoaDelivery {
       bounds: this.host.walkBounds,
     });
     rider.setName('cocoa-rider');
-    dressPuppet(rider.puppet, svc.progress.outfitOf(rider.puppet.skin));
+    dressWorn(scene, rider.puppet, svc.progress.outfitOf(rider.puppet.skin));
     rider.puppet.play('seat');
     rider.zone.setInteractive({ useHandCursor: true });
     rider.zone.on(Phaser.Input.Events.POINTER_UP, () => this.giggle());
@@ -392,7 +394,7 @@ export class CocoaDelivery {
     if (this.mug) scene.tweens.add({ targets: this.mug, x: friend.x + 10 * s, y: friend.y - 52 * s, duration: 500 * k, ease: 'Sine.easeInOut' });
     // 2. The friend's scarf wraps on (400 ms), 3. the mugs clink.
     scene.time.delayedCall(500 * k, () => {
-      dressPuppet(friend.puppet, { ...svc.progress.outfitOf(friend.puppet.skin), scarf: true });
+      dressWorn(scene, friend.puppet, { ...svc.progress.outfitOf(friend.puppet.skin), scarf: true });
       if (!calm) scene.tweens.add({ targets: friend, scaleX: friend.scaleX * 1.06, duration: 200 * k, yoyo: true });
       scene.time.delayedCall(400 * k, () => svc.sound.play(Tones.clink));
     });
@@ -413,17 +415,26 @@ export class CocoaDelivery {
     scene.time.delayedCall(total, () => this.endPayoff(friend));
   }
 
-  /** Hearts float up from the friend; a first-time star rises above them with a glow. */
+  /**
+   * Hearts pop up over the friend and fly to the heart counter; a first-time
+   * star rises above them with a glow and flies to the star counter (with one
+   * jar, everything goes to the star counter).
+   */
   private floatTokens(x: number, y: number, hearts: number, stars: number): void {
     const { scene } = this.host;
     const s = HOME_MAP.scale;
+    // The counters are drawn by the UI scene over the screen; this is where they sit on the map now.
+    const cam = scene.cameras.main;
+    const heartsAt = cam.getWorldPoint(JARS === 'one' ? HUD.stars.x : HUD.hearts.x, HUD.hearts.y);
+    const starsAt = cam.getWorldPoint(HUD.stars.x, HUD.stars.y);
     for (let i = 0; i < hearts; i++) {
       const heart = scene.add.text(x + (i - (hearts - 1) / 2) * 34 * s, y, '♥', { fontSize: `${Math.round(40 * s)}px`, color: '#e8485f' }).setOrigin(0.5).setDepth(this.host.rideDepth + 2).setAlpha(0);
       scene.tweens.chain({
         targets: heart,
         tweens: [
           { alpha: 1, y: y - 20 * s, duration: 220, delay: i * 160 },
-          { y: y - 110 * s, alpha: 0, duration: 900, ease: 'Sine.easeIn' },
+          { x: heartsAt.x, y: heartsAt.y, scale: 0.6, duration: 800, ease: 'Cubic.easeIn' },
+          { alpha: 0, duration: 120 },
         ],
         onComplete: () => heart.destroy(),
       });
@@ -435,7 +446,8 @@ export class CocoaDelivery {
         targets: [star, glow],
         tweens: [
           { alpha: 1, duration: 260, delay: 500 },
-          { y: y - 160 * s, alpha: 0, duration: 1100, ease: 'Sine.easeIn' },
+          { x: starsAt.x, y: starsAt.y, scale: 0.6, duration: 1000, ease: 'Cubic.easeIn' },
+          { alpha: 0, duration: 120 },
         ],
         onComplete: () => {
           star.destroy();

@@ -429,6 +429,7 @@ export class WorldScene extends WalkScene {
   private reward(spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(this.world.id, spot.id)) {
+      progress.replayed(this.world.id, spot.id); // a heart for playing again (PANT-2640)
       this.say(this.world.againLine);
       return;
     }
