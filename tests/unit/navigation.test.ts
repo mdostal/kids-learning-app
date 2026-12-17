@@ -18,7 +18,7 @@ describe('Navigator', () => {
     expect(nav.place).toEqual({ scene: SceneKey.World, worldId, zone: 0 });
     nav.arrived();
     expect(nav.goHome()).toBe(true);
-    expect(started).toEqual([{ scene: SceneKey.World, worldId, zone: 0 }, { scene: SceneKey.Hub, at: worldId }]);
+    expect(started).toEqual([{ scene: SceneKey.World, worldId, zone: 0 }, { scene: SceneKey.Hub, at: worldId, from: zonesOf(WORLDS[0])[0]!.id }]);
   });
 
   it('ignores unknown worlds', () => {
@@ -36,6 +36,19 @@ describe('Navigator', () => {
     expect(start).toHaveBeenCalledTimes(1);
     nav.arrived();
     expect(nav.goHome()).toBe(true);
+  });
+
+  it('coming home says which zone the child walked out of (its exit moment, PANT-2666)', () => {
+    const started: Place[] = [];
+    const nav = new Navigator((p) => started.push(p));
+    nav.enterWorld('christmas');
+    nav.arrived();
+    nav.goZone(1);
+    nav.arrived();
+    nav.goZone(2);
+    nav.arrived();
+    expect(nav.goHome()).toBe(true);
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'christmas', from: 'snow-yard' });
   });
 
   it('going home from the hub does nothing', () => {
@@ -145,7 +158,7 @@ describe('Navigator: zones', () => {
     expect(nav.openActivity('calm', 'breathing')).toBe(false);
     nav.arrived();
     expect(nav.goHome()).toBe(true);
-    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'calm' });
+    expect(started.at(-1)).toEqual({ scene: SceneKey.Hub, at: 'calm', from: zonesOf(calm)[zone]!.id });
   });
 
   it('ignores an activity or world that does not exist', () => {

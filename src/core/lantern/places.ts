@@ -8,7 +8,7 @@
  * keeps the flat view.
  */
 
-import { GAME_WIDTH, HUD } from '../layout';
+import { GAME_WIDTH, hudBox } from '../layout';
 
 export interface Pt {
   x: number;
@@ -724,7 +724,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.hearts, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
+export const HUD_BOXES = (['book', 'stars', 'map', 'hearts', 'grownUp', 'mute'] as const).map((k) => ({ ...hudBox(k), top: 0 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;
