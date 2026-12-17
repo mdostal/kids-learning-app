@@ -263,7 +263,18 @@ test.describe('the lantern look', () => {
     };
     await expect.poll(offTrail, { timeout: waitFor(20_000) }).toBeLessThanOrEqual(14); // a walk counts as arrived within 14 px
     await mapSettled(page);
-    await tapSign(page, 'kwanzaa');
+    // Camera follow while carrying south scrolls further at 60 fps than on a slow box,
+    // so the settled view may be near `plazaS` (kwanzaa visible) or `numbers`. Tap any on-screen sign.
+    const signIds = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]!).filter(Boolean);
+    let visible: string | undefined;
+    for (const id of signIds) {
+      if (await signOnScreen(page, id)) {
+        visible = id;
+        break;
+      }
+    }
+    expect(visible, 'at least one place sign is on screen after landing').toBeDefined();
+    await tapSign(page, visible!);
     await answerCard(page, 'stay');
     await expectScene(page, 'home');
   });
