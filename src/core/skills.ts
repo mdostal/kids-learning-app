@@ -12,6 +12,7 @@ import letterLevels from '../../content/letters/levels.json';
 import numberLevels from '../../content/numbers/levels.json';
 import calmLevels from '../../content/calm/levels.json';
 import writingLevels from '../../content/writing/levels.json';
+import { SLED_LEVELS } from './activities/letters/slide-blend';
 import { CORN_LEVELS, GELT_LEVELS, HARVEST_WALK_LEVELS, LETTER_LEVELS, ORNAMENT_LEVELS, WREATH_LEVELS } from './activities/finds/holiday';
 import { HUNT_LEVELS, SHELL_LEVELS, TIDE_LEVELS } from './activities/finds/shore';
 import { FIREFLY_LEVELS, LEAF_LEVELS } from './activities/finds/woods';
@@ -175,6 +176,11 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'rhyme-time': { levels: L['rhyme-time'].length },
   'syllable-clap': { levels: L['syllable-clap'].length },
   'blend-it': { levels: playableLevels('blend-it', L['blend-it'].length) },
+  // Reading Cabin (PANT-2636). The bench and the book adapt through the phonics ladder, not levels.
+  'sound-bench': { levels: 2 },
+  'sound-bee': { levels: L['sound-bee'].length },
+  'slide-sled': { levels: SLED_LEVELS.length },
+  'read-reveal': { levels: 2 },
   'word-family': { levels: L['word-family'].length },
   'sight-pop': { levels: L['sight-pop'].length },
   'sight-memory': { levels: L['sight-memory'].length },

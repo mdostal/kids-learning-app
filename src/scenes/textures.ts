@@ -128,6 +128,15 @@ import wordPan from '../../docs/art/word-pan.svg?url';
 import wordPen from '../../docs/art/word-pen.svg?url';
 import wordPig from '../../docs/art/word-pig.svg?url';
 import wordPin from '../../docs/art/word-pin.svg?url';
+import wordTapSvg from '../../docs/art/word-tap.svg?raw';
+import wordNapSvg from '../../docs/art/word-nap.svg?raw';
+import wordTinSvg from '../../docs/art/word-tin.svg?raw';
+import wordAntSvg from '../../docs/art/word-ant.svg?raw';
+import wordSitSvg from '../../docs/art/word-sit.svg?raw';
+import wordTipSvg from '../../docs/art/word-tip.svg?raw';
+import wordPitSvg from '../../docs/art/word-pit.svg?raw';
+import wordSipSvg from '../../docs/art/word-sip.svg?raw';
+import wordPatSvg from '../../docs/art/word-pat.svg?raw';
 import wordPot from '../../docs/art/word-pot.svg?url';
 import wordShip from '../../docs/art/word-ship.svg?url';
 import wordSun from '../../docs/art/word-sun.svg?url';
@@ -161,6 +170,7 @@ import shopBell from '../../docs/art/shop-bell.svg?url';
 import rulerRibbon from '../../docs/art/ruler-ribbon.svg?url';
 import weighScale from '../../docs/art/weigh-scale.svg?url';
 import shopStall from '../../docs/art/shop-stall.svg?url';
+import readingMedallionSvg from '../../docs/art/reading-medallion.svg?raw';
 
 // Cloud Meadow stickers (story K17).
 import crayonBox from '../../docs/art/crayon-box.svg?url';
@@ -422,6 +432,15 @@ export const Tex = {
   WordPen: 'word-pen',
   WordPig: 'word-pig',
   WordPin: 'word-pin',
+  WordTap: 'word-tap',
+  WordNap: 'word-nap',
+  WordTin: 'word-tin',
+  WordAnt: 'word-ant',
+  WordSit: 'word-sit',
+  WordTip: 'word-tip',
+  WordPit: 'word-pit',
+  WordSip: 'word-sip',
+  WordPat: 'word-pat',
   WordPot: 'word-pot',
   WordShip: 'word-ship',
   WordSun: 'word-sun',
@@ -499,6 +518,7 @@ export const Tex = {
   RulerRibbon: 'ruler-ribbon',
   WeighScale: 'weigh-scale',
   ShopStall: 'shop-stall',
+  ReadingMedallion: 'reading-medallion',
   CrayonBox: 'crayon-box',
   Paintbrush: 'paintbrush',
   Maze: 'maze',
@@ -667,6 +687,16 @@ export const Tex = {
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
+/**
+ * A small docs/art SVG carried inside the script as a base64 data URL, not as its own file (PANT-2636): the install
+ * list has a file budget (tests/e2e/smoke.spec.ts, INSTALL_BUDGET), and a 1 KB picture is not worth a request.
+ * Phaser's loader decodes base64 data URLs itself; Vite's own inlined SVGs are URL-encoded, which it cannot read
+ * (hence assetsInlineLimit in vite.config.ts). The SVG must be plain ASCII (tests/unit/art.test.ts checks).
+ */
+export function inlineSvg(svg: string): string {
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
 const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Guide]: { url: guide, width: GUIDE.width, height: GUIDE.height },
   [Tex.GuideTalk]: { url: guideTalk, width: GUIDE.width, height: GUIDE.height },
@@ -747,6 +777,15 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordPen]: { url: wordPen, width: 160, height: 160 },
   [Tex.WordPig]: { url: wordPig, width: 160, height: 128 },
   [Tex.WordPin]: { url: wordPin, width: 160, height: 160 },
+  [Tex.WordTap]: { url: inlineSvg(wordTapSvg), width: 160, height: 160 },
+  [Tex.WordNap]: { url: inlineSvg(wordNapSvg), width: 160, height: 160 },
+  [Tex.WordTin]: { url: inlineSvg(wordTinSvg), width: 160, height: 160 },
+  [Tex.WordAnt]: { url: inlineSvg(wordAntSvg), width: 160, height: 160 },
+  [Tex.WordSit]: { url: inlineSvg(wordSitSvg), width: 160, height: 160 },
+  [Tex.WordTip]: { url: inlineSvg(wordTipSvg), width: 160, height: 160 },
+  [Tex.WordPit]: { url: inlineSvg(wordPitSvg), width: 160, height: 160 },
+  [Tex.WordSip]: { url: inlineSvg(wordSipSvg), width: 160, height: 160 },
+  [Tex.WordPat]: { url: inlineSvg(wordPatSvg), width: 160, height: 160 },
   [Tex.WordPot]: { url: wordPot, width: 160, height: 140 },
   [Tex.WordShip]: { url: wordShip, width: 160, height: 160 },
   [Tex.WordSun]: { url: wordSun, width: 160, height: 160 },
@@ -824,6 +863,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.RulerRibbon]: { url: rulerRibbon, width: 160, height: 160 },
   [Tex.WeighScale]: { url: weighScale, width: 160, height: 160 },
   [Tex.ShopStall]: { url: shopStall, width: 300, height: 220 },
+  [Tex.ReadingMedallion]: { url: inlineSvg(readingMedallionSvg), width: 120, height: 120 },
   [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
   [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },

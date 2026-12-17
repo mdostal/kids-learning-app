@@ -7,6 +7,7 @@
 import cvc from '../../../../content/words/cvc.json';
 import four from '../../../../content/words/four.json';
 import holiday from '../../../../content/words/holiday.json';
+import satpin from '../../../../content/words/satpin.json';
 import levels from '../../../../content/letters/levels.json';
 import type { Mode } from '../../progress';
 
@@ -26,6 +27,8 @@ export interface HolidayWord extends Word {
 export const CVC_WORDS: readonly Word[] = cvc.words;
 export const FOUR_WORDS: readonly Word[] = four.words;
 export const HOLIDAY_WORDS: readonly HolidayWord[] = holiday.words as HolidayWord[];
+/** The Reading Cabin's picture words, sound by sound (phonemeLadder.ts). Not spelling words: kept out of ALL_WORDS. */
+export const PHONICS_WORDS: readonly Word[] = satpin.words;
 
 export const WORD_LISTS = { cvc: CVC_WORDS, four: FOUR_WORDS } as const;
 export type WordListName = keyof typeof WORD_LISTS;

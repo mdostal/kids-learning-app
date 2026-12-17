@@ -38,10 +38,10 @@ async function playZone(page: Page): Promise<void> {
   }
 }
 
-/** Follow the way-back signs to the first zone, then the door home. */
+/** Follow the way-back signs to the first zone, then the door home (four signs back from the fifth zone, then the door). */
 async function goHome(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const home = (await game.getAttribute('data-way-home')) ?? 'none';
     if (home !== 'none') {
       const [x, y] = home.split(',').map(Number);
@@ -61,10 +61,10 @@ async function goHome(page: Page): Promise<void> {
   throw new Error('never found the door home');
 }
 
-/** Walk every zone of the world the child is in. */
+/** Walk every zone of the world the child is in (at most MAX_ZONES in src/core/worlds.ts: five since the Reading Cabin, PANT-2636). */
 async function walkWorld(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let zone = 0; zone < 4; zone++) {
+  for (let zone = 0; zone < 5; zone++) {
     await playZone(page);
     const next = (await game.getAttribute('data-zone-next')) ?? 'none';
     if (next === 'none') return;

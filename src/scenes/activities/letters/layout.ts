@@ -286,3 +286,26 @@ export function dieAt(i: number, n: number, sign: boolean): Pt {
     y: rows === 1 ? 560 : 440 + row * 210,
   };
 }
+
+// Reading Cabin (PANT-2636). Every tap target here is at least 112 px.
+/** Sound Bench: the plush mouth card on the left (tap it to hear the sound again); the find tiles are soundCardAt. */
+export const MOUTH: Pt = { x: 230, y: 470 };
+export const MOUTH_CARD = { width: 240, height: 240 };
+/** A slide track: tile i of n, centred on x = cx. Word sounds use SLIDE_TILE; sentence words use SENTENCE_TILE. */
+export const SLIDE_TILE = { width: 130, height: 130, step: 150 };
+export const SENTENCE_TILE = { width: 180, height: 130, step: 200 };
+export function slideTileAt(i: number, n: number, cx: number, y: number, step: number = SLIDE_TILE.step): Pt {
+  return { x: cx + (i - (n - 1) / 2) * step, y };
+}
+/** Slide Sled (and the bench's blend step): the track on top, the pictures under it. */
+export const SLED_TRACK_Y = 340;
+export const SLED_CX = 590;
+export const BENCH_CX = 720;
+export function sledChoiceAt(i: number, n: number, cx: number = SLED_CX): Pt {
+  return { x: cx + (i - (n - 1) / 2) * 290, y: 620 };
+}
+export const SLED_CARD = { width: 260, height: 220 };
+/** Story Book: the picture that paints in on top, the word to read under it. */
+export const BOOK_PICTURE: Pt = { x: 590, y: 420 };
+export const BOOK_PICTURE_BOX = { width: 320, height: 240 };
+export const BOOK_TRACK_Y = 680;

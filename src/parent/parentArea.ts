@@ -101,6 +101,8 @@ export interface ParentAreaDeps {
    * Save image buttons. Without it a card has no such buttons. Drawn on the device; nothing is sent.
    */
   cardImage?: (p: SavedPicture) => Promise<string>;
+  /** The Reading Cabin's phonics ladder (device-only); reset and removing a child forget it too. */
+  phonics?: { forget(child: string): void };
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
@@ -581,6 +583,7 @@ export class ParentArea {
     remove.addEventListener('click', () => {
       if (this.now() < this.removeUntil) {
         progress.removeChild(me.id);
+        this.deps.phonics?.forget(me.id);
         this.removeUntil = 0;
       } else {
         this.removeUntil = this.now() + CONFIRM_MS;
@@ -615,6 +618,7 @@ export class ParentArea {
     reset.addEventListener('click', () => {
       if (this.now() < this.confirmUntil) {
         progress.reset();
+        this.deps.phonics?.forget(me.id);
         this.didReset = true;
         this.confirmUntil = 0;
       } else {

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Letter Garden reading medallion: a round gold badge on a little post with an open storybook on it. Tapping it walks Nubbin to the Reading Cabin. -->
+  <rect x="54" y="88" width="12" height="28" rx="4" fill="#a0643a" stroke="#2b3a55" stroke-width="5"/>
+  <circle cx="60" cy="54" r="46" fill="#f2c230" stroke="#2b3a55" stroke-width="6"/>
+  <circle cx="60" cy="54" r="36" fill="#fff6b0" stroke="#c9971a" stroke-width="4"/>
+  <path d="M60 40 Q44 32 28 36 V72 Q44 68 60 76 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M60 40 Q76 32 92 36 V72 Q76 68 60 76 Z" fill="#ffffff" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M36 48 Q44 46 52 49 M36 58 Q44 56 52 59 M68 49 Q76 46 84 48 M68 59 Q76 56 84 58" fill="none" stroke="#4a8fe0" stroke-width="4" stroke-linecap="round"/>
+</svg>

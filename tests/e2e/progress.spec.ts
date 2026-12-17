@@ -53,12 +53,13 @@ test.describe('hub, stars and the sticker book', () => {
     await tapSpot(page, SPOTS.homeDoor);
     await page.waitForTimeout(800);
     await expect(game).toHaveAttribute('data-book', 'open');
-    await expectScene(page, 'world:letters');
+    // Letter pairs is in the Sprout Patch, the garden's second zone since the Reading Cabin (PANT-2636).
+    await expectScene(page, 'world:letters:sprout-patch');
     // Tapping the dimmed edge outside the page closes the book, and nothing else happens.
     await tapSpot(page, { x: 40, y: 800 });
     await expect(game).toHaveAttribute('data-book', 'closed');
     await page.waitForTimeout(800);
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:letters:sprout-patch');
   });
 });
 
@@ -122,7 +123,8 @@ test.describe('grown-up gate and parent area', () => {
     await page.getByRole('button', { name: 'Back to play' }).click();
 
     await expect(game).toHaveAttribute('data-stars', '0');
-    await expectScene(page, 'world:letters');
+    // Find the letter is in the Sprout Patch (PANT-2636): back to play lands where the child was.
+    await expectScene(page, 'world:letters:sprout-patch');
     expect((await saved(page)).children[0].done).toEqual([]);
   });
 });

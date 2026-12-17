@@ -38,8 +38,8 @@ export interface Prop {
 export type StickerArt = 'star' | 'flower' | 'tree' | 'bush' | 'door' | 'home-door' | 'fir-tree' | 'ornament' | 'present' | 'snowman' | 'sled' | 'menorah-lit' | 'dreidel' | 'latke-plate' | 'crayon' | 'kinara' | 'corn' | 'basket' | 'unity-cup' | 'mkeka' | 'ornament-basket' | 'wreath' | 'pouch' | 'dreidel-letters' | 'mazao' | 'muhindi' | 'big-tree' | 'gingerbread-house' | 'window' | 'kwanzaa-table' | 'scene-frame' | 'snow-friend' | 'letter-flower' | 'letter-block' | 'letter-wheel' | 'frog' | 'bubble-letter' | 'holiday-block' | 'crab' | 'bucket' | 'ten-boat' | 'frog-log' | 'bird' | 'fish-net' | 'turtle' | 'apple-basket' | 'pier' | 'buoy' | 'hungry-fish' | 'seal' | 'stepping-stones' | 'crayon-box' | 'paintbrush' | 'maze' | 'dot-picture' | 'cards' | 'ladybug' | 'sun-shape' | 'banner' | 'kite' | 'rainbow' | 'fishbowl' | 'snail' | 'ladder' | 'camel-hills' | 'zigzag-ribbon' | 'two-hearts' | 'pencil' | 'seed-pot' | 'bee' | 'lily-pad' | 'train' | 'drum' | 'drum-sticks' | 'robot' | 'shell' | 'firefly-jar' | 'leaf-basket' | 'field-book' | 'color-bucket' | 'magnifier' | 'critter-parade' | 'shop-awning' | 'sorter-box' | 'bead-string' | 'coin-purse' | 'shop-bell' | 'ruler-ribbon' | 'weigh-scale' | 'word-tree' | 'bubble-wand' | 'card' | 'big-block' | 'puzzle-piece' | 'word-pieces' | 'block-house' | 'my-room' | 'quilt' | 'season-badge' | 'loop-ribbon' | 'quill' | 'ink-pot' | 'crown' | 'caterpillar' | 'xylophone' | 'ear' | 'frog-drum' | 'breath-cloud' | 'letter-leaf' | 'shape-sign' | 'rhyme-basket' | 'sound-basket' | 'checklist' | 'season-tree' | 'treasure-chest' | 'speech-bubble' | 'bee-badge' | 'notebook' | 'name-sign' | 'card-envelope' | 'trace-zigzag' | 'trace-triangle' | 'trace-big-e' | 'trace-big-a' | 'trace-big-d' | 'trace-two' | 'trace-small-a' | 'trace-small-t' | 'trace-small-n' | 'trace-small-e' | 'trace-big-small' | 'trace-loops' | 'trace-cursive-u' | 'trace-cursive-a' | 'trace-cursive-c' | 'trace-cursive-join' | 'letter-pair-tiles' | 'letter-tiles' | 'letter-dice' | 'letter-sound' | 'first-sound-apple' | 'dot-flash' | 'number-gap' | 'number-steps' | 'skip-stones' | 'look-find' | 'owlet-nest';
 
 /** The learning activities a spot can open (src/core/activities, src/scenes/activities). */
-export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-tiles' | 'letter-dice' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'shape-hunt' | 'shape-sort' | 'patterns' | 'coins' | 'shop-change' | 'measure' | 'balance' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'cursive-warm-up' | 'cursive-lower-1' | 'cursive-lower-2' | 'cursive-upper' | 'cursive-joins' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing' | 'letter-leaves' | 'shape-walk' | 'rhyme-basket' | 'first-sound-hunt' | 'scavenger-list' | 'season-sort' | 'treasure-map' | 'sentence-builder' | 'spelling-bee' | 'write-words' | 'my-name' | 'greeting-card' | 'look-find' | 'hush-song';
-export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-tiles', 'letter-dice', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'cursive-warm-up', 'cursive-lower-1', 'cursive-lower-2', 'cursive-upper', 'cursive-joins', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing', 'letter-leaves', 'shape-walk', 'rhyme-basket', 'first-sound-hunt', 'scavenger-list', 'season-sort', 'treasure-map', 'sentence-builder', 'spelling-bee', 'write-words', 'my-name', 'greeting-card', 'look-find', 'hush-song'];
+export type ActivityKind = 'decorate' | 'count' | 'presents' | 'maze' | 'coloring' | 'menorah' | 'dreidel' | 'latkes' | 'hanukkah-coloring' | 'kinara' | 'harvest' | 'pattern' | 'ornament-hunt' | 'wreath-walk' | 'gelt-hunt' | 'dreidel-letters' | 'harvest-walk' | 'corn-for-each' | 'trim-tree' | 'gingerbread' | 'hanukkah-window' | 'kwanzaa-table' | 'snow-friend' | 'sticker-scene' | 'find-letter' | 'spin-blocks' | 'letter-wheel' | 'picture-word' | 'missing-letter' | 'holiday-words' | 'letter-pairs' | 'letter-tiles' | 'letter-dice' | 'letter-sounds' | 'first-sound' | 'abc-train' | 'rhyme-time' | 'syllable-clap' | 'blend-it' | 'count-tap' | 'match-amount' | 'ten-frame' | 'hop-in' | 'fly-away' | 'more-or-less' | 'quick-look' | 'make-ten' | 'number-line' | 'missing-number' | 'hungry-fish' | 'order-numbers' | 'skip-count' | 'shape-hunt' | 'shape-sort' | 'patterns' | 'coins' | 'shop-change' | 'measure' | 'balance' | 'calm-coloring' | 'free-draw' | 'calm-maze' | 'dot-to-dot' | 'memory' | 'warm-up-lines' | 'trace-shapes' | 'print-upper-lines' | 'print-upper-slants' | 'print-upper-curves' | 'trace-numbers' | 'print-lower-c' | 'print-lower-down' | 'print-lower-humps' | 'print-lower-rest' | 'letter-partners' | 'free-letters' | 'cursive-warm-up' | 'cursive-lower-1' | 'cursive-lower-2' | 'cursive-upper' | 'cursive-joins' | 'firefly-numbers' | 'leaf-sort' | 'shell-sort' | 'tide-pool-count' | 'color-hunt' | 'word-family' | 'sight-pop' | 'sight-memory' | 'big-blocks' | 'compound-words' | 'build-house' | 'my-room' | 'pattern-quilt' | 'season-tree' | 'jigsaw' | 'xylophone' | 'sound-match' | 'rhythm' | 'breathing' | 'letter-leaves' | 'shape-walk' | 'rhyme-basket' | 'first-sound-hunt' | 'scavenger-list' | 'season-sort' | 'treasure-map' | 'sentence-builder' | 'spelling-bee' | 'write-words' | 'my-name' | 'greeting-card' | 'look-find' | 'sound-bench' | 'sound-bee' | 'slide-sled' | 'read-reveal' | 'hush-song';
+export const ACTIVITY_KINDS: readonly ActivityKind[] = ['decorate', 'count', 'presents', 'maze', 'coloring', 'menorah', 'dreidel', 'latkes', 'hanukkah-coloring', 'kinara', 'harvest', 'pattern', 'ornament-hunt', 'wreath-walk', 'gelt-hunt', 'dreidel-letters', 'harvest-walk', 'corn-for-each', 'trim-tree', 'gingerbread', 'hanukkah-window', 'kwanzaa-table', 'snow-friend', 'sticker-scene', 'find-letter', 'spin-blocks', 'letter-wheel', 'picture-word', 'missing-letter', 'holiday-words', 'letter-pairs', 'letter-tiles', 'letter-dice', 'letter-sounds', 'first-sound', 'abc-train', 'rhyme-time', 'syllable-clap', 'blend-it', 'count-tap', 'match-amount', 'ten-frame', 'hop-in', 'fly-away', 'more-or-less', 'quick-look', 'make-ten', 'number-line', 'missing-number', 'hungry-fish', 'order-numbers', 'skip-count', 'shape-hunt', 'shape-sort', 'patterns', 'coins', 'shop-change', 'measure', 'balance', 'calm-coloring', 'free-draw', 'calm-maze', 'dot-to-dot', 'memory', 'warm-up-lines', 'trace-shapes', 'print-upper-lines', 'print-upper-slants', 'print-upper-curves', 'trace-numbers', 'print-lower-c', 'print-lower-down', 'print-lower-humps', 'print-lower-rest', 'letter-partners', 'free-letters', 'cursive-warm-up', 'cursive-lower-1', 'cursive-lower-2', 'cursive-upper', 'cursive-joins', 'firefly-numbers', 'leaf-sort', 'shell-sort', 'tide-pool-count', 'color-hunt', 'word-family', 'sight-pop', 'sight-memory', 'big-blocks', 'compound-words', 'build-house', 'my-room', 'pattern-quilt', 'season-tree', 'jigsaw', 'xylophone', 'sound-match', 'rhythm', 'breathing', 'letter-leaves', 'shape-walk', 'rhyme-basket', 'first-sound-hunt', 'scavenger-list', 'season-sort', 'treasure-map', 'sentence-builder', 'spelling-bee', 'write-words', 'my-name', 'greeting-card', 'look-find', 'sound-bench', 'sound-bee', 'slide-sled', 'read-reveal', 'hush-song'];
 
 /**
  * A spot's picture sign (WorldScene draws it): a round disc of radius `r` with
@@ -88,10 +88,15 @@ export interface ZoneDef {
   activities: readonly ActivitySpot[];
   /** Said when Nubbin walks into this zone. */
   arriveLine: string;
+  /**
+   * A reading medallion on a post (bottom centre, design pixels): tapping it
+   * walks Nubbin back to the world's first zone (the Letter Garden's Reading Cabin, PANT-2636).
+   */
+  medallion?: { x: number; y: number };
 }
 
 /** Most zones a world can have (the first one included). */
-export const MAX_ZONES = 4;
+export const MAX_ZONES = 5;
 
 export interface WorldDef {
   id: string;
@@ -171,79 +176,56 @@ export const WORLDS: readonly WorldDef[] = [
     ground: Palette.grassLight,
     door: Palette.coral,
     props: [
-      { art: 'tree', x: 1060, y: 470, scale: 0.85 },
-      { art: 'bush', x: 420, y: 466 },
-      { art: 'flower', x: 120, y: 790 },
-      { art: 'flower', x: 470, y: 790, scale: 0.8 },
-      { art: 'flower', x: 1110, y: 785, scale: 0.9 },
+      { art: 'tree', x: 1080, y: 470, scale: 0.7 },
+      { art: 'bush', x: 250, y: 470, scale: 0.7 },
+      { art: 'flower', x: 1110, y: 790, scale: 0.9 },
     ],
-    // Sprout Patch (the first zone). Nubbin starts at about (390, 640), or walks back in at (1010, 690): no star sits behind Nubbin.
+    // The Reading Cabin (PANT-2636, docs/plan/phonics-core.md section 3): the first zone, so reading is the first
+    // thing a child walks into. The Sound Bench is the big one in the middle; the 3 companions sit round it.
+    // Nubbin starts at about (390, 640), or walks back in at (1010, 690): no star sits behind Nubbin.
     activities: [
       {
-        id: 'find-letter',
-        kind: 'find-letter',
-        x: 190,
-        y: 690,
-        standAt: { x: 300, y: 730 },
-        sticker: 'letter-flower',
-        surprise: [
-          { art: 'flower', x: 160, y: 560, scale: 0.9 },
-          { art: 'flower', x: 200, y: 575 },
-        ],
-      },
-      {
-        // SP-02.
-        id: 'letter-pairs',
-        kind: 'letter-pairs',
-        x: 560,
-        y: 520,
-        standAt: { x: 460, y: 640 },
-        sticker: 'letter-pair-tiles',
-        surprise: [{ art: 'flower', x: 640, y: 480, scale: 0.8 }],
-      },
-      {
-        // SP-03.
-        id: 'letter-sounds',
-        kind: 'letter-sounds',
-        x: 800,
-        y: 540,
-        standAt: { x: 700, y: 650 },
-        sticker: 'letter-sound',
-        surprise: [{ art: 'flower', x: 860, y: 480, scale: 0.8 }],
-      },
-      {
-        // SP-05.
-        id: 'abc-train',
-        kind: 'abc-train',
-        x: 1040,
-        y: 580,
-        standAt: { x: 940, y: 660 },
-        sticker: 'train',
-        surprise: [{ art: 'bush', x: 300, y: 470, scale: 0.7 }],
-      },
-      {
-        // Look and find (SP-24, story W10): find the named things in one busy meadow picture.
-        id: 'look-find',
-        kind: 'look-find',
+        // The Core Call-Out: hear a sound, find it, then blend a word, on the child's own place in the skill tree.
+        id: 'sound-bench',
+        kind: 'sound-bench',
         x: 620,
-        y: 700,
-        standAt: { x: 520, y: 740 },
-        sticker: 'look-find',
+        y: 540,
+        standAt: { x: 720, y: 640 },
+        sticker: 'letter-sound',
         surprise: [
           { art: 'flower', x: 560, y: 790, scale: 0.8 },
-          { art: 'flower', x: 700, y: 780 },
+          { art: 'flower', x: 700, y: 785 },
         ],
       },
       {
-        // Sleepy Owlet's Hush-Song (PANT-2637, docs/plan/phonics-core.md §4): a sound hunt in the dusk pine woods.
-        // For now it opens from Sprout Patch's window; it moves to the Reading Cabin's back door with PANT-2636.
-        id: 'hush-song',
-        kind: 'hush-song',
-        x: 330,
+        // C1: the bee says a SATPIN sound, tap its flower.
+        id: 'sound-bee',
+        kind: 'sound-bee',
+        x: 380,
         y: 500,
-        standAt: { x: 420, y: 620 },
-        sticker: 'owlet-nest',
-        surprise: [{ art: 'flower', x: 250, y: 470, scale: 0.8 }],
+        standAt: { x: 290, y: 600 },
+        sticker: 'bee',
+        surprise: [{ art: 'flower', x: 330, y: 480, scale: 0.7 }],
+      },
+      {
+        // C2: drag the sled along the word, then tap its picture (the sign shows stepping stones: the sled picture is the maze's).
+        id: 'slide-sled',
+        kind: 'slide-sled',
+        x: 420,
+        y: 710,
+        standAt: { x: 300, y: 750 },
+        sticker: 'stepping-stones',
+        surprise: [{ art: 'bush', x: 760, y: 470, scale: 0.6 }],
+      },
+      {
+        // C3: slide under the word and the picture paints in.
+        id: 'read-reveal',
+        kind: 'read-reveal',
+        x: 880,
+        y: 580,
+        standAt: { x: 1000, y: 670 },
+        sticker: 'magnifier',
+        surprise: [{ art: 'flower', x: 900, y: 470, scale: 0.7 }],
       },
     ],
     arriveLine: 'worlds.letters.arrive',
@@ -251,6 +233,90 @@ export const WORLDS: readonly WorldDef[] = [
     againLine: 'worlds.letters.again',
     allDoneLine: 'worlds.letters.all',
     zones: [
+      {
+        // Sprout Patch (the second zone since PANT-2636): letters and their sounds. The medallion by the way back
+        // walks Nubbin to the Reading Cabin. Spots keep clear of the back sign (bottom left).
+        id: 'sprout-patch',
+        sky: Palette.sky,
+        ground: Palette.grassLight,
+        props: [
+          { art: 'tree', x: 1060, y: 470, scale: 0.85 },
+          { art: 'bush', x: 420, y: 466 },
+          { art: 'flower', x: 120, y: 790 },
+          { art: 'flower', x: 470, y: 790, scale: 0.8 },
+          { art: 'flower', x: 1110, y: 785, scale: 0.9 },
+        ],
+        activities: [
+          {
+            id: 'find-letter',
+            kind: 'find-letter',
+            x: 190,
+            y: 690,
+            standAt: { x: 300, y: 730 },
+            sticker: 'letter-flower',
+            surprise: [
+              { art: 'flower', x: 160, y: 560, scale: 0.9 },
+              { art: 'flower', x: 200, y: 575 },
+            ],
+          },
+          {
+            // SP-02.
+            id: 'letter-pairs',
+            kind: 'letter-pairs',
+            x: 560,
+            y: 520,
+            standAt: { x: 460, y: 640 },
+            sticker: 'letter-pair-tiles',
+            surprise: [{ art: 'flower', x: 640, y: 480, scale: 0.8 }],
+          },
+          {
+            // SP-03.
+            id: 'letter-sounds',
+            kind: 'letter-sounds',
+            x: 800,
+            y: 540,
+            standAt: { x: 700, y: 650 },
+            sticker: 'letter-sound',
+            surprise: [{ art: 'flower', x: 860, y: 480, scale: 0.8 }],
+          },
+          {
+            // SP-05.
+            id: 'abc-train',
+            kind: 'abc-train',
+            x: 1040,
+            y: 580,
+            standAt: { x: 940, y: 660 },
+            sticker: 'train',
+            surprise: [{ art: 'bush', x: 300, y: 470, scale: 0.7 }],
+          },
+          {
+            // Look and find (SP-24, story W10): find the named things in one busy meadow picture.
+            id: 'look-find',
+            kind: 'look-find',
+            x: 620,
+            y: 700,
+            standAt: { x: 520, y: 740 },
+            sticker: 'look-find',
+            surprise: [
+              { art: 'flower', x: 560, y: 790, scale: 0.8 },
+              { art: 'flower', x: 700, y: 780 },
+            ],
+          },
+          {
+            // Sleepy Owlet's Hush-Song (PANT-2637, docs/plan/phonics-core.md §4): a sound hunt in the dusk pine woods.
+            // It opens from Sprout Patch's window for now; the Reading Cabin's back door (wayStory) comes with its painting.
+            id: 'hush-song',
+            kind: 'hush-song',
+            x: 330,
+            y: 470,
+            standAt: { x: 420, y: 600 },
+            sticker: 'owlet-nest',
+            surprise: [{ art: 'flower', x: 250, y: 470, scale: 0.8 }],
+          },
+        ],
+        arriveLine: 'letters.zone.sprout-patch',
+        medallion: { x: 280, y: 600 },
+      },
       {
         // Block Bridge: spelling with blocks. Spots stay clear of the back sign (bottom left) where Nubbin walks in.
         id: 'block-bridge',

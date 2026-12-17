@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "tip": a close-up of a yellow pencil's sharp tip, pointing down, with a short blue line drawn from it. -->
+  <path d="M120 120 Q126 140 144 136 Q154 132 152 148" fill="none" stroke="#4a8fe0" stroke-width="6" stroke-linecap="round"/>
+  <g transform="rotate(35 80 80)">
+    <rect x="-40" y="54" width="112" height="52" fill="#ffd34d" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-40 71 H70 M-40 89 H70" fill="none" stroke="#e0a100" stroke-width="5"/>
+    <path d="M70 54 L136 80 L70 106 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M70 54 Q80 62 72 71 Q82 80 72 89 Q80 98 70 106" fill="#ffd34d" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M114 71.3 L136 80 L114 88.7 Z" fill="#2f3f7a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="96" cy="70" r="4" fill="#ffffff"/>
+  </g>
+</svg>

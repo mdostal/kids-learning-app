@@ -2,14 +2,14 @@ import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone, openSign } from './helpers';
 
-/** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
+/** Design-pixel spots in the Letter Garden's zones after the Reading Cabin (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
   'find-letter': { x: 190, y: 690 },
   'letter-pairs': { x: 560, y: 520 },
   'letter-sounds': { x: 800, y: 540 },
   'abc-train': { x: 1040, y: 580 },
   'look-find': { x: 620, y: 700 },
-  'hush-song': { x: 330, y: 500 },
+  'hush-song': { x: 330, y: 470 },
 } as const;
 const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
@@ -78,7 +78,7 @@ async function walkToWordTree(page: Page): Promise<void> {
   await walkTo(page, 'word-tree');
 }
 
-/** Open an activity, walking to its zone first when it isn't in the Sprout Patch. */
+/** Open an activity, walking to its zone first (openSign walks from the Reading Cabin to the Sprout Patch). */
 async function open(page: Page, kind: Kind): Promise<void> {
   if (kind in BLOCK_BRIDGE) await walkTo(page, 'block-bridge');
   if (kind in PICTURE_POND) {

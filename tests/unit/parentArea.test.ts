@@ -22,8 +22,9 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore });
-  return { host, store, progress, sound, clock, onClose, area };
+  const phonics = { forget: vi.fn() };
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore, phonics });
+  return { host, store, progress, sound, clock, onClose, phonics, area };
 }
 
 const q = (sel: string) => document.querySelector<HTMLElement>(`#parent ${sel}`);
@@ -162,8 +163,10 @@ describe('ParentArea: settings', () => {
     s.progress.complete('stub', 'star-2');
     button('Reset progress').click();
     expect(s.progress.totalStars).toBe(2); // not yet
+    expect(s.phonics.forget).not.toHaveBeenCalled();
     button(/Tap again/).click();
     expect(s.progress.totalStars).toBe(0);
+    expect(s.phonics.forget).toHaveBeenCalledWith(s.progress.child.id); // the phonics ladder goes too (PANT-2636)
     expect(q('.p-stars')!.textContent).toBe('Fox: 0 stars earned so far.');
     expect(q('.p-wallet')!.textContent).toBe(walletText(0, 0, 0));
     button('Back to play').click();
@@ -334,8 +337,10 @@ describe('ParentArea: children (plan section 3)', () => {
     button('+ Add a child').click();
     button('Remove Owl').click();
     expect(s.progress.children).toHaveLength(2);
+    const owl = s.progress.child.id;
     button(/Tap again to remove Owl/).click();
     expect(s.progress.children.map((c) => c.badge)).toEqual(['fox']);
+    expect(s.phonics.forget).toHaveBeenCalledWith(owl);
   });
 
   it('shows the badge picture when the game gives one', () => {

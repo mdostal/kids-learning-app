@@ -7,6 +7,7 @@ import { Progress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
+import { LadderStore } from './core/activities/letters/phonemeLadder';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
@@ -212,6 +213,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
+  phonics: new LadderStore(deviceStore()),
   feedback: feedbackDeps,
   jump: {
     place: (placeId) => parentJump(() => {
