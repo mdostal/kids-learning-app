@@ -225,3 +225,11 @@ For automated content agents on Mac (`life-o`) or `dragon` (`fama`):
    - Individual Plushie Portraits (transparent WebP): `website/assets/plush/{lantern,nubbin,wick,glim,pipkin,puff,sprout,plum,pip,bramble,panda,ember}.webp`
    - OG Share Card & App Icon: `website/assets/og-share.jpg`, `website/assets/icon-512.png`
 3. **Human Approval Gate:** Before publishing external posts or domain purchases, route drafts through Fama/LifeOS approval queue; keep all copy strictly aligned with the verified zero-network, \$0-forever facts above.
+
+---
+
+## Nano Banana 3 Visual Drop (Dress-Up Cast & Sculpted Felt HUD — 2026-12-16)
+
+- **Dress-Up House Cast (12 Nano Banana 3 sheets):** Upgraded `puff`, `sprout`, `plum`, and `pip` across `base`, `mittens`, and `winter` outfits (`11` total wearable plush variants across the cast). Portraits synced to `website/assets/plush/{puff,sprout,plum,pip}{,-winter}.webp` and `website/assets/dressup-cast-nb3.webp`.
+- **Sculpted Wool-Felt HUD Icons:** All 6 top-bar controls (`book`, `map`, `star`, `grownup`, `speaker`, `speaker-off`) rendered with Nano Banana 3 and synced to `website/assets/hud-icons-nb3.webp`.
+- **Launch Video & Timelapse Captures:** Ready for Free Fall daily hint cards (12/17–12/24), Christmas drop video (12/25), and over-time before/after art progression breakdowns.

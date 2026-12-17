@@ -226,8 +226,17 @@ export function heldProp(saves: Saves): { story: string; key: string } | undefin
   }
 }
 
-/** A mitten replay needs Nubbin back on the map. The sewing room resumes afterwards. */
+/** Unfinished sewing keeps Nubbin. When both replays are due, the earlier story goes first. */
+export function mittenReplayDue(saves: Saves, today: string): boolean {
+  const mitten = saves.mitten;
+  if (!mitten?.keepsake || nextBeat(MITTEN_STORY, mitten) || mitten.day === today) return false;
+  if (!storyOpen(BUTTON_STORY, saves)) return true;
+  if (nextBeat(BUTTON_STORY, saves.button)) return false;
+  // A legacy mitten without a date should not displace a dated sewing replay.
+  return !!mitten.day || saves.button?.day === today;
+}
+
 export function sewingOpen(saves: Saves, today?: string): boolean {
   return storyOpen(BUTTON_STORY, saves) && !nextBeat(MITTEN_STORY, saves.mitten)
-    && (!!nextBeat(BUTTON_STORY, saves.button) || (!!today && saves.button?.day !== today));
+    && (!!nextBeat(BUTTON_STORY, saves.button) || (!!today && saves.button?.day !== today && !mittenReplayDue(saves, today)));
 }

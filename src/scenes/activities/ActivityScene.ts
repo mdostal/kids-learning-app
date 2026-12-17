@@ -46,6 +46,7 @@ import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterTilesView } from './letters/LetterTilesView';
 import { LetterDiceView } from './letters/LetterDiceView';
 import { LookFindView } from './letters/LookFindView';
+import { HushSongView } from './letters/HushSongView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { ReadRevealView } from './letters/ReadRevealView';
 import { SlideSledView } from './letters/SlideSledView';
@@ -182,6 +183,7 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'letter-tiles': (s) => new LetterTilesView(s),
   'letter-dice': (s) => new LetterDiceView(s),
   'look-find': (s) => new LookFindView(s),
+  'hush-song': (s) => new HushSongView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
   'abc-train': (s) => new AbcTrainView(s),

@@ -14,7 +14,7 @@ import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTe
 import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
-import { sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
+import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
@@ -44,7 +44,7 @@ import { paceWords } from './shared';
 import { boot } from '../../ui/bootScreen';
 import { FIRST_TAP, markScene, markState, services, type Services } from '../../services';
 import { viewSetting, type View } from '../../core/viewTools';
-import { detectDeviceFacts, qualityProfile, readQualityPreference, resolveQualityTier, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
+import { currentQualityTier, detectDeviceFacts, qualityProfile, saveQualityPreference, type QualityTier } from '../../core/lantern/quality';
 import {
   DEFAULT_VILLAGE_TREES,
   effectiveTrees,
@@ -350,7 +350,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.devPatch = this.devAllowed ? loadDevMapPatch() : null;
     this.devObjects = [];
     this.devOverlay = null;
-    this.qualityTier = resolveQualityTier(readQualityPreference(location.search), detectDeviceFacts());
+    this.qualityTier = currentQualityTier();
 
     // Blurred world backdrop under the tiles so an unloaded cell never shows a hole or a load screen.
     this.add.image(BACKDROP_SCREEN.x, BACKDROP_SCREEN.y, WORLD_BACKDROP.texture).setOrigin(0).setDisplaySize(BACKDROP_SCREEN.width, BACKDROP_SCREEN.height).setDepth(BACKDROP_DEPTH);
@@ -420,6 +420,14 @@ export class LanternHomeScene extends Phaser.Scene {
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
     this.syncStory();
+    // A tablet can stay on the map overnight.
+    let storyDay = dayOf(new Date());
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => {
+      const today = dayOf(new Date());
+      if (today === storyDay) return;
+      storyDay = today;
+      this.syncStory();
+    } });
     const replay = (node: TrailNode) => {
       this.syncStory();
       this.walkAlong(node);
@@ -1421,7 +1429,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     if (GUIDE_STILL) return;
 
-    if (beat?.bubble === 'prop' && friend) {
+    if (friend && (beat?.bubble === 'prop' || mittenReplayDue(this.svc.progress.child.stories ?? {}, dayOf(new Date())))) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
       const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
@@ -1471,6 +1479,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.stage.tick();
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (this.storyBubble && friend) {
+      this.storyBubble.setVisible(friend.visible && !this.cocoa?.isWaiting(MITTEN_STORY.friend));
       this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
     }
     if (this.storyProp && this.storyProp.name === 'story-prop-held') {
@@ -1480,7 +1489,12 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Advance Story 1 when the waiting beat's trigger happens. */
   private handleStoryEvent(event: { trigger: BeatTrigger; thing?: string }): boolean {
-    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const { progress } = this.svc;
+    if (event.trigger === 'tapFriend' && mittenReplayDue(progress.child.stories ?? {}, dayOf(new Date()))) {
+      // As in Soup and Shell, the greeting also plays the first beat.
+      progress.replayStory(MITTEN_STORY.id);
+    }
+    const sp = progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
     if (!beat) return false;
     const tapCount = (sp?.step ?? 0) + 1;

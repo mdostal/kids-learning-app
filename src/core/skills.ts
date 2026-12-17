@@ -191,6 +191,8 @@ export const KINDS: Record<ActivityKind, KindDef> = {
   'letter-tiles': { levels: L['letter-tiles'].length },
   'letter-dice': { levels: L['letter-dice'].length },
   'look-find': { levels: L['look-find'].length },
+  // One story, one level (PANT-2637).
+  'hush-song': { levels: 1 },
   'count-tap': { levels: N['count-tap'].length },
   'match-amount': { levels: N['match-amount'].length },
   'ten-frame': { levels: N['ten-frame'].length },

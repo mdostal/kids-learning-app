@@ -40,7 +40,7 @@ import { ShopScene } from './scenes/ShopScene';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
-import { bindCastVoices, createCastVoices } from './core/lantern/voices';
+import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
 import { canPlayClips, resolveVoice, withoutClips, withVoicePack } from './core/voicePack';
 import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
@@ -113,6 +113,7 @@ const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : with
 const native = nativeSpeaker();
 const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
+lines.registerVoice(OWLET_ID, createBrowserVoice(native, OWLET_VOICE));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.

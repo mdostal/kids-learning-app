@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot } from '../../src/core/lantern/places';
+import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot } from '../../src/core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { findWorld, SPOT_SIGN, zonesOf } from '../../src/core/worlds';
 
@@ -43,6 +43,33 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(Object.keys(house.spots)).toEqual([]);
   });
 
+  it('a preview place opens only when asked for, and only in its own zone (PANT-2656)', () => {
+    expect(previewPlaceId('?place=cloud-meadow-sky')).toBe('cloud-meadow-sky');
+    expect(previewPlaceId('')).toBeNull();
+    expect(paintedPlace('calm', 'main', 'cloud-meadow-sky')?.id).toBe('cloud-meadow-sky');
+    expect(paintedPlace('calm', 'music-pond', 'cloud-meadow-sky')?.id).toBe('music-pond');
+    expect(paintedPlace('calm', 'main', 'no-such-place')?.id).toBe('crayon-hill-art-room');
+    for (const p of PREVIEW_PLACES) expect(PAINTED_PLACES.some((q) => q.id === p.id), p.id).toBe(false);
+  });
+
+  it('the sky archipelago has three tufts and medallions at least 112 px (PANT-2656)', () => {
+    const sky = paintedPlace('calm', 'main', 'cloud-meadow-sky')!;
+    expect(sky.minTouch).toBe(112);
+    expect(sky.medallions).toBe(true);
+    expect(Object.keys(sky.tufts ?? {})).toEqual(['tuft-left', 'tuft-middle', 'tuft-right']);
+    for (const [id, t] of Object.entries(sky.tufts ?? {})) {
+      // The guide bounces on the tuft's top, which is on the walk deck.
+      expect(t.standAt.x, id).toBe(t.x);
+      expect(t.standAt.y, id).toBeLessThan(t.y);
+      expect(t.standAt.y, id).toBeGreaterThanOrEqual(sky.floor.y);
+    }
+    const depths = (sky.layers ?? []).map((l) => l.depth);
+    expect(depths).toEqual([...depths].sort((a, b) => a - b));
+    expect(sky.layers?.filter((l) => l.depth > 0).map((l) => l.texture)).toEqual(['lantern.place.cloud-meadow.l4']);
+    // Only layers with no hotspots on them move.
+    expect(sky.layers?.filter((l) => l.drift || l.sway).map((l) => l.depth)).toEqual([-30, 900]);
+  });
+
   it('the Cozy Shop counter keeps 24 px between its tap box and every other one, and the top bar (PANT-2640)', () => {
     const house = paintedPlace('house', 'main')!;
     const shop = house.props!.atelier!;
@@ -56,7 +83,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
     for (const hud of HUD_BOXES) expect(a.l < hud.right && a.r > hud.left && a.t < hud.bottom + 24).toBe(false);
   });
 
-  for (const place of PAINTED_PLACES) {
+  for (const place of [...PAINTED_PLACES, ...PREVIEW_PLACES]) {
     describe(place.id, () => {
       const world = findWorld(place.worldId)!;
       const zones = zonesOf(world);
@@ -76,7 +103,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
       it('every thing is big enough for a small finger and on the screen with its light', () => {
         for (const { name, at } of hotspotsOf(place)) {
           const b = box(at);
-          expect(Math.min(at.width, at.height), name).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+          expect(Math.min(at.width, at.height), name).toBeGreaterThanOrEqual(place.minTouch ?? MIN_TOUCH_TARGET);
           expect(b.left + HALO_PAD, name).toBeGreaterThanOrEqual(0);
           expect(b.right - HALO_PAD, name).toBeLessThanOrEqual(GAME_WIDTH);
           expect(b.top, name).toBeGreaterThanOrEqual(0);
@@ -128,6 +155,8 @@ describe('painted places (lantern look, PANT-1834)', () => {
       });
 
       it("each thing wears its game's picture sign, inside its box, clear of the top bar, the stars and the other things", () => {
+        // A medallion place draws the sign as the medallion itself, filling the thing's box.
+        if (place.medallions) return;
         const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
         const plaques = Object.entries(place.spots).map(([id, at]) => ({ id, at, ...plaqueAt(at) }));
         for (const p of plaques) {
