@@ -26,16 +26,45 @@ export function isTouchTargetOk(size: Size): boolean {
 export const HUD = {
   /** Sticker book button, top left. */
   book: { x: 72, y: 70 },
-  /** Star counter next to it; earned stars fly here. */
-  stars: { x: 168, y: 70 },
-  /** The map button, after the star counter (room for a three-digit count). */
-  map: { x: 350, y: 70 },
+  /** Star counter next to it; earned stars fly here. Its count starts 12 px past the book's hit area. */
+  stars: { x: 176, y: 70 },
+  /** The map button, after the star counter (room for a three-digit count beside the 72 px star). */
+  map: { x: 356, y: 70 },
   /** In the hub only: the cloud button that opens the breathing buddy (CA-08). */
   breathe: { x: 470, y: 70 },
+  /** Heart counter (PANT-2640): past the hub's cloud button, with the same 48 px box margin. Hidden with one jar. */
+  hearts: { x: 600, y: 70 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },
 } as const;
+
+/** The smallest hit area for a kid's button in the top bar, in design pixels (#177). */
+export const KID_HUD_TARGET = 112;
+
+/**
+ * How big each top bar button is drawn and how big its hit area is, in design
+ * pixels (PANT-2661, #177). Kid buttons get at least `KID_HUD_TARGET`; the
+ * grown-ups padlock stays at the plain `MIN_TOUCH_TARGET` so it doesn't invite
+ * play. The star and heart counters only show, so they have no hit area.
+ */
+export const HUD_SIZE = {
+  book: { art: 112, hit: KID_HUD_TARGET },
+  stars: { art: 72, hit: 0 },
+  map: { art: 112, hit: KID_HUD_TARGET },
+  hearts: { art: 72, hit: 0 },
+  grownUp: { art: 64, hit: MIN_TOUCH_TARGET },
+  mute: { art: 112, hit: KID_HUD_TARGET },
+} as const;
+
+export type HudButton = keyof typeof HUD_SIZE;
+
+/** The box a top bar button covers on screen: its art or its hit area, whichever is bigger. */
+export function hudBox(key: HudButton): { left: number; right: number; top: number; bottom: number } {
+  const half = Math.max(HUD_SIZE[key].art, HUD_SIZE[key].hit) / 2;
+  const { x, y } = HUD[key];
+  return { left: x - half, right: x + half, top: y - half, bottom: y + half };
+}
 
 /** Where the guide can walk (the ground), in design pixels. */
 /**
@@ -89,7 +118,7 @@ export const ACTIVITY_AREA = { left: 60, top: 230, right: GAME_WIDTH - 60, botto
  * the HUD's map button and lock, so every game says what it is (PANT-1829).
  */
 export const ACTIVITY_NAME = {
-  x: GAME_WIDTH / 2 + 30,
+  x: GAME_WIDTH / 2 + 38,
   /** In the hub (the season tree) the plate sits further right, clear of the hub's cloud button. */
   hubX: GAME_WIDTH / 2 + 150,
   /** The plate's middle. It has two lines: the name, and under it what the game asks. Its bottom edge stays above the panel's bar row. */

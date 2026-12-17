@@ -1,3 +1,7 @@
+import { dayOf } from '../../core/progress';
+import { sewingNook } from './sewingNook';
+import { heldProp, sewingOpen } from '../../core/lantern/stories';
+import { storyPropArt } from '../storyArt';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile, placeAsset } from '../../core/lantern/assets';
@@ -7,21 +11,26 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
-import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin } from '../../core/lantern/plushSprites';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
 import { signTexture } from '../spotSign';
+import type { ShopLaunch } from '../ShopScene';
+import { shopPicture } from '../shopArt';
+import { Tex } from '../textures';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { dressWorn } from './wool';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -45,6 +54,7 @@ const SHORT_WALK = 30;
  */
 export class LanternWorldScene extends WorldScene {
   private place: PaintedPlace | null = null;
+  private carried?: ReturnType<typeof storyPropArt>;
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
@@ -99,8 +109,11 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
-      const dress = place.id === 'dress-up-house' && id === 'outfits';
-      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
+      const house = place.id === 'dress-up-house';
+      // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
+      if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
   }
 
@@ -249,6 +262,15 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    this.carried = undefined;
+    const refreshPaw = () => {
+      this.carried?.destroy();
+      const held = heldProp(this.svc.progress.child.stories ?? {});
+      this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
+      markState('storyCarry', held?.key ?? '');
+    };
+    if (place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) sewingNook(this, place.storySpots, refreshPaw);
+    else refreshPaw();
     addWalkerSwitcher(this, hero);
     this.applyOutfit();
     this.addPlaceFriends(place);
@@ -291,12 +313,13 @@ export class LanternWorldScene extends WorldScene {
       view.setScale(place.guideScale[0]);
       view.setDepth(seat.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.leaving) return;
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
         view.puppet.play('wave');
         this.svc.progress.meetFriend(spot.id);
+        this.giveTreat(spot.id, view);
         this.svc.progress.setBuddy(spot.id);
         this.syncBuddy(place);
       });
@@ -306,7 +329,8 @@ export class LanternWorldScene extends WorldScene {
   }
 
   private syncBuddy(place: PaintedPlace): void {
-    const id = this.svc.progress.buddy ?? null;
+    const saved = this.svc.progress.buddy;
+    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     for (const [fid, view] of this.placeFriends) {
@@ -331,7 +355,7 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
@@ -347,17 +371,46 @@ export class LanternWorldScene extends WorldScene {
     const skin = hero.puppet.skin;
     const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin));
     this.svc.progress.setOutfit(skin, next);
-    dressPuppet(hero.puppet, next);
+    dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
     markState('outfit', wornLabel(next));
+  }
+
+  /** Open the Cozy Shop over the room (it pauses the room until it closes). */
+  private openShop(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
+    this.scene.pause();
+  }
+
+  /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */
+  private giveTreat(to: FriendId, view: PuppetView): void {
+    const treat = itemsIn('treat').find((it) => this.svc.progress.pocketCount(it.id) > 0);
+    if (!treat || !this.hero || !this.svc.progress.giveTreat(treat.id, to)) return;
+    const pic = shopPicture(this, treat, this.hero.x, this.hero.y - 120, 64).setDepth(view.depth + 1);
+    this.tweens.add({
+      targets: pic,
+      x: view.x,
+      y: view.y - 90,
+      duration: 500,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.tweens.add({ targets: pic, scale: 0, duration: 400, ease: 'Back.easeIn', onComplete: () => pic.destroy() }),
+    });
+    this.time.delayedCall(700, () => {
+      view.puppet.play('cheer');
+      this.svc.lines.sayAs(to, line('shop.treat.thanks'));
+    });
+    markState('pocket', this.svc.progress.pocketCount(treat.id));
   }
 
   private applyOutfit(): void {
     const hero = this.hero;
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
-    dressPuppet(hero.puppet, worn);
+    dressWorn(this, hero.puppet, worn);
     markState('outfit', wornLabel(worn));
   }
 
@@ -381,6 +434,7 @@ export class LanternWorldScene extends WorldScene {
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
       this.hero.tick(dt);
+      this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
       this.guide.setPosition(this.hero.x, this.hero.y);
       const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));

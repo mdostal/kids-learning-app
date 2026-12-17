@@ -8,6 +8,7 @@
 import { CAST_SKINS, GUIDE_TEXELS, roundCreature, type CastSkin } from '../../lantern/rig';
 import type { Attachment } from '../../puppet/schema';
 import type { Puppet } from '../../puppet/puppet';
+import { woolKey } from './wool';
 
 export const OUTFIT_LAYERS = ['hat', 'scarf', 'mittens'] as const;
 export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
@@ -16,6 +17,8 @@ export interface WornLayers {
   hat: boolean;
   scarf: boolean;
   mittens: boolean;
+  /** Wool colours from the Cozy Shop ("0xrrggbb"), kept only for owned items (PANT-2640). */
+  color?: { hat?: string; scarf?: string };
 }
 
 /** Where one picture sits on the shared skeleton. Mittens are two mounts. */
@@ -121,7 +124,8 @@ const PLUSH_CYCLE: readonly WornLayers[] = [...CYCLE.filter((c) => c.scarf), WIN
 export function swapLayers(worn: WornLayers, plush = false): WornLayers {
   const cycle = plush ? PLUSH_CYCLE : CYCLE;
   const i = cycle.findIndex((c) => sameWorn(c, worn));
-  return { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
+  const next = { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
+  return worn.color ? { ...next, color: { ...worn.color } } : next;
 }
 
 export function wornLabel(worn: WornLayers): string {
@@ -129,14 +133,30 @@ export function wornLabel(worn: WornLayers): string {
   return on.length ? on.join(',') : 'none';
 }
 
-function attachment(m: LayerMount): Attachment {
-  return { texture: m.texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: m.flip ? -S : S, sy: S, rot: 0 };
+function attachment(m: LayerMount, texture = m.texture): Attachment {
+  return { texture, x: m.x, y: m.y, ox: m.ox, oy: m.oy, sx: m.flip ? -S : S, sy: S, rot: 0 };
 }
 
-/** Put the worn layers on a puppet. The same mounts fit every skin. */
-export function dressPuppet(puppet: Puppet, worn: WornLayers): void {
+/** The picture each worn layer uses: a Cozy Shop colour has its own copy (src/core/lantern/wool.ts). */
+export function wornTextures(worn: WornLayers): { base: string; key: string; color: string }[] {
+  const out: { base: string; key: string; color: string }[] = [];
   for (const m of WINTER_MOUNTS) {
-    const on = worn[layerOf(m)];
-    puppet.setCover(m.slot, on ? attachment(m) : null);
+    const layer = layerOf(m);
+    const color = layer === 'mittens' ? undefined : worn.color?.[layer];
+    if (worn[layer] && color && !out.some((t) => t.base === m.texture)) out.push({ base: m.texture, key: woolKey(m.texture, color), color });
+  }
+  return out;
+}
+
+/**
+ * Put the worn layers on a puppet. The same mounts fit every skin. A colour's picture is used only once
+ * it exists (`hasTexture`; scenes paint it first, src/scenes/lantern/wool.ts), so a missing one shows the plain wool.
+ */
+export function dressPuppet(puppet: Puppet, worn: WornLayers, hasTexture: (key: string) => boolean = () => false): void {
+  for (const m of WINTER_MOUNTS) {
+    const layer = layerOf(m);
+    const color = layer === 'mittens' ? undefined : worn.color?.[layer];
+    const key = color ? woolKey(m.texture, color) : m.texture;
+    puppet.setCover(m.slot, worn[layer] ? attachment(m, color && hasTexture(key) ? key : m.texture) : null);
   }
 }

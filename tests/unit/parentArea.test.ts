@@ -6,7 +6,7 @@ import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { gameName } from '../../src/core/gameList';
 import { isOpen, PLACES } from '../../src/core/places';
 import { allActivities, findWorld } from '../../src/core/worlds';
-import { ParentArea } from '../../src/parent/parentArea';
+import { ParentArea, walletText } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
 
 function memoryStore() {
@@ -165,8 +165,26 @@ describe('ParentArea: settings', () => {
     button(/Tap again/).click();
     expect(s.progress.totalStars).toBe(0);
     expect(q('.p-stars')!.textContent).toBe('Fox: 0 stars earned so far.');
+    expect(q('.p-wallet')!.textContent).toBe(walletText(0, 0, 0));
     button('Back to play').click();
     expect(s.onClose).toHaveBeenCalledWith({ reset: true, changed: true });
+  });
+
+  it('tells grown-ups the shop wallet in words', () => {
+    expect(walletText(1, 3, 2)).toBe('In the jar: 1 heart and 3 stars to spend. Cozy Shop: 2 things bought.');
+    expect(walletText(0, 1, 1)).toBe('In the jar: 0 hearts and 1 star to spend. Cozy Shop: 1 thing bought.');
+  });
+
+  it('counts treats in the pocket as shop things bought', () => {
+    const t = setup();
+    t.progress.earn('activity-replay', 3);
+    t.progress.openShop();
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    t.progress.closeShop();
+    expect(t.progress.owned.length).toBe(0);
+    unlock(t);
+    expect(q('.p-wallet')!.textContent).toBe(walletText(1, 0, 2));
   });
 
   it('the reset confirmation runs out if the grown-up waits', () => {

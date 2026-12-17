@@ -84,6 +84,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private readonly images = new Map<string, Phaser.GameObjects.Image>()
   /** Single cohesive 3D plushie sprite used whenever this skin has a plush atlas loaded. */
   private plushSprite: Phaser.GameObjects.Sprite | null = null
+  /** A short squash on top of the perspective scale (an exit moment's flinch); 1 is none. */
+  readonly beat = { sx: 1, sy: 1 }
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
@@ -108,6 +110,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private sideways = 1
   /** True while walking primarily north/away from the viewer so plushies show their scarf knot & tail. */
   private walkingNorth = false
+
+  /** Walking pace as a share of the usual (0.8 while pulling the cocoa sled, PANT-2641). */
+  speedScale = 1
 
   /** Lift off when dragged (rather than be carried) and, released, glide down to a landing point. */
   flyOnDrag = false
@@ -323,6 +328,11 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.syncHitZone()
   }
 
+  /** Where the puppet is walking to now (screen px), or null when it is not walking to a point. */
+  get walkingTo(): { x: number; y: number } | null {
+    return this.walkTarget ? { x: this.walkTarget.x, y: this.walkTarget.y } : null
+  }
+
   /** Walk smoothly across the ground to (x, y) and optionally invoke onArrive. */
   walkTo(x: number, y = this.groundY, onArrive?: () => void): void {
     if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
@@ -369,8 +379,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.mode = 'walking'
     this.puppet.setBase('walk', 0.14)
     const len = Math.hypot(dx, dy) || 1
-    const nx = Phaser.Math.Clamp(this.x + (dx / len) * WALK_SPEED * dt, this.walkBounds.minX, this.walkBounds.maxX)
-    const ny = Phaser.Math.Clamp(this.y + (dy / len) * (WALK_SPEED * 0.72) * dt, this.walkBounds.minY, this.walkBounds.maxY)
+    const nx = Phaser.Math.Clamp(this.x + (dx / len) * WALK_SPEED * this.speedScale * dt, this.walkBounds.minX, this.walkBounds.maxX)
+    const ny = Phaser.Math.Clamp(this.y + (dy / len) * (WALK_SPEED * this.speedScale * 0.72) * dt, this.walkBounds.minY, this.walkBounds.maxY)
     if (Math.abs(dx) > 0.01) this.facing = dx < 0 ? -1 : 1
     this.walkingNorth = dy < -Math.abs(dx) * 0.45
     const moved = Math.hypot(nx - this.x, ny - this.y)
@@ -456,13 +466,13 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private applyPerspectiveScale(): void {
     const range = this.walkBounds.scaleRange
     if (!range) {
-      this.setScale(1)
+      this.setScale(this.beat.sx, this.beat.sy)
       return
     }
     const span = Math.max(1, this.walkBounds.maxY - this.walkBounds.minY)
     const t = Phaser.Math.Clamp((this.groundY - this.walkBounds.minY) / span, 0, 1)
     const s = Phaser.Math.Linear(range[0], range[1], t)
-    this.setScale(s)
+    this.setScale(s * this.beat.sx, s * this.beat.sy)
   }
 
   private syncHitZone(): void {
@@ -539,7 +549,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       const dx = this.walkTarget.x - this.x
       const dy = this.walkTarget.y - this.y
       const dist = Math.hypot(dx, dy)
-      const step = WALK_SPEED * dt
+      const step = WALK_SPEED * this.speedScale * dt
       if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
       this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
       this.walkingNorth = dy < -Math.abs(dx) * 0.45

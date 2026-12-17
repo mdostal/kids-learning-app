@@ -28,7 +28,15 @@ export const roomArea: Area = rectArea(ROOM.left, ROOM.top, ROOM.right, ROOM.bot
 export const BED_AT = { x: 330, y: 560 } as const;
 
 export const ROOM_PIECES = ['room-rug', 'room-lamp', 'room-shelf', 'room-cat', 'room-dog', 'room-plant', 'room-chair', 'room-ball'] as const;
+/** Cozy Shop decor (PANT-2640): in the tray only once the child owns it (catalog `room`). */
+export const ROOM_DECOR = ['room-globe', 'room-starlamp', 'room-minisled', 'room-cocoa'] as const;
+export type RoomDecor = (typeof ROOM_DECOR)[number];
 export type RoomPiece = (typeof ROOM_PIECES)[number] | 'room-bed';
+
+/** The tray: every plain piece, then the decor this child has bought. */
+export function roomTray(ownedDecor: readonly string[]): string[] {
+  return [...ROOM_PIECES, ...ROOM_DECOR.filter((d) => ownedDecor.includes(d))];
+}
 
 /** How near is "next to", "under" and "on" (design pixels). */
 export const NEAR = { side: 260, level: 110, under: 150, on: 110 } as const;
@@ -90,7 +98,7 @@ export function spotFor(d: Direction, to: { x: number; y: number }): { x: number
 
 /** Only keep saved room pieces that are known kinds inside the room. */
 export function validRoom(pieces: readonly Piece[]): Piece[] {
-  const kinds = new Set<string>([...ROOM_PIECES, 'room-bed']);
+  const kinds = new Set<string>([...ROOM_PIECES, ...ROOM_DECOR, 'room-bed']);
   return pieces.filter((p) => kinds.has(p.kind) && roomArea(p.x, p.y)).slice(0, MAX_PIECES);
 }
 
