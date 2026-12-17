@@ -97,3 +97,19 @@ steps:
   - action: "[look-find] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: "[hush-song] Tap the picture sign that shows a sleeping owlet in its twig nest under a moon, with a gold music note, on a dark blue disc"
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a sleeping owlet in its twig nest under a moon, with a gold music note, on a dark blue disc and has a round green button with a white triangle on it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a sleeping owlet in its twig nest under a moon, with a gold music note, on a dark blue disc" }
+
+  - action: "[hush-song] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a sleeping owlet in its twig nest under a moon, with a gold music note, on a dark blue disc."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
+
+  - action: "[hush-song] Look at the game's opening screen"
+    expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
+    do: { wait: 2500 }
+
+  - action: "[hush-song] Tap the round close button with the white X"
+    expected: "The cream panel is gone and the round white picture signs are visible again."
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }

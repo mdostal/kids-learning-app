@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SceneKey } from '../core/worlds';
 import { services } from '../services';
+import { loadHudArt } from './hudArt';
 import { loadArt } from './textures';
 import { boot } from '../ui/bootScreen';
 
@@ -12,6 +13,7 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.on(Phaser.Loader.Events.PROGRESS, (v: number) => boot.step('art', v));
     loadArt(this);
+    loadHudArt(this);
   }
 
   create(): void {

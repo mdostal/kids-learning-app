@@ -76,7 +76,8 @@ describe('the guide is drawn from pictures the size it is shown (PANT-2038)', ()
         expect(scale * LARGEST * SCREEN, `${skin}: ${texture}`).toBeLessThanOrEqual(1)
       }
     }
-  })
+    // Walks every pose of every skin: about 5 s on a busy machine, right at vitest's default limit.
+  }, 30_000)
 
   it('on the home map no part is shrunk more than 2x on a 2x screen (more breaks up without mipmaps)', () => {
     for (const skin of CAST_SKINS) {

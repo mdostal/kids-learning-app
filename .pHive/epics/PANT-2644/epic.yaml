@@ -35,3 +35,13 @@ stories:
       - tests/e2e/numbers.spec.ts
       - tests/media/button-feedback.spec.ts
       - docs/media/pant-2647/
+  - id: PANT-2648
+    title: Verify story rewards and restore Mitten next-day replay
+    depends_on: [PANT-2646, PANT-2647]
+    spec: docs/plan/multi-story-engine.md
+    acceptance:
+      - Offer a picture bubble on a later local day for free Nubbin or the walking buddy.
+      - Check all four friend replays, retained keepsakes, step recovery and rewards.
+    risks:
+      - An unfinished sewing story needs Nubbin. When both replays are due, Mitten has first turn.
+      - A reload, unrelated prop or same-day greeting must not reset completion.

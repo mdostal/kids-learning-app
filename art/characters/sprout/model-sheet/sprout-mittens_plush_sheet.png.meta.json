@@ -1,0 +1,17 @@
+{
+  "model": "gemini-nano-banana-3",
+  "provider": "gemini",
+  "prompt": "A single 4-column by 2-row character sprite sheet of ONE small handmade plush toy, shown 8 times at exactly the same scale on a flat, even, pale warm-grey studio background (#E9E6E1), with no floor, no props, no text and no grid lines. Feature-film 3D animated storybook look, like a real weighted beanbag plush: soft velvety micro-fur, visible fine seam stitching, a slightly heavy bottom so it sits and stands grounded, chunky rounded limbs with no fingers (paw pads only), and a cream felt tummy patch. Head-to-body about 1 : 1.5, full body about 1.4 heads wide. Warm key light from the upper left, a subtle golden rim light, soft cool sky-blue bounce in the shadows, no hard cast shadow, and a very soft contact shadow only. Same proportions, colors, ear and tail shape, and scarf in every cell; the character must be recognizable from the back.\nCells, left to right, top row: (1) front idle standing, arms relaxed; (2) three-quarter right walk, left foot forward; (3) three-quarter right walk, right foot forward, scarf tail fluttering back; (4) joyful cheer hop, both arms up, eyes squeezed happy, feet off the ground.\nBottom row: (5) picked up and dangling, legs loose, body slightly tilted, nothing holding it (no string, no hand); (6) three-quarter back-right walking, showing the back of the head, the scarf knot and the tail clearly; (7) front, waving with the right paw, mouth open in a friendly talk; (8) front, cozy giggle with eyes closed in happy arcs.\nEach figure is centered in its cell with its feet on the same baseline at about 96% of the cell height (except cells 4 and 5, which float slightly). At least 6% empty margin on every side; nothing touches or crosses a cell edge.\nDo not: add outlines, a flat 2D look, paper or cardboard edges, text, logos, extra limbs, fingers, teeth, claws, frowns, a scary face, a background scene, a ground plane, a string or hanger, or a second character.\n\n- Body color: mint #7ED6A7. Tummy is pale cream-green #E8F4E0.\n- Silhouette: two upright leaf ears made of stitched green felt (#4E9E5E, with a visible center-vein stitch and a slight cup, thick like felt, not flat card), a slim curly tail ending in one round berry pom (#C2345A).\n- Eyes: small black glossy bead eyes, rosy cheeks, a tiny \"w\" stitched mouth.\n- Scarf: a matte wool knit scarf, sage-gold #B8B26A. Not metallic, no shine on the yarn.\n- Must survive the back view: both leaf ears, upright and clearly leaves, the curly tail and berry, and the scarf knot.\n- Dangle frame: the tail curls up beside the body and does not hang below the feet; no string.\n\nThe same character wearing a pair of chunky knitted mittens on both paws, the gear knitted in the same yarn weight as the scarf and sitting on the body naturally. Worn gear is part of the plush, never a floating sticker.\n",
+  "references": [
+    "art/characters/sprout/model-sheet/sprout_plush_sheet.png",
+    "public/assets/lantern/plush/nubbin-mittens.webp",
+    "public/assets/lantern/plush/lantern.webp"
+  ],
+  "size": "2K",
+  "aspect": "3:2",
+  "seed": null,
+  "date": "2026-12-16",
+  "cost": null,
+  "ticket": "PANT-2660",
+  "approved_by": null
+}
