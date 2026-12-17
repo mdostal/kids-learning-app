@@ -70,6 +70,14 @@ export function arrivalPath(tier: QualityTier, reducedMotion: boolean): ArrivalP
   return tier === 'rich' ? '3d' : 'lite';
 }
 
+/**
+ * `?arrival=landing`: the home map alone (tiles and backdrop: no characters, signs, snow or UI),
+ * held still on the landing frame at view zoom 1, so tools/arrival can capture `landing.webp`.
+ */
+export function landingCapture(search: string): boolean {
+  return new URLSearchParams(search).get('arrival') === 'landing';
+}
+
 /** What a tap during the arrival does: the first speeds it up, any later one jumps to the cut. */
 export function tapAction(tapsSoFar: number): 'speed' | 'cut' {
   return tapsSoFar === 0 ? 'speed' : 'cut';
