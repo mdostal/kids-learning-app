@@ -44,6 +44,7 @@ describe('adaptive quality tier for hybrid 2.5D + on-demand 3D', () => {
       warmLightPools: true,
       cinematic3d: true,
       snowScale: 1,
+      twilightFx: 'full',
     });
     expect(lite).toEqual({
       tier: 'lite',
@@ -52,6 +53,7 @@ describe('adaptive quality tier for hybrid 2.5D + on-demand 3D', () => {
       warmLightPools: false,
       cinematic3d: false,
       snowScale: 0.35,
+      twilightFx: 'flat',
     });
   });
 });

@@ -3,11 +3,12 @@ import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
 /**
- * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch).
+ * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch), and
+ * `from` the zone of that world the child walked out of (its building exit moment, PANT-2666).
  * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button).
  */
 export type Place =
-  | { scene: typeof SceneKey.Hub; at?: string }
+  | { scene: typeof SceneKey.Hub; at?: string; from?: string }
   | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string };
 
 export type SceneStarter = (place: Place) => void;
@@ -81,7 +82,9 @@ export class Navigator {
   goHome(): boolean {
     const here = this.current;
     if (this.busy || here.scene === SceneKey.Hub) return false;
-    return this.go({ scene: SceneKey.Hub, at: here.worldId });
+    const world = findWorld(here.worldId);
+    const from = world ? zonesOf(world)[here.zone]?.id : undefined;
+    return this.go({ scene: SceneKey.Hub, at: here.worldId, ...(from ? { from } : {}) });
   }
 
   /**

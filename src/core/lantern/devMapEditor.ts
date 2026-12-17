@@ -13,6 +13,7 @@ export const DEV_MAP_STORAGE_KEY = 'ramble.devMapLayout.v1';
 
 /** Production hostnames where the dev map editor is never surfaced to kids. */
 const PRODUCTION_HOSTS = new Set([
+  'kids-learning-app-jade.vercel.app',
   'ramblehollow.app',
   'www.ramblehollow.app',
   'ramblehollow.com',
@@ -48,6 +49,23 @@ export const DEFAULT_VILLAGE_TREES: readonly VillageTreeDef[] = [
   { id: 'tree-east-spruce', x: 1260, y: 538, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 204, flip: true },
   { id: 'tree-se-fir', x: 1218, y: 748, key: 'lantern.village.tree-fir', kind: 'fir', h: 148 },
 ];
+
+/** A zone in a tree's display box: |dx| ≤ halfW × w, and from upMin × h to upMax × h above the foot. */
+export interface TreeZone {
+  readonly halfW: number;
+  readonly upMin: number;
+  readonly upMax: number;
+}
+
+/**
+ * Where each kind of pine hides a plushie (PANT-2632, plan §4). The trunk never fades (depth alone
+ * puts a plushie in front of or behind it); the canopy fades to peek-a-boo translucency when a
+ * plushie behind the tree overlaps it. The Dev Map Editor can draw these for review.
+ */
+export const TREE_ZONES: Readonly<Record<DevTreeKind, { readonly trunk: TreeZone; readonly canopy: TreeZone }>> = {
+  spruce: { trunk: { halfW: 0.1, upMin: 0, upMax: 0.18 }, canopy: { halfW: 0.42, upMin: 0.12, upMax: 0.95 } },
+  fir: { trunk: { halfW: 0.1, upMin: 0, upMax: 0.2 }, canopy: { halfW: 0.4, upMin: 0.14, upMax: 0.94 } },
+};
 
 export function treeTextureKey(kind: DevTreeKind): string {
   return kind === 'spruce' ? 'lantern.village.tree-spruce' : 'lantern.village.tree-fir';

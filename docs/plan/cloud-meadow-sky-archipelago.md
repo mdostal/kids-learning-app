@@ -48,7 +48,7 @@ Extends the style bible's winter sub-palette; same warm upper-left key light and
 | Upper sky | Soft sky (style bible) | `#9CC8EC` |
 | Wicker, kite sticks | Warm timber | `#C98E57` |
 
-Cloud Puff's fur is sky blue (`#79B8EC`, friend 1), close to the sky. Whenever Puff stands in this place it stands on the cream deck (L3), never against open sky, and keeps its golden rim light.
+Cloud Puff's fur is sky blue (`#89CFF0`, friend 1), close to the sky. Whenever Puff stands in this place it stands on the cream deck (L3), never against open sky, and keeps its golden rim light.
 
 ### 2.3 Materials
 

@@ -45,6 +45,7 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `door.svg` | A world door: wooden arch around a swirly portal. |
 | `home-door.svg` | The way back to the hub: a little house. |
 | `star.svg` | An activity spot: a plump smiling star. |
+| `heart.svg` | The HUD heart counter and Cozy Shop prices (PANT-2640): a plump smiling heart, the star's partner (128 x 124). |
 | `tree.svg`, `bush.svg`, `flower.svg` | Props placed per scene (`src/core/worlds.ts`). |
 | `cloud.svg` | Sky decoration. |
 | `speaker.svg`, `speaker-off.svg` | The always-on-screen mute button. |
@@ -276,6 +277,7 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `letter-tiles.svg` | Sticker (letter tiles, W10): three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them. (128 x 128). |
 | `letter-dice.svg` | Sticker (letter dice, W10): one big toy die seen from a corner, a red capital A on its cream front face where the pips would be, a yellow top with three dots and a coral side with two. (128 x 128). |
 | `look-find.svg` | Sticker (look and find, W10): a little painted meadow in a round wooden frame, a ladybug on the grass under a white cloud. (128 x 128). |
+| `owlet-nest.svg` | Sticker (Sleepy Owlet's Hush-Song, PANT-2637): a sleeping owlet in its twig nest under a moon, a gold music note beside it, on a dusk-blue disc (128 x 128). |
 | `leaf.svg` | Find (look and find, W10): a round green leaf on a short stem, with its middle vein (96 x 96). |
 | `look-cloud.svg` | Find (look and find, W10): a plain white cloud with an ink outline, so it reads on the cream panel and the sky alike (128 x 128). Not the sky decoration `cloud.svg`, which has no outline. |
 | `look-rain-cloud.svg` | Find (look and find, W10): a silver rain cloud with three blue drops, the white cloud's look-alike at L3 (128 x 128). |

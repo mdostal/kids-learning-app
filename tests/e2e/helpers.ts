@@ -106,7 +106,7 @@ export const SPOTS = {
   star2: { x: 560, y: 520 },
   book: { x: 72, y: 70 },
   bookClose: { x: 1070, y: 130 },
-  map: { x: 350, y: 70 },
+  map: { x: 356, y: 70 },
   mapClose: { x: 1066, y: 134 },
   grownUp: { x: 1010, y: 64 },
   mute: { x: 1116, y: 64 },

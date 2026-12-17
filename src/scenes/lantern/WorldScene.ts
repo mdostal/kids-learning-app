@@ -1,26 +1,38 @@
+import { dayOf } from '../../core/progress';
+import { sewingNook } from './sewingNook';
+import { heldProp, sewingOpen } from '../../core/lantern/stories';
+import { storyPropArt } from '../storyArt';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { critterKey, LANTERN_ASSETS, loadPaintedFile, placeAsset } from '../../core/lantern/assets';
+import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { currentQualityTier, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
-import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { isPlushSkin } from '../../core/lantern/plushSprites';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
 import { signTexture } from '../spotSign';
+import type { ShopLaunch } from '../ShopScene';
+import { shopPicture } from '../shopArt';
+import { Tex } from '../textures';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
+import { dressWorn } from './wool';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -44,15 +56,18 @@ const SHORT_WALK = 30;
  */
 export class LanternWorldScene extends WorldScene {
   private place: PaintedPlace | null = null;
+  private carried?: ReturnType<typeof storyPropArt>;
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
   private markedAt = '';
+  private tier: QualityTier = 'rich';
 
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
-    this.place = paintedPlace(this.world.id, this.zone.id) ?? null;
+    this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+    this.tier = currentQualityTier();
     this.hero = null;
     this.placeFriends.clear();
     this.buddyView = null;
@@ -63,12 +78,12 @@ export class LanternWorldScene extends WorldScene {
   preload(): void {
     const place = this.place;
     if (!place) return;
-    for (const asset of [...LANTERN_ASSETS, placeAsset(place)]) {
+    for (const asset of [...LANTERN_ASSETS, ...placeFiles(place, this.tier)]) {
       if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
-    // No painting, no place: the flat view still works.
+    // No painting, no place: the flat view still works. A preview place draws placeholders instead.
     const failed = (file: Phaser.Loader.File): void => {
-      if (file.key === place.texture) this.place = null;
+      if (file.key === place.texture && !PREVIEW_PLACES.includes(place)) this.place = null;
     };
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, failed);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, failed));
@@ -84,11 +99,16 @@ export class LanternWorldScene extends WorldScene {
 
   protected override drawBackground(): void {
     if (!this.place) return super.drawBackground();
+    if (this.place.layers && (this.tier === 'rich' || !this.textures.exists(this.place.texture))) {
+      drawLayers(this, this.place, { moving: this.tier === 'rich' && !this.calm, front: this.tier === 'rich' });
+      return;
+    }
     this.add.image(0, 0, this.place.texture).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-10);
   }
 
   protected override buildPlace(): void {
     markState('place', this.place?.id ?? 'none');
+    markState('quality', this.tier);
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
@@ -98,8 +118,17 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
-      const dress = place.id === 'dress-up-house' && id === 'outfits';
-      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
+      const house = place.id === 'dress-up-house';
+      // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
+      if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
+    }
+    // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto it.
+    for (const [id, at] of Object.entries(place.tufts ?? {})) {
+      const tuft = this.add.image(at.x, at.y, tuftTexture(this)).setDepth(0).setName(id);
+      tuft.setScale(at.width / tuft.width);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
   }
 
@@ -135,9 +164,12 @@ export class LanternWorldScene extends WorldScene {
     const sign = this.halo(at, HALO_BRIGHT);
     const breathe = 1300 + this.zone.activities.indexOf(spot) * 120;
     if (!this.calm) this.tweens.add({ targets: sign, alpha: { from: HALO_BRIGHT, to: HALO_DIM }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
-    const tag = plaqueAt(at);
-    this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    if (this.place?.medallions) this.addMedallion(spot, at);
+    else {
+      // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
+      const tag = plaqueAt(at);
+      this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    }
     const corner = pinAt(at);
     const pin = this.add.image(corner.x, corner.y, this.emptyStar()).setDepth(2).setScale(SPOT_SIGN.pin.scale);
     const hop = this.calm ? null : this.tweens.add({ targets: pin, y: '-=8', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -161,6 +193,25 @@ export class LanternWorldScene extends WorldScene {
       if (lbl && lbl.getData('restAlpha') !== undefined) lbl.setAlpha(lbl.getData('restAlpha') as number);
     });
     return { sign, pin, standAt: at.standAt, rest };
+  }
+
+  /**
+   * A game as a felt medallion hung on its landmark, showing the game's own
+   * picture sign (PANT-2656, plan §2.5). Unless calm it bobs (gentler on Lite), and on
+   * Rich a hotspot marked `sway` also rocks a few degrees. Its tap box is the hotspot at
+   * rest, so a moving medallion is never missed.
+   */
+  private addMedallion(spot: ActivitySpot, at: Hotspot): void {
+    const disc = this.add.image(at.x, at.y, medallionTexture(this)).setDepth(2).setName(`medallion-${spot.id}`);
+    disc.setScale(MEDALLION_SIZE / disc.width);
+    const sign = this.add.image(at.x, at.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2);
+    sign.setScale((MEDALLION_SIZE * 0.72) / sign.width);
+    if (this.calm) return;
+    const rich = this.tier === 'rich';
+    const i = this.zone.activities.indexOf(spot);
+    const duration = rich ? 2400 : 3200;
+    this.tweens.add({ targets: [disc, sign], y: at.y - (rich ? 8 : 5), duration, delay: (i * 370) % duration, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (rich && at.sway) this.tweens.add({ targets: [disc, sign], angle: { from: -3, to: 3 }, duration: duration * 1.3, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /**
@@ -197,6 +248,10 @@ export class LanternWorldScene extends WorldScene {
 
   protected override skillLabelAvoid(): Rect[] {
     if (!this.place) return [];
+    if (this.place.medallions) {
+      const m = MEDALLION_SIZE / 2;
+      return Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }));
+    }
     const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
     return Object.values(this.place.spots).map((at) => {
       const tag = plaqueAt(at);
@@ -248,6 +303,15 @@ export class LanternWorldScene extends WorldScene {
       if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
     });
     this.hero = hero;
+    this.carried = undefined;
+    const refreshPaw = () => {
+      this.carried?.destroy();
+      const held = heldProp(this.svc.progress.child.stories ?? {});
+      this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
+      markState('storyCarry', held?.key ?? '');
+    };
+    if (place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) sewingNook(this, place.storySpots, refreshPaw);
+    else refreshPaw();
     addWalkerSwitcher(this, hero);
     this.applyOutfit();
     this.addPlaceFriends(place);
@@ -290,12 +354,13 @@ export class LanternWorldScene extends WorldScene {
       view.setScale(place.guideScale[0]);
       view.setDepth(seat.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.leaving) return;
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
         view.puppet.play('wave');
         this.svc.progress.meetFriend(spot.id);
+        this.giveTreat(spot.id, view);
         this.svc.progress.setBuddy(spot.id);
         this.syncBuddy(place);
       });
@@ -305,7 +370,8 @@ export class LanternWorldScene extends WorldScene {
   }
 
   private syncBuddy(place: PaintedPlace): void {
-    const id = this.svc.progress.buddy ?? null;
+    const saved = this.svc.progress.buddy;
+    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     for (const [fid, view] of this.placeFriends) {
@@ -330,7 +396,7 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
@@ -344,19 +410,48 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero || this.leaving) return;
     const skin = hero.puppet.skin;
-    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin));
     this.svc.progress.setOutfit(skin, next);
-    dressPuppet(hero.puppet, next);
+    dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
     markState('outfit', wornLabel(next));
+  }
+
+  /** Open the Cozy Shop over the room (it pauses the room until it closes). */
+  private openShop(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
+    this.scene.pause();
+  }
+
+  /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */
+  private giveTreat(to: FriendId, view: PuppetView): void {
+    const treat = itemsIn('treat').find((it) => this.svc.progress.pocketCount(it.id) > 0);
+    if (!treat || !this.hero || !this.svc.progress.giveTreat(treat.id, to)) return;
+    const pic = shopPicture(this, treat, this.hero.x, this.hero.y - 120, 64).setDepth(view.depth + 1);
+    this.tweens.add({
+      targets: pic,
+      x: view.x,
+      y: view.y - 90,
+      duration: 500,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.tweens.add({ targets: pic, scale: 0, duration: 400, ease: 'Back.easeIn', onComplete: () => pic.destroy() }),
+    });
+    this.time.delayedCall(700, () => {
+      view.puppet.play('cheer');
+      this.svc.lines.sayAs(to, line('shop.treat.thanks'));
+    });
+    markState('pocket', this.svc.progress.pocketCount(treat.id));
   }
 
   private applyOutfit(): void {
     const hero = this.hero;
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
-    dressPuppet(hero.puppet, worn);
+    dressWorn(this, hero.puppet, worn);
     markState('outfit', wornLabel(worn));
   }
 
@@ -380,6 +475,7 @@ export class LanternWorldScene extends WorldScene {
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
       this.hero.tick(dt);
+      this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
       this.guide.setPosition(this.hero.x, this.hero.y);
       const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));

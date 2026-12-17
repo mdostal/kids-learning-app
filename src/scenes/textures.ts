@@ -23,6 +23,7 @@ import snowman from '../../docs/art/snowman.svg?url';
 import speakerOff from '../../docs/art/speaker-off.svg?url';
 import speaker from '../../docs/art/speaker.svg?url';
 import star from '../../docs/art/star.svg?url';
+import heart from '../../docs/art/heart.svg?url';
 import stickerSlot from '../../docs/art/sticker-slot.svg?url';
 import sticker from '../../docs/art/sticker.svg?url';
 import tree from '../../docs/art/tree.svg?url';
@@ -215,6 +216,7 @@ import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
 import letterTiles from '../../docs/art/letter-tiles.svg?url';
 import letterDice from '../../docs/art/letter-dice.svg?url';
 import lookFind from '../../docs/art/look-find.svg?url';
+import owletNest from '../../docs/art/owlet-nest.svg?url';
 import leaf from '../../docs/art/leaf.svg?url';
 import lookCloud from '../../docs/art/look-cloud.svg?url';
 import lookRainCloud from '../../docs/art/look-rain-cloud.svg?url';
@@ -348,6 +350,7 @@ export const Tex = {
   Door: 'door',
   HomeDoor: 'home-door',
   Star: 'star',
+  Heart: 'heart',
   Speaker: 'speaker',
   SpeakerOff: 'speaker-off',
   Cloud: 'cloud',
@@ -545,6 +548,7 @@ export const Tex = {
   LetterTiles: 'letter-tiles',
   LetterDice: 'letter-dice',
   LookFind: 'look-find',
+  OwletNest: 'owlet-nest',
   Leaf: 'leaf',
   LookCloud: 'look-cloud',
   LookRainCloud: 'look-rain-cloud',
@@ -670,6 +674,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Door]: { url: door, width: 160, height: 220 },
   [Tex.HomeDoor]: { url: homeDoor, width: HOME_DOOR.width, height: HOME_DOOR.height },
   [Tex.Star]: { url: star, width: 128, height: 124 },
+  [Tex.Heart]: { url: heart, width: 128, height: 124 },
   [Tex.Speaker]: { url: speaker, width: 88, height: 88 },
   [Tex.SpeakerOff]: { url: speakerOff, width: 88, height: 88 },
   [Tex.Cloud]: { url: cloud, width: 180, height: 100 },
@@ -867,6 +872,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
   [Tex.LetterDice]: { url: letterDice, width: 128, height: 128 },
   [Tex.LookFind]: { url: lookFind, width: 128, height: 128 },
+  [Tex.OwletNest]: { url: owletNest, width: 128, height: 128 },
   [Tex.Leaf]: { url: leaf, width: 96, height: 96 },
   [Tex.LookCloud]: { url: lookCloud, width: 128, height: 128 },
   [Tex.LookRainCloud]: { url: lookRainCloud, width: 128, height: 128 },

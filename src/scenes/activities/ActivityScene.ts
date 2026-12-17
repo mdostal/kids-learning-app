@@ -46,6 +46,7 @@ import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterTilesView } from './letters/LetterTilesView';
 import { LetterDiceView } from './letters/LetterDiceView';
 import { LookFindView } from './letters/LookFindView';
+import { HushSongView } from './letters/HushSongView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
@@ -179,6 +180,7 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'letter-tiles': (s) => new LetterTilesView(s),
   'letter-dice': (s) => new LetterDiceView(s),
   'look-find': (s) => new LookFindView(s),
+  'hush-song': (s) => new HushSongView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
   'abc-train': (s) => new AbcTrainView(s),
@@ -370,6 +372,7 @@ export class ActivityScene extends Phaser.Scene {
       this.openTutorial('auto');
     }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.clearTarget();
       this.chain++;
       off();
       this.then?.timer.remove();
@@ -632,6 +635,12 @@ export class ActivityScene extends Phaser.Scene {
     this.then = { id, run, timer };
   }
 
+  /** Forget the step waiting on a line without running it. */
+  private dropThen(): void {
+    this.then?.timer.remove();
+    this.then = null;
+  }
+
   private flushThen(): void {
     const then = this.then;
     if (!then) return;
@@ -647,12 +656,14 @@ export class ActivityScene extends Phaser.Scene {
    */
   react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
     if (fb.kind === 'wrong') {
+      this.showGuideRing();
       this.noteRound('hint');
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
+      this.hideGuideRing();
       this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
@@ -681,12 +692,14 @@ export class ActivityScene extends Phaser.Scene {
   feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
+      this.hideGuideRing();
       this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
       if (out.roundDone) this.endRound();
       return;
     }
+    this.showGuideRing();
     this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
@@ -709,13 +722,47 @@ export class ActivityScene extends Phaser.Scene {
     this.tweens.add({ targets: target, x: x + 12, duration: 60, yoyo: true, repeat: 2, onComplete: () => target.setX(x) });
   }
 
-  /** Where the right answer is right now (for the e2e tests, and handy when debugging). */
+  private guideTarget?: {x: number; y: number};
+  private guideRing?: Phaser.GameObjects.Arc;
+  private guideTimer?: Phaser.Time.TimerEvent;
+
+  private hideGuideRing(): void {
+    this.guideTimer?.remove();
+    this.guideTimer = undefined;
+    if (this.guideRing) {
+      this.tweens.killTweensOf(this.guideRing);
+      this.guideRing.destroy();
+      this.guideRing = undefined;
+    }
+    markState('guideRing', '');
+  }
+
+  /** A quiet visual cue. Keep the spoken second-try demonstrations and their scoring separate. */
+  showGuideRing(): void {
+    if (!this.guideTarget || this.guideRing || this.finished) return;
+    const {x,y} = this.guideTarget;
+    const ring = this.guideRing = this.add.circle(x,y,56).setStrokeStyle(6,Palette.sun).setDepth(49);
+    markState('guideRing', Math.round(x) + ',' + Math.round(y));
+    if (!this.svc.progress.child.calm) {
+      this.tweens.add({targets:ring,scale:1.13,alpha:.55,duration:800,yoyo:true,repeat:-1});
+    }
+  }
+
+  /** Follow the live answer, including a change from a carried item to its bin. */
   setTarget(x: number, y: number): void {
     markState('target', `${Math.round(x)},${Math.round(y)}`);
+    if (!['numbers', 'woods', 'shore', 'maker'].includes(this.launch.worldId) &&
+        !['harvest', 'harvest-walk', 'corn-for-each'].includes(this.launch.kind)) return;
+    if (this.guideTarget?.x === x && this.guideTarget.y === y && (this.guideTimer || this.guideRing)) return;
+    this.hideGuideRing();
+    this.guideTarget = {x,y};
+    this.guideTimer = this.time.delayedCall(8000, () => this.showGuideRing());
   }
 
   /** Nothing to point at (for instance while the last item flies to its basket). */
   clearTarget(): void {
+    this.hideGuideRing();
+    this.guideTarget = undefined;
     markState('target', '');
   }
 
@@ -725,10 +772,13 @@ export class ActivityScene extends Phaser.Scene {
     this.endRound();
     // Nothing is being asked any more: the guide goes back to the opening line alone.
     this.setAsk([]);
+    // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
+    // it would cut into the closing lines and the done line would never be said (PANT-2401).
+    this.dropThen();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
-    markState('target', '');
+    this.clearTarget();
     this.svc.sound.play(Tones.sparkle);
     const star = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, Tex.Star).setScale(0).setDepth(100);
     this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });
@@ -744,7 +794,14 @@ export class ActivityScene extends Phaser.Scene {
       }
       this.closePanel(true);
     };
-    star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    // The star takes a tap only once the done line has begun: a tap meant for the last item, landing as the
+    // star appears, would otherwise close the panel before the done line is ever said (PANT-2401).
+    const off = this.svc.lines.onSpeak((l, speaking) => {
+      if (l.id !== doneLine || !speaking) return;
+      off();
+      star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
     this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
     this.time.delayedCall(12_000, done);

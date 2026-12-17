@@ -65,6 +65,10 @@ const DRAWN_BOX: Record<string, number> = {
   'room-plant': 80,
   'room-chair': 90,
   'room-ball': 50,
+  'room-globe': 80,
+  'room-starlamp': 90,
+  'room-minisled': 110,
+  'room-cocoa': 90,
   icicle: 60,
   blossom: 60,
   raindrop: 50,
@@ -367,6 +371,31 @@ function drawShape(g: Phaser.GameObjects.Graphics, kind: string): boolean {
       g.fillStyle(Palette.white, 1).fillRect(-22, -4, 44, 8);
       g.strokeCircle(0, 0, 22);
       return true;
+    // Cozy Shop decor (PANT-2640).
+    case 'room-globe':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.woodDark, 1).fillRoundedRect(-30, 18, 60, 18, 6).strokeRoundedRect(-30, 18, 60, 18, 6);
+      g.fillStyle(Palette.portalLight, 0.9).fillCircle(0, -8, 30).strokeCircle(0, -8, 30);
+      g.fillStyle(Palette.white, 1).fillCircle(-12, -14, 4).fillCircle(8, -24, 3).fillCircle(12, -2, 4).fillEllipse(0, 14, 44, 10);
+      return true;
+    case 'room-starlamp':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.ink, 1).fillRect(-4, 0, 8, 36).fillRoundedRect(-22, 34, 44, 10, 4);
+      drawStar(g, 0, -16, 26, Palette.sun);
+      return true;
+    case 'room-minisled':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.berry, 1).fillRoundedRect(-44, -18, 88, 22, 8).strokeRoundedRect(-44, -18, 88, 22, 8);
+      g.lineStyle(6, Palette.woodDark, 1).lineBetween(-46, 18, 40, 18).lineBetween(-30, 4, -30, 18).lineBetween(26, 4, 26, 18);
+      g.beginPath();
+      g.arc(42, 8, 10, -Math.PI / 2, Math.PI / 2, false);
+      g.strokePath();
+      return true;
+    case 'room-cocoa':
+      g.lineStyle(LINE, INK, 1).fillStyle(Palette.wood, 1).fillEllipse(0, 26, 84, 18).strokeEllipse(0, 26, 84, 18);
+      for (const x of [-22, 20]) {
+        g.fillStyle(Palette.white, 1).fillRoundedRect(x - 14, -8, 28, 32, 6).strokeRoundedRect(x - 14, -8, 28, 32, 6);
+        g.fillStyle(Palette.woodDark, 1).fillEllipse(x, -6, 22, 6);
+      }
+      g.lineStyle(3, Palette.cloud, 0.9).lineBetween(-22, -16, -18, -30).lineBetween(20, -16, 24, -30);
+      return true;
     // The seasonal tree's pieces (BD-10).
     case 'icicle':
       g.lineStyle(LINE, INK, 1).fillStyle(Palette.snowShade, 1).fillTriangle(-16, -26, 16, -26, 0, 30).strokeTriangle(-16, -26, 16, -26, 0, 30);
@@ -400,6 +429,17 @@ function drawShape(g: Phaser.GameObjects.Graphics, kind: string): boolean {
       return true;
   }
   return false;
+}
+
+/** A plain five-point star, filled and outlined. */
+function drawStar(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, fill: number): void {
+  const pts: Phaser.Types.Math.Vector2Like[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const d = i % 2 ? r * 0.45 : r;
+    pts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d });
+  }
+  g.fillStyle(fill, 1).fillPoints(pts, true).strokePoints(pts, true);
 }
 
 /** A new container showing the piece, centred on (x, y). */
