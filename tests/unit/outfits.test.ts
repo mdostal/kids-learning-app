@@ -71,4 +71,15 @@ describe('outfit layers (PANT-2145)', () => {
     again.reset();
     expect(again.outfitOf('lantern')).toEqual(seasonalDefault());
   });
+
+  it('never takes the knitted-on scarf off a plush model in the Dress-up cycle', () => {
+    let worn = seasonalDefault();
+    const seen = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      worn = swapLayers(worn, true);
+      expect(worn.scarf).toBe(true);
+      seen.add(wornLabel(worn));
+    }
+    expect([...seen].sort()).toEqual(['hat,scarf', 'hat,scarf,mittens', 'scarf', 'scarf,mittens']);
+  });
 });
