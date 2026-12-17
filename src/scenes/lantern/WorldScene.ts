@@ -4,9 +4,10 @@ import { heldProp, sewingOpen } from '../../core/lantern/stories';
 import { storyPropArt } from '../storyArt';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { critterKey, LANTERN_ASSETS, loadPaintedFile, placeAsset } from '../../core/lantern/assets';
+import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { currentQualityTier, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
@@ -30,6 +31,7 @@ import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
 import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
 import { dressWorn } from './wool';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
@@ -60,10 +62,12 @@ export class LanternWorldScene extends WorldScene {
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
   private markedAt = '';
+  private tier: QualityTier = 'rich';
 
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
-    this.place = paintedPlace(this.world.id, this.zone.id) ?? null;
+    this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+    this.tier = currentQualityTier();
     this.hero = null;
     this.placeFriends.clear();
     this.buddyView = null;
@@ -74,12 +78,12 @@ export class LanternWorldScene extends WorldScene {
   preload(): void {
     const place = this.place;
     if (!place) return;
-    for (const asset of [...LANTERN_ASSETS, placeAsset(place)]) {
+    for (const asset of [...LANTERN_ASSETS, ...placeFiles(place, this.tier)]) {
       if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
-    // No painting, no place: the flat view still works.
+    // No painting, no place: the flat view still works. A preview place draws placeholders instead.
     const failed = (file: Phaser.Loader.File): void => {
-      if (file.key === place.texture) this.place = null;
+      if (file.key === place.texture && !PREVIEW_PLACES.includes(place)) this.place = null;
     };
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, failed);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, failed));
@@ -95,11 +99,16 @@ export class LanternWorldScene extends WorldScene {
 
   protected override drawBackground(): void {
     if (!this.place) return super.drawBackground();
+    if (this.place.layers && (this.tier === 'rich' || !this.textures.exists(this.place.texture))) {
+      drawLayers(this, this.place, { moving: this.tier === 'rich' && !this.calm, front: this.tier === 'rich' });
+      return;
+    }
     this.add.image(0, 0, this.place.texture).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-10);
   }
 
   protected override buildPlace(): void {
     markState('place', this.place?.id ?? 'none');
+    markState('quality', this.tier);
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
@@ -114,6 +123,12 @@ export class LanternWorldScene extends WorldScene {
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
       const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
+    }
+    // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto it.
+    for (const [id, at] of Object.entries(place.tufts ?? {})) {
+      const tuft = this.add.image(at.x, at.y, tuftTexture(this)).setDepth(0).setName(id);
+      tuft.setScale(at.width / tuft.width);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
   }
 
@@ -149,9 +164,12 @@ export class LanternWorldScene extends WorldScene {
     const sign = this.halo(at, HALO_BRIGHT);
     const breathe = 1300 + this.zone.activities.indexOf(spot) * 120;
     if (!this.calm) this.tweens.add({ targets: sign, alpha: { from: HALO_BRIGHT, to: HALO_DIM }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
-    const tag = plaqueAt(at);
-    this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    if (this.place?.medallions) this.addMedallion(spot, at);
+    else {
+      // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
+      const tag = plaqueAt(at);
+      this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    }
     const corner = pinAt(at);
     const pin = this.add.image(corner.x, corner.y, this.emptyStar()).setDepth(2).setScale(SPOT_SIGN.pin.scale);
     const hop = this.calm ? null : this.tweens.add({ targets: pin, y: '-=8', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -175,6 +193,25 @@ export class LanternWorldScene extends WorldScene {
       if (lbl && lbl.getData('restAlpha') !== undefined) lbl.setAlpha(lbl.getData('restAlpha') as number);
     });
     return { sign, pin, standAt: at.standAt, rest };
+  }
+
+  /**
+   * A game as a felt medallion hung on its landmark, showing the game's own
+   * picture sign (PANT-2656, plan §2.5). Unless calm it bobs (gentler on Lite), and on
+   * Rich a hotspot marked `sway` also rocks a few degrees. Its tap box is the hotspot at
+   * rest, so a moving medallion is never missed.
+   */
+  private addMedallion(spot: ActivitySpot, at: Hotspot): void {
+    const disc = this.add.image(at.x, at.y, medallionTexture(this)).setDepth(2).setName(`medallion-${spot.id}`);
+    disc.setScale(MEDALLION_SIZE / disc.width);
+    const sign = this.add.image(at.x, at.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2);
+    sign.setScale((MEDALLION_SIZE * 0.72) / sign.width);
+    if (this.calm) return;
+    const rich = this.tier === 'rich';
+    const i = this.zone.activities.indexOf(spot);
+    const duration = rich ? 2400 : 3200;
+    this.tweens.add({ targets: [disc, sign], y: at.y - (rich ? 8 : 5), duration, delay: (i * 370) % duration, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (rich && at.sway) this.tweens.add({ targets: [disc, sign], angle: { from: -3, to: 3 }, duration: duration * 1.3, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /**
@@ -211,6 +248,10 @@ export class LanternWorldScene extends WorldScene {
 
   protected override skillLabelAvoid(): Rect[] {
     if (!this.place) return [];
+    if (this.place.medallions) {
+      const m = MEDALLION_SIZE / 2;
+      return Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }));
+    }
     const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
     return Object.values(this.place.spots).map((at) => {
       const tag = plaqueAt(at);

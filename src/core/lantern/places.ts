@@ -24,6 +24,24 @@ export interface Hotspot extends Pt {
   pin?: Pt;
   /** Where the game's little picture sign sits, when the box's top left corner would cover the thing's face or crowd its star. */
   plaque?: Pt;
+  /** A medallion hung on a kite tail sways as well as bobbing (Rich only, never in calm). */
+  sway?: true;
+}
+
+/** One layer of a layered place, drawn on the Rich tier only (Lite draws the place's own flat picture). */
+export interface PlaceLayer {
+  /** Texture key and file (under public/assets/lantern/). */
+  texture: string;
+  file: string;
+  /** Scene depth: behind the guide below 0, in front of everyone at 900. */
+  depth: number;
+  /** Where the layer's top edge sits, for a band narrower than the screen (default 0). */
+  y?: number;
+  /** Slow sideways drift (px/s, leftward), wrapping; still when absent or in calm. */
+  drift?: number;
+  /** Gentle side-to-side sway (± px); still when absent or in calm. */
+  sway?: number;
+  alpha?: number;
 }
 
 export interface PaintedPlace {
@@ -56,6 +74,16 @@ export interface PaintedPlace {
   props?: Readonly<Record<string, Hotspot>>;
   /** Where the zone's shy critter peeks up (from under the bottom edge of the screen). */
   critter: Pt;
+  /** Rich-tier layers, back to front. Lite (and a place without layers) draws `file` alone. */
+  layers?: readonly PlaceLayer[];
+  /** Bounce pads (cloud tufts). Not games: tapping one walks the guide there to bounce; `standAt` is the tuft's top. */
+  tufts?: Readonly<Record<string, Hotspot>>;
+  /** Each game is a medallion hung on its spot (its picture sign on a felt disc) instead of a plaque on painted decor. */
+  medallions?: true;
+  /** Ground effects the place opts into. */
+  fx?: { prints: 'cloud' };
+  /** The smallest a tap box may be here, when bigger than the app-wide minimum. */
+  minTouch?: number;
 }
 
 /** The soft light round a thing reaches this far past it on every side. */
@@ -709,9 +737,77 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
 ];
 
-/** The painted place for a zone, if it has one. */
-export function paintedPlace(worldId: string, zoneId: string): PaintedPlace | undefined {
-  return PAINTED_PLACES.find((p) => p.worldId === worldId && p.zoneId === zoneId);
+const SKY = 'places/cloud-meadow/';
+
+/**
+ * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
+ * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
+ * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
+ * trampoline tufts on the walk deck. Placed from the plan's §2.4 layout; the
+ * boxes are measured again on the painting when it lands.
+ */
+export const CLOUD_MEADOW_SKY: PaintedPlace = {
+  id: 'cloud-meadow-sky',
+  worldId: 'calm',
+  zoneId: 'main',
+  // The flattened picture: the whole place on Lite, and the composition master the layers are cut from.
+  texture: 'lantern.place.cloud-meadow-sky',
+  file: 'places/cloud-meadow-sky.jpg',
+  layers: [
+    { texture: 'lantern.place.cloud-meadow.l0', file: `${SKY}l0-sky.jpg`, depth: -40 },
+    { texture: 'lantern.place.cloud-meadow.l1', file: `${SKY}l1-far.webp`, depth: -30, y: 300, drift: 6 },
+    { texture: 'lantern.place.cloud-meadow.l2', file: `${SKY}l2-mid.webp`, depth: -20 },
+    { texture: 'lantern.place.cloud-meadow.l3', file: `${SKY}l3-walk.webp`, depth: -10, y: 460 },
+    { texture: 'lantern.place.cloud-meadow.l4', file: `${SKY}l4-front.webp`, depth: 900, y: 620, sway: 8, alpha: 0.85 },
+  ],
+  medallions: true,
+  fx: { prints: 'cloud' },
+  minTouch: 112,
+  floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
+  guideScale: [0.56, 0.7],
+  start: { x: 590, y: 760 },
+  // The wicker balloon basket moored to a cloud post, far left.
+  wayBack: { x: 120, y: 400, width: 180, height: 260, standAt: { x: 170, y: 660 } },
+  // The rainbow kite tether arching off to the right, on to Music Pond.
+  wayOn: { x: 1070, y: 380, width: 180, height: 280, standAt: { x: 1010, y: 660 } },
+  spots: {
+    // On the low felt kite's ribbon tail.
+    coloring: { x: 280, y: 440, width: 124, height: 124, standAt: { x: 280, y: 745 }, sway: true },
+    // On the big pinwheel perch's timber stem.
+    'free-draw': { x: 400, y: 320, width: 124, height: 124, standAt: { x: 400, y: 745 } },
+    // On the star-lantern buoy's rope at the deck's edge.
+    mazes: { x: 530, y: 470, width: 124, height: 124, standAt: { x: 530, y: 745 } },
+    // On the high kite's tail, hanging to mid height.
+    'dot-to-dot': { x: 660, y: 260, width: 124, height: 124, standAt: { x: 660, y: 745 }, sway: true },
+    // On the cloud hammock's edge.
+    memory: { x: 790, y: 440, width: 124, height: 124, standAt: { x: 790, y: 745 } },
+    // On the small pinwheel on its cloud tuft.
+    jigsaw: { x: 900, y: 300, width: 124, height: 124, standAt: { x: 900, y: 745 } },
+  },
+  // Three round trampoline tufts on the walk deck: left, middle and right.
+  tufts: {
+    'tuft-left': { x: 330, y: 680, width: 180, height: 112, standAt: { x: 330, y: 640 } },
+    'tuft-middle': { x: 590, y: 680, width: 180, height: 112, standAt: { x: 590, y: 640 } },
+    'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
+  },
+  critter: { x: 960, y: 800 },
+};
+
+/**
+ * Places built ahead of their art. `?place=<id>` shows one in its zone instead
+ * of the zone's own place, with placeholder art for any file not painted yet.
+ */
+export const PREVIEW_PLACES: readonly PaintedPlace[] = [CLOUD_MEADOW_SKY];
+
+/** The preview place asked for in the address (`?place=<id>`), if any. */
+export function previewPlaceId(search = typeof location === 'undefined' ? '' : location.search): string | null {
+  return new URLSearchParams(search).get('place');
+}
+
+/** The painted place for a zone, if it has one (or the preview asked for, when it is of this zone). */
+export function paintedPlace(worldId: string, zoneId: string, previewId: string | null = null): PaintedPlace | undefined {
+  const here = (p: PaintedPlace): boolean => p.worldId === worldId && p.zoneId === zoneId;
+  return (previewId ? PREVIEW_PLACES.find((p) => p.id === previewId && here(p)) : undefined) ?? PAINTED_PLACES.find(here);
 }
 
 /** Every thing a child can tap in a place, with a name for messages. */
@@ -722,6 +818,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
     ...Object.entries(p.seats ?? {}).map(([id, at]) => ({ name: id, at })),
     ...Object.entries(p.props ?? {}).map(([id, at]) => ({ name: id, at })),
+    ...Object.entries(p.tufts ?? {}).map(([id, at]) => ({ name: id, at })),
   ];
 }
 
