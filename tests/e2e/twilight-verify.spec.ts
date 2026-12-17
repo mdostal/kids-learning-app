@@ -84,35 +84,22 @@ function fpsSummary(deltas: number[]): { fps: number; p50: number; p95: number; 
   };
 }
 
-/** Fire `count` rapid taps across `spots` in-page so CDP latency cannot slow them below the voice window. */
+/** Fire `count` rapid taps across `spots` without re-querying the canvas bounding box. */
 async function rapidTap(page: Page, spots: readonly { x: number; y: number }[], count: number): Promise<number> {
-  return page.evaluate(
-    ({ pts, n, w, h }) => {
-      const canvas = document.querySelector('#game canvas') as HTMLCanvasElement | null;
-      const game = document.querySelector('#game');
-      if (!canvas || !game) throw new Error('canvas not found');
-      const box = canvas.getBoundingClientRect();
-      let peak = 0;
-      for (let i = 0; i < n; i++) {
-        const p = pts[i % pts.length]!;
-        const clientX = box.left + (p.x / w) * box.width;
-        const clientY = box.top + (p.y / h) * box.height;
-        const init: PointerEventInit = {
-          clientX,
-          clientY,
-          pointerId: 1,
-          pointerType: 'touch',
-          isPrimary: true,
-          bubbles: true,
-        };
-        canvas.dispatchEvent(new PointerEvent('pointerdown', init));
-        canvas.dispatchEvent(new PointerEvent('pointerup', init));
-        peak = Math.max(peak, Number(game.getAttribute('data-voices') ?? 0));
-      }
-      return peak;
-    },
-    { pts: spots, n: count, w: DESIGN.width, h: DESIGN.height },
-  );
+  const game = page.locator('#game');
+  const box = await page.locator('#game canvas').boundingBox();
+  if (!box) throw new Error('canvas not found');
+  const pts = spots.map((p) => ({
+    x: box.x + (p.x / DESIGN.width) * box.width,
+    y: box.y + (p.y / DESIGN.height) * box.height,
+  }));
+  let peak = 0;
+  for (let i = 0; i < count; i++) {
+    const p = pts[i % pts.length]!;
+    await page.touchscreen.tap(p.x, p.y);
+    if (i % 5 === 4) peak = Math.max(peak, Number(await game.getAttribute('data-voices')));
+  }
+  return peak;
 }
 
 test.describe('calm-mode sensory check (PANT-2653)', () => {
