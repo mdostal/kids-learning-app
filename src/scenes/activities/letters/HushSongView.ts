@@ -295,8 +295,9 @@ export class HushSongView implements ActivityView {
       return;
     }
     const art = this.art.get(l.id)!;
+    const key = `hush${l.id[0].toUpperCase()}${l.id.slice(1)}`;
     if (step === 'hear') {
-      markState(`hush-${l.id}`, 'singing');
+      markState(key, 'singing');
       this.s.svc.sound.play(LANDMARK_SFX[l.id]);
       this.wiggle(l.id, art);
       this.retarget();
@@ -305,7 +306,7 @@ export class HushSongView implements ActivityView {
       return;
     }
     // Free the note: it rises from the landmark and floats to its place above the nest.
-    markState(`hush-${l.id}`, 'found');
+    markState(key, 'found');
     markState('found', this.game.foundCount);
     this.points.set(this.game.points);
     this.retarget();

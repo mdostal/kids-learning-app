@@ -411,4 +411,13 @@ test.describe('Letter Garden', () => {
     // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
     await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
   });
+
+  test("hush-song: wake the owlet, find the three sounds, hear the lullaby and earn a star", async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'hush-song');
+    await expect(game).toHaveAttribute('data-hush', 'wake');
+    await playToEnd(page, 'hush-song', 30);
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
+  });
 });
