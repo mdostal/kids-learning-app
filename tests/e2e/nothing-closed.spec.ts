@@ -1,6 +1,6 @@
 import { expect, test, waitFor, type Page } from './test';
 import { answerCard, gameOnScreen, mapSettled } from './lantern-helpers';
-import { answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
+import { answerGameCard, enterPlace, expectScene, openMap, openSign, tapDesign, tapMapPlace, welcomed, type PlaceId } from './helpers';
 import { playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
@@ -136,7 +136,7 @@ test.describe('nothing is closed (lantern)', () => {
 
     for (const id of PLACES) {
       await openMap(page);
-      await tapSpot(page, mapSpot(id));
+      await tapMapPlace(page, id);
       await expect(game).toHaveAttribute('data-map', '0');
       if (playedAtHome(id)) {
         await expectScene(page, 'home');

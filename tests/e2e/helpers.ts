@@ -268,12 +268,28 @@ export async function openMap(page: Page): Promise<void> {
 }
 
 /**
+ * Tap a place pin on the picture map to open its Mini Interior Peek, then tap
+ * its Visit / Walk Here CTA (`data-map-peek-visit`) to close the map and head there.
+ */
+export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
+  const game = page.locator('#game');
+  await tapSpot(page, mapSpot(id));
+  await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
+  const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
+  const [vx, vy] = visit.split(',').map(Number);
+  if (vx === undefined || vy === undefined || Number.isNaN(vx) || Number.isNaN(vy)) {
+    throw new Error(`map mini interior for "${id}" has no visit button (${visit})`);
+  }
+  await tapDesign(page, vx, vy);
+}
+
+/**
  * Go into a world the way a child would from anywhere (the hub is two screens wide and Nubbin
- * starts in a different lane in winter): open the map and tap the place.
+ * starts in a different lane in winter): open the map, peek inside the place, and enter.
  */
 export async function enterPlace(page: Page, id: PlaceId): Promise<void> {
   await openMap(page);
-  await tapDesign(page, mapSpot(id).x, mapSpot(id).y);
+  await tapMapPlace(page, id);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
   await expectScene(page, `world:${id}`);
   await welcomed(page);

@@ -10,7 +10,8 @@ import { findPlace, isOpen, MAP, mapSpot, PLACES, starTotal, type PlaceDef } fro
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, SIGN_BOARD, signKey } from '../core/lantern/assets';
 import { HOME_MAP, playedAtHome, spotForPlace, type Pt } from '../core/lantern/homeMap';
-import { blockTiles, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
+import { paintedPlace, type PaintedPlace } from '../core/lantern/places';
+import { blockTiles, findTile, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { Tex } from './textures';
@@ -23,6 +24,7 @@ interface MapHub extends Phaser.Scene {
   goToPlace(id: string): void;
   currentMapPt?: () => Pt;
   hopToMapPoint?: (mapPt: Pt) => void;
+  openHomeActivity?: (placeId: string, activityId: string) => boolean;
 }
 
 /** Total pixel span of the 3x3 launch world (`col -1..1`, `row -1..1`). */
@@ -75,21 +77,22 @@ function mapToPainting(pt: Pt): Pt {
   };
 }
 
-/** Friendly names for each world's first (`main`) room in the room-by-room breakdown. */
+/** Friendly names for each world's first (`main`) room in the mini interior peek. */
 const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
   letters: 'Reading Cabin',
-  writing: 'Paper Porch',
-  numbers: 'Counting Cove',
-  woods: 'Whisper Woods',
+  writing: 'Big Letters Cabin',
+  numbers: 'Tide Pools Hut',
+  woods: 'Leafy Trail',
   shore: 'Shell Shore',
   maker: 'Maker Barn',
-  calm: 'Cloud Meadow',
-  christmas: 'Christmas Cabin',
-  hanukkah: 'Hanukkah Cabin',
-  kwanzaa: 'Kwanzaa Cabin',
+  calm: 'Crayon Hill Art Room',
+  christmas: 'Christmas Living Room',
+  hanukkah: 'Hanukkah Dining Room',
+  kwanzaa: 'Kwanzaa Family Room',
+  house: 'Dress-Up House',
 };
 
-/** Compact world tab labels so all 10 worlds fit cleanly on one row. */
+/** Compact world tab labels so all places fit cleanly on one row. */
 const WORLD_TAB_LABELS: Readonly<Record<string, string>> = {
   letters: 'Letters',
   writing: 'Writing',
@@ -101,6 +104,13 @@ const WORLD_TAB_LABELS: Readonly<Record<string, string>> = {
   christmas: 'Christmas',
   hanukkah: 'Hanukkah',
   kwanzaa: 'Kwanzaa',
+  house: 'House',
+};
+
+/** Outdoor home-map worlds use their painted world tile as their mini interior backdrop. */
+const OUTDOOR_PREVIEW_TILE: Readonly<Record<string, readonly [number, number]>> = {
+  maker: [0, 1],
+  shore: [1, 0],
 };
 
 function roomTitle(worldId: string, zoneId: string): string {
@@ -112,9 +122,9 @@ function roomTitle(worldId: string, zoneId: string): string {
  * The interactive World Map (HUD map button): shows the real painted 3x3 Ramble
  * Hollow world inside a wooden storybook frame with every place pinned directly
  * to its landmark, a live "You Are Here" walker portrait, tap-anywhere hopping,
- * a quick-hop ribbon for the Reading & Phonics rooms, and a room-by-room
- * breakdown picker so you can inspect every room and jump straight to any room
- * or activity.
+ * a quick-hop ribbon for the Reading & Phonics rooms, and a live Mini Interior
+ * Peek on every place so you can see inside each room and jump straight to any
+ * room or game.
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
@@ -123,6 +133,7 @@ export class MapScene extends Phaser.Scene {
   private downPt?: Pt;
   private readonly loadedMapTiles = new Map<string, WorldTile>();
   private roomsPanel?: Phaser.GameObjects.Container;
+  private roomsPanelCleanups: Array<() => void> = [];
   private breakdownZoneId = 'main';
   private closeBtn?: Phaser.GameObjects.Image;
   private closeFrame?: Phaser.GameObjects.Graphics;
@@ -474,7 +485,8 @@ export class MapScene extends Phaser.Scene {
 
     this.onTap(disc, () => {
       sound.play(Tones.tap);
-      this.go(place.id);
+      if (open) this.openRoomsBreakdown(place.id);
+      else this.go(place.id);
     });
   }
 
@@ -506,7 +518,7 @@ export class MapScene extends Phaser.Scene {
     }
     this.onTap(disc, () => {
       sound.play(Tones.tap);
-      this.go('house');
+      this.openRoomsBreakdown('house');
     });
   }
 
@@ -573,15 +585,16 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * Open (or re-render) the in-map Room-by-Room Breakdown view inside the
-   * wooden map frame so kids/grown-ups can browse every world, see each room
-   * and every activity inside it with pictures & star progress, and jump
-   * directly into either a room or a specific game.
+   * Open (or re-render) the in-map Mini Interior Peek & Room-by-Room Breakdown
+   * inside the wooden map frame so kids/grown-ups can peek inside any place's
+   * real painted rooms, click pins right inside the mini room or pick any game
+   * card below to jump straight into a game, enter the room, or walk there.
    */
   private openRoomsBreakdown(worldId: string, zoneId?: string): void {
-    const { progress, sound } = services(this);
+    const { nav, progress, sound } = services(this);
     const world: WorldDef | undefined = findWorld(worldId) ?? findWorld('letters');
     if (!world) return;
+    const isHouse = world.id === 'house';
     const zones = zonesOf(world);
     const selectedZone = zones.find((z) => z.id === zoneId) ?? zones[0]!;
     this.breakdownZoneId = selectedZone.id;
@@ -590,6 +603,8 @@ export class MapScene extends Phaser.Scene {
 
     const panel = this.add.container(0, 0).setDepth(100).setName('map-rooms-panel');
     this.roomsPanel = panel;
+    const paintedWorld = this.textures.exists(HOME_MAP.texture);
+    const inHub = nav.place.scene === SceneKey.Hub;
 
     const { x, y, width, height } = MAP.page;
     const left = x - width / 2;
@@ -607,18 +622,18 @@ export class MapScene extends Phaser.Scene {
     const swallow = this.add.zone(x, y, width - 8, height - 8).setInteractive();
     panel.add(swallow);
 
-    // ── Header row: Back to Map + World title + total stars ──
-    const headerY = top + 40;
+    // ── Header row: Back to Map + Place title + total stars ──
+    const headerY = top + 36;
     const backX = innerLeft + 84;
     const backW = 164;
-    const backH = 42;
+    const backH = 40;
     const backG = this.add.graphics();
-    backG.fillStyle(Palette.white, 1).fillRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 21);
-    backG.lineStyle(3, Palette.wood, 0.9).strokeRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 21);
+    backG.fillStyle(Palette.white, 1).fillRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 20);
+    backG.lineStyle(3, Palette.wood, 0.9).strokeRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 20);
     const backLbl = this.add
       .text(backX, headerY, '← World Map', {
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '17px',
+        fontSize: '16.5px',
         fontStyle: 'bold',
         color: PaletteHex.ink,
       })
@@ -636,45 +651,61 @@ export class MapScene extends Phaser.Scene {
     const place = findPlace(world.id);
     const totalStars = allActivities(world).length;
     const earnedStars = Math.min(progress.starsIn(world.id), totalStars);
+    const headingLabel = isHouse
+      ? 'Dress-Up House  ·  Cozy Wardrobe'
+      : `${place?.name ?? world.id}  ·  ★ ${earnedStars}/${totalStars}`;
     const titleText = this.add
-      .text(x - 20, headerY - 4, `${place?.name ?? world.id}  ·  ★ ${earnedStars}/${totalStars}`, {
+      .text(x - 16, headerY - 5, headingLabel, {
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '23px',
+        fontSize: '22px',
         fontStyle: 'bold',
         color: PaletteHex.ink,
       })
       .setOrigin(0.5);
     const subText = this.add
-      .text(x - 20, headerY + 18, 'Pick a room on the left or tap any activity to jump right in', {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '13.5px',
-        color: '#5f5247',
-      })
+      .text(
+        x - 16,
+        headerY + 16,
+        isHouse
+          ? 'Peek inside the Dress-Up House or step in to dress your friends'
+          : 'Peek inside a room, tap a glowing pin, or pick any game below to jump right in',
+        {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '13px',
+          color: '#5f5247',
+        },
+      )
       .setOrigin(0.5);
     panel.add([titleText, subText]);
 
-    // ── World selector tabs strip ──
-    const openPlaces = PLACES.filter((p) => isOpen(p));
-    const tabY = top + 92;
-    const tabGap = 6;
-    const tabH = 34;
-    const tabW = (innerW - tabGap * (openPlaces.length - 1)) / openPlaces.length;
-    openPlaces.forEach((p, idx) => {
+    // ── Place selector tabs strip (all open places + House on lantern map) ──
+    const tabItems: Array<{ id: string; label: string; color: number }> = PLACES.filter((p) => isOpen(p)).map((p) => ({
+      id: p.id,
+      label: WORLD_TAB_LABELS[p.id] ?? p.name,
+      color: p.color,
+    }));
+    if (paintedWorld) tabItems.push({ id: 'house', label: WORLD_TAB_LABELS.house ?? 'House', color: Palette.wood });
+
+    const tabY = top + 96;
+    const tabGap = 5;
+    const tabH = 30;
+    const tabW = (innerW - tabGap * (tabItems.length - 1)) / tabItems.length;
+    tabItems.forEach((p, idx) => {
       const tx = innerLeft + tabW / 2 + idx * (tabW + tabGap);
       const isSelected = p.id === world.id;
       const tg = this.add.graphics();
-      tg.fillStyle(isSelected ? p.color : Palette.white, 1).fillRoundedRect(tx - tabW / 2, tabY - tabH / 2, tabW, tabH, 17);
+      tg.fillStyle(isSelected ? p.color : Palette.white, 1).fillRoundedRect(tx - tabW / 2, tabY - tabH / 2, tabW, tabH, 15);
       tg.lineStyle(isSelected ? 3 : 2, isSelected ? Palette.ink : p.color, isSelected ? 0.9 : 0.85).strokeRoundedRect(
         tx - tabW / 2,
         tabY - tabH / 2,
         tabW,
         tabH,
-        17,
+        15,
       );
       const tlbl = this.add
-        .text(tx, tabY, WORLD_TAB_LABELS[p.id] ?? p.name, {
+        .text(tx, tabY, p.label, {
           fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '14px',
+          fontSize: '13px',
           fontStyle: 'bold',
           color: isSelected ? PaletteHex.white : PaletteHex.ink,
         })
@@ -690,228 +721,479 @@ export class MapScene extends Phaser.Scene {
       panel.add([tg, tlbl, thit]);
     });
 
-    // ── Left column: Rooms list ──
+    // ── Body layout ──
     const bodyTop = top + 122;
-    const bodyH = top + height - 22 - bodyTop;
-    const roomColW = 266;
+    const bodyH = top + height - 18 - bodyTop;
+    const accent = place?.color ?? Palette.wood;
+    const showRoomSidebar = !isHouse;
+    const roomColW = showRoomSidebar ? 248 : 0;
     const roomX = innerLeft;
     const roomGap = 10;
-    const roomCardH = Math.min(98, (bodyH - roomGap * Math.max(0, zones.length - 1)) / Math.max(1, zones.length));
 
-    zones.forEach((z, idx) => {
-      const ry = bodyTop + idx * (roomCardH + roomGap);
-      const cy = ry + roomCardH / 2;
-      const active = z.id === selectedZone.id;
-      const doneCount = z.activities.filter((a) => progress.isDone(world.id, a.id)).length;
-      const accent = place?.color ?? Palette.berry;
+    if (showRoomSidebar) {
+      const roomCardH = Math.min(96, (bodyH - roomGap * Math.max(0, zones.length - 1)) / Math.max(1, zones.length));
+      zones.forEach((z, idx) => {
+        const ry = bodyTop + idx * (roomCardH + roomGap);
+        const cy = ry + roomCardH / 2;
+        const active = z.id === selectedZone.id;
+        const doneCount = z.activities.filter((a) => progress.isDone(world.id, a.id)).length;
 
-      const rg = this.add.graphics();
-      if (active) {
-        rg.fillStyle(Palette.ink, 0.14).fillRoundedRect(roomX, ry + 3, roomColW, roomCardH, 16);
-      }
-      rg.fillStyle(active ? 0xfff4d6 : Palette.white, 1).fillRoundedRect(roomX, ry, roomColW, roomCardH, 16);
-      rg.lineStyle(active ? 4 : 2.5, active ? accent : Palette.wood, active ? 1 : 0.45).strokeRoundedRect(
-        roomX,
-        ry,
-        roomColW,
-        roomCardH,
-        16,
-      );
+        const rg = this.add.graphics();
+        if (active) rg.fillStyle(Palette.ink, 0.14).fillRoundedRect(roomX, ry + 3, roomColW, roomCardH, 16);
+        rg.fillStyle(active ? 0xfff4d6 : Palette.white, 1).fillRoundedRect(roomX, ry, roomColW, roomCardH, 16);
+        rg.lineStyle(active ? 4 : 2.5, active ? accent : Palette.wood, active ? 1 : 0.45).strokeRoundedRect(
+          roomX,
+          ry,
+          roomColW,
+          roomCardH,
+          16,
+        );
+        rg.fillStyle(accent, active ? 1 : 0.55).fillRoundedRect(roomX + 8, ry + 12, 8, roomCardH - 24, 4);
 
-      // Left color tab accent
-      rg.fillStyle(accent, active ? 1 : 0.55).fillRoundedRect(roomX + 8, ry + 12, 8, roomCardH - 24, 4);
+        const rTitle = this.add
+          .text(roomX + 24, cy - 12, roomTitle(world.id, z.id), {
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            fontSize: '16.5px',
+            fontStyle: 'bold',
+            color: PaletteHex.ink,
+            wordWrap: { width: roomColW - 34 },
+          })
+          .setOrigin(0, 0.5);
 
-      const rTitle = this.add
-        .text(roomX + 26, cy - 12, roomTitle(world.id, z.id), {
-          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '18px',
-          fontStyle: 'bold',
-          color: PaletteHex.ink,
-        })
-        .setOrigin(0, 0.5);
+        const rMeta = this.add
+          .text(roomX + 24, cy + 14, `${z.activities.length} games  ·  ★ ${doneCount}/${z.activities.length}`, {
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            fontSize: '13px',
+            fontStyle: active ? 'bold' : 'normal',
+            color: '#5f5247',
+          })
+          .setOrigin(0, 0.5);
 
-      const rMeta = this.add
-        .text(roomX + 26, cy + 14, `${z.activities.length} games  ·  ★ ${doneCount}/${z.activities.length}`, {
-          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '14px',
-          fontStyle: active ? 'bold' : 'normal',
-          color: '#5f5247',
-        })
-        .setOrigin(0, 0.5);
-
-      const rHit = this.add
-        .zone(roomX + roomColW / 2, cy, roomColW, roomCardH)
-        .setName(`map-room-item-${world.id}-${z.id}`)
-        .setInteractive({ useHandCursor: true });
-      this.onTap(rHit, () => {
-        sound.play(Tones.tap);
-        if (z.id !== this.breakdownZoneId) this.openRoomsBreakdown(world.id, z.id);
+        const rHit = this.add
+          .zone(roomX + roomColW / 2, cy, roomColW, roomCardH)
+          .setName(`map-room-item-${world.id}-${z.id}`)
+          .setInteractive({ useHandCursor: true });
+        this.onTap(rHit, () => {
+          sound.play(Tones.tap);
+          if (z.id !== this.breakdownZoneId) this.openRoomsBreakdown(world.id, z.id);
+        });
+        panel.add([rg, rTitle, rMeta, rHit]);
       });
-      panel.add([rg, rTitle, rMeta, rHit]);
-    });
+    }
 
-    // ── Right column: Selected Room details + Enter Room + Activity grid ──
-    const detailX = innerLeft + roomColW + 18;
+    // ── Right pane (or full pane for Dress-Up House): Mini Interior Window + Activity Grid ──
+    const detailX = showRoomSidebar ? innerLeft + roomColW + 16 : innerLeft;
     const detailW = innerRight - detailX;
     const detailBg = this.add.graphics();
     detailBg.fillStyle(0xfffaf0, 1).fillRoundedRect(detailX, bodyTop, detailW, bodyH, 20);
     detailBg.lineStyle(2.5, Palette.wood, 0.35).strokeRoundedRect(detailX, bodyTop, detailW, bodyH, 20);
     panel.add(detailBg);
 
-    const accent = place?.color ?? Palette.berry;
-    const zoneDone = selectedZone.activities.filter((a) => progress.isDone(world.id, a.id)).length;
-    const roomHeaderY = bodyTop + 36;
-    const roomHeading = this.add
-      .text(detailX + 22, roomHeaderY - 8, roomTitle(world.id, selectedZone.id), {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: PaletteHex.ink,
-      })
-      .setOrigin(0, 0.5);
-    const roomSub = this.add
-      .text(detailX + 22, roomHeaderY + 17, `${selectedZone.activities.length} activities  ·  ★ ${zoneDone}/${selectedZone.activities.length} stars earned`, {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '14px',
-        color: '#63564b',
-      })
-      .setOrigin(0, 0.5);
-    panel.add([roomHeading, roomSub]);
+    const winX = detailX + 14;
+    const winY = bodyTop + 12;
+    const winW = detailW - 28;
+    const winH = isHouse ? 330 : 188;
+    const painted = paintedPlace(world.id, selectedZone.id);
 
-    // Big "Enter Room →" CTA button
-    const enterW = 190;
-    const enterH = 44;
-    const enterX = detailX + detailW - enterW / 2 - 18;
-    const enterY = roomHeaderY;
-    const enterG = this.add.graphics();
-    enterG.fillStyle(Palette.ink, 0.2).fillRoundedRect(enterX - enterW / 2, enterY - enterH / 2 + 3, enterW, enterH, 22);
-    enterG.fillStyle(accent, 1).fillRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 22);
-    enterG.lineStyle(3, Palette.ink, 0.85).strokeRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 22);
-    const enterLbl = this.add
-      .text(enterX, enterY, playedAtHome(world.id) ? 'Go to Area →' : 'Enter Room →', {
+    this.addMiniInteriorWindow(panel, {
+      world,
+      zoneId: selectedZone.id,
+      acts: selectedZone.activities,
+      painted,
+      accent,
+      inHub,
+      isHouse,
+      x: winX,
+      y: winY,
+      w: winW,
+      h: winH,
+    });
+
+    if (isHouse) {
+      // Cozy Dress-Up House action footer below the big painted interior peek.
+      const cardY = winY + winH + 16;
+      const cardH = bodyTop + bodyH - 16 - cardY;
+      const fg = this.add.graphics();
+      fg.fillStyle(Palette.white, 1).fillRoundedRect(winX, cardY, winW, cardH, 16);
+      fg.lineStyle(2.5, Palette.wood, 0.45).strokeRoundedRect(winX, cardY, winW, cardH, 16);
+      const desc = this.add
+        .text(winX + 24, cardY + cardH / 2 - 12, 'Dress-Up Wardrobe', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '21px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0, 0.5);
+      const sub = this.add
+        .text(winX + 24, cardY + cardH / 2 + 16, 'Try on cozy hats, scarves, boots & festive outfits for your plushie friends!', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '15px',
+          color: '#5f5247',
+        })
+        .setOrigin(0, 0.5);
+      const btnW = 210;
+      const btnH = 48;
+      const bx = winX + winW - btnW / 2 - 22;
+      const by = cardY + cardH / 2;
+      const bgBtn = this.add.graphics();
+      bgBtn.fillStyle(Palette.ink, 0.18).fillRoundedRect(bx - btnW / 2, by - btnH / 2 + 3, btnW, btnH, 24);
+      bgBtn.fillStyle(Palette.berry, 1).fillRoundedRect(bx - btnW / 2, by - btnH / 2, btnW, btnH, 24);
+      bgBtn.lineStyle(3, Palette.ink, 0.85).strokeRoundedRect(bx - btnW / 2, by - btnH / 2, btnW, btnH, 24);
+      const btnLbl = this.add
+        .text(bx, by, 'Open Wardrobe →', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: PaletteHex.white,
+        })
+        .setOrigin(0.5);
+      const btnHit = this.add
+        .zone(bx, by, btnW, btnH)
+        .setName('map-enter-house-wardrobe')
+        .setInteractive({ useHandCursor: true });
+      this.onTap(btnHit, () => {
+        sound.play(Tones.tap);
+        this.goZone('house', 'main');
+      });
+      panel.add([fg, desc, sub, bgBtn, btnLbl, btnHit]);
+    } else {
+      // 2-column Activity cards inside this room
+      const acts = selectedZone.activities;
+      const cols = 2;
+      const rows = Math.max(1, Math.ceil(acts.length / cols));
+      const gridPadX = 14;
+      const gridTop = winY + winH + 12;
+      const gridGapX = 12;
+      const gridGapY = 10;
+      const cardW = (detailW - gridPadX * 2 - gridGapX) / cols;
+      const availH = bodyTop + bodyH - 14 - gridTop;
+      const cardH = Math.min(126, (availH - gridGapY * (rows - 1)) / rows);
+
+      acts.forEach((spot, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const cx = detailX + gridPadX + col * (cardW + gridGapX);
+        const cy = gridTop + row * (cardH + gridGapY);
+        const earned = progress.isDone(world.id, spot.id);
+        const cardInfo = spot.kind ? gameCard(spot.kind, world.id) : null;
+        const label = cardInfo?.name ?? zoneLabel(spot.id);
+        const ask = cardInfo?.ask ?? 'Tap to play';
+        const artKey = cardInfo?.picture ?? spot.sticker;
+
+        const cg = this.add.graphics();
+        cg.fillStyle(Palette.ink, 0.1).fillRoundedRect(cx, cy + 3, cardW, cardH, 14);
+        cg.fillStyle(Palette.white, 1).fillRoundedRect(cx, cy, cardW, cardH, 14);
+        cg.lineStyle(2.5, earned ? Palette.gold : Palette.wood, earned ? 0.95 : 0.4).strokeRoundedRect(cx, cy, cardW, cardH, 14);
+
+        const iconR = Math.min(28, cardH * 0.34);
+        const iconX = cx + 14 + iconR;
+        const iconY = cy + cardH / 2;
+        cg.fillStyle(Palette.cream, 1).fillCircle(iconX, iconY, iconR);
+        cg.lineStyle(2, accent, 0.45).strokeCircle(iconX, iconY, iconR);
+        panel.add(cg);
+
+        if (this.textures.exists(artKey)) {
+          const img = this.add.image(iconX, iconY, artKey);
+          const maxDim = iconR * 1.45;
+          const sc = Math.min(maxDim / Math.max(1, img.width), maxDim / Math.max(1, img.height));
+          img.setScale(sc);
+          panel.add(img);
+        }
+
+        const textX = iconX + iconR + 12;
+        const textMaxW = cardW - (textX - cx) - 12;
+        const nameTxt = this.add
+          .text(textX, cy + cardH * 0.36, label, {
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            fontSize: cardH < 100 ? '16px' : '17.5px',
+            fontStyle: 'bold',
+            color: PaletteHex.ink,
+            wordWrap: { width: textMaxW - 58 },
+          })
+          .setOrigin(0, 0.5);
+        const askTxt = this.add
+          .text(textX, cy + cardH * 0.7, ask, {
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            fontSize: '12.5px',
+            color: '#63564b',
+            wordWrap: { width: textMaxW },
+          })
+          .setOrigin(0, 0.5);
+
+        const starBadgeW = 58;
+        const starBadgeH = 21;
+        const sbx = cx + cardW - starBadgeW / 2 - 9;
+        const sby = cy + 17;
+        const sbG = this.add.graphics();
+        sbG.fillStyle(earned ? Palette.gold : Palette.cream, 1).fillRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 10);
+        sbG.lineStyle(1.5, Palette.ink, 0.55).strokeRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 10);
+        const sbTxt = this.add
+          .text(sbx, sby, earned ? '★ Done' : '☆ Play', {
+            fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+            fontSize: '11.5px',
+            fontStyle: 'bold',
+            color: PaletteHex.ink,
+          })
+          .setOrigin(0.5);
+
+        const actHit = this.add
+          .zone(cx + cardW / 2, cy + cardH / 2, cardW, cardH)
+          .setName(`map-activity-${world.id}-${spot.id}`)
+          .setInteractive({ useHandCursor: true });
+        this.onTap(actHit, () => {
+          sound.play(Tones.tap);
+          this.goActivity(world.id, spot.id);
+        });
+        panel.add([nameTxt, askTxt, sbG, sbTxt, actHit]);
+      });
+    }
+
+    markState('mapRooms', `${world.id}:${selectedZone.id}`);
+  }
+
+  /**
+   * Render a live, rounded storybook Mini Interior Peek window inside the map
+   * drawer: shows the actual painted room (or outdoor tile / cozy cabin art),
+   * overlays interactive glowing pins for every hotspot inside the room, and
+   * offers direct "Enter Room" + "Walk Here" buttons.
+   */
+  private addMiniInteriorWindow(
+    panel: Phaser.GameObjects.Container,
+    opts: {
+      world: WorldDef;
+      zoneId: string;
+      acts: WorldDef['activities'];
+      painted?: PaintedPlace;
+      accent: number;
+      inHub: boolean;
+      isHouse: boolean;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    },
+  ): void {
+    const { progress, sound } = services(this);
+    const { world, zoneId, acts, painted, accent, inHub, isHouse, x, y, w, h } = opts;
+
+    // Clipped interior art container.
+    const artGroup = this.add.container(0, 0).setName(`map-mini-interior-${world.id}-${zoneId}`);
+    const clip = this.make.graphics({}, false).fillStyle(0xffffff).fillRoundedRect(x, y, w, h, 16);
+    artGroup.setMask(clip.createGeometryMask());
+    this.roomsPanelCleanups.push(() => clip.destroy());
+
+    // Warm base fill behind the loading image (or cozy cabin interior fallback).
+    const fallback = this.add.graphics();
+    this.drawCozyFallbackInterior(fallback, x, y, w, h, accent);
+    artGroup.add(fallback);
+
+    const placePhoto = (texKey: string, fadeIn: boolean): void => {
+      if (!this.roomsPanel || !artGroup.scene || !this.textures.exists(texKey)) return;
+      const img = this.add.image(x + w / 2, y + h / 2, texKey);
+      const sc = Math.max(w / Math.max(1, img.width), h / Math.max(1, img.height));
+      img.setScale(sc);
+      artGroup.add(img);
+      if (fadeIn) {
+        img.setAlpha(0);
+        this.tweens.add({ targets: img, alpha: 1, duration: 200, ease: 'Sine.easeOut' });
+      }
+    };
+
+    // Determine which real painted asset backs this room's mini interior.
+    let targetKey: string | null = null;
+    let targetFile: string | null = null;
+    if (painted) {
+      targetKey = painted.texture;
+      targetFile = painted.file;
+    } else if (OUTDOOR_PREVIEW_TILE[world.id]) {
+      const [col, row] = OUTDOOR_PREVIEW_TILE[world.id]!;
+      const tile = findTile(col, row);
+      if (tile) {
+        targetKey = tile.texture;
+        targetFile = tile.file;
+      }
+    }
+
+    if (targetKey && targetFile) {
+      if (this.textures.exists(targetKey)) {
+        placePhoto(targetKey, false);
+      } else {
+        const expected = targetKey;
+        const onLoaded = (loadedKey: string): void => {
+          if (loadedKey !== expected) return;
+          this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onLoaded);
+          placePhoto(expected, true);
+        };
+        this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onLoaded);
+        this.roomsPanelCleanups.push(() => this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onLoaded));
+        this.load.image(expected, LANTERN_ASSET_ROOT + targetFile);
+        this.load.start();
+      }
+    }
+    panel.add(artGroup);
+
+    // Interactive glowing game pins mapped directly onto the mini interior picture!
+    const scrimH = 50;
+    if (acts.length > 0) {
+      const pinTop = y + 24;
+      const pinBottom = y + h - scrimH - 20;
+      acts.forEach((spot, idx) => {
+        const hspot = painted?.spots[spot.id];
+        const rawX = hspot ? hspot.x : spot.x || ((idx + 1) / (acts.length + 1)) * GAME_WIDTH;
+        const rawY = hspot ? hspot.y : spot.y || GAME_HEIGHT * 0.56;
+        const px = Phaser.Math.Clamp(x + (rawX / GAME_WIDTH) * w, x + 28, x + w - 28);
+        const py = Phaser.Math.Clamp(y + (rawY / GAME_HEIGHT) * (h - scrimH + 10), pinTop, pinBottom);
+        const earned = progress.isDone(world.id, spot.id);
+        const cardInfo = spot.kind ? gameCard(spot.kind, world.id) : null;
+        const artKey = cardInfo?.picture ?? spot.sticker;
+
+        const pinG = this.add.graphics();
+        pinG.fillStyle(Palette.ink, 0.35).fillCircle(px, py + 2, 18);
+        pinG.fillStyle(earned ? Palette.gold : Palette.cream, 0.96).fillCircle(px, py, 16);
+        pinG.lineStyle(2.5, Palette.ink, 0.9).strokeCircle(px, py, 16);
+        panel.add(pinG);
+
+        if (this.textures.exists(artKey)) {
+          const icon = this.add.image(px, py, artKey);
+          const sc = Math.min(22 / Math.max(1, icon.width), 22 / Math.max(1, icon.height));
+          icon.setScale(sc);
+          panel.add(icon);
+        }
+
+        const pinHit = this.add
+          .zone(px, py, 38, 38)
+          .setName(`map-interior-pin-${world.id}-${spot.id}`)
+          .setInteractive({ useHandCursor: true });
+        this.onTap(pinHit, () => {
+          sound.play(Tones.tap);
+          this.goActivity(world.id, spot.id);
+        });
+        panel.add(pinHit);
+      });
+    }
+
+    // Bottom warm translucent scrim bar inside the Mini Interior Window.
+    const scrim = this.add.graphics();
+    scrim.fillStyle(0x231810, 0.76).fillRoundedRect(x, y + h - scrimH, w, scrimH, { tl: 0, tr: 0, bl: 16, br: 16 });
+    scrim.lineStyle(3.5, Palette.wood, 0.9).strokeRoundedRect(x, y, w, h, 16);
+    panel.add(scrim);
+
+    const barMidY = y + h - scrimH / 2;
+    const zoneDone = acts.filter((a) => progress.isDone(world.id, a.id)).length;
+    const badgeLabel = isHouse
+      ? 'Inside Dress-Up House'
+      : `Inside ${roomTitle(world.id, zoneId)}  ·  ★ ${zoneDone}/${acts.length}`;
+    const roomBadge = this.add
+      .text(x + 16, barMidY, badgeLabel, {
         fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '18px',
+        fontSize: '16.5px',
+        fontStyle: 'bold',
+        color: PaletteHex.white,
+      })
+      .setOrigin(0, 0.5);
+    panel.add(roomBadge);
+
+    // Primary CTA: "Enter Room →" (or "Go to Area →" / "Enter House →")
+    const enterW = 158;
+    const enterH = 34;
+    const enterX = x + w - enterW / 2 - 12;
+    const enterY = barMidY;
+    const enterG = this.add.graphics();
+    enterG.fillStyle(accent, 1).fillRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 17);
+    enterG.lineStyle(2.5, Palette.white, 0.9).strokeRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 17);
+    const enterText = isHouse ? 'Enter House →' : playedAtHome(world.id) ? 'Go to Area →' : 'Enter Room →';
+    const enterLbl = this.add
+      .text(enterX, enterY, enterText, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '15px',
         fontStyle: 'bold',
         color: PaletteHex.white,
       })
       .setOrigin(0.5);
     const enterHit = this.add
       .zone(enterX, enterY, enterW, enterH)
-      .setName(`map-enter-room-${world.id}-${selectedZone.id}`)
+      .setName(`map-enter-room-${world.id}-${zoneId}`)
       .setInteractive({ useHandCursor: true });
     this.onTap(enterHit, () => {
       sound.play(Tones.tap);
-      this.goZone(world.id, selectedZone.id);
+      this.goZone(world.id, zoneId);
     });
     panel.add([enterG, enterLbl, enterHit]);
+    markState('mapPeekGo', `${Math.round(enterX)},${Math.round(enterY)}`);
 
-    // Divider line
-    const divG = this.add.graphics();
-    divG.lineStyle(2, Palette.wood, 0.18).lineBetween(detailX + 18, bodyTop + 74, detailX + detailW - 18, bodyTop + 74);
-    panel.add(divG);
-
-    // 2-column Activity cards inside this room
-    const acts = selectedZone.activities;
-    const cols = 2;
-    const rows = Math.max(1, Math.ceil(acts.length / cols));
-    const gridPadX = 18;
-    const gridTop = bodyTop + 88;
-    const gridGapX = 14;
-    const gridGapY = 12;
-    const cardW = (detailW - gridPadX * 2 - gridGapX) / cols;
-    const availH = bodyTop + bodyH - 18 - gridTop;
-    const cardH = Math.min(138, (availH - gridGapY * (rows - 1)) / rows);
-
-    acts.forEach((spot, idx) => {
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      const cx = detailX + gridPadX + col * (cardW + gridGapX);
-      const cy = gridTop + row * (cardH + gridGapY);
-      const earned = progress.isDone(world.id, spot.id);
-      const cardInfo = spot.kind ? gameCard(spot.kind, world.id) : null;
-      const label = cardInfo?.name ?? zoneLabel(spot.id);
-      const ask = cardInfo?.ask ?? 'Tap to play';
-      const artKey = cardInfo?.picture ?? spot.sticker;
-
-      const cg = this.add.graphics();
-      cg.fillStyle(Palette.ink, 0.1).fillRoundedRect(cx, cy + 3, cardW, cardH, 16);
-      cg.fillStyle(Palette.white, 1).fillRoundedRect(cx, cy, cardW, cardH, 16);
-      cg.lineStyle(2.5, earned ? Palette.gold : Palette.wood, earned ? 0.95 : 0.4).strokeRoundedRect(cx, cy, cardW, cardH, 16);
-
-      // Picture thumbnail circle on the left of the card
-      const iconR = Math.min(34, cardH * 0.34);
-      const iconX = cx + 16 + iconR;
-      const iconY = cy + cardH / 2;
-      cg.fillStyle(Palette.cream, 1).fillCircle(iconX, iconY, iconR);
-      cg.lineStyle(2, accent, 0.45).strokeCircle(iconX, iconY, iconR);
-      panel.add(cg);
-
-      if (this.textures.exists(artKey)) {
-        const img = this.add.image(iconX, iconY, artKey);
-        const maxDim = iconR * 1.45;
-        const sc = Math.min(maxDim / Math.max(1, img.width), maxDim / Math.max(1, img.height));
-        img.setScale(sc);
-        panel.add(img);
-      }
-
-      // Text content
-      const textX = iconX + iconR + 14;
-      const textMaxW = cardW - (textX - cx) - 14;
-      const nameTxt = this.add
-        .text(textX, cy + cardH * 0.38, label, {
+    // Secondary CTA when on the Home Map: "Walk Here" (hops guide outside the place's door on the snow map).
+    if (inHub) {
+      const walkW = 112;
+      const walkH = 34;
+      const walkX = enterX - enterW / 2 - 10 - walkW / 2;
+      const walkY = barMidY;
+      const walkG = this.add.graphics();
+      walkG.fillStyle(Palette.cream, 0.96).fillRoundedRect(walkX - walkW / 2, walkY - walkH / 2, walkW, walkH, 17);
+      walkG.lineStyle(2, Palette.ink, 0.75).strokeRoundedRect(walkX - walkW / 2, walkY - walkH / 2, walkW, walkH, 17);
+      const walkLbl = this.add
+        .text(walkX, walkY, 'Walk Here', {
           fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '18px',
-          fontStyle: 'bold',
-          color: PaletteHex.ink,
-          wordWrap: { width: textMaxW },
-        })
-        .setOrigin(0, 0.5);
-      const askTxt = this.add
-        .text(textX, cy + cardH * 0.68, ask, {
-          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '13.5px',
-          color: '#63564b',
-          wordWrap: { width: textMaxW },
-        })
-        .setOrigin(0, 0.5);
-
-      // Star badge in top-right corner of the card
-      const starBadgeW = 62;
-      const starBadgeH = 22;
-      const sbx = cx + cardW - starBadgeW / 2 - 10;
-      const sby = cy + 18;
-      const sbG = this.add.graphics();
-      sbG.fillStyle(earned ? Palette.gold : Palette.cream, 1).fillRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 11);
-      sbG.lineStyle(1.5, Palette.ink, 0.55).strokeRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 11);
-      const sbTxt = this.add
-        .text(sbx, sby, earned ? '★ Done' : '☆ Play', {
-          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-          fontSize: '12px',
+          fontSize: '14px',
           fontStyle: 'bold',
           color: PaletteHex.ink,
         })
         .setOrigin(0.5);
-
-      const actHit = this.add
-        .zone(cx + cardW / 2, cy + cardH / 2, cardW, cardH)
-        .setName(`map-activity-${world.id}-${spot.id}`)
+      const walkHit = this.add
+        .zone(walkX, walkY, walkW, walkH)
+        .setName(`map-walk-here-${world.id}`)
         .setInteractive({ useHandCursor: true });
-      this.onTap(actHit, () => {
+      this.onTap(walkHit, () => {
         sound.play(Tones.tap);
-        this.goActivity(world.id, spot.id);
+        this.go(world.id);
       });
-      panel.add([nameTxt, askTxt, sbG, sbTxt, actHit]);
-    });
+      panel.add([walkG, walkLbl, walkHit]);
+      markState('mapPeekVisit', `${Math.round(walkX)},${Math.round(walkY)}`);
+    } else {
+      markState('mapPeekVisit', `${Math.round(enterX)},${Math.round(enterY)}`);
+    }
+  }
 
-    markState('mapRooms', `${world.id}:${selectedZone.id}`);
+  /** Warm cozy storybook cabin interior drawn beneath loading photos (or for rooms awaiting painted art). */
+  private drawCozyFallbackInterior(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, accent: number): void {
+    // Timber wall + warm floor planks
+    g.fillStyle(0xf3dfc1, 1).fillRect(x, y, w, h);
+    g.fillStyle(0xd9b382, 1).fillRect(x, y + h * 0.62, w, h * 0.38);
+    g.lineStyle(2, 0xb88b58, 0.45);
+    for (let row = 1; row <= 4; row++) g.lineBetween(x, y + row * 24, x + w, y + row * 24);
+    // Arched snowy window in center
+    const wx = x + w * 0.5;
+    const wy = y + h * 0.34;
+    g.fillStyle(0x9bd0f5, 1).fillRoundedRect(wx - 58, wy - 44, 116, 78, { tl: 44, tr: 44, bl: 8, br: 8 });
+    g.fillStyle(0xffffff, 0.9).fillEllipse(wx, wy + 24, 108, 22);
+    g.lineStyle(4, Palette.wood, 0.9).strokeRoundedRect(wx - 58, wy - 44, 116, 78, { tl: 44, tr: 44, bl: 8, br: 8 });
+    g.lineBetween(wx, wy - 44, wx, wy + 34);
+    g.lineBetween(wx - 58, wy - 4, wx + 58, wy - 4);
+    // Bookshelf on left with colorful storybooks
+    const bx = x + 36;
+    const by = y + 20;
+    g.fillStyle(0x8b5a2b, 1).fillRoundedRect(bx, by, 132, 92, 8);
+    g.fillStyle(0x5e3b1b, 1).fillRect(bx + 8, by + 10, 116, 32);
+    g.fillRect(bx + 8, by + 50, 116, 32);
+    const colors = [Palette.berry, Palette.gold, Palette.skyHigh, Palette.leaf, Palette.coral, accent];
+    for (let i = 0; i < 6; i++) {
+      g.fillStyle(colors[i % colors.length]!, 1).fillRect(bx + 14 + i * 17, by + 15, 12, 26);
+      g.fillStyle(colors[(i + 2) % colors.length]!, 1).fillRect(bx + 16 + i * 17, by + 55, 12, 26);
+    }
+    // Cozy woven rug on floor
+    g.fillStyle(accent, 0.4).fillEllipse(wx, y + h * 0.74, 240, 44);
+    g.lineStyle(3, Palette.gold, 0.65).strokeEllipse(wx, y + h * 0.74, 210, 32);
   }
 
   private closeRoomsBreakdown(): void {
+    for (const cleanup of this.roomsPanelCleanups) cleanup();
+    this.roomsPanelCleanups = [];
     if (this.roomsPanel) {
       this.roomsPanel.destroy(true);
       this.roomsPanel = undefined;
     }
     markState('mapRooms', '0');
+    markState('mapPeekGo', 'none');
+    markState('mapPeekVisit', 'none');
   }
 
   private drawQuickIcon(kind: (typeof READING_QUICK_HOPS)[number]['icon'], x: number, y: number): void {
@@ -999,22 +1281,40 @@ export class MapScene extends Phaser.Scene {
   /** Close the map and jump straight into a world zone (e.g. Reading Cabin, Block Bridge, Picture Pond). */
   private goZone(worldId: string, zoneId: string): void {
     const { nav } = services(this);
-    if (nav.place.scene === SceneKey.Hub && playedAtHome(worldId)) {
+    if (worldId === 'house') {
+      const moved = nav.enterWorld('house');
+      this.close(!moved);
+      return;
+    }
+    if (playedAtHome(worldId)) {
       this.go(worldId);
       return;
     }
+    if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);
     const moved = nav.enterZone(worldId, zoneId);
     this.close(!moved);
   }
 
-  /** Close the map and jump straight into one specific activity inside its room. */
+  /** Close the map and jump straight into one specific activity inside its room (or over the home map). */
   private goActivity(worldId: string, activityId: string): void {
     const { nav } = services(this);
-    if (nav.place.scene === SceneKey.Hub && playedAtHome(worldId)) {
+    const inHub = nav.place.scene === SceneKey.Hub;
+    if (inHub && playedAtHome(worldId)) {
+      const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
+      if (hub?.openHomeActivity) {
+        const overHub = this.paused.includes(SceneKey.Activity);
+        this.close(!overHub);
+        if (overHub) {
+          this.scene.stop(SceneKey.Activity);
+          this.scene.resume(SceneKey.Hub);
+        }
+        if (hub.openHomeActivity(worldId, activityId)) return;
+      }
       this.go(worldId);
       return;
     }
-    const moved = nav.openActivity(worldId, activityId);
+    if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);
+    const moved = nav.openActivity(worldId, activityId, true);
     this.close(!moved);
   }
 

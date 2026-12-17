@@ -1,6 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
-import { expectScene, mapSpot, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, openMap, passGate, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
 
 /** Seed kla.progress (v2) before the page loads; only on the first load, so reloads keep what the game saved. */
 async function seed(page: Page, data: unknown): Promise<void> {
@@ -89,13 +89,12 @@ test.describe('picture map', () => {
     await expectScene(page, 'hub');
   });
 
-  test('tapping a place in the hub walks Nubbin there and in', async ({ page }) => {
+  test('tapping a place in the hub opens its mini interior and visits it', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-10T10:00:00'));
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
-    const at = mapSpot('christmas');
-    await tapDesign(page, at.x, at.y);
+    await tapMapPlace(page, 'christmas');
     await expect(game(page)).toHaveAttribute('data-map', '0');
     await expectScene(page, 'world:christmas');
   });
@@ -106,13 +105,11 @@ test.describe('picture map', () => {
     await expectScene(page, 'hub');
     // Nubbin is on Winter Lane; the Letter Garden is on Learning Lane, a screen away.
     await openMap(page);
-    let at = mapSpot('letters');
-    await tapDesign(page, at.x, at.y);
+    await tapMapPlace(page, 'letters');
     await expectScene(page, 'world:letters');
 
     await openMap(page);
-    at = mapSpot('kwanzaa');
-    await tapDesign(page, at.x, at.y);
+    await tapMapPlace(page, 'kwanzaa');
     await expectScene(page, 'world:kwanzaa');
   });
 
@@ -121,8 +118,7 @@ test.describe('picture map', () => {
     await page.goto('./');
     await expectScene(page, 'hub');
     await openMap(page);
-    const at = mapSpot('maker');
-    await tapDesign(page, at.x, at.y);
+    await tapMapPlace(page, 'maker');
     await expectScene(page, 'world:maker');
   });
 });

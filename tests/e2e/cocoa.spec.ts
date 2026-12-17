@@ -1,5 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { DESIGN, expectScene, mapSpot, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { DESIGN, expectScene, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, mapSettled, signOnScreen } from './lantern-helpers';
 
@@ -35,7 +35,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     expect(pending).toBeDefined();
     await mapSettled(page);
     await openMap(page);
-    await tapSpot(page, mapSpot('letters'));
+    await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-card', 'letters');
     await answerCard(page, 'go');
     await expectScene(page, 'world:letters');

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { expectScene, mapSpot, openMap, tapDesign, tapSpot } from '../e2e/helpers';
+import { expectScene, openMap, tapDesign, tapMapPlace } from '../e2e/helpers';
 import { answerCard, mapSettled, openHomeGame, tapSign } from '../e2e/lantern-helpers';
 
 const OUT = 'docs/media';
@@ -24,7 +24,7 @@ test('capture the lantern look: home map, the go-in card, a walk east, Shell Sho
   // A far place, by the map button: the guide walks the trail east and the camera follows, off the
   // village tile and onto the coast, where Shell Shore's games stand on the sand (no card, no hop).
   await openMap(page);
-  await tapSpot(page, mapSpot('shore'));
+  await tapMapPlace(page, 'shore');
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${OUT}/lantern-03-walking-east.png` });
   const sands = toScreen(TRAIL_NODES.sands);

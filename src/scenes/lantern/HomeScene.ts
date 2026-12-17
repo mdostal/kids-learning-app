@@ -1078,6 +1078,17 @@ export class LanternHomeScene extends Phaser.Scene {
     this.hopToNode(node);
   }
 
+  /** Jump directly from the World Map mini interior into a home-map game (Maker Barn / Shell Shore). */
+  openHomeActivity(placeId: string, activityId: string): boolean {
+    const play = HOME_PLAYS.find((p) => p.placeId === placeId);
+    const world = findWorld(placeId);
+    const spot = world ? allActivities(world).find((a) => a.id === activityId && a.kind) : undefined;
+    if (!play || !spot) return false;
+    if (this.card?.name === GAME_CARD) this.closeGameCard();
+    this.hopToNode(play.node, () => this.open(placeId, spot));
+    return true;
+  }
+
   private hopToSpot(spot: HomeSpot): void {
     this.hopToNode(spotNode(spot), () => this.ask(spot, 'map'));
   }
