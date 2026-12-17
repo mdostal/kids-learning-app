@@ -2,7 +2,29 @@ import { readFileSync } from 'node:fs';
 import { expect, test, waitFor } from './test';
 import { expectScene, passGate, SPOTS, tapSpot } from './helpers';
 
+const PLAYTEST_ENABLED = process.env.VITE_PLAYTEST_TOOLS === '1';
+
+test.describe('release build kid-safety gate (playtest & view tools unreachable)', () => {
+  test.skip(PLAYTEST_ENABLED, 'Release-build gate check runs when VITE_PLAYTEST_TOOLS is unset');
+
+  test('?debug=1, ?feedback=1, ?tools=1 and Grown-ups feedback toggle are all disabled in release builds', async ({ page }) => {
+    await page.goto('./?debug=1&feedback=1&tools=1');
+    await expectScene(page, 'hub');
+    await expect(page.locator('#game')).toHaveAttribute('data-feedback', 'off');
+    await expect(page.locator('#feedback-ui')).toHaveCount(0);
+    await expect(page.locator('#view-tools')).toHaveCount(0);
+
+    // Grown-ups' area must not expose the Feedback & playtest section in release builds.
+    await tapSpot(page, SPOTS.grownUp);
+    await passGate(page);
+    await page.locator('#parent [data-tab="device"]').click();
+    await expect(page.locator('#parent .p-feedback')).toHaveCount(0);
+    await page.locator('#parent .p-close').click();
+  });
+});
+
 test.describe('debug / playtest feedback mode', () => {
+  test.skip(!PLAYTEST_ENABLED, 'Playtest feedback mode requires VITE_PLAYTEST_TOOLS=1');
   test('stays hidden by default; ?debug=1 enables it, snaps real mini screenshots, annotates, persists, and exports individual & batch issues', async ({ page }) => {
     // 1. Default launch: hidden for kids.
     await page.goto('./');
@@ -134,6 +156,7 @@ test.describe('debug / playtest feedback mode', () => {
 });
 
 test.describe('feedback mode in painted Lantern world', () => {
+  test.skip(!PLAYTEST_ENABLED, 'Playtest feedback mode requires VITE_PLAYTEST_TOOLS=1');
   test.use({ pinLook: null });
 
   test('captures a real non-blank JPEG screenshot with Lantern home context', async ({ page }) => {

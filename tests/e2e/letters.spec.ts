@@ -9,6 +9,7 @@ const SPROUT_PATCH = {
   'letter-sounds': { x: 800, y: 540 },
   'abc-train': { x: 1040, y: 580 },
   'look-find': { x: 620, y: 700 },
+  'hush-song': { x: 330, y: 500 },
 } as const;
 const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
@@ -119,16 +120,16 @@ async function tapTarget(page: Page): Promise<void> {
 }
 
 test.describe('Letter Garden', () => {
-  test('the Sprout Patch: find the letter, the three phonics games and look and find play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(waitFor(600_000)); // five whole games in one test; the shared build box is often heavily loaded
+  test('the Sprout Patch: find the letter, the three phonics games, look and find and the owlet\'s hush-song play to their star in Easy; each gives its sticker', async ({ page }) => {
+    test.setTimeout(waitFor(720_000)); // six whole games in one test; the shared build box is often heavily loaded
     await enterGarden(page);
     const game = page.locator('#game');
-    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(5);
+    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(6);
     await heardAll(page, ['Letter Garden', 'Letters are growing', 'busy meadow']);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.children[0].done).toHaveLength(5);
+    expect(saved.children[0].done).toHaveLength(6);
     await tapSpot(page, SPOTS.book);
-    await expect(game).toHaveAttribute('data-stickers', '5');
+    await expect(game).toHaveAttribute('data-stickers', '6');
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
@@ -409,5 +410,14 @@ test.describe('Letter Garden', () => {
     await tapDesign(page, 220, 480);
     // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
     await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
+  });
+
+  test("hush-song: wake the owlet, find the three sounds, hear the lullaby and earn a star", async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'hush-song');
+    await expect(game).toHaveAttribute('data-hush', 'wake');
+    await playToEnd(page, 'hush-song', 30);
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
   });
 });

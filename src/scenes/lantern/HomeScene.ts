@@ -14,7 +14,7 @@ import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTe
 import { ensureFootprintTextures } from './footprintTextures';
 import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
-import { sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
+import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
 import { AMBIENT_CREATURES } from '../../core/lantern/ambientCreatures';
 import { storyPropArt } from '../storyArt';
@@ -189,6 +189,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private dragNode: keyof typeof TRAIL_NODES | null = null;
   private markedCamX = Number.NaN;
   private markedCamY = Number.NaN;
+  private fpsSampleAt = 0;
+  private markedFps = '';
   private markedParts = '';
   /** World tiles whose picture is currently on screen, keyed by tile id. */
   private readonly tileImages = new Map<string, Phaser.GameObjects.Image>();
@@ -418,6 +420,14 @@ export class LanternHomeScene extends Phaser.Scene {
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
     this.syncStory();
+    // A tablet can stay on the map overnight.
+    let storyDay = dayOf(new Date());
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => {
+      const today = dayOf(new Date());
+      if (today === storyDay) return;
+      storyDay = today;
+      this.syncStory();
+    } });
     const replay = (node: TrailNode) => {
       this.syncStory();
       this.walkAlong(node);
@@ -804,6 +814,11 @@ export class LanternHomeScene extends Phaser.Scene {
     this.syncLarge();
     this.tickStory();
     this.tickSnow(dt);
+    if (this.time.now - this.fpsSampleAt >= 1000) {
+      this.fpsSampleAt = this.time.now;
+      const fps = String(Math.round(this.game.loop.actualFps));
+      if (fps !== this.markedFps) markState('fps', (this.markedFps = fps));
+    }
     if (GUIDE_STILL) this.markParts();
   }
 
@@ -1414,7 +1429,7 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     if (GUIDE_STILL) return;
 
-    if (beat?.bubble === 'prop' && friend) {
+    if (friend && (beat?.bubble === 'prop' || mittenReplayDue(this.svc.progress.child.stories ?? {}, dayOf(new Date())))) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
       const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
@@ -1464,6 +1479,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.stage.tick();
     const friend = this.storyFriendView(MITTEN_STORY.friend);
     if (this.storyBubble && friend) {
+      this.storyBubble.setVisible(friend.visible && !this.cocoa?.isWaiting(MITTEN_STORY.friend));
       this.storyBubble.setPosition(friend.x, friend.y - 210).setDepth(friend.y + 40);
     }
     if (this.storyProp && this.storyProp.name === 'story-prop-held') {
@@ -1473,7 +1489,12 @@ export class LanternHomeScene extends Phaser.Scene {
 
   /** Advance Story 1 when the waiting beat's trigger happens. */
   private handleStoryEvent(event: { trigger: BeatTrigger; thing?: string }): boolean {
-    const sp = this.svc.progress.storyProgress(MITTEN_STORY.id);
+    const { progress } = this.svc;
+    if (event.trigger === 'tapFriend' && mittenReplayDue(progress.child.stories ?? {}, dayOf(new Date()))) {
+      // As in Soup and Shell, the greeting also plays the first beat.
+      progress.replayStory(MITTEN_STORY.id);
+    }
+    const sp = progress.storyProgress(MITTEN_STORY.id);
     const beat = nextBeat(MITTEN_STORY, sp);
     if (!beat) return false;
     const tapCount = (sp?.step ?? 0) + 1;

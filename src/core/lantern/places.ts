@@ -8,7 +8,7 @@
  * keeps the flat view.
  */
 
-import { GAME_WIDTH, HUD } from '../layout';
+import { GAME_WIDTH, hudBox } from '../layout';
 
 export interface Pt {
   x: number;
@@ -237,6 +237,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'abc-train': { x: 773, y: 436, width: 162, height: 80, standAt: { x: 773, y: 720 } },
       // The magnifying glass on its flower pot.
       'look-find': { x: 917, y: 410, width: 106, height: 128, standAt: { x: 917, y: 720 }, plaque: { x: 917, y: 440 } },
+      // The snowy window: dusk pines outside, where the owlet sleeps (PANT-2637; moves to the Reading Cabin's back door with PANT-2636).
+      'hush-song': { x: 770, y: 320, width: 150, height: 110, standAt: { x: 770, y: 720 } },
     },
     critter: { x: 255, y: 792 },
   },
@@ -821,7 +823,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.hearts, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
+export const HUD_BOXES = (['book', 'stars', 'map', 'hearts', 'grownUp', 'mute'] as const).map((k) => ({ ...hudBox(k), top: 0 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;

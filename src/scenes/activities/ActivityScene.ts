@@ -46,6 +46,7 @@ import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterTilesView } from './letters/LetterTilesView';
 import { LetterDiceView } from './letters/LetterDiceView';
 import { LookFindView } from './letters/LookFindView';
+import { HushSongView } from './letters/HushSongView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
@@ -179,6 +180,7 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'letter-tiles': (s) => new LetterTilesView(s),
   'letter-dice': (s) => new LetterDiceView(s),
   'look-find': (s) => new LookFindView(s),
+  'hush-song': (s) => new HushSongView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
   'abc-train': (s) => new AbcTrainView(s),
@@ -633,6 +635,12 @@ export class ActivityScene extends Phaser.Scene {
     this.then = { id, run, timer };
   }
 
+  /** Forget the step waiting on a line without running it. */
+  private dropThen(): void {
+    this.then?.timer.remove();
+    this.then = null;
+  }
+
   private flushThen(): void {
     const then = this.then;
     if (!then) return;
@@ -764,6 +772,9 @@ export class ActivityScene extends Phaser.Scene {
     this.endRound();
     // Nothing is being asked any more: the guide goes back to the opening line alone.
     this.setAsk([]);
+    // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
+    // it would cut into the closing lines and the done line would never be said (PANT-2401).
+    this.dropThen();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
@@ -783,7 +794,14 @@ export class ActivityScene extends Phaser.Scene {
       }
       this.closePanel(true);
     };
-    star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    // The star takes a tap only once the done line has begun: a tap meant for the last item, landing as the
+    // star appears, would otherwise close the panel before the done line is ever said (PANT-2401).
+    const off = this.svc.lines.onSpeak((l, speaking) => {
+      if (l.id !== doneLine || !speaking) return;
+      off();
+      star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
     this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
     this.time.delayedCall(12_000, done);

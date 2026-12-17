@@ -14,10 +14,12 @@ _Updated 2026-12-02 after rejecting flat 2D/cardboard-cutout placeholders. Every
 ### Characters
 Each cast member owns one unmistakable primary hue that stays constant across every season:
 - **Guide:** Warm golden honey / ochre (`#F4B85C`) with cozy teal accent (`#4BA3A8`)
-- **Friend 1:** Soft sky blue (`#79B8EC`)
-- **Friend 2:** Fresh sage / sprout green (`#84BD78`)
-- **Friend 3:** Warm lavender-plum (`#A975B4`)
-- **Friend 4:** Warm coral-peach (`#EE8A6A`)
+- **Friend 1 (Puff):** Soft sky blue (`#89CFF0`)
+- **Friend 2 (Sprout):** Fresh mint / sprout green (`#7ED6A7`)
+- **Friend 3 (Plum):** Warm lavender-plum (`#B388EB`)
+- **Friend 4 (Pip):** Warm coral-peach (`#F4978E`)
+
+Friend 1–4 match `mainColor` in `src/core/lantern/cast.ts` and the shipped plush atlases (PANT-2659 plan, decision F2).
 
 ### Winter Core Spot sub-palette
 - **Snow highlights:** Crisp warm white (`#FBFDFE`)

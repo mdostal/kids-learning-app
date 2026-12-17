@@ -13,6 +13,7 @@ export const DEV_MAP_STORAGE_KEY = 'ramble.devMapLayout.v1';
 
 /** Production hostnames where the dev map editor is never surfaced to kids. */
 const PRODUCTION_HOSTS = new Set([
+  'kids-learning-app-jade.vercel.app',
   'ramblehollow.app',
   'www.ramblehollow.app',
   'ramblehollow.com',

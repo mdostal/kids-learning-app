@@ -2499,6 +2499,46 @@
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 8-pose 3D plush Coral Pip peach creature with stubby horn-ears, speckled tummy, and mustard-gold scarf, extracted via tools/lantern/plush/build_plush_atlases.py",
       "approved_by": "founder"
+    },
+    "plush/puff-mittens.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Cloud Puff sky-blue bear wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/puff-winter.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Cloud Puff sky-blue bear wearing crimson mittens, fleece-cuff snow boots, and winter bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/sprout-mittens.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/sprout-winter.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature wearing crimson mittens, fleece-cuff snow boots, and winter bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/plum-mittens.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Pom-Pom Plum lavender creature wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/plum-winter.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Pom-Pom Plum lavender creature wearing crimson mittens, fleece-cuff snow boots, and winter bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/pip-mittens.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Coral Pip peach creature wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
+    },
+    "plush/pip-winter.webp": {
+      "model": "gemini-nano-banana-3",
+      "prompt": "Cohesive 8-pose 3D plush Coral Pip peach creature wearing crimson mittens, fleece-cuff snow boots, and winter bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
+      "approved_by": "founder"
     }
   }
 }
