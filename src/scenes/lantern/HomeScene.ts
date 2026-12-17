@@ -373,6 +373,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addGames();
     this.addThings();
     this.addCocoa();
+    if (this.devAllowed && this.cocoa) this.devObjects.push(...this.cocoa.getDevObjects(this.devPatch?.props));
     this.toys = new HomeToys({
       scene: this,
       play: (tones) => this.svc.sound.play(tones),
@@ -382,6 +383,7 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.toys.create();
+    if (this.devAllowed) this.devObjects.push(...this.toys.getDevObjects(this.devPatch?.props));
     this.addTreasures();
     this.addAmbientCreatures();
     this.errands = new HomeErrands({
@@ -391,7 +393,7 @@ export class LanternHomeScene extends Phaser.Scene {
       say: (id) => this.say(id),
       calm: () => this.calm,
       dusk: () => ({ level: this.toys.level, target: this.toys.target }),
-      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       guide: () => this.hero,
       walkAlong: (to, done) => {
         this.walkAlong(to, done);
@@ -412,7 +414,7 @@ export class LanternHomeScene extends Phaser.Scene {
       say: (id) => this.say(id),
       calm: () => this.calm,
       dusk: () => this.toys.level,
-      busy: () => Boolean(this.card) || this.leaving || this.playing,
+      busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       walkAlong: (to, done) => {
         this.walkAlong(to, done);
         const token = this.walkToken;
@@ -421,6 +423,7 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.secrets.create();
+    if (this.devAllowed) this.devObjects.push(...this.secrets.getDevObjects(this.devPatch?.props));
     this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());

@@ -483,7 +483,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
-    if (this.frozen) return
+    if (this.frozen || !this.scene || !this.active) return
     if (this.mode === 'held') {
       const k = 1 - Math.exp(-dt / FOLLOW)
       if (this.flyOnDrag) {
@@ -637,6 +637,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   }
 
   private redraw(): void {
+    if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
     if (spec && this.scene.textures.exists(spec.key)) {
       this.redrawPlush(spec)

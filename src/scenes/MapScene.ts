@@ -1,13 +1,15 @@
 import Phaser from 'phaser';
 import { line } from '../content';
+import { zoneLabel } from '../core/areaLock';
+import { gameCard } from '../core/gameList';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { paintGuide, guideScale } from './lantern/guidePortrait';
-import { SceneKey } from '../core/worlds';
+import { allActivities, findWorld, SceneKey, zonesOf, type WorldDef } from '../core/worlds';
 import { GEO } from '../core/geography';
-import { isOpen, MAP, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
+import { findPlace, isOpen, MAP, mapSpot, PLACES, starTotal, type PlaceDef } from '../core/places';
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, SIGN_BOARD, signKey } from '../core/lantern/assets';
-import { HOME_MAP, spotForPlace, type Pt } from '../core/lantern/homeMap';
+import { HOME_MAP, playedAtHome, spotForPlace, type Pt } from '../core/lantern/homeMap';
 import { blockTiles, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
@@ -73,11 +75,46 @@ function mapToPainting(pt: Pt): Pt {
   };
 }
 
+/** Friendly names for each world's first (`main`) room in the room-by-room breakdown. */
+const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
+  letters: 'Reading Cabin',
+  writing: 'Paper Porch',
+  numbers: 'Counting Cove',
+  woods: 'Whisper Woods',
+  shore: 'Shell Shore',
+  maker: 'Maker Barn',
+  calm: 'Cloud Meadow',
+  christmas: 'Christmas Cabin',
+  hanukkah: 'Hanukkah Cabin',
+  kwanzaa: 'Kwanzaa Cabin',
+};
+
+/** Compact world tab labels so all 10 worlds fit cleanly on one row. */
+const WORLD_TAB_LABELS: Readonly<Record<string, string>> = {
+  letters: 'Letters',
+  writing: 'Writing',
+  numbers: 'Counting',
+  woods: 'Woods',
+  shore: 'Shore',
+  maker: 'Maker',
+  calm: 'Clouds',
+  christmas: 'Christmas',
+  hanukkah: 'Hanukkah',
+  kwanzaa: 'Kwanzaa',
+};
+
+function roomTitle(worldId: string, zoneId: string): string {
+  if (zoneId === 'main') return MAIN_ROOM_NAMES[worldId] ?? 'Main Room';
+  return zoneLabel(zoneId);
+}
+
 /**
  * The interactive World Map (HUD map button): shows the real painted 3x3 Ramble
  * Hollow world inside a wooden storybook frame with every place pinned directly
  * to its landmark, a live "You Are Here" walker portrait, tap-anywhere hopping,
- * and a quick-hop ribbon straight to the Reading & Phonics rooms.
+ * a quick-hop ribbon for the Reading & Phonics rooms, and a room-by-room
+ * breakdown picker so you can inspect every room and jump straight to any room
+ * or activity.
  */
 export class MapScene extends Phaser.Scene {
   private paused: string[] = [];
@@ -85,6 +122,10 @@ export class MapScene extends Phaser.Scene {
   private pressed?: Phaser.GameObjects.GameObject;
   private downPt?: Pt;
   private readonly loadedMapTiles = new Map<string, WorldTile>();
+  private roomsPanel?: Phaser.GameObjects.Container;
+  private breakdownZoneId = 'main';
+  private closeBtn?: Phaser.GameObjects.Image;
+  private closeFrame?: Phaser.GameObjects.Graphics;
 
   constructor() {
     super(SceneKey.Map);
@@ -180,18 +221,55 @@ export class MapScene extends Phaser.Scene {
       this.scene.bringToTop(SceneKey.Ui);
     });
 
+    // Room-by-Room Breakdown toggle pill in top-right (clear of MAP_SPOTS and close button).
+    const roomsBtnX = 932;
+    const roomsBtnY = 134;
+    const roomsBtnW = 148;
+    const roomsBtnH = 48;
+    const roomsBg = this.add.graphics();
+    roomsBg.fillStyle(Palette.ink, 0.2).fillRoundedRect(roomsBtnX - roomsBtnW / 2, roomsBtnY - roomsBtnH / 2 + 3, roomsBtnW, roomsBtnH, 24);
+    roomsBg.fillStyle(Palette.cream, 0.98).fillRoundedRect(roomsBtnX - roomsBtnW / 2, roomsBtnY - roomsBtnH / 2, roomsBtnW, roomsBtnH, 24);
+    roomsBg.lineStyle(3.5, Palette.berry, 0.95).strokeRoundedRect(roomsBtnX - roomsBtnW / 2, roomsBtnY - roomsBtnH / 2, roomsBtnW, roomsBtnH, 24);
+    this.add
+      .text(roomsBtnX, roomsBtnY, 'Rooms ▾', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '19px',
+        fontStyle: 'bold',
+        color: PaletteHex.ink,
+      })
+      .setOrigin(0.5);
+    const roomsHit = this.add
+      .zone(roomsBtnX, roomsBtnY, roomsBtnW, roomsBtnH)
+      .setName('map-rooms-btn')
+      .setInteractive({ useHandCursor: true });
+    this.onTap(roomsHit, () => {
+      sound.play(Tones.tap);
+      const curWorld = hereId ?? 'letters';
+      const curZone =
+        here.scene === SceneKey.World
+          ? (zonesOf(findWorld(here.worldId)!)[here.zone]?.id ?? 'main')
+          : 'main';
+      this.openRoomsBreakdown(curWorld, curZone);
+    });
+
     // Close button in top-right corner (`1066, 134` = `SPOTS.mapClose`).
     const closeX = 1066;
     const closeY = 134;
-    const closeFrame = this.add.graphics();
-    closeFrame.fillStyle(Palette.cream, 0.98).fillCircle(closeX, closeY, 44);
-    closeFrame.lineStyle(4, Palette.wood, 0.85).strokeCircle(closeX, closeY, 44);
-    const close = this.add.image(closeX, closeY, Tex.Close).setScale(0.9).setName('map-close').setInteractive({ useHandCursor: true });
-    this.onTap(close, () => this.close());
+    this.closeFrame = this.add.graphics().setDepth(200);
+    this.closeFrame.fillStyle(Palette.cream, 0.98).fillCircle(closeX, closeY, 44);
+    this.closeFrame.lineStyle(4, Palette.wood, 0.85).strokeCircle(closeX, closeY, 44);
+    this.closeBtn = this.add
+      .image(closeX, closeY, Tex.Close)
+      .setScale(0.9)
+      .setDepth(201)
+      .setName('map-close')
+      .setInteractive({ useHandCursor: true });
+    this.onTap(this.closeBtn, () => this.close());
 
     lines.say(line('guide.map.open'));
     markState('map', '1');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.closeRoomsBreakdown();
       this.loadedMapTiles.clear();
       markState('map', '0');
     });
@@ -489,9 +567,351 @@ export class MapScene extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
       this.onTap(hit, () => {
         sound.play(Tones.tap);
-        this.goZone('letters', item.zoneId);
+        this.openRoomsBreakdown('letters', item.zoneId);
       });
     });
+  }
+
+  /**
+   * Open (or re-render) the in-map Room-by-Room Breakdown view inside the
+   * wooden map frame so kids/grown-ups can browse every world, see each room
+   * and every activity inside it with pictures & star progress, and jump
+   * directly into either a room or a specific game.
+   */
+  private openRoomsBreakdown(worldId: string, zoneId?: string): void {
+    const { progress, sound } = services(this);
+    const world: WorldDef | undefined = findWorld(worldId) ?? findWorld('letters');
+    if (!world) return;
+    const zones = zonesOf(world);
+    const selectedZone = zones.find((z) => z.id === zoneId) ?? zones[0]!;
+    this.breakdownZoneId = selectedZone.id;
+
+    this.closeRoomsBreakdown();
+
+    const panel = this.add.container(0, 0).setDepth(100).setName('map-rooms-panel');
+    this.roomsPanel = panel;
+
+    const { x, y, width, height } = MAP.page;
+    const left = x - width / 2;
+    const top = y - height / 2;
+    const innerLeft = left + 20;
+    const innerRight = left + width - 20;
+    const innerW = innerRight - innerLeft;
+
+    // Warm cream panel covering the map viewport inside the wooden storybook frame.
+    const bg = this.add.graphics();
+    bg.fillStyle(Palette.cream, 1).fillRoundedRect(left + 4, top + 4, width - 8, height - 8, 28);
+    bg.lineStyle(2, Palette.wood, 0.25).strokeRoundedRect(left + 4, top + 4, width - 8, height - 8, 28);
+    panel.add(bg);
+    // Catch taps on the breakdown backdrop so they never fall through to map pins behind.
+    const swallow = this.add.zone(x, y, width - 8, height - 8).setInteractive();
+    panel.add(swallow);
+
+    // ── Header row: Back to Map + World title + total stars ──
+    const headerY = top + 40;
+    const backX = innerLeft + 84;
+    const backW = 164;
+    const backH = 42;
+    const backG = this.add.graphics();
+    backG.fillStyle(Palette.white, 1).fillRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 21);
+    backG.lineStyle(3, Palette.wood, 0.9).strokeRoundedRect(backX - backW / 2, headerY - backH / 2, backW, backH, 21);
+    const backLbl = this.add
+      .text(backX, headerY, '← World Map', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '17px',
+        fontStyle: 'bold',
+        color: PaletteHex.ink,
+      })
+      .setOrigin(0.5);
+    const backHit = this.add
+      .zone(backX, headerY, backW, backH)
+      .setName('map-rooms-back')
+      .setInteractive({ useHandCursor: true });
+    this.onTap(backHit, () => {
+      sound.play(Tones.tap);
+      this.closeRoomsBreakdown();
+    });
+    panel.add([backG, backLbl, backHit]);
+
+    const place = findPlace(world.id);
+    const totalStars = allActivities(world).length;
+    const earnedStars = Math.min(progress.starsIn(world.id), totalStars);
+    const titleText = this.add
+      .text(x - 20, headerY - 4, `${place?.name ?? world.id}  ·  ★ ${earnedStars}/${totalStars}`, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '23px',
+        fontStyle: 'bold',
+        color: PaletteHex.ink,
+      })
+      .setOrigin(0.5);
+    const subText = this.add
+      .text(x - 20, headerY + 18, 'Pick a room on the left or tap any activity to jump right in', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '13.5px',
+        color: '#5f5247',
+      })
+      .setOrigin(0.5);
+    panel.add([titleText, subText]);
+
+    // ── World selector tabs strip ──
+    const openPlaces = PLACES.filter((p) => isOpen(p));
+    const tabY = top + 92;
+    const tabGap = 6;
+    const tabH = 34;
+    const tabW = (innerW - tabGap * (openPlaces.length - 1)) / openPlaces.length;
+    openPlaces.forEach((p, idx) => {
+      const tx = innerLeft + tabW / 2 + idx * (tabW + tabGap);
+      const isSelected = p.id === world.id;
+      const tg = this.add.graphics();
+      tg.fillStyle(isSelected ? p.color : Palette.white, 1).fillRoundedRect(tx - tabW / 2, tabY - tabH / 2, tabW, tabH, 17);
+      tg.lineStyle(isSelected ? 3 : 2, isSelected ? Palette.ink : p.color, isSelected ? 0.9 : 0.85).strokeRoundedRect(
+        tx - tabW / 2,
+        tabY - tabH / 2,
+        tabW,
+        tabH,
+        17,
+      );
+      const tlbl = this.add
+        .text(tx, tabY, WORLD_TAB_LABELS[p.id] ?? p.name, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '14px',
+          fontStyle: 'bold',
+          color: isSelected ? PaletteHex.white : PaletteHex.ink,
+        })
+        .setOrigin(0.5);
+      const thit = this.add
+        .zone(tx, tabY, tabW, tabH)
+        .setName(`map-world-tab-${p.id}`)
+        .setInteractive({ useHandCursor: true });
+      this.onTap(thit, () => {
+        sound.play(Tones.tap);
+        this.openRoomsBreakdown(p.id);
+      });
+      panel.add([tg, tlbl, thit]);
+    });
+
+    // ── Left column: Rooms list ──
+    const bodyTop = top + 122;
+    const bodyH = top + height - 22 - bodyTop;
+    const roomColW = 266;
+    const roomX = innerLeft;
+    const roomGap = 10;
+    const roomCardH = Math.min(98, (bodyH - roomGap * Math.max(0, zones.length - 1)) / Math.max(1, zones.length));
+
+    zones.forEach((z, idx) => {
+      const ry = bodyTop + idx * (roomCardH + roomGap);
+      const cy = ry + roomCardH / 2;
+      const active = z.id === selectedZone.id;
+      const doneCount = z.activities.filter((a) => progress.isDone(world.id, a.id)).length;
+      const accent = place?.color ?? Palette.berry;
+
+      const rg = this.add.graphics();
+      if (active) {
+        rg.fillStyle(Palette.ink, 0.14).fillRoundedRect(roomX, ry + 3, roomColW, roomCardH, 16);
+      }
+      rg.fillStyle(active ? 0xfff4d6 : Palette.white, 1).fillRoundedRect(roomX, ry, roomColW, roomCardH, 16);
+      rg.lineStyle(active ? 4 : 2.5, active ? accent : Palette.wood, active ? 1 : 0.45).strokeRoundedRect(
+        roomX,
+        ry,
+        roomColW,
+        roomCardH,
+        16,
+      );
+
+      // Left color tab accent
+      rg.fillStyle(accent, active ? 1 : 0.55).fillRoundedRect(roomX + 8, ry + 12, 8, roomCardH - 24, 4);
+
+      const rTitle = this.add
+        .text(roomX + 26, cy - 12, roomTitle(world.id, z.id), {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0, 0.5);
+
+      const rMeta = this.add
+        .text(roomX + 26, cy + 14, `${z.activities.length} games  ·  ★ ${doneCount}/${z.activities.length}`, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '14px',
+          fontStyle: active ? 'bold' : 'normal',
+          color: '#5f5247',
+        })
+        .setOrigin(0, 0.5);
+
+      const rHit = this.add
+        .zone(roomX + roomColW / 2, cy, roomColW, roomCardH)
+        .setName(`map-room-item-${world.id}-${z.id}`)
+        .setInteractive({ useHandCursor: true });
+      this.onTap(rHit, () => {
+        sound.play(Tones.tap);
+        if (z.id !== this.breakdownZoneId) this.openRoomsBreakdown(world.id, z.id);
+      });
+      panel.add([rg, rTitle, rMeta, rHit]);
+    });
+
+    // ── Right column: Selected Room details + Enter Room + Activity grid ──
+    const detailX = innerLeft + roomColW + 18;
+    const detailW = innerRight - detailX;
+    const detailBg = this.add.graphics();
+    detailBg.fillStyle(0xfffaf0, 1).fillRoundedRect(detailX, bodyTop, detailW, bodyH, 20);
+    detailBg.lineStyle(2.5, Palette.wood, 0.35).strokeRoundedRect(detailX, bodyTop, detailW, bodyH, 20);
+    panel.add(detailBg);
+
+    const accent = place?.color ?? Palette.berry;
+    const zoneDone = selectedZone.activities.filter((a) => progress.isDone(world.id, a.id)).length;
+    const roomHeaderY = bodyTop + 36;
+    const roomHeading = this.add
+      .text(detailX + 22, roomHeaderY - 8, roomTitle(world.id, selectedZone.id), {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: PaletteHex.ink,
+      })
+      .setOrigin(0, 0.5);
+    const roomSub = this.add
+      .text(detailX + 22, roomHeaderY + 17, `${selectedZone.activities.length} activities  ·  ★ ${zoneDone}/${selectedZone.activities.length} stars earned`, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '14px',
+        color: '#63564b',
+      })
+      .setOrigin(0, 0.5);
+    panel.add([roomHeading, roomSub]);
+
+    // Big "Enter Room →" CTA button
+    const enterW = 190;
+    const enterH = 44;
+    const enterX = detailX + detailW - enterW / 2 - 18;
+    const enterY = roomHeaderY;
+    const enterG = this.add.graphics();
+    enterG.fillStyle(Palette.ink, 0.2).fillRoundedRect(enterX - enterW / 2, enterY - enterH / 2 + 3, enterW, enterH, 22);
+    enterG.fillStyle(accent, 1).fillRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 22);
+    enterG.lineStyle(3, Palette.ink, 0.85).strokeRoundedRect(enterX - enterW / 2, enterY - enterH / 2, enterW, enterH, 22);
+    const enterLbl = this.add
+      .text(enterX, enterY, playedAtHome(world.id) ? 'Go to Area →' : 'Enter Room →', {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: PaletteHex.white,
+      })
+      .setOrigin(0.5);
+    const enterHit = this.add
+      .zone(enterX, enterY, enterW, enterH)
+      .setName(`map-enter-room-${world.id}-${selectedZone.id}`)
+      .setInteractive({ useHandCursor: true });
+    this.onTap(enterHit, () => {
+      sound.play(Tones.tap);
+      this.goZone(world.id, selectedZone.id);
+    });
+    panel.add([enterG, enterLbl, enterHit]);
+
+    // Divider line
+    const divG = this.add.graphics();
+    divG.lineStyle(2, Palette.wood, 0.18).lineBetween(detailX + 18, bodyTop + 74, detailX + detailW - 18, bodyTop + 74);
+    panel.add(divG);
+
+    // 2-column Activity cards inside this room
+    const acts = selectedZone.activities;
+    const cols = 2;
+    const rows = Math.max(1, Math.ceil(acts.length / cols));
+    const gridPadX = 18;
+    const gridTop = bodyTop + 88;
+    const gridGapX = 14;
+    const gridGapY = 12;
+    const cardW = (detailW - gridPadX * 2 - gridGapX) / cols;
+    const availH = bodyTop + bodyH - 18 - gridTop;
+    const cardH = Math.min(138, (availH - gridGapY * (rows - 1)) / rows);
+
+    acts.forEach((spot, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const cx = detailX + gridPadX + col * (cardW + gridGapX);
+      const cy = gridTop + row * (cardH + gridGapY);
+      const earned = progress.isDone(world.id, spot.id);
+      const cardInfo = spot.kind ? gameCard(spot.kind, world.id) : null;
+      const label = cardInfo?.name ?? zoneLabel(spot.id);
+      const ask = cardInfo?.ask ?? 'Tap to play';
+      const artKey = cardInfo?.picture ?? spot.sticker;
+
+      const cg = this.add.graphics();
+      cg.fillStyle(Palette.ink, 0.1).fillRoundedRect(cx, cy + 3, cardW, cardH, 16);
+      cg.fillStyle(Palette.white, 1).fillRoundedRect(cx, cy, cardW, cardH, 16);
+      cg.lineStyle(2.5, earned ? Palette.gold : Palette.wood, earned ? 0.95 : 0.4).strokeRoundedRect(cx, cy, cardW, cardH, 16);
+
+      // Picture thumbnail circle on the left of the card
+      const iconR = Math.min(34, cardH * 0.34);
+      const iconX = cx + 16 + iconR;
+      const iconY = cy + cardH / 2;
+      cg.fillStyle(Palette.cream, 1).fillCircle(iconX, iconY, iconR);
+      cg.lineStyle(2, accent, 0.45).strokeCircle(iconX, iconY, iconR);
+      panel.add(cg);
+
+      if (this.textures.exists(artKey)) {
+        const img = this.add.image(iconX, iconY, artKey);
+        const maxDim = iconR * 1.45;
+        const sc = Math.min(maxDim / Math.max(1, img.width), maxDim / Math.max(1, img.height));
+        img.setScale(sc);
+        panel.add(img);
+      }
+
+      // Text content
+      const textX = iconX + iconR + 14;
+      const textMaxW = cardW - (textX - cx) - 14;
+      const nameTxt = this.add
+        .text(textX, cy + cardH * 0.38, label, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '18px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+          wordWrap: { width: textMaxW },
+        })
+        .setOrigin(0, 0.5);
+      const askTxt = this.add
+        .text(textX, cy + cardH * 0.68, ask, {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '13.5px',
+          color: '#63564b',
+          wordWrap: { width: textMaxW },
+        })
+        .setOrigin(0, 0.5);
+
+      // Star badge in top-right corner of the card
+      const starBadgeW = 62;
+      const starBadgeH = 22;
+      const sbx = cx + cardW - starBadgeW / 2 - 10;
+      const sby = cy + 18;
+      const sbG = this.add.graphics();
+      sbG.fillStyle(earned ? Palette.gold : Palette.cream, 1).fillRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 11);
+      sbG.lineStyle(1.5, Palette.ink, 0.55).strokeRoundedRect(sbx - starBadgeW / 2, sby - starBadgeH / 2, starBadgeW, starBadgeH, 11);
+      const sbTxt = this.add
+        .text(sbx, sby, earned ? '★ Done' : '☆ Play', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '12px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5);
+
+      const actHit = this.add
+        .zone(cx + cardW / 2, cy + cardH / 2, cardW, cardH)
+        .setName(`map-activity-${world.id}-${spot.id}`)
+        .setInteractive({ useHandCursor: true });
+      this.onTap(actHit, () => {
+        sound.play(Tones.tap);
+        this.goActivity(world.id, spot.id);
+      });
+      panel.add([nameTxt, askTxt, sbG, sbTxt, actHit]);
+    });
+
+    markState('mapRooms', `${world.id}:${selectedZone.id}`);
+  }
+
+  private closeRoomsBreakdown(): void {
+    if (this.roomsPanel) {
+      this.roomsPanel.destroy(true);
+      this.roomsPanel = undefined;
+    }
+    markState('mapRooms', '0');
   }
 
   private drawQuickIcon(kind: (typeof READING_QUICK_HOPS)[number]['icon'], x: number, y: number): void {
@@ -549,14 +969,18 @@ export class MapScene extends Phaser.Scene {
   private go(id: string): void {
     const { nav } = services(this);
     const inHub = nav.place.scene === SceneKey.Hub;
-    const overHub = inHub && this.paused.includes(SceneKey.Activity);
-    this.close();
-    if (overHub) {
-      this.scene.stop(SceneKey.Activity);
-      this.scene.resume(SceneKey.Hub);
+    if (inHub) {
+      const overHub = this.paused.includes(SceneKey.Activity);
+      this.close(!overHub);
+      if (overHub) {
+        this.scene.stop(SceneKey.Activity);
+        this.scene.resume(SceneKey.Hub);
+      }
+      (this.scene.get(SceneKey.Hub) as MapHub).goToPlace(id);
+      return;
     }
-    if (inHub) (this.scene.get(SceneKey.Hub) as MapHub).goToPlace(id);
-    else nav.jumpTo(id);
+    const moved = nav.jumpTo(id);
+    this.close(!moved);
   }
 
   /** Close the map and fast-hop to any tapped open point on the home map. */
@@ -564,7 +988,7 @@ export class MapScene extends Phaser.Scene {
     const { nav } = services(this);
     const inHub = nav.place.scene === SceneKey.Hub;
     const overHub = inHub && this.paused.includes(SceneKey.Activity);
-    this.close();
+    this.close(!overHub);
     if (overHub) {
       this.scene.stop(SceneKey.Activity);
       this.scene.resume(SceneKey.Hub);
@@ -572,22 +996,34 @@ export class MapScene extends Phaser.Scene {
     if (inHub) (this.scene.get(SceneKey.Hub) as MapHub).hopToMapPoint?.(mapPt);
   }
 
-  /** Close the map and jump straight into a world zone (e.g. Block Bridge or Picture Pond). */
+  /** Close the map and jump straight into a world zone (e.g. Reading Cabin, Block Bridge, Picture Pond). */
   private goZone(worldId: string, zoneId: string): void {
     const { nav } = services(this);
-    const inHub = nav.place.scene === SceneKey.Hub;
-    const overHub = inHub && this.paused.includes(SceneKey.Activity);
-    this.close();
-    if (overHub) {
-      this.scene.stop(SceneKey.Activity);
-      this.scene.resume(SceneKey.Hub);
+    if (nav.place.scene === SceneKey.Hub && playedAtHome(worldId)) {
+      this.go(worldId);
+      return;
     }
-    nav.enterZone(worldId, zoneId);
+    const moved = nav.enterZone(worldId, zoneId);
+    this.close(!moved);
   }
 
-  private close(): void {
+  /** Close the map and jump straight into one specific activity inside its room. */
+  private goActivity(worldId: string, activityId: string): void {
+    const { nav } = services(this);
+    if (nav.place.scene === SceneKey.Hub && playedAtHome(worldId)) {
+      this.go(worldId);
+      return;
+    }
+    const moved = nav.openActivity(worldId, activityId);
+    this.close(!moved);
+  }
+
+  private close(resumePaused = true): void {
+    this.closeRoomsBreakdown();
     if (this.scene.isActive(SceneKey.Geo) || this.scene.isPaused(SceneKey.Geo)) this.scene.stop(SceneKey.Geo);
-    for (const key of this.paused) this.scene.resume(key);
+    if (resumePaused) {
+      for (const key of this.paused) this.scene.resume(key);
+    }
     this.paused = [];
     markState('map', '0');
     this.scene.stop();

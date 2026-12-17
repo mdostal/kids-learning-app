@@ -149,7 +149,7 @@ export const FIRS_EAST: WorldThing = {
 export const FIRS_WEST_MEADOW: WorldThing = {
   id: 'firs-west-meadow',
   tap: 'shake',
-  node: 'westMeadow',
+  node: 'writing',
   area: { x: -780, y: 605, width: 110, height: 110 },
   parts: [{ id: 'pine-west', at: { x: -780, y: 605 }, r: 38, cut: { x: -780, y: 605, width: 110, height: 110 } }],
 };

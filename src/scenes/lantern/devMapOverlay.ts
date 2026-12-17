@@ -20,6 +20,7 @@ import Phaser from 'phaser';
 import {
   clearDevMapPatch,
   countPatchChanges,
+  deleteCustomTrailNode,
   effectiveTrailGraph,
   emptyDevMapPatch,
   generateHtmlReport,
@@ -27,6 +28,7 @@ import {
   loadDevMapPatch,
   roundPt,
   saveDevMapPatch,
+  splitTrailEdge,
   toggleTrailEdge,
   type DevCommentPin,
   type DevMapPatch,
@@ -37,7 +39,7 @@ import {
 import { HOME_HOUSES, HOME_MAP, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
 import { findTile, tileAt } from '../../core/lantern/worldMap';
 
-export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend';
+export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend' | 'prop';
 
 export interface DevEditableObject {
   readonly id: string;
@@ -83,6 +85,7 @@ const KIND_BADGE: Record<DevObjectKind, { color: string; tag: string }> = {
   game: { color: '#5dade2', tag: '🎮 Game' },
   critter: { color: '#ec7063', tag: '🐾 Critter' },
   friend: { color: '#bb8fce', tag: '🧸 Friend' },
+  prop: { color: '#ff9ff3', tag: '⛺ Prop' },
 };
 
 function tileLabelFor(pt: Pt): string {
@@ -127,6 +130,7 @@ export function attachDevMapOverlay(
   let hoveredObjId: string | null = null;
   let selectedNodeId: string | null = null;
   let hoveredNodeId: string | null = null;
+  let hoveredEdge: { a: string; b: string; pt: Pt } | null = null;
   let linkFromNodeId: string | null = null;
   let cursorPaintingPt: Pt = { x: 765, y: 500 };
 
@@ -137,7 +141,14 @@ export function attachDevMapOverlay(
   let panLastClient: Pt = { x: 0, y: 0 };
   let activeStroke: DevStroke | null = null;
   let zoomLevel = 1;
-  let customCounter = 1;
+  let customCounter = (() => {
+    let maxN = 0;
+    for (const id of Object.keys(patch.trailNodes)) {
+      const m = /^custom(\d+)$/.exec(id);
+      if (m) maxN = Math.max(maxN, Number(m[1]));
+    }
+    return maxN + 1;
+  })();
   let rafId = 0;
   let destroyed = false;
 
@@ -606,6 +617,8 @@ export function attachDevMapOverlay(
       patch.critters[obj.id] = pt;
     } else if (obj.kind === 'friend') {
       patch.friends[obj.id] = pt;
+    } else if (obj.kind === 'prop') {
+      patch.props[obj.id] = pt;
     }
     persist();
   };
@@ -636,6 +649,33 @@ export function attachDevMapOverlay(
       const d = Math.hypot(pt.x - npt.x, pt.y - npt.y);
       if (d <= thresh && d < bestD) {
         best = id;
+        bestD = d;
+      }
+    }
+    return best;
+  };
+
+  const findEdgeAt = (pt: Pt): { a: string; b: string; pt: Pt } | null => {
+    const graph = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
+    const thresh = 18 / Math.max(0.5, zoomLevel);
+    const endClear = 32 / Math.max(0.5, zoomLevel);
+    let best: { a: string; b: string; pt: Pt } | null = null;
+    let bestD = Infinity;
+    for (const [a, b] of graph.edges) {
+      const pa = graph.nodes[a];
+      const pb = graph.nodes[b];
+      if (!pa || !pb) continue;
+      const dx = pb.x - pa.x;
+      const dy = pb.y - pa.y;
+      const len2 = dx * dx + dy * dy;
+      if (len2 < 1) continue;
+      const t = Math.max(0, Math.min(1, ((pt.x - pa.x) * dx + (pt.y - pa.y) * dy) / len2));
+      const proj = { x: pa.x + dx * t, y: pa.y + dy * t };
+      if (Math.hypot(proj.x - pa.x, proj.y - pa.y) < endClear) continue;
+      if (Math.hypot(proj.x - pb.x, proj.y - pb.y) < endClear) continue;
+      const d = Math.hypot(pt.x - proj.x, pt.y - proj.y);
+      if (d <= thresh && d < bestD) {
+        best = { a, b, pt: roundPt(proj) };
         bestD = d;
       }
     }
@@ -749,11 +789,40 @@ export function attachDevMapOverlay(
     }
 
     if (tool === 'paths') {
+      const addPtBtn = makeBtn('➕ Add Point', 'Drop a new trail waypoint at camera center (connects from selected node)', () => {
+        const at = cameraCenterPainting();
+        const newId = `custom${customCounter++}`;
+        patch.trailNodes[newId] = at;
+        if (selectedNodeId && effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES).nodes[selectedNodeId]) {
+          toggleTrailEdge(patch, selectedNodeId, newId, TRAIL_EDGES);
+        }
+        selectedNodeId = newId;
+        linkFromNodeId = newId;
+        persist();
+        showToast(`Added trail point "${newId}" at (${at.x}, ${at.y})`);
+      });
+      contextArea.appendChild(addPtBtn);
+
+      const isCustomSel = Boolean(selectedNodeId && !Object.hasOwn(TRAIL_NODES, selectedNodeId) && Object.hasOwn(patch.trailNodes, selectedNodeId));
+      if (isCustomSel && selectedNodeId) {
+        const targetId = selectedNodeId;
+        const delPtBtn = makeBtn(`🗑 Delete ${targetId}`, 'Delete selected custom trail point', () => {
+          if (deleteCustomTrailNode(patch, targetId, TRAIL_NODES)) {
+            selectedNodeId = null;
+            if (linkFromNodeId === targetId) linkFromNodeId = null;
+            persist();
+            showToast(`Deleted trail point "${targetId}"`);
+          }
+        });
+        delPtBtn.style.cssText = btnStyle(false, true);
+        contextArea.appendChild(delPtBtn);
+      }
+
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#cde2ff;';
       hint.textContent = linkFromNodeId
-        ? `Linking from "${linkFromNodeId}" — click another node to connect/disconnect (Esc cancels)`
-        : 'Drag node to move · Click node → click second node to link/unlink · Double-click snow to add node';
+        ? `Linking from "${linkFromNodeId}" — click another node to link/unlink (Esc cancels)`
+        : 'Drag node · Click 2 nodes to link/unlink · Click any path line to split · Double-click to add point';
       contextArea.appendChild(hint);
       return;
     }
@@ -822,7 +891,7 @@ export function attachDevMapOverlay(
     } else {
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#c6d9f5;';
-      hint.textContent = 'Drag any tree, sign, game, critter, or friend · Drag open snow to pan · Scroll to zoom';
+      hint.textContent = 'Drag any tree, sign, game, critter, friend, or prop (kettle, bells, drifts…) · Drag open snow to pan · Scroll to zoom';
       contextArea.appendChild(hint);
     }
 
@@ -878,6 +947,20 @@ export function attachDevMapOverlay(
         const npt = graph.nodes[hitNode]!;
         dragOffset = { x: npt.x - pt.x, y: npt.y - pt.y };
         panLastClient = { x: e.clientX, y: e.clientY };
+        return;
+      }
+      const hitEdge = !linkFromNodeId ? findEdgeAt(pt) : null;
+      if (hitEdge) {
+        const newId = `custom${customCounter++}`;
+        splitTrailEdge(patch, hitEdge.a, hitEdge.b, newId, hitEdge.pt, TRAIL_EDGES);
+        dragMode = 'node';
+        dragNodeId = newId;
+        selectedNodeId = newId;
+        dragOffset = { x: hitEdge.pt.x - pt.x, y: hitEdge.pt.y - pt.y };
+        panLastClient = { x: e.clientX, y: e.clientY };
+        hoveredEdge = null;
+        persist();
+        showToast(`Split ${hitEdge.a} ↔ ${hitEdge.b} with "${newId}"`);
         return;
       }
       if (e.shiftKey) {
@@ -973,6 +1056,7 @@ export function attachDevMapOverlay(
 
     hoveredObjId = tool === 'move' ? (findObjectAt(pt)?.id ?? null) : null;
     hoveredNodeId = tool === 'paths' ? findNodeAt(pt) : null;
+    hoveredEdge = tool === 'paths' && !hoveredNodeId && !linkFromNodeId ? findEdgeAt(pt) : null;
   });
 
   const finishPointer = (e: PointerEvent): void => {
@@ -1150,13 +1234,32 @@ export function attachDevMapOverlay(
         const pa = p2o(graph.nodes[a]!);
         const pb = p2o(graph.nodes[b]!);
         const isAdded = graph.addedEdgeKeys.has(a <= b ? `${a}<->${b}` : `${b}<->${a}`);
+        const isHovEdge =
+          hoveredEdge !== null && ((hoveredEdge.a === a && hoveredEdge.b === b) || (hoveredEdge.a === b && hoveredEdge.b === a));
         ctx.save();
-        ctx.strokeStyle = isAdded ? 'rgba(56, 229, 77, 0.92)' : 'rgba(0, 229, 255, 0.78)';
-        ctx.lineWidth = isAdded ? 4 : 3;
+        ctx.strokeStyle = isHovEdge ? '#ffbe0b' : isAdded ? 'rgba(56, 229, 77, 0.92)' : 'rgba(0, 229, 255, 0.78)';
+        ctx.lineWidth = isHovEdge ? 5 : isAdded ? 4 : 3;
         ctx.beginPath();
         ctx.moveTo(pa.x, pa.y);
         ctx.lineTo(pb.x, pb.y);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Click-to-split preview dot on hovered edge
+      if (tool === 'paths' && hoveredEdge) {
+        const hp = p2o(hoveredEdge.pt);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffbe0b';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0f1b33';
+        ctx.stroke();
+        ctx.fillStyle = '#0f1b33';
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.fillText('+', hp.x - 3.8, hp.y + 4.2);
         ctx.restore();
       }
 

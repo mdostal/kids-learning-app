@@ -13,7 +13,8 @@ import {
   type ErrandStep,
 } from '../../core/lantern/errands';
 import { toyNote } from '../../core/lantern/foleyToys';
-import { toScreen, type TrailNode } from '../../core/lantern/homeMap';
+import { toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import type { DevEditableObject } from './devMapOverlay';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
 import { HUD } from '../../core/layout';
 import type { Progress } from '../../core/progress';
@@ -49,6 +50,7 @@ export interface SecretsHost {
 
 interface SpotView {
   state: string;
+  at: Pt;
   objs: Phaser.GameObjects.GameObject[];
   view: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
   hit: Phaser.GameObjects.Zone;
@@ -94,6 +96,54 @@ export class HomeSecrets {
     if (this.walking && !this.stillWalking()) this.walking = false;
     const glow = 0.25 + 0.7 * this.host.dusk();
     for (const v of this.views.values()) v.glow?.setAlpha(glow);
+  }
+
+  /** Dev-mode editable handles for all currently visible secret trail props (tufts, stump, tea picnic, lantern posts). */
+  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+    const out: DevEditableObject[] = [];
+    for (const errand of SECRET_ERRANDS) {
+      for (const spot of errand.spots) {
+        const v = this.views.get(spot.id);
+        if (!v) continue;
+        const id = `secret-${spot.id}`;
+        const label = spot.kind.startsWith('tuft-')
+          ? `Pine Tuft (${spot.id})`
+          : spot.kind === 'stump'
+            ? 'Owl Hollow Stump'
+            : spot.kind === 'teapot'
+              ? 'Tea Picnic Blanket'
+              : `Lantern Post (${spot.id})`;
+        const handle: DevEditableObject = {
+          id,
+          kind: 'prop',
+          label,
+          pt: { ...v.at },
+          radius: 36,
+          moveTo: (pt) => {
+            const cur = this.views.get(spot.id);
+            if (!cur) return;
+            const prev = toScreen(cur.at);
+            const next = toScreen(pt);
+            const dx = next.x - prev.x;
+            const dy = next.y - prev.y;
+            cur.at = { x: pt.x, y: pt.y };
+            handle.pt = { x: pt.x, y: pt.y };
+            for (const o of cur.objs) {
+              const p = o as unknown as { x?: number; y?: number };
+              if (typeof p.x === 'number' && typeof p.y === 'number') {
+                p.x += dx;
+                p.y += dy;
+              }
+            }
+            cur.view.setDepth(next.y);
+          },
+        };
+        const saved = savedProps?.[id];
+        if (saved) handle.moveTo(saved);
+        out.push(handle);
+      }
+    }
+    return out;
   }
 
   // ── State ─────────────────────────────────────────────────────────────
@@ -173,7 +223,7 @@ export class HomeSecrets {
     const hit = this.scene.add.zone(at.x, at.y - 16, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tap(errand, spot));
     objs.push(hit);
-    return { state, objs, view, hit, glow };
+    return { state, at: { ...spot.at }, objs, view, hit, glow };
   }
 
   /** The painted prop when it has loaded, else a small drawing in code. */

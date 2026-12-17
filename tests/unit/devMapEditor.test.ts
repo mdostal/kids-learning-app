@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   countPatchChanges,
   DEFAULT_VILLAGE_TREES,
+  deleteCustomTrailNode,
   DEV_MAP_STORAGE_KEY,
   effectiveTrailGraph,
   effectiveTrees,
@@ -12,6 +13,7 @@ import {
   loadDevMapPatch,
   saveDevMapPatch,
   shouldAutoOpenDevMap,
+  splitTrailEdge,
   toggleTrailEdge,
 } from '../../src/core/lantern/devMapEditor';
 import { TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
@@ -77,6 +79,23 @@ describe('Dev Map Editor graph & tree merging', () => {
     expect(patch.addedEdges).toHaveLength(0);
   });
 
+  it('splits trail edges with a new waypoint and deletes custom nodes cleanly', () => {
+    const patch = emptyDevMapPatch('2026-12-17T21:00:00Z');
+    expect(splitTrailEdge(patch, 'plazaN', 'hanukkah', 'custom1', { x: 830.4, y: 500.6 }, TRAIL_EDGES)).toBe(true);
+    const g1 = effectiveTrailGraph(patch, TRAIL_NODES, TRAIL_EDGES);
+    expect(g1.nodes.custom1).toEqual({ x: 830, y: 501 });
+    expect(g1.edges.some(([a, b]) => (a === 'plazaN' && b === 'hanukkah') || (a === 'hanukkah' && b === 'plazaN'))).toBe(false);
+    expect(g1.edges.some(([a, b]) => (a === 'plazaN' && b === 'custom1') || (a === 'custom1' && b === 'plazaN'))).toBe(true);
+    expect(g1.edges.some(([a, b]) => (a === 'custom1' && b === 'hanukkah') || (a === 'hanukkah' && b === 'custom1'))).toBe(true);
+
+    // Canonical base nodes cannot be deleted
+    expect(deleteCustomTrailNode(patch, 'plazaN', TRAIL_NODES)).toBe(false);
+    // Custom node and its attached edges are removed
+    expect(deleteCustomTrailNode(patch, 'custom1', TRAIL_NODES)).toBe(true);
+    expect(patch.trailNodes.custom1).toBeUndefined();
+    expect(patch.addedEdges).toHaveLength(0);
+  });
+
   it('merges moved and added custom trail nodes', () => {
     const patch = emptyDevMapPatch();
     patch.trailNodes.sledHill = { x: 200, y: 500 };
@@ -105,7 +124,7 @@ describe('Dev Map Editor graph & tree merging', () => {
 });
 
 describe('Dev Map Editor persistence & exports', () => {
-  it('round-trips through storage and falls back cleanly when snaps overflow quota', () => {
+  it('round-trips through storage (including props) and falls back cleanly when snaps overflow quota', () => {
     const store = new Map<string, string>();
     const mockStorage = {
       getItem: (k: string) => store.get(k) ?? null,
@@ -117,6 +136,7 @@ describe('Dev Map Editor persistence & exports', () => {
 
     const patch = emptyDevMapPatch('2026-12-15T20:00:00Z');
     patch.signs.christmas = { x: 640, y: 420 };
+    patch.props['cocoa-kettle'] = { x: 420, y: 520 };
     patch.snaps.push({
       id: 'snap-1',
       label: 'Sled Hill',
@@ -132,6 +152,7 @@ describe('Dev Map Editor persistence & exports', () => {
 
     const loaded = loadDevMapPatch(mockStorage);
     expect(loaded.signs.christmas).toEqual({ x: 640, y: 420 });
+    expect(loaded.props['cocoa-kettle']).toEqual({ x: 420, y: 520 });
     expect(loaded.snaps).toEqual([]);
   });
 
@@ -146,6 +167,7 @@ describe('Dev Map Editor persistence & exports', () => {
     };
     patch.signs.hanukkah = { x: 920, y: 310 };
     patch.friends.ember = { x: 1050, y: 1100 };
+    patch.props['cocoa-kettle'] = { x: 410, y: 530 };
     patch.comments.push({
       id: 'c-1',
       number: 1,
@@ -166,12 +188,13 @@ describe('Dev Map Editor persistence & exports', () => {
     });
 
     const counts = countPatchChanges(patch);
-    expect(counts).toEqual({ objects: 3, paths: 0, comments: 1, strokes: 0, snaps: 1, total: 5 });
+    expect(counts).toEqual({ objects: 4, paths: 0, comments: 1, strokes: 0, snaps: 1, total: 6 });
 
     const ts = generateTypeScriptPatch(patch);
     expect(ts).toContain('tree-sled-spruce');
     expect(ts).toContain('hanukkah: sign: { x: 920, y: 310 }');
     expect(ts).toContain('ember: at: { x: 1050, y: 1100 }');
+    expect(ts).toContain('cocoa-kettle: at: { x: 410, y: 530 }');
     expect(ts).toContain('#1 [c0r0 @ (248, 540)]: Move <tree> off sled run & widen trail');
 
     const html = generateHtmlReport(patch);
