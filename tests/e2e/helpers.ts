@@ -39,7 +39,7 @@ export const SIGN_NEXT = { x: 1110, y: 795 };
 /** The Letter Garden's zones in walking order: the Reading Cabin first since PANT-2636, then the Sprout Patch. */
 const LETTER_ZONES = ['world:letters', 'world:letters:sprout-patch', 'world:letters:block-bridge', 'world:letters:picture-pond', 'world:letters:word-tree'];
 /** The Sprout Patch's games, opened from the Reading Cabin by walking one zone on first. */
-const SPROUT_PATCH_KINDS = new Set(['find-letter', 'letter-pairs', 'letter-sounds', 'abc-train', 'look-find']);
+const SPROUT_PATCH_KINDS = new Set(['find-letter', 'letter-pairs', 'letter-sounds', 'abc-train', 'look-find', 'hush-song']);
 
 /**
  * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when

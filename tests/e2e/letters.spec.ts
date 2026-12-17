@@ -9,7 +9,7 @@ const SPROUT_PATCH = {
   'letter-sounds': { x: 800, y: 540 },
   'abc-train': { x: 1040, y: 580 },
   'look-find': { x: 620, y: 700 },
-  'hush-song': { x: 330, y: 500 },
+  'hush-song': { x: 330, y: 470 },
 } as const;
 const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },

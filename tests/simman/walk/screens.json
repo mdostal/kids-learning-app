@@ -162,12 +162,8 @@
       "id": "letters",
       "name": "Letter Garden",
       "zones": [
-<<<<<<< HEAD
         { "id": "main", "games": ["sound-bench", "sound-bee", "slide-sled", "read-reveal"] },
-        { "id": "sprout-patch", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find"] },
-=======
-        { "id": "main", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find", "hush-song"] },
->>>>>>> origin/dev
+        { "id": "sprout-patch", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find", "hush-song"] },
         { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "letter-tiles", "letter-dice", "big-blocks"] },
         { "id": "picture-pond", "games": ["picture-word", "missing-letter", "first-sound", "rhyme-time", "syllable-clap", "blend-it"] },
         { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words", "sentence-builder", "spelling-bee"] }
