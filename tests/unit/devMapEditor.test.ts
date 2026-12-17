@@ -19,6 +19,7 @@ import { TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 describe('Dev Map Editor gating (production safety)', () => {
   it('never enables Dev Mode on production Ramble Hollow domains', () => {
     for (const host of [
+      'kids-learning-app-jade.vercel.app',
       'ramblehollow.app',
       'www.ramblehollow.app',
       'ramblehollow.com',
