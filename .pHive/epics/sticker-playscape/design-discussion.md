@@ -43,10 +43,13 @@ themed sticker, so a child (or grown-up) can still tell which game gave it.
 
 One pointer state machine handles both. A press on the tray becomes a **peel** once it has moved
 10 px mostly upward, a **swipe** of the tray if it moved mostly sideways, and a **tap** if it never
-moved 10 px. A press on a placed sticker becomes a move, or a tap. The handlers are scene-level
+moved 10 px. Children drag on a slant, so a press that started as a swipe becomes a peel as soon
+as the finger leaves the tray going up: the tray slides back and the sticker comes with the finger.
+(Found on the preview: two of seven long, flat pulls toward the far side of the page scrolled the
+tray instead.) A press on a placed sticker becomes a move, or a tap. The handlers are scene-level
 (`pointermove`, `pointerup`, `pointerupoutside`), so a finger that leaves the sticker or the
-canvas still drops it. Only the first pointer is followed, so a second finger can't tear a sticker
-in two. Small children press and wiggle: the 10 px threshold keeps a shaky tap a tap. A drop
+canvas still drops it. Each press remembers its finger and ignores the others, so a second
+finger can't move or drop a sticker the first is holding. Small children press and wiggle: the 10 px threshold keeps a shaky tap a tap. A drop
 outside the page is clamped 34 px inside the edge, so a sticker is never lost off-page.
 
 ### 4. What happens when a sticker id changes?

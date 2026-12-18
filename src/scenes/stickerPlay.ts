@@ -428,10 +428,26 @@ export class PlayPages {
     return { x: (cx - pg.left) / (pg.right - pg.left), y: (cy - pg.top) / (pg.bottom - pg.top) };
   }
 
+  /** Peel a copy off the tray under the finger (the tray keeps its own). On a full page nothing peels: the book says so, kindly, and the hold ends. */
+  private peel(h: Extract<Hold, { kind: 'tray' }>, at: { x: number; y: number }): boolean {
+    const { scene } = this.host;
+    if (this.progress.pageFull(this.page)) {
+      this.hold = null;
+      services(scene).lines.say(line('stickers.play.full'));
+      markState('playLast', 'full');
+      if (!this.host.still()) scene.tweens.add({ targets: this.tray, y: 4, duration: 70, yoyo: true, repeat: 2, onComplete: () => this.tray.setY(0) });
+      return false;
+    }
+    h.mode = 'peel';
+    h.ghost = scene.add.image(at.x, at.y, stickerTexture(h.sticker.id)).setScale(this.host.still() ? ON_PAGE : ON_PAGE * 1.1).setName('play-held');
+    this.host.sheet.add(h.ghost);
+    services(scene).sound.play(Tones.tap);
+    return true;
+  }
+
   private onMove(p: Phaser.Input.Pointer): void {
     const h = this.hold;
     if (!h || !p.isDown || p.id !== h.id) return;
-    const { scene } = this.host;
     const at = this.local(p);
     const dx = p.worldX - h.x0;
     const dy = p.worldY - h.y0;
@@ -443,20 +459,16 @@ export class PlayPages {
         if (!this.host.still()) h.obj.setScale(ON_PAGE * 1.08);
       } else if (Math.abs(dx) > Math.abs(dy) * 1.2) {
         h.mode = 'scroll';
-      } else if (this.progress.pageFull(this.page)) {
-        // A full page: nothing peels off; the tray says so, kindly.
-        this.hold = null;
-        services(scene).lines.say(line('stickers.play.full'));
-        markState('playLast', 'full');
-        if (!this.host.still()) scene.tweens.add({ targets: this.tray, y: 4, duration: 70, yoyo: true, repeat: 2, onComplete: () => this.tray.setY(0) });
+      } else if (!this.peel(h, at)) {
         return;
-      } else {
-        h.mode = 'peel';
-        // Peel off a copy; the tray keeps its own.
-        h.ghost = scene.add.image(at.x, at.y, stickerTexture(h.sticker.id)).setScale(this.host.still() ? ON_PAGE : ON_PAGE * 1.1).setName('play-held');
-        this.host.sheet.add(h.ghost);
-        services(scene).sound.play(Tones.tap);
       }
+    }
+    // A sideways start that then leaves the tray upward was a pull toward the page, not a swipe
+    // (small children drag on a slant): the tray goes back where it was and the sticker peels off.
+    if (h.kind === 'tray' && h.mode === 'scroll' && at.y < P.tray.top - 12) {
+      this.trayX = h.scroll0;
+      this.layoutTray();
+      if (!this.peel(h, at)) return;
     }
     if (h.kind === 'swipe') {
       this.trayX = h.scroll0 + dx;

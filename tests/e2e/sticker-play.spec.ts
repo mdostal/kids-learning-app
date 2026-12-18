@@ -19,7 +19,7 @@ const TRAY_Y = (P.tray.top + P.tray.bottom) / 2;
 const trayCell = (i: number) => ({ x: P.tray.x.right.left + 12 + P.tray.cell * (i + 0.5), y: TRAY_Y });
 const onPage = (fx: number, fy: number) => ({ x: P.page.left + fx * (P.page.right - P.page.left), y: P.page.top + fy * (P.page.bottom - P.page.top) });
 const saved = (page: Page) =>
-  page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { playPages?: { s: string; p: number; x: number; y: number; r: number }[] }[] }).children?.[0]?.playPages ?? []);
+  page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { playPages?: { n: number; s: string; p: number; x: number; y: number; r: number }[] }[] }).children?.[0]?.playPages ?? []);
 
 /** Press at `from`, move in steps to `to` and let go, in game design pixels (a mouse; the game takes touch the same way). */
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }): Promise<void> {
@@ -82,8 +82,13 @@ test.describe('the sticker book\'s play pages', () => {
     // A second copy of the same sticker, with a finger this time.
     await touchDrag(page, trayCell(0), onPage(0.6, 0.5));
     await expect(game).toHaveAttribute('data-play-count', '2', { timeout: waitFor(5_000) });
+    // A long, flat slant to the far side of the page starts like a tray swipe; once the finger
+    // leaves the tray it is a pull, and the sticker comes with it (the tray goes back where it was).
+    await drag(page, trayCell(1), onPage(0.85, 0.75));
+    await expect(game).toHaveAttribute('data-play-count', '3', { timeout: waitFor(5_000) });
+    await expect(game).toHaveAttribute('data-play-tray-scroll', '0');
     const before = await saved(page);
-    expect(before.map((pl) => pl.s)).toEqual(['cove-seahorse', 'cove-seahorse']);
+    expect(before.map((pl) => pl.s)).toEqual(['cove-seahorse', 'cove-seahorse', 'calm-shooting-star']);
     expect(before[0]!.x).toBeCloseTo(0.3, 1);
     expect(before[0]!.y).toBeCloseTo(0.4, 1);
     await page.waitForTimeout(400);
@@ -95,7 +100,7 @@ test.describe('the sticker book\'s play pages', () => {
     await page.reload();
     await expectScene(page, 'home');
     await openBook(page);
-    await expect(game).toHaveAttribute('data-play-count', '2');
+    await expect(game).toHaveAttribute('data-play-count', '3');
     expect(await saved(page)).toEqual(before);
     await page.screenshot({ path: info.outputPath('play-after-reload.png') });
 
@@ -103,13 +108,15 @@ test.describe('the sticker book\'s play pages', () => {
     await drag(page, onPage(before[0]!.x, before[0]!.y), onPage(0.8, 0.3));
     await expect(game).toHaveAttribute('data-play-last', 'moved', { timeout: waitFor(5_000) });
     const moved = await saved(page);
-    expect(moved[1]!.x).toBeCloseTo(0.8, 1);
+    const top = moved[moved.length - 1]!;
+    expect(top.n).toBe(before[0]!.n);
+    expect(top.x).toBeCloseTo(0.8, 1);
 
     // Dragged back onto the tray, it comes off the page.
-    await drag(page, onPage(moved[1]!.x, moved[1]!.y), trayCell(2));
+    await drag(page, onPage(top.x, top.y), trayCell(2));
     await expect(game).toHaveAttribute('data-play-last', 'removed', { timeout: waitFor(5_000) });
-    await expect(game).toHaveAttribute('data-play-count', '1');
-    expect(await saved(page)).toHaveLength(1);
+    await expect(game).toHaveAttribute('data-play-count', '2');
+    expect(await saved(page)).toHaveLength(2);
 
     // The other pages are their own: the night page starts empty.
     await tapDesign(page, P.columnTab(3).x, P.columnTab(3).y);
@@ -117,7 +124,7 @@ test.describe('the sticker book\'s play pages', () => {
     await expect(game).toHaveAttribute('data-play-count', '0');
     await tapDesign(page, P.columnTab(1).x, P.columnTab(1).y);
     await expect(game).toHaveAttribute('data-play-page', '0');
-    await expect(game).toHaveAttribute('data-play-count', '1');
+    await expect(game).toHaveAttribute('data-play-count', '2');
   });
 
   test('"my stickers" still shows the place pages, and the play tab comes back', async ({ page }, info) => {

@@ -13,7 +13,7 @@ acceptance:
   - id: AC5
     text: At 40 on a page the book says the page is full and the tray gives a small shake; nothing is lost.
   - id: AC6
-    text: Mouse and touch drag the same way; the tray stays clear of the close chevron for either hand.
+    text: Mouse and touch drag the same way; a slanted pull that starts like a swipe still peels the sticker once it leaves the tray; a second finger can't move or drop a held sticker; the tray stays clear of the close chevron for either hand.
   - id: AC7
     text: Reduced motion and Calm skip the settle, wiggle and shake (the sticker just appears where dropped).
   - id: AC8
