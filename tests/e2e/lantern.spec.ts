@@ -468,7 +468,8 @@ test.describe('the lantern look', () => {
     for (const stop of [toScreen(TRAIL_NODES.shore), toScreen(TRAIL_NODES.coastGate), toScreen(TRAIL_NODES.beachPath), coast]) {
       const camX = Number(await game.getAttribute('data-cam-x'));
       const camY = Number(await game.getAttribute('data-cam-y'));
-      await tapDesign(page, Math.round(stop.x - camX), Math.round(stop.y - camY));
+      // Shore is just beyond the viewport. Tap the visible trail nearest that junction.
+      await tapDesign(page, Math.min(1160, Math.round(stop.x - camX)), Math.round(stop.y - camY));
       await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stop.x)},${Math.round(stop.y)}`, { timeout: waitFor(20_000) });
       await mapSettled(page);
     }
