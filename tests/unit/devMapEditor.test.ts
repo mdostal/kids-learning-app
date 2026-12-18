@@ -35,6 +35,20 @@ describe('Dev Map Editor gating (production safety)', () => {
     }
   });
 
+  it('never enables Dev Mode in the store app, which serves itself from localhost', () => {
+    expect(isDevMapAllowed({ isNative: true, isDev: false, hostname: 'localhost', search: '' })).toBe(false);
+    expect(isDevMapAllowed({ isNative: true, isDev: false, hostname: 'localhost', search: '?dev=1&devEdit=1' })).toBe(false);
+    expect(isDevMapAllowed({ isNative: true, isDev: true, hostname: 'localhost', search: '' })).toBe(false);
+    const w = window as unknown as { Capacitor?: { isNativePlatform: () => boolean } };
+    w.Capacitor = { isNativePlatform: () => true };
+    try {
+      expect(isDevMapAllowed({ isDev: false, hostname: 'localhost', search: '' })).toBe(false);
+    } finally {
+      delete w.Capacitor;
+    }
+    expect(isDevMapAllowed({ isDev: false, hostname: 'localhost', search: '' })).toBe(true);
+  });
+
   it('enables Dev Mode in Vite dev, localhost, Vercel previews, or explicit ?dev=1 on non-prod hosts', () => {
     expect(isDevMapAllowed({ isDev: true, hostname: 'localhost', search: '' })).toBe(true);
     expect(isDevMapAllowed({ isDev: false, hostname: 'localhost', search: '' })).toBe(true);
