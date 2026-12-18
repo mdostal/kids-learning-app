@@ -116,11 +116,11 @@ export const TEA_PICNIC_ERRAND: Errand = {
     // Each next spot must show below the top HUD from where the last tap left the guide: tuft-1
     // walks the guide up to the pine gate (its nearest junction), so tuft-2 and tuft-3 sit in the
     // pine gate's view; the stump and teapot are in the north trail's view.
-    { id: 'tuft-1', kind: 'tuft-1', at: { x: 540, y: 236 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'pineGate' },
-    { id: 'tuft-2', kind: 'tuft-2', at: { x: 590, y: 140 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'pineGate', hiddenUntilStep: 1 },
-    { id: 'tuft-3', kind: 'tuft-3', at: { x: 600, y: -20 }, touch: 80, art: 'lantern.prop.pine-tuft', node: 'northTrail', hiddenUntilStep: 2 },
-    { id: 'stump', kind: 'stump', at: { x: 470, y: -195 }, touch: 104, art: 'lantern.prop.hollow-stump', node: 'northTrail', hiddenUntilStep: 2 },
-    { id: 'teapot', kind: 'teapot', at: { x: 530, y: -130 }, touch: 96, art: 'lantern.prop.tea-blanket', node: 'northTrail', hiddenUntilStep: 4 },
+    { id: 'tuft-1', kind: 'tuft-1', at: { x: 540, y: 236 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'pineGate' },
+    { id: 'tuft-2', kind: 'tuft-2', at: { x: 590, y: 140 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'pineGate', hiddenUntilStep: 1 },
+    { id: 'tuft-3', kind: 'tuft-3', at: { x: 600, y: -20 }, touch: 112, art: 'lantern.prop.pine-tuft', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'stump', kind: 'stump', at: { x: 470, y: -195 }, touch: 112, art: 'lantern.prop.hollow-stump', node: 'northTrail', hiddenUntilStep: 2 },
+    { id: 'teapot', kind: 'teapot', at: { x: 530, y: -130 }, touch: 112, art: 'lantern.prop.tea-blanket', node: 'northTrail', hiddenUntilStep: 4 },
   ],
   steps: [
     { trigger: 'tapSpot', spot: 'tuft-1', line: 'lantern.secret.needles' },

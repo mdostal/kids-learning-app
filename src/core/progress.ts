@@ -1,4 +1,5 @@
 import { readWardrobe, type Wardrobe } from './runway';
+import { motifs, type Motif } from './lantern/picnic';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -126,6 +127,7 @@ interface Sale {
 export interface Child {
   bakeryUnlocked?: true;
   bakeryCake?: Cake;
+  picnicCloth?: Motif;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -362,6 +364,7 @@ function parseChild(v: unknown): Child | null {
   if (o.bakeryUnlocked === true) child.bakeryUnlocked = true;
   const cake = readCake(o.bakeryCake);
   if (cake) child.bakeryCake = cake;
+  for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -897,6 +900,12 @@ export class Progress {
     this.changed();
   }
 
+  setPicnicCloth(motif: Motif): void {
+    if (this.me.picnicCloth === motif) return;
+    this.me.picnicCloth = motif;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -1266,6 +1275,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.bakeryCake && !me.bakeryUnlocked &&
       !me.stories &&
+      !me.picnicCloth &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1289,6 +1299,7 @@ export class Progress {
     delete me.bakeryCake;
     delete me.bakeryUnlocked;
     delete me.stories;
+    delete me.picnicCloth;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
