@@ -51,7 +51,7 @@ describe('Village Hearth Bakery', () => {
     expect(readCake({ ...g.cake, layers: 99 })).toBeUndefined();
     expect(readCake({ ...g.cake, extras: ['bogus'] })).toBeUndefined();
     const id = p.childId;
-    p.selectChild(p.addChild('fox')!);
+    expect(p.selectChild(p.addChild('owl')!)).toBe(true);
     expect(p.child.bakeryCake).toBeUndefined();
     p.selectChild(id);
     expect(p.child.bakeryUnlocked).toBe(true);
