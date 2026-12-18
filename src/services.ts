@@ -7,6 +7,7 @@ import type { ParentArea } from './parent/parentArea';
 import type { Pictures } from './core/pictures';
 import type { SeasonSetting } from './core/season';
 import type { AreaLockStore } from './core/areaLock';
+import type { GameHubOverlay } from './ui/gameHubOverlay';
 import { boot } from './ui/bootScreen';
 
 export interface Services {
@@ -24,6 +25,8 @@ export interface Services {
   season: SeasonSetting;
   /** Optional parental area / game lock (PANT-2430), saved on this device only. */
   areaLock: AreaLockStore;
+  /** Mario Party-style Quick-Hop Game Hub + Parent Subject Focus Lock overlay. */
+  gameHub?: GameHubOverlay;
 }
 
 const KEY = 'services';

@@ -6,6 +6,7 @@
  */
 
 import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
+import { GAME_SECTIONS, type GameSectionId } from '../core/gameSections';
 import { GrownUpGate, type Rng } from '../core/gate';
 import { PinStore, PIN_MIN, PIN_MAX, validPin } from '../core/pin';
 import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
@@ -201,6 +202,8 @@ export class ParentArea {
   private jumpQuery = '';
   private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
   private lockScope = 'world';
+  private focusSectionId: GameSectionId = 'read';
+  private focusGoal = 3;
 
   constructor(
     private readonly host: HTMLElement,
@@ -237,12 +240,12 @@ export class ParentArea {
   }
 
   /** Show the gate. The settings appear only after the gate is passed. */
-  open(): void {
+  open(initialTab: ParentTab = 'kids'): void {
     if (this.isOpen) return;
     this.gate.close();
     this.didReset = false;
     this.seasonChanged = false;
-    this.activeTab = 'kids';
+    this.activeTab = initialTab;
     this.moreOpen = false;
     this.jumpQuery = '';
     this.syncLockDraft();
@@ -266,6 +269,13 @@ export class ParentArea {
   /** Initialize the Area Lock dropdown draft from the active lock or current location. */
   private syncLockDraft(): void {
     const active = this.deps.areaLock?.lock ?? this.deps.currentLocation?.() ?? null;
+    if (active?.kind === 'section') {
+      this.focusSectionId = active.sectionId;
+      this.focusGoal = active.goalGames ?? 0;
+      this.lockWorldId = WORLDS[0]?.id ?? 'letters';
+      this.lockScope = 'world';
+      return;
+    }
     if (active && findWorld(active.worldId)) {
       this.lockWorldId = active.worldId;
       if (active.kind === 'activity') this.lockScope = `activity:${active.activityId}`;
@@ -811,6 +821,83 @@ export class ParentArea {
       }
     });
 
+    // ── Subject Focus Lock: "Spend time reading / doing math / writing" ──
+    const secButtons: HTMLButtonElement[] = [];
+    const syncFocusButtons = () => {
+      for (const b of secButtons) {
+        b.setAttribute('aria-pressed', b.dataset.focusSection === this.focusSectionId ? 'true' : 'false');
+      }
+    };
+    const secGrid = el('div', { className: 'p-focus-grid' });
+    for (const sec of GAME_SECTIONS) {
+      const btn = el('button', {
+        type: 'button',
+        className: 'p-focus-sec',
+        textContent: `${sec.icon} ${sec.label}`,
+      });
+      btn.style.setProperty('--sec-accent', sec.accent);
+      btn.dataset.focusSection = sec.id;
+      btn.setAttribute('aria-pressed', sec.id === this.focusSectionId ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        this.focusSectionId = sec.id;
+        syncFocusButtons();
+      });
+      secButtons.push(btn);
+      secGrid.append(btn);
+    }
+
+    const goalChoices: readonly { value: number; label: string }[] = [
+      { value: 0, label: 'Until unlocked' },
+      { value: 2, label: '2 games' },
+      { value: 3, label: '3 games' },
+      { value: 5, label: '5 games' },
+    ];
+    const goalBtns: HTMLButtonElement[] = [];
+    const syncGoalButtons = () => {
+      for (const b of goalBtns) {
+        b.setAttribute('aria-pressed', Number(b.dataset.focusGoal) === this.focusGoal ? 'true' : 'false');
+      }
+    };
+    const goalRow = el('div', { className: 'p-focus-goals' });
+    for (const g of goalChoices) {
+      const gb = el('button', { type: 'button', className: 'p-focus-goal', textContent: g.label });
+      gb.dataset.focusGoal = String(g.value);
+      gb.setAttribute('aria-pressed', g.value === this.focusGoal ? 'true' : 'false');
+      gb.addEventListener('click', () => {
+        this.focusGoal = g.value;
+        syncGoalButtons();
+      });
+      goalBtns.push(gb);
+      goalRow.append(gb);
+    }
+
+    const startFocusBtn = el('button', {
+      type: 'button',
+      className: 'p-focus-start',
+      textContent: 'Start Subject Focus Lock',
+    });
+    startFocusBtn.dataset.focusApply = '1';
+    startFocusBtn.addEventListener('click', () => {
+      applyLock(
+        this.focusGoal > 0
+          ? { kind: 'section', sectionId: this.focusSectionId, goalGames: this.focusGoal }
+          : { kind: 'section', sectionId: this.focusSectionId },
+      );
+    });
+
+    const focusBox = el(
+      'div',
+      { className: 'p-focus-box' },
+      el('h3', { textContent: 'Subject Focus Time' }),
+      el('p', {
+        className: 'p-help',
+        textContent: 'Keep your child inside one subject’s games (like Learn to Read or Learn to Math) until you unlock.',
+      }),
+      secGrid,
+      goalRow,
+      startFocusBtn,
+    );
+
     const controls = el(
       'div',
       { className: 'p-lock-form' },
@@ -825,6 +912,8 @@ export class ParentArea {
       el('h2', { textContent: 'Area & game lock' }),
       status,
       quickRow.length ? el('div', { className: 'p-row p-lock-quick' }, ...quickRow) : '',
+      focusBox,
+      el('h3', { textContent: 'Or lock to a specific room or single game' }),
       controls,
       el('p', {
         className: 'p-help',

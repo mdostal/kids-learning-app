@@ -839,8 +839,19 @@ export class ActivityScene extends Phaser.Scene {
   private closePanel(earned: boolean): void {
     const { worldId, activityId } = this.launch;
     this.chain++;
+    const focus = this.svc.areaLock.sectionFocus;
     this.scene.resume(this.launch.from ?? SceneKey.World);
+    if (focus) {
+      if (earned) {
+        this.svc.progress.complete(worldId, activityId);
+        this.svc.areaLock.recordFocusCompletion(worldId, activityId);
+      }
+      this.scene.stop();
+      this.svc.gameHub?.open(focus.sectionId);
+      return;
+    }
     if (earned) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
     this.scene.stop();
+    this.svc.gameHub?.syncLauncher();
   }
 }

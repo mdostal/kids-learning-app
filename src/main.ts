@@ -6,12 +6,13 @@ import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
+import { isGameSectionId } from './core/gameSections';
 import { cardImage } from './parent/cardExport';
 import { LadderStore } from './core/activities/letters/phonemeLadder';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
-import { findWorld, SceneKey, zonesOf } from './core/worlds';
+import { findWorld, SceneKey, zonesOf, type StickerArt } from './core/worlds';
 import { registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
@@ -34,9 +35,11 @@ import { StickerBookScene } from './scenes/StickerBookScene';
 import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
+import { STICKER_TEX } from './scenes/stickers';
 import { artUrl, badgeTex, Tex } from './scenes/textures';
 import { ActivityScene } from './scenes/activities/ActivityScene';
 import { ShopScene } from './scenes/ShopScene';
+import { GameHubOverlay } from './ui/gameHubOverlay';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
@@ -120,8 +123,17 @@ const progress = new Progress(deviceStore());
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
 const season = new SeasonSetting(deviceStore());
-// Optional parental area / game lock (PANT-2430): saved on this device only.
+// Optional parental area / game lock (PANT-2430) & Subject Focus Lock: saved on this device only.
 const areaLock = new AreaLockStore(deviceStore());
+{
+  const params = new URLSearchParams(window.location.search);
+  const focusParam = params.get('focus');
+  if (isGameSectionId(focusParam)) {
+    const goalParam = Number(params.get('goal') ?? '');
+    const goalGames = Number.isInteger(goalParam) && goalParam >= 1 && goalParam <= 20 ? goalParam : undefined;
+    areaLock.set(goalGames ? { kind: 'section', sectionId: focusParam, goalGames } : { kind: 'section', sectionId: focusParam });
+  }
+}
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
   for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
@@ -174,6 +186,24 @@ const feedbackDeps = (() => {
   };
 })();
 
+const gameHub = new GameHubOverlay(document.getElementById('game')!, {
+  progress,
+  areaLock,
+  sound,
+  artUrl: (key) => artUrl(STICKER_TEX[key as StickerArt] ?? Tex.Star),
+  launchGame: (worldId, activityId) =>
+    parentJump(() => {
+      nav.arrived();
+      if (nav.place.scene === SceneKey.Hub && playedAtHome(worldId)) {
+        const hub = game.scene.getScene(SceneKey.Hub) as { openHomeActivity?(placeId: string, actId: string): boolean };
+        if (hub.openHomeActivity?.(worldId, activityId)) return;
+      }
+      nav.openActivity(worldId, activityId, true);
+    }),
+  openParentLock: () => parent.open('lock'),
+  isActivityOpen: () => game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity),
+});
+
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
   pictures,
@@ -195,6 +225,12 @@ const parent = new ParentArea(document.getElementById('game')!, {
   onAreaLockChange: (lock) => {
     parentJump(() => {
       nav.arrived();
+      if (lock?.kind === 'section') {
+        game.scene.stop(SceneKey.Activity);
+        gameHub.open(lock.sectionId);
+        return;
+      }
+      gameHub.close(true);
       if (lock) {
         nav.enterLocked(lock);
       } else {
@@ -204,6 +240,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
         const worldScene = game.scene.getScene(SceneKey.World);
         if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) worldScene.scene.restart();
       }
+      gameHub.syncLauncher();
     });
   },
   pinStore: new PinStore(deviceStore()),
@@ -221,7 +258,7 @@ const parent = new ParentArea(document.getElementById('game')!, {
       else nav.jumpTo(placeId);
     }),
     activity: (worldId, activityId) => parentJump(() => {
-      if (nav.openActivity(worldId, activityId)) return;
+      if (nav.openActivity(worldId, activityId, true)) return;
       if (nav.place.scene === SceneKey.Hub) hubGo(worldId);
     }),
   },
@@ -233,6 +270,10 @@ const parent = new ParentArea(document.getElementById('game')!, {
     game.scene.stop(SceneKey.Map);
     game.scene.stop(SceneKey.Book);
     game.scene.stop(SceneKey.Activity);
+    if (areaLock.sectionFocus) {
+      gameHub.open(areaLock.sectionFocus.sectionId);
+      return;
+    }
     if (areaLock.lock) {
       nav.arrived();
       nav.enterLocked(areaLock.lock);
@@ -242,9 +283,11 @@ const parent = new ParentArea(document.getElementById('game')!, {
       const scene = game.scene.getScene(key);
       if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
     }
+    gameHub.syncLauncher();
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures, season, areaLock });
+
+setServices(game, { nav, sound, lines, progress, parent, pictures, season, areaLock, gameHub });
 
 // Quiet background music, one piece per area (src/core/music.ts). It follows the screens, starts only after
 // the first tap, and obeys the mute button. The files are in the app; a device that cannot play them has none.
@@ -260,6 +303,7 @@ const music = new MusicPlayer({
 });
 const markMusic = (): void => markState('music', `${music.track ?? 'none'}${sound.unlocked && !sound.muted ? '' : ':silent'}`);
 watchState((key, value) => {
+  if (key === 'activity' || key === 'scene') gameHub?.syncLauncher();
   if (key === 'scene') music.scene(value);
   else if (key === 'worldTile') music.tile(value);
   else if (key === 'activity') music.game(value !== 'none');
