@@ -547,7 +547,18 @@ export function mountSoundAuditStudio(): void {
     url.searchParams.delete('soundAudit');
     window.location.assign(`${url.pathname}${url.search}`);
   });
-  headerActions.append(statsSpan, backBtn);
+  const voiceBtn = document.createElement('button');
+  voiceBtn.type = 'button';
+  voiceBtn.className = 'sa-btn';
+  voiceBtn.textContent = '🎙 Voice Studio';
+  voiceBtn.title = 'Record every spoken line (?voiceStudio=1)';
+  voiceBtn.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('soundAudit');
+    url.searchParams.set('voiceStudio', '1');
+    window.location.assign(`${url.pathname}${url.search}`);
+  });
+  headerActions.append(statsSpan, voiceBtn, backBtn);
   header.append(titleBox, headerActions);
 
   const tabsBar = document.createElement('div');
