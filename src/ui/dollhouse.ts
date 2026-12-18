@@ -91,7 +91,7 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
 
   const rack = add('div', 'rack');
   const rackButtons: { b: HTMLButtonElement; held: Held }[] = [];
-  function rackItem(held: Held, label: string, content: HTMLElement) {
+  function addRackButton(held: Held, label: string, content: HTMLElement) {
     const b = control(rack, label, '');
     b.append(content);
     if ('piece' in held) b.dataset.piece = held.piece;
@@ -101,13 +101,13 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
     gesture(b, held);
     return b;
   }
-  for (const piece of PIECE_IDS) rackItem({ piece }, piece, pieceEl(piece));
+  for (const piece of PIECE_IDS) addRackButton({ piece }, piece, pieceEl(piece));
   const extras: HTMLButtonElement[] = [];
-  for (const friend of FRIENDS) extras.push(rackItem({ friend }, friend, plushEl(friend)));
+  for (const friend of FRIENDS) extras.push(addRackButton({ friend }, friend, plushEl(friend)));
   for (const paper of PAPERS) {
     const sw = document.createElement('span');
     sw.className = 'swatch paper-' + paper;
-    extras.push(rackItem({ paper }, paper + ' wallpaper', sw));
+    extras.push(addRackButton({ paper }, paper + ' wallpaper', sw));
   }
 
   let held: Held | undefined;
