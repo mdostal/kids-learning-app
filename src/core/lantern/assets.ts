@@ -62,9 +62,34 @@ export function treasureKey(kind: TreasureKind): string {
   return `lantern.treasure.${kind}`;
 }
 
+/** Painted 18-frame Home Map interactive props spritesheet (6x3, 192x192 cells, PANT-3000). */
+export const HOME_PROPS_KEY = 'lantern.props.home';
+export const HOME_PROPS_CELL = { frameWidth: 192, frameHeight: 192 } as const;
+export const HOME_PROP_FRAME = {
+  kettle: 0,
+  snowdriftA: 1,
+  snowdriftB: 2,
+  trailBell: 3,
+  cocoaMug: 4,
+  dialPost: 5,
+  dialSun: 6,
+  dialMoon: 7,
+  bridgePlank: 8,
+  bridgeIcicle: 9,
+  xyloLog: 10,
+  acorn: 11,
+  pineTuft: 12,
+  hollowStump: 13,
+  teaBlanket: 14,
+  lanternPostUnlit: 15,
+  lanternPostLit: 16,
+  bandStump: 17,
+} as const;
+
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
+  { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
   ...ALL_PLUSH_FILES.map((spec) => ({
     key: spec.key,
     file: spec.file,

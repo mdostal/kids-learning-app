@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { critterKey } from '../../core/lantern/assets';
+import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
@@ -225,12 +225,16 @@ export class HomeToys {
 
   private addBridge(): void {
     const s = HOME_MAP.scale;
+    const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     for (const part of CHIME_BRIDGE.parts) {
       const at = toScreen(part.at);
       const plank = part.id.startsWith('plank-');
-      const img = this.scene.add
-        .image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
-        .setDisplaySize(plank ? 18 * s : 9 * s, plank ? 56 * s : 18 * s)
+      const img = (
+        hasProps
+          ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, plank ? HOME_PROP_FRAME.bridgePlank : HOME_PROP_FRAME.bridgeIcicle)
+          : this.scene.add.image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
+      )
+        .setDisplaySize(plank ? 24 * s : 14 * s, plank ? 62 * s : 24 * s)
         .setOrigin(0.5, plank ? 0.5 : 0)
         // The deck lies on the ground: everything standing on it draws in front.
         .setDepth(plank ? at.y - 30 * s : at.y)
@@ -271,12 +275,16 @@ export class HomeToys {
 
   private addXylophone(): void {
     const s = HOME_MAP.scale;
+    const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     for (const part of ACORN_XYLOPHONE.parts) {
       const at = toScreen(part.at);
       const log = part.note !== undefined;
-      const img = this.scene.add
-        .image(at.x, at.y, log ? TEX.log : TEX.acorn)
-        .setDisplaySize(log ? 15 * s : 26 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 26 * s)
+      const img = (
+        hasProps
+          ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, log ? HOME_PROP_FRAME.xyloLog : HOME_PROP_FRAME.acorn)
+          : this.scene.add.image(at.x, at.y, log ? TEX.log : TEX.acorn)
+      )
+        .setDisplaySize(log ? 22 * s : 32 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 32 * s)
         .setDepth(at.y + (log ? (LOG_LONG - part.note! * LOG_STEP) * s * 0.5 : 0))
         .setName(`toy-${ACORN_XYLOPHONE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
@@ -302,7 +310,13 @@ export class HomeToys {
     const ox = this.xyloOffset.x;
     const oy = this.xyloOffset.y;
     const from = toScreen({ x: basket.at.x + ox, y: basket.at.y + oy });
-    const acorn = this.scene.add.image(from.x, from.y, TEX.acorn).setDisplaySize(14 * s, 14 * s).setDepth(from.y + 200);
+    const acorn = (
+      this.scene.textures.exists(HOME_PROPS_KEY)
+        ? this.scene.add.image(from.x, from.y, HOME_PROPS_KEY, HOME_PROP_FRAME.acorn)
+        : this.scene.add.image(from.x, from.y, TEX.acorn)
+    )
+      .setDisplaySize(18 * s, 18 * s)
+      .setDepth(from.y + 200);
     const logs = ACORN_RUN.map((deg) => ACORN_XYLOPHONE.parts.find((p) => p.note === deg)).filter((p): p is ThingPart => Boolean(p));
     this.scene.tweens.chain({
       targets: acorn,
@@ -334,6 +348,7 @@ export class HomeToys {
 
   private addForestBand(): void {
     const s = HOME_MAP.scale;
+    const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     this.bandSprites.clear();
 
     // Conductor Stump: tap to cycle song or toggle the woodland jam on/off
@@ -345,10 +360,12 @@ export class HomeToys {
       .setAlpha(0.28)
       .setName('toy-forest-band-glow');
 
-    const stump = this.scene.add
-      .image(stumpAt.x, stumpAt.y, TEX.bandStump)
-      .setDisplaySize(44 * s, 38 * s)
-      .setOrigin(0.5, 0.72)
+    const stump = (
+      hasProps
+        ? this.scene.add.image(stumpAt.x, stumpAt.y, HOME_PROPS_KEY, HOME_PROP_FRAME.bandStump).setDisplaySize(54 * s, 54 * s)
+        : this.scene.add.image(stumpAt.x, stumpAt.y, TEX.bandStump).setDisplaySize(44 * s, 38 * s)
+    )
+      .setOrigin(0.5, 0.82)
       .setDepth(stumpAt.y)
       .setName('toy-forest-band-stump')
       .setInteractive({ useHandCursor: true });
@@ -362,12 +379,14 @@ export class HomeToys {
     // Three woodland musicians perched on stumps around the Acorn Xylophone
     for (const member of BAND_MEMBERS) {
       const at = toScreen(member.at);
-      const seat = this.scene.add
-        .image(at.x, at.y + 8 * s, TEX.bandStump)
-        .setDisplaySize(32 * s, 22 * s)
-        .setOrigin(0.5, 0.65)
+      const seat = (
+        hasProps
+          ? this.scene.add.image(at.x, at.y + 10 * s, HOME_PROPS_KEY, HOME_PROP_FRAME.hollowStump).setDisplaySize(34 * s, 30 * s)
+          : this.scene.add.image(at.x, at.y + 8 * s, TEX.bandStump).setDisplaySize(32 * s, 22 * s)
+      )
+        .setOrigin(0.5, 0.72)
         .setDepth(at.y - 2)
-        .setAlpha(0.92);
+        .setAlpha(0.95);
 
       const key = critterKey(member.critter);
       const sprite = this.scene.add
@@ -545,12 +564,26 @@ export class HomeToys {
     const part = DIAL_BELL.parts[0]!;
     const at = toScreen(part.at);
     const foot = at.y + 26 * s;
-    this.bellPost = this.scene.add.image(at.x, foot, TEX.post).setOrigin(0.5, 1).setDisplaySize(8 * s, 34 * s).setDepth(foot);
-    this.bellFace = this.scene.add
-      .image(at.x, at.y - 4 * s, drift.target === 1 ? TEX.moon : TEX.sun)
-      .setDisplaySize(30 * s, 30 * s)
-      .setDepth(foot + 1)
-      .setName('toy-dial-bell');
+    const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
+    if (hasProps) {
+      this.bellPost = this.scene.add
+        .image(at.x + 8 * s, foot + 4 * s, HOME_PROPS_KEY, HOME_PROP_FRAME.dialPost)
+        .setOrigin(0.5, 1)
+        .setDisplaySize(54 * s, 64 * s)
+        .setDepth(foot);
+      this.bellFace = this.scene.add
+        .image(at.x - 4 * s, at.y - 6 * s, HOME_PROPS_KEY, drift.target === 1 ? HOME_PROP_FRAME.dialMoon : HOME_PROP_FRAME.dialSun)
+        .setDisplaySize(36 * s, 36 * s)
+        .setDepth(foot + 1)
+        .setName('toy-dial-bell');
+    } else {
+      this.bellPost = this.scene.add.image(at.x, foot, TEX.post).setOrigin(0.5, 1).setDisplaySize(8 * s, 34 * s).setDepth(foot);
+      this.bellFace = this.scene.add
+        .image(at.x, at.y - 4 * s, drift.target === 1 ? TEX.moon : TEX.sun)
+        .setDisplaySize(30 * s, 30 * s)
+        .setDepth(foot + 1)
+        .setName('toy-dial-bell');
+    }
   }
 
   /** Dev-mode editable handles for the Sun/Moon Bell, Frosted Chime Footbridge, and Acorn Xylophone. */
@@ -562,6 +595,7 @@ export class HomeToys {
     if (this.bellFace) {
       const id = 'dial-bell';
       const base = DIAL_BELL.parts[0]!.at;
+      const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
       const handle: DevEditableObject = {
         id,
         kind: 'prop',
@@ -572,8 +606,8 @@ export class HomeToys {
           handle.pt = { x: pt.x, y: pt.y };
           const at = toScreen(pt);
           const foot = at.y + 26 * s;
-          this.bellPost?.setPosition(at.x, foot).setDepth(foot);
-          this.bellFace?.setPosition(at.x, at.y - 4 * s).setDepth(foot + 1);
+          this.bellPost?.setPosition(hasProps ? at.x + 8 * s : at.x, hasProps ? foot + 4 * s : foot).setDepth(foot);
+          this.bellFace?.setPosition(hasProps ? at.x - 4 * s : at.x, hasProps ? at.y - 6 * s : at.y - 4 * s).setDepth(foot + 1);
           this.host.onMoveThing?.(DIAL_BELL.id, pt.x - base.x, pt.y - base.y);
         },
       };
@@ -663,11 +697,20 @@ export class HomeToys {
     const face = this.bellFace;
     if (face) {
       const w = face.scaleX;
+      const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
       this.scene.tweens.killTweensOf(face);
       this.scene.tweens.chain({
         targets: face,
         tweens: [
-          { scaleX: 0, duration: 160, ease: 'Sine.easeIn', onComplete: () => void face.setTexture(target === 1 ? TEX.moon : TEX.sun) },
+          {
+            scaleX: 0,
+            duration: 160,
+            ease: 'Sine.easeIn',
+            onComplete: () => {
+              if (hasProps) face.setTexture(HOME_PROPS_KEY, target === 1 ? HOME_PROP_FRAME.dialMoon : HOME_PROP_FRAME.dialSun);
+              else face.setTexture(target === 1 ? TEX.moon : TEX.sun);
+            },
+          },
           { scaleX: w, duration: 160, ease: 'Sine.easeOut' },
         ],
       });

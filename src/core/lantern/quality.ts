@@ -103,6 +103,8 @@ export function qualityProfile(tier: QualityTier): QualityProfile {
   };
 }
 
+let cachedHasWebGL: boolean | null = null;
+
 /** Detect current browser capabilities safely (works in jsdom and real browsers). */
 export function detectDeviceFacts(): DeviceFacts {
   if (typeof window === 'undefined') return { hasWebGL: false };
@@ -111,17 +113,20 @@ export function detectDeviceFacts(): DeviceFacts {
     typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
       : false;
-  let hasWebGL: boolean;
-  try {
-    const canvas = document.createElement('canvas');
-    hasWebGL = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch {
-    hasWebGL = false;
+  if (cachedHasWebGL === null) {
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null;
+      cachedHasWebGL = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      cachedHasWebGL = false;
+    }
   }
   return {
     deviceMemory: nav.deviceMemory,
     hardwareConcurrency: nav.hardwareConcurrency,
     reducedMotion,
-    hasWebGL,
+    hasWebGL: cachedHasWebGL,
   };
 }

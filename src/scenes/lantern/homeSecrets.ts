@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { critterKey } from '../../core/lantern/assets';
+import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
 import {
   ERRAND_HINT_MS,
   errandSpotsShown,
@@ -249,6 +249,26 @@ export class HomeSecrets {
     if (this.scene.textures.exists(key)) {
       const img = this.scene.add.image(at.x, at.y, key).setOrigin(0.5, 1);
       return img.setScale(Math.min(spot.touch / img.width, (spot.touch * 1.3) / img.height));
+    }
+    if (this.scene.textures.exists(HOME_PROPS_KEY)) {
+      const frame = spot.kind.startsWith('tuft-')
+        ? HOME_PROP_FRAME.pineTuft
+        : spot.kind === 'stump'
+          ? HOME_PROP_FRAME.hollowStump
+          : spot.kind === 'teapot'
+            ? HOME_PROP_FRAME.teaBlanket
+            : state === 'lit'
+              ? HOME_PROP_FRAME.lanternPostLit
+              : HOME_PROP_FRAME.lanternPostUnlit;
+      const size = spot.kind.startsWith('tuft-')
+        ? 58
+        : spot.kind === 'stump'
+          ? 88
+          : spot.kind === 'teapot'
+            ? 84
+            : 84;
+      const originY = spot.kind === 'teapot' ? 0.65 : 0.94;
+      return this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, frame).setOrigin(0.5, originY).setDisplaySize(size, size);
     }
     const g = this.scene.add.graphics({ x: at.x, y: at.y });
     if (spot.kind.startsWith('tuft-')) {

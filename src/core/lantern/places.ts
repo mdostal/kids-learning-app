@@ -216,9 +216,33 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 1000, y: 792 },
   },
   {
+    // Reading Cabin (Letter Garden's first zone, PANT-2636 / PANT-3000): cozy storybook phonics cabin.
+    // The front door goes back to the home village, the warm archway goes on to Sprout Patch.
+    id: 'reading-cabin',
+    worldId: 'letters',
+    zoneId: 'main',
+    texture: 'lantern.place.reading-cabin',
+    file: 'places/reading-cabin.jpg',
+    floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
+    guideScale: [0.62, 0.8],
+    start: { x: 590, y: 690 },
+    wayBack: { x: 120, y: 380, width: 200, height: 340, standAt: { x: 170, y: 620 } },
+    wayOn: { x: 1065, y: 385, width: 190, height: 330, standAt: { x: 1030, y: 620 } },
+    spots: {
+      // The felt honeybee beside the potted daisy on the left windowsill.
+      'sound-bee': { x: 390, y: 400, width: 140, height: 110, standAt: { x: 375, y: 710 } },
+      // The carved wooden reading bench with pastel blocks and glowing lantern in the center.
+      'sound-bench': { x: 575, y: 430, width: 150, height: 110, standAt: { x: 575, y: 745 } },
+      // The miniature carved wooden sled on the right windowsill.
+      'slide-sled': { x: 746, y: 400, width: 120, height: 96, standAt: { x: 746, y: 720 } },
+      // The open storybook and wooden magnifying glass on the carved side stool.
+      'read-reveal': { x: 895, y: 430, width: 132, height: 110, standAt: { x: 895, y: 745 }, plaque: { x: 900, y: 455 } },
+    },
+    critter: { x: 250, y: 792 },
+  },
+  {
     // Sprout Patch (Letter Garden's second zone since PANT-2636): a potting shed opening onto the garden.
     // The door goes back to the Reading Cabin (so does the medallion on the floor), the archway goes on to Block Bridge.
-    // The Reading Cabin itself is not painted yet: it shows in the flat look until its painting lands.
     id: 'sprout-patch-shed',
     worldId: 'letters',
     zoneId: 'sprout-patch',

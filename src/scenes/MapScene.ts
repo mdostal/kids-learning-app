@@ -1049,19 +1049,25 @@ export class MapScene extends Phaser.Scene {
     }
 
     if (targetKey && targetFile) {
-      if (this.textures.exists(targetKey)) {
-        placePhoto(targetKey, false);
+      const peekKey = this.textures.exists(targetKey) ? targetKey : `map-peek:${targetKey}`;
+      if (this.textures.exists(peekKey)) {
+        placePhoto(peekKey, false);
       } else {
-        const expected = targetKey;
+        const expected = peekKey;
         const onLoaded = (loadedKey: string): void => {
           if (loadedKey !== expected) return;
           this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onLoaded);
           placePhoto(expected, true);
         };
         this.load.on(Phaser.Loader.Events.FILE_COMPLETE, onLoaded);
-        this.roomsPanelCleanups.push(() => this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onLoaded));
-        this.load.image(expected, LANTERN_ASSET_ROOT + targetFile);
-        this.load.start();
+        this.roomsPanelCleanups.push(() => {
+          this.load.off(Phaser.Loader.Events.FILE_COMPLETE, onLoaded);
+        });
+        const alreadyQueued = this.load.list.entries.some((f) => f.key === expected);
+        if (!alreadyQueued) {
+          this.load.image(expected, LANTERN_ASSET_ROOT + targetFile);
+          this.load.start();
+        }
       }
     }
     panel.add(artGroup);

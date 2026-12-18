@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { line } from '../../content';
+import { HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
 import { ARRIVE_REACH, bellTone, COCOA_KETTLE, pickDeliveryFriend, pickRider, SLED_TOYS, type CocoaSpot, type SledToy } from '../../core/lantern/cocoa';
 import type { FriendId } from '../../core/lantern/friends';
 import { HOME_MAP, toScreen, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
@@ -70,8 +71,10 @@ const KNIT = 0xf3a6b3;
 
 interface Toy {
   readonly toy: SledToy;
-  readonly view: Phaser.GameObjects.Graphics;
+  readonly view: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
   readonly zone: Phaser.GameObjects.Zone;
+  readonly baseScaleX: number;
+  readonly baseScaleY: number;
   at: Pt;
   popped: boolean;
 }
@@ -151,24 +154,29 @@ export class CocoaDelivery {
     const s = HOME_MAP.scale;
     this.kettleAt = { ...COCOA_KETTLE.at };
     const at = toScreen(this.kettleAt);
-    const g = scene.add.graphics();
-    // A stump, then a round kettle with a spout and a handle, all from about 70 painting px across.
-    g.fillStyle(0x7a5238).fillRoundedRect(-26 * s, 6 * s, 52 * s, 22 * s, 6 * s);
-    g.fillStyle(0x9a6b47).fillEllipse(0, 6 * s, 52 * s, 14 * s);
-    g.fillStyle(0xd9544d).fillEllipse(0, -8 * s, 44 * s, 34 * s);
-    g.fillStyle(0xb8403a).fillRect(14 * s, -14 * s, 18 * s, 6 * s);
-    g.lineStyle(4 * s, 0x5b3a2a).strokeCircle(0, -26 * s, 12 * s);
-    g.fillStyle(0xfff3e0).fillEllipse(-8 * s, -14 * s, 10 * s, 6 * s);
-    const kettle = scene.add.container(at.x, at.y, [g]).setDepth(at.y + 28 * s).setName('cocoa-kettle');
+    const visual: Phaser.GameObjects.GameObject = scene.textures.exists(HOME_PROPS_KEY)
+      ? scene.add.image(0, 26 * s, HOME_PROPS_KEY, HOME_PROP_FRAME.kettle).setOrigin(0.5, 1).setDisplaySize(86 * s, 86 * s)
+      : (() => {
+          const g = scene.add.graphics();
+          // A stump, then a round kettle with a spout and a handle, all from about 70 painting px across.
+          g.fillStyle(0x7a5238).fillRoundedRect(-26 * s, 6 * s, 52 * s, 22 * s, 6 * s);
+          g.fillStyle(0x9a6b47).fillEllipse(0, 6 * s, 52 * s, 14 * s);
+          g.fillStyle(0xd9544d).fillEllipse(0, -8 * s, 44 * s, 34 * s);
+          g.fillStyle(0xb8403a).fillRect(14 * s, -14 * s, 18 * s, 6 * s);
+          g.lineStyle(4 * s, 0x5b3a2a).strokeCircle(0, -26 * s, 12 * s);
+          g.fillStyle(0xfff3e0).fillEllipse(-8 * s, -14 * s, 10 * s, 6 * s);
+          return g;
+        })();
+    const kettle = scene.add.container(at.x, at.y, [visual]).setDepth(at.y + 28 * s).setName('cocoa-kettle');
     this.kettleView = kettle;
     if (!this.host.calm()) {
       for (let i = 0; i < 3; i++) {
-        const puff = scene.add.image(at.x + 30 * s, at.y - 16 * s, this.host.fx.puff).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(kettle.depth + 1);
+        const puff = scene.add.image(at.x - 18 * s, at.y - 26 * s, this.host.fx.puff).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(kettle.depth + 1);
         this.steam.push(puff);
         scene.tweens.add({
           targets: puff,
-          y: at.y - 60 * s,
-          x: at.x + 40 * s,
+          y: at.y - 68 * s,
+          x: at.x - 28 * s,
           alpha: { from: 0.8, to: 0 },
           displayWidth: 30 * s,
           displayHeight: 30 * s,
@@ -276,15 +284,27 @@ export class CocoaDelivery {
     rider.zone.setInteractive({ useHandCursor: true });
     rider.zone.on(Phaser.Input.Events.POINTER_UP, () => this.giggle());
     this.rider = rider;
-    // The mug, held at the rider's paw: brown cocoa with a cream top (and the topping from the Cozy Shop).
-    const mug = scene.add.graphics();
-    mug.fillStyle(0xf6efe4).fillRoundedRect(-7 * s, -9 * s, 14 * s, 16 * s, 3 * s);
-    mug.lineStyle(2.5 * s, 0xf6efe4).strokeCircle(8 * s, -1 * s, 4 * s);
-    mug.fillStyle(0x7b4a2e).fillEllipse(0, -8 * s, 12 * s, 4 * s);
-    const topping = svc.progress.equipped('topping');
-    if (topping) mug.fillStyle(topping.includes('marsh') ? 0xffffff : 0xe86a92).fillCircle(0, -10 * s, 3 * s);
+    // The mug, held at the rider's paw: painted ceramic cocoa mug (or drawn fallback + topping dot).
+    const mugVisual: Phaser.GameObjects.GameObject[] = [];
+    if (scene.textures.exists(HOME_PROPS_KEY)) {
+      mugVisual.push(scene.add.image(0, 0, HOME_PROPS_KEY, HOME_PROP_FRAME.cocoaMug).setDisplaySize(26 * s, 26 * s));
+      const topping = svc.progress.equipped('topping');
+      if (topping && !topping.includes('marsh')) {
+        const dot = scene.add.graphics();
+        dot.fillStyle(0xe86a92).fillCircle(0, -8 * s, 3 * s);
+        mugVisual.push(dot);
+      }
+    } else {
+      const mug = scene.add.graphics();
+      mug.fillStyle(0xf6efe4).fillRoundedRect(-7 * s, -9 * s, 14 * s, 16 * s, 3 * s);
+      mug.lineStyle(2.5 * s, 0xf6efe4).strokeCircle(8 * s, -1 * s, 4 * s);
+      mug.fillStyle(0x7b4a2e).fillEllipse(0, -8 * s, 12 * s, 4 * s);
+      const topping = svc.progress.equipped('topping');
+      if (topping) mug.fillStyle(topping.includes('marsh') ? 0xffffff : 0xe86a92).fillCircle(0, -10 * s, 3 * s);
+      mugVisual.push(mug);
+    }
     // Keep the steam in mug coordinates so it follows turns and the hand-off.
-    const cup = scene.add.container(0, 0, [mug]).setName('cocoa-mug');
+    const cup = scene.add.container(0, 0, mugVisual).setName('cocoa-mug');
     if (!this.host.calm()) {
       for (const side of [-1, 1]) {
         const puff = scene.add.image(side * 2 * s, -10 * s, this.host.fx.puff).setDisplaySize(9 * s, 9 * s).setAlpha(0);
@@ -532,19 +552,40 @@ export class CocoaDelivery {
     const { scene } = this.host;
     const s = HOME_MAP.scale;
     const at = toScreen(toy.at);
-    const g = scene.add.graphics({ x: at.x, y: at.y }).setDepth(at.y + 20 * s).setName(`sled-toy-${toy.id}`);
-    if (toy.kind === 'drift') {
-      g.fillStyle(0xdfe9f4).fillEllipse(0, 10 * s, 70 * s, 26 * s);
-      g.fillStyle(0xfbfdfe).fillEllipse(-8 * s, 2 * s, 46 * s, 30 * s).fillEllipse(14 * s, 6 * s, 34 * s, 20 * s);
+    let view: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics;
+    if (scene.textures.exists(HOME_PROPS_KEY)) {
+      if (toy.kind === 'drift') {
+        const frame = this.toys.length % 2 === 0 ? HOME_PROP_FRAME.snowdriftA : HOME_PROP_FRAME.snowdriftB;
+        view = scene.add
+          .image(at.x, at.y + 18 * s, HOME_PROPS_KEY, frame)
+          .setOrigin(0.5, 0.92)
+          .setDisplaySize(78 * s, 66 * s)
+          .setDepth(at.y + 20 * s)
+          .setName(`sled-toy-${toy.id}`);
+      } else {
+        view = scene.add
+          .image(at.x, at.y + 26 * s, HOME_PROPS_KEY, HOME_PROP_FRAME.trailBell)
+          .setOrigin(0.5, 0.92)
+          .setDisplaySize(64 * s, 68 * s)
+          .setDepth(at.y + 20 * s)
+          .setName(`sled-toy-${toy.id}`);
+      }
     } else {
-      // A little bell on a post.
-      g.fillStyle(0x7a5238).fillRect(-3 * s, -6 * s, 6 * s, 34 * s);
-      g.fillStyle(0xf2c14e).fillTriangle(-16 * s, -6 * s, 16 * s, -6 * s, 0, -34 * s);
-      g.fillStyle(0xf2c14e).fillEllipse(0, -6 * s, 34 * s, 10 * s);
-      g.fillStyle(0xb8892a).fillCircle(0, -1 * s, 4 * s);
+      const g = scene.add.graphics({ x: at.x, y: at.y }).setDepth(at.y + 20 * s).setName(`sled-toy-${toy.id}`);
+      if (toy.kind === 'drift') {
+        g.fillStyle(0xdfe9f4).fillEllipse(0, 10 * s, 70 * s, 26 * s);
+        g.fillStyle(0xfbfdfe).fillEllipse(-8 * s, 2 * s, 46 * s, 30 * s).fillEllipse(14 * s, 6 * s, 34 * s, 20 * s);
+      } else {
+        // A little bell on a post.
+        g.fillStyle(0x7a5238).fillRect(-3 * s, -6 * s, 6 * s, 34 * s);
+        g.fillStyle(0xf2c14e).fillTriangle(-16 * s, -6 * s, 16 * s, -6 * s, 0, -34 * s);
+        g.fillStyle(0xf2c14e).fillEllipse(0, -6 * s, 34 * s, 10 * s);
+        g.fillStyle(0xb8892a).fillCircle(0, -1 * s, 4 * s);
+      }
+      view = g;
     }
     const zone = this.touchZone(toy, `sled-toy-${toy.id}`, () => this.tapToy(entry));
-    const entry: Toy = { toy, view: g, zone, at: { ...toy.at }, popped: false };
+    const entry: Toy = { toy, view, zone, baseScaleX: view.scaleX, baseScaleY: view.scaleY, at: { ...toy.at }, popped: false };
     this.toys.push(entry);
   }
 
@@ -599,12 +640,12 @@ export class CocoaDelivery {
     const baseDepth = (this.kettleView?.depth ?? at.y + 28 * s) + 1;
     this.steam.forEach((puff, i) => {
       scene.tweens.killTweensOf(puff);
-      puff.setPosition(at.x + 30 * s, at.y - 16 * s).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(baseDepth);
+      puff.setPosition(at.x - 18 * s, at.y - 26 * s).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(baseDepth);
       if (!this.host.calm()) {
         scene.tweens.add({
           targets: puff,
-          y: at.y - 60 * s,
-          x: at.x + 40 * s,
+          y: at.y - 68 * s,
+          x: at.x - 28 * s,
           alpha: { from: 0.8, to: 0 },
           displayWidth: 30 * s,
           displayHeight: 30 * s,
@@ -621,7 +662,9 @@ export class CocoaDelivery {
     const s = HOME_MAP.scale;
     entry.at = { x: pt.x, y: pt.y };
     const at = toScreen(pt);
-    entry.view.setPosition(at.x, at.y).setDepth(at.y + 20 * s);
+    const hasProps = this.host.scene.textures.exists(HOME_PROPS_KEY);
+    const yOff = hasProps ? (entry.toy.kind === 'drift' ? 18 * s : 26 * s) : 0;
+    entry.view.setPosition(at.x, at.y + yOff).setDepth(at.y + 20 * s);
     entry.zone.setPosition(at.x, at.y);
     this.markToys();
   }
@@ -641,12 +684,12 @@ export class CocoaDelivery {
     entry.popped = true;
     svc.sound.play(Tones.pop);
     this.poof(view.x, view.y);
-    scene.tweens.add({ targets: view, scaleX: 0.2, scaleY: 0.1, alpha: 0, duration: 160 });
+    scene.tweens.add({ targets: view, scaleX: entry.baseScaleX * 0.2, scaleY: entry.baseScaleY * 0.1, alpha: 0, duration: 160 });
     this.markToys();
     scene.time.delayedCall(REGROW_MS, () => {
       if (!view.active) return;
       entry.popped = false;
-      scene.tweens.add({ targets: view, scaleX: 1, scaleY: 1, alpha: 1, duration: 500, ease: 'Back.easeOut' });
+      scene.tweens.add({ targets: view, scaleX: entry.baseScaleX, scaleY: entry.baseScaleY, alpha: 1, duration: 500, ease: 'Back.easeOut' });
       this.markToys();
     });
   }
