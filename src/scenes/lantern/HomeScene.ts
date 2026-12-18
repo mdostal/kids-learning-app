@@ -1,3 +1,5 @@
+import { miniature } from '../glasshouse/art';
+import { readGlobe } from '../../core/activities/calm/globe';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -373,6 +375,11 @@ export class LanternHomeScene extends Phaser.Scene {
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
+    const { garden } = readGlobe();
+    if (garden.length) {
+      const at = toScreen(TRAIL_NODES.calm);
+      miniature(this,'glasshouse-display',garden,at.x,at.y).setDepth(2);
+    }
     this.addTopBand();
     this.addHero();
     this.addFriend();
