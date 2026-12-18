@@ -268,19 +268,50 @@ export const HARVEST_MAT = {
  * then home, then the finds basket), and a two-page spread under them: the
  * open place on the left, its stickers on the right. Tests tap these spots.
  */
+/** How many play pages the sticker book has (content/stickers.json `pages`; tests/unit/stickerPlay.test.ts keeps them equal). */
+export const PLAY_PAGE_COUNT = 3;
+
 export const BOOK = (() => {
   const sheet = { left: 16, top: 132, right: GAME_WIDTH - 16, bottom: GAME_HEIGHT - 14, rim: 10, radius: 34 };
   const paper = { left: sheet.left + sheet.rim, top: sheet.top + sheet.rim, right: sheet.right - sheet.rim, bottom: sheet.bottom - sheet.rim };
-  const tab = { width: 84, height: 76, pitch: 90, y: paper.top + 8 + 38, count: 12 };
+  // 13 tabs: the play pages' tab first, then a tab per place, then home, then the finds basket.
+  const tab = { width: 84, height: 76, pitch: 86, y: paper.top + 8 + 38, count: 13 };
   const stripLeft = paper.left + (paper.right - paper.left - (tab.count * tab.pitch - (tab.pitch - tab.width))) / 2;
+  const slot = (i: number) => ({ x: stripLeft + tab.width / 2 + i * tab.pitch, y: tab.y });
   const pages = { top: tab.y + tab.height / 2 + 10, bottom: paper.bottom - 14, left: paper.left + 20, right: paper.right - 20 };
   const middle = (pages.left + pages.right) / 2;
   return {
     sheet,
     paper,
     tab,
-    /** The middle of tab `i` (places first, then home, then the finds basket last). */
-    tabAt: (i: number) => ({ x: stripLeft + tab.width / 2 + i * tab.pitch, y: tab.y }),
+    /** The middle of tab `i` (places first, then home, then the finds basket last; the play pages' tab is before them). */
+    tabAt: (i: number) => slot(i + 1),
+    /** The play pages' tab: first on the strip, and first in the play pages' own column, at the same spot. */
+    playTab: slot(0),
+    /** Home's tab, after the places. */
+    homeTab: slot(tab.count - 2),
+    /** The finds basket's tab, last on the strip. */
+    findsTab: slot(tab.count - 1),
+    /** On the play pages, the column's "my stickers" tab (after the play tab and a tab per page). */
+    mineTab: { x: slot(0).x, y: tab.y + (PLAY_PAGE_COUNT + 1) * tab.pitch },
+    play: (() => {
+      const column = slot(0).x;
+      const page = { left: column + tab.width / 2 + 12, top: paper.top + 8, right: paper.right - 14, bottom: paper.top + 8 + 450 };
+      const trayTab = { width: 76, height: 64, pitch: 82 };
+      const tray = { top: page.bottom + 4 + trayTab.height + 4, bottom: paper.bottom - 8, cell: 104, sticker: 92 };
+      return {
+        /** The column down the left: the play pages' tab, then a tab per page, then "my stickers". */
+        columnTab: (i: number) => ({ x: column, y: tab.y + i * tab.pitch }),
+        /** Where stickers go (the painted page). Saved spots are 0..1 across and down it. */
+        page,
+        /** A placed sticker's size on the page. */
+        sticker: 116,
+        /** The tray of stickers along the bottom, between the sheet's lower corners (the close chevron takes one). */
+        tray: { ...tray, x: { right: { left: paper.left + 6, right: paper.right - 100 }, left: { left: paper.left + 100, right: paper.right - 6 } } },
+        /** The place tabs on the tray's top edge. */
+        trayTab: { ...trayTab, y: page.bottom + 4 + trayTab.height / 2 },
+      };
+    })(),
     pages,
     left: { left: pages.left, right: middle - 8 },
     right: { left: middle + 8, right: pages.right },

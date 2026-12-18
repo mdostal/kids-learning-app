@@ -26,10 +26,13 @@ import { HudTex } from './hudArt';
 import { addPlacePicture } from './placePicture';
 import { artSize, Tex } from './textures';
 import { STICKER_TEX } from './stickers';
+import { ensureLoaded, PlayPages } from './stickerPlay';
+import { stickerTexture, themedSticker } from '../core/stickerPlay';
 
 /** The finds side keeps its old page frame inside the sheet (BOOK.finds). */
 const PAGE = { width: BOOK.finds.width, height: BOOK.finds.height };
-type BookPage = 'stickers' | 'finds';
+/** The play pages (where it opens), a place's earned stickers ("my stickers"), or the finds. */
+type BookPage = 'play' | 'stickers' | 'finds';
 /** Shelf spacing, and how big a thing on the shelf is. */
 const SHELF_GAP = 175;
 const SHELF_ITEM = 96;
@@ -120,6 +123,12 @@ export class StickerBookScene extends Phaser.Scene {
   private sub = 0;
   private arrows = {} as Record<'prev' | 'next', Phaser.GameObjects.Container>;
   private closing = false;
+  /** The play pages, while they show. */
+  private play: PlayPages | null = null;
+  /** The strip's first tab: back to the play pages. */
+  private playTab: Phaser.GameObjects.Container | null = null;
+  /** Bumped on every page drawn, so a texture load that finishes late draws nothing over a newer page. */
+  private drawn = 0;
 
   constructor() {
     super(SceneKey.Book);
@@ -130,15 +139,15 @@ export class StickerBookScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { lines, progress } = services(this);
+    const { progress } = services(this);
     this.paused = WALK_SCENES.filter((key) => this.scene.isActive(key));
     for (const key of this.paused) this.scene.pause(key);
     this.closing = false;
     this.sub = 0;
-    this.page = 'stickers';
+    this.page = 'play';
+    this.play = null;
     this.places = bookPlaces();
-    // Open on the first place with a sticker earned, or the first place.
-    this.place = Math.max(0, this.places.findIndex((p) => p.slots.some((sl) => progress.isDone(sl.worldId, sl.activityId))));
+    this.place = this.firstEarnedPlace();
 
     const S = BOOK.sheet;
     const onSheet = new Phaser.Geom.Rectangle(S.left, S.top, S.right - S.left, S.bottom - S.top);
@@ -167,11 +176,13 @@ export class StickerBookScene extends Phaser.Scene {
 
     this.content = this.add.container(0, 0);
     sheet.add(this.content);
+    this.playTab = this.addPlayTab();
     this.tabs = this.places.map((p, i) => this.addTab(i, p));
     this.tabs.push(this.addTab(this.places.length, null));
     this.arrows = { prev: this.addArrow(BOOK.prev.x, BOOK.prev.y, -1), next: this.addArrow(BOOK.next.x, BOOK.next.y, 1) };
     this.addClose();
-    this.showPage('stickers');
+    // The book opens on the play pages (sticker-playscape).
+    this.showPage('play');
 
     // Slide up from below with a little overshoot (the mockup's sheet), or fade in under reduced motion.
     // data-book says "opening" while it moves and "open" once it has settled, so a tap (or a test) waits for it.
@@ -190,12 +201,51 @@ export class StickerBookScene extends Phaser.Scene {
 
     // Every sticker earned, on all pages (the tests and the grown-up read this).
     markState('stickers', [...stickerSlots(), ...HUB_STICKERS].filter((sl) => progress.isDone(sl.worldId, sl.activityId)).length);
-    lines.say(progress.totalStars > 0 ? line('guide.book.open') : line('guide.book.empty'));
     markState('book', 'opening');
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off('close-request');
+      this.play?.destroy();
+      this.play = null;
       markState('book', 'closed');
     });
+  }
+
+  /** The first place with a sticker earned, or the first place. */
+  private firstEarnedPlace(): number {
+    const { progress } = services(this);
+    return Math.max(0, this.places.findIndex((p) => p.slots.some((sl) => progress.isDone(sl.worldId, sl.activityId))));
+  }
+
+  /** The strip's first tab, and the play pages' column's first: a little painted page with a sticker on it. */
+  private addPlayTab(): Phaser.GameObjects.Container {
+    const T = BOOK.tab;
+    const at = BOOK.playTab;
+    const back = this.add.graphics();
+    const pic = this.add.container(0, 2);
+    const tab = this.add.container(at.x, at.y, [back, pic]).setSize(T.width, T.height).setName('book-tab-play').setInteractive({ useHandCursor: true });
+    tab.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      if (this.page === 'play') return;
+      services(this).sound.play(Tones.tap);
+      this.showPage('play');
+    });
+    this.sheet!.add(tab);
+    return tab;
+  }
+
+  /** The play tab's picture: the meadow page, with a starter sticker on it (drawn once its pictures are loaded). */
+  private drawPlayTabPicture(): void {
+    const pic = this.playTab?.getAt(1) as Phaser.GameObjects.Container | undefined;
+    if (!pic || pic.length > 0) return;
+    const page = this.textures.exists('play.page.meadow') ? this.add.image(0, 0, 'play.page.meadow') : null;
+    if (page) {
+      const w = page.width;
+      const h = page.height;
+      const cw = (h * (BOOK.tab.width - 16)) / (BOOK.tab.height - 16);
+      page.setCrop((w - cw) / 2, 0, cw, h).setScale((BOOK.tab.height - 16) / h);
+      pic.add(page);
+    }
+    const key = stickerTexture('cove-seahorse');
+    if (this.textures.exists(key)) pic.add(this.add.image(8, 6, key).setScale(44 / 256).setAngle(-8));
   }
 
   /** A place's signpost picture, or the place's own picture when the painted signs are not loaded (the classic look). */
@@ -252,7 +302,18 @@ export class StickerBookScene extends Phaser.Scene {
   /** Light the open tab: it comes forward in the page's own paper colour, the rest wait behind in tan. */
   private lightTabs(): void {
     const T = BOOK.tab;
+    // The play tab: lit on the play pages, where the strip's other tabs step aside for the page.
+    if (this.playTab) {
+      const back = this.playTab.getAt(0) as Phaser.GameObjects.Graphics;
+      const open = this.page === 'play';
+      back.clear();
+      back.fillStyle(open ? Palette.white : Palette.potato, open ? 0.92 : 0.55).fillRoundedRect(-T.width / 2, -T.height / 2, T.width, T.height + (open ? 0 : 0), 18);
+      if (open) back.lineStyle(4, Palette.sunDark, 1).strokeRoundedRect(-T.width / 2, -T.height / 2, T.width, T.height, 18);
+      this.playTab.setX(BOOK.playTab.x + (open ? 4 : 0)).setAlpha(open ? 1 : 0.85);
+      this.drawPlayTabPicture();
+    }
     this.tabs.forEach((tab, i) => {
+      tab.setVisible(this.page !== 'play');
       const open = this.page === 'finds' ? i === this.tabs.length - 1 : i === this.place;
       const back = tab.getAt(0) as Phaser.GameObjects.Graphics;
       back.clear();
@@ -310,17 +371,53 @@ export class StickerBookScene extends Phaser.Scene {
 
   /** Draw one page (the old one goes away); the tab of the page on show is lit. */
   private showPage(page: BookPage): void {
+    const { lines, progress } = services(this);
     this.page = page;
+    this.drawn++;
+    this.play?.destroy();
+    this.play = null;
     this.content?.destroy();
     this.content = this.add.container(0, 0);
     this.sheet!.addAt(this.content, 2);
     this.lightTabs();
-    if (page === 'stickers') {
-      this.sub = 0;
-      this.drawPlace(this.places[this.place]);
+    if (page === 'play') {
       this.arrows.prev.setVisible(false);
       this.arrows.next.setVisible(false);
-      markState('bookPlace', this.places[this.place].id);
+      this.play = new PlayPages({
+        scene: this,
+        content: this.content,
+        sheet: this.sheet!,
+        still: () => this.still(),
+        hand: progress.child.hand === 'left' ? 'left' : 'right',
+        placeOrder: this.places.map((p) => p.id),
+        placePicture: (id, x, y, size) => this.placePicture(id, x, y, size),
+        // The play tab's picture needs the page and starter pictures, which the play pages load.
+        onReady: () => this.lightTabs(),
+        showMine: () => {
+          this.place = this.firstEarnedPlace();
+          this.showPage('stickers');
+          lines.say(progress.totalStars > 0 ? line('guide.book.open') : line('guide.book.empty'));
+        },
+      });
+      this.play.draw();
+      markState('bookPlace', 'none');
+      markState('bookKind', 'play');
+    } else if (page === 'stickers') {
+      this.sub = 0;
+      this.arrows.prev.setVisible(false);
+      this.arrows.next.setVisible(false);
+      // A place's themed stickers load the first time its page opens; a later page drawn meanwhile wins.
+      const place = this.places[this.place];
+      const drawn = this.drawn;
+      const assets = place.slots.flatMap((sl) => {
+        const t = themedSticker(sl.worldId, sl.activityId);
+        return t ? [{ key: stickerTexture(t.id), file: `sticker-play/${t.id}.webp` }] : [];
+      });
+      ensureLoaded(this, assets, () => {
+        if (drawn !== this.drawn || this.page !== 'stickers') return;
+        this.drawPlace(place);
+        markState('bookPlace', place.id);
+      });
     } else {
       const pages = this.shelfPages();
       this.sub = Math.min(this.sub, pages.length - 1);
@@ -402,6 +499,14 @@ export class StickerBookScene extends Phaser.Scene {
       const sx = (L.left + L.right) / 2;
       const sy = pg.top + 64 + (pg.bottom - pg.top - 64) / 2 - 24;
       this.addSticker(spot, sx, sy, 220, !!next, !next);
+      // The game's own picture stays by the spotlight, so a child still knows which game gives it.
+      if (themedSticker(spot.worldId, spot.activityId)) {
+        const badge = this.add.circle(0, 0, 40, Palette.cream).setStrokeStyle(5, Palette.potato);
+        const tex = STICKER_TEX[spot.art];
+        const { width, height } = artSize(tex);
+        const art = this.add.image(0, 0, tex).setScale(Math.min(58 / width, 58 / height));
+        c.add(this.add.container(sx + 112, sy + 78, [badge, art]).setName('book-spotlight-game'));
+      }
       const kind = slotKind(spot);
       if (kind && services(this).lines.has(gameNameLine(kind)))
         c.add(
@@ -441,6 +546,9 @@ export class StickerBookScene extends Phaser.Scene {
     const { progress, lines, sound } = services(this);
     const c = this.content!;
     const earned = progress.isDone(slot.worldId, slot.activityId);
+    // The game's themed sticker (sticker-playscape) once its picture is loaded; the game's own picture otherwise.
+    const themed = themedSticker(slot.worldId, slot.activityId);
+    const themedKey = themed && this.textures.exists(stickerTexture(themed.id)) ? stickerTexture(themed.id) : null;
     const texKey = STICKER_TEX[slot.art];
     const { width, height } = artSize(texKey);
     const parts: Phaser.GameObjects.GameObject[] = [];
@@ -450,7 +558,14 @@ export class StickerBookScene extends Phaser.Scene {
       if (!this.still()) this.tweens.add({ targets: glow, scale: 1.12, alpha: 0.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const scale = size / 128;
-    if (earned) {
+    if (themedKey && earned) {
+      // A themed sticker has its own die-cut edge, so it needs no backing.
+      parts.push(this.add.image(0, 0, themedKey).setScale((size * 1.08) / 256));
+    } else if (themedKey) {
+      parts.push(this.add.circle(0, 0, size / 2 - 2, Palette.potato, 0.28));
+      // Faint, the same on both renderers (no tints: tests/unit/art.test.ts), so it reads as "still to find".
+      parts.push(this.add.image(0, 0, themedKey).setScale((size * 0.92) / 256).setAlpha(0.3).setName('faint'));
+    } else if (earned) {
       const backing = this.add.image(0, 0, Tex.Sticker).setScale(scale);
       const art = this.add.image(0, 0, texKey).setScale(Math.min(ART_BOX / width, ART_BOX / height) * scale);
       parts.push(backing, art);

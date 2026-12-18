@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { enterPlace, expectScene, tapDesign } from '../e2e/helpers';
+import { enterPlace, expectScene, tapDesign, toMyStickers } from '../e2e/helpers';
 import { HUD } from '../../src/core/layout';
 
 /* PR screenshots for the learning walks (PANT-1669, story K15), at 1180x820. */
@@ -142,9 +142,10 @@ test('capture the seven learning walks at 1180x820', async ({ browser }) => {
   await open(page, { x: 880, y: 650 }, 'treasure-map');
   await hard(page, 'treasure-map', () => shot('25-treasure-map-hard-hand'));
 
-  // The new stickers in the book: it opens on the first place with a sticker earned.
+  // The new stickers in the book: it opens on the play pages; "my stickers" opens on the first place with a sticker earned.
   await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(page.locator('#game')).toHaveAttribute('data-book', 'open');
+  await toMyStickers(page);
   await page.waitForTimeout(1400);
   await shot('26-book-stickers');
   await context.close();

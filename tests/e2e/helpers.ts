@@ -11,6 +11,18 @@ export async function tapDesign(page: Page, x: number, y: number): Promise<void>
   await page.touchscreen.tap(box.x + (x / DESIGN.width) * box.width, box.y + (y / DESIGN.height) * box.height);
 }
 
+/**
+ * The sticker book opens on its play pages (sticker-playscape); this taps the column's "my stickers"
+ * tab, which leads to the place pages and the finds basket. Does nothing when they already show.
+ */
+export async function toMyStickers(page: Page): Promise<void> {
+  const game = page.locator('#game');
+  if ((await game.getAttribute('data-book-page')) !== 'play') return;
+  await expect(game).toHaveAttribute('data-play-ready', 'yes', { timeout: waitFor(10_000) });
+  await tapDesign(page, BOOK.mineTab.x, BOOK.mineTab.y);
+  await expect(game).toHaveAttribute('data-book-page', 'stickers', { timeout: waitFor(5_000) });
+}
+
 /** Counts AudioContext constructions so tests can prove there is no sound before the first tap. */
 export async function countAudioContexts(page: Page): Promise<void> {
   await page.addInitScript(() => {
