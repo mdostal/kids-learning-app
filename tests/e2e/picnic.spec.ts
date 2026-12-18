@@ -29,8 +29,15 @@ test('host a party from the owl blanket and revisit the saved cloth', async ({ p
   await blanket();
   await expect(room).toBeVisible();
   await expect.poll(async () => (await spoken(page)).join(' ')).toContain('one cup');
+  // A software WebGL frame can outlast the demo. Observe it in the same click.
+  await room.evaluate(el => {
+    el.addEventListener('click', () => {
+      const cup = el.querySelector('[aria-label="cup"]')!;
+      el.dataset.demo = String(cup.getAnimations().length);
+    }, { once: true });
+  });
   await button('Help').tap();
-  await expect.poll(() => room.evaluate(el => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+  await expect(room).toHaveAttribute('data-demo', '1');
   await button('Free play').tap();
   expect(await room.locator('button').evaluateAll(bs => bs.every(b => {
     const r = b.getBoundingClientRect();
