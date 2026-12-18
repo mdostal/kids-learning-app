@@ -369,14 +369,18 @@ export class LanternWorldScene extends WorldScene {
       refreshPaw();
     }
     addWalkerSwitcher(this, hero);
-    if (place.id === "dress-up-house") {
-      const remove = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
+    if (place.id === 'dress-up-house') {
+      const loom = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
         this.scene.resume();
         this.applyOutfit();
       });
-      this.events.once(Phaser.Scenes.Events.SHUTDOWN, remove);
-      this.events.on(Phaser.Scenes.Events.PAUSE, () => document.querySelector(".loom-door")?.setAttribute("hidden", ""));
-      this.events.on(Phaser.Scenes.Events.RESUME, () => document.querySelector(".loom-door")?.removeAttribute("hidden"));
+      this.events.on(Phaser.Scenes.Events.PAUSE, loom.hide);
+      this.events.on(Phaser.Scenes.Events.RESUME, loom.show);
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.events.off(Phaser.Scenes.Events.PAUSE, loom.hide);
+        this.events.off(Phaser.Scenes.Events.RESUME, loom.show);
+        loom.remove();
+      });
     }
     this.applyOutfit();
     this.addPlaceFriends(place);

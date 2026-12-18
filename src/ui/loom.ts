@@ -169,5 +169,9 @@ export function loomDoor({ progress, lines }: Services, skin: () => string, paus
     }
     ctx.putImageData(image,0,0);
   }
-  return () => { door.remove(); dialog.remove(); };
+  return {
+    hide: () => { door.hidden = true; },
+    show: () => { door.hidden = false; },
+    remove: () => { door.remove(); dialog.remove(); },
+  };
 }

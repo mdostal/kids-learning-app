@@ -58,7 +58,7 @@ it('loads a print only for its child, without granting shop colors', () => {
   expect(worn.color).toBeUndefined();
   expect(swapLayers(worn, true).fabric).toBe(hat.fabric);
   expect(wearItem(worn, itemsIn('hat')[0])).not.toHaveProperty('fabric');
-  again.selectChild(again.addChild('fox')!);
+  again.selectChild(again.addChild(again.freeBadges()[0])!);
   expect(again.outfitOf('lantern').fabric).toBeUndefined();
   for (const fabric of ['510', '039', '11', '001234567', '01x']) {
     again.setOutfit('lantern', { ...hat, fabric });
