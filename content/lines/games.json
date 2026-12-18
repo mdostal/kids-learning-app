@@ -475,7 +475,7 @@
     "dreidel-letters": { "kind": "letters", "picture": "dreidel-letters", "skill": "letter-shapes" },
     "hanukkah-window": { "kind": "build", "picture": "window", "skill": "create" },
     "kinara": { "kind": "count", "picture": "kinara", "skill": "count" },
-    "harvest": { "kind": "count", "picture": "basket", "skill": "sorting" },
+    "harvest": { "kind": "count", "picture": "basket", "skill": "count" },
     "pattern": { "kind": "patterns", "picture": "mkeka", "skill": "patterns" },
     "harvest-walk": { "kind": "sort", "picture": "mazao", "skill": "sorting" },
     "corn-for-each": { "kind": "count", "picture": "muhindi", "skill": "one-to-one" },

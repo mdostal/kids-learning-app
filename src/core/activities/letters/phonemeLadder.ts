@@ -128,7 +128,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     words: ['at', 'sat', 'an', 'ant', 'tap', 'pat', 'sap', 'pan', 'nap', 'it', 'in', 'sit', 'tip', 'pit', 'sip', 'tin', 'pin', 'nip', 'spin'],
     sentences: ['an ant sat', 'tap a pan', 'a pin in a tin'],
   },
-  { id: 'u2', unit: 2, tier: 'foundation', sounds: ['m', 'd', 'g', 'o'], needs: ['u1'], words: ['mat', 'map', 'dog', 'dig', 'mop', 'pod', 'nod', 'gap', 'pot'] },
+  { id: 'u2', unit: 2, tier: 'foundation', sounds: ['m', 'd', 'g', 'o'], needs: ['u1'], words: ['mat', 'map', 'dog', 'dig', 'mop', 'pod', 'nod', 'gap', 'pot'], sentences: ['a dog on a mat', 'dig in a pit'] },
   {
     id: 'u3',
     unit: 3,
@@ -136,9 +136,10 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['c', 'k', 'ck', 'e'],
     needs: ['u2'],
     words: ['cat', 'kit', 'pet', 'neck', 'kick', 'pen', 'net'],
+    sentences: ['a cat in a net', 'a pet cat sat'],
     splits: { neck: ['n', 'e', 'ck'], kick: ['k', 'i', 'ck'] },
   },
-  { id: 'u4', unit: 4, tier: 'foundation', sounds: ['u', 'r', 'h', 'b'], needs: ['u3'], words: ['sun', 'rug', 'hat', 'bed', 'bus', 'hen', 'rub', 'cup'] },
+  { id: 'u4', unit: 4, tier: 'foundation', sounds: ['u', 'r', 'h', 'b'], needs: ['u3'], words: ['sun', 'rug', 'hat', 'bed', 'bus', 'hen', 'rub', 'cup'], sentences: ['a hen in a hat', 'a cup on a rug'] },
   {
     id: 'u5',
     unit: 5,
@@ -146,6 +147,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['f', 'l', 'ff', 'll', 'ss'],
     needs: ['u4'],
     words: ['fan', 'log', 'puff', 'bell', 'kiss', 'hill'],
+    sentences: ['a dog on a log'],
     splits: { puff: ['p', 'u', 'ff'], bell: ['b', 'e', 'll'], kiss: ['k', 'i', 'ss'], hill: ['h', 'i', 'll'] },
   },
   {
@@ -155,6 +157,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['j', 'v', 'w', 'x', 'y', 'z', 'qu'],
     needs: ['u5'],
     words: ['jam', 'van', 'web', 'fox', 'yes', 'zip', 'quiz'],
+    sentences: ['a fox in a van'],
     splits: { quiz: ['qu', 'i', 'z'] },
   },
   {
@@ -164,6 +167,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['sh', 'ch', 'th', 'ng', 'wh'],
     needs: ['u1', 'u2', 'u3', 'u4', 'u5', 'u6'],
     words: ['ship', 'chin', 'moth', 'ring', 'whip', 'hush'],
+    sentences: ['a big ship'],
     splits: { ship: ['sh', 'i', 'p'], chin: ['ch', 'i', 'n'], moth: ['m', 'o', 'th'], ring: ['r', 'i', 'ng'], whip: ['wh', 'i', 'p'], hush: ['h', 'u', 'sh'] },
   },
   {
@@ -173,6 +177,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['st', 'sp', 'sn', 'tr', 'bl', 'gr', 'fl', 'cr'],
     needs: ['u7'],
     words: ['stop', 'spin', 'snap', 'frog', 'clap', 'grin', 'flag', 'crab', 'trip', 'blob'],
+    sentences: ['a frog on a log'],
     // A blend is still two sounds: the slide says each one.
     splits: {
       stop: ['s', 't', 'o', 'p'],
@@ -193,6 +198,7 @@ export const UNITS: readonly PhonicsUnit[] = [
     sounds: ['ge', 'ce', 'a_e', 'i_e', 'o_e', 'u_e', 'ai', 'ee', 'oa', 'oo'],
     needs: ['u8'],
     words: ['gem', 'cage', 'page', 'ice', 'cake', 'kite', 'rope', 'cube', 'rain', 'tree', 'boat', 'moon'],
+    sentences: ['a cake on a mat', 'a tree on a hill'],
     splits: {
       gem: ['ge', 'm'],
       cage: ['c', 'a_e', 'ge'],

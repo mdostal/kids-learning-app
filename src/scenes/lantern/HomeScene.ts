@@ -274,12 +274,15 @@ export class LanternHomeScene extends Phaser.Scene {
   private devPatch: DevMapPatch | null = null;
   private devObjects: DevEditableObject[] = [];
   private devOverlay: DevMapOverlayHandle | null = null;
+  private thingZones = new Map<string, Phaser.GameObjects.Zone>();
+  private thingOffsets = new Map<string, Pt>();
+  private pendingOpenActivity: { worldId: string; activityId: string } | null = null;
 
   constructor() {
     super(SceneKey.Hub);
   }
 
-  init(data: { at?: string; from?: string } = {}): void {
+  init(data: { at?: string; from?: string; openActivity?: { worldId: string; activityId: string } } = {}): void {
     // "Out of this place" is used once. Phaser hands the same data object back on a restart with
     // no data (the grown-up area restarts the scene for a child switch, a reset or a changed
     // setting), and the guide must then stand where that child left it, not by the last place.
@@ -287,8 +290,10 @@ export class LanternHomeScene extends Phaser.Scene {
     exitFromOnce = true;
     this.at = data.at ?? asked?.at;
     this.from = data.from ?? asked?.from;
+    this.pendingOpenActivity = data.openActivity ?? null;
     delete data.at;
     delete data.from;
+    delete data.openActivity;
   }
 
   preload(): void {
@@ -371,6 +376,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addFriend();
     addWalkerSwitcher(this, this.hero);
     this.addGames();
+    this.thingZones.clear();
+    this.thingOffsets.clear();
     this.addThings();
     this.addCocoa();
     if (this.devAllowed && this.cocoa) this.devObjects.push(...this.cocoa.getDevObjects(this.devPatch?.props));
@@ -381,6 +388,7 @@ export class LanternHomeScene extends Phaser.Scene {
       tier: () => this.qualityTier,
       pools: () => this.richGlowObjs,
       mark: markState,
+      onMoveThing: (thingId, dx, dy) => this.moveThing(thingId, dx, dy),
     });
     this.toys.create();
     if (this.devAllowed) this.devObjects.push(...this.toys.getDevObjects(this.devPatch?.props));
@@ -407,6 +415,7 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.errands.create();
+    if (this.devAllowed) this.devObjects.push(...this.errands.getDevObjects(this.devPatch?.props));
     this.secrets = new HomeSecrets({
       scene: this,
       progress: this.svc.progress,
@@ -427,6 +436,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
+    if (this.devAllowed) this.devObjects.push(...this.stage.getDevObjects(this.devPatch?.props));
     this.syncStory();
     // A tablet can stay on the map overnight.
     let storyDay = dayOf(new Date());
@@ -575,12 +585,17 @@ export class LanternHomeScene extends Phaser.Scene {
 
     const welcome = () => this.say(line('lantern.welcome'));
     const arrivedFrom = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
-    if (arrivedFrom) {
+    const queuedOpen = this.pendingOpenActivity;
+    this.pendingOpenActivity = null;
+    if (queuedOpen) {
+      this.time.delayedCall(60, () => {
+        if (this.sys.isActive()) this.openHomeActivity(queuedOpen.worldId, queuedOpen.activityId);
+      });
+    } else if (arrivedFrom) {
       const here = arrivedFrom.placeId !== undefined && playedAtHome(arrivedFrom.placeId);
       if (!here && !GUIDE_STILL) this.playExitMoment(arrivedFrom);
       this.time.delayedCall(350, () => (here ? this.ask(arrivedFrom) : this.say(line('lantern.home.back'))));
-    }
-    else if (!this.svc.sound.unlocked) {
+    } else if (!this.svc.sound.unlocked) {
       this.game.events.once(FIRST_TAP, welcome);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(FIRST_TAP, welcome));
     }
@@ -746,6 +761,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const uiScene = this.scene.manager.getScene(SceneKey.Ui);
     if (uiScene?.input) uiScene.input.enabled = !active;
     this.previewBar?.setVisible(!active);
+    this.secrets?.setDevMode(active);
+    this.errands?.setDevMode(active);
+    this.stage?.setDevMode(active);
     const cam = this.cameras.main;
     if (active) {
       this.walkToken++;
@@ -1992,16 +2010,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const token = ++this.walkToken;
     const from = { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
     const points = walkTo(from, to, this.openEdges()).map(toScreen);
-    const step = (i: number): void => {
-      if (token !== this.walkToken) return;
-      const next: Pt | undefined = points[i];
-      if (!next) {
-        done?.();
-        return;
-      }
-      this.hero.walkTo(next.x, next.y, () => step(i + 1));
-    };
-    step(0);
+    this.hero.walkPath(points, () => {
+      if (token === this.walkToken) done?.();
+    });
   }
 
   /**
@@ -2425,17 +2436,42 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private addTreasure(t: WorldTreasure): void {
-    const at = toScreen(t.at);
+    const devId = `treasure-${t.id}`;
+    const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+    let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: t.at.x, y: t.at.y };
+    const at = toScreen(livePt);
     const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
     art.setScale(Math.min(TREASURE_SIZE / art.width, TREASURE_SIZE / art.height));
-    if (!this.calm) this.tweens.add({ targets: art, y: at.y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const startBob = (y: number) => {
+      if (!this.calm) this.tweens.add({ targets: art, y: y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    };
+    startBob(at.y);
     const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
     this.treasures.push(mark);
     const hit = this.add.zone(at.x, at.y, TREASURE_TOUCH, TREASURE_TOUCH).setInteractive({ useHandCursor: true });
+    if (this.devAllowed) {
+      const handle: DevEditableObject = {
+        id: devId,
+        kind: 'prop',
+        label: `Treasure (${t.kind}: ${t.id})`,
+        pt: { x: livePt.x, y: livePt.y },
+        radius: 30,
+        moveTo: (pt) => {
+          livePt = { x: pt.x, y: pt.y };
+          handle.pt = { x: pt.x, y: pt.y };
+          const pos = toScreen(pt);
+          this.tweens.killTweensOf(art);
+          art.setPosition(pos.x, pos.y).setDepth(pos.y);
+          hit.setPosition(pos.x, pos.y);
+          startBob(pos.y);
+        },
+      };
+      this.devObjects.push(handle);
+    }
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
-      this.walkToTreasure(t, () => {
+      this.walkToTreasure({ ...t, at: livePt }, () => {
         hit.disableInteractive();
         this.svc.progress.addTreasure(t.id);
         this.treasures = this.treasures.filter((m) => m !== mark);
@@ -2470,7 +2506,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private addAmbientCreatures(): void {
     const marks: string[] = [];
     AMBIENT_CREATURES.forEach((c, idx) => {
-      const at = toScreen(c.at);
+      const devId = `ambient-${c.id}`;
+      const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+      let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: c.at.x, y: c.at.y };
+      let at = toScreen(livePt);
       const shadow = this.add.ellipse(at.x, at.y + c.size * 0.34, c.size * 0.72, c.size * 0.24, 0x1a2639, 0.22).setDepth(at.y - 2);
       const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(`ambient-${c.id}`);
       const baseScale = Math.min(c.size / img.width, c.size / img.height);
@@ -2495,6 +2534,27 @@ export class LanternHomeScene extends Phaser.Scene {
 
       let reacting = false;
       const hit = this.add.zone(at.x, at.y, Math.max(76, c.size + 14), Math.max(76, c.size + 14)).setDepth(at.y + 1).setInteractive({ useHandCursor: true });
+      if (this.devAllowed) {
+        const handle: DevEditableObject = {
+          id: devId,
+          kind: 'prop',
+          label: `Wildlife (${c.id})`,
+          pt: { x: livePt.x, y: livePt.y },
+          radius: 32,
+          moveTo: (pt) => {
+            livePt = { x: pt.x, y: pt.y };
+            handle.pt = { x: pt.x, y: pt.y };
+            at = toScreen(pt);
+            this.tweens.killTweensOf(img);
+            this.tweens.killTweensOf(shadow);
+            img.setPosition(at.x, at.y).setDepth(at.y).setAngle(0).setScale(baseScale);
+            shadow.setPosition(at.x, at.y + c.size * 0.34).setDepth(at.y - 2).setScale(1).setAlpha(0.22);
+            hit.setPosition(at.x, at.y).setDepth(at.y + 1);
+            if (!reacting) startIdle();
+          },
+        };
+        this.devObjects.push(handle);
+      }
       hit.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.playing || reacting) return;
         reacting = true;
@@ -2536,6 +2596,26 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('ambientCreatures', marks.join(' ') || 'none');
   }
 
+  /** Shift a WorldThing's interactive tap zone and part offset when repositioned in Dev Map Editor. */
+  private moveThing(thingId: string, dx: number, dy: number): void {
+    const thing = WORLD_THINGS.find((t) => t.id === thingId);
+    if (!thing) return;
+    this.thingOffsets.set(thingId, { x: dx, y: dy });
+    const zone = this.thingZones.get(thingId);
+    if (zone) {
+      const next = toScreen({ x: thing.area.x + dx, y: thing.area.y + dy });
+      zone.setPosition(next.x, next.y);
+    }
+    this.markThings();
+  }
+
+  /** Shift a part's live painting point by any Dev Map Editor offset on its parent WorldThing. */
+  private shiftedPart(thingId: string, part: ThingPart): ThingPart {
+    const off = this.thingOffsets.get(thingId);
+    if (!off || (off.x === 0 && off.y === 0)) return part;
+    return { ...part, at: { x: part.at.x + off.x, y: part.at.y + off.y } };
+  }
+
     /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
   private walkToTreasure(t: WorldTreasure, done: () => void): void {
     const to = toScreen(t.at);
@@ -2563,28 +2643,50 @@ export class LanternHomeScene extends Phaser.Scene {
         .zone(at.x, at.y, thing.area.width * HOME_MAP.scale, thing.area.height * HOME_MAP.scale)
         .setInteractive({ useHandCursor: true })
         .setName(`thing-${thing.id}`);
+      this.thingZones.set(thing.id, zone);
       zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
         if (this.card || this.leaving) return;
         const house = thing.house ? HOME_SPOTS.find((s) => s.id === thing.house) : undefined;
         if (this.playing && !house) return;
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
-        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy);
+        const off = this.thingOffsets.get(thing.id);
+        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy, off);
         if (!part && thing.tap === 'pick') {
           // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
           const ready = thing.parts.find(item => !busy.has(item.id));
           if (ready) {
-            const pos = toScreen(ready.at);
+            const shifted = this.shiftedPart(thing.id, ready);
+            const pos = toScreen(shifted.at);
             const ring = this.add.circle(pos.x, pos.y, ready.r * HOME_MAP.scale + 8).setStrokeStyle(4, 0xffef99).setDepth(pos.y + 1);
             this.tweens.add({targets:ring,alpha:0,scale:this.calm ? 1 : 1.2,duration:700,yoyo:true,onComplete:()=>ring.destroy()});
           }
           this.svc.sound.play(Tones.oops);
         } else if (!part) this.svc.sound.play(Tones.tap);
-        else if (thing.tap === 'pick') this.pick(thing, part);
+        else if (thing.tap === 'pick') this.pick(thing, this.shiftedPart(thing.id, part));
         else if (thing.tap === 'note' || thing.tap === 'dusk') this.playToy(thing, part);
-        else this.react(thing, part);
+        else this.react(thing, this.shiftedPart(thing.id, part));
         if (house) this.visit(house);
       });
+
+      // Expose non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney) in Dev Map Editor
+      if (this.devAllowed && thing.tap !== 'note' && thing.tap !== 'dusk') {
+        const devId = `thing-${thing.id}`;
+        const saved = this.devPatch?.props?.[devId];
+        const handle: DevEditableObject = {
+          id: devId,
+          kind: 'prop',
+          label: `Interactive (${thing.id})`,
+          pt: { x: thing.area.x, y: thing.area.y },
+          radius: Math.max(30, Math.min(62, Math.round(Math.max(thing.area.width, thing.area.height) * 0.45))),
+          moveTo: (pt) => {
+            handle.pt = { x: pt.x, y: pt.y };
+            this.moveThing(thing.id, pt.x - thing.area.x, pt.y - thing.area.y);
+          },
+        };
+        if (saved) handle.moveTo(saved);
+        this.devObjects.push(handle);
+      }
     }
     this.markThings();
   }
@@ -2593,9 +2695,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private markThings(): void {
     const ripe: string[] = [];
     for (const thing of WORLD_THINGS) {
+      const off = this.thingOffsets.get(thing.id);
       for (const part of thing.parts) {
         if (this.picked.has(`${thing.id}/${part.id}`)) continue;
-        const at = toScreen(part.at);
+        const at = toScreen(off ? { x: part.at.x + off.x, y: part.at.y + off.y } : part.at);
         ripe.push(`${thing.id}/${part.id}:${Math.round(at.x)},${Math.round(at.y)}`);
       }
     }

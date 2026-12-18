@@ -54,6 +54,13 @@ export interface PlushVariantAsset {
   readonly file: string;
 }
 
+export interface PlushWalkStripAsset {
+  readonly key: string;
+  readonly file: string;
+  /** Number of horizontal walk frames in the strip (each PLUSH_CELL.width x PLUSH_CELL.height). */
+  readonly frames: number;
+}
+
 export interface PlushSkinSpec {
   readonly skin: CastSkin;
   readonly key: string;
@@ -73,6 +80,8 @@ export interface PlushSkinSpec {
   readonly walkRate: number;
   /** Optional alternate full-body plushie models wearing found gear (mittens, snow boots, winter set). */
   readonly variants?: Readonly<Partial<Record<PlushVariantName, PlushVariantAsset>>>;
+  /** Optional smooth multi-frame horizontal walk strip (used in rich quality mode for fluid stride motion). */
+  readonly walkStrip?: PlushWalkStripAsset;
   /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
   /**
@@ -90,6 +99,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'lantern',
     key: 'lantern.plush.lantern',
     file: 'plush/lantern.webp',
+    walkStrip: { key: 'lantern.plush.lantern.walk', file: 'plush/lantern-walk.webp', frames: 4 },
     hasLanternGlow: true,
     glowColor: 0xffcf70,
     personality: 'curious',
@@ -253,6 +263,19 @@ export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap
   { key: spec.key, file: spec.file },
   ...Object.values(spec.variants ?? {}).filter((v): v is PlushVariantAsset => v !== undefined),
 ]);
+
+/** Optional smooth multi-frame horizontal walk strips (loaded alongside base atlases for rich-tier smooth motion). */
+export const PLUSH_WALK_STRIPS: readonly PlushWalkStripAsset[] = PLUSH_SKINS.map((s) => s.walkStrip).filter(
+  (w): w is PlushWalkStripAsset => w !== undefined,
+);
+
+/** Map distance-driven stride phase (radians, 2π = full left+right cycle) onto a multi-frame walk strip. */
+export function smoothWalkFrame(phase: number, frames: number): number {
+  const count = Math.max(1, Math.floor(frames));
+  const twoPi = Math.PI * 2;
+  const wrapped = ((phase % twoPi) + twoPi) % twoPi;
+  return Math.floor((wrapped / twoPi) * count) % count;
+}
 
 const BY_SKIN = new Map<string, PlushSkinSpec>(PLUSH_SKINS.map((s) => [s.skin, s]));
 

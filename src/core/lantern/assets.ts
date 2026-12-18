@@ -12,7 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
-import { ALL_PLUSH_FILES, PLUSH_CELL, VILLAGE_TREE_ASSETS } from './plushSprites';
+import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
@@ -68,6 +68,11 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...ALL_PLUSH_FILES.map((spec) => ({
     key: spec.key,
     file: spec.file,
+    frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
+  })),
+  ...PLUSH_WALK_STRIPS.map((strip) => ({
+    key: strip.key,
+    file: strip.file,
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
   })),
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),

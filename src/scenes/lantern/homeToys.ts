@@ -58,6 +58,8 @@ export interface ToysHost {
   /** The doorstep lamp pools (`warmLightPools`), which brighten at dusk. */
   pools(): readonly Phaser.GameObjects.Image[];
   mark(key: string, value: string): void;
+  /** Called when Dev Map Editor shifts a musical WorldThing (`chime-bridge`, `acorn-xylophone`, `dial-bell`). */
+  onMoveThing?(thingId: string, dx: number, dy: number): void;
 }
 
 /**
@@ -74,6 +76,8 @@ export class HomeToys {
   private notes: string[] = [];
   private acorns = 0;
   private plank: ThingPart | undefined;
+  private bridgeOffset: Pt = { x: 0, y: 0 };
+  private xyloOffset: Pt = { x: 0, y: 0 };
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
   private bellPost: Phaser.GameObjects.Image | null = null;
@@ -138,7 +142,7 @@ export class HomeToys {
     const level = drift.at(now);
     if (level !== this.shownLevel) this.applyLevel(level);
     if (this.flickerTweens.length && level > 0) this.applyWindows();
-    const plank = feet ? plankAt({ x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale }) : undefined;
+    const plank = feet ? plankAt({ x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale }, this.bridgeOffset) : undefined;
     if (plank === this.plank) return;
     this.plank = plank;
     if (!plank || plank.note === undefined) return;
@@ -268,14 +272,16 @@ export class HomeToys {
     this.acorns++;
     this.host.mark('acorns', String(this.acorns));
     const s = HOME_MAP.scale;
-    const from = toScreen(basket.at);
+    const ox = this.xyloOffset.x;
+    const oy = this.xyloOffset.y;
+    const from = toScreen({ x: basket.at.x + ox, y: basket.at.y + oy });
     const acorn = this.scene.add.image(from.x, from.y, TEX.acorn).setDisplaySize(14 * s, 14 * s).setDepth(from.y + 200);
     const logs = ACORN_RUN.map((deg) => ACORN_XYLOPHONE.parts.find((p) => p.note === deg)).filter((p): p is ThingPart => Boolean(p));
     this.scene.tweens.chain({
       targets: acorn,
       tweens: [
         ...logs.map((log) => {
-          const at = toScreen(log.at);
+          const at = toScreen({ x: log.at.x + ox, y: log.at.y + oy });
           return {
             x: at.x,
             y: at.y - 10 * s,
@@ -333,6 +339,7 @@ export class HomeToys {
           const foot = at.y + 26 * s;
           this.bellPost?.setPosition(at.x, foot).setDepth(foot);
           this.bellFace?.setPosition(at.x, at.y - 4 * s).setDepth(foot + 1);
+          this.host.onMoveThing?.(DIAL_BELL.id, pt.x - base.x, pt.y - base.y);
         },
       };
       const saved = savedProps?.[id];
@@ -359,11 +366,13 @@ export class HomeToys {
           const dx = next.x - prev.x;
           const dy = next.y - prev.y;
           handle.pt = { x: pt.x, y: pt.y };
+          this.bridgeOffset = { x: pt.x - cx, y: pt.y - cy };
           for (const img of bridgeParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
           if (this.beaver) {
             this.beaverY += dy;
             this.beaver.setPosition(this.beaver.x + dx, this.beaver.y + dy).setDepth(this.beaver.depth + dy);
           }
+          this.host.onMoveThing?.(CHIME_BRIDGE.id, this.bridgeOffset.x, this.bridgeOffset.y);
         },
       };
       const saved = savedProps?.[id];
@@ -389,7 +398,9 @@ export class HomeToys {
           const dx = next.x - prev.x;
           const dy = next.y - prev.y;
           handle.pt = { x: pt.x, y: pt.y };
+          this.xyloOffset = { x: pt.x - cx, y: pt.y - cy };
           for (const img of xyloParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
+          this.host.onMoveThing?.(ACORN_XYLOPHONE.id, this.xyloOffset.x, this.xyloOffset.y);
         },
       };
       const saved = savedProps?.[id];

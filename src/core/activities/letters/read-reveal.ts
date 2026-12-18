@@ -24,11 +24,23 @@ export interface BookPage {
 
 export const BOOK_PAGES = 3;
 
-/** Unit 1 sentences and the picture each one paints. */
+/** Decodable sentences (Units 1–9) and the picture each one paints. */
 export const SENTENCE_PICTURES: Readonly<Record<string, string>> = {
   'an ant sat': 'word-ant',
   'tap a pan': 'word-pan',
   'a pin in a tin': 'word-tin',
+  'a dog on a mat': 'word-dog',
+  'dig in a pit': 'word-pit',
+  'a cat in a net': 'word-cat',
+  'a pet cat sat': 'word-cat',
+  'a hen in a hat': 'word-hen',
+  'a cup on a rug': 'word-cup',
+  'a dog on a log': 'word-log',
+  'a fox in a van': 'word-fox',
+  'a big ship': 'word-ship',
+  'a frog on a log': 'frog',
+  'a cake on a mat': 'word-cake',
+  'a tree on a hill': 'tree',
 };
 
 export class ReadReveal extends Activity {

@@ -69,6 +69,8 @@ interface SpotView {
 export class HomeSecrets {
   private readonly scene: Phaser.Scene;
   private readonly views = new Map<string, SpotView>();
+  private readonly customPositions = new Map<string, Pt>();
+  private devPreview = false;
   private hint: Phaser.GameObjects.Arc | null = null;
   private hintTimer: Phaser.Time.TimerEvent | null = null;
   /** The guide walking over to a spot: other secret taps wait. */
@@ -91,6 +93,13 @@ export class HomeSecrets {
     this.sync();
   }
 
+  /** Reveal hidden-until-step secret spots while Dev Map Editor is active so every prop can be repositioned. */
+  setDevMode(editing: boolean): void {
+    if (this.devPreview === editing) return;
+    this.devPreview = editing;
+    this.sync();
+  }
+
   /** Every frame: lit posts glow brighter as dusk falls, and a walk the child replaced is let go. */
   update(): void {
     if (this.walking && !this.stillWalking()) this.walking = false;
@@ -98,13 +107,16 @@ export class HomeSecrets {
     for (const v of this.views.values()) v.glow?.setAlpha(glow);
   }
 
-  /** Dev-mode editable handles for all currently visible secret trail props (tufts, stump, tea picnic, lantern posts). */
+  /** Live painting coordinate of a spot (including any Dev Map Editor move). */
+  private spotAt(spot: ErrandSpot): Pt {
+    return this.customPositions.get(spot.id) ?? spot.at;
+  }
+
+  /** Dev-mode editable handles for all secret trail props (tufts, stump, tea picnic, lantern posts). */
   getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
     const out: DevEditableObject[] = [];
     for (const errand of SECRET_ERRANDS) {
       for (const spot of errand.spots) {
-        const v = this.views.get(spot.id);
-        if (!v) continue;
         const id = `secret-${spot.id}`;
         const label = spot.kind.startsWith('tuft-')
           ? `Pine Tuft (${spot.id})`
@@ -113,13 +125,16 @@ export class HomeSecrets {
             : spot.kind === 'teapot'
               ? 'Tea Picnic Blanket'
               : `Lantern Post (${spot.id})`;
+        const initial = savedProps?.[id] ?? this.spotAt(spot);
         const handle: DevEditableObject = {
           id,
           kind: 'prop',
           label,
-          pt: { ...v.at },
+          pt: { x: initial.x, y: initial.y },
           radius: 36,
           moveTo: (pt) => {
+            this.customPositions.set(spot.id, { x: pt.x, y: pt.y });
+            handle.pt = { x: pt.x, y: pt.y };
             const cur = this.views.get(spot.id);
             if (!cur) return;
             const prev = toScreen(cur.at);
@@ -127,7 +142,6 @@ export class HomeSecrets {
             const dx = next.x - prev.x;
             const dy = next.y - prev.y;
             cur.at = { x: pt.x, y: pt.y };
-            handle.pt = { x: pt.x, y: pt.y };
             for (const o of cur.objs) {
               const p = o as unknown as { x?: number; y?: number };
               if (typeof p.x === 'number' && typeof p.y === 'number') {
@@ -136,6 +150,7 @@ export class HomeSecrets {
               }
             }
             cur.view.setDepth(next.y);
+            this.markAll();
           },
         };
         const saved = savedProps?.[id];
@@ -166,7 +181,7 @@ export class HomeSecrets {
   private stateOf(errand: Errand, spot: ErrandSpot): string | null {
     const used = this.used(errand, spot);
     if (spot.kind.startsWith('post-')) return used || this.done(errand) ? 'lit' : 'unlit';
-    if (spot.kind.startsWith('tuft-')) return used ? null : 'tuft';
+    if (spot.kind.startsWith('tuft-')) return used && !this.devPreview ? null : 'tuft';
     if (spot.kind === 'stump') return used ? 'owl-out' : 'stump';
     return used ? 'poured' : 'waiting';
   }
@@ -175,7 +190,8 @@ export class HomeSecrets {
   private sync(): void {
     const want = new Set<string>();
     for (const e of SECRET_ERRANDS) {
-      for (const spot of errandSpotsShown(e, this.step(e))) {
+      const shownSpots = this.devPreview ? e.spots : errandSpotsShown(e, this.step(e));
+      for (const spot of shownSpots) {
         const state = this.stateOf(e, spot);
         if (state === null) continue;
         want.add(spot.id);
@@ -200,7 +216,8 @@ export class HomeSecrets {
   // ── Drawing ───────────────────────────────────────────────────────────
 
   private draw(errand: Errand, spot: ErrandSpot, state: string): SpotView {
-    const at = toScreen(spot.at);
+    const livePt = this.spotAt(spot);
+    const at = toScreen(livePt);
     const objs: Phaser.GameObjects.GameObject[] = [];
     let glow: Phaser.GameObjects.Image | undefined;
     const view = this.picture(spot, state, at);
@@ -223,7 +240,7 @@ export class HomeSecrets {
     const hit = this.scene.add.zone(at.x, at.y - 16, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tap(errand, spot));
     objs.push(hit);
-    return { state, at: { ...spot.at }, objs, view, hit, glow };
+    return { state, at: { ...livePt }, objs, view, hit, glow };
   }
 
   /** The painted prop when it has loaded, else a small drawing in code. */
@@ -302,7 +319,7 @@ export class HomeSecrets {
   /** The guide arrived: the spot answers, the step is saved, and the next spots appear. */
   private answer(errand: Errand, spot: ErrandSpot, step: ErrandStep): void {
     if (this.used(errand, spot)) return;
-    const at = toScreen(spot.at);
+    const at = toScreen(this.spotAt(spot));
     const calm = this.host.calm();
     const view = this.views.get(spot.id);
     const earned = this.host.progress.advanceErrand(errand.id);
@@ -382,7 +399,7 @@ export class HomeSecrets {
       if (this.walking || this.host.busy()) return;
       const first = this.nextSpots(true)[0];
       if (!first) return;
-      const at = toScreen(first.spot.at);
+      const at = toScreen(this.spotAt(first.spot));
       const ring = this.scene.add.circle(at.x, at.y - 16, 40, 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(GLOW_DEPTH + 1).setName('secret-hint');
       this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.hint = ring;
@@ -399,7 +416,7 @@ export class HomeSecrets {
   /** Test hooks: the spots waiting for a tap now (`id:x,y`, world screen px), the found trail stretches, and every errand's step. */
   private markAll(): void {
     const spots = this.walking ? [] : this.nextSpots(false).map(({ spot }) => {
-      const at = toScreen(spot.at);
+      const at = toScreen(this.spotAt(spot));
       return `${spot.id}:${Math.round(at.x)},${Math.round(at.y - 16)}`;
     });
     this.host.mark('secretSpots', spots.join(' ') || 'none');

@@ -206,31 +206,35 @@ export class MapScene extends Phaser.Scene {
     // Bottom Quick-Hop ribbon for Clarabel's Reading & Phonics rooms.
     this.addQuickHopBar();
 
-    // World Globe button (top-left of the map viewport, preserves GEO.open coords).
-    const gx = GEO.open.x;
-    const gy = GEO.open.y;
-    const gr = GEO.open.r;
-    const globeHalo = this.add.graphics();
-    globeHalo.fillStyle(Palette.cream, 0.92).fillCircle(gx, gy, gr + 6);
-    const globe = this.add
-      .circle(gx, gy, gr, Palette.skyHigh)
-      .setStrokeStyle(4, Palette.ink)
-      .setName('map-world')
-      .setInteractive({ useHandCursor: true });
-    const globeArt = this.add.graphics().setName('map-world-land');
-    globeArt.fillStyle(Palette.grass, 1);
-    globeArt.fillEllipse(gx - 11, gy - 8, 18, 22);
-    globeArt.fillEllipse(gx + 11, gy - 6, 20, 16);
-    globeArt.fillEllipse(gx + 6, gy + 12, 16, 14);
-    globeArt.fillEllipse(gx - 8, gy + 12, 12, 10);
-    globeArt.lineStyle(2, Palette.ink, 0.45);
-    globeArt.lineBetween(gx - gr + 4, gy, gx + gr - 4, gy);
-    globeArt.strokeEllipse(gx, gy, gr * 0.95, gr * 1.9);
-    this.onTap(globe, () => {
-      if (this.scene.isActive(SceneKey.Geo)) return;
-      this.scene.launch(SceneKey.Geo);
-      this.scene.bringToTop(SceneKey.Ui);
-    });
+    // World Globe button (GeographyScene + 8 procedural country villages): hidden from kids until painted;
+    // pass `?globe=1` to inspect or test the cultural towns directly.
+    const showGlobe = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('globe') === '1';
+    if (showGlobe) {
+      const gx = GEO.open.x;
+      const gy = GEO.open.y;
+      const gr = GEO.open.r;
+      const globeHalo = this.add.graphics();
+      globeHalo.fillStyle(Palette.cream, 0.92).fillCircle(gx, gy, gr + 6);
+      const globe = this.add
+        .circle(gx, gy, gr, Palette.skyHigh)
+        .setStrokeStyle(4, Palette.ink)
+        .setName('map-world')
+        .setInteractive({ useHandCursor: true });
+      const globeArt = this.add.graphics().setName('map-world-land');
+      globeArt.fillStyle(Palette.grass, 1);
+      globeArt.fillEllipse(gx - 11, gy - 8, 18, 22);
+      globeArt.fillEllipse(gx + 11, gy - 6, 20, 16);
+      globeArt.fillEllipse(gx + 6, gy + 12, 16, 14);
+      globeArt.fillEllipse(gx - 8, gy + 12, 12, 10);
+      globeArt.lineStyle(2, Palette.ink, 0.45);
+      globeArt.lineBetween(gx - gr + 4, gy, gx + gr - 4, gy);
+      globeArt.strokeEllipse(gx, gy, gr * 0.95, gr * 1.9);
+      this.onTap(globe, () => {
+        if (this.scene.isActive(SceneKey.Geo)) return;
+        this.scene.launch(SceneKey.Geo);
+        this.scene.bringToTop(SceneKey.Ui);
+      });
+    }
 
     // Room-by-Room Breakdown toggle pill in top-right (clear of MAP_SPOTS and close button).
     const roomsBtnX = 932;
@@ -1299,18 +1303,24 @@ export class MapScene extends Phaser.Scene {
   private goActivity(worldId: string, activityId: string): void {
     const { nav } = services(this);
     const inHub = nav.place.scene === SceneKey.Hub;
-    if (inHub && playedAtHome(worldId)) {
-      const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
-      if (hub?.openHomeActivity) {
-        const overHub = this.paused.includes(SceneKey.Activity);
-        this.close(!overHub);
-        if (overHub) {
-          this.scene.stop(SceneKey.Activity);
-          this.scene.resume(SceneKey.Hub);
+    if (playedAtHome(worldId)) {
+      if (inHub) {
+        const hub = this.scene.get(SceneKey.Hub) as MapHub | undefined;
+        if (hub?.openHomeActivity) {
+          const overHub = this.paused.includes(SceneKey.Activity);
+          this.close(!overHub);
+          if (overHub) {
+            this.scene.stop(SceneKey.Activity);
+            this.scene.resume(SceneKey.Hub);
+          }
+          if (hub.openHomeActivity(worldId, activityId)) return;
         }
-        if (hub.openHomeActivity(worldId, activityId)) return;
+        this.go(worldId);
+        return;
       }
-      this.go(worldId);
+      if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);
+      const moved = nav.openHomeActivity(worldId, activityId);
+      this.close(!moved);
       return;
     }
     if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);

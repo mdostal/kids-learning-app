@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IGNORED, seededRng } from '../../src/core/activities/rules';
 import { LetterSounds } from '../../src/core/activities/letters/letter-sounds';
-import { freshRecord, isMastered, recordAnswer, soundsOf, UNITS, type LadderRecord } from '../../src/core/activities/letters/phonemeLadder';
+import { freshRecord, isMastered, recordAnswer, UNITS, type LadderRecord } from '../../src/core/activities/letters/phonemeLadder';
 import { BOOK_PAGES, BOOK_PICTURES, ReadReveal, SENTENCE_PICTURES } from '../../src/core/activities/letters/read-reveal';
 import { SlideBlend, SlideTrack } from '../../src/core/activities/letters/slide-blend';
 import { BENCH_TILES, SCAFFOLD_TILES, SoundBench } from '../../src/core/activities/letters/sound-bench';
@@ -36,17 +36,23 @@ function playBench(b: SoundBench): number {
   return finds;
 }
 
-describe('Unit 1 picture words', () => {
-  it('use only SATPIN, have a picture and a spoken line, and never share a picture', () => {
+describe('Reading Cabin picture words (Units 1–9)', () => {
+  it('cover all 9 units with valid unit words, unique pictures, and valid sentence pictures', () => {
     const pics = PHONICS_WORDS.map((w) => w.picture);
     expect(new Set(pics).size).toBe(pics.length);
+    const allUnitWords = new Set(UNITS.flatMap((u) => u.words));
+    const allUnitSentences = new Set(UNITS.flatMap((u) => u.sentences ?? []));
     for (const w of PHONICS_WORDS) {
-      expect(soundsOf(w.word).every((s) => SATPIN.includes(s)), w.word).toBe(true);
-      expect(UNITS[0].words, w.word).toContain(w.word);
-      expect(artSize(w.picture).width, w.picture).toBe(160);
+      expect(allUnitWords.has(w.word), w.word).toBe(true);
+      expect(artSize(w.picture).width, w.picture).toBeGreaterThan(0);
     }
-    for (const p of BOOK_PICTURES) expect(artSize(p).width, p).toBe(160);
-    for (const s of Object.keys(SENTENCE_PICTURES)) expect(UNITS[0].sentences).toContain(s);
+    // Every phonics unit (u1..u9) has at least one pictured decodable word
+    const wordSet = new Set(PHONICS_WORDS.map((w) => w.word));
+    for (const u of UNITS) {
+      expect(u.words.some((w) => wordSet.has(w)), `${u.id} has pictured word`).toBe(true);
+    }
+    for (const p of BOOK_PICTURES) expect(artSize(p).width, p).toBeGreaterThan(0);
+    for (const s of Object.keys(SENTENCE_PICTURES)) expect(allUnitSentences.has(s), s).toBe(true);
   });
 });
 

@@ -11,7 +11,8 @@ import {
   type ErrandSpot,
 } from '../../core/lantern/errands';
 import { toyNote } from '../../core/lantern/foleyToys';
-import { toScreen, type TrailNode } from '../../core/lantern/homeMap';
+import { toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import type { DevEditableObject } from './devMapOverlay';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
 import { HUD } from '../../core/layout';
 import type { Progress } from '../../core/progress';
@@ -65,6 +66,8 @@ export interface ErrandsHost {
 export class HomeErrands {
   private readonly scene: Phaser.Scene;
   private readonly errand = FIREFLY_ERRAND;
+  private readonly customPositions = new Map<string, Pt>();
+  private devPreview = false;
   private shown = false;
   private hedgehog: Phaser.GameObjects.Image | null = null;
   private hedgehogHit: Phaser.GameObjects.Zone | null = null;
@@ -96,10 +99,62 @@ export class HomeErrands {
     this.update();
   }
 
+  /** Reveal dusk-only hedgehog & fireflies while Dev Map Editor is active so they can be repositioned. */
+  setDevMode(editing: boolean): void {
+    if (this.devPreview === editing) return;
+    this.devPreview = editing;
+    this.update();
+  }
+
+  private spotAt(spot: ErrandSpot): Pt {
+    return this.customPositions.get(spot.id) ?? spot.at;
+  }
+
+  /** Dev-mode editable handles for the Firefly Lantern Walk hedgehog and fireflies. */
+  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+    const out: DevEditableObject[] = [];
+    for (const spot of this.errand.spots) {
+      const id = `errand-${spot.id}`;
+      const label = spot.kind === 'hedgehog' ? 'Dusk Hedgehog' : `Dusk Firefly (${spot.id})`;
+      const initial = savedProps?.[id] ?? this.spotAt(spot);
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label,
+        pt: { x: initial.x, y: initial.y },
+        radius: spot.kind === 'hedgehog' ? 38 : 26,
+        moveTo: (pt) => {
+          this.customPositions.set(spot.id, { x: pt.x, y: pt.y });
+          handle.pt = { x: pt.x, y: pt.y };
+          const at = toScreen(pt);
+          if (spot.kind === 'hedgehog' && this.hedgehog) {
+            this.hedgehog.setPosition(at.x, at.y).setDepth(at.y);
+            this.followHedgehog();
+          } else {
+            const fly = this.flies.get(spot.id);
+            if (fly) {
+              this.scene.tweens.killTweensOf(fly.img);
+              fly.img.setPosition(at.x, at.y);
+              fly.hit.setPosition(at.x, at.y);
+              if (!this.host.calm()) {
+                this.scene.tweens.add({ targets: fly.img, y: at.y - 12, duration: 1300 + (Math.round(pt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+              }
+            }
+          }
+          this.markSpots();
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+    return out;
+  }
+
   /** Every frame: show or fade with the dusk, and keep the hedgehog beside the guide on the walk. */
   update(): void {
     const { level } = this.host.dusk();
-    const want = level >= ERRAND_DUSK;
+    const want = this.devPreview || level >= ERRAND_DUSK;
     if (want && !this.shown) this.show();
     else if (!want && this.shown && !this.walking && this.moving === 0) this.hide();
     if (this.walking && !this.stillWalking()) {
@@ -170,7 +225,7 @@ export class HomeErrands {
 
   private addHedgehog(step: number): void {
     const spot = this.errand.spots.find((s) => s.kind === 'hedgehog')!;
-    const at = toScreen(spot.at);
+    const at = toScreen(this.spotAt(spot));
     const img = this.scene.add.image(at.x, at.y, this.art(spot.art, critterKey('mouse'))).setDepth(at.y).setName('errand-hedgehog').setAlpha(0);
     img.setScale(Math.min(HEDGEHOG_SIZE / img.width, HEDGEHOG_SIZE / img.height));
     img.setData('scale', img.scaleY);
@@ -184,12 +239,13 @@ export class HomeErrands {
   }
 
   private addFirefly(spot: ErrandSpot): void {
-    const at = toScreen(spot.at);
+    const livePt = this.spotAt(spot);
+    const at = toScreen(livePt);
     const img = this.scene.add.image(at.x, at.y, this.art(spot.art, FX_GLOW_AMBER)).setDisplaySize(30, 30).setDepth(GLOW_DEPTH).setAlpha(0).setName(`errand-${spot.id}`);
     this.scene.tweens.add({ targets: img, alpha: 1, duration: 600 });
     // They bob gently and never flee; in calm mode they hold still.
     if (!this.host.calm()) {
-      this.scene.tweens.add({ targets: img, y: at.y - 12, duration: 1300 + (spot.at.x % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.scene.tweens.add({ targets: img, y: at.y - 12, duration: 1300 + (Math.round(livePt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const hit = this.scene.add.zone(at.x, at.y, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`errand-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tapFirefly(spot));

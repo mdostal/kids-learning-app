@@ -220,7 +220,7 @@ export class CocoaDelivery {
     const { hero } = this.host;
     const s = HOME_MAP.scale;
     const behind = ROPE_LEN * s * 0.95;
-    const kettle = toScreen(COCOA_KETTLE.at);
+    const kettle = toScreen(this.kettleAt);
     const start = resumed ? { x: hero.x - hero.facing * behind, y: hero.y } : { x: kettle.x - 30 * s, y: kettle.y + 48 * s };
     this.buildSled(start.x, start.y);
     this.tow.reset(hero.x, hero.y, start.x, start.y);

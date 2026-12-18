@@ -53,26 +53,38 @@ import { mountFeedbackUi } from './ui/feedbackPanel';
 import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
+import { isDevMapAllowed } from './core/lantern/devMapEditor';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
 
-// The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
-let lookStore: Storage | null = null;
-try {
-  lookStore = window.localStorage;
-} catch {
-  // Private windows: the address bar alone decides.
-}
-const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
-// Home base is the hub scene in either look: same key, so the rest of the app does not care which.
-const Home = look === 'lantern' ? LanternHomeScene : HubScene;
-// Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
-const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+const soundAuditMode =
+  new URLSearchParams(window.location.search).get('soundAudit') === '1' && isDevMapAllowed();
 
-// The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
-installHiDpi();
-const game = new Phaser.Game({
+if (soundAuditMode) {
+  // Dev/preview-only Sound Audit & Phoneme Recording Studio: lazy-loaded so it adds 0 KB to child startup.
+  void import('./ui/soundAuditStudio').then((m) => m.mountSoundAuditStudio());
+} else {
+  bootGame();
+}
+
+function bootGame(): void {
+  // The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
+  let lookStore: Storage | null = null;
+  try {
+    lookStore = window.localStorage;
+  } catch {
+    // Private windows: the address bar alone decides.
+  }
+  const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
+  // Home base is the hub scene in either look: same key, so the rest of the app does not care which.
+  const Home = look === 'lantern' ? LanternHomeScene : HubScene;
+  // Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
+  const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+
+  // The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
+  installHiDpi();
+  const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: PaletteHex.sky,
@@ -105,7 +117,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
-  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from });
+  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
@@ -295,3 +307,4 @@ window.addEventListener(
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();
+}

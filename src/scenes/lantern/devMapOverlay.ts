@@ -250,6 +250,16 @@ export function attachDevMapOverlay(
     refreshToolbar();
     showToast('Reset to canonical map layout');
   }, 'dev-tool-reset');
+  const btnSoundAudit = makeBtn(
+    '🔊 Sound',
+    'Open Sound Audit & Phoneme Recording Studio (?soundAudit=1)',
+    () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('soundAudit', '1');
+      window.location.assign(`${url.pathname}${url.search}`);
+    },
+    'dev-tool-sound-audit',
+  );
   const btnDone = makeBtn('✕ Done', 'Exit Dev Map Mode (Shift+D)', () => setActive(false), 'dev-tool-done');
 
   toolbar.append(
@@ -268,6 +278,7 @@ export function attachDevMapOverlay(
     btnZoomIn,
     btnHome,
     sep(),
+    btnSoundAudit,
     btnExport,
     btnReset,
     btnDone,

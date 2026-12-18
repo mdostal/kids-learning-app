@@ -6,6 +6,7 @@ import { dayOf } from '../../core/progress';
 import { Tones } from '../../core/sound';
 import type { PuppetView } from '../../puppet/phaser/PuppetView';
 import { markState, services } from '../../services';
+import type { DevEditableObject } from './devMapOverlay';
 import { heartBurst } from './heartBurst';
 import { storyPicture } from './storyPictures';
 
@@ -20,6 +21,8 @@ export class StoryStage {
   private press?: { id: number; last: Pt; distance: number; act: () => void; rub: boolean; at: Pt; radius: number };
   private crab?: Phaser.GameObjects.Image;
   private readonly home: Pt;
+  private readonly propOverrides = new Map<string, Pt>();
+  private devPreview = false;
   private finishing = false;
   waiting = false;
 
@@ -63,6 +66,45 @@ export class StoryStage {
   }
 
   private get progress() { return services(this.scene).progress; }
+
+  /** Show story props in Dev Map Editor so soup & shell props can be positioned at any time. */
+  setDevMode(editing: boolean): void {
+    if (this.devPreview === editing) return;
+    this.devPreview = editing;
+    this.sync();
+  }
+
+  private propPt(id: string, fallback: Pt): Pt {
+    return this.propOverrides.get(id) ?? fallback;
+  }
+
+  /** Dev-mode editable handles for Soup Story & Shell Story interactive props. */
+  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+    const specs: { id: string; label: string; pt: Pt; radius: number }[] = [
+      ...GARDEN_STORY.turnips.map((pt, i) => ({ id: `story-turnip-${i}`, label: `Story Turnip ${i + 1}`, pt, radius: 30 })),
+      { id: 'story-barrel', label: 'Story Wash Barrel', pt: GARDEN_STORY.barrel, radius: 42 },
+      { id: 'story-pot', label: 'Story Soup Pot', pt: GARDEN_STORY.pot, radius: 44 },
+      ...MOUNDS.map((pt, i) => ({ id: `story-mound-${i}`, label: `Shell Sand Mound ${i + 1}`, pt, radius: 36 })),
+      { id: 'story-crab', label: 'Shell Story Crab', pt: SHELL_STORY.waitAt, radius: 42 },
+    ];
+    return specs.map((s) => {
+      const initial = savedProps?.[s.id] ?? this.propPt(s.id, s.pt);
+      const handle: DevEditableObject = {
+        id: s.id,
+        kind: 'prop',
+        label: s.label,
+        pt: { x: initial.x, y: initial.y },
+        radius: s.radius,
+        moveTo: (pt) => {
+          this.propOverrides.set(s.id, { x: pt.x, y: pt.y });
+          handle.pt = { x: pt.x, y: pt.y };
+          this.sync();
+        },
+      };
+      if (savedProps?.[s.id]) this.propOverrides.set(s.id, { x: savedProps[s.id]!.x, y: savedProps[s.id]!.y });
+      return handle;
+    });
+  }
 
   tick(): void {
     this.carry?.setPosition(this.hero.x + this.hero.facing * 38, this.hero.y - 48);
@@ -109,6 +151,24 @@ export class StoryStage {
         storyPicture(this.scene, 'button', 55).setPosition(door.x, y),
         this.scene.add.triangle(door.x, y+43, 0,0, 24,0, 12,14, 0xfffae6)]);
     }
+    if (this.devPreview) {
+      // Draw preview thumbnails for all story props while Dev Map Editor is active
+      GARDEN_STORY.turnips.forEach((pt, i) => {
+        const at = toScreen(this.propPt(`story-turnip-${i}`, pt));
+        this.layer.add(storyPicture(this.scene, 'muddy', 65).setPosition(at.x, at.y).setAlpha(0.85));
+      });
+      const barrelAt = toScreen(this.propPt('story-barrel', GARDEN_STORY.barrel));
+      this.layer.add(storyPicture(this.scene, 'barrel', 98).setPosition(barrelAt.x, barrelAt.y).setAlpha(0.85));
+      const potAt = toScreen(this.propPt('story-pot', GARDEN_STORY.pot));
+      this.layer.add(storyPicture(this.scene, 'pot', 105).setPosition(potAt.x, potAt.y).setAlpha(0.85));
+      MOUNDS.forEach((pt, i) => {
+        const at = toScreen(this.propPt(`story-mound-${i}`, pt));
+        this.layer.add(storyPicture(this.scene, 'mound', 84).setPosition(at.x, at.y).setAlpha(0.85));
+      });
+      const crabAt = toScreen(this.propPt('story-crab', SHELL_STORY.waitAt));
+      this.layer.add(storyPicture(this.scene, 'crab', 112).setPosition(crabAt.x, crabAt.y).setAlpha(0.85));
+      return;
+    }
     for (const story of [SOUP_STORY, SHELL_STORY]) {
       const p = saves[story.id];
       const beat = p?.beat ?? 0, step = p?.step ?? 0;
@@ -118,7 +178,8 @@ export class StoryStage {
       const done = !nextBeat(story, p);
       const replay = done && p?.day !== dayOf(new Date());
       const soup = story === SOUP_STORY;
-      const at = toScreen(story.waitAt);
+      const waitPt = soup ? story.waitAt : this.propPt('story-crab', story.waitAt);
+      const at = toScreen(waitPt);
       const face = { x: at.x, y: at.y - (soup ? 72 : 0) };
       if (soup) {
         this.waiting = !done || replay || this.finishing;
@@ -145,17 +206,17 @@ export class StoryStage {
       if (!beat || replay) continue;
       if (soup) {
         if (beat === 1) GARDEN_STORY.turnips.forEach((pt, i) => {
-          if (!((p?.picked ?? 0) & (1 << i))) this.object(story, 'turnips', pt, 'muddy', 65, true, i);
+          if (!((p?.picked ?? 0) & (1 << i))) this.object(story, 'turnips', this.propPt(`story-turnip-${i}`, pt), 'muddy', 65, true, i);
         });
         if (beat <= 3) {
-          this.object(story, 'barrel', GARDEN_STORY.barrel, 'barrel', 98, beat === 2);
-          this.object(story, 'pot', GARDEN_STORY.pot, beat === 3 && step ? 'potOpen' : 'pot', 105, beat === 3);
+          this.object(story, 'barrel', this.propPt('story-barrel', GARDEN_STORY.barrel), 'barrel', 98, beat === 2);
+          this.object(story, 'pot', this.propPt('story-pot', GARDEN_STORY.pot), beat === 3 && step ? 'potOpen' : 'pot', 105, beat === 3);
         }
       } else {
         MOUNDS.forEach((pt, i) => {
           if (i === 2 && beat === 3) return;
           const buried = beat === 1 && step <= i;
-          this.object(story, beat === 1 ? 'mounds' : i === 2 ? 'spiral' : 'wrong', pt,
+          this.object(story, beat === 1 ? 'mounds' : i === 2 ? 'spiral' : 'wrong', this.propPt(`story-mound-${i}`, pt),
             buried ? 'mound' : 'spiral', buried ? 84 : [34, 96, 66][i], beat === 1 ? step === i : i === 2);
         });
       }
