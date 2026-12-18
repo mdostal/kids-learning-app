@@ -31,5 +31,5 @@ it.each(['rich', 'lite'] as const)('reuses the %s print pool without new images 
   }
   expect(first.setPosition).toHaveBeenLastCalledWith(pool * 3, 2);
   expect(image).toHaveBeenCalledTimes(pool);
-  expect(scene.tweens.add).never.toHaveBeenCalled();
+  expect(scene.tweens.add).not.toHaveBeenCalled();
 });
