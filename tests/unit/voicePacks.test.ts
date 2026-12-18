@@ -143,3 +143,37 @@ describe('the worker serves clips out of packs', () => {
     expect(asked).toHaveLength(3);
   });
 });
+
+describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs)', () => {
+  it('is packed next to Leda, and the worker serves each voice’s clips from its own packs', async () => {
+    const { root, clips } = fakeVoice();
+    try {
+      const founder = join(root, 'audio', 'voice', 'founder');
+      mkdirSync(founder, { recursive: true });
+      const mine = new Map([
+        ['00aa0001', Buffer.from('founder says the same words, differently')],
+        ['abcdef01', Buffer.from('a line only the founder has')],
+      ]);
+      for (const [name, body] of mine) writeFileSync(join(founder, `${name}.ogg`), body);
+
+      const done = packAll(root) as { voice: string; clips: number }[];
+      expect(done.map((d) => `${d.voice}:${d.clips}`).sort()).toEqual(['founder:2', 'leda:5']);
+
+      const files = new Map<string, Buffer>();
+      for (const voice of ['leda', 'founder']) {
+        const out = join(root, 'audio', 'voice', `${voice}.packs`);
+        for (const f of readdirSync(out)) files.set(`audio/voice/${voice}.packs/${f}`, readFileSync(join(out, f)));
+      }
+      const ask = worker(files, () => new Response('network'));
+      const body = async (path: string) => Buffer.from(await (await ask(path))!.arrayBuffer());
+      // The same clip name in two voices: each voice gives its own bytes.
+      expect((await body('audio/voice/founder/00aa0001.ogg')).equals(mine.get('00aa0001')!)).toBe(true);
+      expect((await body('audio/voice/leda/00aa0001.ogg')).equals(clips.get('00aa0001')!)).toBe(true);
+      expect((await body('audio/voice/founder/abcdef01.ogg')).equals(mine.get('abcdef01')!)).toBe(true);
+      // A clip only Leda has is not in the founder's packs: the server is asked.
+      expect(await (await ask('audio/voice/founder/ffffffff.ogg'))!.text()).toBe('network');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});

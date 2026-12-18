@@ -22,6 +22,11 @@ export type VoiceChoice = 'leda' | 'device';
 export const VOICES: readonly VoiceChoice[] = ['leda', 'device'];
 export const DEFAULT_VOICE: VoiceChoice = 'leda';
 export const VOICE_KEY = 'kla.voice.v1';
+/**
+ * The Voice Studio's "Hear my takes in the game" switch (src/core/voiceStudio.ts), on this device only.
+ * It lives here, not in voiceStudio.ts, so the game's startup bundle does not pull in the studio's code.
+ */
+export const HEAR_TAKES_KEY = 'kla.voiceStudio.hear.v1';
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -87,4 +92,25 @@ export function withoutClips(catalog: LineCatalog): LineCatalog {
   const out = new Map<string, Line>();
   for (const [id, line] of catalog) out.set(id, line.audio ? { id: line.id, text: line.text } : line);
   return out;
+}
+
+/** The voice every line falls back to: the last layer. */
+export const BASE_VOICE = 'leda';
+
+/**
+ * The recorded voices in the order they speak, from content/voice/<voice>.json files (path -> pack):
+ * every other voice first (the founder's own recordings, tools/voice/import-takes.mjs), by name,
+ * and Leda last, so per line a person's recording wins and Leda fills the rest.
+ */
+export function voiceLayers(files: Record<string, VoicePack>): { voice: string; pack: VoicePack; dir: string }[] {
+  const layers = Object.entries(files).map(([path, pack]) => {
+    const voice = /([a-z0-9_-]+)\.json$/.exec(path)?.[1] ?? '';
+    return { voice, pack, dir: `audio/voice/${voice}/` };
+  });
+  return layers.filter((l) => l.voice).sort((a, b) => Number(a.voice === BASE_VOICE) - Number(b.voice === BASE_VOICE) || a.voice.localeCompare(b.voice));
+}
+
+/** The catalog with every voice layer applied in order (the first layer with a clip for a line wins). */
+export function withVoicePacks(catalog: LineCatalog, layers: readonly { pack: VoicePack; dir: string }[]): LineCatalog {
+  return layers.reduce((c, l) => withVoicePack(c, l.pack, l.dir), catalog);
 }

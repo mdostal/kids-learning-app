@@ -107,7 +107,8 @@ export default defineConfig({
         // public/sw-update.js cuts each clip out of its pack. The arrival clip (mp4) is precached on every
         // device too, and sw-update.js serves it in byte ranges for iOS.
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
-        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', ...outerTiles],
+        // The Voice Studio's chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
+        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', 'assets/voiceStudio*.js', ...outerTiles],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.

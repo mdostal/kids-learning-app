@@ -43,11 +43,10 @@ import { gamePicture } from './core/gameList';
 import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
 import { LearningTrailOverlay } from './ui/learningTrailOverlay';
 import { MusicPlayer } from './core/music';
-import { createBrowserVoice, LinePlayer } from './core/lines';
+import { createBrowserVoice, LinePlayer, type LineCatalog } from './core/lines';
 import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
-import { canPlayClips, resolveVoice, withoutClips, withVoicePack } from './core/voicePack';
-import LEDA from '../content/voice/leda.json';
-import { LINES } from './content';
+import { canPlayClips, HEAR_TAKES_KEY, resolveVoice, withoutClips, withVoicePacks } from './core/voicePack';
+import { LINES, VOICE_LAYERS } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
 import { mountViewTools } from './ui/viewToolsPanel';
@@ -62,17 +61,31 @@ import { isDevMapAllowed } from './core/lantern/devMapEditor';
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
 
-const soundAuditMode =
-  new URLSearchParams(window.location.search).get('soundAudit') === '1' && isDevMapAllowed();
+const devTools = isDevMapAllowed();
+const studio = devTools ? new URLSearchParams(window.location.search) : null;
 
-if (soundAuditMode) {
+if (studio?.get('soundAudit') === '1') {
   // Dev/preview-only Sound Audit & Phoneme Recording Studio: lazy-loaded so it adds 0 KB to child startup.
   void import('./ui/soundAuditStudio').then((m) => m.mountSoundAuditStudio());
+} else if (studio?.get('voiceStudio') === '1') {
+  // Dev/preview-only Voice Studio (the founder records the lines): lazy-loaded the same way.
+  void import('./ui/voiceStudio/voiceStudioPage').then((m) => m.mountVoiceStudio());
+} else if (devTools && hearTakes()) {
+  // "Hear my takes in the game" is on (dev/preview only): his takes are loaded before the first line is spoken.
+  void import('./ui/voiceStudio/voiceStudioGame').then((m) => m.loadTakesOverlay()).then(bootGame, () => bootGame());
 } else {
   bootGame();
 }
 
-function bootGame(): void {
+function hearTakes(): boolean {
+  try {
+    return localStorage.getItem(HEAR_TAKES_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
   // The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
   let lookStore: Storage | null = null;
   try {
@@ -125,7 +138,9 @@ const nav = new Navigator((place) => {
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
-const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : withoutClips(LINES);
+// The recorded voices layer per line (a person's recordings, then Leda); the studio's takes go over them (src/core/voiceStudio.ts).
+const packed = useClips ? withVoicePacks(LINES, VOICE_LAYERS) : withoutClips(LINES);
+const voiced = takes ? takes(packed) : packed;
 const native = nativeSpeaker();
 const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
