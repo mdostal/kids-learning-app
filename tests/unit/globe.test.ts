@@ -1,10 +1,11 @@
+import { Progress } from '../../src/core/progress';
 import { expect, it } from 'vitest';
-import { advance, display, place, readGlobe, target, type Piece } from '../../src/core/activities/calm/globe';
+import { advance, display, place, freshGlobe, target, type Piece } from '../../src/core/activities/calm/globe';
 
 const item = (piece: Piece) => ({ piece, x: 0, y: 0 });
 
 it('builds a meadow in order and switches to the saved sandbox only after the three habitat matches', () => {
-  let globe = { ...readGlobe(), garden: [item('puff')] };
+  let globe = { ...freshGlobe(), garden: [item('puff')] };
   expect(place(globe, item('moss'))).toBe(globe);
   for (const piece of ['pebbles', 'soil', 'moss', 'flower', 'cactus', 'pine', 'shell'] as const) {
     expect(target(globe)).toBe(piece);
@@ -17,7 +18,7 @@ it('builds a meadow in order and switches to the saved sandbox only after the th
 });
 
 it('bounds the garden, allows repeats and keeps one of each base layer', () => {
-  let globe = { ...readGlobe(), free: true };
+  let globe = { ...freshGlobe(), free: true };
   for (let i = 0; i < 30; i++) globe = place(globe, item('star'));
   globe = place(place(globe, item('soil')), item('soil'));
   expect(globe.garden).toHaveLength(24);
@@ -32,4 +33,16 @@ it('tilt moves snow and glass keeps it inside after an impulse', () => {
     advance(f, 0.05, 1);
     expect(Math.hypot(f.x, f.y)).toBeLessThan(0.941);
   }
+});
+
+it('keeps each child’s globe separate and clears it on reset', () => {
+  const progress = new Progress(null);
+  const first = progress.childId;
+  progress.setGlobe({ free: true, step: 2, garden: [item('pine')] });
+  progress.selectChild(progress.addChild('owl')!);
+  expect(progress.globe).toEqual(freshGlobe());
+  progress.selectChild(first);
+  expect(progress.globe.garden).toEqual([item('pine')]);
+  progress.reset();
+  expect(progress.globe).toEqual(freshGlobe());
 });

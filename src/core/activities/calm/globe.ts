@@ -16,14 +16,12 @@ const save = z.object({
   garden: z.array(placement).max(24),
 });
 export type Globe = z.infer<typeof save>;
-export const globeKey = 'kla.glasshouse.v1';
+export function parseGlobe(value: unknown): Globe | undefined {
+  return save.safeParse(value).data;
+}
 
-export function readGlobe(): Globe {
-  try {
-    return save.parse(JSON.parse(localStorage.getItem(globeKey) ?? 'null'));
-  } catch {
-    return { free: false, step: 0, garden: [] };
-  }
+export function freshGlobe(): Globe {
+  return { free: false, step: 0, garden: [] };
 }
 
 export function target(globe: Globe): Piece | undefined {

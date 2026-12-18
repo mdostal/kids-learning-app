@@ -4,11 +4,9 @@ import { services } from '../../services';
 import {
   advance,
   display,
-  globeKey,
   habitats,
   pieces,
   place,
-  readGlobe,
   target,
   type Globe,
   type Placement,
@@ -28,7 +26,7 @@ const cues = [
 ];
 
 export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
-  const { lines } = services(scene);
+  const { lines, progress } = services(scene);
   const art = artwork(scene);
   const dialog = document.createElement('dialog');
   dialog.className = 'glasshouse';
@@ -49,7 +47,7 @@ export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
     side.append(b);
     return b;
   };
-  let state = readGlobe();
+  let state = progress.globe;
   let preview: Placement[] | undefined;
   let timer = 0,
     frame = 0,
@@ -60,12 +58,8 @@ export function openGlasshouse(scene: Phaser.Scene, calm: boolean): void {
   const update = (next: Globe, cue?: string) => {
     clearTimeout(timer);
     preview = undefined;
+    if (state !== next) progress.setGlobe(next);
     state = next;
-    try {
-      localStorage.setItem(globeKey, JSON.stringify(state));
-    } catch {
-      /* Storage is optional. */
-    }
     dialog.dataset.habitat = state.free ? 'cloud' : habitats[state.step];
     dialog.dataset.goal = target(state) ?? 'free';
     toggle.textContent = state.free ? '📖' : '★';

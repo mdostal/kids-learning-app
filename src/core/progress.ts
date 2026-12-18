@@ -1,3 +1,4 @@
+import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -153,6 +154,7 @@ export interface Child {
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  globe?: Globe;
   /**
    * Where the guide last stood on the home map (a trail junction's id; the lantern look), so the
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
@@ -373,6 +375,8 @@ function parseChild(v: unknown): Child | null {
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
   if (errands) child.errands = errands;
+  const globe = parseGlobe(o.globe);
+  if (globe) child.globe = globe;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -457,6 +461,7 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.globe) copy.globe = parseGlobe(c.globe);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.stories) {
     copy.stories = {};
@@ -641,6 +646,17 @@ export class Progress {
     const room = validRoom(pieces).map((p) => ({ ...p }));
     if (room.length) this.me.room = room;
     else delete this.me.room;
+    this.changed();
+  }
+
+  get globe(): Globe {
+    return parseGlobe(this.me.globe) ?? freshGlobe();
+  }
+
+  setGlobe(globe: Globe): void {
+    const valid = parseGlobe(globe);
+    if (!valid) return;
+    this.me.globe = valid;
     this.changed();
   }
 
@@ -1213,6 +1229,7 @@ export class Progress {
       !me.buddy &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
+      !me.globe &&
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
@@ -1231,6 +1248,7 @@ export class Progress {
     delete me.buddy;
     me.skills = {};
     delete me.room;
+    delete me.globe;
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;

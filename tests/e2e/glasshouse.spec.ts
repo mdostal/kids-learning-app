@@ -34,7 +34,7 @@ test('Cloud Meadow Glasshouse guides, plays and saves at iPad Mini size', async 
   await enterPlace(page, 'calm');
   await tapDesign(page, 600, 206);
   await expect(studio).toHaveAttribute('data-goal', 'free', { timeout: 15000 });
-  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.glasshouse.v1')!));
+  const save = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].globe);
   expect(save.garden.map((i: { piece: string }) => i.piece)).toEqual(['mushroom', 'star', 'puff']);
   await tile('Undo').tap();
   await tile('Switch game').tap();
