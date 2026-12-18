@@ -1,0 +1,26 @@
+{
+  "lines": {
+    "light": {"text":"Let's make matching pairs. Choose bunny ears and a cross on each cheek. Tap the needle to stitch."},
+    "deep": {"text":"A new friend! Can you find green fleece, leaf ears and a spotted belly?"},
+    "free": {"text":"Make any friend you like. Pick a wooden heart. Tap the needle to bring your friend along."},
+    "help": {"text":"Slide a patch onto your friend. The palette means free play. Tap the needle to sew the seam."},
+    "done": {"text":"All stitched up! Your buddy can come along. Let's play your way!"},
+    "round": {"text":"A round body. See the little paw on each side?"},
+    "tall": {"text":"A tall body. Peek behind the paw for a fluffy tail."},
+    "velvet": {"text":"The diamond is blue velvet. So smooth!"},
+    "fleece": {"text":"The circle is green fleece. Soft and fuzzy!"},
+    "felt": {"text":"The triangle is pink felt. Thick and firm."},
+    "bear": {"text":"Two round bear ears."},
+    "leaf": {"text":"A leaf ear on each side."},
+    "bunny": {"text":"Two long bunny ears. They match!"},
+    "fox": {"text":"Two pointy fox ears."},
+    "button": {"text":"A button with four holes."},
+    "spots": {"text":"A spotted belly patch."},
+    "stripes": {"text":"A striped belly patch."},
+    "dash": {"text":"Wavy stitches on both cheeks."},
+    "cross": {"text":"A cross on each cheek. Both sides match!"},
+    "flower": {"text":"A flower on each cheek."},
+    "oak": {"text":"A golden wooden heart made of oak."},
+    "cherry": {"text":"A red wooden heart made of cherry wood."}
+  }
+}

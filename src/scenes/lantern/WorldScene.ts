@@ -1,3 +1,4 @@
+import { openTailor } from './tailor';
 import { fitPattern } from './tailorArt';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
@@ -139,7 +140,8 @@ export class LanternWorldScene extends WorldScene {
       const house = place.id === 'dress-up-house';
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
-      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      const action = house && id === 'toy-box' ? () => openTailor(this, this.calm, () => this.syncBuddy(place))
+        : house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
     // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto
