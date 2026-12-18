@@ -154,3 +154,11 @@ Start the automatic arrival after the landing map render so the first map draw
 does not block media events. Cancel the pending start on scene shutdown.
 Retain the 300 ms stall window, error-event requirement, one-frame handoff and
 poster overlap checks in arrival-offline.spec.ts.
+
+### PANT-2827 · Separate offline recovery check
+
+On dev ef3817e7, an evicted clip took 1,219 ms to hand over. The PANT-2828
+experiment on that base took 708 ms. Avoid racing the media stall timer
+with an earlier timer that restarts Phaser before fallback. Keep the
+existing error, stall, poster and one-frame assertions intact. Verify the
+offline path separately from the wearable changes.

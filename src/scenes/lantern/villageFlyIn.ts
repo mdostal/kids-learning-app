@@ -230,12 +230,12 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
     let held = !scene.game.isPaused;
     const release = (): void => {
       video.removeEventListener('playing', release);
-      window.clearTimeout(deadline);
       if (!held) return;
       held = false;
       scene.game.resume();
     };
-    const deadline = window.setTimeout(release, ARRIVAL.stallMs);
+    // playClip owns the stall deadline. A second timer registered first can
+    // resume a full map render ahead of the stall callback on a busy device.
     later(release);
     video.addEventListener('playing', release);
     if (held) scene.game.pause();
@@ -251,8 +251,8 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       },
       // The poster (the landing frame) stays up until the Lite layers are drawn, so the switch does not show.
       onStuck: () => {
-        release();
         runLite('lite-fallback', unmount);
+        release();
       },
     });
   }
