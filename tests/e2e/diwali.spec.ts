@@ -5,7 +5,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign } from './helpers
 
 test('opens the Diwali place from India and plays the lamp count', async ({ page }) => {
   await recordSpeech(page);
-  await page.goto('./');
+  await page.goto('./?globe=1');
   await expectScene(page, 'hub');
   await openMap(page);
   await tapDesign(page, GEO.open.x, GEO.open.y);

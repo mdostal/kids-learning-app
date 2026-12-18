@@ -468,7 +468,11 @@ test.describe('the lantern look', () => {
     for (const stop of [toScreen(TRAIL_NODES.shore), toScreen(TRAIL_NODES.coastGate), toScreen(TRAIL_NODES.beachPath), coast]) {
       const camX = Number(await game.getAttribute('data-cam-x'));
       const camY = Number(await game.getAttribute('data-cam-y'));
-      await tapDesign(page, Math.round(stop.x - camX), Math.round(stop.y - camY));
+      // Shore is just beyond the viewport. Tap open snow above the coast ring in its catchment.
+      const x = Math.round(stop.x - camX);
+      const y = Math.round(stop.y - camY);
+      if (x >= DESIGN.width) await tapDesign(page, DESIGN.width - 40, y - 100);
+      else await tapDesign(page, x, y);
       await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stop.x)},${Math.round(stop.y)}`, { timeout: waitFor(20_000) });
       await mapSettled(page);
     }

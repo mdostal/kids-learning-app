@@ -7,6 +7,7 @@ const KWANZAA = {
   harvest: { x: 520, y: 640 },
   pattern: { x: 780, y: 560 },
   coloring: { x: 1000, y: 650 },
+  easy: { x: 230, y: 178 },
   hard: { x: 330, y: 178 },
   close: { x: 1075, y: 178 },
 } as const;
@@ -53,6 +54,8 @@ test.describe('Kwanzaa world', () => {
     let stars = 0;
     for (const spot of Object.keys(KINDS) as (keyof typeof KINDS)[]) {
       await open(page, spot);
+      // A previous win can promote the next game. Explicitly choose Easy for this run.
+      if ((await game.getAttribute('data-mode')) !== 'easy') await tapSpot(page, KWANZAA.easy);
       await expect(game).toHaveAttribute('data-mode', 'easy');
       await playToEnd(page, KINDS[spot]);
       stars++;

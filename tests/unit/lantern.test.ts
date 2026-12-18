@@ -10,7 +10,7 @@ import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
-import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
+
 import { LINES } from '../../src/content';
 
 const ROOT = 'public/assets/lantern';
@@ -366,13 +366,8 @@ describe('painted art (docs/lantern/README.md)', () => {
     }
   });
 
-  it('every picture a character wears is loaded', () => {
-    const keys = new Set(LANTERN_ASSETS.map((a) => a.key));
-    for (const skin of CAST_SKINS) {
-      for (const [slot, attachment] of Object.entries(roundCreature.skins[skin] ?? {})) {
-        if (attachment) expect(keys.has((attachment as { texture: string }).texture), `${skin}.${slot}`).toBe(true);
-      }
-    }
+  it('ships no cut-out faces or body parts, even for fallback rendering', () => {
+    expect(onDisk.filter(file => /^(characters|faces)\//.test(file))).toEqual([]);
   });
 
   it('a painted critter is loaded and worn; one without a painting keeps its flat picture (PANT-2051)', () => {

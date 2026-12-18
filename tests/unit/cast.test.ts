@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
@@ -19,12 +19,6 @@ import { parseRig } from '../../src/puppet/schema';
 const ROOT = join(__dirname, '../../public/assets/lantern');
 const rig = parseRig(roundCreature);
 const assetMap = new Map(LANTERN_ASSETS.map((a) => [a.key, a.file]));
-
-function pngSize(file: string): { w: number; h: number } {
-  const b = readFileSync(join(ROOT, file));
-  expect(b.toString('ascii', 12, 16), file).toBe('IHDR');
-  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-}
 
 describe('W2 cast: first five residents and Nubbin redrawn as the first friend (PANT-2142)', () => {
   it('enumerates the five Family A core residents with distinct ids, main colors, and silhouettes', () => {
@@ -66,10 +60,6 @@ describe('W2 cast: first five residents and Nubbin redrawn as the first friend (
     expect(styles.has('bead')).toBe(true);
     expect(styles.has('large')).toBe(true);
 
-    // All five large-eye states share one exact box size so blinking never shifts position.
-    const largeSizes = ['open', 'half', 'closed', 'happy', 'wide'].map((s) => pngSize(assetMap.get(`face3d.eye_large_${s}`)!));
-    for (const sz of largeSizes) expect(sz).toEqual(largeSizes[0]);
-
     for (const member of CAST) {
       const skin = roundCreature.skins[member.id] as Record<string, { texture: string } | null>;
       expect(skin, member.id).toBeDefined();
@@ -80,22 +70,13 @@ describe('W2 cast: first five residents and Nubbin redrawn as the first friend (
     }
   });
 
-  it('every cast member has art on disk (cohesive plush atlas or legacy parts) and renders on the shared round-creature rig', () => {
+  it('every cast member has art on disk (cohesive plush atlas) and renders on the shared round-creature rig', () => {
     const requiredParts = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
     for (const member of CAST) {
       const plush = plushSpecFor(member.id);
-      if (plush) {
-        const file = assetMap.get(plush.key);
-        expect(file, `missing plush atlas entry for ${plush.key}`).toBe(plush.file);
-        expect(existsSync(join(ROOT, file!)), `missing plush WebP on disk: ${file}`).toBe(true);
-      } else {
-        for (const part of requiredParts) {
-          const key = `${member.id}.${part}`;
-          const file = assetMap.get(key);
-          expect(file, `missing asset entry for ${key}`).toBeDefined();
-          expect(existsSync(join(ROOT, file!)), `missing PNG on disk: ${file}`).toBe(true);
-        }
-      }
+      expect(plush, member.id).toBeDefined();
+      expect(assetMap.get(plush!.key)).toBe(plush!.file);
+      expect(existsSync(join(ROOT, plush!.file)), member.id).toBe(true);
 
       const puppet = new Puppet(rig, member.id, { seed: 1 });
       puppet.setBase('walk', 0);
