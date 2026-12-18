@@ -1,3 +1,8 @@
+import { createCanvasTexture } from '../../scenes/canvasTexture'
+import { dress } from '../../ui/runwayArt'
+import type { Look } from '../../core/runway'
+
+let runwayId = 0
 /**
  * Phaser adapter for a Puppet: one whole-body sprite inside a Container, plus a
  * generous invisible hit zone so small fingers can pick the character up.
@@ -91,6 +96,31 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
+  private costume?: Phaser.GameObjects.Image
+  private costumeKey = 'runway-' + ++runwayId
+  private costumeSignature = ''
+
+  wearRunway(look: Look = []): void {
+    const signature = this.puppet.skin + JSON.stringify(look)
+    if (signature === this.costumeSignature) return
+    this.costumeSignature = signature
+    this.costume?.destroy()
+    this.costume = undefined
+    const textures = this.scene.textures
+    if (textures.exists(this.costumeKey)) textures.remove(this.costumeKey)
+    if (!look.length) return
+    const texture = createCanvasTexture(this.scene, this.costumeKey, 256, 320)
+    if (!texture) return
+    dress(texture.context, this.puppet.skin, look)
+    texture.refresh()
+    const image = this.scene.add.image(0, 0, this.costumeKey).setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
+    this.rigLayer.add(image)
+    this.costume = image
+    image.once('destroy', () => {
+      if (textures.exists(this.costumeKey)) textures.remove(this.costumeKey)
+    })
+  }
+
   private plushHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
   /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
@@ -700,6 +730,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     // A complete stand-in keeps its own pose and hat anchors. Never assemble body parts.
     const standIn = PLUSH_SKINS.find(s => textures.exists(s.key))
     if (standIn) return this.redrawPlush(standIn, standIn.key)
+    this.costume?.setVisible(false)
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
   }
@@ -758,6 +789,12 @@ export class PuppetView extends Phaser.GameObjects.Container {
       .setPosition(0, pose.offsetY)
       .setRotation(pose.rotRad)
       .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
+    if (this.costume) {
+      this.rigLayer.bringToTop(this.costume)
+      this.costume.setVisible(true).setPosition(0, pose.offsetY).setRotation(pose.rotRad)
+        .setScale(this.plushSprite.scaleX, this.plushSprite.scaleY)
+        .setCrop(0, 0, PLUSH_CELL.width, PLUSH_CELL.height * (1 - (pose.cropBottom || 0)))
+    }
     if (pose.cropBottom) {
       this.plushSprite.setCrop(0, 0, PLUSH_CELL.width, PLUSH_CELL.height * (1 - pose.cropBottom))
     } else if (this.plushSprite.isCropped) {
