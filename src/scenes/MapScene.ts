@@ -236,6 +236,36 @@ export class MapScene extends Phaser.Scene {
       });
     }
 
+    // 1-tap Adaptive Learning Trail pill in top-left of map frame (clear of all MAP_SPOTS).
+    const { areaLock, openTrail } = services(this);
+    if (openTrail && !areaLock.locked) {
+      const trailX = 216;
+      const trailY = 134;
+      const trailW = 212;
+      const trailH = 48;
+      const trailBg = this.add.graphics();
+      trailBg.fillStyle(Palette.ink, 0.2).fillRoundedRect(trailX - trailW / 2, trailY - trailH / 2 + 3, trailW, trailH, 24);
+      trailBg.fillStyle(Palette.gold, 0.98).fillRoundedRect(trailX - trailW / 2, trailY - trailH / 2, trailW, trailH, 24);
+      trailBg.lineStyle(3.5, Palette.wood, 0.95).strokeRoundedRect(trailX - trailW / 2, trailY - trailH / 2, trailW, trailH, 24);
+      this.add
+        .text(trailX, trailY, '🏮 Learning Trail', {
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+          fontSize: '19px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5);
+      const trailHit = this.add
+        .zone(trailX, trailY, trailW, trailH)
+        .setName('map-trail-btn')
+        .setInteractive({ useHandCursor: true });
+      this.onTap(trailHit, () => {
+        sound.play(Tones.tap);
+        this.close();
+        openTrail();
+      });
+    }
+
     // Room-by-Room Breakdown toggle pill in top-right (clear of MAP_SPOTS and close button).
     const roomsBtnX = 932;
     const roomsBtnY = 134;

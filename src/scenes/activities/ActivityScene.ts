@@ -115,6 +115,10 @@ const GAME_DOS = new Set(lineGroup('games.do.'));
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
+/** Game event: an activity closed (either completed or exited early), carrying telemetry for Adaptive Learning Mode. */
+export const ACTIVITY_CLOSED = 'activity-closed';
+
+export type { ActivityClosed } from '../../core/learningSession';
 
 export interface ActivityLaunch {
   worldId: string;
@@ -128,6 +132,8 @@ export interface ActivityLaunch {
   noCloud?: boolean;
   /** The picture on the name plate, for a game with no spot in a world (default: the sticker its spot gives). */
   art?: StickerArt;
+  /** Set when launched from the Adaptive Learning Trail so rewards & return flow cleanly back to the Trail. */
+  fromTrail?: boolean;
 }
 
 export interface ActivityDone {
@@ -306,6 +312,8 @@ export class ActivityScene extends Phaser.Scene {
   /** The skill record just went up: Nubbin cheers with the done line. */
   private wentUp = false;
   private tutorial: TutorialOverlay | null = null;
+  private startedAtMs = 0;
+  private recordedRounds: RoundResult[] = [];
 
   constructor() {
     super(SceneKey.Activity);
@@ -339,6 +347,8 @@ export class ActivityScene extends Phaser.Scene {
     this.round = null;
     this.wentUp = false;
     this.tutorial = null;
+    this.startedAtMs = Date.now();
+    this.recordedRounds = [];
   }
 
   create(): void {
@@ -829,6 +839,7 @@ export class ActivityScene extends Phaser.Scene {
   endRound(): void {
     if (this.round === null || this.finished) return;
     const { worldId, activityId, kind } = this.launch;
+    this.recordedRounds.push(this.round);
     const step = this.svc.progress.recordRound(worldId, activityId, kind, this.round);
     this.round = null;
     if (step === 'up') this.wentUp = true;
@@ -837,10 +848,35 @@ export class ActivityScene extends Phaser.Scene {
 
   /** Back to the world; with `earned`, the world gives the star, sticker and surprise. */
   private closePanel(earned: boolean): void {
-    const { worldId, activityId } = this.launch;
+    const { worldId, activityId, kind, fromTrail } = this.launch;
     this.chain++;
-    this.scene.resume(this.launch.from ?? SceneKey.World);
-    if (earned) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
+    const durationMs = Math.max(0, Date.now() - this.startedAtMs);
+    const rounds = [...this.recordedRounds];
+    let firstCount = 0;
+    let hintCount = 0;
+    let glowCount = 0;
+    for (const r of rounds) {
+      if (r === 'first') firstCount++;
+      else if (r === 'hint') hintCount++;
+      else glowCount++;
+    }
+    this.game.events.emit(ACTIVITY_CLOSED, {
+      worldId,
+      activityId,
+      kind,
+      earned,
+      durationMs,
+      rounds,
+      firstCount,
+      hintCount,
+      glowCount,
+      fromTrail: Boolean(fromTrail),
+    });
+    const resumeKey = this.launch.from ?? SceneKey.World;
+    if (!fromTrail && this.scene.isPaused(resumeKey)) {
+      this.scene.resume(resumeKey);
+    }
+    if (earned && !fromTrail) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
     this.scene.stop();
   }
 }

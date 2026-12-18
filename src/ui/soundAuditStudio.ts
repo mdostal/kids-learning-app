@@ -13,15 +13,18 @@ import { SOUNDS, UNITS, type PhonicsSound } from '../core/activities/letters/pho
 import { foleyTones, toyNote, toyRun, type ToyFoley, type ToyVoice } from '../core/lantern/foleyToys';
 import { CHARACTER_VOICES } from '../core/lantern/voices';
 import { MUSIC_FILES, MUSIC_VOLUME, type Track } from '../core/music';
+import { ALTERNATE_PHONEMES, getPhoneticGuide, type PhoneticGuideEntry } from '../core/phoneticGuide';
 import { createBrowserSoundGate, Tones, type Tone } from '../core/sound';
 import { barNote, drumHit, PENTA, SOUND_IDS, SOUND_THINGS, tuneMs } from '../core/tune';
 import { withVoicePack } from '../core/voicePack';
 
 type Verdict = 'keep' | 'soften' | 'replace';
+type VoicePackChoice = 'leda' | 'mine' | 'both';
 type TabId = 'phonemes' | 'sfx' | 'music' | 'export';
 
 interface AuditEntry {
   verdict?: Verdict;
+  voiceChoice?: VoicePackChoice;
   note?: string;
 }
 
@@ -40,41 +43,14 @@ const STORAGE_KEY = 'kla.soundAudit.v1';
 /** Stop consonants / affricates whose current TTS text adds an unwanted trailing schwa ("uh"/"ah"). */
 const SCHWA_FLAGGED = new Set(['b', 'c', 'd', 'g', 'h', 'j', 'k', 'p', 'q', 'qu', 't', 'w', 'y', 'ch']);
 
-/** Suggested crisp mouth-cue target for founder recording guidance. */
-const RECORDING_TIPS: Readonly<Record<string, string>> = {
-  s: 'Continuous quiet hiss: "ssss" (no "suh")',
-  a: 'Short flat /æ/ as in "apple" (not "aah")',
-  t: 'Crisp unvoiced tongue tap: "/t/" (clip the "uh"!)',
-  p: 'Crisp unvoiced lip puff: "/p/" (clip the "uh"!)',
-  i: 'Short /ɪ/ as in "igloo"',
-  n: 'Continuous nasal hum: "nnnn"',
-  m: 'Continuous closed-lip hum: "mmmm"',
-  d: 'Quick voiced tap: "/d/" (keep ultra-short, no "duh")',
-  g: 'Quick hard back-tongue "/g/" as in "goat" (clip the "uh")',
-  o: 'Short /ɒ/ as in "octopus"',
-  c: 'Crisp unvoiced "/k/" as in "cat" (no "kuh")',
-  k: 'Crisp unvoiced "/k/" as in "kite" (no "kuh")',
-  ck: 'Crisp unvoiced "/k/" as in "duck"',
-  e: 'Short /ɛ/ as in "egg"',
-  u: 'Short /ʌ/ as in "umbrella"',
-  r: 'Continuous smooth "rrrr" (not "er")',
-  h: 'Soft breathy air puff "/h/" (no "hah")',
-  b: 'Quick voiced lip pop "/b/" (clip the "uh"!)',
-  f: 'Continuous unvoiced air "ffff"',
-  l: 'Continuous tongue-tip "llll"',
-  j: 'Quick "/dʒ/" as in "jam" (clip the "uh")',
-  v: 'Continuous voiced buzz "vvvv"',
-  w: 'Quick rounded glide "/w/" as in "web"',
-  x: 'Crisp "/ks/" as in the end of "fox"',
-  y: 'Quick palatal glide "/j/" as in "yes"',
-  z: 'Continuous voiced buzz "zzzz"',
-  qu: 'Crisp "/kw/" as in "queen"',
-  sh: 'Continuous quiet "shhh" (finger to lips)',
-  ch: 'Crisp unvoiced "/tʃ/" as in "chip" (no "chuh"!)',
-  th: 'Soft tongue-between-teeth "thhh" as in "thin"',
-  ng: 'Continuous nasal "/ŋ/" as in "ring"',
-  wh: 'Soft breathy "/w/" as in "whale"',
-};
+function escapeHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Render bracketed example words like "[a]pple" with the target grapheme highlighted. */
+function formatExampleWord(raw: string): string {
+  return escapeHtml(raw).replace(/\[([^\]]+)\]/g, '<strong class="sa-ex-hi">$1</strong>');
+}
 
 const PENTA_NAMES = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'] as const;
 const MAJOR_NAMES = ['C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'] as const;
@@ -164,7 +140,7 @@ export function mountSoundAuditStudio(): void {
   const recordings = new Map<string, RecordedClip>();
 
   let activeTab: TabId = 'phonemes';
-  let phonemeFilter: 'all' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'all';
+  let phonemeFilter: 'all' | 'multi' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'all';
   let activeAudio: HTMLAudioElement | null = null;
   let activeMusicAudio: HTMLAudioElement | null = null;
   let activeMusicTrack: Track | null = null;
@@ -231,6 +207,13 @@ export function mountSoundAuditStudio(): void {
     saveAuditState(audit);
   };
 
+  const setVoiceChoice = (key: string, choice: VoicePackChoice): void => {
+    const cur = audit[key] ?? {};
+    cur.voiceChoice = cur.voiceChoice === choice ? undefined : choice;
+    audit[key] = cur;
+    saveAuditState(audit);
+  };
+
   const setNote = (key: string, note: string): void => {
     const cur = audit[key] ?? {};
     cur.note = note.trim() ? note : undefined;
@@ -241,7 +224,7 @@ export function mountSoundAuditStudio(): void {
   // Inject studio styles
   const style = document.createElement('style');
   style.textContent = `
-    #sound-audit-root { max-width: 1120px; margin: 0 auto; padding: 20px 20px 64px; }
+    #sound-audit-root { max-width: 1160px; margin: 0 auto; padding: 20px 20px 64px; }
     .sa-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 16px; background: linear-gradient(135deg, #1d2d4e 0%, #263b64 100%); border: 1.5px solid rgba(245,207,122,0.45); box-shadow: 0 12px 28px rgba(0,0,0,0.35); margin-bottom: 18px; }
     .sa-title { margin: 0; font-size: 22px; color: #ffe7a8; letter-spacing: -0.01em; }
     .sa-sub { margin: 4px 0 0; font-size: 13px; color: #c4d5f2; }
@@ -253,19 +236,25 @@ export function mountSoundAuditStudio(): void {
     .sa-pill { appearance: none; border: 1px solid #3c5482; background: #192640; color: #c9d9f5; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .sa-pill.active { background: #5dade2; color: #0e1a2e; border-color: #aee0ff; }
     .sa-section { margin: 22px 0 10px; font-size: 15px; font-weight: 800; color: #f5cf7a; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(245,207,122,0.22); padding-bottom: 6px; }
-    .sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
     .sa-card { background: #1a2742; border: 1.5px solid #2e446e; border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.12s; }
     .sa-card.verdict-keep { border-color: #4cd97b; }
     .sa-card.verdict-soften { border-color: #f5b041; }
     .sa-card.verdict-replace { border-color: #ff6b78; }
     .sa-card.recording { border-color: #ff4757; box-shadow: 0 0 0 2px rgba(255,71,87,0.35); }
     .sa-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .sa-grapheme { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 40px; padding: 0 10px; border-radius: 10px; background: #263a62; border: 1.5px solid #f5cf7a; color: #fff8e6; font-size: 20px; font-weight: 900; }
+    .sa-grapheme { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 40px; padding: 0 10px; border-radius: 10px; background: #263a62; border: 1.5px solid #f5cf7a; color: #fff8e6; font-size: 19px; font-weight: 900; }
+    .sa-ipa { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 800; background: rgba(245,207,122,0.16); color: #ffe7a8; border: 1px solid rgba(245,207,122,0.45); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .sa-sound-name { font-size: 13px; font-weight: 800; color: #fff8e6; line-height: 1.3; }
+    .sa-examples { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: #c7d9f7; }
+    .sa-ex-chip { background: #121d33; border: 1px solid #334c7a; border-radius: 6px; padding: 2px 7px; font-size: 12px; color: #dce8ff; }
+    .sa-ex-hi { color: #ffd97d; font-weight: 900; text-decoration: underline; text-underline-offset: 2px; }
     .sa-badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
     .sa-badge-ogg { background: rgba(76,217,123,0.18); color: #7df2a4; border: 1px solid rgba(76,217,123,0.45); }
     .sa-badge-tts { background: rgba(93,173,226,0.18); color: #9ad4ff; border: 1px solid rgba(93,173,226,0.45); }
     .sa-badge-miss { background: rgba(255,107,120,0.2); color: #ff9ba4; border: 1px solid rgba(255,107,120,0.5); }
     .sa-badge-warn { background: rgba(245,176,65,0.2); color: #ffd080; border: 1px solid rgba(245,176,65,0.5); }
+    .sa-badge-alt { background: rgba(165,120,255,0.2); color: #d5beff; border: 1px solid rgba(165,120,255,0.5); }
     .sa-btn { appearance: none; border: 1.5px solid #435e91; background: #24385e; color: #f4f8ff; padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .sa-btn:hover { background: #314b7d; }
     .sa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -279,10 +268,15 @@ export function mountSoundAuditStudio(): void {
     .sa-v.on-keep { background: #266b41; color: #eafff2; border-color: #58d68d; }
     .sa-v.on-soften { background: #7a5218; color: #fff6e0; border-color: #f5b041; }
     .sa-v.on-replace { background: #7f222e; color: #ffecef; border-color: #ff6b78; }
+    .sa-voice-row { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9db5dc; }
+    .sa-vp { appearance: none; flex: 1; padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid #324973; background: #121c30; color: #9fb4db; }
+    .sa-vp.on { background: #2c4a7d; color: #fff4d2; border-color: #f5cf7a; }
     .sa-note { width: 100%; box-sizing: border-box; background: #121c30; border: 1px solid #304773; color: #eaf2ff; border-radius: 7px; padding: 6px 8px; font-size: 12px; }
     .sa-note::placeholder { color: #6c82ab; }
-    .sa-meta { font-size: 12px; color: #a7bce0; line-height: 1.35; }
-    .sa-tip { font-size: 11.5px; color: #ffd98e; background: rgba(245,207,122,0.1); border-left: 3px solid #f5cf7a; padding: 4px 8px; border-radius: 4px; }
+    .sa-meta { font-size: 11.5px; color: #a7bce0; line-height: 1.35; }
+    .sa-tip { font-size: 11.5px; color: #d8ebff; background: rgba(93,173,226,0.1); border-left: 3px solid #5dade2; padding: 5px 8px; border-radius: 4px; line-height: 1.35; }
+    .sa-avoid { font-size: 11.5px; color: #ffd4b8; background: rgba(255,107,120,0.12); border-left: 3px solid #ff6b78; padding: 5px 8px; border-radius: 4px; line-height: 1.35; }
+    .sa-multi { font-size: 11.5px; color: #d9c8ff; background: rgba(165,120,255,0.12); border-left: 3px solid #a578ff; padding: 5px 8px; border-radius: 4px; line-height: 1.35; }
     .sa-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
     .sa-key { appearance: none; border: 1.5px solid #496699; border-radius: 10px; padding: 14px 4px; background: linear-gradient(180deg, #273d66 0%, #1d2e4f 100%); color: #fff8e6; font-weight: 800; font-size: 13px; cursor: pointer; text-align: center; }
     .sa-key:active { transform: translateY(2px); background: #f5cf7a; color: #16233d; }
@@ -309,7 +303,7 @@ export function mountSoundAuditStudio(): void {
     }, 2400);
   };
 
-  // Build phoneme catalog grouped by PHONEME_UNITS
+  // Build complete phoneme catalog grouped by UNITS + Hush-Song + Multi-Sound / Alternate English Phonemes
   const soundById = new Map<string, PhonicsSound>(SOUNDS.map((s) => [s.id, s]));
   interface PhonemeRow {
     key: string;
@@ -321,7 +315,8 @@ export function mountSoundAuditStudio(): void {
     text: string | null;
     audioUrl: string | null;
     isSchwaFlagged: boolean;
-    tip: string | null;
+    isAlternate: boolean;
+    guide: PhoneticGuideEntry | undefined;
   }
   const phonemeRows: PhonemeRow[] = [];
   for (const u of UNITS) {
@@ -332,38 +327,60 @@ export function mountSoundAuditStudio(): void {
       const text = entry?.text ?? null;
       const audioUrl = entry?.audio ?? null;
       const hasTrailingUh = Boolean(text && /\b\w*(uh|ah)\.?$/i.test(text.trim()));
+      const guide = getPhoneticGuide(sid);
       phonemeRows.push({
         key: `phoneme:${sid}`,
         id: sid,
-        grapheme: sp?.grapheme ?? sid,
+        grapheme: guide?.grapheme ?? sp?.grapheme ?? sid,
         mouth: sp?.mouth ?? 'open',
         unitLabel: `Unit ${u.unit} (${u.tier})`,
         lineId,
         text,
         audioUrl,
         isSchwaFlagged: SCHWA_FLAGGED.has(sid) || hasTrailingUh,
-        tip: RECORDING_TIPS[sid] ?? null,
+        isAlternate: false,
+        guide,
       });
     }
   }
-  // Also include Hush-Song stretched/bounced phonemes
+  // Hush-Song stretched/bounced phonemes
   for (const extra of ['b.bounce', 'sh.long', 'ch.bounce'] as const) {
     const lineId = `letters.phoneme.${extra}`;
     const entry = voicedLines.get(lineId);
-    if (entry) {
+    const guide = getPhoneticGuide(extra);
+    if (entry || guide) {
       phonemeRows.push({
         key: `phoneme:${extra}`,
         id: extra,
-        grapheme: extra,
+        grapheme: guide?.grapheme ?? extra,
         mouth: 'hush-song',
         unitLabel: 'Hush-Song Story Variants',
         lineId,
-        text: entry.text,
-        audioUrl: entry.audio ?? null,
-        isSchwaFlagged: /uh/i.test(entry.text),
-        tip: 'Used in the Sleepy Owlet Hush-Song story',
+        text: entry?.text ?? null,
+        audioUrl: entry?.audio ?? null,
+        isSchwaFlagged: Boolean(entry?.text && /uh/i.test(entry.text)),
+        isAlternate: false,
+        guide,
       });
     }
+  }
+  // Alternate / Multi-Sound & Extra English Phonemes (long vowels, soft c/g, voiced th/s, short oo, vowel-y, r-controlled, diphthongs)
+  for (const alt of ALTERNATE_PHONEMES) {
+    const lineId = `letters.phoneme.${alt.id}`;
+    const entry = voicedLines.get(lineId);
+    phonemeRows.push({
+      key: `phoneme:${alt.id}`,
+      id: alt.id,
+      grapheme: alt.grapheme,
+      mouth: alt.category,
+      unitLabel: 'Alternate & Multi-Sound English Phonemes (Long / Soft / Voiced / R-Controlled)',
+      lineId,
+      text: entry?.text ?? null,
+      audioUrl: entry?.audio ?? null,
+      isSchwaFlagged: false,
+      isAlternate: true,
+      guide: alt,
+    });
   }
 
   const startOrStopRecording = async (rowId: string, onDone: () => void): Promise<void> => {
@@ -470,14 +487,17 @@ export function mountSoundAuditStudio(): void {
   };
 
   const buildReportMarkdown = (): string => {
-    const entries = Object.entries(audit).filter(([, e]) => e.verdict || e.note);
+    const entries = Object.entries(audit).filter(([, e]) => e.verdict || e.voiceChoice || e.note);
     const byVerdict = { keep: [] as string[], soften: [] as string[], replace: [] as string[], noted: [] as string[] };
+    const voicePlan: string[] = [];
     for (const [key, e] of entries) {
-      const line = `- \`${key}\`${e.note ? ` — ${e.note}` : ''}`;
+      const vp = e.voiceChoice ? ` [voice: ${e.voiceChoice}]` : '';
+      const line = `- \`${key}\`${vp}${e.note ? ` — ${e.note}` : ''}`;
       if (e.verdict === 'keep') byVerdict.keep.push(line);
       else if (e.verdict === 'soften') byVerdict.soften.push(line);
       else if (e.verdict === 'replace') byVerdict.replace.push(line);
       else byVerdict.noted.push(line);
+      if (e.voiceChoice) voicePlan.push(`- \`${key}\` → **${e.voiceChoice}**`);
     }
     const recLines = [...recordings.values()].map(
       (r) => `- \`phoneme-${r.id}.${r.ext}\` (${(r.durationMs / 1000).toFixed(2)}s, ${r.mime})`,
@@ -487,6 +507,7 @@ export function mountSoundAuditStudio(): void {
       '',
       `- Reviewed items: ${entries.length}`,
       `- Keep: ${byVerdict.keep.length} · Soften: ${byVerdict.soften.length} · Replace: ${byVerdict.replace.length}`,
+      `- Voice pack selections: ${voicePlan.length}`,
       `- Founder-recorded phoneme clips: ${recLines.length}`,
       '',
       '## ♻ Replace',
@@ -497,6 +518,7 @@ export function mountSoundAuditStudio(): void {
       '',
       '## ✓ Keep',
       ...(byVerdict.keep.length ? byVerdict.keep : ['_(none)_']),
+      ...(voicePlan.length ? ['', '## 🎙 Voice Pack Blend Plan (Mine vs. Leda vs. Both)', ...voicePlan] : []),
       ...(byVerdict.noted.length ? ['', '## 📝 Notes Only', ...byVerdict.noted] : []),
       '',
       '## 🎙 Recorded Phoneme Clips',
@@ -568,7 +590,8 @@ export function mountSoundAuditStudio(): void {
     const filterBar = document.createElement('div');
     filterBar.className = 'sa-filters';
     const filters: readonly [typeof phonemeFilter, string][] = [
-      ['all', `All (${phonemeRows.length})`],
+      ['all', `All Phonemes (${phonemeRows.length})`],
+      ['multi', `🔀 Multi-Sound / Alternates (${phonemeRows.filter((r) => r.isAlternate || Boolean(r.guide?.multiSoundNote)).length})`],
       ['schwa', `⚠️ Stop/Schwa Flagged (${phonemeRows.filter((r) => r.isSchwaFlagged).length})`],
       ['missing', `Missing .ogg (${phonemeRows.filter((r) => !r.audioUrl).length})`],
       ['recorded', `🎙 Recorded by Me (${recordings.size})`],
@@ -588,6 +611,7 @@ export function mountSoundAuditStudio(): void {
     body.appendChild(filterBar);
 
     const visible = phonemeRows.filter((r) => {
+      if (phonemeFilter === 'multi') return r.isAlternate || Boolean(r.guide?.multiSoundNote);
       if (phonemeFilter === 'schwa') return r.isSchwaFlagged;
       if (phonemeFilter === 'missing') return !r.audioUrl;
       if (phonemeFilter === 'recorded') return recordings.has(r.id);
@@ -632,12 +656,15 @@ export function mountSoundAuditStudio(): void {
         const top = document.createElement('div');
         top.className = 'sa-row';
         const left = document.createElement('div');
-        left.style.cssText = 'display:flex;align-items:center;gap:10px;';
+        left.style.cssText = 'display:flex;align-items:center;gap:10px;flex:1;min-width:190px;';
         const tile = document.createElement('span');
         tile.className = 'sa-grapheme';
         tile.textContent = r.grapheme;
         const info = document.createElement('div');
-        info.innerHTML = `<div style="font-weight:800;font-size:14px;color:#fff8e6;">${r.text ? `"${r.text}"` : '(no voice line yet)'}</div><div class="sa-meta">mouth: ${r.mouth} · id: <code>${r.id}</code></div>`;
+        const ipaTag = r.guide ? `<span class="sa-ipa">${escapeHtml(r.guide.ipa)}</span> ` : '';
+        const titleLine = r.guide ? escapeHtml(r.guide.soundName) : r.text ? `"${escapeHtml(r.text)}"` : '(phoneme)';
+        const currentClipMeta = r.text ? `current TTS: "${escapeHtml(r.text)}"` : 'no clip yet';
+        info.innerHTML = `<div class="sa-sound-name">${ipaTag}${titleLine}</div><div class="sa-meta">id: <code>${escapeHtml(r.id)}</code> · mouth: ${escapeHtml(r.mouth)} · ${currentClipMeta}</div>`;
         left.append(tile, info);
 
         const badges = document.createElement('div');
@@ -646,6 +673,12 @@ export function mountSoundAuditStudio(): void {
         srcBadge.className = `sa-badge ${r.audioUrl ? 'sa-badge-ogg' : r.text ? 'sa-badge-tts' : 'sa-badge-miss'}`;
         srcBadge.textContent = r.audioUrl ? '🎙 Leda .ogg' : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
         badges.appendChild(srcBadge);
+        if (r.isAlternate) {
+          const altBadge = document.createElement('span');
+          altBadge.className = 'sa-badge sa-badge-alt';
+          altBadge.textContent = '🔀 Alt Sound';
+          badges.appendChild(altBadge);
+        }
         if (r.isSchwaFlagged) {
           const warn = document.createElement('span');
           warn.className = 'sa-badge sa-badge-warn';
@@ -655,11 +688,30 @@ export function mountSoundAuditStudio(): void {
         top.append(left, badges);
         card.appendChild(top);
 
-        if (r.tip) {
-          const tip = document.createElement('div');
-          tip.className = 'sa-tip';
-          tip.textContent = `Tip: ${r.tip}`;
-          card.appendChild(tip);
+        if (r.guide) {
+          const exRow = document.createElement('div');
+          exRow.className = 'sa-examples';
+          exRow.innerHTML = `<span style="font-weight:700;color:#9db5dc;">As in:</span> ${r.guide.examples
+            .map((w) => `<span class="sa-ex-chip">${formatExampleWord(w)}</span>`)
+            .join(' ')}`;
+          card.appendChild(exRow);
+
+          const how = document.createElement('div');
+          how.className = 'sa-tip';
+          how.textContent = `How to say: ${r.guide.howToSay}`;
+          card.appendChild(how);
+
+          const avoid = document.createElement('div');
+          avoid.className = 'sa-avoid';
+          avoid.textContent = `Avoid: ${r.guide.avoid}`;
+          card.appendChild(avoid);
+
+          if (r.guide.multiSoundNote) {
+            const multi = document.createElement('div');
+            multi.className = 'sa-multi';
+            multi.textContent = `🔀 ${r.guide.multiSoundNote}`;
+            card.appendChild(multi);
+          }
         }
 
         const controls = document.createElement('div');
@@ -707,6 +759,37 @@ export function mountSoundAuditStudio(): void {
 
         controls.append(btnPlay, btnRec, btnPlayMine, btnSaveMine);
         card.appendChild(controls);
+
+        // Voice Pack Blend Selector (Use Mine / Use Leda / Use Both)
+        const voiceRow = document.createElement('div');
+        voiceRow.className = 'sa-voice-row';
+        const voiceLbl = document.createElement('span');
+        voiceLbl.textContent = 'Pack:';
+        voiceRow.appendChild(voiceLbl);
+        const vpOpts: readonly [VoicePackChoice, string][] = [
+          ['mine', '🎙 Use Mine'],
+          ['leda', '✨ Use Leda'],
+          ['both', '🤝 Keep Both'],
+        ];
+        const vpBtns: HTMLButtonElement[] = [];
+        const curVp = audit[r.key]?.voiceChoice;
+        for (const [val, lbl] of vpOpts) {
+          const vb = document.createElement('button');
+          vb.type = 'button';
+          vb.className = `sa-vp${curVp === val ? ' on' : ''}`;
+          vb.textContent = lbl;
+          vb.addEventListener('click', () => {
+            setVoiceChoice(r.key, val);
+            const next = audit[r.key]?.voiceChoice;
+            vpBtns.forEach((b, i) => {
+              b.className = `sa-vp${next === vpOpts[i]![0] ? ' on' : ''}`;
+            });
+          });
+          vpBtns.push(vb);
+          voiceRow.appendChild(vb);
+        }
+        card.appendChild(voiceRow);
+
         card.appendChild(makeVerdictRow(r.key, card));
         card.appendChild(makeNoteInput(r.key));
         grid.appendChild(card);

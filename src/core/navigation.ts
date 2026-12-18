@@ -113,6 +113,7 @@ export class Navigator {
    * or single activity with no home map to wander away to.
    */
   enterLocked(lock: AreaLock): boolean {
+    if (lock.kind === 'learning') return true;
     const world = findWorld(lock.worldId);
     if (!world) return false;
     const zones = zonesOf(world);

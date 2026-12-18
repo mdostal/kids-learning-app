@@ -6,7 +6,11 @@
  */
 
 import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
+import type { LadderRecord } from '../core/activities/letters/phonemeLadder';
 import { GrownUpGate, type Rng } from '../core/gate';
+import { LEARNING_PRESETS, type LearningPresetId } from '../core/learningGraph';
+import type { ChallengePace } from '../core/learningEngine';
+import type { LearningSessionStore, TrailSessionMinutes } from '../core/learningSession';
 import { PinStore, PIN_MIN, PIN_MAX, validPin } from '../core/pin';
 import { BADGE_NAME, BADGES, HANDS, MAX_CHILDREN, MAX_NAME, MODES, STYLES, type Badge, type Child, type Hand, type Mode, type Progress, type Style } from '../core/progress';
 import { childReport, dayWords } from '../core/report';
@@ -21,10 +25,18 @@ import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
 
-export type ParentTab = 'kids' | 'jump' | 'lock' | 'device';
+export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
-const PARENT_TABS: readonly { id: ParentTab; label: string }[] = [
+const BASE_TABS: readonly { id: ParentTab; label: string }[] = [
   { id: 'kids', label: 'Kids' },
+  { id: 'jump', label: 'Jump' },
+  { id: 'lock', label: 'Lock' },
+  { id: 'device', label: 'Device' },
+];
+
+const ALL_TABS: readonly { id: ParentTab; label: string }[] = [
+  { id: 'kids', label: 'Kids' },
+  { id: 'learning', label: 'Learning' },
   { id: 'jump', label: 'Jump' },
   { id: 'lock', label: 'Lock' },
   { id: 'device', label: 'Device' },
@@ -42,6 +54,12 @@ const nameNote = (c: Child): string => {
 export interface SoundSetting {
   readonly muted: boolean;
   setMuted(muted: boolean): void;
+}
+
+export interface ParentLearningDeps {
+  store: LearningSessionStore;
+  readLadder?: (childId: string) => LadderRecord | undefined;
+  launchTrail: (opts: { presetId: LearningPresetId; locked: boolean }) => void;
 }
 
 export interface ParentAreaDeps {
@@ -103,6 +121,8 @@ export interface ParentAreaDeps {
   cardImage?: (p: SavedPicture) => Promise<string>;
   /** The Reading Cabin's phonics ladder (device-only); reset and removing a child forget it too. */
   phonics?: { forget(child: string): void };
+  /** Optional Adaptive Learning Trail engine & mastery snapshot (device-only). */
+  learning?: ParentLearningDeps;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
@@ -266,7 +286,7 @@ export class ParentArea {
   /** Initialize the Area Lock dropdown draft from the active lock or current location. */
   private syncLockDraft(): void {
     const active = this.deps.areaLock?.lock ?? this.deps.currentLocation?.() ?? null;
-    if (active && findWorld(active.worldId)) {
+    if (active && active.kind !== 'learning' && findWorld(active.worldId)) {
       this.lockWorldId = active.worldId;
       if (active.kind === 'activity') this.lockScope = `activity:${active.activityId}`;
       else if (active.zoneId) this.lockScope = `room:${active.zoneId}`;
@@ -483,7 +503,8 @@ export class ParentArea {
   }
 
   private renderTabBar(): HTMLElement {
-    const tabs = PARENT_TABS.map(({ id, label }) => {
+    const tabList = this.deps.learning ? ALL_TABS : BASE_TABS;
+    const tabs = tabList.map(({ id, label }) => {
       const selected = this.activeTab === id;
       const b = el('button', {
         type: 'button',
@@ -514,6 +535,9 @@ export class ParentArea {
     switch (this.activeTab) {
       case 'kids':
         body = this.kidsTabContent();
+        break;
+      case 'learning':
+        body = this.learningTabContent();
         break;
       case 'jump':
         body = this.jumpTabContent();
@@ -584,6 +608,7 @@ export class ParentArea {
       if (this.now() < this.removeUntil) {
         progress.removeChild(me.id);
         this.deps.phonics?.forget(me.id);
+        this.deps.learning?.store.forget(me.id);
         this.removeUntil = 0;
       } else {
         this.removeUntil = this.now() + CONFIRM_MS;
@@ -619,6 +644,7 @@ export class ParentArea {
       if (this.now() < this.confirmUntil) {
         progress.reset();
         this.deps.phonics?.forget(me.id);
+        this.deps.learning?.store.forget(me.id);
         this.didReset = true;
         this.confirmUntil = 0;
       } else {
@@ -671,6 +697,165 @@ export class ParentArea {
           className: 'p-help',
           textContent: 'Progress is saved on this device only. Nothing is sent anywhere: no accounts, no ads, no tracking.',
         }),
+      ),
+    ];
+  }
+
+  private learningTabContent(): (Node | string)[] {
+    const learn = this.deps.learning;
+    if (!learn) {
+      return [el('p', { className: 'p-help', textContent: 'Adaptive Learning Trail is not available here.' })];
+    }
+
+    const me = this.deps.progress.child;
+    const cfg = learn.store.getConfig(me.id);
+    const ladder = learn.readLadder?.(me.id);
+    const summary = learn.store.parentSummary(me, ladder, this.now());
+
+    // ── Launch & Focus-Lock actions ──
+    const startBtn = el('button', {
+      type: 'button',
+      className: 'p-learn-start',
+      textContent: '🏮 Start Learning Trail',
+    });
+    startBtn.dataset.learnStart = '1';
+    startBtn.addEventListener('click', () => {
+      this.close();
+      learn.launchTrail({ presetId: cfg.presetId, locked: false });
+    });
+
+    const lockBtn = el('button', {
+      type: 'button',
+      className: 'p-learn-lock',
+      textContent: '🔒 Lock Child to Trail',
+    });
+    lockBtn.dataset.learnLock = '1';
+    lockBtn.addEventListener('click', () => {
+      if (this.deps.areaLock) {
+        const saved = this.deps.areaLock.set({ kind: 'learning', presetId: cfg.presetId });
+        this.deps.onAreaLockChange?.(saved);
+      }
+      this.close();
+      learn.launchTrail({ presetId: cfg.presetId, locked: true });
+    });
+
+    const actionRow = el('div', { className: 'p-learn-actions' }, startBtn, lockBtn);
+
+    // ── 2-Tap Learning Preset picker ──
+    const presetIds = LEARNING_PRESETS.map((p) => p.id);
+    const presetLabels: Record<LearningPresetId, string> = Object.fromEntries(
+      LEARNING_PRESETS.map((p) => [p.id, `${p.icon} ${p.label}`]),
+    ) as Record<LearningPresetId, string>;
+    const currentPreset = LEARNING_PRESETS.find((p) => p.id === cfg.presetId) ?? LEARNING_PRESETS[0]!;
+
+    // ── Session Length, Pace & Calming Breathers ──
+    const SESSION_OPTS: readonly string[] = ['0', '5', '10', '15'];
+    const sessionLabel = (v: string) => (v === '0' ? 'Open' : `${v} min`);
+    const PACE_OPTS: readonly ChallengePace[] = ['gentle', 'balanced', 'stretch'];
+    const PACE_LABEL: Record<ChallengePace, string> = { gentle: 'Gentle', balanced: 'Balanced', stretch: 'Stretch' };
+
+    // ── Mastery Summary Pills ──
+    const masteryPill = (countVal: number, label: string, cls: string) =>
+      el('div', { className: `p-mastery-pill ${cls}` }, el('strong', { textContent: String(countVal) }), el('span', { textContent: label }));
+
+    const pills = el(
+      'div',
+      { className: 'p-mastery-pills' },
+      masteryPill(summary.masteredCount, 'Mastered', 'is-mastered'),
+      masteryPill(summary.steadyCount, 'Steady', 'is-steady'),
+      masteryPill(summary.buildingCount, 'Building', 'is-building'),
+      masteryPill(summary.dueReviewCount, 'Due Review', 'is-due'),
+    );
+
+    const skillBars = summary.topSkills.length
+      ? el(
+          'ul',
+          { className: 'p-skill-bars' },
+          ...summary.topSkills.map((sk) => {
+            const fill = el('div', { className: 'p-skill-bar-fill' });
+            fill.style.width = `${Math.round(sk.pEff * 100)}%`;
+            return el(
+              'li',
+              { className: 'p-skill-bar-row' },
+              el('span', { className: 'p-skill-bar-label', textContent: sk.label }),
+              el('div', { className: 'p-skill-bar-track' }, fill),
+              el('span', { className: 'p-skill-bar-band', textContent: sk.band.replace('-', ' ') }),
+            );
+          }),
+        )
+      : el('p', {
+          className: 'p-help',
+          textContent: `${childName(me)} hasn't logged adaptive rounds yet — mastery bars appear right after the first game.`,
+        });
+
+    // ── "Why Ramble Hollow picks this next" Explainability Card ──
+    const top3 = summary.nextRecommendation.top3;
+    const explainList = el(
+      'ul',
+      { className: 'p-explain-list' },
+      ...top3.map((cand, idx) => {
+        const b = cand.breakdown;
+        const item = el(
+          'li',
+          { className: `p-explain-item${idx === 0 ? ' is-top' : ''}` },
+          el(
+            'div',
+            { className: 'p-explain-head' },
+            el('strong', { textContent: `${idx === 0 ? '★ Next: ' : `#${idx + 1} `}${cand.node.name}` }),
+            el('span', {
+              className: 'p-explain-pts',
+              textContent: `${Math.round(cand.score)} pts · ZPD ${b.zpd} · Rev ${b.review} · Subj ${b.subject} · Var ${b.variety}`,
+            }),
+          ),
+          el('p', { className: 'p-explain-why', textContent: cand.why }),
+        );
+        item.dataset.candidate = cand.node.key;
+        return item;
+      }),
+    );
+
+    const explainCard = el(
+      'div',
+      { className: 'p-explain-card' },
+      el('h3', { textContent: 'Why Ramble Hollow picks this next' }),
+      top3.length ? explainList : el('p', { className: 'p-help', textContent: 'No playable games in this preset.' }),
+    );
+
+    return [
+      el(
+        'section',
+        { className: 'p-learning-section' },
+        el('h2', { textContent: `${childName(me)}'s Learning Trail` }),
+        el('p', {
+          className: 'p-help',
+          textContent: 'Offline, on-device adaptive engine: blends right-level practice, spaced review, and calm variety — zero cloud tracking.',
+        }),
+        actionRow,
+        el('h3', { textContent: 'Trail focus preset' }),
+        this.toggles('preset', presetIds, (id) => presetLabels[id], cfg.presetId, (presetId) => {
+          learn.store.setConfig(me.id, { presetId });
+        }),
+        el('p', { className: 'p-help', textContent: currentPreset.description }),
+        el('h3', { textContent: 'Session length' }),
+        this.toggles('session', SESSION_OPTS, sessionLabel, String(cfg.sessionMinutes), (v) => {
+          learn.store.setConfig(me.id, { sessionMinutes: Number(v) as TrailSessionMinutes });
+        }),
+        el('h3', { textContent: 'Challenge pace' }),
+        this.toggles('pace', PACE_OPTS, (v) => PACE_LABEL[v], cfg.pace, (pace) => {
+          learn.store.setConfig(me.id, { pace });
+        }),
+        el('h3', { textContent: 'Calming breathers when stuck' }),
+        this.toggles('calmBreaks', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), cfg.calmBreaks ? 'on' : 'off', (v) => {
+          learn.store.setConfig(me.id, { calmBreaks: v === 'on' });
+        }),
+      ),
+      el(
+        'section',
+        { className: 'p-learning-mastery' },
+        el('h2', { textContent: 'Skill mastery & next picks' }),
+        pills,
+        skillBars,
+        explainCard,
       ),
     ];
   }

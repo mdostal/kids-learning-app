@@ -7,7 +7,7 @@
  * Plain TypeScript, no Phaser.
  */
 
-export type EarnReason = 'delivery' | 'delivery-first' | 'story-beat' | 'story-keepsake' | 'meet-friend' | 'activity-replay';
+export type EarnReason = 'delivery' | 'delivery-first' | 'story-beat' | 'story-keepsake' | 'meet-friend' | 'activity-replay' | 'trail-keepsake';
 
 export const EARN: Record<EarnReason, { hearts: number; stars: number }> = {
   /** A finished cocoa delivery. */
@@ -22,6 +22,8 @@ export const EARN: Record<EarnReason, { hearts: number; stars: number }> = {
   'meet-friend': { hearts: 1, stars: 0 },
   /** Finishing an activity already finished before (the first finish is its star). */
   'activity-replay': { hearts: 1, stars: 0 },
+  /** Finishing a Learning Trail stepping-stone chapter. */
+  'trail-keepsake': { hearts: 2, stars: 0 },
 };
 
 /** Hearts stop at this: two digits on the HUD, and three times the hearts catalog. */

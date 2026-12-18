@@ -5,21 +5,31 @@
  */
 
 import { gameName } from './gameList';
+import { findPreset, LEARNING_PRESETS, type LearningPresetId } from './learningGraph';
 import { findPlace } from './places';
 import type { KeyValueStore } from './sound';
 import { allActivities, findWorld, zonesOf } from './worlds';
 
 export type AreaLock =
   | { kind: 'world'; worldId: string; zoneId?: string }
-  | { kind: 'activity'; worldId: string; activityId: string };
+  | { kind: 'activity'; worldId: string; activityId: string }
+  | { kind: 'learning'; presetId: LearningPresetId };
 
 export const AREA_LOCK_KEY = 'kla.areaLock.v1';
 
-/** Validate a persisted or candidate lock against the known worlds, zones and activities. */
+/** Validate a persisted or candidate lock against the known worlds, zones, activities, and learning presets. */
 export function validateAreaLock(raw: unknown): AreaLock | null {
   if (!raw || typeof raw !== 'object') return null;
   const obj = raw as Record<string, unknown>;
   const kind = obj.kind;
+
+  if (kind === 'learning') {
+    if (typeof obj.presetId !== 'string') return null;
+    const preset = LEARNING_PRESETS.find((p) => p.id === obj.presetId);
+    if (!preset) return null;
+    return { kind: 'learning', presetId: preset.id };
+  }
+
   const worldId = typeof obj.worldId === 'string' ? obj.worldId : '';
   const world = findWorld(worldId);
   if (!world) return null;
@@ -47,6 +57,7 @@ export function validateAreaLock(raw: unknown): AreaLock | null {
 /** Stable short tag for data-area-lock / debug context. */
 export function areaLockTag(lock: AreaLock | null): string {
   if (!lock) return 'none';
+  if (lock.kind === 'learning') return `learning:${lock.presetId}`;
   if (lock.kind === 'activity') return `activity:${lock.worldId}:${lock.activityId}`;
   return lock.zoneId ? `room:${lock.worldId}:${lock.zoneId}` : `world:${lock.worldId}`;
 }
@@ -68,6 +79,10 @@ export function zoneLabel(zoneId: string): string {
 /** Human-readable summary shown to grown-ups. */
 export function describeAreaLock(lock: AreaLock | null): string {
   if (!lock) return 'Unlocked (child can explore everywhere)';
+  if (lock.kind === 'learning') {
+    const preset = findPreset(lock.presetId);
+    return `Locked to Learning Trail (${preset.label})`;
+  }
   const world = findWorld(lock.worldId);
   const worldName = worldLabel(lock.worldId);
   if (lock.kind === 'activity') {
@@ -133,7 +148,7 @@ export class AreaLockStore {
   allowsZoneChange(worldId: string, toZoneId: string): boolean {
     const lock = this.current;
     if (!lock) return true;
-    if (lock.kind === 'activity') return false;
+    if (lock.kind === 'activity' || lock.kind === 'learning') return false;
     if (lock.worldId !== worldId) return false;
     return !lock.zoneId || lock.zoneId === toZoneId;
   }

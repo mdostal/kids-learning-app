@@ -94,4 +94,22 @@ describe('AreaLockStore (PANT-2430)', () => {
     expect(store.locked).toBe(false);
     expect(areaLockTag(null)).toBe('none');
   });
+
+  it('locks to the Adaptive Learning Trail: persists preset, blocks village navigation, and lets activity close back to the Trail card', () => {
+    const mem = memoryStore();
+    const store = new AreaLockStore(mem);
+    store.set({ kind: 'learning', presetId: 'read-math' });
+    expect(store.locked).toBe(true);
+    expect(store.allowsHome()).toBe(false);
+    expect(store.allowsHudOverlay()).toBe(false);
+    expect(store.allowsZoneChange('letters', 'main')).toBe(false);
+    expect(store.allowsActivityClose()).toBe(true);
+    expect(store.tag()).toBe('learning:read-math');
+    expect(store.describe()).toContain('Learning Trail');
+    expect(store.describe()).toContain('Reading & Math');
+
+    const reloaded = new AreaLockStore(mem);
+    expect(reloaded.lock).toEqual({ kind: 'learning', presetId: 'read-math' });
+    expect(validateAreaLock({ kind: 'learning', presetId: 'not-a-preset' })).toBeNull();
+  });
 });

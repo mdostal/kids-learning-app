@@ -18,6 +18,17 @@ import {
   type TwilightLook,
 } from '../../core/lantern/twilight';
 import { ACORN_GAP_MS, ACORN_RUN, ACORN_XYLOPHONE, BEAVER_AT, CHIME_BRIDGE, DIAL_BELL, MAX_ACORNS, plankAt, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import {
+  BAND_MEMBERS,
+  BAND_SONGS,
+  FOREST_BAND_ENTER_R,
+  FOREST_BAND_LEAVE_R,
+  FOREST_BAND_STUMP,
+  isInBandCircle,
+  notesAtStep,
+  type BandMemberDef,
+  type BandMemberId,
+} from '../../core/lantern/forestBand';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones, type Tone } from '../../core/sound';
 import { createCanvasTexture } from '../canvasTexture';
@@ -33,6 +44,7 @@ const TEX = {
   sun: 'lantern.toy.bell-sun',
   moon: 'lantern.toy.bell-moon',
   star: 'lantern.toy.star',
+  bandStump: 'lantern.toy.band-stump',
 } as const;
 
 /** The longest log of the xylophone (degree 0) and how much shorter each next one is (painting px). */
@@ -93,6 +105,16 @@ export class HomeToys {
   private look: TwilightLook = twilightLook(0, 'full');
   private shownLevel = Number.NaN;
   private markedObjects = -1;
+  /** Forest Music Circle (Whisper Woods woodland friends autoplaying together around the Acorn Xylophone). */
+  private bandSprites = new Map<BandMemberId, { sprite: Phaser.GameObjects.Image; stump: Phaser.GameObjects.Image; baseY: number }>();
+  private bandConductor: Phaser.GameObjects.Image | null = null;
+  private bandConductorGlow: Phaser.GameObjects.Image | null = null;
+  private bandActive = new Set<BandMemberId>(['owlet', 'mouse', 'chick']);
+  private bandPlaying = false;
+  private bandUserPaused = false;
+  private bandSongIdx = 0;
+  private bandStep = 0;
+  private bandNextAt = 0;
   /** Snow density at this level of dusk (1 by day). */
   snowScale = 1;
 
@@ -106,6 +128,7 @@ export class HomeToys {
     this.makeTextures();
     this.addBridge();
     this.addXylophone();
+    this.addForestBand();
     this.addBell();
     this.setTier(this.host.tier());
     this.notes = [];
@@ -113,6 +136,7 @@ export class HomeToys {
     this.host.mark('voices', '0');
     this.host.mark('voicesDropped', '0');
     this.host.mark('duskMusic', drift.target === 1 ? 'dusk' : 'day');
+    this.host.mark('forestBand', 'idle');
     this.shownLevel = Number.NaN;
     this.update(this.scene.time.now, null);
   }
@@ -134,15 +158,18 @@ export class HomeToys {
   }
 
   /**
-   * Every frame: the dusk drift, and the footbridge under the guide's feet (`feet`, world screen
-   * px, or null while flying). The plank under the feet is checked every frame rather than on each
-   * stride, so a quick walk never steps over a 26 px plank without playing it.
+   * Every frame: the dusk drift, the Forest Music Circle autoplay, and the footbridge under the
+   * guide's feet (`feet`, world screen px, or null while flying). The plank under the feet is
+   * checked every frame rather than on each stride, so a quick walk never steps over a 26 px
+   * plank without playing it.
    */
   update(now: number, feet: { x: number; y: number } | null): void {
     const level = drift.at(now);
     if (level !== this.shownLevel) this.applyLevel(level);
     if (this.flickerTweens.length && level > 0) this.applyWindows();
-    const plank = feet ? plankAt({ x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale }, this.bridgeOffset) : undefined;
+    const mapPt = feet ? { x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale } : null;
+    this.stepForestBand(now, mapPt);
+    const plank = mapPt ? plankAt(mapPt, this.bridgeOffset) : undefined;
     if (plank === this.plank) return;
     this.plank = plank;
     if (!plank || plank.note === undefined) return;
@@ -303,6 +330,214 @@ export class HomeToys {
     });
   }
 
+  // ── Forest Music Circle (woodland friends autoplaying together) ─────────
+
+  private addForestBand(): void {
+    const s = HOME_MAP.scale;
+    this.bandSprites.clear();
+
+    // Conductor Stump: tap to cycle song or toggle the woodland jam on/off
+    const stumpAt = toScreen(FOREST_BAND_STUMP);
+    this.bandConductorGlow = this.scene.add
+      .image(stumpAt.x, stumpAt.y - 4 * s, FX_GLOW_AMBER)
+      .setDisplaySize(76 * s, 76 * s)
+      .setDepth(stumpAt.y - 1)
+      .setAlpha(0.28)
+      .setName('toy-forest-band-glow');
+
+    const stump = this.scene.add
+      .image(stumpAt.x, stumpAt.y, TEX.bandStump)
+      .setDisplaySize(44 * s, 38 * s)
+      .setOrigin(0.5, 0.72)
+      .setDepth(stumpAt.y)
+      .setName('toy-forest-band-stump')
+      .setInteractive({ useHandCursor: true });
+
+    stump.on(Phaser.Input.Events.POINTER_DOWN, (_p: unknown, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+      ev.stopPropagation();
+      this.onConductorTap();
+    });
+    this.bandConductor = stump;
+
+    // Three woodland musicians perched on stumps around the Acorn Xylophone
+    for (const member of BAND_MEMBERS) {
+      const at = toScreen(member.at);
+      const seat = this.scene.add
+        .image(at.x, at.y + 8 * s, TEX.bandStump)
+        .setDisplaySize(32 * s, 22 * s)
+        .setOrigin(0.5, 0.65)
+        .setDepth(at.y - 2)
+        .setAlpha(0.92);
+
+      const key = critterKey(member.critter);
+      const sprite = this.scene.add
+        .image(at.x, at.y, key)
+        .setOrigin(0.5, 0.85)
+        .setDepth(at.y)
+        .setName(`toy-band-${member.id}`)
+        .setInteractive({ useHandCursor: true });
+      const targetH = 44 * s;
+      sprite.setScale(Math.min(targetH / Math.max(1, sprite.width), targetH / Math.max(1, sprite.height)));
+      sprite.on(Phaser.Input.Events.POINTER_DOWN, (_p: unknown, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
+        ev.stopPropagation();
+        this.toggleBandMember(member);
+      });
+      this.bandSprites.set(member.id, { sprite, stump: seat, baseY: at.y });
+    }
+  }
+
+  private onConductorTap(): void {
+    const now = this.scene.time.now;
+    if (!this.bandPlaying) {
+      this.bandPlaying = true;
+      this.bandUserPaused = false;
+      this.bandStep = 0;
+      this.bandNextAt = now;
+      if (this.bandActive.size === 0) {
+        for (const m of BAND_MEMBERS) this.bandActive.add(m.id);
+        this.syncBandVisuals();
+      }
+    } else {
+      // Advance to next song; after the last song, pause gracefully so kids can enjoy quiet too
+      if (this.bandSongIdx + 1 < BAND_SONGS.length) {
+        this.bandSongIdx++;
+        this.bandStep = 0;
+        this.bandNextAt = now;
+      } else {
+        this.bandSongIdx = 0;
+        this.bandPlaying = false;
+        this.bandUserPaused = true;
+      }
+    }
+    this.syncBandVisuals();
+    // Friendly tactile bounce on the stump
+    if (this.bandConductor) {
+      this.scene.tweens.killTweensOf(this.bandConductor);
+      this.bandConductor.setAngle(-6);
+      this.scene.tweens.add({ targets: this.bandConductor, angle: 0, duration: 240, ease: 'Back.easeOut' });
+    }
+    const song = BAND_SONGS[this.bandSongIdx]!;
+    this.host.mark('forestBand', this.bandPlaying ? `playing:${song.id}` : 'idle');
+  }
+
+  private toggleBandMember(member: BandMemberDef): void {
+    const now = this.scene.time.now;
+    if (this.bandActive.has(member.id) && this.bandActive.size > 1) {
+      this.bandActive.delete(member.id);
+    } else {
+      this.bandActive.add(member.id);
+      if (!this.bandPlaying) {
+        this.bandPlaying = true;
+        this.bandUserPaused = false;
+        this.bandNextAt = now + 260;
+      }
+      // Play an immediate cheerful solo note when tapped into the band!
+      this.playBandNote(member, member.id === 'owlet' ? 7 : member.id === 'mouse' ? 4 : 2);
+    }
+    this.syncBandVisuals();
+    const song = BAND_SONGS[this.bandSongIdx]!;
+    this.host.mark('forestBand', this.bandPlaying ? `playing:${song.id}` : 'idle');
+  }
+
+  private syncBandVisuals(): void {
+    for (const member of BAND_MEMBERS) {
+      const rec = this.bandSprites.get(member.id);
+      if (!rec) continue;
+      rec.sprite.setAlpha(this.bandActive.has(member.id) ? 1 : 0.48);
+    }
+    if (this.bandConductorGlow) {
+      this.bandConductorGlow.setAlpha(this.bandPlaying ? 0.55 : 0.16);
+    }
+  }
+
+  private stepForestBand(now: number, mapPt: Pt | null): void {
+    if (mapPt) {
+      if (!this.bandPlaying && !this.bandUserPaused && isInBandCircle(mapPt, this.xyloOffset, FOREST_BAND_ENTER_R)) {
+        this.bandPlaying = true;
+        this.bandStep = 0;
+        this.bandNextAt = now + 180;
+        this.syncBandVisuals();
+        const song = BAND_SONGS[this.bandSongIdx]!;
+        this.host.mark('forestBand', `playing:${song.id}`);
+      } else if ((this.bandPlaying || this.bandUserPaused) && !isInBandCircle(mapPt, this.xyloOffset, FOREST_BAND_LEAVE_R)) {
+        this.bandPlaying = false;
+        this.bandUserPaused = false;
+        this.syncBandVisuals();
+        this.host.mark('forestBand', 'idle');
+      }
+    }
+
+    if (!this.bandPlaying || now < this.bandNextAt) return;
+    const song = BAND_SONGS[this.bandSongIdx]!;
+    const stepMs = this.host.calm() ? Math.round(song.stepMs * 1.28) : song.stepMs;
+    this.bandNextAt = now + stepMs;
+
+    const hits = notesAtStep(song, this.bandStep, this.bandActive);
+    this.bandStep = (this.bandStep + 1) % 16;
+    for (const hit of hits) {
+      this.playBandNote(hit.member, hit.degree);
+    }
+  }
+
+  private playBandNote(member: BandMemberDef, degree: number): void {
+    const calm = this.host.calm();
+    const tier = this.host.tier();
+    this.budget.setMax(voiceLimit(tier, calm));
+    const note = toyNote(member.voice, degree, member.foley, { calm, lite: tier === 'lite' });
+    const soften = (tones: readonly Tone[]): Tone[] => tones.map((t) => ({ ...t, vol: (t.vol ?? 1) * 0.56 }));
+    if (this.budget.tryStart(`forest-band/${member.id}`, voiceMs(member.voice))) {
+      this.host.play(soften(note.body));
+      if (note.partial.length) this.host.play(soften(note.partial));
+      this.host.mark('voices', String(this.budget.active));
+    }
+
+    // Bounce the musician sprite & matching xylophone log (when Mouse strikes a birch bar)
+    const rec = this.bandSprites.get(member.id);
+    if (rec) {
+      this.scene.tweens.killTweensOf(rec.sprite);
+      rec.sprite.setY(rec.baseY);
+      this.scene.tweens.add({
+        targets: rec.sprite,
+        y: rec.baseY - (calm ? 4 : 9),
+        angle: degree % 2 === 0 ? -5 : 5,
+        duration: 120,
+        yoyo: true,
+        ease: 'Sine.easeOut',
+        onComplete: () => rec.sprite.setAngle(0),
+      });
+      if (!calm) this.floatBandNote(rec.sprite.x, rec.baseY - 34, member.noteColor, degree);
+    }
+
+    if (member.id === 'mouse') {
+      const logPart = ACORN_XYLOPHONE.parts.find((p) => p.note === degree);
+      if (logPart) this.bounce(ACORN_XYLOPHONE, logPart);
+    }
+  }
+
+  private floatBandNote(x: number, y: number, color: string, degree: number): void {
+    const glyph = degree % 2 === 0 ? '♪' : '♫';
+    const noteTxt = this.scene.add
+      .text(x + (degree % 3 - 1) * 6, y, glyph, {
+        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color,
+        stroke: '#3a2415',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setDepth(y + 400);
+    this.scene.tweens.add({
+      targets: noteTxt,
+      y: y - 34,
+      x: noteTxt.x + (degree % 2 === 0 ? 10 : -10),
+      alpha: 0,
+      duration: 760,
+      ease: 'Sine.easeOut',
+      onComplete: () => noteTxt.destroy(),
+    });
+  }
+
   // ── The sun-and-moon bell and dusk ──────────────────────────────────────
 
   private addBell(): void {
@@ -380,7 +615,7 @@ export class HomeToys {
       out.push(handle);
     }
 
-    // 3. Acorn Xylophone (logs + acorn basket moved together)
+    // 3. Acorn Xylophone + Forest Music Circle (logs + basket + band musicians moved together)
     const xyloParts = ACORN_XYLOPHONE.parts.map((p) => this.parts.get(`${ACORN_XYLOPHONE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (xyloParts.length > 0) {
       const id = 'acorn-xylophone';
@@ -389,7 +624,7 @@ export class HomeToys {
       const handle: DevEditableObject = {
         id,
         kind: 'prop',
-        label: 'Acorn Xylophone',
+        label: 'Acorn Xylophone & Band',
         pt: { x: cx, y: cy },
         radius: 58,
         moveTo: (pt) => {
@@ -400,6 +635,13 @@ export class HomeToys {
           handle.pt = { x: pt.x, y: pt.y };
           this.xyloOffset = { x: pt.x - cx, y: pt.y - cy };
           for (const img of xyloParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
+          if (this.bandConductor) this.bandConductor.setPosition(this.bandConductor.x + dx, this.bandConductor.y + dy).setDepth(this.bandConductor.depth + dy);
+          if (this.bandConductorGlow) this.bandConductorGlow.setPosition(this.bandConductorGlow.x + dx, this.bandConductorGlow.y + dy).setDepth(this.bandConductorGlow.depth + dy);
+          for (const rec of this.bandSprites.values()) {
+            rec.baseY += dy;
+            rec.sprite.setPosition(rec.sprite.x + dx, rec.sprite.y + dy).setDepth(rec.sprite.depth + dy);
+            rec.stump.setPosition(rec.stump.x + dx, rec.stump.y + dy).setDepth(rec.stump.depth + dy);
+          }
           this.host.onMoveThing?.(ACORN_XYLOPHONE.id, this.xyloOffset.x, this.xyloOffset.y);
         },
       };
@@ -590,6 +832,37 @@ export class HomeToys {
       g.addColorStop(1, 'rgba(255, 252, 230, 0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 8, 8);
+    });
+    this.paint(TEX.bandStump, 56, 48, (ctx) => {
+      // Soft ground shadow
+      ctx.fillStyle = 'rgba(42, 28, 16, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(28, 41, 24, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Bark cylinder
+      round(ctx, 8, 14, 40, 26, 8, '#7d502c');
+      round(ctx, 12, 16, 32, 22, 6, '#96643a');
+      // Wood top ring
+      ctx.fillStyle = '#e7cfa1';
+      ctx.beginPath();
+      ctx.ellipse(28, 14, 21, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#b98b54';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(28, 14, 14, 5.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Cozy moss tuft
+      ctx.fillStyle = '#659e4c';
+      ctx.beginPath();
+      ctx.ellipse(14, 34, 7, 4, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Carved golden eighth note emblem on front
+      ctx.fillStyle = '#ffd86b';
+      ctx.font = 'bold 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('♪', 28, 30);
     });
   }
 

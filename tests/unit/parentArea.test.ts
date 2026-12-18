@@ -708,3 +708,48 @@ describe('ParentArea: About Ramble Hollow (PANT-2402)', () => {
     expect(text).toContain('no outside links');
   });
 });
+
+describe('ParentArea: Adaptive Learning Tab', () => {
+  it('renders the Learning tab with presets, mastery summary, explainability top-3, and launch/lock actions', async () => {
+    const { LearningSessionStore } = await import('../../src/core/learningSession');
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const areaLock = new AreaLockStore(memoryStore());
+    const onAreaLockChange = vi.fn();
+    const learningStore = new LearningSessionStore(memoryStore());
+    const launchTrail = vi.fn();
+    const clock = { t: 10_000 };
+
+    const area = new ParentArea(host, {
+      progress,
+      sound,
+      areaLock,
+      onAreaLockChange,
+      learning: { store: learningStore, launchTrail },
+      now: () => clock.t,
+      rng: () => 0.3,
+    });
+
+    unlock({ area, clock });
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('#parent [role="tab"]')];
+    expect(tabs.map((t) => t.dataset.tab)).toEqual(['kids', 'learning', 'jump', 'lock', 'device']);
+
+    q('[data-tab="learning"]')!.click();
+    expect(q('.p-learning-section')).not.toBeNull();
+    expect(q('.p-explain-card')).not.toBeNull();
+    expect(document.querySelectorAll('#parent .p-explain-item').length).toBeGreaterThan(0);
+
+    // Switch preset to Math Only
+    q('[data-preset="math-only"]')!.click();
+    expect(learningStore.getConfig(progress.child.id).presetId).toBe('math-only');
+
+    // Lock Child to Trail sets AreaLock kind 'learning' and launches Trail
+    q('[data-learn-lock="1"]')!.click();
+    expect(area.isOpen).toBe(false);
+    expect(areaLock.lock).toEqual({ kind: 'learning', presetId: 'math-only' });
+    expect(onAreaLockChange).toHaveBeenLastCalledWith({ kind: 'learning', presetId: 'math-only' });
+    expect(launchTrail).toHaveBeenCalledWith({ presetId: 'math-only', locked: true });
+  });
+});

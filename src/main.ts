@@ -35,9 +35,13 @@ import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { artUrl, badgeTex, Tex } from './scenes/textures';
-import { ActivityScene } from './scenes/activities/ActivityScene';
+import { STICKER_TEX } from './scenes/stickers';
+import { ACTIVITY_CLOSED, ActivityScene } from './scenes/activities/ActivityScene';
 import { ShopScene } from './scenes/ShopScene';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { gamePicture } from './core/gameList';
+import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
+import { LearningTrailOverlay } from './ui/learningTrailOverlay';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
 import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
@@ -134,8 +138,62 @@ const pictures = devicePictures();
 const season = new SeasonSetting(deviceStore());
 // Optional parental area / game lock (PANT-2430): saved on this device only.
 const areaLock = new AreaLockStore(deviceStore());
+// Reading Cabin phonics ladder + Adaptive Learning Trail session store (both device-only).
+const phonicsLadder = new LadderStore(deviceStore());
+const learning = new LearningSessionStore(deviceStore());
+
+const gameHost = document.getElementById('game')!;
+let trailBooted = false;
+const trail = new LearningTrailOverlay(gameHost, {
+  progress,
+  learning,
+  areaLock,
+  sound,
+  readLadder: (childId) => phonicsLadder.load(childId),
+  launchGame: (candidate) => {
+    for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who, SceneKey.Shop, SceneKey.Activity]) {
+      game.scene.stop(key);
+    }
+    const art = gamePicture(candidate.node.kind, candidate.node.worldId);
+    game.scene.start(SceneKey.Activity, {
+      worldId: candidate.node.worldId,
+      activityId: candidate.node.activityId,
+      kind: candidate.node.kind,
+      picture: STICKER_TEX[art],
+      fromTrail: true,
+      noCloud: true,
+    });
+    game.scene.bringToTop(SceneKey.Ui);
+  },
+  openParent: () => parent.open(),
+});
+
+// Unified activity-closed telemetry: every game feeds the offline BKT + Ebbinghaus model,
+// and games launched from the Learning Trail award stars/hearts directly and return to the Trail card.
+game.events.on(ACTIVITY_CLOSED, (payload: ActivityClosed) => {
+  const inTrail = Boolean(payload.fromTrail || areaLock.lock?.kind === 'learning');
+  const child = progress.child;
+  const outcome = learning.recordClosed(child, payload, phonicsLadder.load(child.id), inTrail);
+  if (!inTrail) return;
+  let earnedBonusHearts = 0;
+  if (payload.earned) {
+    if (!progress.complete(payload.worldId, payload.activityId)) {
+      progress.replayed(payload.worldId, payload.activityId);
+    }
+    if (outcome.chapterCompleted) {
+      earnedBonusHearts = progress.earn('trail-keepsake').hearts;
+    }
+  }
+  trail.open({
+    justWon: payload.earned,
+    chapterCompleted: outcome.chapterCompleted,
+    earnedBonusHearts,
+  });
+});
+
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
+  trail.forceClose();
   for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
@@ -186,7 +244,7 @@ const feedbackDeps = (() => {
   };
 })();
 
-const parent = new ParentArea(document.getElementById('game')!, {
+const parent = new ParentArea(gameHost, {
   progress,
   pictures,
   season,
@@ -207,7 +265,9 @@ const parent = new ParentArea(document.getElementById('game')!, {
   onAreaLockChange: (lock) => {
     parentJump(() => {
       nav.arrived();
-      if (lock) {
+      if (lock?.kind === 'learning') {
+        trail.open({ presetId: lock.presetId });
+      } else if (lock) {
         nav.enterLocked(lock);
       } else {
         // Unlocked: refresh active activity or world so close button / home door / zone signs return immediately.
@@ -220,12 +280,23 @@ const parent = new ParentArea(document.getElementById('game')!, {
   },
   pinStore: new PinStore(deviceStore()),
   frame: (cb) => requestAnimationFrame(cb),
-  onOpen: () => lines.stop(),
+  onOpen: () => {
+    lines.stop();
+    trail.pauseTimer();
+  },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
-  phonics: new LadderStore(deviceStore()),
+  phonics: phonicsLadder,
+  learning: {
+    store: learning,
+    readLadder: (childId) => phonicsLadder.load(childId),
+    launchTrail: ({ presetId }) => {
+      for (const key of [SceneKey.Geo, SceneKey.Map, SceneKey.Book, SceneKey.Who, SceneKey.Activity]) game.scene.stop(key);
+      trail.open({ presetId });
+    },
+  },
   feedback: feedbackDeps,
   jump: {
     place: (placeId) => parentJump(() => {
@@ -238,6 +309,10 @@ const parent = new ParentArea(document.getElementById('game')!, {
     }),
   },
   onClose: ({ reset, changed }) => {
+    if (trail.isOpen && !reset && !changed) {
+      trail.resumeTimer();
+      return;
+    }
     if (!reset && !changed) return;
     // Progress was erased, or another child is playing, or a child's settings changed: redraw the
     // place so its stars, stickers, levels and calm setting are that child's. An open game closes.
@@ -245,18 +320,45 @@ const parent = new ParentArea(document.getElementById('game')!, {
     game.scene.stop(SceneKey.Map);
     game.scene.stop(SceneKey.Book);
     game.scene.stop(SceneKey.Activity);
+    if (areaLock.lock?.kind === 'learning') {
+      trail.open({ presetId: areaLock.lock.presetId });
+      return;
+    }
     if (areaLock.lock) {
+      trail.forceClose();
       nav.arrived();
       nav.enterLocked(areaLock.lock);
       return;
     }
+    trail.forceClose();
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
       if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures, season, areaLock });
+setServices(game, {
+  nav,
+  sound,
+  lines,
+  progress,
+  parent,
+  pictures,
+  season,
+  areaLock,
+  learning,
+  openTrail: (opts) => trail.open(opts),
+});
+
+// If the device was locked to the Learning Trail before reload, open it as soon as boot finishes.
+watchState((key, value) => {
+  if (key === 'scene' && value !== 'loading' && !trailBooted) {
+    trailBooted = true;
+    if (areaLock.lock?.kind === 'learning' && !trail.isOpen && !parent.isOpen) {
+      trail.open({ presetId: areaLock.lock.presetId });
+    }
+  }
+});
 
 // Quiet background music, one piece per area (src/core/music.ts). It follows the screens, starts only after
 // the first tap, and obeys the mute button. The files are in the app; a device that cannot play them has none.
