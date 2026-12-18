@@ -61,6 +61,10 @@ describe('dollhouse rules', () => {
     expect(d.drop('rug', 'read', 1)).toBe('placed');
     expect(missing(d.house.read, g).pieces).toEqual([['bookshelf', 1]]);
     expect(d.drop('bookshelf', 'read', 2)).toBe('done');
+    // The finished nook stays to be seen, with Pip moved in; the next goal starts fresh.
+    expect(d.finished?.read.floor).toEqual(['bookshelf', 'lamp', 'bookshelf']);
+    expect(d.finished?.read.guest).toContain('pip');
+    expect(d.house.read.floor).toEqual([null, null, null]);
   });
 
   it('a clue can ask for a wallpaper too', () => {

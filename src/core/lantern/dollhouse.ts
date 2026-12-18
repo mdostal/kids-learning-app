@@ -79,6 +79,11 @@ export function copyHouse(h: House): House {
   return out;
 }
 
+/** The room a piece belongs in for sorting, if it has one. */
+export function roomOf(piece: PieceId): RoomId | undefined {
+  return (PIECES[piece] as PieceInfo).room;
+}
+
 /** The layer a piece goes on. */
 export function layerOf(piece: PieceId): Layer {
   return PIECES[piece].layer;
@@ -186,6 +191,8 @@ export class Dollhouse {
   solved = 0;
   guided: House;
   own: House;
+  /** The guided board just finished (with its last piece, and a clue's friend moved in), to show before the next goal. */
+  finished?: House;
 
   constructor(saved?: House, start = 0) {
     this.own = saved ? copyHouse(saved) : emptyHouse();
@@ -210,11 +217,18 @@ export class Dollhouse {
   private setUp(): House {
     const h = emptyHouse();
     const g = GOALS[this.goalIndex];
-    if (g?.kind === 'spot') for (const [slot, p] of Object.entries(g.setup)) place(h, p, g.room, Number(slot));
+    if (g?.kind === 'spot') for (const [slot, p] of Object.entries(g.setup)) if (p) place(h, p, g.room, Number(slot));
     return h;
   }
 
   private advance(): 'done' {
+    const g = GOALS[this.goalIndex];
+    if (g.kind === 'clue') {
+      const r = this.guided[g.room];
+      const at = r.guest.indexOf(null);
+      if (at >= 0) seat(this.guided, g.friend, g.room, at);
+    }
+    this.finished = this.guided;
     this.solved++;
     this.goalIndex = (this.goalIndex + 1) % GOALS.length;
     this.guided = this.setUp();
@@ -229,12 +243,14 @@ export class Dollhouse {
     if (!g) return place(this.own, piece, room, slot) ? 'placed' : 'no-fit';
     if (g.kind === 'sort') {
       if (piece !== g.piece) return 'not-asked';
-      if (PIECES[piece].room !== room) return 'wrong-room';
+      if (roomOf(piece) !== room) return 'wrong-room';
+      place(this.guided, piece, room, slot);
       return this.advance();
     }
     if (g.kind === 'spot') {
       if (piece !== g.piece) return 'not-asked';
       if (!spotsFor(g).some((s) => s.room === room && s.slot === slot && s.layer === layer)) return 'wrong-spot';
+      place(this.guided, piece, room, slot);
       return this.advance();
     }
     // A clue room is the friend's own: anything goes anywhere, and the card fills as it matches.
