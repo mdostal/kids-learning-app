@@ -1,0 +1,44 @@
+# tools/stickers: free-play sticker art
+
+Makes the stickers and page paintings for the sticker book's play pages (epic
+`.pHive/epics/sticker-playscape`). The catalog of every sticker is `content/stickers.json`; the
+spoken names are `content/lines/stickers.json` (`stickers.name.<id>`).
+
+## Adding or redrawing stickers
+
+1. **Catalog.** Add the sticker to `content/stickers.json`: `id`, `place`, either `game` (the game
+   that earns it; one sticker per game) or `starter: true` (free from the start), `sheet` and
+   `cell` (which 3x3 sheet it is painted on, cell 1 to 9 left to right, top to bottom), `bg`
+   (`pale` or `navy`: navy for white or cream things, which a pale backdrop would eat), and `draw`
+   (what to paint, plainly). Add its name line, `stickers.name.<id>`, at most a few words.
+2. **Paint.** On dragon:
+   `PATH=/pantheon/bin:$PATH dostal-tools-internal with-keys gemini,openrouter -- tools/stickers/gen.sh <sheet>`
+   (about 30 s). It writes `art/stickers/sheet-<n>-<ts>.jpg` and its `.meta.json` (prompt, model,
+   references). Fill all nine cells: in a part-full sheet the model invents frames and grid lines,
+   so `prompt.py` asks for second takes in the empty cells.
+3. **Look at it full size.** Reject anything wrong (counts of candles, letters, cultural details;
+   see `docs/sources.md`). Move rejected sheets out of `art/stickers/`; redraw the sticker on
+   another sheet by changing its `sheet`/`cell`.
+4. **Cut.** `uv run --with numpy --with pillow tools/stickers/cut.py art/stickers/sheet-<n>-<ts>.jpg --review <scratch dir>`.
+   It keys out the backdrop, adds a cream die-cut edge and shadow, and writes
+   `public/assets/lantern/sticker-play/<id>.webp` (256 px, WebP q80) plus a review sheet of the cuts
+   on light and dark. `--only id,id` cuts some; `--take id=cell` cuts from another cell.
+5. **Contact sheet.** `uv run --with pillow tools/stickers/contact.py <out.png>`: every sticker by
+   place, to check every label matches its picture.
+6. **Manifest.** `python3 tools/stickers/manifest.py` writes the `sticker-play/` records in
+   `public/assets/lantern/manifest.json` (source sheet, prompt, tool). `approved_by` stays null until
+   the founder approves the look.
+7. **Check.** `npx vitest run tests/unit/stickerPlay.test.ts tests/unit/lantern.test.ts`, then
+   `npm run build` for the install budget (55 MB).
+
+## Pages
+
+`gen.sh page:<meadow|seashore|night>` paints a 21:9 backdrop. Then
+`uv run --with pillow tools/stickers/cut-page.py art/stickers/page-<id>-<ts>.jpg` crops it to
+the page's shape and writes `public/assets/lantern/sticker-play/pages/<id>.webp` (1518x675, q78).
+
+## Renaming a sticker
+
+Saved pages keep sticker ids. If an id changes, add `old: 'new'` to `RENAMES` in
+`src/core/stickerPlay.ts`. Saved placements of an id that no longer exists are kept but not drawn,
+so a sticker that comes back later reappears.
