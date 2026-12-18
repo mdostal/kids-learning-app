@@ -225,8 +225,23 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
       clip?.tap();
     });
 
+    // While the poster covers the map, give the browser's media and cache
+    // callbacks the first frame. The DOM video and its timers run outside Phaser.
+    let held = !scene.game.isPaused;
+    const release = (): void => {
+      video.removeEventListener('playing', release);
+      window.clearTimeout(deadline);
+      if (!held) return;
+      held = false;
+      scene.game.resume();
+    };
+    const deadline = window.setTimeout(release, ARRIVAL.stallMs);
+    later(release);
+    video.addEventListener('playing', release);
+    if (held) scene.game.pause();
     clip = playClip(video, {
       onCut: () => {
+        release();
         wrapper.style.opacity = '0';
         const t = window.setTimeout(() => {
           unmount();
@@ -235,7 +250,10 @@ export function startVillageFlyIn(scene: Phaser.Scene, opts: FlyInOptions): FlyI
         later(() => window.clearTimeout(t));
       },
       // The poster (the landing frame) stays up until the Lite layers are drawn, so the switch does not show.
-      onStuck: () => runLite('lite-fallback', unmount),
+      onStuck: () => {
+        release();
+        runLite('lite-fallback', unmount);
+      },
     });
   }
 
