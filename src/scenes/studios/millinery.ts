@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { earSpan, emptyKnit, FORMULA, HATS, isYarn, KnittingLesson, TRIMS, YARNS, type Piece } from '../../core/lantern/millinery';
+import { earSpan, emptyKnit, FORMULA, HATS, isHat, isTrim, isYarn, KnittingLesson, TRIMS, YARNS, type Piece } from '../../core/lantern/millinery';
 import type { WornLayers } from '../../core/lantern/outfits';
 import { PLUSH_CELL, PLUSH_HAT_SINK, plushSpecFor } from '../../core/lantern/plushSprites';
 import { Palette } from '../../core/palette';
@@ -8,6 +8,8 @@ import { markState, services } from '../../services';
 import { knitLayers, patternIcon } from '../lantern/knitArt';
 import { Tex } from '../textures';
 import { card, demonstrate, rackPiece, type Spot } from './rack';
+
+import vocabulary from '../../../content/millinery.json';
 
 const prompts = new Set(lineGroup('millinery.'));
 const rack: Piece[] = [...HATS, ...TRIMS, ...YARNS];
@@ -44,6 +46,7 @@ export function openMillinery(scene: Phaser.Scene, skin: string, wear: () => voi
   function pick(piece: Piece, width: number) {
     const worn = progress.outfitOf(skin);
     const k = worn.knit ?? emptyKnit();
+    const wasFree = lesson.free;
     const next = width === span ? lesson.pick(k, piece) : k;
     if (next === k) {
       draw();
@@ -56,10 +59,19 @@ export function openMillinery(scene: Phaser.Scene, skin: string, wear: () => voi
     delete color[isYarn(piece) ? 'scarf' : 'hat'];
     progress.setOutfit(skin, { ...worn, color, knit: next, [isYarn(piece) ? 'scarf' : 'hat']: true });
     wear();
-    const wasFree = panel.name === 'free';
     draw();
-    if (wasFree) say('pick.' + piece);
-    else prompt();
+    if (!wasFree) return prompt();
+    if (isTrim(piece)) {
+      lines.setSlot('decoration', vocabulary[piece]);
+      lines.setSlot('style', vocabulary[next.hat!]);
+      say('trim');
+    } else if (isHat(piece)) {
+      lines.setSlot('headwear', (piece === 'earmuffs' ? '' : 'a ') + vocabulary[piece]);
+      say('wear');
+    } else {
+      lines.setSlot('yarn', vocabulary[piece]);
+      say('stripe');
+    }
   }
 
   function image(x: number, y: number, key: string, size: number) {
@@ -71,7 +83,6 @@ export function openMillinery(scene: Phaser.Scene, skin: string, wear: () => voi
 
   function draw() {
     panel.removeAll(true);
-    panel.setName(lesson.free ? 'free' : 'guided');
     const worn = progress.outfitOf(skin);
     const k = worn.knit ?? emptyKnit();
     const fit = !lesson.free && lesson.goal === 'ears';

@@ -13,22 +13,8 @@
     "next.cream": { "text": "Now a cream dash." },
     "free": { "text": "Make anything! Tap a hat, stack decorations or knit stripes. Tap the star for a challenge." },
     "undo": { "text": "One step back." },
-    "pick.beanie": { "text": "A cozy beanie!" },
-    "pick.sunhat": { "text": "A wide-brimmed sun hat!" },
-    "pick.beret": { "text": "A beret!" },
-    "pick.visor": { "text": "A visor!" },
-    "pick.bonnet": { "text": "A bonnet!" },
-    "pick.earmuffs": { "text": "Snug earmuffs!" },
-    "pick.wizard": { "text": "A pointy wizard cap!" },
-    "pick.bow": { "text": "A bow!" },
-    "pick.feather": { "text": "A feather!" },
-    "pick.pompom": { "text": "A pom-pom!" },
-    "pick.patch": { "text": "A patch!" },
-    "pick.badge": { "text": "A star badge!" },
-    "pick.ribbon": { "text": "A ribbon!" },
-    "pick.red": { "text": "Red diamond." },
-    "pick.cream": { "text": "Cream dash." },
-    "pick.blue": { "text": "Blue triangle." },
-    "pick.gold": { "text": "Gold cross." }
+    "wear": { "text": "You're wearing {headwear}!" },
+    "trim": { "text": "{decoration} on your {style}!" },
+    "stripe": { "text": "A {yarn} stripe!" }
   }
 }
