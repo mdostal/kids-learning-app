@@ -40,17 +40,20 @@ export function pastry(p: Pen, cake: Cake) {
   const scale = 82 / (52 + (cake.layers - 1) * 22 + (cake.left ? 27 : 0) + (cake.extras.length ? 15 : 0));
   p.scale(Math.min(1, scale), Math.min(1, scale));
   path(p, 'M-48 -4H48L40 4H-40Z', mint);
-  path(p, 'M-36 -34H36L29 -4H-29Z', cake.base === 'gingerbread' ? '#c67c42' : jam);
-  mark(p, marks[cake.wrapper], 0, -18, 24);
+  if (cake.base === 'gingerbread') {
+    path(p, 'M-37 -29C-37 6 37 6 37 -29S-37 -64 -37 -29Z', '#bc6533');
+    path(p, 'M-13 -23Q0 -8 13 -23', 'transparent');
+    mark(p, '•  •', 0, -35, 23);
+  } else {
+    path(p, 'M-36 -34H36L29 -4H-29Z', jam);
+    mark(p, marks[cake.wrapper], 0, -18, 24);
+  }
   for (let i = 1; i < cake.layers; i++) {
     path(p, 'M-35 -55H35V-34H-35Z', honey);
     path(p, 'M-35 -45H35', cream);
     p.translate(0, -22);
   }
-  if (cake.base === 'gingerbread') {
-    path(p, 'M-38 -34Q-38 -57 0 -57T38 -34Z', '#bb6a36');
-    mark(p, '• ‿ •', 0, -45, 16);
-  } else {
+  if (cake.base !== 'gingerbread') {
     path(p, 'M-35 -30C-53 -32 -43 -52 -25 -51Q0 -70 25 -51C43 -52 53 -32 35 -30Z', cake.base === 'muffin' ? honey : cream);
     if (cake.base === 'muffin') mark(p, '• • •', 0, -43, 19);
   }

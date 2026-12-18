@@ -31,3 +31,5 @@
   flex-wrap: wrap; padding: 10px 5px 16px; border-radius: 22px 22px 0 0;
   background: repeating-linear-gradient(90deg,#843f3b 0 34px,#9c5044 34px 68px);
 }
+.bakery main div:last-child { position: relative; }
+.bakery main canvas + canvas { position: absolute; inset: 0; pointer-events: none; }

@@ -61,19 +61,19 @@ export function openBakery({ progress, lines }: Services, resume: () => void) {
   function pick(item: Item) {
     if (!game.apply(item)) return hint();
     if (game.free || game.served) progress.saveBakery(game.cake, game.index >= 0);
-    render();
+    render(item);
     if (game.served && !game.free) {
       lines.setSlot('measure', lines.get('bakery.' + game.goal).text);
       speak('next');
       lines.setSlot('measure', '');
     } else if (game.free && !game.served && item !== 'star') {
-      lines.setSlot('choice', item === 'layer' ? game.cake.layers + ' layers' : names[item] ?? item);
+      lines.setSlot('choice', item === 'layer' ? game.cake.layers === 1 ? 'One layer' : game.cake.layers + ' layers' : names[item] ?? item);
       speak('pick');
       lines.setSlot('choice', '');
     } else speak(game.cue);
   }
 
-  function render() {
+  function render(action?: Item) {
     demo?.cancel();
     mode.ariaLabel = game.free ? 'orders' : 'free play';
     mode.replaceChildren(icon(game.free ? 'book' : 'palette'));
@@ -96,7 +96,18 @@ export function openBakery({ progress, lines }: Services, resume: () => void) {
       pastry(p, game.cake);
     }
     plate.replaceChildren(food);
-    if (!calm) food.animate([{ transform: 'scale(.86) rotate(-9deg)' }, { transform: 'none' }], { duration: 380 });
+    if (!calm && action === 'serve') {
+      const distance = guest.getBoundingClientRect().left - plate.getBoundingClientRect().left;
+      food.animate([{ transform: 'none' }, { transform: 'translateX(' + distance + 'px) scale(.42)' },
+        { transform: 'translateX(' + distance + 'px) scale(.42)' }, { transform: 'none' }], { duration: 1300 });
+    } else if (!calm && action === 'whisk') {
+      const whisk = icon('whisk');
+      plate.append(whisk);
+      whisk.animate([{ transform: 'translate(-12%, -15%) rotate(-30deg)' },
+        { transform: 'translate(12%, -10%) rotate(10deg)' }], {
+        duration: 240, direction: 'alternate', iterations: 4,
+      }).onfinish = () => whisk.remove();
+    } else if (!calm) food.animate([{ transform: 'scale(.86) rotate(-9deg)' }, { transform: 'none' }], { duration: 380 });
     rack.replaceChildren();
     for (const item of game.rack) {
       const b = button(item, icon(item));
