@@ -26,6 +26,7 @@ import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { validFabric } from './lantern/loom';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
 import { BONUS_STAR_CAP, EARN, HEART_CAP, JARS, POCKET_CAP, type EarnReason, type Jars } from './economy/earn';
@@ -441,7 +442,8 @@ function parseOutfits(v: unknown, owned: readonly string[]): Record<string, Worn
 function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
   const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
   const t = obj(worn.color);
-  const hat = ownedColor('hat', t?.hat, owned);
+  if (validFabric(worn.fabric)) out.fabric = worn.fabric;
+  const hat = out.fabric ? undefined : ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
   if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
   return out;

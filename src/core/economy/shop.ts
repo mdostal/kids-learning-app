@@ -88,7 +88,9 @@ export function firstSlot(canBuy: (id: string) => boolean): ShopSlot {
 /** A bought or picked hat or scarf: that layer goes on, in its colour. */
 export function wearItem(worn: WornLayers, item: ShopItem): WornLayers {
   if ((item.slot !== 'hat' && item.slot !== 'scarf') || !item.color) return worn;
-  return { ...worn, [item.slot]: true, color: { ...worn.color, [item.slot]: item.color } };
+  const next = { ...worn, [item.slot]: true, color: { ...worn.color, [item.slot]: item.color } };
+  if (item.slot === 'hat') delete next.fabric;
+  return next;
 }
 
 /** Is `item` the colour worn on its layer now? */
