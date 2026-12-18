@@ -502,12 +502,14 @@ export class LanternHomeScene extends Phaser.Scene {
       if (tile.id !== HOME_TILE_ID && !this.tileImages.has(tile.id) && this.textures.exists(tile.texture)) this.textures.remove(tile.texture);
     }
 
-    if (!GUIDE_STILL && !LANDING_CAPTURE) {
+    // The preview bar (replay the fly-in, Rich/Lite, Dev Mode) is a testing tool: never on a child's screen
+    // in the released game or the store app, only where the dev map is allowed (dev server, localhost, previews).
+    if (this.devAllowed && !GUIDE_STILL && !LANDING_CAPTURE) {
       this.previewBar = addPreviewBar(this, {
         tier: this.qualityTier,
         onSwoop: () => this.triggerFlyIn(),
         onToggleTier: () => this.toggleQualityTier(),
-        onToggleDevMode: this.devAllowed ? () => this.devOverlay?.toggle() : undefined,
+        onToggleDevMode: () => this.devOverlay?.toggle(),
       });
     }
     this.applyQualityTier(this.qualityTier, false);
