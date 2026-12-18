@@ -1,8 +1,6 @@
-import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { dress } from '../../ui/runwayArt'
 import type { Look } from '../../core/runway'
 
-let runwayId = 0
 /**
  * Phaser adapter for a Puppet: one whole-body sprite inside a Container, plus a
  * generous invisible hit zone so small fingers can pick the character up.
@@ -31,6 +29,8 @@ import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import type { Puppet } from '../puppet'
+
+let runwayId = 0
 
 type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing'
 
