@@ -32,6 +32,8 @@ import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services, type Services } from '../services';
 import { priceIcon, shopPicture } from './shopArt';
+import { openMillinery } from './studios/millinery';
+import { card } from './studios/rack';
 import { Tex } from './textures';
 
 /** Lines built from an item, a price or a slot (content/lines/shop.json): one missing is skipped, never a crash. */
@@ -100,6 +102,15 @@ export class ShopScene extends Phaser.Scene {
 
     this.addTabs();
     this.addJar();
+    const studio = this.add.container();
+    card(studio, { x: 907, y: 184 }, Tex.WordHat).on('pointerdown', () => {
+      if (this.busy) return;
+      this.busy = true;
+      openMillinery(this, this.launch.skin, () => this.launch.onWear?.(), () => {
+        markState('millinery', 'closed');
+        this.close();
+      });
+    });
     const close = this.add.image(SHOP_LAYOUT.close.x, SHOP_LAYOUT.close.y, Tex.Close).setName('shop-close').setInteractive({ useHandCursor: true });
     close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
 

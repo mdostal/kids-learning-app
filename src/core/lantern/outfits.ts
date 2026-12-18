@@ -8,6 +8,7 @@
 import { CAST_SKINS, GUIDE_TEXELS, roundCreature, type CastSkin } from '../../lantern/rig';
 import type { Attachment } from '../../puppet/schema';
 import type { Puppet } from '../../puppet/puppet';
+import type { Knit } from './millinery';
 import { woolKey } from './wool';
 
 export const OUTFIT_LAYERS = ['hat', 'scarf', 'mittens'] as const;
@@ -16,6 +17,7 @@ export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
 export interface WornLayers {
   /** Print, fiber and up to six swatches from the loom. */
   fabric?: string;
+  knit?: Knit;
   hat: boolean;
   scarf: boolean;
   mittens: boolean;
@@ -128,6 +130,7 @@ export function swapLayers(worn: WornLayers, plush = false): WornLayers {
   const i = cycle.findIndex((c) => sameWorn(c, worn));
   const next = { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
   if (worn.fabric) next.fabric = worn.fabric;
+  if (worn.knit) next.knit = worn.knit;
   return worn.color ? { ...next, color: { ...worn.color } } : next;
 }
 
