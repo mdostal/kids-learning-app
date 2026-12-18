@@ -146,3 +146,11 @@ Places played on the map (`playedAtHome`) have no door and get no exit moment.
 
 - **Locked here:** one H.264 clip; precached for all devices; the painting camera-projected from an 18° landing camera; live characters only; `three` removed; Lite uses 4 layers; exit moments run at locked zoom and stay ≤ 850 ms.
 - **For the founder (from the epic): all 4 hubs, or Lantern Hollow first?** The measured headroom is about 5 MB. Four hubs at about 1.85 MB each (about 7.4 MB) would not fit under 55 MB without cutting something else, such as voice or outer art. **Recommendation:** build Lantern Hollow first (about 1.85 MB). Revisit the other three hubs once PANT-2667 has measured the real total and the `three` chunk saving.
+
+### PANT-2828 · Offline start regression on dev
+
+On cfcc8a9 the offline eviction check measured 511 ms and 405 ms against 348 ms.
+Start the automatic arrival after the landing map render so the first map draw
+does not block media events. Cancel the pending start on scene shutdown.
+Retain the 300 ms stall window, error-event requirement, one-frame handoff and
+poster overlap checks in arrival-offline.spec.ts.

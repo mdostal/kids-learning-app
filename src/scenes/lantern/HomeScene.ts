@@ -655,7 +655,12 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     if (autoArrive) {
       sessionArrivalPlayed = true;
-      this.time.delayedCall(120, () => this.triggerFlyIn());
+      // Keep the expensive first map render out of the clip's 300 ms start window.
+      this.time.delayedCall(120, () => {
+        const start = () => this.triggerFlyIn();
+        this.game.events.once(Phaser.Core.Events.POST_RENDER, start);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(Phaser.Core.Events.POST_RENDER, start));
+      });
     }
     if (LANDING_CAPTURE) this.holdLanding();
   }
