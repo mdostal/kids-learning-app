@@ -20,9 +20,16 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
   let selected: Item | undefined;
   let demo: Animation | undefined;
   const cues = lineGroup('picnic.');
-  function say(key: string) {
+  function say(key: string, item?: Item, index?: number) {
+    const names: Partial<Record<Item, string>> = {
+      heart: 'pink heart cup', star: 'yellow star cup', leaf: 'green leaf cup', tart: 'berry tart',
+    };
+    if (item) lines.setSlot('dish', names[item] ?? item);
+    if (index !== undefined) lines.setSlot('guest', guests[index]);
+    if (key === 'scone') lines.setSlot('left', String(6 - game.seats.reduce((n, seat) => n + seat.scones, 0)));
     const id = 'picnic.' + key;
     if (cues.includes(id)) lines.say(id);
+    for (const slot of ['dish', 'guest', 'left']) lines.setSlot(slot, '');
   }
   function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
     const el = document.createElement(tag);
@@ -69,7 +76,7 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
     rackItem(button, targets, () => {
       selected = item;
       draw();
-      say('pick-' + item);
+      say('pick', item);
     }, i => serve(item, i));
   }
 
@@ -116,7 +123,7 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
       reaction.animate([{ translate: '0 24px', opacity: 0 }, { translate: '0 0', opacity: 1 }], 650);
     }
     if (wasFree) say(item === 'teapot' ? 'pour' : item === 'scone' ? 'munch' :
-      item === 'sandwich' || item === 'tart' ? item : 'pick-' + item);
+      item === 'sandwich' || item === 'tart' ? item : 'serve', item, i);
     else if (game.free && item !== 'teapot') say('finish');
     else prompt();
   }

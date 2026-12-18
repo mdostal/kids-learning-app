@@ -22,10 +22,10 @@
       "text": "Bring the teapot so we can pour mint tea."
     },
     "scone": {
-      "text": "Share six scones among three friends. Two for each!"
+      "text": "Share six scones among three friends. Two for each! {left} left."
     },
     "heart": {
-      "text": "Everyone got two! Match the pink heart cup to the heart."
+      "text": "Match the pink heart cup to the heart."
     },
     "star": {
       "text": "Match the yellow star cup to the star."
@@ -43,16 +43,16 @@
       "text": "A fresh tablecloth! See it back by the owl."
     },
     "pour": {
-      "text": "Tip the teapot. Steamy mint tea! Slurp!"
+      "text": "{guest} says, Tip the teapot. Steamy mint tea! Slurp!"
     },
     "sandwich": {
-      "text": "Crunch! A cucumber sandwich. Thank you!"
+      "text": "{guest} says, Crunch! A cucumber sandwich. Thank you!"
     },
     "tart": {
-      "text": "A berry tart! Oops, jam on my nose!"
+      "text": "{guest} says, A berry tart! Oops, jam on my nose!"
     },
     "munch": {
-      "text": "Mmm, a buttery scone! Hiccup!"
+      "text": "{guest} says, Mmm, a buttery scone! Hiccup!"
     },
     "clear": {
       "text": "All tidy. Let's set the table again!"
@@ -60,44 +60,11 @@
     "finish": {
       "text": "All three sets match. Thank you for hosting! Time to play."
     },
-    "pick-cup": {
-      "text": "A cup! Tap a friend."
+    "pick": {
+      "text": "A {dish}! Tap a friend."
     },
-    "pick-plate": {
-      "text": "A plate! Tap a friend."
-    },
-    "pick-spoon": {
-      "text": "A spoon! Tap a friend."
-    },
-    "pick-tray": {
-      "text": "A tray! Tap a friend."
-    },
-    "pick-napkin": {
-      "text": "A napkin! Tap a friend."
-    },
-    "pick-saucer": {
-      "text": "A saucer! Tap a friend."
-    },
-    "pick-teapot": {
-      "text": "A teapot! Tap a friend."
-    },
-    "pick-scone": {
-      "text": "A scone! Tap a friend."
-    },
-    "pick-heart": {
-      "text": "A pink heart cup! Tap a friend."
-    },
-    "pick-star": {
-      "text": "A yellow star cup! Tap a friend."
-    },
-    "pick-leaf": {
-      "text": "A green leaf cup! Tap a friend."
-    },
-    "pick-sandwich": {
-      "text": "A sandwich! Tap a friend."
-    },
-    "pick-tart": {
-      "text": "A berry tart! Tap a friend."
+    "serve": {
+      "text": "A {dish} for {guest}. Thank you!"
     }
   }
 }

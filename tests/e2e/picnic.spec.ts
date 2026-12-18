@@ -41,6 +41,7 @@ test('host a party from the owl blanket and revisit the saved cloth', async ({ p
   await expect(button('pip')).toContainText('♨️');
   await button('tart').dragTo(button('puff'));
   await expect(button('puff')).toContainText('😋');
+  await expect.poll(async () => (await spoken(page)).join(' ')).toContain('puff says');
   await button('Tablecloth').tap();
   await button('Guided play').tap();
   await button('cup').dragTo(button('pip'));
