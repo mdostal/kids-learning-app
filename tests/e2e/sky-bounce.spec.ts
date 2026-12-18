@@ -1,6 +1,6 @@
-import { expect, test, waitFor } from './test';
+import { expect, test, waitFor, type Page } from './test';
 import { CLOUD_MEADOW_SKY } from '../../src/core/lantern/places';
-import { expectScene, mapSpot, openMap, tapDesign, tapSpot } from './helpers';
+import { expectScene, openMap, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
 
 /*
@@ -14,20 +14,38 @@ const left = tufts['tuft-left']!;
 const middle = tufts['tuft-middle']!;
 const right = tufts['tuft-right']!;
 
+async function visitSky(page: Page) {
+  const game = page.locator('#game');
+  await page.goto('./?look=lantern&place=cloud-meadow-sky');
+  await expectScene(page, 'home');
+  await openMap(page);
+  await tapMapPlace(page, 'calm');
+  await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
+  await answerCard(page, 'go');
+  await expectScene(page, 'world:calm');
+  await expect(game).toHaveAttribute('data-place', 'cloud-meadow-sky');
+  await expect(game).toHaveAttribute('data-bounce', 'idle');
+}
+
+test('reduced motion gives one gentle float on the sky deck', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await visitSky(page);
+  const game = page.locator('#game');
+  await expect(game).toHaveAttribute('data-bounce-profile', 'calm');
+  await tapDesign(page, middle.x, middle.y);
+  await expect(game).toHaveAttribute('data-bounce-landings', '1', { timeout: waitFor(15_000) });
+  await expect(game).toHaveAttribute('data-bounce', 'idle');
+  const peak = Number(await game.getAttribute('data-bounce-peak'));
+  expect(peak).toBeGreaterThan(0);
+  expect(peak).toBeLessThanOrEqual(45);
+});
+
 test.describe('sky archipelago bounce (PANT-2656)', () => {
   test('a tuft bounces the guide, the next tuft hops, and a walk waits for the landing', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const game = page.locator('#game');
-    await page.goto('./?look=lantern&place=cloud-meadow-sky');
-    await expectScene(page, 'home');
-    await openMap(page);
-    await tapSpot(page, mapSpot('calm'));
-    await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
-    await answerCard(page, 'go');
-    await expectScene(page, 'world:calm');
-    await expect(game).toHaveAttribute('data-place', 'cloud-meadow-sky');
-    await expect(game).toHaveAttribute('data-bounce', 'idle');
+    await visitSky(page);
 
     // Walk onto the middle tuft and bounce: three rising bounces, highest one well up.
     await tapDesign(page, middle.x, middle.y);

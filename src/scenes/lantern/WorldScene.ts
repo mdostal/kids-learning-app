@@ -35,7 +35,6 @@ import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture }
 import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
-import { bounceProfile } from '../../core/lantern/bounce';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -71,9 +70,16 @@ export class LanternWorldScene extends WorldScene {
   private sky: SkyBounce | null = null;
   private pendingTufts: [string, Phaser.GameObjects.Image, Hotspot][] = [];
 
+  private reducedSkyMotion = false;
+
+  protected override get calm(): boolean {
+    return super.calm || this.reducedSkyMotion;
+  }
+
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
     this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+    this.reducedSkyMotion = !!this.place?.tufts && detectDeviceFacts().reducedMotion === true;
     this.tier = currentQualityTier();
     this.hero = null;
     this.placeFriends.clear();
@@ -321,7 +327,7 @@ export class LanternWorldScene extends WorldScene {
         place,
         hero,
         tier: this.tier,
-        calm: bounceProfile(this.calm, detectDeviceFacts().reducedMotion === true) === 'calm',
+        calm: this.calm,
         fx: this.fx,
         clamp: (p) => clampToArea(p, this.walkArea),
         // Hero only, never in calm, never before the first tap unlocks audio (plan §3.4).
