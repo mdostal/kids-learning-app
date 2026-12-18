@@ -1210,6 +1210,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.still = 0;
     const rig = parseRig(roundCreature);
     this.hero = new PuppetView(this, start.x, start.y, new Puppet(rig, this.svc.progress.walker, { seed: 11 }), { bounds: WALK_BOUNDS, flyOnDrag: true });
+    const patch = this.svc.progress.child.clinicPatch;
+    if (patch) this.hero.add(this.add.text(28, -74, patch === 'star' ? '⭐' : '💗', { fontSize: '48px' }).setOrigin(0.5));
     this.hero.setDepth(this.hero.y);
     this.hero.setName('guide');
     this.hero.onStep = (x, y, foot, dx, dy) => this.stampFootprint(this.hero, x, y, foot, dx, dy, true);
