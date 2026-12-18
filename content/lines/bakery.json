@@ -1,0 +1,25 @@
+{
+  "lines": {
+    "start": { "text": "Welcome to the bakery! Tap or slide a scoop of flour into the bowl." },
+    "one": { "text": "One scoop! Add another scoop." },
+    "two": { "text": "Two scoops! One more." },
+    "three": { "text": "Three scoops! Crack the egg." },
+    "whisk": { "text": "Find the whisk to stir the batter." },
+    "roller": { "text": "Swirl, swirl! Which tool rolls dough flat? Find the rolling pin." },
+    "spatula": { "text": "That's the rolling pin! Pick the spatula to scrape the bowl." },
+    "star": { "text": "Now match the star wrapper for our cupcake." },
+    "free": { "text": "Your bakery! Pick a treat, stack layers, or add swirls. Tap the covered plate to serve, or the book for orders." },
+    "half": { "text": "Our friend wants half a cup. Find the half with one side full." },
+    "whole": { "text": "Measure one whole cup. Both sides are full." },
+    "muffin": { "text": "Bake a muffin with little chocolate chips." },
+    "gingerbread": { "text": "Bake a smiling gingerbread cookie." },
+    "cupcake": { "text": "Bake a fluffy cupcake." },
+    "rose": { "text": "Make a mirror pair. Pipe the pink heart swirl on the other side." },
+    "sky": { "text": "Make a mirror pair. Pipe the blue diamond swirl on the other side." },
+    "lime": { "text": "Make a mirror pair. Pipe the green star swirl on the other side." },
+    "serve": { "text": "Matching swirls! Tap the covered plate to serve our friend." },
+    "thanks": { "text": "Thank you! Make another treat." },
+    "next": { "text": "Thank you! Next order. {measure}" },
+    "pick": { "text": "{choice}." }
+  }
+}

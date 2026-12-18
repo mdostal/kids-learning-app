@@ -463,6 +463,7 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.stories) {
     copy.stories = {};

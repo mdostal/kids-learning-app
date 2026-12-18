@@ -71,6 +71,9 @@ import { heartBurst } from './heartBurst';
 import { HomeErrands } from './homeErrands';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
+import { openBakery } from '../../ui/bakery';
+import { pastry } from '../../ui/bakeryArt';
+import { freshCake } from '../../core/lantern/bakery';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -373,6 +376,7 @@ export class LanternHomeScene extends Phaser.Scene {
     HOME_SPOTS.forEach((spot, i) => this.addSign(spot, i));
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
+    this.addBakery();
     this.addTopBand();
     this.addHero();
     this.addFriend();
@@ -1963,6 +1967,47 @@ export class LanternHomeScene extends Phaser.Scene {
     };
     if (this.devAllowed) this.devObjects.push(handle);
     return handle;
+  }
+
+  private addBakery(): void {
+    const at = toScreen({ x: 850, y: 310 });
+    const key = 'village-bakery';
+    const tex = this.textures.exists(key) ? this.textures.get(key) as Phaser.Textures.CanvasTexture
+      : createCanvasTexture(this, key, 200, 200);
+    if (!tex) return;
+    const paint = () => {
+      const p = tex.context;
+      p.setTransform(2, 0, 0, 2, 0, 0);
+      p.clearRect(0, 0, 100, 100);
+      p.fillStyle = '#fff3cf';
+      p.beginPath();
+      p.arc(50, 50, 47, 0, Math.PI * 2);
+      p.fill();
+      p.strokeStyle = '#7a3634';
+      p.lineWidth = 5;
+      p.stroke();
+      pastry(p, this.svc.progress.child.bakeryCake ?? { ...freshCake(), left: 'rose', right: 'rose' });
+      tex.refresh();
+    };
+    paint();
+    const sign = this.add.image(at.x, at.y, key).setDisplaySize(112, 112).setDepth(at.y + 80);
+    sign.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_UP, () => {
+      if (this.card || this.leaving || this.playing || this.devEditing || this.flyIn) return;
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.playing = true;
+      this.scene.pause();
+      const dismiss = openBakery(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        if (this.scene.isPaused()) {
+          if (hud) hud.enabled = enabled;
+          paint();
+          this.scene.resume();
+        }
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**

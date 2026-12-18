@@ -1,0 +1,33 @@
+.bakery[open] {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  padding: 0; border: none; margin: 0;
+  display: grid; grid-template-rows: auto 1fr auto;
+  background: linear-gradient(#572d33aa, #88362322), url('/assets/lantern/places/gingerbread-lane.jpg') center / cover;
+}
+.bakery header, .bakery footer, .bakery main, .bakery header div {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.bakery header { padding: 10px 3vw; background: #53233299; }
+.bakery header div { flex: 1; }
+.bakery header div canvas { width: 76px; border-radius: 15px; background: #fff3d3; opacity: .72; }
+.bakery header div .current { opacity: 1; outline: 5px solid #ffba53; }
+.bakery button {
+  position: relative; box-sizing: border-box; padding: 3px; touch-action: none;
+  width: clamp(88px, 10vw, 108px); aspect-ratio: 1; flex: none;
+  background: #fff4d8; border: 4px solid #813c37; border-radius: 28%;
+  box-shadow: inset 0 -6px #f6cf95, 0 5px #50212b; cursor: pointer;
+}
+.bakery button:active, .bakery .hint { background: #ffda72; z-index: 4; outline: 5px solid white; }
+.bakery button canvas { width: 100%; display: block; }
+.bakery main { min-height: 0; gap: 3vw; background: linear-gradient(transparent 68%, #c27447 68%, #944530); }
+.bakery main div:first-child { width: min(25vw, 27vh); aspect-ratio: 4/5; background-size: 400% 200%; }
+.bakery main div:last-child {
+  height: min(95%, 42vw); aspect-ratio: 1; border-radius: 50%;
+  background: #fff8dcf5; box-shadow: inset 0 0 0 9px #ffcb81, 0 9px #763338;
+}
+.bakery main canvas { width: 100%; }
+.bakery footer {
+  width: min(100%, 730px); box-sizing: border-box; justify-self: center;
+  flex-wrap: wrap; padding: 10px 5px 16px; border-radius: 22px 22px 0 0;
+  background: repeating-linear-gradient(90deg,#843f3b 0 34px,#9c5044 34px 68px);
+}
