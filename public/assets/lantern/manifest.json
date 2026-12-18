@@ -1861,7 +1861,8 @@
     "plush/sprout.webp": {
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature with felt leaf ears and curly berry tail, extracted via tools/lantern/plush/build_plush_atlases.py",
-      "approved_by": "founder"
+      "approved_by": null,
+      "steps": "PANT-2662: rear pose ears baked into the sheet with OpenAI imagegen. Sage green wool felt leaf, embroidered veins and stitched edge, referenced from the idle pose."
     },
     "plush/plum.webp": {
       "model": "gemini-3-pro-image-preview",
@@ -1886,12 +1887,14 @@
     "plush/sprout-mittens.webp": {
       "model": "gemini-nano-banana-3",
       "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature wearing crimson knitted winter mittens with cream fleece cuffs on both paws, extracted via tools/lantern/plush/build_plush_atlases.py",
-      "approved_by": "founder"
+      "approved_by": null,
+      "steps": "PANT-2662: rear pose ears baked into the sheet with OpenAI imagegen. Sage green wool felt leaf, embroidered veins and stitched edge, referenced from the idle pose."
     },
     "plush/sprout-winter.webp": {
       "model": "gemini-nano-banana-3",
       "prompt": "Cohesive 8-pose 3D plush Leaf Sprout mint-green woodland creature wearing crimson mittens, fleece-cuff snow boots, and winter bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
-      "approved_by": "founder"
+      "approved_by": null,
+      "steps": "PANT-2662: rear pose ears baked into the sheet with OpenAI imagegen. Sage green wool felt leaf, embroidered veins and stitched edge, referenced from the idle pose."
     },
     "plush/plum-mittens.webp": {
       "model": "gemini-nano-banana-3",
