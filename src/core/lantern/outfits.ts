@@ -17,6 +17,8 @@ export type OutfitLayer = (typeof OUTFIT_LAYERS)[number];
 export interface WornLayers {
   /** Print, fiber and up to six swatches from the loom. */
   fabric?: string;
+  /** Both designs stay available to the runway. The last hat picked wins. */
+  preferFabric?: true;
   knit?: Knit;
   hat: boolean;
   scarf: boolean;
@@ -130,6 +132,7 @@ export function swapLayers(worn: WornLayers, plush = false): WornLayers {
   const i = cycle.findIndex((c) => sameWorn(c, worn));
   const next = { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
   if (worn.fabric) next.fabric = worn.fabric;
+  if (worn.preferFabric) next.preferFabric = true;
   if (worn.knit) next.knit = worn.knit;
   return worn.color ? { ...next, color: { ...worn.color } } : next;
 }

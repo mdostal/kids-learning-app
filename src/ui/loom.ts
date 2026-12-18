@@ -45,7 +45,7 @@ export function loomDoor({ progress, lines }: Services, skin: () => string, paus
   function close(wear = false) {
     if (wear) {
       const id = skin();
-      progress.setOutfit(id, { ...progress.outfitOf(id), hat: true, fabric: game.recipe });
+      progress.setOutfit(id, { ...progress.outfitOf(id), hat: true, fabric: game.recipe, preferFabric: true });
     }
     lines.stop();
     dialog.close();

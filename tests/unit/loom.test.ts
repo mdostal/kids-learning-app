@@ -65,3 +65,17 @@ it('loads a print only for its child, without granting shop colors', () => {
     expect(again.outfitOf('lantern').fabric).toBeUndefined();
   }
 });
+
+it('keeps both studio designs while changing which hat is visible', () => {
+  let saved = '';
+  const store = { getItem: () => saved || null, setItem: (_: string, data: string) => { saved = data; } };
+  const p = new Progress(store);
+  const knit = { hat: 'beret' as const, stripes: [], trims: [] };
+  p.setOutfit('lantern', { ...seasonalDefault(), hat: true, knit, fabric: '010', preferFabric: true });
+  const worn = new Progress(store).outfitOf('lantern');
+  expect(worn).toMatchObject({ knit, fabric: '010', preferFabric: true });
+  expect(swapLayers(worn).preferFabric).toBe(true);
+  p.setOutfit('lantern', { ...worn, preferFabric: undefined });
+  expect(p.outfitOf('lantern').preferFabric).toBeUndefined();
+  expect(p.outfitOf('lantern')).toMatchObject({ knit, fabric: '010' });
+});

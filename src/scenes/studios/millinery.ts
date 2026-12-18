@@ -62,7 +62,7 @@ export function openMillinery(scene: Phaser.Scene, skin: string, wear: () => voi
     if (undo.length > 32) undo.shift();
     const color = { ...worn.color };
     delete color[isYarn(piece) ? 'scarf' : 'hat'];
-    progress.setOutfit(skin, { ...worn, color, knit: next, [isYarn(piece) ? 'scarf' : 'hat']: true });
+    progress.setOutfit(skin, { ...worn, color, preferFabric: isYarn(piece) ? worn.preferFabric : undefined, knit: next, [isYarn(piece) ? 'scarf' : 'hat']: true });
     wear();
     draw();
     if (!wasFree) return prompt();

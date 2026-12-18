@@ -61,7 +61,7 @@ export function dressWorn(scene: Phaser.Scene, puppet: Puppet, worn: WornLayers)
   for (const slot of ['hat', 'scarf']) {
     const base = puppet.coverOf(slot);
     const texture = slot === 'hat' ? top : neck;
-    if (base && (slot === 'hat' ? k.hat : k.stripes.length) && scene.textures.exists(texture)) {
+    if (base && (slot === 'hat' ? k.hat && !worn.preferFabric : k.stripes.length) && scene.textures.exists(texture)) {
       puppet.setCover(slot, { ...base, texture, ox: 0.5, oy: 150 / 240 });
     }
   }

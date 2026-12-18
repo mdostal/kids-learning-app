@@ -479,6 +479,7 @@ function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): Wor
   if (knit) out.knit = knit;
   const t = obj(worn.color);
   if (validFabric(worn.fabric)) out.fabric = worn.fabric;
+  if (out.fabric && knit?.hat && worn.preferFabric === true) out.preferFabric = true;
   const hat = out.fabric ? undefined : ownedColor('hat', t?.hat, owned);
   const scarf = ownedColor('scarf', t?.scarf, owned);
   if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };

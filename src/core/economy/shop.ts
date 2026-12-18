@@ -90,7 +90,7 @@ export function firstSlot(canBuy: (id: string) => boolean): ShopSlot {
 export function wearItem(worn: WornLayers, item: ShopItem): WornLayers {
   if ((item.slot !== 'hat' && item.slot !== 'scarf') || !item.color) return worn;
   const next = { ...worn, [item.slot]: true, color: { ...worn.color, [item.slot]: item.color } };
-  if (item.slot === 'hat') delete next.fabric;
+  if (item.slot === 'hat') { delete next.fabric; delete next.preferFabric; }
   if (worn.knit) {
     const keep = readKnit(item.slot === 'hat' ? { stripes: worn.knit.stripes, trims: [] } : { ...worn.knit, stripes: [] });
     if (keep) next.knit = keep;
