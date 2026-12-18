@@ -1,3 +1,4 @@
+import { fitPattern } from './tailorArt';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -172,7 +173,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private hero!: PuppetView;
   private friends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
-  private buddyId: FriendId | null = null;
+  private buddyId: FriendId | 'tailored' | null = null;
   private at: string | undefined;
   /** The zone of `at` the child walked out of, which picks the exit moment at its door. */
   private from: string | undefined;
@@ -1289,11 +1290,12 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private syncBuddy(): void {
-    const id = this.svc.progress.buddy ?? null;
+    const tailor = this.svc.progress.child.tailor;
+    const id = tailor?.following ? 'tailored' : this.svc.progress.buddy ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     this.syncRider();
-    if (id === this.buddyId) return;
+    if (id === this.buddyId && id !== 'tailored') return;
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -1305,16 +1307,17 @@ export class LanternHomeScene extends Phaser.Scene {
       WALK_BOUNDS,
     ) ?? { x: this.hero.x, y: this.hero.y };
     const rig = parseRig(roundCreature);
-    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(rig, id === 'tailored' ? 'sprout' : id, { seed: 19 + id.length }), { interactive: false, bounds: WALK_BOUNDS });
     buddy.warmGlowEnabled = qualityProfile(this.qualityTier).warmLightPools;
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
     buddy.onStep = (x, y, foot, dx, dy) => this.stampFootprint(buddy, x, y, foot, dx, dy, false);
-    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    if (id === 'tailored' && tailor) fitPattern(buddy, tailor.pattern);
+    else dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card) return;
-      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      this.svc.sound.play(FRIEND_GREET_TONES[id === 'tailored' ? 'sprout' : id]);
       buddy.puppet.play('cheer');
       if (id === MITTEN_STORY.friend) this.handleStoryEvent({ trigger: 'tapFriend' });
     });

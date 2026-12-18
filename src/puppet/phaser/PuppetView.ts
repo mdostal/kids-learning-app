@@ -717,6 +717,14 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.redraw()
   }
 
+  private coat?: string
+
+  /** The studio provides a single pose. Keep the walk, bounce and facing transforms. */
+  useTailoredCoat(key: string): void {
+    this.coat = key
+    this.redraw()
+  }
+
   private redraw(): void {
     if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
@@ -770,8 +778,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
       baseKey === spec.key &&
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
-    const texKey = useWalkStrip ? spec.walkStrip!.key : baseKey
-    const drawFrame = useWalkStrip
+    const texKey = this.coat ?? (useWalkStrip ? spec.walkStrip!.key : baseKey)
+    const drawFrame = this.coat ? '__BASE' : useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
 

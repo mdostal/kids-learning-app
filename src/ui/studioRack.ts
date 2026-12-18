@@ -1,5 +1,5 @@
 /** Tap to pick up or slide onto a large seat. Resolve overlapping margins by distance. */
-export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number) => void) {
+export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number, event: PointerEvent) => void, tap = 32, margin = 36) {
   let start: PointerEvent | undefined;
   button.onpointerdown = e => {
     if (!e.isPrimary) return;
@@ -17,18 +17,22 @@ export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick
   };
   button.onpointerup = e => {
     if (start?.pointerId !== e.pointerId) return;
-    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 32) return pick();
+    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < tap) return pick();
     let best = -1, nearest = Infinity;
     targets.forEach((target, i) => {
       const r = target.getBoundingClientRect();
       const dx = Math.abs(e.clientX - r.x - r.width / 2);
       const dy = Math.abs(e.clientY - r.y - r.height / 2);
-      if (dx <= r.width / 2 + 36 && dy <= r.height / 2 + 36 && dx < nearest) {
-        nearest = dx;
+      if (dx <= r.width / 2 + margin && dy <= r.height / 2 + margin && Math.hypot(dx, dy) < nearest) {
+        nearest = Math.hypot(dx, dy);
         best = i;
       }
     });
-    if (best >= 0) drop(best);
+    if (best >= 0) drop(best, e);
   };
   button.onclick = e => { if (!e.detail) pick(); };
+}
+
+export function rackTile(tile: HTMLButtonElement, target: HTMLElement, choose: () => void) {
+  rackItem(tile, [target], choose, choose, 60, 56);
 }

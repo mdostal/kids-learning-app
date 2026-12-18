@@ -14,6 +14,7 @@ import { readWardrobe, type Wardrobe } from './runway';
  */
 
 import { readCake, type Cake } from './lantern/bakery';
+import { tailorSave, type TailorSave } from './lantern/tailor';
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
@@ -157,6 +158,7 @@ export interface Child {
   errands?: Record<string, ErrandProgress>;
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
+  tailor?: TailorSave;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
   /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
@@ -363,7 +365,9 @@ function parseChild(v: unknown): Child | null {
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
-  if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
+  const tailor = tailorSave.safeParse(o.tailor);
+  if (tailor.success) child.tailor = tailor.data;
+  if (!child.tailor?.following && typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
   }
@@ -475,6 +479,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
+  if (c.tailor) copy.tailor = { ...c.tailor, pattern: { ...c.tailor.pattern } };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.stories) {
@@ -886,6 +891,12 @@ export class Progress {
     this.changed();
   }
 
+  wearPlush(save: TailorSave): void {
+    this.me.tailor = tailorSave.parse(save);
+    delete this.me.buddy;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -896,13 +907,15 @@ export class Progress {
    * friend also records them as met. Returns true if the buddy changed.
    */
   setBuddy(id: FriendId | null): boolean {
+    if (id !== null && !isFriendId(id)) return false;
+    const custom = this.me.tailor?.following;
+    if (this.me.tailor) this.me.tailor.following = false;
     if (id === null) {
-      if (!this.me.buddy) return false;
+      if (!this.me.buddy && !custom) return false;
       delete this.me.buddy;
       this.changed();
       return true;
     }
-    if (!isFriendId(id)) return false;
     const metChanged = !this.me.metFriends.includes(id);
     const buddyChanged = this.me.buddy !== id;
     if (!metChanged && !buddyChanged) return false;
@@ -1256,6 +1269,7 @@ export class Progress {
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.tailor &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.dollhouse &&
@@ -1278,6 +1292,7 @@ export class Progress {
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.tailor;
     me.skills = {};
     delete me.room;
     delete me.dollhouse;

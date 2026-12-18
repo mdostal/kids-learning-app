@@ -1,0 +1,29 @@
+.tailor {
+  position: fixed; inset: 0; z-index: 8; display:flex; align-items:center; justify-content:center;
+  gap: 4vw; touch-action:none; background: radial-gradient(ellipse at 30% 48%, #fff6da, #f2ccc0 62%, #ba7975);
+}
+.tailor section, .tailor aside {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(6px,1.4vh,16px);
+}
+.tailor aside {
+  border: 5px solid #ffe3ae; border-radius: 36px; box-shadow: inset 0 2px 8px #562d2a99, 0 7px #884737;
+  padding: 2vh 2vw; background: repeating-linear-gradient(92deg,#ac6552 0,#c98562 18px,#c58160 30px,#ba735a 40px);
+}
+.tailor div { display:flex; gap:clamp(6px,1vw,16px); justify-content:center; }
+.tailor button {
+  width:clamp(88px,12.5vh,120px); height:clamp(88px,12.5vh,120px); padding:0; position:relative;
+  border:4px solid #fff1ca; border-radius:30%; background:#fff9e9; color:#593c4b;
+  box-shadow:0 5px #946055, inset 0 -4px #edcfad; font:bold 44px system-ui; touch-action:none;
+}
+.tailor button[aria-pressed=true] { border-color:#185f65; background:#c1f3de; box-shadow:0 5px #164f54; }
+.tailor button[data-clue]::after {
+  position:absolute; top:-7px; right:-6px; border-radius:50%; background:#ffdb70; color:#523237;
+  content:'★'; font-size:25px; width:34px; height:34px;
+}
+.tailor button[data-clue][aria-pressed=true]::after { content:'✓'; }
+.tailor button canvas { width:94%; vertical-align:middle; pointer-events:none; }
+.tailor section > canvas { height:min(52vh,33vw); filter:drop-shadow(0 12px 7px #74393245); }
+.tailor section { width:44vw; }
+.tailor button[data-sew] { background:#ffd372; width:clamp(110px,16vh,145px); }
+.tailor [data-guide] { position:absolute; font-size:60px; pointer-events:none; z-index:3; }
+@media(max-height:620px) { .tailor aside { padding:5px; gap:5px; } .tailor {overflow:auto;align-items:safe center;} }
