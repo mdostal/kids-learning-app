@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkState, PROJECT } from '../../scripts/vercel-safe.mjs';
+import { linkState, PROJECT, redactTokens } from '../../scripts/vercel-safe.mjs';
 
 /**
  * scripts/vercel-safe.mjs: the Vercel CLI only ever runs against this app's project. A bare
@@ -18,5 +18,12 @@ describe('vercel-safe', () => {
     expect(linkState({ projectName: 'merge-queue' })).toBe('refuse');
     expect(linkState({})).toBe('refuse');
     expect(linkState('unreadable')).toBe('refuse');
+  });
+
+  it('never prints the login token the CLI puts in its hints', () => {
+    const out = redactTokens('> To display the next page, run `vercel ls --token AbC123xyzSECRET --next 1792812572562`\nvercel --token=AbC123xyzSECRET');
+    expect(out).not.toMatch(/AbC123xyzSECRET/);
+    expect(out).toContain('--next 1792812572562');
+    expect(redactTokens('token vcp_0123456789abcdefABCDEF here')).toBe('token [redacted] here');
   });
 });
