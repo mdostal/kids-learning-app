@@ -4,6 +4,9 @@ import { createCanvasTexture } from '../canvasTexture';
 import { loomDoor } from '../../ui/loom';
 import { openTailor } from './tailor';
 import { fitPattern } from './tailorArt';
+import { openCobbler } from '../../ui/cobbler';
+import { starter } from '../../core/cobbler';
+import { shoeArt } from '../../ui/shoeArt';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
@@ -163,6 +166,10 @@ export class LanternWorldScene extends WorldScene {
           this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.textures.remove(key));
         }
         this.addSpot(this.halo(at,HALO_WAY), at.standAt, () => this.runway());
+        continue;
+      }
+      if (house && id === 'cobbler') {
+        this.addCobbler(at);
         continue;
       }
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
@@ -507,6 +514,47 @@ export class LanternWorldScene extends WorldScene {
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+  }
+
+  private addCobbler(at: Hotspot): void {
+    const key = 'cobbler-shelf';
+    const tex = createCanvasTexture(this, key, 400, 260);
+    if (!tex) return;
+    const paint = () => {
+      const pair = this.svc.progress.child.cobbler ?? starter('rain');
+      const c = tex.context;
+      c.clearRect(0, 0, 400, 260);
+      c.fillStyle = '#fff2cb';
+      c.beginPath();
+      c.roundRect(8, 8, 384, 234, 52);
+      c.fill();
+      c.strokeStyle = '#834c36';
+      c.lineWidth = 12;
+      c.stroke();
+      c.fillStyle = '#955331';
+      c.fillRect(0, 211, 400, 40);
+      c.save();
+      c.translate(10, 40);
+      shoeArt(c, pair.left, true);
+      c.translate(190, 0);
+      shoeArt(c, pair.right);
+      c.restore();
+      tex.refresh();
+    };
+    paint();
+    this.add.image(at.x, at.y, key).setDisplaySize(at.width, at.width * .65).setDepth(.5);
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    this.events.once(shutdown, () => this.textures.remove(key));
+    this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => {
+      if (this.leaving) return;
+      this.scene.pause();
+      const dispose = openCobbler(this.svc, () => {
+        this.events.off(shutdown, dispose);
+        paint();
+        this.scene.resume();
+      });
+      this.events.once(shutdown, dispose);
+    });
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */

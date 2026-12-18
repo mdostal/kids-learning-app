@@ -36,3 +36,10 @@ export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick
 export function rackTile(tile: HTMLButtonElement, target: HTMLElement, choose: () => void) {
   rackItem(tile, [target], choose, choose, 60, 56);
 }
+
+export function rackGesture<T extends string>(
+  card: HTMLButtonElement, targets: Map<T, HTMLElement>, apply: (target?: T) => void,
+) {
+  const keys = [...targets.keys()];
+  rackItem(card, [...targets.values()], () => apply(), i => apply(keys[i]), 12);
+}

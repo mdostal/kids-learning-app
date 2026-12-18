@@ -792,6 +792,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
       // The Dollhouse Decorator (PANT-2823): a little dollhouse on the empty wall between the hanging lamp and the window, 24 px clear of every other box.
       dollhouse: { x: 645, y: 240, width: 100, height: 150, standAt: { x: 645, y: 760 } },
+      cobbler: { x: 470, y: 314, width: 120, height: 96, standAt: { x: 470, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },

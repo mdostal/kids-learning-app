@@ -1,5 +1,6 @@
 import { readWardrobe, type Wardrobe } from './runway';
 import { motifs, type Motif } from './lantern/picnic';
+import { readDesign, type Design } from './cobbler';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -165,6 +166,7 @@ export interface Child {
   room?: Piece[];
   /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
   dollhouse?: House;
+  cobbler?: Design;
   /**
    * Where the guide last stood on the home map (a trail junction's id; the lantern look), so the
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
@@ -394,6 +396,8 @@ function parseChild(v: unknown): Child | null {
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
   if (errands) child.errands = errands;
+  const design = readDesign(o.cobbler);
+  if (design) child.cobbler = design;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -483,6 +487,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
   if (c.tailor) copy.tailor = { ...c.tailor, pattern: { ...c.tailor.pattern } };
+  if (c.cobbler) copy.cobbler = readDesign(c.cobbler);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.stories) {
@@ -658,6 +663,11 @@ export class Progress {
     this.me.finds.push(id);
     this.changed();
     return true;
+  }
+
+  setCobbler(design: Design): void {
+    this.me.cobbler = readDesign(design);
+    this.changed();
   }
 
   /** The current child's room (BD-07), or none yet. One room per child: saving again replaces it. */
@@ -1283,6 +1293,7 @@ export class Progress {
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.dollhouse &&
+      !me.cobbler &&
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
@@ -1307,6 +1318,7 @@ export class Progress {
     me.skills = {};
     delete me.room;
     delete me.dollhouse;
+    delete me.cobbler;
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
