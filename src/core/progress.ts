@@ -1,3 +1,4 @@
+import { motifs, type Motif } from './lantern/picnic';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -119,6 +120,7 @@ interface Sale {
 }
 
 export interface Child {
+  picnicCloth?: Motif;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -149,6 +151,12 @@ export interface Child {
   stories?: Record<string, StoryProgress>;
   /** Errands this child has started (PANT-2651; ids from ERRANDS): the step reached and whether it was ever finished. */
   errands?: Record<string, ErrandProgress>;
+  setPicnicCloth(motif: Motif): void {
+    if (this.me.picnicCloth === motif) return;
+    this.me.picnicCloth = motif;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
@@ -348,6 +356,7 @@ function parseChild(v: unknown): Child | null {
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
+  for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -402,7 +411,8 @@ export function parseProgress(raw: string | null): ProgressData {
     const child = fresh.children[0];
     child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
     child.done = keys(o.done);
-    child.finds = findIds(o.finds);
+    for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  child.finds = findIds(o.finds);
     return fresh;
   }
   if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return fresh;
@@ -842,6 +852,12 @@ export class Progress {
     return true;
   }
 
+  setPicnicCloth(motif: Motif): void {
+    if (this.me.picnicCloth === motif) return;
+    this.me.picnicCloth = motif;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -1208,6 +1224,7 @@ export class Progress {
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
       !me.stories &&
+      !me.picnicCloth &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1226,6 +1243,7 @@ export class Progress {
     me.finds = [];
     me.treasures = [];
     delete me.stories;
+    delete me.picnicCloth;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
