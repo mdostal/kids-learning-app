@@ -1,9 +1,13 @@
 import { buildCatalog, linesWithPrefix, type LineCatalog } from './core/lines';
+import { voiceLayers, type VoicePack } from './core/voicePack';
 
 /** Every content/lines/*.json file, bundled at build time (so it works offline). */
 const files = import.meta.glob('../content/lines/*.json', { eager: true, import: 'default' });
 
 export const LINES: LineCatalog = buildCatalog(files);
+
+/** The recorded voices (content/voice/<voice>.json), in the order they speak: a person's recordings, then Leda. */
+export const VOICE_LAYERS = voiceLayers(import.meta.glob<VoicePack>('../content/voice/*.json', { eager: true, import: 'default' }));
 
 /**
  * Name a line where the app speaks it: `lines.say(line('guide.welcome'))`.
