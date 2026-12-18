@@ -39,6 +39,11 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
   const dialog = document.createElement('dialog');
   dialog.className = 'dollhouse';
   dialog.setAttribute('aria-label', 'Dollhouse');
+  // Phaser also hears touches outside its canvas (window listeners), so a tap here would land on the
+  // game's buttons under the dialog too (the mute button sits under Help). Keep them in the dialog.
+  for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup']) {
+    dialog.addEventListener(type, (e) => e.stopPropagation());
+  }
   function add<K extends keyof HTMLElementTagNameMap>(tag: K, css: string, parent: HTMLElement = dialog) {
     const el = document.createElement(tag);
     el.className = css;
