@@ -686,6 +686,25 @@ describe('ParentArea: Parental Area / Game Lock (PANT-2430)', () => {
     scopeSel.dispatchEvent(new Event('change'));
     q('[data-lock-apply="1"]')!.click();
     expect(areaLock.lock).toEqual({ kind: 'activity', worldId: 'letters', activityId: 'find-letter' });
+
+    // Reopen straight onto Lock tab and apply Subject Focus Lock (Learn to Math, 5 games)
+    area.open('lock');
+    const hold = q('.p-hold')!;
+    hold.dispatchEvent(new Event('pointerdown'));
+    clock.t += 3100;
+    hold.dispatchEvent(new Event('pointerup'));
+    const sumText = q('.p-sum')!.textContent ?? '';
+    const [a, b] = sumText.match(/\d+/g)!.map(Number);
+    const right = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-choice')].find((btn) => Number(btn.textContent) === a! + b!)!;
+    right.click();
+    expect(area.tab).toBe('lock');
+
+    q('[data-focus-section="math"]')!.click();
+    q('[data-focus-goal="5"]')!.click();
+    q('[data-focus-apply="1"]')!.click();
+    expect(area.isOpen).toBe(false);
+    expect(areaLock.lock).toEqual({ kind: 'section', sectionId: 'math', goalGames: 5 });
+    expect(onAreaLockChange).toHaveBeenLastCalledWith({ kind: 'section', sectionId: 'math', goalGames: 5 });
   });
 });
 

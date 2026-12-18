@@ -82,11 +82,41 @@ describe('AreaLockStore (PANT-2430)', () => {
     expect(new AreaLockStore(mem).locked).toBe(false);
   });
 
-  it('ignores unknown worlds, zones, activities, or corrupted storage safely', () => {
+  it('supports Subject Focus Lock with optional game goal and tracks session progress', () => {
+    const mem = memoryStore();
+    const store = new AreaLockStore(mem);
+    store.set({ kind: 'section', sectionId: 'read', goalGames: 3 });
+
+    expect(store.locked).toBe(true);
+    expect(store.sectionFocus).toEqual({ kind: 'section', sectionId: 'read', goalGames: 3 });
+    expect(store.allowsHome()).toBe(false);
+    expect(store.allowsHudOverlay()).toBe(false);
+    expect(store.allowsActivityClose()).toBe(true);
+    expect(store.allowsActivity('letters', 'find-letter')).toBe(true);
+    expect(store.allowsActivity('numbers', 'count-tap')).toBe(false);
+    expect(store.tag()).toBe('section:read:3');
+    expect(store.describe()).toBe('Focused on Learn to Read (goal: 3 games)');
+
+    // Session goal increments only for activities in the focused section
+    expect(store.recordFocusCompletion('numbers', 'count-tap')).toBe(0);
+    expect(store.recordFocusCompletion('letters', 'find-letter')).toBe(1);
+    expect(store.goalReached).toBe(false);
+    expect(store.recordFocusCompletion('letters', 'sound-bench')).toBe(2);
+    expect(store.recordFocusCompletion('letters', 'slide-sled')).toBe(3);
+    expect(store.goalReached).toBe(true);
+
+    // Persists section focus across reload
+    const reloaded = new AreaLockStore(mem);
+    expect(reloaded.lock).toEqual({ kind: 'section', sectionId: 'read', goalGames: 3 });
+  });
+
+  it('ignores unknown worlds, zones, activities, sections, or corrupted storage safely', () => {
     expect(validateAreaLock(null)).toBeNull();
     expect(validateAreaLock({ kind: 'world', worldId: 'not-a-world' })).toBeNull();
     expect(validateAreaLock({ kind: 'world', worldId: 'letters', zoneId: 'missing-room' })).toBeNull();
     expect(validateAreaLock({ kind: 'activity', worldId: 'letters', activityId: 'missing-game' })).toBeNull();
+    expect(validateAreaLock({ kind: 'section', sectionId: 'unknown' })).toBeNull();
+    expect(validateAreaLock({ kind: 'section', sectionId: 'read', goalGames: 99 })).toBeNull();
 
     const mem = memoryStore();
     mem.setItem(AREA_LOCK_KEY, '{corrupt json');
