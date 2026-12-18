@@ -1,0 +1,66 @@
+.loom-door, .loom button {
+  box-sizing: border-box;
+  min-width: 88px;
+  height: 88px;
+  border: 4px solid #763e2a;
+  border-radius: 28px;
+  color: #482548;
+  background: linear-gradient(#fffde8,#ffe4aa);
+  box-shadow: 0 5px #693328;
+  font: bold 40px system-ui;
+  cursor: pointer;
+  touch-action: none;
+}
+.loom-door { position: fixed; right: 2%; top: 36%; }
+dialog.loom[open] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  padding: 2vh 1vw;
+  color: #ffe7b9;
+  background:
+    repeating-linear-gradient(90deg,#c54551 0 7vw,#ffc672 7vw 14vw) top / 100% 10vh no-repeat,
+    radial-gradient(ellipse at center,#298c86,#173455);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+}
+.loom :is(header,section,aside,footer), .loom button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.loom header button:nth-child(2) { flex: 1; max-width: 530px; font-size: 30px; }
+.loom aside { flex-direction: column; min-width: 88px; }
+.loom section { gap: 4vw; }
+.loom canvas {
+  width: min(55vw,72vh);
+  border: 20px ridge #cb7f48;
+  border-radius: 14px;
+  box-shadow: 0 12px #623228, 0 20px 32px #142839;
+  outline: 6px solid #ffca81;
+}
+.loom span {
+  display: grid;
+  place-items: center;
+  color: white;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  text-shadow: 0 2px 3px #282036, 1px -1px #362541;
+  box-shadow: inset 0 3px 5px #40224966;
+  pointer-events: none;
+}
+.loom footer { flex-wrap: wrap; row-gap: 14px; }
+.loom footer button:nth-child(-n+4) { border-radius: 45% 45% 30% 30%; background: #b56739; }
+.loom .current, .loom [aria-pressed=true] { outline: 5px solid #ffcd51; box-shadow: 0 0 0 9px #542250; }
+.loom button:disabled { opacity: .52; }
+.loom i { position: fixed; font-size: 54px; pointer-events: none; }
+@media (max-width: 920px) {
+  .loom header span { width: 40px; height: 44px; }
+  .loom header button:nth-child(2) { gap: 2px; }
+}

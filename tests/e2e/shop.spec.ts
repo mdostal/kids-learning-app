@@ -200,3 +200,32 @@ test.describe('Cozy Shop (PANT-2642)', () => {
     expect(await shop(page)).toMatchObject({ picked: SKY, jarHearts: 1 });
   });
 });
+
+test('the loom opens free play after two goals and wears the print', async ({ page }) => {
+  await intoHouse(page, 0);
+  await page.setViewportSize({width: 1024, height: 768});
+  const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap();
+  await tap('Silk Road dye loom');
+  await tap('Help');
+  await expect(page.locator('.loom i')).toBeVisible();
+  await tap('indigo blue');
+  await tap('saffron yellow');
+  await tap('fuzzy wool');
+  await expect(page.getByRole('button', {name:'Guided orders'})).toBeVisible();
+  for (const b of await page.locator('.loom button:visible').all()) {
+    const box = (await b.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(88);
+    expect(box.y + box.height).toBeLessThanOrEqual(768);
+    expect(box.x + box.width).toBeLessThanOrEqual(1024);
+  }
+  await tap('Guided orders');
+  for (const vat of '001001') await tap(vat === '0' ? 'indigo blue' : 'saffron yellow');
+  await tap('Send order');
+  await tap('Free play');
+  await tap('tie dye');
+  await tap('berry red');
+  await tap('indigo blue');
+  await tap('Wear fabric');
+  await expect(page.locator('.loom')).toBeHidden();
+  expect(Object.values((await child(page)).outfits ?? {})).toContainEqual(expect.objectContaining({ fabric: '415', hat: true }));
+});

@@ -1,0 +1,15 @@
+{
+  "lines": {
+    "mix": {"text":"Welcome to the Silk Road bazaar! Dip the white silk in indigo blue and saffron yellow to make meadow green."},
+    "second": {"text":"{choice}. Dip again in {next}."},
+    "fiber": {"text":"Meadow green! Find the fuzzy wool between smooth silk and bumpy knit."},
+    "feel": {"text":"That's {choice}. Can you find fuzzy wool?"},
+    "unlock": {"text":"Fuzzy wool! Now play your way. Mix any two vats, or tap the camel for caravan orders."},
+    "order": {"text":"The caravan needs {style}. Repeat the shapes twice. Next comes {next}."},
+    "ready": {"text":"The pattern repeats! Tap the camel to send your {style}."},
+    "free": {"text":"Tap two dyes to mix. Choose your cloth and print. Tap the hat to wear it."},
+    "choice": {"text":"{choice}."},
+    "first": {"text":"{choice}. Pick another dye, or dip here again."},
+    "wear": {"text":"Your new hat is ready! Let's wear it home."}
+  }
+}
