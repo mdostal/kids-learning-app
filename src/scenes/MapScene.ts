@@ -239,8 +239,8 @@ export class MapScene extends Phaser.Scene {
     // 1-tap Adaptive Learning Trail pill in top-left of map frame (clear of all MAP_SPOTS).
     const { areaLock, openTrail } = services(this);
     if (openTrail && !areaLock.locked) {
-      const trailX = 216;
-      const trailY = 134;
+      const trailX = 400;
+      const trailY = 190;
       const trailW = 212;
       const trailH = 48;
       const trailBg = this.add.graphics();
@@ -256,7 +256,7 @@ export class MapScene extends Phaser.Scene {
         })
         .setOrigin(0.5);
       const trailHit = this.add
-        .zone(trailX, trailY, trailW, trailH)
+        .zone(trailX, trailY, trailW, 112)
         .setName('map-trail-btn')
         .setInteractive({ useHandCursor: true });
       this.onTap(trailHit, () => {
@@ -297,15 +297,15 @@ export class MapScene extends Phaser.Scene {
       this.openRoomsBreakdown(curWorld, curZone);
     });
 
-    // Close button in top-right corner (`1066, 134` = `SPOTS.mapClose`).
+    // Close button in top-right corner (`1066, 188` = `SPOTS.mapClose`).
     const closeX = 1066;
-    const closeY = 134;
+    const closeY = 188;
     this.closeFrame = this.add.graphics().setDepth(200);
-    this.closeFrame.fillStyle(Palette.cream, 0.98).fillCircle(closeX, closeY, 44);
-    this.closeFrame.lineStyle(4, Palette.wood, 0.85).strokeCircle(closeX, closeY, 44);
+    this.closeFrame.fillStyle(Palette.cream, 0.98).fillCircle(closeX, closeY, 58);
+    this.closeFrame.lineStyle(4, Palette.wood, 0.85).strokeCircle(closeX, closeY, 58);
     this.closeBtn = this.add
       .image(closeX, closeY, Tex.Close)
-      .setScale(0.9)
+      .setDisplaySize(112, 112)
       .setDepth(201)
       .setName('map-close')
       .setInteractive({ useHandCursor: true });

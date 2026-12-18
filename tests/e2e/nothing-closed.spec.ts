@@ -144,15 +144,24 @@ test.describe('nothing is closed (lantern)', () => {
         await mapSettled(page);
         const games = ((await game.getAttribute('data-home-games')) ?? '').split(' ').filter((g) => g.startsWith(`${id}/`));
         expect(games.length, id).toBeGreaterThan(0);
-        for (const entry of games) {
+        for (const [index, entry] of games.entries()) {
+          // Each game leaves the camera at its own stand. Return to the junction
+          // so the next sign is visible even across the full width of the beach.
+          if (index > 0) {
+            await openMap(page);
+            await tapMapPlace(page, id);
+            await expect(game).toHaveAttribute('data-map', '0');
+          }
           const key = entry.split(':')[0]!;
-          await mapSettled(page); // back from the last game the map may still be sliding to the guide
+          await mapSettled(page);
           const at = await gameOnScreen(page, key);
           expect(at, `${key} is off screen after the map walk`).not.toBeNull();
           await tapDesign(page, at!.x, at!.y);
+          await expect(game, key).toHaveAttribute('data-game-card', key, { timeout: waitFor(30_000) });
           await answerGameCard(page, 'go');
           await expect(game).toHaveAttribute('data-activity', /:play$/, { timeout: waitFor(30_000) });
           await closeActivity(page, key);
+          await expect(game).toHaveAttribute('data-home-game', 'none');
           await expectScene(page, 'home');
         }
         continue;

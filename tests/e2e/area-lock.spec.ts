@@ -26,8 +26,8 @@ test.describe('parental area & game lock (PANT-2430)', () => {
 
     // Reload keeps the child locked inside Letter Garden.
     await page.reload();
-    await expect(game).toHaveAttribute('data-area-lock', 'world:letters');
     await expectScene(page, 'world:letters');
+    await expect(game).toHaveAttribute('data-area-lock', 'world:letters');
     await expect(game).toHaveAttribute('data-way-home', 'none');
 
     // Lock to a single activity (find-letter): no close button shown.
