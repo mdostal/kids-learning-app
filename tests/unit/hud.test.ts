@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HUD_ART, HUD_ART_ROOT, HudTex } from '../../src/scenes/hudArt';
+import { HUD_BOXES } from '../../src/core/lantern/places';
 import { ACTIVITY_NAME, GAME_HEIGHT, GAME_WIDTH, GROWN_UP_CORNER, HUD, HUD_BUTTONS, HUD_CHIP, HUD_SIZE, hudBox, hudChipBox, KID_HUD_TARGET, MIN_TOUCH_TARGET, WALKER_SWITCH, walkerTraySpot, type HudButton } from '../../src/core/layout';
 
 const BUTTONS: readonly HudButton[] = HUD_BUTTONS;
@@ -57,6 +58,11 @@ describe('the top bar (#177, PANT-2661)', () => {
       expect(HUD[jar].x, jar).toBeLessThan(chip.right);
       expect(HUD[jar].y, jar).toBe((chip.top + chip.bottom) / 2);
     }
+  });
+
+  it('keeps painted places\' star pins out from under the jar chips at their widest, not just under the buttons', () => {
+    for (const chip of [hudChipBox('stars', 3), hudChipBox('hearts', 2)])
+      expect(HUD_BOXES.some((b) => b.left <= chip.left && b.right >= chip.right && b.bottom >= chip.bottom), JSON.stringify(chip)).toBe(true);
   });
 
   it('leaves room for a three-digit star jar and a two-digit heart jar without reaching another button', () => {
