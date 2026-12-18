@@ -9,8 +9,9 @@ it('names all clothes and prompts, gently retries, then opens free play at two',
   const g = new Runway();
   const cues = lineGroup('runway.');
   expect(new Set([...rack.top,...rack.bottom,...rack.coat,...rack.full,...rack.shoes]).size).toBeGreaterThanOrEqual(40);
-  for (const key of [...pieces,...goals.map(goal => goal.cue)])
-    expect(cues).toContain('runway.' + key.replaceAll(' ','-'));
+  expect(new Set(pieces).size).toBe(pieces.length);
+  expect(cues).toContain('runway.name');
+  for (const goal of goals) expect(cues).toContain('runway.' + goal.cue.split(' ')[0]);
   expect(g.choose('pants')).toBe(false);
   expect(g.look).toEqual([]);
   g.choose('shirt');

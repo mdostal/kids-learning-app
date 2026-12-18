@@ -34,8 +34,13 @@ export function openRunway(scene: Phaser.Scene, { progress, lines }: Services, f
   let hint: HTMLElement | undefined;
 
   function say(key: string) {
-    const id = 'runway.' + key.replaceAll(' ','-');
-    if (cues.includes(id)) lines.sayAs('pip',id);
+    const [verb,...item] = key.split(' ');
+    const order = ['find','tea','ranch','parade'].includes(verb);
+    const label = CAST.find(friend => friend.id === key)?.name ?? key;
+    const id = order ? 'runway.' + verb : 'runway.' + key;
+    lines.setSlot('garment', order ? item.join(' ') : label);
+    lines.sayAs('pip', cues.includes(id) ? id : 'runway.name');
+    lines.setSlot('garment','');
   }
 
   function portrait(skin: CastSkin, preview = false) {
