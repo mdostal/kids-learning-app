@@ -13,6 +13,7 @@ import { readWardrobe, type Wardrobe } from './runway';
  * current child, so scenes do not need to know there can be several.
  */
 
+import { readCake, type Cake } from './lantern/bakery';
 import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
@@ -121,6 +122,8 @@ interface Sale {
 }
 
 export interface Child {
+  bakeryUnlocked?: true;
+  bakeryCake?: Cake;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -351,6 +354,9 @@ function parseChild(v: unknown): Child | null {
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
+  if (o.bakeryUnlocked === true) child.bakeryUnlocked = true;
+  const cake = readCake(o.bakeryCake);
+  if (cake) child.bakeryCake = cake;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -463,6 +469,7 @@ function cloneChild(c: Child): Child {
   const skills: Record<string, SkillRecord> = {};
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
+  if (c.bakeryCake) copy.bakeryCake = readCake(c.bakeryCake);
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.stories) {
     copy.stories = {};
@@ -854,6 +861,12 @@ export class Progress {
     return true;
   }
 
+  saveBakery(cake: Cake, unlocked: boolean): void {
+    this.me.bakeryCake = readCake(cake);
+    if (unlocked) this.me.bakeryUnlocked = true;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -1219,6 +1232,7 @@ export class Progress {
       me.done.length === 0 &&
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
+      !me.bakeryCake && !me.bakeryUnlocked &&
       !me.stories &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1238,6 +1252,8 @@ export class Progress {
     me.done = [];
     me.finds = [];
     me.treasures = [];
+    delete me.bakeryCake;
+    delete me.bakeryUnlocked;
     delete me.stories;
     delete me.errands;
     me.metFriends = [];
