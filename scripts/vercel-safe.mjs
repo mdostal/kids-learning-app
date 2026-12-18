@@ -38,8 +38,19 @@ function readLink(root) {
   }
 }
 
+/**
+ * The CLI prints the login token in its own hints (e.g. "run `vercel ls --token <token> --next ...`")
+ * when the token comes from the environment, so every line it writes passes through this first.
+ */
+export function redactTokens(text) {
+  return text.replace(/(--token[=\s]+)\S+/g, '$1[redacted]').replace(/\b(vc[a-z]?_[A-Za-z0-9]{16,})\b/g, '[redacted]');
+}
+
 function run(args, cwd) {
-  return spawnSync('vercel', args, { cwd, stdio: 'inherit' }).status ?? 1;
+  const r = spawnSync('vercel', args, { cwd, stdio: ['inherit', 'pipe', 'pipe'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.stdout) process.stdout.write(redactTokens(r.stdout));
+  if (r.stderr) process.stderr.write(redactTokens(r.stderr));
+  return r.status ?? 1;
 }
 
 function main(args) {
