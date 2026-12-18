@@ -30,7 +30,8 @@
     "verify:pr": "node scripts/verify.mjs pr",
     "verify:epic": "node scripts/verify.mjs epic",
     "verify:weekly": "node scripts/verify.mjs weekly",
-    "feedback:import": "node tools/feedback/import.mjs"
+    "feedback:import": "node tools/feedback/import.mjs",
+    "vercel": "node scripts/vercel-safe.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
