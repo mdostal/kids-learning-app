@@ -408,9 +408,6 @@ export function parseProgress(raw: string | null): ProgressData {
     const child = fresh.children[0];
     child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
     child.done = keys(o.done);
-  if (o.bakeryUnlocked === true) child.bakeryUnlocked = true;
-  const cake = readCake(o.bakeryCake);
-  if (cake) child.bakeryCake = cake;
     child.finds = findIds(o.finds);
     return fresh;
   }
