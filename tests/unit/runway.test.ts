@@ -25,7 +25,8 @@ it('names all clothes and prompts, gently retries, then opens free play at two',
   for (const goal of goals.slice(2)) {
     expect(g.choose(goal.want === 'color' ? { dye:'mint' } : goal.want)).toBe(true);
     if (goal.want === 'color') expect(g.look[0].dye).toBe('mint');
-    if (goal.want === goal.choices.at(-1)) expect(g.look.map(l => l.piece)).toEqual(goal.choices);
+    if (goal.want === 'dress') expect(g.look.map(l => l.piece)).toEqual(['dress']);
+    else if (goal.want === goal.choices.at(-1)) expect(g.look.map(l => l.piece)).toEqual(goal.choices);
   }
   expect(g.free).toBe(true);
   g.guide();
