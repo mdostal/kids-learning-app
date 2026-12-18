@@ -29,6 +29,16 @@ export function swatch(c: Brush, cloth: Cloth) {
 
 const bow = 'M50 48 Q0 0 8 50 Q0 100 50 56 Q100 100 92 50 Q100 0 50 48Z';
 const shapes: Partial<Record<Piece, string>> = {
+  leggings:'M18 6H82L84 95H59L50 36L41 95H16Z',
+  overalls:'M20 2H32V20H68V2H80L90 95H55L50 62L45 95H10Z',
+  sundress:'M28 4H36V21H64V4H72L70 39L96 90Q50 100 4 90L30 39Z',
+  pinafore:'M22 6H34Q50 46 66 6H78L71 41L86 91H14L29 41Z',
+  gown:'M28 6Q50 26 72 6L65 42Q96 60 97 91Q50 100 3 91Q4 60 35 42Z',
+  kimono:'M35 5L4 19V61H21L28 32L24 95H76L72 32L79 61H96V19L65 5Z',
+  'tank top':'M22 4H35Q50 49 65 4H78Q69 33 83 41V94H17V41Q31 33 22 4Z',
+  blouse:'M34 8Q50 27 66 8Q103 14 91 44L78 48L74 34L84 88Q50 95 16 88L26 34L22 48L9 44Q-3 14 34 8Z',
+  'denim vest':'M26 6L39 4L50 34L61 4L74 6Q65 37 86 43L83 91L53 86L50 77L47 86L17 91L14 43Q35 37 26 6Z',
+  cardigan:'M28 6L40 5L50 37L60 5L72 6L99 63L82 72L72 39L83 96L55 96L50 40L45 96H17L28 39L18 72L1 63Z',
   beret:'M15 70Q-14 25 48 24L50 13L56 14L55 24Q115 44 83 79Z',
   sunhat:'M5 68L24 54Q30 4 50 24Q76 6 79 54L96 68Q50 89 5 68Z',
   'cowboy hat':'M5 48Q19 65 28 47L32 18L51 26L70 18L74 49Q82 64 96 48Q92 91 5 73Z',
@@ -86,6 +96,10 @@ export function cutout(c: Brush, l: Layer) {
     c.fillStyle = '#fff4ce';
     for (let y=34; y<84; y+=18) { c.beginPath(); c.arc(55,y,4,0,7); c.fill(); }
   }
+  if (p === 'sweater' || p === 'parka') seam('M20 72H80M20 81H80M20 59L35 43L50 59L65 43L80 59');
+  if (p === 'polo') seam('M30 6L50 32L70 6');
+  if (p === 'raincoat') seam('M10 68H90M10 76H90');
+  if (p === 'blazer') seam('M20 6L39 55L63 7M74 7L52 43');
   if (s === 'full' || s === 'bottom') seam('M9 20H91');
   if (p === 'pleated skirt') seam('M32 20L20 90M44 20L40 90M56 20L60 90M68 20L80 90');
   if (p === 'kimono' || p === 'wrap skirt') seam('M26 4L74 92M74 4L50 48');

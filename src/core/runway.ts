@@ -21,6 +21,7 @@ export type Cloth = { fabric?: string; dye: typeof dyes[number]; print: typeof p
 export type Layer = Cloth & { piece: Piece };
 export type Look = Layer[];
 export interface Wardrobe {
+  free?: boolean;
   step: number;
   model: CastSkin;
   looks: Partial<Record<CastSkin, Look>>;
@@ -65,17 +66,18 @@ export function readWardrobe(raw: unknown): Wardrobe | undefined {
     }
     looks[skin] = look;
   }
-  return { step: w.step, model: w.model, looks };
+  return { free: w.free === true, step: w.step, model: w.model, looks };
 }
 
 export class Runway {
   book: Wardrobe;
-  free: boolean;
+  get free() { return this.book.free === true; }
+  set free(value: boolean) { this.book.free = value; }
   cloth: Cloth = { dye: 'rose', print: 'plain' };
 
   constructor(saved?: Wardrobe) {
     this.book = readWardrobe(saved) ?? { model: 'puff', step: 0, looks: {} };
-    this.free = this.book.step >= 2;
+    this.free = this.book.free === true || this.book.step === goals.length;
     if (this.look.length) this.cloth = { dye: this.look.at(-1)!.dye, print: this.look.at(-1)!.print };
   }
   get goal() { return this.free ? undefined : goals[this.book.step]; }
@@ -101,7 +103,7 @@ export class Runway {
       if (goal && goal.choices[0] === value) this.look = [];
       this.look = wear(this.look, { ...this.cloth, piece: value });
     } else {
-      if (!value.fabric) value.fabric = undefined;
+      value = { fabric: undefined, ...value };
       this.cloth = { ...this.cloth, ...value };
       const last = this.look.at(-1);
       if (last) Object.assign(last, value);

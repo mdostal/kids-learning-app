@@ -78,7 +78,19 @@ export function openRunway(scene: Phaser.Scene, { progress, lines }: Services, f
     button(bar,'help','?',() => {
       say(goal?.cue ?? 'free');
       hint?.classList.add('hint');
-      if (!calm) hint?.animate([{scale:1},{scale:1.14},{scale:1}], { duration:800,iterations:3 });
+      if (!calm && hint) {
+        const from = hint.getBoundingClientRect(), to = mirror.getBoundingClientRect();
+        const hand = document.createElement('span');
+        hand.textContent = '👆';
+        hand.style.cssText = 'position:fixed;pointer-events:none;z-index:8;font-size:58px';
+        hand.style.left = (from.left + 28) + 'px';
+        hand.style.top = (from.top + 35) + 'px';
+        dialog.append(hand);
+        const dx = to.left + to.width/2 - from.left - 28;
+        const dy = to.top + to.height*.7 - from.top - 35;
+        const demo = hand.animate([{translate:'0 0'}, {translate:dx + 'px ' + dy + 'px'}], {duration:1350,iterations:2});
+        demo.onfinish = () => hand.remove();
+      }
     });
     const mirror = row('mirror');
     const model = portrait(skin,true);
@@ -136,7 +148,7 @@ export function openRunway(scene: Phaser.Scene, { progress, lines }: Services, f
           const fabric = gifts.fabric;
           if (fabric) card('fabric',tile(c => swatch(c,{ ...game.cloth,fabric })),() => choose({ fabric },'fabric'));
           for (const l of gifts.layers) card(l.piece,picture(l.piece,l),() => {
-            game.cloth = { dye:l.dye,print:l.print } satisfies Cloth;
+            game.cloth = { dye:l.dye,print:l.print };
             choose(l.piece,l.piece);
           });
           break;

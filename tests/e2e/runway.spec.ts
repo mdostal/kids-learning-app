@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { expectScene, tapDesign } from './helpers';
+import { expectScene, tapDesign, recordSpeech, spoken } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
 test.use({ pinLook: null });
 const KEY = 'kla.progress';
@@ -26,6 +26,7 @@ async function intoHouse(page: Page, hearts: number): Promise<void> {
 
 test('style Puff in the Runway Atelier and wear the outfit home', async ({page},info) => {
   test.setTimeout(240000);
+  await recordSpeech(page);
   await intoHouse(page,0);
   await page.screenshot({path:info.outputPath('house.png')});
   const dialog = page.getByRole('dialog',{ name:'Runway Atelier' });
@@ -36,6 +37,7 @@ test('style Puff in the Runway Atelier and wear the outfit home', async ({page},
   }).toPass({timeout:45000});
   await b('help').tap();
   await expect(b('shirt')).toHaveClass(/hint/);
+  await expect.poll(() => spoken(page)).toContain('Dress Mallow the Cloud Puff. Find the shirt.');
   await page.screenshot({path:info.outputPath('guided.png')});
   await b('shirt').dragTo(dialog.locator('.mirror'));
   await b('pants').tap();

@@ -46,7 +46,7 @@ it('keeps layers independent and isolates children, copies, reload and reset', (
   g.look.pop();
   p.load();
   expect(p.child.runway?.looks.puff?.map(l => l.print)).toEqual(['plain','hearts','hearts','hearts','hearts']);
-  p.selectChild(p.addChild('fox')!);
+  p.selectChild(p.addChild('owl')!);
   expect(p.child.runway).toBeUndefined();
   p.selectChild(id);
   expect(p.child.runway?.step).toBe(2);
