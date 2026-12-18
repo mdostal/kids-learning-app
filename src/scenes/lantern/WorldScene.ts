@@ -1,3 +1,4 @@
+import { loomDoor } from '../../ui/loom';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
@@ -368,6 +369,15 @@ export class LanternWorldScene extends WorldScene {
       refreshPaw();
     }
     addWalkerSwitcher(this, hero);
+    if (place.id === "dress-up-house") {
+      const remove = loomDoor(this.svc, () => hero.puppet.skin, () => this.scene.pause(), () => {
+        this.scene.resume();
+        this.applyOutfit();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, remove);
+      this.events.on(Phaser.Scenes.Events.PAUSE, () => document.querySelector(".loom-door")?.setAttribute("hidden", ""));
+      this.events.on(Phaser.Scenes.Events.RESUME, () => document.querySelector(".loom-door")?.removeAttribute("hidden"));
+    }
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
