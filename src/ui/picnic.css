@@ -1,0 +1,124 @@
+.picnic {
+  --check: #d65966;
+  --pale: #ffdfd4;
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff2ce;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #ffedab, #a1c685 52%, #246058);
+  box-shadow: 0 10px #583f41;
+}
+.picnic[data-cloth=star] { --check: #d08a22; --pale: #ffefb6; }
+.picnic[data-cloth=leaf] { --check: #258270; --pale: #c6ebd9; }
+.picnic::backdrop { background: #122f39b8; }
+.picnic[open] { display: grid; grid-template-rows: auto minmax(190px,1fr) auto; gap: 16px; }
+.picnic header, .picnic .places { display: flex; gap: 12px; }
+.picnic button {
+  position: relative;
+  border: 3px solid #895442;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff9e9;
+  box-shadow: 0 5px #804637;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.picnic header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.picnic .places {
+  padding: 12px;
+  border: 4px dashed #fff6e0;
+  border-radius: 40px;
+  background: repeating-linear-gradient(90deg, transparent 0 30px, #ffffff65 30px 60px),
+    repeating-linear-gradient(transparent 0 30px, #ffffff65 30px 60px), var(--check);
+}
+.picnic .places button {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  background: var(--pale);
+  border-color: #ffffffcf;
+  box-shadow: none;
+}
+.picnic .guest { height: 100%; aspect-ratio: 4/5; max-width: 100%; background: 0 0 / 400% 200% no-repeat; }
+.picnic .badge, .picnic .reaction { position: absolute; top: 6%; left: 5%; font-size: clamp(30px,4vw,48px); }
+.picnic .reaction { left: auto; right: 5%; top: 27%; }
+.picnic .dishes {
+  width: 90%;
+  min-height: 1.3em;
+  margin-bottom: 12px;
+  border: 3px solid #cb9470;
+  border-radius: 30px;
+  background: #fff9ec;
+  font-size: clamp(22px,3vw,34px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.picnic .picnic-rack {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(88px,1fr));
+  gap: 10px;
+  padding: 10px;
+  background: #663931;
+  border-radius: 34px;
+}
+.picnic-rack button { height: clamp(88px,13vh,116px); box-shadow: none; }
+.picnic-rack button:first-child { background: repeating-linear-gradient(45deg,var(--pale) 0 12px,white 12px 24px); }
+.picnic-rack button:nth-child(n+10):nth-child(-n+12) { font-size: clamp(30px,3.8vw,42px); }
+.picnic button.hint { outline: 5px dashed #006058; outline-offset: -8px; }
+.picnic button[aria-pressed=true] { outline: 6px solid #006058; background: #cdfff1; z-index: 2; }
+.picnic .dish {
+  display: inline-block;
+  vertical-align: middle;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.picnic .plate, .picnic .saucer {
+  width: 1.12em;
+  height: 1.12em;
+  border: .1em solid #39798f;
+  border-radius: 50%;
+  background: radial-gradient(circle, #dcf4f5 48%, #8cc4ce 49% 54%, white 55%);
+}
+.picnic .saucer {
+  height: .65em;
+  border-color: #b24e63;
+  background: radial-gradient(ellipse, #f9b8b8 35%, #fff 37% 65%, #b24e63 66%);
+}
+.picnic .napkin {
+  width: 1.16em;
+  height: 1em;
+  clip-path: polygon(0 100%, 60% 0, 100% 100%);
+  background: linear-gradient(108deg, #cb425d 48%, #fff 49% 53%, #fb8990 54%);
+}
+.picnic .tray {
+  width: 1.25em;
+  height: .83em;
+  border: .12em solid #975329;
+  border-radius: .14em;
+  background: #ffca78;
+  box-shadow: -.24em 0 0 -.12em #78381b, .24em 0 0 -.12em #78381b;
+}
+.picnic .scone, .picnic .tart {
+  width: 1em;
+  height: .82em;
+  border-radius: 42% 48% 30% 30%;
+  border: .065em solid #974d24;
+  background: radial-gradient(circle at 34% 28%, #9f5023 7%, transparent 8%),
+    radial-gradient(circle at 65% 36%, #9f5023 8%, transparent 9%),
+    linear-gradient(#ffbc65 54%, #fff0b9 55% 70%, #be3558 71% 82%, #ed984a 83%);
+}
+.picnic .tart {
+  border: .11em solid #e29442;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 35%, #fc5776 18%, transparent 20%),
+    radial-gradient(circle at 61% 62%, #e85483 22%, transparent 24%), #842853;
+}
