@@ -151,12 +151,6 @@ export interface Child {
   stories?: Record<string, StoryProgress>;
   /** Errands this child has started (PANT-2651; ids from ERRANDS): the step reached and whether it was ever finished. */
   errands?: Record<string, ErrandProgress>;
-  setPicnicCloth(motif: Motif): void {
-    if (this.me.picnicCloth === motif) return;
-    this.me.picnicCloth = motif;
-    this.changed();
-  }
-
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
@@ -411,8 +405,7 @@ export function parseProgress(raw: string | null): ProgressData {
     const child = fresh.children[0];
     child.mode = MODES.includes(o.mode as Mode) ? (o.mode as Mode) : 'easy';
     child.done = keys(o.done);
-    for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
-  child.finds = findIds(o.finds);
+    child.finds = findIds(o.finds);
     return fresh;
   }
   if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return fresh;
