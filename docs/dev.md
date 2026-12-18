@@ -190,7 +190,7 @@ The app is hosted on Vercel in a project under the founder's personal account (h
 - every pull request gets its own preview URL (Vercel comments it on the PR);
 - every merge to `main` deploys production.
 
-`vercel.json` holds the settings: `npm ci`, `npm run build`, output `dist/`. Every path sends `X-Robots-Tag: noindex`, `sw.js` is never cached (so a new deploy reaches the tablet on its next launch) and the hashed files in `assets/` are cached forever. `index.html` also carries a robots `noindex` meta and `public/robots.txt` disallows everything. `tests/unit/deploy.test.ts` checks all three. The app stays unlisted until the founder says it is public; then remove those three and the test.
+`vercel.json` holds the settings: `npm ci`, `npm run build`, output `dist/`. The build type-checks only what ships (`tsconfig.build.json`: `src` and the build config), so a slip in a test file cannot fail a preview or production deploy; `npm run typecheck` still checks tests and proofs and runs before every PR (`verify:pr`). Every path sends `X-Robots-Tag: noindex`, `sw.js` is never cached (so a new deploy reaches the tablet on its next launch) and the hashed files in `assets/` are cached forever. `index.html` also carries a robots `noindex` meta and `public/robots.txt` disallows everything. `tests/unit/deploy.test.ts` checks all three. The app stays unlisted until the founder says it is public; then remove those three and the test.
 
 One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
 
