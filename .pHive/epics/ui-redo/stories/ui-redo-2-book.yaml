@@ -11,7 +11,7 @@ acceptance:
   - id: AC3
     text: The open place shows its sign, its name (caption) and a small skill line for grown-ups, and its stickers in a grid of one fixed size (at least 76 px); the largest place (28 stickers) fits on one page.
   - id: AC4
-    text: An earned sticker shows its own art, tilted, and wiggles when tapped; a sticker not yet earned shows a faint silhouette of its own art; the next one to earn (first not earned) glows gold (a still ring under reduced motion). No game list or play buttons in the book.
+    text: An earned sticker shows its own art, tilted, and wiggles when tapped; a sticker not yet earned shows its own art, faint; the next one to earn (first not earned) glows gold (a still ring under reduced motion). No game list or play buttons in the book.
   - id: AC5
     text: The finds side (shelves, daily finds, critters, treasures, stories) opens from the basket tab and keeps its pages and arrows inside the sheet.
   - id: AC6

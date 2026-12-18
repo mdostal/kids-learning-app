@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { earnStar, expectScene, openActivity, passGate, playToEnd, SPOTS, tapSpot, enterPlace } from './helpers';
+import { BOOK } from '../../src/core/layout';
 
 const PROGRESS_KEY = 'kla.progress';
 const saved = (page: import('@playwright/test').Page) =>
@@ -55,8 +56,8 @@ test.describe('hub, stars and the sticker book', () => {
     await expect(game).toHaveAttribute('data-book', 'open');
     // Letter pairs is in the Sprout Patch, the garden's second zone since the Reading Cabin (PANT-2636).
     await expectScene(page, 'world:letters:sprout-patch');
-    // Tapping the dimmed edge outside the page closes the book, and nothing else happens.
-    await tapSpot(page, { x: 40, y: 800 });
+    // Tapping the dimmed band outside the sheet (above it, between the top bar's buttons) closes the book, and nothing else happens.
+    await tapSpot(page, { x: 600, y: BOOK.sheet.top - 30 });
     await expect(game).toHaveAttribute('data-book', 'closed');
     await page.waitForTimeout(800);
     await expectScene(page, 'world:letters:sprout-patch');

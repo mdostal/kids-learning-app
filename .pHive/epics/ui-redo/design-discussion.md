@@ -22,7 +22,7 @@ review (`persona-judge.md`), and the code on `dev` at 3e364683.
 | Hearing-impaired child: words removed, read-aloud added, nothing visible while audio plays | Names stay visible as short captions under place tabs, pins and game tiles (slices 2 and 3). A caption bubble shows every spoken line. It is on by default when sound is muted and can be switched on by grown-ups. It also fires while muted, because a deaf child's tablet is often muted (slice 5). The hear-the-name button animates while it speaks, so a child who can't hear still sees that something is happening. |
 | Teacher and progress-checking parent: skill labels gone | Each place tab and place card keeps a small skill line ("Letters and reading") under the name. A child can ignore it; a grown-up can read it. The grown-ups' area keeps the full report. |
 | Slow device: blurred backdrop and many photo thumbnails | No real-time blur on Lite. The dim is one flat rectangle on every tier; blur is a CSS filter that only Rich gets (slice 3). Thumbnails come from textures that are already loaded (signs, sticker art), so a sheet adds no new downloads. The sheet draws its content once on open, not each frame. The glow on the next sticker is one tween, not a particle effect. |
-| Stickers were the map signs | The book shows each activity's own sticker art (118 stickers, 116 different pictures). A sticker not earned yet shows as a faint, grey silhouette of its own picture, not an empty ring. |
+| Stickers were the map signs | The book shows each activity's own sticker art (124 stickers with home, 119 different pictures). A sticker not earned yet shows its own picture, faint (30% opacity on a pale disc), not an empty ring. It is not a tinted silhouette, because the repo forbids tints (Canvas can't draw them; tests/unit/art.test.ts). |
 | Book duplicated the place card (same list, same stars) | The book is a collection: place tabs and stickers. It has no game list and no play buttons. Games are reached from the map's place card, the signs in the world and today's path. |
 | "Hear" bubbles nested inside tappable cards | The hear button sits outside the tile's hit area, in a separate 72 px target, with a gap of at least 12 px (slice 3). |
 | Two speaker icons with two meanings | The hear-the-name button uses a speech-bubble-with-sound-waves picture, never the speaker (slice 3). |
@@ -53,8 +53,8 @@ The sheet is a Phaser container drawn once on open; it slides in with one camera
 (about 350 ms), not per-frame redraws. On Lite, the world behind is dimmed with one rectangle and
 never blurred; Phaser has no cheap blur on Canvas. The "next sticker" glow is a single alpha/scale
 tween. Sticker pictures come from textures already in the texture cache (the flat sticker set loads
-at boot), so opening the book costs no network and no new texture uploads, and silhouettes use
-`setTint`, not a second texture. The HUD chips are a Graphics, an image and a text each; they redraw
+at boot), so opening the book costs no network and no new texture uploads, and stickers still to earn are the same
+texture drawn faint, not a second texture. The HUD chips are a Graphics, an image and a text each; they redraw
 only when a count changes. The walker tray builds its medallions when it opens and destroys them
 when it closes, as it does today. Test: the build's install budget (`npm run build`) must pass with
 no new assets. The canvas-renderer Playwright run (the default config) covers devices without WebGL.
