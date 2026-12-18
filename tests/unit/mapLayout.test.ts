@@ -7,7 +7,7 @@ describe('Real World Map layout', () => {
     const { x: left, y: top, width, height } = MAP.world;
     const right = left + width;
     const bottom = top + height;
-    const closeAt = { x: 1066, y: 134 };
+    const closeAt = { x: 1066, y: 188 };
 
     const spots = PLACES.map((p) => ({ id: p.id, ...mapSpot(p.id) }));
 

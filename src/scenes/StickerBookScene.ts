@@ -150,9 +150,10 @@ export class StickerBookScene extends Phaser.Scene {
     this.showPage('stickers');
 
     const closeBtn = this.add
-      .image(left + PAGE.width - 20, top + 20, Tex.Close)
+      .image(left + PAGE.width - 20, top + 78, Tex.Close)
+      .setDisplaySize(112, 112)
       .setName('book-close')
-      .setInteractive({ useHandCursor: true }); // 88x88
+      .setInteractive({ useHandCursor: true });
     closeBtn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
 
     // Open with a little pop.
