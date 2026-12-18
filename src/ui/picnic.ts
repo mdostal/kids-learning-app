@@ -5,9 +5,9 @@ import { rackItem } from './studioRack';
 import './picnic.css';
 
 export const marks = { heart: '🩷', star: '⭐', leaf: '🍃' };
-const icons: Record<Item, string> = {
-  cup: '🍵', plate: '🍽️', spoon: '🥄', tray: '🛎️', napkin: '🔻', saucer: '💿', teapot: '🫖',
-  sandwich: '🥪', tart: '🥧', scone: '🧁', heart: '🍵🩷', star: '🍵⭐', leaf: '🍵🍃',
+const icons: Partial<Record<Item, string>> = {
+  cup: '🍵', spoon: '🥄', teapot: '🫖',
+  sandwich: '🥪',  heart: '🍵🩷', star: '🍵⭐', leaf: '🍵🍃',
 };
 
 export function openPicnic({ progress, lines }: Services, resume: () => void) {
@@ -36,6 +36,11 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
     el.textContent = picture;
     return el;
   }
+  // Flat symbols at the same scale on the rack, goal card and place mats.
+  function picture(parent: HTMLElement, item: Item) {
+    const icon = add('span', parent, 'dish ' + item);
+    icon.textContent = icons[item] ?? '';
+  }
   const bar = add('header', dialog);
   const back = control(bar, 'Back', '↩️');
   const card = control(bar, 'Repeat', '');
@@ -58,7 +63,8 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
   const clothButton = control(rack, 'Tablecloth', '');
   const targets = seats.map(s => s.seat);
   for (const item of [...settings, 'scone', ...motifs, 'sandwich', 'tart'] as const) {
-    const button = control(rack, item, icons[item]);
+    const button = control(rack, item, '');
+    picture(button, item);
     choices.set(item, button);
     rackItem(button, targets, () => {
       selected = item;
@@ -76,7 +82,8 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
     clear.hidden = !game.free;
     const goal = game.goal;
     const left = 6 - game.seats.reduce((n, seat) => n + seat.scones, 0);
-    card.textContent = goal === 'scone' ? icons.scone.repeat(left) : goal ? icons[goal] : '🌈 ' + icons[selected ?? 'teapot'];
+    card.textContent = goal ? '' : '🌈 ';
+    for (let n = 0; n < (goal === 'scone' ? left : 1); n++) picture(card, goal ?? selected ?? 'teapot');
     for (const [item, button] of choices) {
       button.classList.toggle('hint', item === goal);
       button.ariaPressed = String(item === selected);
@@ -85,7 +92,9 @@ export function openPicnic({ progress, lines }: Services, resume: () => void) {
       const { items, scones } = game.seats[i];
       seat.classList.toggle('hint', !!goal && game.accepts(goal, i));
       badge.textContent = marks[motifs[i]];
-      dishes.textContent = [...items].map(item => icons[item]).join('') + icons.scone.repeat(scones);
+      dishes.replaceChildren();
+      for (const item of items) picture(dishes, item);
+      for (let n = 0; n < scones; n++) picture(dishes, 'scone');
       reaction.textContent = '';
       plush.style.backgroundPosition = '0 0';
     });

@@ -75,3 +75,50 @@
 .picnic-rack button:nth-child(n+10):nth-child(-n+12) { font-size: clamp(30px,3.8vw,42px); }
 .picnic button.hint { outline: 5px dashed #006058; outline-offset: -8px; }
 .picnic button[aria-pressed=true] { outline: 6px solid #006058; background: #cdfff1; z-index: 2; }
+.picnic .dish {
+  display: inline-block;
+  vertical-align: middle;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.picnic .plate, .picnic .saucer {
+  width: 1.12em;
+  height: 1.12em;
+  border: .1em solid #39798f;
+  border-radius: 50%;
+  background: radial-gradient(circle, #dcf4f5 48%, #8cc4ce 49% 54%, white 55%);
+}
+.picnic .saucer {
+  height: .65em;
+  border-color: #b24e63;
+  background: radial-gradient(ellipse, #f9b8b8 35%, #fff 37% 65%, #b24e63 66%);
+}
+.picnic .napkin {
+  width: 1.16em;
+  height: 1em;
+  clip-path: polygon(0 100%, 60% 0, 100% 100%);
+  background: linear-gradient(108deg, #cb425d 48%, #fff 49% 53%, #fb8990 54%);
+}
+.picnic .tray {
+  width: 1.25em;
+  height: .83em;
+  border: .12em solid #975329;
+  border-radius: .14em;
+  background: #ffca78;
+  box-shadow: -.24em 0 0 -.12em #78381b, .24em 0 0 -.12em #78381b;
+}
+.picnic .scone, .picnic .tart {
+  width: 1em;
+  height: .82em;
+  border-radius: 42% 48% 30% 30%;
+  border: .065em solid #974d24;
+  background: radial-gradient(circle at 34% 28%, #9f5023 7%, transparent 8%),
+    radial-gradient(circle at 65% 36%, #9f5023 8%, transparent 9%),
+    linear-gradient(#ffbc65 54%, #fff0b9 55% 70%, #be3558 71% 82%, #ed984a 83%);
+}
+.picnic .tart {
+  border: .11em solid #e29442;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 35%, #fc5776 18%, transparent 20%),
+    radial-gradient(circle at 61% 62%, #e85483 22%, transparent 24%), #842853;
+}
