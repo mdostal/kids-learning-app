@@ -134,13 +134,15 @@ export interface DevMapPatch {
 
 export interface DevGateContext {
   isDev?: boolean;
+  /** The store app (Capacitor). It serves itself from `localhost`, so the host alone would let children in. */
+  isNative?: boolean;
   search?: string;
   hostname?: string;
 }
 
 /**
  * Strictly controls whether the Dev Map Editor (`🛠 Dev Mode`) is available.
- * Never enabled on production kid domains; enabled on Vite dev server, localhost,
+ * Never enabled on production kid domains or in the store app; enabled on Vite dev server, localhost,
  * Vercel preview deployments, or explicit `?dev=1` / `?devEdit=1` on non-prod hosts.
  */
 export function isDevMapAllowed(ctx: DevGateContext = {}): boolean {
@@ -148,6 +150,12 @@ export function isDevMapAllowed(ctx: DevGateContext = {}): boolean {
   const hostname = (ctx.hostname ?? (typeof location !== 'undefined' ? location.hostname : '')).toLowerCase();
   const search = ctx.search ?? (typeof location !== 'undefined' ? location.search : '');
 
+  const isNative =
+    ctx.isNative ??
+    (typeof window !== 'undefined' &&
+      Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()));
+
+  if (isNative) return false;
   if (hostname && PRODUCTION_HOSTS.has(hostname)) return false;
   if (isDev) return true;
 
