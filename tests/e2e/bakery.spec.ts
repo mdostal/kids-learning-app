@@ -1,0 +1,39 @@
+import { test, expect } from './test';
+import { expectScene, tapDesign, recordSpeech, spoken } from './helpers';
+import { mapSettled } from './lantern-helpers';
+import { toScreen } from '../../src/core/lantern/homeMap';
+
+test.use({ pinLook: null, viewport: { width: 1024, height: 768 } });
+test('village bakery speaks, unlocks, serves and reopens the saved counter', async ({ page }) => {
+  await recordSpeech(page);
+  const dialog = page.getByRole('dialog', { name: 'Village Hearth Bakery' });
+  const button = (name: string) => dialog.getByRole('button', { name, exact: true });
+  async function enter() {
+    await page.goto('./?look=lantern&swoop=0');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    const game = page.locator('#game');
+    const at = toScreen({ x: 850, y: 310 });
+    await tapDesign(page, at.x - Number(await game.getAttribute('data-cam-x')), at.y - Number(await game.getAttribute('data-cam-y')));
+    await expect(dialog).toBeVisible();
+  }
+  await enter();
+  await button('help').tap();
+  await expect.poll(async () => (await spoken(page)).join(' ')).toContain('scoop of flour');
+  await expect(button('scoop')).toHaveClass(/hint/);
+  await button('scoop').evaluate(b => b.getAnimations().forEach(a => a.finish()));
+  await button('scoop').dragTo(dialog.locator('main div:last-child'));
+  for (const name of ['scoop','scoop','egg','whisk','roller','spatula','star']) await button(name).tap();
+  await expect(button('orders')).toBeVisible();
+  expect(await dialog.locator('button').evaluateAll(bs => bs.every(b => {
+    const r = b.getBoundingClientRect();
+    return r.width >= 88 && r.height >= 88 && r.bottom <= innerHeight && r.right <= innerWidth;
+  }))).toBe(true);
+  for (const name of ['layer','layer','lime','berry','eyes','sprinkles','serve']) await button(name).tap();
+  await button('home').tap();
+  await expect(dialog).toHaveCount(0);
+  await enter();
+  await button('orders').tap();
+  for (const name of ['whole','half','muffin','rose','serve','whole','gingerbread','lime','serve']) await button(name).tap();
+  await expect(button('half')).toBeVisible();
+});
