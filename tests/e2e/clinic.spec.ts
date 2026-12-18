@@ -23,7 +23,7 @@ test('Meadow Care Cottage speaks, accepts taps and drops, and saves a star', asy
   }).toPass({ timeout: waitFor(10000) });
   const button = (name: string) => room.getByRole('button', { name, exact: true });
   await expect.poll(async () => (await spoken(page)).join(' ')).toContain('thermometer');
-  expect(await room.locator('button').evaluateAll(bs => bs.every(b => b.offsetWidth >= 88 && b.offsetHeight >= 88))).toBe(true);
+  expect(await room.locator('button').evaluateAll(bs => bs.every(b => b.getBoundingClientRect().width >= 88 && b.getBoundingClientRect().height >= 88))).toBe(true);
   await button('Help').tap();
   await button('Free play').tap();
   await button('Guided play').tap();
