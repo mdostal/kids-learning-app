@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { line } from '../../content';
 import { ARRIVE_REACH, bellTone, COCOA_KETTLE, pickDeliveryFriend, pickRider, SLED_TOYS, type CocoaSpot, type SledToy } from '../../core/lantern/cocoa';
 import type { FriendId } from '../../core/lantern/friends';
-import { HOME_MAP, toScreen, TRAIL_NODES } from '../../core/lantern/homeMap';
+import { HOME_MAP, toScreen, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
+import type { DevEditableObject } from './devMapOverlay';
 import { SLED_SEATS } from '../../core/lantern/sledRig';
 import { REGROW_MS } from '../../core/lantern/worldThings';
 import { ease, ROPE_LEN, Tow } from '../../core/lantern/tow';
@@ -70,11 +71,16 @@ const KNIT = 0xf3a6b3;
 interface Toy {
   readonly toy: SledToy;
   readonly view: Phaser.GameObjects.Graphics;
+  readonly zone: Phaser.GameObjects.Zone;
+  at: Pt;
   popped: boolean;
 }
 
 export class CocoaDelivery {
   private readonly tow = new Tow(ROPE_LEN * HOME_MAP.scale);
+  private kettleView: Phaser.GameObjects.Container | null = null;
+  private kettleZone: Phaser.GameObjects.Zone | null = null;
+  private kettleAt: Pt = { ...COCOA_KETTLE.at };
   private sled: Phaser.GameObjects.Container | null = null;
   private rope: Phaser.GameObjects.Graphics | null = null;
   private rider: PuppetView | null = null;
@@ -122,6 +128,7 @@ export class CocoaDelivery {
     this.host.hero.speedScale = 1;
     this.toys.length = 0;
     this.steam.length = 0;
+    this.kettleView = this.kettleZone = null;
     this.sled = this.rope = this.mug = this.ring = null;
     this.rider = null;
     this.shiverBase = null;
@@ -142,7 +149,8 @@ export class CocoaDelivery {
   private addKettle(): void {
     const { scene } = this.host;
     const s = HOME_MAP.scale;
-    const at = toScreen(COCOA_KETTLE.at);
+    this.kettleAt = { ...COCOA_KETTLE.at };
+    const at = toScreen(this.kettleAt);
     const g = scene.add.graphics();
     // A stump, then a round kettle with a spout and a handle, all from about 70 painting px across.
     g.fillStyle(0x7a5238).fillRoundedRect(-26 * s, 6 * s, 52 * s, 22 * s, 6 * s);
@@ -152,6 +160,7 @@ export class CocoaDelivery {
     g.lineStyle(4 * s, 0x5b3a2a).strokeCircle(0, -26 * s, 12 * s);
     g.fillStyle(0xfff3e0).fillEllipse(-8 * s, -14 * s, 10 * s, 6 * s);
     const kettle = scene.add.container(at.x, at.y, [g]).setDepth(at.y + 28 * s).setName('cocoa-kettle');
+    this.kettleView = kettle;
     if (!this.host.calm()) {
       for (let i = 0; i < 3; i++) {
         const puff = scene.add.image(at.x + 30 * s, at.y - 16 * s, this.host.fx.puff).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(kettle.depth + 1);
@@ -169,17 +178,18 @@ export class CocoaDelivery {
         });
       }
     }
-    this.touchZone(COCOA_KETTLE, 'cocoa-kettle', () => this.tapKettle());
+    this.kettleZone = this.touchZone(COCOA_KETTLE, 'cocoa-kettle', () => this.tapKettle());
   }
 
   /** A tap box over a cocoa thing; a tap on it never walks the guide (the scene skips taps that hit a game object). */
-  private touchZone(spot: CocoaSpot, name: string, tap: () => void): void {
+  private touchZone(spot: CocoaSpot, name: string, tap: () => void): Phaser.GameObjects.Zone {
     const at = toScreen(spot.at);
     const size = spot.size * HOME_MAP.scale;
     const zone = this.host.scene.add.zone(at.x, at.y, size, size).setInteractive({ useHandCursor: true }).setName(name);
     zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!this.host.busy()) tap();
     });
+    return zone;
   }
 
   private tapKettle(): void {
@@ -210,7 +220,7 @@ export class CocoaDelivery {
     const { hero } = this.host;
     const s = HOME_MAP.scale;
     const behind = ROPE_LEN * s * 0.95;
-    const kettle = toScreen(COCOA_KETTLE.at);
+    const kettle = toScreen(this.kettleAt);
     const start = resumed ? { x: hero.x - hero.facing * behind, y: hero.y } : { x: kettle.x - 30 * s, y: kettle.y + 48 * s };
     this.buildSled(start.x, start.y);
     this.tow.reset(hero.x, hero.y, start.x, start.y);
@@ -533,9 +543,87 @@ export class CocoaDelivery {
       g.fillStyle(0xf2c14e).fillEllipse(0, -6 * s, 34 * s, 10 * s);
       g.fillStyle(0xb8892a).fillCircle(0, -1 * s, 4 * s);
     }
-    const entry: Toy = { toy, view: g, popped: false };
+    const zone = this.touchZone(toy, `sled-toy-${toy.id}`, () => this.tapToy(entry));
+    const entry: Toy = { toy, view: g, zone, at: { ...toy.at }, popped: false };
     this.toys.push(entry);
-    this.touchZone(toy, `sled-toy-${toy.id}`, () => this.tapToy(entry));
+  }
+
+  /** Dev-mode editable handles for the cocoa kettle and all sled-trail snowdrifts and bells. */
+  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+    const out: DevEditableObject[] = [];
+    if (this.kettleView) {
+      const id = 'cocoa-kettle';
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label: 'Cocoa Kettle',
+        pt: { ...this.kettleAt },
+        radius: 46,
+        moveTo: (pt) => {
+          handle.pt = { x: pt.x, y: pt.y };
+          this.moveKettleTo(pt);
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+    for (const entry of this.toys) {
+      const id = `sled-${entry.toy.id}`;
+      const label = entry.toy.kind === 'drift' ? `Snowdrift (${entry.toy.id})` : `Trail Bell (${entry.toy.id})`;
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label,
+        pt: { ...entry.at },
+        radius: 34,
+        moveTo: (pt) => {
+          handle.pt = { x: pt.x, y: pt.y };
+          this.moveToyTo(entry, pt);
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+    return out;
+  }
+
+  private moveKettleTo(pt: Pt): void {
+    const { scene } = this.host;
+    const s = HOME_MAP.scale;
+    this.kettleAt = { x: pt.x, y: pt.y };
+    const at = toScreen(pt);
+    this.kettleView?.setPosition(at.x, at.y).setDepth(at.y + 28 * s);
+    this.kettleZone?.setPosition(at.x, at.y);
+    const baseDepth = (this.kettleView?.depth ?? at.y + 28 * s) + 1;
+    this.steam.forEach((puff, i) => {
+      scene.tweens.killTweensOf(puff);
+      puff.setPosition(at.x + 30 * s, at.y - 16 * s).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(baseDepth);
+      if (!this.host.calm()) {
+        scene.tweens.add({
+          targets: puff,
+          y: at.y - 60 * s,
+          x: at.x + 40 * s,
+          alpha: { from: 0.8, to: 0 },
+          displayWidth: 30 * s,
+          displayHeight: 30 * s,
+          duration: 1500,
+          delay: i * 500,
+          repeat: -1,
+        });
+      }
+    });
+    markState('cocoaKettle', `${Math.round(at.x)},${Math.round(at.y)}`);
+  }
+
+  private moveToyTo(entry: Toy, pt: Pt): void {
+    const s = HOME_MAP.scale;
+    entry.at = { x: pt.x, y: pt.y };
+    const at = toScreen(pt);
+    entry.view.setPosition(at.x, at.y).setDepth(at.y + 20 * s);
+    entry.zone.setPosition(at.x, at.y);
+    this.markToys();
   }
 
   private tapToy(entry: Toy): void {
@@ -581,7 +669,7 @@ export class CocoaDelivery {
     if (now === this.markedDelivery) return;
     this.markedDelivery = now;
     markState('delivery', now);
-    const kettle = toScreen(COCOA_KETTLE.at);
+    const kettle = toScreen(this.kettleAt);
     markState('cocoaKettle', `${Math.round(kettle.x)},${Math.round(kettle.y)}`);
   }
 }

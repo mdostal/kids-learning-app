@@ -184,7 +184,10 @@ export class StickerBookScene extends Phaser.Scene {
   /** A round arrow button on the page's edge that turns to the next (or last) page of this side. */
   private addArrow(x: number, y: number, dir: 1 | -1): Phaser.GameObjects.Container {
     const back = this.add.circle(0, 0, 44, Palette.sun).setStrokeStyle(6, Palette.sunDark);
-    const tri = this.add.triangle(dir * 4, 0, -14 * dir, -20, -14 * dir, 20, 18 * dir, 0, Palette.ink);
+    const tri = this.add.graphics();
+    tri.fillStyle(Palette.ink, 1);
+    // Optical horizontal nudge (+2 * dir) keeps the triangle visually centered inside the r=44 disc.
+    tri.fillTriangle(-12 * dir, -18, -12 * dir, 18, 16 * dir, 0);
     const btn = this.add
       .container(x, y, [back, tri])
       .setSize(96, 96)

@@ -41,6 +41,10 @@
     "find-letter": "a pink flower with a capital letter A in its center",
     "letter-pairs": "a cream tile with a capital A and a light blue tile with a small a, joined by a red link",
     "letter-sounds": "a cream tile with a small letter m and blue sound waves coming out of it",
+    "sound-bench": "a cream tile with a small letter m and blue sound waves coming out of it",
+    "sound-bee": "a round yellow bee with black stripes and see-through wings",
+    "slide-sled": "a blue river with gray stepping stones leading across it between grassy banks",
+    "read-reveal": "a magnifying glass with a wooden handle and a light blue lens",
     "abc-train": "a toy train engine with a puff of smoke",
     "spin-blocks": "a wooden toy block with a lowercase letter a",
     "letter-wheel": "a round wheel with a ring of colored dots",
@@ -61,6 +65,7 @@
     "letter-dice": "a big cream die with dots in its corners, a coral side and a red capital A on its front",
     "letter-tiles": "three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them",
     "look-find": "a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud",
+    "hush-song": "a sleeping owlet in its twig nest under a moon, with a gold music note, on a dark blue disc",
     "warm-up-lines": "a white tracing card with a dotted zigzag line, its first leg traced in red from a green dot",
     "trace-shapes": "a white tracing card with a dotted triangle, one side traced in red from a green dot",
     "print-upper-lines": "a dotted capital letter E on blue writing lines, its down stroke traced in red from a green dot",
@@ -157,7 +162,8 @@
       "id": "letters",
       "name": "Letter Garden",
       "zones": [
-        { "id": "main", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find"] },
+        { "id": "main", "games": ["sound-bench", "sound-bee", "slide-sled", "read-reveal"] },
+        { "id": "sprout-patch", "games": ["find-letter", "letter-pairs", "letter-sounds", "abc-train", "look-find", "hush-song"] },
         { "id": "block-bridge", "games": ["spin-blocks", "letter-wheel", "holiday-words", "letter-tiles", "letter-dice", "big-blocks"] },
         { "id": "picture-pond", "games": ["picture-word", "missing-letter", "first-sound", "rhyme-time", "syllable-clap", "blend-it"] },
         { "id": "word-tree", "games": ["word-family", "sight-pop", "sight-memory", "compound-words", "sentence-builder", "spelling-bee"] }

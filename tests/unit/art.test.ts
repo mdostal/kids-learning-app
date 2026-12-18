@@ -23,8 +23,12 @@ describe('the one default look (docs/art)', () => {
 
   it('the app loads every SVG in docs/art, and nothing from anywhere else', () => {
     const src = readFileSync('src/scenes/textures.ts', 'utf8');
-    const imported = [...src.matchAll(/from '\.\.\/\.\.\/docs\/art\/([a-z-]+\.svg)\?url'/g)].map((m) => m[1]).sort();
+    const imported = [...src.matchAll(/from '\.\.\/\.\.\/docs\/art\/([a-z-]+\.svg)\?(?:url|raw)'/g)].map((m) => m[1]).sort();
     expect(imported).toEqual([...svgs].sort());
+    // A picture inlined into the script (?raw, inlineSvg) goes through btoa, which takes plain ASCII only.
+    const inlined = [...src.matchAll(/from '\.\.\/\.\.\/docs\/art\/([a-z-]+\.svg)\?raw'/g)].map((m) => m[1]);
+    expect(inlined.length).toBeGreaterThan(0);
+    for (const f of inlined) expect(readFileSync(`${ART_DIR}/${f}`, 'utf8'), `${f} is not plain ASCII`).not.toMatch(/[^\t\n\r\x20-\x7e]/);
     expect(src).not.toMatch(/generateTexture|fillCircle/); // no second, code-drawn look
   });
 

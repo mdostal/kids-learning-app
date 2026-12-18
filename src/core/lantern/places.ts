@@ -8,7 +8,7 @@
  * keeps the flat view.
  */
 
-import { GAME_WIDTH, HUD } from '../layout';
+import { GAME_WIDTH, hudBox } from '../layout';
 
 export interface Pt {
   x: number;
@@ -62,6 +62,8 @@ export interface PaintedPlace {
   wayBack: Hotspot;
   /** The way on to the next zone, when there is one. */
   wayOn?: Hotspot;
+  /** Where the zone's reading medallion stands (ZoneDef.medallion), when it has one (PANT-2636). */
+  medallion?: Hotspot;
   /** One thing per game, by the game's spot id. */
   spots: Readonly<Record<string, Hotspot>>;
   /**
@@ -214,11 +216,12 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     critter: { x: 1000, y: 792 },
   },
   {
-    // Sprout Patch (Letter Garden's first zone): a potting shed opening onto the garden.
-    // The door goes back to the map, the archway goes on to Block Bridge.
+    // Sprout Patch (Letter Garden's second zone since PANT-2636): a potting shed opening onto the garden.
+    // The door goes back to the Reading Cabin (so does the medallion on the floor), the archway goes on to Block Bridge.
+    // The Reading Cabin itself is not painted yet: it shows in the flat look until its painting lands.
     id: 'sprout-patch-shed',
     worldId: 'letters',
-    zoneId: 'main',
+    zoneId: 'sprout-patch',
     texture: 'lantern.place.sprout-patch-shed',
     file: 'places/sprout-patch-shed.jpg',
     floor: { x: 70, y: 560, width: GAME_WIDTH - 140, height: 220 },
@@ -226,6 +229,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     start: { x: 590, y: 680 },
     wayBack: { x: 115, y: 375, width: 200, height: 340, standAt: { x: 170, y: 620 } },
     wayOn: { x: 1070, y: 375, width: 190, height: 340, standAt: { x: 1040, y: 620 } },
+    medallion: { x: 330, y: 600, width: 112, height: 112, standAt: { x: 420, y: 680 } },
     spots: {
       // The big felt flower in its pot.
       'find-letter': { x: 296, y: 382, width: 112, height: 166, standAt: { x: 296, y: 710 } },
@@ -237,6 +241,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       'abc-train': { x: 773, y: 436, width: 162, height: 80, standAt: { x: 773, y: 720 } },
       // The magnifying glass on its flower pot.
       'look-find': { x: 917, y: 410, width: 106, height: 128, standAt: { x: 917, y: 720 }, plaque: { x: 917, y: 440 } },
+      // The snowy window: dusk pines outside, where the owlet sleeps (PANT-2637; moves to the Reading Cabin's back door with PANT-2636).
+      'hush-song': { x: 770, y: 320, width: 150, height: 110, standAt: { x: 770, y: 720 } },
     },
     critter: { x: 255, y: 792 },
   },
@@ -813,6 +819,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
   return [
     { name: 'way back', at: p.wayBack },
     ...(p.wayOn ? [{ name: 'way on', at: p.wayOn }] : []),
+    ...(p.medallion ? [{ name: 'medallion', at: p.medallion }] : []),
     ...Object.entries(p.spots).map(([id, at]) => ({ name: id, at })),
     ...Object.entries(p.seats ?? {}).map(([id, at]) => ({ name: id, at })),
     ...Object.entries(p.props ?? {}).map(([id, at]) => ({ name: id, at })),
@@ -821,7 +828,7 @@ export function hotspotsOf(p: PaintedPlace): { name: string; at: Hotspot }[] {
 }
 
 /** The top bar's buttons, as boxes no star pin should sit under. */
-export const HUD_BOXES = [HUD.book, HUD.stars, HUD.map, HUD.hearts, HUD.grownUp, HUD.mute].map((b) => ({ left: b.x - 48, right: b.x + 48, top: 0, bottom: b.y + 48 }));
+export const HUD_BOXES = (['book', 'stars', 'map', 'hearts', 'grownUp', 'mute'] as const).map((k) => ({ ...hudBox(k), top: 0 }));
 
 /** The guide's height (antennae included) at full size, and how big it is standing at `y` on a place's floor. */
 export const GUIDE_HEIGHT = 300;

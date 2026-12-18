@@ -1,5 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
@@ -146,7 +146,7 @@ test.describe('the lantern look', () => {
 
     // Inside Doodle Path's cabin, every game (a thing in the room) wears its label.
     await openMap(page);
-    await tapSpot(page, mapSpot('writing'));
+    await tapMapPlace(page, 'writing');
     await expect(game).toHaveAttribute('data-card', 'writing', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await expectScene(page, 'world:writing');
@@ -179,7 +179,7 @@ test.describe('the lantern look', () => {
     await openMap(page);
     // In this look the map shows each place's signpost picture, the same symbol as on the home map.
     await expect(page.locator('#game')).toHaveAttribute('data-map-pictures', 'signs');
-    await tapSpot(page, mapSpot('calm'));
+    await tapMapPlace(page, 'calm');
     await expect(page.locator('#game')).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
     expect(Number(await page.locator('#game').getAttribute('data-cam-x'))).toBeLessThan(startCamX - 200);
     // Stay must mean stay wherever the camera is (the buttons once drifted with the map).
@@ -263,7 +263,18 @@ test.describe('the lantern look', () => {
     };
     await expect.poll(offTrail, { timeout: waitFor(20_000) }).toBeLessThanOrEqual(14); // a walk counts as arrived within 14 px
     await mapSettled(page);
-    await tapSign(page, 'kwanzaa');
+    // Camera follow while carrying south scrolls further at 60 fps than on a slow box,
+    // so the settled view may be near `plazaS` (kwanzaa visible) or `numbers`. Tap any on-screen sign.
+    const signIds = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]!).filter(Boolean);
+    let visible: string | undefined;
+    for (const id of signIds) {
+      if (await signOnScreen(page, id)) {
+        visible = id;
+        break;
+      }
+    }
+    expect(visible, 'at least one place sign is on screen after landing').toBeDefined();
+    await tapSign(page, visible!);
     await answerCard(page, 'stay');
     await expectScene(page, 'home');
   });
@@ -354,7 +365,7 @@ test.describe('the lantern look', () => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await openMap(page);
-    await tapSpot(page, mapSpot('writing'));
+    await tapMapPlace(page, 'writing');
     await expect(game).toHaveAttribute('data-card', 'writing', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');
     await expectScene(page, 'world:writing');
@@ -447,7 +458,7 @@ test.describe('the lantern look', () => {
     const game = page.locator('#game');
     // Hop to the east edge of the village (Kwanzaa) so the east coast tile is in view.
     await openMap(page);
-    await tapSpot(page, mapSpot('kwanzaa'));
+    await tapMapPlace(page, 'kwanzaa');
     await expect(game).toHaveAttribute('data-card', 'kwanzaa', { timeout: waitFor(20_000) });
     await answerCard(page, 'stay');
     await mapSettled(page);
@@ -478,7 +489,7 @@ test.describe('the lantern look', () => {
 
     // The map button walks the guide to the Making signpost; it says the games are right here and asks nothing.
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-card', 'none');
@@ -533,7 +544,7 @@ test.describe('the lantern look', () => {
     await page.waitForTimeout(600);
 
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await expect(page.locator('#game')).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     await atMaker(page);
     await mapSettled(page);
@@ -554,7 +565,7 @@ test.describe('the lantern look', () => {
     await page.waitForTimeout(600);
 
     await openMap(page);
-    await tapSpot(page, mapSpot('shore'));
+    await tapMapPlace(page, 'shore');
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     // No walk from the village: the guide is on the sands at once, on the coast tile, with no card.
@@ -576,12 +587,12 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await openHomeGame(page, 'maker/build-house', 'build-house');
 
     await openMap(page);
-    await tapSpot(page, mapSpot('letters'));
+    await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-activity', 'none');
     await expect(game).toHaveAttribute('data-home-game', 'none');
     await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(40_000) }); // the whole map away
@@ -595,7 +606,7 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await mapSettled(page);
 
@@ -610,7 +621,12 @@ test.describe('the lantern look', () => {
     await page.mouse.down();
     await page.waitForTimeout(300);
     await expect(game).toHaveAttribute('data-map', '1'); // still open while the finger is down
+    await expect(game).toHaveAttribute('data-map-rooms', '0');
     await page.mouse.up();
+    await expect(game).toHaveAttribute('data-map-rooms', /^letters:/);
+    const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
+    const [vx, vy] = visit.split(',').map(Number);
+    await tapDesign(page, vx!, vy!);
     await expect(game).toHaveAttribute('data-map', '0');
     await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(40_000) });
     await answerCard(page, 'stay');
@@ -624,6 +640,7 @@ test.describe('the lantern look', () => {
     await page.mouse.up();
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-map', '1');
+    await expect(game).toHaveAttribute('data-map-rooms', '0');
     await expect(game).toHaveAttribute('data-card', 'none');
   });
 
@@ -633,7 +650,7 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await mapSettled(page);
 
@@ -679,14 +696,14 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await mapSettled(page);
     const at = (await gameOnScreen(page, 'maker/build-house'))!;
     await tapDesign(page, at.x, at.y);
     await expect(game).toHaveAttribute('data-game-card', 'maker/build-house', { timeout: waitFor(20_000) });
     await openMap(page);
-    await tapSpot(page, mapSpot('letters'));
+    await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-game-card', 'none');
     await expect(game).not.toHaveAttribute('data-activity', /:play$/);
   });
@@ -700,7 +717,7 @@ test.describe('the lantern look', () => {
     expect(mark).toMatch(/^critter-maker-\S+:\d+,\d+$/);
     const [id, where] = mark.split(':');
     await openMap(page);
-    await tapSpot(page, mapSpot('maker'));
+    await tapMapPlace(page, 'maker');
     await atMaker(page);
     await mapSettled(page);
     const [wx, wy] = where!.split(',').map(Number);
@@ -944,7 +961,7 @@ test.describe('the lantern look', () => {
 
     // Walk to the far west and stay: where the guide comes to rest is saved on the device.
     await openMap(page);
-    await tapSpot(page, mapSpot('calm'));
+    await tapMapPlace(page, 'calm');
     await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
     await answerCard(page, 'stay');
     await expect.poll(homeAt, { timeout: waitFor(10_000) }).toBe('calm');
@@ -963,13 +980,13 @@ test.describe('the lantern look', () => {
     // Out of a place, the guide is by that place, and that is the new saved spot, even for a
     // place the guide never stood by on the map (reached here with the picture map from inside another).
     await openMap(page);
-    await tapSpot(page, mapSpot('letters'));
+    await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(40_000) });
     await answerCard(page, 'go');
     await expectScene(page, 'world:letters');
     await page.waitForTimeout(600);
     await openMap(page);
-    await tapSpot(page, mapSpot('numbers'));
+    await tapMapPlace(page, 'numbers');
     await expectScene(page, 'world:numbers');
     await page.waitForTimeout(600);
     await tapSpot(page, SPOTS.homeDoor);
@@ -981,7 +998,7 @@ test.describe('the lantern look', () => {
     // Walk on and rest somewhere else. A change in the grown-up area redraws the map: the guide is
     // still where this child left it, not back by the place it last came out of.
     await openMap(page);
-    await tapSpot(page, mapSpot('calm'));
+    await tapMapPlace(page, 'calm');
     await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(40_000) });
     await answerCard(page, 'stay');
     await expect.poll(homeAt, { timeout: waitFor(10_000) }).toBe('calm');
@@ -1007,6 +1024,8 @@ test.describe('the lantern look', () => {
   });
 
   test('view tools (?tools=1): a corner button opens zoom and tilt buttons; the world zooms, the panel is remembered, and ?tools=0 hides it', async ({ page }) => {
+    // View tools are playtest-only: release builds (the default e2e server) never mount them.
+    test.skip(process.env.VITE_PLAYTEST_TOOLS !== '1', 'View tools require VITE_PLAYTEST_TOOLS=1');
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
@@ -1069,7 +1088,7 @@ test.describe('the lantern look', () => {
 
     // Return west to the village (Christmas sign on home tile): the far column by the sea is let go.
     await openMap(page);
-    await tapSpot(page, mapSpot('christmas'));
+    await tapMapPlace(page, 'christmas');
     await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
@@ -1113,7 +1132,7 @@ test.describe('the lantern look', () => {
 
     // Back west at Christmas sign on the village tile, the village and its eight tiles are held again.
     await openMap(page);
-    await tapSpot(page, mapSpot('christmas'));
+    await tapMapPlace(page, 'christmas');
     await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
@@ -1138,7 +1157,7 @@ test.describe('the lantern look', () => {
     const sands = toScreen(TRAIL_NODES.sands);
     const atSands = `${Math.round(sands.x)},${Math.round(sands.y)}`;
     await openMap(page);
-    await tapSpot(page, mapSpot('shore'));
+    await tapMapPlace(page, 'shore');
     await expect(game).toHaveAttribute('data-guide-at', atSands, { timeout: waitFor(60_000) });
     await page.waitForTimeout(400);
     await expect(game).toHaveAttribute('data-card', 'none');
@@ -1345,7 +1364,7 @@ test.describe('the lantern look', () => {
 
     // Entering an unpainted world keeps the chosen walker portrait instead of reverting to Lantern or the flat guide.
     await openMap(page);
-    await tapDesign(page, mapSpot('letters').x, mapSpot('letters').y);
+    await tapMapPlace(page, 'letters');
     await expect(game).toHaveAttribute('data-map', '0');
     await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
     await answerCard(page, 'go');

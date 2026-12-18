@@ -8,7 +8,7 @@ import { findWorld, SceneKey, zonesOf } from './worlds';
  * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button).
  */
 export type Place =
-  | { scene: typeof SceneKey.Hub; at?: string; from?: string }
+  | { scene: typeof SceneKey.Hub; at?: string; from?: string; openActivity?: { worldId: string; activityId: string } }
   | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string };
 
 export type SceneStarter = (place: Place) => void;
@@ -60,13 +60,20 @@ export class Navigator {
    * the world opens it (the hub's cloud button opens the breathing buddy).
    * Unknown worlds or activities are ignored (returns false).
    */
-  openActivity(worldId: string, activityId: string): boolean {
+  openActivity(worldId: string, activityId: string, direct = false): boolean {
     const world = findWorld(worldId);
     if (this.busy || !world) return false;
-    if (this.atHome(worldId)) return this.enterWorld(worldId);
+    if (!direct && this.atHome(worldId)) return this.enterWorld(worldId);
     const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
     if (zone < 0) return false;
     return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
+  }
+
+  /** Return to the painted home map at a home-played world (e.g. maker/shore) and open one of its games over HomeScene. */
+  openHomeActivity(worldId: string, activityId: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    return this.go({ scene: SceneKey.Hub, at: worldId, openActivity: { worldId, activityId } });
   }
 
   /** Jump directly to a specific zone inside a world (e.g. Block Bridge or Picture Pond from the world map). */

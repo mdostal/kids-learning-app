@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ARRIVAL, arrivalPath, clampCentre, clipStuck, LITE_LAYERS, liteLayerAt, panPath, tapAction } from '../../src/core/lantern/arrival';
+import { ARRIVAL, arrivalPath, clampCentre, clipStuck, landingCapture, LITE_LAYERS, liteLayerAt, panPath, tapAction } from '../../src/core/lantern/arrival';
 import { playClip, releaseClip, type ClipClock, type ClipVideo } from '../../src/scenes/lantern/arrivalClip';
 
 const VIEW = { width: 1180, height: 820 };
@@ -271,5 +271,15 @@ describe('the service worker serves the precached clip in byte ranges', () => {
   it('a clip that is not saved goes to the server; other files are left to the precache', async () => {
     expect(await (await get('assets/lantern/arrival/other-hub.mp4'))!.text()).toBe('from the server');
     expect(await get('assets/lantern/arrival/landing.webp')).toBeNull();
+  });
+});
+
+describe('landingCapture', () => {
+  it('is on only for ?arrival=landing', () => {
+    expect(landingCapture('?arrival=landing')).toBe(true);
+    expect(landingCapture('?tiles=1&arrival=landing')).toBe(true);
+    expect(landingCapture('')).toBe(false);
+    expect(landingCapture('?arrival=1')).toBe(false);
+    expect(landingCapture('?swoop=1')).toBe(false);
   });
 });

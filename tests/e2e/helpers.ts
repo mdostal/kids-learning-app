@@ -36,6 +36,11 @@ export async function expectScene(page: Page, scene: string): Promise<void> {
 /** The arrow sign to the next zone, at the bottom right of every zone that has one. */
 export const SIGN_NEXT = { x: 1110, y: 795 };
 
+/** The Letter Garden's zones in walking order: the Reading Cabin first since PANT-2636, then the Sprout Patch. */
+const LETTER_ZONES = ['world:letters', 'world:letters:sprout-patch', 'world:letters:block-bridge', 'world:letters:picture-pond', 'world:letters:word-tree'];
+/** The Sprout Patch's games, opened from the Reading Cabin by walking one zone on first. */
+const SPROUT_PATCH_KINDS = new Set(['find-letter', 'letter-pairs', 'letter-sounds', 'abc-train', 'look-find', 'hush-song']);
+
 /**
  * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when
  * `scene` is null). The sign is tapped again only while the old zone is still showing and
@@ -46,6 +51,14 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
   const game = page.locator('#game');
   const from = await game.getAttribute('data-scene');
   if (from === scene) return;
+  // In the Letter Garden, a zone further on is reached one sign at a time.
+  const a = LETTER_ZONES.indexOf(from ?? '');
+  const b = LETTER_ZONES.indexOf(scene ?? '');
+  if (a >= 0 && b > a + 1) {
+    await walkToZone(page, LETTER_ZONES[b - 1]);
+    await walkToZone(page, scene);
+    return;
+  }
   await expect(async () => {
     const now = await game.getAttribute('data-scene');
     if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
@@ -101,12 +114,12 @@ export async function spoken(page: Page): Promise<string[]> {
 /** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
 export const SPOTS = {
   homeDoor: { x: 140, y: 540 },
-  /** The Letter Garden's find-the-letter flower and missing-letter bubbles: quick activities that earn a star. */
+  /** The Letter Garden's find-the-letter flower and letter pairs, in the Sprout Patch (openSign walks there): quick activities that earn a star. */
   star1: { x: 190, y: 690 },
   star2: { x: 560, y: 520 },
   book: { x: 72, y: 70 },
   bookClose: { x: 1070, y: 130 },
-  map: { x: 350, y: 70 },
+  map: { x: 356, y: 70 },
   mapClose: { x: 1066, y: 134 },
   grownUp: { x: 1010, y: 64 },
   mute: { x: 1116, y: 64 },
@@ -191,6 +204,7 @@ export async function openActivity(page: Page, spot: { x: number; y: number }, k
  */
 export async function openSign(page: Page, at: { x: number; y: number }, kind: string): Promise<void> {
   const game = page.locator('#game');
+  if (SPROUT_PATCH_KINDS.has(kind) && (await game.getAttribute('data-scene')) === 'world:letters') await walkToZone(page, 'world:letters:sprout-patch');
   await expect(async () => {
     const card = (await game.getAttribute('data-game-card')) ?? 'none';
     const now = (await game.getAttribute('data-activity')) ?? 'none';
@@ -254,12 +268,28 @@ export async function openMap(page: Page): Promise<void> {
 }
 
 /**
+ * Tap a place pin on the picture map to open its Mini Interior Peek, then tap
+ * its Visit / Walk Here CTA (`data-map-peek-visit`) to close the map and head there.
+ */
+export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
+  const game = page.locator('#game');
+  await tapSpot(page, mapSpot(id));
+  await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
+  const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
+  const [vx, vy] = visit.split(',').map(Number);
+  if (vx === undefined || vy === undefined || Number.isNaN(vx) || Number.isNaN(vy)) {
+    throw new Error(`map mini interior for "${id}" has no visit button (${visit})`);
+  }
+  await tapDesign(page, vx, vy);
+}
+
+/**
  * Go into a world the way a child would from anywhere (the hub is two screens wide and Nubbin
- * starts in a different lane in winter): open the map and tap the place.
+ * starts in a different lane in winter): open the map, peek inside the place, and enter.
  */
 export async function enterPlace(page: Page, id: PlaceId): Promise<void> {
   await openMap(page);
-  await tapDesign(page, mapSpot(id).x, mapSpot(id).y);
+  await tapMapPlace(page, id);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '0');
   await expectScene(page, `world:${id}`);
   await welcomed(page);

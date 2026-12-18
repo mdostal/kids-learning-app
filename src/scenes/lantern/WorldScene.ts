@@ -18,6 +18,7 @@ import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { isPlushSkin } from '../../core/lantern/plushSprites';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -161,6 +162,15 @@ export class LanternWorldScene extends WorldScene {
   protected override homeDoor(): TapSpot {
     if (!this.place) return super.homeDoor();
     return { img: this.halo(this.place.wayBack, HALO_WAY), standAt: this.place.wayBack.standAt };
+  }
+
+  /** The medallion is not in the painting: its picture stands in the place's medallion box. */
+  protected override medallionSpot(): TapSpot | null {
+    const at = this.place?.medallion;
+    if (!this.place) return super.medallionSpot();
+    if (!at || !this.zone.medallion) return null;
+    const img = this.add.image(at.x, at.y + at.height / 2, Tex.ReadingMedallion).setOrigin(0.5, 1).setDisplaySize(at.width, at.height).setDepth(1);
+    return { img, standAt: at.standAt };
   }
 
   protected override zoneSign(side: 'next' | 'back'): TapSpot {
@@ -445,7 +455,7 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero || this.leaving) return;
     const skin = hero.puppet.skin;
-    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin));
     this.svc.progress.setOutfit(skin, next);
     dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');

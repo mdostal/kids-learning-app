@@ -15,7 +15,9 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');
     expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
     expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
-    expect(paintedPlace('letters', 'main')?.id).toBe('sprout-patch-shed');
+    // The Reading Cabin (PANT-2636) is the Letter Garden's first zone and has no painting yet; Sprout Patch moved to second.
+    expect(paintedPlace('letters', 'main')).toBeUndefined();
+    expect(paintedPlace('letters', 'sprout-patch')?.id).toBe('sprout-patch-shed');
     expect(paintedPlace('letters', 'block-bridge')?.id).toBe('block-bridge-playroom');
     expect(paintedPlace('letters', 'picture-pond')?.id).toBe('picture-pond-clearing');
     expect(paintedPlace('letters', 'word-tree')?.id).toBe('word-tree-library');

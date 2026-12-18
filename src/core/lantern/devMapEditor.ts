@@ -13,6 +13,7 @@ export const DEV_MAP_STORAGE_KEY = 'ramble.devMapLayout.v1';
 
 /** Production hostnames where the dev map editor is never surfaced to kids. */
 const PRODUCTION_HOSTS = new Set([
+  'kids-learning-app-jade.vercel.app',
   'ramblehollow.app',
   'www.ramblehollow.app',
   'ramblehollow.com',
@@ -39,14 +40,19 @@ export interface VillageTreeDef {
  * moving, hiding, resizing, and exporting coordinate patches.
  */
 export const DEFAULT_VILLAGE_TREES: readonly VillageTreeDef[] = [
-  { id: 'tree-sled-spruce', x: 268, y: 475, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 205 },
+  { id: 'tree-sled-spruce', x: 221, y: 441, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 205 },
   { id: 'tree-sled-fir', x: 218, y: 545, key: 'lantern.village.tree-fir', kind: 'fir', h: 142, flip: true },
+  { id: 'tree-writing-fir', x: -489, y: 225, key: 'lantern.village.tree-fir', kind: 'fir', h: 142, flip: true },
   { id: 'tree-north-fir', x: 520, y: 256, key: 'lantern.village.tree-fir', kind: 'fir', h: 128 },
   { id: 'tree-hanukkah-spruce', x: 968, y: 288, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 196, flip: true },
-  { id: 'tree-hanukkah-fir', x: 912, y: 318, key: 'lantern.village.tree-fir', kind: 'fir', h: 126 },
+  { id: 'tree-hanukkah-fir', x: 893, y: 224, key: 'lantern.village.tree-fir', kind: 'fir', h: 126 },
   { id: 'tree-sw-spruce', x: 318, y: 805, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 212 },
   { id: 'tree-east-spruce', x: 1260, y: 538, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 204, flip: true },
   { id: 'tree-se-fir', x: 1218, y: 748, key: 'lantern.village.tree-fir', kind: 'fir', h: 148 },
+  { id: 'tree-west-spruce-1', x: 126, y: 405, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
+  { id: 'tree-west-fir-1', x: -22, y: 480, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
+  { id: 'tree-west-fir-2', x: 169, y: 428, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
+  { id: 'tree-west-spruce-2', x: -182, y: 477, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
 ];
 
 /** A zone in a tree's display box: |dx| ≤ halfW × w, and from upMin × h to upMax × h above the foot. */
@@ -117,6 +123,7 @@ export interface DevMapPatch {
   games: Record<string, Pt>;
   critters: Record<string, Pt>;
   friends: Record<string, Pt>;
+  props: Record<string, Pt>;
   trailNodes: Record<string, Pt>;
   addedEdges: [string, string][];
   removedEdges: [string, string][];
@@ -166,6 +173,7 @@ export function emptyDevMapPatch(now = new Date().toISOString()): DevMapPatch {
     games: {},
     critters: {},
     friends: {},
+    props: {},
     trailNodes: {},
     addedEdges: [],
     removedEdges: [],
@@ -221,6 +229,41 @@ export function toggleTrailEdge(
   }
   patch.addedEdges.push(norm);
   return 'added';
+}
+
+/**
+ * Split an active edge `a <-> b` by inserting a new waypoint node `newId` at `pt`,
+ * replacing `a <-> b` with `a <-> newId` and `newId <-> b`.
+ */
+export function splitTrailEdge(
+  patch: DevMapPatch,
+  a: string,
+  b: string,
+  newId: string,
+  pt: Pt,
+  baseEdges: readonly (readonly [string, string])[],
+): boolean {
+  if (a === b || !newId) return false;
+  patch.trailNodes[newId] = roundPt(pt);
+  toggleTrailEdge(patch, a, b, baseEdges);
+  toggleTrailEdge(patch, a, newId, baseEdges);
+  toggleTrailEdge(patch, newId, b, baseEdges);
+  return true;
+}
+
+/**
+ * Delete a user-added custom trail node and any added edges attached to it.
+ * Canonical base trail nodes cannot be deleted (returns false).
+ */
+export function deleteCustomTrailNode(
+  patch: DevMapPatch,
+  id: string,
+  baseNodes: Readonly<Record<string, Pt>>,
+): boolean {
+  if (Object.hasOwn(baseNodes, id) || !Object.hasOwn(patch.trailNodes, id)) return false;
+  delete patch.trailNodes[id];
+  patch.addedEdges = patch.addedEdges.filter(([u, v]) => u !== id && v !== id);
+  return true;
 }
 
 export interface EffectiveTrailGraph {
@@ -323,7 +366,8 @@ export function countPatchChanges(patch: DevMapPatch): PatchSummaryCounts {
     Object.keys(patch.signs).length +
     Object.keys(patch.games).length +
     Object.keys(patch.critters).length +
-    Object.keys(patch.friends).length;
+    Object.keys(patch.friends).length +
+    Object.keys(patch.props).length;
   const paths = Object.keys(patch.trailNodes).length + patch.addedEdges.length + patch.removedEdges.length;
   const comments = patch.comments.length;
   const strokes = patch.strokes.length;
@@ -347,6 +391,7 @@ export function loadDevMapPatch(storage?: Pick<Storage, 'getItem'>): DevMapPatch
       games: parsed.games && typeof parsed.games === 'object' ? parsed.games : {},
       critters: parsed.critters && typeof parsed.critters === 'object' ? parsed.critters : {},
       friends: parsed.friends && typeof parsed.friends === 'object' ? parsed.friends : {},
+      props: parsed.props && typeof parsed.props === 'object' ? parsed.props : {},
       trailNodes: parsed.trailNodes && typeof parsed.trailNodes === 'object' ? parsed.trailNodes : {},
       addedEdges: Array.isArray(parsed.addedEdges) ? parsed.addedEdges : [],
       removedEdges: Array.isArray(parsed.removedEdges) ? parsed.removedEdges : [],
@@ -391,7 +436,7 @@ export function clearDevMapPatch(storage?: Pick<Storage, 'removeItem'>): void {
 export function generateTypeScriptPatch(patch: DevMapPatch): string {
   const lines: string[] = [
     `// Ramble Hollow Dev Map Layout Patch (${patch.updatedAt})`,
-    `// Paste updated coordinates into devMapEditor.ts, homeMap.ts, and friends.ts`,
+    `// Paste updated coordinates into devMapEditor.ts, homeMap.ts, friends.ts, cocoa.ts, worldThings.ts, and errands.ts`,
     '',
   ];
 
@@ -443,6 +488,15 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
   if (friendEntries.length > 0) {
     lines.push('// ── Plushie Friends (src/core/lantern/friends.ts -> FRIEND_SPOTS) ──');
     for (const [id, pt] of friendEntries) {
+      lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} }`);
+    }
+    lines.push('');
+  }
+
+  const propEntries = Object.entries(patch.props);
+  if (propEntries.length > 0) {
+    lines.push('// ── World Props (cocoa.ts, worldThings.ts, errands.ts) ──');
+    for (const [id, pt] of propEntries) {
       lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} }`);
     }
     lines.push('');

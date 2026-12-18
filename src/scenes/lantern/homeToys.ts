@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { critterKey } from '../../core/lantern/assets';
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
-import { HOME_HOUSES, HOME_MAP, toScreen } from '../../core/lantern/homeMap';
+import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
+import type { DevEditableObject } from './devMapOverlay';
 import { qualityProfile, type QualityTier } from '../../core/lantern/quality';
 import {
   CALM_TWILIGHT_MS,
@@ -57,6 +58,8 @@ export interface ToysHost {
   /** The doorstep lamp pools (`warmLightPools`), which brighten at dusk. */
   pools(): readonly Phaser.GameObjects.Image[];
   mark(key: string, value: string): void;
+  /** Called when Dev Map Editor shifts a musical WorldThing (`chime-bridge`, `acorn-xylophone`, `dial-bell`). */
+  onMoveThing?(thingId: string, dx: number, dy: number): void;
 }
 
 /**
@@ -73,8 +76,11 @@ export class HomeToys {
   private notes: string[] = [];
   private acorns = 0;
   private plank: ThingPart | undefined;
+  private bridgeOffset: Pt = { x: 0, y: 0 };
+  private xyloOffset: Pt = { x: 0, y: 0 };
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
+  private bellPost: Phaser.GameObjects.Image | null = null;
   private bellFace: Phaser.GameObjects.Image | null = null;
   private veil: Phaser.GameObjects.Rectangle | null = null;
   private haze: Phaser.GameObjects.Rectangle | null = null;
@@ -136,7 +142,7 @@ export class HomeToys {
     const level = drift.at(now);
     if (level !== this.shownLevel) this.applyLevel(level);
     if (this.flickerTweens.length && level > 0) this.applyWindows();
-    const plank = feet ? plankAt({ x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale }) : undefined;
+    const plank = feet ? plankAt({ x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale }, this.bridgeOffset) : undefined;
     if (plank === this.plank) return;
     this.plank = plank;
     if (!plank || plank.note === undefined) return;
@@ -266,14 +272,16 @@ export class HomeToys {
     this.acorns++;
     this.host.mark('acorns', String(this.acorns));
     const s = HOME_MAP.scale;
-    const from = toScreen(basket.at);
+    const ox = this.xyloOffset.x;
+    const oy = this.xyloOffset.y;
+    const from = toScreen({ x: basket.at.x + ox, y: basket.at.y + oy });
     const acorn = this.scene.add.image(from.x, from.y, TEX.acorn).setDisplaySize(14 * s, 14 * s).setDepth(from.y + 200);
     const logs = ACORN_RUN.map((deg) => ACORN_XYLOPHONE.parts.find((p) => p.note === deg)).filter((p): p is ThingPart => Boolean(p));
     this.scene.tweens.chain({
       targets: acorn,
       tweens: [
         ...logs.map((log) => {
-          const at = toScreen(log.at);
+          const at = toScreen({ x: log.at.x + ox, y: log.at.y + oy });
           return {
             x: at.x,
             y: at.y - 10 * s,
@@ -302,12 +310,105 @@ export class HomeToys {
     const part = DIAL_BELL.parts[0]!;
     const at = toScreen(part.at);
     const foot = at.y + 26 * s;
-    this.scene.add.image(at.x, foot, TEX.post).setOrigin(0.5, 1).setDisplaySize(8 * s, 34 * s).setDepth(foot);
+    this.bellPost = this.scene.add.image(at.x, foot, TEX.post).setOrigin(0.5, 1).setDisplaySize(8 * s, 34 * s).setDepth(foot);
     this.bellFace = this.scene.add
       .image(at.x, at.y - 4 * s, drift.target === 1 ? TEX.moon : TEX.sun)
       .setDisplaySize(30 * s, 30 * s)
       .setDepth(foot + 1)
       .setName('toy-dial-bell');
+  }
+
+  /** Dev-mode editable handles for the Sun/Moon Bell, Frosted Chime Footbridge, and Acorn Xylophone. */
+  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+    const out: DevEditableObject[] = [];
+    const s = HOME_MAP.scale;
+
+    // 1. Sun/Moon twilight dial bell
+    if (this.bellFace) {
+      const id = 'dial-bell';
+      const base = DIAL_BELL.parts[0]!.at;
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label: 'Sun/Moon Bell',
+        pt: { x: base.x, y: base.y },
+        radius: 34,
+        moveTo: (pt) => {
+          handle.pt = { x: pt.x, y: pt.y };
+          const at = toScreen(pt);
+          const foot = at.y + 26 * s;
+          this.bellPost?.setPosition(at.x, foot).setDepth(foot);
+          this.bellFace?.setPosition(at.x, at.y - 4 * s).setDepth(foot + 1);
+          this.host.onMoveThing?.(DIAL_BELL.id, pt.x - base.x, pt.y - base.y);
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+
+    // 2. Frosted Chime Footbridge (planks + icicles + beaver moved together)
+    const bridgeParts = CHIME_BRIDGE.parts.map((p) => this.parts.get(`${CHIME_BRIDGE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
+    if (bridgeParts.length > 0) {
+      const id = 'chime-bridge';
+      const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
+      const cx = Math.round(planks.reduce((acc, p) => acc + p.at.x, 0) / Math.max(1, planks.length));
+      const cy = Math.round(planks.reduce((acc, p) => acc + p.at.y, 0) / Math.max(1, planks.length));
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label: 'Chime Footbridge',
+        pt: { x: cx, y: cy },
+        radius: 64,
+        moveTo: (pt) => {
+          const prev = toScreen(handle.pt);
+          const next = toScreen(pt);
+          const dx = next.x - prev.x;
+          const dy = next.y - prev.y;
+          handle.pt = { x: pt.x, y: pt.y };
+          this.bridgeOffset = { x: pt.x - cx, y: pt.y - cy };
+          for (const img of bridgeParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
+          if (this.beaver) {
+            this.beaverY += dy;
+            this.beaver.setPosition(this.beaver.x + dx, this.beaver.y + dy).setDepth(this.beaver.depth + dy);
+          }
+          this.host.onMoveThing?.(CHIME_BRIDGE.id, this.bridgeOffset.x, this.bridgeOffset.y);
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+
+    // 3. Acorn Xylophone (logs + acorn basket moved together)
+    const xyloParts = ACORN_XYLOPHONE.parts.map((p) => this.parts.get(`${ACORN_XYLOPHONE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
+    if (xyloParts.length > 0) {
+      const id = 'acorn-xylophone';
+      const cx = Math.round(ACORN_XYLOPHONE.parts.reduce((acc, p) => acc + p.at.x, 0) / ACORN_XYLOPHONE.parts.length);
+      const cy = Math.round(ACORN_XYLOPHONE.parts.reduce((acc, p) => acc + p.at.y, 0) / ACORN_XYLOPHONE.parts.length);
+      const handle: DevEditableObject = {
+        id,
+        kind: 'prop',
+        label: 'Acorn Xylophone',
+        pt: { x: cx, y: cy },
+        radius: 58,
+        moveTo: (pt) => {
+          const prev = toScreen(handle.pt);
+          const next = toScreen(pt);
+          const dx = next.x - prev.x;
+          const dy = next.y - prev.y;
+          handle.pt = { x: pt.x, y: pt.y };
+          this.xyloOffset = { x: pt.x - cx, y: pt.y - cy };
+          for (const img of xyloParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
+          this.host.onMoveThing?.(ACORN_XYLOPHONE.id, this.xyloOffset.x, this.xyloOffset.y);
+        },
+      };
+      const saved = savedProps?.[id];
+      if (saved) handle.moveTo(saved);
+      out.push(handle);
+    }
+
+    return out;
   }
 
   /** The bell rings down to dusk (4, 2, 0) or up to day (0, 2, 4), its face turns over, and the map drifts. */

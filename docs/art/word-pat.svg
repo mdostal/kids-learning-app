@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <!-- Word picture "pat": a hand in a blue sleeve gently patting a happy brown puppy on the head. -->
+  <circle cx="72" cy="104" r="40" fill="#a0643a" stroke="#2b3a55" stroke-width="6"/>
+  <path d="M40 80 Q16 84 18 114 Q24 132 40 120 Q38 98 46 86 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M104 80 Q128 84 126 114 Q120 132 104 120 Q106 98 98 86 Z" fill="#7a4a2a" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M52 100 Q58 92 64 100 M80 100 Q86 92 92 100" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="72" cy="122" rx="20" ry="14" fill="#fff3d6" stroke="#2b3a55" stroke-width="4"/>
+  <path d="M66 130 Q66 144 72 144 Q78 144 78 130 Z" fill="#ff9fb0" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M62 126 Q67 132 72 127 Q77 132 82 126 M72 118 L72 127" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="72" cy="116" rx="8" ry="5.5" fill="#2b3a55"/>
+  <circle cx="48" cy="112" r="4" fill="#ff9fb0"/>
+  <circle cx="96" cy="112" r="4" fill="#ff9fb0"/>
+  <path d="M122 52 L158 14" fill="none" stroke="#2b3a55" stroke-width="44" stroke-linecap="round"/>
+  <path d="M122 52 L158 14" fill="none" stroke="#4a8fe0" stroke-width="32" stroke-linecap="round"/>
+  <g transform="translate(-28 -26) scale(1.4)">
+    <path d="M88 48 Q86 34 98 34 Q106 36 104 48 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M112 46 L72 44 Q52 44 50 55 Q52 68 72 68 L112 68 Z" fill="#e8c88a" stroke="#2b3a55" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M58 51 L96 51 M58 61 L96 61" fill="none" stroke="#2b3a55" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M12 44 Q20 36 28 44 M22 26 Q30 18 38 26" fill="none" stroke="#2b3a55" stroke-width="4" stroke-linecap="round"/>
+</svg>

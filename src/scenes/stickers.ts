@@ -102,6 +102,7 @@ export const STICKER_TEX: Record<StickerArt, string> = {
   'letter-tiles': Tex.LetterTiles,
   'letter-dice': Tex.LetterDice,
   'look-find': Tex.LookFind,
+  'owlet-nest': Tex.OwletNest,
   'letter-sound': Tex.LetterSound,
   'first-sound-apple': Tex.FirstSoundApple,
   'dot-flash': Tex.DotFlash,

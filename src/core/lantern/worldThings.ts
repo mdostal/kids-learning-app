@@ -149,7 +149,7 @@ export const FIRS_EAST: WorldThing = {
 export const FIRS_WEST_MEADOW: WorldThing = {
   id: 'firs-west-meadow',
   tap: 'shake',
-  node: 'westMeadow',
+  node: 'writing',
   area: { x: -780, y: 605, width: 110, height: 110 },
   parts: [{ id: 'pine-west', at: { x: -780, y: 605 }, r: 38, cut: { x: -780, y: 605, width: 110, height: 110 } }],
 };
@@ -287,8 +287,10 @@ export const CHIME_BRIDGE: WorldThing = {
 export const PLANK_HALF = { x: 10.5, y: 30 } as const;
 
 /** The plank under a point on the bridge (the guide's feet), if any. */
-export function plankAt(p: Pt): ThingPart | undefined {
-  return CHIME_BRIDGE.parts.find((q) => q.id.startsWith('plank-') && Math.abs(p.x - q.at.x) <= PLANK_HALF.x && Math.abs(p.y - q.at.y) <= PLANK_HALF.y);
+export function plankAt(p: Pt, offset?: Pt): ThingPart | undefined {
+  const px = offset ? p.x - offset.x : p.x;
+  const py = offset ? p.y - offset.y : p.y;
+  return CHIME_BRIDGE.parts.find((q) => q.id.startsWith('plank-') && Math.abs(px - q.at.x) <= PLANK_HALF.x && Math.abs(py - q.at.y) <= PLANK_HALF.y);
 }
 
 /** Where the beaver pops up on the east bank of the bridge to clap. */
@@ -357,12 +359,14 @@ export const PICK_REACH = 40;
  * moving), if it is within reach of the tap (a part growing back is skipped, so
  * tapping on picks its neighbours). Undefined for a tap on bare ground.
  */
-export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>): ThingPart | undefined {
+export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, offset?: Pt): ThingPart | undefined {
+  const px = offset ? p.x - offset.x : p.x;
+  const py = offset ? p.y - offset.y : p.y;
   let best: ThingPart | undefined;
   let bestFar = Infinity;
   for (const part of thing.parts) {
     if (picked.has(part.id)) continue;
-    const far = Math.hypot(part.at.x - p.x, part.at.y - p.y) - part.r;
+    const far = Math.hypot(part.at.x - px, part.at.y - py) - part.r;
     if (far < bestFar) {
       best = part;
       bestFar = far;

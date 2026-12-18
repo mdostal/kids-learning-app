@@ -7,6 +7,7 @@ import { Progress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
+import { LadderStore } from './core/activities/letters/phonemeLadder';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
@@ -39,7 +40,7 @@ import { ShopScene } from './scenes/ShopScene';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer } from './core/lines';
-import { bindCastVoices, createCastVoices } from './core/lantern/voices';
+import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
 import { canPlayClips, resolveVoice, withoutClips, withVoicePack } from './core/voicePack';
 import LEDA from '../content/voice/leda.json';
 import { LINES } from './content';
@@ -49,28 +50,41 @@ import { mountViewTools } from './ui/viewToolsPanel';
 import { deviceFeedbackStore, ErrorLog, feedbackOn, setFeedbackEnabled } from './core/feedback';
 import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/feedbackCapture';
 import { mountFeedbackUi } from './ui/feedbackPanel';
+import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
+import { isDevMapAllowed } from './core/lantern/devMapEditor';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
 
-// The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
-let lookStore: Storage | null = null;
-try {
-  lookStore = window.localStorage;
-} catch {
-  // Private windows: the address bar alone decides.
-}
-const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
-// Home base is the hub scene in either look: same key, so the rest of the app does not care which.
-const Home = look === 'lantern' ? LanternHomeScene : HubScene;
-// Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
-const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+const soundAuditMode =
+  new URLSearchParams(window.location.search).get('soundAudit') === '1' && isDevMapAllowed();
 
-// The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
-installHiDpi();
-const game = new Phaser.Game({
+if (soundAuditMode) {
+  // Dev/preview-only Sound Audit & Phoneme Recording Studio: lazy-loaded so it adds 0 KB to child startup.
+  void import('./ui/soundAuditStudio').then((m) => m.mountSoundAuditStudio());
+} else {
+  bootGame();
+}
+
+function bootGame(): void {
+  // The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
+  let lookStore: Storage | null = null;
+  try {
+    lookStore = window.localStorage;
+  } catch {
+    // Private windows: the address bar alone decides.
+  }
+  const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
+  // Home base is the hub scene in either look: same key, so the rest of the app does not care which.
+  const Home = look === 'lantern' ? LanternHomeScene : HubScene;
+  // Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
+  const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+
+  // The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
+  installHiDpi();
+  const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: PaletteHex.sky,
@@ -103,7 +117,7 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
-  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from });
+  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
@@ -111,6 +125,7 @@ const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : with
 const native = nativeSpeaker();
 const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
+lines.registerVoice(OWLET_ID, createBrowserVoice(native, OWLET_VOICE));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
@@ -135,21 +150,41 @@ function hubGo(placeId: string): void {
   hub.goToPlace?.(placeId);
 }
 
-// Playtest debug & feedback capture (?debug=1 / ?feedback=1, or toggled inside Grown-ups' area).
-// Stored on this device only (IndexedDB); zero network requests.
-const feedbackErrors = new ErrorLog();
-installErrorLog(feedbackErrors);
-const feedbackStore = deviceFeedbackStore();
-const feedbackPrefStore = deviceStore();
-const feedbackUi = mountFeedbackUi(document.body, {
-  store: feedbackStore,
-  initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
-  capture: async () => ({
-    screenshot: await captureMiniScreenshot(game),
-    context: readGameContext(feedbackErrors, document.getElementById('game')),
-  }),
-});
-markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+// Playtest debug & feedback capture (#139) and view tools (?tools=1) are gated off
+// in release builds so children cannot reach them via URL params, localStorage, or
+// the Grown-ups' area (src/core/playtestGate.ts).
+const playtestEnabled = isPlaytestToolsEnabled();
+const feedbackDeps = (() => {
+  if (!playtestEnabled) {
+    markState('feedback', 'off');
+    return undefined;
+  }
+  const feedbackErrors = new ErrorLog();
+  installErrorLog(feedbackErrors);
+  const feedbackStore = deviceFeedbackStore();
+  const feedbackPrefStore = deviceStore();
+  const feedbackUi = mountFeedbackUi(document.body, {
+    store: feedbackStore,
+    initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
+    capture: async () => ({
+      screenshot: await captureMiniScreenshot(game),
+      context: readGameContext(feedbackErrors, document.getElementById('game')),
+    }),
+  });
+  markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+  return {
+    enabled: () => feedbackUi.isHudVisible(),
+    setEnabled: (on: boolean) => {
+      setFeedbackEnabled(on, feedbackPrefStore);
+      feedbackUi.setHudVisible(on);
+      markState('feedback', on ? 'on' : 'off');
+    },
+    openTray: () => {
+      void feedbackUi.openTray();
+    },
+    counts: () => feedbackStore.counts(),
+  };
+})();
 
 const parent = new ParentArea(document.getElementById('game')!, {
   progress,
@@ -190,18 +225,8 @@ const parent = new ParentArea(document.getElementById('game')!, {
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
-  feedback: {
-    enabled: () => feedbackUi.isHudVisible(),
-    setEnabled: (on) => {
-      setFeedbackEnabled(on, feedbackPrefStore);
-      feedbackUi.setHudVisible(on);
-      markState('feedback', on ? 'on' : 'off');
-    },
-    openTray: () => {
-      void feedbackUi.openTray();
-    },
-    counts: () => feedbackStore.counts(),
-  },
+  phonics: new LadderStore(deviceStore()),
+  feedback: feedbackDeps,
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
@@ -261,9 +286,9 @@ sound.onMuteChange(() => {
 // The page going to the background (the tablet's home button) stops the music at once; coming back fades it in again.
 document.addEventListener('visibilitychange', () => music.away(document.hidden));
 
-// View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
-// With the panel off the saved view is not read, so a device handed to a child always shows the normal view.
-const tools = toolsOn(window.location.search, deviceStore());
+// View tools (zoom and tilt, for trying how the world is framed): only in dev/playtest builds with ?tools=1.
+// In release builds `playtestEnabled` is false so a device handed to a child always shows the normal view.
+const tools = playtestEnabled && toolsOn(window.location.search, deviceStore());
 const view = viewSetting(tools ? deviceStore() : null);
 if (tools) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
@@ -282,3 +307,4 @@ window.addEventListener(
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();
+}

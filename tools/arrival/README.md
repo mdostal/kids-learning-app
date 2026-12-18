@@ -6,7 +6,7 @@ Rich devices play `lantern-hollow.mp4`; Lite devices zoom in 4 WebP layers. Both
 only adds the characters. The app code is `src/core/lantern/arrival.ts` and
 `src/scenes/lantern/villageFlyIn.ts`.
 
-**Renders run on dragon** (Blender, ffmpeg). Nothing here runs on the Mac lane.
+**Renders run on dragon** (Blender, ffmpeg). Only step 1 (the landing frame: dev server and Playwright) runs on the Mac lane.
 
 | File | What |
 | --- | --- |
@@ -20,12 +20,18 @@ Output: `public/assets/lantern/arrival/` gets `lantern-hollow.mp4`, `landing.web
 
 ## Re-render
 
-1. **Landing frame.** Capture the Phaser home map at game size 1180×820, `HOME_MAP.scale`, view zoom 1,
-   tilt 1, centred on painting point L = (765, 500) (`ARRIVAL.landing`): tiles and backdrop only, no
-   characters, signs or UI. Save it as `public/assets/lantern/arrival/landing.webp` at high quality
-   (lossless, or q≥95 if that fits the 90 KB poster budget). Lossy WebP alone can use up most of the
-   3/255 match budget. Not built yet: the app has no capture mode that hides the actors, so this step
-   needs one (for example a `?arrival=landing` dev flag in `HomeScene`) or a by-hand capture.
+1. **Landing frame.** `?arrival=landing` shows the Phaser home map alone (tiles and backdrop, no
+   characters, signs, snow or UI) at view zoom 1, centred on painting point L = (765, 500)
+   (`ARRIVAL.landing`, clamped like the arrival's camera). With the dev server running (`npm run dev`):
+
+   ```sh
+   node tools/arrival/landing-capture.mjs http://localhost:5173/
+   ```
+
+   It waits for the landing tiles, captures the 1180×820 canvas at 1x and writes
+   `public/assets/lantern/arrival/landing.webp`: lossless when that fits the 90 KB poster budget, or
+   the highest quality that does (the map came out at q86 lossy). Lossy WebP uses part of
+   the 3/255 match budget. Re-capture whenever the home tiles change.
 2. **Render** (about 50 frames at 64 samples):
 
    ```sh

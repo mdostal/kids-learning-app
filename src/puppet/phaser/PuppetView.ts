@@ -9,7 +9,19 @@
  *   - setSkin(skin): hot-swaps character skin on the shared skeleton seamlessly
  */
 import Phaser from 'phaser'
-import { PLUSH_CELL, plushSpecFor, plushTextureKey, selectPlushPose, type PlushVariantName } from '../../core/lantern/plushSprites'
+import {
+  PLUSH_CELL,
+  PLUSH_FRAME,
+  PLUSH_HAT_SINK,
+  plushHatAnchor,
+  plushSpecFor,
+  plushTextureKey,
+  plushVariantForWorn,
+  selectPlushPose,
+  smoothWalkFrame,
+  type PlushVariantName,
+} from '../../core/lantern/plushSprites'
+import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
 import { decompose } from '../math'
@@ -112,6 +124,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   flyOnDrag = false
   /** Controlled by Adaptive Quality (Rich vs Lite): toggles warm lantern snow pools under Lantern Kin. */
   warmGlowEnabled = true
+  /** Cached Adaptive Quality flag: enables optional 4-frame smooth walk strips in rich mode. */
+  private readonly richWalk = currentQualityTier() === 'rich'
   /** Optional footfall listener invoked each time a walking character plants a step. */
   onStep?: (x: number, y: number, foot: -1 | 1, dirX: number, dirY: number) => void
   /** Unit screen direction of the current walk, so prints point the way the puppet walked. */
@@ -197,9 +211,19 @@ export class PuppetView extends Phaser.GameObjects.Container {
     return this.plushVariant
   }
 
+  /**
+   * The model variant to draw: one a story set explicitly, else the one the Dress-up layers call for
+   * (hat, scarf and mittens = winter; mittens = mittens).
+   */
+  private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
+    if (this.plushVariant) return this.plushVariant
+    const worn = { hat: this.puppet.coverOf('hat') !== null, mittens: this.puppet.coverOf('mittenR') !== null }
+    return plushVariantForWorn(spec, worn)
+  }
+
   /** Resolve the active texture key for a plush spec, falling back cleanly to the base atlas if a variant isn't loaded. */
   private resolvePlushKey(spec: NonNullable<ReturnType<typeof plushSpecFor>>): string {
-    const wanted = plushTextureKey(spec, this.plushVariant)
+    const wanted = plushTextureKey(spec, this.effectivePlushVariant(spec))
     return this.scene.textures.exists(wanted) ? wanted : spec.key
   }
 
@@ -345,6 +369,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.syncHitZone()
   }
 
+  private walkQueue: Phaser.Math.Vector2[] = []
+
   /** Where the puppet is walking to now (screen px), or null when it is not walking to a point. */
   get walkingTo(): { x: number; y: number } | null {
     return this.walkTarget ? { x: this.walkTarget.x, y: this.walkTarget.y } : null
@@ -352,15 +378,33 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Walk smoothly across the ground to (x, y) and optionally invoke onArrive. */
   walkTo(x: number, y = this.groundY, onArrive?: () => void): void {
+    this.walkPath([{ x, y }], onArrive)
+  }
+
+  /**
+   * Walk continuously through a sequence of trail waypoints without resetting
+   * stride phase or flashing idle at intermediate nodes.
+   */
+  walkPath(points: readonly { x: number; y: number }[], onArrive?: () => void): void {
     if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling' || this.mode === 'bouncing') return
-    const tx = Phaser.Math.Clamp(x, this.walkBounds.minX, this.walkBounds.maxX)
-    const ty = Phaser.Math.Clamp(y, this.walkBounds.minY, this.walkBounds.maxY)
-    if (Math.hypot(tx - this.x, ty - this.y) < 14) {
+    const clamped = points.map(
+      (p) =>
+        new Phaser.Math.Vector2(
+          Phaser.Math.Clamp(p.x, this.walkBounds.minX, this.walkBounds.maxX),
+          Phaser.Math.Clamp(p.y, this.walkBounds.minY, this.walkBounds.maxY),
+        ),
+    )
+    // Drop leading waypoints we are already standing on
+    while (clamped.length > 0 && Math.hypot(clamped[0]!.x - this.x, clamped[0]!.y - this.y) < 14) {
+      clamped.shift()
+    }
+    if (clamped.length === 0) {
       this.stopWalk()
       onArrive?.()
       return
     }
-    this.walkTarget = new Phaser.Math.Vector2(tx, ty)
+    this.walkTarget = clamped.shift()!
+    this.walkQueue = clamped
     this.onArriveCb = onArrive ?? null
     if (this.mode !== 'walking') this.resetStride()
     this.mode = 'walking'
@@ -370,6 +414,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Stop walking immediately and return to idle. */
   stopWalk(): void {
     this.walkTarget = null
+    this.walkQueue = []
     this.onArriveCb = null
     this.resetStride()
     if (this.mode === 'walking') {
@@ -391,6 +436,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       return
     }
     this.walkTarget = null
+    this.walkQueue = []
     this.onArriveCb = null
     if (this.mode !== 'walking') this.resetStride()
     this.mode = 'walking'
@@ -449,6 +495,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   private pickUp(): void {
     this.walkTarget = null
+    this.walkQueue = []
     this.onArriveCb = null
     this.resetStride()
     this.mode = 'held'
@@ -500,7 +547,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Advance physics + animation by dt seconds and redraw. */
   tick(dt: number): void {
-    if (this.frozen) return
+    if (this.frozen || !this.scene || !this.active) return
     if (this.mode === 'held') {
       const k = 1 - Math.exp(-dt / FOLLOW)
       if (this.flyOnDrag) {
@@ -563,33 +610,42 @@ export class PuppetView extends Phaser.GameObjects.Container {
         this.setPosition(nx, ny)
       }
     } else if (this.mode === 'walking' && this.walkTarget) {
-      const dx = this.walkTarget.x - this.x
-      const dy = this.walkTarget.y - this.y
-      const dist = Math.hypot(dx, dy)
-      const step = WALK_SPEED * this.speedScale * dt
-      if (Math.abs(dx) > 4) this.facing = dx < 0 ? -1 : 1
-      this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
-      this.walkingNorth = dy < -Math.abs(dx) * 0.45
-      if (dist > 0) {
-        this.headX = dx / dist
-        this.headY = dy / dist
-      }
-      if (dist <= step) {
-        const arrive = this.onArriveCb
-        this.setPosition(this.walkTarget.x, this.walkTarget.y)
-        this.groundY = this.walkTarget.y
-        this.setDepth(this.y)
-        this.advanceStride(dist)
-        this.closeStride()
-        this.stopWalk()
-        arrive?.()
-      } else {
-        const nx = this.x + (dx / dist) * step
-        const ny = this.y + (dy / dist) * step
-        this.setPosition(nx, ny)
-        this.groundY = ny
-        this.setDepth(this.y)
-        this.advanceStride(step)
+      let remaining = WALK_SPEED * this.speedScale * dt
+      while (remaining > 0 && this.walkTarget) {
+        const dx = this.walkTarget.x - this.x
+        const dy = this.walkTarget.y - this.y
+        const dist = Math.hypot(dx, dy)
+        if (Math.abs(dx) > 14) this.facing = dx < 0 ? -1 : 1
+        this.sideways = dist > 0 ? Math.abs(dx) / dist : 0
+        this.walkingNorth = dy < -Math.abs(dx) * 0.45
+        if (dist > 0) {
+          this.headX = dx / dist
+          this.headY = dy / dist
+        }
+        if (dist <= remaining) {
+          this.setPosition(this.walkTarget.x, this.walkTarget.y)
+          this.groundY = this.walkTarget.y
+          this.setDepth(this.y)
+          this.advanceStride(dist)
+          remaining -= dist
+          if (this.walkQueue.length > 0) {
+            this.walkTarget = this.walkQueue.shift()!
+            continue
+          }
+          const arrive = this.onArriveCb
+          this.closeStride()
+          this.stopWalk()
+          arrive?.()
+          break
+        } else {
+          const nx = this.x + (dx / dist) * remaining
+          const ny = this.y + (dy / dist) * remaining
+          this.setPosition(nx, ny)
+          this.groundY = ny
+          this.setDepth(this.y)
+          this.advanceStride(remaining)
+          remaining = 0
+        }
       }
     } else if (this.mode === 'ground') {
       // Keep depth aligned whenever ground tweens or followers nudge position
@@ -654,6 +710,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   }
 
   private redraw(): void {
+    if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
     if (spec && this.scene.textures.exists(spec.key)) {
       this.redrawPlush(spec)
@@ -702,17 +759,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>): void {
     for (const img of this.images.values()) img.setVisible(false)
 
-    const texKey = this.resolvePlushKey(spec)
-    if (!this.plushSprite) {
-      this.plushSprite = this.scene.add
-        .sprite(0, 0, texKey, 0)
-        .setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
-      this.rigLayer.add(this.plushSprite)
-    } else if (this.plushSprite.texture.key !== texKey) {
-      this.plushSprite.setTexture(texKey, 0)
-    }
-
+    const baseKey = this.resolvePlushKey(spec)
     const action = this.puppet.currentAction
+    const stridePhase = this.mode === 'walking' ? stridePhaseAt(this.strideDist, this.stepPx) : undefined
     const pose = this.frozen
       ? { frame: 0, flipX: 1 as const, offsetY: 0, scaleX: 1, scaleY: 1, rotRad: 0 }
       : selectPlushPose({
@@ -727,16 +776,40 @@ export class PuppetView extends Phaser.GameObjects.Container {
           walkingNorth: this.walkingNorth,
           vx: this.prevVx,
           facing: this.facing,
-          stridePhase: this.mode === 'walking' ? stridePhaseAt(this.strideDist, this.stepPx) : undefined,
+          stridePhase,
           lean: this.lean,
           bounceV: this.bounceV,
           bounceStretch: this.bounceStretch,
         })
 
+    // In rich quality mode, swap to the 4-frame smooth walk strip during standard horizontal walks
+    const useWalkStrip =
+      !this.frozen &&
+      this.richWalk &&
+      this.mode === 'walking' &&
+      !this.walkingNorth &&
+      !action &&
+      baseKey === spec.key &&
+      spec.walkStrip !== undefined &&
+      this.scene.textures.exists(spec.walkStrip.key)
+    const texKey = useWalkStrip ? spec.walkStrip!.key : baseKey
+    const drawFrame = useWalkStrip
+      ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
+      : pose.frame
+
+    if (!this.plushSprite) {
+      this.plushSprite = this.scene.add
+        .sprite(0, 0, texKey, drawFrame)
+        .setOrigin(PLUSH_CELL.originX, PLUSH_CELL.originY)
+      this.rigLayer.add(this.plushSprite)
+    } else if (this.plushSprite.texture.key !== texKey) {
+      this.plushSprite.setTexture(texKey, drawFrame)
+    }
+
     this.rigLayer.scaleX = 1
     this.plushSprite
       .setVisible(true)
-      .setFrame(pose.frame)
+      .setFrame(drawFrame)
       .setPosition(0, pose.offsetY)
       .setRotation(pose.rotRad)
       .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
@@ -746,19 +819,26 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushSprite.setCrop()
     }
 
-    // Optional removable winter bobble hat from the Dress-up House
+    // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
     const hat = this.puppet.coverOf('hat')
-    if (hat && this.scene.textures.exists(hat.texture)) {
+    const anchor = plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
+    const hatKnittedOn = baseKey === spec.variants?.winter?.key
+    if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
       if (!this.plushHat) {
         this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
         this.rigLayer.add(this.plushHat)
       } else if (this.plushHat.texture.key !== hat.texture) {
         this.plushHat.setTexture(hat.texture)
       }
+      // The anchor rides the sprite's scale, flip and tilt around the foot origin.
+      const lx = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const ly = (anchor.y + PLUSH_HAT_SINK) * PLUSH_CELL.artScale * pose.scaleY
+      const cos = Math.cos(pose.rotRad)
+      const sin = Math.sin(pose.rotRad)
       this.plushHat
         .setVisible(true)
-        .setPosition(Math.sin(pose.rotRad) * 195, pose.offsetY - 186 * pose.scaleY)
-        .setRotation(pose.rotRad)
+        .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
+        .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
         .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
     } else if (this.plushHat) {
       this.plushHat.setVisible(false)

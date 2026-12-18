@@ -5,7 +5,7 @@ import { FRIEND_IDS } from '../../src/core/lantern/friends';
 import { TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import {
   BEAT_TRIGGERS,
-  BUTTON_STORY, sewingOpen,
+  BUTTON_STORY, mittenReplayDue, sewingOpen,
   beatDone,
   heldProp,
   storyOpen,
@@ -202,6 +202,19 @@ describe('the sewing nook', () => {
         expect(Math.max(Math.abs(a.x-b.x)-(a.width+b.width)/2, Math.abs(a.y-b.y)-(a.height+b.height)/2)).toBeGreaterThanOrEqual(24);
       }
     }
+  });
+
+  it('offers one Nubbin replay per location, leaving unfinished sewing alone', () => {
+    const today = '2026-12-16';
+    const finished = { beat: 5, keepsake: true, day: '2026-12-15' };
+    const both = { mitten: finished, button: finished };
+    expect(mittenReplayDue({ mitten: finished }, today)).toBe(true);
+    expect(mittenReplayDue({ mitten: { ...finished, day: today } }, today)).toBe(false);
+    expect(mittenReplayDue({ mitten: { ...finished, beat: 2 } }, today)).toBe(false);
+    expect(mittenReplayDue({ ...both, button: { ...finished, beat: 3 } }, today)).toBe(false);
+    expect(mittenReplayDue(both, today)).toBe(true);
+    expect(sewingOpen(both, today)).toBe(false);
+    expect(sewingOpen({ ...both, mitten: { ...finished, day: today } }, today)).toBe(true);
   });
 
   it('reserves Nubbin only while sewing and releases the button on the first basket tap', () => {
