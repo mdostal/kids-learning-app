@@ -96,6 +96,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
   private rideDepth: number | null = null
   private mode: State = 'ground'
+  private bounceV = 0
+  private bounceStretch = 0
+  private bounceCrouch = false
   private target = new Phaser.Math.Vector2()
   private walkTarget: Phaser.Math.Vector2 | null = null
   private onArriveCb: (() => void) | null = null
@@ -222,6 +225,39 @@ export class PuppetView extends Phaser.GameObjects.Container {
     return this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling'
   }
 
+  /** True while a scene drives a bounce (PANT-2656): it walks again only after `endBounce`. */
+  get bouncing(): boolean {
+    return this.mode === 'bouncing'
+  }
+
+  /**
+   * One frame of a bounce the scene drives (PANT-2656, plan §3.2): the ground point under the
+   * guide, the feet `lift` px above it, the upward speed `v` (−1..1, 0 on Lite) and the
+   * profile's stretch `k`. With `crouch` it squashes for take-off instead of stretching.
+   */
+  bounceFrame(x: number, groundY: number, lift: number, v: number, stretch: number, crouch: boolean): void {
+    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
+    if (this.mode === 'walking') this.stopWalk()
+    this.mode = 'bouncing'
+    this.bounceV = v
+    this.bounceStretch = stretch
+    this.bounceCrouch = crouch
+    this.groundY = groundY
+    this.setPosition(x, groundY - lift)
+    this.setDepth(groundY)
+  }
+
+  /** The bounce is over: stand on the ground point again, with a little landing settle. */
+  endBounce(): void {
+    if (this.mode !== 'bouncing') return
+    this.mode = 'ground'
+    this.bounceV = 0
+    this.bounceCrouch = false
+    this.setPosition(this.x, this.groundY)
+    this.setDepth(this.y)
+    this.puppet.play('land')
+  }
+
   /**
    * Hold the puppet in its first pose, turned `yaw` (0 = to the viewer), so a screenshot of it can
    * be compared pixel for pixel with the test bed's (PANT-2038, scripts/guide-check.mjs).
@@ -331,7 +367,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
    * stride phase or flashing idle at intermediate nodes.
    */
   walkPath(points: readonly { x: number; y: number }[], onArrive?: () => void): void {
-    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
+    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling' || this.mode === 'bouncing') return
     const clamped = points.map(
       (p) =>
         new Phaser.Math.Vector2(
@@ -370,7 +406,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
   /** Drive velocity directly (e.g. keyboard arrows / WASD). */
   moveByInput(dx: number, dy: number, dt: number): void {
-    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling') return
+    if (this.rideDepth !== null || this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling' || this.mode === 'bouncing') return
     if (dx === 0 && dy === 0) {
       if (this.mode === 'walking' && !this.walkTarget) {
         this.closeStride()
@@ -676,8 +712,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
       : selectPlushPose({
           spec,
           time: this.puppet.time,
-          mode: this.mode,
-          action: action?.clip ?? null,
+          // A take-off crouch is the ground pose's crouch (it comes after the bouncing branch).
+          mode: this.mode === 'bouncing' && this.bounceCrouch ? 'ground' : this.mode,
+          action: this.mode === 'bouncing' && this.bounceCrouch ? 'crouch' : (action?.clip ?? null),
           actionTime: action?.elapsed ?? 0,
           speaking: this.puppet.speaking,
           blinking: this.puppet.blinking,
@@ -686,6 +723,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
           facing: this.facing,
           stridePhase,
           lean: this.lean,
+          bounceV: this.bounceV,
+          bounceStretch: this.bounceStretch,
         })
 
     // In rich quality mode, swap to the 4-frame smooth walk strip during standard horizontal walks

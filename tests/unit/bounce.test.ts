@@ -13,6 +13,7 @@ import {
   stretchAt,
   type BounceArc,
 } from '../../src/core/lantern/bounce';
+import { CLOUD_MEADOW_SKY, GUIDE_HEIGHT, guideScaleAt } from '../../src/core/lantern/places';
 import { PLUSH_FRAME, plushSpecFor, selectPlushPose } from '../../src/core/lantern/plushSprites';
 
 const ALL_ARCS: BounceArc[] = [
@@ -130,6 +131,24 @@ describe('cloud-tuft bounce arc (PANT-2656)', () => {
     const low = BOUNCE_PROFILES.calm.bounces[0];
     expect(cappedArc(low, groundY, guide)).toBe(low);
     expect(maxApex(100, guide)).toBe(0);
+  });
+
+  it('every arc from each of the three real tufts keeps the guide under the top bar at its largest size', () => {
+    const tufts = Object.values(CLOUD_MEADOW_SKY.tufts ?? {});
+    expect(tufts).toHaveLength(3);
+    // The biggest the guide is ever drawn in this place, and the size it really is on each tuft.
+    const largest = GUIDE_HEIGHT * Math.max(...CLOUD_MEADOW_SKY.guideScale);
+    for (const tuft of tufts) {
+      const groundY = tuft.standAt.y;
+      const onTuft = GUIDE_HEIGHT * guideScaleAt(CLOUD_MEADOW_SKY, groundY);
+      expect(onTuft).toBeLessThanOrEqual(largest);
+      for (const a of ALL_ARCS) {
+        const arc = cappedArc(a, groundY, largest);
+        // The authored arcs already fit: the cap is a guard, not a change to how they look.
+        expect(arc).toBe(a);
+        expect(groundY - largest - peak(arc)).toBeGreaterThanOrEqual(HUD_BOTTOM + HUD_CLEARANCE - 0.5);
+      }
+    }
   });
 });
 

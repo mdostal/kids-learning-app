@@ -1,0 +1,36 @@
+name: PANT-2654
+title: Cloud Meadow open sky
+methodology: classic
+stories:
+  - id: PANT-2656
+    title: Build the sky archipelago and Tumbled Star
+    depends_on: [PANT-2655]
+    spec: docs/plan/cloud-meadow-sky-archipelago.md
+    acceptance:
+      - Follow section 9, including the three real tuft caps and both quality tiers.
+      - Keep the existing six game IDs and progress when the sky becomes calm/main.
+      - Count landings for Puff and retain the kite keepsake on replay.
+    evidence:
+      - tests/unit/bounce.test.ts
+      - tests/unit/bounceRun.test.ts
+      - tests/unit/placeFx.test.ts
+      - tests/unit/lantern-places.test.ts
+      - tests/e2e/sky-bounce.spec.ts
+    risks:
+      - Keep the preview opt-in until the founder picks a composition and the art checks pass.
+      - Remove painted tufts from the deck behind squashable sprites to avoid double edges.
+      - The rainbow exit also advances a story beat. Handle that beat before navigation.
+    candidate:
+      source: PANT-2656 attachment cloud-meadow-sky.jpg
+      approved: false
+      design_size: [1180, 820]
+      # Approximate visual anchors on the fitted candidate, pending touch and HUD checks.
+      basket: [82, 338]
+      red_tail: [230, 379]
+      large_pinwheel_stem: [397, 394]
+      lantern: [543, 250]
+      mint_tail: [619, 329]
+      hammock: [779, 434]
+      small_pinwheel_stem: [963, 401]
+      rainbow: [1098, 353]
+      tuft_centers: [[300, 620], [590, 620], [868, 620]]
