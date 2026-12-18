@@ -58,7 +58,7 @@ export class Loom {
     this.fiber = fiber;
     if (!this.free && this.stage === 1 && fiber === 1) {
       this.stage++;
-      this.toggle();
+      this.free = true;
     }
   }
   finish() {
