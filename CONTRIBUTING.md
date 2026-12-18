@@ -69,3 +69,4 @@ npx playwright test
 2. Keep PRs focused and include unit tests for new rules or bug fixes.
 3. Include before/after screenshots for any visual or layout change.
 4. Ensure `npm run typecheck && npm run lint && npm test && npm run build` all pass cleanly.
+5. **Keep the build story going:** after a look or UI change, or when an epic merges, run `npm run story:capture -- --label <name>` and `npm run story:spend`, and commit the changes in `docs/story/` (see `docs/story/README.md`).

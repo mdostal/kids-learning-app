@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "generated": "2026-12-18",
+  "notes": [
+    "Days are UTC.",
+    "Dollar figures are estimates at API list prices (see prices). Work on a subscription plan is not billed per token, so they say what the same tokens would cost on the API, not what was paid.",
+    "Tokens are Claude Code replies only, from transcripts on the build machine. Multica agents on other providers, T3 Code sessions on other providers and the image tools are counted as commits and pictures, not tokens.",
+    "A commit can have more than one maker (an agent author with a Claude co-author), so makers add up to more than commits.",
+    "Lines leave out lockfiles and binary files; merge commits are not counted as commits.",
+    "Deployment days come from the Vercel CLI list, whose ages are rounded; a few deployments near midnight may sit on the next day.",
+    "Image generations are shipped pictures with a recorded image model: a floor, not every attempt."
+  ],
+  "sources": {
+    "git": "non-merge commits on origin/dev + origin/main",
+    "prs": "gh pr list --state merged",
+    "tokens": "65 Claude Code transcript files on the build machine (numbers only)",
+    "deployments": "Vercel CLI list of project kids-learning-app, as of 2026-12-18",
+    "images": "public/assets/lantern/manifest.json and art/**/*.meta.json"
+  },
+  "prices": {
+    "checked": "2026-12-18",
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "unit": "USD per million tokens",
+    "models": {
+      "claude-fable-5-2": {
+        "input": 8,
+        "write5m": 10,
+        "write1h": 16,
+        "read": 0.2,
+        "output": 40,
+        "fast": {
+          "input": 16,
+          "output": 80
+        }
+      },
+      "claude-fable-5-1": {
+        "input": 10,
+        "write5m": 12.5,
+        "write1h": 20,
+        "read": 0.25,
+        "output": 50
+      },
+      "claude-fable-5": {
+        "input": 10,
+        "write5m": 12.5,
+        "write1h": 20,
+        "read": 1,
+        "output": 50
+      },
+      "claude-opus-5-5": {
+        "input": 4,
+        "write5m": 5,
+        "write1h": 8,
+        "read": 0.2,
+        "output": 20,
+        "fast": {
+          "input": 8,
+          "output": 40
+        }
+      },
+      "claude-opus-5": {
+        "input": 5,
+        "write5m": 6.25,
+        "write1h": 10,
+        "read": 0.5,
+        "output": 25,
+        "fast": {
+          "input": 10,
+          "output": 50
+        }
+      },
+      "claude-opus-4-8": {
+        "input": 5,
+        "write5m": 6.25,
+        "write1h": 10,
+        "read": 0.5,
+        "output": 25
+      },
+      "claude-opus-4-7": {
+        "input": 5,
+        "write5m": 6.25,
+        "write1h": 10,
+        "read": 0.5,
+        "output": 25
+      },
+      "claude-opus-4-6": {
+        "input": 5,
+        "write5m": 6.25,
+        "write1h": 10,
+        "read": 0.5,
+        "output": 25
+      },
+      "claude-opus-4-5": {
+        "input": 5,
+        "write5m": 6.25,
+        "write1h": 10,
+        "read": 0.5,
+        "output": 25
+      },
+      "claude-sonnet-5-5": {
+        "input": 2,
+        "write5m": 2.5,
+        "write1h": 4,
+        "read": 0.1,
+        "output": 10
+      },
+      "claude-sonnet-5": {
+        "input": 2,
+        "write5m": 2.5,
+        "write1h": 4,
+        "read": 0.2,
+        "output": 10
+      },
+      "claude-sonnet-4-6": {
+        "input": 3,
+        "write5m": 3.75,
+        "write1h": 6,
+        "read": 0.3,
+        "output": 15
+      },
+      "claude-sonnet-4-5": {
+        "input": 3,
+        "write5m": 3.75,
+        "write1h": 6,
+        "read": 0.3,
+        "output": 15
+      },
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "write5m": 0.125,
+        "write1h": 0.2,
+        "read": 0.01,
+        "output": 0.5,
+        "over100k": {
+          "input": 0.5,
+          "write5m": 0.625,
+          "write1h": 1,
+          "read": 0.05,
+          "output": 2.5
+        }
+      },
+      "claude-haiku-4-5": {
+        "input": 1,
+        "write5m": 1.25,
+        "write1h": 2,
+        "read": 0.1,
+        "output": 5
+      }
+    },
+    "unpricedModels": []
+  },
+  "totals": {
+    "days": 19,
+    "from": "2026-11-28",
+    "to": "2026-12-18",
+    "commits": 815,
+    "linesAdded": 169118,
+    "linesRemoved": 15957,
+    "mergedPrs": 217,
+    "deployments": 993,
+    "productionDeployments": 42,
+    "imageGenerations": 260,
+    "replies": 4646,
+    "fastReplies": 0,
+    "tokens": {
+      "input": 9684,
+      "output": 5154991,
+      "cacheRead": 893964222,
+      "cacheWrite": 19356233
+    },
+    "tokensByModel": {
+      "claude-opus-5-5": {
+        "input": 3096,
+        "output": 1290890,
+        "cacheRead": 283072096,
+        "cacheWrite": 4734829,
+        "replies": 1474
+      },
+      "claude-fable-5-2": {
+        "input": 6580,
+        "output": 3856712,
+        "cacheRead": 610883906,
+        "cacheWrite": 14575387,
+        "replies": 3168
+      },
+      "claude-haiku-5-5": {
+        "input": 8,
+        "output": 7389,
+        "cacheRead": 8220,
+        "cacheWrite": 46017,
+        "replies": 4
+      }
+    },
+    "usdEstimate": 586.55,
+    "makers": {
+      "claude:claude-opus-5.5": 551,
+      "multica:default": 532,
+      "claude:claude-fable-5.2": 95,
+      "multica:anthropic-claude": 16,
+      "hive": 165,
+      "multica:zhipu-glm": 4,
+      "multica:moonshot-kimi": 7,
+      "multica:google-gemini": 46,
+      "multica:xai-grok": 25,
+      "multica:alibaba-qwen": 6,
+      "person": 34,
+      "multica:openai-codex": 14
+    },
+    "prBranches": {
+      "multica": 140,
+      "other": 72,
+      "release": 4,
+      "vulcan": 1
+    },
+    "imageModels": {
+      "gemini-3-pro-image": 205,
+      "gemini-4-neon (Antigravity image tool)": 3,
+      "gemini-3-pro-image-preview": 17,
+      "gemini-nano-banana-3": 33,
+      "nano-banana-3": 2
+    }
+  },
+  "days": [
+    {
+      "date": "2026-11-28",
+      "commits": 2,
+      "linesAdded": 75,
+      "linesRemoved": 0,
+      "mergedPrs": 0,
+      "makers": {
+        "claude:claude-opus-5.5": 2
+      },
+      "prBranches": {},
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-11-29",
+      "commits": 43,
+      "linesAdded": 10902,
+      "linesRemoved": 379,
+      "mergedPrs": 6,
+      "makers": {
+        "claude:claude-opus-5.5": 43,
+        "multica:default": 43
+      },
+      "prBranches": {
+        "multica": 6
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-12-02",
+      "commits": 115,
+      "linesAdded": 30381,
+      "linesRemoved": 2953,
+      "mergedPrs": 10,
+      "makers": {
+        "claude:claude-opus-5.5": 113,
+        "multica:default": 115
+      },
+      "prBranches": {
+        "multica": 10
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 118,
+          "output": 102885,
+          "cacheRead": 9499888,
+          "cacheWrite": 309597,
+          "replies": 57
+        }
+      },
+      "tokenTotals": {
+        "input": 118,
+        "output": 102885,
+        "cacheRead": 9499888,
+        "cacheWrite": 309597
+      },
+      "replies": 57,
+      "usdEstimate": 6.43,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 1
+    },
+    {
+      "date": "2026-12-03",
+      "commits": 155,
+      "linesAdded": 31556,
+      "linesRemoved": 1156,
+      "mergedPrs": 23,
+      "makers": {
+        "claude:claude-fable-5.2": 27,
+        "claude:claude-opus-5.5": 128,
+        "multica:default": 119,
+        "multica:anthropic-claude": 9
+      },
+      "prBranches": {
+        "other": 8,
+        "multica": 15
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 1892,
+          "output": 1377656,
+          "cacheRead": 170708469,
+          "cacheWrite": 4931913,
+          "replies": 917
+        }
+      },
+      "tokenTotals": {
+        "input": 1892,
+        "output": 1377656,
+        "cacheRead": 170708469,
+        "cacheWrite": 4931913
+      },
+      "replies": 917,
+      "usdEstimate": 153.63,
+      "deployments": {
+        "total": 128,
+        "production": 20,
+        "preview": 108,
+        "error": 14
+      },
+      "imageGenerations": 8
+    },
+    {
+      "date": "2026-12-04",
+      "commits": 45,
+      "linesAdded": 6513,
+      "linesRemoved": 1158,
+      "mergedPrs": 15,
+      "makers": {
+        "claude:claude-fable-5.2": 41,
+        "multica:default": 3,
+        "claude:claude-opus-5.5": 4,
+        "multica:anthropic-claude": 2
+      },
+      "prBranches": {
+        "other": 14,
+        "multica": 1
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 2676,
+          "output": 1622117,
+          "cacheRead": 244708447,
+          "cacheWrite": 5644097,
+          "replies": 1321
+        },
+        "claude-opus-5-5": {
+          "input": 120,
+          "output": 30525,
+          "cacheRead": 5038395,
+          "cacheWrite": 257314,
+          "replies": 60
+        }
+      },
+      "tokenTotals": {
+        "input": 2796,
+        "output": 1652642,
+        "cacheRead": 249746842,
+        "cacheWrite": 5901411
+      },
+      "replies": 1381,
+      "usdEstimate": 185.29,
+      "deployments": {
+        "total": 60,
+        "production": 18,
+        "preview": 42,
+        "error": 0
+      },
+      "imageGenerations": 24
+    },
+    {
+      "date": "2026-12-05",
+      "commits": 56,
+      "linesAdded": 11677,
+      "linesRemoved": 1702,
+      "mergedPrs": 12,
+      "makers": {
+        "claude:claude-opus-5.5": 51,
+        "multica:default": 37,
+        "claude:claude-fable-5.2": 5
+      },
+      "prBranches": {
+        "multica": 3,
+        "other": 9
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 518,
+          "output": 340866,
+          "cacheRead": 53157458,
+          "cacheWrite": 934402,
+          "replies": 247
+        },
+        "claude-opus-5-5": {
+          "input": 1672,
+          "output": 558151,
+          "cacheRead": 158314500,
+          "cacheWrite": 2227342,
+          "replies": 785
+        }
+      },
+      "tokenTotals": {
+        "input": 2190,
+        "output": 899017,
+        "cacheRead": 211471958,
+        "cacheWrite": 3161744
+      },
+      "replies": 1032,
+      "usdEstimate": 95.61,
+      "deployments": {
+        "total": 56,
+        "production": 0,
+        "preview": 56,
+        "error": 0
+      },
+      "imageGenerations": 119
+    },
+    {
+      "date": "2026-12-06",
+      "commits": 1,
+      "linesAdded": 4,
+      "linesRemoved": 0,
+      "mergedPrs": 3,
+      "makers": {
+        "claude:claude-opus-5.5": 1,
+        "multica:default": 1
+      },
+      "prBranches": {
+        "multica": 3
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-12-07",
+      "commits": 0,
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "mergedPrs": 0,
+      "makers": {},
+      "prBranches": {},
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 9,
+        "production": 0,
+        "preview": 9,
+        "error": 1
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-12-08",
+      "commits": 77,
+      "linesAdded": 7402,
+      "linesRemoved": 1193,
+      "mergedPrs": 12,
+      "makers": {
+        "claude:claude-opus-5.5": 72,
+        "hive": 57,
+        "multica:default": 54,
+        "multica:zhipu-glm": 3,
+        "multica:moonshot-kimi": 1,
+        "multica:google-gemini": 1,
+        "multica:anthropic-claude": 3
+      },
+      "prBranches": {
+        "multica": 12
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 99,
+        "production": 0,
+        "preview": 99,
+        "error": 2
+      },
+      "imageGenerations": 3
+    },
+    {
+      "date": "2026-12-09",
+      "commits": 23,
+      "linesAdded": 5562,
+      "linesRemoved": 223,
+      "mergedPrs": 8,
+      "makers": {
+        "multica:moonshot-kimi": 6,
+        "multica:xai-grok": 9,
+        "multica:google-gemini": 4,
+        "multica:zhipu-glm": 1,
+        "multica:alibaba-qwen": 3
+      },
+      "prBranches": {
+        "multica": 8
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 21,
+        "production": 0,
+        "preview": 21,
+        "error": 1
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-12-10",
+      "commits": 28,
+      "linesAdded": 3997,
+      "linesRemoved": 158,
+      "mergedPrs": 18,
+      "makers": {
+        "multica:google-gemini": 9,
+        "multica:xai-grok": 16,
+        "multica:alibaba-qwen": 3
+      },
+      "prBranches": {
+        "multica": 17,
+        "other": 1
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 61,
+        "production": 0,
+        "preview": 61,
+        "error": 1
+      },
+      "imageGenerations": 0
+    },
+    {
+      "date": "2026-12-11",
+      "commits": 5,
+      "linesAdded": 144,
+      "linesRemoved": 40,
+      "mergedPrs": 6,
+      "makers": {
+        "claude:claude-opus-5.5": 1,
+        "hive": 1,
+        "multica:default": 1,
+        "claude:claude-fable-5.2": 4
+      },
+      "prBranches": {
+        "other": 2,
+        "multica": 4
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 154,
+          "output": 32578,
+          "cacheRead": 22988449,
+          "cacheWrite": 311880,
+          "replies": 77
+        }
+      },
+      "tokenTotals": {
+        "input": 154,
+        "output": 32578,
+        "cacheRead": 22988449,
+        "cacheWrite": 311880
+      },
+      "replies": 77,
+      "usdEstimate": 10.89,
+      "deployments": {
+        "total": 19,
+        "production": 0,
+        "preview": 19,
+        "error": 0
+      },
+      "imageGenerations": 13
+    },
+    {
+      "date": "2026-12-12",
+      "commits": 16,
+      "linesAdded": 2968,
+      "linesRemoved": 349,
+      "mergedPrs": 16,
+      "makers": {
+        "claude:claude-fable-5.2": 15,
+        "person": 1
+      },
+      "prBranches": {
+        "release": 3,
+        "other": 9,
+        "vulcan": 1,
+        "multica": 3
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 1166,
+          "output": 425702,
+          "cacheRead": 106651009,
+          "cacheWrite": 2451098,
+          "replies": 531
+        }
+      },
+      "tokenTotals": {
+        "input": 1166,
+        "output": 425702,
+        "cacheRead": 106651009,
+        "cacheWrite": 2451098
+      },
+      "replies": 531,
+      "usdEstimate": 76.15,
+      "deployments": {
+        "total": 38,
+        "production": 4,
+        "preview": 34,
+        "error": 0
+      },
+      "imageGenerations": 9
+    },
+    {
+      "date": "2026-12-13",
+      "commits": 18,
+      "linesAdded": 4886,
+      "linesRemoved": 121,
+      "mergedPrs": 14,
+      "makers": {
+        "multica:google-gemini": 8,
+        "person": 2,
+        "claude:claude-opus-5.5": 6,
+        "multica:default": 4,
+        "hive": 1,
+        "claude:claude-fable-5.2": 2
+      },
+      "prBranches": {
+        "multica": 9,
+        "other": 4,
+        "release": 1
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 174,
+          "output": 57793,
+          "cacheRead": 12670074,
+          "cacheWrite": 301997,
+          "replies": 75
+        }
+      },
+      "tokenTotals": {
+        "input": 174,
+        "output": 57793,
+        "cacheRead": 12670074,
+        "cacheWrite": 301997
+      },
+      "replies": 75,
+      "usdEstimate": 9.38,
+      "deployments": {
+        "total": 42,
+        "production": 0,
+        "preview": 42,
+        "error": 1
+      },
+      "imageGenerations": 6
+    },
+    {
+      "date": "2026-12-14",
+      "commits": 29,
+      "linesAdded": 7810,
+      "linesRemoved": 679,
+      "mergedPrs": 28,
+      "makers": {
+        "claude:claude-fable-5.2": 1,
+        "person": 11,
+        "multica:google-gemini": 14,
+        "multica:default": 3
+      },
+      "prBranches": {
+        "other": 13,
+        "multica": 15
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 71,
+        "production": 0,
+        "preview": 71,
+        "error": 0
+      },
+      "imageGenerations": 24
+    },
+    {
+      "date": "2026-12-15",
+      "commits": 4,
+      "linesAdded": 5644,
+      "linesRemoved": 306,
+      "mergedPrs": 4,
+      "makers": {
+        "person": 4
+      },
+      "prBranches": {
+        "other": 4
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 9,
+        "production": 0,
+        "preview": 9,
+        "error": 0
+      },
+      "imageGenerations": 17
+    },
+    {
+      "date": "2026-12-16",
+      "commits": 165,
+      "linesAdded": 29033,
+      "linesRemoved": 3175,
+      "mergedPrs": 25,
+      "makers": {
+        "claude:claude-opus-5.5": 124,
+        "hive": 106,
+        "multica:default": 152,
+        "person": 7,
+        "multica:google-gemini": 6
+      },
+      "prBranches": {
+        "multica": 22,
+        "other": 3
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 2,
+          "output": 4,
+          "cacheRead": 11925,
+          "cacheWrite": 21493,
+          "replies": 1
+        }
+      },
+      "tokenTotals": {
+        "input": 2,
+        "output": 4,
+        "cacheRead": 11925,
+        "cacheWrite": 21493
+      },
+      "replies": 1,
+      "usdEstimate": 0.17,
+      "deployments": {
+        "total": 220,
+        "production": 0,
+        "preview": 220,
+        "error": 9
+      },
+      "imageGenerations": 21
+    },
+    {
+      "date": "2026-12-17",
+      "commits": 9,
+      "linesAdded": 1715,
+      "linesRemoved": 507,
+      "mergedPrs": 12,
+      "makers": {
+        "person": 3,
+        "claude:claude-opus-5.5": 2,
+        "multica:anthropic-claude": 2,
+        "multica:google-gemini": 4
+      },
+      "prBranches": {
+        "other": 1,
+        "multica": 11
+      },
+      "tokens": {},
+      "tokenTotals": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "replies": 0,
+      "usdEstimate": 0,
+      "deployments": {
+        "total": 27,
+        "production": 0,
+        "preview": 27,
+        "error": 1
+      },
+      "imageGenerations": 1
+    },
+    {
+      "date": "2026-12-18",
+      "commits": 24,
+      "linesAdded": 8849,
+      "linesRemoved": 1858,
+      "mergedPrs": 5,
+      "makers": {
+        "claude:claude-opus-5.5": 4,
+        "person": 6,
+        "multica:openai-codex": 14
+      },
+      "prBranches": {
+        "other": 4,
+        "multica": 1
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 1184,
+          "output": 599325,
+          "cacheRead": 110207388,
+          "cacheWrite": 1919083,
+          "replies": 571
+        },
+        "claude-haiku-5-5": {
+          "input": 8,
+          "output": 7389,
+          "cacheRead": 8220,
+          "cacheWrite": 46017,
+          "replies": 4
+        }
+      },
+      "tokenTotals": {
+        "input": 1192,
+        "output": 606714,
+        "cacheRead": 110215608,
+        "cacheWrite": 1965100
+      },
+      "replies": 575,
+      "usdEstimate": 49,
+      "deployments": {
+        "total": 133,
+        "production": 0,
+        "preview": 133,
+        "error": 8
+      },
+      "imageGenerations": 14
+    }
+  ]
+}
