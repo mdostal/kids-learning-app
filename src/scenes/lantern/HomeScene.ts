@@ -421,11 +421,16 @@ export class LanternHomeScene extends Phaser.Scene {
     if (this.devAllowed) this.devObjects.push(...this.errands.getDevObjects(this.devPatch?.props));
     this.secrets = new HomeSecrets({
       picnic: refresh => {
+        // The HUD runs in its own scene. Its mute target sits under the help button.
+        const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+        const enabled = hud?.enabled ?? false;
+        if (hud) hud.enabled = false;
         this.playing = true;
         this.scene.pause();
         const dismiss = openPicnic(this.svc, () => {
           this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
           if (this.scene.isPaused()) {
+            if (hud) hud.enabled = enabled;
             refresh();
             this.scene.resume();
           }

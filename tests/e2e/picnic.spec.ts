@@ -38,6 +38,7 @@ test('host a party from the owl blanket and revisit the saved cloth', async ({ p
   });
   await button('Help').tap();
   await expect(room).toHaveAttribute('data-demo', '1');
+  await expect(game).toHaveAttribute('data-muted', '0');
   await button('Free play').tap();
   expect(await room.locator('button').evaluateAll(bs => bs.every(b => {
     const r = b.getBoundingClientRect();
