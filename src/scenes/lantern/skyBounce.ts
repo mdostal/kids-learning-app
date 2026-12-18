@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, cappedArc, type BounceArc, type BounceProfile, type Pt } from '../../core/lantern/bounce';
-import { BounceRun, FINISHED, LANDED, neighbours, TOOK_OFF } from '../../core/lantern/bounceRun';
+import { BounceRun, FINISHED, LANDED, neighbours } from '../../core/lantern/bounceRun';
 import { CLOUD_LANDING_TONE, SKY_SHADOW } from '../../core/lantern/cloudPrints';
 import { GUIDE_HEIGHT, guideScaleAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import type { QualityTier } from '../../core/lantern/quality';
@@ -43,6 +43,7 @@ interface Tuft {
   readonly img: Phaser.GameObjects.Image;
   readonly stand: Pt;
   readonly base: number;
+  compressionMs: number;
 }
 
 export interface SkyBounceOpts {
@@ -78,7 +79,7 @@ export class SkyBounce {
   private cheered = false;
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     private readonly opts: SkyBounceOpts,
   ) {
     this.profile = BOUNCE_PROFILES[opts.calm ? 'calm' : 'playful'];
@@ -91,7 +92,7 @@ export class SkyBounce {
   /** Squash the tuft from its feet: the picture's bottom stays on the deck. */
   addTuft(id: string, img: Phaser.GameObjects.Image, at: Hotspot): void {
     img.setOrigin(0.5, 1).setY(at.y + img.displayHeight / 2);
-    this.tufts.push({ id, img, stand: this.opts.clamp(at.standAt), base: img.scaleX });
+    this.tufts.push({ id, img, stand: this.opts.clamp(at.standAt), base: img.scaleX, compressionMs: Infinity });
     // Left to right, so neighbours are the next one along.
     this.tufts.sort((a, b) => a.stand.x - b.stand.x);
     this.order.length = 0;
@@ -165,7 +166,7 @@ export class SkyBounce {
     this.cheered = false;
     this.run.start(arcs, from.stand, to.stand, this.lite);
     this.opts.hero.bounceFrame(from.stand.x, from.stand.y, 0, 0, this.profile.stretch, !this.lite);
-    if (!this.lite) this.squash(from, BOUNCE_CROUCH.seconds * 1000);
+    if (!this.lite) from.compressionMs = 0;
     markState('bounce', this.run.stage);
     markState('bounceTuft', to.id);
   }
@@ -176,8 +177,6 @@ export class SkyBounce {
     if (this.run.busy) {
       const before = this.run.stage;
       const ev = this.run.advance(dt);
-      // Every take-off leaves the tuft the guide is on: the same one bouncing in place, the first on a hop.
-      if (ev & TOOK_OFF && !this.lite) this.spring(this.from);
       if (this.run.onTopArc && !this.cheered) {
         this.cheered = true;
         hero.puppet.play('cheer');
@@ -189,6 +188,7 @@ export class SkyBounce {
       }
       if (this.run.stage !== before) markState('bounce', this.run.stage);
     }
+    for (let i = 0; i < this.tufts.length; i++) this.tickTuft(this.tufts[i], dt * 1000);
     this.placeShadow();
   }
 
@@ -200,10 +200,7 @@ export class SkyBounce {
     const g = this.run.ground;
     this.opts.fx?.landing(g.x, g.y, hero.scaleX || 1);
     this.opts.fwump(CLOUD_LANDING_TONE);
-    if (tuft) {
-      if (this.lite) this.liteSquash(tuft);
-      else this.squash(tuft, BOUNCE_CROUCH.seconds * 1000, finished);
-    }
+    if (tuft) tuft.compressionMs = 0;
     if (!finished) return;
     hero.bounceFrame(g.x, g.y, 0, 0, this.profile.stretch, false);
     hero.endBounce();
@@ -213,34 +210,22 @@ export class SkyBounce {
     next?.();
   }
 
-  /** Crouch: the tuft squashes with the guide (and springs back after, on the last landing). */
-  private squash(t: Tuft, ms: number, release = false): void {
+  /** A clock per pad lets a previous landing settle even when the next hop has begun. */
+  private tickTuft(tuft: Tuft, deltaMs: number): void {
+    const crouch = BOUNCE_CROUCH.seconds * 1000;
+    const duration = this.lite ? LITE_SQUASH.ms : crouch + SPRING_MS;
+    if (tuft.compressionMs >= duration) return;
+    const ms = (tuft.compressionMs = Math.min(duration, tuft.compressionMs + deltaMs));
+    if (this.lite) {
+      const weight = (1 - Math.cos(2 * Math.PI * ms / duration)) / 2;
+      tuft.img.setScale(tuft.base, tuft.base * (1 - (1 - LITE_SQUASH.scaleY) * weight));
+      return;
+    }
+    const weight = ms < crouch
+      ? Phaser.Math.Easing.Sine.Out(ms / crouch)
+      : 1 - Phaser.Math.Easing.Back.Out((ms - crouch) / SPRING_MS);
     const { scaleX, scaleY } = this.profile.tuftSquash;
-    this.scene.tweens.killTweensOf(t.img);
-    this.scene.tweens.add({
-      targets: t.img,
-      scaleX: t.base * scaleX,
-      scaleY: t.base * scaleY,
-      duration: ms,
-      ease: 'Sine.easeOut',
-      onComplete: () => {
-        if (release) this.spring(t);
-      },
-    });
-  }
-
-  /** Launch: the tuft springs back past its rest size and settles. */
-  private spring(t: Tuft | null): void {
-    if (!t) return;
-    this.scene.tweens.killTweensOf(t.img);
-    this.scene.tweens.add({ targets: t.img, scaleX: t.base, scaleY: t.base, duration: SPRING_MS, ease: 'Back.easeOut' });
-  }
-
-  /** Lite: one quick squash on landing, nothing else. */
-  private liteSquash(t: Tuft): void {
-    this.scene.tweens.killTweensOf(t.img);
-    t.img.setScale(t.base);
-    this.scene.tweens.add({ targets: t.img, scaleY: t.base * LITE_SQUASH.scaleY, duration: LITE_SQUASH.ms / 2, yoyo: true, ease: 'Sine.easeInOut' });
+    tuft.img.setScale(tuft.base * (1 + (scaleX - 1) * weight), tuft.base * (1 + (scaleY - 1) * weight));
   }
 
   /** The shadow stays at the ground point and shrinks and fades as the guide rises (plan §3.3). */
