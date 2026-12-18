@@ -1,3 +1,4 @@
+import { rackItem } from './studioRack';
 import { line, lineGroup } from '../content';
 import { Clinic, tools, visits, type Tool } from '../core/lantern/clinic';
 import { PLUSH_FRAME } from '../core/lantern/plushSprites';
@@ -11,32 +12,6 @@ const names: Partial<Record<Tool, string>> = {
 
 function icon(tool: Tool) {
   return tool === 'star' ? '🩹⭐' : tools[tool];
-}
-
-/** A short wobble is a tap. A longer drag can land anywhere on or near the cushion. */
-function rackGesture(button: HTMLButtonElement, cushion: HTMLElement, apply: () => void) {
-  let start: PointerEvent | undefined;
-  button.onpointerdown = (e) => {
-    if (!e.isPrimary) return;
-    start = e;
-    button.setPointerCapture(e.pointerId);
-  };
-  button.onpointermove = (e) => {
-    if (start?.pointerId !== e.pointerId) return;
-    button.style.translate = (e.clientX - start.clientX) + 'px ' + (e.clientY - start.clientY) + 'px';
-    button.style.zIndex = '2';
-  };
-  button.onlostpointercapture = () => {
-    button.style.translate = button.style.zIndex = '';
-    start = undefined;
-  };
-  button.onpointerup = (e) => {
-    if (start?.pointerId !== e.pointerId) return;
-    const r = cushion.getBoundingClientRect();
-    if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 36 ||
-        (e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40)) apply();
-  };
-  button.onclick = (e) => { if (e.detail === 0) apply(); };
 }
 
 export function openClinic({ lines, progress, sound }: Services, resume: () => void) {
@@ -128,7 +103,8 @@ export function openClinic({ lines, progress, sound }: Services, resume: () => v
   for (const tool of Object.keys(tools) as Tool[]) {
     const b = control(rack, tool, icon(tool));
     buttons.set(tool, b);
-    rackGesture(b, cushion, () => use(tool));
+    const apply = () => use(tool);
+    rackItem(b, [cushion], apply, apply, 36, 40);
   }
   mode.onclick = () => { game.free = !game.free; draw(); };
   patient.onclick = () => {

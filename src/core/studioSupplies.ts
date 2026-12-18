@@ -22,4 +22,3 @@ export function supplies(child: { outfits?: Record<string, unknown> }, skin: str
   }
   return { layers, fabric: validFabric(worn?.fabric) ? worn.fabric : undefined };
 }
-

@@ -1,3 +1,4 @@
+import { rackItem } from './studioRack';
 import { lineGroup } from '../content';
 import {
   Dollhouse, FREE_AFTER, FRIENDS, PAPERS, PIECE_IDS, PIECES, ROOM_ICON, ROOMS, SLOTS, guestDoes, layerOf, roomOf, missing, spotsFor,
@@ -293,41 +294,15 @@ export function openDollhouse({ lines, progress, sound }: Services, resume: () =
   }
 
   /** The room and slot nearest a point, within the forgiving snap distance; the slot by column. */
-  function landing(x: number, y: number): { room: RoomId; slot: number; at: HTMLElement } | undefined {
-    for (const [room, el] of roomEls) {
-      const r = el.getBoundingClientRect();
-      if (x < r.left - SNAP || x > r.right + SNAP || y < r.top - SNAP || y > r.bottom + SNAP) continue;
-      const slot = Math.max(0, Math.min(SLOTS - 1, Math.floor(((x - r.left) / r.width) * SLOTS)));
-      const row = y < r.top + r.height * 0.55 ? 'wall' : 'floor';
-      return { room, slot, at: cells.get(key(room, row, slot))! };
-    }
-    return undefined;
-  }
-
-  /** A short wobble is a tap (pick it up); a drag drops it on the nearest slot. */
   function gesture(button: HTMLButtonElement, what: Held) {
-    let start: PointerEvent | undefined;
-    button.onpointerdown = (e) => {
-      if (!e.isPrimary) return;
-      start = e;
-      button.setPointerCapture(e.pointerId);
-    };
-    button.onpointermove = (e) => {
-      if (start?.pointerId !== e.pointerId) return;
-      button.style.translate = (e.clientX - start.clientX) + 'px ' + (e.clientY - start.clientY) + 'px';
-      button.style.zIndex = '3';
-    };
-    button.onlostpointercapture = () => {
-      button.style.translate = button.style.zIndex = '';
-      start = undefined;
-    };
-    button.onpointerup = (e) => {
-      if (start?.pointerId !== e.pointerId) return;
-      if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < 36) { select(what); return; }
-      const land = landing(e.clientX, e.clientY);
-      if (land) drop(land.room, land.slot, land.at, what, button);
-    };
-    button.onclick = (e) => { if (e.detail === 0) select(what); };
+    const rooms = [...roomEls.keys()];
+    rackItem(button, [...roomEls.values()], () => select(what), (i, e) => {
+      const room = rooms[i];
+      const r = roomEls.get(room)!.getBoundingClientRect();
+      const slot = Math.max(0, Math.min(SLOTS - 1, Math.floor(((e.clientX - r.left) / r.width) * SLOTS)));
+      const row = e.clientY < r.top + r.height * 0.55 ? 'wall' : 'floor';
+      drop(room, slot, cells.get(key(room, row, slot))!, what, button);
+    }, 36, SNAP);
   }
 
   mode.onclick = () => {
