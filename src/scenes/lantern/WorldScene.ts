@@ -35,6 +35,7 @@ import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture }
 import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
+import { tumbledStar } from './tumbledStar';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -359,8 +360,13 @@ export class LanternWorldScene extends WorldScene {
       this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
       markState('storyCarry', held?.key ?? '');
     };
-    if (place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) sewingNook(this, place.storySpots, refreshPaw);
-    else refreshPaw();
+    if (place.id === 'dress-up-house' && place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) {
+      sewingNook(this, place.storySpots, refreshPaw);
+    } else if (place.id === 'cloud-meadow-sky' && place.storySpots) {
+      tumbledStar(this, place.storySpots, this.sky, refreshPaw);
+    } else {
+      refreshPaw();
+    }
     addWalkerSwitcher(this, hero);
     this.applyOutfit();
     this.addPlaceFriends(place);

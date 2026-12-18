@@ -16,6 +16,7 @@ import {
   MITTEN_STORY,
   nextBeat,
   propPlace,
+  STAR_STORY,
   STORIES,
   STORY_IDS,
   STORY_LINES,
@@ -227,5 +228,20 @@ describe('the sewing nook', () => {
     expect(heldProp({...saves, button: {...button, step: 1}})).toBeUndefined();
     expect(sewingOpen({...saves, button: {beat: 5, keepsake: true}})).toBe(false);
     expect(sewingOpen({...saves, button: {beat: 5, keepsake: true, day: '2026-12-15'}}, '2026-12-16')).toBe(true);
+  });
+});
+
+describe('the tumbled star story (PANT-2656)', () => {
+  it('places every beat target on cloud-meadow-sky and counts three right-tuft bounces', () => {
+    const sky = paintedPlace('calm', 'main')!;
+    expect(sky.id).toBe('cloud-meadow-sky');
+    const spots = sky.storySpots!;
+    for (const beat of STAR_STORY.beats) {
+      expect(beat.target).toBeDefined();
+      expect(spots[beat.target!], beat.target).toBeDefined();
+    }
+    expect(beatDone(STAR_STORY.beats[1]!, { trigger: 'tapTuft', target: 'tuft-right', tapCount: 2 })).toBe(false);
+    expect(beatDone(STAR_STORY.beats[1]!, { trigger: 'tapTuft', target: 'tuft-right', tapCount: 3 })).toBe(true);
+    expect(beatDone(STAR_STORY.beats[1]!, { trigger: 'tapTuft', target: 'tuft-left', tapCount: 3 })).toBe(false);
   });
 });

@@ -57,6 +57,8 @@ export interface SkyBounceOpts {
   readonly clamp: (p: Pt) => Pt;
   /** Play a tone, only when the child may hear one (not calm, audio unlocked). */
   readonly fwump: (tones: readonly Tone[]) => void;
+  /** Optional listener called on each tuft landing (used by The Tumbled Star story). */
+  readonly onLand?: (tuftId: string) => void;
 }
 
 /**
@@ -77,6 +79,7 @@ export class SkyBounce {
   private landings = 0;
   private peak = 0;
   private cheered = false;
+  private landListeners: ((tuftId: string) => void)[] = [];
 
   constructor(
     scene: Phaser.Scene,
@@ -85,8 +88,17 @@ export class SkyBounce {
     this.profile = BOUNCE_PROFILES[opts.calm ? 'calm' : 'playful'];
     this.lite = opts.tier === 'lite';
     this.shadow = scene.add.image(opts.hero.x, opts.hero.y, skyShadowTexture(scene)).setDepth(0.5).setName('guide-shadow');
+    if (opts.onLand) this.landListeners.push(opts.onLand);
     markState('bounce', 'idle');
     markState('bounceProfile', opts.calm ? 'calm' : 'playful');
+  }
+
+  /** Subscribe to tuft touchdowns (returns unsubscribe function). */
+  onLanding(fn: (tuftId: string) => void): () => void {
+    this.landListeners.push(fn);
+    return () => {
+      this.landListeners = this.landListeners.filter((f) => f !== fn);
+    };
   }
 
   /** Squash the tuft from its feet: the picture's bottom stays on the deck. */
@@ -149,6 +161,15 @@ export class SkyBounce {
     this.begin(arcs, tuft, tuft);
   }
 
+  /** Trigger one bounce on a tuft (used when stepping a story beat on each tap). */
+  bounceOnce(id: string): void {
+    if (this.run.busy) return;
+    const tuft = this.tufts.find((t) => t.id === id);
+    if (!tuft) return;
+    const arc = this.capped(this.profile.bounces[0]!, tuft.stand.y);
+    this.begin([arc], tuft, tuft);
+  }
+
   private hop(a: Tuft, b: Tuft): void {
     const top = Math.min(a.stand.y, b.stand.y);
     this.begin([this.capped(this.profile.hop, top)], a, b);
@@ -200,7 +221,10 @@ export class SkyBounce {
     const g = this.run.ground;
     this.opts.fx?.landing(g.x, g.y, hero.scaleX || 1);
     this.opts.fwump(CLOUD_LANDING_TONE);
-    if (tuft) tuft.compressionMs = 0;
+    if (tuft) {
+      tuft.compressionMs = 0;
+      for (const fn of this.landListeners) fn(tuft.id);
+    }
     if (!finished) return;
     hero.bounceFrame(g.x, g.y, 0, 0, this.profile.stretch, false);
     hero.endBounce();

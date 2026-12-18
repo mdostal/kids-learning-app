@@ -81,6 +81,9 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
+  { key: 'lantern.story.star', file: 'story/star.webp' },
+  { key: 'lantern.sticker.star-kite', file: 'sticker/star-kite.webp' },
+  { key: 'lantern.place.cloud-meadow.rainbow-kite', file: 'places/cloud-meadow/rainbow-kite.webp' },
   ...ALL_PLUSH_FILES.map((spec) => ({
     key: spec.key,
     file: spec.file,
@@ -111,7 +114,14 @@ export function placeAsset(place: PaintedPlace): PaintedFile {
   return { key: place.texture, file: place.file };
 }
 
-export const PLACE_ASSETS: readonly PaintedFile[] = PAINTED_PLACES.map(placeAsset);
+export const PLACE_ASSETS: readonly PaintedFile[] = [
+  ...PAINTED_PLACES.flatMap((place) => [
+    placeAsset(place),
+    ...(place.layers ?? []).map((layer) => ({ key: layer.texture, file: layer.file })),
+  ]),
+  ...(PAINTED_PLACES.some((p) => p.medallions) ? [{ key: 'lantern.place.sky-medallion', file: 'places/sky-medallion.webp' }] : []),
+  ...(PAINTED_PLACES.some((p) => p.tufts) ? [{ key: 'lantern.place.cloud-meadow.tuft', file: 'places/cloud-meadow/tuft.webp' }] : []),
+];
 
 /** Non-home world tiles: loaded at run time as the guide nears them, not preloaded at start. */
 export const WORLD_TILE_ASSETS: readonly PaintedFile[] = WORLD_TILES

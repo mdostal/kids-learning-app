@@ -13,7 +13,7 @@
     "maker.star": { "text": "You got a star! A new maker sticker for your book!" },
     "maker.again": { "text": "You made it again! That star is already yours." },
     "maker.all": { "text": "You got every star in the Maker Barn! What a great maker you are!" },
-    "calm.arrive": { "text": "Welcome to Cloud Meadow! This is Crayon Hill, a quiet place to color and draw. Tap a picture to play." },
+    "calm.arrive": { "text": "Up in the clouds! Welcome to Cloud Meadow. Tap a cloud to bounce, or tap a picture to play." },
     "calm.star": { "text": "You got a star! A new crayon sticker for your book!" },
     "calm.again": { "text": "You played it again! That star is already yours." },
     "calm.all": { "text": "You got every star in Cloud Meadow! The whole hill is full of color!" },

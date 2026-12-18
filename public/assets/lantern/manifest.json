@@ -121,16 +121,6 @@
       "second_prompt": "Recreate the first reference picture exactly, at higher resolution and with finer detail: the same quiet, peaceful pond clearing at dusk in winter, the same still dark-blue pond reflecting the warm golden lanterns and twilight lavender-and-amber sky, the same snow-dusted felt evergreen trees and mossy stones around the pond, the same camera, the same layout and the same five things in the same places (rounded wooden garden gate with a warm hanging golden lantern on the far left, colourful rainbow wooden toy xylophone with two wooden mallets on a low mossy stone, big smooth cream-and-peach spiral seashell on a woven cushion on a low wooden stump, chunky stitched green felt plush frog-shaped toy drum sitting on a low wooden log, soft puffy white stitched felt cloud floating low on the far right, and the wide empty flat mossy clearing path across the bottom). Keep the soft 3D plush-toy look, felt and wool textures and warm lantern light of the second reference picture. Do not add, remove or move anything. No characters, no people, no live animals, no letters, no numbers, no words. No borders.",
       "approved_by": null
     },
-    "places/crayon-hill-art-room.jpg": {
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-14",
-      "prompt": "A game background for a young children's learning game: a quiet, cosy wooden art room with soft warm timber walls, a gentle round window looking out on a snowy winter evening, and soft warm golden hanging lanterns, seen straight on like a stage set, slightly from above. Same look as the reference images: soft 3D rendered plush-toy world, rounded chunky shapes, felt and wool textures, calm warm golden lantern light, gentle shadows, zero visual clutter. It matches the wood, colours and warm storybook light of the second reference picture.\n\nLayout, left to right, with generous clear space between every single thing so each can be tapped on its own:\n1. Far left: a rounded wooden door with a small round snowy window and a warm hanging lantern (the way back).\n2. A chunky open wooden crayon box filled with colourful rounded crayons resting on a low wooden stool.\n3. A small wooden art easel holding a blank cream canvas with a chunky wooden paintbrush resting on its ledge.\n4. A chunky wooden maze toy (a square wooden board with smooth curved wooden maze walls) resting on a low wooden table.\n5. A framed picture on the wall showing a simple circle of colourful round dots with no numbers and no letters (a dot picture).\n6. Four blank colourful rounded picture cards laid out neatly on a low wooden table.\n7. A chunky colourful wooden jigsaw puzzle resting on a small low wooden display mat or low cushioned bench against the back wall.\n8. Far right: a rounded wooden arched doorway with a warm hanging lantern opening onto a calm twilight pond clearing outside (the way on).\n\nThe bottom third of the picture is an empty flat warm wooden floor, completely free of furniture, rugs, or toys, where a character can walk from left to right. All eight things sit above the floor line, at about the same height, evenly spread left to right with generous gaps between them and no clutter on the walls or floor.\n\nNo characters, no people, no animals. No letters, no numbers, no words, no writing anywhere. No borders or frames. Original design.",
-      "reference": "worlds/winter-isometric-map.jpg, places/big-letters-cabin.jpg",
-      "steps": "first of two candidates picked; redrawn once at 2K with the prompt in 'second_prompt' (the pick and the cabin as references); resized to 2360 px wide and the top 57 px filled from the ceiling's edge (tools/lantern/places/fit.py); originality check (tools/lantern/places/check.py): no resemblance to an existing film, show, game, brand or character; no writing; no people or live animals",
-      "second_prompt": "Recreate the first reference picture exactly, at higher resolution and with finer detail: the same quiet cosy wooden art room, the same warm timber plank walls and ceiling beams, the same round snowy window and two wall-mounted glowing golden lanterns, the same camera, the same layout and the same things in the same places (rounded wooden door with a small round snowy window and doormat on the far left, chunky open wooden crayon box filled with colourful upright crayons on a low wooden stool, small wooden art easel holding a blank cream canvas with a chunky wooden paintbrush resting on its ledge, chunky circular wooden maze toy on a low wooden table beneath the round window, framed picture of a circle of colourful round dots hanging on the wall, four blank colourful rounded cards laid out neatly on a tilted low wooden table, colourful chunky wooden jigsaw puzzle resting on a low cushioned wooden bench, rounded wooden arched doorway with a warm hanging lantern opening onto a snowy twilight pond on the far right, and the wide empty warm wooden plank floor across the bottom). Keep the soft 3D plush-toy look, felt and wool textures and warm lantern light of the second reference picture. Do not add, remove or move anything. No characters, no people, no animals, no letters, no numbers, no words. No borders.",
-      "approved_by": null
-    },
     "places/shape-shop.jpg": {
       "provider": "gemini",
       "model": "gemini-3-pro-image",
@@ -1925,6 +1915,105 @@
       "model": "nano-banana-3",
       "prompt": "Cohesive 18-frame stop-motion sculpted clay, felt, and carved-wood Home Map prop spritesheet (6x3, 192x192 cells): copper cocoa kettle on snowy stump, dual sculpted snowdrifts, brass trail bell on snowy wood post, ceramic marshmallow cocoa mug, twilight dial bell post, gilded sun and sleepy moon medallions, frosted bridge plank, crystalline icicle chime, birch/cedar xylophone log, knit-cap acorn, snowy pine-needle tuft, mossy snowy hollow owl stump, tartan tea picnic blanket with teapot and teacups, unlit and glowing amber woodland lantern posts, mossy conductor stump with golden musical note (PANT-3000).",
       "approved_by": null
+    },
+    "places/cloud-meadow-sky.jpg": {
+      "kind": "place-background",
+      "size": "2360x1640",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow open-sky sunrise archipelago master and Lite backdrop (PANT-2656)",
+      "prompt": "Cloud Meadow open-sky sunrise archipelago master and Lite backdrop (PANT-2656)"
+    },
+    "places/cloud-meadow/l0-sky.jpg": {
+      "kind": "place-layer",
+      "size": "1180x820",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow L0 sunrise peach-to-sky gradient with low sun",
+      "prompt": "Cloud Meadow L0 sunrise peach-to-sky gradient with low sun"
+    },
+    "places/cloud-meadow/l1-far.webp": {
+      "kind": "place-layer",
+      "size": "2360x960",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow L1 seamless drifting lavender cloud sea",
+      "prompt": "Cloud Meadow L1 seamless drifting lavender cloud sea"
+    },
+    "places/cloud-meadow/l2-mid.webp": {
+      "kind": "place-layer",
+      "size": "2360x1640",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow L2 quilted cumulus islands and 8 landmarks",
+      "prompt": "Cloud Meadow L2 quilted cumulus islands and 8 landmarks"
+    },
+    "places/cloud-meadow/l3-walk.webp": {
+      "kind": "place-layer",
+      "size": "2360x720",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow L3 quilted-cotton cream cloud walking deck",
+      "prompt": "Cloud Meadow L3 quilted-cotton cream cloud walking deck"
+    },
+    "places/cloud-meadow/l4-front.webp": {
+      "kind": "place-layer",
+      "size": "2360x400",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow L4 soft foreground corner cloud puffs",
+      "prompt": "Cloud Meadow L4 soft foreground corner cloud puffs"
+    },
+    "places/cloud-meadow/tuft.webp": {
+      "kind": "place-prop",
+      "size": "360x200",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow quilted-cotton trampoline bounce tuft",
+      "prompt": "Cloud Meadow quilted-cotton trampoline bounce tuft"
+    },
+    "places/sky-medallion.webp": {
+      "kind": "place-prop",
+      "size": "256x256",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow cream felt medallion with braided peach border",
+      "prompt": "Cloud Meadow cream felt medallion with braided peach border"
+    },
+    "places/cloud-meadow/rainbow-kite.webp": {
+      "kind": "place-prop",
+      "size": "256x256",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Cloud Meadow rainbow felt kite for Tumbled Star climb",
+      "prompt": "Cloud Meadow rainbow felt kite for Tumbled Star climb"
+    },
+    "story/star.webp": {
+      "kind": "story-prop",
+      "size": "256x256",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Glowing plush tumbled star prop for Cloud Meadow story",
+      "prompt": "Glowing plush tumbled star prop for Cloud Meadow story"
+    },
+    "sticker/star-kite.webp": {
+      "kind": "sticker",
+      "size": "256x256",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T14:44:10Z",
+      "notes": "Star riding a rainbow kite keepsake sticker for Tumbled Star story",
+      "prompt": "Star riding a rainbow kite keepsake sticker for Tumbled Star story"
     }
   }
 }

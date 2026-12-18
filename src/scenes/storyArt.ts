@@ -23,9 +23,15 @@ function drawMittenFallback(g: Phaser.GameObjects.Graphics, r: number): void {
     .strokeRoundedRect(-r * 0.62, r * 0.34, r * 1.24, r * 0.38, r * 0.16);
 }
 
-/** One mitten picture, centred on (0, 0) and about `size` px at its longest. */
-export function storyPropArt(scene: Phaser.Scene, _propKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
-  if (!_propKey.includes('mitten')) return storyPicture(scene, _propKey, size);
+/** One story prop picture, centred on (0, 0) and about `size` px at its longest. */
+export function storyPropArt(scene: Phaser.Scene, propKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
+  if (!propKey.includes('mitten')) {
+    if (scene.textures.exists(propKey)) {
+      const img = scene.add.image(0, 0, propKey);
+      return img.setScale(Math.min(size / img.width, size / img.height));
+    }
+    return storyPicture(scene, propKey, size);
+  }
   if (scene.textures.exists(MITTEN_TEX)) {
     const img = scene.add.image(0, 0, MITTEN_TEX);
     return img.setScale(Math.min(size / img.width, size / img.height));
@@ -36,11 +42,18 @@ export function storyPropArt(scene: Phaser.Scene, _propKey: string, size: number
 }
 
 /** A keepsake sticker picture (a pair of mittens for Story 1), centred on (0, 0) and about `size` px wide. */
-export function storyKeepsakeArt(scene: Phaser.Scene, _keepsakeKey: string, size: number): Phaser.GameObjects.Container {
-  if (!_keepsakeKey.includes('mitten')) return scene.add.container(0, 0, [storyPicture(scene, _keepsakeKey, size)]);
+export function storyKeepsakeArt(scene: Phaser.Scene, keepsakeKey: string, size: number): Phaser.GameObjects.Container {
+  if (!keepsakeKey.includes('mitten')) {
+    if (scene.textures.exists(keepsakeKey)) {
+      const img = scene.add.image(0, 0, keepsakeKey);
+      img.setScale(Math.min(size / img.width, size / img.height));
+      return scene.add.container(0, 0, [img]);
+    }
+    return scene.add.container(0, 0, [storyPicture(scene, keepsakeKey, size)]);
+  }
   const half = size * 0.56;
-  const left = storyPropArt(scene, _keepsakeKey, half);
-  const right = storyPropArt(scene, _keepsakeKey, half);
+  const left = storyPropArt(scene, keepsakeKey, half);
+  const right = storyPropArt(scene, keepsakeKey, half);
   left.setPosition(-size * 0.22, 0);
   right.setPosition(size * 0.22, 0);
   if (left instanceof Phaser.GameObjects.Image) left.setAngle(-12);

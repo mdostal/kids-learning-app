@@ -14,9 +14,9 @@ const left = tufts['tuft-left']!;
 const middle = tufts['tuft-middle']!;
 const right = tufts['tuft-right']!;
 
-async function visitSky(page: Page) {
+async function visitSky(page: Page, query = '') {
   const game = page.locator('#game');
-  await page.goto('./?look=lantern&place=cloud-meadow-sky');
+  await page.goto(`./?look=lantern${query ? `&${query}` : ''}`);
   await expectScene(page, 'home');
   await openMap(page);
   await tapMapPlace(page, 'calm');
@@ -40,7 +40,7 @@ test('reduced motion gives one gentle float on the sky deck', async ({ page }) =
   expect(peak).toBeLessThanOrEqual(45);
 });
 
-test.describe('sky archipelago bounce (PANT-2656)', () => {
+test.describe('sky archipelago bounce & Tumbled Star story (PANT-2656)', () => {
   test('a tuft bounces the guide, the next tuft hops, and a walk waits for the landing', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -71,6 +71,38 @@ test.describe('sky archipelago bounce (PANT-2656)', () => {
       .toBeLessThan(right.standAt.x - 100);
     // The walk cut the run at its next touchdown: fewer than the full three bounces were added.
     expect(Number(await game.getAttribute('data-bounce-landings'))).toBeLessThan(7);
+    expect(errors).toEqual([]);
+  });
+
+  test('plays Story 5 (The Tumbled Star) end-to-end and earns keepsake', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    await visitSky(page);
+    await expect(game).toHaveAttribute('data-story-star', '0/5');
+
+    const spots = CLOUD_MEADOW_SKY.storySpots!;
+    // Beat 1: tap Cloud Puff by the hammock.
+    await tapDesign(page, spots.puff!.x, spots.puff!.y);
+    await expect(game).toHaveAttribute('data-story-star', '1/5');
+
+    // Beat 2: three bounces on tuft-right pop the star onto the deck.
+    await tapDesign(page, right.x, right.y);
+    await expect(game).toHaveAttribute('data-story-star', '2/5', { timeout: waitFor(30_000) });
+
+    // Beat 3: pick up the fallen star.
+    await tapDesign(page, spots['star-drop']!.x, spots['star-drop']!.y);
+    await expect(game).toHaveAttribute('data-story-star', '3/5');
+    await expect(game).toHaveAttribute('data-story-carry', 'lantern.story.star');
+
+    // Beat 4: send the star back up on the rainbow kite tether.
+    await tapDesign(page, spots['rainbow-kite']!.x, spots['rainbow-kite']!.y);
+    await expect(game).toHaveAttribute('data-story-star', '4/5');
+    await expect(game).toHaveAttribute('data-story-carry', '');
+
+    // Beat 5: return to Puff for twinkle thank-you + keepsake sticker.
+    await tapDesign(page, spots.puff!.x, spots.puff!.y);
+    await expect(game).toHaveAttribute('data-story-star', '5/5:kept');
     expect(errors).toEqual([]);
   });
 });

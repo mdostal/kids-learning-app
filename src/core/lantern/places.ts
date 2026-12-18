@@ -110,6 +110,69 @@ export function plaqueAt(h: Hotspot): Pt {
   return h.plaque ?? { x: h.x - h.width / 2 + PLAQUE.inset, y: h.y - h.height / 2 + PLAQUE.inset };
 }
 
+const SKY = 'places/cloud-meadow/';
+
+/**
+ * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
+ * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
+ * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
+ * trampoline tufts on the walk deck. Coordinates are measured on the painted
+ * Nano Banana 3 layered composition.
+ */
+export const CLOUD_MEADOW_SKY: PaintedPlace = {
+  id: 'cloud-meadow-sky',
+  worldId: 'calm',
+  zoneId: 'main',
+  // The flattened picture: the whole place on Lite, and the composition master the layers are cut from.
+  texture: 'lantern.place.cloud-meadow-sky',
+  file: 'places/cloud-meadow-sky.jpg',
+  layers: [
+    { texture: 'lantern.place.cloud-meadow.l0', file: `${SKY}l0-sky.jpg`, depth: -40 },
+    { texture: 'lantern.place.cloud-meadow.l1', file: `${SKY}l1-far.webp`, depth: -30, y: 260, drift: 6 },
+    { texture: 'lantern.place.cloud-meadow.l2', file: `${SKY}l2-mid.webp`, depth: -20 },
+    { texture: 'lantern.place.cloud-meadow.l3', file: `${SKY}l3-walk.webp`, depth: -10, y: 460 },
+    { texture: 'lantern.place.cloud-meadow.l4', file: `${SKY}l4-front.webp`, depth: 900, y: 620, sway: 8, alpha: 0.85 },
+  ],
+  medallions: true,
+  fx: { prints: 'cloud' },
+  minTouch: 112,
+  floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
+  guideScale: [0.56, 0.7],
+  start: { x: 590, y: 760 },
+  // The wicker balloon basket moored to a cloud post, far left.
+  wayBack: { x: 135, y: 455, width: 190, height: 180, standAt: { x: 170, y: 660 } },
+  // The rainbow kite tether arching off to the right, on to Music Pond.
+  wayOn: { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 } },
+  spots: {
+    // On the low felt kite's ribbon tail.
+    coloring: { x: 355, y: 390, width: 124, height: 124, standAt: { x: 355, y: 745 }, sway: true },
+    // On the big pinwheel perch's timber stem.
+    'free-draw': { x: 485, y: 345, width: 124, height: 124, standAt: { x: 485, y: 745 } },
+    // On the star-lantern buoy's rope at the deck's edge.
+    mazes: { x: 595, y: 480, width: 124, height: 124, standAt: { x: 595, y: 755 } },
+    // On the high kite's tail, hanging to mid height.
+    'dot-to-dot': { x: 755, y: 310, width: 124, height: 124, standAt: { x: 755, y: 745 }, sway: true },
+    // On the cloud hammock's edge.
+    memory: { x: 870, y: 465, width: 124, height: 124, standAt: { x: 870, y: 755 } },
+    // On the small pinwheel on its cloud tuft.
+    jigsaw: { x: 1005, y: 505, width: 124, height: 124, standAt: { x: 1005, y: 785 } },
+  },
+  // Three round trampoline tufts on the walk deck: left, middle and right.
+  tufts: {
+    'tuft-left': { x: 330, y: 680, width: 180, height: 112, standAt: { x: 330, y: 640 } },
+    'tuft-middle': { x: 590, y: 680, width: 180, height: 112, standAt: { x: 590, y: 640 } },
+    'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
+  },
+  // Story 5 (The Tumbled Star's Cloud Trampoline): Cloud Puff by the hammock, right tuft, fallen star drop, rainbow kite.
+  storySpots: {
+    puff: { x: 740, y: 470, width: 112, height: 112, standAt: { x: 740, y: 745 } },
+    'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
+    'star-drop': { x: 715, y: 710, width: 112, height: 112, standAt: { x: 715, y: 710 } },
+    'rainbow-kite': { x: 1085, y: 330, width: 160, height: 210, standAt: { x: 1010, y: 660 } },
+  },
+  critter: { x: 960, y: 800 },
+};
+
 export const PAINTED_PLACES: readonly PaintedPlace[] = [
   {
     // Big Letters (Doodle Path's first zone): a writing cabin. Each game is a thing in the room,
@@ -554,35 +617,7 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     },
     critter: { x: 980, y: 785 },
   },
-  {
-    // Crayon Hill (Cloud Meadow's first zone): a quiet cosy wooden art room.
-    // The left door goes back to the map, the right archway goes on to Music Pond.
-    id: 'crayon-hill-art-room',
-    worldId: 'calm',
-    zoneId: 'main',
-    texture: 'lantern.place.crayon-hill-art-room',
-    file: 'places/crayon-hill-art-room.jpg',
-    floor: { x: 70, y: 585, width: GAME_WIDTH - 140, height: 215 },
-    guideScale: [0.58, 0.72],
-    start: { x: 590, y: 700 },
-    wayBack: { x: 122, y: 385, width: 190, height: 320, standAt: { x: 185, y: 650 } },
-    wayOn: { x: 1070, y: 385, width: 180, height: 320, standAt: { x: 1005, y: 650 } },
-    spots: {
-      // The chunky open wooden crayon box with colourful upright crayons on a low stool.
-      coloring: { x: 298, y: 465, width: 96, height: 120, standAt: { x: 298, y: 740 } },
-      // The small wooden art easel with a blank cream canvas and chunky wooden paintbrush.
-      'free-draw': { x: 418, y: 428, width: 136, height: 200, standAt: { x: 418, y: 745 } },
-      // The chunky circular wooden maze toy on a low wooden table under the round window.
-      mazes: { x: 578, y: 472, width: 136, height: 118, standAt: { x: 578, y: 745 } },
-      // The framed picture of a circle of colourful round dots on the wall.
-      'dot-to-dot': { x: 785, y: 282, width: 138, height: 140, standAt: { x: 785, y: 640 } },
-      // The four blank colourful rounded cards laid out neatly on a tilted low wooden table.
-      memory: { x: 742, y: 474, width: 148, height: 112, standAt: { x: 742, y: 745 }, plaque: { x: 742, y: 474 } },
-      // The colourful chunky wooden jigsaw puzzle resting on a low cushioned bench.
-      jigsaw: { x: 888, y: 462, width: 130, height: 140, standAt: { x: 888, y: 745 }, plaque: { x: 888, y: 462 } },
-    },
-    critter: { x: 960, y: 760 },
-  },
+  CLOUD_MEADOW_SKY,
   {
     // Music Pond (Cloud Meadow's second zone): a quiet pond clearing at dusk.
     // The left gate goes back to Crayon Hill; there is no next zone.
@@ -765,67 +800,11 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
   },
 ];
 
-const SKY = 'places/cloud-meadow/';
-
-/**
- * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
- * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
- * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
- * trampoline tufts on the walk deck. Placed from the plan's §2.4 layout; the
- * boxes are measured again on the painting when it lands.
- */
-export const CLOUD_MEADOW_SKY: PaintedPlace = {
-  id: 'cloud-meadow-sky',
-  worldId: 'calm',
-  zoneId: 'main',
-  // The flattened picture: the whole place on Lite, and the composition master the layers are cut from.
-  texture: 'lantern.place.cloud-meadow-sky',
-  file: 'places/cloud-meadow-sky.jpg',
-  layers: [
-    { texture: 'lantern.place.cloud-meadow.l0', file: `${SKY}l0-sky.jpg`, depth: -40 },
-    { texture: 'lantern.place.cloud-meadow.l1', file: `${SKY}l1-far.webp`, depth: -30, y: 300, drift: 6 },
-    { texture: 'lantern.place.cloud-meadow.l2', file: `${SKY}l2-mid.webp`, depth: -20 },
-    { texture: 'lantern.place.cloud-meadow.l3', file: `${SKY}l3-walk.webp`, depth: -10, y: 460 },
-    { texture: 'lantern.place.cloud-meadow.l4', file: `${SKY}l4-front.webp`, depth: 900, y: 620, sway: 8, alpha: 0.85 },
-  ],
-  medallions: true,
-  fx: { prints: 'cloud' },
-  minTouch: 112,
-  floor: { x: 70, y: 600, width: GAME_WIDTH - 140, height: 190 },
-  guideScale: [0.56, 0.7],
-  start: { x: 590, y: 760 },
-  // The wicker balloon basket moored to a cloud post, far left.
-  wayBack: { x: 120, y: 400, width: 180, height: 260, standAt: { x: 170, y: 660 } },
-  // The rainbow kite tether arching off to the right, on to Music Pond.
-  wayOn: { x: 1070, y: 380, width: 180, height: 280, standAt: { x: 1010, y: 660 } },
-  spots: {
-    // On the low felt kite's ribbon tail.
-    coloring: { x: 280, y: 440, width: 124, height: 124, standAt: { x: 280, y: 745 }, sway: true },
-    // On the big pinwheel perch's timber stem.
-    'free-draw': { x: 400, y: 320, width: 124, height: 124, standAt: { x: 400, y: 745 } },
-    // On the star-lantern buoy's rope at the deck's edge.
-    mazes: { x: 530, y: 470, width: 124, height: 124, standAt: { x: 530, y: 745 } },
-    // On the high kite's tail, hanging to mid height.
-    'dot-to-dot': { x: 660, y: 260, width: 124, height: 124, standAt: { x: 660, y: 745 }, sway: true },
-    // On the cloud hammock's edge.
-    memory: { x: 790, y: 440, width: 124, height: 124, standAt: { x: 790, y: 745 } },
-    // On the small pinwheel on its cloud tuft.
-    jigsaw: { x: 900, y: 300, width: 124, height: 124, standAt: { x: 900, y: 745 } },
-  },
-  // Three round trampoline tufts on the walk deck: left, middle and right.
-  tufts: {
-    'tuft-left': { x: 330, y: 680, width: 180, height: 112, standAt: { x: 330, y: 640 } },
-    'tuft-middle': { x: 590, y: 680, width: 180, height: 112, standAt: { x: 590, y: 640 } },
-    'tuft-right': { x: 850, y: 680, width: 180, height: 112, standAt: { x: 850, y: 640 } },
-  },
-  critter: { x: 960, y: 800 },
-};
-
 /**
  * Places built ahead of their art. `?place=<id>` shows one in its zone instead
  * of the zone's own place, with placeholder art for any file not painted yet.
  */
-export const PREVIEW_PLACES: readonly PaintedPlace[] = [CLOUD_MEADOW_SKY];
+export const PREVIEW_PLACES: readonly PaintedPlace[] = [];
 
 /** The preview place asked for in the address (`?place=<id>`), if any. */
 export function previewPlaceId(search = typeof location === 'undefined' ? '' : location.search): string | null {

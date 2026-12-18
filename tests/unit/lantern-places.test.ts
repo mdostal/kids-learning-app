@@ -27,7 +27,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('numbers', 'shape-shop')?.id).toBe('shape-shop');
     expect(paintedPlace('woods', 'main')?.id).toBe('leafy-trail');
     expect(paintedPlace('woods', 'firefly-glen')?.id).toBe('firefly-glen');
-    expect(paintedPlace('calm', 'main')?.id).toBe('crayon-hill-art-room');
+    expect(paintedPlace('calm', 'main')?.id).toBe('cloud-meadow-sky');
     expect(paintedPlace('calm', 'music-pond')?.id).toBe('music-pond');
     expect(paintedPlace('kwanzaa', 'harvest-yard')?.id).toBe('harvest-yard');
     expect(paintedPlace('christmas', 'main')?.id).toBe('christmas-living-room');
@@ -48,12 +48,12 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(previewPlaceId('')).toBeNull();
     expect(paintedPlace('calm', 'main', 'cloud-meadow-sky')?.id).toBe('cloud-meadow-sky');
     expect(paintedPlace('calm', 'music-pond', 'cloud-meadow-sky')?.id).toBe('music-pond');
-    expect(paintedPlace('calm', 'main', 'no-such-place')?.id).toBe('crayon-hill-art-room');
+    expect(paintedPlace('calm', 'main', 'no-such-place')?.id).toBe('cloud-meadow-sky');
     for (const p of PREVIEW_PLACES) expect(PAINTED_PLACES.some((q) => q.id === p.id), p.id).toBe(false);
   });
 
   it('the sky archipelago has three tufts and medallions at least 112 px (PANT-2656)', () => {
-    const sky = paintedPlace('calm', 'main', 'cloud-meadow-sky')!;
+    const sky = paintedPlace('calm', 'main')!;
     expect(sky.minTouch).toBe(112);
     expect(sky.medallions).toBe(true);
     expect(Object.keys(sky.tufts ?? {})).toEqual(['tuft-left', 'tuft-middle', 'tuft-right']);

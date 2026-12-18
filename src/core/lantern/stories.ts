@@ -24,9 +24,9 @@ import type { Pt, TrailNode } from './homeMap';
  * - `tapProp`: the child taps the story's prop where it lies.
  * - `reachFriend`: the guide gets to the friend (walked there, or the friend was tapped).
  */
-export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend' | 'rub' | 'bringTo' | 'tapSpot';
+export type BeatTrigger = 'tapFriend' | 'tapThing' | 'tapProp' | 'reachFriend' | 'rub' | 'bringTo' | 'tapSpot' | 'tapTuft';
 
-export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend', 'rub', 'bringTo', 'tapSpot'];
+export const BEAT_TRIGGERS: readonly BeatTrigger[] = ['tapFriend', 'tapThing', 'tapProp', 'reachFriend', 'rub', 'bringTo', 'tapSpot', 'tapTuft'];
 
 /**
  * What the friend does when a beat is done, on the shared rig:
@@ -66,7 +66,9 @@ export interface Story {
   friend: FriendId | 'crab';
   after?: string;
   waitAt?: Pt;
-  /** The world tile the whole story is played on. */
+  /** Painted place id when the story plays inside a painted place instead of on the home map. */
+  placeId?: string;
+  /** The world tile the whole story is played on (or the place's home tile). */
   tile: { col: number; row: number };
   /** The story's prop: a texture key for the picture that lies on the snow and rides in the guide's paw. */
   prop: string;
@@ -149,8 +151,27 @@ export const BUTTON_STORY = {
   ],
 } satisfies Story;
 
+/** Story 5 (PANT-2656): The Tumbled Star's Cloud Trampoline inside Cloud Meadow's sky archipelago. */
+export const STAR_STORY = {
+  id: 'star', after: 'button', friend: 'puff', placeId: 'cloud-meadow-sky',
+  tile: { col: -1, row: 0 }, prop: 'lantern.story.star', keepsake: 'lantern.sticker.star-kite', learning: 'count to three',
+  beats: [
+    // 1. Puff sits in the cloud hammock pointing to a little star sunk in the right-hand tuft.
+    { trigger: 'tapFriend', target: 'puff', node: 'calm', line: 'lantern.story.star.1', bubble: 'prop' },
+    // 2. Three bounces on the right-hand tuft pop the star onto the cloud deck.
+    { trigger: 'tapTuft', target: 'tuft-right', taps: 3, node: 'calm', line: 'lantern.story.star.2',
+      countLines: ['lantern.story.star.count.1', 'lantern.story.star.count.2'], bubble: 'prop' },
+    // 3. Pick up the twinkling star from the deck.
+    { trigger: 'tapProp', target: 'star-drop', node: 'calm', line: 'lantern.story.star.3', prop: 'hold', bubble: 'prop' },
+    // 4. Tie the star to the arching rainbow kite tether so it rides back up to the sky.
+    { trigger: 'tapSpot', target: 'rainbow-kite', node: 'calm', line: 'lantern.story.star.4', prop: 'worn' },
+    // 5. Twinkle thank-you from Puff in the hammock -> star-on-a-kite keepsake sticker.
+    { trigger: 'reachFriend', target: 'puff', node: 'calm', line: 'lantern.story.star.5', moment: 'cheer' },
+  ],
+} satisfies Story;
+
 /** Every story, in the order a child meets them. */
-export const STORIES: readonly Story[] = [MITTEN_STORY, SOUP_STORY, SHELL_STORY, BUTTON_STORY];
+export const STORIES: readonly Story[] = [MITTEN_STORY, SOUP_STORY, SHELL_STORY, BUTTON_STORY, STAR_STORY];
 
 export const STORY_IDS: readonly string[] = STORIES.map((s) => s.id);
 
