@@ -173,7 +173,19 @@ export function knitLayers(scene: Phaser.Scene, skin: string, k: Knit) {
     hat(c, k.hat!, earSpan(skin));
     k.trims.forEach((t, i) => {
       c.save();
-      c.translate((i % 3 - 1) * 44, -24 - Math.floor(i / 3) * 42);
+      const column = [0, -1, 1][i % 3];
+      const x = column * 45;
+      const y = -23 - Math.floor(i / 3) * 38;
+      // A short loop of yarn joins the upper row even on an open visor or ear band.
+      if (i >= 3 || k.hat === 'earmuffs') {
+        c.strokeStyle = ink;
+        c.lineWidth = 6;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(x, i >= 3 ? -23 : -9);
+        c.stroke();
+      }
+      c.translate(x, y);
       c.scale(0.87, 0.87);
       trim(c, t);
       c.restore();

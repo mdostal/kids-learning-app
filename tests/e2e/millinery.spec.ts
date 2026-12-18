@@ -34,13 +34,21 @@ test('the free Winter Haberdashery dresses the walker from the atelier', async (
   await expect.poll(async () => (await spoken(page)).filter(s => s.includes('sun hat')).length).toBeGreaterThan(1);
   await choose(3);
   await state('sun-0');
-  await choose(2);
+  // Drop just outside the mirror. The snap margin should still fit the hat.
+  const box = (await game.locator('canvas').boundingBox())!;
+  const move = (x: number, y: number) => page.mouse.move(box.x + x * box.width / 1180, box.y + y * box.height / 820);
+  expect(124 * box.width / 1180).toBeGreaterThanOrEqual(88);
+  await move(680, 360);
+  await page.mouse.down();
+  await move(331, 440);
+  await page.mouse.up();
   await state('snow-0');
   await choose(0);
   await state('free');
   for (const i of [3, 8, 9, 10]) await choose(i);
   const design = () => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].outfits.lantern.knit);
   await expect.poll(design).toMatchObject({ hat: 'wizard', trims: ['feather', 'bow', 'badge'] });
+  await expect.poll(async () => (await spoken(page)).includes('A star badge on your wizard cap!')).toBe(true);
   await page.screenshot({ path: info.outputPath('studio.png') });
   await tapDesign(page, 98, 203);
   await state('beret-0');
