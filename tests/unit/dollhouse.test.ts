@@ -3,6 +3,7 @@ import {
   Dollhouse, FREE_AFTER, GOALS, PIECES, emptyHouse, guestDoes, missing, place, spotsFor, validHouse,
   type Goal,
 } from '../../src/core/lantern/dollhouse';
+import { Progress } from '../../src/core/progress';
 
 const spot = (id: string) => GOALS.find((g) => g.id === id) as Extract<Goal, { kind: 'spot' }>;
 
@@ -116,5 +117,30 @@ describe('dollhouse rules', () => {
     expect(d.house.read.floor[1]).toBe('plant');
     saved.read.floor[1] = null;
     expect(d.own.read.floor[1]).toBe('plant');
+  });
+});
+
+describe('dollhouse progress', () => {
+  it('keeps the free house per child, reloads it and forgets it on reset', () => {
+    let data: string | null = null;
+    const progress = new Progress({ getItem: () => data, setItem: (_, value) => { data = value; } });
+    const h = emptyHouse();
+    place(h, 'bed', 'sleep', 0);
+    progress.setDollhouse(h);
+    h.sleep.floor[0] = null;
+    expect(progress.dollhouse?.sleep.floor[0]).toBe('bed');
+    progress.load();
+    expect(progress.dollhouse?.sleep.floor[0]).toBe('bed');
+    const first = progress.child.id;
+    progress.selectChild(progress.addChild(progress.freeBadges()[0])!);
+    expect(progress.dollhouse).toBeUndefined();
+    progress.selectChild(first);
+    expect(progress.dollhouse?.sleep.floor[0]).toBe('bed');
+    progress.setDollhouse(emptyHouse());
+    expect(progress.dollhouse).toBeUndefined();
+    place(h, 'lamp', 'read', 2);
+    progress.setDollhouse(h);
+    progress.reset();
+    expect(progress.dollhouse).toBeUndefined();
   });
 });
