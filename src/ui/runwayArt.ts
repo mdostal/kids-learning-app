@@ -128,7 +128,10 @@ export function dress(c: Brush, skin: string, look: Look) {
       case 'trim': draw(128,layer.piece === 'belt' ? 241 : 203,119,layer.piece === 'sash' ? 80 : 43); break;
       case 'shoes': draw(92,271,61,39); draw(164,271,61,39); break;
       case 'hair': draw(128,crown-22,176,79); break;
-      case 'hat': layer.piece === 'bow' ? draw(183,crown,68,60) : draw(128,crown-52,158,92); break;
+      case 'hat':
+        if (layer.piece === 'bow') draw(183,crown,68,60);
+        else draw(128,crown-52,158,92);
+        break;
       case 'nails': draw(48,243,28,24); draw(208,243,28,24); break;
     }
   }
