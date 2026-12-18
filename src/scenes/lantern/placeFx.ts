@@ -43,20 +43,21 @@ function cloudPrintTexture(scene: Phaser.Scene): string {
  * quality tier; the oldest print is reused, so a long walk never makes new objects.
  */
 export class PlaceFx {
-  private readonly pool: Phaser.GameObjects.Image[] = [];
+  private readonly pool: { img: Phaser.GameObjects.Image; age: number; scale: number }[] = [];
   private next = 0;
   private stamped = 0;
   private readonly fadeMs: number;
 
   constructor(
-    private readonly scene: Phaser.Scene,
+    scene: Phaser.Scene,
     tier: QualityTier,
   ) {
     const { pool, fadeMs } = CLOUD_PRINT_TIERS[tier];
     this.fadeMs = fadeMs;
     const key = cloudPrintTexture(scene);
     for (let i = 0; i < pool; i++) {
-      this.pool.push(scene.add.image(0, 0, key).setVisible(false).setName('cloud-print'));
+      const img = scene.add.image(0, 0, key).setVisible(false).setDepth(0.6).setName('cloud-print');
+      this.pool.push({ img, age: fadeMs, scale: 1 });
     }
   }
 
@@ -71,19 +72,26 @@ export class PlaceFx {
   }
 
   private stamp(x: number, y: number, rotation: number, scale: number): void {
-    const img = this.pool[this.next];
+    const slot = this.pool[this.next];
     this.next = (this.next + 1) % this.pool.length;
-    this.scene.tweens.killTweensOf(img);
-    // Just above the deck, under everything standing on it.
-    img.setPosition(x, y).setRotation(rotation).setScale(scale).setAlpha(CLOUD_PRINT_ALPHA).setDepth(0.6).setVisible(true);
-    this.scene.tweens.add({
-      targets: img,
-      scale: scale * CLOUD_PRINT_SWELL,
-      alpha: 0,
-      duration: this.fadeMs,
-      ease: 'Sine.easeOut',
-      onComplete: () => img.setVisible(false),
-    });
+    slot.age = 0;
+    slot.scale = scale;
+    slot.img.setPosition(x, y).setRotation(rotation).setScale(scale).setAlpha(CLOUD_PRINT_ALPHA).setVisible(true);
     markState('cloudPrints', ++this.stamped);
+  }
+
+  /** Sine ease-out, with the clock stored in the slot to avoid a new tween per step. */
+  tick(deltaMs: number): void {
+    for (let i = 0; i < this.pool.length; i++) {
+      const slot = this.pool[i];
+      if (slot.age >= this.fadeMs) continue;
+      slot.age += deltaMs;
+      if (slot.age >= this.fadeMs) {
+        slot.img.setVisible(false);
+        continue;
+      }
+      const eased = Math.sin((slot.age / this.fadeMs) * Math.PI / 2);
+      slot.img.setScale(slot.scale * (1 + (CLOUD_PRINT_SWELL - 1) * eased)).setAlpha(CLOUD_PRINT_ALPHA * (1 - eased));
+    }
   }
 }

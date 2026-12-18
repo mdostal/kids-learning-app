@@ -527,6 +527,7 @@ export class LanternWorldScene extends WorldScene {
     if (!this.sys.isActive()) return;
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
+      this.fx?.tick(delta);
       this.sky?.tick(dt);
       this.hero.tick(dt);
       this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
