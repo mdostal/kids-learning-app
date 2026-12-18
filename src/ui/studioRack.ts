@@ -43,3 +43,29 @@ export function rackGesture<T extends string>(
   const keys = [...targets.keys()];
   rackItem(card, [...targets.values()], () => apply(), i => apply(keys[i]), 12);
 }
+/** Big picture buttons support a tap anywhere on the tile or a forgiving drop on the board. */
+export function studioRack<T extends string>(
+  rack: HTMLElement,
+  board: HTMLElement,
+  choices: readonly T[],
+  paint: (ctx: CanvasRenderingContext2D, choice: T) => void,
+  choose: (choice: T, point?: { x: number; y: number }) => void,
+): void {
+  for (const choice of choices) {
+    const tile = document.createElement('button');
+    tile.ariaLabel = choice;
+    const picture = document.createElement('canvas');
+    picture.width = picture.height = 100;
+    paint(picture.getContext('2d')!, choice);
+    tile.append(picture);
+    rack.append(tile);
+    rackItem(tile, [board], () => choose(choice), (_, e) => {
+      const box = board.getBoundingClientRect();
+      const norm = (v: number) => Math.max(-1, Math.min(1, v));
+      choose(choice, {
+        x: norm((4 * (e.clientX - box.left)) / box.width - 2),
+        y: norm((4 * (e.clientY - box.top)) / box.height - 2),
+      });
+    }, 24, 48);
+  }
+}

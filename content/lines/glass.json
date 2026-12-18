@@ -1,0 +1,16 @@
+{
+  "lines": {
+    "pebbles": {"text":"Welcome to the Cloud Meadow Glasshouse! Tap the pebbles for the bottom of our meadow."},
+    "soil": {"text":"Now cover the pebbles with soil. Roots grow in soil."},
+    "moss": {"text":"Pat soft moss on top of the soil."},
+    "flower": {"text":"Plant a flower in our meadow."},
+    "cactus": {"text":"Our meadow is blooming! Now find a plant that stores water in the dry desert."},
+    "pine": {"text":"The cactus loves the desert! Which tree stays green in a snowy forest?"},
+    "shell": {"text":"Snow on a pine! What might you find in a tide pool on the shore?"},
+    "free": {"text":"Make your own world! Drag treasures into the globe. Tap the glass to swirl glitter."},
+    "done": {"text":"A shell by the shore! You made all the habitats. Now make your own world!"},
+    "help": {"text":"Tap a picture or slide it into the glass. Tap the book or star to switch games."},
+    "shake": {"text":"Tap the glass or gently tilt to swirl the snow."},
+    "undo": {"text":"One step back."}
+  }
+}

@@ -1,0 +1,79 @@
+.glasshouse {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 95%, #e2fff4, #80c9cb 55%, #456e9a);
+}
+.glasshouse[open] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+}
+.glasshouse button {
+  box-sizing: border-box;
+  width: clamp(88px, 9vw, 112px);
+  aspect-ratio: 1;
+  touch-action: none;
+  background: #fff7da;
+  color: #234764;
+  font: bold 54px system-ui;
+  cursor: pointer;
+  border: 4px solid #fffdf3;
+  border-radius: 32%;
+  padding: 6px;
+  position: relative;
+  box-shadow:
+    0 5px 0 #824e42,
+    inset 0 -6px 0 #f7d197;
+}
+.glasshouse button:active {
+  background: #ffd894;
+}
+.glasshouse button canvas {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.glasshouse nav {
+  display: grid;
+  grid-template-columns: repeat(10, auto);
+  gap: 8px;
+  padding: 10px 8px 16px;
+  border-radius: 38px 38px 0 0;
+  background: #345672;
+}
+.glasshouse aside {
+  position: absolute;
+  top: 5%;
+  display: grid;
+  gap: 18px;
+}
+.glasshouse aside:first-child {
+  left: 4%;
+}
+.glasshouse aside:last-child {
+  right: 4%;
+}
+.glasshouse .dome {
+  width: min(64vw, calc(100dvh - clamp(88px, 9vw, 112px) - 28px));
+  cursor: pointer;
+}
+.glasshouse .goal {
+  background: #ffe09b;
+  border: 5px dashed #385977;
+  border-radius: 50%;
+}
+@media (max-width: 970px) {
+  .glasshouse nav {
+    grid-template-columns: repeat(5, auto);
+  }
+  .glasshouse .dome {
+    width: min(62vw, calc(100dvh - 212px));
+  }
+}

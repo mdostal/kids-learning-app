@@ -7,6 +7,8 @@ import { fitPattern } from './tailorArt';
 import { openCobbler } from '../../ui/cobbler';
 import { starter } from '../../core/cobbler';
 import { shoeArt } from '../../ui/shoeArt';
+import { miniature } from '../glasshouse/art';
+import { openGlasshouse } from '../glasshouse/studio';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
@@ -140,6 +142,10 @@ export class LanternWorldScene extends WorldScene {
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
+    if (this.place?.id === 'cloud-meadow-sky' && this.svc.areaLock.allowsZoneChange('calm', 'main')) {
+      const sign = miniature(this, 'glasshouse-door', [{ piece: 'pine', x: 0, y: 0 }], 600, 206).setDepth(2);
+      this.addSpot(sign, { x: 600, y: 635 }, () => openGlasshouse(this, this.calm));
+    }
     const place = this.place;
     if (!place) return;
     for (const at of Object.values(place.seats ?? {})) {

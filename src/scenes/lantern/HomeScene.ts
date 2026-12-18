@@ -1,4 +1,5 @@
 import { fitPattern } from './tailorArt';
+import { miniature } from '../glasshouse/art';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -379,6 +380,11 @@ export class LanternHomeScene extends Phaser.Scene {
     markState('placeLabels', labelList(this.placeLabels));
     this.addHouses();
     this.addBakery();
+    const { garden } = this.svc.progress.globe;
+    if (garden.length) {
+      const at = toScreen(TRAIL_NODES.calm);
+      miniature(this, 'glasshouse-display', garden, at.x, at.y).setDepth(2);
+    }
     this.addTopBand();
     this.addHero();
     this.addFriend();
