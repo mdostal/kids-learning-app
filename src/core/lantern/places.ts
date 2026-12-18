@@ -786,13 +786,14 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     props: {
       'toy-box': { x: 1080, y: 468, width: 104, height: 104, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
+      clinic: { x: 160, y: 157, width: 104, height: 104, standAt: { x: 160, y: 760 } },
       runway: { x: 825, y: 222, width: 160, height: 150, standAt: { x: 825, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
       // The Dollhouse Decorator (PANT-2823): a little dollhouse on the empty wall between the hanging lamp and the window, 24 px clear of every other box.
-      dollhouse: { x: 645, y: 240, width: 100, height: 150, standAt: { x: 645, y: 760 } },
-      cobbler: { x: 470, y: 314, width: 120, height: 96, standAt: { x: 470, y: 760 } },
+      dollhouse: { x: 645, y: 240, width: 104, height: 150, standAt: { x: 645, y: 760 } },
+      cobbler: { x: 470, y: 314, width: 120, height: 104, standAt: { x: 470, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },

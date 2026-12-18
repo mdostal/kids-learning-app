@@ -18,7 +18,7 @@ test('Meadow Care Cottage speaks, accepts taps and drops, and saves a star', asy
   await expectScene(page, 'world:house');
   const room = page.getByRole('dialog', { name: 'Meadow Care Cottage' });
   await expect(async () => {
-    if (!(await room.isVisible())) await tapDesign(page, 730, 224);
+    if (!(await room.isVisible())) await tapDesign(page, 160, 157);
     await expect(room).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: waitFor(10000) });
   const button = (name: string) => room.getByRole('button', { name, exact: true });
