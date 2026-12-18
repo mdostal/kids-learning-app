@@ -24,16 +24,7 @@ export interface PaintedFile {
   frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
-const LANTERN_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail', 'scarf'] as const;
-const FRIEND_PARTS = ['body', 'head', 'earL', 'earR', 'armL', 'armR', 'legL', 'legR', 'tail'] as const;
-const FRIENDS_WITH_PARTS = ['nubbin', 'puff', 'sprout', 'plum', 'pip', 'bramble'] as const;
 const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png'] as const;
-const FACES = [
-  'eye_open', 'eye_half', 'eye_closed', 'eye_happy', 'eye_wide',
-  'eye_large_open', 'eye_large_half', 'eye_large_closed', 'eye_large_happy', 'eye_large_wide',
-  'mouth_rest', 'mouth_A', 'mouth_E', 'mouth_O', 'mouth_M',
-] as const;
-
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
 
@@ -76,11 +67,6 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
   })),
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
-  ...LANTERN_PARTS.map((part) => ({ key: `lantern.${part}`, file: `characters/lantern/${part}.png` })),
-  ...FRIENDS_WITH_PARTS.flatMap((id) =>
-    FRIEND_PARTS.map((part) => ({ key: `${id}.${part}`, file: `characters/${id}/${part}.png` })),
-  ),
-  ...FACES.map((face) => ({ key: `face3d.${face}`, file: `faces/${face}.png` })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
   ...HOME_PLAYS.flatMap((play) => play.games.map((g) => ({ key: gameSignKey(g.activityId), file: `signs/games/${g.activityId}.png` }))),

@@ -1,5 +1,5 @@
 /**
- * Phaser adapter for a Puppet: one Image per slot inside a Container, plus a
+ * Phaser adapter for a Puppet: one whole-body sprite inside a Container, plus a
  * generous invisible hit zone so small fingers can pick the character up.
  *
  * Supports both Full 3D Close-Up View and Isometric 3D Map View:
@@ -11,6 +11,7 @@
 import Phaser from 'phaser'
 import {
   PLUSH_CELL,
+  PLUSH_SKINS,
   PLUSH_FRAME,
   PLUSH_HAT_SINK,
   plushHatAnchor,
@@ -24,7 +25,6 @@ import {
 import { currentQualityTier } from '../../core/lantern/quality'
 import { CLOSING_STEP_FRACTION, footForPlant, plantIndex, stepLean, stepPxFor, stridePhaseAt, WALK_SPEED } from '../../core/lantern/stride'
 import { createCanvasTexture } from '../../scenes/canvasTexture'
-import { decompose } from '../math'
 import type { Puppet } from '../puppet'
 
 type State = 'ground' | 'walking' | 'held' | 'flying' | 'falling' | 'bouncing'
@@ -84,7 +84,6 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Soft warm feathered lantern snow glow beneath Lantern Kin feet. */
   private readonly lanternGlow: Phaser.GameObjects.Image
   private readonly rigLayer: Phaser.GameObjects.Container
-  private readonly images = new Map<string, Phaser.GameObjects.Image>()
   /** Single cohesive 3D plushie sprite used whenever this skin has a plush atlas loaded. */
   private plushSprite: Phaser.GameObjects.Sprite | null = null
   /** A short squash on top of the perspective scale (an exit moment's flinch); 1 is none. */
@@ -218,18 +217,6 @@ export class PuppetView extends Phaser.GameObjects.Container {
     return plushVariantForWorn(spec, worn)
   }
 
-  /** Resolve the active texture key for a plush spec, falling back cleanly to the base atlas if a variant isn't loaded. */
-  private resolvePlushKey(spec: NonNullable<ReturnType<typeof plushSpecFor>>): string {
-    const wanted = plushTextureKey(spec, this.effectivePlushVariant(spec))
-    return this.scene.textures.exists(wanted) ? wanted : spec.key
-  }
-
-  /** True when the current skin is rendered by a cohesive 3D plushie sprite atlas. */
-  private usingPlushAtlas(): boolean {
-    const spec = plushSpecFor(this.puppet.skin)
-    return spec !== undefined && this.scene.textures.exists(this.resolvePlushKey(spec))
-  }
-
   /** True while the puppet is held, flying or falling (it cannot walk until it lands). */
   get airborne(): boolean {
     return this.mode === 'held' || this.mode === 'flying' || this.mode === 'falling'
@@ -265,13 +252,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       }
       return b
     }
-    let box: Phaser.Geom.Rectangle | null = null
-    for (const [slot, img] of this.images) {
-      if (!img.visible || (slots.length > 0 && !slots.includes(slot))) continue
-      const b = img.getBounds()
-      box = box ? Phaser.Geom.Rectangle.Union(box, b, box) : b
-    }
-    return box
+    return null
   }
 
   /** Switch to another character skin on the shared skeleton. */
@@ -655,11 +636,6 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.puppet.yaw += (want - this.puppet.yaw) * Math.min(1, dt * YAW_RATE)
       if (Math.abs(want - this.puppet.yaw) < 0.01) this.puppet.yaw = want
       this.rigLayer.scaleX = 1
-    } else if (this.usingPlushAtlas()) {
-      this.rigLayer.scaleX = 1
-    } else {
-      // Art with no turn: flip the layer to face the walking direction.
-      this.rigLayer.scaleX += (this.facing - this.rigLayer.scaleX) * Math.min(1, dt * 16)
     }
 
     // Smoothed horizontal acceleration drives springs (lantern antennae, ears, tail, dangling limbs)
@@ -676,54 +652,23 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private redraw(): void {
     if (!this.scene || !this.active) return
     const spec = plushSpecFor(this.puppet.skin)
-    if (spec && this.scene.textures.exists(spec.key)) {
-      this.redrawPlush(spec)
-      return
+    const textures = this.scene.textures
+    if (spec) {
+      const wanted = plushTextureKey(spec, this.effectivePlushVariant(spec))
+      if (textures.exists(wanted)) return this.redrawPlush(spec, wanted)
+      if (textures.exists(spec.key)) return this.redrawPlush(spec, spec.key)
+      // Keep the same friend in spare clothing if the base sheet failed to load.
+      const spare = Object.values(spec.variants ?? {}).find(v => textures.exists(v.key))
+      if (spare) return this.redrawPlush(spec, spare.key)
     }
-    // Hide plush layers when switching back to a legacy cut-out friend skin
-    if (this.plushSprite) this.plushSprite.setVisible(false)
-    if (this.plushHat) this.plushHat.setVisible(false)
-    if (this.showShadow) this.lanternGlow.setVisible(false)
-
-    const items = this.puppet.draw()
-    const shown = new Set<string>()
-    let orderChanged = false
-    for (const item of items) {
-      shown.add(item.slot)
-      let img = this.images.get(item.slot)
-      if (!img) {
-        img = this.scene.add.image(0, 0, item.texture).setOrigin(item.ox, item.oy)
-        img.setData('z', item.z)
-        this.images.set(item.slot, img)
-        this.rigLayer.add(img)
-        orderChanged = true
-      } else if (img.texture.key !== item.texture) {
-        img.setTexture(item.texture)
-      }
-      if (img.getData('z') !== item.z) {
-        // A part passed to the other side of the body.
-        img.setData('z', item.z)
-        orderChanged = true
-      }
-      img.setVisible(true)
-      const d = decompose(item.m)
-      img.setPosition(d.x, d.y).setRotation(d.rot * Phaser.Math.DEG_TO_RAD).setScale(d.sx, d.sy).setOrigin(item.ox, item.oy)
-    }
-    if (orderChanged) {
-      const sorted = [...this.images.values()].sort((a, b) => (a.getData('z') as number) - (b.getData('z') as number))
-      this.rigLayer.removeAll(false)
-      this.rigLayer.add(sorted)
-    }
-    for (const [slot, img] of this.images) {
-      if (!shown.has(slot)) img.setVisible(false)
-    }
+    // A complete stand-in keeps its own pose and hat anchors. Never assemble body parts.
+    const standIn = PLUSH_SKINS.find(s => textures.exists(s.key))
+    if (standIn) return this.redrawPlush(standIn, standIn.key)
+    this.plushSprite?.setVisible(false)
+    this.plushHat?.setVisible(false)
   }
 
-  /** Render a single cohesive 3D plushie sprite + springy secondary motion + optional Dress-Up hat. */
-  private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>): void {
-    for (const img of this.images.values()) img.setVisible(false)
-
-    const baseKey = this.resolvePlushKey(spec)
+  private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>, baseKey: string): void {
     const action = this.puppet.currentAction
     const stridePhase = this.mode === 'walking' ? stridePhaseAt(this.strideDist, this.stepPx) : undefined
     const pose = this.frozen
