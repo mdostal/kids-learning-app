@@ -1,0 +1,7 @@
+{
+  // The deploy build checks only what ships: the game code and the build config.
+  // Tests and proofs are checked by `npm run typecheck` (whole project) before every PR, so a
+  // slip in a test file can no longer fail a preview or production deploy.
+  "extends": "./tsconfig.json",
+  "include": ["src", "vite.config.ts", "capacitor.config.ts"]
+}
