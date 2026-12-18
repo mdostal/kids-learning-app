@@ -62,6 +62,8 @@ describe('Dev Map Editor gating (production safety)', () => {
     expect(shouldAutoOpenDevMap('?devEdit=1', true)).toBe(true);
     expect(shouldAutoOpenDevMap('?dev=1', true)).toBe(false);
     expect(shouldAutoOpenDevMap('?devEdit=1', false)).toBe(false);
+    expect(shouldAutoOpenDevMap('?devmap=1', true)).toBe(true);
+    expect(shouldAutoOpenDevMap('?devmap=1', false)).toBe(false);
   });
 });
 
