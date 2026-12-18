@@ -169,7 +169,9 @@ export function isDevMapAllowed(ctx: DevGateContext = {}): boolean {
 
 export function shouldAutoOpenDevMap(search: string, allowed: boolean): boolean {
   if (!allowed) return false;
-  return new URLSearchParams(search).get('devEdit') === '1';
+  // `?devEdit=1` and `?devmap=1` (the name CONTRIBUTING.md has always used) both open Dev Mode at once.
+  const params = new URLSearchParams(search);
+  return params.get('devEdit') === '1' || params.get('devmap') === '1';
 }
 
 export function emptyDevMapPatch(now = new Date().toISOString()): DevMapPatch {

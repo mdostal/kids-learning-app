@@ -194,6 +194,8 @@ The app is hosted on Vercel in a project under the founder's personal account (h
 
 One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
 
+From a checkout, run the Vercel CLI as `npm run vercel -- <command>` (scripts/vercel-safe.mjs), never bare. It links the folder to the `kids-learning-app` project, or refuses if the folder is linked to another one. A bare `vercel ... --yes` in an unlinked folder creates a new empty project named after the folder; that happened once, on 2026-12-18.
+
 ## Playtest / debug feedback mode
 
 Hidden from children by default, built to stay in the shipped app as a zero-network feedback tool (COPPA-safe: nothing leaves the device until a grown-up shares or downloads it).
