@@ -1,3 +1,4 @@
+import { fitPattern } from './tailorArt';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
@@ -63,7 +64,7 @@ export class LanternWorldScene extends WorldScene {
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
-  private buddyId: FriendId | null = null;
+  private buddyId: FriendId | 'tailored' | null = null;
   private markedAt = '';
   private tier: QualityTier = 'rich';
   /** Cloud prints and tuft bounces, only in places that have them (PANT-2656). */
@@ -428,7 +429,8 @@ export class LanternWorldScene extends WorldScene {
 
   private syncBuddy(place: PaintedPlace): void {
     const saved = this.svc.progress.buddy;
-    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
+    const tailor = this.svc.progress.child.tailor;
+    const id = tailor?.following ? 'tailored' : saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
     for (const [fid, view] of this.placeFriends) {
@@ -436,7 +438,7 @@ export class LanternWorldScene extends WorldScene {
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
-    if (id === this.buddyId) return;
+    if (id === this.buddyId && id !== 'tailored') return;
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -449,14 +451,15 @@ export class LanternWorldScene extends WorldScene {
       { x: -10_000, y: -10_000 },
       bounds,
     ) ?? { x: this.hero.x, y: this.hero.y };
-    const buddy = new PuppetView(this, start.x, start.y, new Puppet(parseRig(roundCreature), id, { seed: 19 + id.length }), { interactive: false, bounds });
+    const buddy = new PuppetView(this, start.x, start.y, new Puppet(parseRig(roundCreature), id === 'tailored' ? 'sprout' : id, { seed: 19 + id.length }), { interactive: false, bounds });
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    if (id === 'tailored' && tailor) fitPattern(buddy, tailor.pattern);
+    else dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
-      this.svc.sound.play(FRIEND_GREET_TONES[id]);
+      this.svc.sound.play(FRIEND_GREET_TONES[id === 'tailored' ? 'sprout' : id]);
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
