@@ -37,6 +37,8 @@ import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
 import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
 import { dressWorn } from './wool';
+import { drawDollhouse } from './dollhouseArt';
+import { openDollhouse } from '../../ui/dollhouse';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
@@ -163,7 +165,9 @@ export class LanternWorldScene extends WorldScene {
       }
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
-      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      if (house && id === 'dollhouse') drawDollhouse(this, at, this.svc.progress.dollhouse);
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop()
+        : house && id === 'dollhouse' ? () => this.openDollhouse(at) : () => this.svc.sound.play(Tones.tap);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
     // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto
@@ -538,6 +542,22 @@ export class LanternWorldScene extends WorldScene {
     this.svc.sound.play(Tones.tap);
     this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
     this.scene.pause();
+  }
+
+  /** Open the Dollhouse Decorator over the room (PANT-2823); the room waits, then shows the child's rooms. */
+  private openDollhouse(at: Hotspot): void {
+    if (!this.hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.pause();
+    markState('dollhouse', 'open');
+    const dismiss = openDollhouse(this.svc, () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      if (!this.sys.isPaused()) return; // the room is closing anyway
+      drawDollhouse(this, at, this.svc.progress.dollhouse);
+      markState('dollhouse', 'closed');
+      this.scene.resume();
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
   }
 
   /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */
