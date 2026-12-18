@@ -40,7 +40,7 @@ export function rackPiece(panel: Phaser.GameObjects.Container, at: Spot, key: st
 }
 
 export function demonstrate(panel: Phaser.GameObjects.Container, from: Spot, to: Spot, calm: boolean) {
-  const hand = panel.scene.add.image(from.x + 16, from.y + 32, Tex.Hand).setDisplaySize(98, 68);
+  const hand = panel.scene.add.image(from.x + 16, from.y + 32, Tex.Hand).setName('tutorial').setDisplaySize(98, 68);
   panel.add(hand);
   if (!calm) panel.scene.tweens.add({
     targets: hand, x: to.x, y: to.y, duration: 1150, delay: 350, ease: 'Sine.easeInOut',
