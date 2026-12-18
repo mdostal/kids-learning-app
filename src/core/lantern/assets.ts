@@ -81,6 +81,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
+  { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
   { key: 'lantern.story.star', file: 'story/star.webp' },
   { key: 'lantern.sticker.star-kite', file: 'sticker/star-kite.webp' },
   { key: 'lantern.place.cloud-meadow.rainbow-kite', file: 'places/cloud-meadow/rainbow-kite.webp' },

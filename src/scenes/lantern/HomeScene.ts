@@ -9,6 +9,7 @@ import { critterStop, exitDoor, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
+import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment';
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
@@ -173,6 +174,7 @@ export class LanternHomeScene extends Phaser.Scene {
   /** The zone of `at` the child walked out of, which picks the exit moment at its door. */
   private from: string | undefined;
   private exitMoment: ExitMomentView | null = null;
+  private entranceMoment: EntranceMomentHandle | null = null;
   private walkToken = 0;
   private leaving = false;
   private card: Phaser.GameObjects.Container | null = null;
@@ -606,6 +608,8 @@ export class LanternHomeScene extends Phaser.Scene {
       off();
       this.exitMoment?.cancel();
       this.exitMoment = null;
+      this.entranceMoment?.cancel();
+      this.entranceMoment = null;
       this.cocoa?.destroy();
       this.cocoa = null;
       this.flyIn?.cancel();
@@ -1964,10 +1968,11 @@ export class LanternHomeScene extends Phaser.Scene {
    * them first. A tap on a house does the same as a tap on its sign.
    */
   private addHouses(): void {
-    for (const house of HOME_HOUSES) {
+    HOME_HOUSES.forEach((house, idx) => {
       const spot = HOME_SPOTS.find((s) => s.id === house.id);
-      if (!spot) continue;
+      if (!spot) return;
       const at = toScreen(house);
+      const doorAt = toScreen(exitDoor(spot));
       const w = house.width * HOME_MAP.scale;
       const h = house.height * HOME_MAP.scale;
       // Warm lamplit snow pool spilling out onto the doorstep
@@ -1978,13 +1983,30 @@ export class LanternHomeScene extends Phaser.Scene {
           .setAlpha(0.32)
           .setDepth(at.y + h * 0.35),
       );
+      // Main Village Center doorway threshold lantern glow (PANT-2818): gentle hearth pulse on Rich, calm rest in Calm/Lite.
+      const doorGlow = this.add
+        .image(doorAt.x, doorAt.y - 10, FX_GLOW)
+        .setDisplaySize(96, 72)
+        .setAlpha(0.28)
+        .setDepth(doorAt.y - 2);
+      this.richGlowObjs.push(doorGlow);
+      if (!this.calm && !detectDeviceFacts().reducedMotion) {
+        this.tweens.add({
+          targets: doorGlow,
+          alpha: { from: 0.22, to: 0.42 },
+          duration: 2400 + idx * 380,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
       const zone = this.add.zone(at.x, at.y, w, h).setInteractive({ useHandCursor: true }).setName(`house-${house.id}`);
       zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.devEditing) return;
         this.svc.sound.play(Tones.tap);
         this.visit(spot);
       });
-    }
+    });
   }
 
   /**
@@ -2118,10 +2140,18 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(Tones.door);
     this.say(line('lantern.go'));
     this.hero.puppet.play('cheer');
-    const cam = this.cameras.main;
-    cam.fadeOut(350, 255, 255, 255);
-    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      if (!this.svc.nav.enterWorld(placeId)) this.leaving = false;
+    const reduced = this.calm || detectDeviceFacts().reducedMotion;
+    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const holdRaw = params?.has('enterHold') ? Number(params.get('enterHold')) : NaN;
+    this.entranceMoment?.cancel();
+    this.entranceMoment = playEntranceMoment(this, {
+      placeId,
+      variant: reduced ? 'reduced' : this.qualityTier,
+      holdAt: Number.isFinite(holdRaw) ? holdRaw : undefined,
+      onEnter: () => {
+        this.entranceMoment = null;
+        if (!this.svc.nav.enterWorld(placeId)) this.leaving = false;
+      },
     });
   }
 

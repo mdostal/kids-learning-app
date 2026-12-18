@@ -2014,6 +2014,16 @@
       "created_at": "2026-12-18T14:44:10Z",
       "notes": "Star riding a rainbow kite keepsake sticker for Tumbled Star story",
       "prompt": "Star riding a rainbow kite keepsake sticker for Tumbled Star story"
+    },
+    "props/door-thresholds.webp": {
+      "kind": "prop-atlas",
+      "size": "960x960",
+      "cells": "3x3 (320x320)",
+      "model": "gemini-nano-banana-3",
+      "approved_by": "founder-autonomous-loop",
+      "created_at": "2026-12-18T15:02:00Z",
+      "notes": "9 bespoke 3D doorway threshold frames for Reading Cabin, Dress-Up House, Doodle Path, Counting Cove, Cloud Meadow, Whisper Woods, Christmas Cabin, Hanukkah House, and Kwanzaa House (PANT-2818)",
+      "prompt": "3x3 spritesheet atlas of nine bespoke cosy 3D storybook plush-and-wood cottage doorway threshold frames on bright green chroma key, no text or numbers"
     }
   }
 }
