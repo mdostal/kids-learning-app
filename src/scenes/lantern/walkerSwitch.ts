@@ -61,6 +61,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
 
   const apply = (id: CastSkin): void => {
     if (hero.puppet.skin !== id) hero.setSkin(id);
+    hero.wearRunway(progress.child.runway?.looks[id]);
     markState('walker', id);
     paintGuide(scene);
     main.portrait.setTexture(paintWalkerBadge(scene, id)).setDisplaySize(SIZE - 12, SIZE - 12);

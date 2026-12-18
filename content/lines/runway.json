@@ -1,0 +1,64 @@
+{
+  "lines": {
+    "color": {
+      "text": "Pick your favorite color for the dress!"
+    },
+    "free": {
+      "text": "Time to play! Tap or slide clothes onto a friend. Tap the basket for more ideas."
+    },
+    "undo": {
+      "text": "Off it comes!"
+    },
+    "twirl": {
+      "text": "Give us a twirl!"
+    },
+    "top": {
+      "text": "Pick a top."
+    },
+    "bottom": {
+      "text": "Try pants or a skirt."
+    },
+    "full": {
+      "text": "Try a one-piece outfit."
+    },
+    "coat": {
+      "text": "Add a layer."
+    },
+    "shoes": {
+      "text": "Choose shoes."
+    },
+    "trim": {
+      "text": "Pick an accessory."
+    },
+    "vanity": {
+      "text": "Try hair, bows, hats or paw polish!"
+    },
+    "paint": {
+      "text": "Pick a color or stamp a pattern on the last piece."
+    },
+    "friends": {
+      "text": "Pick a friend to dress."
+    },
+    "gifts": {
+      "text": "Try something you made!"
+    },
+    "fabric": {
+      "text": "Your woven fabric!"
+    },
+    "find": {
+      "text": "Dress Mallow the Cloud Puff. Find the {garment}."
+    },
+    "tea": {
+      "text": "A cool day for a tea party! Add the {garment}."
+    },
+    "ranch": {
+      "text": "A dusty day at the ranch rodeo! Add the {garment}."
+    },
+    "parade": {
+      "text": "A warm night for the lantern parade! Add the {garment}."
+    },
+    "name": {
+      "text": "{garment}!"
+    }
+  }
+}
