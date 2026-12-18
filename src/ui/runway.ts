@@ -8,6 +8,7 @@ import type { CastSkin } from '../lantern/rig';
 import type { Services } from '../services';
 import { colors, cutout, dress, swatch, symbols } from './runwayArt';
 import { rackItem } from './studioRack';
+import { goalCard, swatch as tintSwatch } from './studioSwatch';
 import './runway.css';
 
 const cues = lineGroup('runway.');
@@ -126,16 +127,16 @@ export function openRunway(scene: Phaser.Scene, { progress, lines }: Services, f
     }
     function paint() {
       for (const dye of dyes) {
-        const b = card(dye,symbols[dye],() => choose({ dye },dye));
-        b.style.background = colors[dye];
+        card(dye,tintSwatch(symbols[dye], colors[dye]),() => choose({ dye },dye));
       }
       if (!goal) for (const print of prints)
         card(print,tile(c => swatch(c,{ dye:game.cloth.dye, print })),() => choose({ print },print));
     }
     if (goal) {
-      shelf.append(goal.scene);
       const want = goal.want;
-      button(shelf,'goal',want === 'color' ? '🌈' : picture(want),() => say(goal.cue));
+      const target = button(shelf,'goal','',() => say(goal.cue));
+      goalCard(target, [want === 'color' ? '🌈' : picture(want)]);
+      shelf.prepend(goal.scene);
       if (want === 'color') paint(); else goal.choices.forEach(garment);
     } else {
       for (const [name,icon] of Object.entries(trays)) {

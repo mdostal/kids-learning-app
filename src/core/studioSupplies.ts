@@ -1,3 +1,5 @@
+import { validFabric } from './lantern/loom';
+export { validFabric } from './lantern/loom';
 import type { Layer, Piece } from './runway';
 
 // Optional inputs from PANT-2821, 2826 and 2827. Never assume a sibling
@@ -21,4 +23,3 @@ export function supplies(child: { outfits?: Record<string, unknown> }, skin: str
   return { layers, fabric: validFabric(worn?.fabric) ? worn.fabric : undefined };
 }
 
-export const validFabric = (v: unknown): v is string => typeof v === 'string' && /^[0-4][0-2]\d{1,6}$/.test(v);

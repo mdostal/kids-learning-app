@@ -5,7 +5,8 @@ export function swatch(symbol: string, color: string) {
   return chip;
 }
 
-export function goalCard(card: HTMLElement, chips: HTMLElement[], cursor: number) {
+export function goalCard(card: HTMLElement, chips: (HTMLElement | string)[], cursor = -1) {
   card.replaceChildren(...chips);
-  chips[cursor]?.classList.add('current');
+  const current = chips[cursor];
+  if (current instanceof HTMLElement) current.classList.add('current');
 }
