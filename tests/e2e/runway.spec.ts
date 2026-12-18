@@ -50,7 +50,7 @@ test('style Puff in the Runway Atelier and wear the outfit home', async ({page},
   await b('vanity').tap();
   await b('bow').tap();
   await b('paw polish').tap();
-  expect(await dialog.locator('button').evaluateAll(bs=>bs.every(b=>b.offsetWidth>=88 && b.offsetHeight>=88))).toBe(true);
+  expect(await dialog.locator('button').evaluateAll(bs=>bs.every(b=>b.getBoundingClientRect().width>=88 && b.getBoundingClientRect().height>=88))).toBe(true);
   await page.screenshot({path:info.outputPath('vanity.png')});
   await b('twirl').tap();
   await b('walk home').tap();
