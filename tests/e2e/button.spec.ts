@@ -78,7 +78,8 @@ test('brush, carry, resume stitching and twirl once for the wooden keepsake', as
   }
   await expect(game).toHaveAttribute('data-story-keepsakes', 'mitten soup shell button');
   await page.screenshot({ path: info.outputPath('stickers.png') });
-  await tapDesign(page, 650, 308);
-  await tapDesign(page, 650, 438);
+  // Five stories and three errands put the fourth sticker and its replay disc at x=595.
+  await tapDesign(page, 595, 308);
+  await tapDesign(page, 595, 438);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].stories.button.beat)).toBe(0);
 });

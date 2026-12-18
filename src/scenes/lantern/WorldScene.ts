@@ -9,6 +9,7 @@ import { starter } from '../../core/cobbler';
 import { shoeArt } from '../../ui/shoeArt';
 import { miniature } from '../glasshouse/art';
 import { openGlasshouse } from '../glasshouse/studio';
+import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
@@ -148,6 +149,19 @@ export class LanternWorldScene extends WorldScene {
     }
     const place = this.place;
     if (!place) return;
+    if (place.id === 'dress-up-house') {
+      const kit = this.add.circle(730, 224, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
+      this.add.text(730, 224, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
+      kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.leaving || document.querySelector('.clinic')) return;
+        this.scene.pause();
+        const dismiss = openClinic(this.svc, () => {
+          this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          if (this.scene.isPaused()) this.scene.resume();
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      });
+    }
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }

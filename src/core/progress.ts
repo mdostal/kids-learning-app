@@ -2,6 +2,7 @@ import { readWardrobe, type Wardrobe } from './runway';
 import { motifs, type Motif } from './lantern/picnic';
 import { readDesign, type Design } from './cobbler';
 import { freshGlobe, parseGlobe, type Globe } from './activities/calm/globe';
+import type { Patch } from './lantern/clinic';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -131,6 +132,7 @@ export interface Child {
   bakeryUnlocked?: true;
   bakeryCake?: Cake;
   picnicCloth?: Motif;
+  clinicPatch?: Patch;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -375,6 +377,7 @@ function parseChild(v: unknown): Child | null {
   child.metFriends = friendIds(o.metFriends);
   const tailor = tailorSave.safeParse(o.tailor);
   if (tailor.success) child.tailor = tailor.data;
+  if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
   if (!child.tailor?.following && typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
@@ -935,6 +938,12 @@ export class Progress {
     this.changed();
   }
 
+  wearPatch(patch: Patch): void {
+    if (this.me.clinicPatch === patch) return;
+    this.me.clinicPatch = patch;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -1309,6 +1318,7 @@ export class Progress {
       me.metFriends.length === 0 &&
       !me.buddy &&
       !me.tailor &&
+      !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.dollhouse &&
@@ -1335,6 +1345,7 @@ export class Progress {
     me.metFriends = [];
     delete me.buddy;
     delete me.tailor;
+    delete me.clinicPatch;
     me.skills = {};
     delete me.room;
     delete me.dollhouse;
