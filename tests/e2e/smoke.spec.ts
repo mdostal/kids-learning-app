@@ -164,7 +164,9 @@ test.describe('the install copy stays small in requests', () => {
     expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
     const packs = urls.filter((u) => u.endsWith('.pack'));
     expect(packs.length).toBeGreaterThan(0);
-    expect(packs.length).toBeLessThanOrEqual(16);
+    // At most 16 packs per recorded voice (Leda, and the founder's once imported: tools/voice/import-takes.mjs).
+    const voices = new Set(packs.map((u) => /audio\/voice\/([^/]+)\.packs\//.exec(u)?.[1]));
+    expect(packs.length).toBeLessThanOrEqual(16 * voices.size);
     expect(urls).toContain('audio/voice/leda.packs/index.json');
     // The size on disk of the build the test server is serving (playwright.config.ts builds `dist`).
     const bytes = [...new Set(urls)].reduce((n, u) => n + statSync(join('dist', u)).size, 0);

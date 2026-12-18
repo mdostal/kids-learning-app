@@ -30,7 +30,13 @@
     "verify:pr": "node scripts/verify.mjs pr",
     "verify:epic": "node scripts/verify.mjs epic",
     "verify:weekly": "node scripts/verify.mjs weekly",
-    "feedback:import": "node tools/feedback/import.mjs"
+    "feedback:import": "node tools/feedback/import.mjs",
+    "story:capture": "node tools/story/capture.mjs",
+    "story:then": "node tools/story/then-and-now.mjs",
+    "story:add": "node tools/story/add-pictures.mjs",
+    "story:spend": "node tools/story/spend.mjs",
+    "story:page": "node tools/story/page.mjs",
+    "vercel": "node scripts/vercel-safe.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",

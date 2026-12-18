@@ -1,0 +1,70 @@
+{
+  "lines": {
+    "cup": {
+      "text": "Welcome to Pine Needle Glade! Slide one cup to each friend, please."
+    },
+    "plate": {
+      "text": "One plate for each friend, please."
+    },
+    "spoon": {
+      "text": "Now give everyone one spoon."
+    },
+    "tray": {
+      "text": "Thank you! Bring the serving tray to the table."
+    },
+    "napkin": {
+      "text": "A folded napkin for each lap, please."
+    },
+    "saucer": {
+      "text": "A saucer is a little dish. Put one under each cup."
+    },
+    "teapot": {
+      "text": "Bring the teapot so we can pour mint tea."
+    },
+    "scone": {
+      "text": "Share six scones among three friends. Two for each! {left} left."
+    },
+    "heart": {
+      "text": "Match the pink heart cup to the heart."
+    },
+    "star": {
+      "text": "Match the yellow star cup to the star."
+    },
+    "leaf": {
+      "text": "Match the green leaf cup to the leaf."
+    },
+    "free": {
+      "text": "Your party! Tap a picture, then a friend. Tap the clipboard for more games."
+    },
+    "help": {
+      "text": "Slide a picture to a friend. Or tap the picture, then tap a friend."
+    },
+    "cloth": {
+      "text": "A fresh tablecloth! See it back by the owl."
+    },
+    "pour": {
+      "text": "{guest} says, Tip the teapot. Steamy mint tea! Slurp!"
+    },
+    "sandwich": {
+      "text": "{guest} says, Crunch! A cucumber sandwich. Thank you!"
+    },
+    "tart": {
+      "text": "{guest} says, A berry tart! Oops, jam on my nose!"
+    },
+    "munch": {
+      "text": "{guest} says, Mmm, a buttery scone! Hiccup!"
+    },
+    "clear": {
+      "text": "All tidy. Let's set the table again!"
+    },
+    "finish": {
+      "text": "All three sets match. Thank you for hosting! Time to play."
+    },
+    "pick": {
+      "text": "A {dish}! Tap a friend."
+    },
+    "serve": {
+      "text": "A {dish} for {guest}. Thank you!"
+    }
+  }
+}

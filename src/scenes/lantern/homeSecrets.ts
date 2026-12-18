@@ -1,3 +1,4 @@
+import { marks } from '../../ui/picnic';
 import Phaser from 'phaser';
 import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
 import {
@@ -43,6 +44,7 @@ export interface SecretsHost {
   dusk(): number;
   /** A card is open, the scene is leaving, or a game is playing on the map: taps wait. */
   busy(): boolean;
+  picnic(onClose: () => void): void;
   /** Walk the guide; the answer says whether that walk is still going (a tap elsewhere replaces it). */
   walkAlong(to: TrailNode, done: () => void): () => boolean;
   mark(key: string, value: string): void;
@@ -191,7 +193,9 @@ export class HomeSecrets {
     const want = new Set<string>();
     for (const e of SECRET_ERRANDS) {
       const shownSpots = this.devPreview ? e.spots : errandSpotsShown(e, this.step(e));
-      for (const spot of shownSpots) {
+      // After discovery, leave the blanket available even while the trail is replayable.
+      for (const spot of e.spots) {
+        if (!shownSpots.includes(spot) && !(spot.kind === 'teapot' && this.done(e))) continue;
         const state = this.stateOf(e, spot);
         if (state === null) continue;
         want.add(spot.id);
@@ -236,6 +240,12 @@ export class HomeSecrets {
     if (state === 'owl-out' || state === 'poured') {
       // After the stump: the owlet sits by a blanket tea party.
       if (spot.kind === 'stump') objs.push(this.owlet({ x: at.x + 46, y: at.y + 6 }));
+    }
+    const cloth = this.host.progress.child.picnicCloth;
+    if (spot.kind === 'teapot' && this.done(errand)) {
+      const motif = cloth ? marks[cloth] : '🫖';
+      objs.push(this.scene.add.text(at.x + 32, at.y - 36, motif, { fontSize: '38px' }).setOrigin(0.5).setDepth(GLOW_DEPTH));
+      this.host.mark('picnicCloth', cloth ?? 'none');
     }
     const hit = this.scene.add.zone(at.x, at.y - 16, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tap(errand, spot));
@@ -309,6 +319,13 @@ export class HomeSecrets {
     if (this.host.busy() || this.walking) return;
     const step = nextErrandStep(errand, this.host.progress.errandProgress(errand.id));
     if (!step || !errandStepDone(step, { trigger: 'tapSpot', spot: spot.kind, dusk: this.host.dusk() })) {
+      if (spot.kind === 'teapot' && this.done(errand)) {
+        this.host.picnic(() => {
+          this.drop(spot.id);
+          this.sync();
+        });
+        return;
+      }
       this.notYet(errand, spot);
       return;
     }
