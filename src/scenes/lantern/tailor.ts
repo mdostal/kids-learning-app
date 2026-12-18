@@ -48,6 +48,7 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
   let lesson: 0 | 1 = completed === 1 ? 1 : 0;
   let free = completed === 2;
   const p = { ...(saved?.pattern ?? starter) };
+  const still = calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const room = document.createElement('div');
   room.className = 'tailor';
   room.setAttribute('role', 'dialog');
@@ -120,7 +121,7 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
     finger.style.left = from.x + 12 + 'px';
     finger.style.top = from.y + 36 + 'px';
     room.append(finger);
-    const move = calm || tile === sew || matchMedia('(prefers-reduced-motion: reduce)').matches
+    const move = still || tile === sew
       ? 'none' : `translate(${to.x + to.width/2-from.x}px,${to.y+to.height/2-from.y}px)`;
     finger.animate([{transform:'none'}, {transform:move}, {transform:move}], {duration:1800, iterations:2}).onfinish = () => finger.remove();
   }
@@ -135,6 +136,9 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
       lesson = lesson ? 0 : 1;
     }
     refresh(true);
+    if (!still) picture.animate([
+      { transform: 'scale(.92)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' },
+    ], { duration: 480, easing: 'ease-out' });
     if (free) lines.say(line('tailor.done'));
     else prompt();
     sew.textContent = '✓';

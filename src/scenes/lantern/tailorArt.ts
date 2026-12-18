@@ -34,7 +34,7 @@ export function token(c: Brush, wood: Pattern['heart']) {
   oval(c, 0, 1, 2, 2, '#743926');
 }
 
-// All cuts use only the front cells of the PANT-2660 sheets, never the rear variant.
+// Use Sprout's front cell only. Puff supplies the ears and the rear pose's pompom.
 export function paintFriend(scene: Phaser.Scene, c: Brush, p: Pattern, sewn: boolean) {
   const sheet = (name: string) => scene.textures.get('lantern.plush.' + name).getSourceImage() as CanvasImageSource;
   const base = sheet('sprout');
@@ -44,11 +44,21 @@ export function paintFriend(scene: Phaser.Scene, c: Brush, p: Pattern, sewn: boo
   if (p.body === 'round') c.scale(1.17, 0.91);
   c.translate(-128, -308);
   // A pompom behind the right paw.
-  c.drawImage(sheet('puff'), 47, 57, 56, 60, 173, 212, 55, 55);
+  c.save();
+  c.beginPath();
+  c.arc(196, 245, 21, 0, 2 * Math.PI);
+  c.clip();
+  c.drawImage(sheet('puff'), 319, 541, 44, 44, 174, 223, 44, 44);
+  c.restore();
   for (const side of [1,-1]) {
     c.save();
     if (side < 0) { c.translate(256, 0); c.scale(-1, 1); }
-    if (p.ears === 'bear') c.drawImage(sheet('puff'), 47, 57, 56, 60, 47, 49, 62, 66);
+    if (p.ears === 'bear') {
+      c.beginPath();
+      c.arc(78, 82, 29, 0, 2 * Math.PI);
+      c.clip();
+      c.drawImage(sheet('puff'), 47, 57, 56, 60, 47, 49, 62, 66);
+    }
     else if (p.ears === 'leaf') c.drawImage(base, 57, 39, 54, 55, 57, 39, 54, 55);
     else {
       c.beginPath();
@@ -61,7 +71,7 @@ export function paintFriend(scene: Phaser.Scene, c: Brush, p: Pattern, sewn: boo
     c.restore();
   }
   c.save();
-  c.clip(new Path2D('M0 116 H64 Q92 60 128 67 Q164 60 192 116 H256 V320 H0Z'));
+  c.clip(new Path2D('M0 116 H66 Q88 69 128 69 Q168 69 190 116 H256 V320 H0Z'));
   c.drawImage(base, 0, 0, 256, 320, 0, 0, 256, 320);
   c.restore();
   c.restore();
