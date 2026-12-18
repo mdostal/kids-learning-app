@@ -1,0 +1,14 @@
+id: ui-redo-4
+title: Today's path and the grown-ups gate
+base: feat/ui-redo-hud
+findings: [adult wording on today's path (Auto-Mix, 10 min left, More Reading), emoji icons, text-only exits, weak 3-second hold gate that doesn't say what it protects, Back to play text button]
+acceptance:
+  - id: AC1
+    text: A lantern button bottom right (pill with four stones, the done ones lit) opens today's path; the path is four stepping stones with game pictures, the done stone keeps its picture with a sticker pressed on, the next stone is large and glowing, and one green play button starts it.
+  - id: AC2
+    text: The time limit, the subject mix and "Auto-Mix" move behind the gate into the grown-ups' area; nothing on the child's path counts down.
+  - id: AC3
+    text: The gate shows what it protects (settings, progress, no ads, no purchases) and asks for a grown-up task a pre-reader can't do by holding (two-step sum with a number pad, or the PIN); the 3-second hold alone never opens it; "Back to play" is a picture button (the chevron).
+  - id: AC4
+    text: The grown-ups' area gains a "Show words when the guide talks" switch (captions, slice 5) and keeps the full skill report teachers need.
+checks: [tsc, lint, vitest (gate.test), build, Playwright pin/progress/area-lock/feedback specs in canvas and WebGL, preview screenshots]

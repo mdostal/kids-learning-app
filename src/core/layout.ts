@@ -22,18 +22,25 @@ export function isTouchTargetOk(size: Size): boolean {
   return size.width >= MIN_TOUCH_TARGET && size.height >= MIN_TOUCH_TARGET;
 }
 
-/** Always-on-screen buttons (UiScene), in design pixels. Kept clear of the walkable ground. */
+/**
+ * Always-on-screen buttons (UiScene), in design pixels. Kept clear of the walkable ground.
+ *
+ * Interface redo (ui-redo slice 1, .pHive/epics/ui-redo): play things top left (the
+ * book carries the star jar, then the map carries the heart jar), grown-up things
+ * top right on one cream corner, and nothing in between: the middle of the bar
+ * belongs to an open game's name plate.
+ */
 export const HUD = {
   /** Sticker book button, top left. */
   book: { x: 72, y: 70 },
-  /** Star counter next to it; earned stars fly here. Its count starts 12 px past the book's hit area. */
-  stars: { x: 176, y: 70 },
-  /** The map button, after the star counter (room for a three-digit count beside the 72 px star). */
-  map: { x: 356, y: 70 },
+  /** The star jar's star, on the chip hanging from the book's lower-right corner; earned stars fly here. */
+  stars: { x: 95, y: 106 },
+  /** The map button, right after the book (the mockup's spacing: a 30 px gap between the hit areas). */
+  map: { x: 214, y: 70 },
   /** In the hub only: the cloud button that opens the breathing buddy (CA-08). */
   breathe: { x: 470, y: 70 },
-  /** Heart counter (PANT-2640): past the hub's cloud button, with the same 48 px box margin. Hidden with one jar. */
-  hearts: { x: 600, y: 70 },
+  /** The heart jar's heart, on the chip hanging from the map's lower-right corner (PANT-2640). Hidden with one jar or no hearts yet. */
+  hearts: { x: 237, y: 106 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },
@@ -46,24 +53,87 @@ export const KID_HUD_TARGET = 112;
  * How big each top bar button is drawn and how big its hit area is, in design
  * pixels (PANT-2661, #177). Kid buttons get at least `KID_HUD_TARGET`; the
  * grown-ups padlock stays at the plain `MIN_TOUCH_TARGET` so it doesn't invite
- * play. The star and heart counters only show, so they have no hit area.
+ * play. The star and heart jars only show (they are chips on the book and the
+ * map), so they have no hit area: a tap on a chip reaches the button under it.
  */
 export const HUD_SIZE = {
   book: { art: 112, hit: KID_HUD_TARGET },
-  stars: { art: 72, hit: 0 },
+  stars: { art: 34, hit: 0 },
   map: { art: 112, hit: KID_HUD_TARGET },
-  hearts: { art: 72, hit: 0 },
+  hearts: { art: 34, hit: 0 },
   grownUp: { art: 64, hit: MIN_TOUCH_TARGET },
   mute: { art: 112, hit: KID_HUD_TARGET },
 } as const;
 
 export type HudButton = keyof typeof HUD_SIZE;
 
+/** The top bar's tappable buttons (the jars are chips on them, not buttons). */
+export const HUD_BUTTONS = ['book', 'map', 'grownUp', 'mute'] as const satisfies readonly HudButton[];
+
+/**
+ * The jar chips: a cream pill with the jar's picture and its count, hanging
+ * from a button's lower-right corner (the mockup's `.jar`). The chip's right
+ * edge is fixed `right` px past the button's middle and it grows to the left as
+ * the count gets more digits, so it never reaches the next button.
+ */
+export const HUD_CHIP = {
+  /** Which button each jar hangs on. */
+  on: { stars: 'book', hearts: 'map' },
+  right: 70,
+  /** The chip's middle, this far below the button's middle. */
+  dy: 36,
+  height: 44,
+  padLeft: 6,
+  padRight: 12,
+  gap: 2,
+  font: 26,
+  /** About how wide one bold digit is at `font`. */
+  digit: 16,
+} as const;
+
+/** The box a jar chip covers when it shows a count of `digits` digits. */
+export function hudChipBox(jar: 'stars' | 'hearts', digits: number): { left: number; right: number; top: number; bottom: number } {
+  const c = HUD_CHIP;
+  const on = HUD[c.on[jar]];
+  const right = on.x + c.right;
+  const width = c.padLeft + HUD_SIZE[jar].art + c.gap + digits * c.digit + c.padRight;
+  const y = on.y + c.dy;
+  return { left: right - width, right, top: y - c.height / 2, bottom: y + c.height / 2 };
+}
+
+/** The cream corner behind the grown-ups padlock and the sound button (the mockup's `.grownup-cluster`). */
+export const GROWN_UP_CORNER = { left: GAME_WIDTH - 214, top: 14, right: GAME_WIDTH - 4, bottom: 114, radius: 50, alpha: 0.55 } as const;
+
 /** The box a top bar button covers on screen: its art or its hit area, whichever is bigger. */
 export function hudBox(key: HudButton): { left: number; right: number; top: number; bottom: number } {
   const half = Math.max(HUD_SIZE[key].art, HUD_SIZE[key].hit) / 2;
   const { x, y } = HUD[key];
   return { left: x - half, right: x + half, top: y - half, bottom: y + half };
+}
+
+/**
+ * The guide switcher (src/scenes/lantern/walkerSwitch.ts): one medallion bottom
+ * left with a gold "opens" badge, and a tray of choices that opens upward in a
+ * column, `perColumn` to a column, so it never covers the market art along the
+ * bottom edge or reaches the top bar.
+ */
+export const WALKER_SWITCH = {
+  main: { x: 70, y: GAME_HEIGHT - 70, size: 96 },
+  /** The gold badge on the medallion's upper-right edge. */
+  badge: { dx: 34, dy: -34, radius: 16 },
+  choice: 80,
+  /** The first choice's middle sits this far above the medallion's middle. */
+  firstDy: 108,
+  step: 92,
+  perColumn: 5,
+} as const;
+
+/** Where choice `i` of the guide tray sits (its middle). */
+export function walkerTraySpot(i: number): { x: number; y: number } {
+  const w = WALKER_SWITCH;
+  const col = Math.floor(i / w.perColumn);
+  const row = i % w.perColumn;
+  return { x: w.main.x + col * w.step, y: w.main.y - w.firstDy - row * w.step };
 }
 
 /** Where the guide can walk (the ground), in design pixels. */
