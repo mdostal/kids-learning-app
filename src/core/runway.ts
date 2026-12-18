@@ -1,3 +1,4 @@
+import { validFabric } from './studioSupplies';
 import { CAST_SKINS, type CastSkin } from '../lantern/rig';
 
 export const rack = {
@@ -8,7 +9,7 @@ export const rack = {
   shoes: ['cowboy boots', 'rain boots', 'slippers', 'sneakers', 'sandals', 'snow boots', 'ballet shoes', 'loafers'],
   trim: ['bandana', 'sash', 'belt', 'bow tie', 'scarf', 'necklace'],
   hair: ['curls', 'bangs', 'pigtails'],
-  hat: ['beret', 'sunhat', 'bonnet', 'beanie', 'bow', 'cowboy hat'],
+  hat: ['beret', 'sunhat', 'bonnet', 'beanie', 'bow', 'cowboy hat', 'wizard hat', 'visor', 'earmuffs'],
   nails: ['paw polish', 'paw hearts'],
 } as const;
 export const slots = Object.keys(rack) as (keyof typeof rack)[];
@@ -16,7 +17,7 @@ export type Piece = typeof rack[keyof typeof rack][number];
 export const pieces = slots.flatMap<Piece>(s => rack[s]);
 export const dyes = ['rose', 'gold', 'mint', 'blue', 'purple', 'cream'] as const;
 export const prints = ['plain', 'dots', 'stripes', 'checks', 'hearts'] as const;
-export type Cloth = { dye: typeof dyes[number]; print: typeof prints[number] };
+export type Cloth = { fabric?: string; dye: typeof dyes[number]; print: typeof prints[number] };
 export type Layer = Cloth & { piece: Piece };
 export type Look = Layer[];
 export interface Wardrobe {
@@ -60,7 +61,7 @@ export function readWardrobe(raw: unknown): Wardrobe | undefined {
     let look: Look = [];
     for (const l of layers) {
       if (pieces.includes(l?.piece) && dyes.includes(l.dye) && prints.includes(l.print))
-        look = wear(look, { piece: l.piece, dye: l.dye, print: l.print });
+        look = wear(look, { piece: l.piece, dye: l.dye, print: l.print, ...(validFabric(l.fabric) ? { fabric: l.fabric } : {}) });
     }
     looks[skin] = look;
   }
@@ -100,6 +101,7 @@ export class Runway {
       if (goal && goal.choices[0] === value) this.look = [];
       this.look = wear(this.look, { ...this.cloth, piece: value });
     } else {
+      if (!value.fabric) value.fabric = undefined;
       this.cloth = { ...this.cloth, ...value };
       const last = this.look.at(-1);
       if (last) Object.assign(last, value);
