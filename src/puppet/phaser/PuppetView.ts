@@ -91,6 +91,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
   /** Optional full-body wearable model variant (e.g. Nubbin wearing real knitted mittens, Bramble wearing snow boots). */
   private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
+  private plushScarf: Phaser.GameObjects.Image | null = null
   private plushHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
   /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
@@ -216,7 +217,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
    */
   private effectivePlushVariant(spec: NonNullable<ReturnType<typeof plushSpecFor>>): PlushVariantName | null {
     if (this.plushVariant) return this.plushVariant
-    const worn = { hat: this.puppet.coverOf('hat') !== null, mittens: this.puppet.coverOf('mittenR') !== null }
+    const hat = this.puppet.coverOf('hat')
+    const worn = { hat: !!hat && !hat.texture.startsWith('knit.hat.'), mittens: this.puppet.coverOf('mittenR') !== null }
     return plushVariantForWorn(spec, worn)
   }
 
@@ -702,6 +704,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (standIn) return this.redrawPlush(standIn, standIn.key)
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
+    this.plushScarf?.setVisible(false)
   }
 
   private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>, baseKey: string): void {
@@ -773,7 +776,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
         this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
         this.rigLayer.add(this.plushHat)
       } else if (this.plushHat.texture.key !== hat.texture) {
-        this.plushHat.setTexture(hat.texture)
+        this.plushHat.setTexture(hat.texture).setOrigin(hat.ox, hat.oy)
       }
       // The anchor rides the sprite's scale, flip and tilt around the foot origin.
       const lx = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
@@ -787,6 +790,27 @@ export class PuppetView extends Phaser.GameObjects.Container {
         .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
     } else if (this.plushHat) {
       this.plushHat.setVisible(false)
+    }
+
+    // A plush's original scarf is baked into its atlas. Wrap the new knit over it.
+    const scarf = this.puppet.coverOf('scarf')
+    if (scarf?.texture.startsWith('knit.scarf.') && anchor) {
+      if (!this.plushScarf) {
+        this.plushScarf = this.scene.add.image(0, 0, scarf.texture).setOrigin(scarf.ox, scarf.oy)
+        this.rigLayer.add(this.plushScarf)
+      } else if (this.plushScarf.texture.key !== scarf.texture) {
+        this.plushScarf.setTexture(scarf.texture)
+      }
+      const x = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const y = (anchor.y * 0.55) * PLUSH_CELL.artScale * pose.scaleY
+      const cos = Math.cos(pose.rotRad)
+      const sin = Math.sin(pose.rotRad)
+      this.plushScarf.setVisible(true)
+        .setPosition(x * cos - y * sin, pose.offsetY + x * sin + y * cos)
+        .setRotation(pose.rotRad)
+        .setScale(scarf.sx * pose.scaleX * pose.flipX, scarf.sy * pose.scaleY)
+    } else {
+      this.plushScarf?.setVisible(false)
     }
 
     if (this.showShadow) {
