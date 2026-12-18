@@ -10,17 +10,13 @@
     "velvet": {"text":"The diamond is blue velvet. So smooth!"},
     "fleece": {"text":"The circle is green fleece. Soft and fuzzy!"},
     "felt": {"text":"The triangle is pink felt. Thick and firm."},
-    "bear": {"text":"Two round bear ears."},
-    "leaf": {"text":"A leaf ear on each side."},
-    "bunny": {"text":"Two long bunny ears. They match!"},
-    "fox": {"text":"Two pointy fox ears."},
+    "ears": {"text":"Two matching {earStyle} ears. One on each side!"},
     "button": {"text":"A button with four holes."},
     "spots": {"text":"A spotted belly patch."},
     "stripes": {"text":"A striped belly patch."},
     "dash": {"text":"Wavy stitches on both cheeks."},
     "cross": {"text":"A cross on each cheek. Both sides match!"},
     "flower": {"text":"A flower on each cheek."},
-    "oak": {"text":"A golden wooden heart made of oak."},
-    "cherry": {"text":"A red wooden heart made of cherry wood."}
+    "heart": {"text":"A wooden heart made of {wood}."}
   }
 }

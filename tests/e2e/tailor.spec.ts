@@ -45,6 +45,9 @@ test('the toy box teaches two orders then a free buddy follows on reload', async
   for (const name of ['spots','leaf','fleece','Stitch']) await tap(name);
   await expect(room).toHaveAttribute('data-mode', 'free');
   for (const name of ['tall','felt','fox','stripes','flower','cherry','Stitch']) await tap(name);
+  const speech = (await spoken(page)).join(' ');
+  expect(speech).toContain('Two matching fox ears.');
+  expect(speech).toContain('A wooden heart made of cherry.');
   await tap('Back');
   await expect(page.locator('#game')).toHaveAttribute('data-buddy', 'tailored');
   await page.reload();

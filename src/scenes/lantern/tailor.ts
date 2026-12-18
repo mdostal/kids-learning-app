@@ -99,7 +99,12 @@ export function openTailor(scene: Phaser.Scene, calm: boolean, finish: () => voi
       rackTile(tile, picture, () => {
         Object.assign(p, { [part]: value });
         refresh();
-        say(value);
+        if (part === 'ears' || part === 'heart') {
+          const slot = part === 'ears' ? 'earStyle' : 'wood';
+          lines.setSlot(slot, value);
+          say(part);
+          lines.setSlot(slot, '');
+        } else say(value);
       });
     }
   }
