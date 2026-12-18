@@ -4,7 +4,8 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 // @ts-expect-error a plain script, no types
-import { packAll, packVoice } from '../../scripts/pack-voice.mjs';
+import { BASE_VOICE as PACKED_BASE, packAll, packVoice } from '../../scripts/pack-voice.mjs';
+import { BASE_VOICE } from '../../src/core/voicePack';
 
 type Index = { v: number; packs: string[]; clips: Record<string, [number, number, number]> };
 
@@ -157,7 +158,8 @@ describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs
       for (const [name, body] of mine) writeFileSync(join(founder, `${name}.ogg`), body);
 
       const done = packAll(root) as { voice: string; clips: number }[];
-      expect(done.map((d) => `${d.voice}:${d.clips}`).sort()).toEqual(['founder:2', 'leda:5']);
+      // Leda's clip for the line the founder recorded never plays, so it is left out of the install packs.
+      expect(done.map((d) => `${d.voice}:${d.clips}`).sort()).toEqual(['founder:2', 'leda:4']);
 
       const files = new Map<string, Buffer>();
       for (const voice of ['leda', 'founder']) {
@@ -168,12 +170,20 @@ describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs
       const body = async (path: string) => Buffer.from(await (await ask(path))!.arrayBuffer());
       // The same clip name in two voices: each voice gives its own bytes.
       expect((await body('audio/voice/founder/00aa0001.ogg')).equals(mine.get('00aa0001')!)).toBe(true);
-      expect((await body('audio/voice/leda/00aa0001.ogg')).equals(clips.get('00aa0001')!)).toBe(true);
+      // Leda's shadowed clip is not in her packs: the server still has it.
+      expect(await (await ask('audio/voice/leda/00aa0001.ogg'))!.text()).toBe('network');
+      expect(clips.has('00aa0001')).toBe(true);
       expect((await body('audio/voice/founder/abcdef01.ogg')).equals(mine.get('abcdef01')!)).toBe(true);
       // A clip only Leda has is not in the founder's packs: the server is asked.
       expect(await (await ask('audio/voice/founder/ffffffff.ogg'))!.text()).toBe('network');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('the base voice', () => {
+  it('is the same voice for the game and for the pack builder', () => {
+    expect(PACKED_BASE).toBe(BASE_VOICE);
   });
 });
