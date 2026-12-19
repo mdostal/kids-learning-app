@@ -15,7 +15,7 @@
 
 import type { Mode } from '../../progress';
 import { Activity, IGNORED, shuffle, type Outcome, type Rng } from '../rules';
-import { introducedSounds, PhonicsSitting, readableWords, soundsOf, type LadderRecord, type Prompt } from './phonemeLadder';
+import { introducedSounds, PhonicsSitting, readableWords, soundsAlike, soundsOf, type LadderRecord, type Prompt } from './phonemeLadder';
 import { SlideTrack } from './slide-blend';
 import { PHONICS_WORDS, type Word } from './words';
 
@@ -42,6 +42,14 @@ export type BenchRound = FindRound | BlendRound;
 export const BENCH_TILES = 3;
 export const SCAFFOLD_TILES = 2;
 
+/** A sitting aimed somewhere (a reading path stone): who plans its prompts and which sounds its tiles may show. */
+export interface BenchFocus {
+  /** Plans the prompts, after the sitting was counted (readingPath.ts planStepSitting). */
+  plan: (rec: LadderRecord, rng: Rng) => Prompt[];
+  /** Sounds the find boards may show (default: the ladder's introduced sounds). */
+  tiles?: (rec: LadderRecord) => string[];
+}
+
 export class SoundBench extends Activity {
   readonly sitting: PhonicsSitting;
   /** The slide for the blend round. */
@@ -56,11 +64,12 @@ export class SoundBench extends Activity {
     mode: Mode,
     private readonly rng: Rng,
     readonly rec: LadderRecord,
+    private readonly focus?: BenchFocus,
   ) {
     super(mode);
     // A new sitting: sounds asked today count once towards "seen in 2 sittings".
     rec.sittings++;
-    this.sitting = new PhonicsSitting(rec, rng);
+    this.sitting = new PhonicsSitting(rec, rng, focus?.plan(rec, rng));
     const readable = new Set(readableWords(rec));
     this.blendWords = shuffle(
       rng,
@@ -86,9 +95,11 @@ export class SoundBench extends Activity {
     const prompt = this.sitting.current;
     if (!prompt) return undefined;
     const size = prompt.scaffold ? SCAFFOLD_TILES : BENCH_TILES;
+    // Never a tile that sounds the same as the answer (c and k are both /k/): tapping it would not be a mistake.
+    const pool = this.focus?.tiles?.(this.rec) ?? introducedSounds(this.rec);
     const others = shuffle(
       this.rng,
-      introducedSounds(this.rec).filter((id) => id !== prompt.sound),
+      pool.filter((id) => !soundsAlike(id, prompt.sound)),
     ).slice(0, size - 1);
     return { step: 'find', prompt, answer: prompt.sound, choices: shuffle(this.rng, [prompt.sound, ...others]) };
   }
