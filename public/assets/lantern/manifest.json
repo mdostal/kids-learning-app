@@ -1477,12 +1477,12 @@
       "approved_by": null
     },
     "places/dress-up-house.jpg": {
-      "provider": "pillow",
-      "model": "Pillow (original, no image model)",
-      "made": "2026-12-09",
-      "prompt": "A warm wooden dress-up room, stage-set, 3:2. Left: a rounded wooden door. Then a bench, a chair, a window seat under a snowy window, a round stool, and a toy box. A wall lantern. Empty floor on the bottom third with a round rug. No people, no letters, no numbers, no words. Original.",
-      "reference": "none",
-      "steps": "Drawn in code with Pillow to the cabin size (2360x1640) so seats and props land on the hotspots in src/core/lantern/places.ts. No image-model output, so nothing copied from a show or app.",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-19",
+      "prompt": "Repaint the first reference picture as a finished game background for a young children's learning game, keeping its layout exactly: the same camera (seen straight on like a stage set, slightly from above), the same wall and floor line, and every thing in the same place and at the same size. Paint it in the look of the second and third reference pictures: soft 3D rendered plush-toy world, rounded chunky shapes, warm timber, felt, wool and knit textures, warm golden lantern light, gentle shadows, cosy storybook colours.\n\nA warm wooden dress-up room in a cosy cottage. Left to right, exactly where the first reference picture has them:\n1. Far left: a tall rounded wooden front door with a small round glowing window (the way back).\n2. A low padded wooden bench with a soft brown felt cushion.\n3. A small wooden chair with a round red felt cushion.\n4. A window seat with a soft pale-blue cushion, under a wooden-framed window showing a snowy winter afternoon with a soft blue sky.\n5. A little round wooden stool with a green felt top.\n6. Far right: a red wooden toy box with a golden stripe, closed.\n7. High on the wall above the bench and chair: one small warm glowing wall lantern on a wooden bracket.\nKeep the wall above the bench on the left, and the upper right wall, plain and empty (things are added there later): no shelves, no pictures, no mirrors, no hooks there.\n\nThe bottom third of the picture is an empty wooden plank floor with one big round coral felt rug in the middle, completely free of furniture, toys or clutter, where a character can walk from left to right.\n\nNo characters, no people, no animals, no faces on any objects. No letters, no numbers, no words, no writing anywhere. No borders or frames. Original design.",
+      "reference": "places/dress-up-house.jpg (the old flat Pillow drawing, for the layout), places/big-letters-cabin.jpg, places/christmas-living-room.jpg",
+      "steps": "Replaces the flat stand-in drawn in code with Pillow (2026-12-09). First of three takes picked (all kept the layout; this one keeps the wall clear where the mirror and the shop counter are drawn); resized to 2360 px wide and the top 57 px filled from the top edge (tools/lantern/places/fit.py); every seat, prop and story spot box in src/core/lantern/places.ts checked against it; originality check (tools/lantern/places/check.py): no resemblance to an existing film, show, game, brand or character; no writing; no people or live animals. Generated at build time, reviewed by a person before merge. Prompt and generation record: art/places/dress-up-house.prompt.txt, art/places/dress-up-house-01.jpg.meta.json.",
       "approved_by": null
     },
     "signs/house.png": {
@@ -2980,6 +2980,23 @@
       "steps": "middle cropped to the page shape and resized by tools/stickers/cut-page.py, WebP q78",
       "prompt": "a cosy night sky: deep blue sky with a few small soft yellow stars and a little round moon in one top corner, and soft dark green rolling hills along the bottom",
       "approved_by": null
+    },
+    "story/props.webp": {
+      "kind": "story-props-sheet",
+      "size": "1792x672 (8x3 frames of 224x224)",
+      "model": "gemini-3-pro-image",
+      "provider": "gemini",
+      "approved_by": null,
+      "created_at": "2026-12-19T18:49:30Z",
+      "notes": "Story props and errand keepsakes in the Lantern look, generated at build time (never in the app) and reviewed by a person before merge. Frames, in order: barrel, pot, potOpen, bowl, ladle, muddy, clean, basket, mound, spiral, crab, snug, button, vest, boots, snow, mirror, sewing, firefly-lantern, tea-set, lantern-post, hedgehog. Each frame's source sheet and cell: art/story/picks.json; each sheet's full prompt, model and references: art/story/<sheet>.meta.json. Cut and packed by tools/lantern/story/build.py.",
+      "prompt": "3x3 sheets of separate game props on a flat backdrop (navy, or green for the slate cooking pot), matching public/assets/lantern/props/home-props.webp: soft 3D rendered handmade toy world, felt, knit and carved wood, warm upper-left light. Wash tub of water, cooking pot with lid and open with turnip soup over a little fire, teal felt soup bowl, wooden ladle, muddy and washed turnips, harvest basket, sand mound, spiral shell, red felt crab with a small shell and snug in a big one, wooden button, patchwork vest, boots on a tray (clean and snowy), standing mirror, sewing basket, firefly jar lantern, tea set on a checked blanket, lit lantern post, a little plush felt hedgehog (the firefly errand). Original designs; no text.",
+      "sources": [
+        "art/story/sheet-a-20261219T184310Z-01.jpg",
+        "art/story/sheet-b-20261219T184127Z-02.jpg",
+        "art/story/sheet-c-20261219T184136Z-01.jpg",
+        "art/story/sheet-d-20261219T184930Z-01.jpg",
+        "art/story/sheet-e-20261219T191928Z-01.jpg"
+      ]
     }
   }
 }

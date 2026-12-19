@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { critterKey } from '../../core/lantern/assets';
+import { critterKey, STORY_PROP_FRAME, STORY_PROPS_KEY } from '../../core/lantern/assets';
 import {
   ERRAND_DUSK,
   ERRAND_HINT_MS,
@@ -228,7 +228,10 @@ export class HomeErrands {
   private addHedgehog(step: number): void {
     const spot = this.errand.spots.find((s) => s.kind === 'hedgehog')!;
     const at = toScreen(this.spotAt(spot));
-    const img = this.scene.add.image(at.x, at.y, this.art(spot.art, critterKey('mouse'))).setDepth(at.y).setName('errand-hedgehog').setAlpha(0);
+    // Its own painting when there is one, else its frame of the story props, else the mouse (the old stand-in).
+    const img = (this.scene.textures.exists(spot.art) || !this.scene.textures.exists(STORY_PROPS_KEY)
+      ? this.scene.add.image(at.x, at.y, this.art(spot.art, critterKey('mouse')))
+      : this.scene.add.image(at.x, at.y, STORY_PROPS_KEY, STORY_PROP_FRAME.hedgehog)).setDepth(at.y).setName('errand-hedgehog').setAlpha(0);
     img.setScale(Math.min(HEDGEHOG_SIZE / img.width, HEDGEHOG_SIZE / img.height));
     img.setData('scale', img.scaleY);
     this.hedgehog = img;
