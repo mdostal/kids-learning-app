@@ -19,6 +19,7 @@ import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
+import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
@@ -124,6 +125,11 @@ export interface ParentAreaDeps {
   phonics?: { forget(child: string): void };
   /** Optional Adaptive Learning Trail engine & mastery snapshot (device-only). */
   learning?: ParentLearningDeps;
+  /**
+   * "On this tablet" (src/core/installHelp.ts): installed or in the browser, saved for offline or
+   * not, and how to install it on this device. Hidden when omitted.
+   */
+  install?: InstallSource;
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
@@ -133,6 +139,31 @@ const MODE_HELP: Record<Mode, string> = {
   play: 'Play: no ladder and no wrong-answer pressure. The child explores, and still earns the star by finishing.',
 };
 const CONFIRM_MS = 4000;
+/** While the game is still being saved for offline, "On this tablet" looks again this often (on the device; nothing is fetched). */
+const OFFLINE_RECHECK_MS = 3000;
+
+/** The small drawn pictures beside each install step (no image files; currentColor strokes). */
+const STEP_SVG: Record<StepIcon, string> = {
+  // iOS Share: a box open at the top with an arrow going up out of it.
+  share: '<path d="M12 14H9v14h18V14h-3" /><path d="M18 21V5" /><path d="M13 10l5-5 5 5" />',
+  // Add to Home Screen: a plus in a rounded square.
+  add: '<rect x="7" y="7" width="22" height="22" rx="5" /><path d="M18 12v12M12 18h12" />',
+  // The browser menu: three dots in a column.
+  menu: '<circle cx="18" cy="9" r="2.4" fill="currentColor" /><circle cx="18" cy="18" r="2.4" fill="currentColor" /><circle cx="18" cy="27" r="2.4" fill="currentColor" />',
+  // Install: a screen with an arrow coming down into it.
+  install: '<rect x="5" y="8" width="26" height="18" rx="3" /><path d="M13 31h10" /><path d="M18 11v10" /><path d="M14 17l4 4 4-4" />',
+  // Add to Dock: a row of app squares on a shelf.
+  dock: '<path d="M4 28h28" /><rect x="7" y="17" width="7" height="7" rx="2" /><rect x="15" y="17" width="7" height="7" rx="2" /><rect x="23" y="17" width="7" height="7" rx="2" />',
+  // The new icon on the home screen: a grid of app squares.
+  home: '<rect x="7" y="7" width="9" height="9" rx="2.5" /><rect x="20" y="7" width="9" height="9" rx="2.5" /><rect x="7" y="20" width="9" height="9" rx="2.5" /><rect x="20" y="20" width="9" height="9" rx="2.5" fill="currentColor" />',
+};
+function stepIcon(icon: StepIcon): HTMLElement {
+  const span = el('span', { className: 'p-step-icon' });
+  span.setAttribute('aria-hidden', 'true');
+  span.dataset.icon = icon;
+  span.innerHTML = `<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${STEP_SVG[icon]}</svg>`;
+  return span;
+}
 
 const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)', d: 'D (9 to 11)', e: 'E (11 and up)' };
 const BAND_HELP: Record<Band, string> = {
@@ -1056,6 +1087,7 @@ export class ParentArea {
     const { sound } = this.deps;
     const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
     return [
+      this.installSection(),
       el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
       this.seasonSection(),
       this.picturesSection(),
@@ -1221,6 +1253,66 @@ export class ParentArea {
       open,
       note,
     );
+  }
+
+  /**
+   * "On this tablet" (triage t-025): whether the game runs as an installed app, whether it is saved
+   * for offline play, and the steps to install it on this device (none once it runs as the app).
+   * The offline line is read on the device and looked at again while the save is still going.
+   */
+  private installSection(): HTMLElement | string {
+    const src = this.deps.install;
+    if (!src) return '';
+    const installed = src.installed();
+    const appLine = el('p', { className: 'p-install-state', textContent: installed ? INSTALLED_WORDS.yes : INSTALLED_WORDS.no });
+    appLine.dataset.installed = installed ? 'yes' : 'no';
+    const offlineLine = el('p', { className: 'p-install-state', textContent: 'Checking for offline…' });
+    offlineLine.dataset.offline = 'checking';
+    offlineLine.setAttribute('aria-live', 'polite');
+    const section = el('section', { className: 'p-install' }, el('h2', { textContent: 'On this tablet' }), appLine, offlineLine);
+
+    const look = (first: boolean) => {
+      // Stop once the grown-ups area moved on (another tab, closed): this line is gone.
+      if (!first && !offlineLine.isConnected) return;
+      void src.offline().then((state: OfflineState) => {
+        offlineLine.dataset.offline = state;
+        offlineLine.textContent = OFFLINE_WORDS[state];
+        if (state === 'saving' || state === 'unavailable') window.setTimeout(() => look(false), OFFLINE_RECHECK_MS);
+      });
+    };
+    look(true);
+
+    const help = el('div', { className: 'p-install-help' });
+    const drawHelp = () => {
+      const what = installHelp(src.platform(), { installed, canPrompt: src.canPrompt(), justInstalled: src.justInstalled() });
+      help.dataset.platform = src.platform();
+      help.dataset.steps = what ? (what.button ? 'button' : 'steps') : 'none';
+      if (!what) {
+        help.replaceChildren();
+        return;
+      }
+      const kids: HTMLElement[] = [el('p', { className: 'p-help p-install-lead', textContent: what.lead })];
+      if (what.steps.length > 0) {
+        kids.push(el('ol', { className: 'p-install-steps' }, ...what.steps.map((step) => el('li', {}, stepIcon(step.icon), el('span', { textContent: step.text })))));
+      }
+      if (what.button) {
+        const go = el('button', { type: 'button', className: 'p-install-go', textContent: 'Install' });
+        go.addEventListener('click', () => {
+          go.disabled = true;
+          void src.prompt().then(drawHelp);
+        });
+        kids.push(go);
+      }
+      help.replaceChildren(...kids);
+    };
+    drawHelp();
+    // The browser's offer can come (or go, once used) while this page is open.
+    const stop = src.onChange(() => {
+      if (help.isConnected) drawHelp();
+      else stop();
+    });
+    section.append(help, el('p', { className: 'p-help', textContent: 'Nothing is sent anywhere: the game is saved on this device by the browser.' }));
+    return section;
   }
 
   /** The season the hub's tree shows: the device date, or a grown-up's pick (for the southern hemisphere, say). */

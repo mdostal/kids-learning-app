@@ -13,7 +13,7 @@ import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { findWorld, SceneKey, zonesOf } from './core/worlds';
-import { registerServiceWorker } from './pwa';
+import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
@@ -64,6 +64,9 @@ import { motionProbe } from './ui/motionProbe';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
+
+// The browser's install offer can come at any moment after load: kept for the grown-ups' Install button.
+keepInstallOffer();
 
 const devTools = isDevMapAllowed();
 const studio = devTools ? new URLSearchParams(window.location.search) : null;
@@ -330,6 +333,8 @@ const parent = new ParentArea(gameHost, {
     },
   },
   feedback: feedbackDeps,
+  // "On this tablet": installed or not, saved for offline or not, and how to install (src/core/installHelp.ts).
+  install: installSource({ nativeApp: isNativeApp(), offlineEnabled: import.meta.env.PROD && !isNativeApp() }),
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
