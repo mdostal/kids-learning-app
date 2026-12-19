@@ -174,3 +174,58 @@ tab spotlight speaks its sticker names from content/lines (`finds.home.daily-fin
 `finds.home.peekaboo`). The season-tree stickers reuse the recorded `games.name.season-tree`. Only
 two new lines were added because the recorded-voice coverage test floor is 0.82 and every unrecorded
 line lowers it.
+
+## Slice 4 (today's path and the gate): the gate choice, and what building showed
+
+**Q14. Which gate, and why this one?**
+The choice is a 3-second hold, then a two-step sum typed on a number pad, and a 30-second rest after three
+wrong answers. A grown-up's PIN replaces the sum when one is set.
+
+- *What it has to stop.* A child aged 3 to 7 who taps, holds and mashes. A child can find a 3 s hold
+  by chance (a resting palm does it), so the hold alone never opens anything; it only shows the sum.
+- *Why a typed sum.* The old gate offered four answers to tap, so one random tap was right 1 time in 4, and three tries got through more often than not. Now
+  the answer is a two-digit number typed on a pad: 12 to 19, plus 6 to 9, plus 6 to 9 (24 to 37).
+  The pad checks itself at two digits, so random tapping is right about 1 time in 100. Three tries
+  then a 30 s rest that closing the area doesn't skip makes a random round about 3 %, and a minute of
+  mashing about 6 % at most (a unit test does this arithmetic). A pre-reader can't read the question.
+  A 6 or 7 year old who adds well could solve it, so the grown-ups who want more set the PIN.
+- *Why it's easy for an adult.* Holding for 3 s and doing one mental sum takes a few seconds.
+  The question is plain words ("What is 14 + 7 + 9?"). A slip can be taken back with ⌫.
+- *Why not a long-press pattern, swipe shapes or "tap the word ‘adult’".* Patterns and swipes are
+  found by chance by children who explore. Reading tasks shut out grown-ups who don't read English,
+  and some 6 year olds read. Birth-year questions are easy for a child to learn. Number-pad sums are
+  what store reviewers expect of a kids-category app and need no language beyond the digits.
+- *Saying it's for grown-ups without reading.* The gate's left side is a picture: a padlock between a
+  grown-up and a child. Below it, four small pictures with words for the grown-up show what the gate
+  keeps safe: settings, progress, no ads, no buying. "Back to play" is the cream chevron the book and
+  the map use, in the same corner on the child's hand side.
+
+**Q15. What moved off the child's path?**
+These moved: the "Auto-Mix" preset pill, the "10 min left" timer, the "More Reading / More Math"
+steer buttons, the "Step 2 of 4" line, the "✕ Village" text exit and the "Trail Complete! +2 ❤️
+Cozy Shop Hearts!" words. The mix, the minutes, calm breaks and the full skill report were already
+in the grown-ups' area (the Learning tab) and stay there. The clock still runs underneath, so the
+engine can suggest a calm game near the end, but nothing on the child's sheet counts down. What the
+child has: stones with pictures, the next game as a big picture whose name is spoken, one play
+button, a round "another" button and the chevron. A finished path shows a lit lantern, the hearts
+as heart pictures and a play button for a new path.
+
+**Q16. Tests that tapped the old gate and path.**
+`passGate` (e2e) and the unit helpers now read "What is a + b + c?" and type the digits on
+`.p-num-key`. The sum's pad has its own class, so a check for the PIN pad (`.p-pin-pad`) still
+means the PIN pad. The gate's chevron keeps the accessible name "Back to play", so
+`getByRole('button', { name: 'Back to play' })` still finds it. The path's buttons are found by
+their accessible names ("Play", "Another game", "Back to play", "Grown-ups") and its state by
+`data-trail`, `data-trail-stones`, `data-trail-pick`, `data-trail-said` and `data-gate` ("hold",
+"sum", "pin", "resting"). New: `todaysPath.test.ts`, `path-gate.spec.ts`, and rest and chance tests
+in `gate.test.ts` and `parentArea.test.ts`.
+
+**Q17. Slow devices and a child who can't hear, on the path and the gate.**
+Both are DOM, as before. There is one sheet with CSS shadows (no blur filter), and game pictures
+come from the sticker art already cached. The glows and the lantern's sway stop under
+`prefers-reduced-motion`. For a child who can't hear, the next game's name is written under its
+picture, every button is a picture, and nothing is only spoken. The `say` hook on the path marks
+`data-trail-said`, so slice 5's captions can show the words. The grown-ups' switch "Show words when
+the guide talks" (`child.captions`, off by default, saved per child) is the setting slice 5 reads.
+No new spoken lines were added, because the recorded-voice coverage floor is at its limit, and the
+path speaks the already recorded `games.name.*` lines.
