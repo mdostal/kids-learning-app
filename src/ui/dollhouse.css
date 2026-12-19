@@ -1,0 +1,138 @@
+/* Dollhouse Decorator (PANT-2823). Every control is at least 88 CSS px; rooms and wallpapers
+   differ by icon and pattern as well as color. */
+.dollhouse {
+  border: 6px solid #f6d7a8;
+  border-radius: 42px;
+  box-sizing: border-box;
+  width: min(1160px, 99vw);
+  height: min(810px, 99dvh);
+  max-width: none;
+  max-height: none;
+  padding: 12px;
+  background: linear-gradient(#fdf3df, #f6e2c4);
+  box-shadow: 0 8px 0 #9b6a44;
+  overflow: hidden;
+}
+.dollhouse::backdrop { background: #2b2038c4; }
+.dollhouse[open] { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; }
+.dollhouse button {
+  position: relative;
+  min-width: 88px;
+  min-height: 88px;
+  border: 3px solid #a0704f;
+  border-radius: 24px;
+  background: #fffaf0;
+  box-shadow: 0 4px #a0704f;
+  font-size: clamp(36px, 4.6vw, 52px);
+  line-height: 1;
+  padding: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.dollhouse button[hidden] { display: none; }
+.dollhouse header { display: flex; gap: 10px; align-items: center; }
+.dollhouse header .card {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 4px 10px;
+}
+.dollhouse header .sky { display: none; }
+.dollhouse.free header .sky { display: block; }
+.dollhouse .tile { display: inline-grid; place-items: center; min-width: 52px; height: 64px; font-size: 42px; }
+.dollhouse .tile.small { font-size: 30px; min-width: 40px; }
+.dollhouse .tile.got { opacity: .45; }
+.dollhouse .tile.got::after { content: '✅'; position: absolute; font-size: 22px; transform: translate(16px, 18px); }
+.dollhouse .tile { position: relative; }
+.dollhouse .tile.friend .plush { width: 60px; height: 64px; }
+
+/* The house: three rooms under one roof. */
+.dollhouse .house {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 42px 12px 12px;
+  background: #b0684a;
+  border-radius: 24px;
+  clip-path: polygon(0 34px, 50% 0, 100% 34px, 100% 100%, 0 100%);
+  min-height: 0;
+}
+.dollhouse .room {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  background-color: #fff4dc;
+  transition: filter .3s;
+}
+.dollhouse .room.glow, .dollhouse .cell.glow { outline: 6px dashed #11645e; outline-offset: -4px; z-index: 1; }
+.dollhouse .room .sign { justify-self: center; min-height: 88px; width: 120px; font-size: 44px; }
+.dollhouse .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dollhouse .row.floor { background: #c99a6b; border-radius: 10px; padding: 4px; }
+.dollhouse .cell {
+  min-height: 88px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: #ffffff88;
+  border-style: dashed;
+  box-shadow: none;
+  overflow: visible;
+}
+.dollhouse .row.floor .cell { background: #ead2ac; }
+.dollhouse .cell.locked { border-style: solid; border-width: 5px; }
+.dollhouse .cell > * { grid-area: 1 / 1; pointer-events: none; }
+.dollhouse .cell .piece-rug { align-self: end; }
+.dollhouse .cell .plush { width: 58px; height: 70px; justify-self: end; }
+.dollhouse .cell .does { align-self: start; justify-self: start; font-size: 28px; }
+
+/* Wallpapers: a pattern and a color each, never color alone. */
+.dollhouse .room.paper-plain { background: #fff4dc; }
+.dollhouse .room.paper-stripes { background: repeating-linear-gradient(90deg, #d9ecff 0 14px, #9cc6ef 14px 22px); }
+.dollhouse .room.paper-dots { background: radial-gradient(circle, #f59fb5 5px, transparent 6px) 0 0 / 26px 26px, #ffe7ef; }
+.dollhouse .room.paper-checks { background: repeating-conic-gradient(#b7e3a5 0 25%, #f2fbe9 0 50%) 0 0 / 32px 32px; }
+.dollhouse .swatch { display: block; width: 64px; height: 64px; border-radius: 14px; border: 3px solid #a0704f; }
+.dollhouse .swatch.paper-plain { background: #fff4dc; }
+.dollhouse .swatch.paper-stripes { background: repeating-linear-gradient(90deg, #d9ecff 0 10px, #9cc6ef 10px 16px); }
+.dollhouse .swatch.paper-dots { background: radial-gradient(circle, #f59fb5 4px, transparent 5px) 0 0 / 18px 18px, #ffe7ef; }
+.dollhouse .swatch.paper-checks { background: repeating-conic-gradient(#b7e3a5 0 25%, #f2fbe9 0 50%) 0 0 / 22px 22px; }
+
+/* Drawn pieces (no emoji for these). */
+.dollhouse .piece { display: inline-block; line-height: 1; }
+.dollhouse .piece-pillow { width: 58px; height: 34px; border-radius: 18px; background: #fff; border: 4px dotted #8c7bd6; }
+.dollhouse .piece-table { width: 64px; height: 44px; border-top: 12px solid #8a5a35; border-left: 8px solid #8a5a35; border-right: 8px solid #8a5a35; box-sizing: border-box; }
+.dollhouse .piece-curtains { width: 64px; height: 64px; background: linear-gradient(90deg, #d0573f 0 30%, transparent 30% 70%, #d0573f 70%), linear-gradient(#bfe3ff, #bfe3ff); border-top: 8px solid #6d4a2d; box-sizing: border-box; }
+.dollhouse .piece-rug { width: 76px; height: 22px; border-radius: 50%; background: repeating-linear-gradient(90deg, #e3a33b 0 8px, #8c4fb0 8px 14px); }
+
+.dollhouse .plush { display: inline-block; background: transparent 0 0 / 400% 200% no-repeat; }
+
+/* The tray. */
+.dollhouse .rack {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 28px;
+  background: #7d5440;
+}
+.dollhouse .rack button { width: 88px; height: 88px; box-shadow: none; display: grid; place-items: center; }
+.dollhouse .rack .plush { width: 72px; height: 84px; }
+.dollhouse .rack button.held { outline: 6px solid #ffd54a; outline-offset: -6px; background: #fff3c2; }
+.dollhouse button.hint { outline: 5px dashed #11645e; outline-offset: -8px; background: #d6fff4; z-index: 2; }
+
+/* Night: the rooms dim and lamps glow. */
+.dollhouse.night .house { background: #3b2d55; }
+.dollhouse.night .room { filter: brightness(.55) saturate(.8); }
+.dollhouse.night .room:has(.cell.lit) { filter: brightness(.8); }
+.dollhouse.night .cell.lit { box-shadow: 0 0 34px 16px #ffe28a; background: #fff1b8; }
+
+@media (max-height: 760px) {
+  .dollhouse .room .sign { min-height: 88px; }
+  .dollhouse .tile { height: 52px; font-size: 34px; }
+}

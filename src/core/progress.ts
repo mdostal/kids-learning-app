@@ -27,6 +27,7 @@ import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
+import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
 import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
 import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
@@ -162,6 +163,8 @@ export interface Child {
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
   room?: Piece[];
+  /** The dollhouse this child decorated in free play (PANT-2823); the dollhouse in the Dress-up House shows it. */
+  dollhouse?: House;
   /**
    * Where the guide last stood on the home map (a trail junction's id; the lantern look), so the
    * child starts where they left off. The scene checks it against its own map; unknown means the plaza.
@@ -396,6 +399,8 @@ function parseChild(v: unknown): Child | null {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
   }
+  const dollhouse = validHouse(o.dollhouse);
+  if (dollhouse) child.dollhouse = dollhouse;
   const skills = obj(o.skills) ?? {};
   for (const [k, s] of Object.entries(skills)) {
     const rec = KEY_RE.test(k) ? parseSkill(s) : null;
@@ -477,6 +482,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.dollhouse) copy.dollhouse = copyHouse(c.dollhouse);
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
@@ -661,6 +667,19 @@ export class Progress {
     const room = validRoom(pieces).map((p) => ({ ...p }));
     if (room.length) this.me.room = room;
     else delete this.me.room;
+    this.changed();
+  }
+
+  /** The current child's decorated dollhouse (PANT-2823), or none yet. */
+  get dollhouse(): House | undefined {
+    return this.me.dollhouse && copyHouse(this.me.dollhouse);
+  }
+
+  /** Keep the dollhouse; an empty one forgets it. */
+  setDollhouse(house: House): void {
+    const kept = validHouse(house);
+    if (kept) this.me.dollhouse = kept;
+    else delete this.me.dollhouse;
     this.changed();
   }
 
@@ -1274,7 +1293,7 @@ export class Progress {
 
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, dollhouse, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
@@ -1288,6 +1307,7 @@ export class Progress {
       !me.buddy &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
+      !me.dollhouse &&
       !me.homeAt &&
       !me.walker &&
       !me.outfits &&
@@ -1308,6 +1328,7 @@ export class Progress {
     delete me.buddy;
     me.skills = {};
     delete me.room;
+    delete me.dollhouse;
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
