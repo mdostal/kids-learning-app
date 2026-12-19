@@ -79,11 +79,15 @@ export class HubScene extends WalkScene {
     markState('season', winter ? 'winter' : 'none');
     if (winter) this.addWinter();
     this.placeLabels = [];
+    // The grown-ups' "Words on signs" switch (off by default, triage t-008): off, the door words are not shown.
+    this.signWords = this.svc.progress.child.signWords === true;
+    markState('signWords', this.signWords ? 'on' : 'off');
     for (const place of PLACES) {
       if (isOpen(place)) this.addOpenDoor(place);
       else this.addClosedDoor(place);
     }
     markState('placeLabels', labelList(this.placeLabels));
+    markState('labelsShown', this.signWords && this.placeLabels.length ? '1' : '0');
     // How many doors show their place's own picture (every open one should).
     markState('doorPictures', String(this.children.list.filter((c) => c.name.startsWith('door-picture-')).length));
 
@@ -174,12 +178,13 @@ export class HubScene extends WalkScene {
     this.addDoorStars(place.id, starTotal(place), place.doorX, HUB_DOOR_Y - 250);
     // The place's skill in big words over its stars (playtest check C7). Game size: the doors stand close.
     const rows = Math.ceil(starTotal(place) / HUB_DOOR.perRow);
-    addSkillLabel(this, { id: place.id, x: place.doorX, y: HUB_DOOR_Y - 250 - (rows - 1) * HUB_DOOR.rowGap - 26, text: place.skill, size: 'game', side: 'over', depth: SKILL_LABEL_DEPTH });
+    addSkillLabel(this, { id: place.id, x: place.doorX, y: HUB_DOOR_Y - 250 - (rows - 1) * HUB_DOOR.rowGap - 26, text: place.skill, size: 'game', side: 'over', depth: SKILL_LABEL_DEPTH }).setVisible(this.signWords);
     this.placeLabels.push({ id: place.id, text: place.skill });
   }
 
   /** The skill labels over the open doors (tests read them as data-place-labels). */
   private placeLabels: { id: string; text: string }[] = [];
+  private signWords = false;
 
   /** A place not built yet: a smaller shut door with a still, faint glow in its color. Tapping it says "coming soon". */
   private addClosedDoor(place: PlaceDef): void {

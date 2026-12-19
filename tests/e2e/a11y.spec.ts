@@ -2,7 +2,7 @@ import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { CAPTION } from '../../src/core/captions';
 import { ACTIVITY_NAME } from '../../src/core/layout';
-import { endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapSpot } from './helpers';
+import { endSpeech, expectScene, recordSpeech, signWordsOn, spoken, SPOTS, tapSpot } from './helpers';
 
 /*
  * The interface redo's last slice (ui-redo-5): every canvas control a child
@@ -184,6 +184,7 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
   });
 
   test("AC1: who walks, today's path and the grown-ups' gate by keyboard", async ({ page }) => {
+    await signWordsOn(page); // the word labels are off by default (sign-words.spec.ts); this test checks they hide under the tray
     await openHome(page);
     const game = page.locator('#game');
 
