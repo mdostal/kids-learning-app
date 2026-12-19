@@ -181,6 +181,7 @@ const trail = new LearningTrailOverlay(gameHost, {
     game.scene.bringToTop(SceneKey.Ui);
   },
   openParent: () => parent.open(),
+  say: (id) => lines.say(id),
 });
 
 // Unified activity-closed telemetry: every game feeds the offline BKT + Ebbinghaus model,

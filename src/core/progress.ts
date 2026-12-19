@@ -133,6 +133,12 @@ export interface Child {
   hand: Hand;
   /** Fewer animations. */
   calm: boolean;
+  /**
+   * Show the words when the guide talks (captions), for a child who can't hear
+   * the voice. Off unless a grown-up turns it on. The switch is ui-redo slice 4;
+   * the caption bubbles that read it are slice 5.
+   */
+  captions?: boolean;
   /** Rhythm drums' speed (Music Pond): slow beats get a wider timing window. */
   tempo: Tempo;
   /** How many breaths Breathing buddy counts (3, 5 or 10). */
@@ -182,7 +188,7 @@ export interface ProgressData {
   current: string;
 }
 
-export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'tempo' | 'breaths'>>;
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
   const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
@@ -223,6 +229,10 @@ function applySettings(child: Child, s: ChildSettings): Child {
   if (s.mode !== undefined && MODES.includes(s.mode)) child.mode = s.mode;
   if (s.hand !== undefined && HANDS.includes(s.hand)) child.hand = s.hand;
   if (s.calm !== undefined) child.calm = s.calm === true;
+  if (s.captions !== undefined) {
+    if (s.captions === true) child.captions = true;
+    else delete child.captions;
+  }
   if (s.tempo !== undefined && TEMPOS.includes(s.tempo)) child.tempo = s.tempo;
   if (s.breaths !== undefined && (BREATH_COUNTS as readonly number[]).includes(s.breaths)) child.breaths = s.breaths;
   return child;
@@ -346,6 +356,7 @@ function parseChild(v: unknown): Child | null {
     mode: o.mode as Mode,
     hand: o.hand as Hand,
     calm: o.calm === true,
+    captions: o.captions === true,
     tempo: o.tempo as Tempo,
     breaths: o.breaths as BreathCount,
   });

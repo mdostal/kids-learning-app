@@ -111,6 +111,6 @@ test.describe('picture map (ui-redo slice 3)', () => {
     await expect(game).toHaveAttribute('data-path-lantern', /^0\/[345]$/);
     await tapSpot(page, SPOTS.pathLantern);
     await expect(game).toHaveAttribute('data-trail', 'open');
-    await expect(page.getByRole('dialog', { name: 'Learning Trail' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: "Today's path" })).toBeVisible();
   });
 });

@@ -26,5 +26,5 @@ test('the book and the map close from their chevrons, from their buttons again, 
   await expect(game).toHaveAttribute('data-map', '0');
   // Today's path has its own lantern now, not a pill on the map.
   await tapSpot(page, SPOTS.pathLantern);
-  await expect(page.getByRole('dialog', { name: 'Learning Trail' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: "Today's path" })).toBeVisible();
 });
