@@ -17,6 +17,9 @@ const SCALE = Number(process.env.E2E_SCALE) || 1;
 const PORT = Number(process.env.E2E_PORT) || 4173;
 
 /** Smoke tests run against the production build (that's where the service worker exists). */
+/** Chrome's fake microphone, with its permission prompt answered, for the Voice Studio spec. Every run has it, so no spec sets its own browser flags (which would drop the renderer's). */
+export const FAKE_MIC = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   /** Every world test now walks in through the picture map, and the full suite runs on a shared, often loaded machine. */
@@ -45,7 +48,7 @@ export default defineConfig({
      * tests read its state from data-* attributes, not pixels.
      */
     // --mute-audio: headless Chrome still plays sound on macOS; the narrator played out loud on hive (12/08).
-    launchOptions: { args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio'] },
+    launchOptions: { args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio', ...FAKE_MIC] },
   },
   projects: [{ name: 'tablet-landscape', use: { ...devices['Desktop Chrome'], viewport: { width: 1180, height: 820 }, hasTouch: true } }],
   webServer: {

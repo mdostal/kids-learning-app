@@ -1,3 +1,4 @@
+import { DOM_COVER, isCovered } from '../../core/domCover';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -64,6 +65,7 @@ import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { addPathLantern } from './pathLantern';
 import { CocoaDelivery } from './cocoaDelivery';
 import { WalkOwner } from '../../core/lantern/cocoa';
 import { dressWorn } from './wool';
@@ -382,6 +384,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addFriend();
     addWalkerSwitcher(this, this.hero);
+    addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
     this.thingOffsets.clear();
@@ -2234,15 +2237,33 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
-      for (const l of this.labelViews) l.view.setVisible(true);
+      const show = !isCovered(); // today's path or the grown-ups' gate may still be over the map
+      for (const l of this.labelViews) l.view.setVisible(show);
+      markState('labelsShown', show ? '1' : '0');
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
+    // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
+    const onPause = (): void => {
+      for (const l of this.labelViews) l.view.setVisible(false);
+      markState('labelsShown', '0');
+    };
+    // Today's path and the grown-ups' gate are DOM sheets that don't pause the map: they say when they cover it.
+    const onCover = (covered: boolean): void => {
+      const show = !covered && !this.playing && !this.sys.isPaused();
+      for (const l of this.labelViews) l.view.setVisible(show);
+      markState('labelsShown', show ? '1' : '0');
+    };
+    this.game.events.on(DOM_COVER, onCover);
+    if (isCovered()) onCover(true);
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(DOM_COVER, onCover);
       this.game.events.off(ACTIVITY_DONE, onDone);
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause);
     });
   }
 

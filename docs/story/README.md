@@ -45,7 +45,7 @@ npm run story:capture -- --label <name>      # the shot list on production (the 
 npm run story:spend                           # refresh spend.json and spend.csv
 ```
 
-- `story:capture` opens the site as the tablet does (1180x820, 2x, touch, no service worker). It takes the shot list: first load, home with the top bar, the map, a place reached from the map, the sticker book and one game. A screen that build does not have is skipped, and the entry says so. Run it once per change, not in a loop: it makes about three page loads on the live site.
+- `story:capture` opens the site as the tablet does (1180x820, 2x, touch, no service worker). It takes the shot list: first load, home with the top bar, the map, a place reached from the map, the sticker book and one game, and (on builds that have them) a place's card, today's path and the grown-ups' gate. A screen that build does not have is skipped, and the entry says so. Run it once per change, not in a loop: it makes about five page loads on the live site.
 - To capture a protected Vercel preview, add `--url <preview url> --bypass-file <file holding the protection bypass secret>`. The secret is sent as a header and is never printed or written down. The preview's address is not written down either; the entry just says `preview`.
 - `--era <id>` puts the entry in an era other than the one its date falls in. `--what "<one line>"` says what changed.
 

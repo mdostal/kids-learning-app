@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOLD_MS } from '../../src/core/gate';
+import { HOLD_MS, REST_MS } from '../../src/core/gate';
 import { PinStore, PIN_KEY } from '../../src/core/pin';
 import { AreaLockStore } from '../../src/core/areaLock';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
@@ -27,10 +27,11 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   return { host, store, progress, sound, clock, onClose, phonics, area };
 }
 
-const q = (sel: string) => document.querySelector<HTMLElement>(`#parent ${sel}`);
+const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`#parent ${sel}`);
 const button = (text: string | RegExp) =>
   [...document.querySelectorAll<HTMLButtonElement>('#parent button')].find((b) =>
-    typeof text === 'string' ? b.textContent === text : text.test(b.textContent ?? ''),
+    // A picture button (the gate's chevron) is found by its spoken name.
+    [b.textContent, b.getAttribute('aria-label') ?? ''].some((t) => (typeof text === 'string' ? t === text : text.test(t))),
   )!;
 const fire = (node: Element, type: string) => node.dispatchEvent(new Event(type, { bubbles: true }));
 
@@ -42,13 +43,17 @@ function hold(s: { clock: { t: number } }, ms: number) {
   fire(b, 'pointerup');
 }
 
+/** Type a two-digit answer on the gate's number pad: right, or one too many. */
 function answerSum(right: boolean) {
-  const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(q('.p-sum')!.textContent!)!;
-  const answer = Number(a) + Number(b);
-  const pick = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-choice')].find((x) =>
-    right ? Number(x.textContent) === answer : Number(x.textContent) !== answer,
-  )!;
-  pick.click();
+  const [, a, b, c] = /What is (\d+) \+ (\d+) \+ (\d+)\?/.exec(q('.p-sum')!.textContent!)!;
+  const answer = Number(a) + Number(b) + Number(c) + (right ? 0 : 1);
+  typeNumber(String(answer));
+}
+
+function typeNumber(digits: string) {
+  for (const d of digits) {
+    [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((x) => x.textContent === d)!.click();
+  }
 }
 
 function unlock(s: { area: ParentArea; clock: { t: number } }) {
@@ -80,7 +85,7 @@ describe('ParentArea: the grown-up gate', () => {
   it('hold 3 seconds, then a wrong answer keeps it locked with a new sum', () => {
     s.area.open();
     hold(s, HOLD_MS);
-    expect(q('.p-sum')!.textContent).toMatch(/What is \d+ \+ \d+\?/);
+    expect(q('.p-sum')!.textContent).toMatch(/What is \d+ \+ \d+ \+ \d+\?/);
     answerSum(false);
     expect(q('.p-settings')).toBeNull();
     expect(q('.p-wrong')!.hidden).toBe(false);
@@ -93,6 +98,54 @@ describe('ParentArea: the grown-up gate', () => {
     answerSum(false);
     answerSum(false);
     expect(q('.p-hold')).not.toBeNull();
+  });
+
+  it('after three wrong answers the hold rests, even when the area is closed and opened again', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    answerSum(false);
+    answerSum(false);
+    answerSum(false);
+    expect(s.host.dataset.gate).toBe('resting');
+    expect(q<HTMLButtonElement>('.p-hold')!.disabled).toBe(true);
+    s.area.close();
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('resting');
+    hold(s, HOLD_MS);
+    expect(q('.p-sum')).toBeNull();
+    s.clock.t += REST_MS;
+    s.area.close();
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('hold');
+    hold(s, HOLD_MS);
+    answerSum(true);
+    expect(s.area.unlocked).toBe(true);
+  });
+
+  it('the gate is for grown-ups in pictures: a padlock badge, what it keeps safe, and a chevron back to play', () => {
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('hold');
+    expect(q('.p-gate-badge svg')).not.toBeNull();
+    expect(document.querySelectorAll('#parent .p-protects li').length).toBe(4);
+    const back = button('Back to play');
+    expect(back.classList.contains('p-chevron')).toBe(true);
+    expect(back.querySelector('svg')).not.toBeNull();
+    back.click();
+    expect(s.area.isOpen).toBe(false);
+  });
+
+  it('the sum is typed on a number pad and checks itself at two digits', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(document.querySelectorAll('#parent .p-num-key').length).toBe(11);
+    expect(q('.p-pin-pad')).toBeNull(); // the PIN pad stays its own thing
+    typeNumber('1');
+    expect(q('.p-typed')!.textContent).toContain('1');
+    expect(s.host.dataset.gate).toBe('sum');
+    typeNumber('⌫'); // a slip can be taken back
+    expect(q('.p-typed')!.textContent).not.toContain('1');
+    answerSum(true);
+    expect(s.area.unlocked).toBe(true);
   });
 
   it('the right answer opens the settings', () => {
@@ -321,6 +374,21 @@ describe('ParentArea: children (plan section 3)', () => {
     expect(saved[1]).toMatchObject({ id: second, name: 'Ada', band: 'c', style: 'cursive', hand: 'left', calm: true, tempo: 'slow', breaths: 3 });
     expect(saved[0]).toMatchObject({ band: 'a', style: 'print', hand: 'right', calm: false, tempo: 'normal', breaths: 5 });
     expect(q('.p-child-settings h2')!.textContent).toBe("Ada's settings");
+  });
+
+  it('"Show words when the guide talks" is off by default, saved per child, and kept across a reload', () => {
+    expect(q('[data-captions="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-child-settings')!.textContent).toContain('Show words when the guide talks');
+    q('[data-captions="on"]')!.click();
+    expect(s.progress.child.captions).toBe(true);
+    expect(q('[data-captions="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].captions).toBe(true);
+    expect(new Progress(s.store).child.captions).toBe(true);
+    button('Back to play').click(); // the game hears that something changed
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+    unlock(s);
+    q('[data-captions="off"]')!.click();
+    expect(s.progress.child.captions).toBeUndefined();
   });
 
   it('tapping a child makes them the player and tells the game something changed', () => {

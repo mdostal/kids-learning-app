@@ -1,8 +1,15 @@
 import { waitFor } from './test';
+import { PATH_LANTERN } from '../../src/core/layout';
 import { expect, type Page } from '@playwright/test';
 import { answerGameCard, tapDesign } from './helpers';
 
 /** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
+/** Today's path's lantern covers the bottom right corner of the home map: a sign under it is not tappable. */
+function underLantern(x: number, y: number): boolean {
+  const L = PATH_LANTERN;
+  return Math.abs(x - L.x) < L.width / 2 + 8 && Math.abs(y - L.y) < L.height / 2 + 8;
+}
+
 export async function signOnScreen(page: Page, id: string): Promise<{ x: number; y: number } | null> {
   const game = page.locator('#game');
   const signs = (await game.getAttribute('data-signs')) ?? '';
@@ -11,7 +18,7 @@ export async function signOnScreen(page: Page, id: string): Promise<{ x: number;
   const [wx, wy] = entry.split(':')[1]!.split(',').map(Number);
   const x = wx! - Number(await game.getAttribute('data-cam-x'));
   const y = wy! - Number(await game.getAttribute('data-cam-y'));
-  return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
+  return x > 40 && x < 1140 && y > 130 && y < 790 && !underLantern(x, y) ? { x, y } : null;
 }
 
 /** Wait until the map has stopped sliding (the camera glides when a card opens or closes). */
@@ -57,7 +64,7 @@ export async function gameOnScreen(page: Page, id: string): Promise<{ x: number;
   const [wx, wy] = entry.split(':')[1]!.split(',').map(Number);
   const x = wx! - Number(await game.getAttribute('data-cam-x'));
   const y = wy! - Number(await game.getAttribute('data-cam-y'));
-  return x > 40 && x < 1140 && y > 130 && y < 790 ? { x, y } : null;
+  return x > 40 && x < 1140 && y > 130 && y < 790 && !underLantern(x, y) ? { x, y } : null;
 }
 
 /** Tap a game sign on the home map and wait for its panel to open over the map. */

@@ -117,3 +117,115 @@ at once, the next-sticker glow is a still gold ring, and chip pops are a plain c
 The chips only show; they take no taps. A tap on a chip falls through to the book or map button
 under it, because the chip is drawn in the same UiScene with no interactive area. The kid hit areas
 stay 112 px.
+
+## Slice 3 (map and place card): what building showed
+
+**Q10. Tests tapped the old map by numbers (the Rooms dropdown, the quick bar, a copy of the place
+spots in helpers.ts). How do they keep working, and not pass by accident?**
+The pins, the sheet, the place card and the path lantern are constants in src/core/layout.ts
+(`MAP_SHEET`, `MAP_PINS`, `placeCardLayout(hand, rooms, games)`, `PATH_LANTERN`). The map draws from
+them and `tests/e2e/helpers.ts` taps from them: `mapSpot()` reads `MAP_PINS` (the copied table in
+helpers.ts is gone), `SPOTS.mapClose` is the book's chevron spot, and a tile's play and hear boxes
+come from `placeCardLayout`. Every tap is followed by a state mark: `data-map-sheet` ("opening",
+then "open"), `data-map-card-sheet`, `data-map-card`, `data-map-rooms`, `data-map-heard`,
+`data-map-caption`, `data-labels-shown`, `data-path-lantern`. `openMap` and `tapMapPlace` wait for
+the sheet and the card to settle before they tap, because a pin is somewhere else while its sheet
+slides. A unit test (`mapLayout.test.ts`) checks the layout itself for both hands and every world and
+room: pins, plates and chips on the paper and clear of the chevron, the globe and each other; tiles
+at least 120 px; hear buttons 72 px and 12 px clear of play; no text under 18 px.
+
+Building found one trap: Phaser 3.60+ times its tweens with `Date.now()`, and several specs freeze
+the page clock (`page.clock.setFixedTime`) to pick a season. Under a frozen clock the slide-in never
+finished, so the map stayed "opening". The same would happen on a tablet whose clock stalls. Every map
+motion now runs through one helper, `glide()`: the tween draws the motion and a scene-clock timer
+(game-loop time, not `Date.now`) lands it at `duration + 80 ms` regardless. A second trap was a quick
+close-and-open: `close()` clears `data-map` at once, but the scene fades for 160 ms, and the top bar
+ignored the book and map buttons while the map scene was still active. A map that is fading now
+counts as gone (`MapScene.isClosing`): the book opens over it, and the map button ends the fade and
+opens a fresh map.
+
+**Q11. Slow devices: is the map heavier than before?**
+It is lighter. The old map drew four ways into the games (pins, the Rooms dropdown, the room strip
+and the trail pill). Now it draws one sheet container: the painted tiles (already cached by the home
+map) under one geometry mask, eleven pins and plates, and a chip only where a place has stars. The
+sign pictures are textures already in the cache. The place card loads one room photo, lazily and once
+per card (`map-peek:` key, as before), and draws an illustrated room while it loads. There is no blur,
+only one dim rectangle. Masks don't follow containers in Phaser, so their graphics move with the
+sheet in the same callback (no per-frame redraw). Under reduced motion (`reducedMotion(progress)`) the
+sheet fades in 120 ms, the card shows at once, and the "you are here" medallion stands still.
+
+**Q12. A child who can't hear: is anything on the map only spoken?**
+No. Every pin has its name on a cream plate under it (18 px), and every tile has its game's name
+under the picture (20 px). The hear button shows the name in a bubble for at least 1.6 s even when
+the tablet is muted, because the map draws the caption itself rather than waiting for `say()` (which
+returns false while muted). The card's band shows the place name and its skill. The spoken
+"Letters! This way to the Letter Garden" when a card opens has its words on the card already.
+Hooks for slice 5: `MapScene.showCaption` is the caption bubble, which `LinePlayer.onSpeak` can drive
+for every line; slice 4 adds the grown-ups' switch (`progress.child.captions`) it will read.
+
+**Q13. Today's path lost its pill on the map. Where does a child find it?**
+It has its own lantern at the bottom right of the home map (`PATH_LANTERN`), in thumb reach. The
+lantern is a red paper lantern on a gold pill with the path's stones beside it, lit as they are done.
+It opens the same path overlay. It hides when a grown-up has locked the device to one area.
+
+**Slice 2 follow-ups, done here.** The home map's floating labels hide while the book or the map is
+open (the home scene pauses, so the PAUSE event hides them), and come back on resume. The book's Home
+tab spotlight speaks its sticker names from content/lines (`finds.home.daily-finds`,
+`finds.home.peekaboo`). The season-tree stickers reuse the recorded `games.name.season-tree`. Only
+two new lines were added because the recorded-voice coverage test floor is 0.82 and every unrecorded
+line lowers it.
+
+## Slice 4 (today's path and the gate): the gate choice, and what building showed
+
+**Q14. Which gate, and why this one?**
+The choice is a 3-second hold, then a two-step sum typed on a number pad, and a 30-second rest after three
+wrong answers. A grown-up's PIN replaces the sum when one is set.
+
+- *What it has to stop.* A child aged 3 to 7 who taps, holds and mashes. A child can find a 3 s hold
+  by chance (a resting palm does it), so the hold alone never opens anything; it only shows the sum.
+- *Why a typed sum.* The old gate offered four answers to tap, so one random tap was right 1 time in 4, and three tries got through more often than not. Now
+  the answer is a two-digit number typed on a pad: 12 to 19, plus 6 to 9, plus 6 to 9 (24 to 37).
+  The pad checks itself at two digits, so random tapping is right about 1 time in 100. Three tries
+  then a 30 s rest that closing the area doesn't skip makes a random round about 3 %, and a minute of
+  mashing about 6 % at most (a unit test does this arithmetic). A pre-reader can't read the question.
+  A 6 or 7 year old who adds well could solve it, so the grown-ups who want more set the PIN.
+- *Why it's easy for an adult.* Holding for 3 s and doing one mental sum takes a few seconds.
+  The question is plain words ("What is 14 + 7 + 9?"). A slip can be taken back with ⌫.
+- *Why not a long-press pattern, swipe shapes or "tap the word ‘adult’".* Patterns and swipes are
+  found by chance by children who explore. Reading tasks shut out grown-ups who don't read English,
+  and some 6 year olds read. Birth-year questions are easy for a child to learn. Number-pad sums are
+  what store reviewers expect of a kids-category app and need no language beyond the digits.
+- *Saying it's for grown-ups without reading.* The gate's left side is a picture: a padlock between a
+  grown-up and a child. Below it, four small pictures with words for the grown-up show what the gate
+  keeps safe: settings, progress, no ads, no buying. "Back to play" is the cream chevron the book and
+  the map use, in the same corner on the child's hand side.
+
+**Q15. What moved off the child's path?**
+These moved: the "Auto-Mix" preset pill, the "10 min left" timer, the "More Reading / More Math"
+steer buttons, the "Step 2 of 4" line, the "✕ Village" text exit and the "Trail Complete! +2 ❤️
+Cozy Shop Hearts!" words. The mix, the minutes, calm breaks and the full skill report were already
+in the grown-ups' area (the Learning tab) and stay there. The clock still runs underneath, so the
+engine can suggest a calm game near the end, but nothing on the child's sheet counts down. What the
+child has: stones with pictures, the next game as a big picture whose name is spoken, one play
+button, a round "another" button and the chevron. A finished path shows a lit lantern, the hearts
+as heart pictures and a play button for a new path.
+
+**Q16. Tests that tapped the old gate and path.**
+`passGate` (e2e) and the unit helpers now read "What is a + b + c?" and type the digits on
+`.p-num-key`. The sum's pad has its own class, so a check for the PIN pad (`.p-pin-pad`) still
+means the PIN pad. The gate's chevron keeps the accessible name "Back to play", so
+`getByRole('button', { name: 'Back to play' })` still finds it. The path's buttons are found by
+their accessible names ("Play", "Another game", "Back to play", "Grown-ups") and its state by
+`data-trail`, `data-trail-stones`, `data-trail-pick`, `data-trail-said` and `data-gate` ("hold",
+"sum", "pin", "resting"). New: `todaysPath.test.ts`, `path-gate.spec.ts`, and rest and chance tests
+in `gate.test.ts` and `parentArea.test.ts`.
+
+**Q17. Slow devices and a child who can't hear, on the path and the gate.**
+Both are DOM, as before. There is one sheet with CSS shadows (no blur filter), and game pictures
+come from the sticker art already cached. The glows and the lantern's sway stop under
+`prefers-reduced-motion`. For a child who can't hear, the next game's name is written under its
+picture, every button is a picture, and nothing is only spoken. The `say` hook on the path marks
+`data-trail-said`, so slice 5's captions can show the words. The grown-ups' switch "Show words when
+the guide talks" (`child.captions`, off by default, saved per child) is the setting slice 5 reads.
+No new spoken lines were added, because the recorded-voice coverage floor is at its limit, and the
+path speaks the already recorded `games.name.*` lines.

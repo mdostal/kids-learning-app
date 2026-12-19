@@ -2,9 +2,9 @@ import { expect, test } from './test';
 import { expectScene, openMap, SPOTS, tapDesign, tapSpot } from './helpers';
 import { BOOK } from '../../src/core/layout';
 
-test('the book closes from its chevron, and the Map Close and Learning Trail clear the persistent HUD', async ({ page }) => {
-  await page.goto('./');
-  await expectScene(page, 'hub');
+test('the book and the map close from their chevrons, from their buttons again, and today\'s path opens from its lantern', async ({ page }) => {
+  await page.goto('./?look=lantern');
+  await expectScene(page, 'home');
   const game = page.locator('#game');
   await tapSpot(page, SPOTS.book);
   await expect(game).toHaveAttribute('data-book', 'open');
@@ -16,11 +16,15 @@ test('the book closes from its chevron, and the Map Close and Learning Trail cle
   await expect(game).toHaveAttribute('data-book', 'open');
   await tapSpot(page, SPOTS.book);
   await expect(game).toHaveAttribute('data-book', 'closed');
+  // The map is the same sheet with the same chevron (ui-redo slice 3), and its button puts it away too.
   await openMap(page);
-  await tapDesign(page, 1075, 136);
+  await tapSpot(page, SPOTS.mapClose);
   await expect(game).toHaveAttribute('data-map', '0');
   await expect(game).toHaveAttribute('data-muted', '0');
   await openMap(page);
-  await tapDesign(page, 306, 138);
-  await expect(page.getByRole('dialog', { name: 'Learning Trail' })).toBeVisible();
+  await tapSpot(page, SPOTS.map);
+  await expect(game).toHaveAttribute('data-map', '0');
+  // Today's path has its own lantern now, not a pill on the map.
+  await tapSpot(page, SPOTS.pathLantern);
+  await expect(page.getByRole('dialog', { name: "Today's path" })).toBeVisible();
 });

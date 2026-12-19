@@ -76,8 +76,16 @@ export interface ChildAdaptiveState {
   recoveryActive: boolean;
   turnIndex: number;
   stonesDone: number;
+  /** The games that lit this chapter's stones, in order, so a done stone keeps its picture. */
+  stoneGames: TrailStoneGame[];
   totalTrailWins: number;
   config: AdaptiveConfig;
+}
+
+/** A game that lit a stone on today's path: enough to find its sticker picture. */
+export interface TrailStoneGame {
+  readonly worldId: string;
+  readonly kind: ActivityKind;
 }
 
 export interface SkillSummaryRow {
@@ -100,6 +108,8 @@ export interface ParentAdaptiveSummary {
 }
 
 const MAX_RECENT = 8;
+/** The most stones a chapter has (a 15-minute path). */
+const MAX_STONES = 5;
 
 export function defaultAdaptiveConfig(): AdaptiveConfig {
   return {
@@ -124,6 +134,7 @@ export function freshChildAdaptive(): ChildAdaptiveState {
     recoveryActive: false,
     turnIndex: 0,
     stonesDone: 0,
+    stoneGames: [],
     totalTrailWins: 0,
     config: defaultAdaptiveConfig(),
   };
@@ -182,6 +193,7 @@ export class LearningSessionStore {
     const st = this.data[childId];
     if (!st) return;
     st.stonesDone = 0;
+    st.stoneGames = [];
     st.turnIndex = 0;
     st.sessionSubjectCounts = {};
     st.subjectRun = 0;
@@ -259,6 +271,7 @@ export class LearningSessionStore {
     let chapterCompleted = false;
     if (inTrail && closed.earned) {
       st.stonesDone += 1;
+      st.stoneGames = [...st.stoneGames, { worldId: closed.worldId, kind: closed.kind }].slice(-MAX_STONES);
       st.totalTrailWins += 1;
       const goal = stonesPerChapter(st.config.sessionMinutes);
       if (st.stonesDone >= goal) {
@@ -358,13 +371,17 @@ export class LearningSessionStore {
   }
 
   /** Return current stepping-stone progress for a child. */
-  chapterProgress(childId: string): { done: number; goal: number; totalWins: number } {
+  chapterProgress(childId: string): { done: number; goal: number; totalWins: number; games: readonly TrailStoneGame[] } {
     const st = this.data[childId];
     const goal = stonesPerChapter(st?.config.sessionMinutes ?? 10);
+    const done = Math.min(goal, st?.stonesDone ?? 0);
     return {
-      done: Math.min(goal, st?.stonesDone ?? 0),
+      done,
       goal,
       totalWins: st?.totalTrailWins ?? 0,
+      // The last `done` games; older saves have a count but fewer games, and those
+      // early stones show the plain star (the list lines up with the latest stones).
+      games: done > 0 ? (st?.stoneGames ?? []).slice(-done) : [],
     };
   }
 
@@ -401,6 +418,9 @@ export class LearningSessionStore {
           recentKinds: Array.isArray(v.recentKinds) ? v.recentKinds.slice(-MAX_RECENT) : [],
           sessionSubjectCounts: v.sessionSubjectCounts && typeof v.sessionSubjectCounts === 'object' ? v.sessionSubjectCounts : {},
           lastRungBySubject: v.lastRungBySubject && typeof v.lastRungBySubject === 'object' ? v.lastRungBySubject : {},
+          stoneGames: Array.isArray(v.stoneGames)
+            ? v.stoneGames.filter((g): g is TrailStoneGame => Boolean(g && typeof g.worldId === 'string' && typeof g.kind === 'string')).slice(-MAX_STONES)
+            : [],
         };
       }
       return out;

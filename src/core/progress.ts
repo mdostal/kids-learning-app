@@ -29,6 +29,7 @@ import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 import { copyHouse, validHouse, type House } from './lantern/dollhouse';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
+import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
 import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
 import { BONUS_STAR_CAP, EARN, HEART_CAP, JARS, POCKET_CAP, type EarnReason, type Jars } from './economy/earn';
 
@@ -134,6 +135,12 @@ export interface Child {
   hand: Hand;
   /** Fewer animations. */
   calm: boolean;
+  /**
+   * Show the words when the guide talks (captions), for a child who can't hear
+   * the voice. Off unless a grown-up turns it on. The switch is ui-redo slice 4;
+   * the caption bubbles that read it are slice 5.
+   */
+  captions?: boolean;
   /** Rhythm drums' speed (Music Pond): slow beats get a wider timing window. */
   tempo: Tempo;
   /** How many breaths Breathing buddy counts (3, 5 or 10). */
@@ -173,6 +180,8 @@ export interface Child {
   wallet?: Wallet;
   /** A cocoa delivery under way, if any (PANT-2640). */
   delivery?: Delivery;
+  /** Stickers placed on the sticker book's play pages (sticker-playscape), bottom first. Missing means none. */
+  playPages?: Placement[];
 }
 
 /** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
@@ -185,7 +194,7 @@ export interface ProgressData {
   current: string;
 }
 
-export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'tempo' | 'breaths'>>;
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
   const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
@@ -226,6 +235,10 @@ function applySettings(child: Child, s: ChildSettings): Child {
   if (s.mode !== undefined && MODES.includes(s.mode)) child.mode = s.mode;
   if (s.hand !== undefined && HANDS.includes(s.hand)) child.hand = s.hand;
   if (s.calm !== undefined) child.calm = s.calm === true;
+  if (s.captions !== undefined) {
+    if (s.captions === true) child.captions = true;
+    else delete child.captions;
+  }
   if (s.tempo !== undefined && TEMPOS.includes(s.tempo)) child.tempo = s.tempo;
   if (s.breaths !== undefined && (BREATH_COUNTS as readonly number[]).includes(s.breaths)) child.breaths = s.breaths;
   return child;
@@ -349,6 +362,7 @@ function parseChild(v: unknown): Child | null {
     mode: o.mode as Mode,
     hand: o.hand as Hand,
     calm: o.calm === true,
+    captions: o.captions === true,
     tempo: o.tempo as Tempo,
     breaths: o.breaths as BreathCount,
   });
@@ -379,6 +393,8 @@ function parseChild(v: unknown): Child | null {
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
   if (errands) child.errands = errands;
+  const placed = parsePlacements(o.playPages);
+  if (placed.length) child.playPages = placed;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -482,6 +498,7 @@ function cloneChild(c: Child): Child {
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
   if (c.wallet) copy.wallet = cloneWallet(c.wallet);
   if (c.delivery) copy.delivery = { ...c.delivery };
+  if (c.playPages) copy.playPages = c.playPages.map((pl) => ({ ...pl }));
   return copy;
 }
 
@@ -1226,9 +1243,57 @@ export class Progress {
     return true;
   }
 
+  // Play pages (sticker-playscape) -----------------------------------------------
+
+  /** The stickers on a play page that this version draws, bottom first (copies). */
+  placements(page: number): Placement[] {
+    return onPage(this.me.playPages ?? [], page).map((pl) => ({ ...pl }));
+  }
+
+  /** True when a page holds PAGE_CAP stickers already. */
+  pageFull(page: number): boolean {
+    return onPage(this.me.playPages ?? [], page).length >= PAGE_CAP;
+  }
+
+  /**
+   * Put a sticker on a page, on top. x and y are 0..1 across and down the page; r is the tilt.
+   * Returns its number, or null when the page is full or the sticker or page is not known.
+   * Saved quietly: nothing a listener shows (stars, stickers, settings) has changed.
+   */
+  placeSticker(page: number, id: string, x: number, y: number, r = 0): number | null {
+    if (!Number.isInteger(page) || page < 0 || page >= PLAY_PAGES.length || !findPlaySticker(id) || this.pageFull(page)) return null;
+    const list = this.me.playPages ?? [];
+    if (list.length >= SAVED_CAP) return null;
+    const n = list.reduce((m, pl) => Math.max(m, pl.n + 1), 0);
+    this.me.playPages = [...list, { n, s: id, p: page, x: pageSpot(x), y: pageSpot(y), r: pageTilt(r) }];
+    this.save();
+    return n;
+  }
+
+  /** Move placed sticker `n` to (x, y), and bring it to the top. False when there is no such sticker. */
+  moveSticker(n: number, x: number, y: number): boolean {
+    const list = this.me.playPages ?? [];
+    const pl = list.find((p) => p.n === n);
+    if (!pl) return false;
+    this.me.playPages = [...list.filter((p) => p !== pl), { ...pl, x: pageSpot(x), y: pageSpot(y) }];
+    this.save();
+    return true;
+  }
+
+  /** Take placed sticker `n` off its page. False when there is no such sticker. */
+  removeSticker(n: number): boolean {
+    const list = this.me.playPages ?? [];
+    const next = list.filter((p) => p.n !== n);
+    if (next.length === list.length) return false;
+    if (next.length) this.me.playPages = next;
+    else delete this.me.playPages;
+    this.save();
+    return true;
+  }
+
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, dollhouse, place on the home map, hearts, shop things and delivery (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, dollhouse, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
@@ -1248,7 +1313,8 @@ export class Progress {
       !me.outfits &&
       !me.seenTutorials &&
       !me.wallet &&
-      !me.delivery
+      !me.delivery &&
+      !me.playPages
     ) {
       return;
     }
@@ -1269,6 +1335,7 @@ export class Progress {
     delete me.seenTutorials;
     delete me.wallet;
     delete me.delivery;
+    delete me.playPages;
     this.visit = null;
     this.changed();
   }

@@ -4,7 +4,7 @@ import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
 import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
-import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
+import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign, toMyStickers } from './helpers';
 import { BOOK } from '../../src/core/layout';
 
 /*
@@ -185,7 +185,7 @@ test.describe('Holiday finds', () => {
 
 /** The sticker book's page tabs (src/scenes/StickerBookScene.ts: page left 90, top 110). */
 /** The book's tabs: the first place's (the stickers side) and the finds basket, last on the strip. */
-const BOOK_TAB = { stickers: BOOK.tabAt(0), finds: BOOK.tabAt(BOOK.tab.count - 1) } as const;
+const BOOK_TAB = { stickers: BOOK.tabAt(0), finds: BOOK.findsTab } as const;
 const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { finds: string[] }[] }).children?.[0]?.finds ?? []);
 
 test.describe('My finds shelf', () => {
@@ -210,7 +210,9 @@ test.describe('My finds shelf', () => {
     await expectScene(page, 'hub');
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open');
-    await expect(game).toHaveAttribute('data-book-page', 'stickers');
+    // It opens on the play pages (sticker-playscape); "my stickers" leads to the place pages and the basket.
+    await expect(game).toHaveAttribute('data-book-page', 'play');
+    await toMyStickers(page);
     await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
     await expect(game).toHaveAttribute('data-book-page', 'finds');
     await expect(game).toHaveAttribute('data-finds', '1');
@@ -234,6 +236,7 @@ test.describe('My finds shelf', () => {
         await tapSpot(page, SPOTS.book);
         await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
+      await toMyStickers(page);
       await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
       await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     }).toPass({ timeout: waitFor(60_000) });

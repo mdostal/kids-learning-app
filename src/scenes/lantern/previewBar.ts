@@ -7,7 +7,7 @@
  * and the bottom-left walker switcher medallion.
  */
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
+import { GAME_HEIGHT, PATH_LANTERN } from '../../core/layout';
 import { Palette } from '../../core/palette';
 import type { QualityTier } from '../../core/lantern/quality';
 
@@ -17,7 +17,6 @@ const DEV_W = 136;
 const SWOOP_W = 148;
 const TIER_W = 116;
 const GAP = 12;
-const MARGIN_X = 24;
 const MARGIN_Y = 44;
 
 export interface PreviewBarOptions {
@@ -82,7 +81,8 @@ function makeRoundedPill(
 
 export function addPreviewBar(scene: Phaser.Scene, opts: PreviewBarOptions): PreviewBarHandle {
   const y = GAME_HEIGHT - MARGIN_Y;
-  const tierX = GAME_WIDTH - MARGIN_X - TIER_W / 2;
+  // Left of today's path's lantern (PATH_LANTERN), which owns the bottom right corner.
+  const tierX = PATH_LANTERN.x - PATH_LANTERN.width / 2 - GAP - TIER_W / 2;
   const swoopX = tierX - TIER_W / 2 - GAP - SWOOP_W / 2;
   const devX = swoopX - SWOOP_W / 2 - GAP - DEV_W / 2;
 

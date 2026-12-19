@@ -8,7 +8,8 @@
  *                            [--dry-run]
  *
  * - Opens the site in Chromium as the tablet: 1180x820, 2x, touch, service worker blocked.
- * - Shots: first load, home with the top bar, map, a place (from the map), sticker book, one game.
+ * - Shots: first load, home with the top bar, map, a place (from the map), sticker book, one game; and on
+ *   builds that have them, a place's card, today's path and the grown-ups' gate.
  *   A screen an old or changed build does not have is skipped and noted in the entry.
  * - Saves JPGs (about 1280 wide, at most 250 KB) to docs/story/shots/<date>-<label>/ and adds a
  *   `capture` entry to docs/story/timeline.json. With --dry-run the JPGs are still saved, but the
