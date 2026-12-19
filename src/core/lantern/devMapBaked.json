@@ -1,0 +1,546 @@
+{
+  "bakes": [
+    {
+      "date": "2026-12-19",
+      "export": "content/devmap/exports/2026-12-19.json",
+      "exportedAt": "2026-12-19T18:32:01.681Z"
+    },
+    {
+      "date": "2026-12-19",
+      "export": "content/devmap/exports/2026-12-19-proposals.json",
+      "exportedAt": "2026-12-19T23:00:00.000Z"
+    }
+  ],
+  "props": {
+    "acorn-xylophone": {
+      "x": 632,
+      "y": -318
+    },
+    "ambient-books-caterpillar": {
+      "x": -1226,
+      "y": 902
+    },
+    "ambient-canyon-beetle": {
+      "x": 2250,
+      "y": -560
+    },
+    "chime-bridge": {
+      "x": 764,
+      "y": 565,
+      "rotation": 90
+    },
+    "cocoa-kettle": {
+      "x": 652,
+      "y": 758
+    },
+    "secret-post-1": {
+      "x": 290,
+      "y": 840,
+      "scale": 1.18
+    },
+    "secret-post-2": {
+      "x": 150,
+      "y": 790,
+      "scale": 1.18
+    },
+    "secret-post-3": {
+      "x": 44,
+      "y": 519,
+      "scale": 1.18
+    },
+    "secret-stump": {
+      "x": 356,
+      "y": -247
+    },
+    "sled-bell-doodle": {
+      "x": -343,
+      "y": 909
+    },
+    "sled-bell-gate": {
+      "x": -283,
+      "y": 372
+    },
+    "sled-bell-wick": {
+      "x": 480,
+      "y": 810
+    },
+    "sled-drift-doodle": {
+      "x": -190,
+      "y": 470
+    },
+    "sled-drift-gate": {
+      "x": -80,
+      "y": 490
+    },
+    "sled-drift-plaza": {
+      "x": 560,
+      "y": 690
+    },
+    "treasure-treasure-coin-writing": {
+      "x": -767,
+      "y": 332
+    },
+    "treasure-treasure-ring-woods": {
+      "x": 459,
+      "y": -313
+    },
+    "treasure-treasure-star-west-meadow": {
+      "x": -1060,
+      "y": 960
+    }
+  },
+  "strokeIds": [
+    "stroke-1797541981203",
+    "stroke-1797541986397",
+    "stroke-1797541994124",
+    "stroke-1797541996698",
+    "stroke-1797541999040",
+    "stroke-1797542000266",
+    "stroke-1797542006570",
+    "stroke-1797542008838",
+    "stroke-1797542009979",
+    "stroke-1797542234264",
+    "stroke-1797542245277",
+    "stroke-1797542247986",
+    "stroke-1797542249273"
+  ],
+  "commentIds": [
+    "pin-1797541978654-qwpo"
+  ],
+  "history": {
+    "trees/tree-sled-fir": [
+      {
+        "x": -489,
+        "y": 225,
+        "kind": "fir",
+        "h": 142,
+        "flip": true,
+        "hidden": false
+      }
+    ],
+    "trees/tree-hanukkah-fir": [
+      {
+        "x": 893,
+        "y": 224,
+        "kind": "fir",
+        "h": 126,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-sled-spruce": [
+      {
+        "x": 221,
+        "y": 441,
+        "kind": "spruce",
+        "h": 205,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-custom-mxs27czj-1": [
+      {
+        "x": 126,
+        "y": 405,
+        "kind": "spruce",
+        "h": 198,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-custom-mxs27gjq-2": [
+      {
+        "x": -22,
+        "y": 480,
+        "kind": "fir",
+        "h": 140,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-custom-mxs27s20-3": [
+      {
+        "x": 169,
+        "y": 428,
+        "kind": "fir",
+        "h": 140,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-custom-mxs2816x-4": [
+      {
+        "x": -182,
+        "y": 477,
+        "kind": "spruce",
+        "h": 198,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-west-spruce-2": [
+      {
+        "x": -377,
+        "y": 324,
+        "kind": "spruce",
+        "h": 198,
+        "flip": false,
+        "hidden": false
+      }
+    ],
+    "trees/tree-hanukkah-spruce": [
+      {
+        "x": 947,
+        "y": 160,
+        "kind": "spruce",
+        "h": 196,
+        "flip": true,
+        "hidden": false
+      }
+    ],
+    "trailNodes/calm": [
+      {
+        "x": -1012,
+        "y": 180
+      }
+    ],
+    "trailNodes/westMeadow": [
+      {
+        "x": -326,
+        "y": 186
+      }
+    ],
+    "trailNodes/writing": [
+      {
+        "x": -544,
+        "y": 516
+      }
+    ],
+    "trailNodes/letters": [
+      {
+        "x": -370,
+        "y": 1019
+      }
+    ],
+    "trailNodes/shore": [
+      {
+        "x": 1561,
+        "y": 833
+      }
+    ],
+    "trailNodes/coastGate": [
+      {
+        "x": 1763,
+        "y": 766
+      }
+    ],
+    "trailNodes/coast": [
+      {
+        "x": 2038,
+        "y": 594
+      }
+    ],
+    "games/maker/build-house": [
+      {
+        "x": 436,
+        "y": 1397
+      }
+    ],
+    "games/maker/my-room": [
+      {
+        "x": 845,
+        "y": 1435
+      }
+    ],
+    "games/maker/pattern-quilt": [
+      {
+        "x": 1088,
+        "y": 1290
+      }
+    ],
+    "games/shore/shell-sort": [
+      {
+        "x": 1956,
+        "y": -234
+      }
+    ],
+    "games/shore/rhyme-basket": [
+      {
+        "x": 1681,
+        "y": 110
+      }
+    ],
+    "games/shore/tide-pool-count": [
+      {
+        "x": 2352,
+        "y": 549
+      }
+    ],
+    "games/shore/treasure-map": [
+      {
+        "x": 2371,
+        "y": -409
+      }
+    ],
+    "critters/critter-shore-main": [
+      {
+        "x": 1983,
+        "y": 543
+      }
+    ],
+    "signs/christmas": [
+      {
+        "x": 361,
+        "y": 487
+      },
+      {
+        "x": 350,
+        "y": 487
+      }
+    ],
+    "signs/hanukkah": [
+      {
+        "x": 879,
+        "y": 342
+      }
+    ],
+    "signs/kwanzaa": [
+      {
+        "x": 1163,
+        "y": 565
+      },
+      {
+        "x": 1163,
+        "y": 600
+      }
+    ],
+    "signs/calm": [
+      {
+        "x": -1126,
+        "y": 232
+      }
+    ],
+    "signs/letters": [
+      {
+        "x": -509,
+        "y": 785
+      },
+      {
+        "x": -480,
+        "y": 1080
+      }
+    ],
+    "signs/maker": [
+      {
+        "x": 1165,
+        "y": 1027
+      },
+      {
+        "x": 1212,
+        "y": 1072
+      }
+    ],
+    "signs/numbers": [
+      {
+        "x": 636,
+        "y": 1217
+      }
+    ],
+    "signs/shore": [
+      {
+        "x": 2148,
+        "y": 515
+      }
+    ],
+    "signs/writing": [
+      {
+        "x": -711,
+        "y": 697
+      },
+      {
+        "x": -600,
+        "y": 760
+      }
+    ],
+    "friends/panda": [
+      {
+        "x": -926,
+        "y": 790
+      }
+    ],
+    "friends/ember": [
+      {
+        "x": 762,
+        "y": 1070
+      }
+    ],
+    "friends/glim": [
+      {
+        "x": -263,
+        "y": 942
+      },
+      {
+        "x": -225,
+        "y": 905
+      }
+    ],
+    "friends/pipkin": [
+      {
+        "x": 1420,
+        "y": 970
+      }
+    ],
+    "friends/wick": [
+      {
+        "x": 258,
+        "y": 622
+      }
+    ],
+    "friends/bramble": [
+      {
+        "x": 276,
+        "y": -277
+      }
+    ],
+    "props/cocoa-kettle": [
+      {
+        "x": 671,
+        "y": 764
+      },
+      {
+        "x": 652,
+        "y": 758
+      }
+    ],
+    "props/secret-post-3": [
+      {
+        "x": 44,
+        "y": 519
+      },
+      {
+        "x": 44,
+        "y": 519,
+        "scale": 1.18
+      }
+    ],
+    "props/chime-bridge": [
+      {
+        "x": 125,
+        "y": 542
+      },
+      {
+        "x": 764,
+        "y": 565,
+        "rotation": 90
+      }
+    ],
+    "props/sled-drift-gate": [
+      {
+        "x": -80,
+        "y": 527
+      },
+      {
+        "x": -80,
+        "y": 490
+      }
+    ],
+    "props/ambient-books-caterpillar": [
+      {
+        "x": -1226,
+        "y": 902
+      }
+    ],
+    "props/sled-bell-doodle": [
+      {
+        "x": -343,
+        "y": 909
+      }
+    ],
+    "props/sled-bell-gate": [
+      {
+        "x": -283,
+        "y": 372
+      }
+    ],
+    "props/treasure-treasure-coin-writing": [
+      {
+        "x": -767,
+        "y": 332
+      }
+    ],
+    "props/acorn-xylophone": [
+      {
+        "x": 632,
+        "y": -318
+      }
+    ],
+    "props/secret-stump": [
+      {
+        "x": 356,
+        "y": -247
+      }
+    ],
+    "props/treasure-treasure-ring-woods": [
+      {
+        "x": 459,
+        "y": -313
+      }
+    ],
+    "trailNodes/swMeadow": [
+      {
+        "x": -930,
+        "y": 872
+      }
+    ],
+    "props/secret-post-1": [
+      {
+        "x": 290,
+        "y": 840,
+        "scale": 1.18
+      }
+    ],
+    "props/secret-post-2": [
+      {
+        "x": 150,
+        "y": 790,
+        "scale": 1.18
+      }
+    ],
+    "props/sled-bell-wick": [
+      {
+        "x": 480,
+        "y": 810
+      }
+    ],
+    "props/ambient-canyon-beetle": [
+      {
+        "x": 2250,
+        "y": -560
+      }
+    ],
+    "props/sled-drift-plaza": [
+      {
+        "x": 560,
+        "y": 690
+      }
+    ],
+    "props/treasure-treasure-star-west-meadow": [
+      {
+        "x": -1060,
+        "y": 960
+      }
+    ],
+    "props/sled-drift-doodle": [
+      {
+        "x": -190,
+        "y": 470
+      }
+    ],
+    "critters/critter-shore-tide-rocks": [
+      {
+        "x": 2560,
+        "y": 672
+      }
+    ]
+  }
+}

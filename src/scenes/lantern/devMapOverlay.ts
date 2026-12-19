@@ -38,6 +38,7 @@ import {
 } from '../../core/lantern/devMapEditor';
 import { HOME_HOUSES, HOME_MAP, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
 import { findTile, tileAt } from '../../core/lantern/worldMap';
+import type { DevPose } from '../../core/lantern/devMapOps';
 
 export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend' | 'prop';
 
@@ -47,11 +48,20 @@ export interface DevEditableObject {
   readonly label: string;
   /** Current painting coordinates. */
   pt: Pt;
+  /** Turn (degrees clockwise) and size now, for things that can turn or resize. */
+  pose?: { rotation: number; scale: number };
+  /** Where it stands with no Dev Mode edits (the baked layout): what the change list measures from. */
+  home?: DevPose;
+  /** Which of turn and resize it takes (`transform`). */
+  can?: { rotate?: boolean; scale?: boolean };
   /** Approximate hit radius in painting pixels. */
   readonly radius: number;
   hidden?: boolean;
   treeMeta?: { kind: DevTreeKind; h: number; flip?: boolean; added?: boolean };
+  /** Move the whole thing (art, touch area and the spot the guide stands at) to a painting point. */
   moveTo(pt: Pt): void;
+  /** Turn and resize the whole thing about its middle. */
+  transform?(t: { rotation: number; scale: number }): void;
   setHidden?(hidden: boolean): void;
   updateTree?(edit: DevTreeEdit): void;
 }

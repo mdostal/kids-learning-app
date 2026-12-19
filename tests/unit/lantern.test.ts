@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { ALL_HIDDEN, critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
@@ -252,9 +252,10 @@ describe('small places played on the map itself (PANT-1835)', () => {
   it('the guide stands on a tile beside each game, not on a sign, a short walk from the place junction, where it hides no sign', () => {
     const bounds = worldScreenBounds();
     for (const play of HOME_PLAYS) {
-      const node = toScreen(TRAIL_NODES[play.node]);
       const signs = play.games.map((g) => toScreen(g.at));
       for (const g of play.games) {
+        // A game moved up its place's path (Dev Mode) has its own junction; the rest use the place's.
+        const node = toScreen(TRAIL_NODES[gameNode(play, g)]);
         const standCell = tileAt(g.stand);
         expect(findTile(standCell.col, standCell.row), `${g.activityId} stand outside every tile`).toBeDefined();
         const stand = toScreen(g.stand);
@@ -264,9 +265,9 @@ describe('small places played on the map itself (PANT-1835)', () => {
         expect(far(stand, own), g.activityId).toBeLessThanOrEqual(170);
         for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
         expect(far(stand, node), g.activityId).toBeLessThanOrEqual(GAME_WIDTH / 2);
-        // A guide resting by a game is remembered at the place's junction, so the next start shows the whole row.
-        expect(restNode(g.stand), g.activityId).toBe(play.node);
-        expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(play.node);
+        // A guide resting by a game is remembered at the game's junction, so the next start shows the whole row.
+        expect(restNode(g.stand), g.activityId).toBe(gameNode(play, g));
+        expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(gameNode(play, g));
         // The guide stands at the junction to say "the games are right here": it must not stand in front of
         // a sign. A sign level with its feet or lower is drawn over them; a higher one has to be off to the side.
         if (own.y < node.y) expect(Math.abs(own.x - node.x), `the guide at ${play.node} hides ${g.activityId}`).toBeGreaterThanOrEqual(S.size / 2 + 70);
@@ -296,7 +297,7 @@ describe('small places played on the map itself (PANT-1835)', () => {
         // (the camera keeps the guide in the middle) and clear of the top bar.
         for (const g of play.games) expect(far(toScreen(g.stand), critter), `${g.activityId} stand on a critter`).toBeGreaterThanOrEqual(S.critter);
         const stop = toScreen(critterStop(play, i));
-        expect([node, ...play.games.map((g) => toScreen(g.stand))]).toContainEqual(stop);
+        expect([toScreen(TRAIL_NODES[play.node]), ...play.games.map((g) => toScreen(g.stand))]).toContainEqual(stop);
         expect(Math.abs(critter.x - stop.x) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_WIDTH / 2);
         expect(Math.abs(critter.y - stop.y) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_HEIGHT / 2 - 118);
       });

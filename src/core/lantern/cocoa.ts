@@ -9,6 +9,7 @@
  */
 
 import type { Tone } from '../sound';
+import { bakedSpot } from './bakedProps';
 import { FIRST_FRIEND_ID } from './cast';
 import { friendsAtHome, type FriendId } from './friends';
 import type { TrailNode } from './homeMap';
@@ -27,7 +28,7 @@ export interface CocoaSpot {
 }
 
 /** The steaming kettle on a stump beside the sled at Sled Hill: tap it to start a delivery. */
-export const COCOA_KETTLE: CocoaSpot = { id: 'kettle', node: 'sledHill', at: { x: 286, y: 605 }, size: 84 };
+export const COCOA_KETTLE: CocoaSpot = bakedSpot<CocoaSpot>('cocoa-kettle', { id: 'kettle', node: 'sledHill', at: { x: 286, y: 605 }, size: 84 });
 
 /** A snowdrift pops into a puff and grows back; a bell rings one note. */
 export type SledToyKind = 'drift' | 'bell';
@@ -45,7 +46,7 @@ export const TOY_SIZE = 84;
  * houses, game signs, critters, friends and the other world things. They work
  * any time, not only during a delivery.
  */
-export const SLED_TOYS: readonly SledToy[] = [
+export const SLED_TOYS: readonly SledToy[] = ([] as SledToy[]).concat([
   { id: 'drift-gate', kind: 'drift', node: 'westGate', at: { x: -28, y: 473 }, size: TOY_SIZE },
   { id: 'drift-cove', kind: 'drift', node: 'plazaSW', at: { x: 320, y: 717 }, size: TOY_SIZE },
   { id: 'drift-plaza', kind: 'drift', node: 'plazaS', at: { x: 639, y: 681 }, size: TOY_SIZE },
@@ -56,7 +57,7 @@ export const SLED_TOYS: readonly SledToy[] = [
   { id: 'bell-wick', kind: 'bell', node: 'southWestBend', at: { x: 405, y: 829 }, size: TOY_SIZE },
   { id: 'bell-doodle', kind: 'bell', node: 'writing', at: { x: -302, y: 585 }, size: TOY_SIZE },
   { id: 'bell-cove', kind: 'bell', node: 'southWestBend', at: { x: 297, y: 1015 }, size: TOY_SIZE },
-];
+]).map((toy) => bakedSpot(`sled-${toy.id}`, toy));
 
 /** The four bells play C, D, E and G (major pentatonic), so any order sounds like a tune. */
 export const BELL_NOTES: readonly number[] = [1047, 1175, 1319, 1568];

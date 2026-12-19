@@ -13,6 +13,7 @@
  * painting's own pixels; the scene scales them with `toScreen`.
  */
 
+import { bakedSpot } from './bakedProps';
 import { type Pt, type TrailNode } from './homeMap';
 
 export type TreasureKind = 'coin' | 'ring' | 'star';
@@ -37,7 +38,7 @@ export const TREASURE_TOUCH = 96;
  * outskirts, the meadow trail and the coast. Each lies beside a trail junction,
  * clear of signposts, houses, games and the tappable world things.
  */
-export const WORLD_TREASURES: readonly WorldTreasure[] = [
+export const WORLD_TREASURES: readonly WorldTreasure[] = ([] as WorldTreasure[]).concat([
   // South-east meadow & farm trail (1, 1) and (0, 1).
   { id: 'treasure-coin-market', kind: 'coin', at: { x: 1410, y: 1185 }, node: 'market' },
   { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1235, y: 815 }, node: 'marketMid' },
@@ -62,7 +63,7 @@ export const WORLD_TREASURES: readonly WorldTreasure[] = [
   { id: 'treasure-ring-north-trail', kind: 'ring', at: { x: 755, y: -185 }, node: 'northTrail' },
   { id: 'treasure-coin-nw-pines', kind: 'coin', at: { x: -420, y: -225 }, node: 'nwClearing' },
   { id: 'treasure-star-ne-coast', kind: 'star', at: { x: 1995, y: -335 }, node: 'neCoast' },
-];
+]).map((t) => bakedSpot(`treasure-${t.id}`, t));
 
 export const TREASURE_IDS: readonly string[] = WORLD_TREASURES.map((t) => t.id);
 

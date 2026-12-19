@@ -12,7 +12,7 @@ import {
   type CocoaSpot,
 } from '../../src/core/lantern/cocoa';
 import { FRIEND_SPOTS } from '../../src/core/lantern/friends';
-import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestNode, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
@@ -75,9 +75,12 @@ describe('cocoa kettle and sled toys (PANT-2641)', () => {
     for (const [i, a] of SPOTS.entries()) for (const b of SPOTS.slice(i + 1)) expect(overlaps(box(a), box(b)), `${a.id} over ${b.id}`).toBe(false);
   });
 
-  it('the kettle stands beside the sled on Sled Hill', () => {
-    expect(COCOA_KETTLE.node).toBe('sledHill');
-    expect(Math.hypot(COCOA_KETTLE.at.x - TRAIL_NODES.sledHill.x, COCOA_KETTLE.at.y - TRAIL_NODES.sledHill.y)).toBeLessThan(120);
+  it('the kettle stands where Dev Mode baked it (south of the plaza since 2026-12-19), its junction the nearest one', () => {
+    // The founder moved the kettle down from Sled Hill into the village square; the guide walks to
+    // the junction nearest to it (src/core/lantern/bakedProps.ts).
+    expect(COCOA_KETTLE.node).toBe(nearestNode(COCOA_KETTLE.at));
+    const n = TRAIL_NODES[COCOA_KETTLE.node];
+    expect(Math.hypot(COCOA_KETTLE.at.x - n.x, COCOA_KETTLE.at.y - n.y)).toBeLessThan(200);
   });
 
   it('each bell rings its own pentatonic note, in the voice of the picked chime', () => {

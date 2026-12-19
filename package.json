@@ -36,6 +36,8 @@
     "story:add": "node tools/story/add-pictures.mjs",
     "story:spend": "node tools/story/spend.mjs",
     "story:page": "node tools/story/page.mjs",
+    "devmap:apply": "node tools/devmap/apply.mjs",
+    "devmap:picture": "node tools/devmap/picture.mjs",
     "vercel": "node scripts/vercel-safe.mjs"
   },
   "dependencies": {

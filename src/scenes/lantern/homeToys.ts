@@ -3,6 +3,9 @@ import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
+import { PropGroup } from './propGroup';
+import type { DevPropEdit } from '../../core/lantern/devMapEditor';
+import { poseOf, type DevPose } from '../../core/lantern/devMapOps';
 import { qualityProfile, type QualityTier } from '../../core/lantern/quality';
 import {
   CALM_TWILIGHT_MS,
@@ -70,8 +73,11 @@ export interface ToysHost {
   /** The doorstep lamp pools (`warmLightPools`), which brighten at dusk. */
   pools(): readonly Phaser.GameObjects.Image[];
   mark(key: string, value: string): void;
-  /** Called when Dev Map Editor shifts a musical WorldThing (`chime-bridge`, `acorn-xylophone`, `dial-bell`). */
-  onMoveThing?(thingId: string, dx: number, dy: number): void;
+  /**
+   * Called when a musical WorldThing (`chime-bridge`, `acorn-xylophone`, `dial-bell`) is placed (the baked
+   * layout or a Dev Mode drag): `place` maps a point of the thing as drawn to the map, `unplace` back.
+   */
+  onPlaceThing?(thingId: string, place: (p: Pt) => Pt, unplace: (p: Pt) => Pt, pose: DevPose): void;
 }
 
 /**
@@ -88,8 +94,10 @@ export class HomeToys {
   private notes: string[] = [];
   private acorns = 0;
   private plank: ThingPart | undefined;
-  private bridgeOffset: Pt = { x: 0, y: 0 };
-  private xyloOffset: Pt = { x: 0, y: 0 };
+  /** The footbridge, xylophone (with its band) and bell as groups that move, turn and resize as one. */
+  private bridge: PropGroup | null = null;
+  private xylo: PropGroup | null = null;
+  private bell: PropGroup | null = null;
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
   private bellPost: Phaser.GameObjects.Image | null = null;
@@ -169,7 +177,7 @@ export class HomeToys {
     if (this.flickerTweens.length && level > 0) this.applyWindows();
     const mapPt = feet ? { x: feet.x / HOME_MAP.scale, y: feet.y / HOME_MAP.scale } : null;
     this.stepForestBand(now, mapPt);
-    const plank = mapPt ? plankAt(mapPt, this.bridgeOffset) : undefined;
+    const plank = mapPt ? plankAt(this.bridge ? this.bridge.toDrawn(mapPt) : mapPt) : undefined;
     if (plank === this.plank) return;
     this.plank = plank;
     if (!plank || plank.note === undefined) return;
@@ -307,9 +315,8 @@ export class HomeToys {
     this.acorns++;
     this.host.mark('acorns', String(this.acorns));
     const s = HOME_MAP.scale;
-    const ox = this.xyloOffset.x;
-    const oy = this.xyloOffset.y;
-    const from = toScreen({ x: basket.at.x + ox, y: basket.at.y + oy });
+    const placed = (p: Pt): Pt => (this.xylo ? this.xylo.fromDrawn(p) : p);
+    const from = toScreen(placed(basket.at));
     const acorn = (
       this.scene.textures.exists(HOME_PROPS_KEY)
         ? this.scene.add.image(from.x, from.y, HOME_PROPS_KEY, HOME_PROP_FRAME.acorn)
@@ -322,7 +329,7 @@ export class HomeToys {
       targets: acorn,
       tweens: [
         ...logs.map((log) => {
-          const at = toScreen({ x: log.at.x + ox, y: log.at.y + oy });
+          const at = toScreen(placed(log.at));
           return {
             x: at.x,
             y: at.y - 10 * s,
@@ -471,14 +478,14 @@ export class HomeToys {
 
   private stepForestBand(now: number, mapPt: Pt | null): void {
     if (mapPt) {
-      if (!this.bandPlaying && !this.bandUserPaused && isInBandCircle(mapPt, this.xyloOffset, FOREST_BAND_ENTER_R)) {
+      if (!this.bandPlaying && !this.bandUserPaused && isInBandCircle(this.xylo ? this.xylo.toDrawn(mapPt) : mapPt, undefined, FOREST_BAND_ENTER_R)) {
         this.bandPlaying = true;
         this.bandStep = 0;
         this.bandNextAt = now + 180;
         this.syncBandVisuals();
         const song = BAND_SONGS[this.bandSongIdx]!;
         this.host.mark('forestBand', `playing:${song.id}`);
-      } else if ((this.bandPlaying || this.bandUserPaused) && !isInBandCircle(mapPt, this.xyloOffset, FOREST_BAND_LEAVE_R)) {
+      } else if ((this.bandPlaying || this.bandUserPaused) && !isInBandCircle(this.xylo ? this.xylo.toDrawn(mapPt) : mapPt, undefined, FOREST_BAND_LEAVE_R)) {
         this.bandPlaying = false;
         this.bandUserPaused = false;
         this.syncBandVisuals();
@@ -586,105 +593,92 @@ export class HomeToys {
     }
   }
 
-  /** Dev-mode editable handles for the Sun/Moon Bell, Frosted Chime Footbridge, and Acorn Xylophone. */
-  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+  /**
+   * Handles for the Sun/Moon Bell, the Frosted Chime Footbridge and the Acorn Xylophone (with its band):
+   * each moves, turns and resizes as one piece, its tap area and plank/band hit tests with it. The
+   * baked layout (`layout`, devMapBaked.json `props`) is applied here on every host; Dev Mode drags the
+   * same handles. Call once, after `create`.
+   */
+  getDevObjects(layout?: Readonly<Record<string, DevPropEdit>>): DevEditableObject[] {
     const out: DevEditableObject[] = [];
-    const s = HOME_MAP.scale;
-
-    // 1. Sun/Moon twilight dial bell
-    if (this.bellFace) {
-      const id = 'dial-bell';
-      const base = DIAL_BELL.parts[0]!.at;
-      const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
+    const centre = (parts: readonly ThingPart[]): Pt => ({
+      x: Math.round(parts.reduce((acc, p) => acc + p.at.x, 0) / Math.max(1, parts.length)),
+      y: Math.round(parts.reduce((acc, p) => acc + p.at.y, 0) / Math.max(1, parts.length)),
+    });
+    const handleFor = (id: string, label: string, thing: WorldThing, group: PropGroup, radius: number): DevEditableObject => {
       const handle: DevEditableObject = {
         id,
         kind: 'prop',
-        label: 'Sun/Moon Bell',
-        pt: { x: base.x, y: base.y },
-        radius: 34,
+        label,
+        pt: { x: group.centre.x, y: group.centre.y },
+        pose: { rotation: 0, scale: 1 },
+        radius,
+        can: { rotate: true, scale: true },
         moveTo: (pt) => {
           handle.pt = { x: pt.x, y: pt.y };
-          const at = toScreen(pt);
-          const foot = at.y + 26 * s;
-          this.bellPost?.setPosition(hasProps ? at.x + 8 * s : at.x, hasProps ? foot + 4 * s : foot).setDepth(foot);
-          this.bellFace?.setPosition(hasProps ? at.x - 4 * s : at.x, hasProps ? at.y - 6 * s : at.y - 4 * s).setDepth(foot + 1);
-          this.host.onMoveThing?.(DIAL_BELL.id, pt.x - base.x, pt.y - base.y);
+          this.placeGroup(thing, group, { ...group.pose, x: pt.x, y: pt.y });
+        },
+        transform: (t) => {
+          handle.pose = { rotation: t.rotation, scale: t.scale };
+          this.placeGroup(thing, group, { ...group.pose, rotation: t.rotation, scale: t.scale });
         },
       };
-      const saved = savedProps?.[id];
-      if (saved) handle.moveTo(saved);
-      out.push(handle);
+      const baked = layout?.[id];
+      if (baked) {
+        const pose = poseOf(baked);
+        handle.pt = { x: pose.x, y: pose.y };
+        handle.pose = { rotation: pose.rotation, scale: pose.scale };
+        this.placeGroup(thing, group, pose);
+      }
+      return handle;
+    };
+
+    // 1. Sun/Moon twilight dial bell (post and face).
+    if (this.bellFace) {
+      this.bell ??= this.makeGroup(DIAL_BELL.parts[0]!.at, (g) => {
+        g.add(this.bellPost);
+        g.add(this.bellFace);
+      });
+      out.push(handleFor('dial-bell', 'Sun/Moon Bell', DIAL_BELL, this.bell, 34));
     }
 
-    // 2. Frosted Chime Footbridge (planks + icicles + beaver moved together)
+    // 2. Frosted Chime Footbridge: planks, icicles and the beaver on the bank.
     const bridgeParts = CHIME_BRIDGE.parts.map((p) => this.parts.get(`${CHIME_BRIDGE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (bridgeParts.length > 0) {
-      const id = 'chime-bridge';
-      const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
-      const cx = Math.round(planks.reduce((acc, p) => acc + p.at.x, 0) / Math.max(1, planks.length));
-      const cy = Math.round(planks.reduce((acc, p) => acc + p.at.y, 0) / Math.max(1, planks.length));
-      const handle: DevEditableObject = {
-        id,
-        kind: 'prop',
-        label: 'Chime Footbridge',
-        pt: { x: cx, y: cy },
-        radius: 64,
-        moveTo: (pt) => {
-          const prev = toScreen(handle.pt);
-          const next = toScreen(pt);
-          const dx = next.x - prev.x;
-          const dy = next.y - prev.y;
-          handle.pt = { x: pt.x, y: pt.y };
-          this.bridgeOffset = { x: pt.x - cx, y: pt.y - cy };
-          for (const img of bridgeParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
-          if (this.beaver) {
-            this.beaverY += dy;
-            this.beaver.setPosition(this.beaver.x + dx, this.beaver.y + dy).setDepth(this.beaver.depth + dy);
-          }
-          this.host.onMoveThing?.(CHIME_BRIDGE.id, this.bridgeOffset.x, this.bridgeOffset.y);
-        },
-      };
-      const saved = savedProps?.[id];
-      if (saved) handle.moveTo(saved);
-      out.push(handle);
+      this.bridge ??= this.makeGroup(centre(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'))), (g) => {
+        for (const img of bridgeParts) g.add(img);
+        g.add(this.beaver, { turns: false, drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
+      });
+      out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));
     }
 
-    // 3. Acorn Xylophone + Forest Music Circle (logs + basket + band musicians moved together)
+    // 3. Acorn Xylophone and the Forest Music Circle (logs, basket, conductor stump and the band on its stumps).
     const xyloParts = ACORN_XYLOPHONE.parts.map((p) => this.parts.get(`${ACORN_XYLOPHONE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (xyloParts.length > 0) {
-      const id = 'acorn-xylophone';
-      const cx = Math.round(ACORN_XYLOPHONE.parts.reduce((acc, p) => acc + p.at.x, 0) / ACORN_XYLOPHONE.parts.length);
-      const cy = Math.round(ACORN_XYLOPHONE.parts.reduce((acc, p) => acc + p.at.y, 0) / ACORN_XYLOPHONE.parts.length);
-      const handle: DevEditableObject = {
-        id,
-        kind: 'prop',
-        label: 'Acorn Xylophone & Band',
-        pt: { x: cx, y: cy },
-        radius: 58,
-        moveTo: (pt) => {
-          const prev = toScreen(handle.pt);
-          const next = toScreen(pt);
-          const dx = next.x - prev.x;
-          const dy = next.y - prev.y;
-          handle.pt = { x: pt.x, y: pt.y };
-          this.xyloOffset = { x: pt.x - cx, y: pt.y - cy };
-          for (const img of xyloParts) img.setPosition(img.x + dx, img.y + dy).setDepth(img.depth + dy);
-          if (this.bandConductor) this.bandConductor.setPosition(this.bandConductor.x + dx, this.bandConductor.y + dy).setDepth(this.bandConductor.depth + dy);
-          if (this.bandConductorGlow) this.bandConductorGlow.setPosition(this.bandConductorGlow.x + dx, this.bandConductorGlow.y + dy).setDepth(this.bandConductorGlow.depth + dy);
-          for (const rec of this.bandSprites.values()) {
-            rec.baseY += dy;
-            rec.sprite.setPosition(rec.sprite.x + dx, rec.sprite.y + dy).setDepth(rec.sprite.depth + dy);
-            rec.stump.setPosition(rec.stump.x + dx, rec.stump.y + dy).setDepth(rec.stump.depth + dy);
-          }
-          this.host.onMoveThing?.(ACORN_XYLOPHONE.id, this.xyloOffset.x, this.xyloOffset.y);
-        },
-      };
-      const saved = savedProps?.[id];
-      if (saved) handle.moveTo(saved);
-      out.push(handle);
+      this.xylo ??= this.makeGroup(centre(ACORN_XYLOPHONE.parts), (g) => {
+        for (const img of xyloParts) g.add(img);
+        g.add(this.bandConductor, { turns: false });
+        g.add(this.bandConductorGlow, { turns: false });
+        for (const rec of this.bandSprites.values()) {
+          g.add(rec.sprite, { turns: false, drawnY: rec.baseY, onPlace: (at) => (rec.baseY = at.y) });
+          g.add(rec.stump, { turns: false });
+        }
+      });
+      out.push(handleFor('acorn-xylophone', 'Acorn Xylophone & Band', ACORN_XYLOPHONE, this.xylo, 58));
     }
-
     return out;
+  }
+
+  private makeGroup(centre: Pt, fill: (g: PropGroup) => void): PropGroup {
+    const g = new PropGroup(centre);
+    fill(g);
+    return g;
+  }
+
+  /** Put a musical thing's group where `pose` says, and tell the scene so its tap area follows. */
+  private placeGroup(thing: WorldThing, group: PropGroup, pose: DevPose): void {
+    group.place(pose);
+    this.host.onPlaceThing?.(thing.id, (p) => group.fromDrawn(p), (p) => group.toDrawn(p), group.pose);
   }
 
   /** The bell rings down to dusk (4, 2, 0) or up to day (0, 2, 4), its face turns over, and the map drifts. */
