@@ -415,6 +415,15 @@ Choices we made on purpose:
 - **No writing on any sticker**, so no script (Hebrew letters, words on gelt, labels) can be drawn wrong.
 - **Swahili names** (mazao, mkeka, zawadi, bendera, kinara) use the browser voice until recorded voices arrive, so pronunciation is approximate. A Swahili speaker should check them, as for the Kwanzaa world above.
 
+## Story props and the Dress-up House room (painted placeholders)
+
+Written 2026-12-19. These pictures replace stand-ins that were drawn in code: the story props on the home map and in the Dress-up House (the soup story's wash tub, pot and soup, the turnips and basket, the shell story's sand mounds, crab and shells, the button story's button, vest, boots, mirror and sewing basket), the three errand keepsakes in the sticker book, and the Dress-up House room itself (a flat Pillow drawing until now). They show everyday things and state no facts, so there is nothing to check against a source.
+
+- **Made at build time, never in the app.** Gemini 3 Pro Image painted them from written prompts and the game's own painted art as style references. A person picked each take full size and reviews every picture before merge (the kids-safety rule for generative art). Nothing is generated while a child plays.
+- **Where each came from.** Story props: the prompts and generation records are in `art/story/` (`common.txt`, `sheet-<id>.prompt.txt`, each kept sheet's `.meta.json`), which frame came from which cell is in `art/story/picks.json`, and `tools/lantern/story/` holds the tools (see its README). The room: `art/places/dress-up-house.prompt.txt` and its `.meta.json`; the record for each shipped file is in `public/assets/lantern/manifest.json`.
+- **Original designs only.** No characters, brands or logos, and no writing. The room passed the originality check (`tools/lantern/places/check.py`).
+- **The code drawings stay** as the fallback when a painting has not loaded.
+
 ## Reading path: phonics order, pure sounds and decodable text (reading-path)
 
 Written 2026-12-19. The reading path (`src/core/activities/letters/readingPath.ts`, `.pHive/epics/reading-path/`) puts the Reading Cabin's phonics units in one line of stones: Sounds, Blend, Words, Sentences and tiny Stories, unit by unit. It builds on the units in `phonemeLadder.ts` (docs/plan/phonics-core.md).
