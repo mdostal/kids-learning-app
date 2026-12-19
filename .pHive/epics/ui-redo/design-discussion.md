@@ -229,3 +229,104 @@ picture, every button is a picture, and nothing is only spoken. The `say` hook o
 the guide talks" (`child.captions`, off by default, saved per child) is the setting slice 5 reads.
 No new spoken lines were added, because the recorded-voice coverage floor is at its limit, and the
 path speaks the already recorded `games.name.*` lines.
+
+## Slice 5 (mirrors, captions, reduced motion): the grill, and what building showed
+
+**Q18. The mirrors are DOM buttons over a scaled canvas. Do they drift when the window resizes, the
+home map scrolls or a sheet slides?**
+No, because nothing is placed twice. One layer (`#a11y-mirrors`) is the design size, 1180 by 820, and
+one CSS transform puts it over the canvas: `translate(canvas left, top) scale(canvas width / 1180)`
+(`layerTransform` in src/core/mirrorLayout.ts). Inside it, each button's box is worked out from its own
+game object every time: the input hit area, through the object's world matrix (so containers, scale
+and tweens count), through its camera (scroll, scroll factor and the hi-DPI zoom). The layer syncs
+on Phaser's resize event, on window resize, every frame while a mirror has focus (so the ring follows
+a sliding sheet) and every sixth frame otherwise. Only changed styles are written. A control that is off
+screen, invisible, not interactive, or in a scene that is not running has no button. A unit test covers the
+sums (`mirrorLayout.test.ts`). The e2e checks that each named button is at least 64 px in the layer,
+so a mirror that drifted or shrank fails there.
+
+**Q19. Focus order. What does Tab do on home, in the book and on the map?**
+The child's own buttons come first and the grown-ups' corner comes last. The order is
+`FOCUS` in mirrorLayout.ts: the top bar's Sticker book and Map, then the home controls (Who walks,
+its choices, Today's path), then an open sheet's tabs, its body, its tray, its chevron, and the
+grown-ups' Grown-ups and Sound last. A modal card (the go-or-stay card, the "who is playing" badges)
+hides every other mirror while it shows, so Tab can't leave it. When the focused control goes away
+(its sheet closed), focus goes back down the list of mirrors used to the latest one still showing:
+closing the book puts focus back on Sticker book. The map's chevron first puts a place card away,
+and focus stays on the chevron because it is still there. When a DOM sheet closes (today's path, the
+grown-ups' area), focus returns to the mirror that opened it. A finger never uses a mirror, so a touch
+player's focus is never moved.
+
+**Q20. A screen reader reading to a 4-year-old. How much does it say?**
+As little as a grown-up pointing would. Names are one to three words a child knows ("Map", "Sticker
+book", "Who walks", "Letter Garden", "Put a seahorse on the page"), taken from the words the game
+already says or shows. No role word is added beyond the screen reader's own "button". Only real
+toggles carry `aria-pressed` (Sound, Who walks and its choices, Easy, Hard, Just play, a place card's
+open room). One hint (`aria-description`) is on a placed sticker only, "Arrow keys move it. Delete
+takes it off the page.", because that is the one control with keys beyond Enter. A sticker still to
+win says "Seahorse, still to win". The caption bubble is `aria-hidden` and nothing is a live region,
+because the guide's voice is already speaking the line, and reading it again over the voice would
+say everything twice.
+
+**Q21. Captions for long lines. How long does each show?**
+The words come from the line itself (`LinePlayer.onCaption` fires for every `say()`, muted or not,
+before or after the first tap). Nothing is fetched. The bubble holds three lines of 22 px text, about
+150 characters; every line the game says today fits (a unit test checks all of content/lines). A
+longer line splits at sentence ends (between words if it must), and each piece shows for its share
+of the time. With the voice on, the words stay until the voice ends plus 600 ms, but never less than
+1.6 to 5 s, depending on length (a 4-year-old's look-up time). Muted, nothing reports an end, so the
+words stay for the time saying them would take plus 800 ms, between 2 and 9 s. If the voice never
+reports an end, the bubble goes after 12 s. A new line takes over at once. Captions show when the
+grown-ups' switch is on, and always while muted.
+
+**Q22. Captions and a game's name plate.**
+A game's plate has the top bar's middle while the game is open. The bubble never covers it: it moves
+down to just under the plate (`captionPlace` → `under-plate`, top 136) and goes back up when the game
+closes. It does not hide, because a muted child in a game would then miss every line. The bubble takes
+no pointer events, so a target under it can still be tapped. The story's AC2 text was "hides under the
+plate". It now says "moves to just under the plate".
+
+**Q23. What does "settled" mean for a glow that loops?**
+Under reduced motion (the device setting) or Calm (the grown-ups' setting), a loop is never
+started. A glow draws at its resting look (the next-sticker ring is a still gold ring, a sign's glow
+stays still), and bobs, sways, puffs and steam aren't added at all. Things may still
+arrive: a sheet fades in for 120 ms, a sticker is set where it lands. Every such tween ends.
+"Settled" is: after the last input, within 10 s, `__klaTweens()` (every running tween in every running
+scene, set only when `navigator.webdriver`) is empty, and `document.getAnimations()` has no endless
+CSS animation running. Today's path is DOM: its glows stop under the media query and under
+`html[data-calm='1']`, which main.ts keeps in step with Calm. `reduced-motion.spec.ts` walks home, the
+walker tray, the book's two kinds of page, the map, a place card and today's path, once with emulated
+reduced motion and once with Calm. The Calm run first checks that loops do run with motion on, so the
+check can fail.
+
+**Q24. The grown-ups' gate by keyboard.**
+The hold button takes Space or Enter held down (repeats ignored), and letting go is the same as lifting a
+finger. Focus moves to the hold button, then to the sum when it shows, then to the first tab once open
+(or to the PIN prompt). The number pad keys are already 66 to 72 px buttons. The gate is no easier
+by keyboard: it is still a 3 s hold and a typed two-digit sum.
+
+**Q25. Slice-4 leftovers.**
+- *A map tap while the book fades out did nothing.* The map button checked "is the book open?" and
+  the closing book still counted. The top bar now asks `bookShowing()` (open and not closing). When
+  a sheet is closing, it ends that close at once (`endClosing`) and opens the new sheet, the way
+  `MapScene.isClosing` already let the book open over a closing map. The e2e presses the chevron and
+  Map in the same moment.
+- *Home labels under other things.* Each was checked:
+  - **Walker tray:** labels peeked over it. Fixed: the switcher reports open and close
+    (`coverLabels('walker-tray')`).
+  - **Cocoa:** its payoff (hearts and glow) already draws above the labels (`payoffDepth` is
+    label depth + 10), and it has no sheet.
+  - **Shop:** it opens only from the lantern WorldScene, never over home.
+  - **Finds:** they open in the book, which pauses home and hides the labels, or as a game through
+    `open()`, which hides them too.
+
+**Q26. What has no mirror yet.**
+The interface controls listed in AC1 have mirrors, and so do the go-or-stay card, the "who is playing"
+badges and a game's own frame (help, say it again, Easy or Hard, close). Two kinds don't, and they are
+follow-ups:
+- the signs standing on the home map;
+- the pictures inside a game (letters on flowers, puzzle pieces).
+
+A keyboard child still reaches every game, through the map's place cards and today's path. Inside a
+game, a keyboard child can hear the instruction again and close it, but can't play it yet. Each game
+needs its own design for that (which target is "next"), so it is out of this slice.

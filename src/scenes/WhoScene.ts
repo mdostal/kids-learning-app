@@ -4,10 +4,13 @@ import { line } from '../content';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { Palette } from '../core/palette';
 import { isBigKid } from '../core/skills';
+import { BADGE_NAME } from '../core/progress';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
 import { badgeTex, Tex } from './textures';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 
 /** Badges on the picker: this big, this far apart, centred in one row. */
 const BADGE_SCALE = 1.4;
@@ -54,6 +57,7 @@ export class WhoScene extends Phaser.Scene {
         sound.play(Tones.tap);
         this.tweens.add({ targets: badge, scale: BADGE_SCALE * 1.12, duration: 90, yoyo: true, onComplete: () => this.pick(child.id) });
       });
+      mirror(this, badge, { label: child.name?.trim() || BADGE_NAME[child.badge] || `Player ${i + 1}`, order: FOCUS.modal, modal: true });
     });
 
     lines.say(line('guide.who.pick'));
