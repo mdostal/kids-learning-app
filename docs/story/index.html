@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ramble Hollow: how it was built</title>
+<style>
+:root {
+  --night: #0e1e26; --night-mid: #16303c; --snow: #fff9ef; --parchment: #f5ecdc; --paper: #fff;
+  --ink: #12242e; --ink-muted: #3d525e; --teal: #185a68; --evergreen: #17593b; --cranberry: #9e2a38;
+  --gold: #f2c14e; --gold-ink: #1c1304; --line: rgba(18, 36, 46, 0.14);
+  --display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --ui: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--snow); color: var(--ink); font: 16px/1.55 var(--ui); }
+a { color: var(--teal); }
+img { max-width: 100%; height: auto; }
+header { background: var(--night); color: var(--snow); padding: 56px 24px 40px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+header .wrap { padding: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.15; margin: 0 0 8px; }
+h1 { font-size: clamp(32px, 5vw, 54px); }
+h2 { font-size: 32px; margin-top: 8px; }
+h3 { font-size: 21px; }
+.lede { max-width: 760px; font-size: 18px; color: #dfe9ee; margin: 12px 0 28px; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; }
+.stat { background: var(--night-mid); border-radius: 14px; padding: 12px 16px; min-width: 128px; }
+.stat b { display: block; font: 600 26px/1.1 var(--display); color: var(--gold); }
+.stat span { font-size: 13px; color: #c9d9e0; }
+nav.rail { position: sticky; top: 0; z-index: 5; background: rgba(255, 249, 239, 0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+nav.rail ol { display: flex; gap: 6px; list-style: none; margin: 0 auto; padding: 10px 24px; max-width: 1180px; overflow-x: auto; }
+nav.rail a { display: block; white-space: nowrap; text-decoration: none; color: var(--ink); padding: 6px 12px; border-radius: 999px; font-size: 14px; border: 1px solid var(--line); background: var(--paper); }
+nav.rail a small { color: var(--ink-muted); }
+nav.rail a.side { border-style: dashed; }
+section { padding: 40px 0 8px; }
+.era { border-top: 1px solid var(--line); }
+.era-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: start; }
+.era-head .when { font: 600 13px/1 var(--mono); letter-spacing: 0.04em; color: var(--teal); text-transform: uppercase; }
+.era-head .side-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--parchment); color: var(--ink-muted); font: 12px var(--ui); text-transform: none; letter-spacing: 0; }
+.cover { margin: 0; border-radius: 16px; overflow: hidden; background: var(--parchment); box-shadow: 0 12px 30px rgba(14, 30, 38, 0.08); }
+.cover img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.cover figcaption, .shots figcaption { font-size: 13px; color: var(--ink-muted); padding: 6px 10px 8px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 8px; }
+.shots figure { margin: 0; background: var(--paper); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.shots img { display: block; width: 100%; aspect-ratio: 1180 / 820; object-fit: cover; cursor: zoom-in; background: var(--parchment); }
+.badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; background: var(--parchment); color: var(--ink-muted); }
+.badge.rebuilt { background: #e4f2f4; color: var(--teal); }
+.badge.capture { background: #e7f3ed; color: var(--evergreen); }
+.badge.mockup { background: #fae9eb; color: var(--cranberry); }
+.miles { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.miles li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+.miles .d { font: 13px/1.6 var(--mono); color: var(--ink-muted); }
+.miles .t { font-weight: 650; }
+.miles .w { color: var(--ink-muted); }
+.miles .refs { font: 12px var(--mono); }
+.miles .note { font-size: 13px; color: var(--cranberry); }
+.ba { display: grid; gap: 18px; margin-top: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair figure { margin: 0; }
+.pair img { width: 100%; border-radius: 12px; display: block; cursor: zoom-in; }
+.pair figcaption { font-size: 13px; color: var(--ink-muted); }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.strip figure { margin: 0; }
+.strip img { width: 100%; aspect-ratio: 1180 / 820; object-fit: cover; border-radius: 12px; display: block; cursor: zoom-in; background: var(--parchment); }
+.strip figcaption { font-size: 13px; color: var(--ink-muted); }
+.charts { display: grid; gap: 18px; margin-top: 12px; }
+.chart { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 6px; }
+.chart h3 { font: 650 15px var(--ui); margin: 0 0 4px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .tip { font-size: 13px; color: var(--ink-muted); min-height: 1.5em; }
+.notes { font-size: 14px; color: var(--ink-muted); }
+.models { border-collapse: collapse; font-size: 14px; margin: 12px 0; }
+.models td, .models th { padding: 4px 12px 4px 0; text-align: right; font-variant-numeric: tabular-nums; }
+.models td:first-child, .models th:first-child { text-align: left; }
+table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.log td { border-top: 1px solid var(--line); padding: 7px 8px 7px 0; vertical-align: top; }
+table.log td.d { font: 13px var(--mono); color: var(--ink-muted); white-space: nowrap; }
+footer { padding: 32px 0 56px; color: var(--ink-muted); font-size: 14px; }
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }
+dialog::backdrop { background: rgba(11, 24, 32, 0.86); }
+dialog img { max-width: 96vw; max-height: 86vh; display: block; border-radius: 10px; }
+dialog p { color: var(--snow); text-align: center; margin: 8px 0 0; }
+@media (max-width: 820px) { .era-head { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } .miles li { grid-template-columns: 1fr; gap: 0; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ramble Hollow: how it was built</h1>
+  <p class="lede" id="lede"></p>
+  <div class="stats" id="stats"></div>
+</div></header>
+<nav class="rail" aria-label="Eras"><ol id="rail"></ol></nav>
+<main class="wrap">
+  <section id="through-time"><h2>Home, era by era</h2><p class="notes">The same kind of screen in each era, in order. Click any picture to see it large.</p><div class="strip" id="strip"></div></section>
+  <div id="eras"></div>
+  <section id="spend" class="era"><h2>Work and compute, day by day</h2><div id="spend-body"></div></section>
+  <section id="log" class="era"><h2>The whole timeline</h2><table class="log" id="log-table"></table></section>
+</main>
+<footer class="wrap" id="foot"></footer>
+<dialog id="zoom"><img alt=""><p></p></dialog>
+<script type="application/json" id="story-data">{"timeline":{"version":1,"project":"Ramble Hollow","repo":"mdostal/kids-learning-app","updated":"2026-12-19","eras":[{"id":"flat-2d","title":"A flat 2D world","from":"2026-11-28","to":"2026-12-05","summary":"Clean sticker-style drawings: a hub with a door for each world, a flat screen for every game, a sprout-headed guide called Nubbin and a sticker book. In one week it grew to ten worlds and more than a hundred games, and every game already had its voice, stars and grown-up gate.","track":"main","cover":"shots/2026-11-29-flat-first-hub/01-hub.jpg","links":[]},{"id":"isometric","title":"The painted isometric village (the Lantern look)","from":"2026-12-02","to":"2026-12-14","summary":"A painted, high-angle winter village replaced the flat hub. The home is one big map cut into tiles; games stand on it as signs; the guide is a puppet of painted parts that walks the trails and turns like a round body. It became what opens on 12-05, then grew to a 3x3 tile core, a real-world map, eight cultural villages and a painted room for every place.","track":"main","cover":"shots/2026-12-02-lantern-first/lantern-01-home-map.jpg","links":[]},{"id":"iso-3d","title":"Painted 3D overlays: the plush cast","from":"2026-12-05","to":"2026-12-18","summary":"A proof on 12-05 settled how to get 3D without slowing the tablets: model the characters, bake them into sprite sheets, and keep live three.js out of the app. On 12-15 the cast became soft 3D plush toys over the painted world, with a 2.5D swoop-in arrival and an adaptive quality switch; by 12-17 every friend had plush sheets with winter gear.","track":"main","cover":"shots/2026-12-15-plush-cast-rebuilt/02-home.jpg","links":[]},{"id":"classic","title":"Ramble Hollow Classic (the spin-off)","from":"2026-12-05","to":null,"summary":"The founder did not want the flat look, but it is calmer and some kids may like it. On 12-05 it was copied into its own repo and its own Vercel app, Ramble Hollow Classic, to be released separately so kids can choose. On 12-12 the main app stopped offering the flat look at all.","track":"side","cover":"shots/2026-12-18-classic/02-home.jpg","links":[{"label":"Ramble Hollow Classic","url":"https://ramble-hollow-classic.vercel.app/"}]},{"id":"interactions","title":"Interactions: a world you can poke","from":"2026-12-08","to":null,"summary":"First the world started to answer back: pick vegetables in the garden, tap the firs and lanterns, ride the sled, spin on the ice pond, and drag the guide to fly across the map. Then, on 12-16, a big wave: a grounded walk with footprints and trees you walk behind, arrival and exit moments at doorways, a cocoa sled delivery, a cozy shop, musical toys, dusk, and story games.","track":"main","cover":"shots/2026-12-16-exit-moments/exit-moment-light-spill.jpg","links":[]},{"id":"ariadne","title":"Ariadne cleans up the UI","from":"2026-12-14","to":null,"summary":"Ariadne is a UI audit-and-redesign pass: it crawls every screen, measures contrast and clutter, and has a panel of personas judge it. Its first wave (12-14) cut the 168-control grown-ups menu into four tabs, fixed contrast and de-cluttered the village and picture map. On 12-18 it redid the top bar, sticker book, map and place card as a mockup; that redo is being built now.","track":"main","cover":"shots/2026-12-18-ariadne-redo/proto-home.jpg","links":[]}],"entries":[{"id":"spec","date":"2026-11-28","era":"flat-2d","kind":"milestone","title":"The spec","what":"A free tablet app for little kids: a hub world, a holiday pack, spelling and counting. No money, no ads, no accounts.","prs":[],"commits":["98ade890","f8c44262"],"pictures":[]},{"id":"scaffold","date":"2026-11-29","era":"flat-2d","kind":"milestone","title":"First build: hub, doors and a guide","what":"Vite, TypeScript and Phaser 3 as a PWA; one default look with Nubbin and spoken lines; stars, a sticker book and a grown-up gate.","prs":[1,2,3],"commits":["ac3b7b79","2a6b9c47","4438644d"],"pictures":[]},{"id":"holiday-worlds","date":"2026-11-29","era":"flat-2d","kind":"milestone","title":"Three holiday worlds","what":"Christmas, Hanukkah and Kwanzaa, each its own respectful world with its own games.","prs":[4,5,6],"commits":["67c6cc7c","1d77f1ab","8a930db2"],"pictures":[]},{"id":"archive-flat-first-hub","date":"2026-11-29","era":"flat-2d","kind":"archive","title":"The first hub","what":"The flat hub at 1180x820: three doors under bunting, Nubbin, the sticker book, stars and the picture-map button.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-11-29-flat-first-hub/01-hub.jpg","caption":"The flat hub: a door for each world, and Nubbin","source":"archive"},{"src":"shots/2026-11-29-flat-first-hub/04-world.jpg","caption":"A world: flat screen with games on round signs","source":"archive"},{"src":"shots/2026-11-29-flat-first-hub/06-sticker-book.jpg","caption":"The sticker book","source":"archive"},{"src":"shots/2026-11-29-flat-first-hub/08-grown-up-gate.jpg","caption":"The grown-up gate","source":"archive"}]},{"id":"archive-flat-holiday","date":"2026-11-29","era":"flat-2d","kind":"archive","title":"Holiday worlds, flat","what":"Screenshots from the Christmas, Hanukkah and Kwanzaa pull requests.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-11-29-flat-holiday/christmas-01-world.jpg","caption":"Christmas world","source":"archive"},{"src":"shots/2026-11-29-flat-holiday/11-hanukkah-world.jpg","caption":"Hanukkah world","source":"archive"},{"src":"shots/2026-11-29-flat-holiday/12-menorah-start.jpg","caption":"A game: lighting the menorah","source":"archive"},{"src":"shots/2026-11-29-flat-holiday/16-dreidel-landed.jpg","caption":"A game: the dreidel","source":"archive"}]},{"id":"learning-worlds","date":"2026-12-02","era":"flat-2d","kind":"milestone","title":"The learning worlds open","what":"Letter Garden, Counting Cove, Cloud Meadow and Doodle Path, child profiles and a picture map, and the tablet apps.","prs":[9,10,12,13,14,15,16,17],"commits":["838a8e2d","194d854c","5ca2e618","40990363","47d88777","2d4e97cf","d5babfec","72563174"],"pictures":[]},{"id":"archive-flat-learning","date":"2026-12-02","era":"flat-2d","kind":"archive","title":"The learning worlds, flat","what":"Screenshots from the pull requests that opened the learning worlds and the picture map.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-02-flat-learning/k4-04-map.jpg","caption":"The picture map, flat","source":"archive"},{"src":"shots/2026-12-02-flat-learning/finds-01-hub-new-doors.jpg","caption":"The hub with more doors","source":"archive"},{"src":"shots/2026-12-02-flat-learning/calm-03-coloring.jpg","caption":"A game: tap to color","source":"archive"},{"src":"shots/2026-12-02-flat-learning/calm-01-hub-learning-lane.jpg","caption":"The learning lane","source":"archive"}]},{"id":"archive-lantern-first","date":"2026-12-02","era":"isometric","kind":"archive","title":"The first painted village","what":"Screenshots from the pull request that brought in the Lantern look.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-02-lantern-first/lantern-01-home-map.jpg","caption":"The painted home map, first version","source":"archive"},{"src":"shots/2026-12-02-lantern-first/lantern-03-walking-east.jpg","caption":"The guide walking east","source":"archive"},{"src":"shots/2026-12-02-lantern-first/lantern-02-go-in-card.jpg","caption":"A go-in card at a signpost","source":"archive"},{"src":"shots/2026-12-02-lantern-first/lantern-05-inside-shell-shore.jpg","caption":"Inside a place","source":"archive"}]},{"id":"busiest-day","date":"2026-12-03","era":"flat-2d","kind":"milestone","title":"The day most games landed","what":"Word families, number sense, Shape Shop, cursive, Maker Barn, Music Pond, learning walks: most of the hundred-plus games landed on 12-03.","prs":[20,21,23,26,27,31,34,35],"commits":["89189096","bf597426","b4697dd9","fb32f313","035aee10","fb7efddc","320f5653","bda8a343"],"pictures":[]},{"id":"vercel","date":"2026-12-03","era":"flat-2d","kind":"milestone","title":"On the web","what":"Hosted on Vercel, unlisted, so it can be played on a real tablet.","prs":[7],"commits":["5d86b64b"],"pictures":[]},{"id":"lantern-look","date":"2026-12-03","era":"isometric","kind":"milestone","title":"The Lantern look","what":"A painted home map behind ?look=lantern, with the guide as a puppet of painted parts walking the trails.","prs":[19],"commits":["b502cf01"],"pictures":[]},{"id":"guide-turns","date":"2026-12-03","era":"isometric","kind":"milestone","title":"The guide turns like a round body","what":"The puppet guide turns by swapping its parts round, not by flipping a flat card.","prs":[39],"commits":["85f92b5b"],"pictures":[]},{"id":"archive-guide-turns","date":"2026-12-03","era":"isometric","kind":"archive","title":"The puppet guide turns","what":"The guide's turn, frame by frame.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-03-guide-turns/lantern-turn-2-walk-right.jpg","caption":"Walking right","source":"archive"},{"src":"shots/2026-12-03-guide-turns/lantern-turn-3-turning.jpg","caption":"Turning: the parts swap round","source":"archive"},{"src":"shots/2026-12-03-guide-turns/lantern-turn-4-walk-left.jpg","caption":"Walking left","source":"archive"}]},{"id":"games-on-the-map","date":"2026-12-04","era":"isometric","kind":"milestone","title":"Games stand on the map","what":"Places become painted rooms and their games stand on the home map as signs; the guide is where the child left it.","prs":[44,55,56],"commits":["c8d911a4","65f8be6d","12b6bdf3"],"pictures":[]},{"id":"name-cards","date":"2026-12-04","era":"interactions","kind":"milestone","title":"A card before every game","what":"Every game has a name and a picture card; nothing opens until the child taps Play.","prs":[42,45,71],"commits":["60cb3522","e2555cbe","c1256b35"],"pictures":[]},{"id":"archive-lantern-places","date":"2026-12-04","era":"isometric","kind":"archive","title":"Places and games on the map","what":"A writing cabin as a painted place, Maker Barn's games on the map, and the guide on the coast tiles.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-04-lantern-places/place-big-letters-1-arrive.jpg","caption":"Big Letters, a painted writing cabin","source":"archive"},{"src":"shots/2026-12-04-lantern-places/lantern-maker-on-the-map.jpg","caption":"Maker Barn's games standing on the map","source":"archive"},{"src":"shots/2026-12-04-lantern-places/lantern-world-coast.jpg","caption":"The guide out on the coast tiles","source":"archive"}]},{"id":"world-tiles","date":"2026-12-05","era":"isometric","kind":"milestone","title":"The world is tiles","what":"The home map loads as tiles near the guide, grows a first ring, and launches with the village and the eight tiles round it.","prs":[58,61,62],"commits":["9871dd10","c8591a95","b63f1ebc"],"pictures":[]},{"id":"lantern-default","date":"2026-12-05","era":"isometric","kind":"milestone","title":"The Lantern look opens by default","what":"Every new device opens in the painted village; the flat look is only an option.","prs":[63],"commits":["8d33f0c5"],"pictures":[]},{"id":"turn-proof","date":"2026-12-05","era":"iso-3d","kind":"milestone","title":"How to do 3D: a proof","what":"Puppet, baked 8-way sprites and a live three.js layer compared side by side; decision: bake 3D models into sprites.","prs":[67],"commits":["73827fe8"],"pictures":[]},{"id":"art-turn-proof","date":"2026-12-05","era":"iso-3d","kind":"archive","title":"The 3D turn proof","what":"Proof page pictures: puppet, baked 8-way sprites and a live three.js layer side by side.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-05-art-turn-proof/turn-3d-compare.jpg","caption":"Puppet, baked and live 3D compared","source":"art"},{"src":"shots/2026-12-05-art-turn-proof/turn-3d-baked8.jpg","caption":"Baked 8-direction sprites","source":"art"}]},{"id":"poke-the-world","date":"2026-12-08","era":"interactions","kind":"milestone","title":"The world answers back","what":"Pick vegetables in the garden; tap firs, lanterns, chimneys and doors.","prs":[82,85],"commits":["f39c75cf","31f34fbc"],"pictures":[]},{"id":"world-map","date":"2026-12-09","era":"isometric","kind":"milestone","title":"A real-world map","what":"The picture map becomes a painted map of the world, and villages arrive: Greek, Norwegian, Finnish, Italian, Chinese and Diwali.","prs":[95,96,97,98,107,108,109],"commits":["f6b7d0c0","e7e4453a","2d9c59a6","37590ca2","1c3250b2","5c7585c1","610d97f8"],"pictures":[]},{"id":"sled-ice-fly","date":"2026-12-09","era":"interactions","kind":"milestone","title":"Sled, ice pond and a guide that flies","what":"Ride down Sled Hill, pirouette on the ice pond, and drag the guide to fly and land on the nearest trail.","prs":[88,89,90],"commits":["1d044ed7","ab5b0ca2","75f2978c"],"pictures":[]},{"id":"treasures-play-mode","date":"2026-12-09","era":"interactions","kind":"milestone","title":"Treasures and Play mode","what":"Coins, rings and stars to pick up across the world, and Play mode, one rule per game family.","prs":[93,102],"commits":["4ce64ecc","8bcd7185"],"pictures":[]},{"id":"lantern-release","date":"2026-12-12","era":"isometric","kind":"milestone","title":"First production release of the Lantern world","what":"Painted home map, games on the map, painted signs, music and critters go to production.","prs":[125,121,122,84],"commits":["c544b57a","ababf8bc","faf9bbd4","34401196"],"pictures":[]},{"id":"classic-out","date":"2026-12-12","era":"classic","kind":"milestone","title":"The flat look leaves the main app","what":"The flat look is no longer a choice in the main app; it lives on as Ramble Hollow Classic.","prs":[132],"commits":["50113820"],"pictures":[],"note":"The Classic repo and Vercel app were made on 2026-12-05, outside this repo."},{"id":"archive-prod-1212","date":"2026-12-12","era":"isometric","kind":"archive","title":"Production on 12-12","what":"The founder's-eye check of the first Lantern release on production: painted home, but places still flat with the painted guide in them.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-12-prod-1212/tablet-home.jpg","caption":"Home on production: the painted village with labels","source":"archive"},{"src":"shots/2026-12-12-prod-1212/tablet-letters.jpg","caption":"Letter Garden: still a flat screen, now with the painted guide","source":"archive"},{"src":"shots/2026-12-12-prod-1212/tablet-christmas.jpg","caption":"Christmas: still flat","source":"archive"}]},{"id":"painted-rooms","date":"2026-12-13","era":"isometric","kind":"milestone","title":"Every place gets a painted room","what":"Agents paint and wire the inside of every place, from the Sprout Patch to the Kwanzaa Family Room.","prs":[142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,158,159,162],"commits":["f38bc6bd","f6268e95","63ca72d2","ad953e97","1c48a70f","0164cd12","5273c1ef","5d41adc2","354d6733","af5696a0","eab17ae0","6fe7fe67","6c3e6331","59377444","456a377f","1cb86f90","aca52f8b","a4ebebab"],"pictures":[]},{"id":"first-story","date":"2026-12-13","era":"interactions","kind":"milestone","title":"The first story","what":"Nubbin's Missing Mitten, a story played across the village.","prs":[138],"commits":["8bfec8c1"],"pictures":[]},{"id":"world-3x3","date":"2026-12-14","era":"isometric","kind":"milestone","title":"The painted 3x3 world","what":"Towns spread across the painted 3x3 world map, with fast hops between places.","prs":[166,167,171],"commits":["53f7fc54","eabe7ff9","057e8adf"],"pictures":[]},{"id":"tutorials","date":"2026-12-14","era":"interactions","kind":"milestone","title":"Games teach themselves","what":"Every game starts with a short animated tutorial and a replay button.","prs":[174],"commits":["9a304bca"],"pictures":[]},{"id":"ariadne-wave-1","date":"2026-12-14","era":"ariadne","kind":"milestone","title":"Ariadne, wave 1: the grown-ups menu","what":"The 168-control grown-ups menu becomes four tabs; contrast failures go from 8 to 0.","prs":[160],"commits":["efc525e2"],"pictures":[]},{"id":"ariadne-wave-2","date":"2026-12-14","era":"ariadne","kind":"milestone","title":"Ariadne, wave 2: de-clutter","what":"Calmer labels on the home map and in the painted rooms, and a picture map in two clear rows.","prs":[164],"commits":["a4c8258f"],"pictures":[]},{"id":"plush-kin","date":"2026-12-15","era":"iso-3d","kind":"milestone","title":"The plush cast","what":"The Lantern Kin become soft 3D plush toys, with stronger village shadows and snowy pines.","prs":[176],"commits":["88fd798a"],"pictures":[]},{"id":"swoop-in","date":"2026-12-15","era":"iso-3d","kind":"milestone","title":"2.5D swoop-in and adaptive quality","what":"Plush Nubbin and Bramble, a 2.5D/3D swoop-in over the village, and a Rich/Lite quality switch.","prs":[180],"commits":["ea92b0c2"],"pictures":[]},{"id":"art-plush-cast","date":"2026-12-15","era":"iso-3d","kind":"archive","title":"The plush cast","what":"Pictures from the plush pull requests and the website: the swoop-in, the cast check, the Dress-Up cast.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-15-art-plush-cast/flyin-3d.jpg","caption":"The 2.5D swoop-in over the village","source":"art"},{"src":"shots/2026-12-15-art-plush-cast/plush-cast-qa.jpg","caption":"The plush cast check","source":"art"},{"src":"shots/2026-12-15-art-plush-cast/dressup-cast-nb3.jpg","caption":"The Dress-Up cast in plush","source":"art"}]},{"id":"rebuild-2026-12-15-plush-cast-rebuilt","date":"2026-12-15","era":"iso-3d","kind":"rebuild","title":"Rebuilt: the plush cast on 12-15","what":"The dev build at the end of 12-15, after the plush cast, the swoop-in and the map editor, built and captured again on 12-18.","prs":[],"commits":["1c95b189"],"pictures":[{"src":"shots/2026-12-15-plush-cast-rebuilt/01-first-load.jpg","caption":"First load (plush-cast-rebuilt)","source":"rebuilt"},{"src":"shots/2026-12-15-plush-cast-rebuilt/02-home.jpg","caption":"Home, with the top bar (plush-cast-rebuilt)","source":"rebuilt"},{"src":"shots/2026-12-15-plush-cast-rebuilt/03-map.jpg","caption":"The map (plush-cast-rebuilt)","source":"rebuilt"},{"src":"shots/2026-12-15-plush-cast-rebuilt/04-sticker-book.jpg","caption":"The sticker book (plush-cast-rebuilt)","source":"rebuilt"}],"note":"Built from 1c95b189 with the current node_modules and captured on 2026-12-18, not at the time. Not reached: 05-place (did not reach a place from the map); 06-game (no game opened).","target":"local","build":"1c95b189"},{"id":"grounded-walk","date":"2026-12-16","era":"interactions","kind":"milestone","title":"A grounded walk","what":"A real stride, living footprints, trees you walk behind, and a sled you sit in.","prs":[196],"commits":["8e785c14"],"pictures":[]},{"id":"arrival-exit","date":"2026-12-16","era":"interactions","kind":"milestone","title":"Arrivals and exits","what":"Arrival plays a pre-rendered clip and pans to the saved spot; doorways have joyful exit moments.","prs":[207,206],"commits":["c5d783b9","d5537e9d"],"pictures":[]},{"id":"cocoa-shop","date":"2026-12-16","era":"interactions","kind":"milestone","title":"Cocoa sled and the cozy shop","what":"A tandem sled cocoa delivery, a hearts-and-stars wallet and a shop to spend them in.","prs":[203,205,217],"commits":["60846514","41dc208a","f38d1a00"],"pictures":[]},{"id":"music-dusk","date":"2026-12-16","era":"interactions","kind":"milestone","title":"Music toys and dusk","what":"Pentatonic chime bridge and xylophone, a bedtime dusk, a tea picnic and a lantern-post shortcut.","prs":[204,212],"commits":["9805893e","826cd0da"],"pictures":[]},{"id":"archive-exit-moments","date":"2026-12-16","era":"interactions","kind":"archive","title":"Exit moments","what":"Screenshots from the exit-moments pull request: what happens when the guide comes out of a door.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-16-exit-moments/exit-moment-light-spill.jpg","caption":"Light spills out of the door","source":"archive"},{"src":"shots/2026-12-16-exit-moments/exit-moment-snow-flump.jpg","caption":"Snow flumps off the roof","source":"archive"},{"src":"shots/2026-12-16-exit-moments/exit-moment-outfit-shake.jpg","caption":"An outfit shake","source":"archive"}]},{"id":"archive-lost-button","date":"2026-12-16","era":"interactions","kind":"archive","title":"A story game: the lost button","what":"Screenshots from the Lost Button Stitch-Up pull request.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-16-lost-button/before.jpg","caption":"Before: the lost button","source":"archive"},{"src":"shots/2026-12-16-lost-button/after.jpg","caption":"After: stitched up","source":"archive"},{"src":"shots/2026-12-16-lost-button/mirror.jpg","caption":"The mirror twirl","source":"archive"}]},{"id":"plush-parity","date":"2026-12-17","era":"iso-3d","kind":"milestone","title":"Every friend in plush","what":"Plush sheets with hats, mittens and winter gear for the whole cast, made by an in-repo sheet pipeline.","prs":[214,224],"commits":["9df5a2a1","138d9c2d"],"pictures":[]},{"id":"reading-cabin","date":"2026-12-17","era":"interactions","kind":"milestone","title":"The Reading Cabin","what":"Phonics core in the Reading Cabin (Sound Bench, Sound Bee, Slide Sled, Story Book) and the Hush-Song story.","prs":[223,222],"commits":["05475bb3","01c5435a"],"pictures":[]},{"id":"felt-hud","date":"2026-12-17","era":"ariadne","kind":"milestone","title":"A felt top bar with big targets","what":"Sculpted felt icons with 112 px touch targets, and panels kept clear of the top bar.","prs":[213,227],"commits":["543a2f4e","ef998254"],"pictures":[]},{"id":"doorway-moments","date":"2026-12-18","era":"interactions","kind":"milestone","title":"Doorway entrance moments","what":"Nine bespoke 3D doorway entrance moments and glowing village hearths.","prs":[],"commits":["cfcc8a90"],"pictures":[]},{"id":"archive-ariadne-before","date":"2026-12-18","era":"ariadne","kind":"archive","title":"Ariadne's crawl: the UI before the redo","what":"Ariadne's crawl of a local build of dev on 12-18: the screens it judged, before the redo.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-18-ariadne-before/00-first-screen.jpg","caption":"Before: first screen","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/01-home-hud.jpg","caption":"Before: home and top bar","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/02-sticker-book.jpg","caption":"Before: sticker book","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/05-sticker-book-p2.jpg","caption":"Before: sticker book, page 2","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/03-map.jpg","caption":"Before: the map","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/08-map-rooms.jpg","caption":"Before: the map's rooms list","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/07-learning-trail.jpg","caption":"Before: a learning trail","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/04-grownups-gate.jpg","caption":"Before: the grown-up gate","source":"archive"},{"src":"shots/2026-12-18-ariadne-before/11-walker-switch.jpg","caption":"Before: who walks","source":"archive"}]},{"id":"mockup-ariadne-redo","date":"2026-12-18","era":"ariadne","kind":"mockup","title":"Ariadne's redo (mockup)","what":"The redo of the top bar, sticker book, map, place card and trail, as a mockup over the real art. Being built now.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-18-ariadne-redo/proto-home.jpg","caption":"After (mockup): home and top bar","source":"mockup"},{"src":"shots/2026-12-18-ariadne-redo/proto-book.jpg","caption":"After (mockup): sticker book","source":"mockup"},{"src":"shots/2026-12-18-ariadne-redo/proto-map.jpg","caption":"After (mockup): the map","source":"mockup"},{"src":"shots/2026-12-18-ariadne-redo/proto-place.jpg","caption":"After (mockup): the place card","source":"mockup"},{"src":"shots/2026-12-18-ariadne-redo/proto-trail.jpg","caption":"After (mockup): a learning trail","source":"mockup"},{"src":"shots/2026-12-18-ariadne-redo/proto-sheet.jpg","caption":"The redo, side by side","source":"mockup"}]},{"id":"capture-2026-12-18-production","date":"2026-12-18","era":"isometric","kind":"capture","title":"Production before the UI redo","what":"The shot list on the production site on 12-18, before the Ariadne redo ships. Production still runs the last release to main.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-18-production/01-first-load.jpg","caption":"First load (production)","source":"capture"},{"src":"shots/2026-12-18-production/02-home.jpg","caption":"Home, with the top bar (production)","source":"capture"},{"src":"shots/2026-12-18-production/03-map.jpg","caption":"The map (production)","source":"capture"},{"src":"shots/2026-12-18-production/04-sticker-book.jpg","caption":"The sticker book (production)","source":"capture"}],"note":"Production still runs the 12-12 release (build 19949f4d), so it shows the Lantern village before the plush cast and the interaction wave. Not reached: 05-place (did not reach a place from the map); 06-game (no game sign on screen at home). The place and game steps were fixed after this run; the live site was not captured again.","target":"production","build":"19949f4de421"},{"id":"capture-2026-12-18-dev-before-ui-redo","date":"2026-12-18","era":"ariadne","kind":"capture","title":"Dev before the UI redo","what":"The shot list on the dev preview on 12-18: everything merged so far, just before the Ariadne redo is built.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-18-dev-before-ui-redo/01-first-load.jpg","caption":"First load (dev-before-ui-redo)","source":"capture"},{"src":"shots/2026-12-18-dev-before-ui-redo/02-home.jpg","caption":"Home, with the top bar (dev-before-ui-redo)","source":"capture"},{"src":"shots/2026-12-18-dev-before-ui-redo/03-map.jpg","caption":"The map (dev-before-ui-redo)","source":"capture"},{"src":"shots/2026-12-18-dev-before-ui-redo/04-sticker-book.jpg","caption":"The sticker book (dev-before-ui-redo)","source":"capture"},{"src":"shots/2026-12-18-dev-before-ui-redo/05-place.jpg","caption":"A place (dev-before-ui-redo)","source":"capture"},{"src":"shots/2026-12-18-dev-before-ui-redo/06-game.jpg","caption":"A game (dev-before-ui-redo)","source":"capture"}],"target":"preview","build":"3e3646839a4f"},{"id":"capture-2026-12-18-classic","date":"2026-12-18","era":"classic","kind":"capture","title":"Ramble Hollow Classic, live","what":"The shot list on the Classic app's production site on 12-18: the flat look, kept as its own app.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-18-classic/01-first-load.jpg","caption":"First load (classic)","source":"capture"},{"src":"shots/2026-12-18-classic/02-home.jpg","caption":"Home, with the top bar (classic)","source":"capture"},{"src":"shots/2026-12-18-classic/03-map.jpg","caption":"The map (classic)","source":"capture"},{"src":"shots/2026-12-18-classic/04-sticker-book.jpg","caption":"The sticker book (classic)","source":"capture"},{"src":"shots/2026-12-18-classic/05-place.jpg","caption":"A place (classic)","source":"capture"}],"note":"Not reached: 06-game (no game sign on screen at home). This is the Classic app's own production site, not a preview.","target":"production"},{"id":"capture-2026-12-19-ui-redo-top-bar-and-book","date":"2026-12-19","era":"ariadne","kind":"capture","title":"Ariadne redo lands: top bar and sticker book","what":"The first two slices of the Ariadne interface redo in the real game: star and heart jars on their buttons, a clear middle, the grown-ups' corner, the guide switcher, and the sticker book as a sheet of place pages.","prs":[],"commits":[],"pictures":[{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/01-first-load.jpg","caption":"First load (ui-redo-top-bar-and-book)","source":"capture"},{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/02-home.jpg","caption":"Home, with the top bar (ui-redo-top-bar-and-book)","source":"capture"},{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/03-map.jpg","caption":"The map (ui-redo-top-bar-and-book)","source":"capture"},{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/04-sticker-book.jpg","caption":"The sticker book (ui-redo-top-bar-and-book)","source":"capture"},{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/05-place.jpg","caption":"A place (ui-redo-top-bar-and-book)","source":"capture"},{"src":"shots/2026-12-19-ui-redo-top-bar-and-book/06-game.jpg","caption":"A game (ui-redo-top-bar-and-book)","source":"capture"}],"target":"preview","build":"2c9cada606b8"}]},"spend":{"generated":"2026-12-18","notes":["Days are UTC.","Dollar figures are estimates at API list prices (see prices). Work on a subscription plan is not billed per token, so they say what the same tokens would cost on the API, not what was paid.","Tokens are Claude Code replies only, from transcripts on the build machine. Multica agents on other providers, T3 Code sessions on other providers and the image tools are counted as commits and pictures, not tokens.","A commit can have more than one maker (an agent author with a Claude co-author), so makers add up to more than commits.","Lines leave out lockfiles and binary files; merge commits are not counted as commits.","Deployment days come from the Vercel CLI list, whose ages are rounded; a few deployments near midnight may sit on the next day.","Image generations are shipped pictures with a recorded image model: a floor, not every attempt."],"prices":{"checked":"2026-12-18","source":"https://platform.claude.com/docs/en/about-claude/pricing"},"totals":{"days":19,"commits":815,"mergedPrs":217,"deployments":993,"linesAdded":169118,"linesRemoved":15957,"imageGenerations":260,"replies":4646,"tokens":{"input":9684,"output":5154991,"cacheRead":893964222,"cacheWrite":19356233},"tokensByModel":{"claude-opus-5-5":{"input":3096,"output":1290890,"cacheRead":283072096,"cacheWrite":4734829,"replies":1474},"claude-fable-5-2":{"input":6580,"output":3856712,"cacheRead":610883906,"cacheWrite":14575387,"replies":3168},"claude-haiku-5-5":{"input":8,"output":7389,"cacheRead":8220,"cacheWrite":46017,"replies":4}},"usdEstimate":586.55,"makers":{"claude:claude-opus-5.5":551,"multica:default":532,"claude:claude-fable-5.2":95,"multica:anthropic-claude":16,"hive":165,"multica:zhipu-glm":4,"multica:moonshot-kimi":7,"multica:google-gemini":46,"multica:xai-grok":25,"multica:alibaba-qwen":6,"person":34,"multica:openai-codex":14}},"days":[{"date":"2026-11-28","commits":2,"prs":0,"deployments":0,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-11-29","commits":43,"prs":6,"deployments":0,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-12-02","commits":115,"prs":10,"deployments":0,"tokens":9912488,"output":102885,"usd":6.43,"images":1},{"date":"2026-12-03","commits":155,"prs":23,"deployments":128,"tokens":177019930,"output":1377656,"usd":153.63,"images":8},{"date":"2026-12-04","commits":45,"prs":15,"deployments":60,"tokens":257303691,"output":1652642,"usd":185.29,"images":24},{"date":"2026-12-05","commits":56,"prs":12,"deployments":56,"tokens":215534909,"output":899017,"usd":95.61,"images":119},{"date":"2026-12-06","commits":1,"prs":3,"deployments":0,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-12-07","commits":0,"prs":0,"deployments":9,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-12-08","commits":77,"prs":12,"deployments":99,"tokens":0,"output":0,"usd":0,"images":3},{"date":"2026-12-09","commits":23,"prs":8,"deployments":21,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-12-10","commits":28,"prs":18,"deployments":61,"tokens":0,"output":0,"usd":0,"images":0},{"date":"2026-12-11","commits":5,"prs":6,"deployments":19,"tokens":23333061,"output":32578,"usd":10.89,"images":13},{"date":"2026-12-12","commits":16,"prs":16,"deployments":38,"tokens":109528975,"output":425702,"usd":76.15,"images":9},{"date":"2026-12-13","commits":18,"prs":14,"deployments":42,"tokens":13030038,"output":57793,"usd":9.38,"images":6},{"date":"2026-12-14","commits":29,"prs":28,"deployments":71,"tokens":0,"output":0,"usd":0,"images":24},{"date":"2026-12-15","commits":4,"prs":4,"deployments":9,"tokens":0,"output":0,"usd":0,"images":17},{"date":"2026-12-16","commits":165,"prs":25,"deployments":220,"tokens":33424,"output":4,"usd":0.17,"images":21},{"date":"2026-12-17","commits":9,"prs":12,"deployments":27,"tokens":0,"output":0,"usd":0,"images":1},{"date":"2026-12-18","commits":24,"prs":5,"deployments":133,"tokens":112788614,"output":606714,"usd":49,"images":14}]}}</script>
+<script>
+(() => {
+  const { timeline, spend } = JSON.parse(document.getElementById('story-data').textContent);
+  const REPO = 'https://github.com/' + timeline.repo;
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k);
+    return n;
+  };
+  const fmt = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + ' B' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? (n / 1e3).toFixed(1) + ' k' : String(n);
+  const md = (d) => { const [, m, dd] = d.split('-'); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m) - 1] + ' ' + Number(dd); };
+  const span = (e) => md(e.from) + (e.to ? ' – ' + md(e.to) : ' – now');
+
+  const zoom = document.getElementById('zoom');
+  const pic = (p, cls) => {
+    const img = el('img', { src: p.src, alt: p.caption, loading: 'lazy', width: '1280', height: '890' });
+    img.addEventListener('click', () => { zoom.querySelector('img').src = p.src; zoom.querySelector('p').textContent = p.caption; zoom.showModal(); });
+    const cap = el('figcaption', {}, el('span', { class: 'badge ' + p.source, text: p.source }), p.caption);
+    return el('figure', cls ? { class: cls } : {}, img, cap);
+  };
+  zoom.addEventListener('click', () => zoom.close());
+
+  const byEra = Object.fromEntries(timeline.eras.map((e) => [e.id, timeline.entries.filter((x) => x.era === e.id)]));
+  const picsOf = (id) => byEra[id].flatMap((x) => x.pictures);
+  const firstDay = timeline.entries[0]?.date;
+  const lastDay = timeline.entries.at(-1)?.date;
+
+  document.getElementById('lede').textContent =
+    'From an empty repo on ' + md(firstDay) + ' to a painted, plush, poke-able winter village: the eras ' + timeline.project +
+    ' went through, with pictures from the time, old builds rebuilt and captured again, and the work and compute behind it.';
+  const stats = document.getElementById('stats');
+  const stat = (v, l) => stats.append(el('div', { class: 'stat' }, el('b', { text: v }), el('span', { text: l })));
+  stat(String(timeline.eras.length), 'eras');
+  stat(String(timeline.entries.filter((e) => e.kind === 'milestone').length), 'milestones');
+  if (spend) {
+    stat(String(spend.totals.commits), 'commits');
+    stat(String(spend.totals.mergedPrs), 'merged PRs');
+    stat(String(spend.totals.deployments), 'deployments');
+    const tk = spend.totals.tokens;
+    stat(fmt(tk.input + tk.output + tk.cacheRead + tk.cacheWrite), 'Claude Code tokens');
+    stat('~$' + Math.round(spend.totals.usdEstimate).toLocaleString('en-US'), 'API-price estimate');
+  }
+
+  const rail = document.getElementById('rail');
+  for (const e of timeline.eras) {
+    rail.append(el('li', {}, el('a', { href: '#era-' + e.id, class: e.track === 'side' ? 'side' : '' }, e.title.split(':')[0].split(' (')[0] + ' ', el('small', { text: md(e.from) }))));
+  }
+
+  // Home, era by era: each main era's cover, then the newest capture of each target.
+  const strip = document.getElementById('strip');
+  for (const e of timeline.eras) {
+    const p = e.cover ? picsOf(e.id).find((x) => x.src === e.cover) : picsOf(e.id)[0];
+    if (p) strip.append(pic({ ...p, caption: e.title + ' (' + md(e.from) + '): ' + p.caption }));
+  }
+
+  const eras = document.getElementById('eras');
+  for (const e of timeline.eras) {
+    const entries = byEra[e.id];
+    const pics = entries.flatMap((x) => x.pictures);
+    const cover = (e.cover && pics.find((p) => p.src === e.cover)) || pics[0];
+    const when = el('div', { class: 'when' }, span(e), e.track === 'side' ? el('span', { class: 'side-tag', text: 'spin-off' }) : null);
+    const left = el('div', {}, when, el('h2', { text: e.title }), el('p', { text: e.summary }));
+    for (const l of e.links) left.append(el('p', {}, el('a', { href: l.url, rel: 'noopener', text: l.label + ' ↗' })));
+    const head = el('div', { class: 'era-head' }, left, cover ? pic(cover, 'cover') : el('p', { class: 'notes', text: 'No pictures from this era yet.' }));
+    const sec = el('section', { class: 'era', id: 'era-' + e.id }, head);
+
+    // Before and after: a "Before: X" picture next to an "After (mockup): X" or "After: X" one.
+    const before = new Map(pics.filter((p) => /^Before: /.test(p.caption)).map((p) => [p.caption.replace(/^Before: /, ''), p]));
+    const pairs = pics.filter((p) => /^After( \(mockup\))?: /.test(p.caption)).map((p) => [before.get(p.caption.replace(/^After( \(mockup\))?: /, '')), p]).filter(([b]) => b);
+    if (pairs.length) {
+      const ba = el('div', { class: 'ba' });
+      for (const [b, a] of pairs) ba.append(el('div', { class: 'pair' }, pic(b), pic(a)));
+      sec.append(el('h3', { text: 'Before and after' }), ba);
+    }
+    const paired = new Set(pairs.flat().map((p) => p.src));
+    const rest = pics.filter((p) => p !== cover && !paired.has(p.src));
+    if (rest.length) sec.append(el('div', { class: 'shots' }, ...rest.map((p) => pic(p))));
+
+    const miles = el('ol', { class: 'miles' });
+    for (const m of entries) {
+      const refs = el('div', { class: 'refs' });
+      m.prs.forEach((n, i) => { if (i) refs.append(' '); refs.append(el('a', { href: REPO + '/pull/' + n, text: '#' + n })); });
+      if (!m.prs.length) m.commits.forEach((c, i) => { if (i) refs.append(' '); refs.append(el('a', { href: REPO + '/commit/' + c, text: c })); });
+      const body = el('div', {}, el('div', { class: 't', text: m.title }), el('div', { class: 'w', text: m.what }), refs);
+      if (m.note) body.append(el('div', { class: 'note', text: m.note }));
+      miles.append(el('li', {}, el('div', { class: 'd', text: md(m.date) + (m.kind !== 'milestone' ? ' · ' + m.kind : '') }), body));
+    }
+    sec.append(el('h3', { text: 'What changed' }), miles);
+    eras.append(sec);
+  }
+
+  // Spend: small bar charts sharing one day axis.
+  const sb = document.getElementById('spend-body');
+  if (!spend) sb.append(el('p', { class: 'notes', text: 'Run npm run story:spend to fill this in.' }));
+  else {
+    const days = spend.days;
+    const NS = 'http://www.w3.org/2000/svg';
+    const svgEl = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+    const chart = (title, key, color, label) => {
+      const W = 1100, H = 150, L = 56, B = 22, T = 8;
+      const max = Math.max(1, ...days.map((d) => d[key]));
+      const bw = (W - L) / days.length;
+      const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + (H + B + T), role: 'img', 'aria-label': title });
+      const tip = el('div', { class: 'tip', text: 'Total ' + label(days.reduce((n, d) => n + d[key], 0)) + '. Point at a bar for its day.' });
+      for (const f of [0, 0.5, 1]) {
+        const y = T + H - f * H;
+        svg.append(svgEl('line', { x1: L, x2: W, y1: y, y2: y, stroke: 'rgba(18,36,46,0.12)' }));
+        const t = svgEl('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#3d525e' }); t.textContent = label(max * f); svg.append(t);
+      }
+      days.forEach((d, i) => {
+        const h = (d[key] / max) * H;
+        const r = svgEl('rect', { x: L + i * bw + bw * 0.15, y: T + H - h, width: bw * 0.7, height: Math.max(h, d[key] ? 1 : 0), fill: color, rx: 2 });
+        const hit = svgEl('rect', { x: L + i * bw, y: T, width: bw, height: H, fill: 'transparent' });
+        const show = () => { tip.textContent = md(d.date) + ': ' + label(d[key]); r.setAttribute('fill-opacity', '0.7'); };
+        hit.addEventListener('mouseenter', show); hit.addEventListener('focus', show);
+        hit.addEventListener('mouseleave', () => r.setAttribute('fill-opacity', '1'));
+        svg.append(r, hit);
+        if (i % 2 === 0 || days.length < 14) { const t = svgEl('text', { x: L + i * bw + bw / 2, y: T + H + 16, 'text-anchor': 'middle', 'font-size': 11, fill: '#3d525e' }); t.textContent = md(d.date); svg.append(t); }
+      });
+      return el('div', { class: 'chart' }, el('h3', { text: title }), svg, tip);
+    };
+    const n = (v) => Math.round(v).toLocaleString('en-US');
+    sb.append(el('div', { class: 'charts' },
+      chart('Commits per day', 'commits', '#185a68', n),
+      chart('Claude Code tokens per day (input, output and cache)', 'tokens', '#c58b12', (v) => fmt(Math.round(v))),
+      chart('Deployments per day (Vercel)', 'deployments', '#17593b', n),
+    ));
+    const models = el('table', { class: 'models' }, el('tr', {}, ...['Model', 'Replies', 'Output', 'Cache read', 'Cache write', 'Input'].map((h) => el('th', { text: h }))));
+    for (const [m, t] of Object.entries(spend.totals.tokensByModel).sort((a, b) => b[1].cacheRead - a[1].cacheRead)) {
+      models.append(el('tr', {}, el('td', { text: m }), ...[t.replies, t.output, t.cacheRead, t.cacheWrite, t.input].map((v) => el('td', { text: fmt(v) }))));
+    }
+    const makers = Object.entries(spend.totals.makers).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + v).join(' · ');
+    sb.append(el('h3', { text: 'Claude Code tokens by model' }), models,
+      el('p', { class: 'notes', text: 'Who made the commits: ' + makers + '.' }),
+      el('p', { class: 'notes', text: 'Lines: +' + n(spend.totals.linesAdded) + ' / −' + n(spend.totals.linesRemoved) + '. Pictures generated and shipped: ' + spend.totals.imageGenerations + '. Estimated API cost of the Claude Code tokens: ~$' + n(spend.totals.usdEstimate) + ' at list prices checked ' + spend.prices.checked + '.' }),
+      el('ul', { class: 'notes' }, ...spend.notes.map((t) => el('li', { text: t }))));
+  }
+
+  const log = document.getElementById('log-table');
+  const eraTitle = Object.fromEntries(timeline.eras.map((e) => [e.id, e.title.split(':')[0].split(' (')[0]]));
+  for (const m of timeline.entries) {
+    log.append(el('tr', {}, el('td', { class: 'd', text: m.date }), el('td', { text: eraTitle[m.era] }), el('td', {}, el('b', { text: m.title }), ' ', m.what, m.pictures.length ? ' (' + m.pictures.length + ' pictures)' : '')));
+  }
+  document.getElementById('foot').textContent = 'Made by tools/story in ' + timeline.repo + ' · timeline updated ' + timeline.updated + (spend ? ' · spend generated ' + spend.generated : '') + ' · through ' + md(lastDay) + '.';
+})();
+</script>
+</body>
+</html>

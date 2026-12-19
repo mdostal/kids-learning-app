@@ -1,5 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
+import { BOOK, HUD } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -111,18 +112,19 @@ export async function spoken(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
 }
 
-/** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
+/** Design-pixel spots used by several tests. The top bar's come from src/core/layout.ts HUD, so a layout change moves the taps with it. */
 export const SPOTS = {
   homeDoor: { x: 140, y: 540 },
   /** The Letter Garden's find-the-letter flower and letter pairs, in the Sprout Patch (openSign walks there): quick activities that earn a star. */
   star1: { x: 190, y: 690 },
   star2: { x: 560, y: 520 },
-  book: { x: 72, y: 70 },
-  bookClose: { x: 1070, y: 188 },
-  map: { x: 356, y: 70 },
+  book: HUD.book,
+  /** The book's "put it away" chevron, on a right-handed child's side (the default). */
+  bookClose: BOOK.close.right,
+  map: HUD.map,
   mapClose: { x: 1066, y: 188 },
-  grownUp: { x: 1010, y: 64 },
-  mute: { x: 1116, y: 64 },
+  grownUp: HUD.grownUp,
+  mute: HUD.mute,
 } as const;
 
 export async function tapSpot(page: Page, spot: { x: number; y: number }): Promise<void> {

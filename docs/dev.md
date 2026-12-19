@@ -24,6 +24,9 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
+| Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
+| Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
+| Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
 | Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
@@ -138,7 +141,7 @@ The round trip:
 4. **Import, for everyone.** On dragon: `node tools/voice/import-takes.mjs ramble-hollow-takes-<date>.zip [--voice founder]`. ffmpeg trims, mixes to mono, sets the loudness to Leda's (-23.5 LUFS integrated, measured over 62 Leda clips on 2026-12-18; true peak at most -3 dBTP) and encodes Ogg Opus like the Leda clips (48 kHz mono, 32 kbit/s). It writes `public/audio/voice/founder/<hash>.ogg` and `content/voice/founder.json`, adding to earlier imports. Takes whose words are no longer in the game are skipped and listed; takes marked redo are skipped unless `--include-redo`; `--dry-run` only reports.
 5. **Build and hear it.** `npm run build` packs the new voice folder next to Leda (`scripts/pack-voice.mjs`, the service worker cuts clips out of either) and checks the install budget. The game layers every `content/voice/*.json` voice above Leda (`voiceLayers` in `src/core/voicePack.ts`), so per line your recording wins and Leda says the rest. Turn "Hear my takes" off to hear exactly what children will.
 
-Size: a clip costs about 10 KB (Leda: 1,843 clips in 19.0 MB of packs). The install budget is 55 MB and the build used 51.77 MB on 2026-12-18 (3.23 MB free), so about 300 lines of your voice fit before the budget fails; a full second voice for every line (about 19 MB) would not, and the budget is not raised for it without a decision. `npm run build` fails rather than going over.
+Size: a clip costs about 10 KB (Leda: 1,843 clips in 19.0 MB of packs). Your recording replaces Leda's clip for the same words, and a replaced Leda clip never plays, so `scripts/pack-voice.mjs` leaves it out of the install packs (it stays on the server). Recording lines therefore grows the install only by the difference in clip size, and a full second voice for every line ends up about the size of Leda's. The install budget is 55 MB (51.77 MB used on 2026-12-18); `npm run build` fails rather than going over.
 
 ## Background music
 
@@ -209,6 +212,14 @@ The app is hosted on Vercel in a project under the founder's personal account (h
 One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
 
 From a checkout, run the Vercel CLI as `npm run vercel -- <command>` (scripts/vercel-safe.mjs), never bare. It links the folder to the `kids-learning-app` project, or refuses if the folder is linked to another one. A bare `vercel ... --yes` in an unlinked folder creates a new empty project named after the folder; that happened once, on 2026-12-18.
+
+## The build story
+
+The repo keeps its own dated record of how the game changed: pictures, a timeline and compute spend, in `docs/story/` (see `docs/story/README.md`, and open `docs/story/index.html`). It is material for the launch video, blog and posts, so keep it going:
+
+- **After a look or UI change, or when an epic merges,** run `npm run story:capture -- --label <name>` and `npm run story:spend`, and commit what they change in `docs/story/`.
+- Add pictures that already exist (a PR's before and after) with `npm run story:add`, and a milestone line to `docs/story/timeline.json` for a change that matters.
+- Captures default to production; run one capture per change, not in a loop.
 
 ## Playtest / debug feedback mode
 

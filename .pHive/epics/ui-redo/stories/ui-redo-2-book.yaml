@@ -1,0 +1,27 @@
+id: ui-redo-2
+title: Sticker book
+branch: feat/ui-redo-book
+base: feat/ui-redo-hud
+findings: [about 100 empty dashed rings, rows told apart only by colour dots, ring sizes vary by row, no preview of what can be earned, basket purpose unexplained, close X overlaps content and is far from thumbs, book duplicates the place card]
+acceptance:
+  - id: AC1
+    text: The book is a paper sheet with a wooden rim under the top bar; it slides up with a slight overshoot (a 120 ms fade under reduced motion).
+  - id: AC2
+    text: A tab strip across the top holds one tab per place (its sign picture, or its place picture when the sign is not loaded) plus home and the finds basket; every tab at least 84x72; the open tab is pulled forward; no colour-only identification.
+  - id: AC3
+    text: The open place shows its sign, its name (caption) and a small skill line for grown-ups, and its stickers in a grid of one fixed size (at least 76 px); the largest place (28 stickers) fits on one page.
+  - id: AC4
+    text: An earned sticker shows its own art, tilted, and wiggles when tapped; a sticker not yet earned shows its own art, faint; the next one to earn (first not earned) glows gold (a still ring under reduced motion). No game list or play buttons in the book.
+  - id: AC5
+    text: The finds side (shelves, daily finds, critters, treasures, stories) opens from the basket tab and keeps its pages and arrows inside the sheet.
+  - id: AC6
+    text: A cream chevron closes the book from the lower corner on the child's hand side; tapping the dimmed band above the sheet or the book button again also closes it.
+  - id: AC7
+    text: data-book, data-book-page, data-book-sub, data-book-kind, data-stickers keep their meaning; new data-book-place names the open place; tests tap book spots from the BOOK layout constant.
+checks:
+  - npx tsc --noEmit
+  - npm run lint
+  - npx vitest run
+  - npm run build (install budget)
+  - Playwright (canvas and WebGL): book, progress, finds, panel-clearance, button, soup-shell, everywhere -g finds, lantern -g Treasures
+  - Vercel preview at 1180x820 dpr 2 touch and 1440x900; before/after close-ups
