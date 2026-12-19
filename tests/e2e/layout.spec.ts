@@ -203,15 +203,15 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
   test.describe('a phone on its side (844 x 390)', () => {
     test.use({ viewport: { width: 844, height: 390 } });
 
-    test("today's path fits the window: its play, another and back buttons are all on screen", async ({ page }) => {
+    test("today's path fits the window: its stops, play and back buttons are all on screen", async ({ page }) => {
       await probes(page);
       await page.goto('./');
       await expectScene(page, 'home');
       await tapSpot(page, SPOTS.pathLantern);
       await expect(page.getByRole('dialog', { name: "Today's path" })).toBeVisible({ timeout: waitFor(10_000) });
       await page.waitForTimeout(800);
-      // Was: the card was about 600 px tall, so play and the back chevron were off the bottom of a 390 px window.
-      for (const sel of ['#learning-trail .lt-card', '#learning-trail .lt-play-btn', '#learning-trail .lt-another-btn', '#learning-trail .lt-chevron']) await expectInWindow(page, sel);
+      // Was: the card was taller than a 390 px window, so play and the back chevron were off its bottom.
+      for (const sel of ['#learning-trail .lt-card', '#learning-trail .lt-stops', '#learning-trail .lt-stop', '#learning-trail .lt-play-btn', '#learning-trail .lt-chevron']) await expectInWindow(page, sel);
       expect(await faults(page, ['dom-off-screen', 'dom-off-centre', 'dom-overflow', 'dom-h-scroll', 'dom-small'])).toEqual([]);
     });
 

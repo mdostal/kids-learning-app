@@ -566,27 +566,28 @@ html, body {
   #learning-trail .lt-stop-pic { height: 94px; }
 }
 /*
- * A phone on its side (360 to 520 px tall): the card took about 600 px, so its play button and chevron were
- * off the bottom of the window (layout sweep, t-016). Everything shrinks to fit; buttons stay at least 64 px.
- * If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
+ * A phone on its side (360 to 520 px tall): the card is taller than the window, so its play button and chevron
+ * were off the bottom (layout sweep, t-016). Everything shrinks to fit; the stops and buttons stay at least
+ * 64 px. If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
  */
 @media (max-height: 520px) {
   #learning-trail { padding: 30px 40px; align-items: safe center; overflow-y: auto; }
   #learning-trail .lt-card { gap: 8px; padding: 10px 24px 22px; border-width: 8px; border-radius: 30px; }
-  #learning-trail .lt-stone { width: 50px; height: 50px; border-width: 4px; }
-  #learning-trail .lt-stone.is-current { width: 64px; height: 64px; border-width: 5px; }
-  #learning-trail .lt-stone-star { top: -10px; right: -10px; width: 30px; height: 30px; }
-  #learning-trail .lt-stone-link { width: 22px; }
+  #learning-trail .lt-stops { margin-top: 34px; }
+  #learning-trail .lt-stop { width: 112px; height: 116px; padding: 5px 5px 4px; border-radius: 20px; }
+  #learning-trail .lt-stops[data-count='5'] .lt-stop { width: 100px; }
+  #learning-trail .lt-stop-pic { height: 70px; }
+  #learning-trail .lt-stop-game { width: 40px; height: 40px; }
+  #learning-trail .lt-stop-star { width: 30px; height: 30px; }
+  #learning-trail .lt-stop-lantern { top: -40px; width: 34px; height: 40px; margin-left: -17px; }
+  #learning-trail .lt-guide { top: -30px; left: -26px; width: 84px; height: 84px; border-width: 5px; }
+  #learning-trail .lt-guide-face { width: 60px; height: 75px; margin-left: -30px; }
+  #learning-trail .lt-guide .lt-hear-mark { right: -12px; bottom: -8px; width: 44px; height: 44px; }
+  #learning-trail .lt-guide .lt-hear-mark svg { width: 26px; height: 26px; }
   #learning-trail .lt-next { gap: 4px; }
-  #learning-trail .lt-next-art { width: 96px; height: 96px; padding: 6px; border-width: 6px; }
-  #learning-trail .lt-hear-mark { width: 44px; height: 44px; right: -10px; bottom: -4px; }
-  #learning-trail .lt-hear-mark svg { width: 26px; height: 26px; }
   #learning-trail .lt-game-title { font-size: 21px; }
-  #learning-trail .lt-actions { gap: 22px; }
   #learning-trail .lt-play-btn { width: 160px; height: 66px; border-radius: 33px; box-shadow: 0 6px 0 #22662a; }
   #learning-trail .lt-play-btn svg { width: 42px; height: 42px; }
-  #learning-trail .lt-another-btn { width: 66px; height: 66px; }
-  #learning-trail .lt-another-btn svg { width: 40px; height: 40px; }
   #learning-trail .lt-chevron { width: 72px; height: 72px; bottom: -26px; }
   #learning-trail .lt-chevron svg { width: 42px; height: 42px; }
   #learning-trail .lt-chevron-right { right: -26px; }
