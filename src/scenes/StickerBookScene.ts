@@ -302,14 +302,14 @@ export class StickerBookScene extends Phaser.Scene {
   /** Light the open tab: it comes forward in the page's own paper colour, the rest wait behind in tan. */
   private lightTabs(): void {
     const T = BOOK.tab;
-    // The play tab: lit on the play pages, where the strip's other tabs step aside for the page.
+    // The play tab: on the play pages it heads the column (white, no gold ring: the open page's own
+    // tab below carries the ring, so only one tab ever looks chosen); the strip's other tabs step aside.
     if (this.playTab) {
       const back = this.playTab.getAt(0) as Phaser.GameObjects.Graphics;
       const open = this.page === 'play';
       back.clear();
-      back.fillStyle(open ? Palette.white : Palette.potato, open ? 0.92 : 0.55).fillRoundedRect(-T.width / 2, -T.height / 2, T.width, T.height + (open ? 0 : 0), 18);
-      if (open) back.lineStyle(4, Palette.sunDark, 1).strokeRoundedRect(-T.width / 2, -T.height / 2, T.width, T.height, 18);
-      this.playTab.setX(BOOK.playTab.x + (open ? 4 : 0)).setAlpha(open ? 1 : 0.85);
+      back.fillStyle(open ? Palette.white : Palette.potato, open ? 0.92 : 0.55).fillRoundedRect(-T.width / 2, -T.height / 2, T.width, T.height, 18);
+      this.playTab.setX(BOOK.playTab.x).setAlpha(open ? 1 : 0.85);
       this.drawPlayTabPicture();
     }
     this.tabs.forEach((tab, i) => {
