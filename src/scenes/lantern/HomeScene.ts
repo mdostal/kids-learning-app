@@ -69,6 +69,7 @@ import { WalkOwner } from '../../core/lantern/cocoa';
 import { dressWorn } from './wool';
 import { heartBurst } from './heartBurst';
 import { HomeErrands } from './homeErrands';
+import { openPicnic } from '../../ui/picnic';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToys } from './homeToys';
@@ -423,6 +424,23 @@ export class LanternHomeScene extends Phaser.Scene {
     this.errands.create();
     if (this.devAllowed) this.devObjects.push(...this.errands.getDevObjects(this.devPatch?.props));
     this.secrets = new HomeSecrets({
+      picnic: refresh => {
+        // The HUD runs in its own scene. Its mute target sits under the help button.
+        const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+        const enabled = hud?.enabled ?? false;
+        if (hud) hud.enabled = false;
+        this.playing = true;
+        this.scene.pause();
+        const dismiss = openPicnic(this.svc, () => {
+          this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          if (this.scene.isPaused()) {
+            if (hud) hud.enabled = enabled;
+            refresh();
+            this.scene.resume();
+          }
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      },
       scene: this,
       progress: this.svc.progress,
       play: (tones) => this.svc.sound.play(tones),

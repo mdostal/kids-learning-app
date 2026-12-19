@@ -25,13 +25,23 @@ import { fileURLToPath } from 'node:url';
 
 export const CLIP_RE = /^([0-9a-f]{8})\.ogg$/;
 export const PACK_DIR_SUFFIX = '.packs';
+/**
+ * The voice every line falls back to (BASE_VOICE in src/core/voicePack.ts). Any other voice is a
+ * person's recordings and wins per line, so a base clip for a line someone recorded never plays:
+ * it is left out of the packs (it stays on the server), and recording lines does not grow the install.
+ */
+export const BASE_VOICE = 'leda';
 
-/** Packs one voice folder into `outDir`. Returns the index it wrote. */
-export function packVoice(clipDir, outDir) {
-  const clips = readdirSync(clipDir)
+function clipNames(dir) {
+  return readdirSync(dir)
     .map((f) => CLIP_RE.exec(f)?.[1])
     .filter(Boolean)
     .sort();
+}
+
+/** Packs one voice folder into `outDir`, leaving out the clips named in `skip`. Returns the index it wrote. */
+export function packVoice(clipDir, outDir, skip = new Set()) {
+  const clips = clipNames(clipDir).filter((c) => !skip.has(c));
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const index = { v: 1, packs: [], clips: {} };
@@ -60,11 +70,13 @@ export function packVoice(clipDir, outDir) {
 export function packAll(publicDir) {
   const root = join(publicDir, 'audio', 'voice');
   if (!existsSync(root)) return [];
+  const voices = readdirSync(root).filter((v) => !v.endsWith(PACK_DIR_SUFFIX) && statSync(join(root, v)).isDirectory());
+  // The lines a person recorded: the base voice's clips for them never play.
+  const recorded = new Set(voices.filter((v) => v !== BASE_VOICE).flatMap((v) => clipNames(join(root, v))));
   const done = [];
-  for (const voice of readdirSync(root)) {
+  for (const voice of voices) {
     const dir = join(root, voice);
-    if (voice.endsWith(PACK_DIR_SUFFIX) || !statSync(dir).isDirectory()) continue;
-    const index = packVoice(dir, join(root, voice + PACK_DIR_SUFFIX));
+    const index = packVoice(dir, join(root, voice + PACK_DIR_SUFFIX), voice === BASE_VOICE ? recorded : new Set());
     const bytes = Object.values(index.clips).reduce((n, c) => n + c[2], 0);
     done.push({ voice, clips: Object.keys(index.clips).length, packs: index.packs.length, bytes });
   }

@@ -24,6 +24,9 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
+| Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
+| Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
+| Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
 | Re-render PWA icons from `public/icons/icon.svg` | `node scripts/make-icons.mjs` |
 | Re-render Android and iOS icons and launch screens | `node scripts/make-native-icons.mjs` |
 | Android debug APK (`build/android/`) | `bash scripts/android-build.sh` |
@@ -126,6 +129,20 @@ A line's id is `<file>.<key>` (`guide.welcome`). In a scene, speak it with `this
 
 The unit tests fail if a line id used in `src/` is missing, if a line in `content/lines` is never spoken, or if a file is malformed. To re-voice a line with a person's recording (the bare letter sounds first: the device voice cannot say a lone phoneme cleanly), put the clip in the install under `public/audio/` (for example `public/audio/parent/phoneme-b.ogg`, Ogg Opus or MP3) and add `"audio": "audio/parent/phoneme-b.ogg"` next to its text in `content/lines/letters.json`. The recording wins over the Leda voice pack, and the sound rules still apply (nothing before the first tap, mute stops it). `tests/unit/lineAudio.test.ts` fails if a named clip is missing or points outside the install, so a swap can never silently fall back to the device voice. Once every `letters.phoneme.*` line has a clip, letter sounds, first sound and blend it open all their levels by themselves (`playableLevels` in `src/core/activities/letters/phonics.ts`).
 
+### Voice Studio: record the lines yourself
+
+`?voiceStudio=1` opens the Voice Studio (also the 🎙 Voice button in Dev Mode, and a link from the sound audit studio, `?soundAudit=1`). Like the other dev tools it only opens where `isDevMapAllowed()` is true (local, `*.vercel.app` previews, `?dev=1`), never on the kid hosts or in the store app, and it is lazy-loaded, so it adds nothing to a child's download. Nothing in it is uploaded: takes live in this browser's IndexedDB (`kla-voice-studio`) until you export them.
+
+The round trip:
+
+1. **Record.** Open `?voiceStudio=1` on a preview or `npm run dev`. Every line is listed by lines file with a count ("letters 12/80"); search by words or id, filter by not recorded / recorded / marked redo / changed since recorded. Pick a line, press **Space** to record and **Space** to stop (the silence at both ends is trimmed; the bar shows the mic level), **P** plays your take, **V** the current voice (Leda's clip, or device speech), **K**/**R** mark keep/redo, **Enter** jumps to the next line with no take. On an iPad, the same buttons are big enough to tap. A take is keyed by the line id and the hash of its words, so a line whose words change shows "words changed" and is not played until you record it again. One take speaks every line with the same words. Lines with `{name}` are spoken by the device and cannot be recorded. The first take explains the mic prompt once.
+2. **Hear it in the game, on this device.** Turn on "Hear my takes in the game" and open the game (▶ Open the game). Each line is then spoken by its own `audio` first, then your take, then the recorded voices (your imported pack, then Leda), then device speech. The switch is stored on this device and only works where the dev tools do.
+3. **Export.** "Export takes (.zip)" downloads `ramble-hollow-takes-<date>.zip`: one `<hash>.wav` per words (32 kHz mono) and `manifest.json` (`{voice, exportedAt, lines: [{id, hash, text, file, recordedAt, verdict, note}]}`). "Redo list (.md)" downloads the lines marked redo, with notes.
+4. **Import, for everyone.** On dragon: `node tools/voice/import-takes.mjs ramble-hollow-takes-<date>.zip [--voice founder]`. ffmpeg trims, mixes to mono, sets the loudness to Leda's (-23.5 LUFS integrated, measured over 62 Leda clips on 2026-12-18; true peak at most -3 dBTP) and encodes Ogg Opus like the Leda clips (48 kHz mono, 32 kbit/s). It writes `public/audio/voice/founder/<hash>.ogg` and `content/voice/founder.json`, adding to earlier imports. Takes whose words are no longer in the game are skipped and listed; takes marked redo are skipped unless `--include-redo`; `--dry-run` only reports.
+5. **Build and hear it.** `npm run build` packs the new voice folder next to Leda (`scripts/pack-voice.mjs`, the service worker cuts clips out of either) and checks the install budget. The game layers every `content/voice/*.json` voice above Leda (`voiceLayers` in `src/core/voicePack.ts`), so per line your recording wins and Leda says the rest. Turn "Hear my takes" off to hear exactly what children will.
+
+Size: a clip costs about 10 KB (Leda: 1,843 clips in 19.0 MB of packs). Your recording replaces Leda's clip for the same words, and a replaced Leda clip never plays, so `scripts/pack-voice.mjs` leaves it out of the install packs (it stays on the server). Recording lines therefore grows the install only by the difference in clip size, and a full second voice for every line ends up about the size of Leda's. The install budget is 55 MB (51.77 MB used on 2026-12-18); `npm run build` fails rather than going over.
+
 ## Background music
 
 `src/core/music.ts` plays one quiet piece per area and fades between them: `home` on the home map and the hub, `shore` on the beach tile of the home map (`c1r0`) and in Shell Shore, `indoors` in every other place. Inside a game it drops low so the guide's words are clear.
@@ -195,6 +212,14 @@ The app is hosted on Vercel in a project under the founder's personal account (h
 One-time setup (needs the founder's Vercel login): on vercel.com/new, import `mdostal/kids-learning-app` (give the Vercel GitHub app access to the repo if it asks) and click Deploy. Nothing needs to change on that screen. Vercel reads `vercel.json`.
 
 From a checkout, run the Vercel CLI as `npm run vercel -- <command>` (scripts/vercel-safe.mjs), never bare. It links the folder to the `kids-learning-app` project, or refuses if the folder is linked to another one. A bare `vercel ... --yes` in an unlinked folder creates a new empty project named after the folder; that happened once, on 2026-12-18.
+
+## The build story
+
+The repo keeps its own dated record of how the game changed: pictures, a timeline and compute spend, in `docs/story/` (see `docs/story/README.md`, and open `docs/story/index.html`). It is material for the launch video, blog and posts, so keep it going:
+
+- **After a look or UI change, or when an epic merges,** run `npm run story:capture -- --label <name>` and `npm run story:spend`, and commit what they change in `docs/story/`.
+- Add pictures that already exist (a PR's before and after) with `npm run story:add`, and a milestone line to `docs/story/timeline.json` for a change that matters.
+- Captures default to production; run one capture per change, not in a loop.
 
 ## Playtest / debug feedback mode
 

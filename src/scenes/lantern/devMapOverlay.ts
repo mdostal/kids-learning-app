@@ -260,6 +260,16 @@ export function attachDevMapOverlay(
     },
     'dev-tool-sound-audit',
   );
+  const btnVoiceStudio = makeBtn(
+    '🎙 Voice',
+    'Open the Voice Studio: record every spoken line (?voiceStudio=1)',
+    () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('voiceStudio', '1');
+      window.location.assign(`${url.pathname}${url.search}`);
+    },
+    'dev-tool-voice-studio',
+  );
   const btnDone = makeBtn('✕ Done', 'Exit Dev Map Mode (Shift+D)', () => setActive(false), 'dev-tool-done');
 
   toolbar.append(
@@ -279,6 +289,7 @@ export function attachDevMapOverlay(
     btnHome,
     sep(),
     btnSoundAudit,
+    btnVoiceStudio,
     btnExport,
     btnReset,
     btnDone,
