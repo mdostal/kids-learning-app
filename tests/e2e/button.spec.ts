@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './test';
-import { expectScene, tapDesign } from './helpers';
+import { expectScene, tapDesign, toMyStickers } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { BOOK, HUD } from '../../src/core/layout';
@@ -73,7 +73,8 @@ test('brush, carry, resume stitching and twirl once for the wooden keepsake', as
   await expectScene(page, 'home');
   await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(game).toHaveAttribute('data-book', 'open');
-  await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
+  await toMyStickers(page);
+  await tapDesign(page, BOOK.findsTab.x, BOOK.findsTab.y);
   await expect(game).toHaveAttribute('data-book-page', 'finds');
   for (let i = 0; i < 20 && (await game.getAttribute('data-book-kind')) !== 'stories'; i++) {
     await tapDesign(page, BOOK.next.x, BOOK.next.y);
