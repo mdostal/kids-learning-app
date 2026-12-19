@@ -264,6 +264,32 @@ export interface LadderRecord {
   /** Sittings at the Sound Bench so far. */
   sittings: number;
   sounds: Record<string, SoundStats>;
+  /** Reading path stars (readingPath.ts): the best count each stone has reached, 0 to 3. Never goes down. */
+  path?: Record<string, number>;
+}
+
+/**
+ * Sounds that sound the same (a tap on one when the other is asked is not a
+ * mistake), so a find board never shows two of them together: c k ck are all
+ * /k/, ff is /f/, soft ce is /s/, soft ge is /j/, and the long-vowel spellings
+ * share their sound (a_e ai, o_e oa, u_e oo).
+ */
+export const SOUND_ALIKES: readonly (readonly string[])[] = [
+  ['c', 'k', 'ck'],
+  ['f', 'ff'],
+  ['l', 'll'],
+  ['s', 'ss', 'ce'],
+  ['j', 'ge'],
+  ['a_e', 'ai'],
+  ['o_e', 'oa'],
+  ['u_e', 'oo'],
+];
+
+const ALIKE = new Map(SOUND_ALIKES.flatMap((g) => g.map((id) => [id, g] as const)));
+
+/** True when two sounds sound the same (or are the same sound). */
+export function soundsAlike(a: string, b: string): boolean {
+  return a === b || (ALIKE.get(a)?.includes(b) ?? false);
 }
 
 /** First-try hits a sound needs to be mastered, across at least MASTERY_SESSIONS sittings. */
@@ -443,7 +469,7 @@ export function planSitting(rec: LadderRecord, rng: Rng): Prompt[] {
 }
 
 /** Swap neighbours so the same sound is never asked twice in a row (when it can be helped). */
-function noRepeats(ps: Prompt[]): Prompt[] {
+export function noRepeats(ps: Prompt[]): Prompt[] {
   for (let i = 1; i < ps.length; i++) {
     if (ps[i].sound !== ps[i - 1].sound) continue;
     const j = ps.findIndex((p, k) => k > i && p.sound !== ps[i].sound && (k + 1 >= ps.length || ps[k + 1].sound !== ps[i].sound));
@@ -571,11 +597,19 @@ export function parseLadders(raw: string | null): SavedLadders {
     if (!d || typeof d.children !== 'object' || !d.children) return out;
     for (const [child, r] of Object.entries(d.children as Record<string, unknown>)) {
       if (!r || typeof r !== 'object') continue;
-      const rr = r as { sittings?: unknown; sounds?: unknown };
+      const rr = r as { sittings?: unknown; sounds?: unknown; path?: unknown };
       const rec: LadderRecord = { sittings: num(rr.sittings), sounds: {} };
       for (const [id, st] of Object.entries((rr.sounds as Record<string, unknown>) ?? {})) {
         const s = SOUND_BY_ID.has(id) ? parseStats(st) : null;
         if (s) rec.sounds[id] = s;
+      }
+      // Path stars: a stone id (readingPath.ts keeps only ids it knows) and 0 to 3 stars.
+      if (rr.path && typeof rr.path === 'object') {
+        const path: Record<string, number> = {};
+        for (const [id, n] of Object.entries(rr.path as Record<string, unknown>)) {
+          if (/^u\d-[a-z_-]+$/.test(id)) path[id] = Math.min(3, num(n));
+        }
+        rec.path = path;
       }
       out.children[child] = rec;
     }
