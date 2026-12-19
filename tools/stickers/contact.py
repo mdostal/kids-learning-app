@@ -2,7 +2,7 @@
 """A contact sheet of every free-play sticker, place by place, for review (not shipped).
 
 usage: contact.py <out.png> [--cols 10] [--size 160]
-Reads content/stickers.json and public/assets/lantern/sticker-play/<id>.webp; a missing file shows as
+Reads content/stickers.json and the cut-outs in art/stickers/cut/<id>.webp; a missing file shows as
 a red box. Each place starts a new row; starters are marked with a gold dot.
 """
 import argparse
@@ -37,7 +37,7 @@ def main() -> None:
         d.text((8, y + cell // 2), place, fill=(90, 60, 30))
         for c, s in enumerate(items):
             x = left + c * cell
-            f = REPO / 'public/assets/lantern/sticker-play' / f"{s['id']}.webp"
+            f = REPO / 'art/stickers/cut' / f"{s['id']}.webp"
             if f.exists():
                 st = Image.open(f).convert('RGBA').resize((a.size, a.size), Image.LANCZOS)
                 img.paste(st, (x + 6, y + 6), st)

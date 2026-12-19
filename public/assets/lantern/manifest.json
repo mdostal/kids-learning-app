@@ -2025,1564 +2025,927 @@
       "notes": "9 bespoke 3D doorway threshold frames for Reading Cabin, Dress-Up House, Doodle Path, Counting Cove, Cloud Meadow, Whisper Woods, Christmas Cabin, Hanukkah House, and Kwanzaa House (PANT-2818)",
       "prompt": "3x3 spritesheet atlas of nine bespoke cosy 3D storybook plush-and-wood cottage doorway threshold frames on bright green chroma key, no text or numbers"
     },
-    "sticker-play/shore-scallop.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a peach-and-coral felt scallop shell with stitched ridges",
-      "approved_by": null
-    },
-    "sticker-play/shore-starfish.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a plump orange felt starfish with little stitched dots",
-      "approved_by": null
-    },
-    "sticker-play/shore-crab.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a smiling red felt crab with two round claws held up",
-      "approved_by": null
-    },
-    "sticker-play/shore-mermaid.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "an original plush mermaid doll: brown skin, curly black yarn hair with a tiny felt starfish clip, a soft lilac knitted top, a teal-and-gold scaled felt tail curled to one side, a happy face",
-      "approved_by": null
-    },
-    "sticker-play/shore-lighthouse.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a short chubby felt lighthouse with red and white stripes and a glowing yellow lamp room",
-      "approved_by": null
-    },
-    "sticker-play/shore-conch.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pink and cream felt spiral conch seashell",
-      "approved_by": null
-    },
-    "sticker-play/cove-seahorse.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little golden-yellow felt seahorse with a curled tail",
-      "approved_by": null
-    },
-    "sticker-play/cove-fish.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round little fish with blue and yellow felt patches and a big friendly eye",
-      "approved_by": null
-    },
-    "sticker-play/cove-octopus.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a purple felt octopus with eight curly legs and a happy face",
-      "approved_by": null
-    },
-    "sticker-play/cove-turtle.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a green felt sea turtle swimming, with a patchwork shell",
-      "approved_by": null
-    },
-    "sticker-play/cove-seagull.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round grey-and-white felt seagull with a yellow beak, standing",
-      "approved_by": null
-    },
-    "sticker-play/cove-sailboat.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little wooden toy sailboat with a striped red-and-cream cloth sail",
-      "approved_by": null
-    },
-    "sticker-play/cove-anchor.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a navy-blue felt ship anchor with a twist of rope",
-      "approved_by": null
-    },
-    "sticker-play/cove-rowboat.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small teal wooden rowboat with two oars",
-      "approved_by": null
-    },
-    "sticker-play/cove-life-ring.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red-and-white striped life ring with a rope around it",
-      "approved_by": null
-    },
-    "sticker-play/cove-whale.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a smiling blue felt whale with a little water spout",
-      "approved_by": null
-    },
-    "sticker-play/cove-seal.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a grey felt seal pup lying down, with big dark eyes",
-      "approved_by": null
-    },
-    "sticker-play/cove-jellyfish.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pink felt jellyfish with wavy ribbon tentacles",
-      "approved_by": null
-    },
-    "sticker-play/cove-dolphin.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a jumping blue-grey felt dolphin, smiling",
-      "approved_by": null
-    },
-    "sticker-play/cove-puffin.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little black-and-white felt puffin with an orange striped beak",
-      "approved_by": null
-    },
-    "sticker-play/cove-pelican.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white-and-cream felt pelican with a big yellow beak pouch",
-      "approved_by": null
-    },
-    "sticker-play/cove-piggy-bank.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pink felt piggy bank with a coin slot on its back",
-      "approved_by": null
-    },
-    "sticker-play/cove-beach-ball.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a striped beach ball in red, yellow, blue and white felt panels",
-      "approved_by": null
-    },
-    "sticker-play/cove-pufferfish.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round yellow felt pufferfish with soft little spikes",
-      "approved_by": null
-    },
-    "sticker-play/cove-beads.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small wooden counting frame with three rods of round colourful wooden beads",
-      "approved_by": null
-    },
-    "sticker-play/cove-dice.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "two soft plush toy dice, one red and one blue, with white dot faces",
-      "approved_by": null
-    },
-    "sticker-play/cove-dominoes.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "two cream felt dominoes leaning together, with dark dots",
-      "approved_by": null
-    },
-    "sticker-play/xmas-tree.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a green felt Christmas tree with little round baubles and a gold star on top",
-      "approved_by": null
-    },
-    "sticker-play/xmas-ornaments.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "three round Christmas ornaments together: red, gold and green felt baubles with caps and loops",
-      "approved_by": null
-    },
-    "sticker-play/xmas-present.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a wrapped present in red felt with a big green ribbon bow",
-      "approved_by": null
-    },
-    "sticker-play/xmas-sleigh.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small red wooden sleigh with curly gold runners",
-      "approved_by": null
-    },
-    "sticker-play/xmas-candy-cane.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red-and-white striped candy cane",
-      "approved_by": null
-    },
-    "sticker-play/xmas-wreath.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round green felt wreath with red berries and a red bow",
-      "approved_by": null
-    },
-    "sticker-play/xmas-star.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a shining gold felt five-point star",
-      "approved_by": null
-    },
-    "sticker-play/xmas-gingerbread.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a gingerbread person cookie with white icing trim and two button candies",
-      "approved_by": null
-    },
-    "sticker-play/xmas-reindeer.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a brown plush reindeer with small antlers and a brown nose, sitting",
-      "approved_by": null
-    },
-    "sticker-play/xmas-stocking.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red knitted Christmas stocking with a white cuff",
-      "approved_by": null
-    },
-    "sticker-play/xmas-mitten.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a single red knitted mitten with a white snowflake pattern",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-menorah.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a golden Hanukkah menorah (hanukkiah) with exactly nine candle holders: eight in one straight row at the same height, and one helper candle (the shamash) raised higher in the middle; all nine blue and white candles lit with small flames",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-dreidel.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a blue felt dreidel spinning top with a short wooden handle on top and a point at the bottom; its sides are completely plain smooth blue felt with no marks, no symbols and no letters",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-latkes.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small plate with three golden potato latkes and a spoonful of applesauce",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-sufganiyah.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round sugar-dusted jelly doughnut (sufganiyah) with red jam peeking out",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-gelt.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little blue mesh bag of chocolate gelt: plain round gold foil coins with no writing, a few spilling out",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-oil-jug.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small clay olive oil jug with a handle, in warm terracotta felt",
-      "approved_by": null
-    },
-    "sticker-play/hanukkah-candle.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "one tall blue-and-white striped candle with a small warm flame",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-kinara.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a wooden Kwanzaa kinara candle holder with exactly SEVEN candles standing in one straight row, counted left to right: red, red, red, black, green, green, green (three red, then one black in the middle, then three green), all seven lit with small flames",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-mazao.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a woven basket full of fruit and vegetables: oranges, a banana, an ear of corn, greens",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-mkeka.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small woven straw mat in a red, black, green and gold pattern, seen from above at a slight angle",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-unity-cup.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a carved wooden goblet (kikombe cha umoja), the unity cup, with a simple pattern",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-zawadi.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small handmade gift: a picture book tied with a red, black and green ribbon",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-muhindi.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "two ears of dried corn (muhindi) with golden kernels and pale husks pulled back",
-      "approved_by": null
-    },
-    "sticker-play/kwanzaa-bendera.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small flag on a wooden pole with three equal horizontal stripes, red on top, black in the middle, green at the bottom",
-      "approved_by": null
-    },
-    "sticker-play/woods-maple-leaf.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "an orange-red felt maple leaf with stitched veins",
-      "approved_by": null
-    },
-    "sticker-play/woods-acorn.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a fat felt acorn with a knitted brown cap",
-      "approved_by": null
-    },
-    "sticker-play/woods-owl.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round brown felt owl with big eyes and soft feather stitches",
-      "approved_by": null
-    },
-    "sticker-play/woods-mushroom.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red-cap felt mushroom with white spots and a cream stem",
-      "approved_by": null
-    },
-    "sticker-play/woods-pinecone.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a brown felt pinecone with layered scales",
-      "approved_by": null
-    },
-    "sticker-play/woods-fox.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small orange plush fox sitting, with a fluffy white-tipped tail",
-      "approved_by": null
-    },
-    "sticker-play/woods-hedgehog.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little brown plush hedgehog with soft yarn spines",
-      "approved_by": null
-    },
-    "sticker-play/woods-squirrel.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red-brown plush squirrel holding a nut, with a big curly tail",
-      "approved_by": null
-    },
-    "sticker-play/home-lantern.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little brass lantern glowing warm gold, with a carry ring",
-      "approved_by": null
-    },
-    "sticker-play/home-mouse.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small grey-brown plush field mouse with pink ears, sitting up",
-      "approved_by": null
-    },
-    "sticker-play/home-pumpkin.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round orange felt pumpkin with a green curly stem and a leaf",
-      "approved_by": null
-    },
-    "sticker-play/home-blossom.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small branch with three pink felt cherry blossoms",
-      "approved_by": null
-    },
-    "sticker-play/home-sun.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a smiling golden felt sun with soft rays",
-      "approved_by": null
-    },
-    "sticker-play/home-cocoa.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red mug of hot cocoa with a little whipped cream and a curl of steam",
-      "approved_by": null
-    },
-    "sticker-play/calm-palette.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a wooden paint palette with round dabs of red, yellow, blue and green paint",
-      "approved_by": null
-    },
-    "sticker-play/calm-rainbow.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a soft felt rainbow arch in red, orange, yellow, green, blue and purple bands, with no clouds",
-      "approved_by": null
-    },
-    "sticker-play/calm-kite.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a diamond kite in blue and yellow felt with a ribbon tail of little bows",
-      "approved_by": null
-    },
-    "sticker-play/calm-moon.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a sleepy golden felt crescent moon with closed eyes",
-      "approved_by": null
-    },
-    "sticker-play/calm-drum.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little toy drum with a red side, a cream top and two wooden sticks",
-      "approved_by": null
-    },
-    "sticker-play/calm-balloon.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a hot air balloon with orange, teal and yellow felt panels and a small wicker basket",
-      "approved_by": null
-    },
-    "sticker-play/xmas-snowman.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white felt snowman with a red knitted scarf, coal buttons and a carrot nose",
-      "approved_by": null
-    },
-    "sticker-play/home-snowflake.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white felt snowflake with six arms and little stitched dots",
-      "approved_by": null
-    },
-    "sticker-play/calm-lamb.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a fluffy white plush lamb with a cream face, standing",
-      "approved_by": null
-    },
-    "sticker-play/calm-cloud.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a soft fluffy white cloud with a gentle smile",
-      "approved_by": null
-    },
-    "sticker-play/calm-dandelion.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white fluffy dandelion seed head on a green stem",
-      "approved_by": null
-    },
-    "sticker-play/calm-bunny.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a cream-white plush bunny with long ears and a pink nose, sitting",
-      "approved_by": null
-    },
-    "sticker-play/calm-shooting-star.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a gold felt shooting star with a soft pale trail",
-      "approved_by": null
-    },
-    "sticker-play/doodle-paper-plane.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a folded white paper airplane",
-      "approved_by": null
-    },
-    "sticker-play/doodle-crane.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white origami paper crane",
-      "approved_by": null
-    },
-    "sticker-play/garden-bluebird.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round little bluebird with a cream belly, perched",
-      "approved_by": null
-    },
-    "sticker-play/garden-honeybee.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a chubby honeybee with yellow-and-black stripes and gauzy felt wings",
-      "approved_by": null
-    },
-    "sticker-play/garden-snail.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a garden snail with a swirly pink shell and a happy face",
-      "approved_by": null
-    },
-    "sticker-play/garden-ladybug.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red felt ladybug with black spots",
-      "approved_by": null
-    },
-    "sticker-play/garden-tulip.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red felt tulip with two green leaves",
-      "approved_by": null
-    },
-    "sticker-play/garden-letter-blocks.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "two stacked wooden toy blocks, each side showing one big raised capital letter: the top block shows A, the bottom block shows B",
-      "approved_by": null
-    },
-    "sticker-play/garden-sunflower.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a tall yellow felt sunflower with a brown middle and two leaves",
-      "approved_by": null
-    },
-    "sticker-play/garden-train.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little wooden toy train engine painted red and blue, with a round chimney",
-      "approved_by": null
-    },
-    "sticker-play/garden-butterfly.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a butterfly with patterned orange and blue felt wings",
-      "approved_by": null
-    },
-    "sticker-play/garden-nest.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little twig bird nest with three pale blue eggs",
-      "approved_by": null
-    },
-    "sticker-play/garden-watering-can.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a teal tin watering can with a long spout",
-      "approved_by": null
-    },
-    "sticker-play/garden-pinwheel.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a colourful paper pinwheel on a stick",
-      "approved_by": null
-    },
-    "sticker-play/garden-flower-pot.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a terracotta flower pot with white and yellow daisies",
-      "approved_by": null
-    },
-    "sticker-play/garden-caterpillar.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a green felt caterpillar made of round segments, with a smiling face",
-      "approved_by": null
-    },
-    "sticker-play/garden-strawberry.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a red felt strawberry with stitched seeds and green leaves",
-      "approved_by": null
-    },
-    "sticker-play/garden-wheelbarrow.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little red garden wheelbarrow with one wheel",
-      "approved_by": null
-    },
-    "sticker-play/garden-frog.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a green plush frog sitting on a lily pad",
-      "approved_by": null
-    },
-    "sticker-play/garden-dragonfly.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a teal dragonfly with four clear felt wings",
-      "approved_by": null
-    },
-    "sticker-play/garden-apple.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a shiny red felt apple with a leaf",
-      "approved_by": null
-    },
-    "sticker-play/garden-duckling.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a fluffy yellow duckling with an orange beak",
-      "approved_by": null
-    },
-    "sticker-play/garden-goldfish.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little orange goldfish with a flowing tail",
-      "approved_by": null
-    },
-    "sticker-play/garden-pea-pod.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "an open green pea pod with four round peas",
-      "approved_by": null
-    },
-    "sticker-play/garden-apple-tree.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small round apple tree with red apples",
-      "approved_by": null
-    },
-    "sticker-play/garden-bubbles.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pink bubble wand with three shiny soap bubbles",
-      "approved_by": null
-    },
-    "sticker-play/garden-daisy.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a white-and-yellow felt daisy with a green stem",
-      "approved_by": null
-    },
-    "sticker-play/garden-birdhouse.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little wooden birdhouse with a red roof and a round door",
-      "approved_by": null
-    },
-    "sticker-play/garden-worm.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a smiling pink earthworm curled in a wiggle",
-      "approved_by": null
-    },
-    "sticker-play/garden-beehive.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round golden straw beehive (a skep) with a little bee",
-      "approved_by": null
-    },
-    "sticker-play/barn-toy-barn.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little red toy barn with white trim",
-      "approved_by": null
-    },
-    "sticker-play/barn-yarn.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a ball of soft blue yarn with two wooden knitting needles",
-      "approved_by": null
-    },
-    "sticker-play/barn-spool.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a wooden spool of red thread with a big round button",
-      "approved_by": null
-    },
-    "sticker-play/doodle-pencil.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a yellow pencil with a pink eraser and a sharpened tip",
-      "approved_by": null
-    },
-    "sticker-play/doodle-crayons.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "three chunky crayons, red, blue and green",
-      "approved_by": null
-    },
-    "sticker-play/doodle-envelope.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pale blue envelope closed with a red heart seal",
-      "approved_by": null
-    },
-    "sticker-play/doodle-notebook.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a closed green notebook with a plain cover and a ribbon bookmark",
-      "approved_by": null
-    },
-    "sticker-play/doodle-eraser.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a pink rubber eraser",
-      "approved_by": null
-    },
-    "sticker-play/doodle-pencil-cup.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 1,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a round cup holding coloured pencils",
-      "approved_by": null
-    },
-    "sticker-play/doodle-quill.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a teal feather quill standing in a little round ink pot",
-      "approved_by": null
-    },
-    "sticker-play/doodle-stamp.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a postage stamp with wavy edges and a red heart in the middle",
-      "approved_by": null
-    },
-    "sticker-play/doodle-mailbox.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small round-top blue mailbox on a post, with a red flag up",
-      "approved_by": null
-    },
-    "sticker-play/doodle-crown.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a gold paper crown with three points and little paper gems",
-      "approved_by": null
-    },
-    "sticker-play/doodle-chalk.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 6,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "three sticks of pastel chalk, pink, yellow and blue",
-      "approved_by": null
-    },
-    "sticker-play/doodle-marker.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 7,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a fat purple marker pen with its cap",
-      "approved_by": null
-    },
-    "sticker-play/doodle-paint-pot.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 8,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little jar of red paint with a paintbrush in it",
-      "approved_by": null
-    },
-    "sticker-play/doodle-sharpener.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
-      "size": "256x256",
-      "cell": 9,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a little blue pencil sharpener with a pencil shaving curl",
-      "approved_by": null
-    },
-    "sticker-play/doodle-glue.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
-      "size": "256x256",
-      "cell": 5,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a purple glue stick with its cap off, showing the white glue tip, the cap lying beside it",
-      "approved_by": null
-    },
-    "sticker-play/doodle-washi.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
-      "size": "256x256",
-      "cell": 2,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a roll of patterned washi tape with little hearts",
-      "approved_by": null
-    },
-    "sticker-play/doodle-satchel.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
-      "size": "256x256",
-      "cell": 3,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a small brown satchel bag with a buckle",
-      "approved_by": null
-    },
-    "sticker-play/doodle-card.webp": {
-      "kind": "sticker",
-      "provider": "gemini",
-      "model": "gemini-3-pro-image",
-      "made": "2026-12-18",
-      "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
-      "size": "256x256",
-      "cell": 4,
-      "steps": "cut from its sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in), WebP q80",
-      "prompt": "a folded greeting card standing up, with a big red heart on the front",
+    "sticker-play/sheets/shore.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1536x256",
+      "grid": "6x1 cells of 256x256, frame i at column i % 6, row i // 6",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a peach-and-coral felt scallop shell with stitched ridges; 1: a plump orange felt starfish with little stitched dots; 2: a smiling red felt crab with two round claws held up; 3: an original plush mermaid doll: brown skin, curly black yarn hair with a tiny felt starfish clip, a soft lilac knitted top, a teal-and-gold scaled felt tail curled to one side, a happy face; 4: a short chubby felt lighthouse with red and white stripes and a glowing yellow lamp room; 5: a pink and cream felt spiral conch seashell",
+      "frames": [
+        {
+          "id": "shore-scallop",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 1,
+          "prompt": "a peach-and-coral felt scallop shell with stitched ridges"
+        },
+        {
+          "id": "shore-starfish",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 2,
+          "prompt": "a plump orange felt starfish with little stitched dots"
+        },
+        {
+          "id": "shore-crab",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 3,
+          "prompt": "a smiling red felt crab with two round claws held up"
+        },
+        {
+          "id": "shore-mermaid",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 4,
+          "prompt": "an original plush mermaid doll: brown skin, curly black yarn hair with a tiny felt starfish clip, a soft lilac knitted top, a teal-and-gold scaled felt tail curled to one side, a happy face"
+        },
+        {
+          "id": "shore-lighthouse",
+          "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
+          "cell": 1,
+          "prompt": "a short chubby felt lighthouse with red and white stripes and a glowing yellow lamp room"
+        },
+        {
+          "id": "shore-conch",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 6,
+          "prompt": "a pink and cream felt spiral conch seashell"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/numbers.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x768",
+      "grid": "7x3 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a little golden-yellow felt seahorse with a curled tail; 1: a round little fish with blue and yellow felt patches and a big friendly eye; 2: a purple felt octopus with eight curly legs and a happy face; 3: a green felt sea turtle swimming, with a patchwork shell; 4: a round grey-and-white felt seagull with a yellow beak, standing; 5: a little wooden toy sailboat with a striped red-and-cream cloth sail; 6: a navy-blue felt ship anchor with a twist of rope; 7: a small teal wooden rowboat with two oars; 8: a red-and-white striped life ring with a rope around it; 9: a smiling blue felt whale with a little water spout; 10: a grey felt seal pup lying down, with big dark eyes; 11: a pink felt jellyfish with wavy ribbon tentacles; 12: a jumping blue-grey felt dolphin, smiling; 13: a little black-and-white felt puffin with an orange striped beak; 14: a white-and-cream felt pelican with a big yellow beak pouch; 15: a pink felt piggy bank with a coin slot on its back; 16: a striped beach ball in red, yellow, blue and white felt panels; 17: a round yellow felt pufferfish with soft little spikes; 18: a small wooden counting frame with three rods of round colourful wooden beads; 19: two soft plush toy dice, one red and one blue, with white dot faces; 20: two cream felt dominoes leaning together, with dark dots",
+      "frames": [
+        {
+          "id": "cove-seahorse",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 7,
+          "prompt": "a little golden-yellow felt seahorse with a curled tail"
+        },
+        {
+          "id": "cove-fish",
+          "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
+          "cell": 1,
+          "prompt": "a round little fish with blue and yellow felt patches and a big friendly eye"
+        },
+        {
+          "id": "cove-octopus",
+          "source": "art/stickers/sheet-1-20261218T230342Z.jpg",
+          "cell": 9,
+          "prompt": "a purple felt octopus with eight curly legs and a happy face"
+        },
+        {
+          "id": "cove-turtle",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 1,
+          "prompt": "a green felt sea turtle swimming, with a patchwork shell"
+        },
+        {
+          "id": "cove-seagull",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 2,
+          "prompt": "a round grey-and-white felt seagull with a yellow beak, standing"
+        },
+        {
+          "id": "cove-sailboat",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 3,
+          "prompt": "a little wooden toy sailboat with a striped red-and-cream cloth sail"
+        },
+        {
+          "id": "cove-anchor",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 4,
+          "prompt": "a navy-blue felt ship anchor with a twist of rope"
+        },
+        {
+          "id": "cove-rowboat",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 5,
+          "prompt": "a small teal wooden rowboat with two oars"
+        },
+        {
+          "id": "cove-life-ring",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 6,
+          "prompt": "a red-and-white striped life ring with a rope around it"
+        },
+        {
+          "id": "cove-whale",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 7,
+          "prompt": "a smiling blue felt whale with a little water spout"
+        },
+        {
+          "id": "cove-seal",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 8,
+          "prompt": "a grey felt seal pup lying down, with big dark eyes"
+        },
+        {
+          "id": "cove-jellyfish",
+          "source": "art/stickers/sheet-2-20261218T230412Z.jpg",
+          "cell": 9,
+          "prompt": "a pink felt jellyfish with wavy ribbon tentacles"
+        },
+        {
+          "id": "cove-dolphin",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 1,
+          "prompt": "a jumping blue-grey felt dolphin, smiling"
+        },
+        {
+          "id": "cove-puffin",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 2,
+          "prompt": "a little black-and-white felt puffin with an orange striped beak"
+        },
+        {
+          "id": "cove-pelican",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 3,
+          "prompt": "a white-and-cream felt pelican with a big yellow beak pouch"
+        },
+        {
+          "id": "cove-piggy-bank",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 4,
+          "prompt": "a pink felt piggy bank with a coin slot on its back"
+        },
+        {
+          "id": "cove-beach-ball",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 5,
+          "prompt": "a striped beach ball in red, yellow, blue and white felt panels"
+        },
+        {
+          "id": "cove-pufferfish",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 6,
+          "prompt": "a round yellow felt pufferfish with soft little spikes"
+        },
+        {
+          "id": "cove-beads",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 7,
+          "prompt": "a small wooden counting frame with three rods of round colourful wooden beads"
+        },
+        {
+          "id": "cove-dice",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 8,
+          "prompt": "two soft plush toy dice, one red and one blue, with white dot faces"
+        },
+        {
+          "id": "cove-dominoes",
+          "source": "art/stickers/sheet-3-20261218T230416Z.jpg",
+          "cell": 9,
+          "prompt": "two cream felt dominoes leaning together, with dark dots"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/christmas.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1536x512",
+      "grid": "6x2 cells of 256x256, frame i at column i % 6, row i // 6",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a green felt Christmas tree with little round baubles and a gold star on top; 1: three round Christmas ornaments together: red, gold and green felt baubles with caps and loops; 2: a wrapped present in red felt with a big green ribbon bow; 3: a small red wooden sleigh with curly gold runners; 4: a red-and-white striped candy cane; 5: a round green felt wreath with red berries and a red bow; 6: a shining gold felt five-point star; 7: a gingerbread person cookie with white icing trim and two button candies; 8: a brown plush reindeer with small antlers and a brown nose, sitting; 9: a red knitted Christmas stocking with a white cuff; 10: a single red knitted mitten with a white snowflake pattern; 11: a white felt snowman with a red knitted scarf, coal buttons and a carrot nose",
+      "frames": [
+        {
+          "id": "xmas-tree",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 1,
+          "prompt": "a green felt Christmas tree with little round baubles and a gold star on top"
+        },
+        {
+          "id": "xmas-ornaments",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 2,
+          "prompt": "three round Christmas ornaments together: red, gold and green felt baubles with caps and loops"
+        },
+        {
+          "id": "xmas-present",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 3,
+          "prompt": "a wrapped present in red felt with a big green ribbon bow"
+        },
+        {
+          "id": "xmas-sleigh",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 4,
+          "prompt": "a small red wooden sleigh with curly gold runners"
+        },
+        {
+          "id": "xmas-candy-cane",
+          "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
+          "cell": 2,
+          "prompt": "a red-and-white striped candy cane"
+        },
+        {
+          "id": "xmas-wreath",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 6,
+          "prompt": "a round green felt wreath with red berries and a red bow"
+        },
+        {
+          "id": "xmas-star",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 7,
+          "prompt": "a shining gold felt five-point star"
+        },
+        {
+          "id": "xmas-gingerbread",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 8,
+          "prompt": "a gingerbread person cookie with white icing trim and two button candies"
+        },
+        {
+          "id": "xmas-reindeer",
+          "source": "art/stickers/sheet-4-20261218T230419Z.jpg",
+          "cell": 9,
+          "prompt": "a brown plush reindeer with small antlers and a brown nose, sitting"
+        },
+        {
+          "id": "xmas-stocking",
+          "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
+          "cell": 3,
+          "prompt": "a red knitted Christmas stocking with a white cuff"
+        },
+        {
+          "id": "xmas-mitten",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 2,
+          "prompt": "a single red knitted mitten with a white snowflake pattern"
+        },
+        {
+          "id": "xmas-snowman",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 1,
+          "prompt": "a white felt snowman with a red knitted scarf, coal buttons and a carrot nose"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/hanukkah.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x256",
+      "grid": "7x1 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a golden Hanukkah menorah (hanukkiah) with exactly nine candle holders: eight in one straight row at the same height, and one helper candle (the shamash) raised higher in the middle; all nine blue and white candles lit with small flames; 1: a blue felt dreidel spinning top with a short wooden handle on top and a point at the bottom; its sides are completely plain smooth blue felt with no marks, no symbols and no letters; 2: a small plate with three golden potato latkes and a spoonful of applesauce; 3: a round sugar-dusted jelly doughnut (sufganiyah) with red jam peeking out; 4: a little blue mesh bag of chocolate gelt: plain round gold foil coins with no writing, a few spilling out; 5: a small clay olive oil jug with a handle, in warm terracotta felt; 6: one tall blue-and-white striped candle with a small warm flame",
+      "frames": [
+        {
+          "id": "hanukkah-menorah",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 3,
+          "prompt": "a golden Hanukkah menorah (hanukkiah) with exactly nine candle holders: eight in one straight row at the same height, and one helper candle (the shamash) raised higher in the middle; all nine blue and white candles lit with small flames"
+        },
+        {
+          "id": "hanukkah-dreidel",
+          "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
+          "cell": 2,
+          "prompt": "a blue felt dreidel spinning top with a short wooden handle on top and a point at the bottom; its sides are completely plain smooth blue felt with no marks, no symbols and no letters"
+        },
+        {
+          "id": "hanukkah-latkes",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 5,
+          "prompt": "a small plate with three golden potato latkes and a spoonful of applesauce"
+        },
+        {
+          "id": "hanukkah-sufganiyah",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 6,
+          "prompt": "a round sugar-dusted jelly doughnut (sufganiyah) with red jam peeking out"
+        },
+        {
+          "id": "hanukkah-gelt",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 7,
+          "prompt": "a little blue mesh bag of chocolate gelt: plain round gold foil coins with no writing, a few spilling out"
+        },
+        {
+          "id": "hanukkah-oil-jug",
+          "source": "art/stickers/sheet-5-20261218T230421Z.jpg",
+          "cell": 8,
+          "prompt": "a small clay olive oil jug with a handle, in warm terracotta felt"
+        },
+        {
+          "id": "hanukkah-candle",
+          "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
+          "cell": 4,
+          "prompt": "one tall blue-and-white striped candle with a small warm flame"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/kwanzaa.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x256",
+      "grid": "7x1 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a wooden Kwanzaa kinara candle holder with exactly SEVEN candles standing in one straight row, counted left to right: red, red, red, black, green, green, green (three red, then one black in the middle, then three green), all seven lit with small flames; 1: a woven basket full of fruit and vegetables: oranges, a banana, an ear of corn, greens; 2: a small woven straw mat in a red, black, green and gold pattern, seen from above at a slight angle; 3: a carved wooden goblet (kikombe cha umoja), the unity cup, with a simple pattern; 4: a small handmade gift: a picture book tied with a red, black and green ribbon; 5: two ears of dried corn (muhindi) with golden kernels and pale husks pulled back; 6: a small flag on a wooden pole with three equal horizontal stripes, red on top, black in the middle, green at the bottom",
+      "frames": [
+        {
+          "id": "kwanzaa-kinara",
+          "source": "art/stickers/sheet-17-20261218T230731Z.jpg",
+          "cell": 3,
+          "prompt": "a wooden Kwanzaa kinara candle holder with exactly SEVEN candles standing in one straight row, counted left to right: red, red, red, black, green, green, green (three red, then one black in the middle, then three green), all seven lit with small flames"
+        },
+        {
+          "id": "kwanzaa-mazao",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 2,
+          "prompt": "a woven basket full of fruit and vegetables: oranges, a banana, an ear of corn, greens"
+        },
+        {
+          "id": "kwanzaa-mkeka",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 3,
+          "prompt": "a small woven straw mat in a red, black, green and gold pattern, seen from above at a slight angle"
+        },
+        {
+          "id": "kwanzaa-unity-cup",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 4,
+          "prompt": "a carved wooden goblet (kikombe cha umoja), the unity cup, with a simple pattern"
+        },
+        {
+          "id": "kwanzaa-zawadi",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 5,
+          "prompt": "a small handmade gift: a picture book tied with a red, black and green ribbon"
+        },
+        {
+          "id": "kwanzaa-muhindi",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 6,
+          "prompt": "two ears of dried corn (muhindi) with golden kernels and pale husks pulled back"
+        },
+        {
+          "id": "kwanzaa-bendera",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 7,
+          "prompt": "a small flag on a wooden pole with three equal horizontal stripes, red on top, black in the middle, green at the bottom"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/woods.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "2048x256",
+      "grid": "8x1 cells of 256x256, frame i at column i % 8, row i // 8",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: an orange-red felt maple leaf with stitched veins; 1: a fat felt acorn with a knitted brown cap; 2: a round brown felt owl with big eyes and soft feather stitches; 3: a red-cap felt mushroom with white spots and a cream stem; 4: a brown felt pinecone with layered scales; 5: a small orange plush fox sitting, with a fluffy white-tipped tail; 6: a little brown plush hedgehog with soft yarn spines; 7: a red-brown plush squirrel holding a nut, with a big curly tail",
+      "frames": [
+        {
+          "id": "woods-maple-leaf",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 8,
+          "prompt": "an orange-red felt maple leaf with stitched veins"
+        },
+        {
+          "id": "woods-acorn",
+          "source": "art/stickers/sheet-6-20261218T230424Z.jpg",
+          "cell": 9,
+          "prompt": "a fat felt acorn with a knitted brown cap"
+        },
+        {
+          "id": "woods-owl",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 1,
+          "prompt": "a round brown felt owl with big eyes and soft feather stitches"
+        },
+        {
+          "id": "woods-mushroom",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 2,
+          "prompt": "a red-cap felt mushroom with white spots and a cream stem"
+        },
+        {
+          "id": "woods-pinecone",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 3,
+          "prompt": "a brown felt pinecone with layered scales"
+        },
+        {
+          "id": "woods-fox",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 4,
+          "prompt": "a small orange plush fox sitting, with a fluffy white-tipped tail"
+        },
+        {
+          "id": "woods-hedgehog",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 5,
+          "prompt": "a little brown plush hedgehog with soft yarn spines"
+        },
+        {
+          "id": "woods-squirrel",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 6,
+          "prompt": "a red-brown plush squirrel holding a nut, with a big curly tail"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/hub.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x256",
+      "grid": "7x1 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a little brass lantern glowing warm gold, with a carry ring; 1: a small grey-brown plush field mouse with pink ears, sitting up; 2: a round orange felt pumpkin with a green curly stem and a leaf; 3: a small branch with three pink felt cherry blossoms; 4: a smiling golden felt sun with soft rays; 5: a red mug of hot cocoa with a little whipped cream and a curl of steam; 6: a white felt snowflake with six arms and little stitched dots",
+      "frames": [
+        {
+          "id": "home-lantern",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 7,
+          "prompt": "a little brass lantern glowing warm gold, with a carry ring"
+        },
+        {
+          "id": "home-mouse",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 8,
+          "prompt": "a small grey-brown plush field mouse with pink ears, sitting up"
+        },
+        {
+          "id": "home-pumpkin",
+          "source": "art/stickers/sheet-7-20261218T230427Z.jpg",
+          "cell": 9,
+          "prompt": "a round orange felt pumpkin with a green curly stem and a leaf"
+        },
+        {
+          "id": "home-blossom",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 1,
+          "prompt": "a small branch with three pink felt cherry blossoms"
+        },
+        {
+          "id": "home-sun",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 2,
+          "prompt": "a smiling golden felt sun with soft rays"
+        },
+        {
+          "id": "home-cocoa",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 3,
+          "prompt": "a red mug of hot cocoa with a little whipped cream and a curl of steam"
+        },
+        {
+          "id": "home-snowflake",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 2,
+          "prompt": "a white felt snowflake with six arms and little stitched dots"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/calm.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1536x512",
+      "grid": "6x2 cells of 256x256, frame i at column i % 6, row i // 6",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a wooden paint palette with round dabs of red, yellow, blue and green paint; 1: a soft felt rainbow arch in red, orange, yellow, green, blue and purple bands, with no clouds; 2: a diamond kite in blue and yellow felt with a ribbon tail of little bows; 3: a sleepy golden felt crescent moon with closed eyes; 4: a little toy drum with a red side, a cream top and two wooden sticks; 5: a hot air balloon with orange, teal and yellow felt panels and a small wicker basket; 6: a fluffy white plush lamb with a cream face, standing; 7: a soft fluffy white cloud with a gentle smile; 8: a white fluffy dandelion seed head on a green stem; 9: a cream-white plush bunny with long ears and a pink nose, sitting; 10: a gold felt shooting star with a soft pale trail",
+      "frames": [
+        {
+          "id": "calm-palette",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 4,
+          "prompt": "a wooden paint palette with round dabs of red, yellow, blue and green paint"
+        },
+        {
+          "id": "calm-rainbow",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 5,
+          "prompt": "a soft felt rainbow arch in red, orange, yellow, green, blue and purple bands, with no clouds"
+        },
+        {
+          "id": "calm-kite",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 6,
+          "prompt": "a diamond kite in blue and yellow felt with a ribbon tail of little bows"
+        },
+        {
+          "id": "calm-moon",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 7,
+          "prompt": "a sleepy golden felt crescent moon with closed eyes"
+        },
+        {
+          "id": "calm-drum",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 8,
+          "prompt": "a little toy drum with a red side, a cream top and two wooden sticks"
+        },
+        {
+          "id": "calm-balloon",
+          "source": "art/stickers/sheet-8-20261218T230431Z.jpg",
+          "cell": 9,
+          "prompt": "a hot air balloon with orange, teal and yellow felt panels and a small wicker basket"
+        },
+        {
+          "id": "calm-lamb",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 3,
+          "prompt": "a fluffy white plush lamb with a cream face, standing"
+        },
+        {
+          "id": "calm-cloud",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 4,
+          "prompt": "a soft fluffy white cloud with a gentle smile"
+        },
+        {
+          "id": "calm-dandelion",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 5,
+          "prompt": "a white fluffy dandelion seed head on a green stem"
+        },
+        {
+          "id": "calm-bunny",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 6,
+          "prompt": "a cream-white plush bunny with long ears and a pink nose, sitting"
+        },
+        {
+          "id": "calm-shooting-star",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 7,
+          "prompt": "a gold felt shooting star with a soft pale trail"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/writing.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x768",
+      "grid": "7x3 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a folded white paper airplane; 1: a white origami paper crane; 2: a yellow pencil with a pink eraser and a sharpened tip; 3: three chunky crayons, red, blue and green; 4: a pale blue envelope closed with a red heart seal; 5: a closed green notebook with a plain cover and a ribbon bookmark; 6: a pink rubber eraser; 7: a round cup holding coloured pencils; 8: a teal feather quill standing in a little round ink pot; 9: a postage stamp with wavy edges and a red heart in the middle; 10: a small round-top blue mailbox on a post, with a red flag up; 11: a gold paper crown with three points and little paper gems; 12: three sticks of pastel chalk, pink, yellow and blue; 13: a fat purple marker pen with its cap; 14: a little jar of red paint with a paintbrush in it; 15: a little blue pencil sharpener with a pencil shaving curl; 16: a purple glue stick with its cap off, showing the white glue tip, the cap lying beside it; 17: a roll of patterned washi tape with little hearts; 18: a small brown satchel bag with a buckle; 19: a folded greeting card standing up, with a big red heart on the front",
+      "frames": [
+        {
+          "id": "doodle-paper-plane",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 8,
+          "prompt": "a folded white paper airplane"
+        },
+        {
+          "id": "doodle-crane",
+          "source": "art/stickers/sheet-9-20261218T230434Z.jpg",
+          "cell": 9,
+          "prompt": "a white origami paper crane"
+        },
+        {
+          "id": "doodle-pencil",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 5,
+          "prompt": "a yellow pencil with a pink eraser and a sharpened tip"
+        },
+        {
+          "id": "doodle-crayons",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 6,
+          "prompt": "three chunky crayons, red, blue and green"
+        },
+        {
+          "id": "doodle-envelope",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 7,
+          "prompt": "a pale blue envelope closed with a red heart seal"
+        },
+        {
+          "id": "doodle-notebook",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 8,
+          "prompt": "a closed green notebook with a plain cover and a ribbon bookmark"
+        },
+        {
+          "id": "doodle-eraser",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 9,
+          "prompt": "a pink rubber eraser"
+        },
+        {
+          "id": "doodle-pencil-cup",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 1,
+          "prompt": "a round cup holding coloured pencils"
+        },
+        {
+          "id": "doodle-quill",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 2,
+          "prompt": "a teal feather quill standing in a little round ink pot"
+        },
+        {
+          "id": "doodle-stamp",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 3,
+          "prompt": "a postage stamp with wavy edges and a red heart in the middle"
+        },
+        {
+          "id": "doodle-mailbox",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 4,
+          "prompt": "a small round-top blue mailbox on a post, with a red flag up"
+        },
+        {
+          "id": "doodle-crown",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 5,
+          "prompt": "a gold paper crown with three points and little paper gems"
+        },
+        {
+          "id": "doodle-chalk",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 6,
+          "prompt": "three sticks of pastel chalk, pink, yellow and blue"
+        },
+        {
+          "id": "doodle-marker",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 7,
+          "prompt": "a fat purple marker pen with its cap"
+        },
+        {
+          "id": "doodle-paint-pot",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 8,
+          "prompt": "a little jar of red paint with a paintbrush in it"
+        },
+        {
+          "id": "doodle-sharpener",
+          "source": "art/stickers/sheet-14-20261218T230448Z.jpg",
+          "cell": 9,
+          "prompt": "a little blue pencil sharpener with a pencil shaving curl"
+        },
+        {
+          "id": "doodle-glue",
+          "source": "art/stickers/sheet-16-20261218T230729Z.jpg",
+          "cell": 5,
+          "prompt": "a purple glue stick with its cap off, showing the white glue tip, the cap lying beside it"
+        },
+        {
+          "id": "doodle-washi",
+          "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
+          "cell": 2,
+          "prompt": "a roll of patterned washi tape with little hearts"
+        },
+        {
+          "id": "doodle-satchel",
+          "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
+          "cell": 3,
+          "prompt": "a small brown satchel bag with a buckle"
+        },
+        {
+          "id": "doodle-card",
+          "source": "art/stickers/sheet-15-20261218T230452Z.jpg",
+          "cell": 4,
+          "prompt": "a folded greeting card standing up, with a big red heart on the front"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/letters.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "1792x1024",
+      "grid": "7x4 cells of 256x256, frame i at column i % 7, row i // 7",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a round little bluebird with a cream belly, perched; 1: a chubby honeybee with yellow-and-black stripes and gauzy felt wings; 2: a garden snail with a swirly pink shell and a happy face; 3: a red felt ladybug with black spots; 4: a red felt tulip with two green leaves; 5: two stacked wooden toy blocks, each side showing one big raised capital letter: the top block shows A, the bottom block shows B; 6: a tall yellow felt sunflower with a brown middle and two leaves; 7: a little wooden toy train engine painted red and blue, with a round chimney; 8: a butterfly with patterned orange and blue felt wings; 9: a little twig bird nest with three pale blue eggs; 10: a teal tin watering can with a long spout; 11: a colourful paper pinwheel on a stick; 12: a terracotta flower pot with white and yellow daisies; 13: a green felt caterpillar made of round segments, with a smiling face; 14: a red felt strawberry with stitched seeds and green leaves; 15: a little red garden wheelbarrow with one wheel; 16: a green plush frog sitting on a lily pad; 17: a teal dragonfly with four clear felt wings; 18: a shiny red felt apple with a leaf; 19: a fluffy yellow duckling with an orange beak; 20: a little orange goldfish with a flowing tail; 21: an open green pea pod with four round peas; 22: a small round apple tree with red apples; 23: a pink bubble wand with three shiny soap bubbles; 24: a white-and-yellow felt daisy with a green stem; 25: a little wooden birdhouse with a red roof and a round door; 26: a smiling pink earthworm curled in a wiggle; 27: a round golden straw beehive (a skep) with a little bee",
+      "frames": [
+        {
+          "id": "garden-bluebird",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 1,
+          "prompt": "a round little bluebird with a cream belly, perched"
+        },
+        {
+          "id": "garden-honeybee",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 2,
+          "prompt": "a chubby honeybee with yellow-and-black stripes and gauzy felt wings"
+        },
+        {
+          "id": "garden-snail",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 3,
+          "prompt": "a garden snail with a swirly pink shell and a happy face"
+        },
+        {
+          "id": "garden-ladybug",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 4,
+          "prompt": "a red felt ladybug with black spots"
+        },
+        {
+          "id": "garden-tulip",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 5,
+          "prompt": "a red felt tulip with two green leaves"
+        },
+        {
+          "id": "garden-letter-blocks",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 6,
+          "prompt": "two stacked wooden toy blocks, each side showing one big raised capital letter: the top block shows A, the bottom block shows B"
+        },
+        {
+          "id": "garden-sunflower",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 7,
+          "prompt": "a tall yellow felt sunflower with a brown middle and two leaves"
+        },
+        {
+          "id": "garden-train",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 8,
+          "prompt": "a little wooden toy train engine painted red and blue, with a round chimney"
+        },
+        {
+          "id": "garden-butterfly",
+          "source": "art/stickers/sheet-10-20261218T230436Z.jpg",
+          "cell": 9,
+          "prompt": "a butterfly with patterned orange and blue felt wings"
+        },
+        {
+          "id": "garden-nest",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 1,
+          "prompt": "a little twig bird nest with three pale blue eggs"
+        },
+        {
+          "id": "garden-watering-can",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 2,
+          "prompt": "a teal tin watering can with a long spout"
+        },
+        {
+          "id": "garden-pinwheel",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 3,
+          "prompt": "a colourful paper pinwheel on a stick"
+        },
+        {
+          "id": "garden-flower-pot",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 4,
+          "prompt": "a terracotta flower pot with white and yellow daisies"
+        },
+        {
+          "id": "garden-caterpillar",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 5,
+          "prompt": "a green felt caterpillar made of round segments, with a smiling face"
+        },
+        {
+          "id": "garden-strawberry",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 6,
+          "prompt": "a red felt strawberry with stitched seeds and green leaves"
+        },
+        {
+          "id": "garden-wheelbarrow",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 7,
+          "prompt": "a little red garden wheelbarrow with one wheel"
+        },
+        {
+          "id": "garden-frog",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 8,
+          "prompt": "a green plush frog sitting on a lily pad"
+        },
+        {
+          "id": "garden-dragonfly",
+          "source": "art/stickers/sheet-11-20261218T230438Z.jpg",
+          "cell": 9,
+          "prompt": "a teal dragonfly with four clear felt wings"
+        },
+        {
+          "id": "garden-apple",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 1,
+          "prompt": "a shiny red felt apple with a leaf"
+        },
+        {
+          "id": "garden-duckling",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 2,
+          "prompt": "a fluffy yellow duckling with an orange beak"
+        },
+        {
+          "id": "garden-goldfish",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 3,
+          "prompt": "a little orange goldfish with a flowing tail"
+        },
+        {
+          "id": "garden-pea-pod",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 4,
+          "prompt": "an open green pea pod with four round peas"
+        },
+        {
+          "id": "garden-apple-tree",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 5,
+          "prompt": "a small round apple tree with red apples"
+        },
+        {
+          "id": "garden-bubbles",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 6,
+          "prompt": "a pink bubble wand with three shiny soap bubbles"
+        },
+        {
+          "id": "garden-daisy",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 7,
+          "prompt": "a white-and-yellow felt daisy with a green stem"
+        },
+        {
+          "id": "garden-birdhouse",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 8,
+          "prompt": "a little wooden birdhouse with a red roof and a round door"
+        },
+        {
+          "id": "garden-worm",
+          "source": "art/stickers/sheet-12-20261218T230442Z.jpg",
+          "cell": 9,
+          "prompt": "a smiling pink earthworm curled in a wiggle"
+        },
+        {
+          "id": "garden-beehive",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 1,
+          "prompt": "a round golden straw beehive (a skep) with a little bee"
+        }
+      ],
+      "approved_by": null
+    },
+    "sticker-play/sheets/maker.webp": {
+      "kind": "sticker-sheet",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-18",
+      "size": "768x256",
+      "grid": "3x1 cells of 256x256, frame i at column i % 3, row i // 3",
+      "steps": "each sticker cut from its painted sheet cell by tools/stickers/cut.py (keyed off the flat backdrop, cream die-cut edge and soft shadow baked in; art/stickers/cut/<id>.webp, WebP q80), then packed in catalog order by tools/stickers/pack.py, WebP q80 with lossless alpha",
+      "prompt": "0: a little red toy barn with white trim; 1: a ball of soft blue yarn with two wooden knitting needles; 2: a wooden spool of red thread with a big round button",
+      "frames": [
+        {
+          "id": "barn-toy-barn",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 2,
+          "prompt": "a little red toy barn with white trim"
+        },
+        {
+          "id": "barn-yarn",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 3,
+          "prompt": "a ball of soft blue yarn with two wooden knitting needles"
+        },
+        {
+          "id": "barn-spool",
+          "source": "art/stickers/sheet-13-20261218T230445Z.jpg",
+          "cell": 4,
+          "prompt": "a wooden spool of red thread with a big round button"
+        }
+      ],
       "approved_by": null
     },
     "sticker-play/pages/meadow.webp": {

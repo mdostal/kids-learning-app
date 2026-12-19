@@ -26,8 +26,8 @@ import { HudTex } from './hudArt';
 import { addPlacePicture } from './placePicture';
 import { artSize, Tex } from './textures';
 import { STICKER_TEX } from './stickers';
-import { ensureLoaded, PlayPages } from './stickerPlay';
-import { stickerTexture, themedSticker } from '../core/stickerPlay';
+import { addStickerImage, ensureLoaded, hasStickerPicture, PlayPages } from './stickerPlay';
+import { sheetsFor, themedSticker } from '../core/stickerPlay';
 
 /** The finds side keeps its old page frame inside the sheet (BOOK.finds). */
 const PAGE = { width: BOOK.finds.width, height: BOOK.finds.height };
@@ -244,8 +244,7 @@ export class StickerBookScene extends Phaser.Scene {
       page.setCrop((w - cw) / 2, 0, cw, h).setScale((BOOK.tab.height - 16) / h);
       pic.add(page);
     }
-    const key = stickerTexture('cove-seahorse');
-    if (this.textures.exists(key)) pic.add(this.add.image(8, 6, key).setScale(44 / 256).setAngle(-8));
+    if (hasStickerPicture(this, 'cove-seahorse')) pic.add(addStickerImage(this, 8, 6, 'cove-seahorse').setScale(44 / 256).setAngle(-8));
   }
 
   /** A place's signpost picture, or the place's own picture when the painted signs are not loaded (the classic look). */
@@ -409,10 +408,7 @@ export class StickerBookScene extends Phaser.Scene {
       // A place's themed stickers load the first time its page opens; a later page drawn meanwhile wins.
       const place = this.places[this.place];
       const drawn = this.drawn;
-      const assets = place.slots.flatMap((sl) => {
-        const t = themedSticker(sl.worldId, sl.activityId);
-        return t ? [{ key: stickerTexture(t.id), file: `sticker-play/${t.id}.webp` }] : [];
-      });
+      const assets = sheetsFor(place.slots.flatMap((sl) => themedSticker(sl.worldId, sl.activityId)?.id ?? []));
       ensureLoaded(this, assets, () => {
         if (drawn !== this.drawn || this.page !== 'stickers') return;
         this.drawPlace(place);
@@ -548,7 +544,7 @@ export class StickerBookScene extends Phaser.Scene {
     const earned = progress.isDone(slot.worldId, slot.activityId);
     // The game's themed sticker (sticker-playscape) once its picture is loaded; the game's own picture otherwise.
     const themed = themedSticker(slot.worldId, slot.activityId);
-    const themedKey = themed && this.textures.exists(stickerTexture(themed.id)) ? stickerTexture(themed.id) : null;
+    const themedId = themed && hasStickerPicture(this, themed.id) ? themed.id : null;
     const texKey = STICKER_TEX[slot.art];
     const { width, height } = artSize(texKey);
     const parts: Phaser.GameObjects.GameObject[] = [];
@@ -558,13 +554,13 @@ export class StickerBookScene extends Phaser.Scene {
       if (!this.still()) this.tweens.add({ targets: glow, scale: 1.12, alpha: 0.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const scale = size / 128;
-    if (themedKey && earned) {
+    if (themedId && earned) {
       // A themed sticker has its own die-cut edge, so it needs no backing.
-      parts.push(this.add.image(0, 0, themedKey).setScale((size * 1.08) / 256));
-    } else if (themedKey) {
+      parts.push(addStickerImage(this, 0, 0, themedId).setScale((size * 1.08) / 256));
+    } else if (themedId) {
       parts.push(this.add.circle(0, 0, size / 2 - 2, Palette.potato, 0.28));
       // Faint, the same on both renderers (no tints: tests/unit/art.test.ts), so it reads as "still to find".
-      parts.push(this.add.image(0, 0, themedKey).setScale((size * 0.92) / 256).setAlpha(0.3).setName('faint'));
+      parts.push(addStickerImage(this, 0, 0, themedId).setScale((size * 0.92) / 256).setAlpha(0.3).setName('faint'));
     } else if (earned) {
       const backing = this.add.image(0, 0, Tex.Sticker).setScale(scale);
       const art = this.add.image(0, 0, texKey).setScale(Math.min(ART_BOX / width, ART_BOX / height) * scale);

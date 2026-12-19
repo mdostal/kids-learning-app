@@ -13,7 +13,8 @@ from the cell's edges, so cream and white parts inside a thing stay. Parts small
 the biggest are specks and go; bigger ones stay (three crayons are three parts). The thing is
 fitted into SIZE px with a cream die-cut edge and a soft warm shadow baked in, so it looks like
 a real sticker on any page and WebGL and Canvas draw it the same. Written as
-public/assets/lantern/sticker-play/<id>.webp.
+art/stickers/cut/<id>.webp: the app does not load these one by one; tools/stickers/pack.py packs
+them into one sheet per place for the app.
 
 --take id=cell cuts a sticker from another cell (a short sheet's second takes). --only cuts just those ids (for a sheet where some cells were rejected and come from another
 sheet). It also writes <review dir>/<sheet>-review.png: the cut stickers on bright snow and on
@@ -188,7 +189,7 @@ def main() -> None:
     ap.add_argument('sheet')
     ap.add_argument('--only', default='')
     ap.add_argument('--take', default='', help='id=cell,...: cut that sticker from another cell (1 to 9) of the sheet, e.g. a second take')
-    ap.add_argument('--out', default=str(REPO / 'public/assets/lantern/sticker-play'))
+    ap.add_argument('--out', default=str(REPO / 'art/stickers/cut'))
     ap.add_argument('--review', default='')
     a = ap.parse_args()
     src = Path(a.sheet)

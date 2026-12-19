@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LINES } from '../../src/content';
 import { HUB_STICKERS } from '../../src/core/activities/finds/everywhere';
@@ -14,8 +14,15 @@ import {
   parsePlacements,
   PLAY_PAGES,
   PLAY_STICKERS,
+  sheetCount,
+  sheetGrid,
+  sheetsFor,
+  sheetTexture,
   STARTERS,
+  STICKER_CELL,
+  STICKER_PLACES,
   STICKER_PLAY_ASSETS,
+  stickerFrame,
   stickerNameLine,
   themedSticker,
 } from '../../src/core/stickerPlay';
@@ -32,6 +39,19 @@ function memoryStore(init: Record<string, string> = {}) {
 }
 const saved = (store: ReturnType<typeof memoryStore>) => JSON.parse(store.data.get(PROGRESS_KEY)!) as ProgressData;
 const ORDER = bookPlaces().map((p) => p.id);
+
+/** A WebP's width and height from its header (VP8X, VP8L or VP8 ). */
+function webpSize(file: string): { width: number; height: number } {
+  const b = readFileSync(file);
+  const chunk = b.toString('latin1', 12, 16);
+  if (chunk === 'VP8X') return { width: 1 + b.readUIntLE(24, 3), height: 1 + b.readUIntLE(27, 3) };
+  if (chunk === 'VP8L') {
+    const bits = b.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (chunk === 'VP8 ') return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+  throw new Error(`${file}: not a WebP this test reads (${chunk})`);
+}
 const GAMES = [...stickerSlots(), ...HUB_STICKERS];
 
 describe('themed stickers', () => {
@@ -79,6 +99,59 @@ describe('themed stickers', () => {
     let bytes = 0;
     for (const a of STICKER_PLAY_ASSETS) bytes += readFileSync(`public/assets/lantern/${a.file}`).length;
     expect(bytes).toBeLessThan(2.5 * 1024 * 1024);
+    expect(STICKER_CELL).toBe(256);
+  });
+});
+
+describe('sticker sheets (tools/stickers/pack.py)', () => {
+  it('ship one sheet per place, not a file per sticker', () => {
+    expect([...STICKER_PLACES].sort()).toEqual([...new Set(PLAY_STICKERS.map((s) => s.place))].sort());
+    const sheets = STICKER_PLAY_ASSETS.filter((a) => a.cell);
+    expect(sheets.map((a) => a.file).sort()).toEqual(STICKER_PLACES.map((p) => `sticker-play/sheets/${p}.webp`).sort());
+    for (const a of sheets) expect(a.cell).toBe(STICKER_CELL);
+    // Only the sheets and the three pages; the single cut-outs stay in art/stickers/cut/.
+    expect(STICKER_PLAY_ASSETS.length).toBe(STICKER_PLACES.length + PLAY_PAGES.length);
+    expect(readdirSync('public/assets/lantern/sticker-play').sort()).toEqual(['pages', 'sheets']);
+    for (const s of PLAY_STICKERS) expect(existsSync(`art/stickers/cut/${s.id}.webp`), s.id).toBe(true);
+  });
+
+  it('every catalog sticker is a frame inside its place\'s sheet, in catalog order, no two the same', () => {
+    const seen = new Set<string>();
+    for (const place of STICKER_PLACES) {
+      const mine = PLAY_STICKERS.filter((s) => s.place === place);
+      const { cols, rows } = sheetGrid(mine.length);
+      expect(sheetCount(place)).toBe(mine.length);
+      for (const [i, s] of mine.entries()) {
+        const at = stickerFrame(s.id)!;
+        expect(at.key, s.id).toBe(sheetTexture(place));
+        expect(at.frame, s.id).toBe(i);
+        expect(at.frame, s.id).toBeLessThan(cols * rows);
+        seen.add(`${at.key}#${at.frame}`);
+      }
+    }
+    expect(seen.size).toBe(PLAY_STICKERS.length);
+    expect(stickerFrame('no-such-sticker')).toBeUndefined();
+  });
+
+  it('each sheet is the size its sticker count needs, at most 2048 px a side', () => {
+    for (const place of STICKER_PLACES) {
+      const { cols, rows } = sheetGrid(sheetCount(place));
+      expect(cols * rows).toBeGreaterThanOrEqual(sheetCount(place));
+      // No row is left empty: a smaller grid would not hold them.
+      expect((rows - 1) * cols).toBeLessThan(sheetCount(place));
+      const size = webpSize(`public/assets/lantern/sticker-play/sheets/${place}.webp`);
+      expect(size, place).toEqual({ width: cols * STICKER_CELL, height: rows * STICKER_CELL });
+      expect(Math.max(size.width, size.height), place).toBeLessThanOrEqual(2048);
+    }
+    // Letters (28 stickers) is 7 across, 4 down.
+    expect(sheetGrid(28)).toEqual({ cols: 7, rows: 4 });
+  });
+
+  it('a child\'s stickers need only the sheets of their places, each once; unknown ids need none', () => {
+    const shore = PLAY_STICKERS.filter((s) => s.place === 'shore').map((s) => s.id);
+    expect(sheetsFor([...shore, 'no-such-sticker']).map((a) => a.key)).toEqual([sheetTexture('shore')]);
+    expect(sheetsFor(STARTERS.map((s) => s.id)).length).toBe(new Set(STARTERS.map((s) => s.place)).size);
+    expect(sheetsFor([])).toEqual([]);
   });
 });
 

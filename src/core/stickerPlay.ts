@@ -84,19 +84,79 @@ export function stickerNameLine(id: string): string {
   return `stickers.name.${id}`;
 }
 
-export function stickerTexture(id: string): string {
-  return `play.sticker.${id}`;
+/** A sticker sheet's cells are this many px square (tools/stickers/pack.py). */
+export const STICKER_CELL = 256;
+
+/** No sheet is wider than this many cells (2048 px). */
+const SHEET_MAX_COLS = 8;
+
+/**
+ * The grid of a place's sheet for `count` stickers: rows = ceil(count / 8), cols = ceil(count / rows).
+ * tools/stickers/pack.py packs with the same rule, and the unit tests check every sheet's size against it.
+ */
+export function sheetGrid(count: number): { cols: number; rows: number } {
+  const rows = Math.ceil(count / SHEET_MAX_COLS);
+  return { cols: Math.ceil(count / rows), rows };
+}
+
+/** Each place's stickers in catalog order: a sticker's frame on its place's sheet is its index here. */
+const BY_PLACE = new Map<string, PlaySticker[]>();
+for (const s of PLAY_STICKERS) BY_PLACE.set(s.place, [...(BY_PLACE.get(s.place) ?? []), s]);
+
+/** The places that have a sticker sheet, in catalog order. */
+export const STICKER_PLACES: readonly string[] = [...BY_PLACE.keys()];
+
+/** How many stickers a place's sheet holds. */
+export function sheetCount(place: string): number {
+  return BY_PLACE.get(place)?.length ?? 0;
+}
+
+/** The texture key of a place's sticker sheet. */
+export function sheetTexture(place: string): string {
+  return `play.sheet.${place}`;
+}
+
+/** What a scene loads: a picture, or (with `cell`) a sprite sheet of cell x cell frames. */
+export interface PlayAsset {
+  key: string;
+  /** Under public/assets/lantern/. */
+  file: string;
+  cell?: number;
+}
+
+/** A place's sticker sheet as an asset (one webp; tools/stickers/pack.py). */
+export function sheetAsset(place: string): PlayAsset {
+  return { key: sheetTexture(place), file: `sticker-play/sheets/${place}.webp`, cell: STICKER_CELL };
+}
+
+/** Where a sticker's picture is: its place's sheet and its frame there (undefined for an id this version does not know). */
+export function stickerFrame(id: string): { key: string; frame: number } | undefined {
+  const s = BY_ID.get(id);
+  if (!s) return undefined;
+  return { key: sheetTexture(s.place), frame: BY_PLACE.get(s.place)!.indexOf(s) };
+}
+
+/** The sheets that hold these sticker ids (unknown ids need none), each once. */
+export function sheetsFor(ids: Iterable<string>): PlayAsset[] {
+  const places = new Set<string>();
+  for (const id of ids) {
+    const s = BY_ID.get(id);
+    if (s) places.add(s.place);
+  }
+  return [...places].map(sheetAsset);
 }
 
 export function pageTexture(id: string): string {
   return `play.page.${id}`;
 }
 
-/** Every file the playscape loads (paths under public/assets/lantern/), with its texture key. */
-export const STICKER_PLAY_ASSETS: readonly { key: string; file: string }[] = [
-  ...PLAY_STICKERS.map((s) => ({ key: stickerTexture(s.id), file: `sticker-play/${s.id}.webp` })),
-  ...PLAY_PAGES.map((p) => ({ key: pageTexture(p), file: `sticker-play/pages/${p}.webp` })),
-];
+/** A play page's painted backdrop as an asset. */
+export function pageAsset(id: string): PlayAsset {
+  return { key: pageTexture(id), file: `sticker-play/pages/${id}.webp` };
+}
+
+/** Every file the playscape loads (paths under public/assets/lantern/), with its texture key: a sheet per place, and the pages. */
+export const STICKER_PLAY_ASSETS: readonly PlayAsset[] = [...STICKER_PLACES.map(sheetAsset), ...PLAY_PAGES.map(pageAsset)];
 
 /**
  * The stickers a child has, grouped by place in `order` (the book's place order), each place's in

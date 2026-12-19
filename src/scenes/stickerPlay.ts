@@ -5,7 +5,7 @@ import { LANTERN_ASSET_ROOT } from '../core/lantern/assets';
 import { Palette } from '../core/palette';
 import { Tones } from '../core/sound';
 import { HUB_ID } from '../core/activities/finds/everywhere';
-import { MAX_TILT, ownedByPlace, PAGE_CAP, pageTexture, PLAY_PAGES, stickerNameLine, stickerTexture, type Placement, type PlaySticker } from '../core/stickerPlay';
+import { MAX_TILT, ownedByPlace, PAGE_CAP, pageAsset, pageTexture, PLAY_PAGES, sheetsFor, stickerFrame, stickerNameLine, type Placement, type PlayAsset, type PlaySticker } from '../core/stickerPlay';
 import { markState, services } from '../services';
 import { HudTex } from './hudArt';
 
@@ -25,18 +25,33 @@ function nameLine(id: string): string {
   return NAMED.has(stickerNameLine(id)) ? stickerNameLine(id) : line('guide.sticker.tap');
 }
 
-/** Load the textures in `assets` that are not loaded yet, then call `done` (at once when all are). */
-export function ensureLoaded(scene: Phaser.Scene, assets: readonly { key: string; file: string }[], done: () => void): void {
+/** Load the textures in `assets` that are not loaded yet (a sticker sheet as a sprite sheet), then call `done` (at once when all are). */
+export function ensureLoaded(scene: Phaser.Scene, assets: readonly PlayAsset[], done: () => void): void {
   const missing = assets.filter((a) => !scene.textures.exists(a.key));
   if (missing.length === 0) {
     done();
     return;
   }
-  for (const a of missing) scene.load.image(a.key, LANTERN_ASSET_ROOT + a.file);
+  for (const a of missing) {
+    if (a.cell) scene.load.spritesheet(a.key, LANTERN_ASSET_ROOT + a.file, { frameWidth: a.cell, frameHeight: a.cell });
+    else scene.load.image(a.key, LANTERN_ASSET_ROOT + a.file);
+  }
   scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
     if (scene.sys.isActive()) done();
   });
   scene.load.start();
+}
+
+/** Whether a sticker's picture is ready: its place's sheet is loaded and has its frame. */
+export function hasStickerPicture(scene: Phaser.Scene, id: string): boolean {
+  const at = stickerFrame(id);
+  return !!at && scene.textures.exists(at.key) && scene.textures.get(at.key).has(String(at.frame));
+}
+
+/** A sticker's picture (its frame of its place's sheet), 256 px before scaling. Draw only a sticker hasStickerPicture says is ready. */
+export function addStickerImage(scene: Phaser.Scene, x: number, y: number, id: string): Phaser.GameObjects.Image {
+  const at = stickerFrame(id);
+  return at ? scene.add.image(x, y, at.key, at.frame) : scene.add.image(x, y, '__MISSING');
 }
 
 /** What the finger is doing: nothing, holding a tray sticker, or holding a placed one. */
@@ -133,10 +148,8 @@ export class PlayPages {
     this.page = Math.min(Math.max(0, this.page), PLAY_PAGES.length - 1);
     const groups = this.owned();
     const ids = new Set<string>([...groups.flatMap((g) => g.stickers.map((s) => s.id)), ...PLAY_PAGES.flatMap((_, p) => this.progress.placements(p).map((pl) => pl.s))]);
-    const assets = [
-      ...PLAY_PAGES.map((p) => ({ key: pageTexture(p), file: `sticker-play/pages/${p}.webp` })),
-      ...[...ids].map((id) => ({ key: stickerTexture(id), file: `sticker-play/${id}.webp` })),
-    ];
+    // The pages, and the sheet of each place the child has or has placed stickers from.
+    const assets = [...PLAY_PAGES.map(pageAsset), ...sheetsFor(ids)];
     markState('playReady', 'no');
     ensureLoaded(scene, assets, () => {
       if (this.destroyed) return;
@@ -236,7 +249,7 @@ export class PlayPages {
     const pg = P.page;
     const x = pg.left + pl.x * (pg.right - pg.left);
     const y = pg.top + pl.y * (pg.bottom - pg.top);
-    const img = scene.add.image(x, y, stickerTexture(pl.s)).setScale(ON_PAGE).setAngle(pl.r).setName(`placed-${pl.n}`);
+    const img = addStickerImage(scene, x, y, pl.s).setScale(ON_PAGE).setAngle(pl.r).setName(`placed-${pl.n}`);
     img.setData('sticker', pl.s);
     // A round target a little inside the die-cut edge (about 106 px across on the page).
     img.setInteractive({ hitArea: new Phaser.Geom.Circle(128, 128, 116), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
@@ -332,7 +345,7 @@ export class PlayPages {
     const T = P.tray;
     const x = this.bounds.left + 12 + T.cell * (i + 0.5);
     const y = (T.top + T.bottom) / 2;
-    const img = scene.add.image(x, y, stickerTexture(s.id)).setScale(IN_TRAY).setName(`tray-${s.id}`);
+    const img = addStickerImage(scene, x, y, s.id).setScale(IN_TRAY).setName(`tray-${s.id}`);
     img.setInteractive({ hitArea: new Phaser.Geom.Circle(128, 128, 124), hitAreaCallback: Phaser.Geom.Circle.Contains, useHandCursor: true });
     img.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => {
       if (this.hold) return;
@@ -439,7 +452,7 @@ export class PlayPages {
       return false;
     }
     h.mode = 'peel';
-    h.ghost = scene.add.image(at.x, at.y, stickerTexture(h.sticker.id)).setScale(this.host.still() ? ON_PAGE : ON_PAGE * 1.1).setName('play-held');
+    h.ghost = addStickerImage(scene, at.x, at.y, h.sticker.id).setScale(this.host.still() ? ON_PAGE : ON_PAGE * 1.1).setName('play-held');
     this.host.sheet.add(h.ghost);
     services(scene).sound.play(Tones.tap);
     return true;
