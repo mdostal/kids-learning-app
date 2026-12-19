@@ -7,7 +7,7 @@
 
 import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
 import type { LadderRecord } from '../core/activities/letters/phonemeLadder';
-import { GrownUpGate, type Rng } from '../core/gate';
+import { ANSWER_DIGITS, GrownUpGate, type Rng } from '../core/gate';
 import { LEARNING_PRESETS, type LearningPresetId } from '../core/learningGraph';
 import type { ChallengePace } from '../core/learningEngine';
 import type { LearningSessionStore, TrailSessionMinutes } from '../core/learningSession';
@@ -204,6 +204,37 @@ function privacySection(): HTMLElement {
   return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
 }
 
+/** The gate's badge: a padlock between a grown-up and a child (pictures only). */
+const GATE_BADGE_SVG =
+  '<svg viewBox="0 0 160 96"><circle cx="30" cy="22" r="13" fill="#a0643a"/><rect x="14" y="38" width="32" height="50" rx="14" fill="#4a8fe0"/>' +
+  '<circle cx="132" cy="44" r="10" fill="#e8c88a"/><rect x="120" y="57" width="24" height="31" rx="10" fill="#ff8a5c"/>' +
+  '<path d="M64 46 V34 a16 16 0 0 1 32 0 V46" fill="none" stroke="#7a4a2a" stroke-width="8"/><rect x="54" y="44" width="52" height="44" rx="10" fill="#f2c230" stroke="#c9971a" stroke-width="4"/>' +
+  '<circle cx="80" cy="62" r="6" fill="#7a4a2a"/><rect x="77" y="64" width="6" height="12" rx="3" fill="#7a4a2a"/></svg>';
+
+/** What the gate keeps safe, as pictures with a few words for the grown-up. */
+const GATE_PROTECTS: readonly { id: string; words: string; svg: string }[] = [
+  {
+    id: 'settings',
+    words: 'Settings',
+    svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#2b3a55" stroke-width="7" stroke-dasharray="6 5.8"/><circle cx="24" cy="24" r="9" fill="none" stroke="#2b3a55" stroke-width="5"/></svg>',
+  },
+  {
+    id: 'progress',
+    words: 'Progress',
+    svg: '<svg viewBox="0 0 48 48"><rect x="8" y="26" width="8" height="14" rx="2" fill="#4a8fe0"/><rect x="20" y="17" width="8" height="23" rx="2" fill="#6fd14f"/><rect x="32" y="8" width="8" height="32" rx="2" fill="#f2c230"/></svg>',
+  },
+  {
+    id: 'no-ads',
+    words: 'No ads',
+    svg: '<svg viewBox="0 0 48 48"><path d="M10 20 H18 L32 11 V37 L18 28 H10 Z" fill="#a0643a"/><circle cx="24" cy="24" r="19" fill="none" stroke="#e85d5d" stroke-width="5"/><path d="M11 37 L37 11" stroke="#e85d5d" stroke-width="5"/></svg>',
+  },
+  {
+    id: 'no-buying',
+    words: 'Nothing to buy',
+    svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" fill="#f2c230" stroke="#c9971a" stroke-width="3"/><circle cx="24" cy="24" r="19" fill="none" stroke="#e85d5d" stroke-width="5"/><path d="M11 37 L37 11" stroke="#e85d5d" stroke-width="5"/></svg>',
+  },
+];
+
 export class ParentArea {
   readonly root: HTMLDivElement;
   private gate: GrownUpGate;
@@ -232,6 +263,9 @@ export class ParentArea {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', 'Grown-ups');
+    this.root.addEventListener('keydown', () => {
+      this.keys = true;
+    });
     // Taps inside the parent area never reach the game underneath.
     for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove'])
       this.root.addEventListener(type, (e) => e.stopPropagation());
@@ -256,9 +290,26 @@ export class ParentArea {
     if (this.isOpen && this.gate.isOpen) this.renderSettings();
   }
 
+  /** A keyboard or a screen reader is in use (opened from the padlock's page mirror, or a key pressed here): focus follows the gate's steps. */
+  private keys = false;
+
+  /**
+   * After a gate step is drawn, put a keyboard's focus on it (ui-redo slice 5):
+   * the hold button, or the question's words (not a digit key: a held Space or
+   * Enter from the hold would type into it), or the first settings tab.
+   */
+  private gateFocus(selector: string): void {
+    if (!this.keys || typeof document === 'undefined') return;
+    const target = this.root.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    if (!target.matches('button, [tabindex]')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
   /** Show the gate. The settings appear only after the gate is passed. */
   open(): void {
     if (this.isOpen) return;
+    this.keys = typeof document !== 'undefined' && !!document.activeElement?.closest?.('#a11y-mirrors');
     this.gate.close();
     this.didReset = false;
     this.seasonChanged = false;
@@ -280,6 +331,7 @@ export class ParentArea {
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
     delete this.host.dataset.parentTab;
+    delete this.host.dataset.gate;
     this.deps.onClose?.({ reset: this.didReset, changed: this.didReset || this.seasonChanged || this.childrenKey() !== this.before });
   }
 
@@ -300,7 +352,7 @@ export class ParentArea {
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
   private childrenKey(): string {
     const p = this.deps.progress;
-    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, c.tempo, c.breaths])]);
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), c.tempo, c.breaths])]);
   }
 
   /** A row of toggle buttons; the pressed one is `current`. */
@@ -368,15 +420,65 @@ export class ParentArea {
     return b;
   }
 
+  /**
+   * The gate's way back to play: the cream chevron the sheets use (ui-redo
+   * slice 4), a picture, not words. It sits in the card's lower corner on the
+   * child's hand side; its name is for screen readers.
+   */
+  private chevronClose(): HTMLButtonElement {
+    const b = el('button', { type: 'button', className: `p-close p-chevron p-chevron-${this.deps.progress.child.hand === 'left' ? 'left' : 'right'}` });
+    b.setAttribute('aria-label', 'Back to play');
+    b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 19 L24 30 L35 19" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.addEventListener('click', () => this.close());
+    return b;
+  }
+
+  /**
+   * The top of every gate step: a big padlock and a grown-up beside a child
+   * (pictures, so a child who can't read sees this is for a grown-up), then what
+   * the gate keeps safe, as four pictures with short words for the grown-up.
+   */
+  private gateHeader(): HTMLElement {
+    const lock = el('div', { className: 'p-gate-badge' });
+    lock.setAttribute('aria-hidden', 'true');
+    lock.innerHTML = GATE_BADGE_SVG;
+    const protects = el(
+      'ul',
+      { className: 'p-protects' },
+      ...GATE_PROTECTS.map((p) => {
+        const li = el('li', { className: `p-protect p-protect-${p.id}` });
+        const pic = el('span', { className: 'p-protect-pic' });
+        pic.setAttribute('aria-hidden', 'true');
+        pic.innerHTML = p.svg;
+        li.append(pic, el('span', { className: 'p-protect-words', textContent: p.words }));
+        return li;
+      }),
+    );
+    protects.setAttribute('aria-label', 'Behind this gate');
+    return el('div', { className: 'p-gate-side' }, lock, el('h1', { textContent: 'Grown-ups only' }), protects);
+  }
+
   private renderGate(): void {
     const s = this.gate.state;
     if (s === 'open') return this.renderSettings();
     if (s === 'question') return this.renderQuestion();
     if (s === 'pin') return this.renderPin();
+    this.host.dataset.gate = 'hold';
 
+    const resting = this.gate.restLeft(this.now());
     this.holdRing = el('div', { className: 'p-ring' });
-    const hold = el('button', { type: 'button', className: 'p-hold', textContent: 'Hold' });
+    const hold = el('button', { type: 'button', className: 'p-hold', textContent: resting > 0 ? 'Wait' : 'Hold' });
     hold.prepend(this.holdRing);
+    if (resting > 0) {
+      // Too many wrong answers: the hold rests a moment, so tapping at random gets nowhere.
+      hold.disabled = true;
+      hold.classList.add('is-resting');
+      this.host.dataset.gate = 'resting';
+      const again = () => {
+        if (this.isOpen && this.gate.state === 'idle' && this.host.dataset.gate === 'resting') this.renderGate();
+      };
+      if (typeof window !== 'undefined') window.setTimeout(again, resting + 50);
+    }
     hold.addEventListener('pointerdown', (e) => {
       const id = (e as PointerEvent).pointerId;
       try {
@@ -396,17 +498,36 @@ export class ParentArea {
     hold.addEventListener('pointercancel', letGo);
     hold.addEventListener('pointerleave', letGo);
     hold.addEventListener('contextmenu', (e) => e.preventDefault());
+    // A keyboard holds it too (ui-redo slice 5): Space or Enter held down for the same 3 seconds.
+    const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
+    hold.addEventListener('keydown', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      if (e.repeat || hold.disabled || this.gate.state === 'holding') return;
+      this.gate.press(this.now());
+      this.watchHold();
+    });
+    hold.addEventListener('keyup', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      letGo();
+    });
 
     this.root.replaceChildren(
       el(
         'div',
         { className: 'p-card p-gate' },
-        el('h1', { textContent: 'Grown-ups only' }),
-        el('p', { textContent: 'Press and hold the button for 3 seconds.' }),
-        hold,
-        this.closeButton('Back to play'),
+        this.gateHeader(),
+        el(
+          'div',
+          { className: 'p-gate-step' },
+          el('p', { className: 'p-gate-ask', textContent: resting > 0 ? 'Too many tries. Wait a moment, then hold the button.' : 'Press and hold the button for 3 seconds.' }),
+          hold,
+        ),
+        this.chevronClose(),
       ),
     );
+    this.gateFocus(resting > 0 ? '.p-gate-ask' : '.p-hold');
   }
 
   /** Redraw the ring each frame while held, and move on as soon as 3 seconds have passed. */
@@ -421,32 +542,68 @@ export class ParentArea {
     step();
   }
 
-  private renderQuestion(wrong = false): void {
-    const sum = this.gate.sum!;
-    const buttons = sum.choices.map((n) => {
-      const b = el('button', { type: 'button', className: 'p-choice', textContent: String(n) });
+  /** A number pad: big digit keys and a delete key. Calls `typed` with what has been typed so far. */
+  private numberPad(className: string, typed: (digits: string) => void, max: number): HTMLElement {
+    let digits = '';
+    const key = (d: string) => {
+      const b = el('button', { type: 'button', className: className, textContent: d });
       b.addEventListener('click', () => {
-        if (this.gate.answer(n)) this.renderSettings();
-        else if (this.gate.state === 'question') this.renderQuestion(true);
-        else this.renderGate(); // too many wrong: back to the hold
+        if (digits.length >= max) return;
+        digits += d;
+        typed(digits);
       });
       return b;
+    };
+    const back = el('button', { type: 'button', className: `${className} p-num-back`, textContent: '⌫' });
+    back.setAttribute('aria-label', 'Delete last digit');
+    back.addEventListener('click', () => {
+      digits = digits.slice(0, -1);
+      typed(digits);
     });
+    return el('div', { className: 'p-num-pad' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), back, key('0'));
+  }
+
+  /** The second step: a two-step sum, answered on the number pad. It checks as soon as two digits are typed. */
+  private renderQuestion(wrong = false): void {
+    const sum = this.gate.sum!;
+    this.host.dataset.gate = 'sum';
+    const shown = el('p', { className: 'p-typed', textContent: '' });
+    shown.setAttribute('aria-live', 'polite');
+    const show = (d: string) => {
+      shown.textContent = d.padEnd(ANSWER_DIGITS, '_').split('').join(' ');
+    };
+    show('');
+    const pad = this.numberPad('p-num-key', (d) => {
+      show(d);
+      if (d.length < ANSWER_DIGITS) return;
+      if (this.gate.answer(Number(d), this.now())) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+      } else if (this.gate.state === 'question') this.renderQuestion(true);
+      else this.renderGate(); // too many wrong: back to the hold, which rests
+    }, ANSWER_DIGITS);
     this.root.replaceChildren(
       el(
         'div',
         { className: 'p-card p-gate' },
-        el('h1', { textContent: 'Grown-ups only' }),
-        el('p', { className: 'p-sum', textContent: `What is ${sum.a} + ${sum.b}?` }),
-        el('div', { className: 'p-choices' }, ...buttons),
-        el('p', { className: 'p-help p-wrong', hidden: !wrong, textContent: 'Not quite. Here is another one.' }),
-        this.closeButton('Back to play'),
+        this.gateHeader(),
+        el(
+          'div',
+          { className: 'p-gate-step' },
+          el('p', { className: 'p-sum', textContent: `What is ${sum.a} + ${sum.b} + ${sum.c}?` }),
+          shown,
+          pad,
+          el('p', { className: 'p-help p-wrong', hidden: !wrong, textContent: 'Not quite. Here is another one.' }),
+        ),
+        this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-sum');
   }
 
   /** The PIN keypad: big digit buttons, dots for what's typed, backspace and OK. */
   private renderPin(wrong = false): void {
+    this.host.dataset.gate = 'pin';
     let typed = '';
     const dots = el('p', { className: 'p-pin-dots', textContent: '' });
     const wrongMsg = el('p', { className: 'p-help p-wrong', hidden: !wrong, textContent: 'Not quite. Try again.' });
@@ -455,12 +612,16 @@ export class ParentArea {
     };
     const submit = async () => {
       if (!validPin(typed)) return;
-      const ok = await this.gate.answerPin(typed);
-      if (ok) return this.renderSettings();
+      const ok = await this.gate.answerPin(typed, this.now());
+      if (ok) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+        return;
+      }
       if (this.gate.state === 'pin') {
         this.renderPin(true);
       } else {
-        this.renderGate(); // too many wrong: back to the hold
+        this.renderGate(); // too many wrong: back to the hold, which rests
       }
     };
     const digit = (d: string) => {
@@ -492,14 +653,12 @@ export class ParentArea {
       el(
         'div',
         { className: 'p-card p-gate' },
-        el('h1', { textContent: 'Grown-ups only' }),
-        el('p', { textContent: 'Type your PIN.' }),
-        dots,
-        el('div', { className: 'p-pin-pad' }, ...keys),
-        wrongMsg,
-        this.closeButton('Back to play'),
+        this.gateHeader(),
+        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
+        this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-pin-ask');
   }
 
   private renderTabBar(): HTMLElement {
@@ -683,6 +842,9 @@ export class ParentArea {
         el('h3', { textContent: 'Mode' }),
         this.toggles('mode', MODES, (v) => MODE_LABEL[v], me.mode, (mode) => progress.setMode(mode)),
         el('p', { className: 'p-help', textContent: MODE_HELP[me.mode] }),
+        el('h3', { textContent: 'Show words when the guide talks' }),
+        this.toggles('captions', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.captions ? 'on' : 'off', (v) => set({ captions: v === 'on' })),
+        el('p', { className: 'p-help', textContent: 'For a child who can’t hear the voice, or plays with the sound off: the words appear in a bubble as the guide says them.' }),
         more,
         remove,
       ),

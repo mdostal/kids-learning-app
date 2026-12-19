@@ -100,10 +100,62 @@ html, body {
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
 #parent .p-pin-dots { font-size: 32px; letter-spacing: 8px; min-height: 44px; margin: 12px 0; }
-#parent .p-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
-#parent .p-pin-key { font-size: 28px; padding: 0; min-height: 72px; }
+#parent .p-pin-pad, #parent .p-num-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+#parent .p-pin-key, #parent .p-num-key { font-size: 28px; padding: 0; min-height: 72px; }
 #parent .p-pin-ok { background: #0f766e; color: #ffffff; font-size: 22px; }
 #parent .p-pin-back { font-size: 24px; }
+/* The grown-ups gate (ui-redo slice 4): what it protects on the left, the step on the right, a chevron to go back to play. */
+#parent .p-card.p-gate {
+  position: relative;
+  width: min(940px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px 32px;
+  align-items: center;
+  padding: 24px 36px 28px;
+  border: 10px solid #a0643a;
+  border-radius: 34px;
+  box-shadow: 0 10px 0 rgba(122, 74, 42, 0.35);
+  /* The chevron hangs over the corner, like the sheets'. */
+  overflow: visible;
+  max-height: none;
+}
+#parent .p-gate-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#parent .p-gate-side h1 { font-size: 28px; }
+#parent .p-gate-badge svg { width: 200px; height: 120px; display: block; }
+#parent .p-protects { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+#parent .p-protect { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 18px; padding: 6px 10px; font-size: 18px; font-weight: 700; text-align: left; }
+#parent .p-protect-pic svg { width: 44px; height: 44px; display: block; }
+#parent .p-gate-step { display: flex; flex-direction: column; align-items: center; }
+#parent .p-gate-step .p-hold { margin: 10px auto 4px; }
+#parent .p-hold.is-resting { opacity: 0.55; cursor: default; }
+#parent .p-gate-step .p-sum { margin: 4px 0; font-size: 32px; }
+#parent .p-typed { font-size: 36px; font-weight: 800; letter-spacing: 6px; min-height: 44px; margin: 0 0 10px; }
+#parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { width: 100%; max-width: 300px; gap: 10px; }
+#parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 66px; }
+#parent .p-gate-step .p-pin-dots { margin: 4px 0 10px; }
+#parent .p-chevron {
+  position: absolute;
+  bottom: -26px;
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 6px solid #a0643a;
+  background: #fff3d6;
+  color: #7a4a2a;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#parent .p-chevron-right { right: -26px; }
+#parent .p-chevron-left { left: -26px; }
+#parent .p-chevron svg { width: 48px; height: 48px; display: block; margin: 0 auto; }
+#parent .p-chevron:active { transform: translateY(3px) scale(0.94); }
+@media (max-width: 760px) {
+  #parent .p-card.p-gate { grid-template-columns: 1fr; }
+  #parent .p-gate-badge svg { width: 150px; height: 90px; }
+}
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
@@ -273,7 +325,7 @@ html, body {
 #feedback-ui .fb-toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 35; background: #2b3a55; color: #fff6e3; padding: 10px 18px; border-radius: 999px; font: 700 15px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); pointer-events: none; }
 #feedback-ui .fb-toast[hidden] { display: none; }
 
-/* Adaptive Learning Trail Overlay (child-facing storybook card, below #parent z-index 20) */
+/* Today's path (ui-redo slice 4): the Learning Trail as a sheet of pictures, below #parent (z-index 20). */
 #learning-trail {
   position: fixed;
   inset: 0;
@@ -281,230 +333,188 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  background: radial-gradient(circle at 50% 35%, rgba(44, 34, 24, 0.64), rgba(22, 18, 14, 0.82));
-  font: 18px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #2b3a55;
+  padding: max(40px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right)) max(44px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+  background: rgba(30, 22, 14, 0.55);
+  font: 20px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3a2415;
   touch-action: manipulation;
   box-sizing: border-box;
 }
 #learning-trail[hidden] { display: none; }
 #learning-trail .lt-card {
-  width: min(740px, 94vw);
-  max-height: 92vh;
-  overflow: auto;
-  background: linear-gradient(180deg, #fff9ea 0%, #fff1cf 100%);
-  border: 6px solid #7a4b25;
-  border-radius: 32px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.85);
-  padding: 20px 26px 24px;
+  position: relative;
+  width: min(760px, 92vw);
   box-sizing: border-box;
+  padding: 30px 34px 38px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-#learning-trail .lt-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 22px;
+  background: #fff6e3;
+  border: 10px solid #8a5a2e;
+  border-radius: 36px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #e9d2a6;
 }
-#learning-trail .lt-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-#learning-trail .lt-lantern { font-size: 26px; }
-#learning-trail h1 { margin: 0; font-size: 25px; color: #3a2415; }
-#learning-trail .lt-pill {
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: #f6e4bc;
-  color: #5a371c;
-  border: 2px solid #c9a165;
-}
-#learning-trail .lt-timer-pill { background: #e9f5f3; color: #0f5f58; border-color: #7cc0b7; }
-#learning-trail .lt-icon-btn {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 3px solid #7a4b25;
-  background: #ffffff;
-  color: #3a2415;
-  font: 700 15px/1 system-ui, sans-serif;
-  cursor: pointer;
-}
-#learning-trail .lt-parent-btn { background: #f4ebd8; border-color: #5f4b3c; }
-#learning-trail .lt-stones {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  padding: 6px 4px;
-}
+#learning-trail button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#learning-trail button svg { display: block; pointer-events: none; }
+
+/* The stepping stones. */
+#learning-trail .lt-stones { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
 #learning-trail .lt-stone {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 84px;
+  height: 84px;
+  box-sizing: border-box;
   border-radius: 50%;
-  border: 3px solid #bfa074;
-  background: #f5e6c4;
-  color: #7a5a35;
-  font: 800 18px/1 system-ui, sans-serif;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
+  background: radial-gradient(circle at 40% 35%, #e2d6c2, #b8a688);
+  border: 5px solid #8f7a5e;
+  box-shadow: 0 5px 0 rgba(90, 70, 45, 0.35);
 }
-#learning-trail .lt-stone.is-done {
-  background: #ffd34d;
-  border-color: #b46c0c;
-  color: #592e00;
-  box-shadow: 0 0 12px rgba(255, 196, 46, 0.65);
-}
+#learning-trail .lt-stone-art { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #fffdf6; }
+#learning-trail .lt-stone.is-done { border-color: #e0a82e; background: #fff1c4; }
 #learning-trail .lt-stone.is-current {
-  background: #fff3c4;
-  border-color: #d97706;
-  transform: scale(1.12);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.55);
-}
-#learning-trail .lt-stone-link {
-  width: 34px;
-  height: 6px;
-  border-radius: 4px;
-  background: #dec89d;
-}
-#learning-trail .lt-stone-link.is-done { background: #f0b429; }
-#learning-trail .lt-game-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 20px;
-  padding: 18px 20px;
-  border-radius: 24px;
-  background: #ffffff;
-  border: 3.5px solid #d5b47c;
-  box-shadow: 0 6px 18px rgba(90, 55, 28, 0.12);
-}
-#learning-trail .lt-art-medallion {
-  width: 148px;
-  height: 148px;
-  border-radius: 26px;
-  background: radial-gradient(circle at 50% 45%, #fff9e5, #f6e0aa);
-  border: 4px solid #d99b38;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  margin: 0 auto;
-}
-#learning-trail .lt-game-art {
   width: 112px;
   height: 112px;
-  object-fit: contain;
-  pointer-events: none;
+  border: 6px solid #ffcf4d;
+  background: #fffdf6;
+  box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 30px rgba(255, 186, 60, 0.85);
+  animation: lt-glow 1.8s ease-in-out infinite;
 }
-#learning-trail .lt-game-art-fallback { font-size: 56px; }
-#learning-trail .lt-game-meta {
-  flex: 1;
-  min-width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
+#learning-trail .lt-stone-star {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
 }
-#learning-trail .lt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-#learning-trail .lt-subject-chip {
-  font-size: 13px;
-  font-weight: 700;
-  color: #ffffff;
-  padding: 4px 12px;
-  border-radius: 999px;
+#learning-trail .lt-stone-star svg { width: 100%; height: 100%; }
+#learning-trail .lt-stone-link { width: 30px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
+#learning-trail .lt-stone-link.is-done { background: #e0a82e; }
+
+/* The next game: a big picture to tap and hear, its name, then another and play. */
+#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#learning-trail .lt-next-art {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  padding: 10px;
+  border-radius: 50%;
+  border: 8px solid #ffcf4d;
+  background: #fffdf6;
+  box-shadow: 0 8px 0 rgba(160, 110, 30, 0.35);
 }
-#learning-trail .lt-world-chip {
-  font-size: 13px;
-  font-weight: 700;
-  color: #4f3a29;
-  background: #f5ebd6;
-  padding: 4px 12px;
-  border-radius: 999px;
+#learning-trail .lt-next-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; pointer-events: none; }
+#learning-trail .lt-hear-mark {
+  position: absolute;
+  right: -6px;
+  bottom: 4px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #4aa3df;
+  color: #fff;
+  border: 4px solid #fff6e3;
+  box-shadow: 0 4px 0 rgba(30, 80, 120, 0.35);
 }
-#learning-trail .lt-game-title {
-  margin: 2px 0 0;
-  font-size: 30px;
-  line-height: 1.15;
-  color: #26344a;
-}
-#learning-trail .lt-gentle-note {
-  margin: 0 0 6px;
-  font-size: 15px;
-  color: #635345;
-  font-weight: 600;
-}
+#learning-trail .lt-hear-mark svg { width: 36px; height: 36px; }
+#learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-game-title { margin: 0; font-size: 26px; font-weight: 800; text-align: center; color: #3a2415; }
+#learning-trail .lt-actions { display: flex; align-items: center; gap: 28px; }
 #learning-trail .lt-play-btn {
-  min-height: 66px;
-  padding: 0 28px;
-  border-radius: 22px;
-  border: 4px solid #14532d;
-  background: linear-gradient(180deg, #27a157 0%, #177a40 100%);
-  color: #ffffff;
-  font: 800 24px/1 system-ui, sans-serif;
-  cursor: pointer;
-  box-shadow: 0 6px 0 #14532d;
-  align-self: flex-start;
+  width: 200px;
+  height: 96px;
+  border-radius: 48px;
+  border: 5px solid #fff6e3;
+  background: linear-gradient(180deg, #5cbf4f, #2f8a36);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 0 #22662a;
 }
-#learning-trail .lt-play-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
-#learning-trail .lt-steer-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+#learning-trail .lt-play-btn svg { width: 60px; height: 60px; }
+#learning-trail .lt-another-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 5px solid #8a5a2e;
+  background: #fff6e3;
+  color: #8a5a2e;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 0 rgba(122, 74, 42, 0.3);
 }
-#learning-trail .lt-steer-btn {
-  min-height: 48px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 3px solid #967247;
-  background: #fffaf0;
-  color: #3a2415;
-  font: 700 15px/1 system-ui, sans-serif;
-  cursor: pointer;
+#learning-trail .lt-another-btn svg { width: 52px; height: 52px; }
+#learning-trail .lt-play-btn:active,
+#learning-trail .lt-another-btn:active,
+#learning-trail .lt-chevron:active { transform: translateY(4px) scale(0.96); }
+
+/* Back to play: the cream chevron the book and the map use, on the child's hand side. */
+#learning-trail .lt-chevron {
+  position: absolute;
+  bottom: -34px;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  color: #7a4a2a;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
 }
-#learning-trail .lt-steer-btn.is-active {
-  background: #0f766e;
-  border-color: #0b4f4a;
-  color: #ffffff;
+#learning-trail .lt-chevron svg { width: 52px; height: 52px; }
+#learning-trail .lt-chevron-right { right: -34px; }
+#learning-trail .lt-chevron-left { left: -34px; }
+
+/* Locked to the path: a padlock picture for the grown-up, no way out for the child. */
+#learning-trail .lt-parent-btn {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border-radius: 50%;
+  border: 5px solid #fff6e3;
+  background: #2b3a55;
+  color: #fff6e3;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(20, 30, 50, 0.35);
 }
-#learning-trail .lt-celebrate {
-  text-align: center;
-  padding: 12px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+#learning-trail .lt-parent-btn svg { width: 44px; height: 44px; }
+
+/* A finished path: the lantern lights up, the hearts earned, and play for a new path. */
+#learning-trail .lt-celebrate { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#learning-trail .lt-celebrate-lantern svg { width: 150px; height: 175px; filter: drop-shadow(0 0 24px rgba(255, 190, 70, 0.9)); animation: lt-sway 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+#learning-trail .lt-hearts { display: flex; gap: 12px; }
+#learning-trail .lt-heart svg { width: 60px; height: 60px; animation: lt-pop 0.5s ease-out both; }
+#learning-trail .lt-heart:nth-child(2) svg { animation-delay: 0.15s; }
+#learning-trail .lt-heart:nth-child(3) svg { animation-delay: 0.3s; }
+
+@keyframes lt-glow { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 22px rgba(255, 186, 60, 0.7); } 50% { box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.6), 0 0 36px rgba(255, 186, 60, 1); } }
+@keyframes lt-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes lt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes lt-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-stone.is-current,
+  #learning-trail .lt-celebrate-lantern svg,
+  #learning-trail .lt-heart svg,
+  #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
 }
-#learning-trail .lt-celebrate-badge { font-size: 36px; }
-#learning-trail .lt-celebrate h2 { margin: 0; font-size: 32px; color: #3a2415; }
-#learning-trail .lt-celebrate-hearts {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #b4234a;
-  background: #ffe9ef;
-  border: 2.5px solid #e68ca3;
-  padding: 6px 18px;
-  border-radius: 999px;
+@media (max-height: 700px) {
+  #learning-trail .lt-card { gap: 14px; padding: 22px 28px 30px; }
+  #learning-trail .lt-next-art { width: 170px; height: 170px; }
+  #learning-trail .lt-stone { width: 70px; height: 70px; }
+  #learning-trail .lt-stone.is-current { width: 92px; height: 92px; }
 }
-#learning-trail .lt-celebrate-sub { margin: 0; font-size: 16px; color: #5f4c3b; }
-#learning-trail .lt-celebrate-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: center;
-  margin-top: 8px;
-}
-#learning-trail .lt-celebrate .lt-play-btn { align-self: center; }
 
 /* Parent Area Learning Tab (mastery badges, presets, explainability card) */
 #parent .p-learn-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 14px; }
@@ -555,3 +565,81 @@ html, body {
 #parent .p-skill-bar-fill { height: 100%; border-radius: 999px; background: #0f766e; }
 #parent .p-skill-bar-band { font-size: 11px; font-weight: 700; text-transform: uppercase; min-width: 72px; text-align: right; color: #465368; }
 
+
+/*
+ * Accessible mirrors of the canvas controls (ui-redo slice 5, src/ui/a11yMirrors.ts). One layer the game's
+ * design size (1180 x 820), laid over the canvas by a transform; each mirror is a real button over its control.
+ * They take no pointer events, so a finger still reaches the canvas; a keyboard or a screen reader uses them,
+ * and only the focused one shows: a thick gold ring with an ink edge, readable on snow, grass and the night sky.
+ */
+#a11y-mirrors,
+#a11y-captions {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#a11y-mirrors { z-index: 2; }
+#a11y-captions { z-index: 19; }
+#a11y-mirrors .a11y-mirror {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#a11y-mirrors .a11y-mirror[hidden] { display: none; }
+#a11y-mirrors .a11y-mirror:focus { outline: none; }
+#a11y-mirrors .a11y-mirror:focus-visible {
+  outline: 6px solid #ffd34d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #223355, 0 0 0 14px rgba(34, 51, 85, 0.45);
+}
+
+/* The caption bubble: the words the guide says, in the top bar's free middle, with a sound-wave mark (AC2). */
+#a11y-captions .cap-bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 10px 22px 10px 12px;
+  border-radius: 28px;
+  background: #fff6e3;
+  border: 4px solid #8a5a2e;
+  box-shadow: 0 5px 0 rgba(90, 58, 28, 0.3);
+  color: #2b2018;
+  font-family: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow: hidden;
+}
+#a11y-captions .cap-bubble[hidden] { display: none; }
+#a11y-captions .cap-wave { flex: none; width: 44px; height: 44px; }
+#a11y-captions .cap-wave svg { display: block; width: 44px; height: 44px; }
+#a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
+:root[data-calm='1'] #learning-trail .lt-stone.is-current,
+:root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-heart svg,
+:root[data-calm='1'] #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-play-btn:active,
+:root[data-calm='1'] #learning-trail .lt-another-btn:active,
+:root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-play-btn:active,
+  #learning-trail .lt-another-btn:active,
+  #learning-trail .lt-chevron:active { transform: none; }
+}

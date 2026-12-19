@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 import { HOME_CARD } from '../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 
@@ -131,5 +133,6 @@ function cardButton(scene: Phaser.Scene, x: number, y: number, r: number, color:
   }
   const hit = scene.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
   hit.on(Phaser.Input.Events.POINTER_UP, action);
+  mirror(scene, hit, { label: kind === 'go' ? 'Go in' : 'Stay here', order: FOCUS.modal + 10 });
   return [g, hit];
 }

@@ -146,7 +146,7 @@ export async function tapSpot(page: Page, spot: { x: number; y: number }): Promi
   await tapDesign(page, spot.x, spot.y);
 }
 
-/** Pass the grown-up gate like a parent would: hold the button 3 seconds, then answer the sum. */
+/** Pass the grown-up gate like a parent would: hold the button 3 seconds, then type the sum's answer. */
 export async function passGate(page: Page): Promise<void> {
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-parent', 'gate');
@@ -157,8 +157,10 @@ export async function passGate(page: Page): Promise<void> {
   await expect(page.locator('#parent .p-sum')).toBeVisible({ timeout: waitFor(6_000) });
   await page.mouse.up();
   const text = (await page.locator('#parent .p-sum').textContent())!;
-  const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(text)!;
-  await page.locator('#parent .p-choice', { hasText: new RegExp(`^${Number(a) + Number(b)}$`) }).click();
+  const [, a, b, c] = /What is (\d+) \+ (\d+) \+ (\d+)\?/.exec(text)!;
+  for (const d of String(Number(a) + Number(b) + Number(c))) {
+    await page.locator('#parent .p-num-key', { hasText: new RegExp(`^${d}$`) }).click();
+  }
   await expect(game).toHaveAttribute('data-parent', 'settings');
 }
 

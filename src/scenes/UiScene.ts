@@ -6,6 +6,8 @@ import { Palette, PaletteHex } from '../core/palette';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 import { HudTex } from './hudArt';
 import { Tex } from './textures';
 
@@ -99,6 +101,16 @@ export class UiScene extends Phaser.Scene {
     return this.scene.isActive(SceneKey.Map) && !(this.scene.get(SceneKey.Map) as { isClosing?: boolean }).isClosing;
   }
 
+  /** The book is up and staying: a book sliding away after a close counts as gone (ui-redo slice 5), as the map does. */
+  private bookShowing(): boolean {
+    return this.scene.isActive(SceneKey.Book) && !(this.scene.get(SceneKey.Book) as { isClosing?: boolean }).isClosing;
+  }
+
+  /** A sheet still sliding or fading away after its close ends now, so the next one opens at once. */
+  private endClosing(key: string): void {
+    if (this.scene.isActive(key)) this.scene.stop(key);
+  }
+
   create(): void {
     const { sound, progress, parent, areaLock } = services(this);
 
@@ -130,14 +142,17 @@ export class UiScene extends Phaser.Scene {
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (!areaLock.allowsHudOverlay()) return;
       // The book button again puts the open book away (ui-redo slice 2).
-      if (this.scene.isActive(SceneKey.Book)) {
+      if (this.bookShowing()) {
         bounce(this, book);
         this.scene.get(SceneKey.Book).events.emit('close-request');
         return;
       }
-      if (this.scene.isActive(SceneKey.Book) || this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
+      if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, book);
+      // A book still sliding away from a close ends now, and a fresh one opens: a quick close-and-open is not lost.
+      this.endClosing(SceneKey.Book);
+      this.endClosing(SceneKey.Map);
       this.scene.launch(SceneKey.Book);
       this.scene.bringToTop(); // the mute button stays on top of the book too
     });
@@ -152,11 +167,13 @@ export class UiScene extends Phaser.Scene {
         this.scene.get(SceneKey.Map).events.emit('close-request');
         return;
       }
-      if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
+      if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.bookShowing() || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, map);
       // A map still fading from a close ends now, and a fresh one opens: a quick close-and-open is not lost.
-      if (this.scene.isActive(SceneKey.Map)) this.scene.stop(SceneKey.Map);
+      // So does a book still sliding away (ui-redo slice 5: a tap on the map while the book went did nothing).
+      this.endClosing(SceneKey.Map);
+      this.endClosing(SceneKey.Book);
       this.scene.launch(SceneKey.Map);
       this.scene.bringToTop();
     });
@@ -217,6 +234,12 @@ export class UiScene extends Phaser.Scene {
     // Grown-ups padlock: small and plain, so it doesn't invite play. It opens the gate only.
     const lock = hudImage(this, 'grownUp', HudTex.GrownUp, 'grownup');
     lock.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => parent.open());
+
+    // The page's accessible mirrors (ui-redo slice 5): the child's buttons first, the grown-ups' corner last.
+    mirror(this, book, { label: 'Sticker book', order: FOCUS.hudKid });
+    mirror(this, map, { label: 'Map', order: FOCUS.hudKid });
+    mirror(this, lock, { label: 'Grown-ups', order: FOCUS.hudGrownUp });
+    mirror(this, mute, { label: 'Sound', order: FOCUS.hudGrownUp, pressed: () => !sound.muted });
 
     // Parental area lock (PANT-2430): hide Picture Map & Sticker Book overlays while locked;
     // keep sound, the star and heart jars, and the grown-ups padlock always reachable.
