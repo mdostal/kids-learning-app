@@ -6,7 +6,8 @@
  */
 
 import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
-import type { LadderRecord } from '../core/activities/letters/phonemeLadder';
+import { freshRecord, type LadderRecord } from '../core/activities/letters/phonemeLadder';
+import { pathLine, pathSummary } from '../core/activities/letters/readingPath';
 import { ANSWER_DIGITS, GrownUpGate, type Rng } from '../core/gate';
 import { LEARNING_PRESETS, type LearningPresetId } from '../core/learningGraph';
 import type { ChallengePace } from '../core/learningEngine';
@@ -1012,6 +1013,17 @@ export class ParentArea {
         el('h3', { textContent: 'Calming breathers when stuck' }),
         this.toggles('calmBreaks', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), cfg.calmBreaks ? 'on' : 'off', (v) => {
           learn.store.setConfig(me.id, { calmBreaks: v === 'on' });
+        }),
+      ),
+      el(
+        'section',
+        { className: 'p-reading-path' },
+        el('h2', { textContent: 'Reading path' }),
+        el('p', { className: 'p-help p-reading-line', textContent: pathLine(pathSummary(ladder ?? freshRecord())) }),
+        el('p', {
+          className: 'p-help',
+          textContent:
+            'The path is at the Sound Bench in the Reading Cabin: stones for sounds, then blending, words, sentences and tiny stories (the sounds stones play now; the others arrive in coming updates). Two stars on a stone open the next one. The third star comes on a later visit, once each sound is sure, and a new set of sounds opens when the last set is sure.',
         }),
       ),
       el(
