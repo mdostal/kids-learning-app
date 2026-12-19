@@ -1,7 +1,7 @@
 id: reading-path-1
 epic: reading-path
 title: The path model and path stars (pure rules)
-status: in-progress
+status: done-pending-merge
 complexity: medium
 methodology: tdd
 depends_on: []
