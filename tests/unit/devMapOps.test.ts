@@ -109,17 +109,31 @@ describe("the founder's baked map (2026-12-19)", () => {
     expect(keys.has(edgeKey('letters', 'swMeadow'))).toBe(false);
     expect(keys.has(edgeKey('writing', 'swMeadow'))).toBe(false);
     expect(keys.has(edgeKey('s5p4', 'writing'))).toBe(true);
-    // The Letters sign stands beside the Letters junction, not on a path.
+    // The Letters sign stands beside the Letters junction, not on a path, and below it: the cocoa sled
+    // waits on its rope level with the guide (either side), so a sign beside the guide would be covered.
     const sign = HOME_SPOTS.find((s) => s.id === 'letters')!.sign;
     expect(d(sign, TRAIL_NODES.letters)).toBeLessThan(160);
+    expect(sign.y - TRAIL_NODES.letters.y).toBeGreaterThan(110);
   });
 
-  it('keeps the founder export and the proposals archived, and every stroke and pin as a note', () => {
-    expect(BAKED_LAYOUT.bakes.map((b) => b.export)).toEqual(['content/devmap/exports/2026-12-19.json', 'content/devmap/exports/2026-12-19-proposals.json']);
+  it('keeps the founder export, the proposals and the fixes archived, and every stroke and pin as a note', () => {
+    expect(BAKED_LAYOUT.bakes.map((b) => b.export)).toEqual([
+      'content/devmap/exports/2026-12-19.json',
+      'content/devmap/exports/2026-12-19-proposals.json',
+      'content/devmap/exports/2026-12-20-fixes.json',
+    ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
     expect(notes.strokes.map((s) => s.id)).toEqual(exp.strokes.map((s) => s.id));
     expect(notes.comments.map((c) => c.id)).toEqual(exp.comments.map((c) => c.id));
+  });
+
+  it('the third lantern post is in view from the second: a child lighting post 2 sees where to go next', () => {
+    const [, post2, post3] = SECRET_ERRANDS.find((e) => e.id === 'lantern-shortcut')!.spots;
+    // The guide stands at post 2's junction; the screen shows ~226 painting px above it under the top bar.
+    const from = TRAIL_NODES[post2!.node!];
+    expect(from.y - post3!.at.y).toBeLessThan(200);
+    expect(Math.abs(from.x - post3!.at.x)).toBeLessThan(400);
   });
 
   it('bakes the proposals: the chime footbridge level and off the sled run, lantern posts 18% bigger', () => {

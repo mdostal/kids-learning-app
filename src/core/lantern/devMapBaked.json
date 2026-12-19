@@ -9,6 +9,11 @@
       "date": "2026-12-19",
       "export": "content/devmap/exports/2026-12-19-proposals.json",
       "exportedAt": "2026-12-19T23:00:00.000Z"
+    },
+    {
+      "date": "2026-12-20",
+      "export": "content/devmap/exports/2026-12-20-fixes.json",
+      "exportedAt": "2026-12-20T12:00:00.000Z"
     }
   ],
   "props": {
@@ -44,8 +49,8 @@
       "scale": 1.18
     },
     "secret-post-3": {
-      "x": 44,
-      "y": 519,
+      "x": 125,
+      "y": 635,
       "scale": 1.18
     },
     "secret-stump": {
@@ -328,6 +333,10 @@
       {
         "x": -480,
         "y": 1080
+      },
+      {
+        "x": -460,
+        "y": 1140
       }
     ],
     "signs/maker": [
@@ -420,6 +429,11 @@
       {
         "x": 44,
         "y": 519,
+        "scale": 1.18
+      },
+      {
+        "x": 125,
+        "y": 635,
         "scale": 1.18
       }
     ],

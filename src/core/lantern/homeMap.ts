@@ -308,7 +308,7 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
   { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
   { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
   // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
-  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -480, y: 1080 } },
+  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -460, y: 1140 } },
   { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -600, y: 760 } },
   { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 636, y: 1217 } },
   { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 600, y: -520 } },

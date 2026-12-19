@@ -267,12 +267,18 @@ test.describe('the lantern look', () => {
     // so the settled view may be near `plazaS` (kwanzaa visible) or `numbers`. Tap any on-screen sign.
     const signIds = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]!).filter(Boolean);
     let visible: string | undefined;
-    for (const id of signIds) {
-      if (await signOnScreen(page, id)) {
-        visible = id;
-        break;
+    const findSign = async (): Promise<boolean> => {
+      for (const id of signIds) {
+        if (await signOnScreen(page, id)) {
+          visible = id;
+          return true;
+        }
       }
-    }
+      return false;
+    };
+    // The founder's drawn paths (Dev Map 12-19) put walk points between the signs south-west of the plaza: landing
+    // there, the nearest sign can be just off screen. Walk on toward the plaza until one is in view.
+    if (!(await findSign())) await walkTrail(page, 'plaza', findSign);
     expect(visible, 'at least one place sign is on screen after landing').toBeDefined();
     await tapSign(page, visible!);
     await answerCard(page, 'stay');
