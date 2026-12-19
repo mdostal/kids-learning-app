@@ -352,7 +352,7 @@ export class ParentArea {
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
   private childrenKey(): string {
     const p = this.deps.progress;
-    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), c.tempo, c.breaths])]);
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), Boolean(c.signWords), c.tempo, c.breaths])]);
   }
 
   /** A row of toggle buttons; the pressed one is `current`. */
@@ -845,6 +845,9 @@ export class ParentArea {
         el('h3', { textContent: 'Show words when the guide talks' }),
         this.toggles('captions', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.captions ? 'on' : 'off', (v) => set({ captions: v === 'on' })),
         el('p', { className: 'p-help', textContent: 'For a child who can’t hear the voice, or plays with the sound off: the words appear in a bubble as the guide says them.' }),
+        el('h3', { textContent: 'Words on signs' }),
+        this.toggles('signWords', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.signWords ? 'on' : 'off', (v) => set({ signWords: v === 'on' })),
+        el('p', { className: 'p-help', textContent: 'The words under the signs on the home map, saying what each place and game teaches. Off keeps the map to pictures; turn on for a child who reads.' }),
         more,
         remove,
       ),

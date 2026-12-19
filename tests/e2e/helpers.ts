@@ -142,6 +142,23 @@ export const SPOTS = {
   mute: HUD.mute,
 } as const;
 
+/**
+ * Turn on the grown-ups' "Words on signs" (off by default, triage t-008) for the child playing, before
+ * every load of the page, for a test about the home map's word labels.
+ */
+export async function signWordsOn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      const child = saved.children.find((c: { id: string }) => c.id === saved.current) ?? saved.children[0];
+      child.signWords = true;
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    } catch {
+      // No storage: the words stay off and the test says so.
+    }
+  });
+}
+
 export async function tapSpot(page: Page, spot: { x: number; y: number }): Promise<void> {
   await tapDesign(page, spot.x, spot.y);
 }
