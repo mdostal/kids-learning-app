@@ -116,8 +116,10 @@ export class TutorialOverlay {
         .setOrigin(0.5),
     );
 
+    // On the card's middle, like the stage and the footer under it (it was 12 px right of it; layout sweep, t-016).
+    // At most 330 px wide, it stays clear of the pill and the dots.
     const title = scene.add
-      .text(CX + 12, headerY, this.spec.title, {
+      .text(CX, headerY, this.spec.title, {
         fontFamily: FONT,
         fontSize: '25px',
         fontStyle: 'bold',
@@ -182,19 +184,20 @@ export class TutorialOverlay {
         this.dismiss();
       });
     } else {
-      const hintBg = scene.add.graphics();
-      hintBg.fillStyle(Palette.sky, 0.45).fillRoundedRect(CX - 165, footerY - 19, 330, 38, 19);
-      this.root.add(hintBg);
-      this.root.add(
-        scene.add
-          .text(CX, footerY, 'Watch a quick sample — tap anywhere to play!', {
-            fontFamily: FONT,
-            fontSize: '16px',
-            fontStyle: 'bold',
-            color: PaletteHex.ink,
-          })
-          .setOrigin(0.5),
-      );
+      const hint = scene.add
+        .text(CX, footerY, 'Watch a quick sample — tap anywhere to play!', {
+          fontFamily: FONT,
+          fontSize: '16px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5)
+        .setName('tutorial-hint');
+      // The pill fits its words (a fixed 330 px pill left them 20 px past each end; layout sweep, t-016).
+      const hintW = Math.max(330, Math.ceil(hint.width) + 36);
+      const hintBg = scene.add.graphics().setName('tutorial-hint-pill');
+      hintBg.fillStyle(Palette.sky, 0.45).fillRoundedRect(CX - hintW / 2, footerY - 19, hintW, 38, 19);
+      this.root.add([hintBg, hint]);
       // Dismiss gracefully as soon as the player taps anywhere (without consuming their tap).
       // Scheduled independently of this.timers so startPlayback() never clears it.
       const onTap = () => this.dismiss();

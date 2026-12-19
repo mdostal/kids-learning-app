@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk, MIN_TOUCH_TARGET, touchTargetSize } from '../../src/core/layout';
+import { FINDS_SHELF, GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk, MIN_TOUCH_TARGET, touchTargetSize } from '../../src/core/layout';
 
 describe('layout', () => {
   it('is tablet landscape', () => {
@@ -21,5 +21,20 @@ describe('layout', () => {
   it('checks target size', () => {
     expect(isTouchTargetOk({ width: 64, height: 64 })).toBe(true);
     expect(isTouchTargetOk({ width: 63, height: 100 })).toBe(false);
+  });
+});
+
+describe('the finds basket shelves (layout sweep, t-016)', () => {
+  it('spreads each row of finds over its plank, centred on it', () => {
+    const { plank } = FINDS_SHELF;
+    const middle = plank.left + plank.width / 2;
+    for (const n of [1, 2, 5, 6, 7, 10]) {
+      const xs = Array.from({ length: n }, (_, k) => FINDS_SHELF.itemX(k, n));
+      expect((xs[0] + xs[n - 1]) / 2).toBeCloseTo(middle, 6);
+      for (const x of xs) {
+        expect(x).toBeGreaterThanOrEqual(plank.left);
+        expect(x).toBeLessThanOrEqual(plank.left + plank.width);
+      }
+    }
   });
 });

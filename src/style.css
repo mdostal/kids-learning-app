@@ -156,6 +156,33 @@ html, body {
   #parent .p-card.p-gate { grid-template-columns: 1fr; }
   #parent .p-gate-badge svg { width: 150px; height: 90px; }
 }
+/*
+ * A phone on its side (up to 520 px tall): the gate was taller than the window and its chevron hung off the
+ * bottom (layout sweep, t-016). It shrinks to fit, keys and buttons stay at least 48 px; a window shorter
+ * still scrolls instead of cutting the card off.
+ */
+@media (max-height: 520px) {
+  #parent { align-items: safe center; overflow-y: auto; padding: 24px 0; box-sizing: border-box; }
+  #parent .p-card { max-height: calc(100vh - 48px); }
+  #parent .p-card.p-gate { padding: 10px 28px 14px; gap: 2px 24px; border-width: 8px; }
+  #parent .p-gate-badge svg { width: 120px; height: 72px; }
+  #parent .p-gate-side { gap: 2px; }
+  #parent .p-gate-side h1 { font-size: 22px; margin: 0; }
+  #parent .p-protects { gap: 6px; margin-top: 2px; }
+  #parent .p-protect { padding: 2px 8px; font-size: 15px; border-radius: 14px; }
+  #parent .p-protect-pic svg { width: 30px; height: 30px; }
+  #parent .p-gate-step p { margin: 2px 0; font-size: 17px; }
+  #parent .p-gate-step .p-hold { width: 132px; height: 132px; margin: 6px auto 2px; font-size: 22px; }
+  #parent .p-gate-step .p-sum { font-size: 24px; margin: 0; }
+  #parent .p-gate-step .p-typed { font-size: 26px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-dots { font-size: 24px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { gap: 6px; max-width: 260px; }
+  #parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 48px; font-size: 22px; }
+  #parent .p-chevron { width: 72px; height: 72px; min-width: 72px; bottom: -20px; border-width: 5px; }
+  #parent .p-chevron svg { width: 40px; height: 40px; }
+  #parent .p-chevron-right { right: -20px; }
+  #parent .p-chevron-left { left: -20px; }
+}
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
@@ -514,6 +541,38 @@ html, body {
   #learning-trail .lt-next-art { width: 170px; height: 170px; }
   #learning-trail .lt-stone { width: 70px; height: 70px; }
   #learning-trail .lt-stone.is-current { width: 92px; height: 92px; }
+}
+/*
+ * A phone on its side (360 to 520 px tall): the card took about 600 px, so its play button and chevron were
+ * off the bottom of the window (layout sweep, t-016). Everything shrinks to fit; buttons stay at least 64 px.
+ * If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
+ */
+@media (max-height: 520px) {
+  #learning-trail { padding: 30px 40px; align-items: safe center; overflow-y: auto; }
+  #learning-trail .lt-card { gap: 8px; padding: 10px 24px 22px; border-width: 8px; border-radius: 30px; }
+  #learning-trail .lt-stone { width: 50px; height: 50px; border-width: 4px; }
+  #learning-trail .lt-stone.is-current { width: 64px; height: 64px; border-width: 5px; }
+  #learning-trail .lt-stone-star { top: -10px; right: -10px; width: 30px; height: 30px; }
+  #learning-trail .lt-stone-link { width: 22px; }
+  #learning-trail .lt-next { gap: 4px; }
+  #learning-trail .lt-next-art { width: 96px; height: 96px; padding: 6px; border-width: 6px; }
+  #learning-trail .lt-hear-mark { width: 44px; height: 44px; right: -10px; bottom: -4px; }
+  #learning-trail .lt-hear-mark svg { width: 26px; height: 26px; }
+  #learning-trail .lt-game-title { font-size: 21px; }
+  #learning-trail .lt-actions { gap: 22px; }
+  #learning-trail .lt-play-btn { width: 160px; height: 66px; border-radius: 33px; box-shadow: 0 6px 0 #22662a; }
+  #learning-trail .lt-play-btn svg { width: 42px; height: 42px; }
+  #learning-trail .lt-another-btn { width: 66px; height: 66px; }
+  #learning-trail .lt-another-btn svg { width: 40px; height: 40px; }
+  #learning-trail .lt-chevron { width: 72px; height: 72px; bottom: -26px; }
+  #learning-trail .lt-chevron svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron-right { right: -26px; }
+  #learning-trail .lt-chevron-left { left: -26px; }
+  #learning-trail .lt-parent-btn { width: 64px; height: 64px; top: -24px; right: -24px; }
+  #learning-trail .lt-parent-btn svg { width: 36px; height: 36px; }
+  #learning-trail .lt-celebrate { gap: 8px; }
+  #learning-trail .lt-celebrate-lantern svg { width: 90px; height: 105px; }
+  #learning-trail .lt-heart svg { width: 40px; height: 40px; }
 }
 
 /* Parent Area Learning Tab (mastery badges, presets, explainability card) */

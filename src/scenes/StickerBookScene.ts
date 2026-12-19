@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { line } from '../content';
-import { BOOK, BOOK_PAGE_HEADER, bookCell, bookGrid, GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
+import { BOOK, BOOK_PAGE_HEADER, bookCell, bookGrid, FINDS_SHELF, GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { Palette, PaletteHex } from '../core/palette';
 import { findPlace } from '../core/places';
@@ -638,13 +638,12 @@ export class StickerBookScene extends Phaser.Scene {
       const base = top + 250 + r * SHELF_GAP; // the top of the plank: things stand on it
       // The world's signpost starts its shelf (a colour dot alone told two greens apart badly).
       if (world) {
-        const sign = this.placePicture(world.id, left + 70, base - 50, 72);
+        const sign = this.placePicture(world.id, left + FINDS_SHELF.sign, base - 50, 72);
         c.add(sign);
         this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), `book-shelf-sign-${world.id}`);
       }
-      this.drawPlank(left + 130, base, PAGE.width - 170);
-      const step = (PAGE.width - 230) / Math.max(1, row.items.length - 1);
-      row.items.forEach((id, k) => this.addShelfItem(id, left + 175 + k * step, base - SHELF_ITEM / 2 - 4, 1));
+      this.drawPlank(left + FINDS_SHELF.plank.left, base, FINDS_SHELF.plank.width);
+      row.items.forEach((id, k) => this.addShelfItem(id, left + FINDS_SHELF.itemX(k, row.items.length), base - SHELF_ITEM / 2 - 4, 1));
     });
   }
 
@@ -693,14 +692,13 @@ export class StickerBookScene extends Phaser.Scene {
   /** The hub's daily finds: thirty places on three sunny shelves. */
   private drawDaily(): void {
     const { left, top } = this.frame;
-    const sign = this.placePicture(HUB_ID, left + 70, top + 200, 72);
+    const sign = this.placePicture(HUB_ID, left + FINDS_SHELF.sign, top + 200, 72);
     this.content!.add(sign);
     this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), 'book-shelf-sign-hub');
     chunk(DAILY_SHELF, 10).forEach((items, r) => {
       const base = top + 250 + r * SHELF_GAP;
-      this.drawPlank(left + 130, base, PAGE.width - 170);
-      const step = (PAGE.width - 230) / (items.length - 1);
-      items.forEach((id, k) => this.addShelfItem(id, left + 175 + k * step, base - 40, 0.75));
+      this.drawPlank(left + FINDS_SHELF.plank.left, base, FINDS_SHELF.plank.width);
+      items.forEach((id, k) => this.addShelfItem(id, left + FINDS_SHELF.itemX(k, items.length), base - 40, 0.75));
     });
   }
 
@@ -736,14 +734,13 @@ export class StickerBookScene extends Phaser.Scene {
     const { left, top } = this.frame;
     const { progress, lines, sound } = services(this);
     const c = this.content!;
-    c.add(this.add.circle(left + 70, top + 200, 30, Palette.sun).setStrokeStyle(6, Palette.white));
+    c.add(this.add.circle(left + FINDS_SHELF.sign, top + 200, 30, Palette.sun).setStrokeStyle(6, Palette.white));
     TREASURE_KINDS.forEach((kind, r) => {
       const items = WORLD_TREASURES.filter((t) => t.kind === kind);
       const base = top + 250 + r * SHELF_GAP;
-      this.drawPlank(left + 130, base, PAGE.width - 170);
-      const step = (PAGE.width - 230) / Math.max(1, items.length - 1);
+      this.drawPlank(left + FINDS_SHELF.plank.left, base, FINDS_SHELF.plank.width);
       items.forEach((t, k) => {
-        const x = left + 175 + k * step;
+        const x = left + FINDS_SHELF.itemX(k, items.length);
         const y = base - SHELF_ITEM / 2 - 4;
         if (!progress.hasTreasure(t.id)) {
           c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.62).setName(`treasure-slot-${t.id}`));
@@ -785,9 +782,9 @@ export class StickerBookScene extends Phaser.Scene {
     const { left, top } = this.frame;
     const { progress, lines, sound } = services(this);
     const c = this.content!;
-    c.add(this.add.circle(left + 70, top + 200, 30, Palette.berry).setStrokeStyle(6, Palette.white));
+    c.add(this.add.circle(left + FINDS_SHELF.sign, top + 200, 30, Palette.berry).setStrokeStyle(6, Palette.white));
     const base = top + 250;
-    this.drawPlank(left + 130, base, PAGE.width - 170);
+    this.drawPlank(left + FINDS_SHELF.plank.left, base, FINDS_SHELF.plank.width);
     // Story keepsakes first, then the errands' (PANT-2651).
     let play: Phaser.GameObjects.Container | undefined;
     const storyEarned = new Set(progress.storyKeepsakes);
@@ -796,9 +793,9 @@ export class StickerBookScene extends Phaser.Scene {
       ...STORIES.map((s) => ({ id: s.id, earned: storyEarned.has(s.id), art: () => storyKeepsakeArt(this, s.keepsake, ART_BOX * 0.9) })),
       ...ERRANDS.map((e) => ({ id: e.id, earned: errandEarned.has(e.id), art: () => errandKeepsakeArt(this, e.keepsake, ART_BOX * 0.9) })),
     ];
-    const step = (PAGE.width - 230) / Math.max(1, items.length - 1);
     items.forEach((item, k) => {
-      const x = items.length === 1 ? left + 220 : left + 175 + k * step;
+      // A lone keepsake starts the shelf; more are spread over the plank, centred on it.
+      const x = items.length === 1 ? left + 220 : left + FINDS_SHELF.itemX(k, items.length);
       const y = base - SHELF_ITEM / 2 - 4;
       if (!item.earned) {
         c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.75).setName(`story-slot-${item.id}`));
