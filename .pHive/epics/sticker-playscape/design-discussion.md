@@ -84,6 +84,6 @@ the sticker's name, so a child who can't read still hears what they placed.
 
 ## Risks
 
-- **Install size:** the art adds about 1.95 MB; the build's budget line shows the headroom left.
+- **Install size:** the art adds 1.73 MB (130 stickers and 3 pages); the build is 53.54 MB of 55 MB, 1.46 MB headroom.
 - **Art approval:** manifest records have `approved_by: null` until the founder looks at the
   contact sheet.

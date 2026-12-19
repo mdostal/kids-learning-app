@@ -58,7 +58,7 @@ test.describe('the sticker book\'s play pages', () => {
   test('a new child pulls a starter sticker onto the page; it stays after a reload, and goes back into the tray', async ({ page }, info) => {
     await recordSpeech(page);
     await page.goto('./');
-    await expectScene(page, 'home');
+    await expectScene(page, 'hub');
     const game = page.locator('#game');
     await openBook(page);
     await expect.poll(() => spoken(page), { timeout: waitFor(5_000) }).toContain(said('stickers.play.open'));
@@ -98,7 +98,7 @@ test.describe('the sticker book\'s play pages', () => {
     await tapSpot(page, SPOTS.bookClose);
     await expect(game).toHaveAttribute('data-book', 'closed');
     await page.reload();
-    await expectScene(page, 'home');
+    await expectScene(page, 'hub');
     await openBook(page);
     await expect(game).toHaveAttribute('data-play-count', '3');
     expect(await saved(page)).toEqual(before);
@@ -129,7 +129,7 @@ test.describe('the sticker book\'s play pages', () => {
 
   test('"my stickers" still shows the place pages, and the play tab comes back', async ({ page }, info) => {
     await page.goto('./');
-    await expectScene(page, 'home');
+    await expectScene(page, 'hub');
     const game = page.locator('#game');
     await openBook(page);
     await tapDesign(page, BOOK.mineTab.x, BOOK.mineTab.y);
