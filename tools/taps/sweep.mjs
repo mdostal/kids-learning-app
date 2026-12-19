@@ -25,11 +25,10 @@
  *                              [--dev-tools] [--workers <n>] [--slow <x>] [--list]
  * See `--help`.
  */
-import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build, CANVAS_ARGS, clearVisit, GPU_ARGS, KID_HOST, kidHostArgs, makeHelpers, serveDist, sleep } from './harness.mjs';
 import { installTapProbe } from './probe.mjs';
 import { SCREENS, screenIds } from './screens.mjs';
 import { writeReport } from './report.mjs';
@@ -78,59 +77,13 @@ const SLOW = Number(flag('--slow', 0)) || (busy > 3 ? 2.5 : busy > 1.5 ? 1.7 : 1
 const WANT = (flag('--screens', '') || '').split(',').filter(Boolean);
 mkdirSync(join(OUT, 'crops'), { recursive: true });
 
-/** A kid's device is not localhost: this name maps to the local server, so the dev tools stay hidden. */
-const KID_HOST = 'kids-sweep.test';
-
-// ---- serving dist/ ----------------------------------------------------------------------------------------
-const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
-  '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4', '.wav': 'audio/wav',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain', '.zip': 'application/zip', '.bin': 'application/octet-stream',
-};
-
-function serveDist(dir, port) {
-  const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    // An empty page on the game's own address: where the sweep clears what a visit saved, with the game not running.
-    if (path === '/__tap-sweep-blank') {
-      res.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><title>blank</title>');
-      return;
-    }
-    let file = normalize(join(dir, path));
-    if (!file.startsWith(dir)) {
-      res.writeHead(403).end();
-      return;
-    }
-    if (!existsSync(file) || statSync(file).isDirectory()) file = existsSync(join(file, 'index.html')) ? join(file, 'index.html') : join(dir, 'index.html');
-    // Pictures and code may be kept by the browser between visits (each reach reloads the page); the page itself may not.
-    const cache = file.endsWith('index.html') ? 'no-cache' : 'max-age=3600';
-    res.writeHead(200, { 'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream', 'cache-control': cache });
-    createReadStream(file).pipe(res);
-  });
-  return new Promise((ok, fail) => {
-    server.once('error', fail);
-    server.listen(port, '127.0.0.1', () => ok(server));
-  });
-}
-
-async function build() {
-  console.log('building (npm run build)...');
-  await new Promise((ok, fail) => {
-    const p = spawn('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
-    p.on('exit', (code) => (code === 0 ? ok() : fail(new Error(`build failed (${code})`))));
-  });
-}
-
 // ---- the browser ------------------------------------------------------------------------------------------
 const VIEW = DESKTOP ? { viewport: { width: 1413, height: 893 }, deviceScaleFactor: 1, hasTouch: false } : { viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1, hasTouch: true };
-const CANVAS_ARGS = ['--disable-gpu', '--disable-3d-apis'];
-const GPU_ARGS = ['--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist', '--enable-gpu'];
 
 let baseUrl = flag('--url');
 let server = null;
 if (!baseUrl) {
-  if (has('--build')) await build();
+  if (has('--build')) await build(ROOT);
   const dist = resolve(flag('--dist', join(ROOT, 'dist')));
   if (!existsSync(join(dist, 'index.html'))) {
     console.error(`No build at ${dist}: run \`npm run build\` first, or pass --build.`);
@@ -140,13 +93,12 @@ if (!baseUrl) {
   baseUrl = `http://${DEV_TOOLS ? 'localhost' : KID_HOST}:${PORT}/`;
 }
 const { chromium } = await import('@playwright/test');
-const hostArgs = DEV_TOOLS || flag('--url') ? [] : [`--host-resolver-rules=MAP ${KID_HOST} 127.0.0.1`, `--unsafely-treat-insecure-origin-as-secure=http://${KID_HOST}:${PORT}`];
+const hostArgs = DEV_TOOLS || flag('--url') ? [] : kidHostArgs(PORT);
 const launch = () => chromium.launch({ headless: !has('--headed'), args: [...(WEBGL ? GPU_ARGS : CANVAS_ARGS), '--mute-audio', ...hostArgs] });
 let browser = await launch();
 /** One relaunch at a time, shared by the workers that find the browser gone. */
 let relaunching = null;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const wait = (ms) => sleep(ms * SLOW);
 
 /** A fresh visit: a new browser context (no saved progress), the probe installed, the page loaded. */
@@ -168,63 +120,8 @@ async function freshPage() {
   return { context, page, errors };
 }
 
-// ---- helpers the screens use (screens.mjs) ----------------------------------------------------------------
-function helpers(page) {
-  const data = (key) => page.evaluate((k) => document.getElementById('game')?.dataset[k] ?? null, key).catch(() => null);
-  const canvasBox = async () => {
-    const box = await page.locator('#game canvas').first().boundingBox();
-    if (!box) throw new Error('no game canvas');
-    return box;
-  };
-  const tapPage = async (x, y) => {
-    if (VIEW.hasTouch) await page.touchscreen.tap(x, y);
-    else await page.mouse.click(x, y);
-  };
-  const tapDesign = async (x, y) => {
-    const box = await canvasBox();
-    await tapPage(box.x + (x / 1180) * box.width, box.y + (y / 820) * box.height);
-  };
-  const waitData = async (key, test, ms) => {
-    const end = Date.now() + ms * SLOW;
-    while (Date.now() < end) {
-      const v = await data(key);
-      if (test(v)) return v;
-      await sleep(200);
-    }
-    return null;
-  };
-  /** Wait for the camera and the guide to stop (the home map follows the guide). */
-  const settled = async (ms = 8000) => {
-    let last = '';
-    const end = Date.now() + ms * SLOW;
-    while (Date.now() < end) {
-      const nowAt = await page.evaluate(() => {
-        const d = document.getElementById('game')?.dataset ?? {};
-        return `${d.camX},${d.camY},${d.guideAt},${d.walkTarget}`;
-      });
-      if (nowAt === last) return true;
-      last = nowAt;
-      await sleep(300);
-    }
-    return false;
-  };
-  const load = async (query = '') => {
-    await page.goto(baseUrl + query, { waitUntil: 'load', timeout: 120_000 * SLOW });
-    await page.waitForFunction(() => {
-      const s = document.getElementById('game')?.dataset.scene;
-      return !!s && s !== 'loading' && s !== 'boot';
-    }, null, { timeout: 120_000 * SLOW });
-    await page.waitForFunction(() => !!window.__klaGame, null, { timeout: 30_000 });
-    await wait(2500);
-  };
-  /** The first tap of a visit unlocks sound; on the home map it lands on open snow. */
-  const unlock = async () => {
-    await tapDesign(600, 640);
-    await wait(2500);
-    await settled();
-  };
-  return { page, data, tapDesign, tapPage, waitData, settled, load, unlock, wait, canvasBox };
-}
+// ---- helpers the screens use (screens.mjs; tools/taps/harness.mjs) ----------------------------------------
+const helpers = (page) => makeHelpers(page, { baseUrl, view: VIEW, slow: SLOW });
 
 // ---- what a tap did ----------------------------------------------------------------------------------------
 /** Markers that change while the guide walks or the world idles: a change in them alone is "walked", not an answer. */
@@ -496,16 +393,7 @@ async function sweepScreen(screen, found) {
     if (visit && server) {
       // A fresh visit in the same browser context, so its downloaded pictures are reused: what the last visit
       // saved is cleared on an empty page of the same address, with the game not running to save it again.
-      await visit.page.goto(`${baseUrl}__tap-sweep-blank`).catch(() => undefined);
-      await visit.page.evaluate(async () => {
-        localStorage.clear();
-        sessionStorage.clear();
-        const dbs = indexedDB.databases ? await indexedDB.databases() : [];
-        await Promise.all(dbs.map((d) => new Promise((ok) => {
-          const r = indexedDB.deleteDatabase(d.name);
-          r.onsuccess = r.onerror = r.onblocked = () => ok();
-        })));
-      }).catch(() => undefined);
+      await clearVisit(visit.page, baseUrl);
       visit.errors.length = 0;
     } else {
       if (visit) await visit.context.close().catch(() => undefined);

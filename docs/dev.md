@@ -25,6 +25,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
 | Tap every button on every screen and list the taps that do nothing (`tools/taps`) | `npm run taps:sweep -- --build` |
+| Measure every screen for things off-centre, cut off, overlapping or under the top bar (`tools/layout`) | `npm run layout:sweep -- --build` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
@@ -105,6 +106,32 @@ It writes `report.json`, `index.html` (counts per screen, then a card with a bef
 **How it gets at the game.** `tools/taps/probe.mjs` is installed in the page before the app starts. It sets the page global `__klaTapSweep`, and only then does `src/main.ts` put the Phaser game on `window.__klaGame` (`TEST_GAME_GLOBAL` in `src/core/look.ts`); a child's device never has it. The browser never installs the service worker (`serviceWorkers: 'block'`), the same as `scripts/founders-eye.mjs`: with it, every fresh visit would download the whole install copy, and the sweep makes hundreds of visits. The sweep serves `dist/` itself and lets the browser keep the pictures between visits, so a visit costs seconds, not a full download.
 
 **A fix found this way** gets a browser test in `tests/e2e/taps.spec.ts`. Something with nothing else to do (the tab of the page already open) answers with `tapNudge` (`src/scenes/tapNudge.ts`): the tap sound and a small bounce, and `data-tap-nudge` for the tests.
+
+## The layout sweep (off-centre, cut off, overlapping)
+
+`npm run layout:sweep` (`tools/layout/sweep.mjs`) measures every screen it can reach and reports things that are off-centre, cut off, overlapping, or under the top bar. It was made for the founder's note "ensure things are centered correctly, go through and run a full pass for every single page and piece" (triage t-016, 2026-12-19). Run it after a change to a sheet, a card, a game's panel or the grown-ups area, and before a playtest.
+
+```sh
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright
+npm run layout:sweep -- --build                              # build, then every screen and every game (keep one run under two hours: split it by group)
+npm run layout:sweep -- --screens home,sheets,places,overlays # groups (home, sheets, places, games, overlays) or screen ids (`--list`)
+npm run layout:sweep -- --screens games --views tablet       # only the games
+npm run layout:sweep -- --dist <old build> --out <dir>       # measure another build, e.g. one made before a fix
+node tools/layout/report.mjs merge <out> <a>/report.json <b>/report.json        # one report from split runs
+node tools/layout/report.mjs compare <before>/report.json <after>/report.json <out>  # before / after counts per screen
+```
+
+It writes `report.json`, `index.html` (faults per screen and window size, then every finding with a crop, its boxes drawn) and the pictures to `/pantheon/scratch/kids-learning-app/layout-sweep/<date-time>/` (`--out` to change). `--help` lists the rest (`--tolerance`, `--games`, `--games-from`, `--workers`, `--webgl`, `--port`, default 4390).
+
+**The screens** are the tap sweep's (`tools/taps/screens.mjs`, reached the same way with the same helpers, `tools/taps/harness.mjs`), plus (`tools/layout/screens.mjs`) the grown-ups area past the gate (each tab and the progress page), the caption bubble (sound off, a line spoken), the update bar (shown with its longest words; with the service worker blocked, `src/pwa.ts` does not mount it, so the sweep puts the same markup on the page), and **every game on the picture map's place cards**: it opens each place's card, each room's tab, and lists the tiles (`data-map-tiles`), so a new game is measured with no change here. A game whose tutorial shows first is measured again after a tap puts the tutorial away (`game:<place>/<id>+play`).
+
+**Three window sizes:** tablet 1180x820 with touch (the design size), a phone on its side 844x390 with touch, and a wide desktop 1920x1080 with a mouse. The game draws in design px and Phaser scales it to fit, so the canvas's layout is the same at every size; the page over it (the grown-ups area, today's path, captions, the update bar) is what changes. So the tablet size measures every screen, and the phone and desktop sizes measure only the page overlays and a few canvas screens as a check that the scaling holds (`--wide`, default `overlays,home,map,book:play,book:finds,place:letters`; `--wide all` for every screen). Games are measured at the tablet size only (`--games-views` to change).
+
+**What it checks** (`tools/layout/probe.mjs`, run in the page, reusing the tap probe's geometry and its list of tappable things with their real hit areas). In the canvas, in design px: text, a button or a panel within 4 to 24 px of its panel's middle but not on it (so meant to be centred), and a short panel's only label too high or low (**off-centre**); an evenly spaced row of like buttons not centred on its panel (**row-off-centre**) or with gaps that differ by more than 4 px (**uneven-gaps**); text past its panel's edge (**text-overflow**), wider than its fixed or wrap width (**text-clipped**), or on other text (**text-overlap**); a tappable thing, text or a picture a child taps partly off the screen (**off-screen**) or under the top bar's buttons, the guide's medallion or today's path's lantern (**under-chrome**); hit areas that partly overlap (**hit-overlap**: a button inside a card is fine, and a game's sign, star and skill label count as one); sibling panels of one size that overlap (**panel-overlap**). Panels are the filled shapes of every Graphics (read from Phaser's command buffer), Rectangles, NineSlices and pictures named panel, card, plate, button, tab and so on. Anything under an opaque panel or a dimmed backdrop drawn later is not looked at, and nothing in the canvas is when a page overlay covers it. In the page, in CSS px: a dialog or card off the window's middle (**dom-off-centre**), content cut off or text past its box (**dom-overflow**), a sideways scrollbar (**dom-h-scroll**), a box that scrolls up and down (**dom-scroll**, kept as info), a button or text outside the window (**dom-off-screen**), a button, link, tab or field under 44 px (**dom-small**), texts on each other, and a bar over the top bar's buttons.
+
+**Reading it.** Each screen is measured twice, 0.7 s apart, and only what both agree on is kept, so a sheet still sliding in is not a fault. Findings about **the home map's own art** (signs, games, critters, houses: anything in the hub scene that scrolls with the camera) are listed apart, marked "home", and never fixed by this tool's users: the founder arranges the home map himself in Dev Mode. The report is a list to look at, not a verdict: a picture placed off-centre on purpose (a sticker on the play tab's page) reads as off-centre only if its texture is named like a panel; look at the crop.
+
+**A fix found this way** gets a browser test in `tests/e2e/layout.spec.ts`, which installs the same probes (`addInitScript`) and checks the screen has no findings of the fixed kinds.
 
 ## Layout
 

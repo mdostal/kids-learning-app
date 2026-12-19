@@ -696,7 +696,10 @@ export function installTapProbe(opts) {
     return out;
   }
 
-  w.__tapProbe = { list, state, soundsSince, domSince, tweensNear, whereIs, frames, receiverAt: (x, y) => {
+  /** The geometry above, for other probes that run on the same page (tools/layout/probe.mjs). */
+  const geom = { idOf, worldToGame, gameToPage, pageToGame, designScale, camOf, scrollFactorOf, pageBox, hitAreaBox, visibleChain, allObjects, isFixed, related, texOf, describe };
+
+  w.__tapProbe = { list, state, soundsSince, domSince, tweensNear, whereIs, frames, geom, receiverAt: (x, y) => {
     const game = w.__klaGame;
     const r = game && receiverAt(game, x, y);
     return r ? describe(game, game.scene.getScene(r.scene), r.go) : null;
