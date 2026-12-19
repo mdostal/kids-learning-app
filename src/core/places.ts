@@ -7,7 +7,7 @@
  * that are not built yet. A place without a world is closed ("coming soon").
  */
 
-import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR } from './layout';
+import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR, MAP_PINS, MAP_SHEET } from './layout';
 import { Palette } from './palette';
 import { allActivities, findWorld, type StickerArt } from './worlds';
 
@@ -151,38 +151,19 @@ export function hubStart(d: Date): { x: number; y: number } {
 }
 
 /**
- * The interactive world map (HUD map button): shows the real painted 3x3 Ramble Hollow
- * world inside a wooden storybook frame, with every place pinned to its actual landmark
- * plus a bottom quick-hop bar for Clarabel's Reading & Phonics rooms.
+ * The picture map (HUD map button, ui-redo slice 3): the painted 3x3 Ramble
+ * Hollow world on a paper sheet, every place pinned to its landmark. The
+ * sizes and spots live in src/core/layout.ts (MAP_SHEET, MAP_PINS), where the
+ * tests read them.
  */
 export const MAP = {
-  page: { x: 590, y: 444, width: 1084, height: 696 },
-  /** The painted 3x3 world viewport inside the storybook map frame (1.794:1, matches 4128x2304 tiles). */
-  world: { x: 68, y: 114, width: 1044, height: 582 },
-  radius: 42,
-  /** The white disc a place's picture sits on is this much smaller than its ring. */
-  pictureInset: 8,
-  /** Bottom ribbon inside the frame for 1-tap hops straight to Reading & Phonics rooms. */
-  quickBarY: 744,
-  dot: { r: 8, gap: 20, perRow: 6 },
+  world: MAP_SHEET.world,
+  radius: MAP_SHEET.pin,
+  pictureInset: MAP_SHEET.pictureInset,
 } as const;
 
-/**
- * Each place's geographic pin position inside MAP.world, anchored to its real landmark
- * on the 3x3 painted launch map with >=135 px spacing and clear of Globe and Close buttons.
- */
-export const MAP_SPOTS: Readonly<Record<string, { x: number; y: number }>> = {
-  woods: { x: 585, y: 195 },
-  hanukkah: { x: 590, y: 330 },
-  christmas: { x: 450, y: 405 },
-  kwanzaa: { x: 730, y: 405 },
-  calm: { x: 235, y: 240 },
-  writing: { x: 290, y: 425 },
-  letters: { x: 240, y: 585 },
-  numbers: { x: 535, y: 575 },
-  maker: { x: 725, y: 570 },
-  shore: { x: 955, y: 385 },
-};
+/** Each place's pin on the picture map, on its landmark in the painting (layout.ts MAP_PINS). */
+export const MAP_SPOTS: Readonly<Record<string, { x: number; y: number }>> = MAP_PINS;
 
 /** Where a place sits on the world map (geographic pin on the 3x3 launch world). */
 export function mapSpot(id: string): { x: number; y: number } {
@@ -192,10 +173,23 @@ export function mapSpot(id: string): { x: number; y: number } {
   return { ...spot };
 }
 
-/** Star dot `i` of `total` under a map spot, relative to the spot's centre (rows of six, centred). */
-export function mapDotAt(i: number, total: number): { dx: number; dy: number } {
-  const { r, gap, perRow } = MAP.dot;
-  const row = Math.floor(i / perRow);
-  const inRow = Math.min(perRow, total - row * perRow);
-  return { dx: ((i % perRow) - (inRow - 1) / 2) * gap, dy: MAP.radius + 20 + r + row * gap };
+/** The main room's name on the place card's room tabs (the other rooms use their zone's name). */
+export const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
+  letters: 'Reading Cabin',
+  writing: 'Big Letters',
+  numbers: 'Tide Pools',
+  woods: 'Leafy Trail',
+  shore: 'Shell Shore',
+  maker: 'Maker Barn',
+  calm: 'Crayon Hill',
+  christmas: 'Living Room',
+  hanukkah: 'Dining Room',
+  kwanzaa: 'Family Room',
+  house: 'Dress-Up House',
+};
+
+/** A place's name on its map plate and place card: the working name, without " world" (e.g. "Kwanzaa"). */
+export function placeCaption(id: string): string {
+  if (id === 'house') return 'Dress-Up House';
+  return (findPlace(id)?.name ?? id).replace(/ world$/, '');
 }

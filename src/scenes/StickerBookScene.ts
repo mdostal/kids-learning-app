@@ -5,7 +5,7 @@ import { reducedMotion } from '../core/motion';
 import { Palette, PaletteHex } from '../core/palette';
 import { findPlace } from '../core/places';
 import { Tones } from '../core/sound';
-import { allActivities, findWorld, gameNameLine, SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../core/worlds';
+import { SceneKey, stickerSlots, WORLDS, zonesOf, type StickerSlot } from '../core/worlds';
 import { DAILY_SHELF, SHELF, type ShelfRow } from '../core/finds';
 import { TREASURE_KINDS, WORLD_TREASURES } from '../core/lantern/worldTreasures';
 import { ERRANDS } from '../core/lantern/errands';
@@ -21,7 +21,7 @@ import { critterSpots, DAILY_ITEMS, HUB_ID, HUB_STICKERS } from '../core/activit
 import type { XmasColor } from '../core/activities/rules';
 import { COLOR, drawOrnament } from './activities/shapes';
 import { markState, services } from '../services';
-import { bookPlaces, type PlaceTab } from '../core/book';
+import { bookPlaces, stickerNameLine, type PlaceTab } from '../core/book';
 import { HudTex } from './hudArt';
 import { addPlacePicture } from './placePicture';
 import { artSize, Tex } from './textures';
@@ -85,12 +85,6 @@ function chunk<T>(list: readonly T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
-}
-
-/** The game a sticker is for, to say its name when it is tapped (home stickers have no game list entry). */
-function slotKind(slot: StickerSlot) {
-  const world = findWorld(slot.worldId);
-  return world ? allActivities(world).find((a) => a.id === slot.activityId)?.kind : undefined;
 }
 
 /** Scenes the book opens over; they pause while it is open. */
@@ -503,11 +497,11 @@ export class StickerBookScene extends Phaser.Scene {
         const art = this.add.image(0, 0, tex).setScale(Math.min(58 / width, 58 / height));
         c.add(this.add.container(sx + 112, sy + 78, [badge, art]).setName('book-spotlight-game'));
       }
-      const kind = slotKind(spot);
-      if (kind && services(this).lines.has(gameNameLine(kind)))
+      const nameLine = stickerNameLine(spot, (id) => services(this).lines.has(id));
+      if (nameLine)
         c.add(
           this.add
-            .text(sx, sy + 136, services(this).lines.get(gameNameLine(kind)).text.replace(/\.$/, ''), {
+            .text(sx, sy + 136, services(this).lines.get(nameLine).text.replace(/\.$/, ''), {
               fontFamily: FONT,
               fontSize: '24px',
               fontStyle: 'bold',
@@ -578,11 +572,11 @@ export class StickerBookScene extends Phaser.Scene {
       .setName(name)
       .setInteractive({ useHandCursor: true });
     sticker.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      const kind = slotKind(slot);
+      const nameLine = stickerNameLine(slot, (id) => lines.has(id));
       if (earned) sound.play(Tones.sparkle);
       else sound.play(Tones.tap);
       // Say what the sticker is for: its game's name (home stickers say the sticker line).
-      lines.say(kind && lines.has(gameNameLine(kind)) ? gameNameLine(kind) : line('guide.sticker.tap'));
+      lines.say(nameLine ?? line('guide.sticker.tap'));
       if (this.still() || this.tweens.isTweening(sticker)) return;
       if (earned) this.tweens.add({ targets: sticker, angle: { from: -12, to: 12 }, scale: 1.15, duration: 120, yoyo: true, repeat: 1, onComplete: () => sticker.setAngle(col % 2 ? 5 : -5).setScale(1) });
       else this.tweens.add({ targets: sticker, x: x + 6, duration: 60, yoyo: true, repeat: 2, onComplete: () => sticker.setX(x) });

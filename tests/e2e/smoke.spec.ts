@@ -7,6 +7,7 @@ import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, re
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
 const worldLines = JSON.parse(readFileSync('content/lines/worlds.json', 'utf8')).lines;
+const lanternLines = JSON.parse(readFileSync('content/lines/lantern.json', 'utf8')).lines;
 
 test.describe('smoke', () => {
   test('loads the hub with no errors and no sound before a tap', async ({ page }) => {
@@ -62,8 +63,11 @@ test.describe('smoke', () => {
     await endSpeech(page);
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '0');
 
+    // The map's place card says where the pin goes before the go button is tapped (ui-redo slice 3).
     await enterPlace(page, 'letters');
-    await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text, guideLines['map.open'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
+    await expect
+      .poll(() => spoken(page))
+      .toEqual([guideLines.welcome.text, guideLines['map.open'].text, lanternLines['ask.letters'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
 
     await tapDesign(page, 1116, 64); // mute
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');

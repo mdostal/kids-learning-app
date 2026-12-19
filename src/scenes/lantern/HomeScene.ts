@@ -64,6 +64,7 @@ import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { addPathLantern } from './pathLantern';
 import { CocoaDelivery } from './cocoaDelivery';
 import { WalkOwner } from '../../core/lantern/cocoa';
 import { dressWorn } from './wool';
@@ -382,6 +383,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addFriend();
     addWalkerSwitcher(this, this.hero);
+    addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
     this.thingOffsets.clear();
@@ -2235,14 +2237,22 @@ export class LanternHomeScene extends Phaser.Scene {
       this.playing = false;
       markState('homeGame', 'none');
       for (const l of this.labelViews) l.view.setVisible(true);
+      markState('labelsShown', '1');
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
+    // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
+    const onPause = (): void => {
+      for (const l of this.labelViews) l.view.setVisible(false);
+      markState('labelsShown', '0');
+    };
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(ACTIVITY_DONE, onDone);
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause);
     });
   }
 

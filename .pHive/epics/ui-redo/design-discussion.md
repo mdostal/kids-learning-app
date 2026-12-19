@@ -117,3 +117,60 @@ at once, the next-sticker glow is a still gold ring, and chip pops are a plain c
 The chips only show; they take no taps. A tap on a chip falls through to the book or map button
 under it, because the chip is drawn in the same UiScene with no interactive area. The kid hit areas
 stay 112 px.
+
+## Slice 3 (map and place card): what building showed
+
+**Q10. Tests tapped the old map by numbers (the Rooms dropdown, the quick bar, a copy of the place
+spots in helpers.ts). How do they keep working, and not pass by accident?**
+The pins, the sheet, the place card and the path lantern are constants in src/core/layout.ts
+(`MAP_SHEET`, `MAP_PINS`, `placeCardLayout(hand, rooms, games)`, `PATH_LANTERN`). The map draws from
+them and `tests/e2e/helpers.ts` taps from them: `mapSpot()` reads `MAP_PINS` (the copied table in
+helpers.ts is gone), `SPOTS.mapClose` is the book's chevron spot, and a tile's play and hear boxes
+come from `placeCardLayout`. Every tap is followed by a state mark: `data-map-sheet` ("opening",
+then "open"), `data-map-card-sheet`, `data-map-card`, `data-map-rooms`, `data-map-heard`,
+`data-map-caption`, `data-labels-shown`, `data-path-lantern`. `openMap` and `tapMapPlace` wait for
+the sheet and the card to settle before they tap, because a pin is somewhere else while its sheet
+slides. A unit test (`mapLayout.test.ts`) checks the layout itself for both hands and every world and
+room: pins, plates and chips on the paper and clear of the chevron, the globe and each other; tiles
+at least 120 px; hear buttons 72 px and 12 px clear of play; no text under 18 px.
+
+Building found one trap: Phaser 3.60+ times its tweens with `Date.now()`, and several specs freeze
+the page clock (`page.clock.setFixedTime`) to pick a season. Under a frozen clock the slide-in never
+finished, so the map stayed "opening". The same would happen on a tablet whose clock stalls. Every map
+motion now runs through one helper, `glide()`: the tween draws the motion and a scene-clock timer
+(game-loop time, not `Date.now`) lands it at `duration + 80 ms` regardless. A second trap was a quick
+close-and-open: `close()` clears `data-map` at once, but the scene fades for 160 ms, and the top bar
+ignored the book and map buttons while the map scene was still active. A map that is fading now
+counts as gone (`MapScene.isClosing`): the book opens over it, and the map button ends the fade and
+opens a fresh map.
+
+**Q11. Slow devices: is the map heavier than before?**
+It is lighter. The old map drew four ways into the games (pins, the Rooms dropdown, the room strip
+and the trail pill). Now it draws one sheet container: the painted tiles (already cached by the home
+map) under one geometry mask, eleven pins and plates, and a chip only where a place has stars. The
+sign pictures are textures already in the cache. The place card loads one room photo, lazily and once
+per card (`map-peek:` key, as before), and draws an illustrated room while it loads. There is no blur,
+only one dim rectangle. Masks don't follow containers in Phaser, so their graphics move with the
+sheet in the same callback (no per-frame redraw). Under reduced motion (`reducedMotion(progress)`) the
+sheet fades in 120 ms, the card shows at once, and the "you are here" medallion stands still.
+
+**Q12. A child who can't hear: is anything on the map only spoken?**
+No. Every pin has its name on a cream plate under it (18 px), and every tile has its game's name
+under the picture (20 px). The hear button shows the name in a bubble for at least 1.6 s even when
+the tablet is muted, because the map draws the caption itself rather than waiting for `say()` (which
+returns false while muted). The card's band shows the place name and its skill. The spoken
+"Letters! This way to the Letter Garden" when a card opens has its words on the card already.
+Hooks for slice 5: `MapScene.showCaption` is the caption bubble, which `LinePlayer.onSpeak` can drive
+for every line; slice 4 adds the grown-ups' switch (`progress.child.captions`) it will read.
+
+**Q13. Today's path lost its pill on the map. Where does a child find it?**
+It has its own lantern at the bottom right of the home map (`PATH_LANTERN`), in thumb reach. The
+lantern is a red paper lantern on a gold pill with the path's stones beside it, lit as they are done.
+It opens the same path overlay. It hides when a grown-up has locked the device to one area.
+
+**Slice 2 follow-ups, done here.** The home map's floating labels hide while the book or the map is
+open (the home scene pauses, so the PAUSE event hides them), and come back on resume. The book's Home
+tab spotlight speaks its sticker names from content/lines (`finds.home.daily-finds`,
+`finds.home.peekaboo`). The season-tree stickers reuse the recorded `games.name.season-tree`. Only
+two new lines were added because the recorded-voice coverage test floor is 0.82 and every unrecorded
+line lowers it.

@@ -1,3 +1,4 @@
+import { HOME_NAME_LINES } from '../../src/core/book';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -349,6 +350,8 @@ describe('the real lines files', () => {
     for (const id of KOREA_LINES) used.add(id);
     // Errands name their step lines as data (PANT-2651).
     for (const id of ERRAND_LINES) used.add(id);
+    // The sticker book names home's stickers from data (src/core/book.ts).
+    for (const id of Object.values(HOME_NAME_LINES)) used.add(id);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {
