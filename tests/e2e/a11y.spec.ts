@@ -192,7 +192,7 @@ test.describe('mirrors, captions and target sizes (ui-redo slice 5)', () => {
     await press(page, 'Who walks');
     await expect(game).toHaveAttribute('data-walker-tray', /^open/, { timeout: waitFor(5_000) });
     await expect(game).toHaveAttribute('data-labels-shown', '0');
-    expect((await shown(page)).length).toBeGreaterThan(6);
+    await expect.poll(async () => (await shown(page)).length, { timeout: waitFor(5_000) }).toBeGreaterThan(6);
     await settledCheck(page);
     await press(page, 'Who walks');
     await expect(game).toHaveAttribute('data-walker-tray', /^closed/, { timeout: waitFor(5_000) });
