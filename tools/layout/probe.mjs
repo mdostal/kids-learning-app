@@ -397,7 +397,9 @@ export function installLayoutProbe() {
     const chrome = targets.filter(isChrome);
     const panels = all.filter((x) => x.kind === 'panel');
     const texts = all.filter((x) => x.kind === 'text');
-    const pictures = all.filter((x) => x.kind === 'picture' && !x.world);
+    // Pictures that can be an icon beside a label: an image (not a drawn blob), and not a demo's pointing hand,
+    // which moves about over the cards.
+    const pictures = all.filter((x) => x.kind === 'picture' && !x.world && x.texture && !/(^|[^a-z])(hand|pointer|finger|cursor)([^a-z]|$)/i.test(x.texture));
     const art = all.filter((x) => x.kind === 'picture' && x.tappableArt && area(x.box) >= 24 * 24);
     // Dim layers: a wide, see-through fill (a game's or a sheet's backdrop), dimming what is under it.
     const dims = panels.filter((p) => area(p.box) >= W * H * 0.6 && p.fillAlpha >= 0.3 && p.fillAlpha < 0.9);
@@ -435,7 +437,8 @@ export function installLayoutProbe() {
       t.panel = p;
       if (!p) continue;
       // A picture right beside the words in the panel (an icon before a label) is centred with them, as one group.
-      const icons = pictures.filter((q) => q.scene === t.scene && containsBox(p.box, q.box, 2) && q.box.h <= p.box.h * 0.9 && Math.abs(cy(q.box) - cy(t.box)) <= t.box.h / 2 && Math.min(Math.abs(q.box.x + q.box.w - t.box.x), Math.abs(t.box.x + t.box.w - q.box.x)) <= 24);
+      // (Beside it, not on it: a hand pointing at the word is not an icon.)
+      const icons = pictures.filter((q) => q.scene === t.scene && containsBox(p.box, q.box, 2) && q.box.h <= p.box.h * 0.9 && inter(q.box, t.box) === 0 && Math.abs(cy(q.box) - cy(t.box)) <= t.box.h / 2 && Math.min(Math.abs(q.box.x + q.box.w - t.box.x), Math.abs(t.box.x + t.box.w - q.box.x)) <= 24);
       const group = icons.reduce((b, q) => union(b, q.box), t.box);
       const dx = cx(group) - cx(p.box);
       const dy = cy(t.box) - cy(p.box);
