@@ -1339,9 +1339,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(FRIEND_GREET_TONES[id]);
     this.friends.get(id)?.puppet.play('wave');
     this.svc.progress.meetFriend(id);
-    if (this.cocoa?.isWaiting(id)) {
+    // While the guide pulls the cocoa sled, a friend tap delivers or waves: it never swaps the buddy or the rider (t-036).
+    if (this.cocoa?.tapFriend(id)) {
       markState('metFriends', this.svc.progress.metFriends.join(','));
-      return; // it waits here for the cocoa sled
+      return;
     }
     this.svc.progress.setBuddy(id);
     if (id === 'bramble') this.say(line('lantern.friend.bramble'));
@@ -1415,7 +1416,12 @@ export class LanternHomeScene extends Phaser.Scene {
       say: (id) => this.say(id),
       friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
       sledTexture: () => (SLED.parts[0]?.cut ? this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) : null),
-      walkToNode: (node, done) => this.walkAlong(node, done),
+      walkToNode: (node, done) => {
+        this.walkAlong(node, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      openEdges: () => this.openEdges(),
       riderChanged: () => this.syncRider(),
     });
     if (!GUIDE_STILL) this.cocoa.create();

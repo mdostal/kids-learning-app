@@ -8,6 +8,7 @@
  * Places are painting pixels of the home map (`toScreen` converts them).
  */
 
+import type { Delivery } from '../progress';
 import type { Tone } from '../sound';
 import { bakedSpot } from './bakedProps';
 import { FIRST_FRIEND_ID } from './cast';
@@ -120,6 +121,70 @@ export function pickDeliveryFriend(met: readonly string[], rider: string, day: s
   const [first] = deliveryTargets(met, rider, day);
   if (first) return first;
   return rider === FALLBACK_FRIEND ? (FIRST_FRIEND_ID as FriendId) : FALLBACK_FRIEND;
+}
+
+/**
+ * The guide counts as beside the chilly friend from this close (painting px),
+ * even when the sled lags behind on its rope. Every friend who can be chilly
+ * stands within this of a trail, so walking to them always delivers (founder
+ * triage t-036: "it has to WORK so we can take it to characters").
+ */
+export const GUIDE_REACH = 160;
+
+/** Friends who could take the cocoa now: home friends in the snow, minus the one riding the sled. */
+export function chillyFriends(rider: string): FriendId[] {
+  return snowyFriends().filter((id) => id !== rider);
+}
+
+/** What the cocoa delivery needs to know to answer a tap. */
+export interface CocoaState {
+  /** The delivery under way (`Progress.delivery`), if any. */
+  readonly delivery?: Delivery;
+  /** The payoff is playing: every tap waits for it to end. */
+  readonly paying: boolean;
+}
+
+/**
+ * A tap on the kettle. `start` a delivery when there is none; while one is
+ * under way, `carrying` (a gentle "you're carrying one" cue and nothing else:
+ * never a second cocoa); `wait` while the payoff plays.
+ */
+export function kettleStep(s: CocoaState): 'start' | 'carrying' | 'wait' {
+  if (s.paying) return 'wait';
+  return s.delivery ? 'carrying' : 'start';
+}
+
+/**
+ * A tap on a friend on the home map.
+ *
+ * - No delivery: `befriend`, the usual (the friend follows the guide).
+ * - A delivery under way, and the friend is the one waiting or another
+ *   friend out in the snow: `deliver` (the child chose who gets the cocoa; the
+ *   guide pulls the sled over and hands it to them).
+ * - Anyone else (the rider, a friend indoors or out of the snow): `wave`, a
+ *   small hello. It never swaps the rider or the walking buddy.
+ * - The payoff is playing: `wait`.
+ */
+export function friendStep(s: CocoaState, id: FriendId): 'befriend' | 'deliver' | 'wave' | 'wait' {
+  if (s.paying) return 'wait';
+  const d = s.delivery;
+  if (!d) return 'befriend';
+  if (id === d.to) return 'deliver';
+  return chillyFriends(d.rider).includes(id) ? 'deliver' : 'wave';
+}
+
+/** The "put the sled back" button: `stop` while a delivery is under way (no penalty), else nothing to stop. */
+export function stopStep(s: CocoaState): 'stop' | 'none' {
+  return s.delivery && !s.paying ? 'stop' : 'none';
+}
+
+/**
+ * The cocoa has arrived: the sled is within `ARRIVE_REACH` of the friend's
+ * ground point, or the guide is within `GUIDE_REACH`. Painting px.
+ */
+export function reachedFriend(friend: Pt, guide: Pt, sled: Pt | null): boolean {
+  if (sled && Math.hypot(sled.x - friend.x, sled.y - friend.y) <= ARRIVE_REACH) return true;
+  return Math.hypot(guide.x - friend.x, guide.y - friend.y) <= GUIDE_REACH;
 }
 
 /**

@@ -128,6 +128,13 @@ export const WALKER_SWITCH = {
   perColumn: 5,
 } as const;
 
+/**
+ * The cocoa delivery's "put the sled back" button (founder triage t-036: "there
+ * needs to be a way to stop"): a round picture button just right of the guide
+ * medallion, bottom left, shown only while the guide pulls the sled.
+ */
+export const COCOA_STOP = { x: WALKER_SWITCH.main.x + 112, y: WALKER_SWITCH.main.y, size: 88 } as const;
+
 /** Where choice `i` of the guide tray sits (its middle). */
 export function walkerTraySpot(i: number): { x: number; y: number } {
   const w = WALKER_SWITCH;
