@@ -10,6 +10,7 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { gameFamily } from '../../core/gameList';
 import { STICKER_TEX } from '../stickers';
 import { badgeTexture } from '../spotSign';
@@ -527,18 +528,22 @@ export class ActivityScene extends Phaser.Scene {
       const g = this.add.graphics().setName(`mode-${mode}-mark`);
       g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
       g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
+      const stars: Phaser.GameObjects.Image[] = [];
       if (mode === 'play') this.drawPlayMark(at.x, at.y, on);
       else {
-        const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
-        for (const [dx, dy] of stars)
-          this.add
-            .image(at.x + dx, at.y + dy, Tex.Star)
-            .setScale(mode === 'easy' ? 0.42 : 0.26)
-            .setAlpha(on ? 1 : 0.5);
+        const spots = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
+        for (const [dx, dy] of spots)
+          stars.push(
+            this.add
+              .image(at.x + dx, at.y + dy, Tex.Star)
+              .setScale(mode === 'easy' ? 0.42 : 0.26)
+              .setAlpha(on ? 1 : 0.5),
+          );
       }
       const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
       zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        if (on) return;
+        // The way already picked: the button still answers (the tap sweep found it silent in every game, t-017).
+        if (on) return tapNudge(this, stars.length ? stars : zone, zone.name);
         this.svc.sound.play(Tones.tap);
         const { worldId, activityId, kind } = this.launch;
         if (mode === 'play') this.svc.progress.setMode('play');

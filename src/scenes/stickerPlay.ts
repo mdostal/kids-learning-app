@@ -11,6 +11,7 @@ import { placeCaption } from '../core/places';
 import { mirror } from '../ui/a11yMirrors';
 import { markState, services } from '../services';
 import { HudTex } from './hudArt';
+import { tapNudge } from './tapNudge';
 
 const P = BOOK.play;
 /** A drag starts after the finger moves this far, so a tap stays a tap. */
@@ -197,8 +198,13 @@ export class PlayPages {
     // (The play pages' own tab heads the column: the book draws it, the strip's first tab, at the same spot.)
     PLAY_PAGES.forEach((id, p) => {
       const said = PAGE_LINES[id] ? services(scene).lines.get(PAGE_LINES[id]!).text : `Page ${p + 1}`;
-      this.tab(p + 1, `play-page-tab-${p}`, said, p === this.page, [this.pageThumb(p)], () => {
-        if (p === this.page) return;
+      const tab = this.tab(p + 1, `play-page-tab-${p}`, said, p === this.page, [this.pageThumb(p)], () => {
+        // The page that is open: its tab still answers, and the page's name is said again (t-017).
+        if (p === this.page) {
+          tapNudge(scene, tab);
+          services(scene).lines.say(PAGE_LINES[id] ?? line('guide.sticker.tap'));
+          return;
+        }
         services(scene).sound.play(Tones.tap);
         this.page = lastPage = p;
         this.redraw();
