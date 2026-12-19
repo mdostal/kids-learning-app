@@ -7,7 +7,7 @@ import { reducedMotion } from '../core/motion';
 import { paintGuide, guideScale } from './lantern/guidePortrait';
 import { findWorld, SceneKey, zonesOf, type ActivitySpot, type WorldDef } from '../core/worlds';
 import { GEO } from '../core/geography';
-import { findPlace, isOpen, PLACES, placeCaption, starTotal, type PlaceDef } from '../core/places';
+import { findPlace, isOpen, MAIN_ROOM_NAMES, PLACES, placeCaption, starTotal, type PlaceDef } from '../core/places';
 import { Palette, PaletteHex } from '../core/palette';
 import { LANTERN_ASSET_ROOT, signKey } from '../core/lantern/assets';
 import { HOME_MAP, playedAtHome, spotForPlace, type Pt } from '../core/lantern/homeMap';
@@ -57,19 +57,6 @@ function mapToPainting(pt: Pt): Pt {
 }
 
 /** Friendly names for each world's first (`main`) room. */
-const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
-  letters: 'Reading Cabin',
-  writing: 'Big Letters',
-  numbers: 'Tide Pools',
-  woods: 'Leafy Trail',
-  shore: 'Shell Shore',
-  maker: 'Maker Barn',
-  calm: 'Crayon Hill',
-  christmas: 'Living Room',
-  hanukkah: 'Dining Room',
-  kwanzaa: 'Family Room',
-  house: 'Dress-Up House',
-};
 
 /** Outdoor home-map worlds use their painted world tile as their room picture. */
 const OUTDOOR_PREVIEW_TILE: Readonly<Record<string, readonly [number, number]>> = {
@@ -694,15 +681,16 @@ export class MapScene extends Phaser.Scene {
     const art = first?.kind ? gameCard(first.kind, world.id).picture : first?.sticker;
     const tex = art ? STICKER_TEX[art] : undefined;
     const cx = (b.left + b.right) / 2;
+    // A long name ("Gingerbread Lane") wraps to two lines at the same 18 px and the picture gets smaller, never the words.
+    const label = this.add
+      .text(cx, b.bottom - 4 - (open ? 3 : 0), roomTitle(world.id, zoneId), { fontFamily: FONT, fontSize: `${C.font}px`, fontStyle: 'bold', color: PaletteHex.ink, align: 'center', wordWrap: { width: w - 8, useAdvancedWrap: true }, lineSpacing: -4 })
+      .setOrigin(0.5, 1);
+    const pic = label.height > C.font * 1.7 ? C.pictureSmall : C.picture;
     if (tex && this.textures.exists(tex)) {
-      const img = this.add.image(cx, b.top + 8 + C.picture / 2 - (open ? 3 : 0), tex);
-      img.setScale(Math.min(C.picture / img.width, C.picture / img.height));
+      const img = this.add.image(cx, b.top + 6 + pic / 2 - (open ? 3 : 0), tex);
+      img.setScale(Math.min(pic / img.width, pic / img.height));
       card.add(img);
     }
-    const label = this.add
-      .text(cx, b.bottom - 4 - (open ? 3 : 0), roomTitle(world.id, zoneId), { fontFamily: FONT, fontSize: `${C.font}px`, fontStyle: 'bold', color: PaletteHex.ink, align: 'center', fixedWidth: w - 8 })
-      .setOrigin(0.5, 1);
-    if (label.width > w - 8) label.setScale((w - 8) / label.width);
     card.add(label);
     const hit = this.add.zone(cx, (b.top + b.bottom) / 2, w, Math.max(h, 64)).setName(`map-room-${world.id}-${zoneId}`).setInteractive({ useHandCursor: true });
     this.onTap(hit, () => {

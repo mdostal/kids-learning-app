@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { GEO } from '../../src/core/geography';
 import { HOME_MAP } from '../../src/core/lantern/homeMap';
 import {
+  roomLabelLines,
   BOOK,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -17,7 +18,8 @@ import {
   WALKER_SWITCH,
   type Box,
 } from '../../src/core/layout';
-import { MAP, mapSpot, PLACES, placeCaption } from '../../src/core/places';
+import { zoneLabel } from '../../src/core/areaLock';
+import { MAIN_ROOM_NAMES, MAP, mapSpot, PLACES, placeCaption } from '../../src/core/places';
 import { findWorld, WORLDS, zonesOf } from '../../src/core/worlds';
 
 const overlap = (a: Box, b: Box, gap = 0) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
@@ -87,6 +89,21 @@ describe('picture map (ui-redo slice 3)', () => {
 });
 
 describe('place card (ui-redo slice 3)', () => {
+  it('every room name fits its tab at 18 px in at most two lines, never cut off', () => {
+    expect(roomLabelLines('Gingerbread Lane', 132)).toBe(2);
+    expect(roomLabelLines('Living Room', 132)).toBe(1);
+    for (const w of WORLDS) {
+      const zones = zonesOf(w);
+      if (zones.length < 2) continue; // one room: no tabs
+      const L = placeCardLayout('right', zones.length, zones[0]!.activities.length);
+      zones.forEach((z, i) => {
+        const name = z.id === 'main' ? (MAIN_ROOM_NAMES[w.id] ?? 'Main Room') : zoneLabel(z.id);
+        const b = L.rooms[i]!;
+        expect(roomLabelLines(name, b.right - b.left - 8), `${w.id}/${z.id} "${name}"`).toBeLessThanOrEqual(2);
+      });
+    }
+  });
+
   const worlds = [...WORLDS.map((w) => ({ id: w.id, zones: zonesOf(w).map((z) => z.activities.length) })), { id: 'house', zones: [1] }];
   it('the Dress-Up House is a world', () => expect(findWorld('house')).toBeDefined());
 

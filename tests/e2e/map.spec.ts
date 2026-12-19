@@ -52,7 +52,7 @@ test.describe('picture map (ui-redo slice 3)', () => {
     const hear = boxMiddle(placeCardLayout('right', 5, 6).tiles[0]!.hear);
     await tapDesign(page, hear.x, hear.y);
     await expect(game).toHaveAttribute('data-map-heard', /^letters\//);
-    await expect(game).toHaveAttribute('data-map-caption', /\S/);
+    await expect(game).toHaveAttribute('data-map-caption', /^(?!none$)\S/); // the name, not the resting 'none'
     const name = (await game.getAttribute('data-map-caption'))!;
     await expect.poll(async () => (await spoken(page)).slice(before)).toContain(`${name}.`);
     await expect(game).toHaveAttribute('data-map', '1');

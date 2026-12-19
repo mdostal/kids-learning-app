@@ -173,6 +173,21 @@ export function mapSpot(id: string): { x: number; y: number } {
   return { ...spot };
 }
 
+/** The main room's name on the place card's room tabs (the other rooms use their zone's name). */
+export const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
+  letters: 'Reading Cabin',
+  writing: 'Big Letters',
+  numbers: 'Tide Pools',
+  woods: 'Leafy Trail',
+  shore: 'Shell Shore',
+  maker: 'Maker Barn',
+  calm: 'Crayon Hill',
+  christmas: 'Living Room',
+  hanukkah: 'Dining Room',
+  kwanzaa: 'Family Room',
+  house: 'Dress-Up House',
+};
+
 /** A place's name on its map plate and place card: the working name, without " world" (e.g. "Kwanzaa"). */
 export function placeCaption(id: string): string {
   if (id === 'house') return 'Dress-Up House';

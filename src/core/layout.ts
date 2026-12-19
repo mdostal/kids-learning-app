@@ -369,6 +369,25 @@ export const MAP_PINS = {
 
 export type MapPinId = keyof typeof MAP_PINS;
 
+/**
+ * How many lines a room tab's name takes when wrapped to `width` at bold 18 px
+ * (about 10.5 px a character), or Infinity when one word is wider than the tab.
+ */
+export function roomLabelLines(name: string, width: number): number {
+  const fit = Math.floor(width / 10.5);
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    if (word.length > fit) return Number.POSITIVE_INFINITY;
+    const need = used === 0 ? word.length : used + 1 + word.length;
+    if (need > fit) {
+      lines += 1;
+      used = word.length;
+    } else used = need;
+  }
+  return lines;
+}
+
 /** A pin's name plate box for a name `chars` long (about 10.5 px a character in bold 18 px). */
 export function mapCaptionBox(pin: { x: number; y: number }, chars: number): { left: number; right: number; top: number; bottom: number } {
   const c = MAP_SHEET.caption;
@@ -401,7 +420,7 @@ export const PLACE_CARD = {
   pad: 16,
   panelWidth: 260,
   gap: 16,
-  room: { maxWidth: 140, height: 88, gap: 12, picture: 52, font: 18 },
+  room: { maxWidth: 140, height: 88, gap: 12, picture: 52, pictureSmall: 34, font: 18 },
   tile: { height: 120, gapX: 16, gapY: 12, picture: 96, pad: 12, font: 20 },
   hear: { size: 72, gap: 12 },
   go: { height: 76 },
