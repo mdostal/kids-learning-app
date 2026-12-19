@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test, waitFor } from './test';
 import { BOOK, FINDS_SHELF, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
-import { enterPlace, expectScene, openMap, openSign, SPOTS, tapDesign, tapSpot, toMyStickers } from './helpers';
+import { enterPlace, expectScene, openMap, openSign, SPOTS, tapDesign, tapSpot, toMyStickers, walkToZone } from './helpers';
 import { installTapProbe } from '../../tools/taps/probe.mjs';
 import { installLayoutProbe, type LayoutFinding, type LayoutMeasure } from '../../tools/layout/probe.mjs';
 
@@ -114,6 +114,22 @@ test.describe('layout faults the layout sweep found (t-016)', () => {
       expect(Math.abs(title!.x - GAME_WIDTH / 2)).toBeLessThanOrEqual(1);
       // Was: "Watch a quick sample — tap anywhere to play!" reached 20 px past each end of its 330 px pill.
       const bad = (await faults(page, ['off-centre', 'text-overflow', 'text-clipped'])).filter((f) => f.about.some((a) => a.includes('Watch a quick sample') || a.includes(title!.text)));
+      expect(bad).toEqual([]);
+    });
+
+    test("rhyme time's sample: the picture and the words are centred together on their pill", async ({ page }) => {
+      await probes(page);
+      await page.goto('./');
+      await expectScene(page, 'hub');
+      await enterPlace(page, 'letters');
+      await expectScene(page, 'world:letters');
+      await walkToZone(page, 'world:letters:block-bridge');
+      await walkToZone(page, 'world:letters:picture-pond');
+      await openSign(page, { x: 380, y: 700 }, 'rhyme-time');
+      await expect(page.locator('#game')).toHaveAttribute('data-tutorial', 'auto', { timeout: waitFor(20_000) });
+      await page.waitForTimeout(600);
+      // Was: the cat at a fixed -125 and the words at +20 left the pair 8 px left of the pill's middle.
+      const bad = (await faults(page, ['off-centre', 'text-overflow', 'text-overlap'])).filter((f) => f.about.some((a) => a.includes('Rhymes with')));
       expect(bad).toEqual([]);
     });
   });

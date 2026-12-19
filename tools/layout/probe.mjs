@@ -14,7 +14,9 @@
  *     pictures whose texture says panel / card / plate / button...;
  *   - things: every tappable thing from the tap probe; "chrome" is the top bar (the ui scene), the guide's
  *     medallion and today's path's lantern, which stay put over everything.
- *   A thing drawn under an opaque panel, or under a dimmed backdrop of a scene above, is not looked at.
+ *   A thing drawn under an opaque panel, or under a dimmed backdrop of a scene above, is not looked at; a tap zone
+ *   counts where it sits in the draw order (a card drawn after it covers it), and a thing a whole-screen catcher
+ *   takes the taps of is covered by something modal. Text centred with an icon beside it is centred as one group.
  *
  *   The checks (each finding has a `kind`):
  *   - off-centre      text, a button or a panel within 4..24 px of its panel's middle (so meant to be centred)
@@ -76,6 +78,16 @@ export function installLayoutProbe() {
     const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
     const y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
     return x * y;
+  }
+  function union(a, b) {
+    const x = Math.min(a.x, b.x);
+    const y = Math.min(a.y, b.y);
+    return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+  }
+  function overlapBox(a, b) {
+    const x = Math.max(a.x, b.x);
+    const y = Math.max(a.y, b.y);
+    return { x, y, w: Math.max(0, Math.min(a.x + a.w, b.x + b.w) - x), h: Math.max(0, Math.min(a.y + a.h, b.y + b.h) - y) };
   }
   const contains = (outer, p, pad = 0) => p.x >= outer.x - pad && p.x <= outer.x + outer.w + pad && p.y >= outer.y - pad && p.y <= outer.y + outer.h + pad;
   const containsBox = (o, b, pad = 1) => b.x >= o.x - pad && b.y >= o.y - pad && b.x + b.w <= o.x + o.w + pad && b.y + b.h <= o.y + o.h + pad;
@@ -259,6 +271,8 @@ export function installLayoutProbe() {
   function collect(game) {
     const G = g();
     const out = [];
+    // Every object's place in the draw order, drawn or not (a tap zone is not drawn, but a card drawn later covers it).
+    out.orders = new Map();
     let order = 0;
     drawnScenes(game).forEach((scene, si) => {
       const key = scene.sys.settings.key;
@@ -267,6 +281,7 @@ export function installLayoutProbe() {
         const sorted = depth === 0 ? list.slice().sort((a, b) => (a.depth || 0) - (b.depth || 0)) : list;
         for (const go of sorted) {
           order++;
+          out.orders.set(G.idOf(go), si * 1e6 + order);
           if (go.visible === false || (go.alpha ?? 1) < 0.05) continue;
           const a = alphaOf(go);
           if (a < 0.05) continue;
@@ -331,6 +346,8 @@ export function installLayoutProbe() {
     for (const d of dims) if (d !== it && d.order > it.order) return 'under a dimmed backdrop';
     for (const p of all) {
       if (p.kind !== 'panel' || !p.opaque || p.order <= it.order || p.go === it.go) continue;
+      // A tappable thing is hidden by something much bigger drawn over it (a card), not by its own plate drawn after it.
+      if (it.kind === 'thing' && area(p.box) < area(it.box) * 2) continue;
       if (inter(p.box, it.box) >= area(it.box) * 0.85) return `under ${p.scene}:${p.name || p.texture || 'a panel'}`;
     }
     return null;
@@ -372,7 +389,7 @@ export function installLayoutProbe() {
     for (const it of all) byId.set(g().idOf(it.go), it);
     for (const t of targets) {
       const own = byId.get(t.id) || (t.picture && byId.get(t.picture.id));
-      t.order = own ? own.order : t.sceneIndex * 1e6 + 9e5;
+      t.order = own ? own.order : (all.orders.get(t.id) ?? t.sceneIndex * 1e6 + 9e5);
       t.go = null;
       t.world = !t.fixed && t.scene === 'hub';
     }
@@ -380,16 +397,20 @@ export function installLayoutProbe() {
     const chrome = targets.filter(isChrome);
     const panels = all.filter((x) => x.kind === 'panel');
     const texts = all.filter((x) => x.kind === 'text');
+    const pictures = all.filter((x) => x.kind === 'picture' && !x.world);
     const art = all.filter((x) => x.kind === 'picture' && x.tappableArt && area(x.box) >= 24 * 24);
     // Dim layers: a wide, see-through fill (a game's or a sheet's backdrop), dimming what is under it.
     const dims = panels.filter((p) => area(p.box) >= W * H * 0.6 && p.fillAlpha >= 0.3 && p.fillAlpha < 0.9);
     // Opaque full-screen fills hide whole scenes under them.
     const visible = (it) => !hidden(it, all, dims);
+    // A thing a tap at its middle does not reach, that it cannot be reached anywhere, and that a whole-screen catcher
+    // takes instead (a tutorial's card over the game, a sheet's backdrop): covered by something modal.
+    const modal = (t) => !!t.receiver && !t.receiver.same && t.receiver.catchAll && t.selfSpot === false;
     const vis = {
       texts: texts.filter(visible),
       panels: panels.filter(visible),
       art: art.filter(visible),
-      targets: targets.filter((t) => isChrome(t) || visible(t)),
+      targets: targets.filter((t) => isChrome(t) || (visible(t) && !modal(t))),
     };
     const add = (kind, about, note, extra = {}) => {
       const items = about.filter(Boolean);
@@ -413,10 +434,15 @@ export function installLayoutProbe() {
       const p = panelUnder(t, vis.panels, { x: cx(t.box), y: cy(t.box) });
       t.panel = p;
       if (!p) continue;
-      const dx = cx(t.box) - cx(p.box);
+      // A picture right beside the words in the panel (an icon before a label) is centred with them, as one group.
+      const icons = pictures.filter((q) => q.scene === t.scene && containsBox(p.box, q.box, 2) && q.box.h <= p.box.h * 0.9 && Math.abs(cy(q.box) - cy(t.box)) <= t.box.h / 2 && Math.min(Math.abs(q.box.x + q.box.w - t.box.x), Math.abs(t.box.x + t.box.w - q.box.x)) <= 24);
+      const group = icons.reduce((b, q) => union(b, q.box), t.box);
+      const dx = cx(group) - cx(p.box);
       const dy = cy(t.box) - cy(p.box);
       const centredText = t.originX === 0.5 || t.align === 'center';
-      if (centredText && near(dx, opts.tolerance, 24) && t.box.w < p.box.w * 0.92) add('off-centre', [t, p], `text ${Math.round(dx)} px ${dx > 0 ? 'right' : 'left'} of its panel's middle`, { dx: Math.round(dx) });
+      // A glyph much narrower than its panel (a "+" in an equation's strip, a stroke's number on the mat) is placed
+      // by what it labels, not centred on the panel.
+      if (centredText && near(dx, opts.tolerance, 24) && t.box.w < p.box.w * 0.92 && group.w >= p.box.w * 0.12) add('off-centre', [t, p], `text ${Math.round(dx)} px ${dx > 0 ? 'right' : 'left'} of its panel's middle`, { dx: Math.round(dx) });
       const alone = !vis.texts.some((o) => o !== t && !o.world && contains(p.box, { x: cx(o.box), y: cy(o.box) }));
       if (alone && p.box.h <= 140 && t.box.h >= p.box.h * 0.25 && near(dy, opts.tolerance, 16) && Math.abs(dx) <= p.box.w / 2) add('off-centre', [t, p], `label ${Math.round(dy)} px ${dy > 0 ? 'below' : 'above'} its panel's middle`, { dy: Math.round(dy) });
       // Text past its panel's edge.
@@ -502,6 +528,10 @@ export function installLayoutProbe() {
         if (ov < 60 || ov < Math.min(area(a.box), area(b.box)) * 0.15) continue;
         // A drop shadow or an outline is the same words a few px off.
         if (a.text === b.text && Math.abs(a.box.x - b.box.x) <= 6 && Math.abs(a.box.y - b.box.y) <= 6) continue;
+        // Where they meet, an opaque panel drawn between them covers the lower one (a card over a game's numbers).
+        const meet = overlapBox(a.box, b.box);
+        const [lo, hi] = a.order < b.order ? [a, b] : [b, a];
+        if (panels.some((p) => p.opaque && p.order > lo.order && p.order < hi.order && containsBox(p.box, meet, 1))) continue;
         add('text-overlap', [a, b], `texts overlap by ${Math.round(ov)} px²`);
       }
     }

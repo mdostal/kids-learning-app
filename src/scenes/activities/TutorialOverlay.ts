@@ -642,7 +642,11 @@ export class TutorialOverlay {
     const promptImg = pTex ? this.scene.add.image(-125, -54, pTex) : null;
     if (promptImg) {
       promptImg.setScale(Math.min(42 / promptImg.width, 42 / promptImg.height));
-      promptText.setX(20);
+      // The picture and the words centred together on the pill (fixed spots left them 8 px left; layout sweep, t-016).
+      const gap = 12;
+      const left = -(promptImg.displayWidth + gap + promptText.width) / 2;
+      promptImg.setX(left + promptImg.displayWidth / 2);
+      promptText.setX(left + promptImg.displayWidth + gap + promptText.width / 2);
       this.stage.add(promptImg);
     }
 
@@ -971,11 +975,13 @@ export class TutorialOverlay {
             if (this.destroyed || token !== this.runId) return;
             this.stage.bringToTop(node);
             this.stage.bringToTop(hand);
-            this.tween({ targets: node, x: targetX, y: binY - 12, scale: 0.85, duration: 640, ease: 'Cubic.easeInOut' });
+            // It lands on the bin's top edge, so the bin's label stays readable under it (at binY - 12 it hid
+            // the label: "Group A", "Square"; layout sweep, t-016).
+            this.tween({ targets: node, x: targetX, y: binY - 38, scale: 0.75, duration: 640, ease: 'Cubic.easeInOut' });
             this.tween({
               targets: hand,
               x: targetX + 10,
-              y: binY,
+              y: binY - 26,
               duration: 640,
               ease: 'Cubic.easeInOut',
               onComplete: () => {

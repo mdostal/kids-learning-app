@@ -25,17 +25,19 @@ const LINES: Record<PageWorld, { intro: string; hint: string; done: string }> = 
     done: line('kwanzaa.coloring.done'),
   },
 };
-// The picture is drawn in page coordinates (src/core/activities/coloring.ts) on a 580 x 560 sheet at 440, 190.
+// The picture is drawn in page coordinates (src/core/activities/coloring.ts) on a 580 x 560 sheet at 440, 190,
+// with shapes up to its edges (the star's tip is its top).
 const SHEET = { x: 440, y: 190, w: 580, h: 560 };
 // On screen the paper starts below the button bar (ACTIVITY_AREA.top) so it never covers the Play mode button, and ends
-// left of the close button (x 1031+); the sheet is scaled down to fit it.
-const PICTURE_TOP = ACTIVITY_AREA.top + 10;
-const PICTURE_BOTTOM = SHEET.y + SHEET.h;
-const FIT = (PICTURE_BOTTOM - PICTURE_TOP) / SHEET.h;
-const PICTURE = { x: SHEET.x + (SHEET.w * (1 - FIT)) / 2, y: PICTURE_TOP, w: SHEET.w * FIT, h: SHEET.h * FIT };
+// left of the close button (x 1031+); the sheet is scaled down to fit inside it with a margin (layout sweep, t-016).
+const PAPER_TOP = ACTIVITY_AREA.top + 10;
+const PAPER_BOTTOM = SHEET.y + SHEET.h;
+const MARGIN = 14;
+const FIT = (PAPER_BOTTOM - PAPER_TOP - 2 * MARGIN) / SHEET.h;
+const PICTURE = { x: SHEET.x + (SHEET.w * (1 - FIT)) / 2 - MARGIN, y: PAPER_TOP, w: SHEET.w * FIT + 2 * MARGIN, h: PAPER_BOTTOM - PAPER_TOP };
 /** A page point on the screen, and a screen point back on the page. */
-const toScreen = (x: number, y: number) => ({ x: PICTURE.x + (x - SHEET.x) * FIT, y: PICTURE.y + (y - SHEET.y) * FIT });
-const toPage = (x: number, y: number) => ({ x: SHEET.x + (x - PICTURE.x) / FIT, y: SHEET.y + (y - PICTURE.y) / FIT });
+const toScreen = (x: number, y: number) => ({ x: PICTURE.x + MARGIN + (x - SHEET.x) * FIT, y: PICTURE.y + MARGIN + (y - SHEET.y) * FIT });
+const toPage = (x: number, y: number) => ({ x: SHEET.x + (x - PICTURE.x - MARGIN) / FIT, y: SHEET.y + (y - PICTURE.y - MARGIN) / FIT });
 
 /** The coloring page: pick a crayon, tap a part of the picture to fill it. */
 export class ColoringView implements ActivityView {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FINDS_SHELF, GAME_HEIGHT, GAME_WIDTH, isTouchTargetOk, MIN_TOUCH_TARGET, touchTargetSize } from '../../src/core/layout';
+import * as LET from '../../src/scenes/activities/letters/layout';
+import * as NUM from '../../src/scenes/activities/numbers/layout';
 
 describe('layout', () => {
   it('is tablet landscape', () => {
@@ -36,5 +38,29 @@ describe('the finds basket shelves (layout sweep, t-016)', () => {
         expect(x).toBeLessThanOrEqual(plank.left + plank.width);
       }
     }
+  });
+});
+
+describe('game screens centred on the game panel (layout sweep, t-016)', () => {
+  const middle = GAME_WIDTH / 2;
+
+  it('skip counting: the banks mirror each other, and the stones fill the river, centred on it', () => {
+    expect(NUM.BANKS.near.x + NUM.BANKS.far.x + NUM.BANKS.far.width).toBe(2 * middle);
+    expect(NUM.BANKS.near.width).toBe(NUM.BANKS.far.width);
+    expect(NUM.RIVER.x + NUM.RIVER.width / 2).toBe(middle);
+    for (const row of [0, 6]) {
+      const xs = [0, 1, 2, 3, 4, 5].map((i) => NUM.stoneAt(row + i).x);
+      // Was: centred at x 630, the last column on the far bank.
+      expect((xs[0]! + xs[5]!) / 2).toBe(middle);
+      expect(xs[0]! - NUM.STONE.width / 2).toBeGreaterThanOrEqual(NUM.RIVER.x);
+      expect(xs[5]! + NUM.STONE.width / 2).toBeLessThanOrEqual(NUM.RIVER.x + NUM.RIVER.width);
+      // Still 24 px or more apart for small fingers.
+      expect(xs[1]! - xs[0]! - NUM.STONE.width).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  it("letter dice: the dice's table is centred on the game panel", () => {
+    // Was: x 600, 10 px right.
+    expect(LET.DICE_TABLE.x).toBe(middle);
   });
 });
