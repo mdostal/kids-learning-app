@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18",
+  "generated": "2026-12-19",
   "notes": [
     "Days are UTC.",
     "Dollar figures are estimates at API list prices (see prices). Work on a subscription plan is not billed per token, so they say what the same tokens would cost on the API, not what was paid.",
@@ -13,8 +13,8 @@
   "sources": {
     "git": "non-merge commits on origin/dev + origin/main",
     "prs": "gh pr list --state merged",
-    "tokens": "65 Claude Code transcript files on the build machine (numbers only)",
-    "deployments": "Vercel CLI list of project kids-learning-app, as of 2026-12-18",
+    "tokens": "70 Claude Code transcript files on the build machine (numbers only)",
+    "deployments": "Vercel CLI list of project kids-learning-app, as of 2026-12-19",
     "images": "public/assets/lantern/manifest.json and art/**/*.meta.json"
   },
   "prices": {
@@ -152,29 +152,29 @@
   "totals": {
     "days": 19,
     "from": "2026-11-28",
-    "to": "2026-12-18",
-    "commits": 815,
-    "linesAdded": 169118,
-    "linesRemoved": 15957,
-    "mergedPrs": 217,
-    "deployments": 993,
+    "to": "2026-12-19",
+    "commits": 850,
+    "linesAdded": 188365,
+    "linesRemoved": 19860,
+    "mergedPrs": 229,
+    "deployments": 1041,
     "productionDeployments": 42,
-    "imageGenerations": 260,
-    "replies": 4646,
+    "imageGenerations": 294,
+    "replies": 5657,
     "fastReplies": 0,
     "tokens": {
-      "input": 9684,
-      "output": 5154991,
-      "cacheRead": 893964222,
-      "cacheWrite": 19356233
+      "input": 11814,
+      "output": 5924473,
+      "cacheRead": 1116201443,
+      "cacheWrite": 21692172
     },
     "tokensByModel": {
       "claude-opus-5-5": {
-        "input": 3096,
-        "output": 1290890,
-        "cacheRead": 283072096,
-        "cacheWrite": 4734829,
-        "replies": 1474
+        "input": 5222,
+        "output": 2059138,
+        "cacheRead": 505305385,
+        "cacheWrite": 7062285,
+        "replies": 2483
       },
       "claude-fable-5-2": {
         "input": 6580,
@@ -184,16 +184,16 @@
         "replies": 3168
       },
       "claude-haiku-5-5": {
-        "input": 8,
-        "output": 7389,
-        "cacheRead": 8220,
-        "cacheWrite": 46017,
-        "replies": 4
+        "input": 12,
+        "output": 8623,
+        "cacheRead": 12152,
+        "cacheWrite": 54500,
+        "replies": 6
       }
     },
-    "usdEstimate": 586.55,
+    "usdEstimate": 664.99,
     "makers": {
-      "claude:claude-opus-5.5": 551,
+      "claude:claude-opus-5.5": 576,
       "multica:default": 532,
       "claude:claude-fable-5.2": 95,
       "multica:anthropic-claude": 16,
@@ -204,16 +204,16 @@
       "multica:xai-grok": 25,
       "multica:alibaba-qwen": 6,
       "person": 34,
-      "multica:openai-codex": 14
+      "multica:openai-codex": 24
     },
     "prBranches": {
-      "multica": 140,
-      "other": 72,
+      "multica": 141,
+      "other": 83,
       "release": 4,
       "vulcan": 1
     },
     "imageModels": {
-      "gemini-3-pro-image": 205,
+      "gemini-3-pro-image": 239,
       "gemini-4-neon (Antigravity image tool)": 3,
       "gemini-3-pro-image-preview": 17,
       "gemini-nano-banana-3": 33,
@@ -350,9 +350,9 @@
       "replies": 917,
       "usdEstimate": 153.63,
       "deployments": {
-        "total": 128,
-        "production": 20,
-        "preview": 108,
+        "total": 102,
+        "production": 15,
+        "preview": 87,
         "error": 14
       },
       "imageGenerations": 8
@@ -398,9 +398,9 @@
       "replies": 1381,
       "usdEstimate": 185.29,
       "deployments": {
-        "total": 60,
-        "production": 18,
-        "preview": 42,
+        "total": 66,
+        "production": 15,
+        "preview": 51,
         "error": 0
       },
       "imageGenerations": 24
@@ -445,9 +445,9 @@
       "replies": 1032,
       "usdEstimate": 95.61,
       "deployments": {
-        "total": 56,
-        "production": 0,
-        "preview": 56,
+        "total": 54,
+        "production": 8,
+        "preview": 46,
         "error": 0
       },
       "imageGenerations": 119
@@ -475,35 +475,10 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 0,
+        "total": 22,
         "production": 0,
-        "preview": 0,
+        "preview": 22,
         "error": 0
-      },
-      "imageGenerations": 0
-    },
-    {
-      "date": "2026-12-07",
-      "commits": 0,
-      "linesAdded": 0,
-      "linesRemoved": 0,
-      "mergedPrs": 0,
-      "makers": {},
-      "prBranches": {},
-      "tokens": {},
-      "tokenTotals": {
-        "input": 0,
-        "output": 0,
-        "cacheRead": 0,
-        "cacheWrite": 0
-      },
-      "replies": 0,
-      "usdEstimate": 0,
-      "deployments": {
-        "total": 9,
-        "production": 0,
-        "preview": 9,
-        "error": 1
       },
       "imageGenerations": 0
     },
@@ -535,10 +510,10 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 99,
+        "total": 87,
         "production": 0,
-        "preview": 99,
-        "error": 2
+        "preview": 87,
+        "error": 3
       },
       "imageGenerations": 3
     },
@@ -568,10 +543,10 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 21,
+        "total": 31,
         "production": 0,
-        "preview": 21,
-        "error": 1
+        "preview": 31,
+        "error": 0
       },
       "imageGenerations": 0
     },
@@ -600,10 +575,10 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 61,
+        "total": 72,
         "production": 0,
-        "preview": 61,
-        "error": 1
+        "preview": 72,
+        "error": 2
       },
       "imageGenerations": 0
     },
@@ -641,9 +616,9 @@
       "replies": 77,
       "usdEstimate": 10.89,
       "deployments": {
-        "total": 19,
+        "total": 8,
         "production": 0,
-        "preview": 19,
+        "preview": 8,
         "error": 0
       },
       "imageGenerations": 13
@@ -682,9 +657,9 @@
       "replies": 531,
       "usdEstimate": 76.15,
       "deployments": {
-        "total": 38,
-        "production": 4,
-        "preview": 34,
+        "total": 40,
+        "production": 3,
+        "preview": 37,
         "error": 0
       },
       "imageGenerations": 9
@@ -726,9 +701,9 @@
       "replies": 75,
       "usdEstimate": 9.38,
       "deployments": {
-        "total": 42,
-        "production": 0,
-        "preview": 42,
+        "total": 20,
+        "production": 1,
+        "preview": 19,
         "error": 1
       },
       "imageGenerations": 6
@@ -759,9 +734,9 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 71,
+        "total": 101,
         "production": 0,
-        "preview": 71,
+        "preview": 101,
         "error": 0
       },
       "imageGenerations": 24
@@ -788,9 +763,9 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 9,
+        "total": 10,
         "production": 0,
-        "preview": 9,
+        "preview": 10,
         "error": 0
       },
       "imageGenerations": 17
@@ -830,9 +805,9 @@
       "replies": 1,
       "usdEstimate": 0.17,
       "deployments": {
-        "total": 220,
+        "total": 209,
         "production": 0,
-        "preview": 220,
+        "preview": 209,
         "error": 9
       },
       "imageGenerations": 21
@@ -863,59 +838,96 @@
       "replies": 0,
       "usdEstimate": 0,
       "deployments": {
-        "total": 27,
+        "total": 36,
         "production": 0,
-        "preview": 27,
+        "preview": 36,
         "error": 1
       },
       "imageGenerations": 1
     },
     {
       "date": "2026-12-18",
-      "commits": 24,
-      "linesAdded": 8849,
-      "linesRemoved": 1858,
-      "mergedPrs": 5,
+      "commits": 44,
+      "linesAdded": 23931,
+      "linesRemoved": 2324,
+      "mergedPrs": 10,
       "makers": {
-        "claude:claude-opus-5.5": 4,
-        "person": 6,
-        "multica:openai-codex": 14
+        "claude:claude-opus-5.5": 14,
+        "multica:openai-codex": 24,
+        "person": 6
       },
       "prBranches": {
-        "other": 4,
-        "multica": 1
+        "other": 8,
+        "multica": 2
       },
       "tokens": {
         "claude-opus-5-5": {
-          "input": 1184,
-          "output": 599325,
-          "cacheRead": 110207388,
-          "cacheWrite": 1919083,
-          "replies": 571
+          "input": 1770,
+          "output": 831715,
+          "cacheRead": 173049819,
+          "cacheWrite": 2551207,
+          "replies": 847
         },
         "claude-haiku-5-5": {
-          "input": 8,
-          "output": 7389,
-          "cacheRead": 8220,
-          "cacheWrite": 46017,
-          "replies": 4
+          "input": 12,
+          "output": 8623,
+          "cacheRead": 12152,
+          "cacheWrite": 54500,
+          "replies": 6
         }
       },
       "tokenTotals": {
-        "input": 1192,
-        "output": 606714,
-        "cacheRead": 110215608,
-        "cacheWrite": 1965100
+        "input": 1782,
+        "output": 840338,
+        "cacheRead": 173061971,
+        "cacheWrite": 2605707
       },
-      "replies": 575,
-      "usdEstimate": 49,
+      "replies": 853,
+      "usdEstimate": 71.28,
       "deployments": {
-        "total": 133,
+        "total": 156,
         "production": 0,
-        "preview": 133,
-        "error": 8
+        "preview": 156,
+        "error": 10
       },
-      "imageGenerations": 14
+      "imageGenerations": 48
+    },
+    {
+      "date": "2026-12-19",
+      "commits": 15,
+      "linesAdded": 4165,
+      "linesRemoved": 3437,
+      "mergedPrs": 7,
+      "makers": {
+        "claude:claude-opus-5.5": 15
+      },
+      "prBranches": {
+        "other": 7
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 1540,
+          "output": 535858,
+          "cacheRead": 159390858,
+          "cacheWrite": 1695332,
+          "replies": 733
+        }
+      },
+      "tokenTotals": {
+        "input": 1540,
+        "output": 535858,
+        "cacheRead": 159390858,
+        "cacheWrite": 1695332
+      },
+      "replies": 733,
+      "usdEstimate": 56.16,
+      "deployments": {
+        "total": 27,
+        "production": 0,
+        "preview": 27,
+        "error": 0
+      },
+      "imageGenerations": 0
     }
   ]
 }
