@@ -28,6 +28,13 @@ import { artSize, Tex } from './textures';
 import { STICKER_TEX } from './stickers';
 import { addStickerImage, ensureLoaded, hasStickerPicture, PlayPages } from './stickerPlay';
 import { sheetsFor, themedSticker } from '../core/stickerPlay';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
+
+/** A find's or keepsake's id as a few spoken-style words for its mirror ("leaf-oak" reads "leaf oak"). */
+function idWords(id: string): string {
+  return id.replace(/^(critter|toy|leaf|ornament|story|errand)-/, '$1 ').replace(/[-_]+/g, ' ');
+}
 
 /** The finds side keeps its old page frame inside the sheet (BOOK.finds). */
 const PAGE = { width: BOOK.finds.width, height: BOOK.finds.height };
@@ -128,6 +135,11 @@ export class StickerBookScene extends Phaser.Scene {
     super(SceneKey.Book);
   }
 
+  /** True while the book slides away after a close: it is going, so the top bar treats it as gone (as the map's). */
+  get isClosing(): boolean {
+    return this.closing;
+  }
+
   private still(): boolean {
     return reducedMotion(services(this).progress.child.calm);
   }
@@ -223,6 +235,7 @@ export class StickerBookScene extends Phaser.Scene {
       this.showPage('play');
     });
     this.sheet!.add(tab);
+    mirror(this, tab, { label: 'Sticker pages', order: FOCUS.sheet });
     return tab;
   }
 
@@ -289,6 +302,7 @@ export class StickerBookScene extends Phaser.Scene {
       this.showPage('stickers');
     });
     this.sheet!.add(tab);
+    mirror(this, tab, { label: place ? place.name : 'My finds', order: FOCUS.sheet });
     return tab;
   }
 
@@ -338,6 +352,7 @@ export class StickerBookScene extends Phaser.Scene {
       this.showPage('finds');
     });
     this.sheet!.add(btn);
+    mirror(this, btn, { label: dir > 0 ? 'Next page' : 'Page before', order: FOCUS.sheetTray, when: () => this.page === 'finds' });
     return btn;
   }
 
@@ -355,6 +370,7 @@ export class StickerBookScene extends Phaser.Scene {
     const btn = this.add.container(at.x, at.y, [disc]).setSize(BOOK.close.size, BOOK.close.size).setName('book-close').setInteractive({ useHandCursor: true });
     btn.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.close());
     this.sheet!.add(btn);
+    mirror(this, btn, { label: 'Back to play', order: FOCUS.back });
     markState('bookClose', hand);
   }
 
@@ -582,6 +598,9 @@ export class StickerBookScene extends Phaser.Scene {
       else this.tweens.add({ targets: sticker, x: x + 6, duration: 60, yoyo: true, repeat: 2, onComplete: () => sticker.setX(x) });
     });
     c.add(sticker);
+    const nameId = stickerNameLine(slot, (id) => lines.has(id));
+    const words = nameId ? lines.get(nameId).text : 'A sticker';
+    mirror(this, sticker, { label: earned ? words : `${words.replace(/[.!]+$/, '')}, still to win`, order: FOCUS.sheetBody });
   }
 
   /**
@@ -627,6 +646,7 @@ export class StickerBookScene extends Phaser.Scene {
     item.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       sound.play(Tones.sparkle);
       lines.say(line('guide.finds.tap'));
+      if (this.still() || this.tweens.isTweening(item)) return;
       this.tweens.add({
         targets: item,
         y: y - 30,
@@ -638,6 +658,7 @@ export class StickerBookScene extends Phaser.Scene {
       });
     });
     c.add(item);
+    mirror(this, item, { label: idWords(id), order: FOCUS.sheetBody });
   }
 
   /** The hub's daily finds: thirty places on three sunny shelves. */
@@ -705,6 +726,7 @@ export class StickerBookScene extends Phaser.Scene {
         item.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
           sound.play(Tones.sparkle);
           lines.say(line('guide.finds.tap'));
+          if (this.still() || this.tweens.isTweening(item)) return;
           this.tweens.add({
             targets: item,
             y: y - 30,
@@ -716,6 +738,7 @@ export class StickerBookScene extends Phaser.Scene {
           });
         });
         c.add(item);
+        mirror(this, item, { label: idWords(kind), order: FOCUS.sheetBody });
       });
     });
     markState('treasures', progress.treasureCount);
@@ -772,8 +795,10 @@ export class StickerBookScene extends Phaser.Scene {
             this.close();
             hub.events.emit('story-replay', story.beats[0].node);
           });
+          mirror(this, play, { label: 'Play the story again', order: FOCUS.sheetBody });
         }
         lines.say(line('guide.sticker.tap'));
+        if (this.still() || this.tweens.isTweening(sticker)) return;
         this.tweens.add({
           targets: sticker,
           angle: { from: -12, to: 12 },
@@ -784,6 +809,7 @@ export class StickerBookScene extends Phaser.Scene {
         });
       });
       c.add(sticker);
+      mirror(this, sticker, { label: idWords(item.id), order: FOCUS.sheetBody });
     });
     markState('storyKeepsakes', progress.storyKeepsakes.join(' ') || 'none');
     markState('errandKeepsakes', progress.errandKeepsakes.join(' ') || 'none');

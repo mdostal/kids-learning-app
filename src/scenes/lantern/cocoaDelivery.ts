@@ -39,6 +39,8 @@ export interface CocoaHost {
   /** Depth above signs and labels for the payoff hearts, star, glow and puffs, so the reward always shows. */
   readonly payoffDepth: number;
   calm(): boolean;
+  /** Looping motion (glows, bobs, steam) is still: Calm or the device's reduced motion (ui-redo slice 5). Calm alone when absent. */
+  still?(): boolean;
   /** A card, a game, leaving or the map editor is up: taps do nothing here. */
   busy(): boolean;
   say(id: string): void;
@@ -169,7 +171,7 @@ export class CocoaDelivery {
         })();
     const kettle = scene.add.container(at.x, at.y, [visual]).setDepth(at.y + 28 * s).setName('cocoa-kettle');
     this.kettleView = kettle;
-    if (!this.host.calm()) {
+    if (!(this.host.still?.() ?? this.host.calm())) {
       for (let i = 0; i < 3; i++) {
         const puff = scene.add.image(at.x - 18 * s, at.y - 26 * s, this.host.fx.puff).setDisplaySize(16 * s, 16 * s).setAlpha(0).setDepth(kettle.depth + 1);
         this.steam.push(puff);
@@ -305,7 +307,7 @@ export class CocoaDelivery {
     }
     // Keep the steam in mug coordinates so it follows turns and the hand-off.
     const cup = scene.add.container(0, 0, mugVisual).setName('cocoa-mug');
-    if (!this.host.calm()) {
+    if (!(this.host.still?.() ?? this.host.calm())) {
       for (const side of [-1, 1]) {
         const puff = scene.add.image(side * 2 * s, -10 * s, this.host.fx.puff).setDisplaySize(9 * s, 9 * s).setAlpha(0);
         cup.add(puff);
@@ -331,7 +333,7 @@ export class CocoaDelivery {
     const s = HOME_MAP.scale;
     this.ring?.destroy();
     this.ring = this.host.scene.add.image(view.x, view.y - 4 * s, this.host.fx.glow).setDisplaySize(130 * s, 46 * s).setAlpha(0.7).setDepth(view.depth - 1).setName('cocoa-ring');
-    if (!this.host.calm()) this.host.scene.tweens.add({ targets: this.ring, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!(this.host.still?.() ?? this.host.calm())) this.host.scene.tweens.add({ targets: this.ring, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.shiverNext = this.time;
   }
 

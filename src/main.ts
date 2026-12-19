@@ -1,4 +1,4 @@
-import { DOM_COVER, setCover } from './core/domCover';
+import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -58,6 +58,9 @@ import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
 import { isDevMapAllowed } from './core/lantern/devMapEditor';
+import { mirrors } from './ui/a11yMirrors';
+import { CaptionBar } from './ui/captionBar';
+import { motionProbe } from './ui/motionProbe';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
@@ -189,6 +192,8 @@ const trail = new LearningTrailOverlay(gameHost, {
 /** Tell the scenes whether a DOM sheet (today's path, the grown-ups' area) covers the game (src/core/domCover.ts). */
 function cover(name: string, on: boolean): void {
   game.events.emit(DOM_COVER, setCover(name, on));
+  // The sheet went: a keyboard's focus comes back to the mirror that opened it (ui-redo slice 5).
+  if (!on) mirrors.refocus();
 }
 
 // Unified activity-closed telemetry: every game feeds the offline BKT + Ebbinghaus model,
@@ -420,17 +425,48 @@ const view = viewSetting(tools ? deviceStore() : null);
 if (tools) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
-window.addEventListener(
-  'pointerdown',
-  () => {
-    if (sound.unlocked) return;
-    sound.unlock();
-    music.refresh();
-    markMusic();
-    game.events.emit(FIRST_TAP);
-  },
-  { capture: true },
-);
+function firstTap(): void {
+  if (sound.unlocked) return;
+  sound.unlock();
+  music.refresh();
+  markMusic();
+  game.events.emit(FIRST_TAP);
+}
+window.addEventListener('pointerdown', firstTap, { capture: true });
+
+// Accessible mirrors of the canvas controls (ui-redo slice 5): a real button over each one, for a keyboard, a
+// switch or a screen reader. Using one counts as the first tap. They hide while a DOM sheet covers the game.
+mirrors.install(game, document.body, { covered: isCovered, onUse: firstTap });
+
+// Captions: the words of every line in the top bar's middle, when a grown-up switched them on or the sound is off.
+const activityUp = (): boolean => {
+  const act = game.scene.getScene(SceneKey.Activity);
+  // From its start, not only once running: a game says its first line from create(), before it runs.
+  const status = act?.sys.settings.status ?? Phaser.Scenes.PENDING;
+  return status >= Phaser.Scenes.START && status <= Phaser.Scenes.PAUSED;
+};
+const captions = new CaptionBar(document.body, {
+  onCaption: (fn) => lines.onCaption(fn),
+  onSpeak: (fn) => lines.onSpeak(fn),
+  captions: () => progress.child.captions === true,
+  muted: () => sound.muted,
+  plate: activityUp,
+  mark: markState,
+});
+mirrors.addStage(captions.stage);
+watchState((key) => {
+  if (key === 'activity' || key === 'scene') captions.place();
+});
+
+// Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
+const markCalm = (): void => {
+  document.documentElement.dataset.calm = progress.child.calm ? '1' : '0';
+};
+markCalm();
+progress.onChange(markCalm);
+
+// Browser tests only (navigator.webdriver): which tweens still run, so the reduced-motion check can see the interface settle.
+if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTweens = () => motionProbe(game);
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();

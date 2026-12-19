@@ -4,6 +4,8 @@ import { reducedMotion } from '../../core/motion';
 import { Palette } from '../../core/palette';
 import { Tones } from '../../core/sound';
 import { markState, services } from '../../services';
+import { FOCUS } from '../../core/mirrorLayout';
+import { mirror } from '../../ui/a11yMirrors';
 
 const DEPTH = 46_000;
 
@@ -88,6 +90,7 @@ export function addPathLantern(scene: Phaser.Scene): void {
     }
     openTrail();
   });
+  mirror(scene, container, { label: "Today's path", order: FOCUS.home + 5 });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     offLock();
     timer.remove();
