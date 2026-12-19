@@ -1,0 +1,1189 @@
+{
+ "$comment": "Free-play stickers (sticker-playscape epic). One themed sticker per game (game: the activity id in its place; place: a world id or hub), plus a free starter set (starter: true). id is what a page saves, so it never changes; rename with RENAMES in src/core/stickerPlay.ts. sheet, cell, bg and draw are for tools/stickers (the painted sheet and the cell, 1 to 9, it is cut from); the app ignores them. Each sticker's spoken name is stickers.name.<id> in content/lines/stickers.json. pages are the play pages' painted backgrounds (tools/stickers/gen.sh page <id>; cut-page.py), in the book's order.",
+ "stickers": [
+  {
+   "id": "shore-scallop",
+   "place": "shore",
+   "game": "shell-sort",
+   "sheet": 1,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a peach-and-coral felt scallop shell with stitched ridges"
+  },
+  {
+   "id": "shore-starfish",
+   "place": "shore",
+   "game": "color-hunt",
+   "sheet": 1,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a plump orange felt starfish with little stitched dots"
+  },
+  {
+   "id": "shore-crab",
+   "place": "shore",
+   "game": "rhyme-basket",
+   "sheet": 1,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a smiling red felt crab with two round claws held up"
+  },
+  {
+   "id": "shore-mermaid",
+   "place": "shore",
+   "game": "tide-pool-count",
+   "sheet": 1,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "an original plush mermaid doll: brown skin, curly black yarn hair with a tiny felt starfish clip, a soft lilac knitted top, a teal-and-gold scaled felt tail curled to one side, a happy face"
+  },
+  {
+   "id": "shore-lighthouse",
+   "place": "shore",
+   "game": "treasure-map",
+   "sheet": 16,
+   "cell": 1,
+   "bg": "navy",
+   "draw": "a short chubby felt lighthouse with red and white stripes and a glowing yellow lamp room"
+  },
+  {
+   "id": "shore-conch",
+   "place": "shore",
+   "starter": true,
+   "sheet": 1,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a pink and cream felt spiral conch seashell"
+  },
+  {
+   "id": "cove-seahorse",
+   "place": "numbers",
+   "starter": true,
+   "sheet": 1,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a little golden-yellow felt seahorse with a curled tail"
+  },
+  {
+   "id": "cove-fish",
+   "place": "numbers",
+   "game": "more-or-less",
+   "sheet": 17,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a round little fish with blue and yellow felt patches and a big friendly eye"
+  },
+  {
+   "id": "cove-octopus",
+   "place": "numbers",
+   "game": "quick-look",
+   "sheet": 1,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a purple felt octopus with eight curly legs and a happy face"
+  },
+  {
+   "id": "cove-turtle",
+   "place": "numbers",
+   "game": "hop-in",
+   "sheet": 2,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a green felt sea turtle swimming, with a patchwork shell"
+  },
+  {
+   "id": "cove-seagull",
+   "place": "numbers",
+   "game": "fly-away",
+   "sheet": 2,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a round grey-and-white felt seagull with a yellow beak, standing"
+  },
+  {
+   "id": "cove-sailboat",
+   "place": "numbers",
+   "game": "make-ten",
+   "sheet": 2,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a little wooden toy sailboat with a striped red-and-cream cloth sail"
+  },
+  {
+   "id": "cove-anchor",
+   "place": "numbers",
+   "game": "balance",
+   "sheet": 2,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a navy-blue felt ship anchor with a twist of rope"
+  },
+  {
+   "id": "cove-rowboat",
+   "place": "numbers",
+   "game": "number-line",
+   "sheet": 2,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a small teal wooden rowboat with two oars"
+  },
+  {
+   "id": "cove-life-ring",
+   "place": "numbers",
+   "game": "missing-number",
+   "sheet": 2,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a red-and-white striped life ring with a rope around it"
+  },
+  {
+   "id": "cove-whale",
+   "place": "numbers",
+   "game": "hungry-fish",
+   "sheet": 2,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a smiling blue felt whale with a little water spout"
+  },
+  {
+   "id": "cove-seal",
+   "place": "numbers",
+   "game": "order-numbers",
+   "sheet": 2,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a grey felt seal pup lying down, with big dark eyes"
+  },
+  {
+   "id": "cove-jellyfish",
+   "place": "numbers",
+   "game": "skip-count",
+   "sheet": 2,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a pink felt jellyfish with wavy ribbon tentacles"
+  },
+  {
+   "id": "cove-dolphin",
+   "place": "numbers",
+   "game": "shape-hunt",
+   "sheet": 3,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a jumping blue-grey felt dolphin, smiling"
+  },
+  {
+   "id": "cove-puffin",
+   "place": "numbers",
+   "game": "shape-sort",
+   "sheet": 3,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a little black-and-white felt puffin with an orange striped beak"
+  },
+  {
+   "id": "cove-pelican",
+   "place": "numbers",
+   "game": "patterns",
+   "sheet": 3,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a white-and-cream felt pelican with a big yellow beak pouch"
+  },
+  {
+   "id": "cove-piggy-bank",
+   "place": "numbers",
+   "game": "coins",
+   "sheet": 3,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a pink felt piggy bank with a coin slot on its back"
+  },
+  {
+   "id": "cove-beach-ball",
+   "place": "numbers",
+   "game": "shop-change",
+   "sheet": 3,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a striped beach ball in red, yellow, blue and white felt panels"
+  },
+  {
+   "id": "cove-pufferfish",
+   "place": "numbers",
+   "game": "measure",
+   "sheet": 3,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a round yellow felt pufferfish with soft little spikes"
+  },
+  {
+   "id": "cove-beads",
+   "place": "numbers",
+   "game": "count-tap",
+   "sheet": 3,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a small wooden counting frame with three rods of round colourful wooden beads"
+  },
+  {
+   "id": "cove-dice",
+   "place": "numbers",
+   "game": "match-amount",
+   "sheet": 3,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "two soft plush toy dice, one red and one blue, with white dot faces"
+  },
+  {
+   "id": "cove-dominoes",
+   "place": "numbers",
+   "game": "ten-frame",
+   "sheet": 3,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "two cream felt dominoes leaning together, with dark dots"
+  },
+  {
+   "id": "xmas-tree",
+   "place": "christmas",
+   "game": "tree",
+   "sheet": 4,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a green felt Christmas tree with little round baubles and a gold star on top"
+  },
+  {
+   "id": "xmas-ornaments",
+   "place": "christmas",
+   "game": "count",
+   "sheet": 4,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "three round Christmas ornaments together: red, gold and green felt baubles with caps and loops"
+  },
+  {
+   "id": "xmas-present",
+   "place": "christmas",
+   "game": "presents",
+   "sheet": 4,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a wrapped present in red felt with a big green ribbon bow"
+  },
+  {
+   "id": "xmas-sleigh",
+   "place": "christmas",
+   "game": "maze",
+   "sheet": 4,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a small red wooden sleigh with curly gold runners"
+  },
+  {
+   "id": "xmas-candy-cane",
+   "place": "christmas",
+   "game": "ornament-hunt",
+   "sheet": 16,
+   "cell": 2,
+   "bg": "navy",
+   "draw": "a red-and-white striped candy cane"
+  },
+  {
+   "id": "xmas-wreath",
+   "place": "christmas",
+   "game": "wreath-walk",
+   "sheet": 4,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a round green felt wreath with red berries and a red bow"
+  },
+  {
+   "id": "xmas-star",
+   "place": "christmas",
+   "game": "trim-the-tree",
+   "sheet": 4,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a shining gold felt five-point star"
+  },
+  {
+   "id": "xmas-gingerbread",
+   "place": "christmas",
+   "game": "gingerbread-house",
+   "sheet": 4,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a gingerbread person cookie with white icing trim and two button candies"
+  },
+  {
+   "id": "xmas-reindeer",
+   "place": "christmas",
+   "game": "snow-friend",
+   "sheet": 4,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a brown plush reindeer with small antlers and a brown nose, sitting"
+  },
+  {
+   "id": "xmas-stocking",
+   "place": "christmas",
+   "game": "sticker-scene",
+   "sheet": 16,
+   "cell": 3,
+   "bg": "navy",
+   "draw": "a red knitted Christmas stocking with a white cuff"
+  },
+  {
+   "id": "xmas-mitten",
+   "place": "christmas",
+   "starter": true,
+   "sheet": 5,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a single red knitted mitten with a white snowflake pattern"
+  },
+  {
+   "id": "hanukkah-menorah",
+   "place": "hanukkah",
+   "game": "menorah",
+   "sheet": 5,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a golden Hanukkah menorah (hanukkiah) with exactly nine candle holders: eight in one straight row at the same height, and one helper candle (the shamash) raised higher in the middle; all nine blue and white candles lit with small flames"
+  },
+  {
+   "id": "hanukkah-dreidel",
+   "place": "hanukkah",
+   "game": "dreidel",
+   "sheet": 17,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a blue felt dreidel spinning top with a short wooden handle on top and a point at the bottom; its sides are completely plain smooth blue felt with no marks, no symbols and no letters"
+  },
+  {
+   "id": "hanukkah-latkes",
+   "place": "hanukkah",
+   "game": "latkes",
+   "sheet": 5,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a small plate with three golden potato latkes and a spoonful of applesauce"
+  },
+  {
+   "id": "hanukkah-sufganiyah",
+   "place": "hanukkah",
+   "game": "coloring",
+   "sheet": 5,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a round sugar-dusted jelly doughnut (sufganiyah) with red jam peeking out"
+  },
+  {
+   "id": "hanukkah-gelt",
+   "place": "hanukkah",
+   "game": "gelt-hunt",
+   "sheet": 5,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a little blue mesh bag of chocolate gelt: plain round gold foil coins with no writing, a few spilling out"
+  },
+  {
+   "id": "hanukkah-oil-jug",
+   "place": "hanukkah",
+   "game": "dreidel-letters",
+   "sheet": 5,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a small clay olive oil jug with a handle, in warm terracotta felt"
+  },
+  {
+   "id": "hanukkah-candle",
+   "place": "hanukkah",
+   "game": "window",
+   "sheet": 16,
+   "cell": 4,
+   "bg": "navy",
+   "draw": "one tall blue-and-white striped candle with a small warm flame"
+  },
+  {
+   "id": "kwanzaa-kinara",
+   "place": "kwanzaa",
+   "game": "kinara",
+   "sheet": 17,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a wooden Kwanzaa kinara candle holder with exactly SEVEN candles standing in one straight row, counted left to right: red, red, red, black, green, green, green (three red, then one black in the middle, then three green), all seven lit with small flames"
+  },
+  {
+   "id": "kwanzaa-mazao",
+   "place": "kwanzaa",
+   "game": "harvest",
+   "sheet": 6,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a woven basket full of fruit and vegetables: oranges, a banana, an ear of corn, greens"
+  },
+  {
+   "id": "kwanzaa-mkeka",
+   "place": "kwanzaa",
+   "game": "pattern",
+   "sheet": 6,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a small woven straw mat in a red, black, green and gold pattern, seen from above at a slight angle"
+  },
+  {
+   "id": "kwanzaa-unity-cup",
+   "place": "kwanzaa",
+   "game": "coloring",
+   "sheet": 6,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a carved wooden goblet (kikombe cha umoja), the unity cup, with a simple pattern"
+  },
+  {
+   "id": "kwanzaa-zawadi",
+   "place": "kwanzaa",
+   "game": "harvest-walk",
+   "sheet": 6,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a small handmade gift: a picture book tied with a red, black and green ribbon"
+  },
+  {
+   "id": "kwanzaa-muhindi",
+   "place": "kwanzaa",
+   "game": "corn-for-each",
+   "sheet": 6,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "two ears of dried corn (muhindi) with golden kernels and pale husks pulled back"
+  },
+  {
+   "id": "kwanzaa-bendera",
+   "place": "kwanzaa",
+   "game": "table",
+   "sheet": 6,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a small flag on a wooden pole with three equal horizontal stripes, red on top, black in the middle, green at the bottom"
+  },
+  {
+   "id": "woods-maple-leaf",
+   "place": "woods",
+   "game": "leaf-sort",
+   "sheet": 6,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "an orange-red felt maple leaf with stitched veins"
+  },
+  {
+   "id": "woods-acorn",
+   "place": "woods",
+   "game": "letter-leaves",
+   "sheet": 6,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a fat felt acorn with a knitted brown cap"
+  },
+  {
+   "id": "woods-owl",
+   "place": "woods",
+   "game": "first-sound-hunt",
+   "sheet": 7,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a round brown felt owl with big eyes and soft feather stitches"
+  },
+  {
+   "id": "woods-mushroom",
+   "place": "woods",
+   "game": "shape-walk",
+   "sheet": 7,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a red-cap felt mushroom with white spots and a cream stem"
+  },
+  {
+   "id": "woods-pinecone",
+   "place": "woods",
+   "game": "season-sort",
+   "sheet": 7,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a brown felt pinecone with layered scales"
+  },
+  {
+   "id": "woods-fox",
+   "place": "woods",
+   "game": "firefly-numbers",
+   "sheet": 7,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a small orange plush fox sitting, with a fluffy white-tipped tail"
+  },
+  {
+   "id": "woods-hedgehog",
+   "place": "woods",
+   "game": "scavenger-list",
+   "sheet": 7,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a little brown plush hedgehog with soft yarn spines"
+  },
+  {
+   "id": "woods-squirrel",
+   "place": "woods",
+   "starter": true,
+   "sheet": 7,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a red-brown plush squirrel holding a nut, with a big curly tail"
+  },
+  {
+   "id": "home-lantern",
+   "place": "hub",
+   "game": "daily-finds",
+   "sheet": 7,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a little brass lantern glowing warm gold, with a carry ring"
+  },
+  {
+   "id": "home-mouse",
+   "place": "hub",
+   "game": "peekaboo",
+   "sheet": 7,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a small grey-brown plush field mouse with pink ears, sitting up"
+  },
+  {
+   "id": "home-pumpkin",
+   "place": "hub",
+   "game": "season-tree-autumn",
+   "sheet": 7,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a round orange felt pumpkin with a green curly stem and a leaf"
+  },
+  {
+   "id": "home-blossom",
+   "place": "hub",
+   "game": "season-tree-spring",
+   "sheet": 8,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a small branch with three pink felt cherry blossoms"
+  },
+  {
+   "id": "home-sun",
+   "place": "hub",
+   "game": "season-tree-summer",
+   "sheet": 8,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a smiling golden felt sun with soft rays"
+  },
+  {
+   "id": "home-cocoa",
+   "place": "hub",
+   "starter": true,
+   "sheet": 8,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a red mug of hot cocoa with a little whipped cream and a curl of steam"
+  },
+  {
+   "id": "calm-palette",
+   "place": "calm",
+   "game": "coloring",
+   "sheet": 8,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a wooden paint palette with round dabs of red, yellow, blue and green paint"
+  },
+  {
+   "id": "calm-rainbow",
+   "place": "calm",
+   "game": "free-draw",
+   "sheet": 8,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a soft felt rainbow arch in red, orange, yellow, green, blue and purple bands, with no clouds"
+  },
+  {
+   "id": "calm-kite",
+   "place": "calm",
+   "game": "mazes",
+   "sheet": 8,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a diamond kite in blue and yellow felt with a ribbon tail of little bows"
+  },
+  {
+   "id": "calm-moon",
+   "place": "calm",
+   "game": "dot-to-dot",
+   "sheet": 8,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a sleepy golden felt crescent moon with closed eyes"
+  },
+  {
+   "id": "calm-drum",
+   "place": "calm",
+   "game": "xylophone",
+   "sheet": 8,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a little toy drum with a red side, a cream top and two wooden sticks"
+  },
+  {
+   "id": "calm-balloon",
+   "place": "calm",
+   "game": "jigsaw",
+   "sheet": 8,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a hot air balloon with orange, teal and yellow felt panels and a small wicker basket"
+  },
+  {
+   "id": "xmas-snowman",
+   "place": "christmas",
+   "game": "coloring",
+   "sheet": 9,
+   "cell": 1,
+   "bg": "navy",
+   "draw": "a white felt snowman with a red knitted scarf, coal buttons and a carrot nose"
+  },
+  {
+   "id": "home-snowflake",
+   "place": "hub",
+   "game": "season-tree-winter",
+   "sheet": 9,
+   "cell": 2,
+   "bg": "navy",
+   "draw": "a white felt snowflake with six arms and little stitched dots"
+  },
+  {
+   "id": "calm-lamb",
+   "place": "calm",
+   "game": "memory",
+   "sheet": 9,
+   "cell": 3,
+   "bg": "navy",
+   "draw": "a fluffy white plush lamb with a cream face, standing"
+  },
+  {
+   "id": "calm-cloud",
+   "place": "calm",
+   "game": "breathing",
+   "sheet": 9,
+   "cell": 4,
+   "bg": "navy",
+   "draw": "a soft fluffy white cloud with a gentle smile"
+  },
+  {
+   "id": "calm-dandelion",
+   "place": "calm",
+   "game": "sound-match",
+   "sheet": 9,
+   "cell": 5,
+   "bg": "navy",
+   "draw": "a white fluffy dandelion seed head on a green stem"
+  },
+  {
+   "id": "calm-bunny",
+   "place": "calm",
+   "game": "rhythm",
+   "sheet": 9,
+   "cell": 6,
+   "bg": "navy",
+   "draw": "a cream-white plush bunny with long ears and a pink nose, sitting"
+  },
+  {
+   "id": "calm-shooting-star",
+   "place": "calm",
+   "starter": true,
+   "sheet": 9,
+   "cell": 7,
+   "bg": "navy",
+   "draw": "a gold felt shooting star with a soft pale trail"
+  },
+  {
+   "id": "doodle-paper-plane",
+   "place": "writing",
+   "game": "print-upper-lines",
+   "sheet": 9,
+   "cell": 8,
+   "bg": "navy",
+   "draw": "a folded white paper airplane"
+  },
+  {
+   "id": "doodle-crane",
+   "place": "writing",
+   "game": "letter-partners",
+   "sheet": 9,
+   "cell": 9,
+   "bg": "navy",
+   "draw": "a white origami paper crane"
+  },
+  {
+   "id": "garden-bluebird",
+   "place": "letters",
+   "game": "sound-bench",
+   "sheet": 10,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a round little bluebird with a cream belly, perched"
+  },
+  {
+   "id": "garden-honeybee",
+   "place": "letters",
+   "game": "sound-bee",
+   "sheet": 10,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a chubby honeybee with yellow-and-black stripes and gauzy felt wings"
+  },
+  {
+   "id": "garden-snail",
+   "place": "letters",
+   "game": "slide-sled",
+   "sheet": 10,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a garden snail with a swirly pink shell and a happy face"
+  },
+  {
+   "id": "garden-ladybug",
+   "place": "letters",
+   "game": "read-reveal",
+   "sheet": 10,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a red felt ladybug with black spots"
+  },
+  {
+   "id": "garden-tulip",
+   "place": "letters",
+   "game": "find-letter",
+   "sheet": 10,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a red felt tulip with two green leaves"
+  },
+  {
+   "id": "garden-letter-blocks",
+   "place": "letters",
+   "game": "letter-pairs",
+   "sheet": 10,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "two stacked wooden toy blocks, each side showing one big raised capital letter: the top block shows A, the bottom block shows B"
+  },
+  {
+   "id": "garden-sunflower",
+   "place": "letters",
+   "game": "letter-sounds",
+   "sheet": 10,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a tall yellow felt sunflower with a brown middle and two leaves"
+  },
+  {
+   "id": "garden-train",
+   "place": "letters",
+   "game": "abc-train",
+   "sheet": 10,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a little wooden toy train engine painted red and blue, with a round chimney"
+  },
+  {
+   "id": "garden-butterfly",
+   "place": "letters",
+   "game": "look-find",
+   "sheet": 10,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a butterfly with patterned orange and blue felt wings"
+  },
+  {
+   "id": "garden-nest",
+   "place": "letters",
+   "game": "hush-song",
+   "sheet": 11,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a little twig bird nest with three pale blue eggs"
+  },
+  {
+   "id": "garden-watering-can",
+   "place": "letters",
+   "game": "spin-blocks",
+   "sheet": 11,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a teal tin watering can with a long spout"
+  },
+  {
+   "id": "garden-pinwheel",
+   "place": "letters",
+   "game": "letter-wheel",
+   "sheet": 11,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a colourful paper pinwheel on a stick"
+  },
+  {
+   "id": "garden-flower-pot",
+   "place": "letters",
+   "game": "holiday-words",
+   "sheet": 11,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a terracotta flower pot with white and yellow daisies"
+  },
+  {
+   "id": "garden-caterpillar",
+   "place": "letters",
+   "game": "letter-tiles",
+   "sheet": 11,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a green felt caterpillar made of round segments, with a smiling face"
+  },
+  {
+   "id": "garden-strawberry",
+   "place": "letters",
+   "game": "letter-dice",
+   "sheet": 11,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a red felt strawberry with stitched seeds and green leaves"
+  },
+  {
+   "id": "garden-wheelbarrow",
+   "place": "letters",
+   "game": "big-blocks",
+   "sheet": 11,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a little red garden wheelbarrow with one wheel"
+  },
+  {
+   "id": "garden-frog",
+   "place": "letters",
+   "game": "picture-word",
+   "sheet": 11,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a green plush frog sitting on a lily pad"
+  },
+  {
+   "id": "garden-dragonfly",
+   "place": "letters",
+   "game": "missing-letter",
+   "sheet": 11,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a teal dragonfly with four clear felt wings"
+  },
+  {
+   "id": "garden-apple",
+   "place": "letters",
+   "game": "first-sound",
+   "sheet": 12,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a shiny red felt apple with a leaf"
+  },
+  {
+   "id": "garden-duckling",
+   "place": "letters",
+   "game": "rhyme-time",
+   "sheet": 12,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a fluffy yellow duckling with an orange beak"
+  },
+  {
+   "id": "garden-goldfish",
+   "place": "letters",
+   "game": "syllable-clap",
+   "sheet": 12,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a little orange goldfish with a flowing tail"
+  },
+  {
+   "id": "garden-pea-pod",
+   "place": "letters",
+   "game": "blend-it",
+   "sheet": 12,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "an open green pea pod with four round peas"
+  },
+  {
+   "id": "garden-apple-tree",
+   "place": "letters",
+   "game": "word-family",
+   "sheet": 12,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a small round apple tree with red apples"
+  },
+  {
+   "id": "garden-bubbles",
+   "place": "letters",
+   "game": "sight-pop",
+   "sheet": 12,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "a pink bubble wand with three shiny soap bubbles"
+  },
+  {
+   "id": "garden-daisy",
+   "place": "letters",
+   "game": "sight-memory",
+   "sheet": 12,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a white-and-yellow felt daisy with a green stem"
+  },
+  {
+   "id": "garden-birdhouse",
+   "place": "letters",
+   "game": "compound-words",
+   "sheet": 12,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a little wooden birdhouse with a red roof and a round door"
+  },
+  {
+   "id": "garden-worm",
+   "place": "letters",
+   "game": "sentence-builder",
+   "sheet": 12,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a smiling pink earthworm curled in a wiggle"
+  },
+  {
+   "id": "garden-beehive",
+   "place": "letters",
+   "game": "spelling-bee",
+   "sheet": 13,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a round golden straw beehive (a skep) with a little bee"
+  },
+  {
+   "id": "barn-toy-barn",
+   "place": "maker",
+   "game": "build-house",
+   "sheet": 13,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a little red toy barn with white trim"
+  },
+  {
+   "id": "barn-yarn",
+   "place": "maker",
+   "game": "my-room",
+   "sheet": 13,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a ball of soft blue yarn with two wooden knitting needles"
+  },
+  {
+   "id": "barn-spool",
+   "place": "maker",
+   "game": "pattern-quilt",
+   "sheet": 13,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a wooden spool of red thread with a big round button"
+  },
+  {
+   "id": "doodle-pencil",
+   "place": "writing",
+   "game": "warm-up-lines",
+   "sheet": 13,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a yellow pencil with a pink eraser and a sharpened tip"
+  },
+  {
+   "id": "doodle-crayons",
+   "place": "writing",
+   "game": "trace-shapes",
+   "sheet": 13,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "three chunky crayons, red, blue and green"
+  },
+  {
+   "id": "doodle-envelope",
+   "place": "writing",
+   "game": "print-upper-slants",
+   "sheet": 13,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a pale blue envelope closed with a red heart seal"
+  },
+  {
+   "id": "doodle-notebook",
+   "place": "writing",
+   "game": "print-upper-curves",
+   "sheet": 13,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a closed green notebook with a plain cover and a ribbon bookmark"
+  },
+  {
+   "id": "doodle-eraser",
+   "place": "writing",
+   "game": "trace-numbers",
+   "sheet": 13,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a pink rubber eraser"
+  },
+  {
+   "id": "doodle-pencil-cup",
+   "place": "writing",
+   "game": "print-lower-c",
+   "sheet": 14,
+   "cell": 1,
+   "bg": "pale",
+   "draw": "a round cup holding coloured pencils"
+  },
+  {
+   "id": "doodle-quill",
+   "place": "writing",
+   "game": "print-lower-down",
+   "sheet": 14,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a teal feather quill standing in a little round ink pot"
+  },
+  {
+   "id": "doodle-stamp",
+   "place": "writing",
+   "game": "print-lower-humps",
+   "sheet": 14,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a postage stamp with wavy edges and a red heart in the middle"
+  },
+  {
+   "id": "doodle-mailbox",
+   "place": "writing",
+   "game": "print-lower-rest",
+   "sheet": 14,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a small round-top blue mailbox on a post, with a red flag up"
+  },
+  {
+   "id": "doodle-crown",
+   "place": "writing",
+   "game": "cursive-warm-up",
+   "sheet": 14,
+   "cell": 5,
+   "bg": "pale",
+   "draw": "a gold paper crown with three points and little paper gems"
+  },
+  {
+   "id": "doodle-chalk",
+   "place": "writing",
+   "game": "cursive-lower-1",
+   "sheet": 14,
+   "cell": 6,
+   "bg": "pale",
+   "draw": "three sticks of pastel chalk, pink, yellow and blue"
+  },
+  {
+   "id": "doodle-marker",
+   "place": "writing",
+   "game": "cursive-lower-2",
+   "sheet": 14,
+   "cell": 7,
+   "bg": "pale",
+   "draw": "a fat purple marker pen with its cap"
+  },
+  {
+   "id": "doodle-paint-pot",
+   "place": "writing",
+   "game": "cursive-upper",
+   "sheet": 14,
+   "cell": 8,
+   "bg": "pale",
+   "draw": "a little jar of red paint with a paintbrush in it"
+  },
+  {
+   "id": "doodle-sharpener",
+   "place": "writing",
+   "game": "cursive-joins",
+   "sheet": 14,
+   "cell": 9,
+   "bg": "pale",
+   "draw": "a little blue pencil sharpener with a pencil shaving curl"
+  },
+  {
+   "id": "doodle-glue",
+   "place": "writing",
+   "game": "free-letters",
+   "sheet": 16,
+   "cell": 5,
+   "bg": "navy",
+   "draw": "a purple glue stick with its cap off, showing the white glue tip, the cap lying beside it"
+  },
+  {
+   "id": "doodle-washi",
+   "place": "writing",
+   "game": "write-words",
+   "sheet": 15,
+   "cell": 2,
+   "bg": "pale",
+   "draw": "a roll of patterned washi tape with little hearts"
+  },
+  {
+   "id": "doodle-satchel",
+   "place": "writing",
+   "game": "my-name",
+   "sheet": 15,
+   "cell": 3,
+   "bg": "pale",
+   "draw": "a small brown satchel bag with a buckle"
+  },
+  {
+   "id": "doodle-card",
+   "place": "writing",
+   "game": "greeting-card",
+   "sheet": 15,
+   "cell": 4,
+   "bg": "pale",
+   "draw": "a folded greeting card standing up, with a big red heart on the front"
+  }
+ ],
+ "pages": [
+  {
+   "id": "meadow",
+   "draw": "a soft snowy meadow on a calm winter day: a pale blue sky with two or three small soft clouds, gentle rolling snow hills in front, a few small snowy fir trees only at the far left and far right edges"
+  },
+  {
+   "id": "seashore",
+   "draw": "a sunny seashore: a pale sky with a few soft clouds, a calm turquoise sea with tiny soft waves across the middle, and smooth warm sand along the bottom; nothing else on the beach"
+  },
+  {
+   "id": "night",
+   "draw": "a cosy night sky: deep blue sky with a few small soft yellow stars and a little round moon in one top corner, and soft dark green rolling hills along the bottom"
+  }
+ ]
+}

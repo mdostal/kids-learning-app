@@ -1,10 +1,10 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
-import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
+import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS, toMyStickers } from './helpers';
 import { BOOK } from '../../src/core/layout';
 /** The finds basket, last on the book's tab strip. */
-const BOOK_FINDS = BOOK.tabAt(BOOK.tab.count - 1);
+const BOOK_FINDS = BOOK.findsTab;
 
 /*
  * Finds everywhere (story K14): Whisper Woods and Shell Shore with their
@@ -227,6 +227,7 @@ test.describe('Daily finds in the hub', () => {
         await tapSpot(page, SPOTS.book);
         await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
+      await toMyStickers(page);
       await tapDesign(page, BOOK_FINDS.x, BOOK_FINDS.y);
       await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     }).toPass({ timeout: waitFor(60_000) });

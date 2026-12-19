@@ -1,5 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
+import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, toMyStickers } from './helpers';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
@@ -788,7 +788,8 @@ test.describe('the lantern look', () => {
     // The Treasures page of the sticker book shows what was picked up.
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
-    await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
+    await toMyStickers(page);
+    await tapDesign(page, BOOK.findsTab.x, BOOK.findsTab.y);
     await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     for (let i = 0; i < 10 && (await game.getAttribute('data-book-kind')) !== 'treasures'; i++) {
       await tapDesign(page, BOOK.next.x, BOOK.next.y);

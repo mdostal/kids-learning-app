@@ -8,12 +8,9 @@ const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).
  * The founder's Voice Studio (`?voiceStudio=1`, src/ui/voiceStudio/voiceStudioPage.ts) with Chrome's fake
  * microphone: record a line, keep it through a reload, then hear it in the game from a blob: URL.
  */
-test.use({
-  permissions: ['microphone'],
-  launchOptions: {
-    args: ['--disable-gpu', '--disable-3d-apis', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
-  },
-});
+// The fake microphone flags are in both configs (FAKE_MIC in playwright.config.ts), so this spec runs on the
+// run's own renderer: setting launchOptions here would replace the WebGL run's GPU flags with Canvas ones.
+test.use({ permissions: ['microphone'] });
 
 test('record a line, keep it after a reload, and hear it in the game ahead of the recorded voice', async ({ page }) => {
   test.slow();
