@@ -1,0 +1,6 @@
+tech_stack: [typescript, phaser-3.90, vite, vite-plugin-pwa, capacitor, vitest, playwright]
+languages: [typescript]
+frameworks: [phaser, vite]
+placeholder: true
+created_by: /plan-gate-lift
+created_at: "2026-12-19T15:54:01Z"

@@ -1,0 +1,22 @@
+id: reading-path-3
+epic: reading-path
+title: The grown-ups' reading line
+status: in-progress
+complexity: low
+methodology: tdd
+depends_on: [reading-path-1]
+files_to_modify:
+  - file: src/parent/parentArea.ts
+    change: a Reading path block on the Learning tab from the ladder (behind the gate)
+  - file: src/core/activities/letters/readingPath.ts
+    change: pathSummary(rec) → stage, stone n of 57, its sounds, knows (sticky), learning, path stars
+description: |
+  Design section 8: "Reading path: Sounds, stone 3 of 57 (i n). Knows: s, a, t. Learning: p, i, n. 7 path stars."
+  Known = mastered once (sticky through ★★★ or isMastered now); learning = met, not known.
+acceptance_criteria:
+  - Given a fresh child, the line reads "stone 1 of 57 (s a)" and "no sounds yet".
+  - Given a ladder with s a t mastered and p met, the line lists Knows s, a, t and Learning p.
+  - The block is only inside the parent area (behind the gate); nothing is sent anywhere.
+metric:
+  applies: false
+  justification: Grown-up-facing text with no outward data; checked by unit tests and the e2e spec reading the line.

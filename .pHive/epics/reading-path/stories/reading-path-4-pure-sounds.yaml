@@ -1,0 +1,27 @@
+id: reading-path-4
+epic: reading-path
+title: Pure sounds — the missing phoneme lines, the sound-alike fix and the ratchet
+status: in-progress
+complexity: low
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: bounded-slice
+files_to_modify:
+  - file: content/lines/letters.json
+    change: phoneme lines for th ng ge ce a_e i_e o_e u_e ai ee oa oo (text now, voiced later)
+  - file: src/scenes/activities/letters/cabin.ts
+    change: cabinSoundLine finds the new lines (a_e → letters.phoneme.a_e)
+  - file: tests/unit/pureSounds.test.ts
+    change: new ratchet — vowel-tailed stop lines may only get fewer
+  - file: docs/sources.md
+    change: Reading path section (Letters and Sounds 2007, The reading framework 2023, Rose Review 2006, NRP 2000)
+description: |
+  Design sections 6 and 10. No stone plays a wrong sound; the known "uh" debt is listed and can only shrink; sources cited.
+acceptance_criteria:
+  - Every sound in SOUNDS has a line of its own, or shares the sound of its letter on purpose (ck ff ll ss wh qu).
+  - A new phoneme line whose text adds a vowel to a stop fails the ratchet; a fixed listed line fails it too (remove it from the list).
+  - docs/sources.md has a Reading path section citing the order, pure sounds and decodable text.
+metric:
+  applies: false
+  justification: Content-correctness story; the ratchet test is the check, and the pure-sound recording itself is story 9.
