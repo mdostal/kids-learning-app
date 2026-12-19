@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "eras": [
     {
       "id": "flat-2d",
@@ -11,8 +11,8 @@
       "to": "2026-12-05",
       "summary": "Clean sticker-style drawings: a hub with a door for each world, a flat screen for every game, a sprout-headed guide called Nubbin and a sticker book. In one week it grew to ten worlds and more than a hundred games, and every game already had its voice, stars and grown-up gate.",
       "track": "main",
-      "links": [],
-      "cover": "shots/2026-11-29-flat-first-hub/01-hub.jpg"
+      "cover": "shots/2026-11-29-flat-first-hub/01-hub.jpg",
+      "links": []
     },
     {
       "id": "isometric",
@@ -21,8 +21,8 @@
       "to": "2026-12-14",
       "summary": "A painted, high-angle winter village replaced the flat hub. The home is one big map cut into tiles; games stand on it as signs; the guide is a puppet of painted parts that walks the trails and turns like a round body. It became what opens on 12-05, then grew to a 3x3 tile core, a real-world map, eight cultural villages and a painted room for every place.",
       "track": "main",
-      "links": [],
-      "cover": "shots/2026-12-02-lantern-first/lantern-01-home-map.jpg"
+      "cover": "shots/2026-12-02-lantern-first/lantern-01-home-map.jpg",
+      "links": []
     },
     {
       "id": "iso-3d",
@@ -31,8 +31,8 @@
       "to": "2026-12-18",
       "summary": "A proof on 12-05 settled how to get 3D without slowing the tablets: model the characters, bake them into sprite sheets, and keep live three.js out of the app. On 12-15 the cast became soft 3D plush toys over the painted world, with a 2.5D swoop-in arrival and an adaptive quality switch; by 12-17 every friend had plush sheets with winter gear.",
       "track": "main",
-      "links": [],
-      "cover": "shots/2026-12-15-plush-cast-rebuilt/02-home.jpg"
+      "cover": "shots/2026-12-15-plush-cast-rebuilt/02-home.jpg",
+      "links": []
     },
     {
       "id": "classic",
@@ -41,13 +41,13 @@
       "to": null,
       "summary": "The founder did not want the flat look, but it is calmer and some kids may like it. On 12-05 it was copied into its own repo and its own Vercel app, Ramble Hollow Classic, to be released separately so kids can choose. On 12-12 the main app stopped offering the flat look at all.",
       "track": "side",
+      "cover": "shots/2026-12-18-classic/02-home.jpg",
       "links": [
         {
           "label": "Ramble Hollow Classic",
           "url": "https://ramble-hollow-classic.vercel.app/"
         }
-      ],
-      "cover": "shots/2026-12-18-classic/02-home.jpg"
+      ]
     },
     {
       "id": "interactions",
@@ -56,8 +56,8 @@
       "to": null,
       "summary": "First the world started to answer back: pick vegetables in the garden, tap the firs and lanterns, ride the sled, spin on the ice pond, and drag the guide to fly across the map. Then, on 12-16, a big wave: a grounded walk with footprints and trees you walk behind, arrival and exit moments at doorways, a cocoa sled delivery, a cozy shop, musical toys, dusk, and story games.",
       "track": "main",
-      "links": [],
-      "cover": "shots/2026-12-16-exit-moments/exit-moment-light-spill.jpg"
+      "cover": "shots/2026-12-16-exit-moments/exit-moment-light-spill.jpg",
+      "links": []
     },
     {
       "id": "ariadne",
@@ -66,8 +66,8 @@
       "to": null,
       "summary": "Ariadne is a UI audit-and-redesign pass: it crawls every screen, measures contrast and clutter, and has a panel of personas judge it. Its first wave (12-14) cut the 168-control grown-ups menu into four tabs, fixed contrast and de-cluttered the village and picture map. On 12-18 it redid the top bar, sticker book, map and place card as a mockup; that redo is being built now.",
       "track": "main",
-      "links": [],
-      "cover": "shots/2026-12-18-ariadne-redo/proto-home.jpg"
+      "cover": "shots/2026-12-18-ariadne-redo/proto-home.jpg",
+      "links": []
     }
   ],
   "entries": [
@@ -1285,6 +1285,50 @@
       ],
       "note": "Not reached: 06-game (no game sign on screen at home). This is the Classic app's own production site, not a preview.",
       "target": "production"
+    },
+    {
+      "id": "capture-2026-12-19-ui-redo-top-bar-and-book",
+      "date": "2026-12-19",
+      "era": "ariadne",
+      "kind": "capture",
+      "title": "Ariadne redo lands: top bar and sticker book",
+      "what": "The first two slices of the Ariadne interface redo in the real game: star and heart jars on their buttons, a clear middle, the grown-ups' corner, the guide switcher, and the sticker book as a sheet of place pages.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/01-first-load.jpg",
+          "caption": "First load (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/02-home.jpg",
+          "caption": "Home, with the top bar (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/03-map.jpg",
+          "caption": "The map (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/04-sticker-book.jpg",
+          "caption": "The sticker book (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/05-place.jpg",
+          "caption": "A place (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-top-bar-and-book/06-game.jpg",
+          "caption": "A game (ui-redo-top-bar-and-book)",
+          "source": "capture"
+        }
+      ],
+      "target": "preview",
+      "build": "2c9cada606b8"
     }
   ]
 }
