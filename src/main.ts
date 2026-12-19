@@ -20,7 +20,7 @@ import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
-import { resolveLook, TEST_LOOK_GLOBAL } from './core/look';
+import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
@@ -125,6 +125,9 @@ function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
   // launch badge picker ("who is playing?") draws over the UI.
   scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, ShopScene, UiScene, WhoScene],
 });
+
+// The tap sweep (tools/taps/sweep.mjs) reads the game's tappable objects; only its test browser sets the global.
+if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) (window as unknown as Record<string, unknown>).__klaGame = game;
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
 game.events.once(Phaser.Core.Events.READY, () => {
