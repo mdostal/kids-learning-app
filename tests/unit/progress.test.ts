@@ -221,6 +221,35 @@ describe('Progress: save and load on the device', () => {
   });
 });
 
+describe('Progress: "Words on signs" (triage t-008)', () => {
+  it('is off for a new child and for an old save with no field', () => {
+    expect(new Progress(memoryStore()).child.signWords).toBeUndefined();
+    const old = memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] }) });
+    expect(new Progress(old).child.signWords).toBeUndefined();
+    // Anything but true reads as off.
+    const odd = memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', signWords: 'yes' }] }) });
+    expect(new Progress(odd).child.signWords).toBeUndefined();
+  });
+
+  it('turns on and off per child, is saved, survives a reload and a reset', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    const second = p.addChild('owl')!;
+    p.updateChild('c1', { signWords: true });
+    expect(p.child.signWords).toBe(true);
+    expect(first(store).signWords).toBe(true);
+    expect(saved(store).children.find((c) => c.id === second)!.signWords).toBeUndefined();
+    expect(new Progress(store).child.signWords).toBe(true);
+    p.complete('stub', 'star-1');
+    p.reset();
+    expect(p.child.signWords).toBe(true);
+    p.updateChild('c1', { signWords: false });
+    expect(p.child.signWords).toBeUndefined();
+    expect('signWords' in first(store)).toBe(false);
+    expect(new Progress(store).child.signWords).toBeUndefined();
+  });
+});
+
 describe('Progress: up to four children', () => {
   it('adds children with their own badge, settings, stars and finds', () => {
     const store = memoryStore();

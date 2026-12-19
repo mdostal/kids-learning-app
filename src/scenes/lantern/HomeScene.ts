@@ -344,6 +344,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
+    this.signWords = this.svc.progress.child.signWords === true;
     this.showEarned.clear();
     this.picked.clear();
     this.moving.clear();
@@ -1770,6 +1771,18 @@ export class LanternHomeScene extends Phaser.Scene {
   private gameLabels: { id: string; text: string }[] = [];
   /** The drawn labels: a place's can move to make room, a game's stays under its sign. */
   private labelViews: { view: Phaser.GameObjects.Container; fixed: boolean }[] = [];
+  /** The grown-ups' "Words on signs" switch for this child (off by default, triage t-008): off, the labels never show. */
+  private signWords = false;
+
+  /**
+   * Show the word labels, or hide them (under the book, the map, a game, today's path or the gate).
+   * With "Words on signs" off they stay hidden whatever `show` says; tests read data-labels-shown.
+   */
+  private showLabels(show: boolean): void {
+    const on = show && this.signWords;
+    for (const l of this.labelViews) l.view.setVisible(on);
+    markState('labelsShown', on ? '1' : '0');
+  }
 
   /** No two skill labels may touch: the place labels move up or down until they are clear (tests read data-label-overlaps). */
   private spreadSkillLabels(): void {
@@ -2237,26 +2250,20 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
-      const show = !isCovered(); // today's path or the grown-ups' gate may still be over the map
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
+      this.showLabels(!isCovered()); // today's path or the grown-ups' gate may still be over the map
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
     // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
-    const onPause = (): void => {
-      for (const l of this.labelViews) l.view.setVisible(false);
-      markState('labelsShown', '0');
-    };
+    const onPause = (): void => this.showLabels(false);
     // Today's path and the grown-ups' gate are DOM sheets that don't pause the map: they say when they cover it.
     const onCover = (covered: boolean): void => {
-      const show = !covered && !this.playing && !this.sys.isPaused();
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
+      this.showLabels(!covered && !this.playing && !this.sys.isPaused());
     };
     this.game.events.on(DOM_COVER, onCover);
-    if (isCovered()) onCover(true);
+    markState('signWords', this.signWords ? 'on' : 'off');
+    onCover(isCovered());
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -2412,7 +2419,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = true;
     this.dragging = false;
     // The map's word labels sit above everything on the map, so they would show through round the game's name card.
-    for (const l of this.labelViews) l.view.setVisible(false);
+    this.showLabels(false);
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);

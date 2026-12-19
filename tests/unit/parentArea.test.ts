@@ -391,6 +391,21 @@ describe('ParentArea: children (plan section 3)', () => {
     expect(s.progress.child.captions).toBeUndefined();
   });
 
+  it('"Words on signs" is off by default, saved per child, and tells the game something changed', () => {
+    expect(q('[data-sign-words="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-child-settings')!.textContent).toContain('Words on signs');
+    q('[data-sign-words="on"]')!.click();
+    expect(s.progress.child.signWords).toBe(true);
+    expect(q('[data-sign-words="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].signWords).toBe(true);
+    expect(new Progress(s.store).child.signWords).toBe(true);
+    button('Back to play').click(); // the map redraws with the words
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+    unlock(s);
+    q('[data-sign-words="off"]')!.click();
+    expect(s.progress.child.signWords).toBeUndefined();
+  });
+
   it('tapping a child makes them the player and tells the game something changed', () => {
     button('+ Add a child').click();
     const first = s.progress.children[0]!.id;

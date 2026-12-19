@@ -1,6 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { boxMiddle, MAP_PINS, mapPinBottom, PLACE_CARD, placeCardLayout, type MapPinId } from '../../src/core/layout';
-import { expectScene, mapSpot, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
+import { expectScene, mapSpot, openMap, recordSpeech, signWordsOn, spoken, SPOTS, tapDesign, tapSpot } from './helpers';
 
 /**
  * The picture map and its place card (ui-redo slice 3): one way into the games
@@ -94,6 +94,7 @@ test.describe('picture map (ui-redo slice 3)', () => {
   });
 
   test('the map button again puts the map away; the home labels hide while the book or the map is open', async ({ page }) => {
+    await signWordsOn(page); // the word labels are off by default (sign-words.spec.ts); this test is about hiding them
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const game = page.locator('#game');
