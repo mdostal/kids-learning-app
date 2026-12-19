@@ -5,7 +5,7 @@
  * same baked place. Multi-part props (the chime bridge, the acorn xylophone) are posed by the
  * scene itself (`propGroup.ts`); this file only ever moves a single point.
  */
-import baked from './devMapBaked.json';
+import baked from './devMapBaked.json' with { type: 'json' };
 import { nearestNode, TRAIL_NODES, type Pt, type TrailNode } from './homeMap';
 
 interface BakedProp {

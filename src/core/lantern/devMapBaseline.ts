@@ -5,7 +5,7 @@
  * listed as changes.
  */
 
-import BAKED from './devMapBaked.json';
+import BAKED from './devMapBaked.json' with { type: 'json' };
 import { DEFAULT_VILLAGE_TREES, type DevPropEdit } from './devMapEditor';
 import type { DevMapBaseline } from './devMapOps';
 import { friendsAtHome } from './friends';
