@@ -313,3 +313,195 @@ export const BOOK_PAGE_HEADER = 64;
 export function bookCell(count: number): number {
   return BOOK.cells.find((c) => bookGrid(count, c).fits) ?? BOOK.cells[BOOK.cells.length - 1];
 }
+
+/**
+ * The picture map (MapScene, ui-redo slice 3): the same paper sheet as the
+ * book, filled edge to edge with the painted 3x3 world, with each place as a
+ * 96 px pin (its signpost picture on a white disc), its name on a plate under
+ * it and its stars as a star-and-number chip on its shoulder. Tests tap these spots.
+ */
+export const MAP_SHEET = (() => {
+  const sheet = BOOK.sheet;
+  const paper = BOOK.paper;
+  /** The painted world is 3x3 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), drawn to cover the paper. */
+  const aspect = 1376 / 768;
+  const height = paper.bottom - paper.top;
+  const width = Math.round(height * aspect);
+  const world = { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  return {
+    sheet,
+    paper,
+    /** The painting: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    world,
+    /** A pin's radius (96 px across, at least the 64 px touch target). */
+    pin: 48,
+    /** The white disc the signpost picture sits on is this much smaller than the pin. */
+    pictureInset: 6,
+    /** The name plate under a pin: its gap below the pin, height, font and side padding. */
+    caption: { gap: 6, height: 34, font: 18, pad: 12 },
+    /** The stars chip on a pin's upper right shoulder: its middle relative to the pin's middle, and its height. */
+    chip: { dx: 44, dy: -38, height: 36, font: 22, star: 24 },
+    /** The "you are here" medallion. */
+    here: { size: 64 },
+    /** The "put it away" chevron, the book's spot (on the child's hand side). */
+    close: BOOK.close,
+  } as const;
+})();
+
+/**
+ * Each place's pin on the picture map, on its landmark in the painting
+ * (MAP_SHEET.world). `house` is the Dress-Up House on the farm, kept clear of
+ * the chevron at the lower right.
+ */
+export const MAP_PINS = {
+  woods: { x: 584, y: 233 },
+  hanukkah: { x: 590, y: 385 },
+  christmas: { x: 433, y: 469 },
+  kwanzaa: { x: 747, y: 469 },
+  calm: { x: 191, y: 284 },
+  writing: { x: 253, y: 491 },
+  letters: { x: 197, y: 671 },
+  numbers: { x: 528, y: 660 },
+  maker: { x: 742, y: 654 },
+  shore: { x: 1000, y: 447 },
+  house: { x: 974, y: 640 },
+} as const;
+
+export type MapPinId = keyof typeof MAP_PINS;
+
+/**
+ * How many lines a room tab's name takes when wrapped to `width` at bold 18 px
+ * (about 10.5 px a character), or Infinity when one word is wider than the tab.
+ */
+export function roomLabelLines(name: string, width: number): number {
+  const fit = Math.floor(width / 10.5);
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    if (word.length > fit) return Number.POSITIVE_INFINITY;
+    const need = used === 0 ? word.length : used + 1 + word.length;
+    if (need > fit) {
+      lines += 1;
+      used = word.length;
+    } else used = need;
+  }
+  return lines;
+}
+
+/** Where a pin ends at the bottom: the foot of its name plate, with the plate's shadow. */
+export function mapPinBottom(pin: { y: number }): number {
+  const c = MAP_SHEET.caption;
+  return pin.y + MAP_SHEET.pin + c.gap + c.height + 3;
+}
+
+/** A pin's name plate box for a name `chars` long (about 10.5 px a character in bold 18 px). */
+export function mapCaptionBox(pin: { x: number; y: number }, chars: number): { left: number; right: number; top: number; bottom: number } {
+  const c = MAP_SHEET.caption;
+  const half = (Math.ceil(chars * 10.5) + c.pad * 2) / 2;
+  const top = pin.y + MAP_SHEET.pin + c.gap;
+  return { left: pin.x - half, right: pin.x + half, top, bottom: top + c.height };
+}
+
+/** A pin's stars chip box for a count of `digits` digits. */
+export function mapChipBox(pin: { x: number; y: number }, digits: number): { left: number; right: number; top: number; bottom: number } {
+  const c = MAP_SHEET.chip;
+  const width = 8 + c.star + 4 + digits * 14 + 10;
+  const x = pin.x + c.dx;
+  const y = pin.y + c.dy;
+  return { left: x - width / 2, right: x + width / 2, top: y - c.height / 2, bottom: y + c.height / 2 };
+}
+
+/**
+ * The place card (ui-redo slice 3): a sheet that rises from the bottom of
+ * the map when a pin is tapped. The top of the map stays in view above it (a
+ * tap there puts the card away). On the left, the room's picture with the
+ * place's sign and one green "go there" button; on the right, the place's
+ * rooms as a row of picture tabs, and the open room's games as two columns
+ * of tiles. Each tile plays its game when tapped; its hear-the-name button
+ * is a separate 72 px target with a 12 px gap. The column on the child's
+ * hand side is kept free for the chevron.
+ */
+export const PLACE_CARD = {
+  top: 250,
+  pad: 16,
+  panelWidth: 260,
+  gap: 16,
+  room: { maxWidth: 140, height: 88, gap: 12, picture: 52, pictureSmall: 34, font: 18 },
+  tile: { height: 120, gapX: 16, gapY: 12, picture: 96, pad: 12, font: 20 },
+  hear: { size: 72, gap: 12 },
+  go: { height: 76 },
+  sign: 96,
+} as const;
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Where everything on the place card goes for a child's hand, `rooms` room tabs and `games` tiles. */
+export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number) {
+  const C = PLACE_CARD;
+  const paper = BOOK.paper;
+  const close = BOOK.close[hand];
+  const closeEdge = BOOK.close.size / 2 + 12;
+  const card: Box = { left: paper.left, top: C.top, right: paper.right, bottom: paper.bottom };
+  const inner: Box = {
+    left: hand === 'left' ? close.x + closeEdge : card.left + C.pad,
+    right: hand === 'right' ? close.x - closeEdge : card.right - C.pad,
+    top: card.top + 14,
+    bottom: card.bottom - 14,
+  };
+  const panel: Box = { left: inner.left, top: inner.top, right: inner.left + C.panelWidth, bottom: inner.bottom };
+  const go: Box = { left: panel.left + 12, right: panel.right - 12, bottom: panel.bottom - 12, top: panel.bottom - 12 - C.go.height };
+  const area = { left: panel.right + C.gap, right: inner.right };
+  const roomWidth = Math.min(C.room.maxWidth, (area.right - area.left - C.room.gap * Math.max(0, rooms - 1)) / Math.max(1, rooms));
+  const roomBoxes: Box[] =
+    rooms > 1
+      ? Array.from({ length: rooms }, (_, i) => {
+          const left = area.left + i * (roomWidth + C.room.gap);
+          return { left, right: left + roomWidth, top: inner.top, bottom: inner.top + C.room.height };
+        })
+      : [];
+  const tilesTop = roomBoxes.length ? inner.top + C.room.height + 14 : inner.top;
+  const tileWidth = (area.right - area.left - C.tile.gapX) / 2;
+  const tiles = Array.from({ length: games }, (_, i) => {
+    const left = area.left + (i % 2) * (tileWidth + C.tile.gapX);
+    const top = tilesTop + Math.floor(i / 2) * (C.tile.height + C.tile.gapY);
+    const tile: Box = { left, right: left + tileWidth, top, bottom: top + C.tile.height };
+    const hx = tile.right - C.tile.pad / 2 - C.hear.size / 2;
+    const hy = (tile.top + tile.bottom) / 2;
+    const hear: Box = { left: hx - C.hear.size / 2, right: hx + C.hear.size / 2, top: hy - C.hear.size / 2, bottom: hy + C.hear.size / 2 };
+    const play: Box = { left: tile.left, right: hear.left - C.hear.gap, top: tile.top, bottom: tile.bottom };
+    return { tile, play, hear };
+  });
+  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area };
+}
+
+/** The middle of a box. */
+export function boxMiddle(b: Box): { x: number; y: number } {
+  return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+}
+
+/**
+ * Today's path's lantern (ui-redo slices 3 and 4): a gold pill at the bottom
+ * right of the home map with a lantern and one stone per step of today's
+ * path, the done ones lit. It opens today's path. Its whole pill is the hit area.
+ */
+export const PATH_LANTERN = {
+  x: GAME_WIDTH - 142,
+  y: GAME_HEIGHT - 66,
+  width: 248,
+  height: 96,
+  /** The stones: this big, at most `pitch` apart, between `from` and `to` (relative to the pill's middle). */
+  stone: { r: 13, pitch: 36, from: -42, to: 96 },
+  lantern: { dx: -88 },
+} as const;
+
+/** Where stone `i` of `goal` sits on the lantern pill (x relative to its middle): spread over the room, at most `pitch` apart. */
+export function pathStoneX(i: number, goal: number): number {
+  const S = PATH_LANTERN.stone;
+  const pitch = goal > 1 ? Math.min(S.pitch, (S.to - S.from) / (goal - 1)) : 0;
+  return S.from + i * pitch;
+}
