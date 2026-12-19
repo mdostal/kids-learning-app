@@ -1,0 +1,119 @@
+# Interface redo: design discussion
+
+Date: 2026-12-18. Inputs: the Ariadne mockup (`proto/index.html`), its findings page, the 30-persona
+review (`persona-judge.md`), and the code on `dev` at 3e364683.
+
+## What the redo keeps from the mockup
+
+- **Top bar:** play things top left (the book carries the star jar, then the map), grown-up things
+  top right in one cream corner (padlock, then sound), nothing in the middle. The guide is one
+  medallion bottom left; today's path is a lantern bottom right.
+- **Sheets:** the book, the map and today's path are paper sheets with a wooden rim. They slide up
+  from the bottom with a slight overshoot, and the world behind them dims and blurs. A cream
+  chevron button puts a sheet away. It replaces the red X, which reads as "wrong" in a learning game.
+- **Pictures first:** place signs, game pictures and star pips instead of words and fractions.
+- **Motion:** button squash on press, sheet spring, the next sticker glowing, the "you are here"
+  bob, and the guide tray popping in one by one. Each has a still or fade version under reduced motion.
+
+## Where the redo was weak, and what we do about it
+
+| Weakness (persona review) | Decision |
+|---|---|
+| Hearing-impaired child: words removed, read-aloud added, nothing visible while audio plays | Names stay visible as short captions under place tabs, pins and game tiles (slices 2 and 3). A caption bubble shows every spoken line. It is on by default when sound is muted and can be switched on by grown-ups. It also fires while muted, because a deaf child's tablet is often muted (slice 5). The hear-the-name button animates while it speaks, so a child who can't hear still sees that something is happening. |
+| Teacher and progress-checking parent: skill labels gone | Each place tab and place card keeps a small skill line ("Letters and reading") under the name. A child can ignore it; a grown-up can read it. The grown-ups' area keeps the full report. |
+| Slow device: blurred backdrop and many photo thumbnails | No real-time blur on Lite. The dim is one flat rectangle on every tier; blur is a CSS filter that only Rich gets (slice 3). Thumbnails come from textures that are already loaded (signs, sticker art), so a sheet adds no new downloads. The sheet draws its content once on open, not each frame. The glow on the next sticker is one tween, not a particle effect. |
+| Stickers were the map signs | The book shows each activity's own sticker art (118 stickers, 116 different pictures). A sticker not earned yet shows as a faint, grey silhouette of its own picture, not an empty ring. |
+| Book duplicated the place card (same list, same stars) | The book is a collection: place tabs and stickers. It has no game list and no play buttons. Games are reached from the map's place card, the signs in the world and today's path. |
+| "Hear" bubbles nested inside tappable cards | The hear button sits outside the tile's hit area, in a separate 72 px target, with a gap of at least 12 px (slice 3). |
+| Two speaker icons with two meanings | The hear-the-name button uses a speech-bubble-with-sound-waves picture, never the speaker (slice 3). |
+| Close button far from the thumbs | The chevron sits at the lower corner of the sheet, on the side of the child's hand (the grown-ups already set `hand`), within about 100 px of the bottom edge. Tapping the dimmed band above the sheet, or the book or map button again, also closes the sheet. |
+| Lock beside the sound in one pill is easy to hit by mistake | The hit areas stay apart (an 18 px gap). The padlock only opens the gate, and slice 4 makes the gate hard to pass by accident. |
+| Star rating per place has no meaning for places with 3 to 28 games | Map pins show earned stars as a count chip (a star and a number), never a fraction or a fixed three-pip rating (slice 3). |
+| Trail's done state is weak, and there is no sense of travel | The stones fill as the guide hops along them; the done stone keeps its picture with a sticker pressed onto it (slice 4). |
+
+## Findings mapped to slices
+
+| Finding | Slice |
+|---|---|
+| Heart counter alone mid-bar; two counters both reading 0 | 1 |
+| Sign labels cut off at the top; see-through place labels running off the edge | 1 |
+| Mute state differs between screens | 1 (see grill Q4: the capture caused it; we add a check) |
+| Guide tray covers the art; can't tell which guide is picked | 1 |
+| About 100 empty dashed rings; rows told apart only by colour dots; basket unexplained | 2 |
+| Four ways into the same games on the map; "0/28" fractions; wrong legend icons; Rooms dropdown | 3 |
+| Dense place panel (about 9 px text, 22 px "Play" chips, X over the tabs) | 3 |
+| Adult wording on today's path ("Auto-Mix", "10 min left") | 4 |
+| Weak 3-second-hold gate that doesn't say what it protects | 4 |
+| No accessibility tree; captions; reduced motion across the board | 5 |
+
+## Grill: the hardest questions
+
+**Q1. A slow tablet (2 GB, old GPU, Lite tier). Do the sheets and glows cost frames?**
+The sheet is a Phaser container drawn once on open; it slides in with one camera or container tween
+(about 350 ms), not per-frame redraws. On Lite, the world behind is dimmed with one rectangle and
+never blurred; Phaser has no cheap blur on Canvas. The "next sticker" glow is a single alpha/scale
+tween. Sticker pictures come from textures already in the texture cache (the flat sticker set loads
+at boot), so opening the book costs no network and no new texture uploads, and silhouettes use
+`setTint`, not a second texture. The HUD chips are a Graphics, an image and a text each; they redraw
+only when a count changes. The walker tray builds its medallions when it opens and destroys them
+when it closes, as it does today. Test: the build's install budget (`npm run build`) must pass with
+no new assets. The canvas-renderer Playwright run (the default config) covers devices without WebGL.
+
+**Q2. A child who can't hear. Is anything in slices 1 and 2 only spoken?**
+Slice 1 adds no new speech. Slice 2 gives every place tab its name as a caption under the sign. The
+page header shows the name and a skill line, so the place a child is looking at is readable without
+sound. Stickers are pictures. The book's "open" line ("Here are your stickers") is spoken as before;
+the caption bubble for every spoken line is slice 5, because it needs a grown-up switch and a
+`LinePlayer` change: today `say()` returns early while muted, so a caption would never fire for a
+child whose tablet is muted. Until slice 5 ships, a deaf child still has every picture; nothing in
+slices 1 and 2 is sound-only.
+
+**Q3. Many end-to-end tests tap fixed HUD coordinates (book 72,70; map 356,70; book tabs 290,170;
+next arrow 1096,440; walker 60,760). How do we move things without breaking them, or worse, without
+them passing for the wrong reason?**
+Every spot a test taps comes from one exported constant: `HUD` and `HUD_CHIP` in
+src/core/layout.ts, `BOOK` (the sheet, its tabs, its arrows and its close button) in
+src/core/layout.ts, and `WALKER_SWITCH` next to the switcher. `tests/e2e/helpers.ts` builds `SPOTS`
+from them instead of repeating numbers. Each spec that taps a literal (button, soup-shell, lantern,
+everywhere, finds, media walks/finds-everywhere) is changed to the constant. A tap that misses fails
+loudly, because every tap is followed by a `data-*` state assertion (`data-book`, `data-book-page`,
+`data-walker`). A new `hud.spec.ts` taps every HUD button at its layout spot and asserts the state
+it opens. That guards the constants against drifting from what is drawn, and a unit test checks
+that the drawn hit areas are the layout boxes.
+
+**Q4. The findings say the mute icon differs between screens. Is it a bug?**
+No. The capture script (`ariadne/capture.mjs`) tapped the mute spot (1116,64) after opening the
+book, and the mute choice is saved in local storage, so after the reload the map and gate screens
+showed muted correctly. The top bar is one UiScene for every screen, so the icon cannot differ by
+screen. We add a check that `data-muted` and the speaker picture (`data-mute-icon`) agree after
+opening the book and the map, so a later change can't split them.
+
+**Q5. Moving the hearts out of the middle: where do they go, and does anything fly to the old spot?**
+The hearts become a chip on the map button's corner, the same cream chip as the star jar on the
+book. It shows only once the child has a heart, so a new child sees one counter, not two zeros.
+Cocoa delivery and the shop fly hearts to `HUD.hearts`, which is now the chip's place, so they still
+land on it. The first heart that lands pops the chip in. The activity name plate no longer collides
+with anything, so the hearts no longer need to hide while a game is open.
+
+**Q6. The founder is moving world objects in Dev Mode this weekend. Does the label fix move anything?**
+No world object moves. Only the skill-label tags change, at draw time: they are fully opaque (no
+see-through fade), hidden when far from the guide, and kept inside the screen below the top bar by
+a per-frame offset from their own spot. The offset is a pure function, `keepInView`, tested on its
+own. The sign, its foot and the Dev Mode patch coordinates are untouched.
+
+**Q7. Eleven places do not fit a left tab rail at 64 px or more (the mockup showed seven).**
+The sheet is 672 px tall: eleven 64 px tabs plus the finds basket need 768. The tabs run across the
+top of the sheet instead: 12 tabs of 84 px fit the 1116 px inner width with room to spare. This is
+the one structural change from the mockup. The tab art and the "pulled forward" look of the
+selected tab are kept.
+
+**Q8. Reduced motion: where does the flag come from?**
+`prefers-reduced-motion` (already read by `detectDeviceFacts`) or the grown-ups' Calm setting
+(`progress.child.calm`). One helper, `reducedMotion(progress)` in src/core/motion.ts, answers for
+both. Every new tween checks it: sheets fade in 120 ms instead of springing, the walker tray appears
+at once, the next-sticker glow is a still gold ring, and chip pops are a plain count change.
+
+**Q9. Will the chips on the book cover the book so it can't be tapped?**
+The chips only show; they take no taps. A tap on a chip falls through to the book or map button
+under it, because the chip is drawn in the same UiScene with no interactive area. The kid hit areas
+stay 112 px.
