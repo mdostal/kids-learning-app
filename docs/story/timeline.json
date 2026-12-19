@@ -1329,6 +1329,65 @@
       ],
       "target": "preview",
       "build": "2c9cada606b8"
+    },
+    {
+      "id": "capture-2026-12-19-ui-redo-map-path-gate-stickers",
+      "date": "2026-12-19",
+      "era": "ariadne",
+      "kind": "capture",
+      "title": "Map pins, place card, today's path, grown-ups gate, sticker play pages",
+      "what": "The story shot list, captured at 1180x820 from the preview site.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/01-first-load.jpg",
+          "caption": "First load (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/02-home.jpg",
+          "caption": "Home, with the top bar (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/03-map.jpg",
+          "caption": "The map (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/04-sticker-book.jpg",
+          "caption": "The sticker book (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/05-place.jpg",
+          "caption": "A place (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/06-game.jpg",
+          "caption": "A game (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/07-place-card.jpg",
+          "caption": "A place's card on the map (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/08-todays-path.jpg",
+          "caption": "Today's path (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-19-ui-redo-map-path-gate-stickers/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (ui-redo-map-path-gate-stickers)",
+          "source": "capture"
+        }
+      ],
+      "target": "preview",
+      "build": "0c559c442c2c"
     }
   ]
 }

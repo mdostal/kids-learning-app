@@ -3,7 +3,8 @@
  *   - saving any picture as a story JPG (about 1280 wide, at most 250 KB)
  *   - the tablet browser (1180x820, 2x, touch, no service worker)
  *   - the shot list every capture uses: first load, home with the top bar, map, a place,
- *     the sticker book and one game
+ *     the sticker book and one game; on builds that have them, a place's card, today's path and
+ *     the grown-ups' gate
  *
  * Nothing here is part of the app build. Playwright and sharp are loaded only when used.
  */
@@ -70,6 +71,9 @@ export const SHOT_LIST = [
   { id: '04-sticker-book', caption: 'The sticker book' },
   { id: '05-place', caption: 'A place' },
   { id: '06-game', caption: 'A game' },
+  { id: '07-place-card', caption: "A place's card on the map" },
+  { id: '08-todays-path', caption: "Today's path" },
+  { id: '09-grown-ups-gate', caption: "The grown-ups' gate" },
 ];
 
 /**
@@ -81,8 +85,25 @@ const HUD = {
   unlock: { x: 590, y: 700 },
   book: { x: 72, y: 70 },
   maps: [{ x: 214, y: 70 }, { x: 356, y: 70 }],
-  mapLetters: { x: 240, y: 585 },
+  /** The Letter Garden on the map: its sign pin since the map became pins (2026-12-19, MAP_PINS), then the old painted spot. */
+  mapLetters: [{ x: 197, y: 671 }, { x: 240, y: 585 }],
+  /** Today's path's lantern, bottom right of the home map (PATH_LANTERN, 2026-12-19). */
+  pathLantern: { x: 1038, y: 754 },
+  /** The grown-ups' padlock (HUD.grownUp). */
+  grownUp: { x: 1010, y: 64 },
 };
+
+/**
+ * Tap the Letter Garden on an open map. On the pin map (2026-12-19) that raises its place card
+ * (`data-map-card-sheet` "open"); older maps open a peek or go straight there. Returns 'card' when a card rose.
+ */
+async function tapMapLetters(page, slow) {
+  const [pin, old] = HUD.mapLetters;
+  await tapDesign(page, pin.x, pin.y);
+  if ((await waitData(page, 'data-map-card-sheet', (v) => v === 'open', 5000 * slow)) !== null) return 'card';
+  if ((await data(page, 'data-map-card-sheet')) === null) await tapDesign(page, old.x, old.y);
+  return 'old';
+}
 
 /** Taps the map button wherever this build has it. Returns true once the game says the map is open. */
 async function openMap(page, slow) {
@@ -158,8 +179,9 @@ async function homeGameOnScreen(page, slow) {
     const g = await nearestHomeGame(page);
     if (!g) return null;
     if (g.onScreen) return g;
+    // Stay clear of the top bar and of today's path's lantern (bottom right since 2026-12-19).
     const x = Math.min(1080, Math.max(100, g.x));
-    const y = Math.min(740, Math.max(200, g.y));
+    const y = Math.min(660, Math.max(200, g.y));
     await tapDesign(page, x, y);
     await sleep(1000);
     // Wait for the walk to end (data-walk-target goes back to "none"), or a while on builds without it.
@@ -216,7 +238,10 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
       await sleep(1000 * slow);
     }
     const before = await data(page, 'data-scene');
-    await tapDesign(page, HUD.mapLetters.x, HUD.mapLetters.y);
+    if ((await tapMapLetters(page, slow)) === 'card' && want('07-place-card')) {
+      await sleep(1200 * slow);
+      await shoot('07-place-card');
+    }
     // Newer maps open a peek of the place with an "Enter" button (data-map-peek-go); older ones go straight there.
     const go = await waitData(page, 'data-map-peek-go', (v) => !!v && v.includes(','), 5000 * slow);
     const enter = go ?? (await waitData(page, 'data-map-peek-visit', (v) => !!v && v.includes(','), 1000));
@@ -225,7 +250,15 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
       const [vx, vy] = enter.split(',').map(Number);
       await tapDesign(page, vx, vy);
     }
-    const scene = await waitData(page, 'data-scene', (v) => !!v && v !== before && v !== 'home' && v !== 'hub', 30_000 * slow);
+    let scene = await waitData(page, 'data-scene', (v) => !!v && v !== before && v !== 'home' && v !== 'hub', 8_000 * slow);
+    if (!scene) {
+      // The painted look (2026-12-19): the map closes, the guide is set down at the place on the home map
+      // and its name card opens (data-card = the place id), so the scene stays "home".
+      if ((await waitData(page, 'data-map', (v) => v !== '1', 5_000 * slow)) !== null) {
+        const card = await waitData(page, 'data-card', (v) => !!v && v !== 'none', 20_000 * slow);
+        if (card) scene = await data(page, 'data-scene');
+      }
+    }
     if (!scene) throw new Error('did not reach a place from the map');
     await sleep(4000 * slow);
     await shoot('05-place');
@@ -235,6 +268,21 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
     await tapDesign(page, HUD.book.x, HUD.book.y);
     await sleep(2500 * slow);
     await shoot('04-sticker-book');
+  });
+  // Today's path and the gate run before the game: a game left open changes what home shows after a reload.
+  await step('08-todays-path', async () => {
+    await homeAgain(page, url, slow);
+    await tapDesign(page, HUD.pathLantern.x, HUD.pathLantern.y);
+    if ((await waitData(page, 'data-trail', (v) => v === 'open', 8000 * slow)) === null) throw new Error("no today's path lantern");
+    await sleep(2000 * slow);
+    await shoot('08-todays-path');
+  });
+  await step('09-grown-ups-gate', async () => {
+    await homeAgain(page, url, slow);
+    await tapDesign(page, HUD.grownUp.x, HUD.grownUp.y);
+    if ((await waitData(page, 'data-parent', (v) => v === 'gate', 8000 * slow)) === null) throw new Error('the gate did not open');
+    await sleep(1500 * slow);
+    await shoot('09-grown-ups-gate');
   });
   await step('06-game', async () => {
     await homeAgain(page, url, slow);
