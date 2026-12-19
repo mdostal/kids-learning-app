@@ -1,5 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
+import { BOOK, HUD, MAP_PINS, PATH_LANTERN } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -111,18 +112,22 @@ export async function spoken(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
 }
 
-/** Design-pixel spots used by several tests (see src/core/layout.ts HUD and src/core/worlds.ts). */
+/** Design-pixel spots used by several tests. The top bar's come from src/core/layout.ts HUD, so a layout change moves the taps with it. */
 export const SPOTS = {
   homeDoor: { x: 140, y: 540 },
   /** The Letter Garden's find-the-letter flower and letter pairs, in the Sprout Patch (openSign walks there): quick activities that earn a star. */
   star1: { x: 190, y: 690 },
   star2: { x: 560, y: 520 },
-  book: { x: 72, y: 70 },
-  bookClose: { x: 1070, y: 188 },
-  map: { x: 356, y: 70 },
-  mapClose: { x: 1066, y: 188 },
-  grownUp: { x: 1010, y: 64 },
-  mute: { x: 1116, y: 64 },
+  book: HUD.book,
+  /** The book's "put it away" chevron, on a right-handed child's side (the default). */
+  bookClose: BOOK.close.right,
+  map: HUD.map,
+  /** The map's "put it away" chevron: the book's spot, on a right-handed child's side (ui-redo slice 3). */
+  mapClose: BOOK.close.right,
+  /** Today's path's lantern, bottom right of the home map. */
+  pathLantern: PATH_LANTERN,
+  grownUp: HUD.grownUp,
+  mute: HUD.mute,
 } as const;
 
 export async function tapSpot(page: Page, spot: { x: number; y: number }): Promise<void> {
@@ -240,41 +245,29 @@ export async function earnStar(page: Page, spot: typeof SPOTS.star1 | typeof SPO
   await playToEnd(page, kind);
 }
 
-/**
- * Each place's spot on the picture map (src/core/places.ts MAP and mapSpot, copied: places.ts
- * pulls in modules that read JSON Playwright can't import). Winter Lane on the top row, Learning Lane below.
- */
+/** Each place's pin on the picture map (src/core/layout.ts MAP_PINS, which MapScene draws from). */
 export type PlaceId = 'kwanzaa' | 'christmas' | 'hanukkah' | 'letters' | 'writing' | 'numbers' | 'woods' | 'shore' | 'maker' | 'calm';
-const MAP_COORDS: Record<PlaceId, { x: number; y: number }> = {
-  woods: { x: 585, y: 195 },
-  hanukkah: { x: 590, y: 330 },
-  christmas: { x: 450, y: 405 },
-  kwanzaa: { x: 730, y: 405 },
-  calm: { x: 235, y: 240 },
-  writing: { x: 290, y: 425 },
-  letters: { x: 240, y: 585 },
-  numbers: { x: 535, y: 575 },
-  maker: { x: 725, y: 570 },
-  shore: { x: 955, y: 385 },
-};
-export function mapSpot(id: PlaceId): { x: number; y: number } {
-  return { ...MAP_COORDS[id] };
+export function mapSpot(id: PlaceId | 'house'): { x: number; y: number } {
+  return { ...MAP_PINS[id] };
 }
 
 /** Open the picture map from the top bar. */
 export async function openMap(page: Page): Promise<void> {
   await tapSpot(page, SPOTS.map);
   await expect(page.locator('#game')).toHaveAttribute('data-map', '1');
+  // The sheet slides up; its pins are where MAP_PINS says once it has settled.
+  await expect(page.locator('#game')).toHaveAttribute('data-map-sheet', 'open', { timeout: waitFor(10_000) });
 }
 
 /**
- * Tap a place pin on the picture map to open its Mini Interior Peek, then tap
- * its Visit / Walk Here CTA (`data-map-peek-visit`) to close the map and head there.
+ * Tap a place pin on the picture map to raise its place card, then tap the
+ * card's green go button (`data-map-peek-visit`) to close the map and head there.
  */
 export async function tapMapPlace(page: Page, id: PlaceId): Promise<void> {
   const game = page.locator('#game');
   await tapSpot(page, mapSpot(id));
   await expect(game).toHaveAttribute('data-map-rooms', new RegExp(`^${id}:`));
+  await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
   const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
   const [vx, vy] = visit.split(',').map(Number);
   if (vx === undefined || vy === undefined || Number.isNaN(vx) || Number.isNaN(vy)) {

@@ -37,7 +37,7 @@ import { ACTIVITY_DONE, type ActivityDone, type ActivityLaunch } from '../activi
 import { CARD_BADGE, showAskCard } from '../askCard';
 import { createCanvasTexture } from '../canvasTexture';
 import { badgeTexture, emptyStar } from '../spotSign';
-import { addSkillLabel, labelList, labelOverlaps, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels } from '../skillLabel';
+import { addSkillLabel, labelList, labelOverlaps, nudgeSkillLabel, SKILL_LABEL_DEPTH, skillLabelBox, spreadLabels } from '../skillLabel';
 import { kindSkillLabel } from '../../core/skills';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
@@ -64,6 +64,7 @@ import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { addPathLantern } from './pathLantern';
 import { CocoaDelivery } from './cocoaDelivery';
 import { WalkOwner } from '../../core/lantern/cocoa';
 import { dressWorn } from './wool';
@@ -133,6 +134,10 @@ const GLOW_BRIGHT = 0.5;
 const GLOW_DIM = 0.24;
 /** Height of the strip under the top bar that swallows taps (design px). */
 const TOP_BAND = 118;
+/** Skill labels show within this distance of the guide (design pixels) and fade out past it (PANT-2485, ui-redo slice 1). */
+const LABEL_NEAR = 460;
+/** A showing skill label keeps this far inside the screen's edges and below the top band. */
+const LABEL_EDGE = 10;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
 
@@ -378,6 +383,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addFriend();
     addWalkerSwitcher(this, this.hero);
+    addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
     this.thingOffsets.clear();
@@ -841,7 +847,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     if (this.uiCam) this.routeToCameras();
     this.hero.tick(dt);
-    this.updateSkillLabelVisibility();
+    this.updateSkillLabelVisibility(dt);
     for (const f of this.friends.values()) {
       if (f.visible) f.tick(dt);
     }
@@ -1777,11 +1783,15 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /**
-   * Tame always-on skill-pill soup (PANT-2485): keep nearby sign labels crisp around
-   * the guide while fading distant ones into subtle hints, and hide all labels while
-   * a "go in?" card is open so nothing bleeds around the modal.
+   * Tame always-on skill-pill soup (PANT-2485): the sign labels near the guide
+   * show, the distant ones fade out, and all of them hide while a "go in?" card
+   * is open so nothing bleeds around the modal. A label is either solid or
+   * gone, never see-through (ui-redo slice 1: half-faded tags washed out on
+   * snow), and a showing label is kept inside the screen, below the top bar
+   * and off the side edges, by shifting its tag (nudgeSkillLabel), never the
+   * label's own spot.
    */
-  private updateSkillLabelVisibility(): void {
+  private updateSkillLabelVisibility(dt = 1 / 60): void {
     if (!this.hero || !this.labelViews.length) return;
     if (this.card) {
       for (const l of this.labelViews) l.view.setAlpha(0);
@@ -1789,10 +1799,22 @@ export class LanternHomeScene extends Phaser.Scene {
     }
     const hx = this.hero.x;
     const hy = this.hero.y;
+    const view = this.cameras.main.worldView;
+    const zoom = this.cameras.main.zoom || 1;
+    const safe = {
+      left: view.x + LABEL_EDGE / zoom,
+      right: view.right - LABEL_EDGE / zoom,
+      top: view.y + (TOP_BAND + LABEL_EDGE) / zoom,
+      bottom: view.bottom - LABEL_EDGE / zoom,
+    };
+    // About a fifth of a second from shown to gone.
+    const step = Math.min(1, dt * 5);
     for (const l of this.labelViews) {
-      const dist = Math.hypot(l.view.x - hx, l.view.y - hy);
-      const t = Phaser.Math.Clamp((dist - 360) / 420, 0, 1);
-      l.view.setAlpha(Phaser.Math.Linear(0.95, 0.24, t));
+      const near = Math.hypot(l.view.x - hx, l.view.y - hy) <= LABEL_NEAR;
+      const to = near ? 1 : 0;
+      const a = l.view.alpha;
+      l.view.setAlpha(Math.abs(to - a) <= step ? to : a + Math.sign(to - a) * step);
+      if (l.view.alpha > 0) nudgeSkillLabel(l.view, safe);
     }
   }
 
@@ -2217,14 +2239,22 @@ export class LanternHomeScene extends Phaser.Scene {
       this.playing = false;
       markState('homeGame', 'none');
       for (const l of this.labelViews) l.view.setVisible(true);
+      markState('labelsShown', '1');
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
+    // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
+    const onPause = (): void => {
+      for (const l of this.labelViews) l.view.setVisible(false);
+      markState('labelsShown', '0');
+    };
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(ACTIVITY_DONE, onDone);
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause);
     });
   }
 

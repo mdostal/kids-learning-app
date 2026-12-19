@@ -55,8 +55,9 @@ export function addSkillLabel(
   const tag = scene.add.graphics();
   const r = Math.min(14, h / 2);
   tag.fillStyle(0x000000, 0.14).fillRoundedRect(-w / 2, -h / 2 + 3, w, h, r);
-  tag.fillStyle(Palette.cream, 0.92).fillRoundedRect(-w / 2, -h / 2, w, h, r);
-  tag.lineStyle(S.rim, Palette.wood, 0.88).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
+  // Solid, never see-through (ui-redo slice 1: the washed-out tags on snow were hard to read in glare).
+  tag.fillStyle(Palette.cream, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
+  tag.lineStyle(S.rim, Palette.wood, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
   const label = scene.add.container(0, 0, [tag, words]).setDepth(spec.depth).setSize(w, h).setName(`skill-label-${spec.id}`);
   return moveSkillLabel(label, spec);
 }
@@ -69,6 +70,40 @@ export function moveSkillLabel(label: Phaser.GameObjects.Container, at: SkillLab
 /** The box a label covers. */
 export function skillLabelBox(label: Phaser.GameObjects.Container): { x: number; y: number; width: number; height: number } {
   return { x: label.x - label.width / 2, y: label.y - label.height / 2, width: label.width, height: label.height };
+}
+
+/** A rectangle by its edges. */
+export interface Edges {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * How far to shift a label's box so it lies inside `safe` (ui-redo slice 1:
+ * labels were cut off at the top of the screen, under the top bar, and ran
+ * off the right edge). A box wider or taller than `safe` keeps its left or
+ * top edge in. Returns {dx: 0, dy: 0} when it already fits.
+ */
+export function keepInView(box: { x: number; y: number; width: number; height: number }, safe: Edges): { dx: number; dy: number } {
+  let dx = 0;
+  let dy = 0;
+  if (box.x + box.width > safe.right) dx = safe.right - (box.x + box.width);
+  if (box.x + dx < safe.left) dx = safe.left - box.x;
+  if (box.y + box.height > safe.bottom) dy = safe.bottom - (box.y + box.height);
+  if (box.y + dy < safe.top) dy = safe.top - box.y;
+  return { dx, dy };
+}
+
+/**
+ * Keep a drawn label inside `safe` (world coordinates) without moving the
+ * label itself: its tag and words shift inside it, so the label's own spot
+ * (which Dev Mode drags and spreadLabels moves) is never changed.
+ */
+export function nudgeSkillLabel(label: Phaser.GameObjects.Container, safe: Edges): void {
+  const { dx, dy } = keepInView(skillLabelBox(label), safe);
+  for (const part of label.list as unknown as Phaser.GameObjects.Components.Transform[]) part.setPosition(dx, dy);
 }
 
 /** A label's box for spreadLabels: `fixed` ones stay where they are (a game's label belongs under its own sign). */

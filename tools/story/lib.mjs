@@ -74,9 +74,24 @@ export const SHOT_LIST = [
 
 /**
  * Top-bar buttons and the picture-map spot of the Letter Garden, in design pixels
- * (tests/e2e/helpers.ts). They have stayed put since the first build.
+ * (HUD in src/core/layout.ts). The map button moved from x 356 to 214 with the interface redo
+ * (2026-12-18), so `maps` lists every place it has been, newest first: old builds are still captured.
  */
-const HUD = { unlock: { x: 590, y: 700 }, book: { x: 72, y: 70 }, map: { x: 356, y: 70 }, mapLetters: { x: 240, y: 585 } };
+const HUD = {
+  unlock: { x: 590, y: 700 },
+  book: { x: 72, y: 70 },
+  maps: [{ x: 214, y: 70 }, { x: 356, y: 70 }],
+  mapLetters: { x: 240, y: 585 },
+};
+
+/** Taps the map button wherever this build has it. Returns true once the game says the map is open. */
+async function openMap(page, slow) {
+  for (const at of HUD.maps) {
+    await tapDesign(page, at.x, at.y);
+    if ((await waitData(page, 'data-map', (v) => v === '1', 6000 * slow)) !== null) return true;
+  }
+  return false;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -189,9 +204,7 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
     await shoot('02-home');
   });
   await step('03-map', async () => {
-    await tapDesign(page, HUD.map.x, HUD.map.y);
-    const open = await waitData(page, 'data-map', (v) => v === '1', 8000 * slow);
-    if (open === null && (await data(page, 'data-map')) !== null) throw new Error('the map did not open');
+    if (!(await openMap(page, slow))) throw new Error('the map did not open');
     await sleep(2000 * slow);
     await shoot('03-map');
   });
@@ -199,8 +212,8 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
     // Still on the map: open the Letter Garden from it, through its peek card when there is one.
     if (want('03-map') && !taken.includes('03-map')) throw new Error('no map to go from');
     if (!want('03-map')) {
-      await tapDesign(page, HUD.map.x, HUD.map.y);
-      await sleep(2500 * slow);
+      if (!(await openMap(page, slow))) throw new Error('the map did not open');
+      await sleep(1000 * slow);
     }
     const before = await data(page, 'data-scene');
     await tapDesign(page, HUD.mapLetters.x, HUD.mapLetters.y);

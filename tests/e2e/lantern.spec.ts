@@ -7,7 +7,7 @@ import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome } from '../../src/core/lantern/friends';
 import { SLED, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
-import { ACTIVITY_BAR } from '../../src/core/layout';
+import { ACTIVITY_BAR, BOOK, WALKER_SWITCH, walkerTraySpot } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
 test.describe('which look opens', () => {
@@ -788,10 +788,10 @@ test.describe('the lantern look', () => {
     // The Treasures page of the sticker book shows what was picked up.
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
-    await tapDesign(page, 290, 170);
+    await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
     await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     for (let i = 0; i < 10 && (await game.getAttribute('data-book-kind')) !== 'treasures'; i++) {
-      await tapDesign(page, 1096, 440);
+      await tapDesign(page, BOOK.next.x, BOOK.next.y);
     }
     await expect(game).toHaveAttribute('data-book-kind', 'treasures');
     await expect(game).toHaveAttribute('data-treasure-page', new RegExp(t.id));
@@ -1359,10 +1359,12 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-walker', 'lantern');
     await expect(game).toHaveAttribute('data-guide-picture', 'lantern');
 
-    // Tap the bottom-left walker medallion (center 60, 760) and pick Nubbin (second choice at 228, 760).
-    await tapDesign(page, 60, 760);
-    await page.waitForTimeout(200);
-    await tapDesign(page, 228, 760);
+    // Tap the bottom-left walker medallion and pick Nubbin (the second choice in the tray above it).
+    await tapDesign(page, WALKER_SWITCH.main.x, WALKER_SWITCH.main.y);
+    await expect(game).toHaveAttribute('data-walker-tray', /^open:/);
+    await page.waitForTimeout(400); // the tray's pop-in
+    await tapDesign(page, walkerTraySpot(1).x, walkerTraySpot(1).y);
+    await expect(game).toHaveAttribute('data-walker-tray', 'closed');
     await expect(game).toHaveAttribute('data-walker', 'nubbin');
     await expect(game).toHaveAttribute('data-guide-picture', 'nubbin');
 

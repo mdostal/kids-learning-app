@@ -22,18 +22,25 @@ export function isTouchTargetOk(size: Size): boolean {
   return size.width >= MIN_TOUCH_TARGET && size.height >= MIN_TOUCH_TARGET;
 }
 
-/** Always-on-screen buttons (UiScene), in design pixels. Kept clear of the walkable ground. */
+/**
+ * Always-on-screen buttons (UiScene), in design pixels. Kept clear of the walkable ground.
+ *
+ * Interface redo (ui-redo slice 1, .pHive/epics/ui-redo): play things top left (the
+ * book carries the star jar, then the map carries the heart jar), grown-up things
+ * top right on one cream corner, and nothing in between: the middle of the bar
+ * belongs to an open game's name plate.
+ */
 export const HUD = {
   /** Sticker book button, top left. */
   book: { x: 72, y: 70 },
-  /** Star counter next to it; earned stars fly here. Its count starts 12 px past the book's hit area. */
-  stars: { x: 176, y: 70 },
-  /** The map button, after the star counter (room for a three-digit count beside the 72 px star). */
-  map: { x: 356, y: 70 },
+  /** The star jar's star, on the chip hanging from the book's lower-right corner; earned stars fly here. */
+  stars: { x: 95, y: 106 },
+  /** The map button, right after the book (the mockup's spacing: a 30 px gap between the hit areas). */
+  map: { x: 214, y: 70 },
   /** In the hub only: the cloud button that opens the breathing buddy (CA-08). */
   breathe: { x: 470, y: 70 },
-  /** Heart counter (PANT-2640): past the hub's cloud button, with the same 48 px box margin. Hidden with one jar. */
-  hearts: { x: 600, y: 70 },
+  /** The heart jar's heart, on the chip hanging from the map's lower-right corner (PANT-2640). Hidden with one jar or no hearts yet. */
+  hearts: { x: 237, y: 106 },
   /** Grown-ups padlock, beside the mute button. Opens the gate, never the settings directly. */
   grownUp: { x: GAME_WIDTH - 170, y: 64 },
   mute: { x: GAME_WIDTH - 64, y: 64 },
@@ -46,24 +53,87 @@ export const KID_HUD_TARGET = 112;
  * How big each top bar button is drawn and how big its hit area is, in design
  * pixels (PANT-2661, #177). Kid buttons get at least `KID_HUD_TARGET`; the
  * grown-ups padlock stays at the plain `MIN_TOUCH_TARGET` so it doesn't invite
- * play. The star and heart counters only show, so they have no hit area.
+ * play. The star and heart jars only show (they are chips on the book and the
+ * map), so they have no hit area: a tap on a chip reaches the button under it.
  */
 export const HUD_SIZE = {
   book: { art: 112, hit: KID_HUD_TARGET },
-  stars: { art: 72, hit: 0 },
+  stars: { art: 34, hit: 0 },
   map: { art: 112, hit: KID_HUD_TARGET },
-  hearts: { art: 72, hit: 0 },
+  hearts: { art: 34, hit: 0 },
   grownUp: { art: 64, hit: MIN_TOUCH_TARGET },
   mute: { art: 112, hit: KID_HUD_TARGET },
 } as const;
 
 export type HudButton = keyof typeof HUD_SIZE;
 
+/** The top bar's tappable buttons (the jars are chips on them, not buttons). */
+export const HUD_BUTTONS = ['book', 'map', 'grownUp', 'mute'] as const satisfies readonly HudButton[];
+
+/**
+ * The jar chips: a cream pill with the jar's picture and its count, hanging
+ * from a button's lower-right corner (the mockup's `.jar`). The chip's right
+ * edge is fixed `right` px past the button's middle and it grows to the left as
+ * the count gets more digits, so it never reaches the next button.
+ */
+export const HUD_CHIP = {
+  /** Which button each jar hangs on. */
+  on: { stars: 'book', hearts: 'map' },
+  right: 70,
+  /** The chip's middle, this far below the button's middle. */
+  dy: 36,
+  height: 44,
+  padLeft: 6,
+  padRight: 12,
+  gap: 2,
+  font: 26,
+  /** About how wide one bold digit is at `font`. */
+  digit: 16,
+} as const;
+
+/** The box a jar chip covers when it shows a count of `digits` digits. */
+export function hudChipBox(jar: 'stars' | 'hearts', digits: number): { left: number; right: number; top: number; bottom: number } {
+  const c = HUD_CHIP;
+  const on = HUD[c.on[jar]];
+  const right = on.x + c.right;
+  const width = c.padLeft + HUD_SIZE[jar].art + c.gap + digits * c.digit + c.padRight;
+  const y = on.y + c.dy;
+  return { left: right - width, right, top: y - c.height / 2, bottom: y + c.height / 2 };
+}
+
+/** The cream corner behind the grown-ups padlock and the sound button (the mockup's `.grownup-cluster`). */
+export const GROWN_UP_CORNER = { left: GAME_WIDTH - 214, top: 14, right: GAME_WIDTH - 4, bottom: 114, radius: 50, alpha: 0.55 } as const;
+
 /** The box a top bar button covers on screen: its art or its hit area, whichever is bigger. */
 export function hudBox(key: HudButton): { left: number; right: number; top: number; bottom: number } {
   const half = Math.max(HUD_SIZE[key].art, HUD_SIZE[key].hit) / 2;
   const { x, y } = HUD[key];
   return { left: x - half, right: x + half, top: y - half, bottom: y + half };
+}
+
+/**
+ * The guide switcher (src/scenes/lantern/walkerSwitch.ts): one medallion bottom
+ * left with a gold "opens" badge, and a tray of choices that opens upward in a
+ * column, `perColumn` to a column, so it never covers the market art along the
+ * bottom edge or reaches the top bar.
+ */
+export const WALKER_SWITCH = {
+  main: { x: 70, y: GAME_HEIGHT - 70, size: 96 },
+  /** The gold badge on the medallion's upper-right edge. */
+  badge: { dx: 34, dy: -34, radius: 16 },
+  choice: 80,
+  /** The first choice's middle sits this far above the medallion's middle. */
+  firstDy: 108,
+  step: 92,
+  perColumn: 5,
+} as const;
+
+/** Where choice `i` of the guide tray sits (its middle). */
+export function walkerTraySpot(i: number): { x: number; y: number } {
+  const w = WALKER_SWITCH;
+  const col = Math.floor(i / w.perColumn);
+  const row = i % w.perColumn;
+  return { x: w.main.x + col * w.step, y: w.main.y - w.firstDy - row * w.step };
 }
 
 /** Where the guide can walk (the ground), in design pixels. */
@@ -191,3 +261,247 @@ export const HARVEST_MAT = {
     return { x: 830 + ((i % 2) - 0.5) * 164, y: 478 + Math.floor(i / 2) * 170 };
   },
 } as const;
+
+/**
+ * The sticker book (StickerBookScene, ui-redo slice 2): a paper sheet with a
+ * wooden rim under the top bar, a strip of tabs across its top (one per place,
+ * then home, then the finds basket), and a two-page spread under them: the
+ * open place on the left, its stickers on the right. Tests tap these spots.
+ */
+export const BOOK = (() => {
+  const sheet = { left: 16, top: 132, right: GAME_WIDTH - 16, bottom: GAME_HEIGHT - 14, rim: 10, radius: 34 };
+  const paper = { left: sheet.left + sheet.rim, top: sheet.top + sheet.rim, right: sheet.right - sheet.rim, bottom: sheet.bottom - sheet.rim };
+  const tab = { width: 84, height: 76, pitch: 90, y: paper.top + 8 + 38, count: 12 };
+  const stripLeft = paper.left + (paper.right - paper.left - (tab.count * tab.pitch - (tab.pitch - tab.width))) / 2;
+  const pages = { top: tab.y + tab.height / 2 + 10, bottom: paper.bottom - 14, left: paper.left + 20, right: paper.right - 20 };
+  const middle = (pages.left + pages.right) / 2;
+  return {
+    sheet,
+    paper,
+    tab,
+    /** The middle of tab `i` (places first, then home, then the finds basket last). */
+    tabAt: (i: number) => ({ x: stripLeft + tab.width / 2 + i * tab.pitch, y: tab.y }),
+    pages,
+    left: { left: pages.left, right: middle - 8 },
+    right: { left: middle + 8, right: pages.right },
+    middle,
+    /** Sticker cells, biggest first: a place's stickers take the biggest size whose grid fits the right page. */
+    cells: [128, 112, 100, 88, 80] as const,
+    /** The finds side's frame (the shelves, daily finds, critters, treasures and stories pages keep their old layout inside it). */
+    finds: { left: 100, top: 116, width: 940, height: 660 },
+    /** Page arrows on the finds side, on the sheet's side edges. */
+    prev: { x: 84, y: 470 },
+    next: { x: 1096, y: 470 },
+    /** The "put it away" chevron: on the sheet's lower corner, on the child's hand side (`right` by default). */
+    close: { right: { x: GAME_WIDTH - 56, y: GAME_HEIGHT - 54 }, left: { x: 56, y: GAME_HEIGHT - 54 }, size: 88 },
+  } as const;
+})();
+
+/** How many columns and rows of `cell` px fit the book's right page under its header. */
+export function bookGrid(count: number, cell: number): { cols: number; rows: number; fits: boolean } {
+  const width = BOOK.right.right - BOOK.right.left;
+  const height = BOOK.pages.bottom - BOOK.pages.top - BOOK_PAGE_HEADER;
+  const cols = Math.max(1, Math.floor(width / cell));
+  const rows = Math.ceil(count / cols);
+  return { cols, rows, fits: rows * cell <= height };
+}
+
+/** The height of a page's header (the place's sign and name on the left, the stickers' row of stars on the right). */
+export const BOOK_PAGE_HEADER = 64;
+
+/** The biggest sticker cell whose grid of `count` fits the right page. */
+export function bookCell(count: number): number {
+  return BOOK.cells.find((c) => bookGrid(count, c).fits) ?? BOOK.cells[BOOK.cells.length - 1];
+}
+
+/**
+ * The picture map (MapScene, ui-redo slice 3): the same paper sheet as the
+ * book, filled edge to edge with the painted 3x3 world, with each place as a
+ * 96 px pin (its signpost picture on a white disc), its name on a plate under
+ * it and its stars as a star-and-number chip on its shoulder. Tests tap these spots.
+ */
+export const MAP_SHEET = (() => {
+  const sheet = BOOK.sheet;
+  const paper = BOOK.paper;
+  /** The painted world is 3x3 tiles of 1376x768 (src/core/lantern/homeMap.ts HOME_MAP.image), drawn to cover the paper. */
+  const aspect = 1376 / 768;
+  const height = paper.bottom - paper.top;
+  const width = Math.round(height * aspect);
+  const world = { x: Math.round((paper.left + paper.right - width) / 2), y: paper.top, width, height };
+  return {
+    sheet,
+    paper,
+    /** The painting: as tall as the paper, a little wider, so its sides are cropped by the paper's edge. */
+    world,
+    /** A pin's radius (96 px across, at least the 64 px touch target). */
+    pin: 48,
+    /** The white disc the signpost picture sits on is this much smaller than the pin. */
+    pictureInset: 6,
+    /** The name plate under a pin: its gap below the pin, height, font and side padding. */
+    caption: { gap: 6, height: 34, font: 18, pad: 12 },
+    /** The stars chip on a pin's upper right shoulder: its middle relative to the pin's middle, and its height. */
+    chip: { dx: 44, dy: -38, height: 36, font: 22, star: 24 },
+    /** The "you are here" medallion. */
+    here: { size: 64 },
+    /** The "put it away" chevron, the book's spot (on the child's hand side). */
+    close: BOOK.close,
+  } as const;
+})();
+
+/**
+ * Each place's pin on the picture map, on its landmark in the painting
+ * (MAP_SHEET.world). `house` is the Dress-Up House on the farm, kept clear of
+ * the chevron at the lower right.
+ */
+export const MAP_PINS = {
+  woods: { x: 584, y: 233 },
+  hanukkah: { x: 590, y: 385 },
+  christmas: { x: 433, y: 469 },
+  kwanzaa: { x: 747, y: 469 },
+  calm: { x: 191, y: 284 },
+  writing: { x: 253, y: 491 },
+  letters: { x: 197, y: 671 },
+  numbers: { x: 528, y: 660 },
+  maker: { x: 742, y: 654 },
+  shore: { x: 1000, y: 447 },
+  house: { x: 974, y: 640 },
+} as const;
+
+export type MapPinId = keyof typeof MAP_PINS;
+
+/**
+ * How many lines a room tab's name takes when wrapped to `width` at bold 18 px
+ * (about 10.5 px a character), or Infinity when one word is wider than the tab.
+ */
+export function roomLabelLines(name: string, width: number): number {
+  const fit = Math.floor(width / 10.5);
+  let lines = 1;
+  let used = 0;
+  for (const word of name.split(/\s+/)) {
+    if (word.length > fit) return Number.POSITIVE_INFINITY;
+    const need = used === 0 ? word.length : used + 1 + word.length;
+    if (need > fit) {
+      lines += 1;
+      used = word.length;
+    } else used = need;
+  }
+  return lines;
+}
+
+/** Where a pin ends at the bottom: the foot of its name plate, with the plate's shadow. */
+export function mapPinBottom(pin: { y: number }): number {
+  const c = MAP_SHEET.caption;
+  return pin.y + MAP_SHEET.pin + c.gap + c.height + 3;
+}
+
+/** A pin's name plate box for a name `chars` long (about 10.5 px a character in bold 18 px). */
+export function mapCaptionBox(pin: { x: number; y: number }, chars: number): { left: number; right: number; top: number; bottom: number } {
+  const c = MAP_SHEET.caption;
+  const half = (Math.ceil(chars * 10.5) + c.pad * 2) / 2;
+  const top = pin.y + MAP_SHEET.pin + c.gap;
+  return { left: pin.x - half, right: pin.x + half, top, bottom: top + c.height };
+}
+
+/** A pin's stars chip box for a count of `digits` digits. */
+export function mapChipBox(pin: { x: number; y: number }, digits: number): { left: number; right: number; top: number; bottom: number } {
+  const c = MAP_SHEET.chip;
+  const width = 8 + c.star + 4 + digits * 14 + 10;
+  const x = pin.x + c.dx;
+  const y = pin.y + c.dy;
+  return { left: x - width / 2, right: x + width / 2, top: y - c.height / 2, bottom: y + c.height / 2 };
+}
+
+/**
+ * The place card (ui-redo slice 3): a sheet that rises from the bottom of
+ * the map when a pin is tapped. The top of the map stays in view above it (a
+ * tap there puts the card away). On the left, the room's picture with the
+ * place's sign and one green "go there" button; on the right, the place's
+ * rooms as a row of picture tabs, and the open room's games as two columns
+ * of tiles. Each tile plays its game when tapped; its hear-the-name button
+ * is a separate 72 px target with a 12 px gap. The column on the child's
+ * hand side is kept free for the chevron.
+ */
+export const PLACE_CARD = {
+  top: 250,
+  pad: 16,
+  panelWidth: 260,
+  gap: 16,
+  room: { maxWidth: 140, height: 88, gap: 12, picture: 52, pictureSmall: 34, font: 18 },
+  tile: { height: 120, gapX: 16, gapY: 12, picture: 96, pad: 12, font: 20 },
+  hear: { size: 72, gap: 12 },
+  go: { height: 76 },
+  sign: 96,
+} as const;
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Where everything on the place card goes for a child's hand, `rooms` room tabs and `games` tiles. */
+export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: number) {
+  const C = PLACE_CARD;
+  const paper = BOOK.paper;
+  const close = BOOK.close[hand];
+  const closeEdge = BOOK.close.size / 2 + 12;
+  const card: Box = { left: paper.left, top: C.top, right: paper.right, bottom: paper.bottom };
+  const inner: Box = {
+    left: hand === 'left' ? close.x + closeEdge : card.left + C.pad,
+    right: hand === 'right' ? close.x - closeEdge : card.right - C.pad,
+    top: card.top + 14,
+    bottom: card.bottom - 14,
+  };
+  const panel: Box = { left: inner.left, top: inner.top, right: inner.left + C.panelWidth, bottom: inner.bottom };
+  const go: Box = { left: panel.left + 12, right: panel.right - 12, bottom: panel.bottom - 12, top: panel.bottom - 12 - C.go.height };
+  const area = { left: panel.right + C.gap, right: inner.right };
+  const roomWidth = Math.min(C.room.maxWidth, (area.right - area.left - C.room.gap * Math.max(0, rooms - 1)) / Math.max(1, rooms));
+  const roomBoxes: Box[] =
+    rooms > 1
+      ? Array.from({ length: rooms }, (_, i) => {
+          const left = area.left + i * (roomWidth + C.room.gap);
+          return { left, right: left + roomWidth, top: inner.top, bottom: inner.top + C.room.height };
+        })
+      : [];
+  const tilesTop = roomBoxes.length ? inner.top + C.room.height + 14 : inner.top;
+  const tileWidth = (area.right - area.left - C.tile.gapX) / 2;
+  const tiles = Array.from({ length: games }, (_, i) => {
+    const left = area.left + (i % 2) * (tileWidth + C.tile.gapX);
+    const top = tilesTop + Math.floor(i / 2) * (C.tile.height + C.tile.gapY);
+    const tile: Box = { left, right: left + tileWidth, top, bottom: top + C.tile.height };
+    const hx = tile.right - C.tile.pad / 2 - C.hear.size / 2;
+    const hy = (tile.top + tile.bottom) / 2;
+    const hear: Box = { left: hx - C.hear.size / 2, right: hx + C.hear.size / 2, top: hy - C.hear.size / 2, bottom: hy + C.hear.size / 2 };
+    const play: Box = { left: tile.left, right: hear.left - C.hear.gap, top: tile.top, bottom: tile.bottom };
+    return { tile, play, hear };
+  });
+  return { card, inner, panel, go, rooms: roomBoxes, tiles, close, area };
+}
+
+/** The middle of a box. */
+export function boxMiddle(b: Box): { x: number; y: number } {
+  return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
+}
+
+/**
+ * Today's path's lantern (ui-redo slices 3 and 4): a gold pill at the bottom
+ * right of the home map with a lantern and one stone per step of today's
+ * path, the done ones lit. It opens today's path. Its whole pill is the hit area.
+ */
+export const PATH_LANTERN = {
+  x: GAME_WIDTH - 142,
+  y: GAME_HEIGHT - 66,
+  width: 248,
+  height: 96,
+  /** The stones: this big, at most `pitch` apart, between `from` and `to` (relative to the pill's middle). */
+  stone: { r: 13, pitch: 36, from: -42, to: 96 },
+  lantern: { dx: -88 },
+} as const;
+
+/** Where stone `i` of `goal` sits on the lantern pill (x relative to its middle): spread over the room, at most `pitch` apart. */
+export function pathStoneX(i: number, goal: number): number {
+  const S = PATH_LANTERN.stone;
+  const pitch = goal > 1 ? Math.min(S.pitch, (S.to - S.from) / (goal - 1)) : 0;
+  return S.from + i * pitch;
+}

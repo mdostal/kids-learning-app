@@ -2,6 +2,9 @@ import { expect, test, type Page } from './test';
 import { expectScene, tapDesign } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { BOOK, HUD } from '../../src/core/layout';
+import { STORIES } from '../../src/core/lantern/stories';
+import { ERRANDS } from '../../src/core/lantern/errands';
 
 test.use({ pinLook: null });
 
@@ -68,18 +71,22 @@ test('brush, carry, resume stitching and twirl once for the wooden keepsake', as
   expect(child.stories.button.plays).toBe(1);
   await page.reload();
   await expectScene(page, 'home');
-  await tapDesign(page, 72, 70);
+  await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(game).toHaveAttribute('data-book', 'open');
-  await tapDesign(page, 290, 170);
+  await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
   await expect(game).toHaveAttribute('data-book-page', 'finds');
   for (let i = 0; i < 20 && (await game.getAttribute('data-book-kind')) !== 'stories'; i++) {
-    await tapDesign(page, 1096, 440);
+    await tapDesign(page, BOOK.next.x, BOOK.next.y);
     await page.waitForTimeout(100);
   }
   await expect(game).toHaveAttribute('data-story-keepsakes', 'mitten soup shell button');
   await page.screenshot({ path: info.outputPath('stickers.png') });
-  // Five stories and three errands put the fourth sticker and its replay disc at x=595.
-  await tapDesign(page, 595, 308);
-  await tapDesign(page, 595, 438);
+  // The button's keepsake on the Stories plank, then its play button under it. The plank holds the stories' keepsakes,
+  // then the errands', spread from left + 175 to left + width - 55 of the BOOK.finds frame, 52 px above the plank at
+  // top + 250 (StickerBookScene drawStories); the play button is 130 px lower.
+  const keepsakes = [...STORIES.map((st) => st.id), ...ERRANDS.map((e) => e.id)];
+  const keepsakeX = BOOK.finds.left + 175 + keepsakes.indexOf('button') * ((BOOK.finds.width - 230) / (keepsakes.length - 1));
+  await tapDesign(page, keepsakeX, BOOK.finds.top + 198);
+  await tapDesign(page, keepsakeX, BOOK.finds.top + 328);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].stories.button.beat)).toBe(0);
 });

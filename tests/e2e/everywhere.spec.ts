@@ -2,6 +2,9 @@ import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { DESIGN, enterPlace, expectScene, openActivity, playToEnd, recordSpeech, spoken, tapDesign, tapSpot, SPOTS } from './helpers';
+import { BOOK } from '../../src/core/layout';
+/** The finds basket, last on the book's tab strip. */
+const BOOK_FINDS = BOOK.tabAt(BOOK.tab.count - 1);
 
 /*
  * Finds everywhere (story K14): Whisper Woods and Shell Shore with their
@@ -152,7 +155,7 @@ async function tapInPlace(page: Page, x: number, y: number): Promise<void> {
 }
 
 /** The book's turn-the-page arrow on its right edge (src/scenes/StickerBookScene.ts addArrow). */
-const BOOK_NEXT: Pt = { x: 1096, y: 440 };
+const BOOK_NEXT: Pt = BOOK.next;
 
 test.describe('Daily finds in the hub', () => {
   test('a find the guide is standing on can still be picked up: the tap passes through the guide', async ({ page }) => {
@@ -224,7 +227,7 @@ test.describe('Daily finds in the hub', () => {
         await tapSpot(page, SPOTS.book);
         await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
-      await tapDesign(page, 290, 170);
+      await tapDesign(page, BOOK_FINDS.x, BOOK_FINDS.y);
       await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     }).toPass({ timeout: waitFor(60_000) });
     await expect(game).toHaveAttribute('data-finds', '3');

@@ -5,6 +5,7 @@ import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
 import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
 import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
+import { BOOK } from '../../src/core/layout';
 
 /*
  * The holiday finds (story K1): each world's second zone and its two
@@ -183,7 +184,8 @@ test.describe('Holiday finds', () => {
 });
 
 /** The sticker book's page tabs (src/scenes/StickerBookScene.ts: page left 90, top 110). */
-const BOOK_TAB = { stickers: { x: 160, y: 170 }, finds: { x: 290, y: 170 } } as const;
+/** The book's tabs: the first place's (the stickers side) and the finds basket, last on the strip. */
+const BOOK_TAB = { stickers: BOOK.tabAt(0), finds: BOOK.tabAt(BOOK.tab.count - 1) } as const;
 const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { finds: string[] }[] }).children?.[0]?.finds ?? []);
 
 test.describe('My finds shelf', () => {
