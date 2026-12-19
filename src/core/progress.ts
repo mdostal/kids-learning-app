@@ -1120,7 +1120,22 @@ export class Progress {
     return got;
   }
 
-  /** Drop the delivery under way (code paths only; there is no child-facing cancel). */
+  /**
+   * The child chose another friend for the cocoa under way (they tapped a
+   * chilly friend). The rider stays. False when there is no delivery, it
+   * already goes to them, or the pair is not valid (the rider cannot get its own cocoa).
+   */
+  redirectDelivery(to: FriendId): boolean {
+    const d = this.me.delivery;
+    if (!d || d.to === to) return false;
+    const ok = parseDelivery({ rider: d.rider, to });
+    if (!ok) return false;
+    this.me.delivery = ok;
+    this.changed();
+    return true;
+  }
+
+  /** Drop the delivery under way, with no penalty: the "put the sled back" button on the home map (founder triage t-036). */
   cancelDelivery(): void {
     if (!this.me.delivery) return;
     delete this.me.delivery;
