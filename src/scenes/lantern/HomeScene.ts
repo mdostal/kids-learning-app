@@ -1,4 +1,5 @@
 import { DOM_COVER, isCovered } from '../../core/domCover';
+import { reducedMotion } from '../../core/motion';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -344,6 +345,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
+    this.signWords = this.svc.progress.child.signWords === true;
     this.showEarned.clear();
     this.picked.clear();
     this.moving.clear();
@@ -383,7 +385,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addTopBand();
     this.addHero();
     this.addFriend();
-    addWalkerSwitcher(this, this.hero);
+    // The guide tray opens over the map's bottom left: the word labels hide while it is open (ui-redo slice 5).
+    addWalkerSwitcher(this, this.hero, (open) => this.coverLabels('walker-tray', open));
     addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
@@ -410,6 +413,7 @@ export class LanternHomeScene extends Phaser.Scene {
       play: (tones) => this.svc.sound.play(tones),
       say: (id) => this.say(id),
       calm: () => this.calm,
+      still: () => this.motionStill,
       dusk: () => ({ level: this.toys.level, target: this.toys.target }),
       busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       guide: () => this.hero,
@@ -449,6 +453,7 @@ export class LanternHomeScene extends Phaser.Scene {
       play: (tones) => this.svc.sound.play(tones),
       say: (id) => this.say(id),
       calm: () => this.calm,
+      still: () => this.motionStill,
       dusk: () => this.toys.level,
       busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       walkAlong: (to, done) => {
@@ -1212,6 +1217,31 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.svc.progress.child.calm;
   }
 
+  /**
+   * Interface motion is still: Calm, or the device asks for reduced motion
+   * (ui-redo slice 5, AC3). The signs' glows, bobs and sways, the game signs'
+   * hops and the "go in?" card's pulse loop for ever, so they ask this, not
+   * only Calm (which also quiets sounds and puffs).
+   */
+  private get motionStill(): boolean {
+    return reducedMotion(this.svc.progress.child.calm);
+  }
+
+  /** What else covers the map's word labels now (the guide tray), besides a game, a paused map or a DOM sheet. */
+  private readonly labelCovers = new Set<string>();
+
+  /** Something drawn over the map comes or goes: the word labels hide under it, so none peeks out round it. */
+  private coverLabels(name: string, on: boolean): void {
+    if (on) this.labelCovers.add(name);
+    else this.labelCovers.delete(name);
+    this.refreshLabels();
+  }
+
+  /** Show the word labels only when nothing covers the map (and the grown-ups' "Words on signs" is on). */
+  private refreshLabels(): void {
+    this.showLabels(!this.playing && !this.sys.isPaused() && !isCovered() && this.labelCovers.size === 0);
+  }
+
   private say(id: string): void {
     this.svc.lines.say(id);
   }
@@ -1370,6 +1400,7 @@ export class LanternHomeScene extends Phaser.Scene {
       fx: { puff: FX_PUFF, glow: FX_GLOW },
       payoffDepth: SKILL_LABEL_DEPTH + 10,
       calm: () => this.calm,
+      still: () => this.motionStill,
       busy: () => this.card !== null || this.leaving || this.playing || this.devEditing,
       say: (id) => this.say(id),
       friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
@@ -1528,7 +1559,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
       const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
-      if ((sp?.beat ?? 0) === 3) {
+      if ((sp?.beat ?? 0) === 3 && !this.motionStill) {
         this.tweens.add({ targets: bubble, scale: 1.12, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
       this.storyBubble = bubble;
@@ -1562,7 +1593,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.storyHintTimer = this.time.delayedCall(8000, () => {
           const at = toScreen(target.area);
           const ring = this.add.circle(at.x, at.y, Math.max(44, (target.area.width * HOME_MAP.scale) / 2), 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(at.y + 10);
-          this.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          if (!this.motionStill) this.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           this.storyHintRing = ring;
         });
       }
@@ -1770,6 +1801,18 @@ export class LanternHomeScene extends Phaser.Scene {
   private gameLabels: { id: string; text: string }[] = [];
   /** The drawn labels: a place's can move to make room, a game's stays under its sign. */
   private labelViews: { view: Phaser.GameObjects.Container; fixed: boolean }[] = [];
+  /** The grown-ups' "Words on signs" switch for this child (off by default, triage t-008): off, the labels never show. */
+  private signWords = false;
+
+  /**
+   * Show the word labels, or hide them (under the book, the map, a game, today's path or the gate).
+   * With "Words on signs" off they stay hidden whatever `show` says; tests read data-labels-shown.
+   */
+  private showLabels(show: boolean): void {
+    const on = show && this.signWords;
+    for (const l of this.labelViews) l.view.setVisible(on);
+    markState('labelsShown', on ? '1' : '0');
+  }
 
   /** No two skill labels may touch: the place labels move up or down until they are clear (tests read data-label-overlaps). */
   private spreadSkillLabels(): void {
@@ -1855,7 +1898,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(sign.displayWidth * 0.72 + 24, 28)
       .setAlpha(0.56)
       .setDepth(foot.y - 1);
-    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!this.motionStill) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.devEditing) return;
@@ -1883,7 +1926,7 @@ export class LanternHomeScene extends Phaser.Scene {
         },
       });
     }
-    if (this.calm) return;
+    if (this.motionStill) return;
     this.tweens.add({ targets: sign, angle: { from: -2, to: 2 }, duration: 1700 + index * 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // One sign after another takes a hop, like a wave going round the map.
     this.time.addEvent({
@@ -2128,7 +2171,7 @@ export class LanternHomeScene extends Phaser.Scene {
       word: spot.word,
       stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => this.closeCard('go', place.id),
       onStay: () => this.closeCard('stay'),
@@ -2155,7 +2198,7 @@ export class LanternHomeScene extends Phaser.Scene {
       word: spot.word,
       stars: 0,
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => this.closeCard('go', spot.id),
       onStay: () => this.closeCard('stay'),
@@ -2237,26 +2280,18 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
-      const show = !isCovered(); // today's path or the grown-ups' gate may still be over the map
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
+      this.refreshLabels(); // today's path, the grown-ups' gate or the guide tray may still be over the map
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
     // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
-    const onPause = (): void => {
-      for (const l of this.labelViews) l.view.setVisible(false);
-      markState('labelsShown', '0');
-    };
+    const onPause = (): void => this.showLabels(false);
     // Today's path and the grown-ups' gate are DOM sheets that don't pause the map: they say when they cover it.
-    const onCover = (covered: boolean): void => {
-      const show = !covered && !this.playing && !this.sys.isPaused();
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
-    };
+    const onCover = (): void => this.refreshLabels();
     this.game.events.on(DOM_COVER, onCover);
-    if (isCovered()) onCover(true);
+    markState('signWords', this.signWords ? 'on' : 'off');
+    onCover();
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -2292,7 +2327,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
       .setName(`game-star-${play.placeId}/${spot.id}`);
-    let bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    let bob = this.motionStill ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
     const skill = kindSkillLabel(spot.kind!);
     const labelView = addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
@@ -2366,7 +2401,7 @@ export class LanternHomeScene extends Phaser.Scene {
       badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
       word: gameName(kind),
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => {
         this.closeGameCard();
@@ -2412,7 +2447,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = true;
     this.dragging = false;
     // The map's word labels sit above everything on the map, so they would show through round the game's name card.
-    for (const l of this.labelViews) l.view.setVisible(false);
+    this.showLabels(false);
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);
@@ -2463,7 +2498,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const at = toScreen(mapPt);
     const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
-    let hop = this.calm ? null : this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
+    let hop = this.motionStill ? null : this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
     const mark = `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`;
     this.critters.push(mark);
     const hit = this.add.zone(at.x, at.y, HOME_GAME_SIGN.critterTouch, HOME_GAME_SIGN.critterTouch).setInteractive({ useHandCursor: true });
@@ -2534,7 +2569,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
     art.setScale(Math.min(TREASURE_SIZE / art.width, TREASURE_SIZE / art.height));
     const startBob = (y: number) => {
-      if (!this.calm) this.tweens.add({ targets: art, y: y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!this.motionStill) this.tweens.add({ targets: art, y: y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     };
     startBob(at.y);
     const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
@@ -2608,7 +2643,7 @@ export class LanternHomeScene extends Phaser.Scene {
       marks.push(`${c.id}:${Math.round(at.x)},${Math.round(at.y)}`);
 
       const startIdle = () => {
-        if (this.calm || GUIDE_STILL) return;
+        if (this.motionStill || GUIDE_STILL) return;
         const delay = (idx * 230) % 1400;
         if (c.idle === 'flutter') {
           this.tweens.add({ targets: img, y: at.y - 16, angle: c.flipX ? -7 : 7, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

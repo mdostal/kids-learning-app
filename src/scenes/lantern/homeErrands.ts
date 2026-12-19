@@ -44,6 +44,8 @@ export interface ErrandsHost {
   play(tones: readonly Tone[]): boolean;
   say(id: string): void;
   calm(): boolean;
+  /** Looping motion (glows, bobs, steam) is still: Calm or the device's reduced motion (ui-redo slice 5). Calm alone when absent. */
+  still?(): boolean;
   /** The level of dusk now, 0 to 1, and where the dial is heading. */
   dusk(): { level: number; target: number };
   /** A card is open, the scene is leaving, or a game is playing on the map: taps wait. */
@@ -136,7 +138,7 @@ export class HomeErrands {
               this.scene.tweens.killTweensOf(fly.img);
               fly.img.setPosition(at.x, at.y);
               fly.hit.setPosition(at.x, at.y);
-              if (!this.host.calm()) {
+              if (!(this.host.still?.() ?? this.host.calm())) {
                 this.scene.tweens.add({ targets: fly.img, y: at.y - 12, duration: 1300 + (Math.round(pt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
               }
             }
@@ -244,7 +246,7 @@ export class HomeErrands {
     const img = this.scene.add.image(at.x, at.y, this.art(spot.art, FX_GLOW_AMBER)).setDisplaySize(30, 30).setDepth(GLOW_DEPTH).setAlpha(0).setName(`errand-${spot.id}`);
     this.scene.tweens.add({ targets: img, alpha: 1, duration: 600 });
     // They bob gently and never flee; in calm mode they hold still.
-    if (!this.host.calm()) {
+    if (!(this.host.still?.() ?? this.host.calm())) {
       this.scene.tweens.add({ targets: img, y: at.y - 12, duration: 1300 + (Math.round(livePt.x) % 5) * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     const hit = this.scene.add.zone(at.x, at.y, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`errand-hit-${spot.id}`);
@@ -416,7 +418,7 @@ export class HomeErrands {
       const target = next?.spot === 'hedgehog' ? this.hedgehog : [...this.flies.values()][0]?.img;
       if (!target) return;
       const ring = this.scene.add.circle(target.x, target.y, 40, 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(GLOW_DEPTH + 1).setName('errand-hint');
-      this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!(this.host.still?.() ?? this.host.calm())) this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.hint = ring;
     });
   }

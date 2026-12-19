@@ -5,7 +5,10 @@ import { LANTERN_ASSET_ROOT } from '../core/lantern/assets';
 import { Palette } from '../core/palette';
 import { Tones } from '../core/sound';
 import { HUB_ID } from '../core/activities/finds/everywhere';
-import { MAX_TILT, ownedByPlace, PAGE_CAP, pageAsset, pageTexture, PLAY_PAGES, sheetsFor, stickerFrame, stickerNameLine, type Placement, type PlayAsset, type PlaySticker } from '../core/stickerPlay';
+import { freeSpot, MAX_TILT, nudgeSpot, ownedByPlace, PAGE_CAP, pageAsset, pageTexture, PLAY_PAGES, sheetsFor, stickerFrame, stickerNameLine, type Placement, type PlayAsset, type PlaySticker } from '../core/stickerPlay';
+import { FOCUS } from '../core/mirrorLayout';
+import { placeCaption } from '../core/places';
+import { mirror } from '../ui/a11yMirrors';
 import { markState, services } from '../services';
 import { HudTex } from './hudArt';
 import { tapNudge } from './tapNudge';
@@ -165,7 +168,7 @@ export class PlayPages {
 
   // The column of tabs -----------------------------------------------------------------
 
-  private tab(i: number, name: string, lit: boolean, picture: Phaser.GameObjects.GameObject[], onTap: () => void): Phaser.GameObjects.Container {
+  private tab(i: number, name: string, label: string, lit: boolean, picture: Phaser.GameObjects.GameObject[], onTap: () => void): Phaser.GameObjects.Container {
     const { scene } = this.host;
     const T = BOOK.tab;
     const at = P.columnTab(i);
@@ -175,6 +178,7 @@ export class PlayPages {
     const tab = scene.add.container(at.x + (lit ? 4 : 0), at.y, [back, ...picture]).setSize(T.width, T.height).setName(name).setInteractive({ useHandCursor: true });
     tab.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, onTap);
     this.host.content.add(tab);
+    mirror(this.host.scene, tab, { label, order: FOCUS.sheet, pressed: lit ? () => true : undefined });
     return tab;
   }
 
@@ -193,7 +197,8 @@ export class PlayPages {
     const { scene, content } = this.host;
     // (The play pages' own tab heads the column: the book draws it, the strip's first tab, at the same spot.)
     PLAY_PAGES.forEach((id, p) => {
-      const tab = this.tab(p + 1, `play-page-tab-${p}`, p === this.page, [this.pageThumb(p)], () => {
+      const said = PAGE_LINES[id] ? services(scene).lines.get(PAGE_LINES[id]!).text : `Page ${p + 1}`;
+      const tab = this.tab(p + 1, `play-page-tab-${p}`, said, p === this.page, [this.pageThumb(p)], () => {
         // The page that is open: its tab still answers, and the page's name is said again (t-017).
         if (p === this.page) {
           tapNudge(scene, tab);
@@ -208,7 +213,7 @@ export class PlayPages {
     });
     const mine = scene.add.image(0, 0, HudTex.Star);
     mine.setScale(56 / Math.max(mine.width, mine.height));
-    this.tab(PLAY_PAGES.length + 1, 'book-mine-tab', false, [mine], () => {
+    this.tab(PLAY_PAGES.length + 1, 'book-mine-tab', 'My stickers', false, [mine], () => {
       services(scene).sound.play(Tones.tap);
       this.host.showMine();
     });
@@ -266,6 +271,13 @@ export class PlayPages {
     this.layer.add(img);
     this.placed.set(pl.n, img);
     if (settle) this.settle(img, pl.r);
+    // Its mirror: activating it does what a tap does (its name and a wiggle); arrow keys move it and Delete takes it off.
+    mirror(scene, img, {
+      label: `${this.stickerWords(pl.s)} on the page`,
+      order: FOCUS.sheetBody,
+      hint: 'Arrow keys move it. Delete takes it off the page.',
+      onKey: (key) => this.keyPlaced(pl.n, img, key),
+    });
     return img;
   }
 
@@ -358,6 +370,63 @@ export class PlayPages {
       this.hold = { id: p.id, kind: 'tray', sticker: s, item: img, x0: p.worldX, y0: p.worldY, mode: 'wait', scroll0: this.trayX };
     });
     this.tray.add(img);
+    // Dragging needs a finger: the mirror puts a copy on a free spot of the page instead (ui-redo slice 5).
+    mirror(scene, img, {
+      label: `Put ${this.stickerWords(s.id).replace(/^(A|An|The) /, (a) => a.toLowerCase())} on the page`,
+      order: FOCUS.sheetTray,
+      activate: () => this.putOnPage(s),
+      onFocus: () => this.scrollTo(i, true),
+    });
+  }
+
+  /** A sticker's spoken name as words for its mirror ("The seahorse." reads "The seahorse"). */
+  private stickerWords(id: string): string {
+    return services(this.host.scene).lines.get(nameLine(id)).text.replace(/[.!]+$/, '');
+  }
+
+  /** Put a copy of a tray sticker on the page at a free spot, as a drop there would (the mirror's action). */
+  private putOnPage(s: PlaySticker): void {
+    const { scene } = this.host;
+    const { lines } = services(scene);
+    if (this.progress.pageFull(this.page)) {
+      lines.say(line('stickers.play.full'));
+      markState('playLast', 'full');
+      return;
+    }
+    const at = freeSpot(this.progress.placements(this.page));
+    const tilt = (Math.random() < 0.5 ? -1 : 1) * Phaser.Math.Between(3, MAX_TILT - 4);
+    const n = this.progress.placeSticker(this.page, s.id, at.x, at.y, tilt);
+    if (n === null) return;
+    const pl = this.progress.placements(this.page).find((x) => x.n === n)!;
+    this.addPlaced(pl, true);
+    lines.say(nameLine(s.id));
+    markState('playLast', 'placed');
+    this.markPage();
+  }
+
+  /** A key on a placed sticker's mirror: arrows move it a step, Delete or Backspace take it off the page. */
+  private keyPlaced(n: number, img: Phaser.GameObjects.Image, key: string): boolean {
+    const pl = this.progress.placements(this.page).find((x) => x.n === n);
+    if (!pl) return false;
+    const { sound } = services(this.host.scene);
+    if (key === 'Delete' || key === 'Backspace') {
+      this.progress.removeSticker(n);
+      this.placed.delete(n);
+      sound.play(Tones.tap);
+      this.dropBack(img);
+      markState('playLast', 'removed');
+      this.markPage();
+      return true;
+    }
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key] as [-1 | 0 | 1, -1 | 0 | 1] | undefined;
+    if (!step) return false;
+    const to = nudgeSpot(pl, step[0], step[1]);
+    this.progress.moveSticker(n, to.x, to.y);
+    const pg = P.page;
+    img.setPosition(pg.left + to.x * (pg.right - pg.left), pg.top + to.y * (pg.bottom - pg.top));
+    markState('playLast', 'moved');
+    this.markPage();
+    return true;
   }
 
   /** The place tabs on the tray's top edge: tap one to slide its stickers into view. */
@@ -376,6 +445,7 @@ export class PlayPages {
       });
       content.add(tab);
       this.trayTabs.set(g.place, tab);
+      mirror(scene, tab, { label: `${g.place === HUB_ID ? 'Home' : placeCaption(g.place)} stickers`, order: FOCUS.sheetTray - 5 });
     });
     this.lightTrayTab();
   }
@@ -400,10 +470,15 @@ export class PlayPages {
     markState('playTrayScroll', Math.round(-this.trayX));
   }
 
-  private scrollTo(index: number): void {
-    const target = Math.min(0, Math.max(-this.maxScroll(), -index * P.tray.cell));
+  private scrollTo(index: number, inView = false): void {
+    const T = P.tray;
+    const view = this.bounds.right - this.bounds.left - 24;
+    // inView: scroll only as far as it takes to show sticker `index` whole (a keyboard reaching it).
+    const want = inView ? Math.min(-((index + 1) * T.cell - view), Math.max(this.trayX, -index * T.cell)) : -index * T.cell;
+    const target = Math.min(0, Math.max(-this.maxScroll(), want));
+    if (inView && Math.abs(target - this.trayX) < 1) return;
     const { scene } = this.host;
-    if (this.host.still()) {
+    if (this.host.still() || inView) {
       this.trayX = target;
       this.layoutTray();
       this.lightTrayTab();

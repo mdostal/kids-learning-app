@@ -263,6 +263,9 @@ export class ParentArea {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', 'Grown-ups');
+    this.root.addEventListener('keydown', () => {
+      this.keys = true;
+    });
     // Taps inside the parent area never reach the game underneath.
     for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove'])
       this.root.addEventListener(type, (e) => e.stopPropagation());
@@ -287,9 +290,26 @@ export class ParentArea {
     if (this.isOpen && this.gate.isOpen) this.renderSettings();
   }
 
+  /** A keyboard or a screen reader is in use (opened from the padlock's page mirror, or a key pressed here): focus follows the gate's steps. */
+  private keys = false;
+
+  /**
+   * After a gate step is drawn, put a keyboard's focus on it (ui-redo slice 5):
+   * the hold button, or the question's words (not a digit key: a held Space or
+   * Enter from the hold would type into it), or the first settings tab.
+   */
+  private gateFocus(selector: string): void {
+    if (!this.keys || typeof document === 'undefined') return;
+    const target = this.root.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    if (!target.matches('button, [tabindex]')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
   /** Show the gate. The settings appear only after the gate is passed. */
   open(): void {
     if (this.isOpen) return;
+    this.keys = typeof document !== 'undefined' && !!document.activeElement?.closest?.('#a11y-mirrors');
     this.gate.close();
     this.didReset = false;
     this.seasonChanged = false;
@@ -332,7 +352,7 @@ export class ParentArea {
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
   private childrenKey(): string {
     const p = this.deps.progress;
-    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), c.tempo, c.breaths])]);
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), Boolean(c.signWords), c.tempo, c.breaths])]);
   }
 
   /** A row of toggle buttons; the pressed one is `current`. */
@@ -478,6 +498,20 @@ export class ParentArea {
     hold.addEventListener('pointercancel', letGo);
     hold.addEventListener('pointerleave', letGo);
     hold.addEventListener('contextmenu', (e) => e.preventDefault());
+    // A keyboard holds it too (ui-redo slice 5): Space or Enter held down for the same 3 seconds.
+    const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
+    hold.addEventListener('keydown', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      if (e.repeat || hold.disabled || this.gate.state === 'holding') return;
+      this.gate.press(this.now());
+      this.watchHold();
+    });
+    hold.addEventListener('keyup', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      letGo();
+    });
 
     this.root.replaceChildren(
       el(
@@ -493,6 +527,7 @@ export class ParentArea {
         this.chevronClose(),
       ),
     );
+    this.gateFocus(resting > 0 ? '.p-gate-ask' : '.p-hold');
   }
 
   /** Redraw the ring each frame while held, and move on as soon as 3 seconds have passed. */
@@ -541,8 +576,10 @@ export class ParentArea {
     const pad = this.numberPad('p-num-key', (d) => {
       show(d);
       if (d.length < ANSWER_DIGITS) return;
-      if (this.gate.answer(Number(d), this.now())) this.renderSettings();
-      else if (this.gate.state === 'question') this.renderQuestion(true);
+      if (this.gate.answer(Number(d), this.now())) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+      } else if (this.gate.state === 'question') this.renderQuestion(true);
       else this.renderGate(); // too many wrong: back to the hold, which rests
     }, ANSWER_DIGITS);
     this.root.replaceChildren(
@@ -561,6 +598,7 @@ export class ParentArea {
         this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-sum');
   }
 
   /** The PIN keypad: big digit buttons, dots for what's typed, backspace and OK. */
@@ -575,7 +613,11 @@ export class ParentArea {
     const submit = async () => {
       if (!validPin(typed)) return;
       const ok = await this.gate.answerPin(typed, this.now());
-      if (ok) return this.renderSettings();
+      if (ok) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+        return;
+      }
       if (this.gate.state === 'pin') {
         this.renderPin(true);
       } else {
@@ -612,10 +654,11 @@ export class ParentArea {
         'div',
         { className: 'p-card p-gate' },
         this.gateHeader(),
-        el('div', { className: 'p-gate-step' }, el('p', { textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
+        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
         this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-pin-ask');
   }
 
   private renderTabBar(): HTMLElement {
@@ -802,6 +845,9 @@ export class ParentArea {
         el('h3', { textContent: 'Show words when the guide talks' }),
         this.toggles('captions', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.captions ? 'on' : 'off', (v) => set({ captions: v === 'on' })),
         el('p', { className: 'p-help', textContent: 'For a child who can’t hear the voice, or plays with the sound off: the words appear in a bubble as the guide says them.' }),
+        el('h3', { textContent: 'Words on signs' }),
+        this.toggles('signWords', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.signWords ? 'on' : 'off', (v) => set({ signWords: v === 'on' })),
+        el('p', { className: 'p-help', textContent: 'The words under the signs on the home map, saying what each place and game teaches. Off keeps the map to pictures; turn on for a child who reads.' }),
         more,
         remove,
       ),

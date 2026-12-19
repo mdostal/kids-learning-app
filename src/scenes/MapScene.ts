@@ -20,6 +20,8 @@ import { HudTex } from './hudArt';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { addPlacePicture } from './placePicture';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -391,6 +393,7 @@ export class MapScene extends Phaser.Scene {
     };
     this.onTap(pin, act);
     this.onTap(plateHit, act);
+    mirror(this, pin, { label: placeCaption(id), order: FOCUS.sheet });
 
     const objs: Phaser.GameObjects.GameObject[] = [pin, plateHit];
     if (here) {
@@ -467,6 +470,7 @@ export class MapScene extends Phaser.Scene {
       this.scene.launch(SceneKey.Geo);
       this.scene.bringToTop(SceneKey.Ui);
     });
+    mirror(this, globe, { label: 'The world', order: FOCUS.sheetTray, when: () => !this.card });
   }
 
   /** The cream "put it away" chevron on the lower corner of the child's hand side: it puts the place card away, then the map. */
@@ -487,6 +491,7 @@ export class MapScene extends Phaser.Scene {
         this.closeCard();
       } else this.close();
     });
+    mirror(this, btn, { label: 'Back to play', order: FOCUS.back });
   }
 
   /**
@@ -682,6 +687,7 @@ export class MapScene extends Phaser.Scene {
       else this.goZone(world.id, zoneId);
     });
     card.add(hit);
+    mirror(this, hit, { label: `Go to ${placeCaption(world.id)}`, order: FOCUS.sheet + 5 });
     const spot = `${Math.round(m.x)},${Math.round(m.y)}`;
     markState('mapPeekVisit', spot);
     markState('mapPeekGo', spot);
@@ -722,6 +728,7 @@ export class MapScene extends Phaser.Scene {
       this.openCard(world.id, zoneId);
     });
     card.add(hit);
+    mirror(this, hit, { label: roomTitle(world.id, zoneId), order: FOCUS.sheet + 10, pressed: () => open });
   }
 
   /**
@@ -785,6 +792,7 @@ export class MapScene extends Phaser.Scene {
       this.goActivity(world.id, spot.id);
     });
     card.add(hit);
+    mirror(this, hit, { label: earned ? `${label}, won` : label, order: FOCUS.sheetBody });
 
     if (info) this.addHear(card, hear, info.nameLine, label, `${world.id}/${spot.id}`);
   }
@@ -807,6 +815,7 @@ export class MapScene extends Phaser.Scene {
       this.goZone('house', 'main');
     });
     card.add(hit);
+    mirror(this, hit, { label: 'Dress up', order: FOCUS.sheetBody });
   }
 
   /**
@@ -836,6 +845,7 @@ export class MapScene extends Phaser.Scene {
       this.showCaption(card, m, name, btn, nameLine, spoke);
       markState('mapHeard', key);
     });
+    mirror(this, btn, { label: 'Hear the name', order: FOCUS.sheetBody });
   }
 
   /** The words of a spoken name in a bubble over its hear button, until the line ends (at least a moment). */

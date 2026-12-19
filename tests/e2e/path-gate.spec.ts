@@ -1,6 +1,6 @@
 import { expect, test, type Page, waitFor } from './test';
 import { MAX_WRONG } from '../../src/core/gate';
-import { expectScene, passGate, SPOTS, tapSpot } from './helpers';
+import { expectScene, passGate, signWordsOn, SPOTS, tapSpot } from './helpers';
 
 /**
  * Today's path and the grown-ups' gate (ui-redo slice 4). The path is a sheet
@@ -28,6 +28,7 @@ test.describe("today's path and the gate (ui-redo slice 4)", () => {
   test.setTimeout(waitFor(120_000));
 
   test("today's path: pictures, one play button, no grown-up words; the chevron goes back and play starts the game", async ({ page }) => {
+    await signWordsOn(page); // the word labels are off by default (sign-words.spec.ts); this test is about hiding them
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const game = page.locator('#game');

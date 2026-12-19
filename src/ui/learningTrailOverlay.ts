@@ -113,6 +113,8 @@ export class LearningTrailOverlay {
   private elapsedMs = 0;
   private activeTimerStart: number | null = null;
   private readonly now: () => number;
+  /** A keyboard or a screen reader is in use here (the path was opened from a page mirror, or a key was pressed on it): focus follows the sheet. */
+  private keys = false;
 
   constructor(
     private readonly host: HTMLElement,
@@ -127,6 +129,9 @@ export class LearningTrailOverlay {
       this.root.addEventListener(type, (e) => e.stopPropagation());
     }
     this.host.append(this.root);
+    this.root.addEventListener('keydown', () => {
+      this.keys = true;
+    });
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
@@ -182,6 +187,8 @@ export class LearningTrailOverlay {
       this.lockedUntil = 0;
     }
 
+    // Opened from the lantern's page mirror (ui-redo slice 5): focus goes into the sheet, not back to the page's body.
+    if (typeof document !== 'undefined' && document.activeElement?.closest?.('#a11y-mirrors')) this.keys = true;
     this.visible = true;
     this.root.hidden = false;
     this.host.dataset.trail = 'open';
@@ -205,6 +212,7 @@ export class LearningTrailOverlay {
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.trail = 'closed';
+    this.keys = false;
     this.deps.onVisibilityChange?.(false);
   }
 
@@ -413,6 +421,12 @@ export class LearningTrailOverlay {
     }
 
     const sheet = el('div', { className: `lt-card lt-hand-${child.hand === 'left' ? 'left' : 'right'}` }, ...sheetKids);
+    // A redraw replaces every button: for a keyboard, focus goes to the same kind of button again (or play, or the first).
+    const was = typeof document !== 'undefined' && this.root.contains(document.activeElement) ? (document.activeElement as HTMLElement).classList[0] : undefined;
     this.root.replaceChildren(sheet);
+    if (this.keys) {
+      const target = (was ? this.root.querySelector<HTMLElement>(`button.${was}`) : null) ?? this.root.querySelector<HTMLElement>('.lt-play-btn') ?? this.root.querySelector<HTMLElement>('button');
+      target?.focus({ preventScroll: true });
+    }
   }
 }

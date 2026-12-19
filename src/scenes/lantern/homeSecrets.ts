@@ -40,6 +40,8 @@ export interface SecretsHost {
   play(tones: readonly Tone[]): boolean;
   say(id: string): void;
   calm(): boolean;
+  /** Looping motion (glows, bobs, steam) is still: Calm or the device's reduced motion (ui-redo slice 5). Calm alone when absent. */
+  still?(): boolean;
   /** The level of dusk now, 0 to 1. */
   dusk(): number;
   /** A card is open, the scene is leaving, or a game is playing on the map: taps wait. */
@@ -227,7 +229,7 @@ export class HomeSecrets {
     const view = this.picture(spot, state, at);
     view.setDepth(at.y).setName(`secret-${spot.id}`);
     objs.push(view);
-    if (spot.kind.startsWith('tuft-') && !this.host.calm()) {
+    if (spot.kind.startsWith('tuft-') && !(this.host.still?.() ?? this.host.calm())) {
       // A little glint so a child spots it; calm mode keeps it still.
       const glint = this.scene.add.circle(at.x + 10, at.y - 18, 5, 0xfffbe6).setDepth(at.y + 1);
       this.scene.tweens.add({ targets: glint, alpha: 0.15, duration: 900 + (spot.at.x % 4) * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -438,7 +440,7 @@ export class HomeSecrets {
       if (!first) return;
       const at = toScreen(this.spotAt(first.spot));
       const ring = this.scene.add.circle(at.x, at.y - 16, 40, 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(GLOW_DEPTH + 1).setName('secret-hint');
-      this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!(this.host.still?.() ?? this.host.calm())) this.scene.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.hint = ring;
     });
   }
