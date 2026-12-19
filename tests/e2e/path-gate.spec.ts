@@ -57,7 +57,8 @@ test.describe("today's path and the gate (ui-redo slice 4)", () => {
     await expect(game).toHaveAttribute('data-trail', 'open');
     await sheet.getByRole('button', { name: 'Play', exact: true }).click();
     await expect(game).toHaveAttribute('data-trail', 'playing');
-    await expectScene(page, 'activity');
+    // The game opens over the home map (the lantern look), so the scene stays home and the game marks itself.
+    await expect(game).toHaveAttribute('data-activity', /:play$/, { timeout: waitFor(30_000) });
   });
 
   test('the gate: pictures say it is for grown-ups; a hold, then a typed sum opens it', async ({ page }) => {
