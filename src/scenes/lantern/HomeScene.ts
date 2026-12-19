@@ -1,3 +1,4 @@
+import { DOM_COVER, isCovered } from '../../core/domCover';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -2236,8 +2237,9 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
-      for (const l of this.labelViews) l.view.setVisible(true);
-      markState('labelsShown', '1');
+      const show = !isCovered(); // today's path or the grown-ups' gate may still be over the map
+      for (const l of this.labelViews) l.view.setVisible(show);
+      markState('labelsShown', show ? '1' : '0');
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
@@ -2247,9 +2249,18 @@ export class LanternHomeScene extends Phaser.Scene {
       for (const l of this.labelViews) l.view.setVisible(false);
       markState('labelsShown', '0');
     };
+    // Today's path and the grown-ups' gate are DOM sheets that don't pause the map: they say when they cover it.
+    const onCover = (covered: boolean): void => {
+      const show = !covered && !this.playing && !this.sys.isPaused();
+      for (const l of this.labelViews) l.view.setVisible(show);
+      markState('labelsShown', show ? '1' : '0');
+    };
+    this.game.events.on(DOM_COVER, onCover);
+    if (isCovered()) onCover(true);
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(DOM_COVER, onCover);
       this.game.events.off(ACTIVITY_DONE, onDone);
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
       this.events.off(Phaser.Scenes.Events.PAUSE, onPause);

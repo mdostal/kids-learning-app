@@ -50,8 +50,18 @@ test.describe("today's path and the gate (ui-redo slice 4)", () => {
     const another = (await sheet.getByRole('button', { name: 'Another game' }).boundingBox())!;
     expect(another.width).toBeGreaterThanOrEqual(64);
 
+    // The home map's word labels hide while the path is over it, so none peeks over the sheet's rim.
+    await expect(game).toHaveAttribute('data-labels-shown', '0');
     await sheet.getByRole('button', { name: 'Back to play' }).click();
     await expect(game).toHaveAttribute('data-trail', 'closed');
+    await expect(game).toHaveAttribute('data-labels-shown', '1');
+    // The same over the grown-ups' gate, and back after.
+    await tapSpot(page, SPOTS.grownUp);
+    await expect(game).toHaveAttribute('data-parent', 'gate');
+    await expect(game).toHaveAttribute('data-labels-shown', '0');
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expect(game).toHaveAttribute('data-parent', 'closed');
+    await expect(game).toHaveAttribute('data-labels-shown', '1');
 
     await tapSpot(page, SPOTS.pathLantern);
     await expect(game).toHaveAttribute('data-trail', 'open');
