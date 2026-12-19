@@ -168,7 +168,7 @@ export const TRAIL_NODES = {
   // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
   house: { x: 2395, y: 1345 },
 
-  // Walk points from the paths drawn in Dev Mode, baked 2026-12-19 (npm run devmap:apply).
+  // Walk points along the paths the founder drew in Dev Mode (content/devmap/exports/2026-12-19.json, npm run devmap:apply).
   x1n0: { x: -467, y: 910 }, s1p0: { x: -422, y: 935 }, s1p1: { x: -378, y: 960 }, s1p2: { x: -330, y: 977 },
   s1p3: { x: -281, y: 991 }, s1p4: { x: -231, y: 1002 }, s1p5: { x: -181, y: 1014 }, s1p6: { x: -131, y: 1025 },
   s1p7: { x: -80, y: 1026 }, s1p8: { x: -29, y: 1027 }, s1p9: { x: 22, y: 1021 }, s1p10: { x: 69, y: 1003 },
@@ -195,6 +195,10 @@ export const TRAIL_NODES = {
   s12p6: { x: 1916, y: 1115 }, s12p7: { x: 1965, y: 1131 }, s13p0: { x: 1564, y: 857 }, s13p1: { x: 1596, y: 816 },
   s13p2: { x: 1644, y: 793 }, s13p3: { x: 1691, y: 768 }, s13p4: { x: 1790, y: 726 }, rhymeBasketStop: { x: 1681, y: 55 },
   treasureMapStop: { x: 2371, y: -464 },
+
+  // The west shore of the north beach lake (content/devmap/exports/2026-12-19-proposals.json, npm run devmap:apply).
+  westShore1: { x: 1965, y: 470 }, westShore2: { x: 1922, y: 385 }, westShore3: { x: 1872, y: 262 }, westShore4: { x: 1795, y: 165 },
+  westShore5: { x: 1725, y: 95 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
@@ -223,7 +227,6 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['nwClearing', 'westMeadow'],
   ['woods', 'neOverlook'],
   ['neOverlook', 'neCoast'],
-  ['neCoast', 'sands'],
   // West Sled Hill & West Town (-1, 0).
   ['plazaW', 'sledHill'],
   ['plazaSW', 'sledHill'],
@@ -247,7 +250,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['numbers', 'maker'],
   ['plazaSW', 'southWestBend'],
   ['southWestBend', 'numbers'],
-  // Trails from the paths drawn in Dev Mode, baked 2026-12-19 (npm run devmap:apply).
+  // Trails along the paths the founder drew in Dev Mode (content/devmap/exports/2026-12-19.json, npm run devmap:apply).
   ['s1p0', 'x1n0'], ['s1p0', 's1p1'], ['s1p1', 's1p2'], ['s1p2', 's1p3'],
   ['s1p3', 's1p4'], ['s1p4', 's1p5'], ['s1p5', 's1p6'], ['s1p6', 's1p7'],
   ['s1p7', 's1p8'], ['s1p8', 's1p9'], ['s1p10', 's1p9'], ['s1p10', 's1p11'],
@@ -275,8 +278,10 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['coastGate', 's13p4'], ['letters', 's1p2'], ['s2p0', 's3p9'], ['s2p1', 's3p9'], ['s3p10', 's4p3'], ['s3p5', 's5p0'], ['s5p4', 'writing'],
   ['s3p2', 's6p0'], ['s7p2', 's8p0'], ['s8p2', 's9p0'], ['s10p10', 's13p0'],
   ['s11p2', 's12p0'], ['beachPath', 's13p4'], ['neCoast', 'rhymeBasketStop'], ['neCoast', 'treasureMapStop'],
-  // Trails from the paths drawn in Dev Mode, baked 2026-12-19 (npm run devmap:apply).
+  // Builder proposals (content/devmap/exports/2026-12-19-proposals.json): swMeadow on the drawn path, the west shore walk.
   ['swMeadow', 's3p0'], ['swMeadow', 's7p1'],
+  ['coast', 'westShore1'], ['westShore1', 'westShore2'], ['westShore2', 'westShore3'], ['westShore3', 'westShore4'],
+  ['westShore4', 'westShore5'], ['westShore5', 'rhymeBasketStop'],
 ];
 
 export interface HomeSpot {

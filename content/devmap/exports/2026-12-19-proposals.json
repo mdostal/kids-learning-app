@@ -2,7 +2,7 @@
   "version": 1,
   "label": "proposals",
   "updatedAt": "2026-12-19T23:00:00.000Z",
-  "about": "Builder proposals baked over the founder export of 2026-12-19 (PR feat/devmap-v2): chime footbridge turned level and moved off the sled run onto the plaza-to-south spoke; lantern posts 18% bigger; Letters sign beside the Letters junction at the blocks, Writing sign at the foot of the Writing path; swMeadow junction onto the painted path; small nudges so nothing stands on a trail or over a sign.",
+  "about": "Builder proposals baked over the founder export of 2026-12-19 (PR feat/devmap-v2): chime footbridge turned level and moved off the sled run onto the plaza-to-south spoke; lantern posts 18% bigger; Letters sign beside the Letters junction at the blocks, Writing sign at the foot of the Writing path; swMeadow junction onto the painted path; small nudges so nothing stands on a trail or over a sign. The way up to the north beach games walks the sand on the west shore of the lake instead of straight across the water (sands-neCoast cut).",
   "trees": {},
   "signs": {
     "letters": {
@@ -93,6 +93,26 @@
     "swMeadow": {
       "x": -930,
       "y": 872
+    },
+    "westShore1": {
+      "x": 1965,
+      "y": 470
+    },
+    "westShore2": {
+      "x": 1922,
+      "y": 385
+    },
+    "westShore3": {
+      "x": 1872,
+      "y": 262
+    },
+    "westShore4": {
+      "x": 1795,
+      "y": 165
+    },
+    "westShore5": {
+      "x": 1725,
+      "y": 95
     }
   },
   "addedEdges": [
@@ -103,6 +123,30 @@
     [
       "swMeadow",
       "s7p1"
+    ],
+    [
+      "coast",
+      "westShore1"
+    ],
+    [
+      "westShore1",
+      "westShore2"
+    ],
+    [
+      "westShore2",
+      "westShore3"
+    ],
+    [
+      "westShore3",
+      "westShore4"
+    ],
+    [
+      "westShore4",
+      "westShore5"
+    ],
+    [
+      "westShore5",
+      "rhymeBasketStop"
     ]
   ],
   "removedEdges": [
@@ -113,6 +157,10 @@
     [
       "writing",
       "swMeadow"
+    ],
+    [
+      "sands",
+      "neCoast"
     ]
   ],
   "removedNodes": [

@@ -372,7 +372,7 @@ export async function applyExport(file, { dry = false, date = null, force = fals
       if (fresh.length > 0) {
         const lines = [];
         for (let i = 0; i < fresh.length; i += 4) lines.push(`  ${fresh.slice(i, i + 4).map(([id, p]) => `${id}: ${xy(p)},`).join(' ')}`);
-        out = `${out.replace(/\n$/, '')}\n\n  // Walk points from the paths drawn in Dev Mode, baked ${day} (npm run devmap:apply).\n${lines.join('\n')}\n`;
+        out = `${out.replace(/\n$/, '')}\n\n  // Walk points from Dev Mode export content/devmap/exports/${archiveName} (npm run devmap:apply).\n${lines.join('\n')}\n`;
       }
       return out;
     });
@@ -386,13 +386,14 @@ export async function applyExport(file, { dry = false, date = null, force = fals
         else {
           const pair = new RegExp(`\\[(?:'${reEsc(a)}', '${reEsc(b)}'|'${reEsc(b)}', '${reEsc(a)}')\\], ?`);
           if (pair.test(out)) out = out.replace(pair, '');
-          else unremovable.push(`${a}↔${b}`);
+          // Not in the list: already cut (a re-bake), or built in code (the plaza ring).
+          else if (edges.some(([u, v]) => ek(u, v) === key)) unremovable.push(`${a}↔${b}`);
         }
       }
       if (newEdges.length > 0) {
         const lines = [];
         for (let i = 0; i < newEdges.length; i += 4) lines.push(`  ${newEdges.slice(i, i + 4).map(([a, b]) => `['${a}', '${b}'],`).join(' ')}`);
-        out = `${out}\n  // Trails from the paths drawn in Dev Mode, baked ${day} (npm run devmap:apply).\n${lines.join('\n')}`;
+        out = `${out}\n  // Trails from Dev Mode export content/devmap/exports/${archiveName} (npm run devmap:apply).\n${lines.join('\n')}`;
       }
       return out;
     });

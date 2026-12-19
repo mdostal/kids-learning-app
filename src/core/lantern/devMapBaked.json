@@ -541,6 +541,36 @@
         "x": 2560,
         "y": 672
       }
+    ],
+    "trailNodes/westShore1": [
+      {
+        "x": 1965,
+        "y": 470
+      }
+    ],
+    "trailNodes/westShore2": [
+      {
+        "x": 1922,
+        "y": 385
+      }
+    ],
+    "trailNodes/westShore3": [
+      {
+        "x": 1872,
+        "y": 262
+      }
+    ],
+    "trailNodes/westShore4": [
+      {
+        "x": 1795,
+        "y": 165
+      }
+    ],
+    "trailNodes/westShore5": [
+      {
+        "x": 1725,
+        "y": 95
+      }
     ]
   }
 }
