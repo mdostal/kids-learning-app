@@ -628,6 +628,7 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-map-rooms', '0');
     await page.mouse.up();
     await expect(game).toHaveAttribute('data-map-rooms', /^letters:/);
+    await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
     const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
     const [vx, vy] = visit.split(',').map(Number);
     await tapDesign(page, vx!, vy!);

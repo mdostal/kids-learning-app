@@ -1,3 +1,4 @@
+import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
@@ -121,6 +122,7 @@ interface Sale {
 }
 
 export interface Child {
+  clinicPatch?: Patch;
   picnicCloth?: Motif;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
@@ -380,6 +382,7 @@ function parseChild(v: unknown): Child | null {
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
+  if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
   if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
@@ -874,6 +877,12 @@ export class Progress {
     return true;
   }
 
+  wearPatch(patch: Patch): void {
+    if (this.me.clinicPatch === patch) return;
+    this.me.clinicPatch = patch;
+    this.changed();
+  }
+
   setPicnicCloth(motif: Motif): void {
     if (this.me.picnicCloth === motif) return;
     this.me.picnicCloth = motif;
@@ -1298,6 +1307,7 @@ export class Progress {
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.homeAt &&
@@ -1318,6 +1328,7 @@ export class Progress {
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.clinicPatch;
     me.skills = {};
     delete me.room;
     delete me.homeAt;
