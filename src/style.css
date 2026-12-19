@@ -565,3 +565,81 @@ html, body {
 #parent .p-skill-bar-fill { height: 100%; border-radius: 999px; background: #0f766e; }
 #parent .p-skill-bar-band { font-size: 11px; font-weight: 700; text-transform: uppercase; min-width: 72px; text-align: right; color: #465368; }
 
+
+/*
+ * Accessible mirrors of the canvas controls (ui-redo slice 5, src/ui/a11yMirrors.ts). One layer the game's
+ * design size (1180 x 820), laid over the canvas by a transform; each mirror is a real button over its control.
+ * They take no pointer events, so a finger still reaches the canvas; a keyboard or a screen reader uses them,
+ * and only the focused one shows: a thick gold ring with an ink edge, readable on snow, grass and the night sky.
+ */
+#a11y-mirrors,
+#a11y-captions {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#a11y-mirrors { z-index: 2; }
+#a11y-captions { z-index: 19; }
+#a11y-mirrors .a11y-mirror {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#a11y-mirrors .a11y-mirror[hidden] { display: none; }
+#a11y-mirrors .a11y-mirror:focus { outline: none; }
+#a11y-mirrors .a11y-mirror:focus-visible {
+  outline: 6px solid #ffd34d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #223355, 0 0 0 14px rgba(34, 51, 85, 0.45);
+}
+
+/* The caption bubble: the words the guide says, in the top bar's free middle, with a sound-wave mark (AC2). */
+#a11y-captions .cap-bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 10px 22px 10px 12px;
+  border-radius: 28px;
+  background: #fff6e3;
+  border: 4px solid #8a5a2e;
+  box-shadow: 0 5px 0 rgba(90, 58, 28, 0.3);
+  color: #2b2018;
+  font-family: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow: hidden;
+}
+#a11y-captions .cap-bubble[hidden] { display: none; }
+#a11y-captions .cap-wave { flex: none; width: 44px; height: 44px; }
+#a11y-captions .cap-wave svg { display: block; width: 44px; height: 44px; }
+#a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
+:root[data-calm='1'] #learning-trail .lt-stone.is-current,
+:root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-heart svg,
+:root[data-calm='1'] #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-play-btn:active,
+:root[data-calm='1'] #learning-trail .lt-another-btn:active,
+:root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-play-btn:active,
+  #learning-trail .lt-another-btn:active,
+  #learning-trail .lt-chevron:active { transform: none; }
+}
