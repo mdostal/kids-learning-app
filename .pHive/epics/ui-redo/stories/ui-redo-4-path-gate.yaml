@@ -4,11 +4,11 @@ base: feat/ui-redo-hud
 findings: [adult wording on today's path (Auto-Mix, 10 min left, More Reading), emoji icons, text-only exits, weak 3-second hold gate that doesn't say what it protects, Back to play text button]
 acceptance:
   - id: AC1
-    text: A lantern button bottom right (pill with four stones, the done ones lit) opens today's path; the path is four stepping stones with game pictures, the done stone keeps its picture with a sticker pressed on, the next stone is large and glowing, and one green play button starts it.
+    text: A lantern button bottom right (pill with the path's stones, the done ones lit; built in slice 3) opens today's path; the path is 3 to 5 stepping stones (5, 10 or 15 minutes, as the grown-up sets) with game pictures, the done stone keeps its picture with a sticker pressed on, the next stone is large and glowing, and one green play button starts it. (Updated while building: the stone count follows the session length.)
   - id: AC2
     text: The time limit, the subject mix and "Auto-Mix" move behind the gate into the grown-ups' area; nothing on the child's path counts down.
   - id: AC3
-    text: The gate shows what it protects (settings, progress, no ads, no purchases) and asks for a grown-up task a pre-reader can't do by holding (two-step sum with a number pad, or the PIN); the 3-second hold alone never opens it; "Back to play" is a picture button (the chevron).
+    text: The gate shows what it protects (settings, progress, no ads, no purchases) and asks for a grown-up task a pre-reader can't do by holding (two-step sum with a number pad, or the PIN); the 3-second hold alone never opens it; three wrong answers rest it for 30 seconds, even across closing it; "Back to play" is a picture button (the chevron). (The rest was added while building; see design discussion Q14.)
   - id: AC4
     text: The grown-ups' area gains a "Show words when the guide talks" switch (captions, slice 5) and keeps the full skill report teachers need.
 checks: [tsc, lint, vitest (gate.test), build, Playwright pin/progress/area-lock/feedback specs in canvas and WebGL, preview screenshots]

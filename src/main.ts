@@ -1,3 +1,4 @@
+import { DOM_COVER, setCover } from './core/domCover';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -181,7 +182,14 @@ const trail = new LearningTrailOverlay(gameHost, {
     game.scene.bringToTop(SceneKey.Ui);
   },
   openParent: () => parent.open(),
+  say: (id) => lines.say(id),
+  onVisibilityChange: (open) => cover('trail', open),
 });
+
+/** Tell the scenes whether a DOM sheet (today's path, the grown-ups' area) covers the game (src/core/domCover.ts). */
+function cover(name: string, on: boolean): void {
+  game.events.emit(DOM_COVER, setCover(name, on));
+}
 
 // Unified activity-closed telemetry: every game feeds the offline BKT + Ebbinghaus model,
 // and games launched from the Learning Trail award stars/hearts directly and return to the Trail card.
@@ -298,6 +306,7 @@ const parent = new ParentArea(gameHost, {
   onOpen: () => {
     lines.stop();
     trail.pauseTimer();
+    cover('parent', true);
   },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
@@ -324,6 +333,7 @@ const parent = new ParentArea(gameHost, {
     }),
   },
   onClose: ({ reset, changed }) => {
+    cover('parent', false);
     if (trail.isOpen && !reset && !changed) {
       trail.resumeTimer();
       return;
