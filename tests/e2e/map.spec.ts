@@ -56,7 +56,7 @@ test.describe('picture map (ui-redo slice 3)', () => {
     const name = (await game.getAttribute('data-map-caption'))!;
     await expect.poll(async () => (await spoken(page)).slice(before)).toContain(`${name}.`);
     await expect(game).toHaveAttribute('data-map', '1');
-    await expect(game).toHaveAttribute('data-activity', /^(none)?$/);
+    await expect(game).toHaveAttribute('data-scene', 'home'); // hearing a name doesn't open the game
 
     // The chevron puts the card away first, then the map.
     await tapSpot(page, SPOTS.mapClose);

@@ -111,6 +111,11 @@ export class MapScene extends Phaser.Scene {
   private offSpeak?: () => void;
   private closing = false;
 
+  /** True while the map fades away after a close: it is going, so the top bar treats it as gone. */
+  get isClosing(): boolean {
+    return this.closing;
+  }
+
   constructor() {
     super(SceneKey.Map);
   }
@@ -205,12 +210,10 @@ export class MapScene extends Phaser.Scene {
       if (this.sys.isActive() && !this.closing) markState('mapSheet', 'open');
     };
     if (this.still()) {
-      this.cameras.main.setAlpha(0);
-      this.tweens.add({ targets: this.cameras.main, alpha: 1, duration: 120, onComplete: settled });
+      const cam = this.cameras.main.setAlpha(0);
+      this.glide(1, 120, 0, (v) => cam.setAlpha(1 - v), settled, 'Sine.easeOut');
     } else {
-      const from = GAME_HEIGHT - S.top;
-      this.slideSheet(from);
-      this.tweens.addCounter({ from, to: 0, duration: 380, ease: 'Back.easeOut', easeParams: [1.1], onUpdate: (tw) => this.slideSheet(tw.getValue() ?? 0), onComplete: settled });
+      this.glide(GAME_HEIGHT - S.top, 380, 1.1, (y) => this.slideSheet(y), settled);
     }
     // The map button (UiScene) asks the open map to close.
     this.events.on('close-request', () => this.close());
@@ -544,19 +547,18 @@ export class MapScene extends Phaser.Scene {
         card.setY(y);
         for (const m of this.cardMasks) m.setY(y);
       };
-      move(from);
       markState('mapCardSheet', 'opening');
-      this.tweens.addCounter({
+      this.glide(
         from,
-        to: 0,
-        duration: 320,
-        ease: 'Back.easeOut',
-        easeParams: [1.05],
-        onUpdate: (tw) => move(tw.getValue() ?? 0),
-        onComplete: () => {
+        320,
+        1.05,
+        (y) => {
+          if (this.card === card) move(y);
+        },
+        () => {
           if (this.card === card) markState('mapCardSheet', 'open');
         },
-      });
+      );
     } else markState('mapCardSheet', 'open');
     if (fresh) {
       const ask = `lantern.ask.${world.id}`;
@@ -1023,6 +1025,38 @@ export class MapScene extends Phaser.Scene {
       return;
     }
     this.input.enabled = false;
-    this.tweens.add({ targets: this.cameras.main, alpha: 0, duration: 160, onComplete: () => this.scene.stop() });
+    const cam = this.cameras.main;
+    this.glide(1, 160, 0, (v) => cam.setAlpha(v), () => this.scene.stop(), 'Sine.easeIn');
+  }
+
+  /**
+   * Run `move` from `from` down to 0 over `ms` (with a little overshoot for
+   * slides), then call `done` once. The tween draws the motion; the scene clock
+   * makes sure it lands. Phaser's tweens time themselves with Date.now, so a
+   * stalled or frozen page clock (a slow tablet waking up, a test's fixed
+   * clock) could leave a sheet half-open forever without the backstop.
+   */
+  private glide(from: number, ms: number, overshoot: number, move: (v: number) => void, done: () => void, ease = 'Back.easeOut'): void {
+    let finished = false;
+    move(from);
+    const tween = this.tweens.addCounter({
+      from,
+      to: 0,
+      duration: ms,
+      ease,
+      easeParams: overshoot ? [overshoot] : undefined,
+      onUpdate: (tw) => {
+        if (!finished) move(tw.getValue() ?? 0);
+      },
+      onComplete: () => finish(),
+    });
+    const finish = (): void => {
+      if (finished) return;
+      finished = true;
+      tween.stop();
+      move(0);
+      done();
+    };
+    this.time.delayedCall(ms + 80, finish);
   }
 }
