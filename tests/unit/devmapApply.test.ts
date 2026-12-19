@@ -1,0 +1,58 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { applyExport } from '../../tools/devmap/apply.mjs';
+
+/**
+ * `npm run devmap:apply` (tools/devmap/apply.mjs), always as a dry run here: it reads the game's
+ * own layout modules through Vite and says what it would write, without writing.
+ */
+
+const apply = applyExport;
+const quiet = { log: () => undefined };
+const dir = mkdtempSync(join(tmpdir(), 'devmap-apply-'));
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+describe('devmap:apply', () => {
+  it('skips an export it has already baked, so an old export never undoes a later bake', async () => {
+    const r = await apply('content/devmap/exports/2026-12-19.json', { dry: true, ...quiet });
+    expect(r.alreadyBaked).toBe(true);
+    expect(r.changedFiles).toEqual([]);
+  }, 60_000);
+
+  it('is idempotent: baking the proposals again changes nothing', async () => {
+    const r = await apply('content/devmap/exports/2026-12-19-proposals.json', { dry: true, force: true, ...quiet });
+    expect(r.changedFiles).toEqual([]);
+  }, 60_000);
+
+  it('would write a new export: a moved sign, a moved prop with its turn, and a drawn path traced into the trails', async () => {
+    const file = join(dir, 'export.json');
+    const exp = JSON.parse(readFileSync('content/devmap/exports/2026-12-19.json', 'utf8')) as Record<string, unknown>;
+    writeFileSync(
+      file,
+      JSON.stringify({
+        ...exp,
+        updatedAt: '2026-12-20T10:00:00.000Z',
+        label: 'spec',
+        trees: {},
+        signs: { numbers: { x: 640, y: 1225 } },
+        games: {},
+        critters: {},
+        friends: {},
+        props: { 'acorn-xylophone': { x: 640, y: -318, rotation: 10 } },
+        trailNodes: {},
+        comments: [],
+        // A path drawn from the plaza down to the south junction, bowed out to the east.
+        strokes: [{ id: 'stroke-spec', color: '#ff5a5f', width: 6, points: Array.from({ length: 21 }, (_, i) => ({ x: 765 + 80 * Math.sin((Math.PI * i) / 20), y: 500 + (132 * i) / 20 })) }],
+        snaps: [],
+      }),
+    );
+    const lines: string[] = [];
+    const r = await apply(file, { dry: true, log: (l) => lines.push(l) });
+    expect(r.alreadyBaked).toBeUndefined();
+    expect(lines.join('\n')).toMatch(/signs: 1 moved/);
+    expect(lines.join('\n')).toMatch(/drawn paths: 1 traced into \d+ walk points/);
+    expect(r.changedFiles).toEqual(expect.arrayContaining(['src/core/lantern/homeMap.ts', 'src/core/lantern/devMapBaked.json', 'content/devmap/exports/2026-12-20-spec.json']));
+  }, 60_000);
+});

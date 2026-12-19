@@ -7,9 +7,11 @@
  */
 
 import { createServer } from 'vite';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+/** The repo root, with a trailing slash. */
+export const ROOT = `${resolve(dirname(fileURLToPath(import.meta.url)), '../..')}/`;
 
 /** Load `src/...` modules by path; call `close()` when done. */
 export async function openLoader() {
