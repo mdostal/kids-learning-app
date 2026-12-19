@@ -24,6 +24,7 @@ Needs Node 22+ and npm. Playwright's Chromium is used for the smoke tests (`npx 
 | At the end of an epic: full Canvas and WebGL suites, dev and prod checks | `npm run verify:epic` |
 | Weekly: tile audit, SimMan walks, every opening screen, timing run | `npm run verify:weekly` |
 | Re-capture PR screenshots and recording (1180x820) | `npm run screenshots` |
+| Tap every button on every screen and list the taps that do nothing (`tools/taps`) | `npm run taps:sweep -- --build` |
 | Build story: capture the shot list from production into `docs/story` | `npm run story:capture -- --label <name>` |
 | Build story: refresh work and compute per day (`docs/story/spend.json`) | `npm run story:spend` |
 | Build story: rebuild an old commit and capture it | `npm run story:then -- <commit> --label <name>` |
@@ -77,6 +78,33 @@ The smoke tests build the app, serve it with `vite preview` on port 4173 (set `E
 - Score them: `node scripts/simman-walk.mjs score "$OUT"`. A sign counts as named when one of the tester's names holds a word `tests/simman/signs/answers.json` accepts for that game (a whole word, or the end of one, so "sailboat" names the boat). Each name counts for one sign only. It prints, per world, how many signs were named and flags a world under four in five, then each screen's names and guesses and a NAMED or MISSED line per game.
 - A miss means one of three things, so look at the sign before redrawing it: the picture really reads as something else (redraw it, in `docs/art/`); the tester said the same thing in other words (add the word to `answers.json`, and only if it names the same object); or `screens.json` describes the picture wrongly (fix the description; the accepted words follow it).
 
+
+## The tap sweep (taps that do nothing)
+
+`npm run taps:sweep` (`tools/taps/sweep.mjs`) taps everything a child can tap on every screen it can reach, and reports the taps that did nothing. It was made for the founder's note "many click actions don't seem to work" (triage t-017, 2026-12-19). Run it after a change to a screen, a layout move or a new place, and before a playtest.
+
+```sh
+export TMPDIR=/pantheon/scratch/tmp PLAYWRIGHT_BROWSERS_PATH=/pantheon/scratch/ms-playwright
+npm run taps:sweep -- --build                        # build, then sweep every screen and game (over two hours on a busy dragon)
+npm run taps:sweep -- --screens map,book --games 0   # only some screens (`--list` names them), no game screens
+npm run taps:sweep -- --dist <old build> --out <dir> # sweep another build, e.g. one made before a fix, to compare
+```
+
+It writes `report.json`, `index.html` (counts per screen, then a card with a before/after crop for every finding) and the crops to `/pantheon/scratch/kids-learning-app/tap-sweep/<date-time>/` (`--out` to change). `--help` lists the rest: `--desktop` (a 1413x893 window with a mouse instead of the touch tablet), `--webgl`, `--workers`, `--max`, `--port` (default 4382).
+
+**The screens** (`tools/taps/screens.mjs`): the home map where a visit starts, then the home map at each place's sign (reached with the map: its pin, "go", then "stay" at the door), the picture map and a place's card on it, each place, the sticker book's play pages, my stickers, a place's page, home's page and the finds basket, today's path, the grown-ups' gate, and the start screen of every game whose card opened on the way. Each is reached from a fresh visit with taps only, the way a child gets there, and the sweep reads the `#game` data-* markers to know it has arrived. A screen it cannot reach is listed with the reason. The spots it taps to get there (top bar, book tabs, map pins) are copied from `src/core/layout.ts`: when those move, move them in `screens.mjs` too.
+
+**What it taps.** Every input-enabled Phaser object in the running scenes and every visible DOM button over the game, at a point where Phaser itself would hand it the tap (the probe asks Phaser's own hit test, scene by scene, in Phaser's order). It taps with the touchscreen at page pixels worked out from the canvas scaling, so the hiDpi camera zoom and the letterboxing are what a finger meets. Between taps it goes back to the screen (a fresh visit) when the last tap left it.
+
+**What counts as an answer**, watched for a second after the tap (longer when the guide walks over first): a scene starting or stopping, a `#game` data-* marker changing, a sound or a spoken line starting (beyond what the screen plays on its own), a tween starting on something near the tap, a DOM change, a picture near the tap changing frame (a puppet's wave), or the pixels around the tap changing more than they do on their own. A tap with none of these is **dead**; one that only walked the guide is **only walked**.
+
+**What it flags without tapping:** a hit area under 44 design px a side; a hit area that covers under half of the picture drawn for it (a sign, friend, treasure, critter); a thing covered by another interactive thing, so a tap at its middle goes to the wrong one; and **looks tappable**: a picture whose texture or name says sign, treasure, critter, plush, toy and so on with nothing interactive on it (those are tapped too, to see whether anything answers).
+
+**Reading it.** The report is a list to look at, not a verdict. Skipped on purpose: whole-screen catchers (a game's dimmed backdrop), things under a page overlay or a fixed button (the map scrolls under them), tap blockers with no handler (the band under the top bar), and the dev tools (the sweep serves the build on a name that is not localhost, so they are hidden as on a kid's device; `--dev-tools` shows them). Known noise: an animation that changes nothing a data marker, tween, frame or pixel count can see reads as dead; look at its crop.
+
+**How it gets at the game.** `tools/taps/probe.mjs` is installed in the page before the app starts. It sets the page global `__klaTapSweep`, and only then does `src/main.ts` put the Phaser game on `window.__klaGame` (`TEST_GAME_GLOBAL` in `src/core/look.ts`); a child's device never has it. The browser never installs the service worker (`serviceWorkers: 'block'`), the same as `scripts/founders-eye.mjs`: with it, every fresh visit would download the whole install copy, and the sweep makes hundreds of visits. The sweep serves `dist/` itself and lets the browser keep the pictures between visits, so a visit costs seconds, not a full download.
+
+**A fix found this way** gets a browser test in `tests/e2e/taps.spec.ts`. Something with nothing else to do (the tab of the page already open) answers with `tapNudge` (`src/scenes/tapNudge.ts`): the tap sound and a small bounce, and `data-tap-nudge` for the tests.
 
 ## Layout
 

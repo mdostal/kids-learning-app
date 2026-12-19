@@ -32,8 +32,9 @@ export interface SkillLabelSpot {
 
 /**
  * Draw a skill label at a spot (SkillLabelSpot). Named `skill-label-<id>`
- * so the tests can find it. It never moves (words that bob are hard to read)
- * and takes no taps, so the thing under it is still what a child taps.
+ * so the tests can find it. It never moves (words that bob are hard to read).
+ * It takes no taps of its own: a world passes a tap on a game's label to the
+ * game's sign (WorldScene.addSkillLabel).
  */
 export function addSkillLabel(
   scene: Phaser.Scene,

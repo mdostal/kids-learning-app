@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { line } from '../content';
-import { BOOK, BOOK_PAGE_HEADER, bookCell, bookGrid, GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
+import { BOOK, BOOK_PAGE_HEADER, bookCell, bookGrid, GAME_HEIGHT, GAME_WIDTH, touchTargetSize } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { Palette, PaletteHex } from '../core/palette';
 import { findPlace } from '../core/places';
@@ -21,6 +21,7 @@ import { critterSpots, DAILY_ITEMS, HUB_ID, HUB_STICKERS } from '../core/activit
 import type { XmasColor } from '../core/activities/rules';
 import { COLOR, drawOrnament } from './activities/shapes';
 import { markState, services } from '../services';
+import { tapNudge } from './tapNudge';
 import { bookPlaces, stickerNameLine, type PlaceTab } from '../core/book';
 import { HudTex } from './hudArt';
 import { addPlacePicture } from './placePicture';
@@ -117,6 +118,11 @@ export class StickerBookScene extends Phaser.Scene {
   private sub = 0;
   private arrows = {} as Record<'prev' | 'next', Phaser.GameObjects.Container>;
   private closing = false;
+
+  /** True while the book slides away after a close: it is going, so the top bar treats it as gone. */
+  get isClosing(): boolean {
+    return this.closing;
+  }
   /** The play pages, while they show. */
   private play: PlayPages | null = null;
   /** The strip's first tab: back to the play pages. */
@@ -204,6 +210,23 @@ export class StickerBookScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * A picture a child will tap that has nothing else to do (a page's sign, its star, a shelf's empty spot): it answers with a bounce
+   * and the tap sound (tapNudge), with a hit area at least a finger wide (it looked tappable and did nothing, t-017).
+   */
+  private answerTap(img: Phaser.GameObjects.Image | undefined, name: string): void {
+    if (!img) return;
+    const size = touchTargetSize({ width: img.displayWidth, height: img.displayHeight });
+    const sx = img.scaleX || 1;
+    const sy = img.scaleY || 1;
+    img.setName(name).setInteractive({
+      hitArea: new Phaser.Geom.Rectangle((img.width - size.width / sx) / 2, (img.height - size.height / sy) / 2, size.width / sx, size.height / sy),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+    img.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => tapNudge(this, img));
+  }
+
   /** The first place with a sticker earned, or the first place. */
   private firstEarnedPlace(): number {
     const { progress } = services(this);
@@ -218,7 +241,8 @@ export class StickerBookScene extends Phaser.Scene {
     const pic = this.add.container(0, 2);
     const tab = this.add.container(at.x, at.y, [back, pic]).setSize(T.width, T.height).setName('book-tab-play').setInteractive({ useHandCursor: true });
     tab.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.page === 'play') return;
+      // Its page is open already: the tab still answers (t-017).
+      if (this.page === 'play') return tapNudge(this, tab);
       services(this).sound.play(Tones.tap);
       this.showPage('play');
     });
@@ -276,14 +300,14 @@ export class StickerBookScene extends Phaser.Scene {
     tab.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       const { sound, lines, progress } = services(this);
       if (!place) {
-        if (this.page === 'finds') return;
+        if (this.page === 'finds') return tapNudge(this, tab);
         sound.play(Tones.tap);
         this.sub = 0;
         this.showPage('finds');
         lines.say(progress.findCount > 0 ? line('guide.finds.open') : line('guide.finds.empty'));
         return;
       }
-      if (this.page === 'stickers' && this.place === i) return;
+      if (this.page === 'stickers' && this.place === i) return tapNudge(this, tab);
       sound.play(Tones.tap);
       this.place = i;
       this.showPage('stickers');
@@ -460,7 +484,9 @@ export class StickerBookScene extends Phaser.Scene {
     c.add(leaves);
 
     // Left page header: the sign, the name, and the skill line.
-    c.add(this.placePicture(place.id, L.left + 34, pg.top + 36, 64));
+    const sign = this.placePicture(place.id, L.left + 34, pg.top + 36, 64);
+    c.add(sign);
+    this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), 'book-place-sign');
     c.add(
       this.add
         .text(L.left + 76, pg.top + 22, place.name, { fontFamily: FONT, fontSize: '30px', fontStyle: 'bold', color: PaletteHex.ink })
@@ -480,6 +506,7 @@ export class StickerBookScene extends Phaser.Scene {
     const jar = this.add.image(R.right - 64, pg.top + 30, HudTex.Star);
     jar.setScale(40 / Math.max(jar.width, jar.height));
     c.add(jar);
+    this.answerTap(jar, 'book-place-stars');
     c.add(this.add.text(R.right - 38, pg.top + 32, String(got), { fontFamily: FONT, fontSize: '30px', fontStyle: 'bold', color: PaletteHex.ink }).setOrigin(0, 0.5).setName('book-place-count'));
 
     // The spotlight: the next sticker to earn, big, with its game's name under it; or, with every one earned, the last one, shining.
@@ -596,7 +623,11 @@ export class StickerBookScene extends Phaser.Scene {
       const world = WORLDS.find((w) => w.id === row.worldId);
       const base = top + 250 + r * SHELF_GAP; // the top of the plank: things stand on it
       // The world's signpost starts its shelf (a colour dot alone told two greens apart badly).
-      if (world) c.add(this.placePicture(world.id, left + 70, base - 50, 72));
+      if (world) {
+        const sign = this.placePicture(world.id, left + 70, base - 50, 72);
+        c.add(sign);
+        this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), `book-shelf-sign-${world.id}`);
+      }
       this.drawPlank(left + 130, base, PAGE.width - 170);
       const step = (PAGE.width - 230) / Math.max(1, row.items.length - 1);
       row.items.forEach((id, k) => this.addShelfItem(id, left + 175 + k * step, base - SHELF_ITEM / 2 - 4, 1));
@@ -615,7 +646,10 @@ export class StickerBookScene extends Phaser.Scene {
     const { progress, lines, sound } = services(this);
     const c = this.content!;
     if (!progress.hasFind(id)) {
-      c.add(this.add.image(x, y, Tex.StickerSlot).setScale(0.62 * size).setName(`find-slot-${id}`));
+      // A spot still to fill answers a tap as an empty sticker spot does (it looked tappable and did nothing, t-017).
+      const spot = this.add.image(x, y, Tex.StickerSlot).setScale(0.62 * size);
+      c.add(spot);
+      this.answerTap(spot, `find-slot-${id}`);
       return;
     }
     const item = this.add
@@ -643,7 +677,9 @@ export class StickerBookScene extends Phaser.Scene {
   /** The hub's daily finds: thirty places on three sunny shelves. */
   private drawDaily(): void {
     const { left, top } = this.frame;
-    this.content!.add(this.placePicture(HUB_ID, left + 70, top + 200, 72));
+    const sign = this.placePicture(HUB_ID, left + 70, top + 200, 72);
+    this.content!.add(sign);
+    this.answerTap(sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image), 'book-shelf-sign-hub');
     chunk(DAILY_SHELF, 10).forEach((items, r) => {
       const base = top + 250 + r * SHELF_GAP;
       this.drawPlank(left + 130, base, PAGE.width - 170);

@@ -135,7 +135,9 @@ export class UiScene extends Phaser.Scene {
         this.scene.get(SceneKey.Book).events.emit('close-request');
         return;
       }
-      if (this.scene.isActive(SceneKey.Book) || this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
+      // On the open map the book takes its place (the tap sweep found this tap did nothing, t-017).
+      if (this.mapShowing() && !this.scene.isActive(SceneKey.Geo)) this.scene.get(SceneKey.Map).events.emit('close-request');
+      else if (this.scene.isActive(SceneKey.Book) || this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, book);
       this.scene.launch(SceneKey.Book);
@@ -152,7 +154,10 @@ export class UiScene extends Phaser.Scene {
         this.scene.get(SceneKey.Map).events.emit('close-request');
         return;
       }
-      if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
+      // On the open book the map takes its place (the tap sweep found this tap did nothing, t-017).
+      const bookOpen = this.scene.isActive(SceneKey.Book) && !(this.scene.get(SceneKey.Book) as { isClosing?: boolean }).isClosing;
+      if (bookOpen && !this.scene.isActive(SceneKey.Geo)) this.scene.get(SceneKey.Book).events.emit('close-request');
+      else if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, map);
       // A map still fading from a close ends now, and a fresh one opens: a quick close-and-open is not lost.

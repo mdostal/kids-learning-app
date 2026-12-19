@@ -23,6 +23,7 @@ import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { signTexture } from '../spotSign';
 import type { ShopLaunch } from '../ShopScene';
 import { shopPicture } from '../shopArt';
@@ -349,8 +350,12 @@ export class LanternWorldScene extends WorldScene {
     hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!pressed || this.leaving) return;
       pressed = false;
-      hero.puppet.play('wave');
-      if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      // While a line is playing there is no hello, and a wave alone is a sway too small to see: a hop then.
+      // The tap sound either way, so the tap always answers (the tap sweep found it silent, t-017).
+      const talking = !!this.svc.lines.speaking;
+      hero.puppet.play(talking ? 'cheer' : 'wave');
+      if (!talking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      tapNudge(this, hero, 'guide', { bounce: false });
     });
     this.hero = hero;
     this.carried = undefined;
