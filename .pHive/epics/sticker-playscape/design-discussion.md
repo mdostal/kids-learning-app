@@ -28,9 +28,11 @@ themed sticker, so a child (or grown-up) can still tell which game gave it.
 
 ### 2. Will 40 stickers on a page be fast enough on a slow iPad?
 
-- **Textures:** 130 stickers at 256x256 RGBA are about 34 MB of GPU memory if all loaded. The play
-  pages load only the stickers the child owns or has placed, and My stickers loads only the open
-  place's set, on demand (Phaser's loader, then draw). A new child loads 6 stickers and one page.
+- **Textures:** 130 stickers at 256x256 RGBA are about 34 MB of GPU memory if all loaded. They ship
+  as one sprite sheet per place (11 sheets, tools/stickers/pack.py), so loading is per place: the
+  play pages load the sheets of the places the child owns or has placed stickers from, and My
+  stickers loads only the open place's sheet, on demand (Phaser's loader, then draw). A new child
+  loads the starters' sheets and the pages. Stickers of one place share a texture, so they batch.
 - **Draw cost:** one image per placed sticker; the die-cut edge and shadow are baked into the WebP,
   so there are no per-sticker graphics, filters or masks. 40 images is well within Canvas on a slow
   device. The cap is 40 per page (the founder asked for "a couple of pages", and 40 already covers a
@@ -84,6 +86,8 @@ the sticker's name, so a child who can't read still hears what they placed.
 
 ## Risks
 
-- **Install size:** the art adds 1.73 MB (130 stickers and 3 pages); the build is 53.54 MB of 55 MB, 1.46 MB headroom.
+- **Install size:** the art adds 1.53 MiB (11 sticker sheets, 1.31 MiB, and 3 pages). As 130 single
+  files it took the install list to 624 files, over the 550 budget; packed, it is 495 files,
+  53.41 MiB of the budget script's 55 MiB (`npm run build`).
 - **Art approval:** manifest records have `approved_by: null` until the founder looks at the
   contact sheet.
