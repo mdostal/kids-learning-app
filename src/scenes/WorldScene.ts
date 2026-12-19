@@ -66,7 +66,18 @@ function passTap(from: Tappable, to: Phaser.GameObjects.GameObject, min: number,
   const h = Math.max(from.displayHeight, min) / sy;
   const top = toward === 0 ? (from.height - h) / 2 : toward < 0 ? from.height - h : 0;
   from.setInteractive({ hitArea: new Phaser.Geom.Rectangle((from.width - w) / 2, top, w, h), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
-  from.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => to.emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, p));
+  // A label is drawn over everything, so its hit area can lie over a neighbour's sign: a sign under the finger wins,
+  // and only a tap on no sign goes to this thing's own game.
+  from.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => signUnder(from.scene, p, to).emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, p));
+}
+
+/** The game sign (`activity-<id>`) under the pointer, else `fallback`. */
+function signUnder(scene: Phaser.Scene, p: Phaser.Input.Pointer, fallback: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject {
+  const at = p.positionToCamera(scene.cameras.main) as Phaser.Math.Vector2;
+  const hit = scene.children.list.find(
+    (o) => o.name.startsWith('activity-') && o.active && (o as Phaser.GameObjects.Image).visible && (o as Phaser.GameObjects.Image).getBounds().contains(at.x, at.y),
+  );
+  return hit ?? fallback;
 }
 
 /** The ids of the lines that name the games (content/lines/games.json). */
