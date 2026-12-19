@@ -141,6 +141,12 @@ export class UiScene extends Phaser.Scene {
     const map = hudImage(this, 'map', HudTex.Map, 'map');
     map.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (!areaLock.allowsHudOverlay()) return;
+      // The map button again puts the open map away (ui-redo slice 3), unless the real-world globe is open over it.
+      if (this.scene.isActive(SceneKey.Map) && !this.scene.isActive(SceneKey.Geo)) {
+        bounce(this, map);
+        this.scene.get(SceneKey.Map).events.emit('close-request');
+        return;
+      }
       if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, map);
