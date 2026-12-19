@@ -25,13 +25,14 @@ describe('the sticker book (ui-redo slice 2)', () => {
     expect(S.top).toBeGreaterThanOrEqual(bar);
   });
 
-  it('has one tab per place, then home, then the finds basket, each big enough and none touching', () => {
+  it('has the play pages\' tab, then one tab per place, then home, then the finds basket, each big enough and none touching', () => {
     const places = bookPlaces();
-    expect(BOOK.tab.count).toBe(places.length + 1);
+    // The play pages' tab (sticker-playscape), the places with home last, and the basket.
+    expect(BOOK.tab.count).toBe(1 + places.length + 1);
     expect(places[places.length - 1]!.id).toBe('hub');
     expect(BOOK.tab.width).toBeGreaterThanOrEqual(84);
     expect(BOOK.tab.height).toBeGreaterThanOrEqual(72);
-    const tabs = Array.from({ length: BOOK.tab.count }, (_, i) => around(BOOK.tabAt(i), BOOK.tab.width, BOOK.tab.height));
+    const tabs = [BOOK.playTab, ...Array.from({ length: BOOK.tab.count - 1 }, (_, i) => BOOK.tabAt(i))].map((at) => around(at, BOOK.tab.width, BOOK.tab.height));
     for (const [i, t] of tabs.entries()) {
       expect(t.left, `tab ${i}`).toBeGreaterThanOrEqual(BOOK.paper.left);
       expect(t.right, `tab ${i}`).toBeLessThanOrEqual(BOOK.paper.right);

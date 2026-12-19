@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './test';
 import { mapSettled } from './lantern-helpers';
-import { expectScene, tapDesign } from './helpers';
+import { expectScene, tapDesign, toMyStickers } from './helpers';
 import { toScreen, type Pt } from '../../src/core/lantern/homeMap';
 import { GARDEN_STORY, MOUNDS, SHELL_STORY, SOUP_STORY } from '../../src/core/lantern/stories';
 import { BOOK, HUD } from '../../src/core/layout';
@@ -98,7 +98,8 @@ test('brush in any order, reject the wrong size and hand over the spiral', async
   await page.waitForTimeout(1300);
   await tapDesign(page, HUD.book.x, HUD.book.y);
   await expect(game).toHaveAttribute('data-book', 'open');
-  await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
+  await toMyStickers(page);
+  await tapDesign(page, BOOK.findsTab.x, BOOK.findsTab.y);
   await expect(game).toHaveAttribute('data-book-page', 'finds');
   for (let i=0; i<20 && await game.getAttribute('data-book-kind') !== 'stories'; i++) {
     await tapDesign(page, BOOK.next.x, BOOK.next.y);

@@ -12,6 +12,7 @@ import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
 
 import { LINES } from '../../src/content';
+import { STICKER_PLAY_ASSETS } from '../../src/core/stickerPlay';
 
 const ROOT = 'public/assets/lantern';
 
@@ -344,7 +345,8 @@ describe('painted art (docs/lantern/README.md)', () => {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { files: Record<string, { model?: string; prompt?: string; approved_by?: string | null }> };
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
-    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS];
+    // The sticker book's play pages load their stickers and pages when the book opens (sticker-playscape).
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS];
     // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
     const loaded = new Set(all.map((a) => a.file));
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
