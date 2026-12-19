@@ -2,6 +2,7 @@ import { expect, test, waitFor } from './test';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { textHash } from '../../src/core/voicePack';
+import { BUDGET, mb } from '../../scripts/budget.mjs';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
@@ -153,7 +154,8 @@ test.describe('smoke', () => {
  * The install list is every file a new device fetches once; this is the one place its limits are set.
  */
 // Current launch copy (2026-12-14): 500 files / ~48.5 MB (voice packs + 24 painted interiors + 9 launch 1x/2x tiles).
-const INSTALL_BUDGET = { files: 550, megabytes: 55 };
+// The byte limit is scripts/budget.mjs's (55 MiB, 57,671,680 bytes), so the build check and this test can't disagree.
+const INSTALL_BUDGET = { files: 550, bytes: BUDGET.maxBytes };
 
 test.describe('the install copy stays small in requests', () => {
   test('the install list is within the budget, and holds the voice as packs, not one file per line', async ({ request }) => {
@@ -170,7 +172,7 @@ test.describe('the install copy stays small in requests', () => {
     expect(urls).toContain('audio/voice/leda.packs/index.json');
     // The size on disk of the build the test server is serving (playwright.config.ts builds `dist`).
     const bytes = [...new Set(urls)].reduce((n, u) => n + statSync(join('dist', u)).size, 0);
-    expect(bytes / 1e6, 'megabytes in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.megabytes);
+    expect(bytes, `bytes in the install list (${mb(bytes)} of ${mb(INSTALL_BUDGET.bytes)})`).toBeLessThanOrEqual(INSTALL_BUDGET.bytes);
   });
 
   test('offline, a spoken line plays from its pack: the same bytes as the clip on the server, whole and in part', async ({ page, context, request }) => {
