@@ -3,6 +3,7 @@ import { GEO } from '../../src/core/geography';
 import { HOME_MAP } from '../../src/core/lantern/homeMap';
 import {
   roomLabelLines,
+  mapPinBottom,
   BOOK,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -89,6 +90,14 @@ describe('picture map (ui-redo slice 3)', () => {
 });
 
 describe('place card (ui-redo slice 3)', () => {
+  it("a pin's bottom is the foot of its plate, so the card hides any pin it would cut", () => {
+    for (const [id, pin] of Object.entries(MAP_PINS)) {
+      const plate = mapCaptionBox(pin, placeCaption(id).length);
+      expect(mapPinBottom(pin), id).toBeGreaterThan(plate.bottom);
+      expect(mapPinBottom(pin) - plate.bottom, id).toBeLessThanOrEqual(4);
+    }
+  });
+
   it('every room name fits its tab at 18 px in at most two lines, never cut off', () => {
     expect(roomLabelLines('Gingerbread Lane', 132)).toBe(2);
     expect(roomLabelLines('Living Room', 132)).toBe(1);
