@@ -385,62 +385,92 @@ html, body {
 #learning-trail button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #learning-trail button svg { display: block; pointer-events: none; }
 
-/* The stepping stones. */
-#learning-trail .lt-stones { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
-#learning-trail .lt-stone {
+/* Today's stops (triage t-035): each the place's signpost with the game's sticker on it, and a star slot under it. */
+#learning-trail .lt-stops { list-style: none; margin: 42px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+#learning-trail .lt-stop-slot { display: flex; }
+#learning-trail .lt-stop {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 132px;
+  height: 178px;
   box-sizing: border-box;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 40% 35%, #e2d6c2, #b8a688);
-  border: 5px solid #8f7a5e;
-  box-shadow: 0 5px 0 rgba(90, 70, 45, 0.35);
-}
-#learning-trail .lt-stone-art { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #fffdf6; }
-#learning-trail .lt-stone.is-done { border-color: #e0a82e; background: #fff1c4; }
-#learning-trail .lt-stone.is-current {
-  width: 112px;
-  height: 112px;
-  border: 6px solid #ffcf4d;
+  padding: 8px 6px 6px;
+  border-radius: 26px;
+  border: 5px solid #d9c4a0;
   background: #fffdf6;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6px 0 rgba(122, 90, 50, 0.3);
+  transition: transform 0.15s ease-out;
+}
+#learning-trail .lt-stop-pic { position: relative; width: 100%; height: 118px; pointer-events: none; }
+#learning-trail .lt-stop-sign { display: block; width: 100%; height: 100%; object-fit: contain; }
+#learning-trail .lt-stop-game {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fffdf6;
+  border: 3px solid #e9d2a6;
+  box-shadow: 0 3px 0 rgba(122, 90, 50, 0.3);
+}
+#learning-trail .lt-stop-star { width: 40px; height: 40px; pointer-events: none; }
+#learning-trail .lt-stop-star svg { width: 100%; height: 100%; }
+#learning-trail .lt-stop.is-done { border-color: #e0a82e; background: #fff1c4; }
+#learning-trail .lt-stop.is-picked {
+  border: 6px solid #ffcf4d;
+  transform: translateY(-6px);
   box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 30px rgba(255, 186, 60, 0.85);
   animation: lt-glow 1.8s ease-in-out infinite;
 }
-#learning-trail .lt-stone-star {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 44px;
-  height: 44px;
-  transform: rotate(-12deg);
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
-}
-#learning-trail .lt-stone-star svg { width: 100%; height: 100%; }
-#learning-trail .lt-stone-link { width: 30px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
+/* The lantern hangs over the stop it suggests: "follow the lantern". */
+#learning-trail .lt-stop-lantern { position: absolute; top: -54px; left: 50%; width: 46px; height: 54px; margin-left: -23px; pointer-events: none; }
+#learning-trail .lt-stop-lantern svg { width: 100%; height: 100%; transform-origin: 50% 0; animation: lt-sway 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 190, 70, 0.9)); }
+#learning-trail .lt-stop.is-new-star .lt-stop-star svg { animation: lt-pop 0.6s ease-out both; }
+#learning-trail .lt-stop-star.is-heard svg { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-stone-link { width: 26px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
 #learning-trail .lt-stone-link.is-done { background: #e0a82e; }
+#learning-trail .lt-stops[data-count='5'] .lt-stop { width: 114px; }
+#learning-trail .lt-stops[data-count='5'] .lt-stone-link { width: 14px; margin: 0 3px; }
 
-/* The next game: a big picture to tap and hear, its name, then another and play. */
-#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-#learning-trail .lt-next-art {
-  position: relative;
-  width: 220px;
-  height: 220px;
-  padding: 10px;
+/* The guide on the sheet's corner: tap to hear what today's path is. */
+#learning-trail .lt-guide {
+  position: absolute;
+  top: -44px;
+  left: -36px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
   border-radius: 50%;
-  border: 8px solid #ffcf4d;
-  background: #fffdf6;
-  box-shadow: 0 8px 0 rgba(160, 110, 30, 0.35);
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
 }
-#learning-trail .lt-next-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; pointer-events: none; }
+#learning-trail .lt-guide-face {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 80px;
+  height: 100px;
+  margin-left: -40px;
+  border-radius: 0 0 40px 40px;
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  background-position: 100% 0;
+  pointer-events: none;
+}
+#learning-trail .lt-guide .lt-hear-mark { right: -14px; bottom: -8px; width: 52px; height: 52px; }
+#learning-trail .lt-guide .lt-hear-mark svg { width: 30px; height: 30px; }
+#learning-trail .lt-guide.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
 #learning-trail .lt-hear-mark {
   position: absolute;
-  right: -6px;
-  bottom: 4px;
-  width: 64px;
-  height: 64px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -448,11 +478,12 @@ html, body {
   color: #fff;
   border: 4px solid #fff6e3;
   box-shadow: 0 4px 0 rgba(30, 80, 120, 0.35);
+  pointer-events: none;
 }
-#learning-trail .lt-hear-mark svg { width: 36px; height: 36px; }
-#learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
+
+/* The picked stop's name, and the big play button that starts it. */
+#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #learning-trail .lt-game-title { margin: 0; font-size: 26px; font-weight: 800; text-align: center; color: #3a2415; }
-#learning-trail .lt-actions { display: flex; align-items: center; gap: 28px; }
 #learning-trail .lt-play-btn {
   width: 200px;
   height: 96px;
@@ -465,20 +496,9 @@ html, body {
   box-shadow: 0 8px 0 #22662a;
 }
 #learning-trail .lt-play-btn svg { width: 60px; height: 60px; }
-#learning-trail .lt-another-btn {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 5px solid #8a5a2e;
-  background: #fff6e3;
-  color: #8a5a2e;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 6px 0 rgba(122, 74, 42, 0.3);
-}
-#learning-trail .lt-another-btn svg { width: 52px; height: 52px; }
 #learning-trail .lt-play-btn:active,
-#learning-trail .lt-another-btn:active,
+#learning-trail .lt-stop:active,
+#learning-trail .lt-guide:active,
 #learning-trail .lt-chevron:active { transform: translateY(4px) scale(0.96); }
 
 /* Back to play: the cream chevron the book and the map use, on the child's hand side. */
@@ -531,16 +551,19 @@ html, body {
 @keyframes lt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes lt-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  #learning-trail .lt-stone.is-current,
+  #learning-trail .lt-stop.is-picked,
+  #learning-trail .lt-stop-lantern svg,
+  #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+  #learning-trail .lt-stop-star.is-heard svg,
+  #learning-trail .lt-guide.is-heard .lt-hear-mark,
   #learning-trail .lt-celebrate-lantern svg,
-  #learning-trail .lt-heart svg,
-  #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+  #learning-trail .lt-heart svg { animation: none; }
+  #learning-trail .lt-stop { transition: none; }
 }
 @media (max-height: 700px) {
   #learning-trail .lt-card { gap: 14px; padding: 22px 28px 30px; }
-  #learning-trail .lt-next-art { width: 170px; height: 170px; }
-  #learning-trail .lt-stone { width: 70px; height: 70px; }
-  #learning-trail .lt-stone.is-current { width: 92px; height: 92px; }
+  #learning-trail .lt-stop { height: 150px; }
+  #learning-trail .lt-stop-pic { height: 94px; }
 }
 /*
  * A phone on its side (360 to 520 px tall): the card took about 600 px, so its play button and chevron were
@@ -690,16 +713,22 @@ html, body {
 #a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
-:root[data-calm='1'] #learning-trail .lt-stone.is-current,
+:root[data-calm='1'] #learning-trail .lt-stop.is-picked,
+:root[data-calm='1'] #learning-trail .lt-stop-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+:root[data-calm='1'] #learning-trail .lt-stop-star.is-heard svg,
+:root[data-calm='1'] #learning-trail .lt-guide.is-heard .lt-hear-mark,
 :root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
-:root[data-calm='1'] #learning-trail .lt-heart svg,
-:root[data-calm='1'] #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-heart svg { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-stop { transition: none; }
 :root[data-calm='1'] #learning-trail .lt-play-btn:active,
-:root[data-calm='1'] #learning-trail .lt-another-btn:active,
+:root[data-calm='1'] #learning-trail .lt-stop:active,
+:root[data-calm='1'] #learning-trail .lt-guide:active,
 :root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   #learning-trail .lt-play-btn:active,
-  #learning-trail .lt-another-btn:active,
+  #learning-trail .lt-stop:active,
+  #learning-trail .lt-guide:active,
   #learning-trail .lt-chevron:active { transform: none; }
 }
 
