@@ -388,6 +388,12 @@ export function roomLabelLines(name: string, width: number): number {
   return lines;
 }
 
+/** Where a pin ends at the bottom: the foot of its name plate, with the plate's shadow. */
+export function mapPinBottom(pin: { y: number }): number {
+  const c = MAP_SHEET.caption;
+  return pin.y + MAP_SHEET.pin + c.gap + c.height + 3;
+}
+
 /** A pin's name plate box for a name `chars` long (about 10.5 px a character in bold 18 px). */
 export function mapCaptionBox(pin: { x: number; y: number }, chars: number): { left: number; right: number; top: number; bottom: number } {
   const c = MAP_SHEET.caption;

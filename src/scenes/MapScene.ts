@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { line } from '../content';
 import { zoneLabel } from '../core/areaLock';
 import { gameCard } from '../core/gameList';
-import { boxMiddle, GAME_HEIGHT, GAME_WIDTH, MAP_PINS, MAP_SHEET, PLACE_CARD, placeCardLayout, type Box, type MapPinId } from '../core/layout';
+import { boxMiddle, GAME_HEIGHT, GAME_WIDTH, MAP_PINS, MAP_SHEET, mapPinBottom, PLACE_CARD, placeCardLayout, type Box, type MapPinId } from '../core/layout';
 import { reducedMotion } from '../core/motion';
 import { paintGuide, guideScale } from './lantern/guidePortrait';
 import { findWorld, SceneKey, zonesOf, type ActivitySpot, type WorldDef } from '../core/worlds';
@@ -91,6 +91,8 @@ export class MapScene extends Phaser.Scene {
   private sheet?: Phaser.GameObjects.Container;
   /** Geometry masks (drawn at y = 0) that move with the sheet (`slide`). */
   private sheetMasks: Phaser.GameObjects.Graphics[] = [];
+  /** Things drawn on the map (pins with their plates, medallions) and where they end, so an open card can hide what it would cut. */
+  private marks: { id: string; objs: Phaser.GameObjects.GameObject[]; bottom: number }[] = [];
   private card?: Phaser.GameObjects.Container;
   private cardMasks: Phaser.GameObjects.Graphics[] = [];
   private cardCleanups: Array<() => void> = [];
@@ -122,6 +124,7 @@ export class MapScene extends Phaser.Scene {
     for (const key of this.paused) this.scene.pause(key);
     this.closing = false;
     this.sheetMasks = [];
+    this.marks = [];
     this.card = undefined;
     this.input.enabled = true;
     this.cameras.main.setAlpha(1);
@@ -189,6 +192,7 @@ export class MapScene extends Phaser.Scene {
     const showGlobe = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('globe') === '1';
     if (showGlobe) this.addGlobe();
 
+    this.showMarksAbove(Number.POSITIVE_INFINITY);
     this.addClose();
 
     // Slide up from below with a little overshoot (the book's sheet), or fade in under reduced motion.
@@ -387,10 +391,13 @@ export class MapScene extends Phaser.Scene {
     this.onTap(pin, act);
     this.onTap(plateHit, act);
 
+    const objs: Phaser.GameObjects.GameObject[] = [pin, plateHit];
     if (here) {
       const medal = this.hereMedallion(at.x - r + 6, at.y - r + 6, 0.8);
       medal.setName('map-guide-here');
+      objs.push(medal);
     }
+    this.marks.push({ id, objs, bottom: mapPinBottom(at) });
     return stars > 0 ? `${id}=${stars}` : '';
   }
 
@@ -434,7 +441,8 @@ export class MapScene extends Phaser.Scene {
     const pad = MAP_SHEET.here.size / 2 + 10;
     const mx = Phaser.Math.Clamp(raw.x, P.left + pad, P.right - pad);
     const my = Phaser.Math.Clamp(raw.y, P.top + pad, P.bottom - pad);
-    this.hereMedallion(mx, my).setName('map-guide-here');
+    const medal = this.hereMedallion(mx, my).setName('map-guide-here');
+    this.marks.push({ id: 'guide', objs: [medal], bottom: my + MAP_SHEET.here.size / 2 + 8 });
     markState('mapHere', `${Math.round(mx)},${Math.round(my)}`);
   }
 
@@ -500,6 +508,7 @@ export class MapScene extends Phaser.Scene {
     const acts: readonly ActivitySpot[] = isHouse ? [] : zone.activities;
     const L = placeCardLayout(this.hand(), isHouse ? 1 : zones.length, isHouse ? 1 : acts.length);
     const card = (this.card = this.add.container(0, 0).setName('map-card').setDepth(100));
+    this.showMarksAbove(L.card.top);
     this.sheet!.addAt(card, this.sheet!.list.length - 1); // under the chevron
     const place = findPlace(world.id);
     const accent = place?.color ?? Palette.wood;
@@ -890,6 +899,7 @@ export class MapScene extends Phaser.Scene {
       this.card = undefined;
     }
     markState('mapCardSheet', 'closed');
+    this.showMarksAbove(Number.POSITIVE_INFINITY);
     if (quiet) return;
     markState('mapRooms', '0');
     markState('mapCard', 'none');
@@ -990,6 +1000,26 @@ export class MapScene extends Phaser.Scene {
     if (this.paused.includes(SceneKey.Activity)) this.scene.stop(SceneKey.Activity);
     const moved = nav.openActivity(worldId, activityId, true);
     this.close(!moved, true);
+  }
+
+  /**
+   * Show only the map's pins (with their plates and chips) and medallions that
+   * end above `top`: an open card hides the ones it would cover or cut in half,
+   * so only whole pins show over it. Infinity shows them all again.
+   */
+  private showMarksAbove(top: number): void {
+    const shown: string[] = [];
+    for (const m of this.marks) {
+      const whole = m.bottom <= top;
+      for (const o of m.objs) {
+        const go = o as Phaser.GameObjects.GameObject & { setVisible?(v: boolean): unknown };
+        if (!go.active) continue;
+        go.setVisible?.(whole);
+        if (go.input) go.input.enabled = whole;
+      }
+      if (whole) shown.push(m.id);
+    }
+    markState('mapPinsShown', shown.length ? shown.join(' ') : 'none');
   }
 
   /**
