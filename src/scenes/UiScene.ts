@@ -124,6 +124,12 @@ export class UiScene extends Phaser.Scene {
     const book = hudImage(this, 'book', HudTex.Book, 'book');
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
       if (!areaLock.allowsHudOverlay()) return;
+      // The book button again puts the open book away (ui-redo slice 2).
+      if (this.scene.isActive(SceneKey.Book)) {
+        bounce(this, book);
+        this.scene.get(SceneKey.Book).events.emit('close-request');
+        return;
+      }
       if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
       bounce(this, book);

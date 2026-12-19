@@ -7,7 +7,7 @@ import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome } from '../../src/core/lantern/friends';
 import { SLED, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
-import { ACTIVITY_BAR, WALKER_SWITCH, walkerTraySpot } from '../../src/core/layout';
+import { ACTIVITY_BAR, BOOK, WALKER_SWITCH, walkerTraySpot } from '../../src/core/layout';
 import { writeToEnd } from './trace';
 
 test.describe('which look opens', () => {
@@ -788,10 +788,10 @@ test.describe('the lantern look', () => {
     // The Treasures page of the sticker book shows what was picked up.
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
-    await tapDesign(page, 290, 170);
+    await tapDesign(page, BOOK.tabAt(BOOK.tab.count - 1).x, BOOK.tabAt(BOOK.tab.count - 1).y);
     await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     for (let i = 0; i < 10 && (await game.getAttribute('data-book-kind')) !== 'treasures'; i++) {
-      await tapDesign(page, 1096, 440);
+      await tapDesign(page, BOOK.next.x, BOOK.next.y);
     }
     await expect(game).toHaveAttribute('data-book-kind', 'treasures');
     await expect(game).toHaveAttribute('data-treasure-page', new RegExp(t.id));

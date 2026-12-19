@@ -1,6 +1,6 @@
 import { waitFor } from './test';
 import { expect, type Page } from '@playwright/test';
-import { HUD } from '../../src/core/layout';
+import { BOOK, HUD } from '../../src/core/layout';
 
 export const DESIGN = { width: 1180, height: 820 };
 
@@ -119,7 +119,8 @@ export const SPOTS = {
   star1: { x: 190, y: 690 },
   star2: { x: 560, y: 520 },
   book: HUD.book,
-  bookClose: { x: 1070, y: 188 },
+  /** The book's "put it away" chevron, on a right-handed child's side (the default). */
+  bookClose: BOOK.close.right,
   map: HUD.map,
   mapClose: { x: 1066, y: 188 },
   grownUp: HUD.grownUp,

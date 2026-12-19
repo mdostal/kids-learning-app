@@ -261,3 +261,55 @@ export const HARVEST_MAT = {
     return { x: 830 + ((i % 2) - 0.5) * 164, y: 478 + Math.floor(i / 2) * 170 };
   },
 } as const;
+
+/**
+ * The sticker book (StickerBookScene, ui-redo slice 2): a paper sheet with a
+ * wooden rim under the top bar, a strip of tabs across its top (one per place,
+ * then home, then the finds basket), and a two-page spread under them: the
+ * open place on the left, its stickers on the right. Tests tap these spots.
+ */
+export const BOOK = (() => {
+  const sheet = { left: 16, top: 132, right: GAME_WIDTH - 16, bottom: GAME_HEIGHT - 14, rim: 10, radius: 34 };
+  const paper = { left: sheet.left + sheet.rim, top: sheet.top + sheet.rim, right: sheet.right - sheet.rim, bottom: sheet.bottom - sheet.rim };
+  const tab = { width: 84, height: 76, pitch: 90, y: paper.top + 8 + 38, count: 12 };
+  const stripLeft = paper.left + (paper.right - paper.left - (tab.count * tab.pitch - (tab.pitch - tab.width))) / 2;
+  const pages = { top: tab.y + tab.height / 2 + 10, bottom: paper.bottom - 14, left: paper.left + 20, right: paper.right - 20 };
+  const middle = (pages.left + pages.right) / 2;
+  return {
+    sheet,
+    paper,
+    tab,
+    /** The middle of tab `i` (places first, then home, then the finds basket last). */
+    tabAt: (i: number) => ({ x: stripLeft + tab.width / 2 + i * tab.pitch, y: tab.y }),
+    pages,
+    left: { left: pages.left, right: middle - 8 },
+    right: { left: middle + 8, right: pages.right },
+    middle,
+    /** Sticker cells, biggest first: a place's stickers take the biggest size whose grid fits the right page. */
+    cells: [128, 112, 100, 88, 80] as const,
+    /** The finds side's frame (the shelves, daily finds, critters, treasures and stories pages keep their old layout inside it). */
+    finds: { left: 100, top: 116, width: 940, height: 660 },
+    /** Page arrows on the finds side, on the sheet's side edges. */
+    prev: { x: 84, y: 470 },
+    next: { x: 1096, y: 470 },
+    /** The "put it away" chevron: on the sheet's lower corner, on the child's hand side (`right` by default). */
+    close: { right: { x: GAME_WIDTH - 56, y: GAME_HEIGHT - 54 }, left: { x: 56, y: GAME_HEIGHT - 54 }, size: 88 },
+  } as const;
+})();
+
+/** How many columns and rows of `cell` px fit the book's right page under its header. */
+export function bookGrid(count: number, cell: number): { cols: number; rows: number; fits: boolean } {
+  const width = BOOK.right.right - BOOK.right.left;
+  const height = BOOK.pages.bottom - BOOK.pages.top - BOOK_PAGE_HEADER;
+  const cols = Math.max(1, Math.floor(width / cell));
+  const rows = Math.ceil(count / cols);
+  return { cols, rows, fits: rows * cell <= height };
+}
+
+/** The height of a page's header (the place's sign and name on the left, the stickers' row of stars on the right). */
+export const BOOK_PAGE_HEADER = 64;
+
+/** The biggest sticker cell whose grid of `count` fits the right page. */
+export function bookCell(count: number): number {
+  return BOOK.cells.find((c) => bookGrid(count, c).fits) ?? BOOK.cells[BOOK.cells.length - 1];
+}
