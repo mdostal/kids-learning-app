@@ -1,0 +1,16 @@
+id: reading-path-5
+epic: reading-path
+title: Blend and Words stones (tricky words)
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [reading-path-2]
+description: |
+  Make Blend stones (Slide Sled rules, SlideTrack) and Words stones (ReadReveal word pages plus tricky-word cards) playable from the board. Tricky words per P1 with lines words.tricky.<word>. Stars per design section 4 (finished / at most 1 helped answer / again in a later sitting). Each stone shows a picture it already uses.
+  Design: .pHive/epics/reading-path/docs/design-discussion.md. Kid rules and the install budget as in epic.yaml.
+acceptance_criteria:
+  - Unit tests for the new rules and a Playwright spec in both renderers.
+  - Every new line is in content/lines with a caption; nothing is fetched during play; nothing leaves the device.
+metric:
+  applies: false
+  justification: The app has no analytics by rule; this story is checked by its tests and the founder's play-test.

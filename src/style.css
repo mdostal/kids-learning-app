@@ -643,3 +643,15 @@ html, body {
   #learning-trail .lt-another-btn:active,
   #learning-trail .lt-chevron:active { transform: none; }
 }
+
+/* "On this tablet" (src/core/installHelp.ts): installed or not, saved for offline or not, install steps */
+#parent .p-install-state { font-size: 18px; font-weight: 700; margin: 4px 0; }
+#parent .p-install-state[data-installed="yes"], #parent .p-install-state[data-offline="ready"] { color: #0f766e; }
+#parent .p-install-state[data-offline="saving"] { color: #8a5200; }
+#parent .p-install-state[data-installed="no"], #parent .p-install-state[data-offline="checking"] { color: #3f4d63; }
+#parent .p-install-steps { list-style: none; padding: 0; margin: 10px auto; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+#parent .p-install-steps li { display: flex; align-items: center; gap: 12px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 6px 12px; font-size: 17px; }
+#parent .p-step-icon { flex: none; width: 40px; height: 40px; color: #2b3a55; }
+#parent .p-step-icon svg { width: 40px; height: 40px; display: block; }
+#parent .p-install-go { background: #0f766e; color: #ffffff; margin: 6px 0; }
+#parent .p-install-go:disabled { opacity: 0.55; cursor: default; }

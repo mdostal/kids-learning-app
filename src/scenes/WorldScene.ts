@@ -3,7 +3,7 @@ import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SP
 import { Tones } from '../core/sound';
 import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
-import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
+import { GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
 import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
@@ -46,6 +46,38 @@ export interface SpotSign {
   pin: Phaser.GameObjects.Image;
   standAt: Point;
   rest: () => void;
+}
+
+/** The smallest hit area a finger finds (the tap sweep's bar): a star by a sign is kept to this, as signs sit close. */
+const FINGER = 44;
+
+type Tappable = Phaser.GameObjects.GameObject & { width: number; height: number; displayWidth: number; displayHeight: number; scaleX: number; scaleY: number };
+
+/**
+ * A tap on `from` (a game's name, the star on its sign) is a tap on `to` (the game's sign). They used to take no
+ * taps, so a tap on them only walked the guide past the game (t-017). The hit area is at least `min` px a side:
+ * grown evenly (`toward: 0`), or only toward the sign (`toward: -1` up, `1` down), so it never reaches past the
+ * thing to someone else's sign (a label is drawn over everything, so its hit area would win there).
+ */
+function passTap(from: Tappable, to: Phaser.GameObjects.GameObject, min: number, toward: -1 | 0 | 1 = 0): void {
+  const sx = from.scaleX || 1;
+  const sy = from.scaleY || 1;
+  const w = Math.max(from.displayWidth, min) / sx;
+  const h = Math.max(from.displayHeight, min) / sy;
+  const top = toward === 0 ? (from.height - h) / 2 : toward < 0 ? from.height - h : 0;
+  from.setInteractive({ hitArea: new Phaser.Geom.Rectangle((from.width - w) / 2, top, w, h), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+  // A label is drawn over everything, so its hit area can lie over a neighbour's sign: a sign under the finger wins,
+  // and only a tap on no sign goes to this thing's own game.
+  from.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => signUnder(from.scene, p, to).emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, p));
+}
+
+/** The game sign (`activity-<id>`) under the pointer, else `fallback`. */
+function signUnder(scene: Phaser.Scene, p: Phaser.Input.Pointer, fallback: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject {
+  const at = p.positionToCamera(scene.cameras.main) as Phaser.Math.Vector2;
+  const hit = scene.children.list.find(
+    (o) => o.name.startsWith('activity-') && o.active && (o as Phaser.GameObjects.Image).visible && (o as Phaser.GameObjects.Image).getBounds().contains(at.x, at.y),
+  );
+  return hit ?? fallback;
 }
 
 /** The ids of the lines that name the games (content/lines/games.json). */
@@ -153,6 +185,8 @@ export class WorldScene extends WalkScene {
       if (label) labels.push(label);
     }
     markState('gameLabels', labelList(labels));
+    // Where each game's label is (its middle), for the tests: a tap on it opens its game as its sign does.
+    markState('gameLabelsAt', labels.map((l) => `${l.id}@${Math.round(l.box.x + l.box.width / 2)},${Math.round(l.box.y + l.box.height / 2)}`).join(' ') || 'none');
     // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
     markState(
       'spots',
@@ -307,6 +341,9 @@ export class WorldScene extends WalkScene {
     };
     if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
     this.styleSkillLabel(label, duplicate);
+    // A tap on a game's label is a tap on its sign.
+    const sign = this.children.getByName(`activity-${spot.id}`) as Phaser.GameObjects.Image | null;
+    if (sign) passTap(label, sign, MIN_TOUCH_TARGET, label.y > sign.y ? -1 : 1);
     return { id: spot.id, text, box: skillLabelBox(label) };
   }
 
@@ -326,6 +363,8 @@ export class WorldScene extends WalkScene {
     const { sign, pin, standAt, rest } = this.spotSign(spot);
     sign.setName(`activity-${spot.id}`);
     pin.setName(`star-${spot.id}`);
+    // The star on a game's sign is part of the sign.
+    passTap(pin, sign, FINGER);
     this.showDone.set(spot.id, () => {
       rest();
       pin.setTexture(Tex.Star);
