@@ -2,6 +2,7 @@ import { waitFor } from './test';
 import { PATH_LANTERN } from '../../src/core/layout';
 import { expect, type Page } from '@playwright/test';
 import { answerGameCard, tapDesign } from './helpers';
+import { toScreen, trailBetween, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
 
 /** A sign's centre on screen right now (the home map scrolls under the camera), or null when it is off screen. */
 /** Today's path's lantern covers the bottom right corner of the home map: a sign under it is not tappable. */
@@ -76,4 +77,80 @@ export async function openHomeGame(page: Page, id: string, kind: string): Promis
   // The guide walks over and the name card asks first.
   await answerGameCard(page, 'go');
   await expect(page.locator('#game')).toHaveAttribute('data-activity', `${kind}:play`, { timeout: waitFor(30_000) });
+}
+
+/** The trail junction the guide stands on now (`data-guide-at` is in screen-map px). */
+async function guideNode(page: Page): Promise<TrailNode> {
+  const [x, y] = ((await page.locator('#game').getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+  let best: TrailNode | undefined;
+  let bestD = Infinity;
+  for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) {
+    const s = toScreen(TRAIL_NODES[id]);
+    const d = Math.hypot(s.x - x!, s.y - y!);
+    if (d < bestD) [best, bestD] = [id, d];
+  }
+  return best!;
+}
+
+/**
+ * Walk the guide along the trail to `to` by tapping junctions on screen: each tap is the farthest junction
+ * of the walk that is in view and clear of signs, games and world things, so the walk follows the graph however
+ * the Dev Map drew it. `until` ends the walk early (say, once a game sign is in view), and so does a game card
+ * opening (the guide stepped onto that game's stop).
+ */
+export async function walkTrail(page: Page, to: TrailNode, until?: () => Promise<boolean>): Promise<void> {
+  const game = page.locator('#game');
+  for (let hop = 0; hop < 20; hop++) {
+    await mapSettled(page);
+    if (until && (await until())) return;
+    // Arriving on a game's own stop opens its card: the walk ends there.
+    if (((await game.getAttribute('data-game-card')) ?? 'none') !== 'none') return;
+    const path = trailBetween(await guideNode(page), to);
+    if (path.length <= 1) return;
+    const camX = Number(await game.getAttribute('data-cam-x'));
+    const camY = Number(await game.getAttribute('data-cam-y'));
+    // Signs, games and world things answer a tap themselves: never tap the trail right beside one.
+    const things: { x: number; y: number }[] = [];
+    for (const attr of ['data-signs', 'data-home-games', 'data-world-things']) {
+      for (const entry of ((await game.getAttribute(attr)) ?? '').split(' ').filter(Boolean)) {
+        const [x, y] = (entry.split(':').pop() ?? '').split(',').map(Number);
+        if (Number.isFinite(x) && Number.isFinite(y)) things.push({ x: x! - camX, y: y! - camY });
+      }
+    }
+    const clear = (x: number, y: number) => x > 60 && x < 1120 && y > 150 && y < 770 && !underLantern(x, y) && things.every((t) => Math.hypot(t.x - x, t.y - y) > 60);
+    let next: { x: number; y: number; at: { x: number; y: number } } | undefined;
+    for (const id of path.slice(1)) {
+      const at = toScreen(TRAIL_NODES[id]);
+      const x = at.x - camX;
+      const y = at.y - camY;
+      if (clear(x, y)) next = { x, y, at };
+    }
+    if (!next) {
+      // The next junction is past the edge of the screen along one long trail: tap the farthest point of that
+      // trail still in view (the guide stops on the trail there and the camera follows), then go on.
+      const [gx, gy] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      const n = toScreen(TRAIL_NODES[path[1]!]);
+      let tap: { x: number; y: number } | undefined;
+      for (let t = 1; t > 0.05 && !tap; t -= 0.05) {
+        const x = gx! + (n.x - gx!) * t - camX;
+        const y = gy! + (n.y - gy!) * t - camY;
+        if (clear(x, y)) tap = { x, y };
+      }
+      if (!tap) throw new Error(`no part of the walk to ${to} is on screen (cam ${camX},${camY}; next ${path[1]})`);
+      const before = await game.getAttribute('data-guide-at');
+      await tapDesign(page, tap.x, tap.y);
+      await expect(game).not.toHaveAttribute('data-guide-at', before ?? '', { timeout: waitFor(10_000) });
+      let last = '';
+      for (let same = 0; same < 3; ) {
+        await page.waitForTimeout(200);
+        const now = (await game.getAttribute('data-guide-at')) ?? '';
+        same = now === last ? same + 1 : 0;
+        last = now;
+      }
+      continue;
+    }
+    await tapDesign(page, next.x, next.y);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(next.at.x)},${Math.round(next.at.y)}`, { timeout: waitFor(30_000) });
+  }
+  throw new Error(`the guide did not reach ${to}`);
 }
