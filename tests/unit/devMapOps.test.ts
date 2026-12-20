@@ -121,11 +121,14 @@ describe("the founder's baked map (2026-12-19)", () => {
       'content/devmap/exports/2026-12-19.json',
       'content/devmap/exports/2026-12-19-proposals.json',
       'content/devmap/exports/2026-12-20-fixes.json',
+      'content/devmap/exports/2026-12-20-paths.json',
+      'content/devmap/exports/2026-12-20-tidy.json',
     ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
-    expect(notes.strokes.map((s) => s.id)).toEqual(exp.strokes.map((s) => s.id));
-    expect(notes.comments.map((c) => c.id)).toEqual(exp.comments.map((c) => c.id));
+    const paths = JSON.parse(readFileSync('content/devmap/exports/2026-12-20-paths.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
+    expect(notes.strokes.map((s) => s.id)).toEqual([...exp.strokes, ...paths.strokes].map((s) => s.id));
+    expect(notes.comments.map((c) => c.id)).toEqual([...new Set([...exp.comments, ...paths.comments].map((c) => c.id))]);
   });
 
   it('the third lantern post is in view from the second: a child lighting post 2 sees where to go next', () => {
@@ -136,8 +139,9 @@ describe("the founder's baked map (2026-12-19)", () => {
     expect(Math.abs(from.x - post3!.at.x)).toBeLessThan(400);
   });
 
-  it('bakes the proposals: the chime footbridge level and off the sled run, lantern posts 18% bigger', () => {
-    expect(BAKED_PROPS['chime-bridge']).toEqual({ x: 764, y: 565, rotation: 90 });
+  it('bakes the footbridge flat where the founder put it (12-20), lantern posts 18% bigger', () => {
+    // The 12-19 proposals had it turned 90° on the plaza's south spoke; the founder laid it on the Sled Hill trail.
+    expect(BAKED_PROPS['chime-bridge']).toEqual({ x: 427, y: 560, scale: 1.1 });
     for (const id of ['secret-post-1', 'secret-post-2', 'secret-post-3']) expect(BAKED_PROPS[id]?.scale, id).toBe(1.18);
   });
 });

@@ -111,7 +111,8 @@ describe('home base map', () => {
   });
 
   it('walks the short way round and never doubles back', () => {
-    expect(trailBetween('hanukkah', 'numbers')).toEqual(['hanukkah', 'plazaN', 'plaza', 'plazaS', 'numbers']);
+    // (The Counting stop is reached by the founder's market paths since 12-20, not straight down from plazaS.)
+    expect(trailBetween('hanukkah', 'plazaS')).toEqual(['hanukkah', 'plazaN', 'plaza', 'plazaS']);
     expect(trailBetween('letters', 'letters')).toEqual(['letters']);
     // Standing between two junctions, heading for the far one: skip the one behind.
     const mid = { x: 700, y: 610 };
