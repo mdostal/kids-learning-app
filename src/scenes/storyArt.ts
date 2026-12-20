@@ -4,16 +4,16 @@ import { hasPaintedStoryPicture, storyPicture } from './lantern/storyPictures';
  * (prop on the snow, carried in the guide's paw, and in the friend's picture
  * bubble) and the sticker book's "Stories" page.
  *
- * Uses the painted winter mitten (`outfit.winter.mitten`) when loaded in the
- * lantern look, with a warm palette fallback so the sticker book and tests
- * always have a clear picture.
+ * Uses Nubbin's painted crimson mitten (`outfit.winter.mitten-red`, the colour he
+ * wears once it is back on) when loaded in the lantern look, with a warm palette
+ * fallback so the sticker book and tests always have a clear picture.
  */
 
 import Phaser from 'phaser';
 import { keepsakeFrame, STORY_PROPS_KEY } from '../core/lantern/assets';
 import { Palette } from '../core/palette';
 
-const MITTEN_TEX = 'outfit.winter.mitten';
+const MITTEN_TEX = 'outfit.winter.mitten-red';
 
 function drawMittenFallback(g: Phaser.GameObjects.Graphics, r: number): void {
   g.fillStyle(Palette.berry, 1).fillRoundedRect(-r * 0.55, -r * 0.72, r * 1.1, r * 1.25, r * 0.48);

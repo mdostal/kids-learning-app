@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
 import { Progress } from '../../src/core/progress';
@@ -7,6 +9,7 @@ import {
   WINTER_MOUNTS,
   dressPuppet,
   layerMapsOntoBodyPlan,
+  OWN_MITTENS,
   outfitFor,
   seasonalDefault,
   swapLayers,
@@ -35,6 +38,21 @@ describe('outfit layers (PANT-2145)', () => {
       expect(outfitFor(skin).map((o) => o.id)).toEqual(['winter']);
     }
     expect(new Set(files).size).toBe(3);
+  });
+
+  it('puts crimson mittens on everyone like the plush models, and the teal pair on Luma only', () => {
+    const all = { hat: true, scarf: true, mittens: true };
+    const mittens = (skin: string) => {
+      const puppet = new Puppet(parseRig(roundCreature), skin);
+      dressPuppet(puppet, all);
+      return [...new Set(puppet.draw().map((d) => d.texture).filter((t) => t.startsWith('outfit.winter.mitten')))];
+    };
+    expect(mittens('nubbin')).toEqual(['outfit.winter.mitten-red']);
+    expect(mittens('wick')).toEqual(['outfit.winter.mitten-red']);
+    expect(mittens('lantern')).toEqual(['outfit.winter.mitten']);
+    expect(Object.keys(OWN_MITTENS)).toEqual(['lantern']);
+    // Both pictures are painted files, loaded with the other lantern art.
+    for (const f of ['outfits/winter/mitten.png', 'outfits/winter/mitten-red.png']) expect(existsSync(join('public/assets/lantern', f)), f).toBe(true);
   });
 
   it('swaps layers on a character and remembers the choice on the device', () => {

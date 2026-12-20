@@ -25,7 +25,7 @@ export interface PaintedFile {
   frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
-const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png'] as const;
+const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png', 'outfits/winter/mitten-red.png'] as const;
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
 

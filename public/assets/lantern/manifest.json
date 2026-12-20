@@ -1513,6 +1513,15 @@
       "steps": "painted on flat magenta, keyed out, edge trimmed 2 px, shrunk with Lanczos to 2 texture px per rig px",
       "approved_by": null
     },
+    "outfits/winter/mitten-red.png": {
+      "provider": "copy",
+      "model": "none",
+      "made": "2026-12-20",
+      "prompt": "outfits/winter/mitten.png recoloured: the teal knit set to the crimson of Nubbin's mittens (plush/nubbin-mittens.webp, median hue 350, saturation 0.75, value 0.53), the cream cuff kept",
+      "reference": "plush/nubbin-mittens.webp (our own plush sheet, for the colour)",
+      "steps": "HSV recolour of the teal pixels only, weighted by saturation so the cuff and edges blend; same size and alpha",
+      "approved_by": null
+    },
     "outfits/winter/scarf.png": {
       "provider": "copy",
       "model": "none",
