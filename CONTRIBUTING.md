@@ -34,7 +34,7 @@ Open `http://localhost:5173` in a desktop or tablet browser (landscape 1180×820
 ### Helpful URL Flags (Dev / Preview Only)
 
 - `?devmap=1` (or `?devEdit=1`) — Opens the **Interactive Dev Map Editor** at once (Shift+D toggles it): move, turn and resize trees, signs, games, friends and whole props; edit walk paths (add, drag, connect, cut, delete points; trace a drawing into a path); undo/redo; a "what changed" list; pins, drawings and screencaps. **Export** downloads a file that `npm run devmap:apply -- <file>` bakes into the source (see [tools/devmap/README.md](tools/devmap/README.md)).
-- `?voiceStudio=1` — Opens the **Voice Studio**: record your own take of every spoken line, hear it in the game, and export the takes for `tools/voice/import-takes.mjs` (docs/dev.md "Voice Studio"). `?soundAudit=1` opens the sound audit studio.
+- `?voiceStudio=1` — Opens the **Voice Studio**: record every spoken line into a voice set (yours, or a second reader's), see how each should be said, run and rerun sections (the full phonics set in teaching order), and export the takes for `tools/voice/import-takes.mjs` ([docs/voice-studio.md](docs/voice-studio.md)). `?soundAudit=1` opens the sound audit studio. `?voice=<set>` hears one voice set in the game.
 - `?voice=device` — Switches spoken narration to the browser's native SpeechSynthesis API while authoring new lines before voice packs are rebuilt.
 - `?quality=high|balanced|lite` — Tests the adaptive 3D/2.5D rendering tiers.
 

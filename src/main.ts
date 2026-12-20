@@ -46,7 +46,8 @@ import { LearningTrailOverlay } from './ui/learningTrailOverlay';
 import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer, type LineCatalog } from './core/lines';
 import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
-import { canPlayClips, HEAR_TAKES_KEY, resolveVoice, withoutClips, withVoicePacks } from './core/voicePack';
+import { canPlayClips, forcedVoiceSet, HEAR_TAKES_KEY, layersFor, mergeLayers, resolveVoice, TEST_VOICES_GLOBAL, voiceChoices, voiceLayers, withoutClips, withVoicePacks, type VoicePack } from './core/voicePack';
+import { savedVoices, saveVoiceOffline, voiceDownloadOn } from './core/voiceDownload';
 import { LINES, VOICE_LAYERS } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
@@ -148,15 +149,39 @@ const nav = new Navigator((place) => {
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
-// The recorded voices layer per line (a person's recordings, then Leda); the studio's takes go over them (src/core/voiceStudio.ts).
-const packed = useClips ? withVoicePacks(LINES, VOICE_LAYERS) : withoutClips(LINES);
-const voiced = takes ? takes(packed) : packed;
+// The recorded voice sets layer per line: the child's chosen set (a grown-up's pick, if confirmed), then the
+// default voice (confirmed default sets over Leda), then the device; the studio's takes go over them
+// (src/core/voicePack.ts layersFor, src/core/voiceStudio.ts). Browser tests may add made-up sets.
+const testVoices = navigator.webdriver ? ((window as unknown as Record<string, unknown>)[TEST_VOICES_GLOBAL] as Record<string, VoicePack> | undefined) : undefined;
+const allVoices = testVoices ? mergeLayers(VOICE_LAYERS, voiceLayers(testVoices)) : VOICE_LAYERS;
+// Dev/preview only: `?voice=<set>` hears any set in the game (confirmed or not), to audition it.
+const forcedVoice = devTools ? forcedVoiceSet(window.location.search, allVoices) : null;
+const voiceLayersFor = (choice: string | undefined) => layersFor(forcedVoice ?? choice, allVoices, { force: forcedVoice !== null });
+const catalogs = new Map<string, LineCatalog>();
+function catalogFor(choice: string | undefined): LineCatalog {
+  const layers = voiceLayersFor(choice);
+  const key = useClips ? layers.map((l) => l.voice).join('>') : 'device';
+  let catalog = catalogs.get(key);
+  if (!catalog) {
+    const packed = useClips ? withVoicePacks(LINES, layers) : withoutClips(LINES);
+    catalog = takes ? takes(packed) : packed;
+    catalogs.set(key, catalog);
+  }
+  return catalog;
+}
 const native = nativeSpeaker();
-const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
+const lines = new LinePlayer(catalogFor(undefined), createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
 lines.registerVoice(OWLET_ID, createBrowserVoice(native, OWLET_VOICE));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
+// The child's Voice setting picks the clips; another child, another voice (nothing is fetched to switch).
+const hearChildVoice = (): void => {
+  lines.setCatalog(catalogFor(progress.child.voice));
+  markState('voiceSet', useClips ? (voiceLayersFor(progress.child.voice)[0]?.voice ?? 'device') : 'device');
+};
+hearChildVoice();
+progress.onChange(hearChildVoice);
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
@@ -313,6 +338,12 @@ const parent = new ParentArea(gameHost, {
     });
   },
   pinStore: new PinStore(deviceStore()),
+  // Per child: the usual voice or a confirmed voice set (src/core/voicePack.ts voiceChoices); a set outside the
+  // install is saved for offline by a grown-up's tap only while that switch is on (src/core/voiceDownload.ts).
+  voices: {
+    choices: () => (useClips ? voiceChoices(allVoices, { saved: savedVoices(lookStore), download: voiceDownloadOn(window.location.search, devTools) }) : []),
+    save: (voice, onProgress) => saveVoiceOffline(typeof navigator.serviceWorker === 'undefined' ? null : navigator.serviceWorker, voice, onProgress, lookStore),
+  },
   frame: (cb) => requestAnimationFrame(cb),
   onOpen: () => {
     lines.stop();

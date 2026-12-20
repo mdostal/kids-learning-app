@@ -183,3 +183,56 @@ self.addEventListener('fetch', (event) => {
       .then((res) => res ?? fetch(event.request)),
   );
 });
+
+/**
+ * Saving a second voice for offline (src/core/voiceDownload.ts; switched off unless the founder
+ * turns it on). A grown-up, behind the gate, asks for a confirmed voice that is not in the install:
+ * the page posts `KLA_SAVE_VOICE` with a port, and this downloads that voice's packs from this same
+ * site into its own cache (`kla-v2-voice-<name>`, kept across updates like the precache) and says
+ * how far it got. The index goes in last, so a half-finished save is never read: `clipFromPack`
+ * above finds the packs with `caches.match`, and the voice then plays offline.
+ */
+const VOICE_NAME = /^[a-z0-9_-]{1,32}$/;
+
+async function saveVoice(voice, tell) {
+  const base = new URL(`audio/voice/${voice}.packs/`, self.registration.scope);
+  const indexUrl = new URL('index.json', base).href;
+  const res = await fetch(indexUrl, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`index ${res.status}`);
+  const index = await res.clone().json();
+  const packs = Array.isArray(index.packs) ? index.packs : [];
+  const cache = await caches.open(`${CACHE_PREFIX}voice-${voice}`);
+  let done = 0;
+  tell({ type: 'progress', done, total: packs.length });
+  for (const name of packs) {
+    const url = new URL(name, base).href;
+    if (!(await cache.match(url))) {
+      const pack = await fetch(url);
+      if (!pack.ok) throw new Error(`${name} ${pack.status}`);
+      await cache.put(url, pack);
+    }
+    done++;
+    tell({ type: 'progress', done, total: packs.length });
+  }
+  await cache.put(indexUrl, res);
+  packIndexes.delete(voice);
+}
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data || data.type !== 'KLA_SAVE_VOICE' || !VOICE_NAME.test(String(data.voice))) return;
+  const port = event.ports && event.ports[0];
+  const tell = (m) => {
+    try {
+      if (port) port.postMessage(m);
+    } catch {
+      // The page went away; the save carries on.
+    }
+  };
+  event.waitUntil(
+    saveVoice(String(data.voice), tell).then(
+      () => tell({ type: 'done', ok: true }),
+      (err) => tell({ type: 'done', ok: false, error: String(err && err.message ? err.message : err) }),
+    ),
+  );
+});

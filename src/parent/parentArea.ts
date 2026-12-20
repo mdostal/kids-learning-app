@@ -26,6 +26,7 @@ import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
+import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
 
 export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
@@ -130,6 +131,16 @@ export interface ParentAreaDeps {
    * not, and how to install it on this device. Hidden when omitted.
    */
   install?: InstallSource;
+  /**
+   * The Voice setting, per child (src/core/voicePack.ts voiceChoices): the usual voice and every
+   * confirmed voice set this device can play. Hidden while there is only the usual voice, so a child
+   * never sees a voice they cannot use. `save` keeps a set outside the install for offline (a one-time
+   * download a grown-up starts here; only offered while src/core/voiceDownload.ts switches it on).
+   */
+  voices?: {
+    choices(): readonly VoiceChoiceItem[];
+    save?(voice: string, onProgress: (done: number, total: number) => void): Promise<boolean>;
+  };
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
@@ -281,6 +292,8 @@ export class ParentArea {
   private holdRing!: HTMLDivElement;
   private activeTab: ParentTab = 'kids';
   private moreOpen = false;
+  /** A voice set being saved for offline, and what the line under it says. */
+  private voiceSave: { voice: string; text: string; busy: boolean } | null = null;
   private jumpQuery = '';
   private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
   private lockScope = 'world';
@@ -880,6 +893,7 @@ export class ParentArea {
         el('h3', { textContent: 'Words on signs' }),
         this.toggles('signWords', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.signWords ? 'on' : 'off', (v) => set({ signWords: v === 'on' })),
         el('p', { className: 'p-help', textContent: 'The words under the signs on the home map, saying what each place and game teaches. Off keeps the map to pictures; turn on for a child who reads.' }),
+        ...this.voiceSetting(me, set),
         more,
         remove,
       ),
@@ -1081,6 +1095,54 @@ export class ParentArea {
     if (pin) out.push(pin);
     if (!out.length) out.push(el('p', { className: 'p-help', textContent: 'Lock settings are not available here.' }));
     return out;
+  }
+
+  /** The Voice setting for this child: only voices that can be heard now, and (with the switch on) ones to save. */
+  private voiceSetting(me: Child, set: (settings: Parameters<Progress['updateChild']>[1]) => void): (Node | string)[] {
+    const voices = this.deps.voices;
+    if (!voices) return [];
+    const all = voices.choices();
+    const ready = all.filter((c) => c.ready);
+    const toSave = voices.save ? all.filter((c) => c.canSave) : [];
+    if (ready.length < 2 && toSave.length === 0) return [];
+    const current = ready.some((c) => c.id === me.voice) ? me.voice! : DEFAULT_SET;
+    const label = (id: string): string => ready.find((c) => c.id === id)?.label ?? id;
+    const out: (Node | string)[] = [
+      el('h3', { textContent: 'Voice' }),
+      this.toggles('voice', ready.map((c) => c.id), label, current, (voice) => set({ voice })),
+      el('p', { className: 'p-help', textContent: `Who reads the game to ${childName(me)}. Lines a voice has not recorded yet are read in the usual voice.` }),
+    ];
+    for (const c of toSave) {
+      const saving = this.voiceSave?.voice === c.id ? this.voiceSave : null;
+      const b = el('button', { type: 'button', className: 'p-toggle p-voice-save', textContent: saving?.busy ? `Saving ${c.label}…` : `Save ${c.label} for offline` });
+      b.dataset.voiceSave = c.id;
+      b.disabled = !!this.voiceSave?.busy;
+      b.addEventListener('click', () => void this.saveVoice(c));
+      out.push(el('div', { className: 'p-row' }, b));
+      out.push(
+        el('p', {
+          className: 'p-help p-voice-save-note',
+          textContent: saving?.text ?? `${c.label} is not saved on this tablet yet. Saving it is a one-time download (while online); after that it works offline.`,
+        }),
+      );
+    }
+    return out;
+  }
+
+  private async saveVoice(c: VoiceChoiceItem): Promise<void> {
+    const save = this.deps.voices?.save;
+    if (!save || this.voiceSave?.busy) return;
+    this.voiceSave = { voice: c.id, text: `Saving ${c.label}…`, busy: true };
+    this.renderSettings();
+    const note = (): HTMLElement | null => this.host.querySelector(`[data-voice-save="${c.id}"]`)?.parentElement?.nextElementSibling as HTMLElement | null;
+    const ok = await save(c.id, (done, total) => {
+      if (this.voiceSave?.voice !== c.id) return;
+      this.voiceSave.text = `Saving ${c.label}: ${done} of ${total}`;
+      const p = note();
+      if (p) p.textContent = this.voiceSave.text;
+    });
+    this.voiceSave = ok ? null : { voice: c.id, text: `${c.label} could not be saved. Try again while online.`, busy: false };
+    if (this.activeTab === 'kids' && this.host.dataset.parentTab === 'kids') this.renderSettings();
   }
 
   private deviceTabContent(): (Node | string)[] {
