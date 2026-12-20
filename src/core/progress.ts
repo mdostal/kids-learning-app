@@ -1,5 +1,6 @@
 import { motifs, type Motif } from './lantern/picnic';
 import { parseTrain, type TrainSave } from './lantern/train';
+import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -126,6 +127,8 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
+  /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
+  salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -394,6 +397,8 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const train = parseTrain(o.train);
   if (train) child.train = train;
+  const salon = readSalon(o.salon);
+  if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -507,6 +512,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.train) copy.train = parseTrain(c.train);
+  if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
@@ -907,6 +913,14 @@ export class Progress {
   setPicnicCloth(motif: Motif): void {
     if (this.me.picnicCloth === motif) return;
     this.me.picnicCloth = motif;
+    this.changed();
+  }
+
+  /** Keep the salon's next request and free-play look for this child (PANT-2832). */
+  setSalon(save: SalonSave): void {
+    const salon = readSalon(save);
+    if (salon) this.me.salon = salon;
+    else delete this.me.salon;
     this.changed();
   }
 
@@ -1341,6 +1355,7 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.train &&
+      !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1362,6 +1377,7 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.train;
+    delete me.salon;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
