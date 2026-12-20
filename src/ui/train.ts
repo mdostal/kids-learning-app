@@ -118,6 +118,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   let selected: Tool | undefined;
   let demo: Animation | undefined;
   let trip: Animation | undefined;
+  let onTable = false;
   let timers: number[] = [];
   let cheering: (() => void) | undefined;
   let aboard = 0;
@@ -210,7 +211,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
       button.classList.toggle('hint', goal?.at === i);
     });
     engine.textContent = '🚂' + riders.slice(0, aboard).join('');
-    engine.hidden = trip === undefined;
+    engine.hidden = !onTable;
   }
   function prompt() { say(game.lesson?.cue ?? 'free'); }
   function save() { progress.setTrain(game.save()); }
@@ -258,7 +259,8 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
     engine.style.left = end.left;
     engine.style.top = end.top;
     const ms = calm ? 0 : path.length * STEP_MS;
-    trip = calm ? new Animation() : engine.animate(path.map(centre), { duration: ms, easing: 'linear' });
+    onTable = true;
+    trip = calm ? undefined : engine.animate(path.map(centre), { duration: ms, easing: 'linear' });
     path.forEach((at, n) => {
       if (board.tiles[at]?.kind === 'chime') timers.push(window.setTimeout(() => sound.play(Tones.chime), calm ? 0 : n * STEP_MS));
     });
@@ -274,6 +276,7 @@ export function openTrainTable({ progress, lines, sound }: Services, resume: () 
   function stop() {
     trip?.cancel();
     trip = undefined;
+    onTable = false;
     for (const t of timers) clearTimeout(t);
     timers = [];
   }
