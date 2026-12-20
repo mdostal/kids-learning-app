@@ -1,0 +1,91 @@
+.greenhouse {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #f4fbe8;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(90deg, #ffffff30 0 3px, transparent 3px) 0 0 / 120px 100%,
+    radial-gradient(ellipse at top, #fff6c4, #b9e3a1 50%, #3f7d5a);
+  box-shadow: 0 10px #2f5a43;
+}
+.greenhouse[data-light=shade] { background: radial-gradient(ellipse at top, #d9e7f0, #8fb9a0 50%, #2f5a4f); }
+.greenhouse::backdrop { background: #122f39b8; }
+.greenhouse[open] { display: grid; grid-template-rows: auto minmax(220px,1fr) auto; gap: 16px; }
+.greenhouse header, .greenhouse .shelf { display: flex; gap: 12px; }
+.greenhouse button {
+  position: relative;
+  border: 3px solid #6d5a3b;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fffbea;
+  box-shadow: 0 5px #5a4a30;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.greenhouse button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.greenhouse header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.greenhouse .shelf {
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px 22px;
+  border-bottom: 22px solid #a8743f;
+  border-radius: 40px 40px 12px 12px;
+}
+.greenhouse .pot:not([hidden]) {
+  flex: 0 1 260px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: end;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.greenhouse .pot .plant { font-size: clamp(64px, 11vh, 120px); line-height: 1; }
+.greenhouse .pot[data-plant=rainbow][data-stage=bloom] .plant { font-size: clamp(90px, 15vh, 160px); filter: saturate(1.6); animation: greenhouse-rainbow 4s linear infinite; }
+.greenhouse .pot[data-plant=moonflower][data-stage=bloom] .plant { filter: drop-shadow(0 0 14px #f6ffb5) drop-shadow(0 0 6px #fff); }
+.greenhouse .pot .clay {
+  width: 70%;
+  height: clamp(70px, 12vh, 110px);
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  border-top: 14px solid #0000001f;
+  background: var(--pot, #c8643c);
+}
+.greenhouse .pot[data-paint=pink] { --pot: #f08bb4; }
+.greenhouse .pot[data-paint=blue] { --pot: #6aaee8; }
+.greenhouse .pot[data-paint=yellow] { --pot: #f4c84a; }
+.greenhouse .pot[data-paint=green] { --pot: #6cc082; }
+.greenhouse .pot[data-pattern=dots] .clay { background: radial-gradient(circle, #fff9 22%, transparent 24%) 0 0 / 22px 22px, var(--pot, #c8643c); }
+.greenhouse .pot[data-pattern=stripes] .clay { background: repeating-linear-gradient(90deg, #fff8 0 10px, transparent 10px 24px), var(--pot, #c8643c); }
+.greenhouse .pot[data-pattern=hearts] .clay::after { content: '♥ ♥ ♥'; display: block; padding-top: 18%; color: #fffc; font-size: 28px; text-align: center; }
+.greenhouse .visitor { position: absolute; top: 4%; right: 8%; font-size: clamp(40px, 6vh, 64px); pointer-events: none; }
+.greenhouse .visitor[data-who=orange-butterfly], .greenhouse header [data-who=orange-butterfly] { filter: hue-rotate(170deg) saturate(1.4); }
+.greenhouse .visitor[data-who=moth] { filter: grayscale(1) sepia(.5) brightness(1.2); }
+.greenhouse .plant, .greenhouse .clay { pointer-events: none; }
+.greenhouse .greenhouse-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  background: #5b4a2e;
+  border-radius: 34px;
+}
+.greenhouse-rack button { height: clamp(88px, 13vh, 116px); box-shadow: none; }
+.greenhouse-rack button.seeds { background: #fff2c6; }
+.greenhouse-rack button.rainbow { background: linear-gradient(90deg, #ffb3b3, #ffe9a8, #b9f3b0, #aad4ff, #e0b8ff); }
+.greenhouse-rack button.moonflower { background: #2f3a66; }
+.greenhouse button.hint { outline: 5px dashed #1f6a46; outline-offset: -8px; }
+.greenhouse .pot.hint { outline-offset: 0; }
+.greenhouse button[aria-pressed=true] { outline: 6px solid #1f6a46; background: #d7ffe6; z-index: 2; }
+@keyframes greenhouse-rainbow { to { filter: saturate(1.6) hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .greenhouse .pot[data-plant=rainbow][data-stage=bloom] .plant { animation: none; }
+}

@@ -1,0 +1,32 @@
+{
+ "$comment": "Founder takes to record again, for the game and the open phonics library. From the 12-19 import's checks (tools/voice/import-sound-audit.mjs: clipping and cut-off ends measured on the raw takes). A take recorded in the Sound Audit on or after `since` counts as done. redo: a problem a listener hears; listen: check by ear, redo only if it sounds wrong.",
+ "since": "2026-12-20",
+ "redo": {
+  "oo": "Distorted: the take was too loud for the mic (844 samples clipped). Lean back a little.",
+  "sh": "Distorted: too loud for the mic (279 samples clipped), and it stops mid-hiss.",
+  "ch": "Distorted: too loud for the mic (121 samples clipped).",
+  "st": "Distorted (84 samples clipped) and cut off at the end.",
+  "k": "Distorted: the puff hit the mic too hard (34 samples clipped). Turn a little to the side.",
+  "h": "Distorted: the breath hit the mic too hard (23 samples clipped). Turn a little to the side.",
+  "o": "Cut off while the vowel was still going.",
+  "e": "Cut off while the vowel was still going, and a little distorted.",
+  "u": "Cut off while the vowel was still going.",
+  "ai": "Cut off before the end of the \"ay\" glide.",
+  "ee": "Cut off while the vowel was still going.",
+  "u_e": "Cut off before the end of the \"yoo\".",
+  "w": "Cut off while the sound was still going.",
+  "wh": "Cut off while the sound was still going.",
+  "x": "Cut off in the middle of the \"s\" in \"ks\".",
+  "bl": "Cut off while the \"l\" was still going.",
+  "cr": "Cut off while the \"r\" was still going, and a small extra noise near the start.",
+  "b.bounce": "The third pop is cut off. Three soft pops: buh, buh, buh."
+ },
+ "listen": {
+  "gr": "A noise before the sound (0.0-0.4 s) was trimmed away: check the start sounds right.",
+  "sh.long": "A noise in the middle was trimmed and the end is cut: check it is one smooth shush.",
+  "a": "A little distorted (10 samples clipped).",
+  "ch.bounce": "A little distorted, and the end is cut.",
+  "sp": "Cut off at the end: check the \"p\" is there.",
+  "a_e": "Cut off at the end: check the \"ay\" is whole."
+ }
+}
