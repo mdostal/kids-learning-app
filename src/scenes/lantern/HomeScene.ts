@@ -7,7 +7,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -78,6 +78,7 @@ import { HomeErrands } from './homeErrands';
 import { openPicnic } from '../../ui/picnic';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
+import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -275,6 +276,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private snowActiveCount = 70;
   /** The musical props and the bedtime dusk (PANT-2651). */
   private toys!: HomeToys;
+  private toyland: HomeToyland | null = null;
   /** The Firefly Lantern Walk and later errands (PANT-2651). */
   private errands!: HomeErrands;
   /** The secret woodland trail discoveries: the tea picnic and the lantern-post shortcut (PANT-2652). */
@@ -415,6 +417,16 @@ export class LanternHomeScene extends Phaser.Scene {
     this.propHandles.push(...this.toys.getDevObjects(BAKED_PROPS));
     this.addTreasures();
     this.addAmbientCreatures();
+    // Toy Land: the painted wooden dogs, the peg top, the music box, the yellow block and the market awnings answer a tap.
+    this.toyland = new HomeToyland({
+      scene: this,
+      play: (tones) => this.svc.sound.play(tones),
+      still: () => this.motionStill,
+      busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
+      mark: markState,
+    });
+    this.toyland.create();
+    this.propHandles.push(...this.toyland.getDevObjects(BAKED_PROPS));
     this.errands = new HomeErrands({
       scene: this,
       progress: this.svc.progress,
@@ -2284,6 +2296,7 @@ export class LanternHomeScene extends Phaser.Scene {
       });
       this.addCritters(play, parade, critters);
     }
+    this.addSpotCritters(parade, critters);
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
     markState('gameLabels', labelList(this.gameLabels));
@@ -2511,11 +2524,24 @@ export class LanternHomeScene extends Phaser.Scene {
   private addCritters(play: HomePlay, parade: Peekaboo, all: readonly CritterSpot[]): void {
     all.filter((s) => s.worldId === play.placeId).forEach((c, i) => {
       const spot = play.critters[i];
-      if (spot && !parade.isFound(c.id)) this.addCritter(play, parade, c, spot, critterStop(play, i));
+      if (spot && !parade.isFound(c.id)) this.addCritter(play.node, parade, c, spot, critterStop(play, i));
     });
   }
 
-  private addCritter(play: HomePlay, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
+  /**
+   * A critter for every other place, peeking out beside its signpost (`SPOT_CRITTERS`): the guide walks to the
+   * place's junction to see it. The same find as in the place's own zone, so it is gone once found in either.
+   */
+  private addSpotCritters(parade: Peekaboo, all: readonly CritterSpot[]): void {
+    for (const sc of SPOT_CRITTERS) {
+      const c = all.find((s) => s.id === sc.id);
+      if (!c || parade.isFound(c.id)) continue;
+      const node = spotCritterNode(sc);
+      this.addCritter(node, parade, c, sc.at, TRAIL_NODES[node]);
+    }
+  }
+
+  private addCritter(node: TrailNode, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
     const { progress } = this.svc;
     const mapPt = this.devPatch?.critters[c.id] ?? spot;
     const at = toScreen(mapPt);
@@ -2529,7 +2555,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card || this.leaving || this.playing || this.devEditing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
       // The guide comes over to where the critter can be seen, and then it is found.
-      this.walkBeside(play.node, stop, () => {
+      this.walkBeside(node, stop, () => {
         if (parade.find(c.id).verdict !== 'right') return;
         hit.disableInteractive();
         progress.addFind(c.id);

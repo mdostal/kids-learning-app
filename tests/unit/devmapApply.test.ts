@@ -55,4 +55,31 @@ describe('devmap:apply', () => {
     expect(lines.join('\n')).toMatch(/drawn paths: 1 traced into \d+ walk points/);
     expect(r.changedFiles).toEqual(expect.arrayContaining(['src/core/lantern/homeMap.ts', 'src/core/lantern/devMapBaked.json', 'content/devmap/exports/2026-12-20-spec.json']));
   }, 60_000);
+
+  it('would write a moved signpost critter (SPOT_CRITTERS) and a moved toy (a prop)', async () => {
+    const file = join(dir, 'critter.json');
+    const exp = JSON.parse(readFileSync('content/devmap/exports/2026-12-19.json', 'utf8')) as Record<string, unknown>;
+    writeFileSync(
+      file,
+      JSON.stringify({
+        ...exp,
+        updatedAt: '2026-12-20T11:00:00.000Z',
+        label: 'critter',
+        trees: {},
+        signs: {},
+        games: {},
+        critters: { 'critter-christmas-main': { x: 431, y: 662 } },
+        friends: {},
+        props: { 'toy-dog-2': { x: 610, y: 1270, rotation: 0, scale: 1.2 } },
+        trailNodes: {},
+        comments: [],
+        strokes: [],
+        snaps: [],
+      }),
+    );
+    const lines: string[] = [];
+    const r = await apply(file, { dry: true, log: (l) => lines.push(l) });
+    expect(lines.join('\n')).toMatch(/critters: 1 moved/);
+    expect(r.changedFiles).toEqual(expect.arrayContaining(['src/core/lantern/homeMap.ts', 'src/core/lantern/devMapBaked.json']));
+  }, 60_000);
 });

@@ -14,6 +14,7 @@ import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
+import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
 export interface PaintedFile {
@@ -121,6 +122,8 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
   { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
+  // Toy Land: the painted toys cut out of the map tiles (tools/lantern/toyland/build.py, src/core/lantern/toyland.ts).
+  { key: TOYLAND_KEY, file: TOYLAND_SHEET.file, frame: { frameWidth: TOYLAND_SHEET.cell, frameHeight: TOYLAND_SHEET.cell } },
   { key: 'lantern.story.star', file: 'story/star.webp' },
   { key: STORY_PROPS_KEY, file: 'story/props.webp', frame: STORY_PROPS_CELL },
   { key: 'lantern.sticker.star-kite', file: 'sticker/star-kite.webp' },

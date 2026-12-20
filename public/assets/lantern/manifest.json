@@ -2997,6 +2997,17 @@
         "art/story/sheet-d-20261219T184930Z-01.jpg",
         "art/story/sheet-e-20261219T191928Z-01.jpg"
       ]
+    },
+    "props/toyland.webp": {
+      "kind": "prop-atlas",
+      "size": "1536x1024",
+      "cells": "6x4 (256x256), 19 used",
+      "provider": "gemini (the map tiles it is cut from; nothing new generated)",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-19",
+      "prompt": "none of its own: cut out of the world tiles (worlds/tiles2x/c0r1, c-1r0, c-1r1), which were painted outwards from the village tile (tools/lantern/world/, docs/lantern/README.md \"The world is tiles\")",
+      "steps": "No new picture was generated: the wooden dogs, peg top, music box, yellow block and four market-stall awnings are cut out of the 2x world tiles (public/assets/lantern/worlds/tiles2x) by tools/lantern/toyland/build.py (colour key or polygon from tools/lantern/toyland/toys.json), plus a ground patch with each moving toy painted out. Frames: src/core/lantern/toylandSheet.json.",
+      "approved_by": null
     }
   }
 }
