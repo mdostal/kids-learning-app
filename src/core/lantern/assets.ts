@@ -12,7 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
-import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
@@ -144,6 +144,8 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
     file: seat.file,
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
   })),
+  // Antennae, ears and horns drawn over the Dress-up hat (frames are cut from it at runtime).
+  { key: PLUSH_OVER_HAT_ASSET.key, file: PLUSH_OVER_HAT_ASSET.file },
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),
