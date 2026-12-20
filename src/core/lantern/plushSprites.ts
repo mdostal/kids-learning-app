@@ -95,7 +95,7 @@ export interface PlushSkinSpec {
   readonly walkStrip?: PlushWalkStripAsset;
   /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
-  /** Seated sled frames; without them the ride uses SEAT_FALLBACK (the cropped idle frame). */
+  /** Seated sled frames (every skin has them, for each look it can ride in); without them, or if the atlas fails to load, the ride uses SEAT_FALLBACK (the cropped idle frame). */
   readonly seat?: PlushSeatAsset;
   /** Head crown per seat cell, measured like hatAnchor (PLUSH_SEAT_HAT_ANCHORS). */
   readonly seatHatAnchor?: readonly PlushHatAnchor[];
@@ -114,6 +114,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'lantern',
     key: 'lantern.plush.lantern',
     file: 'plush/lantern.webp',
+    seat: { key: 'lantern.plush.lantern.seat', file: 'plush/lantern-seat.webp', looks: [null] },
     walkStrip: { key: 'lantern.plush.lantern.walk', file: 'plush/lantern-walk.webp', frames: 4 },
     hasLanternGlow: true,
     glowColor: 0xffcf70,
@@ -126,6 +127,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'wick',
     key: 'lantern.plush.wick',
     file: 'plush/wick.webp',
+    seat: { key: 'lantern.plush.wick.seat', file: 'plush/wick-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffbe68,
     personality: 'peppy',
@@ -137,6 +139,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'glim',
     key: 'lantern.plush.glim',
     file: 'plush/glim.webp',
+    seat: { key: 'lantern.plush.glim.seat', file: 'plush/glim-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffe082,
     personality: 'peppy',
@@ -148,6 +151,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'pipkin',
     key: 'lantern.plush.pipkin',
     file: 'plush/pipkin.webp',
+    seat: { key: 'lantern.plush.pipkin.seat', file: 'plush/pipkin-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffc878,
     personality: 'curious',
@@ -175,6 +179,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'bramble',
     key: 'lantern.plush.bramble',
     file: 'plush/bramble.webp',
+    seat: { key: 'lantern.plush.bramble.seat', file: 'plush/bramble-seat.webp', looks: [null] },
     hasLanternGlow: false,
     glowColor: 0xffcf70,
     personality: 'curious',
@@ -189,6 +194,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'panda',
     key: 'lantern.plush.panda',
     file: 'plush/panda.webp',
+    seat: { key: 'lantern.plush.panda.seat', file: 'plush/panda-seat.webp', looks: [null] },
     hasLanternGlow: false,
     glowColor: 0xffdf80,
     personality: 'peppy',
@@ -200,6 +206,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'ember',
     key: 'lantern.plush.ember',
     file: 'plush/ember.webp',
+    seat: { key: 'lantern.plush.ember.seat', file: 'plush/ember-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xff9b4a,
     personality: 'curious',
@@ -211,6 +218,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'puff',
     key: 'lantern.plush.puff',
     file: 'plush/puff.webp',
+    seat: { key: 'lantern.plush.puff.seat', file: 'plush/puff-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.puff.mittens', file: 'plush/puff-mittens.webp' },
       winter: { key: 'lantern.plush.puff.winter', file: 'plush/puff-winter.webp' },
@@ -226,6 +234,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'sprout',
     key: 'lantern.plush.sprout',
     file: 'plush/sprout.webp',
+    seat: { key: 'lantern.plush.sprout.seat', file: 'plush/sprout-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.sprout.mittens', file: 'plush/sprout-mittens.webp' },
       winter: { key: 'lantern.plush.sprout.winter', file: 'plush/sprout-winter.webp' },
@@ -241,6 +250,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'plum',
     key: 'lantern.plush.plum',
     file: 'plush/plum.webp',
+    seat: { key: 'lantern.plush.plum.seat', file: 'plush/plum-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.plum.mittens', file: 'plush/plum-mittens.webp' },
       winter: { key: 'lantern.plush.plum.winter', file: 'plush/plum-winter.webp' },
@@ -256,6 +266,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
     skin: 'pip',
     key: 'lantern.plush.pip',
     file: 'plush/pip.webp',
+    seat: { key: 'lantern.plush.pip.seat', file: 'plush/pip-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.pip.mittens', file: 'plush/pip-mittens.webp' },
       winter: { key: 'lantern.plush.pip.winter', file: 'plush/pip-winter.webp' },

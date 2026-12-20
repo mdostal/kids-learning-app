@@ -61,7 +61,7 @@ import {
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
-import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
+import { railTopY, seatNudgeFor, seatPoint, SLED_RIDE_SCALE, slopeTiltDeg, type SledSeat } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
 import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
@@ -98,8 +98,6 @@ const LARGE_RETRY_MS = 30_000;
 /** Things on the map sort by their y, which is negative north of the village: the ground goes under all of it. */
 const TILE_DEPTH = -1_000_000;
 /** Sled rides above signs and skill labels so the rider never dives behind the wooden signposts, still under HUD and cards. */
-/** The sled's front lip, from this fraction of the sled art's height down, is drawn over the riders. */
-const SLED_LIP_FROM = 0.55;
 const FX_SNOW_PATCH = 'lantern.fx.snow-patch';
 const BACKDROP_DEPTH = TILE_DEPTH - 10;
 /** Fade a world tile in over this long (ms) when it finishes loading at run time. */
@@ -1428,6 +1426,7 @@ export class LanternHomeScene extends Phaser.Scene {
       say: (id) => this.say(id),
       friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
       sledTexture: () => (SLED.parts[0]?.cut ? this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) : null),
+      sledRailTexture: () => (SLED.parts[0]?.cut && this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) ? this.sledRailTexture('lantern.cocoa.sled') : null),
       walkToNode: (node, done) => {
         this.walkAlong(node, done);
         const token = this.walkToken;
@@ -3073,8 +3072,10 @@ export class LanternHomeScene extends Phaser.Scene {
    * The guide hops onto the wooden sled at the crest of Sled Hill, rides down the snowy slope
    * trailing puffs of snow, bounces happily at the bottom, then steps off and walks back (PANT-2047).
    *
-   * One rig (PANT-2632 plan §5): the sled, its riders and the sled's front lip move and tilt together.
-   * The riders sit on the deck anchors (hero front, buddy back) with the sled's tilt, and everything
+   * One rig (PANT-2632 plan §5): the sled, its riders and the sled's near rail move and tilt together.
+   * The sled grows to SLED_RIDE_SCALE while the riders hop on, so both fit on its deck. The riders sit
+   * on the deck seats (hero front, buddy back; alone, the hero in the middle) worked out from the sled
+   * art (SLED_DECK), with the sled's tilt; the near rail is drawn over their lower edge, and everything
    * sorts at the sled's ground-contact y, so a pine or sign in front of the sled still covers the
    * riders. The rig drives each puppet's position, which keeps PuppetView's own depth, perspective
    * scale and hit zone in world space (rather than reparenting the puppets into a Container).
@@ -3106,25 +3107,27 @@ export class LanternHomeScene extends Phaser.Scene {
     this.tweens.add({ targets: patch, alpha: 1, duration: 180 });
 
     const sled = tex ? this.add.image(crest.x, crest.y, tex).setScale(s) : null;
-    // The sled's front lip, drawn over the riders so the fallback seat reads as tucked in.
-    const lip = tex
-      ? this.add.image(crest.x, crest.y, tex).setScale(s).setCrop(0, sled!.height * SLED_LIP_FROM, sled!.width, sled!.height * (1 - SLED_LIP_FROM))
-      : null;
-    const contactDy = sled ? sled.displayHeight * 0.3 : 0;
-    const rig = { x: crest.x, y: crest.y, angle: 0 };
+    // The sled's near rail (its near slat, side board and near runner, cut along the deck's near edge), drawn over the riders.
+    const railTex = tex ? this.sledRailTexture(tex) : null;
+    const rail = railTex ? this.add.image(crest.x, crest.y, railTex).setScale(s) : null;
+    const rideScale = s * SLED_RIDE_SCALE;
+    // Sled-local px from the cut's centre down to where its runners meet the snow (the art's bottom 20%).
+    const contactLocal = sled ? sled.height * 0.3 : 0;
+    const rig = { x: crest.x, y: crest.y, angle: 0, scale: s };
     const seat = { x: 0, y: 0 };
+    const heroSeat: SledSeat = rider ? 'front' : 'solo';
     let seated = false;
-    const contact = (): number => rig.y + contactDy;
+    const contact = (): number => rig.y + contactLocal * rig.scale;
     const applyRig = (): void => {
       const depth = contact();
-      sled?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth);
-      lip?.setPosition(rig.x, rig.y).setAngle(rig.angle).setDepth(depth + 0.03);
+      sled?.setPosition(rig.x, rig.y).setAngle(rig.angle).setScale(rig.scale).setDepth(depth);
+      rail?.setPosition(rig.x, rig.y).setAngle(rig.angle).setScale(rig.scale).setDepth(depth + 0.03);
       if (!seated) return;
       if (rider) {
-        seatPoint(rig.x, rig.y, rig.angle, 'back', riderNudge, s, seat);
+        seatPoint(rig.x, rig.y, rig.angle, 'back', riderNudge, rig.scale, seat);
         rider.rideTo(seat.x, seat.y, rig.angle, depth + 0.01);
       }
-      seatPoint(rig.x, rig.y, rig.angle, 'front', heroNudge, s, seat);
+      seatPoint(rig.x, rig.y, rig.angle, heroSeat, heroNudge, rig.scale, seat);
       this.hero.rideTo(seat.x, seat.y, rig.angle, depth + 0.02);
     };
     applyRig();
@@ -3146,19 +3149,20 @@ export class LanternHomeScene extends Phaser.Scene {
       });
     };
 
-    // Hop the riders onto the deck, then hand them to the rig.
-    const hop = (who: PuppetView, which: 'front' | 'back', nudge: { dx: number; dy: number }) => {
-      const at = seatPoint(rig.x, rig.y, rig.angle, which, nudge, s, { x: 0, y: 0 });
+    // Hop the riders onto the deck (where it will be once the sled has grown and tipped), then hand them to the rig.
+    const mountAngle = tiltDown * 0.4;
+    const hop = (who: PuppetView, which: SledSeat, nudge: { dx: number; dy: number }) => {
+      const at = seatPoint(rig.x, rig.y, mountAngle, which, nudge, rideScale, { x: 0, y: 0 });
       who.mountRide(contact() + (which === 'front' ? 0.02 : 0.01));
       this.tweens.add({ targets: who, x: at.x, y: at.y, duration: 260, ease: 'Quad.easeOut' });
     };
     if (rider) hop(rider, 'back', riderNudge);
-    hop(this.hero, 'front', heroNudge);
+    hop(this.hero, heroSeat, heroNudge);
 
     const dismount = () => {
       seated = false;
       markState('sledRide', 'dismount');
-      const step = 26 * s;
+      const step = 26 * rig.scale;
       if (rider && riderStart) {
         rider.dismount(rig.x - step, contact());
         rider.puppet.play('land');
@@ -3170,7 +3174,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.time.delayedCall(220, () => {
         if (token === this.walkToken) this.hero.walkTo(start.x, start.y);
       });
-      const fade = [sled, lip, patch].filter((o): o is Phaser.GameObjects.Image => o !== null);
+      const fade = [sled, rail, patch].filter((o): o is Phaser.GameObjects.Image => o !== null);
       this.tweens.add({ targets: fade, alpha: 0, duration: 280, onComplete: () => fade.forEach((o) => o.destroy()) });
     };
 
@@ -3178,9 +3182,10 @@ export class LanternHomeScene extends Phaser.Scene {
       targets: rig,
       tweens: [
         {
-          angle: tiltDown * 0.4,
+          angle: mountAngle,
+          scale: rideScale,
           duration: 260,
-          ease: 'Quad.easeOut',
+          ease: 'Back.easeOut',
           onUpdate: applyRig,
           onComplete: () => {
             this.tweens.killTweensOf(this.hero);
@@ -3289,6 +3294,35 @@ export class LanternHomeScene extends Phaser.Scene {
    * its edges feathered so it blends into the painting as it moves. It may span tiles.
    * Made once; null while any tile under it is not loaded.
    */
+  /**
+   * The sled's near rail as a picture of its own: the sled art below the near rail's top line
+   * (railTopY, worked out from the deck), so it can be drawn over the riders' lower edge.
+   */
+  private sledRailTexture(tex: string): string | null {
+    const key = `${tex}.rail`;
+    if (this.textures.exists(key)) return key;
+    const src = this.textures.get(tex).getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+    const w = src.width;
+    const h = src.height;
+    const out = createCanvasTexture(this, key, w, h);
+    if (!out) return null;
+    const ctx = out.getContext();
+    ctx.drawImage(src, 0, 0);
+    // Keep only what lies below the rail line (texture px: sled-local px plus the cut's centre).
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.beginPath();
+    ctx.moveTo(0, railTopY(-w / 2) + h / 2);
+    ctx.lineTo(w, railTopY(w / 2) + h / 2);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    out.refresh();
+    return key;
+  }
+
   /** Soft radial snow patch used to cover the painted sled at the crest while it slides downhill. */
   private snowPatchTexture(): string {
     if (this.textures.exists(FX_SNOW_PATCH)) return FX_SNOW_PATCH;

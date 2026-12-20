@@ -133,7 +133,48 @@ export const PLUSH_HAT_ANCHORS: Readonly<Record<string, readonly PlushHatAnchor[
 export const PLUSH_SEAT_HAT_ANCHORS: Readonly<Record<string, readonly PlushHatAnchor[]>> = {
   nubbin: [
     { x: -10, y: -212, rot: 0 },
-    { x: -11, y: -213, rot: 0 },
-    { x: -11, y: -208, rot: 0 },
+    { x: -11, y: -212, rot: 0 },
+    { x: -10, y: -207, rot: 0 },
+  ],
+  lantern: [
+    { x: -1, y: -238, rot: 0 },
+  ],
+  wick: [
+    { x: -3, y: -222, rot: 0 },
+  ],
+  glim: [
+    { x: 2, y: -226, rot: 0 },
+  ],
+  pipkin: [
+    { x: -2, y: -231, rot: 0 },
+  ],
+  panda: [
+    { x: -3, y: -245, rot: 0 },
+  ],
+  ember: [
+    { x: -4, y: -228, rot: 0 },
+  ],
+  bramble: [
+    { x: 7, y: -219, rot: 0 },
+  ],
+  puff: [
+    { x: -14, y: -228, rot: 0 },
+    { x: -15, y: -229, rot: 0 },
+    { x: -15, y: -229, rot: 0 },
+  ],
+  sprout: [
+    { x: -10, y: -218, rot: 0 },
+    { x: -11, y: -219, rot: 0 },
+    { x: -12, y: -235, rot: 0 },
+  ],
+  plum: [
+    { x: -11, y: -233, rot: 0 },
+    { x: -12, y: -233, rot: 0 },
+    { x: -11, y: -228, rot: 0 },
+  ],
+  pip: [
+    { x: -12, y: -194, rot: 0 },
+    { x: -12, y: -195, rot: 0 },
+    { x: -12, y: -202, rot: 0 },
   ],
 };

@@ -76,6 +76,7 @@ def extract_sprite_rgba(
     airborne: bool = False,
     strip_inner_holes: bool = True,
     floor_start_pct: float | None = None,
+    seed_erode: int = 0,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
@@ -104,6 +105,14 @@ def extract_sprite_rgba(
         | is_floor_shadow
     )
 
+    # seed_erode r: flood the backdrop through candidates eroded by r px, then grow it back r px. A
+    # channel narrower than 2r + 1 (a pale rim light where fur meets the backdrop) no longer lets the
+    # backdrop leak into a pale face, tummy or hat inside the figure.
+    full_candidate = is_bg_candidate
+    if seed_erode > 0:
+        k = 2 * seed_erode + 1
+        is_bg_candidate = np.array(Image.fromarray(is_bg_candidate.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(k))) > 0
+
     visited = np.zeros((h, w), dtype=bool)
     q: deque[tuple[int, int]] = deque()
     for x in range(w):
@@ -123,6 +132,11 @@ def extract_sprite_rgba(
             if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg_candidate[ny, nx]:
                 visited[ny, nx] = True
                 q.append((ny, nx))
+
+    if seed_erode > 0:
+        k = 2 * seed_erode + 1
+        grown = np.array(Image.fromarray(visited.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(k))) > 0
+        visited = grown & full_candidate
 
     # Remove enclosed paper holes inside the curved antennae (upper 42% only, Lantern Kin only)
     if strip_inner_holes:
@@ -419,7 +433,19 @@ PLUSH_SKIN_IDS = ["lantern", "wick", "glim", "pipkin", "nubbin", "bramble", "pan
 OUT_ANCHORS = REPO / "src/core/lantern/plushAnchors.ts"
 
 
-def measure_hat_anchor(cell: Image.Image) -> tuple[int, int, int]:
+def longest_runs(mask: np.ndarray) -> np.ndarray:
+    """Per row, the length of the longest unbroken run of True."""
+    out = np.zeros(mask.shape[0], dtype=np.int32)
+    for y, row in enumerate(mask):
+        best = cur = 0
+        for v in row:
+            cur = cur + 1 if v else 0
+            best = max(best, cur)
+        out[y] = best
+    return out
+
+
+def measure_hat_anchor(cell: Image.Image, contiguous: bool = False) -> tuple[int, int, int]:
     """Head-crown point of one 256x320 cell, in cell px relative to the foot origin (128, footY).
 
     The crown is the first row in the top 40% of the figure that is at least 60% as wide as the head,
@@ -430,7 +456,9 @@ def measure_hat_anchor(cell: Image.Image) -> tuple[int, int, int]:
     mask = np.array(cell.convert("RGBA"))[..., 3] > 96
     rows = np.where(mask.any(axis=1))[0]
     top, bot = int(rows[0]), int(rows[-1])
-    widths = mask.sum(axis=1)
+    # contiguous (seat cells): a row's width is its longest unbroken run, so two antenna bulbs side by side
+    # (wide in total, but two blobs) are not taken for the skull.
+    widths = longest_runs(mask) if contiguous else mask.sum(axis=1)
     band = widths[top : top + int(0.4 * (bot - top))]
     crown = top + int(np.argmax(band >= 0.6 * band.max()))
     cols = np.where(mask[crown : crown + 40].any(axis=0))[0]
@@ -465,7 +493,7 @@ def write_hat_anchors() -> None:
     for skin, looks in SEAT_LOOKS.items():
         sheet = Image.open(OUT_PLUSH / f"{skin}-seat.webp").convert("RGBA")
         lines.append(f"  {skin}: [")
-        lines += ["    { x: %d, y: %d, rot: %d }," % measure_hat_anchor(sheet.crop((i * CELL_W, 0, (i + 1) * CELL_W, CELL_H))) for i in range(len(looks))]
+        lines += ["    { x: %d, y: %d, rot: %d }," % measure_hat_anchor(sheet.crop((i * CELL_W, 0, (i + 1) * CELL_W, CELL_H)), contiguous=True) for i in range(len(looks))]
         lines.append("  ],")
     lines += ["};", ""]
     OUT_ANCHORS.write_text("\n".join(lines))
@@ -602,28 +630,107 @@ def build_dress_up_only() -> None:
 # atlas plush/<id>-seat.webp whose cells follow SEAT_LOOKS (base, mittens, winter), the same order as
 # PLUSH_SEAT_LOOKS in src/core/lantern/plushSprites.ts. A look without a painting is left out (and the
 # game falls back to the cropped idle frame for it), so only list painted looks.
-SEAT_LOOKS = {"nubbin": [None, "mittens", "winter"]}
+SEAT_LOOKS: dict[str, list[str | None]] = {
+    "nubbin": [None, "mittens", "winter"],
+    "lantern": [None],
+    "wick": [None],
+    "glim": [None],
+    "pipkin": [None],
+    "panda": [None],
+    "ember": [None],
+    # Bramble's boots model is never picked from worn gear (plushVariantForWorn), so it never rides.
+    "bramble": [None],
+    "puff": [None, "mittens", "winter"],
+    "sprout": [None, "mittens", "winter"],
+    "plum": [None, "mittens", "winter"],
+    "pip": [None, "mittens", "winter"],
+}
+
+# Each skin's scarf colour (RGB, sampled from its idle frame): the scarf's top edge is the chin line
+# that head_height() measures down to, in the standing idle frame and in the seat painting alike.
+SEAT_SCARF_RGB: dict[str, tuple[int, int, int]] = {
+    "nubbin": (48, 102, 103),
+    "lantern": (88, 135, 129),
+    "wick": (122, 60, 71),
+    "glim": (61, 107, 74),
+    "pipkin": (104, 71, 111),
+    "panda": (199, 145, 64),
+    "ember": (28, 34, 56),
+    "bramble": (50, 80, 50),
+    "puff": (222, 200, 165),
+    "sprout": (140, 140, 95),
+    "plum": (160, 62, 92),
+    "pip": (170, 115, 45),
+}
 
 
-def scarf_top(rgba: Image.Image) -> int:
-    """Topmost row of the teal knit scarf (the chin line): blue-green pixels, opaque."""
-    a = np.array(rgba.convert("RGBA"), dtype=np.int32)
-    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-    teal = (al > 200) & (g > r + 25) & (b > r + 15) & (g > 70)
-    rows = np.where(teal.sum(axis=1) >= 6)[0]
-    if len(rows) == 0:
+# Backdrop flood fill through candidates eroded this many px (paintings are ~900 px wide, 4x the cell).
+SEAT_SEED_ERODE = 4
+# The studio backdrop is flat, so a tight colour band keeps pale cream fur (tail tips, panda heads) that
+# sits close to it; the soft fringe then feathers the edge.
+SEAT_BG_TOL = 14.0
+
+
+def scarf_top(rgba: Image.Image, scarf_rgb: tuple[int, int, int], tol: float = 48.0) -> int:
+    """Topmost row of the knit scarf (the chin line): opaque pixels near the skin's scarf colour. The
+    scarf is the widest band of that colour in the middle of the figure (28% to 75% down); its top is
+    where that band ends going up (a gap of more than 3 thin rows), so a muzzle, curl or hat of the
+    same colour above the chin never counts."""
+    a = np.array(rgba.convert("RGBA"), dtype=np.float32)
+    d = np.sqrt(((a[..., :3] - np.array(scarf_rgb, dtype=np.float32)) ** 2).sum(axis=2))
+    counts = ((a[..., 3] > 200) & (d < tol)).sum(axis=1)
+    ys = np.where(a[..., 3] > 28)[0]
+    top, bot = int(ys.min()), int(ys.max())
+    lo, hi = top + int(0.28 * (bot - top)), top + int(0.75 * (bot - top))
+    band = counts.copy()
+    band[:lo] = 0
+    band[hi:] = 0
+    if band.max() < 6:
         raise SystemExit("no scarf found to match the head size against")
-    return int(rows.min())
+    widest = int(np.argmax(band))
+    enough = max(6, 0.3 * band.max())
+    y, gap, edge = widest, 0, widest
+    while y > top and gap <= 3:
+        y -= 1
+        if counts[y] >= enough:
+            edge, gap = y, 0
+        else:
+            gap += 1
+    return edge
 
 
-def head_height(rgba: Image.Image) -> int:
-    """Top of the head (ear tips, tuft or hat) down to the scarf: the same in a seated and a standing pose."""
+def head_height(rgba: Image.Image, scarf_rgb: tuple[int, int, int]) -> int:
+    """Top of the head (ear tips, tuft, antennae or hat) down to the scarf: the same in a seated and a standing pose."""
     ys = np.where(np.array(rgba)[:, :, 3] > 28)[0]
-    return scarf_top(rgba) - int(ys.min())
+    return scarf_top(rgba, scarf_rgb) - int(ys.min())
 
 
-def build_seat_frame(painting: Path, standing_idle: Image.Image) -> Image.Image:
-    """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308."""
+def border_connected(mask: np.ndarray) -> np.ndarray:
+    """The pixels of `mask` joined (4-way) to the image border through `mask`."""
+    h, w = mask.shape
+    seen = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+    for y in range(h):
+        for x in (0, w - 1):
+            if mask[y, x] and not seen[y, x]:
+                seen[y, x] = True
+                q.append((y, x))
+    for x in range(w):
+        for y in (0, h - 1):
+            if mask[y, x] and not seen[y, x]:
+                seen[y, x] = True
+                q.append((y, x))
+    while q:
+        y, x = q.popleft()
+        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True
+                q.append((ny, nx))
+    return seen
+
+
+def matte_seat(painting: Path) -> Image.Image:
+    """One seat painting on clean alpha, trimmed to the figure."""
     src = np.array(Image.open(painting).convert("RGB"), dtype=np.float32)
     # A seated plush leaves a wide grey contact shadow under its tail and legs, darker than the
     # standing frames' one. Paint the neutral grey below 72% of the height back to the studio
@@ -634,17 +741,30 @@ def build_seat_frame(painting: Path, standing_idle: Image.Image) -> Image.Image:
     luma = 0.299 * src[:, :, 0] + 0.587 * src[:, :, 1] + 0.114 * src[:, :, 2]
     low = np.arange(src.shape[0])[:, None] >= int(src.shape[0] * 0.72)
     shadow = low & (chroma < 14) & (luma > 95) & (src[:, :, 2] >= src[:, :, 0] - 14)
+    # Only grey that reaches the backdrop is shadow: grey fur inside the figure (a panda's paws) stays.
+    near_bg = np.sqrt(((src - bg) ** 2).sum(axis=2)) < SEAT_BG_TOL
+    shadow &= border_connected(shadow | near_bg)
     src[shadow] = bg[shadow]
     # The backdrop is near-neutral (chroma under 10), so a tight neutral band keeps the pale cream hat cuff and tail.
     rgba = extract_sprite_rgba(
-        Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0
+        Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0, seed_erode=SEAT_SEED_ERODE, bg_tol=SEAT_BG_TOL
     )
     ys, xs = np.where(np.array(rgba)[:, :, 3] > 28)
-    trimmed = rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
-    scale = head_height(standing_idle) / head_height(trimmed)
+    return rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+
+
+def build_seat_frame(painting: Path, standing_idle: Image.Image, scarf_rgb: tuple[int, int, int]) -> Image.Image:
+    """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308."""
+    trimmed = matte_seat(painting)
+    scale = head_height(standing_idle, scarf_rgb) / head_height(trimmed, scarf_rgb)
     target_h = int(round(trimmed.height * scale))
+    stand_h = int(np.ptp(np.where(np.array(standing_idle)[:, :, 3] > 28)[0])) + 1
+    # Seated, a plush loses only its short legs (0.9 to 1.0 of its standing height); far off that, the scarf was misread.
+    if not 0.8 <= target_h / stand_h <= 1.05:
+        raise SystemExit(f"{painting.name}: seated height {target_h} is {target_h / stand_h:.2f} of standing {stand_h}")
     if trimmed.width * scale > CELL_W - 12:
         raise SystemExit(f"{painting.name}: the seated figure would be wider than the cell")
+    print(f"  {painting.name}: seated {target_h} px of standing {stand_h} ({target_h / stand_h:.2f})")
     return normalize_frame(trimmed, target_h=target_h, foot_y=308)
 
 
@@ -655,7 +775,7 @@ def build_seats() -> None:
             sheet = f"{cid}-{look}" if look else cid
             painting = REPO / "art/characters" / cid / "seat" / f"{sheet}_seat.jpg"
             atlas = Image.open(OUT_PLUSH / f"{sheet}.webp").convert("RGBA")
-            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H))))
+            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H)), SEAT_SCARF_RGB[cid]))
         out = OUT_PLUSH / f"{cid}-seat.webp"
         sheet_img = Image.new("RGBA", (CELL_W * len(cells), CELL_H), (0, 0, 0, 0))
         for i, cell in enumerate(cells):
