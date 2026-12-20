@@ -305,6 +305,9 @@ export const SCREENS = [
   },
 ];
 
+/** How the screens get places, for other sweeps (tools/layout/screens.mjs). */
+export { home, openMap, openMapCard, openPlace, openBook, BOOK };
+
 /** Bind collectGames' `this` to its screen, so a game remembers where it was found. */
 for (const s of SCREENS) if (s.collectGames) s.collectGames = collectGames.bind(s);
 

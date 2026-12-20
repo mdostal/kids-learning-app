@@ -335,6 +335,27 @@ export const BOOK = (() => {
   } as const;
 })();
 
+/**
+ * The finds basket's shelves (StickerBookScene), in px from the finds frame's left edge (BOOK.finds.left):
+ * each world's sign, then a plank with that world's finds spread over it. The first and last find sit `pad`
+ * in from the plank's ends, so the row is centred on its plank (the layout sweep found it 15 px right, t-016).
+ */
+export const FINDS_SHELF = (() => {
+  const plank = { left: 130, width: BOOK.finds.width - 170 };
+  const pad = 30;
+  return {
+    /** The middle of the world's sign. */
+    sign: 70,
+    plank,
+    pad,
+    /** The middle of find `k` of `n` on its plank. */
+    itemX(k: number, n: number): number {
+      if (n <= 1) return plank.left + plank.width / 2;
+      return plank.left + pad + (k * (plank.width - 2 * pad)) / (n - 1);
+    },
+  };
+})();
+
 /** How many columns and rows of `cell` px fit the book's right page under its header. */
 export function bookGrid(count: number, cell: number): { cols: number; rows: number; fits: boolean } {
   const width = BOOK.right.right - BOOK.right.left;
