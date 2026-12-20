@@ -53,6 +53,18 @@ const TEX = {
 /** The longest log of the xylophone (degree 0) and how much shorter each next one is (painting px). */
 const LOG_LONG = 80;
 const LOG_STEP = 5;
+/**
+ * How wide a log and a footbridge plank are drawn (painting px). The painted frames fill only half
+ * their 192 px cell, so a log 22 wide showed as a thin stick and the planks as slats with wide gaps.
+ */
+const LOG_WIDE = 34;
+const PLANK_WIDE = 36;
+/** The angle a prop group's picture rests at (its group's turn; see PropGroup): a wiggle comes back to it. */
+function restAngle(obj: Phaser.GameObjects.Components.Transform & { getData(key: string): unknown }): number {
+  const a = obj.getData('restAngle');
+  return typeof a === 'number' ? a : 0;
+}
+
 /** How many notes the `toyNotes` test hook keeps. */
 const NOTES_KEPT = 16;
 const BELL_GAP_MS = 180;
@@ -242,7 +254,7 @@ export class HomeToys {
           ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, plank ? HOME_PROP_FRAME.bridgePlank : HOME_PROP_FRAME.bridgeIcicle)
           : this.scene.add.image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
       )
-        .setDisplaySize(plank ? 24 * s : 14 * s, plank ? 62 * s : 24 * s)
+        .setDisplaySize(plank ? (hasProps ? PLANK_WIDE : 24) * s : 14 * s, plank ? 62 * s : 24 * s)
         .setOrigin(0.5, plank ? 0.5 : 0)
         // The deck lies on the ground: everything standing on it draws in front.
         .setDepth(plank ? at.y - 30 * s : at.y)
@@ -266,8 +278,9 @@ export class HomeToys {
     beaver.setData('pops', pops);
     this.host.mark('beaver', String(pops));
     this.scene.tweens.killTweensOf(beaver);
-    beaver.setY(this.beaverY + 18).setAlpha(0).setAngle(0);
-    const nod = { angle: calm ? 8 : 0, duration: 260, yoyo: true, ease: 'Sine.easeInOut' };
+    const rest = restAngle(beaver);
+    beaver.setY(this.beaverY + 18).setAlpha(0).setAngle(rest);
+    const nod = { angle: rest + (calm ? 8 : 0), duration: 260, yoyo: true, ease: 'Sine.easeInOut' };
     this.scene.tweens.chain({
       targets: beaver,
       tweens: [
@@ -285,15 +298,19 @@ export class HomeToys {
     const s = HOME_MAP.scale;
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     for (const part of ACORN_XYLOPHONE.parts) {
-      const at = toScreen(part.at);
       const log = part.note !== undefined;
+      // The logs lie side by side with their cut ends (painted at the bottom of the frame) on one
+      // level front line, each running back from it as long as its note is low. Centred on one line,
+      // the front ends stepped up from left to right and the row read as tipped away (founder, 12-20).
+      const at = toScreen(log ? { x: part.at.x, y: part.at.y + LOG_LONG / 2 } : part.at);
       const img = (
         hasProps
           ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, log ? HOME_PROP_FRAME.xyloLog : HOME_PROP_FRAME.acorn)
           : this.scene.add.image(at.x, at.y, log ? TEX.log : TEX.acorn)
       )
-        .setDisplaySize(log ? 22 * s : 32 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 32 * s)
-        .setDepth(at.y + (log ? (LOG_LONG - part.note! * LOG_STEP) * s * 0.5 : 0))
+        .setDisplaySize(log ? (hasProps ? LOG_WIDE : 22) * s : 32 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 32 * s)
+        .setOrigin(0.5, log ? 1 : 0.5)
+        .setDepth(at.y)
         .setName(`toy-${ACORN_XYLOPHONE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${ACORN_XYLOPHONE.id}/${part.id}`, img);
@@ -439,8 +456,9 @@ export class HomeToys {
     // Friendly tactile bounce on the stump
     if (this.bandConductor) {
       this.scene.tweens.killTweensOf(this.bandConductor);
-      this.bandConductor.setAngle(-6);
-      this.scene.tweens.add({ targets: this.bandConductor, angle: 0, duration: 240, ease: 'Back.easeOut' });
+      const rest = restAngle(this.bandConductor);
+      this.bandConductor.setAngle(rest - 6);
+      this.scene.tweens.add({ targets: this.bandConductor, angle: rest, duration: 240, ease: 'Back.easeOut' });
     }
     const song = BAND_SONGS[this.bandSongIdx]!;
     this.host.mark('forestBand', this.bandPlaying ? `playing:${song.id}` : 'idle');
@@ -521,15 +539,16 @@ export class HomeToys {
     const rec = this.bandSprites.get(member.id);
     if (rec) {
       this.scene.tweens.killTweensOf(rec.sprite);
-      rec.sprite.setY(rec.baseY);
+      const rest = restAngle(rec.sprite);
+      rec.sprite.setY(rec.baseY).setAngle(rest);
       this.scene.tweens.add({
         targets: rec.sprite,
         y: rec.baseY - (calm ? 4 : 9),
-        angle: degree % 2 === 0 ? -5 : 5,
+        angle: rest + (degree % 2 === 0 ? -5 : 5),
         duration: 120,
         yoyo: true,
         ease: 'Sine.easeOut',
-        onComplete: () => rec.sprite.setAngle(0),
+        onComplete: () => rec.sprite.setAngle(rest),
       });
       if (!calm) this.floatBandNote(rec.sprite.x, rec.baseY - 34, member.noteColor, degree);
     }
@@ -647,7 +666,7 @@ export class HomeToys {
     if (bridgeParts.length > 0) {
       this.bridge ??= this.makeGroup(centre(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'))), (g) => {
         for (const img of bridgeParts) g.add(img);
-        g.add(this.beaver, { turns: false, drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
+        g.add(this.beaver, { drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
       });
       out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));
     }
@@ -657,11 +676,11 @@ export class HomeToys {
     if (xyloParts.length > 0) {
       this.xylo ??= this.makeGroup(centre(ACORN_XYLOPHONE.parts), (g) => {
         for (const img of xyloParts) g.add(img);
-        g.add(this.bandConductor, { turns: false });
-        g.add(this.bandConductorGlow, { turns: false });
+        g.add(this.bandConductor);
+        g.add(this.bandConductorGlow);
         for (const rec of this.bandSprites.values()) {
-          g.add(rec.sprite, { turns: false, drawnY: rec.baseY, onPlace: (at) => (rec.baseY = at.y) });
-          g.add(rec.stump, { turns: false });
+          g.add(rec.sprite, { drawnY: rec.baseY, onPlace: (at) => (rec.baseY = at.y) });
+          g.add(rec.stump);
         }
       });
       out.push(handleFor('acorn-xylophone', 'Acorn Xylophone & Band', ACORN_XYLOPHONE, this.xylo, 58));

@@ -540,6 +540,45 @@ export function placePart(part: Pt, drawnCentre: Pt, pose: DevPose): Pt {
   return { x: turned.x + pose.x - drawnCentre.x, y: turned.y + pose.y - drawnCentre.y };
 }
 
+/** One picture of a group as drawn: its spot (painting px), own angle (degrees), size and depth (screen). */
+export interface DrawnMember {
+  readonly at: Pt;
+  readonly angle: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly depth: number;
+}
+
+/** One picture of a group as placed, on screen (design px). */
+export interface PlacedMember {
+  readonly x: number;
+  readonly y: number;
+  readonly angle: number;
+  readonly scaleX: number;
+  readonly scaleY: number;
+  readonly depth: number;
+}
+
+/**
+ * A picture of a group placed by the group's pose exactly as one flat picture of the whole group is
+ * moved, turned and sized (founder, 12-20): its spot turns about the drawn centre and its own angle
+ * turns by the same amount, it takes the group's size, and its depth keeps its drawn place against
+ * the group's other pictures (offset from the group centre, sized) so the drawing order never changes
+ * as the group turns. `mapScale` is the map's painting-to-screen scale (`HOME_MAP.scale`): it is the
+ * same both ways, so a turn on the painting is the same turn on screen.
+ */
+export function placeMember(m: DrawnMember, drawnCentre: Pt, pose: DevPose, mapScale: number): PlacedMember {
+  const at = placePart(m.at, drawnCentre, pose);
+  return {
+    x: at.x * mapScale,
+    y: at.y * mapScale,
+    angle: m.angle + pose.rotation,
+    scaleX: m.scaleX * pose.scale,
+    scaleY: m.scaleY * pose.scale,
+    depth: pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale,
+  };
+}
+
 /** The inverse of `placePart`: where a point on the placed group was in the group as drawn. */
 export function unplacePart(p: Pt, drawnCentre: Pt, pose: DevPose): Pt {
   const back = { x: p.x - pose.x + drawnCentre.x, y: p.y - pose.y + drawnCentre.y };
