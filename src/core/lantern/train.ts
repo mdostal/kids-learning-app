@@ -367,7 +367,12 @@ export class TrainTable {
       const rot = fit(board, at, kind);
       const tile = { kind, rot, fixed: true };
       board.tiles[at] = tile;
-      if (edges(tile).some((d) => !joined(board, at, d))) {
+      // Every end joins track, or faces another gap of this step still to be filled.
+      const open = (d: Dir) => {
+        const next = neighbour(board, at, d);
+        return next !== undefined && !board.tiles[next] && this.lesson!.gaps.some((g) => g.at === next);
+      };
+      if (edges(tile).some((d) => !joined(board, at, d) && !open(d))) {
         board.tiles[at] = null;
         return 'wrong';
       }

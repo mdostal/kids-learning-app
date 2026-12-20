@@ -132,7 +132,9 @@ describe('free play', () => {
     expect(t.board.tiles.filter(Boolean)).toHaveLength(5);
     const saved = t.save();
     expect(saved.table).toContainEqual({ at: at(6, 3, c), kind: 'switch', rot: expect.any(Number), to: 1 });
-    expect(new TrainTable(parseTrain(JSON.parse(JSON.stringify(saved)))).board.tiles.filter(Boolean)).toHaveLength(5);
+    const reopened = new TrainTable(parseTrain(JSON.parse(JSON.stringify(saved))));
+    reopened.toggle();
+    expect(reopened.board.tiles.filter(Boolean)).toHaveLength(5);
     t.clear();
     expect(t.board.tiles.some(Boolean)).toBe(false);
   });
