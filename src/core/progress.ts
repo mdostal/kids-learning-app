@@ -1,4 +1,5 @@
 import { motifs, type Motif } from './lantern/picnic';
+import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readSalon, type SalonSave } from './lantern/salon';
@@ -126,6 +127,8 @@ interface Sale {
 
 export interface Child {
   picnicCloth?: Motif;
+  /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
+  jam?: JamSave;
   /** The Garden Greenhouse's next lesson and free-play pots (PANT-2834). */
   greenhouse?: GreenhouseSave;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
@@ -398,6 +401,8 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const jam = readJam(o.jam);
+  if (jam) child.jam = jam;
   const greenhouse = readGreenhouse(o.greenhouse);
   if (greenhouse) child.greenhouse = greenhouse;
   const lanternCraft = readCraft(o.lanternCraft);
@@ -516,6 +521,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.salon) copy.salon = readSalon(c.salon);
@@ -907,6 +913,14 @@ export class Progress {
   setPicnicCloth(motif: Motif): void {
     if (this.me.picnicCloth === motif) return;
     this.me.picnicCloth = motif;
+    this.changed();
+  }
+
+  /** Keep the band jam's next lesson and free-play song for this child (PANT-2833). */
+  setJam(save: JamSave): void {
+    const jam = readJam(save);
+    if (jam) this.me.jam = jam;
+    else delete this.me.jam;
     this.changed();
   }
 
@@ -1364,6 +1378,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.jam &&
       !me.greenhouse &&
       !me.lanternCraft &&
       !me.salon &&
@@ -1387,6 +1402,7 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.jam;
     delete me.greenhouse;
     delete me.lanternCraft;
     delete me.salon;

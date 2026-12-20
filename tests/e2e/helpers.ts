@@ -55,12 +55,12 @@ const LETTER_ZONES = ['world:letters', 'world:letters:sprout-patch', 'world:lett
 const SPROUT_PATCH_KINDS = new Set(['find-letter', 'letter-pairs', 'letter-sounds', 'abc-train', 'look-find', 'hush-song']);
 
 /**
- * Follow the next arrow sign one zone along, to `scene` (or to whichever zone is next when
+ * Follow the next arrow sign (or a painted exit) one zone along, to `scene` (or to whichever zone is next when
  * `scene` is null). The sign is tapped again only while the old zone is still showing and
  * Nubbin hasn't reached the sign: a retap that landed once the new zone was up would walk
  * straight on to the zone after it.
  */
-export async function walkToZone(page: Page, scene: string | null): Promise<void> {
+export async function walkToZone(page: Page, scene: string | null, exit = SIGN_NEXT): Promise<void> {
   const game = page.locator('#game');
   const from = await game.getAttribute('data-scene');
   if (from === scene) return;
@@ -74,7 +74,7 @@ export async function walkToZone(page: Page, scene: string | null): Promise<void
   }
   await expect(async () => {
     const now = await game.getAttribute('data-scene');
-    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, SIGN_NEXT.x, SIGN_NEXT.y);
+    if (now === from && (await game.getAttribute('data-leaving')) !== 'yes') await tapDesign(page, exit.x, exit.y);
     if (scene) await expect(game).toHaveAttribute('data-scene', scene, { timeout: 3_000 });
     else await expect(game).not.toHaveAttribute('data-scene', from ?? '', { timeout: 3_000 });
   }).toPass({ timeout: waitFor(20_000) });
