@@ -302,6 +302,11 @@ export function openClayHut({ progress, lines, sound }: Services, resume: () => 
     if (!s) return;
     stamp = s;
     act(hut.stamp(s, at));
+    // In a lesson each stamp is picked afresh, so tapping the glowing rim place alone stamps what the pattern wants.
+    if (!hut.free) {
+      stamp = undefined;
+      draw();
+    }
   }
 
   kiln.onclick = () => {
