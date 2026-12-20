@@ -1,0 +1,85 @@
+.clay {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff2ce;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #fdf1df, #e3b98f 55%, #8a5a35);
+  box-shadow: 0 10px #5a3a22;
+}
+.clay::backdrop { background: #2a1a10b8; }
+.clay[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; }
+.clay header, .clay .rim, .clay .clay-rack { display: flex; gap: 10px; }
+.clay button {
+  position: relative;
+  border: 3px solid #8a5a35;
+  border-radius: 26px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff9e9;
+  box-shadow: 0 5px #6f4628;
+  padding: 0;
+  font-size: clamp(38px, 5vw, 54px);
+  line-height: 1;
+  cursor: pointer;
+}
+.clay button[hidden], .clay .rim[hidden] { display: none; }
+.clay header button:nth-child(2) { flex: 1; display: flex; align-items: center; justify-content: center; }
+.clay header button:nth-child(2) canvas { height: 80px; width: 80px; border-radius: 14px; background: #8a5a35; }
+.clay header button.empty canvas { visibility: hidden; }
+.clay .rim, .clay .clay-rack { justify-content: center; flex-wrap: wrap; }
+.clay .clay-rack button { min-width: 80px; min-height: 80px; }
+.clay .glaze { border-color: #fff9e9; }
+.clay button[aria-pressed=true] { outline: 6px solid #ffd447; translate: 0 -6px; }
+.clay .hint { animation: clay-glow 1.2s ease-in-out infinite alternate; }
+@keyframes clay-glow { to { box-shadow: 0 0 0 8px #fff3a0, 0 5px #6f4628; } }
+.clay .stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; }
+.clay .wheel { position: relative; min-height: 0; display: grid; place-items: center; }
+.clay .disc {
+  position: absolute;
+  bottom: 2%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#9a6a45 0 15deg, #b9844f 15deg 30deg);
+  transform: scaleY(0.22) rotate(0deg);
+  transform-origin: 50% 100%;
+  animation: clay-spin 2.4s linear infinite;
+  box-shadow: 0 30px #5a3a22;
+}
+.clay .wheel.still .disc { animation: none; }
+@keyframes clay-spin { to { transform: scaleY(0.22) rotate(360deg); } }
+.clay .wheel .pot {
+  position: relative;
+  height: 100%;
+  max-height: 440px;
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.clay .wheel .pot canvas { width: 100%; height: 100%; display: block; }
+.clay .shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 6px;
+  padding: 10px;
+  border: 6px solid #7a4a2a;
+  border-radius: 22px;
+  background: repeating-linear-gradient(#f3dcb8 0 90px, #7a4a2a 90px 98px);
+  overflow: hidden;
+}
+.clay .shelf canvas { width: 100%; aspect-ratio: 1; }
+.clay .shelf canvas.glow { animation: clay-kiln 2.4s ease-out; }
+@keyframes clay-kiln {
+  from { filter: drop-shadow(0 0 22px #ff9a3c) brightness(1.5); scale: 1.25; }
+  to { filter: none; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clay .hint { animation: none; outline: 6px solid #fff3a0; }
+  .clay .disc, .clay .shelf canvas.glow { animation: none; }
+}

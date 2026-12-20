@@ -1,4 +1,5 @@
 import { motifs, type Motif } from './lantern/picnic';
+import { parseClay, type ClaySave } from './lantern/clay';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -123,6 +124,8 @@ interface Sale {
 
 export interface Child {
   picnicCloth?: Motif;
+  /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
+  clay?: ClaySave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -389,6 +392,8 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const clay = parseClay(o.clay);
+  if (clay) child.clay = clay;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -501,6 +506,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.clay) copy.clay = parseClay(c.clay);
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
@@ -884,6 +890,18 @@ export class Progress {
     this.addTokens('meet-friend');
     this.changed();
     return true;
+  }
+
+  /** The current child's clay hut, if they have played in it. */
+  get clay(): ClaySave | undefined {
+    return parseClay(this.me.clay);
+  }
+
+  setClay(save: ClaySave): void {
+    const valid = parseClay(save);
+    if (valid) this.me.clay = valid;
+    else delete this.me.clay;
+    this.changed();
   }
 
   setPicnicCloth(motif: Motif): void {
@@ -1322,6 +1340,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.clay &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1342,6 +1361,7 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.clay;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
