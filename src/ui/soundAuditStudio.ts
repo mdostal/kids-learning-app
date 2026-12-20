@@ -8,7 +8,8 @@
  * Soften / Replace report.
  */
 import LEDA from '../../content/voice/leda.json';
-import { LINES } from '../content';
+import SOUND_AUDIT from '../../content/sound-audit/phonemes.json';
+import { LINES, VOICE_LAYERS } from '../content';
 import { SOUNDS, UNITS, type PhonicsSound } from '../core/activities/letters/phonemeLadder';
 import { foleyTones, toyNote, toyRun, type ToyFoley, type ToyVoice } from '../core/lantern/foleyToys';
 import { CHARACTER_VOICES } from '../core/lantern/voices';
@@ -16,7 +17,7 @@ import { MUSIC_FILES, MUSIC_VOLUME, type Track } from '../core/music';
 import { ALTERNATE_PHONEMES, getPhoneticGuide, type PhoneticGuideEntry } from '../core/phoneticGuide';
 import { createBrowserSoundGate, Tones, type Tone } from '../core/sound';
 import { barNote, drumHit, PENTA, SOUND_IDS, SOUND_THINGS, tuneMs } from '../core/tune';
-import { withVoicePack } from '../core/voicePack';
+import { withVoicePack, withVoicePacks } from '../core/voicePack';
 import { zipParts, type ZipEntry } from '../core/zip';
 import { askToKeepStorage, ClipStore } from './soundAuditClipStore';
 
@@ -137,7 +138,20 @@ export function mountSoundAuditStudio(): void {
   document.body.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
   const sound = createBrowserSoundGate();
-  const voicedLines = withVoicePack(LINES, LEDA, 'audio/voice/leda/');
+  // What the game plays (the founder's sounds above Leda), and Leda's clip for comparison: the one a
+  // sound's line spoke before his recording replaced it (content/sound-audit/phonemes.json), else Leda's for its words.
+  const voicedLines = withVoicePacks(LINES, VOICE_LAYERS);
+  const ledaLines = withVoicePack(LINES, LEDA, 'audio/voice/leda/');
+  const importedSounds = SOUND_AUDIT.sounds as Record<string, { leda?: string | null }>;
+  const ledaUrlOf = (id: string, lineId: string): string | null => {
+    const audio = importedSounds[id]?.leda ?? ledaLines.get(lineId)?.audio ?? null;
+    return audio && audio.startsWith('audio/voice/leda/') ? audio : null;
+  };
+  /** Whose clip a path is: "Founder", "Leda" (audio/voice/<voice>/…). */
+  const voiceOfUrl = (url: string): string => {
+    const v = /audio\/voice\/([a-z0-9_-]+)\//.exec(url)?.[1] ?? 'recorded';
+    return v.charAt(0).toUpperCase() + v.slice(1);
+  };
   const audit: Record<string, AuditEntry> = loadAuditState();
   const recordings = new Map<string, RecordedClip>();
   /** Clips are saved in this browser as each recording stops; null where IndexedDB is refused. */
@@ -320,6 +334,8 @@ export function mountSoundAuditStudio(): void {
     lineId: string;
     text: string | null;
     audioUrl: string | null;
+    /** Leda's clip for this sound, to compare with what the game plays now. */
+    ledaUrl: string | null;
     isSchwaFlagged: boolean;
     isAlternate: boolean;
     guide: PhoneticGuideEntry | undefined;
@@ -343,6 +359,7 @@ export function mountSoundAuditStudio(): void {
         lineId,
         text,
         audioUrl,
+        ledaUrl: ledaUrlOf(sid, lineId),
         isSchwaFlagged: SCHWA_FLAGGED.has(sid) || hasTrailingUh,
         isAlternate: false,
         guide,
@@ -364,6 +381,7 @@ export function mountSoundAuditStudio(): void {
         lineId,
         text: entry?.text ?? null,
         audioUrl: entry?.audio ?? null,
+        ledaUrl: ledaUrlOf(extra, lineId),
         isSchwaFlagged: Boolean(entry?.text && /uh/i.test(entry.text)),
         isAlternate: false,
         guide,
@@ -383,17 +401,24 @@ export function mountSoundAuditStudio(): void {
       lineId,
       text: entry?.text ?? null,
       audioUrl: entry?.audio ?? null,
+      ledaUrl: ledaUrlOf(alt.id, lineId),
       isSchwaFlagged: false,
       isAlternate: true,
       guide: alt,
     });
   }
 
+  /** How long the mic keeps recording after Stop is tapped. */
+  const STOP_TAIL_MS = 400;
   const startOrStopRecording = async (rowId: string, onDone: () => void): Promise<void> => {
     // Stop active recording if clicking the same button
     if (activeRecorder && activeRecorder.state === 'recording') {
       const wasSame = recordingId === rowId;
-      activeRecorder.stop();
+      // Keep listening a moment after the tap: half of the 12-19 takes ended mid-sound (the tap lands while the
+      // sound is still going, and the last bit is lost). The import trims the extra quiet away.
+      const rec = activeRecorder;
+      await new Promise((r) => setTimeout(r, STOP_TAIL_MS));
+      if (rec.state === 'recording') rec.stop();
       if (wasSame) return;
       // Wait briefly before starting a different recording
       await new Promise((r) => setTimeout(r, 150));
@@ -731,7 +756,11 @@ export function mountSoundAuditStudio(): void {
         const info = document.createElement('div');
         const ipaTag = r.guide ? `<span class="sa-ipa">${escapeHtml(r.guide.ipa)}</span> ` : '';
         const titleLine = r.guide ? escapeHtml(r.guide.soundName) : r.text ? `"${escapeHtml(r.text)}"` : '(phoneme)';
-        const currentClipMeta = r.text ? `current TTS: "${escapeHtml(r.text)}"` : 'no clip yet';
+        const currentClipMeta = r.audioUrl
+          ? `game plays: ${voiceOfUrl(r.audioUrl)} · device words: "${escapeHtml(r.text ?? '')}"`
+          : r.text
+            ? `current TTS: "${escapeHtml(r.text)}"`
+            : 'no clip yet';
         info.innerHTML = `<div class="sa-sound-name">${ipaTag}${titleLine}</div><div class="sa-meta">id: <code>${escapeHtml(r.id)}</code> · mouth: ${escapeHtml(r.mouth)} · ${currentClipMeta}</div>`;
         left.append(tile, info);
 
@@ -739,7 +768,7 @@ export function mountSoundAuditStudio(): void {
         badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;';
         const srcBadge = document.createElement('span');
         srcBadge.className = `sa-badge ${r.audioUrl ? 'sa-badge-ogg' : r.text ? 'sa-badge-tts' : 'sa-badge-miss'}`;
-        srcBadge.textContent = r.audioUrl ? '🎙 Leda .ogg' : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
+        srcBadge.textContent = r.audioUrl ? `🎙 ${voiceOfUrl(r.audioUrl)} .ogg` : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
         badges.appendChild(srcBadge);
         if (r.isAlternate) {
           const altBadge = document.createElement('span');
@@ -789,12 +818,23 @@ export function mountSoundAuditStudio(): void {
         const btnPlay = document.createElement('button');
         btnPlay.type = 'button';
         btnPlay.className = 'sa-btn sa-btn-play';
-        btnPlay.textContent = r.audioUrl ? '▶ Play Leda' : '▶ Play TTS';
+        btnPlay.textContent = r.audioUrl ? `▶ Play ${voiceOfUrl(r.audioUrl)}` : '▶ Play TTS';
         btnPlay.disabled = !r.audioUrl && !r.text;
         btnPlay.addEventListener('click', () => {
           ensureUnlocked();
           if (r.audioUrl) playClipUrl(r.audioUrl);
           else if (r.text) speakBrowser(r.text);
+        });
+
+        // The game plays another voice now: Leda's clip stays one tap away to compare.
+        const ledaUrl = r.ledaUrl && r.ledaUrl !== r.audioUrl ? r.ledaUrl : null;
+        const btnLeda = document.createElement('button');
+        btnLeda.type = 'button';
+        btnLeda.className = 'sa-btn';
+        btnLeda.textContent = '▶ Leda (before)';
+        btnLeda.addEventListener('click', () => {
+          ensureUnlocked();
+          if (ledaUrl) playClipUrl(ledaUrl);
         });
 
         const btnRec = document.createElement('button');
@@ -827,7 +867,7 @@ export function mountSoundAuditStudio(): void {
           if (rec) downloadFile(`phoneme-${r.id}.${rec.ext}`, rec.blob, rec.mime);
         });
 
-        controls.append(btnPlay, btnRec, btnPlayMine, btnSaveMine);
+        controls.append(btnPlay, ...(ledaUrl ? [btnLeda] : []), btnRec, btnPlayMine, btnSaveMine);
         card.appendChild(controls);
 
         // Voice Pack Blend Selector (Use Mine / Use Leda / Use Both)
