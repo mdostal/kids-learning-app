@@ -1,0 +1,13 @@
+{
+  "file": "cleanplate-01.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "Edit this exact picture. Remove the three wooden cabins, the stone arch, the wooden sled, and the snowy white pine trees at the bottom-left, bottom-middle and right edge. Where each removed object stood, show the smooth snow-covered ground that would be underneath and behind it, continuing the snow drifts, soft blue shadows and the pebble footpaths naturally (the paths lead up to where the cabin doors were). Keep EVERYTHING else exactly as it is, pixel for pixel: the same camera, framing, lighting, colours, the round clearing, the pebble paths, the dense green fir forest at the top-left and top, the desert cliffs at the top-right. Same soft 3D-render painting style. No new objects, no people, no text.\n",
+  "references": [
+    "gemini/refs/painting.png"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "created": "2026-12-20T18:02:24+00:00",
+  "approved_by": null
+}
