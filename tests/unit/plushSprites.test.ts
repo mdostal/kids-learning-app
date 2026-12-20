@@ -157,7 +157,7 @@ describe('cohesive 3D plushie sprite atlases and Lantern Kin townsfolk', () => {
       speaking: false, blinking: false, walkingNorth: false, vx: 0, facing: 1,
     });
     expect(seated.offsetY).toBeGreaterThan(5);
-    // PANT-2632 §5 fallback seat: the legs are cropped into the sled rather than squashed.
+    // PANT-2632 §5 fallback seat (Lantern has no seated art yet): the legs are cropped into the sled rather than squashed.
     expect(seated.cropBottom).toBeGreaterThan(0);
   });
 });

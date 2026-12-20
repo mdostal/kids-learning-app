@@ -15,6 +15,7 @@ import {
   PLUSH_FRAME,
   PLUSH_HAT_SINK,
   plushHatAnchor,
+  plushLookOfKey,
   plushSpecFor,
   plushTextureKey,
   plushVariantForWorn,
@@ -734,6 +735,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
           lean: this.lean,
           bounceV: this.bounceV,
           bounceStretch: this.bounceStretch,
+          look: plushLookOfKey(spec, baseKey),
+          seatArt: spec.seat !== undefined && this.scene.textures.exists(spec.seat.key),
         })
 
     // In rich quality mode, swap to the 4-frame smooth walk strip during standard horizontal walks
@@ -746,7 +749,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
       baseKey === spec.key &&
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
-    const texKey = useWalkStrip ? spec.walkStrip!.key : baseKey
+    const onSeat = pose.texture === 'seat' && spec.seat !== undefined
+    const texKey = useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey
     const drawFrame = useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
@@ -775,7 +779,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
     // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
     const hat = this.puppet.coverOf('hat')
-    const anchor = plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
+    const anchor = onSeat
+      ? spec.seatHatAnchor?.[pose.frame]
+      : plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
       if (!this.plushHat) {

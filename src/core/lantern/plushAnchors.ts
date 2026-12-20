@@ -128,3 +128,12 @@ export const PLUSH_HAT_ANCHORS: Readonly<Record<string, readonly PlushHatAnchor[
     { x: 0, y: -215, rot: 0 },
   ],
 };
+
+/** Per skin with a sled seat atlas (plush/<skin>-seat.webp), per seat cell: the head crown, as above. */
+export const PLUSH_SEAT_HAT_ANCHORS: Readonly<Record<string, readonly PlushHatAnchor[]>> = {
+  nubbin: [
+    { x: -10, y: -212, rot: 0 },
+    { x: -11, y: -213, rot: 0 },
+    { x: -11, y: -208, rot: 0 },
+  ],
+};

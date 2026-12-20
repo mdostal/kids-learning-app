@@ -19,7 +19,7 @@
  */
 import type { CastSkin } from '../../lantern/rig';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
-import { PLUSH_HAT_ANCHORS, type PlushHatAnchor } from './plushAnchors';
+import { PLUSH_HAT_ANCHORS, PLUSH_SEAT_HAT_ANCHORS, type PlushHatAnchor } from './plushAnchors';
 import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
@@ -54,6 +54,17 @@ export interface PlushVariantAsset {
   readonly file: string;
 }
 
+/**
+ * A skin's sled seat frames (founder 12-20: sitting on the sled, legs whole, not cut off): a one-row
+ * atlas of 256x320 cells with the seat on footY 308, one cell per look in `looks` (null = base model).
+ * Built by `tools/lantern/plush/build_plush_atlases.py --seat` from art/characters/<id>/seat/.
+ */
+export interface PlushSeatAsset {
+  readonly key: string;
+  readonly file: string;
+  readonly looks: readonly (PlushVariantName | null)[];
+}
+
 export interface PlushWalkStripAsset {
   readonly key: string;
   readonly file: string;
@@ -84,6 +95,10 @@ export interface PlushSkinSpec {
   readonly walkStrip?: PlushWalkStripAsset;
   /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
+  /** Seated sled frames; without them the ride uses SEAT_FALLBACK (the cropped idle frame). */
+  readonly seat?: PlushSeatAsset;
+  /** Head crown per seat cell, measured like hatAnchor (PLUSH_SEAT_HAT_ANCHORS). */
+  readonly seatHatAnchor?: readonly PlushHatAnchor[];
   /**
    * Head crown per frame (8 entries, atlas cell px relative to the foot origin), measured from the atlas by
    * tools/lantern/plush/build_plush_atlases.py. The Dress-up hat sits here instead of at one fixed height.
@@ -94,7 +109,7 @@ export interface PlushSkinSpec {
 /** How far below the head crown the hat's brim origin sits (cell px), so the hat is pulled down onto the head. */
 export const PLUSH_HAT_SINK = 16;
 
-const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
+const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
   {
     skin: 'lantern',
     key: 'lantern.plush.lantern',
@@ -154,6 +169,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
       mittens: { key: 'lantern.plush.nubbin.mittens', file: 'plush/nubbin-mittens.webp' },
       winter: { key: 'lantern.plush.nubbin.winter', file: 'plush/nubbin-winter.webp' },
     },
+    seat: { key: 'lantern.plush.nubbin.seat', file: 'plush/nubbin-seat.webp', looks: [null, 'mittens', 'winter'] },
   },
   {
     skin: 'bramble',
@@ -256,6 +272,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = SKINS.map((spec) => ({
   ...spec,
   hatAnchor: PLUSH_HAT_ANCHORS[spec.skin] ?? [],
+  ...(spec.seat ? { seatHatAnchor: PLUSH_SEAT_HAT_ANCHORS[spec.skin] ?? [] } : {}),
 }));
 
 /** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
@@ -268,6 +285,26 @@ export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap
 export const PLUSH_WALK_STRIPS: readonly PlushWalkStripAsset[] = PLUSH_SKINS.map((s) => s.walkStrip).filter(
   (w): w is PlushWalkStripAsset => w !== undefined,
 );
+
+/** Every sled seat atlas (one per skin that has seated art), loaded with the plush atlases. */
+export const PLUSH_SEAT_ATLASES: readonly PlushSeatAsset[] = PLUSH_SKINS.map((s) => s.seat).filter(
+  (a): a is PlushSeatAsset => a !== undefined,
+);
+
+/**
+ * The seat cell for the look a plush wears (base, mittens or winter), or undefined when the skin has
+ * no seated art for that look (the ride then falls back to the cropped idle frame).
+ */
+export function plushSeatFrame(spec: PlushSkinSpec, look: PlushVariantName | null): number | undefined {
+  const i = spec.seat?.looks.indexOf(look) ?? -1;
+  return i >= 0 ? i : undefined;
+}
+
+/** The look (variant) a texture key is for: the base model, or one of the skin's gear variants. */
+export function plushLookOfKey(spec: PlushSkinSpec, key: string): PlushVariantName | null {
+  for (const [name, v] of Object.entries(spec.variants ?? {})) if (v?.key === key) return name as PlushVariantName;
+  return null;
+}
 
 /** Map distance-driven stride phase (radians, 2π = full left+right cycle) onto a multi-frame walk strip. */
 export function smoothWalkFrame(phase: number, frames: number): number {
@@ -345,6 +382,10 @@ export interface PlushPoseInput {
   readonly stridePhase?: number;
   /** Forward-lean amount 0…1, ramped in when a walk starts and out when it ends (default 1 walking, 0 standing). */
   readonly lean?: number;
+  /** The look the plush wears (null = base model), which picks the seat cell on the sled. */
+  readonly look?: PlushVariantName | null;
+  /** False when the skin's seat atlas failed to load, so the sled uses the cropped fallback. Default true. */
+  readonly seatArt?: boolean;
 }
 
 export interface PlushPoseResult {
@@ -360,6 +401,8 @@ export interface PlushPoseResult {
   readonly rotRad: number;
   /** Fraction of the cell to crop off the bottom (the fallback sled seat tucks the legs into the sled). */
   readonly cropBottom?: number;
+  /** 'seat': `frame` is a cell of the skin's seat atlas (`spec.seat`), not of its 4x2 pose atlas. */
+  readonly texture?: 'seat';
 }
 
 /**
@@ -421,6 +464,11 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
   // The rider's tilt is the sled's (the rig turns the whole puppet), so the pose adds none.
   if (action === 'seat') {
     const jolt = Math.sin(time * 10.5) * SEAT_FALLBACK.joltPx;
+    const seatFrame = input.seatArt === false ? undefined : plushSeatFrame(spec, input.look ?? null);
+    if (seatFrame !== undefined) {
+      // Real seated art: legs bent forward and whole, the seat on the foot baseline. No crop.
+      return { texture: 'seat', frame: seatFrame, flipX: facing, offsetY: jolt, scaleX: 1, scaleY: 1, rotRad: 0 };
+    }
     return {
       frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
       flipX: facing,

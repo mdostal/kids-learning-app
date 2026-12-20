@@ -77,6 +77,7 @@ The actor's body box is `[x ± 0.3 × bodyW, y − bodyH … y]`, from `PLUSH_CE
 - Builder: `tools/lantern/plush/build_plush_atlases.py` gets `--seat` with `SEAT_ORDER` = `PLUSH_SKINS` order, then variants.
 - `PlushSkinSpec.seatCell: number` indexes into the seat atlas. `selectPlushPose` returns `{ texture: 'seat', frame: seatCell }`, and `PlushPoseResult` gets an optional `texture` field.
 - Until the art lands, the fallback is: idle frame, `offsetY +18`, crop the bottom 22% of the cell (`setCrop`), and draw the sled's front lip over the rider. That reads as "tucked in", not standing.
+- **Landed 12-20 (Nubbin first, founder: "not with legs cut off"):** one seat atlas per skin instead of one shared sheet, `plush/nubbin-seat.webp` (cells: base, mittens, winter), built by `build_plush_atlases.py --seat` from `art/characters/nubbin/seat/`. `PlushSkinSpec.seat`, `PlushPoseResult.texture: 'seat'`. The other skins keep the fallback until their seat art is painted.
 
 **One rig.** The ride becomes a single `Container` with children `[buddy, hero, sledFrontLip]`, drawn on top of the sled base image, and the container moves along `SLED_RIDE`. Riders have rotation 0 inside the container, so all three always tilt together. The jolt stays in the pose (`±1.6` px).
 

@@ -456,6 +456,17 @@ def write_hat_anchors() -> None:
         lines.append(f"  {skin}: [")
         lines += ["    { x: %d, y: %d, rot: %d }," % measure_hat_anchor(c) for c in cells]
         lines.append("  ],")
+    lines += [
+        "};",
+        "",
+        "/** Per skin with a sled seat atlas (plush/<skin>-seat.webp), per seat cell: the head crown, as above. */",
+        "export const PLUSH_SEAT_HAT_ANCHORS: Readonly<Record<string, readonly PlushHatAnchor[]>> = {",
+    ]
+    for skin, looks in SEAT_LOOKS.items():
+        sheet = Image.open(OUT_PLUSH / f"{skin}-seat.webp").convert("RGBA")
+        lines.append(f"  {skin}: [")
+        lines += ["    { x: %d, y: %d, rot: %d }," % measure_hat_anchor(sheet.crop((i * CELL_W, 0, (i + 1) * CELL_W, CELL_H))) for i in range(len(looks))]
+        lines.append("  ],")
     lines += ["};", ""]
     OUT_ANCHORS.write_text("\n".join(lines))
     print(f"Wrote hat anchors: {OUT_ANCHORS}")
@@ -586,9 +597,80 @@ def build_dress_up_only() -> None:
             )
 
 
+# Sled seat frames (founder 12-20: "draw the rabbit in a sitting position ... not with legs cut off").
+# One painting per look in art/characters/<id>/seat/<sheet>_seat.jpg; each skin gets a one-row seat
+# atlas plush/<id>-seat.webp whose cells follow SEAT_LOOKS (base, mittens, winter), the same order as
+# PLUSH_SEAT_LOOKS in src/core/lantern/plushSprites.ts. A look without a painting is left out (and the
+# game falls back to the cropped idle frame for it), so only list painted looks.
+SEAT_LOOKS = {"nubbin": [None, "mittens", "winter"]}
+
+
+def scarf_top(rgba: Image.Image) -> int:
+    """Topmost row of the teal knit scarf (the chin line): blue-green pixels, opaque."""
+    a = np.array(rgba.convert("RGBA"), dtype=np.int32)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    teal = (al > 200) & (g > r + 25) & (b > r + 15) & (g > 70)
+    rows = np.where(teal.sum(axis=1) >= 6)[0]
+    if len(rows) == 0:
+        raise SystemExit("no scarf found to match the head size against")
+    return int(rows.min())
+
+
+def head_height(rgba: Image.Image) -> int:
+    """Top of the head (ear tips, tuft or hat) down to the scarf: the same in a seated and a standing pose."""
+    ys = np.where(np.array(rgba)[:, :, 3] > 28)[0]
+    return scarf_top(rgba) - int(ys.min())
+
+
+def build_seat_frame(painting: Path, standing_idle: Image.Image) -> Image.Image:
+    """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308."""
+    src = np.array(Image.open(painting).convert("RGB"), dtype=np.float32)
+    # A seated plush leaves a wide grey contact shadow under its tail and legs, darker than the
+    # standing frames' one. Paint the neutral grey below 72% of the height back to the studio
+    # background first, so the flood fill takes it with the backdrop (fur, cream and boots all
+    # carry colour; this grey does not).
+    bg = estimate_bg_field(src)
+    chroma = src.max(axis=2) - src.min(axis=2)
+    luma = 0.299 * src[:, :, 0] + 0.587 * src[:, :, 1] + 0.114 * src[:, :, 2]
+    low = np.arange(src.shape[0])[:, None] >= int(src.shape[0] * 0.72)
+    shadow = low & (chroma < 14) & (luma > 95) & (src[:, :, 2] >= src[:, :, 0] - 14)
+    src[shadow] = bg[shadow]
+    # The backdrop is near-neutral (chroma under 10), so a tight neutral band keeps the pale cream hat cuff and tail.
+    rgba = extract_sprite_rgba(
+        Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0
+    )
+    ys, xs = np.where(np.array(rgba)[:, :, 3] > 28)
+    trimmed = rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    scale = head_height(standing_idle) / head_height(trimmed)
+    target_h = int(round(trimmed.height * scale))
+    if trimmed.width * scale > CELL_W - 12:
+        raise SystemExit(f"{painting.name}: the seated figure would be wider than the cell")
+    return normalize_frame(trimmed, target_h=target_h, foot_y=308)
+
+
+def build_seats() -> None:
+    for cid, looks in SEAT_LOOKS.items():
+        cells = []
+        for look in looks:
+            sheet = f"{cid}-{look}" if look else cid
+            painting = REPO / "art/characters" / cid / "seat" / f"{sheet}_seat.jpg"
+            atlas = Image.open(OUT_PLUSH / f"{sheet}.webp").convert("RGBA")
+            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H))))
+        out = OUT_PLUSH / f"{cid}-seat.webp"
+        sheet_img = Image.new("RGBA", (CELL_W * len(cells), CELL_H), (0, 0, 0, 0))
+        for i, cell in enumerate(cells):
+            sheet_img.alpha_composite(cell, (i * CELL_W, 0))
+        sheet_img.save(out, format="WEBP", quality=92, method=6)
+        print(f"Wrote {out.name}: {sheet_img.size}, {out.stat().st_size / 1024:.1f} KB")
+
+
 if __name__ == "__main__":
     import sys
 
+    if "--seat" in sys.argv:
+        build_seats()
+        write_hat_anchors()
+        sys.exit(0)
     if "--dress-up-only" in sys.argv:
         build_dress_up_only()
     elif "--anchors-only" not in sys.argv:
