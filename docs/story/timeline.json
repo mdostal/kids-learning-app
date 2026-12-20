@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "eras": [
     {
       "id": "flat-2d",
@@ -1388,6 +1388,61 @@
       ],
       "target": "preview",
       "build": "0c559c442c2c"
+    },
+    {
+      "id": "capture-2026-12-20-dev-map-path-cocoa-paint",
+      "date": "2026-12-20",
+      "era": "ariadne",
+      "kind": "capture",
+      "title": "Screenshots: dev-map-path-cocoa-paint",
+      "what": "Founder's Dev Mode layout baked in (paths follow his drawn lines), Dev Mode v2, today's path redesign, cocoa delivery fix, painted story props, reading path, layout and tap sweeps",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/01-first-load.jpg",
+          "caption": "First load (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/02-home.jpg",
+          "caption": "Home, with the top bar (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/03-map.jpg",
+          "caption": "The map (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/04-sticker-book.jpg",
+          "caption": "The sticker book (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/05-place.jpg",
+          "caption": "A place (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/07-place-card.jpg",
+          "caption": "A place's card on the map (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/08-todays-path.jpg",
+          "caption": "Today's path (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-20-dev-map-path-cocoa-paint/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (dev-map-path-cocoa-paint)",
+          "source": "capture"
+        }
+      ],
+      "note": "Not reached: 06-game (no game opened).",
+      "target": "preview",
+      "build": "9c04b20ad85e"
     }
   ]
 }
