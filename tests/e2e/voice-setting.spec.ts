@@ -1,9 +1,19 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, waitFor } from './test';
 import { expectScene, passGate, recordSpeech, SPOTS, tapDesign, tapSpot } from './helpers';
 import { textHash } from '../../src/core/voicePack';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>;
+/** The top voice for a child on the usual voice: the first default set in content/voice (by name, as voiceLayers orders them), else Leda. */
+const USUAL_TOP = (() => {
+  const sets = readdirSync('content/voice')
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(`content/voice/${f}`, 'utf8')) as { voice: string; default?: boolean })
+    .filter((p) => p.default === true && p.voice !== 'leda')
+    .map((p) => p.voice)
+    .sort();
+  return sets[0] ?? 'leda';
+})();
 
 /**
  * The grown-ups' Voice setting (Kids tab, per child; src/core/voicePack.ts voiceChoices): it lists only
@@ -37,7 +47,7 @@ test.describe('the grown-ups’ Voice setting', () => {
 
     await page.goto('./');
     await expectScene(page, 'hub');
-    await expect(game).toHaveAttribute('data-voice-set', 'leda');
+    await expect(game).toHaveAttribute('data-voice-set', USUAL_TOP);
 
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page);
@@ -65,7 +75,7 @@ test.describe('the grown-ups’ Voice setting', () => {
     await passGate(page);
     await page.locator('#parent [data-voice="default"]').click();
     await page.getByRole('button', { name: 'Back to play' }).click();
-    await expect(game).toHaveAttribute('data-voice-set', 'leda');
+    await expect(game).toHaveAttribute('data-voice-set', USUAL_TOP);
   });
 
   test('with only the usual voice there is no Voice setting at all', async ({ page }) => {

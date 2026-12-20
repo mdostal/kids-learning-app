@@ -1,6 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, waitFor } from './test';
 import { expectScene, recordSpeech, spoken, tapDesign } from './helpers';
+import { textHash } from '../../src/core/voicePack';
+
+const lettersLines = JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>;
+/** Whether a default voice set in content/voice (e.g. the founder's phonics sounds) has a clip for these words. */
+function defaultSetHas(text: string): boolean {
+  const h = textHash(text.trim());
+  return readdirSync('content/voice')
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(`content/voice/${f}`, 'utf8')) as { default?: boolean; hashes?: string[] })
+    .some((p) => p.default === true && (p.hashes ?? []).includes(h));
+}
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines as Record<string, { text: string }>;
 
@@ -100,7 +111,8 @@ test('run a phonics section with the fake mic, rerun just the redo line, and swi
   await page.locator('.vs-row[data-line-id="letters.phoneme.t"]').click();
   await expect(page.getByTestId('vs-direction')).toContainText('/t/');
   await expect(page.getByTestId('vs-direction')).toContainText('"tap"');
-  await expect(page.locator('.vs-row[data-line-id="letters.phoneme.t"] .t-uh')).toBeVisible();
+  // The "uh" flag marks a made clip that still says "tuh"; once a default voice set (his recordings) has /t/, it is gone.
+  await expect(page.locator('.vs-row[data-line-id="letters.phoneme.t"] .t-uh')).toHaveCount(defaultSetHas(lettersLines['phoneme.t'].text) ? 0 : 1);
 
   // Run Unit 1: record the first sound, keep it; mark the second redo and skip it; close.
   await page.getByTestId('vs-run').click();

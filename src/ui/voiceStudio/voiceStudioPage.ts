@@ -407,8 +407,10 @@ export async function mountVoiceStudio(): Promise<void> {
   const flagsOf = (l: Line): { uh: boolean; noClip: boolean } => {
     const heard = voiced.get(l.id)?.audio;
     const mine = isRecorded(takes.stateOf(l)) || (voice !== BASE_VOICE && shippedUrl(voice, l) !== null);
+    // A person's clip in the default voice (his phonics sounds) is not the made "tuh": only flag Leda's or none.
+    const heardMade = !heard || heard.startsWith(`audio/voice/${BASE_VOICE}/`);
     return {
-      uh: l.id.startsWith('letters.phoneme.') && isVowelTailed(l.text) && !mine,
+      uh: l.id.startsWith('letters.phoneme.') && isVowelTailed(l.text) && !mine && heardMade,
       noClip: !l.text.includes('{') && !heard,
     };
   };
