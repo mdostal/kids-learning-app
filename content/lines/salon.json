@@ -1,0 +1,91 @@
+{
+  "lines": {
+    "comb": {
+      "text": "Welcome to the salon! Find the comb, and comb {friend}'s fluffy hair."
+    },
+    "braid": {
+      "text": "Now find the yarn. Let's braid a little braid."
+    },
+    "curl": {
+      "text": "Find the curler. Curl, curl, curl!"
+    },
+    "polish": {
+      "text": "Find the polish bottle. Polish makes nails shiny."
+    },
+    "clip": {
+      "text": "Find the bow clip. Clip a bow in the hair."
+    },
+    "pattern": {
+      "text": "{a}, {b}, {a}, {b}. Which color comes next? Tap it."
+    },
+    "mirror": {
+      "text": "Make {friend}'s paws match. Paint the twin nail {color}."
+    },
+    "bow": {
+      "text": "{friend} wears a {color} scarf. Pick a bow to match!"
+    },
+    "count": {
+      "text": "Paint five nails on this paw. Count with me!"
+    },
+    "number": {
+      "text": "{count}!"
+    },
+    "paw": {
+      "text": "Five nails! Now the other paw."
+    },
+    "thanks": {
+      "text": "{friend} says, I love my new look! Thank you!"
+    },
+    "light": {
+      "text": "Wonderful! The salon is yours. Play any way you like."
+    },
+    "all": {
+      "text": "Every friend looks lovely! Time to play."
+    },
+    "free": {
+      "text": "Free play! Comb, braid, paint and sparkle."
+    },
+    "did-comb": {
+      "text": "Comb, comb. So smooth!"
+    },
+    "did-braid": {
+      "text": "Over, under. A yarn braid!"
+    },
+    "did-curl": {
+      "text": "Twist and curl!"
+    },
+    "did-polish": {
+      "text": "Shiny polish!"
+    },
+    "did-clip": {
+      "text": "Clip! A {color} bow."
+    },
+    "did-fluff": {
+      "text": "A fluffy tuft!"
+    },
+    "did-glitter": {
+      "text": "Puff! Sparkly glitter."
+    },
+    "did-sticker": {
+      "text": "A cheek sticker. So cute!"
+    },
+    "pick": {
+      "text": "{color}! Tap a nail."
+    },
+    "first": {
+      "text": "Pick a polish color first, then tap a nail."
+    },
+    "art": {
+      "text": "{art}! Tap a nail."
+    },
+    "clear": {
+      "text": "Next friend, please! Hop in the chair."
+    },
+    "photo": {
+      "text": "Look in the mirror. Smile! Click!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

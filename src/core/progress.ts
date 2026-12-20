@@ -1,5 +1,6 @@
 import { motifs, type Motif } from './lantern/picnic';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
+import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -126,6 +127,8 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
   lanternCraft?: CraftSave;
+  /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
+  salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -394,6 +397,8 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const lanternCraft = readCraft(o.lanternCraft);
   if (lanternCraft) child.lanternCraft = lanternCraft;
+  const salon = readSalon(o.salon);
+  if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -507,6 +512,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
+  if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
@@ -903,6 +909,14 @@ export class Progress {
     const craft = readCraft(save);
     if (craft) this.me.lanternCraft = craft;
     else delete this.me.lanternCraft;
+    this.changed();
+  }
+
+  /** Keep the salon's next request and free-play look for this child (PANT-2832). */
+  setSalon(save: SalonSave): void {
+    const salon = readSalon(save);
+    if (salon) this.me.salon = salon;
+    else delete this.me.salon;
     this.changed();
   }
 
@@ -1337,6 +1351,7 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.lanternCraft &&
+      !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1358,6 +1373,7 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.lanternCraft;
+    delete me.salon;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
