@@ -37,6 +37,8 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
+import { createCanvasTexture } from '../canvasTexture';
+import { openClayHut } from '../../ui/clay';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -150,6 +152,52 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
+    if (place.id === 'picture-pond-clearing') this.addClaySign();
+  }
+
+  /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
+  private addClaySign(): void {
+    const key = 'lantern.clay-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e8b48a';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🏺🔥', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    // On the snowy far bank behind the pond, between the bubble and the lily pad, clear of every game's box.
+    const sign = this.add.image(680, 255, key).setDepth(1).setName('clay-hut');
+    this.addSpot(sign, { x: 680, y: 760 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the hut.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'clay');
+      const dismiss = openClayHut(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**
