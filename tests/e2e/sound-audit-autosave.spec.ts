@@ -14,19 +14,29 @@ test('a recorded phoneme clip is still there after a reload, and all clips downl
   const root = page.locator('#sound-audit-root');
   await expect(root).toHaveAttribute('data-clip-store', 'ready', { timeout: waitFor(30_000) });
 
-  const rec = page.getByTestId('sa-rec-s').first();
+  // It opens on what is left to record (content/sound-audit/retakes.json): oo is a sound to record again.
+  await expect(page.getByTestId('sa-filter-todo')).toHaveClass(/active/);
+  await expect(page.getByTestId('sa-todo-oo')).toHaveText(/Record again/);
+  await expect(page.getByTestId('sa-todo-zh')).toHaveText(/Not recorded yet/);
+  const left = Number(await page.locator('#sa-plan').getAttribute('data-left'));
+  expect(left).toBeGreaterThan(20);
+
+  const rec = page.getByTestId('sa-rec-oo').first();
   await rec.click();
   await expect(rec).toHaveText(/Stop/, { timeout: waitFor(10_000) });
   await page.waitForTimeout(1200);
-  await page.getByTestId('sa-rec-s').first().click();
+  await page.getByTestId('sa-rec-oo').first().click();
   await expect(page.locator('#sa-stats')).toHaveAttribute('data-clips-saved', 'yes', { timeout: waitFor(10_000) });
   await expect(page.locator('#sa-stats')).toContainText('1 clips (saved in this browser)', { timeout: waitFor(10_000) });
+  await expect(page.getByTestId('sa-todo-oo')).toHaveText(/Done/);
+  await expect(page.locator('#sa-plan')).toHaveAttribute('data-left', String(left - 1));
 
   // Kept on the device: still there after a reload.
   await page.reload();
   await expect(root).toHaveAttribute('data-clip-store', 'ready', { timeout: waitFor(30_000) });
   await expect(page.locator('#sa-stats')).toContainText('1 clips', { timeout: waitFor(10_000) });
-  await expect(page.getByTestId('sa-mine-s').first()).toBeEnabled();
+  await expect(page.getByTestId('sa-mine-oo').first()).toBeEnabled();
+  await expect(page.getByTestId('sa-todo-oo')).toHaveText(/Done/);
 
   // One zip with the clip and the ratings.
   await page.locator('#sa-tab-export').click();
@@ -37,6 +47,6 @@ test('a recorded phoneme clip is still there after a reload, and all clips downl
   const bytes = await (await file.createReadStream()).toArray();
   const zip = Buffer.concat(bytes as Buffer[]).toString('latin1');
   expect(zip.startsWith('PK')).toBe(true);
-  expect(zip).toContain('clips/phoneme-s.');
+  expect(zip).toContain('clips/phoneme-oo.');
   expect(zip).toContain('sound-audit.json');
 });
