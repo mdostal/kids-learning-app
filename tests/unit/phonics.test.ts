@@ -12,6 +12,7 @@ import { playableLevels, soundsRecorded, PHONEME_LETTERS, SOUND_ACTIVITIES } fro
 import { ALPHABET, LEVELS } from '../../src/core/activities/letters/words';
 import { KINDS } from '../../src/core/skills';
 import letterLines from '../../content/lines/letters.json';
+import { textHash } from '../../src/core/voicePack';
 import { artSize } from '../../src/scenes/textures';
 
 const SEEDS = [1, 2, 3, 42, 1234, 99999];
@@ -27,6 +28,11 @@ describe('phonics cap (founder question 2: recorded voice)', () => {
     expect(soundsRecorded({})).toBe(false);
     const all = Object.fromEntries(ALPHABET.map((l) => [`phoneme.${l}`, { text: 'x', audio: `audio/${l}.mp3` }]));
     expect(soundsRecorded(all)).toBe(true);
+    // A voice set's clip for the line's words counts as a recording (the founder's sounds have no own "audio").
+    const words = Object.fromEntries(ALPHABET.map((l) => [`phoneme.${l}`, { text: `${l}${l}.` }]));
+    expect(soundsRecorded(words, new Set())).toBe(false);
+    expect(soundsRecorded(words, new Set(ALPHABET.map((l) => textHash(`${l}${l}.`))))).toBe(true);
+    expect(soundsRecorded(words, new Set(ALPHABET.slice(1).map((l) => textHash(`${l}${l}.`))))).toBe(false);
     for (const k of SOUND_ACTIVITIES) {
       expect(playableLevels(k, 3, false)).toBe(1);
       expect(playableLevels(k, 3, true)).toBe(3);
