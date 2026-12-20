@@ -1,4 +1,5 @@
 import { motifs, type Motif } from './lantern/picnic';
+import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
@@ -127,6 +128,8 @@ interface Sale {
 
 export interface Child {
   picnicCloth?: Motif;
+  /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
+  train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
   jam?: JamSave;
   /** The Garden Greenhouse's next lesson and free-play pots (PANT-2834). */
@@ -401,6 +404,8 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const train = parseTrain(o.train);
+  if (train) child.train = train;
   const jam = readJam(o.jam);
   if (jam) child.jam = jam;
   const greenhouse = readGreenhouse(o.greenhouse);
@@ -521,6 +526,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
@@ -908,6 +914,18 @@ export class Progress {
     this.addTokens('meet-friend');
     this.changed();
     return true;
+  }
+
+  /** The current child's train table, if they have played at it. */
+  get train(): TrainSave | undefined {
+    return parseTrain(this.me.train);
+  }
+
+  setTrain(save: TrainSave): void {
+    const valid = parseTrain(save);
+    if (valid) this.me.train = valid;
+    else delete this.me.train;
+    this.changed();
   }
 
   setPicnicCloth(motif: Motif): void {
@@ -1378,6 +1396,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.train &&
       !me.jam &&
       !me.greenhouse &&
       !me.lanternCraft &&
@@ -1402,6 +1421,7 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.train;
     delete me.jam;
     delete me.greenhouse;
     delete me.lanternCraft;

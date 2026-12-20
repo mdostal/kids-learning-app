@@ -131,6 +131,17 @@ export const Tones = {
     { freq: 392, to: 523, ms: 90, wave: 'triangle', vol: 0.5 },
     { freq: 659, ms: 140, vol: 0.5 },
   ],
+  /** The wooden train's whistle: two breathy notes (PANT-2831). */
+  toot: [
+    { freq: 587, to: 622, ms: 220, wave: 'triangle', vol: 0.5 },
+    { freq: 0, ms: 60 },
+    { freq: 587, to: 622, ms: 320, wave: 'triangle', vol: 0.45 },
+  ],
+  /** The train crosses a chime crossing: a little bell (PANT-2831). */
+  chime: [
+    { freq: 1568, ms: 90, vol: 0.5 },
+    { freq: 1319, ms: 140, vol: 0.45 },
+  ],
 } satisfies Record<string, Tone[]>;
 
 export class SoundGate {
