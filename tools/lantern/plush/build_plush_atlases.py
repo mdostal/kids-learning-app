@@ -32,7 +32,8 @@ ARTIFACTS = Path(
 REPO = Path(__file__).resolve().parents[3]
 OUT_PLUSH = REPO / "public/assets/lantern/plush"
 OUT_TREES = REPO / "public/assets/lantern/village"
-SCRATCH = ARTIFACTS / "scratch"
+# The QA contact sheet goes here when set (keep it out of the repo and out of the home folder).
+QA_DIR = os.environ.get("PLUSH_QA_DIR")
 
 CELL_W, CELL_H = 256, 320
 FRAME_NAMES = ["idle", "walkA", "walkB", "cheer", "dangle", "walkBack", "talk", "blink"]
@@ -65,6 +66,128 @@ def estimate_bg_field(rgb: np.ndarray) -> np.ndarray:
     return np.clip(bg, 0, 255).astype(np.float32)
 
 
+def label_components(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """4-connected component labels of a boolean mask (0 = not in the mask), without SciPy."""
+    h, w = mask.shape
+    lab = np.zeros((h, w), dtype=np.int32)
+    n = 0
+    for sy, sx in zip(*np.nonzero(mask)):
+        if lab[sy, sx]:
+            continue
+        n += 1
+        lab[sy, sx] = n
+        q: deque[tuple[int, int]] = deque([(int(sy), int(sx))])
+        while q:
+            y, x = q.popleft()
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = n
+                    q.append((ny, nx))
+    return lab, n
+
+
+def flood_from_border(candidate: np.ndarray) -> np.ndarray:
+    """Pixels of `candidate` 4-connected to the cell border (the outside background)."""
+    lab, _ = label_components(candidate)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    return np.isin(lab, edge[edge > 0])
+
+
+# Enclosed-gap matting (the founder's 12-20 walk pass: the patch of studio paper between the legs).
+GAP_SEED_TOL = 16.0  # a gap pixel is within this RGB distance of the fitted background
+GAP_MIN_PX = 40  # smaller pockets are fur sheen or a catchlight, never a gap
+GAP_GROW_PX = 8  # how far a found gap grows into its own soft shadow and anti-aliased rim
+GAP_CORE_PX = 3  # a gap is still there after eroding it this far (a thin seam between two fur colours is not)
+LEG_ZONE = 0.62  # gaps whose middle sits below this share of the figure height are leg gaps
+CAST_SHADOW_CHROMA = 8.0  # a foot's cast shadow carries at most this much more chroma than the paper
+CAST_SHADOW_LUMA_MIN = 150.0  # ...and is lighter than this (the shaded fur under a sole is darker)
+CAST_SHADOW_BAND = 0.07  # ...and lies within this share of the cell height above the lowest sole
+
+
+def cast_shadow_mask(rgb: np.ndarray, bg: np.ndarray, in_floor: np.ndarray) -> np.ndarray:
+    """The grey contact shadow a foot casts on the studio floor: no more colour than the paper, darker than
+    the paper, but lighter than CAST_SHADOW_LUMA_MIN (dark fur and shaded soles), and only in the band
+    around the soles (CAST_SHADOW_BAND of the cell above the lowest solid row), where it lies on the
+    floor. Higher up, the same greyish blend sits where a cream belly meets the body fur."""
+    h = rgb.shape[0]
+    dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=2))
+    chroma = np.max(rgb, axis=2) - np.min(rgb, axis=2)
+    extra_chroma = chroma - (np.max(bg, axis=2) - np.min(bg, axis=2))
+    luma = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    bg_luma = bg @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    solid = (dist > 60.0) & ((extra_chroma > 16.0) | (luma < 120.0))
+    solid_rows = np.where(solid.sum(axis=1) >= 4)[0]
+    if len(solid_rows) == 0:
+        return np.zeros(rgb.shape[:2], dtype=bool)
+    band = np.arange(h)[:, None] >= int(solid_rows[-1]) - CAST_SHADOW_BAND * h
+    return in_floor & band & (extra_chroma < CAST_SHADOW_CHROMA) & (luma > CAST_SHADOW_LUMA_MIN) & (luma < bg_luma)
+
+
+def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shadow: np.ndarray | None = None) -> np.ndarray:
+    """Studio paper inside the figure that a flood fill from the cell border cannot reach.
+
+    Between two striding legs the contact shadow joins the feet, so the paper in the gap is sealed off
+    from the outside and the border flood fill keeps it: an opaque cream wedge between the legs that
+    swaps shape every frame. Every pocket of near-background pixels (within GAP_SEED_TOL of the fitted
+    background) that the flood fill missed is tested on its average colour. Cream fur and pale felt sit
+    further from the paper and carry more colour than the paper does (measured on every walk frame: gaps
+    average 4-10 RGB from the paper and 0-9 more chroma; cream fur 11-15 and 9-20), so a pocket is a gap
+    when it averages within 8.5 RGB and 6 chroma of the paper, or, in the leg zone (the lower part of the
+    figure), within 10.5 and 10. Pockets of `shadow` (cast_shadow_mask: the grey floor shadow pooled
+    between the feet, sealed off the same way) go too. A gap then grows GAP_GROW_PX into neighbouring
+    paper-coloured or soft grey shadow pixels, so its shaded floor and rim go too.
+    """
+    h, w, _ = rgb.shape
+    dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=2))
+    chroma = np.max(rgb, axis=2) - np.min(rgb, axis=2)
+    extra_chroma = chroma - (np.max(bg, axis=2) - np.min(bg, axis=2))
+    luma = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    bg_luma = bg @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+    fg_rows = np.where((~bg_mask).any(axis=1))[0]
+    if len(fg_rows) == 0:
+        return np.zeros((h, w), dtype=bool)
+    top, bot = int(fg_rows[0]), int(fg_rows[-1])
+    leg_y = top + LEG_ZONE * (bot - top)
+
+    pockets, n = label_components((~bg_mask) & (dist < GAP_SEED_TOL))
+    if n == 0:
+        return np.zeros((h, w), dtype=bool)
+    flat = pockets.ravel()
+    size = np.bincount(flat, minlength=n + 1).astype(np.float64)
+    mean_d = np.bincount(flat, weights=dist.ravel(), minlength=n + 1) / np.maximum(size, 1)
+    mean_c = np.bincount(flat, weights=extra_chroma.ravel(), minlength=n + 1) / np.maximum(size, 1)
+    ys = np.repeat(np.arange(h, dtype=np.float64), w)
+    mean_y = np.bincount(flat, weights=ys, minlength=n + 1) / np.maximum(size, 1)
+    paper = (mean_d <= 8.5) & (mean_c <= 6.0)
+    leg_paper = (mean_y >= leg_y) & (mean_d <= 10.5) & (mean_c <= 10.0)
+    # A gap is a blob, not a seam: the greyish blend line where cream belly fur meets blue fur can be as
+    # close to the paper, but it is gone after a GAP_CORE_PX erosion.
+    core = np.array(Image.fromarray(((pockets > 0) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * GAP_CORE_PX + 1))) > 0
+    core_size = np.bincount(flat, weights=core.ravel().astype(np.float64), minlength=n + 1)
+    keep = (size >= GAP_MIN_PX) & (core_size >= GAP_MIN_PX / 4) & (paper | leg_paper)
+    keep[0] = False
+    gap = keep[pockets]
+    if shadow is not None:
+        pools, m = label_components((~bg_mask) & (~gap) & shadow)
+        pool_size = np.bincount(pools.ravel(), minlength=m + 1)
+        pool_keep = pool_size >= GAP_MIN_PX
+        pool_keep[0] = False
+        gap = gap | pool_keep[pools]
+    if not gap.any():
+        return gap
+
+    # Grow into the gap's own soft shadow and rim: neutral pixels close to the paper or a little darker.
+    growable = (~bg_mask) & (extra_chroma < 12.0) & ((dist < GAP_SEED_TOL * 1.6) | ((luma < bg_luma) & (dist < 56.0)))
+    for _ in range(GAP_GROW_PX):
+        grown = np.array(Image.fromarray(gap.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+        nxt = gap | (grown & growable)
+        if (nxt == gap).all():
+            break
+        gap = nxt
+    return gap
+
+
 def extract_sprite_rgba(
     cell_img: Image.Image,
     *,
@@ -76,11 +199,15 @@ def extract_sprite_rgba(
     airborne: bool = False,
     strip_inner_holes: bool = True,
     floor_start_pct: float | None = None,
+    strip_leg_gaps: bool = True,
+    paper_chroma_max: float | None = None,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
     floor shadow from the subject, while preserving 100% of interior highlights
-    (cream belly, eye catchlights, snow caps on pine trees).
+    (cream belly, eye catchlights, snow caps on pine trees). With `strip_leg_gaps`,
+    studio paper the flood fill cannot reach (the gap between striding legs, sealed
+    off by the contact shadow between the feet) is cleared too: see enclosed_gap_mask.
     """
     rgb = np.array(cell_img.convert("RGB"), dtype=np.float32)
     h, w, _ = rgb.shape
@@ -98,31 +225,24 @@ def extract_sprite_rgba(
     in_floor = (gy >= floor_start) if strip_floor_shadow else np.zeros((h, 1), dtype=bool)
     is_floor_shadow = in_floor & (chroma < (46.0 if airborne else 32.0)) & (luma > (126.0 if airborne else 142.0)) & (dist < (96.0 if airborne else 78.0))
 
+    # The mid-grey contact shadow a striding foot casts on the paper (too far from the paper for the test
+    # above): no more colour than the paper, darker than it, but lighter than the shaded fur on a sole.
+    cast_shadow = cast_shadow_mask(rgb, bg, in_floor) if strip_leg_gaps else None
+    if cast_shadow is not None:
+        is_floor_shadow = is_floor_shadow | cast_shadow
+
+    # Cream belly fur can sit within bg_tol of the paper; with paper_chroma_max it is told apart by its colour,
+    # so a belly that reaches the outline (Puff's walkA) is not flooded away from outside.
+    near_paper = dist < bg_tol
+    if paper_chroma_max is not None:
+        near_paper &= (chroma - (np.max(bg, axis=2) - np.min(bg, axis=2))) < paper_chroma_max
     is_bg_candidate = (
-        (dist < bg_tol)
+        near_paper
         | ((chroma < shadow_chroma_max) & (luma > shadow_luma_min) & (dist < bg_tol * 2.2))
         | is_floor_shadow
     )
 
-    visited = np.zeros((h, w), dtype=bool)
-    q: deque[tuple[int, int]] = deque()
-    for x in range(w):
-        if is_bg_candidate[0, x]:
-            visited[0, x] = True; q.append((0, x))
-        if is_bg_candidate[h - 1, x]:
-            visited[h - 1, x] = True; q.append((h - 1, x))
-    for y in range(h):
-        if is_bg_candidate[y, 0]:
-            visited[y, 0] = True; q.append((y, 0))
-        if is_bg_candidate[y, w - 1]:
-            visited[y, w - 1] = True; q.append((y, w - 1))
-
-    while q:
-        y, x = q.popleft()
-        for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
-            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_bg_candidate[ny, nx]:
-                visited[ny, nx] = True
-                q.append((ny, nx))
+    visited = flood_from_border(is_bg_candidate)
 
     # Remove enclosed paper holes inside the curved antennae (upper 42% only, Lantern Kin only)
     if strip_inner_holes:
@@ -132,31 +252,18 @@ def extract_sprite_rgba(
     else:
         bg_mask = visited
 
+    # Clear the enclosed leg gap (and any other sealed-off patch of studio paper between limbs)
+    if strip_leg_gaps:
+        bg_mask = bg_mask | enclosed_gap_mask(rgb, bg, bg_mask, cast_shadow)
+
     # Keep only the largest connected foreground component so detached studio floor
     # shadows under jumping/dangling feet (cheer, dangle) are 100% eliminated.
     if strip_floor_shadow:
-        fg_all = ~bg_mask
-        comp = np.zeros((h, w), dtype=np.int32)
-        best_id, best_size, cur_id = 0, 0, 0
-        for sy in range(h):
-            for sx in range(w):
-                if fg_all[sy, sx] and comp[sy, sx] == 0:
-                    cur_id += 1
-                    cq = deque([(sy, sx)])
-                    comp[sy, sx] = cur_id
-                    sz = 0
-                    while cq:
-                        cy, cx = cq.popleft()
-                        sz += 1
-                        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-                            if 0 <= ny < h and 0 <= nx < w and fg_all[ny, nx] and comp[ny, nx] == 0:
-                                comp[ny, nx] = cur_id
-                                cq.append((ny, nx))
-                    if sz > best_size:
-                        best_size = sz
-                        best_id = cur_id
-        if best_id > 0:
-            bg_mask = comp != best_id
+        comp, n = label_components(~bg_mask)
+        if n > 0:
+            sizes = np.bincount(comp.ravel(), minlength=n + 1)
+            sizes[0] = 0
+            bg_mask = comp != int(np.argmax(sizes))
 
     # Also trim ultra-pale beige paper contact sliver right beneath grounded soles
     if strip_floor_shadow:
@@ -268,8 +375,20 @@ def recolor_teal_scarf(rgba_img: Image.Image, target_hue_deg: float, sat_mult: f
     return Image.fromarray(out, mode="RGBA")
 
 
-def normalize_frame(rgba: Image.Image, target_h: int = 294, foot_y: int = 308, lift_px: int = 0) -> Image.Image:
-    """Trim to non-transparent bbox, scale to consistent height, anchor feet cleanly."""
+def normalize_frame(
+    rgba: Image.Image,
+    target_h: int = 294,
+    foot_y: int = 308,
+    lift_px: int = 0,
+    *,
+    scale_mult: float = 1.0,
+    shift_x: int = 0,
+) -> Image.Image:
+    """Trim to non-transparent bbox, scale to consistent height, anchor feet cleanly.
+
+    `scale_mult` and `shift_x` (from register_stride) scale around the foot origin and nudge sideways, so a
+    stride frame's head and body land where the other stride frame's do.
+    """
     arr = np.array(rgba)
     ys, xs = np.where(arr[:, :, 3] > 28)
     if len(ys) == 0:
@@ -279,7 +398,7 @@ def normalize_frame(rgba: Image.Image, target_h: int = 294, foot_y: int = 308, l
     cropped = rgba.crop((x0, y0, x1, y1))
 
     # Scale so height matches target_h (clamped so width stays within CELL_W - 12)
-    scale = min(target_h / cropped.height, (CELL_W - 12) / cropped.width)
+    scale = min(target_h / cropped.height, (CELL_W - 12) / cropped.width) * scale_mult
     nw = max(1, int(round(cropped.width * scale)))
     nh = max(1, int(round(cropped.height * scale)))
     resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
@@ -291,12 +410,54 @@ def normalize_frame(rgba: Image.Image, target_h: int = 294, foot_y: int = 308, l
     cx = float(bx.mean()) if len(bx) > 0 else nw / 2.0
 
     canvas = Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
-    px = int(round(CELL_W / 2.0 - cx))
+    px = int(round(CELL_W / 2.0 - cx)) + shift_x
     px = max(4, min(CELL_W - nw - 4, px))
     py = int(round(foot_y - nh - lift_px))
     py = max(4, min(CELL_H - nh - 2, py))
     canvas.alpha_composite(resized, (px, py))
     return canvas
+
+
+# Stride registration: walkA and walkB alternate at every foot plant, so their upper bodies must line up.
+STRIDE_UPPER = 0.55  # the share of the figure (from the top) that has to hold still: head, scarf and chest
+STRIDE_SCALES = tuple(round(0.95 + 0.01 * i, 2) for i in range(11))
+STRIDE_SHIFT_PX = 14
+
+
+def _upper_mask(frame: Image.Image, top: int, foot_y: int = 308) -> np.ndarray:
+    a = np.array(frame)[:, :, 3] > 128
+    a[top + int(STRIDE_UPPER * (foot_y - top)) :] = False
+    return a
+
+
+def register_stride(ref: Image.Image, frame: Image.Image, foot_y: int = 308) -> tuple[float, int]:
+    """Scale (around the foot origin) and sideways shift that best lay `frame`'s upper body over `ref`'s.
+
+    normalize_frame centres every frame on its own legs and scales it to the same height, but the two
+    painted strides differ in leg spread, so the head jumps 3-6 px sideways (and Puff's by 3% in size)
+    at every step: the walk wobbles. Best overlap (IoU) of the upper STRIDE_UPPER of the figure wins.
+    """
+    ra = np.array(ref)[:, :, 3] > 128
+    rows = np.where(ra.any(axis=1))[0]
+    if len(rows) == 0:
+        return 1.0, 0
+    top = int(rows[0])
+    want = _upper_mask(ref, top, foot_y)
+    best = (-1.0, 1.0, 0)
+    for s in STRIDE_SCALES:
+        w, h = frame.size
+        scaled = frame.resize((max(1, round(w * s)), max(1, round(h * s))), Image.Resampling.BILINEAR)
+        moved = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        moved.paste(scaled, (round(w / 2 - w / 2 * s), round(foot_y - foot_y * s)))
+        got0 = _upper_mask(moved, top, foot_y)
+        for dx in range(-STRIDE_SHIFT_PX, STRIDE_SHIFT_PX + 1):
+            got = np.roll(got0, dx, axis=1)
+            iou = float((want & got).sum()) / max(1.0, float((want | got).sum()))
+            # Prefer the untouched frame on ties so a frame that already lines up is left alone
+            score = iou - 1e-4 * (abs(dx) + 100 * abs(s - 1.0))
+            if score > best[0]:
+                best = (score, s, dx)
+    return best[1], best[2]
 
 
 def strip_dangle_string(cell: Image.Image) -> Image.Image:
@@ -340,6 +501,7 @@ def build_character_atlas(
     shadow_chroma_max: float = 22.0,
     shadow_luma_min: float = 170.0,
     floor_start_pct: float | None = None,
+    paper_chroma_max: float | None = None,
 ) -> list[Image.Image]:
     sheet = Image.open(sheet_path).convert("RGB")
     sw, sh = sheet.size
@@ -348,6 +510,7 @@ def build_character_atlas(
     # Slight vertical lifts for cheer & dangle so hops feel buoyant while grounded frames lock to foot_y
     lifts = {"cheer": 10, "dangle": 12}
     frames: list[Image.Image] = []
+    mattes: list[Image.Image] = []
     for idx, name in enumerate(FRAME_NAMES):
         col = idx % 4
         row = idx // 4
@@ -362,11 +525,20 @@ def build_character_atlas(
             airborne=(name in lifts),
             strip_inner_holes=strip_inner_holes,
             floor_start_pct=floor_start_pct,
+            paper_chroma_max=paper_chroma_max,
         )
         if scarf_recolor is not None:
             rgba = recolor_teal_scarf(rgba, *scarf_recolor)
         frame = normalize_frame(rgba, target_h=target_h, foot_y=308, lift_px=lifts.get(name, 0))
         frames.append(frame)
+        mattes.append(rgba)
+
+    # Lay walkB's head and body over walkA's so the swap at each foot plant does not wobble
+    a, b = FRAME_NAMES.index("walkA"), FRAME_NAMES.index("walkB")
+    scale_mult, shift_x = register_stride(frames[a], frames[b])
+    if (scale_mult, shift_x) != (1.0, 0):
+        frames[b] = normalize_frame(mattes[b], target_h=target_h, foot_y=308, scale_mult=scale_mult, shift_x=shift_x)
+    print(f"  {out_path.stem}: walkB registered to walkA (scale {scale_mult:.2f}, shift {shift_x:+d} px)")
 
     atlas = Image.new("RGBA", (CELL_W * 4, CELL_H * 2), (0, 0, 0, 0))
     for idx, fr in enumerate(frames):
@@ -389,7 +561,7 @@ def build_village_trees(sheet_path: Path) -> list[Image.Image]:
     results = []
     for name, crop, target_h in halves:
         # Tighter bg_tol for snow trees so snow caps stay crisp & bright white
-        rgba = extract_sprite_rgba(crop, bg_tol=15.0, shadow_chroma_max=10.0, shadow_luma_min=226.0, soft_band=14.0, strip_floor_shadow=False, strip_inner_holes=False)
+        rgba = extract_sprite_rgba(crop, bg_tol=15.0, shadow_chroma_max=10.0, shadow_luma_min=226.0, soft_band=14.0, strip_floor_shadow=False, strip_inner_holes=False, strip_leg_gaps=False)
         arr = np.array(rgba)
         ys, xs = np.where(arr[:, :, 3] > 28)
         trimmed = rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
@@ -557,15 +729,17 @@ def main() -> None:
         qa.paste(im, (24 + i * 246, 490), im)
         draw.text((40 + i * 246, 778), label, fill=(30, 42, 94))
 
-    SCRATCH.mkdir(parents=True, exist_ok=True)
-    qa_path = SCRATCH / "all_new_plush_qa.png"
-    qa.save(qa_path)
-    print(f"Wrote QA sheet: {qa_path}, trees: {len(trees)}")
+    if QA_DIR:
+        qa_path = Path(QA_DIR) / "all_new_plush_qa.png"
+        qa_path.parent.mkdir(parents=True, exist_ok=True)
+        qa.save(qa_path)
+        print(f"Wrote QA sheet: {qa_path}")
+    print(f"Trees: {len(trees)}")
 
 
 # Nano Banana 3 studio-white matting: keeps bright cream cloud tufts & pale cheek highlights solid
 # while sweeping 100% of the soft studio floor shadow under grounded feet.
-DRESS_UP_MATTING = dict(bg_tol=18.0, shadow_chroma_max=12.0, shadow_luma_min=228.0, floor_start_pct=0.76)
+DRESS_UP_MATTING = dict(bg_tol=18.0, shadow_chroma_max=12.0, shadow_luma_min=228.0, floor_start_pct=0.76, paper_chroma_max=12.0)
 
 
 def build_dress_up_only() -> None:
