@@ -262,8 +262,8 @@ export const SLED: WorldThing = {
 export const ICE_POND: WorldThing = {
   id: 'ice-pond',
   tap: 'spin',
-  node: 'plazaN',
-  // Set clear of the guide's resting spot at plaza (765, 500) so it never swallows a drag on the guide.
+  node: 'plaza',
+  // Set clear of the guide's starting spot (`plaza`, the ring's north point) so it never swallows a drag on the guide.
   area: { x: 675, y: 536, width: 128, height: 74 },
   parts: [{ id: 'ice', at: { x: 675, y: 536 }, r: 36 }],
 };

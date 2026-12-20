@@ -22,7 +22,7 @@ describe('devmap:apply', () => {
   }, 60_000);
 
   it('is idempotent: baking the latest export again changes nothing', async () => {
-    const r = await apply('content/devmap/exports/2026-12-20-fixes.json', { dry: true, force: true, ...quiet });
+    const r = await apply('content/devmap/exports/2026-12-20-tidy.json', { dry: true, force: true, ...quiet });
     expect(r.changedFiles).toEqual([]);
   }, 60_000);
 

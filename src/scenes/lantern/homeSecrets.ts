@@ -17,7 +17,7 @@ import { toyNote } from '../../core/lantern/foleyToys';
 import { toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
 import type { DevPropEdit } from '../../core/lantern/devMapEditor';
-import { poseOf } from '../../core/lantern/devMapOps';
+import { poseOf, rotateAbout } from '../../core/lantern/devMapOps';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
 import { HUD } from '../../core/layout';
 import type { Progress } from '../../core/progress';
@@ -251,32 +251,38 @@ export class HomeSecrets {
     let glow: Phaser.GameObjects.Image | undefined;
     const view = this.picture(spot, state, at);
     const pose = this.customPoses.get(spot.id) ?? { rotation: 0, scale: 1 };
+    // What stands beside the picture turns and sizes with it, as one picture (founder, 12-20).
+    const by = (dx: number, dy: number): Pt => rotateAbout({ x: at.x + dx * pose.scale, y: at.y + dy * pose.scale }, at, pose.rotation);
     view.setDepth(at.y).setName(`secret-${spot.id}`);
     if (pose.scale !== 1) view.setScale(view.scaleX * pose.scale, view.scaleY * pose.scale);
-    if (pose.rotation !== 0) view.setAngle(pose.rotation);
+    view.setAngle(pose.rotation).setData('restAngle', pose.rotation);
     objs.push(view);
     if (spot.kind.startsWith('tuft-') && !(this.host.still?.() ?? this.host.calm())) {
       // A little glint so a child spots it; calm mode keeps it still.
-      const glint = this.scene.add.circle(at.x + 10, at.y - 18, 5, 0xfffbe6).setDepth(at.y + 1);
+      const g = by(10, -18);
+      const glint = this.scene.add.circle(g.x, g.y, 5 * pose.scale, 0xfffbe6).setDepth(at.y + 1);
       this.scene.tweens.add({ targets: glint, alpha: 0.15, duration: 900 + (spot.at.x % 4) * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       objs.push(glint);
     }
     if (state === 'lit') {
-      glow = this.scene.add.image(at.x, at.y - 46 * pose.scale, FX_GLOW_AMBER).setDisplaySize(70 * pose.scale, 70 * pose.scale).setDepth(GLOW_DEPTH).setAlpha(0.25 + 0.7 * this.host.dusk()).setName(`secret-glow-${spot.id}`);
+      const g = by(0, -46);
+      glow = this.scene.add.image(g.x, g.y, FX_GLOW_AMBER).setDisplaySize(70 * pose.scale, 70 * pose.scale).setDepth(GLOW_DEPTH).setAlpha(0.25 + 0.7 * this.host.dusk()).setName(`secret-glow-${spot.id}`);
       objs.push(glow);
     }
     if (state === 'owl-out' || state === 'poured') {
       // After the stump: the owlet sits by a blanket tea party.
-      if (spot.kind === 'stump') objs.push(this.owlet({ x: at.x + 46, y: at.y + 6 }));
+      if (spot.kind === 'stump') objs.push(this.owlet(by(46, 6)).setAngle(pose.rotation).setScale(this.owletScale() * pose.scale));
     }
     const cloth = this.host.progress.child.picnicCloth;
     if (spot.kind === 'teapot' && this.done(errand)) {
       const motif = cloth ? marks[cloth] : '🫖';
-      objs.push(this.scene.add.text(at.x + 32, at.y - 36, motif, { fontSize: '38px' }).setOrigin(0.5).setDepth(GLOW_DEPTH));
+      const m = by(32, -36);
+      objs.push(this.scene.add.text(m.x, m.y, motif, { fontSize: '38px' }).setOrigin(0.5).setDepth(GLOW_DEPTH));
       this.host.mark('picnicCloth', cloth ?? 'none');
     }
     const touch = spot.touch * Math.max(1, pose.scale);
-    const hit = this.scene.add.zone(at.x, at.y - 16 * pose.scale, touch, touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
+    const h = by(0, -16);
+    const hit = this.scene.add.zone(h.x, h.y, touch, touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tap(errand, spot));
     objs.push(hit);
     return { state, at: { ...livePt }, objs, view, hit, glow };
@@ -338,8 +344,15 @@ export class HomeSecrets {
   private owlet(at: { x: number; y: number }): Phaser.GameObjects.Image | Phaser.GameObjects.Arc {
     const key = critterKey('owlet');
     if (!this.scene.textures.exists(key)) return this.scene.add.circle(at.x, at.y - 20, 20, 0x9a7a55).setStrokeStyle(3, 0x3b2a1a).setDepth(at.y).setName('secret-owlet');
-    const img = this.scene.add.image(at.x, at.y, key).setOrigin(0.5, 1).setDepth(at.y).setName('secret-owlet');
-    return img.setScale(Math.min(OWLET_SIZE / img.width, OWLET_SIZE / img.height));
+    return this.scene.add.image(at.x, at.y, key).setOrigin(0.5, 1).setDepth(at.y).setName('secret-owlet');
+  }
+
+  /** The owlet's size: OWLET_SIZE across its longer side (1 for the drawing in code). */
+  private owletScale(): number {
+    const key = critterKey('owlet');
+    if (!this.scene.textures.exists(key)) return 1;
+    const f = this.scene.textures.getFrame(key);
+    return Math.min(OWLET_SIZE / f.width, OWLET_SIZE / f.height);
   }
 
   // ── Taps ──────────────────────────────────────────────────────────────
@@ -379,7 +392,10 @@ export class HomeSecrets {
       const i = errand.spots.indexOf(spot);
       this.host.play(toyNote('celesta', POST_DEGREES[i] ?? 0, [], { calm: this.host.calm() }).body);
     } else this.host.play(Tones.tap);
-    if (v && !this.host.calm()) this.scene.tweens.add({ targets: v.view, angle: 6, duration: 110, yoyo: true, repeat: 1, onComplete: () => v.view.setAngle(0) });
+    if (v && !this.host.calm()) {
+      const rest = typeof v.view.getData('restAngle') === 'number' ? (v.view.getData('restAngle') as number) : 0;
+      this.scene.tweens.add({ targets: v.view, angle: rest + 6, duration: 110, yoyo: true, repeat: 1, onComplete: () => v.view.setAngle(rest) });
+    }
   }
 
   /** The guide arrived: the spot answers, the step is saved, and the next spots appear. */

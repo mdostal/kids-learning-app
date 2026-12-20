@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "label": "tidy",
+  "updatedAt": "2026-12-20T18:00:00.000Z",
+  "about": "Builder pass after the founder's 12-20 paths (content/devmap/exports/2026-12-20-paths.json). Old straight trails his drawn paths now carry are cut (woods-neOverlook-neCoast along the north path, the Market's straight lines through the stalls, farm-house past the farm path, writing-westGate over the shop roof, plazaS-numbers through the stalls); the North Overlook junction stands on his north path, the Dress-up House joins the end of his farm path, and the woods trail bends round the xylophone instead of through it (woodsBend). A few walk points step off the things they stood on (the north-east pine, the rhyme basket sign, the Writing and Counting signs, the sled, the wooden dog by the Counting stop, the bell by the west gate). Two loose ends join the trail they stopped beside (his s20 path meets s17 at s20p10), and two steps that crossed a tile corner get a point in the tile beside both (s10p6, s20p10). The chime footbridge lies unturned where he put it, 12 px lower so the Sled Hill trail crosses all six planks. The lantern-post shortcut's junctions follow the posts he moved (postsLow, postsHigh), so post 3 is in view from post 2's junction. Nubbin, Ember, the shape-shop and shore critters, the books mouse, the north-trail ring, two snowdrifts and the bell by Wick step off the trails and off each other, so only birds stand on things.",
+  "trees": {},
+  "signs": {},
+  "games": {},
+  "critters": {
+    "critter-shore-main": {
+      "x": 1960,
+      "y": 568
+    },
+    "critter-christmas-main": {
+      "x": 396,
+      "y": 748
+    },
+    "critter-numbers-shape-shop": {
+      "x": 933,
+      "y": 1069
+    }
+  },
+  "friends": {
+    "nubbin": {
+      "x": 900,
+      "y": 670
+    },
+    "ember": {
+      "x": 735,
+      "y": 1010
+    }
+  },
+  "props": {
+    "chime-bridge": {
+      "x": 427,
+      "y": 560,
+      "scale": 1.1
+    },
+    "ambient-books-mouse": {
+      "x": -495,
+      "y": 648
+    },
+    "treasure-treasure-ring-north-trail": {
+      "x": 790,
+      "y": -120
+    },
+    "sled-drift-gate": {
+      "x": -80,
+      "y": 497
+    },
+    "sled-drift-letters": {
+      "x": -12,
+      "y": 851
+    },
+    "sled-drift-cove": {
+      "x": 280,
+      "y": 690
+    },
+    "treasure-treasure-coin-writing": {
+      "x": -830,
+      "y": 330
+    },
+    "sled-bell-wick": {
+      "x": 505,
+      "y": 796
+    }
+  },
+  "trailNodes": {
+    "neOverlook": {
+      "x": 1128,
+      "y": -277
+    },
+    "woodsBend": {
+      "x": 780,
+      "y": -285
+    },
+    "numbers": {
+      "x": 562,
+      "y": 1148
+    },
+    "s19p9": {
+      "x": 1693,
+      "y": -268
+    },
+    "s21p2": {
+      "x": 1690,
+      "y": 172
+    },
+    "s5p2": {
+      "x": -650,
+      "y": 738
+    },
+    "s32p2": {
+      "x": 618,
+      "y": 1170
+    },
+    "s33p9": {
+      "x": 30,
+      "y": 470
+    },
+    "s1p17": {
+      "x": 440,
+      "y": 800
+    },
+    "s1p18": {
+      "x": 445,
+      "y": 728
+    },
+    "s33p3": {
+      "x": -222,
+      "y": 398
+    },
+    "postsLow": {
+      "x": 20,
+      "y": 700
+    },
+    "postsHigh": {
+      "x": 90,
+      "y": 560
+    },
+    "s10p6": {
+      "x": 1385,
+      "y": 740
+    },
+    "s20p10": {
+      "x": 1388,
+      "y": -4
+    }
+  },
+  "removedNodes": [
+    "s15p21",
+    "s2p1",
+    "s37p0",
+    "s20p5",
+    "s20p6"
+  ],
+  "addedEdges": [
+    [
+      "neOverlook",
+      "s15p18"
+    ],
+    [
+      "neOverlook",
+      "s19p0"
+    ],
+    [
+      "s23p0",
+      "house"
+    ],
+    [
+      "northTrail",
+      "woodsBend"
+    ],
+    [
+      "woodsBend",
+      "woods"
+    ],
+    [
+      "s1p16",
+      "s37p3"
+    ],
+    [
+      "s10p5",
+      "s10p6"
+    ],
+    [
+      "s10p6",
+      "s10p8"
+    ],
+    [
+      "s17p12",
+      "s20p10"
+    ],
+    [
+      "s20p10",
+      "s20p9"
+    ]
+  ],
+  "removedEdges": [
+    [
+      "woods",
+      "neOverlook"
+    ],
+    [
+      "neOverlook",
+      "neCoast"
+    ],
+    [
+      "writing",
+      "westGate"
+    ],
+    [
+      "plazaS",
+      "numbers"
+    ],
+    [
+      "southWestBend",
+      "numbers"
+    ],
+    [
+      "marketMid",
+      "maker"
+    ],
+    [
+      "farm",
+      "house"
+    ],
+    [
+      "s1p18",
+      "southWestBend"
+    ],
+    [
+      "s30p0",
+      "maker"
+    ],
+    [
+      "northTrail",
+      "woods"
+    ],
+    [
+      "s10p5",
+      "s10p8"
+    ]
+  ],
+  "comments": [],
+  "strokes": [],
+  "snaps": []
+}
