@@ -15,6 +15,7 @@ import {
   PLUSH_FRAME,
   PLUSH_HAT_SINK,
   plushHatAnchor,
+  plushLookOfKey,
   plushSpecFor,
   plushTextureKey,
   plushVariantForWorn,
@@ -52,6 +53,8 @@ const DEFAULT_WALK_RATE = WALK_SPEED / (2 * 46)
 const DEFAULT_BOUNDS: WalkBounds = { minX: 110, maxX: 1170, minY: 520, maxY: 725, scaleRange: [0.92, 1.04] }
 const TEX_SOFT_SHADOW = 'puppet.shadow.soft'
 const TEX_SOFT_GLOW = 'puppet.glow.soft'
+/** A rider's soft contact shadow on the sled deck, under its seat (local px, before the puppet's scale). */
+const SEAT_CONTACT_SHADOW = { w: 132, h: 20, alpha: 0.34 } as const
 
 function ensureSoftRadialTex(scene: Phaser.Scene, key: string, stops: readonly [number, string][]): void {
   if (scene.textures.exists(key)) return
@@ -651,8 +654,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (this.rideDepth !== null) this.groundY = this.y
     const lift = Math.max(0, (this.groundY - this.y) / s)
     const shadowScale = Phaser.Math.Clamp(1 - lift / 360, 0.35, 1)
-    if (this.showShadow) {
+    if (this.showShadow && this.rideDepth !== null) {
+      // On a sled the sled's own shadow is the one on the snow: the rider keeps only a small soft
+      // contact shadow on the deck under its seat, and no cast shadow or lantern pool of its own.
+      this.castShadow.setVisible(false)
+      this.lanternGlow.setVisible(false)
+      this.shadow.setPosition(0, -2).setDisplaySize(SEAT_CONTACT_SHADOW.w, SEAT_CONTACT_SHADOW.h).setAlpha(SEAT_CONTACT_SHADOW.alpha)
+    } else if (this.showShadow) {
       this.castShadow
+        .setVisible(true)
         .setPosition(20 + lift * 0.14, 10 + lift)
         .setDisplaySize(176 * shadowScale, 48 * shadowScale)
         .setAlpha(0.46 * shadowScale)
@@ -734,6 +744,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
           lean: this.lean,
           bounceV: this.bounceV,
           bounceStretch: this.bounceStretch,
+          look: plushLookOfKey(spec, baseKey),
+          seatArt: spec.seat !== undefined && this.scene.textures.exists(spec.seat.key),
         })
 
     // In rich quality mode, swap to the 4-frame smooth walk strip during standard horizontal walks
@@ -746,7 +758,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
       baseKey === spec.key &&
       spec.walkStrip !== undefined &&
       this.scene.textures.exists(spec.walkStrip.key)
-    const texKey = useWalkStrip ? spec.walkStrip!.key : baseKey
+    const onSeat = pose.texture === 'seat' && spec.seat !== undefined
+    const texKey = useWalkStrip ? spec.walkStrip!.key : onSeat ? spec.seat!.key : baseKey
     const drawFrame = useWalkStrip
       ? smoothWalkFrame(stridePhase ?? this.puppet.time * spec.walkRate * Math.PI * 2, spec.walkStrip!.frames)
       : pose.frame
@@ -775,7 +788,9 @@ export class PuppetView extends Phaser.GameObjects.Container {
 
     // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
     const hat = this.puppet.coverOf('hat')
-    const anchor = plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
+    const anchor = onSeat
+      ? spec.seatHatAnchor?.[pose.frame]
+      : plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
       if (!this.plushHat) {
@@ -798,7 +813,7 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushHat.setVisible(false)
     }
 
-    if (this.showShadow) {
+    if (this.showShadow && this.rideDepth === null) {
       if (spec.hasLanternGlow && this.warmGlowEnabled) {
         this.lanternGlow.setVisible(true).setAlpha(0.28)
       } else {

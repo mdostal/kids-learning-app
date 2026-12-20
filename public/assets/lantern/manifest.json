@@ -1837,6 +1837,102 @@
       "prompt": "Cohesive 8-pose 3D plush Nubbin bunny wearing crimson mittens, brown fleece-cuff snow boots, and crimson bobble beanie, extracted via tools/lantern/plush/build_plush_atlases.py",
       "approved_by": "founder"
     },
+    "plush/nubbin-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Nubbin, the same plush bunny, sitting on the sled: three-quarter view facing right, both legs bent forward and whole with the feet (paw-pad soles or boots) showing, arms forward, on a flat studio backdrop. One painting per look (base, mittens, winter) with the Nubbin atlases attached as references; prompts and picks in art/characters/nubbin/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: draw the rabbit sitting on the sled, not with legs cut off. Cells: 0 base, 1 mittens, 2 winter (PlushSkinSpec.seat.looks).",
+      "approved_by": null
+    },
+    "plush/lantern-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Lantern, the guide, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/lantern/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/wick-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Wick, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/wick/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/glim-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Glim, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/glim/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/pipkin-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Pipkin, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/pipkin/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/panda-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Panda, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/panda/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/ember-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Ember, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/ember/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/bramble-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Bramble, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/bramble/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. One cell: the base model, the only look this skin rides in (a Dress-up hat sits on it at PLUSH_SEAT_HAT_ANCHORS).",
+      "approved_by": null
+    },
+    "plush/puff-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Puff, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/puff/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. Cells: 0 base, 1 mittens, 2 winter (PlushSkinSpec.seat.looks).",
+      "approved_by": null
+    },
+    "plush/sprout-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Sprout, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/sprout/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. Cells: 0 base, 1 mittens, 2 winter (PlushSkinSpec.seat.looks).",
+      "approved_by": null
+    },
+    "plush/plum-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Plum, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/plum/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. Cells: 0 base, 1 mittens, 2 winter (PlushSkinSpec.seat.looks).",
+      "approved_by": null
+    },
+    "plush/pip-seat.webp": {
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "made": "2026-12-20",
+      "prompt": "Pip, the same plush as its atlas, sitting on the sled in Nubbin's seat pose: three-quarter view facing right, legs bent forward and whole with the feet showing, arms forward, on a flat studio backdrop. One painting per look with the skin's atlas (and Nubbin's seat painting for the pose) attached as references; variant looks repaint the picked base painting. Prompts and picks in art/characters/pip/seat/. Matted and fitted to 256x320 cells (seat on footY 308, head matched to the standing idle frame by the scarf line) by tools/lantern/plush/build_plush_atlases.py --seat",
+      "steps": "Founder 12-20: every rider sits on the sled, legs whole, on the deck. Cells: 0 base, 1 mittens, 2 winter (PlushSkinSpec.seat.looks).",
+      "approved_by": null
+    },
     "plush/bramble-boots.webp": {
       "model": "gemini-3-pro-image-preview",
       "prompt": "Cohesive 8-pose 3D plush Bramble red fox wearing golden-yellow fleece-cuff winter snow boots, extracted via tools/lantern/plush/build_plush_atlases.py",

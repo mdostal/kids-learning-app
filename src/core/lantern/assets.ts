@@ -12,7 +12,7 @@
 import type { Critter } from '../activities/finds/everywhere';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
-import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
@@ -136,6 +136,12 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   ...PLUSH_WALK_STRIPS.map((strip) => ({
     key: strip.key,
     file: strip.file,
+    frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
+  })),
+  // Seated sled frames (one cell per look), used instead of the cropped idle frame on the sled.
+  ...PLUSH_SEAT_ATLASES.map((seat) => ({
+    key: seat.key,
+    file: seat.file,
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
   })),
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
