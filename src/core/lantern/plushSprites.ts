@@ -19,7 +19,14 @@
  */
 import type { CastSkin } from '../../lantern/rig';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
-import { PLUSH_HAT_ANCHORS, PLUSH_SEAT_HAT_ANCHORS, type PlushHatAnchor } from './plushAnchors';
+import {
+  PLUSH_HAT_ANCHORS,
+  PLUSH_HAT_ART,
+  PLUSH_OVER_HAT_FILE,
+  PLUSH_SEAT_HAT_ANCHORS,
+  PLUSH_WALK_HAT_ANCHORS,
+  type PlushHatAnchor,
+} from './plushAnchors';
 import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
@@ -97,19 +104,19 @@ export interface PlushSkinSpec {
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
   /** Seated sled frames (every skin has them, for each look it can ride in); without them, or if the atlas fails to load, the ride uses SEAT_FALLBACK (the cropped idle frame). */
   readonly seat?: PlushSeatAsset;
-  /** Head crown per seat cell, measured like hatAnchor (PLUSH_SEAT_HAT_ANCHORS). */
-  readonly seatHatAnchor?: readonly PlushHatAnchor[];
+  /** Hat fit per seat cell, measured like hatAnchor (PLUSH_SEAT_HAT_ANCHORS); null for a look that never wears the Dress-up hat. */
+  readonly seatHatAnchor?: readonly (PlushHatAnchor | null)[];
+  /** Hat fit per walk strip frame (PLUSH_WALK_HAT_ANCHORS), when the skin has a walk strip. */
+  readonly walkHatAnchor?: readonly PlushHatAnchor[];
   /**
-   * Head crown per frame (8 entries, atlas cell px relative to the foot origin), measured from the atlas by
-   * tools/lantern/plush/build_plush_atlases.py. The Dress-up hat sits here instead of at one fixed height.
+   * Where the Dress-up hat sits per frame (8 entries, atlas cell px relative to the foot origin): the brim
+   * line, the head's width there, skull top and eye line, and what pokes out over the hat. Measured from
+   * the atlas by tools/lantern/plush/hat_fit.py, so the hat fits each head instead of one fixed size.
    */
   readonly hatAnchor: readonly PlushHatAnchor[];
 }
 
-/** How far below the head crown the hat's brim origin sits (cell px), so the hat is pulled down onto the head. */
-export const PLUSH_HAT_SINK = 16;
-
-const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor'>[] = [
+const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor' | 'walkHatAnchor'>[] = [
   {
     skin: 'lantern',
     key: 'lantern.plush.lantern',
@@ -284,7 +291,11 @@ export const PLUSH_SKINS: readonly PlushSkinSpec[] = SKINS.map((spec) => ({
   ...spec,
   hatAnchor: PLUSH_HAT_ANCHORS[spec.skin] ?? [],
   ...(spec.seat ? { seatHatAnchor: PLUSH_SEAT_HAT_ANCHORS[spec.skin] ?? [] } : {}),
+  ...(spec.walkStrip ? { walkHatAnchor: PLUSH_WALK_HAT_ANCHORS[spec.skin] ?? [] } : {}),
 }));
+
+/** The over-hat atlas: antennae, ears and horns cut from the plush cells, drawn over the Dress-up hat. */
+export const PLUSH_OVER_HAT_ASSET = { key: 'lantern.plush.over-hat', file: PLUSH_OVER_HAT_FILE } as const;
 
 /** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
 export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap((spec) => [
@@ -353,6 +364,44 @@ export function plushVariantForWorn(
 /** Hat anchor for one atlas frame, or the idle frame's anchor when that frame was not measured. */
 export function plushHatAnchor(spec: PlushSkinSpec, frame: number): PlushHatAnchor | undefined {
   return spec.hatAnchor[frame] ?? spec.hatAnchor[0];
+}
+
+/** The hat's fit on one cell, in that cell's px (relative to the foot origin, y down), before the pose. */
+export interface PlushHatPlacement {
+  /** Hat picture px to cell px, across and down. */
+  readonly scaleX: number;
+  readonly scaleY: number;
+  /** The hat picture's origin (its cuff line's centre), as a fraction of the picture. */
+  readonly originX: number;
+  readonly originY: number;
+  /** The brim (cuff) width on the head. */
+  readonly brimWidth: number;
+  /** The brim line, the hat's top (pom-pom) and its lowest point (the cuff front on the forehead). */
+  readonly brimY: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Where the Dress-up hat goes on a cell: cuff as wide as the head (PLUSH_HAT_ART.fit), cuff line on the anchor. */
+export function plushHatPlacement(anchor: PlushHatAnchor): PlushHatPlacement {
+  const art = PLUSH_HAT_ART;
+  const scaleX = (anchor.width * art.fit) / art.cuffWidth;
+  const scaleY = scaleX * art.squash;
+  return {
+    scaleX,
+    scaleY,
+    originX: art.cuffX / art.width,
+    originY: art.cuffY / art.height,
+    brimWidth: art.cuffWidth * scaleX,
+    brimY: anchor.y,
+    top: anchor.y - art.cuffY * scaleY,
+    bottom: anchor.y + (art.bottomY - art.cuffY) * scaleY,
+  };
+}
+
+/** The over-hat piece's frame name in the over-hat atlas. */
+export function overHatFrame(piece: { readonly ax: number; readonly ay: number }): string {
+  return `${piece.ax},${piece.ay}`;
 }
 
 export function isPlushSkin(skin: string): boolean {

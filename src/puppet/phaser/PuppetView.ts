@@ -13,8 +13,10 @@ import {
   PLUSH_CELL,
   PLUSH_SKINS,
   PLUSH_FRAME,
-  PLUSH_HAT_SINK,
+  PLUSH_OVER_HAT_ASSET,
+  overHatFrame,
   plushHatAnchor,
+  plushHatPlacement,
   plushLookOfKey,
   plushSpecFor,
   plushTextureKey,
@@ -95,6 +97,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
   private plushVariant: PlushVariantName | null = null
   /** Optional removable winter bobble hat layered on top of a cohesive plushie when dressed. */
   private plushHat: Phaser.GameObjects.Image | null = null
+  /** The antennae, ears or horns of this frame that poke out over the hat (cut from plush/over-hat.webp). */
+  private plushOverHat: Phaser.GameObjects.Image | null = null
   private readonly showShadow: boolean
   /** Depth set by a sled rig while riding (PANT-2632 §5); null on foot. */
   private rideDepth: number | null = null
@@ -721,6 +725,34 @@ export class PuppetView extends Phaser.GameObjects.Container {
     if (standIn) return this.redrawPlush(standIn, standIn.key)
     this.plushSprite?.setVisible(false)
     this.plushHat?.setVisible(false)
+    this.plushOverHat?.setVisible(false)
+  }
+
+  /** The appendage pixels of this cell, over the hat, with the plush sprite's own transform (same foot origin). */
+  private drawOverHat(
+    piece: { readonly ax: number; readonly ay: number; readonly w: number; readonly h: number; readonly x: number; readonly y: number } | null,
+    pose: { offsetY: number; rotRad: number; scaleX: number; scaleY: number; flipX: number },
+  ): void {
+    const textures = this.scene.textures
+    if (!piece || !textures.exists(PLUSH_OVER_HAT_ASSET.key)) {
+      this.plushOverHat?.setVisible(false)
+      return
+    }
+    const name = overHatFrame(piece)
+    const tex = textures.get(PLUSH_OVER_HAT_ASSET.key)
+    if (!tex.has(name)) tex.add(name, 0, piece.ax, piece.ay, piece.w, piece.h)
+    if (!this.plushOverHat) {
+      // Made after the hat, so it is drawn over it in the rig layer.
+      this.plushOverHat = this.scene.add.image(0, 0, PLUSH_OVER_HAT_ASSET.key, name)
+      this.rigLayer.add(this.plushOverHat)
+    }
+    this.plushOverHat
+      .setFrame(name)
+      .setVisible(true)
+      .setOrigin(-piece.x / piece.w, -piece.y / piece.h)
+      .setPosition(0, pose.offsetY)
+      .setRotation(pose.rotRad)
+      .setScale(PLUSH_CELL.artScale * pose.scaleX * pose.flipX, PLUSH_CELL.artScale * pose.scaleY)
   }
 
   private redrawPlush(spec: NonNullable<ReturnType<typeof plushSpecFor>>, baseKey: string): void {
@@ -786,31 +818,40 @@ export class PuppetView extends Phaser.GameObjects.Container {
       this.plushSprite.setCrop()
     }
 
-    // Dress-up hat on a model without one knitted on: sits on this frame's measured head crown
+    // Dress-up hat on a model without one knitted on: fitted to this frame's head (tools/lantern/plush/hat_fit.py),
+    // cuff as wide as the head and just above the eyes, with the antennae, ears and horns drawn back over it.
     const hat = this.puppet.coverOf('hat')
     const anchor = onSeat
       ? spec.seatHatAnchor?.[pose.frame]
-      : plushHatAnchor(spec, useWalkStrip ? PLUSH_FRAME.walkA : pose.frame)
+      : useWalkStrip
+        ? (spec.walkHatAnchor?.[drawFrame] ?? plushHatAnchor(spec, PLUSH_FRAME.walkA))
+        : plushHatAnchor(spec, pose.frame)
     const hatKnittedOn = baseKey === spec.variants?.winter?.key
     if (hat && anchor && !hatKnittedOn && this.scene.textures.exists(hat.texture)) {
+      const fit = plushHatPlacement(anchor)
       if (!this.plushHat) {
-        this.plushHat = this.scene.add.image(0, 0, hat.texture).setOrigin(hat.ox, hat.oy)
+        this.plushHat = this.scene.add.image(0, 0, hat.texture)
         this.rigLayer.add(this.plushHat)
       } else if (this.plushHat.texture.key !== hat.texture) {
         this.plushHat.setTexture(hat.texture)
       }
       // The anchor rides the sprite's scale, flip and tilt around the foot origin.
-      const lx = anchor.x * PLUSH_CELL.artScale * pose.scaleX * pose.flipX
-      const ly = (anchor.y + PLUSH_HAT_SINK) * PLUSH_CELL.artScale * pose.scaleY
+      const sx = PLUSH_CELL.artScale * pose.scaleX * pose.flipX
+      const sy = PLUSH_CELL.artScale * pose.scaleY
+      const lx = anchor.x * sx
+      const ly = anchor.y * sy
       const cos = Math.cos(pose.rotRad)
       const sin = Math.sin(pose.rotRad)
       this.plushHat
         .setVisible(true)
+        .setOrigin(fit.originX, fit.originY)
         .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
         .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
-        .setScale(hat.sx * pose.scaleX * pose.flipX, hat.sy * pose.scaleY)
-    } else if (this.plushHat) {
-      this.plushHat.setVisible(false)
+        .setScale(fit.scaleX * sx, fit.scaleY * sy)
+      this.drawOverHat(anchor.over, pose)
+    } else {
+      this.plushHat?.setVisible(false)
+      this.plushOverHat?.setVisible(false)
     }
 
     if (this.showShadow && this.rideDepth === null) {

@@ -3113,6 +3113,14 @@
       "prompt": "none of its own: cut out of the world tiles (worlds/tiles2x/c0r1, c-1r0, c-1r1), which were painted outwards from the village tile (tools/lantern/world/, docs/lantern/README.md \"The world is tiles\")",
       "steps": "No new picture was generated: the wooden dogs, peg top, music box, yellow block and four market-stall awnings are cut out of the 2x world tiles (public/assets/lantern/worlds/tiles2x) by tools/lantern/toyland/build.py (colour key or polygon from tools/lantern/toyland/toys.json), plus a ground patch with each moving toy painted out. Frames: src/core/lantern/toylandSheet.json.",
       "approved_by": null
+    },
+    "plush/over-hat.webp": {
+      "provider": "derived",
+      "model": "none (cut from the approved plush atlases; no new painting)",
+      "made": "2026-12-20",
+      "prompt": "No prompt: the antennae, ears and horns of each plush atlas cell (plush/<skin>.webp, <skin>-seat.webp, lantern-walk.webp) that rise above the Dress-up hat's brim, cut from the same cell and packed into one atlas by tools/lantern/plush/hat_fit.py (run through build_plush_atlases.py --anchors-only). PuppetView draws them over the shared hat so they poke out through it.",
+      "steps": "Founder 12-20: the Dress-up hat floated as one big size over every head and hid the antennae. hat_fit.py measures each cell's skull, head width and eyes, fits the hat (src/core/lantern/plushAnchors.ts) and cuts these pieces.",
+      "approved_by": null
     }
   }
 }
