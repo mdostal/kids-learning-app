@@ -21,6 +21,8 @@ import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin } from '../../core/lantern/plushSprites';
+import { addBandSign } from './bandSign';
+import { addGreenhouseSign } from './greenhouseSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -40,6 +42,8 @@ import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
 import { openClayHut } from '../../ui/clay';
+import { openTrainTable } from '../../ui/train';
+import { openLanternCraft } from '../../ui/lanternCraft';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -135,6 +139,10 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
+    // The Chime Bridge Pavilion's band jam studio (PANT-2833).
+    if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
+    if (place.id === 'sprout-patch-shed') addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
@@ -159,6 +167,8 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
     if (place.id === 'picture-pond-clearing') this.addClaySign();
+    if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'firefly-glen') this.addLanternCraftSign();
   }
 
   /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
@@ -197,6 +207,102 @@ export class LanternWorldScene extends WorldScene {
       this.scene.pause();
       markState('studio', 'clay');
       const dismiss = openClayHut(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
+  /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left opens it over the meadow. */
+  private addTrainSign(): void {
+    const key = 'lantern.train-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e2ab6c';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🚂🛤️', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(200, 230, key).setDepth(1).setName('train-table');
+    this.addSpot(sign, { x: 200, y: 660 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the table.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'train');
+      const dismiss = openTrainTable(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
+  /**
+   * The Lantern Craft workshop (PANT-2836): a painted paper lantern hangs in the glen's empty
+   * upper right, clear of the clipboard, and opens the workshop over the glen.
+   */
+  private addLanternCraftSign(): void {
+    const key = 'lantern.craft-sign';
+    const w = 150;
+    const h = 170;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.strokeStyle = '#6d4426';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(w / 2, 0);
+        g.lineTo(w / 2, 24);
+        g.stroke();
+        g.fillStyle = '#ffd27a';
+        g.beginPath();
+        g.ellipse(w / 2, 90, 66, 64, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#6d4426';
+        g.fillRect(w / 2 - 34, 20, 68, 12);
+        g.fillRect(w / 2 - 34, 150, 68, 12);
+        g.font = '56px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('✂️', w / 2, 92);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(1060, 250, key).setDepth(1).setName('lantern-craft');
+    this.addSpot(sign, { x: 1050, y: 780 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the workshop.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'lantern-craft');
+      const dismiss = openLanternCraft(this.svc, () => {
         this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
         markState('studio', 'none');
         if (hud) hud.enabled = enabled;
