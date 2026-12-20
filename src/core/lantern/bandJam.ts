@@ -146,7 +146,7 @@ export class BandJam {
     const l = this.lesson;
     if (l?.kind === 'echo') return { ...emptySong(), melody: [...l.melody, ...Array(STEPS - l.melody.length).fill(null)] };
     if (l?.kind === 'layer') return { ...emptySong(), melody: [...l.melody], beats: [...this.layered] };
-    return this.song;
+    return l ? { ...emptySong(), voice: this.song.voice } : this.song;
   }
 
   /** Answer a Light question. True when right; the lesson moves on. */
