@@ -349,9 +349,10 @@ export class CocoaDelivery {
     this.dropParked();
     this.markDelivery();
     this.mark('start', to);
-    // The guide steps over to the sled by the kettle, and the rider climbs in. Walk off first
-    // (a tap elsewhere) and the sled hooks on where the guide is (`tick`), so a delivery never sits without one.
-    this.loading = this.host.walkToNode('sledHill', () => {
+    // The guide steps over to the sled by the kettle (its nearest open junction: the founder moved the
+    // kettle from Sled Hill down to the plaza on 12-19, and Dev Mode can move it again), and the rider climbs in.
+    // Walk off first (a tap elsewhere) and the sled hooks on where the guide is (`tick`), so a delivery never sits without one.
+    this.loading = this.host.walkToNode(nearestNode(this.kettleAt, this.host.openEdges()), () => {
       if (this.carrying && !this.sled) this.load(false);
     });
     this.syncStop();
