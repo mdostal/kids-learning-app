@@ -108,7 +108,8 @@ describe("the founder's baked map (2026-12-19)", () => {
     expect(keys.has(edgeKey('southWestBend', 'letters'))).toBe(false);
     expect(keys.has(edgeKey('letters', 'swMeadow'))).toBe(false);
     expect(keys.has(edgeKey('writing', 'swMeadow'))).toBe(false);
-    expect(keys.has(edgeKey('s5p4', 'writing'))).toBe(true);
+    // Since 12-20 round 2 the Writing stop stands at the shelf's foot, where his path ends (s5p4 folded into it).
+    expect(keys.has(edgeKey('s5p2', 'writing'))).toBe(true);
     // The Letters sign stands beside the Letters junction, not on a path, and below it: the cocoa sled
     // waits on its rope level with the guide (either side), so a sign beside the guide would be covered.
     const sign = HOME_SPOTS.find((s) => s.id === 'letters')!.sign;
@@ -123,6 +124,7 @@ describe("the founder's baked map (2026-12-19)", () => {
       'content/devmap/exports/2026-12-20-fixes.json',
       'content/devmap/exports/2026-12-20-paths.json',
       'content/devmap/exports/2026-12-20-tidy.json',
+      'content/devmap/exports/2026-12-20-follow.json',
     ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
@@ -197,9 +199,9 @@ describe('editor path tools', () => {
     expect(TRAIL_NODES).not.toHaveProperty(id);
     moveTrailPoint(p, id, { x: 800.4, y: 610.6 });
     expect(p.trailNodes[id]).toEqual({ x: 800, y: 611 });
-    expect(linkTrailPoints(p, 'plaza', id, TRAIL_EDGES)).toBe('added');
+    expect(linkTrailPoints(p, 'plazaSSE', id, TRAIL_EDGES)).toBe('added');
     expect(linkTrailPoints(p, id, 'plazaS', TRAIL_EDGES)).toBe('added');
-    // Delete it: plaza and plazaS are joined straight again (they already were, so nothing is added).
+    // Delete it: plazaSSE and plazaS are joined straight again (they already were, round the ring, so nothing is added).
     expect(deleteTrailPoint(p, id, TRAIL_NODES, TRAIL_EDGES)).toBe(true);
     expect(p.trailNodes[id]).toBeUndefined();
     expect(p.addedEdges).toEqual([]);

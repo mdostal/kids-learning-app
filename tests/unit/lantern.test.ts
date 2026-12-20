@@ -112,13 +112,14 @@ describe('home base map', () => {
 
   it('walks the short way round and never doubles back', () => {
     // (The Counting stop is reached by the founder's market paths since 12-20, not straight down from plazaS.)
-    expect(trailBetween('hanukkah', 'plazaS')).toEqual(['hanukkah', 'plazaN', 'plaza', 'plazaS']);
+    // The plaza is a ring with nothing across its middle (12-20): from the north point the short way round is west.
+    expect(trailBetween('hanukkah', 'plazaS')).toEqual(['hanukkah', 'plaza', 'plazaNW', 'plazaW', 'plazaSW', 'plazaSSW', 'plazaS']);
     expect(trailBetween('letters', 'letters')).toEqual(['letters']);
     // Standing between two junctions, heading for the far one: skip the one behind.
-    const mid = { x: 700, y: 610 };
+    const mid = { x: 735, y: 619 };
     expect(nearestNode(mid)).toBe('plazaS');
     const path = walkTo(mid, 'letters');
-    expect(path[0]).toEqual(TRAIL_NODES.plazaSW);
+    expect(path[0]).toEqual(TRAIL_NODES.plazaSSW);
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
   });
 
@@ -136,8 +137,12 @@ describe('home base map', () => {
     // Released over a junction, it lands on the junction.
     for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n], ALL_HIDDEN)).toEqual(TRAIL_NODES[n]);
     // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
-    const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
-    expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
+    const [A, B] = [TRAIL_NODES.plazaSSW, TRAIL_NODES.plazaS];
+    const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    const len = dist(A, B);
+    const landed = nearestTrailPoint({ x: mid.x - (30 * (B.y - A.y)) / len, y: mid.y - (30 * (A.x - B.x)) / len });
+    expect(landed.x).toBeCloseTo(mid.x, 6);
+    expect(landed.y).toBeCloseTo(mid.y, 6);
     // Far off the trail it still comes down somewhere on the trail, not past an end.
     const far = nearestTrailPoint({ x: 2400, y: 900 });
     expect(onTrail(far)).toBeLessThanOrEqual(1);

@@ -84,7 +84,7 @@ export const FIREFLY_ERRAND: Errand = {
   id: 'firefly-lantern',
   tile: { col: 0, row: 0 },
   spots: [
-    { id: 'hedgehog', kind: 'hedgehog', at: { x: 815, y: 575 }, touch: 96, art: 'lantern.critter.hedgehog' },
+    { id: 'hedgehog', kind: 'hedgehog', at: { x: 815, y: 560 }, touch: 96, art: 'lantern.critter.hedgehog' },
     { id: 'firefly-a', kind: 'firefly', at: { x: 835, y: 430 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-b', kind: 'firefly', at: { x: 650, y: 630 }, touch: 72, art: 'lantern.fx.firefly' },
     { id: 'firefly-c', kind: 'firefly', at: { x: 905, y: 525 }, touch: 72, art: 'lantern.fx.firefly' },

@@ -54,11 +54,30 @@ const TEX = {
 const LOG_LONG = 80;
 const LOG_STEP = 5;
 /**
- * How wide a log and a footbridge plank are drawn (painting px). The painted frames fill only half
- * their 192 px cell, so a log 22 wide showed as a thin stick and the planks as slats with wide gaps.
+ * The painted frames (home-props.webp, 192 px cells) fill only part of their cell, so each is drawn
+ * by the size of what is painted, not of the cell: the share of the cell the log and the plank fill
+ * across (the plank's face, which leans) and down.
  */
-const LOG_WIDE = 34;
-const PLANK_WIDE = 36;
+const LOG_FILL = { x: 76 / 192, y: 177 / 192 } as const;
+const PLANK_FILL = { x: 56 / 192, y: 180 / 192 } as const;
+/**
+ * How the logs were drawn before the painted art (b45b7200's parent, founder 12-20: "they were nice,
+ * just needed moving"): 15 wide, LOG_LONG down to LOG_LONG - 7 LOG_STEP long, centred on one line,
+ * 22 apart, longest on the left. The painted log keeps that look: as long as its note, and 17 wide
+ * across its cut end so its rounded side reads as wide as the old flat bar.
+ */
+const LOG_SHOWN = 17;
+/**
+ * The footbridge's deck (founder 12-20: "the chime foot bridge was solid a few revisions ago"): the
+ * planks sit 21 apart and each shows a face PLANK_SHOWN wide, so neighbours overlap a little and the
+ * six read as one deck, PLANK_LONG across the trail. Two side beams (painted logs laid along the
+ * trail, two to a side) frame it; the icicles hang under the south one.
+ */
+const PLANK_SHOWN = 24;
+const PLANK_LONG = 64;
+const BEAM_THICK = 11;
+/** How far the beams run past the end planks (painting px). */
+const BEAM_OVERHANG = 6;
 /** The angle a prop group's picture rests at (its group's turn; see PropGroup): a wiggle comes back to it. */
 function restAngle(obj: Phaser.GameObjects.Components.Transform & { getData(key: string): unknown }): number {
   const a = obj.getData('restAngle');
@@ -112,6 +131,8 @@ export class HomeToys {
   private bell: PropGroup | null = null;
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
+  /** The footbridge's side beams (painted logs along the trail): only part of the picture, never tapped. */
+  private beams: Phaser.GameObjects.Image[] = [];
   private bellPost: Phaser.GameObjects.Image | null = null;
   private bellFace: Phaser.GameObjects.Image | null = null;
   private veil: Phaser.GameObjects.Rectangle | null = null;
@@ -246,6 +267,11 @@ export class HomeToys {
   private addBridge(): void {
     const s = HOME_MAP.scale;
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
+    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
+    const deckY = planks.length ? planks[0]!.at.y : 0;
+    // The deck lies on the ground: everything standing on it draws in front.
+    const deckDepth = (deckY - 30) * s;
+    if (hasProps && planks.length) this.addBeams(planks, deckDepth);
     for (const part of CHIME_BRIDGE.parts) {
       const at = toScreen(part.at);
       const plank = part.id.startsWith('plank-');
@@ -254,10 +280,13 @@ export class HomeToys {
           ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, plank ? HOME_PROP_FRAME.bridgePlank : HOME_PROP_FRAME.bridgeIcicle)
           : this.scene.add.image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
       )
-        .setDisplaySize(plank ? (hasProps ? PLANK_WIDE : 24) * s : 14 * s, plank ? 62 * s : 24 * s)
+        .setDisplaySize(
+          plank ? (hasProps ? PLANK_SHOWN / PLANK_FILL.x : 24) * s : 14 * s,
+          plank ? (hasProps ? PLANK_LONG / PLANK_FILL.y : 62) * s : 24 * s,
+        )
         .setOrigin(0.5, plank ? 0.5 : 0)
-        // The deck lies on the ground: everything standing on it draws in front.
-        .setDepth(plank ? at.y - 30 * s : at.y)
+        // West to east, each plank a hair above the one before, so the overlaps always stack the same way.
+        .setDepth(plank ? deckDepth + (part.note ?? 0) * 0.01 : at.y)
         .setName(`toy-${CHIME_BRIDGE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${CHIME_BRIDGE.id}/${part.id}`, img);
@@ -267,6 +296,37 @@ export class HomeToys {
     beaver.setScale(Math.min(46 / beaver.width, 46 / beaver.height) * 1.1).setOrigin(0.5, 1).setDepth(at.y).setAlpha(0);
     this.beaver = beaver;
     this.beaverY = at.y;
+  }
+
+  /**
+   * The two side beams along the deck, north (behind the planks) and south (in front of them, with the
+   * icicles under it). Each is two painted logs laid end to end with their cut ends out.
+   */
+  private addBeams(planks: readonly ThingPart[], deckDepth: number): void {
+    const s = HOME_MAP.scale;
+    const west = planks[0]!.at.x - PLANK_SHOWN / 2 - BEAM_OVERHANG;
+    const east = planks[planks.length - 1]!.at.x + PLANK_SHOWN / 2 + BEAM_OVERHANG;
+    const half = (east - west) / 2;
+    const y = planks[0]!.at.y;
+    for (const [side, by, depth] of [
+      ['north', y - PLANK_LONG / 2 + BEAM_THICK / 2 - 2, deckDepth - 1],
+      ['south', y + PLANK_LONG / 2 - BEAM_THICK / 2 + 2, deckDepth + 1],
+    ] as const) {
+      for (const [end, angle] of [
+        ['west', 90],
+        ['east', -90],
+      ] as const) {
+        // The log is painted upright with its cut end at the bottom: turned a quarter, the cut end faces out.
+        const at = toScreen({ x: end === 'west' ? west + half / 2 : east - half / 2, y: by });
+        const beam = this.scene.add
+          .image(at.x, at.y, HOME_PROPS_KEY, HOME_PROP_FRAME.xyloLog)
+          .setDisplaySize((BEAM_THICK / LOG_FILL.x) * s, ((half + 2) / LOG_FILL.y) * s)
+          .setAngle(angle)
+          .setDepth(depth)
+          .setName(`toy-${CHIME_BRIDGE.id}-beam-${side}-${end}`);
+        this.beams.push(beam);
+      }
+    }
   }
 
   /** After a full crossing the beaver on the bank pops up, claps twice and ducks down (calm: a nod, no sound). */
@@ -299,18 +359,17 @@ export class HomeToys {
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     for (const part of ACORN_XYLOPHONE.parts) {
       const log = part.note !== undefined;
-      // The logs lie side by side with their cut ends (painted at the bottom of the frame) on one
-      // level front line, each running back from it as long as its note is low. Centred on one line,
-      // the front ends stepped up from left to right and the row read as tipped away (founder, 12-20).
-      const at = toScreen(log ? { x: part.at.x, y: part.at.y + LOG_LONG / 2 } : part.at);
+      const long = log ? LOG_LONG - part.note! * LOG_STEP : 0;
+      // As before the painted art (founder 12-20): bars of falling length, longest on the left, centred on
+      // one line like a real xylophone's, each showing LOG_SHOWN wide and `long` long.
+      const at = toScreen(part.at);
       const img = (
         hasProps
           ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, log ? HOME_PROP_FRAME.xyloLog : HOME_PROP_FRAME.acorn)
           : this.scene.add.image(at.x, at.y, log ? TEX.log : TEX.acorn)
       )
-        .setDisplaySize(log ? (hasProps ? LOG_WIDE : 22) * s : 32 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 32 * s)
-        .setOrigin(0.5, log ? 1 : 0.5)
-        .setDepth(at.y)
+        .setDisplaySize(log ? (hasProps ? LOG_SHOWN / LOG_FILL.x : LOG_SHOWN) * s : 32 * s, log ? (hasProps ? long / LOG_FILL.y : long) * s : 32 * s)
+        .setDepth(at.y + long * s * 0.5)
         .setName(`toy-${ACORN_XYLOPHONE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${ACORN_XYLOPHONE.id}/${part.id}`, img);
@@ -666,6 +725,7 @@ export class HomeToys {
     if (bridgeParts.length > 0) {
       this.bridge ??= this.makeGroup(centre(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'))), (g) => {
         for (const img of bridgeParts) g.add(img);
+        for (const beam of this.beams) g.add(beam);
         g.add(this.beaver, { drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
       });
       out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));

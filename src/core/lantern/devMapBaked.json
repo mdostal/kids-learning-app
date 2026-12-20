@@ -24,6 +24,11 @@
       "date": "2026-12-20",
       "export": "content/devmap/exports/2026-12-20-tidy.json",
       "exportedAt": "2026-12-20T18:00:00.000Z"
+    },
+    {
+      "date": "2026-12-20",
+      "export": "content/devmap/exports/2026-12-20-follow.json",
+      "exportedAt": "2026-12-20T22:00:00.000Z"
     }
   ],
   "props": {
@@ -297,6 +302,14 @@
       {
         "x": -544,
         "y": 516
+      },
+      {
+        "x": -606,
+        "y": 692
+      },
+      {
+        "x": -606,
+        "y": 688
       }
     ],
     "trailNodes/letters": [
@@ -920,6 +933,108 @@
       {
         "x": 1388,
         "y": -4
+      }
+    ],
+    "trailNodes/pineGate": [
+      {
+        "x": 560,
+        "y": 152
+      }
+    ],
+    "trailNodes/nwClearing": [
+      {
+        "x": -440,
+        "y": -140
+      },
+      {
+        "x": -445,
+        "y": -300
+      }
+    ],
+    "trailNodes/s14p13": [
+      {
+        "x": -150,
+        "y": -110
+      }
+    ],
+    "trailNodes/s14p15": [
+      {
+        "x": -215,
+        "y": -40
+      }
+    ],
+    "trailNodes/s14p17": [
+      {
+        "x": -255,
+        "y": 40
+      }
+    ],
+    "trailNodes/s35p5": [
+      {
+        "x": -730,
+        "y": 600
+      },
+      {
+        "x": -744,
+        "y": 600
+      },
+      {
+        "x": -738,
+        "y": 600
+      }
+    ],
+    "trailNodes/s6p3": [
+      {
+        "x": -866,
+        "y": 706
+      }
+    ],
+    "trailNodes/s7p5": [
+      {
+        "x": -1098,
+        "y": 826
+      }
+    ],
+    "trailNodes/s8p2": [
+      {
+        "x": -1080,
+        "y": 903
+      }
+    ],
+    "trailNodes/s9p0": [
+      {
+        "x": -1148,
+        "y": 912
+      }
+    ],
+    "trailNodes/s23p3": [
+      {
+        "x": 2525,
+        "y": 1124
+      }
+    ],
+    "trailNodes/s26p0": [
+      {
+        "x": 628,
+        "y": 1048
+      }
+    ],
+    "trailNodes/s20p2": [
+      {
+        "x": 1522,
+        "y": 45
+      }
+    ],
+    "trailNodes/s20p9": [
+      {
+        "x": 1460,
+        "y": 30
+      }
+    ],
+    "trailNodes/s35p2": [
+      {
+        "x": -725,
+        "y": 740
       }
     ]
   }

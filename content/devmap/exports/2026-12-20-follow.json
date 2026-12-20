@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "label": "follow",
+  "updatedAt": "2026-12-20T22:00:00.000Z",
+  "about": "Builder pass 2 on the founder's 12-20 paths (content/devmap/exports/2026-12-20-paths.json), after review: every trail runs along one of his drawn paths or a path painted on the map, and none crosses a building, the dense pine stand west of the plaza, a log, rocks or water (src/core/lantern/paintedGround.ts, tests/unit/paintedGround.test.ts). The plaza is a ring of ten points on its painted footprints with no spokes to the middle (homeMap.ts PLAZA_RING; `plaza`, where the guide starts, is the ring's front point). The market keeps its hub: ten of his paths meet on the stepping stones there. Where a path of his runs over a roof, through the pines or squeezes between two stalls narrower than the guide, that stretch is cut when other paths of his already join the same places: his path from the plaza's north-west corner over the Christmas cabin's roof and through the pine stand (s16), his path between the Writing shelf and the shop (s34), and the stretch of his market path that crosses the blue stall's crates (s37p3; its spokes to the stall fronts stay). Old straight trails that were never drawn or painted are cut: the woods to the north-west pines over the hollow log, the north-west pines to the clearing over the fallen log and the owl post, the clearing to the west meadow through the snowy firs, the pine gate to the north trail through the pines, the Writing shelf to the west meadow over the shelf, plazaW to the Sled Hill (the Sled Hill trail from plazaSW crosses the chime footbridge's six planks and stays), the shore bend to the market's middle and the north-east coast to the rhyme basket. Stops that stood on painted things step off them: the Writing stop stands at the shelf's foot (s5p4 folds into it), the pine gate below the pines, the clearing beside the snowy firs (joined to his north-west path), the book doors' path ends below the doors, the farm cottage's door step below the door, his market spoke off the red stall's crates. His west path (s35) passes between the purple book and the Writing shelf's lamp, not over the lamp. Walk points on his north-west path step west onto its painted footprints round the pine stand, round the cottage chimney south-west of the meadow, and above the sandstone on the beach.",
+  "trees": {},
+  "signs": {},
+  "games": {},
+  "critters": {},
+  "friends": {},
+  "props": {},
+  "trailNodes": {
+    "pineGate": {
+      "x": 560,
+      "y": 152
+    },
+    "nwClearing": {
+      "x": -445,
+      "y": -300
+    },
+    "writing": {
+      "x": -606,
+      "y": 688
+    },
+    "s14p13": {
+      "x": -150,
+      "y": -110
+    },
+    "s14p15": {
+      "x": -215,
+      "y": -40
+    },
+    "s14p17": {
+      "x": -255,
+      "y": 40
+    },
+    "s35p5": {
+      "x": -738,
+      "y": 600
+    },
+    "s6p3": {
+      "x": -866,
+      "y": 706
+    },
+    "s7p5": {
+      "x": -1098,
+      "y": 826
+    },
+    "s8p2": {
+      "x": -1080,
+      "y": 903
+    },
+    "s9p0": {
+      "x": -1148,
+      "y": 912
+    },
+    "s23p3": {
+      "x": 2525,
+      "y": 1124
+    },
+    "s26p0": {
+      "x": 628,
+      "y": 1048
+    },
+    "s20p2": {
+      "x": 1522,
+      "y": 45
+    },
+    "s20p9": {
+      "x": 1460,
+      "y": 30
+    },
+    "s35p2": {
+      "x": -725,
+      "y": 740
+    }
+  },
+  "removedNodes": [
+    "s16p0",
+    "s16p2",
+    "s16p4",
+    "s16p7",
+    "s16p9",
+    "s16p11",
+    "s16p13",
+    "s16p16",
+    "s16p18",
+    "s34p2",
+    "s34p5",
+    "s34p6",
+    "s34p8",
+    "s34p10",
+    "s5p4",
+    "s37p3"
+  ],
+  "addedEdges": [
+    [
+      "s5p2",
+      "writing"
+    ],
+    [
+      "nwClearing",
+      "s14p15"
+    ],
+    [
+      "plazaSW",
+      "sledHill"
+    ]
+  ],
+  "removedEdges": [
+    [
+      "woods",
+      "nwPines"
+    ],
+    [
+      "nwPines",
+      "nwClearing"
+    ],
+    [
+      "nwClearing",
+      "westMeadow"
+    ],
+    [
+      "pineGate",
+      "northTrail"
+    ],
+    [
+      "writing",
+      "westMeadow"
+    ],
+    [
+      "shoreBend",
+      "marketMid"
+    ],
+    [
+      "neCoast",
+      "rhymeBasketStop"
+    ],
+    [
+      "plazaW",
+      "sledHill"
+    ]
+  ],
+  "comments": [],
+  "strokes": [],
+  "snaps": []
+}

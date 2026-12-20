@@ -4,12 +4,13 @@
  * signs, games and friends, and (optionally) the paths drawn in a Dev Mode export.
  *
  *   npm run devmap:picture -- --out shot.png [--export content/devmap/exports/2026-12-19.json]
- *                              [--crop x,y,w,h] [--scale 0.5]
+ *                              [--crop x,y,w,h] [--scale 0.5] [--ground]
  *
  * `--crop` is in painting px (the home painting's own pixels; tile c0r0 covers 0..1376 x 0..768).
  * The launch world (3x3 tiles, c-1r-1 to c1r1) is stitched from public/assets/lantern/worlds.
  * Edges are cyan, junctions white dots, signs orange squares, games blue rings, friends purple,
- * drawn strokes red and comment pins orange circles.
+ * drawn strokes red and comment pins orange circles. `--ground` outlines, dashed yellow, the painted
+ * ground no trail may cross (src/core/lantern/paintedGround.ts: buildings, the pine stand, logs, rocks, water).
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -50,6 +51,11 @@ export function overlaySvg(layout, exp, opts = {}) {
   const Y = (p) => (p.y - ORIGIN.y).toFixed(1);
   const parts = [];
   const label = opts.labels !== false;
+  if (opts.ground) {
+    for (const g of layout.ground ?? []) {
+      parts.push(`<polygon fill="#ffd400" fill-opacity="0.12" stroke="#ffd400" stroke-width="3" stroke-dasharray="10 6" points="${g.outline.map((p) => `${X(p)},${Y(p)}`).join(' ')}"/>`);
+    }
+  }
   if (exp?.strokes) {
     for (const s of exp.strokes) {
       parts.push(`<polyline fill="none" stroke="#ff2d3a" stroke-opacity="0.85" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" points="${s.points.map((p) => `${X(p)},${Y(p)}`).join(' ')}"/>`);
@@ -92,9 +98,9 @@ export function overlaySvg(layout, exp, opts = {}) {
 }
 
 /** Render a picture of `layout` (as loadLayout gives it) with an export's strokes and pins. */
-export async function renderPicture({ layout, exp, out, crop, scale = 1, title }) {
+export async function renderPicture({ layout, exp, out, crop, scale = 1, title, ground = false }) {
   const base = await world();
-  let img = sharp(base).composite([{ input: Buffer.from(overlaySvg(layout, exp, { title: crop ? undefined : title })) }]);
+  let img = sharp(base).composite([{ input: Buffer.from(overlaySvg(layout, exp, { title: crop ? undefined : title, ground })) }]);
   let buf = await img.png().toBuffer();
   if (crop) {
     const meta = await sharp(buf).metadata();
@@ -121,12 +127,12 @@ export async function renderPicture({ layout, exp, out, crop, scale = 1, title }
 if (import.meta.url === `file://${process.argv[1]}`) {
   const a = args(process.argv.slice(2));
   if (!a.out) {
-    console.error('usage: npm run devmap:picture -- --out shot.png [--export file.json] [--crop x,y,w,h] [--scale 0.5] [--title text]');
+    console.error('usage: npm run devmap:picture -- --out shot.png [--export file.json] [--crop x,y,w,h] [--scale 0.5] [--title text] [--ground]');
     process.exit(2);
   }
   const layout = await loadLayout();
   const exp = a.export ? JSON.parse(readFileSync(a.export, 'utf8')) : null;
   const crop = a.crop ? a.crop.split(',').map(Number) : undefined;
-  await renderPicture({ layout, exp, out: a.out, crop, scale: a.scale ? Number(a.scale) : 1, title: typeof a.title === 'string' ? a.title : undefined });
+  await renderPicture({ layout, exp, out: a.out, crop, scale: a.scale ? Number(a.scale) : 1, title: typeof a.title === 'string' ? a.title : undefined, ground: Boolean(a.ground) });
   console.log(`wrote ${a.out}`);
 }

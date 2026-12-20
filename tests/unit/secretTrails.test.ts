@@ -37,10 +37,11 @@ describe('the Winding Lantern-Post Shortcut (PANT-2652, plan §4.3)', () => {
   });
 
   it('before it is found, the way from Letter Garden to Sled Hill goes the long way round', () => {
-    // Since the founder's 12-20 paths that is up his west path past the Writing shop, not through the posts.
+    // Since the founder's 12-20 paths (his path squeezed between the Writing shelf and the shop is cut there)
+    // that is along the south path past the shortcut's foot to the plaza and over the chime footbridge, not up through the posts.
     const path = trailBetween('letters', 'sledHill');
     expect(path).toEqual(trailBetween('letters', 'sledHill', NO_HIDDEN));
-    expect(path).not.toContain('southWestBend');
+    expect(path).toContain('plazaSW');
     for (const n of SECRET) expect(path).not.toContain(n);
     // A closed secret junction cannot be walked to at all.
     expect(trailBetween('plaza', 'postsLow')).toEqual(['plaza']);
