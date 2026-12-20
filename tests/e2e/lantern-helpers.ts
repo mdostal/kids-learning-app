@@ -109,9 +109,9 @@ export async function walkTrail(page: Page, to: TrailNode, until?: () => Promise
     if (path.length <= 1) return;
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
-    // Signs, games and world things answer a tap themselves: never tap the trail right beside one.
+    // Signs, games, world things, toys and critters answer a tap themselves: never tap the trail right beside one.
     const things: { x: number; y: number }[] = [];
-    for (const attr of ['data-signs', 'data-home-games', 'data-world-things']) {
+    for (const attr of ['data-signs', 'data-home-games', 'data-world-things', 'data-map-toys', 'data-home-critter']) {
       for (const entry of ((await game.getAttribute(attr)) ?? '').split(' ').filter(Boolean)) {
         const [x, y] = (entry.split(':').pop() ?? '').split(',').map(Number);
         if (Number.isFinite(x) && Number.isFinite(y)) things.push({ x: x! - camX, y: y! - camY });

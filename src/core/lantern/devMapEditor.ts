@@ -508,7 +508,7 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
 
   const critterEntries = Object.entries(patch.critters);
   if (critterEntries.length > 0) {
-    lines.push('// ── Shy Critters (src/core/lantern/homeMap.ts -> HOME_PLAYS.critters) ──');
+    lines.push('// ── Shy Critters (src/core/lantern/homeMap.ts -> HOME_PLAYS.critters, SPOT_CRITTERS) ──');
     for (const [id, pt] of critterEntries) {
       lines.push(`// ${id}: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} }`);
     }
