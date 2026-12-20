@@ -78,12 +78,16 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await expect(game).toHaveAttribute('data-delivery', 'nubbin>wick', { timeout: waitFor(5_000) });
     await mapSettled(page);
 
-    // Walk down the trail toward the south-west bend, past Wick (465,745): the sled follows the path and passes close by.
-    const past = toScreen({ x: 400, y: 745 });
+    // Walk up the trail toward Sled Hill, where Wick stands in the founder's layout (258,622, Dev Map 12-19): the sled
+    // follows the path and the guide passes within reach. Tap the trail itself just short of Wick (a tap on Wick would
+    // greet them first, a met-friend heart on top of the cocoa's three).
+    const wick = FRIEND_SPOTS.find((f) => f.id === 'wick');
+    expect(wick && 'at' in wick ? Math.hypot(wick.at.x - TRAIL_NODES.sledHill.x, wick.at.y - TRAIL_NODES.sledHill.y) : Infinity).toBeLessThan(160);
+    const past = toScreen({ x: 330, y: 556 });
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     const p = { x: past.x - camX, y: past.y - camY };
-    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail past Wick on screen at ${p.x},${p.y}`).toBe(true);
+    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail by Sled Hill on screen at ${p.x},${p.y}`).toBe(true);
     // Keep the older child's finger down while a sibling pops the cove drift
     // and taps open snow. Single-touch touchscreen.tap would lift both fingers.
     const drift = toScreen({ x: 320, y: 717 });
@@ -109,8 +113,8 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
       send('touchend', lead, []);
     }, { p, drift: { x: drift.x - camX, y: drift.y - camY }, design: DESIGN });
     await expect(game).toHaveAttribute('data-sled-toys-popped', /drift-cove/);
-    const bend = toScreen(TRAIL_NODES.southWestBend);
-    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(bend.x)},${Math.round(bend.y)}`);
+    const hill = toScreen(TRAIL_NODES.sledHill);
+    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(hill.x)},${Math.round(hill.y)}`);
 
     await expect(game).toHaveAttribute('data-delivery', 'none', { timeout: waitFor(20_000) });
     await expect.poll(async () => (await me(page)).delivery, { timeout: waitFor(5_000) }).toBeUndefined();

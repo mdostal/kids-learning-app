@@ -41,18 +41,18 @@ export interface VillageTreeDef {
  */
 export const DEFAULT_VILLAGE_TREES: readonly VillageTreeDef[] = [
   { id: 'tree-sled-spruce', x: 221, y: 441, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 205 },
-  { id: 'tree-sled-fir', x: 218, y: 545, key: 'lantern.village.tree-fir', kind: 'fir', h: 142, flip: true },
-  { id: 'tree-writing-fir', x: -489, y: 225, key: 'lantern.village.tree-fir', kind: 'fir', h: 142, flip: true },
+  { id: 'tree-sled-fir', x: -489, y: 225, key: 'lantern.village.tree-fir', kind: 'fir', h: 142, flip: true },
   { id: 'tree-north-fir', x: 520, y: 256, key: 'lantern.village.tree-fir', kind: 'fir', h: 128 },
-  { id: 'tree-hanukkah-spruce', x: 968, y: 288, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 196, flip: true },
+  { id: 'tree-hanukkah-spruce', x: 947, y: 160, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 196, flip: true },
   { id: 'tree-hanukkah-fir', x: 893, y: 224, key: 'lantern.village.tree-fir', kind: 'fir', h: 126 },
   { id: 'tree-sw-spruce', x: 318, y: 805, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 212 },
   { id: 'tree-east-spruce', x: 1260, y: 538, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 204, flip: true },
   { id: 'tree-se-fir', x: 1218, y: 748, key: 'lantern.village.tree-fir', kind: 'fir', h: 148 },
-  { id: 'tree-west-spruce-1', x: 126, y: 405, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
-  { id: 'tree-west-fir-1', x: -22, y: 480, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
-  { id: 'tree-west-fir-2', x: 169, y: 428, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
-  { id: 'tree-west-spruce-2', x: -182, y: 477, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
+  { id: 'tree-west-spruce-2', x: -377, y: 324, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
+  { id: 'tree-custom-mxs27czj-1', x: 126, y: 405, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
+  { id: 'tree-custom-mxs27gjq-2', x: -22, y: 480, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
+  { id: 'tree-custom-mxs27s20-3', x: 169, y: 428, key: 'lantern.village.tree-fir', kind: 'fir', h: 140 },
+  { id: 'tree-custom-mxs2816x-4', x: -182, y: 477, key: 'lantern.village.tree-spruce', kind: 'spruce', h: 198 },
 ];
 
 /** A zone in a tree's display box: |dx| ≤ halfW × w, and from upMin × h to upMax × h above the foot. */
@@ -115,6 +115,16 @@ export interface DevSnap {
   createdAt: string;
 }
 
+/**
+ * Where a prop (a music toy, a lantern post, a treasure, a kettle...) stands, and how it is turned
+ * and sized: `rotation` in degrees clockwise (0 = as drawn), `scale` against its drawn size (1 = as drawn).
+ * Both are left out when they are the defaults, so a plain move stays `{ x, y }`.
+ */
+export interface DevPropEdit extends Pt {
+  rotation?: number;
+  scale?: number;
+}
+
 export interface DevMapPatch {
   version: 1;
   updatedAt: string;
@@ -123,8 +133,10 @@ export interface DevMapPatch {
   games: Record<string, Pt>;
   critters: Record<string, Pt>;
   friends: Record<string, Pt>;
-  props: Record<string, Pt>;
+  props: Record<string, DevPropEdit>;
   trailNodes: Record<string, Pt>;
+  /** Trail points taken off the map (their edges go with them). Older patches have none. */
+  removedNodes: string[];
   addedEdges: [string, string][];
   removedEdges: [string, string][];
   comments: DevCommentPin[];
@@ -185,6 +197,7 @@ export function emptyDevMapPatch(now = new Date().toISOString()): DevMapPatch {
     friends: {},
     props: {},
     trailNodes: {},
+    removedNodes: [],
     addedEdges: [],
     removedEdges: [],
     comments: [],
@@ -295,7 +308,9 @@ export function effectiveTrailGraph(
   const movedNodeIds = new Set<string>();
   const addedNodeIds = new Set<string>();
 
+  const gone = new Set(patch.removedNodes ?? []);
   for (const [id, pt] of Object.entries(baseNodes)) {
+    if (gone.has(id)) continue;
     const ov = patch.trailNodes[id];
     if (ov) {
       nodes[id] = { x: ov.x, y: ov.y };
@@ -307,7 +322,7 @@ export function effectiveTrailGraph(
     }
   }
   for (const [id, pt] of Object.entries(patch.trailNodes)) {
-    if (!Object.hasOwn(baseNodes, id)) {
+    if (!Object.hasOwn(baseNodes, id) && !gone.has(id)) {
       nodes[id] = { x: pt.x, y: pt.y };
       addedNodeIds.add(id);
     }
@@ -320,7 +335,7 @@ export function effectiveTrailGraph(
 
   for (const [a, b] of baseEdges) {
     const k = edgeKey(a, b);
-    if (removedSet.has(k) || seen.has(k)) continue;
+    if (removedSet.has(k) || seen.has(k) || !nodes[a] || !nodes[b]) continue;
     seen.add(k);
     edges.push([a, b]);
   }
@@ -378,7 +393,7 @@ export function countPatchChanges(patch: DevMapPatch): PatchSummaryCounts {
     Object.keys(patch.critters).length +
     Object.keys(patch.friends).length +
     Object.keys(patch.props).length;
-  const paths = Object.keys(patch.trailNodes).length + patch.addedEdges.length + patch.removedEdges.length;
+  const paths = Object.keys(patch.trailNodes).length + (patch.removedNodes?.length ?? 0) + patch.addedEdges.length + patch.removedEdges.length;
   const comments = patch.comments.length;
   const strokes = patch.strokes.length;
   const snaps = patch.snaps.length;
@@ -391,27 +406,33 @@ export function loadDevMapPatch(storage?: Pick<Storage, 'getItem'>): DevMapPatch
   try {
     const raw = store.getItem(DEV_MAP_STORAGE_KEY);
     if (!raw) return emptyDevMapPatch();
-    const parsed = JSON.parse(raw) as Partial<DevMapPatch>;
-    if (!parsed || parsed.version !== 1) return emptyDevMapPatch();
-    return {
-      version: 1,
-      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
-      trees: parsed.trees && typeof parsed.trees === 'object' ? parsed.trees : {},
-      signs: parsed.signs && typeof parsed.signs === 'object' ? parsed.signs : {},
-      games: parsed.games && typeof parsed.games === 'object' ? parsed.games : {},
-      critters: parsed.critters && typeof parsed.critters === 'object' ? parsed.critters : {},
-      friends: parsed.friends && typeof parsed.friends === 'object' ? parsed.friends : {},
-      props: parsed.props && typeof parsed.props === 'object' ? parsed.props : {},
-      trailNodes: parsed.trailNodes && typeof parsed.trailNodes === 'object' ? parsed.trailNodes : {},
-      addedEdges: Array.isArray(parsed.addedEdges) ? parsed.addedEdges : [],
-      removedEdges: Array.isArray(parsed.removedEdges) ? parsed.removedEdges : [],
-      comments: Array.isArray(parsed.comments) ? parsed.comments : [],
-      strokes: Array.isArray(parsed.strokes) ? parsed.strokes : [],
-      snaps: Array.isArray(parsed.snaps) ? parsed.snaps : [],
-    };
+    return parseDevMapPatch(JSON.parse(raw));
   } catch {
     return emptyDevMapPatch();
   }
+}
+
+/** A patch from JSON (localStorage or an exported file), with every missing part filled in. Not version 1: empty. */
+export function parseDevMapPatch(value: unknown): DevMapPatch {
+  const parsed = value as Partial<DevMapPatch> | null;
+  if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) return emptyDevMapPatch();
+  return {
+    version: 1,
+    updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+    trees: parsed.trees && typeof parsed.trees === 'object' ? parsed.trees : {},
+    signs: parsed.signs && typeof parsed.signs === 'object' ? parsed.signs : {},
+    games: parsed.games && typeof parsed.games === 'object' ? parsed.games : {},
+    critters: parsed.critters && typeof parsed.critters === 'object' ? parsed.critters : {},
+    friends: parsed.friends && typeof parsed.friends === 'object' ? parsed.friends : {},
+    props: parsed.props && typeof parsed.props === 'object' ? parsed.props : {},
+    trailNodes: parsed.trailNodes && typeof parsed.trailNodes === 'object' ? parsed.trailNodes : {},
+    removedNodes: Array.isArray(parsed.removedNodes) ? parsed.removedNodes.filter((id): id is string => typeof id === 'string') : [],
+    addedEdges: Array.isArray(parsed.addedEdges) ? parsed.addedEdges : [],
+    removedEdges: Array.isArray(parsed.removedEdges) ? parsed.removedEdges : [],
+    comments: Array.isArray(parsed.comments) ? parsed.comments : [],
+    strokes: Array.isArray(parsed.strokes) ? parsed.strokes : [],
+    snaps: Array.isArray(parsed.snaps) ? parsed.snaps : [],
+  };
 }
 
 export function saveDevMapPatch(patch: DevMapPatch, storage?: Pick<Storage, 'setItem'>): boolean {
@@ -446,7 +467,7 @@ export function clearDevMapPatch(storage?: Pick<Storage, 'removeItem'>): void {
 export function generateTypeScriptPatch(patch: DevMapPatch): string {
   const lines: string[] = [
     `// Ramble Hollow Dev Map Layout Patch (${patch.updatedAt})`,
-    `// Paste updated coordinates into devMapEditor.ts, homeMap.ts, friends.ts, cocoa.ts, worldThings.ts, and errands.ts`,
+    '// Bake it into the source with `npm run devmap:apply -- <export.json>` (tools/devmap/apply.mjs)',
     '',
   ];
 
@@ -505,15 +526,17 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
 
   const propEntries = Object.entries(patch.props);
   if (propEntries.length > 0) {
-    lines.push('// ── World Props (cocoa.ts, worldThings.ts, errands.ts) ──');
+    lines.push('// ── World Props (src/core/lantern/devMapBaked.json `props`) ──');
     for (const [id, pt] of propEntries) {
-      lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} }`);
+      const turn = pt.rotation ? `, rotation: ${Math.round(pt.rotation)}` : '';
+      const size = pt.scale !== undefined && pt.scale !== 1 ? `, scale: ${Math.round(pt.scale * 100) / 100}` : '';
+      lines.push(`// ${id}: at: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)}${turn}${size} }`);
     }
     lines.push('');
   }
 
   const nodeEntries = Object.entries(patch.trailNodes);
-  if (nodeEntries.length > 0 || patch.addedEdges.length > 0 || patch.removedEdges.length > 0) {
+  if (nodeEntries.length > 0 || patch.addedEdges.length > 0 || patch.removedEdges.length > 0 || patch.removedNodes.length > 0) {
     lines.push('// ── Walkable Trail Nodes & Edges (src/core/lantern/homeMap.ts) ──');
     for (const [id, pt] of nodeEntries) {
       lines.push(`  ${id}: { x: ${Math.round(pt.x)}, y: ${Math.round(pt.y)} },`);
@@ -523,6 +546,9 @@ export function generateTypeScriptPatch(patch: DevMapPatch): string {
     }
     for (const [a, b] of patch.removedEdges) {
       lines.push(`  // REMOVE EDGE: ['${a}', '${b}'],`);
+    }
+    for (const id of patch.removedNodes) {
+      lines.push(`  // REMOVE POINT: ${id}`);
     }
     lines.push('');
   }

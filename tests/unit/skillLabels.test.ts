@@ -75,7 +75,8 @@ describe('skill labels (C7)', () => {
         // Ten letters of bold 20 px fit the 104 px wrap; a longer word would spill past it.
         for (const word of words(kindSkillLabel(kind))) expect(word.length, `${play.placeId}/${g.activityId}`).toBeLessThanOrEqual(10);
         const next = play.games[i + 1];
-        if (next) expect(Math.abs(next.at.x - g.at.x) * HOME_MAP.scale, `${play.placeId}/${g.activityId}`).toBeGreaterThanOrEqual(widest);
+        // Signs in one row (a sign moved up or down the path in Dev Mode stands in no row with it).
+        if (next && Math.abs(next.at.y - g.at.y) * HOME_MAP.scale < 120) expect(Math.abs(next.at.x - g.at.x) * HOME_MAP.scale, `${play.placeId}/${g.activityId}`).toBeGreaterThanOrEqual(widest);
       });
     }
   });

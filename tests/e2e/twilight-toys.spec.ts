@@ -108,16 +108,18 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
     test.setTimeout(waitFor(60_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await openAt(page, 'sledHill', 'rich');
+    // The footbridge lies on the plaza's south spoke, turned a quarter so its planks cross the walk (Dev Map 12-19):
+    // its west end (plank 0, the low note) is to the north.
+    await openAt(page, 'plaza', 'rich');
     const game = page.locator('#game');
     const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
-    const west = planks.map((p) => `${CHIME_BRIDGE.id}/${p.id}:${p.note}`).reverse().join(' ');
-    // Tap the open snow at the West Gate: the guide walks west over the bridge.
+    const south = planks.map((p) => `${CHIME_BRIDGE.id}/${p.id}:${p.note}`).join(' ');
+    // Tap the south junction: the guide walks south over the bridge, up the scale.
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
-    const gate = toScreen(TRAIL_NODES.westGate);
-    await tapDesign(page, gate.x - camX, gate.y - camY + 40);
-    await expect(game).toHaveAttribute('data-toy-notes', new RegExp(`${west}$`), { timeout: waitFor(15_000) });
+    const to = toScreen(TRAIL_NODES.plazaS);
+    await tapDesign(page, to.x - camX, to.y - camY);
+    await expect(game).toHaveAttribute('data-toy-notes', new RegExp(`${south}$`), { timeout: waitFor(15_000) });
     await expect(game).toHaveAttribute('data-beaver', '1', { timeout: waitFor(2_000) });
     expect(errors).toEqual([]);
   });

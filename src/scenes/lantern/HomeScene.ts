@@ -7,7 +7,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, exitDoor, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -53,6 +53,7 @@ import {
   effectiveTrees,
   isDevMapAllowed,
   loadDevMapPatch,
+  roundPt,
   shouldAutoOpenDevMap,
   treeTextureKey,
   type DevMapPatch,
@@ -62,6 +63,8 @@ import {
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
+import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
+import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
@@ -285,7 +288,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private devObjects: DevEditableObject[] = [];
   private devOverlay: DevMapOverlayHandle | null = null;
   private thingZones = new Map<string, Phaser.GameObjects.Zone>();
-  private thingOffsets = new Map<string, Pt>();
+  /** Things placed off where they were drawn (baked layout or Dev Mode): drawn point → map, and back. */
+  private thingPlaces = new Map<string, { place: (p: Pt) => Pt; unplace: (p: Pt) => Pt; pose: DevPose }>();
+  /** Props of every kind (music toys, posts, kettle, treasures...): the baked layout is put through these on every host. */
+  private propHandles: DevEditableObject[] = [];
   private pendingOpenActivity: { worldId: string; activityId: string } | null = null;
 
   constructor() {
@@ -368,7 +374,9 @@ export class LanternHomeScene extends Phaser.Scene {
     this.flyIn = null;
     this.devAllowed = isDevMapAllowed();
     this.devEditing = false;
-    this.devPatch = this.devAllowed ? loadDevMapPatch() : null;
+    // A patch saved before its moves were baked changes nothing now (devMapOps.rebaseDevMapPatch).
+    this.devPatch = this.devAllowed ? rebaseDevMapPatch(loadDevMapPatch(), devMapBaseline()) : null;
+    this.propHandles = [];
     this.devObjects = [];
     this.devOverlay = null;
     this.qualityTier = currentQualityTier();
@@ -390,10 +398,10 @@ export class LanternHomeScene extends Phaser.Scene {
     addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
-    this.thingOffsets.clear();
+    this.thingPlaces.clear();
     this.addThings();
     this.addCocoa();
-    if (this.devAllowed && this.cocoa) this.devObjects.push(...this.cocoa.getDevObjects(this.devPatch?.props));
+    if (this.cocoa) this.propHandles.push(...this.cocoa.getDevObjects(BAKED_PROPS));
     this.toys = new HomeToys({
       scene: this,
       play: (tones) => this.svc.sound.play(tones),
@@ -401,10 +409,10 @@ export class LanternHomeScene extends Phaser.Scene {
       tier: () => this.qualityTier,
       pools: () => this.richGlowObjs,
       mark: markState,
-      onMoveThing: (thingId, dx, dy) => this.moveThing(thingId, dx, dy),
+      onPlaceThing: (thingId, place, unplace, pose) => this.placeThing(thingId, place, unplace, pose),
     });
     this.toys.create();
-    if (this.devAllowed) this.devObjects.push(...this.toys.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.toys.getDevObjects(BAKED_PROPS));
     this.addTreasures();
     this.addAmbientCreatures();
     this.errands = new HomeErrands({
@@ -429,7 +437,7 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.errands.create();
-    if (this.devAllowed) this.devObjects.push(...this.errands.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.errands.getDevObjects(BAKED_PROPS));
     this.secrets = new HomeSecrets({
       picnic: refresh => {
         // The HUD runs in its own scene. Its mute target sits under the help button.
@@ -464,11 +472,12 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.secrets.create();
-    if (this.devAllowed) this.devObjects.push(...this.secrets.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.secrets.getDevObjects(BAKED_PROPS));
     this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
-    if (this.devAllowed) this.devObjects.push(...this.stage.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.stage.getDevObjects(BAKED_PROPS));
+    this.applyDevProps();
     this.syncStory();
     // A tablet can stay on the map overnight.
     let storyDay = dayOf(new Date());
@@ -1313,6 +1322,7 @@ export class LanternHomeScene extends Phaser.Scene {
           kind: 'friend',
           label: spot.id,
           pt: { x: mapPt.x, y: mapPt.y },
+          home: { x: spot.at.x, y: spot.at.y, rotation: 0, scale: 1 },
           radius: 56,
           moveTo: (nextPt) => {
             const s = toScreen(nextPt);
@@ -1918,6 +1928,7 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'sign',
         label: `sign:${spot.id}`,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: spot.sign.x, y: spot.sign.y, rotation: 0, scale: 1 },
         radius: 64,
         moveTo: (nextPt) => {
           const nf = toScreen(nextPt);
@@ -1961,6 +1972,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private spawnVillageTree(edit: DevTreeEdit): DevEditableObject | null {
+    const homeTree = DEFAULT_VILLAGE_TREES.find((t) => t.id === edit.id);
     const key = treeTextureKey(edit.kind);
     if (!this.textures.exists(key)) return null;
     const foot = toScreen({ x: edit.x, y: edit.y });
@@ -2038,6 +2050,7 @@ export class LanternHomeScene extends Phaser.Scene {
       kind: 'tree',
       label: edit.id,
       pt: { x: edit.x, y: edit.y },
+      home: homeTree ? { x: homeTree.x, y: homeTree.y, rotation: 0, scale: 1 } : undefined,
       radius: Math.max(58, edit.h * 0.42),
       hidden: Boolean(edit.hidden),
       treeMeta: meta,
@@ -2314,6 +2327,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const key = `${play.placeId}/${spot.id}`;
     const mapPt = this.devPatch?.games[key] ?? g.at;
     const at = toScreen(mapPt);
+    // Where the guide stands to play it: moves with the sign (Dev Mode drags them together).
+    let stand: Pt = { x: g.stand.x + mapPt.x - g.at.x, y: g.stand.y + mapPt.y - g.at.y };
     const foot = at.y + S.size / 2;
     const shade = this.add
       .image(at.x + 8, foot, FX_SHADE)
@@ -2356,7 +2371,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       // The guide walks over, then the name card asks: the big picture, the game's name said and written.
-      this.walkBeside(play, g.stand, () => this.askGame(play.placeId, spot, kind));
+      this.walkBeside(gameNode(play, g), stand, () => this.askGame(play.placeId, spot, kind));
     });
     if (this.devAllowed) {
       this.devObjects.push({
@@ -2364,10 +2379,12 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'game',
         label: spot.id,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: g.at.x, y: g.at.y, rotation: 0, scale: 1 },
         radius: 54,
         moveTo: (nextPt) => {
           bob?.stop();
           bob = null;
+          stand = { x: g.stand.x + nextPt.x - g.at.x, y: g.stand.y + nextPt.y - g.at.y };
           const na = toScreen(nextPt);
           const nf = na.y + S.size / 2;
           at.x = na.x;
@@ -2434,7 +2451,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
-  private walkBeside(play: HomePlay, spot: Pt, done: () => void): void {
+  private walkBeside(node: TrailNode, spot: Pt, done: () => void): void {
     const to = toScreen(spot);
     const last = (): void => {
       const token = this.walkToken;
@@ -2443,7 +2460,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
       this.walkToken++;
       last();
-    } else this.walkAlong(play.node, last);
+    } else this.walkAlong(node, last);
   }
 
   /** The game's panel opens over the map, which waits under it until the panel closes. */
@@ -2512,7 +2529,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card || this.leaving || this.playing || this.devEditing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
       // The guide comes over to where the critter can be seen, and then it is found.
-      this.walkBeside(play, stop, () => {
+      this.walkBeside(play.node, stop, () => {
         if (parade.find(c.id).verdict !== 'right') return;
         hit.disableInteractive();
         progress.addFind(c.id);
@@ -2542,6 +2559,7 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'critter',
         label: c.id,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: spot.x, y: spot.y, rotation: 0, scale: 1 },
         radius: 46,
         moveTo: (nextPt) => {
           hop?.stop();
@@ -2569,7 +2587,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
   private addTreasure(t: WorldTreasure): void {
     const devId = `treasure-${t.id}`;
-    const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+    const saved = BAKED_PROPS[devId];
     let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: t.at.x, y: t.at.y };
     const at = toScreen(livePt);
     const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
@@ -2598,7 +2616,7 @@ export class LanternHomeScene extends Phaser.Scene {
           startBob(pos.y);
         },
       };
-      this.devObjects.push(handle);
+      this.propHandles.push(handle);
     }
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
@@ -2639,7 +2657,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const marks: string[] = [];
     AMBIENT_CREATURES.forEach((c, idx) => {
       const devId = `ambient-${c.id}`;
-      const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+      const saved = BAKED_PROPS[devId];
       let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: c.at.x, y: c.at.y };
       let at = toScreen(livePt);
       const shadow = this.add.ellipse(at.x, at.y + c.size * 0.34, c.size * 0.72, c.size * 0.24, 0x1a2639, 0.22).setDepth(at.y - 2);
@@ -2685,7 +2703,7 @@ export class LanternHomeScene extends Phaser.Scene {
             if (!reacting) startIdle();
           },
         };
-        this.devObjects.push(handle);
+        this.propHandles.push(handle);
       }
       hit.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.playing || reacting) return;
@@ -2732,20 +2750,59 @@ export class LanternHomeScene extends Phaser.Scene {
   private moveThing(thingId: string, dx: number, dy: number): void {
     const thing = WORLD_THINGS.find((t) => t.id === thingId);
     if (!thing) return;
-    this.thingOffsets.set(thingId, { x: dx, y: dy });
+    const pose: DevPose = { x: thing.area.x + dx, y: thing.area.y + dy, rotation: 0, scale: 1 };
+    this.placeThing(thingId, (p) => ({ x: p.x + dx, y: p.y + dy }), (p) => ({ x: p.x - dx, y: p.y - dy }), pose);
+  }
+
+  /** A thing placed (moved, turned, sized): its tap area follows, and taps are read in the thing as drawn. */
+  private placeThing(thingId: string, place: (p: Pt) => Pt, unplace: (p: Pt) => Pt, pose: DevPose): void {
+    const thing = WORLD_THINGS.find((t) => t.id === thingId);
+    if (!thing) return;
+    this.thingPlaces.set(thingId, { place, unplace, pose });
     const zone = this.thingZones.get(thingId);
     if (zone) {
-      const next = toScreen({ x: thing.area.x + dx, y: thing.area.y + dy });
-      zone.setPosition(next.x, next.y);
+      const next = toScreen(place(thing.area));
+      // A quarter turn swaps the touch area's sides (it stays a box on the map).
+      const turned = Math.abs(Math.abs(pose.rotation) - 90) < 45;
+      const w = (turned ? thing.area.height : thing.area.width) * pose.scale * HOME_MAP.scale;
+      const h = (turned ? thing.area.width : thing.area.height) * pose.scale * HOME_MAP.scale;
+      zone.setPosition(next.x, next.y).setSize(w, h);
+      if (zone.input?.hitArea instanceof Phaser.Geom.Rectangle) zone.input.hitArea.setSize(w, h);
     }
     this.markThings();
   }
 
-  /** Shift a part's live painting point by any Dev Map Editor offset on its parent WorldThing. */
+  /** A point of a thing as drawn, where it is on the map now. */
+  private placed(thingId: string, p: Pt): Pt {
+    return this.thingPlaces.get(thingId)?.place(p) ?? p;
+  }
+
+  /** A point on the map, in the thing as drawn. */
+  private unplaced(thingId: string, p: Pt): Pt {
+    return this.thingPlaces.get(thingId)?.unplace(p) ?? p;
+  }
+
+  /** Shift a part's live painting point to where its WorldThing stands now (baked layout or Dev Mode). */
   private shiftedPart(thingId: string, part: ThingPart): ThingPart {
-    const off = this.thingOffsets.get(thingId);
-    if (!off || (off.x === 0 && off.y === 0)) return part;
-    return { ...part, at: { x: part.at.x + off.x, y: part.at.y + off.y } };
+    if (!this.thingPlaces.has(thingId)) return part;
+    return { ...part, at: this.placed(thingId, part.at) };
+  }
+
+  /**
+   * Every prop handle now stands where the baked layout put it: that is its `home`, what the editor's
+   * change list measures from. Then this browser's Dev Mode patch goes on top (Dev Mode hosts only).
+   */
+  private applyDevProps(): void {
+    for (const h of this.propHandles) {
+      h.home = { x: h.pt.x, y: h.pt.y, rotation: h.pose?.rotation ?? 0, scale: h.pose?.scale ?? 1 };
+      const edit = this.devPatch?.props[h.id];
+      if (!edit) continue;
+      const pose = poseOf(edit);
+      h.moveTo(roundPt(pose));
+      h.pt = { x: pose.x, y: pose.y };
+      if (h.transform && (pose.rotation !== h.home.rotation || pose.scale !== h.home.scale)) h.transform({ rotation: pose.rotation, scale: pose.scale });
+    }
+    if (this.devAllowed) this.devObjects.push(...this.propHandles);
   }
 
     /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
@@ -2782,8 +2839,7 @@ export class LanternHomeScene extends Phaser.Scene {
         if (this.playing && !house) return;
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
-        const off = this.thingOffsets.get(thing.id);
-        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy, off);
+        const part = pickAt(thing, this.unplaced(thing.id, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }), busy);
         if (!part && thing.tap === 'pick') {
           // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
           const ready = thing.parts.find(item => !busy.has(item.id));
@@ -2801,10 +2857,10 @@ export class LanternHomeScene extends Phaser.Scene {
         if (house) this.visit(house);
       });
 
-      // Expose non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney) in Dev Map Editor
-      if (this.devAllowed && thing.tap !== 'note' && thing.tap !== 'dusk') {
+      // Non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney): baked layout, and Dev Mode handles.
+      if (thing.tap !== 'note' && thing.tap !== 'dusk') {
         const devId = `thing-${thing.id}`;
-        const saved = this.devPatch?.props?.[devId];
+        const saved = BAKED_PROPS[devId];
         const handle: DevEditableObject = {
           id: devId,
           kind: 'prop',
@@ -2817,7 +2873,7 @@ export class LanternHomeScene extends Phaser.Scene {
           },
         };
         if (saved) handle.moveTo(saved);
-        this.devObjects.push(handle);
+        this.propHandles.push(handle);
       }
     }
     this.markThings();
@@ -2827,10 +2883,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private markThings(): void {
     const ripe: string[] = [];
     for (const thing of WORLD_THINGS) {
-      const off = this.thingOffsets.get(thing.id);
       for (const part of thing.parts) {
         if (this.picked.has(`${thing.id}/${part.id}`)) continue;
-        const at = toScreen(off ? { x: part.at.x + off.x, y: part.at.y + off.y } : part.at);
+        const at = toScreen(this.placed(thing.id, part.at));
         ripe.push(`${thing.id}/${part.id}:${Math.round(at.x)},${Math.round(at.y)}`);
       }
     }
