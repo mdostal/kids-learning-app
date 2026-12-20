@@ -17,17 +17,20 @@ import {
   type PathStep,
   type Stage,
 } from '../../../core/activities/letters/readingPath';
+import { pictureOf, stoneWords } from '../../../core/activities/letters/pathWords';
 import { SoundBench, type BlendRound, type FindRound } from '../../../core/activities/letters/sound-bench';
 import { PATH_BOARD, pathStarAt } from '../../../core/layout';
 import { reducedMotion } from '../../../core/motion';
 import { Palette } from '../../../core/palette';
 import { Tones } from '../../../core/sound';
 import { markState } from '../../../services';
+import { tapNudge } from '../../tapNudge';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
 import { CabinLadder, cabinSoundLine, drawGrapheme, drawMouth, mouthOf, SlideRow } from './cabin';
 import { addPicture, nameLine, Points, roundBox, sayThenRun, wordLine } from './kit';
+import { PathWordsPlay } from './pathWordsView';
 import { BENCH_CX, MOUTH, MOUTH_CARD, SLED_CARD, SLED_TRACK_Y, sledChoiceAt, SLIDE_TILE, slideTileAt, SOUND_CARD, soundCardAt } from './layout';
 
 const TILE_COLORS = [Palette.cream, Palette.portalLight, Palette.guideBelly];
@@ -67,13 +70,18 @@ function starSlot(s: ActivityScene, at: { x: number; y: number }): Phaser.GameOb
  * it (tap the mouth to hear it again). The sitting is planned around the
  * stone's sounds (mostly wins, the stone's sounds twice each, the easy-win
  * swap after two misses) and ends on one slide-and-pick word once two can be
- * read. Then the board comes back, the stone's stars fill in, and the game ends.
- * Nothing is counted until a stone is tapped.
+ * read. Blend and Words stones play in pathWordsView.ts. Then the board comes
+ * back, the stone's stars fill in, and the game ends. Nothing is counted until
+ * a stone is tapped.
  */
 export class SoundBenchView implements ActivityView {
   private readonly ladder: CabinLadder;
   private game?: SoundBench;
+  /** A Blend or Words stone being played. */
+  private words?: PathWordsPlay;
   private step?: PathStep;
+  /** The stones drawn on the board, to bounce a tap on one that is not open yet. */
+  private readonly stoneShapes = new Map<string, Phaser.GameObjects.Graphics>();
   private readonly points: Points;
   private readonly roundObjects: Phaser.GameObjects.GameObject[] = [];
   private readonly boardObjects: Phaser.GameObjects.GameObject[] = [];
@@ -97,6 +105,7 @@ export class SoundBenchView implements ActivityView {
   }
 
   intro(): string[] {
+    if (this.words) return this.words.ask();
     if (!this.game) return [line('letters.path.intro'), ...(waitingOnMastery(this.ladder.rec) ? [line('letters.path.third')] : [])];
     return [line('letters.bench.intro'), ...this.ask()];
   }
@@ -106,6 +115,7 @@ export class SoundBenchView implements ActivityView {
   private clearBoard(): void {
     this.boardObjects.forEach((o) => o.destroy());
     this.boardObjects.length = 0;
+    this.stoneShapes.clear();
   }
 
   /** The ribbon and the 7 stones; `grow` stars on the played stone pop in one by one. */
@@ -162,14 +172,21 @@ export class SoundBenchView implements ActivityView {
     g.fillStyle(STAGE_COLOR[step.stage], open ? 0.35 : 0.2).fillCircle(0, 0, R - 10);
     g.lineStyle(glowing ? 8 : 4, glowing ? Palette.gold : open ? Palette.ink : Palette.silverDark, 1).strokeCircle(0, 0, R);
     this.boardObjects.push(g);
+    this.stoneShapes.set(step.id, g);
     if (glowing) {
       const ring = this.s.add.graphics({ x: at.x, y: at.y });
       ring.lineStyle(6, Palette.flame, 0.8).strokeCircle(0, 0, R + 12);
       this.boardObjects.push(ring);
       if (!this.still) this.s.tweens.add({ targets: ring, scale: 1.08, alpha: 0.4, duration: 800, yoyo: true, repeat: -1 });
     }
-    // A Sounds stone shows its letters; the later stages stay plain until their slices land.
-    if (playable && (open || stars > 0 || glowing)) {
+    // A Sounds stone shows its letters, a Blend stone the sled, a Words stone one of its pictures;
+    // the later stages stay plain until their slices land.
+    const face = playable && (open || stars > 0 || glowing);
+    if (face && step.stage !== 'sounds') {
+      const key = step.stage === 'blend' ? Tex.Sled : pictureOf(stoneWords(step).find((w) => pictureOf(w)) ?? '');
+      if (key) this.boardObjects.push(addPicture(this.s, key, at.x, at.y, R * 1.25, R * 1.1).setAlpha(open ? 1 : 0.5));
+    }
+    if (face && step.stage === 'sounds') {
       const n = step.sounds.length;
       const size = n >= 3 ? 46 : n === 2 ? 60 : 78;
       step.sounds.forEach((id, k) => {
@@ -204,10 +221,12 @@ export class SoundBenchView implements ActivityView {
   }
 
   private tapStone(step: PathStep): void {
-    if (this.s.locked || this.game) return;
+    if (this.s.locked || this.game || this.words) return;
     const rec = this.ladder.rec;
     if (!isOpen(rec, step)) {
       // A stone further along (or a stage still to come): no wrong taps, just point at the glowing one.
+      const shape = this.stoneShapes.get(step.id);
+      if (shape) tapNudge(this.s, shape, `stone-${step.id}`);
       this.s.say(line('letters.path.notyet'));
       const glow = glowingStep(rec);
       const at = PATH_BOARD.stones[pathWindow(rec, glow).indexOf(glow)];
@@ -224,6 +243,10 @@ export class SoundBenchView implements ActivityView {
     const third = !fresh && step === glowingStep(rec) && waitingOnMastery(rec);
     this.before = { stars: starsOf(rec, step), open: new Set(openSteps(rec).map((st) => st.id)) };
     this.step = step;
+    if (step.stage === 'blend' || step.stage === 'words') {
+      this.startWords(step, third);
+      return;
+    }
     this.game = new SoundBench(this.s.mode, this.s.rng, rec, {
       plan: (r, rng) => planStepSitting(r, rng, step),
       tiles: (r) => tileSounds(r, step, introducedSounds(r)),
@@ -239,6 +262,20 @@ export class SoundBenchView implements ActivityView {
     this.s.sayChain([opening, ...this.ask()]);
   }
 
+  /** Play a Blend or Words stone (pathWordsView.ts); the sitting is counted as it starts. */
+  private startWords(step: PathStep, third: boolean): void {
+    markState('pathStep', step.id);
+    this.clearBoard();
+    this.s.clearTarget();
+    this.words = new PathWordsPlay(this.s, this.ladder.rec, step, {
+      points: (n) => this.points.set(n),
+      save: () => this.ladder.save(),
+      done: () => this.endSitting(),
+    });
+    const opening = third ? line('letters.path.third') : step.stage === 'blend' ? line('letters.path.blend') : line('letters.path.words');
+    this.words.start(opening);
+  }
+
   /** The sitting is over: back to the board, the stars fill in, then the game's own star. */
   private endSitting(): void {
     const rec = this.ladder.rec;
@@ -252,11 +289,13 @@ export class SoundBenchView implements ActivityView {
     this.mouthZone?.destroy();
     this.mouthZone = undefined;
     this.game = undefined;
+    this.words?.destroy();
+    this.words = undefined;
     const grew = Math.max(0, now - this.before.stars);
     this.showBoard(step, grew);
     this.s.clearTarget();
     const lines = [
-      ...(grew > 0 ? [now >= 3 ? line('letters.path.star3') : now === 2 ? line('letters.path.star2') : line('letters.path.star1')] : []),
+      ...(grew > 0 ? [now >= 3 ? (step.stage === 'sounds' ? line('letters.path.star3') : line('letters.path.star3words')) : now === 2 ? line('letters.path.star2') : line('letters.path.star1')] : []),
       ...(opened ? [line('letters.path.open')] : []),
     ];
     // sayThenRun: the game always ends, even if a voice never reports the end of a line.
@@ -375,7 +414,8 @@ export class SoundBenchView implements ActivityView {
     const r = game.current;
     if (!r) return;
     if (r.step === 'blend' && !game.track.complete) {
-      // A picture before the slide is not wrong: slide first.
+      // A picture before the slide is not wrong: it answers, and points at the slide.
+      tapNudge(this.s, obj, `bench-${choice}`);
       this.s.say(line('letters.bench.blend'));
       const next = slideTileAt(game.track.passed, r.sounds.length, BENCH_CX, SLED_TRACK_Y);
       this.s.glow(next.x, next.y, SLIDE_TILE.width / 2 + 20);

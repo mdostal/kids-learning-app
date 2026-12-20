@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { freshRecord, recordAnswer, UNITS } from '../../src/core/activities/letters/phonemeLadder';
-import { selectNextActivity } from '../../src/core/learningEngine';
+import { READING_PATH_BONUS, selectNextActivity } from '../../src/core/learningEngine';
 import { bandStartingRung, findPreset, isEligibleForPreset, learningCatalog } from '../../src/core/learningGraph';
 import { LearningSessionStore } from '../../src/core/learningSession';
 import { effectiveMastery, freshSkillMastery, masteryBand, reviewUrgency, updateBkt } from '../../src/core/masteryModel';
@@ -180,6 +180,43 @@ describe('Adaptive Learning Mode (Option B)', () => {
     // Should pull an R2 word/blending game via the Sound -> Word spiral bridge!
     expect(res.pick.node.rung).toBe(2);
     expect(res.pick.breakdown.review).toBeGreaterThanOrEqual(10);
+  });
+
+  it('leans towards the Sound Bench while a reading path stone waits there below two stars', () => {
+    const child = newChild('c1', 'bear', { band: 'b' });
+    const base = {
+      child,
+      skills: {},
+      presetId: 'letters-numbers' as const,
+      nowMs: 1_700_000_000_000,
+      recentKeys: [],
+      recentKinds: [],
+      sessionSubjectCounts: {},
+      lastSubject: null,
+      subjectRun: 0,
+      lastRungBySubject: {},
+      lastFirstTryRate: null,
+      recoveryActive: false,
+      calmBreaks: true,
+      pace: 'balanced' as const,
+      turnIndex: 0,
+    };
+    const bench = (ladder: ReturnType<typeof freshRecord>) => {
+      const res = selectNextActivity({ ...base, ladder, excludeKeys: learningCatalog().filter((n) => n.kind !== 'sound-bench').map((n) => n.key) });
+      expect(res.pick.node.kind).toBe('sound-bench');
+      return res.pick;
+    };
+    const waiting = freshRecord();
+    // Every stone the child can open has two stars or more (u2 waits on the ladder: no sound is mastered yet).
+    const done = freshRecord();
+    done.path = { 'u1-blend': 2, 'u1-words': 2 };
+    for (const s of ['u1-sounds-s-a', 'u1-sounds-t-p', 'u1-sounds-i-n']) done.path[s] = 3;
+    const a = bench(waiting);
+    const b = bench(done);
+    expect(a.breakdown.review - b.breakdown.review).toBe(READING_PATH_BONUS);
+    // Just played: no nudge back to it.
+    const again = selectNextActivity({ ...base, ladder: waiting, recentKeys: ['letters/sound-bench'], excludeKeys: learningCatalog().filter((n) => n.kind !== 'sound-bench').map((n) => n.key) });
+    expect(again.pick.breakdown.review).toBe(b.breakdown.review);
   });
 
   it('produces Parent Area Mastery & Explainability summaries and respects forget(childId)', () => {

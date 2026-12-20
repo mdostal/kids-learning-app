@@ -1,7 +1,7 @@
 id: reading-path-2
 epic: reading-path
 title: The path board at the Sound Bench; Sounds stones playable
-status: done-pending-merge
+status: done
 complexity: high
 methodology: tdd
 depends_on: [reading-path-1]
