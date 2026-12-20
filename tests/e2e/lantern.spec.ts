@@ -1,7 +1,7 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, toMyStickers } from './helpers';
-import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign } from './lantern-helpers';
+import { gameNode, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome } from '../../src/core/lantern/friends';
@@ -267,12 +267,18 @@ test.describe('the lantern look', () => {
     // so the settled view may be near `plazaS` (kwanzaa visible) or `numbers`. Tap any on-screen sign.
     const signIds = ((await game.getAttribute('data-signs')) ?? '').split(' ').map((s) => s.split(':')[0]!).filter(Boolean);
     let visible: string | undefined;
-    for (const id of signIds) {
-      if (await signOnScreen(page, id)) {
-        visible = id;
-        break;
+    const findSign = async (): Promise<boolean> => {
+      for (const id of signIds) {
+        if (await signOnScreen(page, id)) {
+          visible = id;
+          return true;
+        }
       }
-    }
+      return false;
+    };
+    // The founder's drawn paths (Dev Map 12-19) put walk points between the signs south-west of the plaza: landing
+    // there, the nearest sign can be just off screen. Walk on toward the plaza until one is in view.
+    if (!(await findSign())) await walkTrail(page, 'plaza', findSign);
     expect(visible, 'at least one place sign is on screen after landing').toBeDefined();
     await tapSign(page, visible!);
     await answerCard(page, 'stay');
@@ -463,19 +469,10 @@ test.describe('the lantern look', () => {
     await answerCard(page, 'stay');
     await mapSettled(page);
 
-    // Walk across the east border onto shore, coastGate, beachPath and coast (each stop is on screen from the one before).
-    const coast = toScreen(TRAIL_NODES.coast);
-    for (const stop of [toScreen(TRAIL_NODES.shore), toScreen(TRAIL_NODES.coastGate), toScreen(TRAIL_NODES.beachPath), coast]) {
-      const camX = Number(await game.getAttribute('data-cam-x'));
-      const camY = Number(await game.getAttribute('data-cam-y'));
-      // Shore is just beyond the viewport. Tap open snow above the coast ring in its catchment.
-      const x = Math.round(stop.x - camX);
-      const y = Math.round(stop.y - camY);
-      if (x >= DESIGN.width) await tapDesign(page, DESIGN.width - 40, y - 100);
-      else await tapDesign(page, x, y);
-      await expect(game).toHaveAttribute('data-guide-at', `${Math.round(stop.x)},${Math.round(stop.y)}`, { timeout: waitFor(20_000) });
-      await mapSettled(page);
-    }
+    // Walk across the east border along the trail to the coast junction (the Dev Map drew this walk, so
+    // follow the graph rather than a fixed list of junctions).
+    await walkTrail(page, 'coast');
+    await mapSettled(page);
   };
 
   test('a small place is played on the map: no card at its sign, a game opens over the map, and its star lands on the sign', async ({ page }) => {
@@ -580,8 +577,12 @@ test.describe('the lantern look', () => {
     await expect.poll(() => spoken(page), { timeout: waitFor(5_000) }).toContain(lanternLine('here.shore'));
     await expect(game).toHaveAttribute('data-card', 'none');
     await mapSettled(page);
-    for (const g of HOME_PLAYS.find((p) => p.placeId === 'shore')!.games) expect(await gameOnScreen(page, `shore/${g.activityId}`), g.activityId).not.toBeNull();
-    await openHomeGame(page, 'shore/rhyme-basket', 'rhyme-basket');
+    // The games that stand on the sands are in view (the founder's 12-19 layout put the others up the beach).
+    const shore = HOME_PLAYS.find((p) => p.placeId === 'shore')!;
+    const onSands = shore.games.filter((g) => gameNode(shore, g) === 'sands');
+    expect(onSands.length).toBeGreaterThan(0);
+    for (const g of onSands) expect(await gameOnScreen(page, `shore/${g.activityId}`), g.activityId).not.toBeNull();
+    await openHomeGame(page, 'shore/color-hunt', 'color-hunt');
     await expectScene(page, 'home');
     expect(errors).toEqual([]);
   });
@@ -1098,7 +1099,11 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-card', 'christmas', { timeout: waitFor(60_000) });
     await answerCard(page, 'stay');
     await expect(game).toHaveAttribute('data-world-tile', 'home');
-    await expect(game).toHaveAttribute('data-world-tiles', round, { timeout: waitFor(15_000) });
+    // The far column is let go. The walk back follows the founder's south path (12-19), so the row below the
+    // village may still be held (its middle is under two tiles away); the village window is all there.
+    await expect(game).not.toHaveAttribute('data-world-tiles', /c2r/, { timeout: waitFor(15_000) });
+    const held = ((await game.getAttribute('data-world-tiles')) ?? '').split(' ');
+    expect(held).toEqual(expect.arrayContaining(round.split(' ')));
     expect(errors).toEqual([]);
   });
 
@@ -1146,7 +1151,7 @@ test.describe('the lantern look', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Shell Shore stands on the coast tile: the picture map walks to the sand with no card, its five games open over the map, and reload stays on the coast', async ({ page }) => {
+  test('Shell Shore stands on the coast tile: the picture map walks to the sand with no card, its games open over the map, and reload stays on the coast', async ({ page }) => {
     test.setTimeout(waitFor(240_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -1173,12 +1178,16 @@ test.describe('the lantern look', () => {
     // Snow falls over the snowy village, not over the sand.
     await expect(game).toHaveAttribute('data-snowfall', '0');
 
-    // All five Shore game signs are on screen on the sand; the first opens over the map with the scene still home.
+    // The Shore games that stand on the sand are on screen (the founder's 12-19 layout put Shells, Rhyming and
+    // Treasure Map up the beach, each at its own stop); Colors opens over the map with the scene still home.
     await mapSettled(page);
-    for (const id of shoreGames) expect(await gameOnScreen(page, id), id).not.toBeNull();
-    await openHomeGame(page, 'shore/shell-sort', 'shell-sort');
+    const shore = HOME_PLAYS.find((p) => p.placeId === 'shore')!;
+    const onSands = shore.games.filter((g) => gameNode(shore, g) === 'sands').map((g) => `shore/${g.activityId}`);
+    expect(onSands).toEqual(['shore/color-hunt', 'shore/tide-pool-count']);
+    for (const id of onSands) expect(await gameOnScreen(page, id), id).not.toBeNull();
+    await openHomeGame(page, 'shore/color-hunt', 'color-hunt');
     await expectScene(page, 'home');
-    await expect(game).toHaveAttribute('data-home-game', 'shore/shell-sort');
+    await expect(game).toHaveAttribute('data-home-game', 'shore/color-hunt');
 
     // Closing it returns to the map on the coast tile.
     await page.waitForTimeout(500);
@@ -1209,14 +1218,8 @@ test.describe('the lantern look', () => {
     const rocks = await findCritter('main');
     // Resting by the first game is remembered as the sands, not the trail's end behind it.
     await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null')?.children[0].homeAt as string | undefined)), { timeout: waitFor(10_000) }).toBe('sands');
-    // Walk east along the spread-out beach (PANT-2472) via the low Colors game so the far-east tide pool comes into view.
-    // Not via Rhyming: it stands up the beach, and from there Treasure Map is at the bottom edge, under the preview bar.
-    await mapSettled(page);
-    const midShore = await gameOnScreen(page, 'shore/color-hunt');
-    expect(midShore, 'shore/color-hunt on screen from west headland').not.toBeNull();
-    await tapDesign(page, midShore!.x, midShore!.y);
-    await answerGameCard(page, 'stay');
-    await openHomeGame(page, 'shore/treasure-map', 'treasure-map');
+    // Open the east game on the sand (Tide Pool) so the far-east tide rocks come into view.
+    await openHomeGame(page, 'shore/tide-pool-count', 'tide-pool-count');
     await page.waitForTimeout(500);
     await tapDesign(page, ACTIVITY_BAR.close.x, ACTIVITY_BAR.close.y);
     await expect(game).toHaveAttribute('data-home-game', 'none');

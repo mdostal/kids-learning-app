@@ -8,6 +8,7 @@ import {
   HOME_PLAYS,
   HOME_SPOTS,
   HOME_START,
+  gameNode,
   toScreen,
   TRAIL_EDGES,
   TRAIL_NODES,
@@ -36,6 +37,9 @@ interface Box {
 const dist = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.y - b.y);
 const overlaps = (a: Box, b: Box): boolean =>
   Math.abs(a.x - b.x) * 2 < a.width + b.width && Math.abs(a.y - b.y) * 2 < a.height + b.height;
+
+/** Houses whose sign the founder placed in front of a corner of the house (Dev Mode, 2026-12-19). */
+const FRONT_OF_HOUSE = new Set(['christmas', 'hanukkah', 'kwanzaa']);
 
 const signBox = (sign: Pt): Box => ({
   x: toScreen(sign).x,
@@ -115,7 +119,10 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
         height: house.height * HOME_MAP.scale,
       };
       const spot = HOME_SPOTS.find((s) => s.id === house.id)!;
-      expect(overlaps(hBox, signBox(spot.sign)), `house ${house.id} overlaps its own sign`).toBe(false);
+      // The founder stood the three holiday signs in front of a corner of their cabins in Dev Mode (2026-12-19):
+      // it may cover a corner of its own cabin from in front (its foot low on the house), never the door (checked above).
+      if (FRONT_OF_HOUSE.has(house.id)) expect(toScreen(spot.sign).y, `sign ${spot.id} stands in front of its house`).toBeGreaterThan(hBox.y + hBox.height / 4);
+      else expect(overlaps(hBox, signBox(spot.sign)), `house ${house.id} overlaps its own sign`).toBe(false);
     }
   });
 
@@ -177,7 +184,7 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
     }
   });
 
-  it('keeps each holiday sign tappable from the start, and Treasure Map in view from Colors (PANT-2402)', () => {
+  it('keeps each holiday sign tappable from the start, and Tide Pool in view from Colors (PANT-2402)', () => {
     // Where a point lands on screen with the camera following the guide at `at` (clamped to the world, as Phaser does).
     // The window is the tests' tappable one (tests/e2e/lantern-helpers.ts): clear of the top band and the screen edges.
     const world = worldScreenBounds();
@@ -198,9 +205,10 @@ describe('home-map spatial spacing & overlap guards (PANT-2462)', () => {
 
     const shore = HOME_PLAYS.find((p) => p.placeId === 'shore')!;
     const game = (id: string) => shore.games.find((g) => g.activityId === id)!;
-    for (const g of shore.games) expect(onScreen(toScreen(g.at), TRAIL_NODES.sands), `${g.activityId} from the sands`).toBe(true);
-    // tests/e2e/lantern.spec.ts walks to Treasure Map via Colors, so it must be on screen, clear of the bottom bar, from there.
-    const treasure = toScreen(game('treasure-map').at);
-    expect(onScreen({ x: treasure.x, y: treasure.y + 80 }, game('color-hunt').stand), 'treasure-map from color-hunt').toBe(true);
+    // Each shore game is on screen from its junction: the sands, or its own stop up the north beach (Dev Mode, 2026-12-19).
+    for (const g of shore.games) expect(onScreen(toScreen(g.at), TRAIL_NODES[gameNode(shore, g)]), `${g.activityId} from ${gameNode(shore, g)}`).toBe(true);
+    // tests/e2e/lantern.spec.ts opens Tide Pool after Colors, so it must be on screen, clear of the bottom bar, from there.
+    const pool = toScreen(game('tide-pool-count').at);
+    expect(onScreen({ x: pool.x, y: pool.y + 80 }, game('color-hunt').stand), 'tide-pool-count from color-hunt').toBe(true);
   });
 });

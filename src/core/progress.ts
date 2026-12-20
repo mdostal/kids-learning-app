@@ -1,5 +1,6 @@
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
+import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -26,6 +27,7 @@ import type { CastSkin } from '../lantern/rig';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
+import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
@@ -124,6 +126,8 @@ interface Sale {
 export interface Child {
   clinicPatch?: Patch;
   picnicCloth?: Motif;
+  /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
+  salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -149,6 +153,12 @@ export interface Child {
    * and read as off.
    */
   signWords?: boolean;
+  /**
+   * The voice set this child hears (a grown-up's pick in the Voice setting): a confirmed set's name
+   * (content/voice/<name>.json). Missing means the usual voice. A name the game no longer has, or one
+   * not confirmed, is heard as the usual voice (src/core/voicePack.ts layersFor).
+   */
+  voice?: string;
   /** Rhythm drums' speed (Music Pond): slow beats get a wider timing window. */
   tempo: Tempo;
   /** How many breaths Breathing buddy counts (3, 5 or 10). */
@@ -200,7 +210,7 @@ export interface ProgressData {
   current: string;
 }
 
-export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'signWords' | 'tempo' | 'breaths'>>;
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'signWords' | 'voice' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
   const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
@@ -248,6 +258,10 @@ function applySettings(child: Child, s: ChildSettings): Child {
   if (s.signWords !== undefined) {
     if (s.signWords === true) child.signWords = true;
     else delete child.signWords;
+  }
+  if ('voice' in s) {
+    if (typeof s.voice === 'string' && VOICE_SET_RE.test(s.voice) && s.voice !== DEFAULT_SET) child.voice = s.voice;
+    else delete child.voice;
   }
   if (s.tempo !== undefined && TEMPOS.includes(s.tempo)) child.tempo = s.tempo;
   if (s.breaths !== undefined && (BREATH_COUNTS as readonly number[]).includes(s.breaths)) child.breaths = s.breaths;
@@ -374,11 +388,14 @@ function parseChild(v: unknown): Child | null {
     calm: o.calm === true,
     captions: o.captions === true,
     signWords: o.signWords === true,
+    ...(typeof o.voice === 'string' ? { voice: o.voice } : {}),
     tempo: o.tempo as Tempo,
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const salon = readSalon(o.salon);
+  if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
@@ -492,6 +509,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
     for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
@@ -889,6 +907,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the salon's next request and free-play look for this child (PANT-2832). */
+  setSalon(save: SalonSave): void {
+    const salon = readSalon(save);
+    if (salon) this.me.salon = salon;
+    else delete this.me.salon;
+    this.changed();
+  }
+
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
   get buddy(): FriendId | undefined {
     return this.me.buddy;
@@ -1129,7 +1155,22 @@ export class Progress {
     return got;
   }
 
-  /** Drop the delivery under way (code paths only; there is no child-facing cancel). */
+  /**
+   * The child chose another friend for the cocoa under way (they tapped a
+   * chilly friend). The rider stays. False when there is no delivery, it
+   * already goes to them, or the pair is not valid (the rider cannot get its own cocoa).
+   */
+  redirectDelivery(to: FriendId): boolean {
+    const d = this.me.delivery;
+    if (!d || d.to === to) return false;
+    const ok = parseDelivery({ rider: d.rider, to });
+    if (!ok) return false;
+    this.me.delivery = ok;
+    this.changed();
+    return true;
+  }
+
+  /** Drop the delivery under way, with no penalty: the "put the sled back" button on the home map (founder triage t-036). */
   cancelDelivery(): void {
     if (!this.me.delivery) return;
     delete this.me.delivery;
@@ -1304,6 +1345,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
@@ -1325,6 +1367,7 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.salon;
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;

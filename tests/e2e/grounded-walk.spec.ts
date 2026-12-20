@@ -117,12 +117,14 @@ async function snap(page: Page, info: import('@playwright/test').TestInfo, name:
 }
 
 test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
-  test('Rich: resting at Sled Hill behind the fir fades only that canopy to 0.35; the spruce in front stays solid', async ({ page }, info) => {
-    await openAt(page, 'sledHill', 'rich');
+  // The founder moved tree-sled-fir off the sled run on 12-19 (Dev Mode export), so the guide now rests
+  // behind a canopy in the west meadow: tree-west-spruce-2 is the only tree that hides that junction.
+  test('Rich: resting in the west meadow behind the spruce fades only that canopy to 0.35; the trees round it stay solid', async ({ page }, info) => {
+    await openAt(page, 'westMeadow', 'rich');
     const game = page.locator('#game');
-    await expect(game).toHaveAttribute('data-canopy-faded', 'tree-sled-fir');
-    await expect(game).toHaveAttribute('data-canopy-alpha', 'tree-sled-fir:0.35', { timeout: waitFor(5_000) });
-    await snap(page, info, 'sled-hill-behind-fir');
+    await expect(game).toHaveAttribute('data-canopy-faded', 'tree-west-spruce-2');
+    await expect(game).toHaveAttribute('data-canopy-alpha', 'tree-west-spruce-2:0.35', { timeout: waitFor(5_000) });
+    await snap(page, info, 'west-meadow-behind-spruce');
   });
 
   test('Rich: walking past tree-north-fir and tree-sw-spruce fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
@@ -183,11 +185,10 @@ async function ride(page: Page, info: import('@playwright/test').TestInfo, quali
 
 test.describe('sled ride (plan §5, §6.4)', () => {
   // Story 1: the guide rides in front with Nubbin behind.
-  test('Story 1: the guide and Nubbin mount, ride and step off; on Rich the riders pass behind tree-sled-fir', async ({ page }, info) => {
+  // The founder moved tree-sled-fir off the run on 12-19, so no canopy hides the riders any more.
+  test('Story 1: the guide and Nubbin mount, ride and step off', async ({ page }, info) => {
     const log = await ride(page, info, 'rich', 'lantern', 'nubbin');
     expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
-    // The riders start behind the fir at the crest and slide out from behind it.
-    expect(fadesOf(log, 'tree-sled-fir').clears).toBeGreaterThanOrEqual(1);
   });
 
   for (const { skin } of PLUSH_SKINS) {

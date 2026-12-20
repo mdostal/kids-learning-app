@@ -14,6 +14,7 @@
     "sled.cocoa-thanks": { "text": "Warm and cozy! Thank you for the cocoa!" },
     "stay": { "text": "Okay! Let's look around some more." },
     "go": { "text": "Here we go!" },
+    "path.hello": { "text": "Here's today's adventure! Pick a stop, or follow the lantern." },
     "ask.any": { "text": "Shall we go in?" },
     "ask.christmas": { "text": "The Christmas house! Shall we go in?" },
     "ask.hanukkah": { "text": "The Hanukkah house! Shall we go in?" },

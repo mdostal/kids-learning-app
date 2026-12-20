@@ -1,7 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
-import { answerCard, gameOnScreen, mapSettled } from './lantern-helpers';
+import { answerCard, gameOnScreen, mapSettled, walkTrail } from './lantern-helpers';
 import { answerGameCard, enterPlace, expectScene, openMap, openSign, tapDesign, tapMapPlace, welcomed, type PlaceId } from './helpers';
-import { playedAtHome } from '../../src/core/lantern/homeMap';
+import { gameNode, HOME_PLAYS, playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
 /** Every place a child can open from the picture map (src/core/places.ts). */
@@ -154,9 +154,15 @@ test.describe('nothing is closed (lantern)', () => {
           }
           const key = entry.split(':')[0]!;
           await mapSettled(page);
+          // A game that stands at its own stop up the beach (the founder's 12-19 layout) is a short walk on.
+          const play = HOME_PLAYS.find((p) => p.placeId === id)!;
+          const stop = gameNode(play, play.games.find((g) => `${id}/${g.activityId}` === key)!);
+          if (!(await gameOnScreen(page, key))) await walkTrail(page, stop, async () => (await gameOnScreen(page, key)) !== null);
+          await mapSettled(page);
           const at = await gameOnScreen(page, key);
           expect(at, `${key} is off screen after the map walk`).not.toBeNull();
-          await tapDesign(page, at!.x, at!.y);
+          // Arriving on a game's own stop opens its card already; a second tap would close it.
+          if ((await game.getAttribute('data-game-card')) !== key) await tapDesign(page, at!.x, at!.y);
           await expect(game, key).toHaveAttribute('data-game-card', key, { timeout: waitFor(30_000) });
           await answerGameCard(page, 'go');
           await expect(game).toHaveAttribute('data-activity', /:play$/, { timeout: waitFor(30_000) });

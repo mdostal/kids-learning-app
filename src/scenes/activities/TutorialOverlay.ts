@@ -116,8 +116,10 @@ export class TutorialOverlay {
         .setOrigin(0.5),
     );
 
+    // On the card's middle, like the stage and the footer under it (it was 12 px right of it; layout sweep, t-016).
+    // At most 330 px wide, it stays clear of the pill and the dots.
     const title = scene.add
-      .text(CX + 12, headerY, this.spec.title, {
+      .text(CX, headerY, this.spec.title, {
         fontFamily: FONT,
         fontSize: '25px',
         fontStyle: 'bold',
@@ -182,19 +184,20 @@ export class TutorialOverlay {
         this.dismiss();
       });
     } else {
-      const hintBg = scene.add.graphics();
-      hintBg.fillStyle(Palette.sky, 0.45).fillRoundedRect(CX - 165, footerY - 19, 330, 38, 19);
-      this.root.add(hintBg);
-      this.root.add(
-        scene.add
-          .text(CX, footerY, 'Watch a quick sample — tap anywhere to play!', {
-            fontFamily: FONT,
-            fontSize: '16px',
-            fontStyle: 'bold',
-            color: PaletteHex.ink,
-          })
-          .setOrigin(0.5),
-      );
+      const hint = scene.add
+        .text(CX, footerY, 'Watch a quick sample — tap anywhere to play!', {
+          fontFamily: FONT,
+          fontSize: '16px',
+          fontStyle: 'bold',
+          color: PaletteHex.ink,
+        })
+        .setOrigin(0.5)
+        .setName('tutorial-hint');
+      // The pill fits its words (a fixed 330 px pill left them 20 px past each end; layout sweep, t-016).
+      const hintW = Math.max(330, Math.ceil(hint.width) + 36);
+      const hintBg = scene.add.graphics().setName('tutorial-hint-pill');
+      hintBg.fillStyle(Palette.sky, 0.45).fillRoundedRect(CX - hintW / 2, footerY - 19, hintW, 38, 19);
+      this.root.add([hintBg, hint]);
       // Dismiss gracefully as soon as the player taps anywhere (without consuming their tap).
       // Scheduled independently of this.timers so startPlayback() never clears it.
       const onTap = () => this.dismiss();
@@ -639,7 +642,11 @@ export class TutorialOverlay {
     const promptImg = pTex ? this.scene.add.image(-125, -54, pTex) : null;
     if (promptImg) {
       promptImg.setScale(Math.min(42 / promptImg.width, 42 / promptImg.height));
-      promptText.setX(20);
+      // The picture and the words centred together on the pill (fixed spots left them 8 px left; layout sweep, t-016).
+      const gap = 12;
+      const left = -(promptImg.displayWidth + gap + promptText.width) / 2;
+      promptImg.setX(left + promptImg.displayWidth / 2);
+      promptText.setX(left + promptImg.displayWidth + gap + promptText.width / 2);
       this.stage.add(promptImg);
     }
 
@@ -968,11 +975,13 @@ export class TutorialOverlay {
             if (this.destroyed || token !== this.runId) return;
             this.stage.bringToTop(node);
             this.stage.bringToTop(hand);
-            this.tween({ targets: node, x: targetX, y: binY - 12, scale: 0.85, duration: 640, ease: 'Cubic.easeInOut' });
+            // It lands on the bin's top edge, so the bin's label stays readable under it (at binY - 12 it hid
+            // the label: "Group A", "Square"; layout sweep, t-016).
+            this.tween({ targets: node, x: targetX, y: binY - 38, scale: 0.75, duration: 640, ease: 'Cubic.easeInOut' });
             this.tween({
               targets: hand,
               x: targetX + 10,
-              y: binY,
+              y: binY - 26,
               duration: 640,
               ease: 'Cubic.easeInOut',
               onComplete: () => {

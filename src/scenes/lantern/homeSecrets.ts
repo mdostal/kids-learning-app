@@ -16,6 +16,8 @@ import {
 import { toyNote } from '../../core/lantern/foleyToys';
 import { toScreen, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
+import type { DevPropEdit } from '../../core/lantern/devMapEditor';
+import { poseOf } from '../../core/lantern/devMapOps';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
 import { HUD } from '../../core/layout';
 import type { Progress } from '../../core/progress';
@@ -74,6 +76,8 @@ export class HomeSecrets {
   private readonly scene: Phaser.Scene;
   private readonly views = new Map<string, SpotView>();
   private readonly customPositions = new Map<string, Pt>();
+  /** Turn (degrees) and size of a spot's picture and touch area, from the baked layout or Dev Mode. */
+  private readonly customPoses = new Map<string, { rotation: number; scale: number }>();
   private devPreview = false;
   private hint: Phaser.GameObjects.Arc | null = null;
   private hintTimer: Phaser.Time.TimerEvent | null = null;
@@ -116,8 +120,12 @@ export class HomeSecrets {
     return this.customPositions.get(spot.id) ?? spot.at;
   }
 
-  /** Dev-mode editable handles for all secret trail props (tufts, stump, tea picnic, lantern posts). */
-  getDevObjects(savedProps?: Readonly<Record<string, Pt>>): DevEditableObject[] {
+  /**
+   * Handles for every secret trail prop (tufts, stump, tea picnic, lantern posts): move, turn and
+   * resize. The baked layout (`layout`, devMapBaked.json `props`) is applied here on every host;
+   * Dev Mode drags the same handles.
+   */
+  getDevObjects(layout?: Readonly<Record<string, DevPropEdit>>): DevEditableObject[] {
     const out: DevEditableObject[] = [];
     for (const errand of SECRET_ERRANDS) {
       for (const spot of errand.spots) {
@@ -129,13 +137,15 @@ export class HomeSecrets {
             : spot.kind === 'teapot'
               ? 'Tea Picnic Blanket'
               : `Lantern Post (${spot.id})`;
-        const initial = savedProps?.[id] ?? this.spotAt(spot);
+        const now = this.spotAt(spot);
         const handle: DevEditableObject = {
           id,
           kind: 'prop',
           label,
-          pt: { x: initial.x, y: initial.y },
+          pt: { x: now.x, y: now.y },
+          pose: { ...(this.customPoses.get(spot.id) ?? { rotation: 0, scale: 1 }) },
           radius: 36,
+          can: { rotate: true, scale: true },
           moveTo: (pt) => {
             this.customPositions.set(spot.id, { x: pt.x, y: pt.y });
             handle.pt = { x: pt.x, y: pt.y };
@@ -156,9 +166,22 @@ export class HomeSecrets {
             cur.view.setDepth(next.y);
             this.markAll();
           },
+          transform: (t) => {
+            handle.pose = { rotation: t.rotation, scale: t.scale };
+            this.customPoses.set(spot.id, { rotation: t.rotation, scale: t.scale });
+            // Drawn again at the new size (glow, touch area and all).
+            if (this.views.has(spot.id)) {
+              this.drop(spot.id);
+              this.sync();
+            }
+          },
         };
-        const saved = savedProps?.[id];
-        if (saved) handle.moveTo(saved);
+        const baked = layout?.[id];
+        if (baked) {
+          const pose = poseOf(baked);
+          handle.moveTo(pose);
+          if (pose.rotation !== 0 || pose.scale !== 1) handle.transform!({ rotation: pose.rotation, scale: pose.scale });
+        }
         out.push(handle);
       }
     }
@@ -227,7 +250,10 @@ export class HomeSecrets {
     const objs: Phaser.GameObjects.GameObject[] = [];
     let glow: Phaser.GameObjects.Image | undefined;
     const view = this.picture(spot, state, at);
+    const pose = this.customPoses.get(spot.id) ?? { rotation: 0, scale: 1 };
     view.setDepth(at.y).setName(`secret-${spot.id}`);
+    if (pose.scale !== 1) view.setScale(view.scaleX * pose.scale, view.scaleY * pose.scale);
+    if (pose.rotation !== 0) view.setAngle(pose.rotation);
     objs.push(view);
     if (spot.kind.startsWith('tuft-') && !(this.host.still?.() ?? this.host.calm())) {
       // A little glint so a child spots it; calm mode keeps it still.
@@ -236,7 +262,7 @@ export class HomeSecrets {
       objs.push(glint);
     }
     if (state === 'lit') {
-      glow = this.scene.add.image(at.x, at.y - 46, FX_GLOW_AMBER).setDisplaySize(70, 70).setDepth(GLOW_DEPTH).setAlpha(0.25 + 0.7 * this.host.dusk()).setName(`secret-glow-${spot.id}`);
+      glow = this.scene.add.image(at.x, at.y - 46 * pose.scale, FX_GLOW_AMBER).setDisplaySize(70 * pose.scale, 70 * pose.scale).setDepth(GLOW_DEPTH).setAlpha(0.25 + 0.7 * this.host.dusk()).setName(`secret-glow-${spot.id}`);
       objs.push(glow);
     }
     if (state === 'owl-out' || state === 'poured') {
@@ -249,7 +275,8 @@ export class HomeSecrets {
       objs.push(this.scene.add.text(at.x + 32, at.y - 36, motif, { fontSize: '38px' }).setOrigin(0.5).setDepth(GLOW_DEPTH));
       this.host.mark('picnicCloth', cloth ?? 'none');
     }
-    const hit = this.scene.add.zone(at.x, at.y - 16, spot.touch, spot.touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
+    const touch = spot.touch * Math.max(1, pose.scale);
+    const hit = this.scene.add.zone(at.x, at.y - 16 * pose.scale, touch, touch).setDepth(GLOW_DEPTH + 1).setInteractive({ useHandCursor: true }).setName(`secret-hit-${spot.id}`);
     hit.on(Phaser.Input.Events.POINTER_UP, () => this.tap(errand, spot));
     objs.push(hit);
     return { state, at: { ...livePt }, objs, view, hit, glow };

@@ -1,0 +1,66 @@
+{
+  "$comment": "How to say each spoken line: shown in the Voice Studio (?voiceStudio=1) next to the words, and sent as director's notes by tools/voice/make-voice.mjs. src/core/voiceDirections.ts reads it. The most specific entry wins, field by field: lines (one line id) > prefixes (longest first) > files (a lines file) > default. Every letters.phoneme.* line also gets its pure-sound guidance from src/core/phoneticGuide.ts (Sound Audit's guide), so edit that for the sound itself and this file for who, mood and pace. tests/unit/voiceDirections.test.ts checks every phonics sound line has a direction.",
+  "default": {
+    "who": "The guide",
+    "mood": "Warm and smiling, like a kind friend",
+    "pace": "Easy and unhurried, for a 3 to 6 year old"
+  },
+  "files": {
+    "guide": { "who": "Nubbin, the guide" },
+    "lantern": { "who": "The Lantern Sprite, the home-base guide" },
+    "activity": { "who": "The guide, in a game panel", "mood": "Bright and encouraging" },
+    "hush": { "who": "Sleepy Owlet and the guide", "mood": "Drowsy, gentle whisper-smile", "pace": "Slow, bedtime-story" },
+    "calm": { "who": "The guide", "mood": "Soft and calm", "pace": "Slow, with room to breathe" },
+    "letters": { "who": "The guide, in the Letter Garden and Reading Cabin" },
+    "words": { "who": "The guide, reading a word", "mood": "Clear and friendly", "pace": "One word, said once, not stretched" },
+    "numbers": { "who": "The guide, in Number Nook", "mood": "Bright, counting together" },
+    "shop": { "who": "The shopkeeper and the guide", "mood": "Cheerful" },
+    "stickers": { "who": "The guide, at the sticker book", "mood": "Delighted" },
+    "christmas": { "mood": "Cozy and festive" },
+    "hanukkah": { "mood": "Cozy and festive" },
+    "kwanzaa": { "mood": "Cozy and festive" },
+    "diwali": { "mood": "Cozy and festive" }
+  },
+  "prefixes": {
+    "letters.phoneme.": {
+      "who": "The guide, saying one sound",
+      "mood": "Clear and gentle",
+      "pace": "Short and clean: about 0.4 s, the sound only",
+      "say": "Say only the sound, with no vowel after it."
+    },
+    "letters.sound.": {
+      "who": "The guide, naming a letter",
+      "say": "The letter's name, a small pause, then the word: \"B … like ball.\"",
+      "pace": "Steady, a little slower than talking"
+    },
+    "letters.name.": {
+      "who": "The guide, naming a letter",
+      "say": "Just the letter's name, said once.",
+      "pace": "Short and clear"
+    },
+    "letters.clap.beats.": {
+      "say": "Say the word in beats, with an even clap-sized gap between them.",
+      "pace": "Slow and even, like clapping"
+    },
+    "letters.path.": { "who": "The guide, on the reading path", "mood": "Proud and encouraging" },
+    "letters.bench.": { "who": "The guide, at the Sound Bench", "mood": "Encouraging" },
+    "letters.blend.": { "who": "Robo and the guide", "mood": "Playful" },
+    "words.sight.": {
+      "who": "The guide, reading a tricky word",
+      "say": "Say the whole word once, naturally. Do not sound it out.",
+      "pace": "One word, said once"
+    },
+    "words.meaning.": { "who": "The guide, explaining a word", "pace": "Easy, with a little pause after the word" },
+    "hush.owlet.": { "who": "Sleepy Owlet (a small, higher voice)", "mood": "Drowsy, gentle whisper-smile" }
+  },
+  "lines": {
+    "letters.phoneme.x": { "say": "/ks/: a quick k slid straight into a hiss, \"ks\", as at the end of fox. No vowel before or after." },
+    "letters.phoneme.q": { "say": "/kw/: a crisp k straight into rounded lips, \"kw\", as in queen. No \"uh\" after it." },
+    "letters.phoneme.ce": { "say": "Soft c: a smooth unvoiced hiss, \"sss\", as in ice." },
+    "letters.phoneme.ge": { "say": "Soft g: a short buzzy \"j\", as in gem. No \"uh\" after it." }
+  },
+  "variants": {
+    "long": "The slide version: hold the sound steady for about 1.2 s, no wobble in pitch.",
+    "bounce": "Three light, separate repeats with a short gap (about 0.9 s in all), each one clipped clean."
+  }
+}

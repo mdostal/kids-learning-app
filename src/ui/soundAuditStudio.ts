@@ -8,7 +8,8 @@
  * Soften / Replace report.
  */
 import LEDA from '../../content/voice/leda.json';
-import { LINES } from '../content';
+import SOUND_AUDIT from '../../content/sound-audit/phonemes.json';
+import { LINES, VOICE_LAYERS } from '../content';
 import { SOUNDS, UNITS, type PhonicsSound } from '../core/activities/letters/phonemeLadder';
 import { foleyTones, toyNote, toyRun, type ToyFoley, type ToyVoice } from '../core/lantern/foleyToys';
 import { CHARACTER_VOICES } from '../core/lantern/voices';
@@ -16,7 +17,9 @@ import { MUSIC_FILES, MUSIC_VOLUME, type Track } from '../core/music';
 import { ALTERNATE_PHONEMES, getPhoneticGuide, type PhoneticGuideEntry } from '../core/phoneticGuide';
 import { createBrowserSoundGate, Tones, type Tone } from '../core/sound';
 import { barNote, drumHit, PENTA, SOUND_IDS, SOUND_THINGS, tuneMs } from '../core/tune';
-import { withVoicePack } from '../core/voicePack';
+import { withVoicePack, withVoicePacks } from '../core/voicePack';
+import { zipParts, type ZipEntry } from '../core/zip';
+import { askToKeepStorage, ClipStore } from './soundAuditClipStore';
 
 type Verdict = 'keep' | 'soften' | 'replace';
 type VoicePackChoice = 'leda' | 'mine' | 'both';
@@ -135,9 +138,26 @@ export function mountSoundAuditStudio(): void {
   document.body.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
   const sound = createBrowserSoundGate();
-  const voicedLines = withVoicePack(LINES, LEDA, 'audio/voice/leda/');
+  // What the game plays (the founder's sounds above Leda), and Leda's clip for comparison: the one a
+  // sound's line spoke before his recording replaced it (content/sound-audit/phonemes.json), else Leda's for its words.
+  const voicedLines = withVoicePacks(LINES, VOICE_LAYERS);
+  const ledaLines = withVoicePack(LINES, LEDA, 'audio/voice/leda/');
+  const importedSounds = SOUND_AUDIT.sounds as Record<string, { leda?: string | null }>;
+  const ledaUrlOf = (id: string, lineId: string): string | null => {
+    const audio = importedSounds[id]?.leda ?? ledaLines.get(lineId)?.audio ?? null;
+    return audio && audio.startsWith('audio/voice/leda/') ? audio : null;
+  };
+  /** Whose clip a path is: "Founder", "Leda" (audio/voice/<voice>/…). */
+  const voiceOfUrl = (url: string): string => {
+    const v = /audio\/voice\/([a-z0-9_-]+)\//.exec(url)?.[1] ?? 'recorded';
+    return v.charAt(0).toUpperCase() + v.slice(1);
+  };
   const audit: Record<string, AuditEntry> = loadAuditState();
   const recordings = new Map<string, RecordedClip>();
+  /** Clips are saved in this browser as each recording stops; null where IndexedDB is refused. */
+  let clipStore: ClipStore | null = null;
+  const clipStoreReady = ClipStore.open().then((st) => (clipStore = st));
+  let clipsSaved = true;
 
   let activeTab: TabId = 'phonemes';
   let phonemeFilter: 'all' | 'multi' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'all';
@@ -314,6 +334,8 @@ export function mountSoundAuditStudio(): void {
     lineId: string;
     text: string | null;
     audioUrl: string | null;
+    /** Leda's clip for this sound, to compare with what the game plays now. */
+    ledaUrl: string | null;
     isSchwaFlagged: boolean;
     isAlternate: boolean;
     guide: PhoneticGuideEntry | undefined;
@@ -337,6 +359,7 @@ export function mountSoundAuditStudio(): void {
         lineId,
         text,
         audioUrl,
+        ledaUrl: ledaUrlOf(sid, lineId),
         isSchwaFlagged: SCHWA_FLAGGED.has(sid) || hasTrailingUh,
         isAlternate: false,
         guide,
@@ -358,6 +381,7 @@ export function mountSoundAuditStudio(): void {
         lineId,
         text: entry?.text ?? null,
         audioUrl: entry?.audio ?? null,
+        ledaUrl: ledaUrlOf(extra, lineId),
         isSchwaFlagged: Boolean(entry?.text && /uh/i.test(entry.text)),
         isAlternate: false,
         guide,
@@ -377,17 +401,24 @@ export function mountSoundAuditStudio(): void {
       lineId,
       text: entry?.text ?? null,
       audioUrl: entry?.audio ?? null,
+      ledaUrl: ledaUrlOf(alt.id, lineId),
       isSchwaFlagged: false,
       isAlternate: true,
       guide: alt,
     });
   }
 
+  /** How long the mic keeps recording after Stop is tapped. */
+  const STOP_TAIL_MS = 400;
   const startOrStopRecording = async (rowId: string, onDone: () => void): Promise<void> => {
     // Stop active recording if clicking the same button
     if (activeRecorder && activeRecorder.state === 'recording') {
       const wasSame = recordingId === rowId;
-      activeRecorder.stop();
+      // Keep listening a moment after the tap: half of the 12-19 takes ended mid-sound (the tap lands while the
+      // sound is still going, and the last bit is lost). The import trims the extra quiet away.
+      const rec = activeRecorder;
+      await new Promise((r) => setTimeout(r, STOP_TAIL_MS));
+      if (rec.state === 'recording') rec.stop();
       if (wasSame) return;
       // Wait briefly before starting a different recording
       await new Promise((r) => setTimeout(r, 150));
@@ -427,8 +458,10 @@ export function mountSoundAuditStudio(): void {
         });
         recordingId = null;
         activeRecorder = null;
-        showToast(`Recorded "${rowId}" (${(elapsed / 1000).toFixed(1)}s)`);
+        const clip = recordings.get(rowId)!;
+        showToast(`Recorded "${rowId}" (${(elapsed / 1000).toFixed(1)}s): saving…`);
         onDone();
+        void saveClip(clip);
       };
       recorder.start();
       onDone();
@@ -439,6 +472,52 @@ export function mountSoundAuditStudio(): void {
       onDone();
     }
   };
+
+  /** Writes one clip to this browser's storage at once, so a reload or crash keeps it. */
+  const saveClip = async (clip: RecordedClip): Promise<void> => {
+    await clipStoreReady;
+    if (!clipStore) {
+      clipsSaved = false;
+      updateStatsBar();
+      showToast(`Recorded "${clip.id}" but this browser will not save it: download your clips before closing`);
+      return;
+    }
+    try {
+      await clipStore.put(clip);
+      clipsSaved = true;
+      showToast(`Saved "${clip.id}" (${(clip.durationMs / 1000).toFixed(1)}s) in this browser`);
+    } catch (err) {
+      clipsSaved = false;
+      showToast(`Not saved: ${err instanceof Error ? err.message : 'storage full?'}. Download your clips now`);
+    }
+    updateStatsBar();
+  };
+
+  /** One zip with every clip plus the ratings, named by date. */
+  const downloadAllClipsZip = async (): Promise<void> => {
+    const entries: ZipEntry[] = [];
+    for (const rec of recordings.values()) {
+      entries.push({ name: `clips/phoneme-${rec.id}.${rec.ext}`, data: new Uint8Array(await rec.blob.arrayBuffer()), date: new Date(rec.recordedAt) });
+    }
+    const report = {
+      exportedAt: new Date().toISOString(),
+      audit,
+      recordedPhonemes: [...recordings.values()].map((r) => ({ id: r.id, filename: `clips/phoneme-${r.id}.${r.ext}`, mime: r.mime, durationMs: r.durationMs, recordedAt: r.recordedAt })),
+    };
+    entries.push({ name: 'sound-audit.json', data: new TextEncoder().encode(JSON.stringify(report, null, 2)) });
+    entries.push({ name: 'sound-audit.md', data: new TextEncoder().encode(buildReportMarkdown()) });
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    downloadFile(`ramble-hollow-phonemes-${stamp}.zip`, new Blob(zipParts(entries) as BlobPart[], { type: 'application/zip' }), 'application/zip');
+    showToast(`Downloaded ${recordings.size} clip(s) and your ratings in one zip`);
+  };
+
+  // Leaving mid-recording, or with a clip that failed to save, loses it: ask first.
+  window.addEventListener('beforeunload', (ev) => {
+    if (activeRecorder?.state === 'recording' || !clipsSaved) {
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  });
 
   const makeVerdictRow = (key: string, card: HTMLElement): HTMLElement => {
     const wrap = document.createElement('div');
@@ -572,7 +651,10 @@ export function mountSoundAuditStudio(): void {
     const keep = vals.filter((v) => v.verdict === 'keep').length;
     const soften = vals.filter((v) => v.verdict === 'soften').length;
     const replace = vals.filter((v) => v.verdict === 'replace').length;
-    statsSpan.textContent = `✓ ${keep} · 🔉 ${soften} · ♻ ${replace} · 🎙 ${recordings.size} clips`;
+    const saved = clipStore && clipsSaved ? 'saved in this browser' : 'NOT SAVED: download them';
+    statsSpan.textContent = `✓ ${keep} · 🔉 ${soften} · ♻ ${replace} · 🎙 ${recordings.size} clips (${saved})`;
+    statsSpan.id = 'sa-stats';
+    statsSpan.dataset.clipsSaved = clipStore && clipsSaved ? 'yes' : 'no';
   };
 
   const renderTabs = (): void => {
@@ -674,7 +756,11 @@ export function mountSoundAuditStudio(): void {
         const info = document.createElement('div');
         const ipaTag = r.guide ? `<span class="sa-ipa">${escapeHtml(r.guide.ipa)}</span> ` : '';
         const titleLine = r.guide ? escapeHtml(r.guide.soundName) : r.text ? `"${escapeHtml(r.text)}"` : '(phoneme)';
-        const currentClipMeta = r.text ? `current TTS: "${escapeHtml(r.text)}"` : 'no clip yet';
+        const currentClipMeta = r.audioUrl
+          ? `game plays: ${voiceOfUrl(r.audioUrl)} · device words: "${escapeHtml(r.text ?? '')}"`
+          : r.text
+            ? `current TTS: "${escapeHtml(r.text)}"`
+            : 'no clip yet';
         info.innerHTML = `<div class="sa-sound-name">${ipaTag}${titleLine}</div><div class="sa-meta">id: <code>${escapeHtml(r.id)}</code> · mouth: ${escapeHtml(r.mouth)} · ${currentClipMeta}</div>`;
         left.append(tile, info);
 
@@ -682,7 +768,7 @@ export function mountSoundAuditStudio(): void {
         badges.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;';
         const srcBadge = document.createElement('span');
         srcBadge.className = `sa-badge ${r.audioUrl ? 'sa-badge-ogg' : r.text ? 'sa-badge-tts' : 'sa-badge-miss'}`;
-        srcBadge.textContent = r.audioUrl ? '🎙 Leda .ogg' : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
+        srcBadge.textContent = r.audioUrl ? `🎙 ${voiceOfUrl(r.audioUrl)} .ogg` : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
         badges.appendChild(srcBadge);
         if (r.isAlternate) {
           const altBadge = document.createElement('span');
@@ -732,7 +818,7 @@ export function mountSoundAuditStudio(): void {
         const btnPlay = document.createElement('button');
         btnPlay.type = 'button';
         btnPlay.className = 'sa-btn sa-btn-play';
-        btnPlay.textContent = r.audioUrl ? '▶ Play Leda' : '▶ Play TTS';
+        btnPlay.textContent = r.audioUrl ? `▶ Play ${voiceOfUrl(r.audioUrl)}` : '▶ Play TTS';
         btnPlay.disabled = !r.audioUrl && !r.text;
         btnPlay.addEventListener('click', () => {
           ensureUnlocked();
@@ -740,10 +826,22 @@ export function mountSoundAuditStudio(): void {
           else if (r.text) speakBrowser(r.text);
         });
 
+        // The game plays another voice now: Leda's clip stays one tap away to compare.
+        const ledaUrl = r.ledaUrl && r.ledaUrl !== r.audioUrl ? r.ledaUrl : null;
+        const btnLeda = document.createElement('button');
+        btnLeda.type = 'button';
+        btnLeda.className = 'sa-btn';
+        btnLeda.textContent = '▶ Leda (before)';
+        btnLeda.addEventListener('click', () => {
+          ensureUnlocked();
+          if (ledaUrl) playClipUrl(ledaUrl);
+        });
+
         const btnRec = document.createElement('button');
         btnRec.type = 'button';
         btnRec.className = `sa-btn sa-btn-rec${isRec ? ' active' : ''}`;
         btnRec.textContent = isRec ? '⏹ Stop Rec' : '🎙 Record Mine';
+        btnRec.dataset.testid = `sa-rec-${r.id}`;
         btnRec.addEventListener('click', () => {
           void startOrStopRecording(r.id, () => render());
         });
@@ -753,6 +851,7 @@ export function mountSoundAuditStudio(): void {
         btnPlayMine.type = 'button';
         btnPlayMine.className = 'sa-btn';
         btnPlayMine.textContent = rec ? `▶ Mine (${(rec.durationMs / 1000).toFixed(1)}s)` : '▶ Mine';
+        btnPlayMine.dataset.testid = `sa-mine-${r.id}`;
         btnPlayMine.disabled = !rec;
         btnPlayMine.addEventListener('click', () => {
           if (rec) playClipUrl(rec.url);
@@ -768,7 +867,7 @@ export function mountSoundAuditStudio(): void {
           if (rec) downloadFile(`phoneme-${r.id}.${rec.ext}`, rec.blob, rec.mime);
         });
 
-        controls.append(btnPlay, btnRec, btnPlayMine, btnSaveMine);
+        controls.append(btnPlay, ...(ledaUrl ? [btnLeda] : []), btnRec, btnPlayMine, btnSaveMine);
         card.appendChild(controls);
 
         // Voice Pack Blend Selector (Use Mine / Use Leda / Use Both)
@@ -1124,15 +1223,11 @@ export function mountSoundAuditStudio(): void {
     const dlClipsBtn = document.createElement('button');
     dlClipsBtn.type = 'button';
     dlClipsBtn.className = 'sa-btn';
-    dlClipsBtn.textContent = `⬇ Download All My Clips (${recordings.size})`;
+    dlClipsBtn.id = 'sa-download-clips';
+    dlClipsBtn.textContent = `⬇ Download All My Clips as one zip (${recordings.size})`;
     dlClipsBtn.disabled = recordings.size === 0;
     dlClipsBtn.addEventListener('click', () => {
-      let delay = 0;
-      for (const rec of recordings.values()) {
-        window.setTimeout(() => downloadFile(`phoneme-${rec.id}.${rec.ext}`, rec.blob, rec.mime), delay);
-        delay += 220;
-      }
-      showToast(`Downloading ${recordings.size} recorded clip(s)...`);
+      void downloadAllClipsZip();
     });
 
     const clearBtn = document.createElement('button');
@@ -1167,4 +1262,24 @@ export function mountSoundAuditStudio(): void {
   };
 
   render();
+
+  // Bring back the clips saved in this browser, then keep saving each new one.
+  void (async () => {
+    const st = await clipStoreReady;
+    if (st) {
+      try {
+        const saved = await st.all();
+        for (const c of saved) {
+          if (recordings.has(c.id)) continue;
+          recordings.set(c.id, { id: c.id, blob: c.blob, url: URL.createObjectURL(c.blob), mime: c.mime, ext: c.ext, durationMs: c.durationMs, recordedAt: c.recordedAt });
+        }
+        if (saved.length) showToast(`Brought back ${saved.length} saved clip(s)`);
+      } catch {
+        // Unreadable store: new clips still try to save.
+      }
+      void askToKeepStorage();
+    }
+    root.dataset.clipStore = clipStore ? 'ready' : 'none';
+    render();
+  })();
 }

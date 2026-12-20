@@ -156,6 +156,33 @@ html, body {
   #parent .p-card.p-gate { grid-template-columns: 1fr; }
   #parent .p-gate-badge svg { width: 150px; height: 90px; }
 }
+/*
+ * A phone on its side (up to 520 px tall): the gate was taller than the window and its chevron hung off the
+ * bottom (layout sweep, t-016). It shrinks to fit, keys and buttons stay at least 48 px; a window shorter
+ * still scrolls instead of cutting the card off.
+ */
+@media (max-height: 520px) {
+  #parent { align-items: safe center; overflow-y: auto; padding: 24px 0; box-sizing: border-box; }
+  #parent .p-card { max-height: calc(100vh - 48px); }
+  #parent .p-card.p-gate { padding: 10px 28px 14px; gap: 2px 24px; border-width: 8px; }
+  #parent .p-gate-badge svg { width: 120px; height: 72px; }
+  #parent .p-gate-side { gap: 2px; }
+  #parent .p-gate-side h1 { font-size: 22px; margin: 0; }
+  #parent .p-protects { gap: 6px; margin-top: 2px; }
+  #parent .p-protect { padding: 2px 8px; font-size: 15px; border-radius: 14px; }
+  #parent .p-protect-pic svg { width: 30px; height: 30px; }
+  #parent .p-gate-step p { margin: 2px 0; font-size: 17px; }
+  #parent .p-gate-step .p-hold { width: 132px; height: 132px; margin: 6px auto 2px; font-size: 22px; }
+  #parent .p-gate-step .p-sum { font-size: 24px; margin: 0; }
+  #parent .p-gate-step .p-typed { font-size: 26px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-dots { font-size: 24px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { gap: 6px; max-width: 260px; }
+  #parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 48px; font-size: 22px; }
+  #parent .p-chevron { width: 72px; height: 72px; min-width: 72px; bottom: -20px; border-width: 5px; }
+  #parent .p-chevron svg { width: 40px; height: 40px; }
+  #parent .p-chevron-right { right: -20px; }
+  #parent .p-chevron-left { left: -20px; }
+}
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
@@ -358,62 +385,92 @@ html, body {
 #learning-trail button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #learning-trail button svg { display: block; pointer-events: none; }
 
-/* The stepping stones. */
-#learning-trail .lt-stones { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
-#learning-trail .lt-stone {
+/* Today's stops (triage t-035): each the place's signpost with the game's sticker on it, and a star slot under it. */
+#learning-trail .lt-stops { list-style: none; margin: 42px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+#learning-trail .lt-stop-slot { display: flex; }
+#learning-trail .lt-stop {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 132px;
+  height: 178px;
   box-sizing: border-box;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 40% 35%, #e2d6c2, #b8a688);
-  border: 5px solid #8f7a5e;
-  box-shadow: 0 5px 0 rgba(90, 70, 45, 0.35);
-}
-#learning-trail .lt-stone-art { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: #fffdf6; }
-#learning-trail .lt-stone.is-done { border-color: #e0a82e; background: #fff1c4; }
-#learning-trail .lt-stone.is-current {
-  width: 112px;
-  height: 112px;
-  border: 6px solid #ffcf4d;
+  padding: 8px 6px 6px;
+  border-radius: 26px;
+  border: 5px solid #d9c4a0;
   background: #fffdf6;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6px 0 rgba(122, 90, 50, 0.3);
+  transition: transform 0.15s ease-out;
+}
+#learning-trail .lt-stop-pic { position: relative; width: 100%; height: 118px; pointer-events: none; }
+#learning-trail .lt-stop-sign { display: block; width: 100%; height: 100%; object-fit: contain; }
+#learning-trail .lt-stop-game {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fffdf6;
+  border: 3px solid #e9d2a6;
+  box-shadow: 0 3px 0 rgba(122, 90, 50, 0.3);
+}
+#learning-trail .lt-stop-star { width: 40px; height: 40px; pointer-events: none; }
+#learning-trail .lt-stop-star svg { width: 100%; height: 100%; }
+#learning-trail .lt-stop.is-done { border-color: #e0a82e; background: #fff1c4; }
+#learning-trail .lt-stop.is-picked {
+  border: 6px solid #ffcf4d;
+  transform: translateY(-6px);
   box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 30px rgba(255, 186, 60, 0.85);
   animation: lt-glow 1.8s ease-in-out infinite;
 }
-#learning-trail .lt-stone-star {
-  position: absolute;
-  top: -12px;
-  right: -12px;
-  width: 44px;
-  height: 44px;
-  transform: rotate(-12deg);
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.35));
-}
-#learning-trail .lt-stone-star svg { width: 100%; height: 100%; }
-#learning-trail .lt-stone-link { width: 30px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
+/* The lantern hangs over the stop it suggests: "follow the lantern". */
+#learning-trail .lt-stop-lantern { position: absolute; top: -54px; left: 50%; width: 46px; height: 54px; margin-left: -23px; pointer-events: none; }
+#learning-trail .lt-stop-lantern svg { width: 100%; height: 100%; transform-origin: 50% 0; animation: lt-sway 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 190, 70, 0.9)); }
+#learning-trail .lt-stop.is-new-star .lt-stop-star svg { animation: lt-pop 0.6s ease-out both; }
+#learning-trail .lt-stop-star.is-heard svg { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-stone-link { width: 26px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
 #learning-trail .lt-stone-link.is-done { background: #e0a82e; }
+#learning-trail .lt-stops[data-count='5'] .lt-stop { width: 114px; }
+#learning-trail .lt-stops[data-count='5'] .lt-stone-link { width: 14px; margin: 0 3px; }
 
-/* The next game: a big picture to tap and hear, its name, then another and play. */
-#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-#learning-trail .lt-next-art {
-  position: relative;
-  width: 220px;
-  height: 220px;
-  padding: 10px;
+/* The guide on the sheet's corner: tap to hear what today's path is. */
+#learning-trail .lt-guide {
+  position: absolute;
+  top: -44px;
+  left: -36px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
   border-radius: 50%;
-  border: 8px solid #ffcf4d;
-  background: #fffdf6;
-  box-shadow: 0 8px 0 rgba(160, 110, 30, 0.35);
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
 }
-#learning-trail .lt-next-art img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; pointer-events: none; }
+#learning-trail .lt-guide-face {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 80px;
+  height: 100px;
+  margin-left: -40px;
+  border-radius: 0 0 40px 40px;
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  background-position: 100% 0;
+  pointer-events: none;
+}
+#learning-trail .lt-guide .lt-hear-mark { right: -14px; bottom: -8px; width: 52px; height: 52px; }
+#learning-trail .lt-guide .lt-hear-mark svg { width: 30px; height: 30px; }
+#learning-trail .lt-guide.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
 #learning-trail .lt-hear-mark {
   position: absolute;
-  right: -6px;
-  bottom: 4px;
-  width: 64px;
-  height: 64px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -421,11 +478,12 @@ html, body {
   color: #fff;
   border: 4px solid #fff6e3;
   box-shadow: 0 4px 0 rgba(30, 80, 120, 0.35);
+  pointer-events: none;
 }
-#learning-trail .lt-hear-mark svg { width: 36px; height: 36px; }
-#learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
+
+/* The picked stop's name, and the big play button that starts it. */
+#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #learning-trail .lt-game-title { margin: 0; font-size: 26px; font-weight: 800; text-align: center; color: #3a2415; }
-#learning-trail .lt-actions { display: flex; align-items: center; gap: 28px; }
 #learning-trail .lt-play-btn {
   width: 200px;
   height: 96px;
@@ -438,20 +496,9 @@ html, body {
   box-shadow: 0 8px 0 #22662a;
 }
 #learning-trail .lt-play-btn svg { width: 60px; height: 60px; }
-#learning-trail .lt-another-btn {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  border: 5px solid #8a5a2e;
-  background: #fff6e3;
-  color: #8a5a2e;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 6px 0 rgba(122, 74, 42, 0.3);
-}
-#learning-trail .lt-another-btn svg { width: 52px; height: 52px; }
 #learning-trail .lt-play-btn:active,
-#learning-trail .lt-another-btn:active,
+#learning-trail .lt-stop:active,
+#learning-trail .lt-guide:active,
 #learning-trail .lt-chevron:active { transform: translateY(4px) scale(0.96); }
 
 /* Back to play: the cream chevron the book and the map use, on the child's hand side. */
@@ -504,16 +551,52 @@ html, body {
 @keyframes lt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
 @keyframes lt-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  #learning-trail .lt-stone.is-current,
+  #learning-trail .lt-stop.is-picked,
+  #learning-trail .lt-stop-lantern svg,
+  #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+  #learning-trail .lt-stop-star.is-heard svg,
+  #learning-trail .lt-guide.is-heard .lt-hear-mark,
   #learning-trail .lt-celebrate-lantern svg,
-  #learning-trail .lt-heart svg,
-  #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+  #learning-trail .lt-heart svg { animation: none; }
+  #learning-trail .lt-stop { transition: none; }
 }
 @media (max-height: 700px) {
   #learning-trail .lt-card { gap: 14px; padding: 22px 28px 30px; }
-  #learning-trail .lt-next-art { width: 170px; height: 170px; }
-  #learning-trail .lt-stone { width: 70px; height: 70px; }
-  #learning-trail .lt-stone.is-current { width: 92px; height: 92px; }
+  #learning-trail .lt-stop { height: 150px; }
+  #learning-trail .lt-stop-pic { height: 94px; }
+}
+/*
+ * A phone on its side (360 to 520 px tall): the card is taller than the window, so its play button and chevron
+ * were off the bottom (layout sweep, t-016). Everything shrinks to fit; the stops and buttons stay at least
+ * 64 px. If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
+ */
+@media (max-height: 520px) {
+  #learning-trail { padding: 30px 40px; align-items: safe center; overflow-y: auto; }
+  #learning-trail .lt-card { gap: 8px; padding: 10px 24px 22px; border-width: 8px; border-radius: 30px; }
+  #learning-trail .lt-stops { margin-top: 34px; }
+  #learning-trail .lt-stop { width: 112px; height: 116px; padding: 5px 5px 4px; border-radius: 20px; }
+  #learning-trail .lt-stops[data-count='5'] .lt-stop { width: 100px; }
+  #learning-trail .lt-stop-pic { height: 70px; }
+  #learning-trail .lt-stop-game { width: 40px; height: 40px; }
+  #learning-trail .lt-stop-star { width: 30px; height: 30px; }
+  #learning-trail .lt-stop-lantern { top: -40px; width: 34px; height: 40px; margin-left: -17px; }
+  #learning-trail .lt-guide { top: -30px; left: -26px; width: 84px; height: 84px; border-width: 5px; }
+  #learning-trail .lt-guide-face { width: 60px; height: 75px; margin-left: -30px; }
+  #learning-trail .lt-guide .lt-hear-mark { right: -12px; bottom: -8px; width: 44px; height: 44px; }
+  #learning-trail .lt-guide .lt-hear-mark svg { width: 26px; height: 26px; }
+  #learning-trail .lt-next { gap: 4px; }
+  #learning-trail .lt-game-title { font-size: 21px; }
+  #learning-trail .lt-play-btn { width: 160px; height: 66px; border-radius: 33px; box-shadow: 0 6px 0 #22662a; }
+  #learning-trail .lt-play-btn svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron { width: 72px; height: 72px; bottom: -26px; }
+  #learning-trail .lt-chevron svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron-right { right: -26px; }
+  #learning-trail .lt-chevron-left { left: -26px; }
+  #learning-trail .lt-parent-btn { width: 64px; height: 64px; top: -24px; right: -24px; }
+  #learning-trail .lt-parent-btn svg { width: 36px; height: 36px; }
+  #learning-trail .lt-celebrate { gap: 8px; }
+  #learning-trail .lt-celebrate-lantern svg { width: 90px; height: 105px; }
+  #learning-trail .lt-heart svg { width: 40px; height: 40px; }
 }
 
 /* Parent Area Learning Tab (mastery badges, presets, explainability card) */
@@ -631,15 +714,33 @@ html, body {
 #a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
-:root[data-calm='1'] #learning-trail .lt-stone.is-current,
+:root[data-calm='1'] #learning-trail .lt-stop.is-picked,
+:root[data-calm='1'] #learning-trail .lt-stop-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+:root[data-calm='1'] #learning-trail .lt-stop-star.is-heard svg,
+:root[data-calm='1'] #learning-trail .lt-guide.is-heard .lt-hear-mark,
 :root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
-:root[data-calm='1'] #learning-trail .lt-heart svg,
-:root[data-calm='1'] #learning-trail .lt-next-art.is-heard .lt-hear-mark { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-heart svg { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-stop { transition: none; }
 :root[data-calm='1'] #learning-trail .lt-play-btn:active,
-:root[data-calm='1'] #learning-trail .lt-another-btn:active,
+:root[data-calm='1'] #learning-trail .lt-stop:active,
+:root[data-calm='1'] #learning-trail .lt-guide:active,
 :root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
 @media (prefers-reduced-motion: reduce) {
   #learning-trail .lt-play-btn:active,
-  #learning-trail .lt-another-btn:active,
+  #learning-trail .lt-stop:active,
+  #learning-trail .lt-guide:active,
   #learning-trail .lt-chevron:active { transform: none; }
 }
+
+/* "On this tablet" (src/core/installHelp.ts): installed or not, saved for offline or not, install steps */
+#parent .p-install-state { font-size: 18px; font-weight: 700; margin: 4px 0; }
+#parent .p-install-state[data-installed="yes"], #parent .p-install-state[data-offline="ready"] { color: #0f766e; }
+#parent .p-install-state[data-offline="saving"] { color: #8a5200; }
+#parent .p-install-state[data-installed="no"], #parent .p-install-state[data-offline="checking"] { color: #3f4d63; }
+#parent .p-install-steps { list-style: none; padding: 0; margin: 10px auto; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+#parent .p-install-steps li { display: flex; align-items: center; gap: 12px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 6px 12px; font-size: 17px; }
+#parent .p-step-icon { flex: none; width: 40px; height: 40px; color: #2b3a55; }
+#parent .p-step-icon svg { width: 40px; height: 40px; display: block; }
+#parent .p-install-go { background: #0f766e; color: #ffffff; margin: 6px 0; }
+#parent .p-install-go:disabled { opacity: 0.55; cursor: default; }

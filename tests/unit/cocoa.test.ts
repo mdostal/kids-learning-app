@@ -2,20 +2,28 @@ import { describe, expect, it } from 'vitest';
 import {
   ARRIVE_REACH,
   bellTone,
+  chillyFriends,
   COCOA_KETTLE,
   deliveryTargets,
+  friendStep,
+  GUIDE_REACH,
+  kettleStep,
   pickDeliveryFriend,
   pickRider,
+  reachedFriend,
   SLED_TOYS,
   snowyFriends,
+  stopStep,
   WalkOwner,
   type CocoaSpot,
 } from '../../src/core/lantern/cocoa';
-import { FRIEND_SPOTS } from '../../src/core/lantern/friends';
-import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { openTrailEdges } from '../../src/core/lantern/errands';
+import { FRIEND_SPOTS, friendsAtHome } from '../../src/core/lantern/friends';
+import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestNode, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
-import { GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
+import { COCOA_STOP, GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET, WALKER_SWITCH } from '../../src/core/layout';
+import { Progress } from '../../src/core/progress';
 
 interface Box {
   x: number;
@@ -75,9 +83,12 @@ describe('cocoa kettle and sled toys (PANT-2641)', () => {
     for (const [i, a] of SPOTS.entries()) for (const b of SPOTS.slice(i + 1)) expect(overlaps(box(a), box(b)), `${a.id} over ${b.id}`).toBe(false);
   });
 
-  it('the kettle stands beside the sled on Sled Hill', () => {
-    expect(COCOA_KETTLE.node).toBe('sledHill');
-    expect(Math.hypot(COCOA_KETTLE.at.x - TRAIL_NODES.sledHill.x, COCOA_KETTLE.at.y - TRAIL_NODES.sledHill.y)).toBeLessThan(120);
+  it('the kettle stands where Dev Mode baked it (south of the plaza since 2026-12-19), its junction the nearest one', () => {
+    // The founder moved the kettle down from Sled Hill into the village square; the guide walks to
+    // the junction nearest to it (src/core/lantern/bakedProps.ts).
+    expect(COCOA_KETTLE.node).toBe(nearestNode(COCOA_KETTLE.at));
+    const n = TRAIL_NODES[COCOA_KETTLE.node];
+    expect(Math.hypot(COCOA_KETTLE.at.x - n.x, COCOA_KETTLE.at.y - n.y)).toBeLessThan(200);
   });
 
   it('each bell rings its own pentatonic note, in the voice of the picked chime', () => {
@@ -126,6 +137,90 @@ describe('who rides and who gets the cocoa', () => {
 
   it('the sled arrives a short hop from the friend', () => {
     expect(ARRIVE_REACH).toBe(90);
+  });
+});
+
+describe('one delivery at a time, delivered where the child takes it, stoppable (triage t-036)', () => {
+  const going = { delivery: { rider: 'nubbin' as const, to: 'glim' as const }, paying: false };
+  const idle = { paying: false };
+
+  it('the kettle starts a delivery only when there is none; while carrying it is a cue, never a second cocoa', () => {
+    expect(kettleStep(idle)).toBe('start');
+    expect(kettleStep(going)).toBe('carrying');
+    expect(kettleStep({ ...going, paying: true })).toBe('wait');
+    const p = new Progress(null);
+    expect(p.startDelivery({ rider: 'nubbin', to: 'glim' })).toBe(true);
+    expect(p.startDelivery({ rider: 'nubbin', to: 'wick' })).toBe(false);
+    expect(p.delivery).toEqual({ rider: 'nubbin', to: 'glim' });
+  });
+
+  it('a friend tap delivers to the one waiting or to another chilly friend the child picks, and waves otherwise; it never befriends mid-delivery', () => {
+    expect(friendStep(idle, 'wick')).toBe('befriend');
+    expect(friendStep(going, 'glim')).toBe('deliver');
+    // Another friend out in the snow: the child chose who gets the cocoa.
+    expect(friendStep(going, 'wick')).toBe('deliver');
+    // The rider (in the sled) and a friend who is not out in the snow just wave.
+    expect(friendStep(going, 'nubbin')).toBe('wave');
+    expect(friendStep(going, 'ember')).toBe('wave');
+    expect(friendStep({ ...going, paying: true }, 'glim')).toBe('wait');
+    for (const id of FRIEND_SPOTS.map((f) => f.id)) expect(friendStep(going, id), id).not.toBe('befriend');
+    expect(chillyFriends('nubbin')).not.toContain('nubbin');
+    expect(chillyFriends('nubbin')).not.toContain('ember');
+  });
+
+  it('choosing another chilly friend moves the cocoa to them and keeps the rider', () => {
+    const p = new Progress(null);
+    p.startDelivery({ rider: 'nubbin', to: 'glim' });
+    expect(p.redirectDelivery('wick')).toBe(true);
+    expect(p.delivery).toEqual({ rider: 'nubbin', to: 'wick' });
+    expect(p.redirectDelivery('wick')).toBe(false);
+    expect(p.redirectDelivery('nubbin')).toBe(false);
+    expect(p.delivery).toEqual({ rider: 'nubbin', to: 'wick' });
+    expect(new Progress(null).redirectDelivery('wick')).toBe(false);
+  });
+
+  it('delivering pays and ends the delivery, so the kettle can start a new one', () => {
+    const p = new Progress(null);
+    p.startDelivery({ rider: 'nubbin', to: 'wick' });
+    const got = p.finishDelivery();
+    expect(got.hearts).toBeGreaterThan(0);
+    expect(p.delivery).toBeUndefined();
+    expect(kettleStep({ delivery: p.delivery, paying: false })).toBe('start');
+  });
+
+  it('the put-the-sled-back button stops a delivery with no penalty, and only while one is under way', () => {
+    expect(stopStep(going)).toBe('stop');
+    expect(stopStep(idle)).toBe('none');
+    expect(stopStep({ ...going, paying: true })).toBe('none');
+    const p = new Progress(null);
+    p.startDelivery({ rider: 'nubbin', to: 'glim' });
+    const before = JSON.stringify(p.child.wallet ?? null);
+    p.cancelDelivery();
+    expect(p.delivery).toBeUndefined();
+    expect(JSON.stringify(p.child.wallet ?? null)).toBe(before);
+    expect(p.startDelivery({ rider: 'nubbin', to: 'glim' })).toBe(true);
+  });
+
+  it('arrives when the sled is close or the guide is beside the friend', () => {
+    const friend = { x: 0, y: 0 };
+    expect(reachedFriend(friend, { x: 500, y: 0 }, { x: 80, y: 0 })).toBe(true);
+    expect(reachedFriend(friend, { x: GUIDE_REACH - 1, y: 0 }, null)).toBe(true);
+    expect(reachedFriend(friend, { x: GUIDE_REACH + 1, y: 0 }, { x: 300, y: 0 })).toBe(false);
+  });
+
+  it('every friend who can be chilly stands within reach of an open trail, so walking to them always delivers', () => {
+    const open = openTrailEdges(undefined);
+    for (const f of friendsAtHome().filter((f) => snowyFriends().includes(f.id))) {
+      const p = nearestTrailPoint(f.at, open);
+      expect(Math.hypot(p.x - f.at.x, p.y - f.at.y), f.id).toBeLessThan(GUIDE_REACH);
+    }
+  });
+
+  it('the stop button is a big round target beside the guide medallion, clear of it', () => {
+    expect(COCOA_STOP.size).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+    const m = WALKER_SWITCH.main;
+    expect(Math.hypot(COCOA_STOP.x - m.x, COCOA_STOP.y - m.y)).toBeGreaterThanOrEqual(COCOA_STOP.size / 2 + m.size / 2);
+    expect(COCOA_STOP.y + COCOA_STOP.size / 2).toBeLessThanOrEqual(GAME_HEIGHT);
   });
 });
 

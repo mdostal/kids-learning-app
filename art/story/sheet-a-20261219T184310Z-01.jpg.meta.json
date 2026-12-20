@@ -1,0 +1,16 @@
+{
+  "file": "sheet-a-20261219T184310Z-01.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "A sheet of 9 separate game props for a toddler storybook game, in exactly the same look as the attached reference props: soft 3D rendered handmade toy world, chunky rounded friendly shapes, wool felt, fleece and knit textures with visible soft stitching, warm carved wood, gentle cheerful colours, warm golden upper-left key light, soft rounded shading. Each prop is seen from slightly above, the way things sit on a game map.\nArranged in a 3 column by 3 row grid, evenly spaced, each prop whole, centred in its own cell and filling about two thirds of it, with clear empty space all round; nothing touches or crosses a cell edge and nothing overlaps another prop. Only a very faint soft contact shadow directly under each prop.\nOriginal designs only: no characters from films, shows, games or brands, no logos. No text, no words, no numbers and no letters anywhere, no outlines, no grid lines, no borders, no frames, no sticker edges, no snow on the ground.\nA flat, even, deep twilight-navy background (#1F2F66), so white steam, snow and cream things stand out.\nMatch the last reference picture exactly in look, light and detail: it is the sheet these props must sit beside.\nTop row, left to right: (1) the same plump dark slate-blue cast iron cooking pot as in the last reference picture, on the same short iron trivet over the same small cosy wood fire, but with its lid off: full of creamy golden turnip soup with little cream and purple turnip chunks, a wooden ladle leaning in it, three soft white curls of steam rising; (2) a small, cheerful, round red felt crab with two big round claws held up, two big friendly eyes on short stalks, little legs, and a tiny peach spiral seashell sitting on its back; (3) a big peach-and-coral spiral seashell, felt with stitched spiral ridges, its round opening facing the viewer.\nMiddle row, left to right: (4) one big round honey-coloured wooden coat button with four holes; (5) a small child's patchwork felt vest laid flat: teal, coral and mustard patches joined with cream running stitches, no buttons at all, with one small empty stitched circle in the middle of its front where a button belongs; (6) a clean, freshly washed turnip: shiny round purple-and-cream felt root, three leafy green tops, a thin root tail, a tiny white sparkle beside it.\nBottom row, left to right: (7) the same round teal felt soup bowl as in the last reference picture, full of warm golden turnip soup, with three soft white curls of steam rising; (8) a short wooden soup ladle with a round bowl, warm carved wood; (9) a small round mound of soft golden beach sand with a few tiny pebbles, like a little hill.\n",
+  "references": [
+    "public/assets/lantern/props/home-props.webp",
+    "public/assets/lantern/story/star.webp",
+    "art/characters/pip/model-sheet/pip_plush_sheet.png",
+    "art/story/sheet-c-20261219T184136Z-01.jpg"
+  ],
+  "aspect": "1:1",
+  "size": "2K",
+  "created": "2026-12-19T18:43:42+00:00",
+  "approved_by": null
+}

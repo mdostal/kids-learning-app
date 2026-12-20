@@ -19,6 +19,7 @@
  * nothing: stars and stickers are saved as they are earned.
  */
 import { BUILD, UpdateWatch, type UpdateState } from './core/update';
+import { detectPlatform, isInstalled, offlineState, PRECACHE_PREFIX, type InstallSource, type OfflineState } from './core/installHelp';
 import { markState, watchState } from './services';
 import { mountUpdateBar } from './ui/updateBar';
 
@@ -153,4 +154,95 @@ export function registerServiceWorker(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') ask();
   });
+}
+
+/**
+ * The browser's install offer (`beforeinstallprompt`, Chrome and Edge), kept for the grown-ups'
+ * Install button (src/core/installHelp.ts). It is held back, so no install banner appears over a
+ * child's game; the grown-up decides from behind the gate.
+ */
+interface InstallOffer extends Event {
+  prompt(): Promise<void>;
+  readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let offer: InstallOffer | null = null;
+/** The browser said the app was installed from this page (`appinstalled`). */
+let installedHere = false;
+const offerWatchers = new Set<() => void>();
+const offerChanged = () => offerWatchers.forEach((fn) => fn());
+
+/** Keep the install offer from the start (it can fire before the grown-ups area is ever opened). */
+export function keepInstallOffer(): void {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    offer = event as InstallOffer;
+    offerChanged();
+  });
+  window.addEventListener('appinstalled', () => {
+    offer = null;
+    installedHere = true;
+    offerChanged();
+  });
+}
+
+/** Is the page running as an installed app (from its home-screen icon)? */
+function runningAsApp(nativeApp: boolean): boolean {
+  const mode = (m: string) => typeof window.matchMedia === 'function' && window.matchMedia(`(display-mode: ${m})`).matches;
+  return isInstalled({
+    nativeApp,
+    displayModeApp: mode('standalone') || mode('fullscreen') || mode('minimal-ui'),
+    iosStandalone: (navigator as Navigator & { standalone?: boolean }).standalone === true,
+  });
+}
+
+/**
+ * Is the game saved for offline play? Read from the service worker's registration and the precache
+ * bucket on the device: nothing is fetched (tests/unit/privacy.test.ts).
+ */
+async function readOffline(nativeApp: boolean, enabled: boolean): Promise<OfflineState> {
+  const supported = 'serviceWorker' in navigator;
+  const facts = { nativeApp, enabled, supported, active: false, installing: false, precached: false };
+  if (!nativeApp && enabled && supported) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      facts.active = !!reg?.active;
+      facts.installing = !!reg?.installing || (!!reg?.waiting && !reg.active);
+      if ('caches' in window) facts.precached = (await caches.keys()).some((name) => name.startsWith(PRECACHE_PREFIX));
+    } catch {
+      // Storage refused (a private window): reported as unable to save.
+    }
+  }
+  return offlineState(facts);
+}
+
+/** The grown-ups area's view of this device (src/parent/parentArea.ts "On this tablet"). */
+export function installSource(opts: { nativeApp: boolean; offlineEnabled: boolean }): InstallSource {
+  return {
+    platform: () => detectPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints ?? 0 }),
+    installed: () => runningAsApp(opts.nativeApp),
+    offline: () => readOffline(opts.nativeApp, opts.offlineEnabled),
+    canPrompt: () => offer !== null,
+    justInstalled: () => installedHere,
+    prompt: async () => {
+      const shown = offer;
+      if (!shown) return false;
+      // An offer can be shown once; a new one comes if the grown-up says no.
+      offer = null;
+      try {
+        await shown.prompt();
+        const { outcome } = await shown.userChoice;
+        // Chrome installs it straight after the yes (`appinstalled` follows): say so now, not the steps again.
+        if (outcome === 'accepted') installedHere = true;
+        return outcome === 'accepted';
+      } catch {
+        return false;
+      } finally {
+        offerChanged();
+      }
+    },
+    onChange: (fn) => {
+      offerWatchers.add(fn);
+      return () => offerWatchers.delete(fn);
+    },
+  };
 }

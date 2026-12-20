@@ -143,22 +143,23 @@ test.describe('calm-mode sensory check (PANT-2653)', () => {
     test.setTimeout(waitFor(60_000));
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await openAt(page, 'sledHill', 'rich', { calm: true });
+    // The footbridge lies on the plaza's south spoke, turned a quarter (Dev Map 12-19): walking south crosses it 0..5.
+    await openAt(page, 'plaza', 'rich', { calm: true });
     const game = page.locator('#game');
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
-    const gate = toScreen(TRAIL_NODES.westGate);
-    await tapDesign(page, gate.x - camX, gate.y - camY + 40);
-    // Crossing wakes the beaver only after all 6 planks (5..0) are stepped on in order.
+    const to = toScreen(TRAIL_NODES.plazaS);
+    await tapDesign(page, to.x - camX, to.y - camY);
+    // Crossing wakes the beaver only after all 6 planks (0..5) are stepped on in order.
     // Under calm mode's 3-voice budget (260 ms marimba), fast frames may drop a plank note
-    // while still keeping played notes strictly descending and within the 3-voice cap.
+    // while still keeping played notes strictly ascending and within the 3-voice cap.
     await expect(game).toHaveAttribute('data-beaver', '1', { timeout: waitFor(15_000) });
     const notes = ((await game.getAttribute('data-toy-notes')) ?? '')
       .split(' ')
       .filter((n) => n.startsWith(`${CHIME_BRIDGE.id}/plank-`));
     expect(notes.length).toBeGreaterThanOrEqual(TOY_VOICES.calm);
     const degrees = notes.map((n) => Number(n.split(':')[1]));
-    for (let i = 1; i < degrees.length; i++) expect(degrees[i]!).toBeLessThan(degrees[i - 1]!);
+    for (let i = 1; i < degrees.length; i++) expect(degrees[i]!).toBeGreaterThan(degrees[i - 1]!);
     expect(Number(await game.getAttribute('data-voices'))).toBeLessThanOrEqual(TOY_VOICES.calm);
     expect(errors).toEqual([]);
   });

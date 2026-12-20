@@ -414,3 +414,31 @@ Choices we made on purpose:
 - **Each holiday keeps its own stickers.** They sit on their own place tabs in the tray. Children may put any sticker next to any other on a play page, as they would with paper stickers, but the app never makes a holiday scene that mixes them.
 - **No writing on any sticker**, so no script (Hebrew letters, words on gelt, labels) can be drawn wrong.
 - **Swahili names** (mazao, mkeka, zawadi, bendera, kinara) use the browser voice until recorded voices arrive, so pronunciation is approximate. A Swahili speaker should check them, as for the Kwanzaa world above.
+
+## Story props and the Dress-up House room (painted placeholders)
+
+Written 2026-12-19. These pictures replace stand-ins that were drawn in code: the story props on the home map and in the Dress-up House (the soup story's wash tub, pot and soup, the turnips and basket, the shell story's sand mounds, crab and shells, the button story's button, vest, boots, mirror and sewing basket), the three errand keepsakes in the sticker book, and the Dress-up House room itself (a flat Pillow drawing until now). They show everyday things and state no facts, so there is nothing to check against a source.
+
+- **Made at build time, never in the app.** Gemini 3 Pro Image painted them from written prompts and the game's own painted art as style references. A person picked each take full size and reviews every picture before merge (the kids-safety rule for generative art). Nothing is generated while a child plays.
+- **Where each came from.** Story props: the prompts and generation records are in `art/story/` (`common.txt`, `sheet-<id>.prompt.txt`, each kept sheet's `.meta.json`), which frame came from which cell is in `art/story/picks.json`, and `tools/lantern/story/` holds the tools (see its README). The room: `art/places/dress-up-house.prompt.txt` and its `.meta.json`; the record for each shipped file is in `public/assets/lantern/manifest.json`.
+- **Original designs only.** No characters, brands or logos, and no writing. The room passed the originality check (`tools/lantern/places/check.py`).
+- **The code drawings stay** as the fallback when a painting has not loaded.
+
+## Reading path: phonics order, pure sounds and decodable text (reading-path)
+
+Written 2026-12-19. The reading path (`src/core/activities/letters/readingPath.ts`, `.pHive/epics/reading-path/`) puts the Reading Cabin's phonics units in one line of stones: Sounds, Blend, Words, Sentences and tiny Stories, unit by unit. It builds on the units in `phonemeLadder.ts` (docs/plan/phonics-core.md).
+
+| Fact | Source | Notes |
+| :--- | :--- | :--- |
+| The teaching order of the sounds: s a t p, then i n m d, g o c k, ck e u r, h b f ff l ll ss (Phase 2), then j v w x, y z zz qu, and ch sh th ng (Phase 3), with ai ee oa oo and others later | Department for Education and Skills (England), *Letters and Sounds: Principles and Practice of High Quality Phonics* (2007), Phase 2 and Phase 3 | Our units 1–7 follow these sets, regrouped: u1 s a t p i n, u2 m d g o, u3 c k ck e, u4 u r h b, u5 f l ff ll ss, u6 j v w x y z qu, u7 sh ch th ng wh. `wh` is taught early here, as many US programmes do; Letters and Sounds puts it in Phase 5. |
+| The tricky words: the, to, I, no, go, into (end of Phase 2), and he, she, we, me, be, was, you, they, all, are, my, her (Phase 3) | *Letters and Sounds* (2007), Phases 2 and 3 | The path's Words stones teach them at the same points (design proposal P1): u5 the to I no go into, u6 he we me be, u7 she was you they all are. `she` waits for u7, where `sh` is taught (our u6 has no `sh`). `my` and `her` wait until `y` as /igh/ and `er` are taught. |
+| Pure sounds: say /t/ as a short puff, not "tuh", so that blended sounds make the word | Department for Education (England), *The reading framework* (2021, updated 2023), the section on teaching phonics | This is why the stop clips are being re-recorded (`docs/plan/phonics-voiceover-script.md`). `tests/unit/pureSounds.test.ts` stops any new "uh" line. |
+| Systematic synthetic phonics, with blending from the first sounds, as the first way to teach early reading | Jim Rose, *Independent Review of the Teaching of Early Reading* (DfES, 2006) | This is why the stages come round with every unit: words, sentences and stories are read with the sounds as soon as they are taught. |
+| Texts a beginner reads should be decodable: made only of the letter-sound pairs already taught, plus the tricky words already taught | *The reading framework* (2023), the section on decodable books | The path's Blend and Words stones are checked word by word (`tests/unit/pathWords.test.ts`); Sentences and Stories will be checked the same way (design section 3). |
+| Systematic phonics teaching helps children learn to read, more than teaching that is not systematic, for kindergarten and first grade | National Reading Panel (US), *Teaching Children to Read* (NICHD, 2000), chapter 2 | Supports the step-by-step path with mastery checks. |
+
+### Notes
+
+- The words, sentences and stories on the path are our own writing (proposal P2). Lists of letter-sound pairs and tricky words are teaching facts, not creative works.
+- Adjacent consonants (spin, ant, drum) come in Phase 4 of *Letters and Sounds*, after the Phase 3 sounds. The path keeps them for u8, the blends unit.
+- The stars per stone are our own design (a "gentle mastery check"). Two stars mean each sound was found right on the first try twice; three stars use the ladder's mastery rule of 3 first-try hits over 2 or more sittings.

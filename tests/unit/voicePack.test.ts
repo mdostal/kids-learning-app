@@ -73,11 +73,14 @@ describe('recorded voice', () => {
     // 0.85 since PANT-2642 added 56 shop lines, 0.84 since PANT-2637 added the hush-song story and its
     // phoneme lines, 0.83 since PANT-2636 added the Reading Cabin lines, 0.82 since PANT-2656 added the
     // Cloud Meadow sky archipelago and Tumbled Star story lines, 0.77 since the sticker playscape added
-    // 135 sticker and play-page lines; put it back to 0.95 after the next voice run.)
+    // 135 sticker and play-page lines, 0.76 since the reading path added its board lines and the missing
+    // digraph and vowel-team sound lines, 0.75 since the reading path's Blend and Words stones (2026-12-19) added
+    // their lines and 42 decodable words, 0.74 since the Plushie Salon (PANT-2832) added its 20 unslotted lines;
+    // put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !studio.test(l.id) && !l.text.includes('{') && !l.audio);
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
-    expect(covered / plain.length).toBeGreaterThan(0.77);
+    expect(covered / plain.length).toBeGreaterThan(0.74);
   });
 
   it('hands every unrecorded clinic cue to device speech until the next Leda run', () => {

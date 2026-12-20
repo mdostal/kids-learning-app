@@ -1,5 +1,7 @@
 import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
+import { openSalon } from '../../ui/salon';
+import { createCanvasTexture } from '../canvasTexture';
 import { sewingNook } from './sewingNook';
 import { heldProp, sewingOpen } from '../../core/lantern/stories';
 import { storyPropArt } from '../storyArt';
@@ -24,6 +26,7 @@ import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { signTexture } from '../spotSign';
 import type { ShopLaunch } from '../ShopScene';
 import { shopPicture } from '../shopArt';
@@ -150,6 +153,11 @@ export class LanternWorldScene extends WorldScene {
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
       const house = place.id === 'dress-up-house';
+      if (house && id === 'salon') {
+        this.salonSign(at);
+        this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.salon());
+        continue;
+      }
       // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
       if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
       const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
@@ -363,8 +371,12 @@ export class LanternWorldScene extends WorldScene {
     hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!pressed || this.leaving) return;
       pressed = false;
-      hero.puppet.play('wave');
-      if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      // While a line is playing there is no hello, and a wave alone is a sway too small to see: a hop then.
+      // The tap sound either way, so the tap always answers (the tap sweep found it silent, t-017).
+      const talking = !!this.svc.lines.speaking;
+      hero.puppet.play(talking ? 'cheer' : 'wave');
+      if (!talking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      tapNudge(this, hero, 'guide', { bounce: false });
     });
     this.hero = hero;
     this.carried = undefined;
@@ -487,6 +499,47 @@ export class LanternWorldScene extends WorldScene {
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
     markState('outfit', wornLabel(next));
+  }
+
+  /** The Plushie Salon's painted sign: a round mirror with a polish bottle and a bow (PANT-2832). */
+  private salonSign(at: Hotspot): void {
+    const key = 'salon-sign';
+    const sign = this.textures.exists(key) ? null : createCanvasTexture(this, key, 128, 128);
+    if (sign) {
+      const c = sign.context;
+      c.fillStyle = '#d99c3d';
+      c.beginPath();
+      c.ellipse(64, 64, 58, 62, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#eaf8ff';
+      c.beginPath();
+      c.ellipse(64, 64, 48, 52, 0, 0, Math.PI * 2);
+      c.fill();
+      c.font = '44px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('💅', 46, 76);
+      c.fillText('🎀', 80, 44);
+      sign.refresh();
+    }
+    if (this.textures.exists(key)) this.add.image(at.x, at.y, key).setDisplaySize(at.height, at.height).setDepth(0.5).setName('salon');
+  }
+
+  /** Open the Plushie Salon over the room: the room and the HUD's input wait until it closes. */
+  private salon(): void {
+    if (!this.hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+    const enabled = hud?.enabled ?? false;
+    if (hud) hud.enabled = false;
+    this.scene.pause();
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    const dismiss = openSalon(this.svc, () => {
+      this.events.off(shutdown, dismiss);
+      if (hud) hud.enabled = enabled;
+      if (this.scene.isPaused()) this.scene.resume();
+    });
+    this.events.once(shutdown, dismiss);
   }
 
   /** Open the Cozy Shop over the room (it pauses the room until it closes). */

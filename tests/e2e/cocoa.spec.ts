@@ -1,6 +1,8 @@
-import { expect, test, waitFor } from './test';
+import { expect, test, waitFor, type Page } from './test';
 import { DESIGN, expectScene, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
-import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
+import { toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { COCOA_STOP } from '../../src/core/layout';
+import { FRIEND_SPOTS } from '../../src/core/lantern/friends';
 import { answerCard, mapSettled, signOnScreen } from './lantern-helpers';
 
 /** The child's saved record, as the app keeps it. */
@@ -77,12 +79,16 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await expect(game).toHaveAttribute('data-delivery', 'nubbin>wick', { timeout: waitFor(5_000) });
     await mapSettled(page);
 
-    // Walk down the trail toward the south-west bend, past Wick (465,745): the sled follows the path and passes close by.
-    const past = toScreen({ x: 400, y: 745 });
+    // Walk up the trail toward Sled Hill, where Wick stands in the founder's layout (258,622, Dev Map 12-19): the sled
+    // follows the path and the guide passes within reach. Tap the trail itself just short of Wick (a tap on Wick would
+    // greet them first, a met-friend heart on top of the cocoa's three).
+    const wick = FRIEND_SPOTS.find((f) => f.id === 'wick');
+    expect(wick && 'at' in wick ? Math.hypot(wick.at.x - TRAIL_NODES.sledHill.x, wick.at.y - TRAIL_NODES.sledHill.y) : Infinity).toBeLessThan(160);
+    const past = toScreen({ x: 330, y: 556 });
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     const p = { x: past.x - camX, y: past.y - camY };
-    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail past Wick on screen at ${p.x},${p.y}`).toBe(true);
+    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail by Sled Hill on screen at ${p.x},${p.y}`).toBe(true);
     // Keep the older child's finger down while a sibling pops the cove drift
     // and taps open snow. Single-touch touchscreen.tap would lift both fingers.
     const drift = toScreen({ x: 320, y: 717 });
@@ -108,8 +114,8 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
       send('touchend', lead, []);
     }, { p, drift: { x: drift.x - camX, y: drift.y - camY }, design: DESIGN });
     await expect(game).toHaveAttribute('data-sled-toys-popped', /drift-cove/);
-    const bend = toScreen(TRAIL_NODES.southWestBend);
-    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(bend.x)},${Math.round(bend.y)}`);
+    const hill = toScreen(TRAIL_NODES.sledHill);
+    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(hill.x)},${Math.round(hill.y)}`);
 
     await expect(game).toHaveAttribute('data-delivery', 'none', { timeout: waitFor(20_000) });
     await expect.poll(async () => (await me(page)).delivery, { timeout: waitFor(5_000) }).toBeUndefined();
@@ -118,5 +124,123 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     expect(after.wallet?.bonusStars).toBe(1);
     expect(after.wallet?.delivered).toEqual(['wick']);
     expect(errors).toEqual([]);
+  });
+
+  test.describe('one cocoa at a time, delivered or put back (triage t-036)', () => {
+    /** A fresh child standing at `homeAt`, with anything else given, on the home map. */
+    const startAt = async (page: Page, child: Record<string, unknown>) => {
+      await page.goto('./?look=lantern');
+      await expectScene(page, 'home');
+      await page.evaluate((c) => {
+        localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], ...c }] }));
+      }, child);
+      await page.reload();
+      await expectScene(page, 'home');
+      await mapSettled(page);
+    };
+    /** A world point (screen px of the map) as it is on screen now. */
+    const onScreen = async (page: Page, w: Pt): Promise<Pt> => {
+      const game = page.locator('#game');
+      return { x: w.x - Number(await game.getAttribute('data-cam-x')), y: w.y - Number(await game.getAttribute('data-cam-y')) };
+    };
+    /** Where to tap a home friend: the middle of its body, above its feet. */
+    const friendBody = (id: string): Pt => {
+      const f = FRIEND_SPOTS.find((s) => s.id === id);
+      if (!f || f.where !== 'home') throw new Error(`no home friend ${id}`);
+      return toScreen({ x: f.at.x, y: f.at.y - 60 });
+    };
+    const tapKettle = async (page: Page) => {
+      const [x, y] = (await page.locator('#game').getAttribute('data-cocoa-kettle'))!.split(',').map(Number);
+      const at = await onScreen(page, { x: x!, y: y! });
+      await tapDesign(page, at.x, at.y);
+    };
+
+    test('start, the kettle again only reminds, then the put-the-sled-back button stops it with no penalty', async ({ page }) => {
+      await startAt(page, { homeAt: 'sledHill' });
+      const game = page.locator('#game');
+      await expect(game).toHaveAttribute('data-cocoa-stop', 'none');
+      await tapKettle(page);
+      await expect(game).toHaveAttribute('data-delivery', /^nubbin>.+/);
+      const delivery = (await game.getAttribute('data-delivery'))!;
+      await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
+      await expect(game).toHaveAttribute('data-cocoa-stop', `${COCOA_STOP.x},${COCOA_STOP.y}`);
+      await expect(game).toHaveAttribute('data-cocoa-waiting', new RegExp(`^${delivery.split('>')[1]}:`));
+
+      // The kettle again: a reminder, never a second cocoa or a new friend.
+      await mapSettled(page);
+      await tapKettle(page);
+      await expect(game).toHaveAttribute('data-cocoa-event', /^carrying#/);
+      await expect(game).toHaveAttribute('data-delivery', delivery);
+
+      // Put the sled back: the delivery ends, the sled and the mug bubble go, nothing is paid or taken.
+      await tapDesign(page, COCOA_STOP.x, COCOA_STOP.y);
+      await expect(game).toHaveAttribute('data-delivery', 'none');
+      await expect(game).toHaveAttribute('data-cocoa-event', /^stop#/);
+      await expect(game).toHaveAttribute('data-cocoa-sled', 'none');
+      await expect(game).toHaveAttribute('data-cocoa-stop', 'none');
+      await expect(game).toHaveAttribute('data-cocoa-waiting', 'none');
+      const after = await me(page);
+      expect(after.delivery).toBeUndefined();
+      expect(after.wallet?.hearts ?? 0).toBe(0);
+      expect(await game.getAttribute('data-buddy')).toBe('');
+
+      // The kettle is ready for another go.
+      await mapSettled(page);
+      await tapKettle(page);
+      await expect(game).toHaveAttribute('data-delivery', /^nubbin>.+/);
+    });
+
+    test('start, then tap a chilly friend: the guide pulls the sled over and delivers, and nobody swaps in as buddy', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await startAt(page, { homeAt: 'sledHill' });
+      const game = page.locator('#game');
+      await tapKettle(page);
+      await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
+      await mapSettled(page);
+      const wick = await onScreen(page, friendBody('wick'));
+      expect(wick.x > 40 && wick.x < 1140 && wick.y > 130 && wick.y < 790, `Wick on screen at ${wick.x},${wick.y}`).toBe(true);
+      await tapDesign(page, wick.x, wick.y);
+      await expect(game).toHaveAttribute('data-cocoa-event', /^(deliver|arrive):wick#/);
+      // The child chose Wick: the cocoa goes to Wick, and Wick does not start following the guide.
+      await expect(game).toHaveAttribute('data-buddy', '');
+      await expect(game).toHaveAttribute('data-delivery', 'none', { timeout: waitFor(20_000) });
+      await expect.poll(async () => (await me(page)).wallet?.delivered, { timeout: waitFor(5_000) }).toEqual(['wick']);
+      expect((await me(page)).wallet?.hearts ?? 0).toBeGreaterThanOrEqual(3);
+      expect(await game.getAttribute('data-buddy')).toBe('');
+      await expect(game).toHaveAttribute('data-cocoa-stop', 'none');
+      expect(errors).toEqual([]);
+    });
+
+    test('a friend who is not chilly only waves, and the mug bubble shows the way to the one waiting off screen', async ({ page }) => {
+      await startAt(page, { homeAt: 'maker', delivery: { rider: 'nubbin', to: 'glim' } });
+      const game = page.locator('#game');
+      await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
+      const ember = await onScreen(page, friendBody('ember'));
+      expect(ember.x > 40 && ember.x < 1140 && ember.y > 130 && ember.y < 790, `Ember on screen at ${ember.x},${ember.y}`).toBe(true);
+      await tapDesign(page, ember.x, ember.y);
+      await expect(game).toHaveAttribute('data-cocoa-event', /^wave:ember#/);
+      await expect(game).toHaveAttribute('data-delivery', 'nubbin>glim');
+      expect(await game.getAttribute('data-buddy')).toBe('');
+
+      // Glim stands far off: the mug bubble waits at the screen edge, and tapping it heads there.
+      const [, xy] = (await game.getAttribute('data-cocoa-waiting'))!.split(':');
+      const [bx, by] = xy!.split(',').map(Number);
+      const bubble = await onScreen(page, { x: bx!, y: by! });
+      expect(bubble.x >= 0 && bubble.x <= 1180 && bubble.y >= 120 && bubble.y <= 820, `bubble on screen at ${bubble.x},${bubble.y}`).toBe(true);
+      await tapDesign(page, bubble.x, bubble.y);
+      await expect(game).toHaveAttribute('data-cocoa-event', /^deliver:glim#/);
+      await expect(game).not.toHaveAttribute('data-walk-target', 'none');
+    });
+
+    test('walking off before reaching the sled still hooks it on, so a delivery never sits without one', async ({ page }) => {
+      await startAt(page, { homeAt: 'plazaSW' });
+      const game = page.locator('#game');
+      await tapKettle(page);
+      await expect(game).toHaveAttribute('data-delivery', /^nubbin>.+/);
+      await tapDesign(page, 900, 600);
+      await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
+      await expect(game).toHaveAttribute('data-cocoa-stop', `${COCOA_STOP.x},${COCOA_STOP.y}`);
+    });
   });
 });

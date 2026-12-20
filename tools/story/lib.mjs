@@ -87,6 +87,11 @@ const HUD = {
   maps: [{ x: 214, y: 70 }, { x: 356, y: 70 }],
   /** The Letter Garden on the map: its sign pin since the map became pins (2026-12-19, MAP_PINS), then the old painted spot. */
   mapLetters: [{ x: 197, y: 671 }, { x: 240, y: 585 }],
+  /**
+   * Places whose games stand on the home map, by their picture-map pins (MAP_PINS in src/core/layout.ts):
+   * going there from the map sets the guide down among the game signs.
+   */
+  mapPlayPins: { maker: { x: 742, y: 654 }, shore: { x: 1000, y: 447 } },
   /** Today's path's lantern, bottom right of the home map (PATH_LANTERN, 2026-12-19). */
   pathLantern: { x: 1038, y: 754 },
   /** The grown-ups' padlock (HUD.grownUp). */
@@ -171,6 +176,61 @@ async function nearestHomeGame(page) {
   }
   if (!best) return null;
   return { x: best.x, y: best.y, onScreen: best.x > 40 && best.x < 1140 && best.y > 130 && best.y < 790 };
+}
+
+/**
+ * The game signs on screen now (`data-home-games`, map screen px, less the camera), well inside it: clear of
+ * the top bar, of the screen edges and of today's path's lantern at the bottom right. Nearest the guide first.
+ */
+async function homeGamesInView(page) {
+  const list = ((await data(page, 'data-home-games')) ?? '').split(' ').filter(Boolean);
+  const camX = Number(await data(page, 'data-cam-x'));
+  const camY = Number(await data(page, 'data-cam-y'));
+  if (!list.length || !Number.isFinite(camX) || !Number.isFinite(camY)) return [];
+  const [gx, gy] = ((await data(page, 'data-guide-at')) ?? '').split(',').map(Number);
+  const guide = Number.isFinite(gx) && Number.isFinite(gy) ? { x: gx - camX, y: gy - camY } : { x: VIEWPORT.width / 2, y: VIEWPORT.height / 2 };
+  const out = [];
+  for (const entry of list) {
+    const [key, at] = entry.split(':');
+    if (!at) continue;
+    const [wx, wy] = at.split(',').map(Number);
+    const x = wx - camX;
+    const y = wy - camY;
+    const lantern = Math.abs(x - HUD.pathLantern.x) < 110 && Math.abs(y - HUD.pathLantern.y) < 110;
+    if (x > 100 && x < VIEWPORT.width - 100 && y > 190 && y < VIEWPORT.height - 150 && !lantern) out.push({ key, x, y, d: Math.hypot(x - guide.x, y - guide.y), onScreen: true });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
+/**
+ * A game sign the guide can see: one already on screen, else go to a place whose games stand on the map
+ * (from the picture map, by its pin and its card's go button) and pick one there, else the old walk toward
+ * the nearest sign. Uses the game's own markers (`data-home-games`, `data-guide-at`), never a fixed point,
+ * so it follows the founder's Dev Mode layout wherever it puts the signs.
+ */
+async function homeGameInView(page, slow, log) {
+  const now = await homeGamesInView(page);
+  if (now.length) return now[0];
+  const places = [...new Set(((await data(page, 'data-home-games')) ?? '').split(' ').map((e) => e.split('/')[0]).filter(Boolean))];
+  for (const place of Object.keys(HUD.mapPlayPins).filter((p) => places.includes(p))) {
+    if (!(await openMap(page, slow))) break;
+    await sleep(1200 * slow);
+    const pin = HUD.mapPlayPins[place];
+    await tapDesign(page, pin.x, pin.y);
+    const visit = await waitData(page, 'data-map-peek-visit', (v) => !!v && v.includes(','), 8000 * slow);
+    if (visit) {
+      await sleep(400);
+      const [vx, vy] = visit.split(',').map(Number);
+      await tapDesign(page, vx, vy);
+    }
+    await waitData(page, 'data-map', (v) => v !== '1', 8000 * slow);
+    await waitData(page, 'data-walk-target', (v) => v === null || v === 'none', 20_000 * slow);
+    await sleep(2500 * slow);
+    const there = await homeGamesInView(page);
+    log(`  went to ${place} from the map: ${there.length} game sign(s) in view`);
+    if (there.length) return there[0];
+  }
+  return homeGameOnScreen(page, slow);
 }
 
 /** Walk the guide toward the nearest game sign (a few taps at the screen edge) until it is on screen. */
@@ -286,13 +346,13 @@ export async function runShotList(page, url, save, { slow = 1, log = () => {}, o
   });
   await step('06-game', async () => {
     await homeAgain(page, url, slow);
-    const at = await homeGameOnScreen(page, slow);
+    const at = await homeGameInView(page, slow, log);
     if (!at) throw new Error('no game sign on screen at home');
     await tapDesign(page, at.x, at.y);
     // The guide walks over and a name card asks first (data-game-card); older builds open the game straight away.
     const card = await waitData(page, 'data-game-card', (v) => v === null || (!!v && v !== 'none'), 30_000 * slow);
     const go = card ? await data(page, 'data-game-card-go') : null;
-    log(`  game sign at ${Math.round(at.x)},${Math.round(at.y)}; card ${card ?? '-'}`);
+    log(`  game sign ${at.key ?? '?'} at ${Math.round(at.x)},${Math.round(at.y)}; card ${card ?? '-'}`);
     if (go && go.includes(',')) {
       await sleep(400);
       const [gx, gy] = go.split(',').map(Number);

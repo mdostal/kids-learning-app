@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { LINES } from '../../src/content';
+import { LINES, VOICE_LAYERS } from '../../src/content';
+import { withVoicePacks } from '../../src/core/voicePack';
 import { PHONEME_LETTERS, phonemeId, soundsRecorded } from '../../src/core/activities/letters/phonics';
 
 /**
@@ -21,8 +22,10 @@ describe('recordings named by lines', () => {
   });
 
   it('the phoneme gate agrees with the clips actually present', () => {
+    // What the game plays: a line's own clip, else the first voice set with a clip for its words.
+    const voiced = withVoicePacks(LINES, VOICE_LAYERS);
     const onDisk = PHONEME_LETTERS.every((l) => {
-      const audio = LINES.get(phonemeId(l))?.audio;
+      const audio = voiced.get(phonemeId(l))?.audio;
       return Boolean(audio) && existsSync(`public/${audio}`);
     });
     expect(soundsRecorded()).toBe(onDisk);

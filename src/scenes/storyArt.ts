@@ -1,4 +1,4 @@
-import { storyPicture } from './lantern/storyPictures';
+import { hasPaintedStoryPicture, storyPicture } from './lantern/storyPictures';
 /**
  * Story prop and keepsake sticker art (PANT-2382), shared by the home map
  * (prop on the snow, carried in the guide's paw, and in the friend's picture
@@ -10,6 +10,7 @@ import { storyPicture } from './lantern/storyPictures';
  */
 
 import Phaser from 'phaser';
+import { keepsakeFrame, STORY_PROPS_KEY } from '../core/lantern/assets';
 import { Palette } from '../core/palette';
 
 const MITTEN_TEX = 'outfit.winter.mitten';
@@ -26,6 +27,8 @@ function drawMittenFallback(g: Phaser.GameObjects.Graphics, r: number): void {
 /** One story prop picture, centred on (0, 0) and about `size` px at its longest. */
 export function storyPropArt(scene: Phaser.Scene, propKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
   if (!propKey.includes('mitten')) {
+    // The painting first: some story keys (`bowl`, `button`) are also names of flat-look textures.
+    if (hasPaintedStoryPicture(scene, propKey)) return storyPicture(scene, propKey, size);
     if (scene.textures.exists(propKey)) {
       const img = scene.add.image(0, 0, propKey);
       return img.setScale(Math.min(size / img.width, size / img.height));
@@ -44,6 +47,7 @@ export function storyPropArt(scene: Phaser.Scene, propKey: string, size: number)
 /** A keepsake sticker picture (a pair of mittens for Story 1), centred on (0, 0) and about `size` px wide. */
 export function storyKeepsakeArt(scene: Phaser.Scene, keepsakeKey: string, size: number): Phaser.GameObjects.Container {
   if (!keepsakeKey.includes('mitten')) {
+    if (hasPaintedStoryPicture(scene, keepsakeKey)) return scene.add.container(0, 0, [storyPicture(scene, keepsakeKey, size)]);
     if (scene.textures.exists(keepsakeKey)) {
       const img = scene.add.image(0, 0, keepsakeKey);
       img.setScale(Math.min(size / img.width, size / img.height));
@@ -63,13 +67,16 @@ export function storyKeepsakeArt(scene: Phaser.Scene, keepsakeKey: string, size:
 
 /**
  * An errand's keepsake sticker (PANT-2651: the firefly lantern), centred on (0, 0) and about
- * `size` px tall: its painting when loaded, else a little lit lantern drawn in code.
+ * `size` px tall: its painting when loaded (its own file, or its frame of the story props), else a
+ * little lit lantern drawn in code.
  */
 export function errandKeepsakeArt(scene: Phaser.Scene, keepsakeKey: string, size: number): Phaser.GameObjects.Image | Phaser.GameObjects.Graphics {
   if (scene.textures.exists(keepsakeKey)) {
     const img = scene.add.image(0, 0, keepsakeKey);
     return img.setScale(Math.min(size / img.width, size / img.height));
   }
+  const frame = keepsakeFrame(keepsakeKey);
+  if (frame !== undefined && scene.textures.exists(STORY_PROPS_KEY)) return scene.add.image(0, 0, STORY_PROPS_KEY, frame).setDisplaySize(size, size);
   const r = size / 2;
   const g = scene.add.graphics();
   if (keepsakeKey === 'lantern.sticker.tea-set') {
