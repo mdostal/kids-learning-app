@@ -82,7 +82,7 @@ export class LanternCraft {
   private sandbox: Lantern;
 
   constructor(saved?: CraftSave) {
-    this.step = saved && saved.step > 0 && saved.step < lessons.length ? saved.step : 0;
+    this.step = saved && inRange(saved.step, lessons.length) ? saved.step : 0;
     this.guided = lessons[this.step].lantern();
     this.sandbox = readLantern(saved?.lantern) ?? plain();
     this.hung = (saved?.hung ?? []).map(readLantern).filter((l): l is Lantern => !!l).slice(0, POSTS);
