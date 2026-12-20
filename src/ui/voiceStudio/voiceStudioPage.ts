@@ -1015,13 +1015,22 @@ export async function mountVoiceStudio(): Promise<void> {
     }
   }
 
+  /**
+   * Keep recording a moment after Stop: people press Stop as the sound ends, and 29 of the founder's
+   * 56 Sound Audit takes (12-19) were cut off mid-sound. The silence is trimmed afterwards anyway.
+   */
+  const STOP_TAIL_MS = 400;
+
   function stopRecording(): void {
     if (!recorder) return;
     busy = true;
-    recorder.stop();
+    const r = recorder;
     recorder = null;
     renderDeck();
     runner?.render();
+    window.setTimeout(() => {
+      if (r.state !== 'inactive') r.stop();
+    }, STOP_TAIL_MS);
   }
 
   async function finishTake(l: Line, raw: Blob, ext: string, into: string): Promise<void> {
