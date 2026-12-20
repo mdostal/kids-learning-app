@@ -41,6 +41,11 @@ export interface PhoneticGuideEntry {
   readonly avoid: string;
   /** If this letter/digraph has multiple English sounds, calls out the partner(s) explicitly. */
   readonly multiSoundNote?: string;
+  /**
+   * Another spelling of a sound already recorded under this id: the phonics library (tools/voice/build-phonics-library.mjs)
+   * uses that clip for it, so it needs no take of its own.
+   */
+  readonly sameAs?: string;
 }
 
 /**
@@ -664,6 +669,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Clear Long A ("ay" — letter name A), contrasting cleanly with Short A /æ/ ("apple").',
     avoid: 'Do NOT say Short A ("a" as in cat).',
     multiSoundNote: 'Alternate of letter "a" (Short A /æ/ is in Unit 1).',
+    sameAs: 'a_e',
   },
   {
     id: 'e.long',
@@ -675,6 +681,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Bright smile, clear Long E ("eee" — letter name E), contrasting with Short E /ɛ/ ("egg").',
     avoid: 'Do NOT say Short E ("eh" as in pet).',
     multiSoundNote: 'Alternate of letter "e" (Short E /ɛ/ is in Unit 3).',
+    sameAs: 'ee',
   },
   {
     id: 'i.long',
@@ -686,6 +693,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Clear Long I ("eye" — letter name I), contrasting with Short I /ɪ/ ("igloo").',
     avoid: 'Do NOT say Short I ("ih" as in sit).',
     multiSoundNote: 'Alternate of letter "i" (Short I /ɪ/ is in Unit 1).',
+    sameAs: 'i_e',
   },
   {
     id: 'o.long',
@@ -697,6 +705,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Smooth rounded Long O ("oh" — letter name O), contrasting with Short O /ɑ/ ("octopus").',
     avoid: 'Do NOT say Short O ("ah" as in pot).',
     multiSoundNote: 'Alternate of letter "o" (Short O /ɑ/ is in Unit 2).',
+    sameAs: 'o_e',
   },
   {
     id: 'u.long',
@@ -708,6 +717,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Clear Long U ("yoo" — letter name U), contrasting with Short U /ʌ/ ("umbrella").',
     avoid: 'Do NOT say Short U ("uh" as in sun).',
     multiSoundNote: 'Alternate of letter "u" (Short U /ʌ/ is in Unit 4; /uː/ "flute" shares Long OO).',
+    sameAs: 'u_e',
   },
 
   // Multi-Sound Consonants, Digraphs & Vowel Alternates
@@ -721,6 +731,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Quiet unvoiced hiss "ssss" before e, i, or y (same sound as S).',
     avoid: 'Do NOT say Hard C (/k/ as in cat).',
     multiSoundNote: 'Alternate of letter "c" (Hard C /k/ is in Unit 3).',
+    sameAs: 'ce',
   },
   {
     id: 'g.soft',
@@ -732,6 +743,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Clipped voiced "/dʒ/" before e, i, or y (same sound as J in "jam").',
     avoid: 'Do NOT say Hard G (/ɡ/ as in goat) or "juh".',
     multiSoundNote: 'Alternate of letter "g" (Hard G /ɡ/ is in Unit 2).',
+    sameAs: 'ge',
   },
   {
     id: 'th.voiced',
@@ -754,6 +766,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Voiced bee-buzz "zzzz" when S says /z/ at the end of plural words or between vowels.',
     avoid: 'Do NOT whisper /s/ like "sun".',
     multiSoundNote: 'Voiced partner to Unit 1 unvoiced "s" (/s/ as in "sun").',
+    sameAs: 'z',
   },
   {
     id: 'oo.short',
@@ -776,6 +789,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Clear Long I "eye" at the end of short one-syllable words like "fly".',
     avoid: 'Do NOT say consonant /j/ ("yes") or Long E ("happy").',
     multiSoundNote: 'One of 3 sounds of "y" (Consonant /j/ in Unit 6; Long E in "y.long_e").',
+    sameAs: 'i_e',
   },
   {
     id: 'y.long_e',
@@ -787,6 +801,7 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     howToSay: 'Bright Long E "eee" at the end of two-syllable words like "happy".',
     avoid: 'Do NOT say consonant /j/ ("yes") or Long I ("fly").',
     multiSoundNote: 'One of 3 sounds of "y" (Consonant /j/ in Unit 6; Long I in "y.long_i").',
+    sameAs: 'ee',
   },
 
   // R-Controlled Vowels & Diphthongs (Completing all 44 English Phonemes)
@@ -850,6 +865,48 @@ export const ALTERNATE_PHONEMES: readonly PhoneticGuideEntry[] = [
     examples: ['p[aw]', 's[aw]', 'dr[aw]'],
     howToSay: 'Warm open rounded "aww" as in "paw" and "draw".',
     avoid: 'Do NOT say Short A (/æ/ as in cat) or /aʊ/ ("cow").',
+  },
+  {
+    id: 'air',
+    grapheme: 'air / are / ear',
+    soundName: 'R-Controlled AIR (/ɛər/ as in "hair / bear / care")',
+    ipa: '/ɛər/',
+    category: 'r-controlled',
+    examples: ['h[air]', 'c[are]', 'b[ear]'],
+    howToSay: 'Open "eh" gliding into R, one smooth sound: "air" as in "chair".',
+    avoid: 'Do NOT say Long A then R ("ay-er") or split it into two beats.',
+  },
+  {
+    id: 'ear',
+    grapheme: 'ear / eer',
+    soundName: 'R-Controlled EAR (/ɪər/ as in "ear / deer / near")',
+    ipa: '/ɪər/',
+    category: 'r-controlled',
+    examples: ['[ear]', 'd[eer]', 'n[ear]'],
+    howToSay: 'Bright "ih/ee" gliding into R, one smooth sound: "ear" as in "hear".',
+    avoid: 'Do NOT say "ee-yer" in two beats, and do not say "air" (bear).',
+  },
+  {
+    id: 'zh',
+    grapheme: 'zh (s / si)',
+    soundName: 'ZH (/ʒ/ as in "treasure / vision / beige")',
+    ipa: '/ʒ/',
+    category: 'continuous-consonant',
+    examples: ['trea[s]ure', 'vi[si]on', 'mea[s]ure'],
+    howToSay: 'The "sh" mouth (lips pushed, tongue back) WITH voice humming: a buzzy "zhhhh", held steady.',
+    avoid: 'Do NOT whisper it (that is "sh"), do not add "uh", and do not start with a "d" ("dzh" is the j sound).',
+    multiSoundNote: 'Voiced partner of "sh" (/ʃ/), the way z is the voiced partner of s.',
+  },
+  {
+    id: 'schwa',
+    grapheme: 'ə (schwa)',
+    soundName: 'Schwa (/ə/, the lazy "uh" in "about / banana / sofa")',
+    ipa: '/ə/',
+    category: 'short-vowel',
+    examples: ['[a]bout', 'sof[a]', 'penc[i]l'],
+    howToSay: 'A short, soft, relaxed "uh" with the mouth barely open: the quiet vowel in the unstressed beat of "a-BOUT".',
+    avoid: 'Do NOT say a full Short U ("UH" as in "cup", stressed and longer) or stretch it.',
+    multiSoundNote: 'The most common vowel in English, spelled by any vowel letter in an unstressed beat.',
   },
 ];
 

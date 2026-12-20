@@ -269,8 +269,11 @@ function measure(bin, file, seconds, work) {
   return loudness(bin, looped);
 }
 
-/** Trim, mono, at most 1.5 s, Leda's loudness, Ogg Opus. Returns the measurements and flags. */
-export function processClip(bin, id, input, output, work) {
+/**
+ * Trim, mono, at most 1.5 s, Leda's loudness, Ogg Opus. Returns the measurements and flags. `target` and `encode`
+ * (ffmpeg output args) let the phonics library (build-phonics-library.mjs) make its own loudness and format.
+ */
+export function processClip(bin, id, input, output, work, { target = LEDA_LOUDNESS, encode: encodeArgs = [...OPUS_ARGS, '-f', 'ogg'] } = {}) {
   const x = decode(bin, input);
   const e = envelope(x);
   const found = findSound(e, id);
@@ -289,16 +292,16 @@ export function processClip(bin, id, input, output, work) {
   ffmpeg(bin, ['-i', input, '-af', shape, '-ar', String(RATE), '-c:a', 'pcm_f32le', trimmed]);
   const raw = loudness(bin, input);
   const before = measure(bin, trimmed, len, work);
-  const want = LEDA_LOUDNESS.I - before.I;
-  const room = LEDA_LOUDNESS.TP - before.TP;
+  const want = target.I - before.I;
+  const room = target.TP - before.TP;
   let gain = Number.isFinite(want) ? Math.min(want, room) : 0;
-  const encode = () => ffmpeg(bin, ['-i', trimmed, '-af', `volume=${gain.toFixed(2)}dB`, ...OPUS_ARGS, '-f', 'ogg', output]);
+  const encode = () => ffmpeg(bin, ['-i', trimmed, '-af', `volume=${gain.toFixed(2)}dB`, ...encodeArgs, output]);
   encode();
   let after = measure(bin, output, len, work);
   // Opus at 32 kbit/s drops the top of a hiss, which the loudness weighting counts: one correction pass.
-  const short = LEDA_LOUDNESS.I - after.I;
+  const short = target.I - after.I;
   if (Number.isFinite(short) && Math.abs(short) > 0.5) {
-    gain = Math.min(gain + short, LEDA_LOUDNESS.TP - (after.TP - gain));
+    gain = Math.min(gain + short, target.TP - (after.TP - gain));
     encode();
     after = measure(bin, output, len, work);
   }
@@ -316,7 +319,7 @@ export function processClip(bin, id, input, output, work) {
     lufsAfter: after.I,
     peakAfter: after.TP,
     gain: Number(gain.toFixed(2)),
-    peakLimited: Number.isFinite(after.I) && LEDA_LOUDNESS.I - after.I > 1 ? LEDA_LOUDNESS.I - after.I : 0,
+    peakLimited: Number.isFinite(after.I) && target.I - after.I > 1 ? target.I - after.I : 0,
     clipped,
     dropped: found.dropped,
     pulses: found.pulses,
