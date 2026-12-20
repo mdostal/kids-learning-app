@@ -1,0 +1,70 @@
+{
+  "lines": {
+    "name-circle": {
+      "text": "Welcome to the lantern workshop! Find the circle. A circle is round, like the moon."
+    },
+    "name-triangle": {
+      "text": "Find the triangle. A triangle has three points."
+    },
+    "name-star": {
+      "text": "Find the star. A star has five points."
+    },
+    "name-crescent": {
+      "text": "Find the crescent. A crescent is a thin smile of moon."
+    },
+    "unfold": {
+      "text": "This paper is folded in half. Which shape opens out? Tap it."
+    },
+    "unfolded": {
+      "text": "It opens into a {shape}! Both halves match."
+    },
+    "warm": {
+      "text": "A harvest lantern! Tint the glowing panel a warm color: red, orange or yellow."
+    },
+    "cool": {
+      "text": "A winter lantern! Tint the glowing panel a cool color: blue, green or purple."
+    },
+    "border": {
+      "text": "Star, circle, star, circle. Which shape comes next? Tap it."
+    },
+    "lit": {
+      "text": "Beautiful! Your lantern is glowing."
+    },
+    "light": {
+      "text": "Wonderful! The workshop is yours. Make any lantern you like."
+    },
+    "all": {
+      "text": "Every lantern is lit! Lantern Hollow glows at dusk."
+    },
+    "free": {
+      "text": "Free play! Tint the paper, cut shapes, and hang your lantern."
+    },
+    "pick-color": {
+      "text": "{color} paper! Tap a panel."
+    },
+    "pick-shape": {
+      "text": "A {shape}! Tap a panel or the border."
+    },
+    "first": {
+      "text": "Pick a color or a shape first, then tap the lantern."
+    },
+    "tassel": {
+      "text": "A {color} tassel. Swish!"
+    },
+    "hang": {
+      "text": "Up it goes on the post! Look, it glows."
+    },
+    "clear": {
+      "text": "A fresh sheet of paper. Let's make another!"
+    },
+    "dusk": {
+      "text": "The sun goes down, and the lanterns light up!"
+    },
+    "day": {
+      "text": "Good morning! The lanterns rest in the sun."
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

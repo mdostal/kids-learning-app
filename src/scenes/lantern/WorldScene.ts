@@ -22,6 +22,7 @@ import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
+import { addGreenhouseSign } from './greenhouseSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -40,6 +41,7 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
+import { openLanternCraft } from '../../ui/lanternCraft';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -137,6 +139,8 @@ export class LanternWorldScene extends WorldScene {
     if (!place) return;
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
+    if (place.id === 'sprout-patch-shed') addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
@@ -160,6 +164,59 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
+    if (place.id === 'firefly-glen') this.addLanternCraftSign();
+  }
+
+  /**
+   * The Lantern Craft workshop (PANT-2836): a painted paper lantern hangs in the glen's empty
+   * upper right, clear of the clipboard, and opens the workshop over the glen.
+   */
+  private addLanternCraftSign(): void {
+    const key = 'lantern.craft-sign';
+    const w = 150;
+    const h = 170;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.strokeStyle = '#6d4426';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(w / 2, 0);
+        g.lineTo(w / 2, 24);
+        g.stroke();
+        g.fillStyle = '#ffd27a';
+        g.beginPath();
+        g.ellipse(w / 2, 90, 66, 64, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#6d4426';
+        g.fillRect(w / 2 - 34, 20, 68, 12);
+        g.fillRect(w / 2 - 34, 150, 68, 12);
+        g.font = '56px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('✂️', w / 2, 92);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(1060, 250, key).setDepth(1).setName('lantern-craft');
+    this.addSpot(sign, { x: 1050, y: 780 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the workshop.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'lantern-craft');
+      const dismiss = openLanternCraft(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**
