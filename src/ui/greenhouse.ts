@@ -101,8 +101,12 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
     const button = control(rack, name, picture);
     button.dataset.key = key;
     buttons.set(key, button);
-    if (drop) rackItem(button, potButtons, pick, drop);
-    else button.onclick = pick;
+    if (drop) {
+      rackItem(button, potButtons, pick, drop);
+      // Pointer-up can replace the tools with stage cards under the finger.
+      // Suppress the follow-up touch click so it cannot answer the new question.
+      button.addEventListener('touchend', event => event.preventDefault(), { passive: false });
+    } else button.onclick = pick;
     return button;
   }
   for (const tool of ['seed', 'water', 'sun'] as const) {

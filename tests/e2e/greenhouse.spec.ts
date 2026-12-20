@@ -1,6 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
-import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, walkToZone } from './helpers';
+import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, welcomed } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { paintedPlace } from '../../src/core/lantern/places';
 
 /*
  * PANT-2834 (docs/plan/garden-greenhouse.md): the Garden Greenhouse & Pollinator Patch opens
@@ -19,7 +20,12 @@ async function openGreenhouse(page: Page) {
   await expect(game).toHaveAttribute('data-card', 'letters', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
   await expectScene(page, 'world:letters');
-  await walkToZone(page, 'world:letters:sprout-patch');
+  await welcomed(page);
+  // Lantern uses the Reading Cabin archway instead of the standard next arrow.
+  const arch = paintedPlace('letters', 'main')!.wayOn!;
+  await tapDesign(page, arch.x, arch.y);
+  await expectScene(page, 'world:letters:sprout-patch');
+  await welcomed(page);
   await expect(game).toHaveAttribute('data-place', 'sprout-patch-shed');
   const greenhouse = page.getByRole('dialog', { name: 'Garden Greenhouse' });
   // A tap that lands while the guide is still walking in is ignored: tap until the greenhouse opens.
@@ -54,7 +60,7 @@ test('grow a seed to a bloom, name the stages, bring each pollinator, then garde
   for (const [tool, count] of [['sunbeam', 2], ['watering can', 2], ['sunbeam', 4]] as const)
     for (let i = 0; i < count; i++) await button(tool).tap();
   await heard('Seed, sprout, stem, bud, and bloom');
-  await expect(greenhouse.locator('.pot .visitor')).toHaveAttribute('data-who', 'bumblebee');
+  await expect(greenhouse.locator('.pot:visible .visitor')).toHaveAttribute('data-who', 'bumblebee');
   await expect(greenhouse).toHaveAttribute('data-lesson', '5');
   await greenhouse.evaluate(el => {
     el.addEventListener('click', () => {
