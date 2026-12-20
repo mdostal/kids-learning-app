@@ -19,6 +19,7 @@ import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin } from '../../core/lantern/plushSprites';
+import { addBandSign } from './bandSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -132,6 +133,8 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
+    // The Chime Bridge Pavilion's band jam studio (PANT-2833).
+    if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
