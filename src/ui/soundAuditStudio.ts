@@ -9,6 +9,7 @@
  */
 import LEDA from '../../content/voice/leda.json';
 import SOUND_AUDIT from '../../content/sound-audit/phonemes.json';
+import RETAKES from '../../content/sound-audit/retakes.json';
 import { LINES, VOICE_LAYERS } from '../content';
 import { SOUNDS, UNITS, type PhonicsSound } from '../core/activities/letters/phonemeLadder';
 import { foleyTones, toyNote, toyRun, type ToyFoley, type ToyVoice } from '../core/lantern/foleyToys';
@@ -160,7 +161,7 @@ export function mountSoundAuditStudio(): void {
   let clipsSaved = true;
 
   let activeTab: TabId = 'phonemes';
-  let phonemeFilter: 'all' | 'multi' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'all';
+  let phonemeFilter: 'todo' | 'redo' | 'new' | 'listen' | 'all' | 'multi' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'todo';
   let activeAudio: HTMLAudioElement | null = null;
   let activeMusicAudio: HTMLAudioElement | null = null;
   let activeMusicTrack: Track | null = null;
@@ -255,6 +256,7 @@ export function mountSoundAuditStudio(): void {
     .sa-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; align-items: center; }
     .sa-pill { appearance: none; border: 1px solid #3c5482; background: #192640; color: #c9d9f5; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .sa-pill.active { background: #5dade2; color: #0e1a2e; border-color: #aee0ff; }
+    .sa-plan { font-size: 14px; font-weight: 700; color: #16233d; background: #f5cf7a; border-radius: 11px; padding: 10px 14px; margin-bottom: 12px; line-height: 1.4; }
     .sa-section { margin: 22px 0 10px; font-size: 15px; font-weight: 800; color: #f5cf7a; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(245,207,122,0.22); padding-bottom: 6px; }
     .sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
     .sa-card { background: #1a2742; border: 1.5px solid #2e446e; border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.12s; }
@@ -397,7 +399,9 @@ export function mountSoundAuditStudio(): void {
       id: alt.id,
       grapheme: alt.grapheme,
       mouth: alt.category,
-      unitLabel: 'Alternate & Multi-Sound English Phonemes (Long / Soft / Voiced / R-Controlled)',
+      unitLabel: alt.sameAs
+        ? 'Same sound, other spelling (already recorded: no take needed)'
+        : 'New sounds for the phonics library (r-controlled, vowel teams, voiced th, zh, schwa)',
       lineId,
       text: entry?.text ?? null,
       audioUrl: entry?.audio ?? null,
@@ -407,6 +411,21 @@ export function mountSoundAuditStudio(): void {
       guide: alt,
     });
   }
+
+  // What is left to record for the game and the open phonics library (content/sound-audit/retakes.json): takes to
+  // record again, and sounds with no take yet. A take made in this browser on or after RETAKES.since counts as done.
+  const redoWhy = RETAKES.redo as Record<string, string>;
+  const listenWhy = RETAKES.listen as Record<string, string>;
+  const redoneToday = (id: string): boolean => {
+    const rec = recordings.get(id);
+    return Boolean(rec && rec.recordedAt.slice(0, 10) >= RETAKES.since);
+  };
+  const isRedo = (r: PhonemeRow): boolean => r.id in redoWhy;
+  const isListen = (r: PhonemeRow): boolean => r.id in listenWhy;
+  /** A sound the library needs and he has never recorded (not an other spelling of a recorded one). */
+  const isNew = (r: PhonemeRow): boolean => r.isAlternate && !r.guide?.sameAs && !(r.id in importedSounds);
+  const isDone = (r: PhonemeRow): boolean => (isNew(r) ? recordings.has(r.id) : redoneToday(r.id));
+  const todoRows = (): PhonemeRow[] => phonemeRows.filter((r) => isRedo(r) || isNew(r));
 
   /** How long the mic keeps recording after Stop is tapped. */
   const STOP_TAIL_MS = 400;
@@ -682,7 +701,12 @@ export function mountSoundAuditStudio(): void {
   const renderPhonemes = (): void => {
     const filterBar = document.createElement('div');
     filterBar.className = 'sa-filters';
+    const left = (rows: PhonemeRow[]): string => `${rows.filter((r) => !isDone(r)).length} left of ${rows.length}`;
     const filters: readonly [typeof phonemeFilter, string][] = [
+      ['todo', `📋 To record (${left(todoRows())})`],
+      ['redo', `🔁 Redo (${left(phonemeRows.filter(isRedo))})`],
+      ['new', `🆕 New sounds (${left(phonemeRows.filter(isNew))})`],
+      ['listen', `👂 Listen first (${phonemeRows.filter(isListen).length})`],
       ['all', `All Phonemes (${phonemeRows.length})`],
       ['multi', `🔀 Multi-Sound / Alternates (${phonemeRows.filter((r) => r.isAlternate || Boolean(r.guide?.multiSoundNote)).length})`],
       ['schwa', `⚠️ Stop/Schwa Flagged (${phonemeRows.filter((r) => r.isSchwaFlagged).length})`],
@@ -694,6 +718,7 @@ export function mountSoundAuditStudio(): void {
       const p = document.createElement('button');
       p.type = 'button';
       p.className = `sa-pill${phonemeFilter === f ? ' active' : ''}`;
+      p.dataset.testid = `sa-filter-${f}`;
       p.textContent = label;
       p.addEventListener('click', () => {
         phonemeFilter = f;
@@ -701,9 +726,23 @@ export function mountSoundAuditStudio(): void {
       });
       filterBar.appendChild(p);
     }
-    body.appendChild(filterBar);
+    const todo = todoRows();
+    const plan = document.createElement('div');
+    plan.className = 'sa-plan';
+    plan.id = 'sa-plan';
+    plan.dataset.left = String(todo.filter((r) => !isDone(r)).length);
+    const redoLeft = phonemeRows.filter((r) => isRedo(r) && !isDone(r)).length;
+    const newLeft = phonemeRows.filter((r) => isNew(r) && !isDone(r)).length;
+    plan.textContent = redoLeft + newLeft
+      ? `For the game and the free phonics library: ${redoLeft} sound(s) to record again and ${newLeft} new sound(s). The red line on each card says why. Every take is saved in this browser the moment you stop; nothing to download. The mic keeps listening 0.4 s after Stop, so let the sound finish.`
+      : 'Every sound is recorded. Thank you! Claude picks the takes up from this browser.';
+    body.append(plan, filterBar);
 
     const visible = phonemeRows.filter((r) => {
+      if (phonemeFilter === 'todo') return isRedo(r) || isNew(r);
+      if (phonemeFilter === 'redo') return isRedo(r);
+      if (phonemeFilter === 'new') return isNew(r);
+      if (phonemeFilter === 'listen') return isListen(r);
       if (phonemeFilter === 'multi') return r.isAlternate || Boolean(r.guide?.multiSoundNote);
       if (phonemeFilter === 'schwa') return r.isSchwaFlagged;
       if (phonemeFilter === 'missing') return !r.audioUrl;
@@ -770,6 +809,13 @@ export function mountSoundAuditStudio(): void {
         srcBadge.className = `sa-badge ${r.audioUrl ? 'sa-badge-ogg' : r.text ? 'sa-badge-tts' : 'sa-badge-miss'}`;
         srcBadge.textContent = r.audioUrl ? `🎙 ${voiceOfUrl(r.audioUrl)} .ogg` : r.text ? '🤖 Web Speech' : '⚠️ No Clip';
         badges.appendChild(srcBadge);
+        if (isRedo(r) || isNew(r)) {
+          const todoBadge = document.createElement('span');
+          todoBadge.className = `sa-badge ${isDone(r) ? 'sa-badge-ogg' : 'sa-badge-miss'}`;
+          todoBadge.dataset.testid = `sa-todo-${r.id}`;
+          todoBadge.textContent = isDone(r) ? '✅ Done' : isNew(r) ? '🆕 Not recorded yet' : '🔁 Record again';
+          badges.appendChild(todoBadge);
+        }
         if (r.isAlternate) {
           const altBadge = document.createElement('span');
           altBadge.className = 'sa-badge sa-badge-alt';
@@ -784,6 +830,19 @@ export function mountSoundAuditStudio(): void {
         }
         top.append(left, badges);
         card.appendChild(top);
+        const why = redoWhy[r.id] ?? listenWhy[r.id];
+        if (why) {
+          const whyLine = document.createElement('div');
+          whyLine.className = isRedo(r) ? 'sa-avoid' : 'sa-tip';
+          whyLine.textContent = `${isRedo(r) ? (isDone(r) ? '✅ Recorded again. Was: ' : '🔁 Record again: ') : '👂 Listen: '}${why}`;
+          card.appendChild(whyLine);
+        }
+        if (r.guide?.sameAs) {
+          const same = document.createElement('div');
+          same.className = 'sa-meta';
+          same.textContent = `Same sound as "${getPhoneticGuide(r.guide.sameAs)?.grapheme ?? r.guide.sameAs}", already recorded: no take needed.`;
+          card.appendChild(same);
+        }
 
         if (r.guide) {
           const exRow = document.createElement('div');
