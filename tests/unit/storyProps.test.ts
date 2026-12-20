@@ -54,7 +54,7 @@ describe('painted story props (tools/lantern/story/)', () => {
     const drawn = ['barrel', 'pot', 'potOpen', 'bowl', 'muddy', 'clean', 'mound', 'crab', 'snug', 'spiral', 'button', 'vest', 'boots', 'snow', 'mirror', 'sewing', 'basket', 'ladle'];
     for (const key of drawn) expect(STORY_PROP_FRAME, key).toHaveProperty(key);
     for (const story of STORIES) {
-      // Painted in their own files: the mitten (outfit.winter.mitten) and the star story's star and kite.
+      // Painted in their own files: the mitten (outfit.winter.mitten-red, Nubbin's) and the star story's star and kite.
       if (story.prop.startsWith('lantern.')) continue;
       expect(STORY_PROP_FRAME, story.id).toHaveProperty(story.prop);
       expect(STORY_PROP_FRAME, story.id).toHaveProperty(story.keepsake);
