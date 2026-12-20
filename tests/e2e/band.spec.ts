@@ -1,4 +1,5 @@
 import { expect, test, waitFor, type Page } from './test';
+import { CLOUD_MEADOW_SKY } from '../../src/core/lantern/places';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, walkToZone } from './helpers';
 import { answerCard } from './lantern-helpers';
 
@@ -18,7 +19,8 @@ async function openBand(page: Page) {
   await expect(game).toHaveAttribute('data-card', 'calm', { timeout: waitFor(30_000) });
   await answerCard(page, 'go');
   await expectScene(page, 'world:calm');
-  await walkToZone(page, 'world:calm:music-pond');
+  await expect(game).toHaveAttribute('data-place', CLOUD_MEADOW_SKY.id);
+  await walkToZone(page, 'world:calm:music-pond', CLOUD_MEADOW_SKY.wayOn!);
   await expect(game).toHaveAttribute('data-place', 'music-pond');
   await tapDesign(page, 600, 300);
   const band = page.getByRole('dialog', { name: 'Chime Bridge Pavilion' });
