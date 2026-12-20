@@ -4,6 +4,7 @@ import { findLearningNode, learningCatalog } from '../../src/core/learningGraph'
 import { LearningSessionStore, type ActivityClosed } from '../../src/core/learningSession';
 import { Progress } from '../../src/core/progress';
 import type { SoundGate } from '../../src/core/sound';
+import { pinnedStops, READING_PATH_KEY } from '../../src/core/todaysPath';
 import { LearningTrailOverlay, PATH_HELLO_LINE } from '../../src/ui/learningTrailOverlay';
 
 /**
@@ -140,6 +141,37 @@ describe("Today's path: the child's sheet", () => {
     expect(store.todaysPath(child, undefined, { nowMs: s.clock.t }).stops.length).toBe(3);
     store.setConfig(child.id, { sessionMinutes: 15 });
     expect(store.todaysPath(child, undefined, { nowMs: s.clock.t }).stops.length).toBe(5);
+  });
+
+  it('Reading Only opens on the reading path every day (the Sound Bench first, after any lit stops); other mixes keep taking turns', () => {
+    const child = s.progress.child;
+    for (let day = 0; day < 3; day++) {
+      const store = new LearningSessionStore(memoryStore());
+      store.setConfig(child.id, { presetId: 'read-only' });
+      const { stops } = store.todaysPath(child, undefined, { nowMs: s.clock.t + day * DAY });
+      expect(stops[0]!.key).toBe(READING_PATH_KEY);
+      expect(stops.filter((n) => n.key === READING_PATH_KEY)).toHaveLength(1);
+      expect(new Set(stops.map((n) => n.worldId)).size).toBeGreaterThan(1);
+    }
+    // Lit stops keep their places in front; the bench comes right after them.
+    const lit = learningCatalog().find((n) => n.subject === 'read' && n.key !== READING_PATH_KEY && n.worldId !== 'letters')!;
+    const front = pinnedStops({ presetId: 'read-only', child }, 4, [lit]);
+    expect(front.map((n) => n.key)).toEqual([lit.key, READING_PATH_KEY]);
+    // Not twice, not past the goal, and not on other mixes.
+    expect(pinnedStops({ presetId: 'read-only', child }, 4, front)).toHaveLength(2);
+    expect(pinnedStops({ presetId: 'read-only', child }, 1, [lit])).toEqual([lit]);
+    expect(pinnedStops({ presetId: 'auto-mix', child }, 4, [])).toEqual([]);
+  });
+
+  it('Reading Only never marks the bench done before it is played (the same game lit twice before the plan)', () => {
+    const child = s.progress.child;
+    const store = new LearningSessionStore(memoryStore());
+    store.setConfig(child.id, { presetId: 'read-only' });
+    const twice = learningCatalog().find((n) => n.subject === 'read' && n.key !== READING_PATH_KEY)!;
+    for (let k = 0; k < 2; k++) store.recordClosed(child, won(twice.worldId, twice.kind, twice.activityId), undefined, true, s.clock.t);
+    const path = store.todaysPath(child, undefined, { nowMs: s.clock.t });
+    expect(path.done.has(READING_PATH_KEY)).toBe(false);
+    expect(path.stops[0]!.key).toBe(twice.key);
   });
 
   it('the guide says what the path is the first time a new path opens, then names the stop the lantern points to', () => {

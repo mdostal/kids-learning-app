@@ -305,6 +305,15 @@ export function sledChoiceAt(i: number, n: number, cx: number = SLED_CX): Pt {
   return { x: cx + (i - (n - 1) / 2) * 290, y: 620 };
 }
 export const SLED_CARD = { width: 260, height: 220 };
+
+// Reading path word stones (pathWordsView.ts): the word to read above its picture choices, and tricky word cards.
+export const PATH_WORD: Pt = { x: SLED_CX, y: 330 };
+export const PATH_WORD_CARD = { width: 380, height: 150 };
+export const PATH_TRICKY_Y = 500;
+export const PATH_TRICKY_CARD = { width: 300, height: 170, step: 340 };
+export function pathTrickyAt(i: number, n: number): Pt {
+  return { x: SLED_CX + (i - (n - 1) / 2) * PATH_TRICKY_CARD.step, y: PATH_TRICKY_Y };
+}
 /** Story Book: the picture that paints in on top, the word to read under it. */
 export const BOOK_PICTURE: Pt = { x: 590, y: 420 };
 export const BOOK_PICTURE_BOX = { width: 320, height: 240 };

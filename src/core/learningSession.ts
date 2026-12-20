@@ -37,7 +37,7 @@ import {
 import { activityKey, type Child, type RoundResult } from './progress';
 import { SKILLS } from './skills';
 import type { KeyValueStore } from './sound';
-import { dayKey, planTodaysStops } from './todaysPath';
+import { dayKey, pinnedStops, planTodaysStops } from './todaysPath';
 import type { ActivityKind } from './worlds';
 
 export const ADAPTIVE_STORAGE_KEY = 'kla.adaptive.v1';
@@ -295,6 +295,9 @@ export class LearningSessionStore {
       .map((g) => catalog.find((n) => n.worldId === g.worldId && n.kind === g.kind))
       .filter((n): n is LearningNode => n !== undefined)
       .filter((n, i, all) => all.findIndex((m) => m.key === n.key) === i);
+    // Reading Only: the reading path's bench is the next stop after the lit ones (P4). Only when every lit
+    // stone has its own stop: the first `lit` stops are marked done below, and the bench must not be one of them.
+    const front = first.length >= lit ? pinnedStops({ presetId, child }, goal, first) : first;
     const stops = planTodaysStops(
       {
         child,
@@ -314,7 +317,7 @@ export class LearningSessionStore {
         turnIndex: st.turnIndex,
       },
       goal,
-      first,
+      front,
     );
     const keys = stops.map((n) => n.key);
     return { day: dayKey(nowMs), presetId, goal, keys, done: keys.slice(0, lit), seen: false };

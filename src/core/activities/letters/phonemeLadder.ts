@@ -266,6 +266,10 @@ export interface LadderRecord {
   sounds: Record<string, SoundStats>;
   /** Reading path stars (readingPath.ts): the best count each stone has reached, 0 to 3. Never goes down. */
   path?: Record<string, number>;
+  /** Word stones (Blend, Words): the sitting of the last finish with at most one helped answer (a second one, later, is the third star). */
+  pathClean?: Record<string, number>;
+  /** Word stones: how many times each was played (the Words stone takes its tricky words in turn by this). */
+  pathPlays?: Record<string, number>;
 }
 
 /**
@@ -597,7 +601,7 @@ export function parseLadders(raw: string | null): SavedLadders {
     if (!d || typeof d.children !== 'object' || !d.children) return out;
     for (const [child, r] of Object.entries(d.children as Record<string, unknown>)) {
       if (!r || typeof r !== 'object') continue;
-      const rr = r as { sittings?: unknown; sounds?: unknown; path?: unknown };
+      const rr = r as { sittings?: unknown; sounds?: unknown; path?: unknown; pathClean?: unknown; pathPlays?: unknown };
       const rec: LadderRecord = { sittings: num(rr.sittings), sounds: {} };
       for (const [id, st] of Object.entries((rr.sounds as Record<string, unknown>) ?? {})) {
         const s = SOUND_BY_ID.has(id) ? parseStats(st) : null;
@@ -611,6 +615,19 @@ export function parseLadders(raw: string | null): SavedLadders {
         }
         rec.path = path;
       }
+      // Word stones: a sitting number (pathClean) and a play count (pathPlays) per stone id.
+      const perStone = (v: unknown): Record<string, number> | undefined => {
+        if (!v || typeof v !== 'object') return undefined;
+        const out: Record<string, number> = {};
+        for (const [id, n] of Object.entries(v as Record<string, unknown>)) {
+          if (/^u\d-[a-z_-]+$/.test(id) && typeof n === 'number' && Number.isFinite(n) && n >= 0) out[id] = Math.floor(n);
+        }
+        return out;
+      };
+      const clean = perStone(rr.pathClean);
+      if (clean) rec.pathClean = clean;
+      const plays = perStone(rr.pathPlays);
+      if (plays) rec.pathPlays = plays;
       out.children[child] = rec;
     }
   } catch {
