@@ -6,7 +6,8 @@
  */
 
 import { describeAreaLock, worldLabel, zoneLabel, type AreaLock, type AreaLockStore } from '../core/areaLock';
-import type { LadderRecord } from '../core/activities/letters/phonemeLadder';
+import { freshRecord, type LadderRecord } from '../core/activities/letters/phonemeLadder';
+import { pathLine, pathSummary } from '../core/activities/letters/readingPath';
 import { ANSWER_DIGITS, GrownUpGate, type Rng } from '../core/gate';
 import { LEARNING_PRESETS, type LearningPresetId } from '../core/learningGraph';
 import type { ChallengePace } from '../core/learningEngine';
@@ -18,12 +19,14 @@ import { BANDS, isBigKid, type Band } from '../core/skills';
 import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
+import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
 import { isOpen, PLACES } from '../core/places';
 import { allActivities, findWorld, WORLDS, zonesOf } from '../core/worlds';
+import { DEFAULT_SET, type VoiceChoiceItem } from '../core/voicePack';
 
 export type ParentTab = 'kids' | 'learning' | 'jump' | 'lock' | 'device';
 
@@ -123,6 +126,21 @@ export interface ParentAreaDeps {
   phonics?: { forget(child: string): void };
   /** Optional Adaptive Learning Trail engine & mastery snapshot (device-only). */
   learning?: ParentLearningDeps;
+  /**
+   * "On this tablet" (src/core/installHelp.ts): installed or in the browser, saved for offline or
+   * not, and how to install it on this device. Hidden when omitted.
+   */
+  install?: InstallSource;
+  /**
+   * The Voice setting, per child (src/core/voicePack.ts voiceChoices): the usual voice and every
+   * confirmed voice set this device can play. Hidden while there is only the usual voice, so a child
+   * never sees a voice they cannot use. `save` keeps a set outside the install for offline (a one-time
+   * download a grown-up starts here; only offered while src/core/voiceDownload.ts switches it on).
+   */
+  voices?: {
+    choices(): readonly VoiceChoiceItem[];
+    save?(voice: string, onProgress: (done: number, total: number) => void): Promise<boolean>;
+  };
 }
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
@@ -132,6 +150,31 @@ const MODE_HELP: Record<Mode, string> = {
   play: 'Play: no ladder and no wrong-answer pressure. The child explores, and still earns the star by finishing.',
 };
 const CONFIRM_MS = 4000;
+/** While the game is still being saved for offline, "On this tablet" looks again this often (on the device; nothing is fetched). */
+const OFFLINE_RECHECK_MS = 3000;
+
+/** The small drawn pictures beside each install step (no image files; currentColor strokes). */
+const STEP_SVG: Record<StepIcon, string> = {
+  // iOS Share: a box open at the top with an arrow going up out of it.
+  share: '<path d="M12 14H9v14h18V14h-3" /><path d="M18 21V5" /><path d="M13 10l5-5 5 5" />',
+  // Add to Home Screen: a plus in a rounded square.
+  add: '<rect x="7" y="7" width="22" height="22" rx="5" /><path d="M18 12v12M12 18h12" />',
+  // The browser menu: three dots in a column.
+  menu: '<circle cx="18" cy="9" r="2.4" fill="currentColor" /><circle cx="18" cy="18" r="2.4" fill="currentColor" /><circle cx="18" cy="27" r="2.4" fill="currentColor" />',
+  // Install: a screen with an arrow coming down into it.
+  install: '<rect x="5" y="8" width="26" height="18" rx="3" /><path d="M13 31h10" /><path d="M18 11v10" /><path d="M14 17l4 4 4-4" />',
+  // Add to Dock: a row of app squares on a shelf.
+  dock: '<path d="M4 28h28" /><rect x="7" y="17" width="7" height="7" rx="2" /><rect x="15" y="17" width="7" height="7" rx="2" /><rect x="23" y="17" width="7" height="7" rx="2" />',
+  // The new icon on the home screen: a grid of app squares.
+  home: '<rect x="7" y="7" width="9" height="9" rx="2.5" /><rect x="20" y="7" width="9" height="9" rx="2.5" /><rect x="7" y="20" width="9" height="9" rx="2.5" /><rect x="20" y="20" width="9" height="9" rx="2.5" fill="currentColor" />',
+};
+function stepIcon(icon: StepIcon): HTMLElement {
+  const span = el('span', { className: 'p-step-icon' });
+  span.setAttribute('aria-hidden', 'true');
+  span.dataset.icon = icon;
+  span.innerHTML = `<svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${STEP_SVG[icon]}</svg>`;
+  return span;
+}
 
 const BAND_LABEL: Record<Band, string> = { a: 'A (3 to 5)', b: 'B (5 to 7)', c: 'C (7 to 9)', d: 'D (9 to 11)', e: 'E (11 and up)' };
 const BAND_HELP: Record<Band, string> = {
@@ -249,6 +292,8 @@ export class ParentArea {
   private holdRing!: HTMLDivElement;
   private activeTab: ParentTab = 'kids';
   private moreOpen = false;
+  /** A voice set being saved for offline, and what the line under it says. */
+  private voiceSave: { voice: string; text: string; busy: boolean } | null = null;
   private jumpQuery = '';
   private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
   private lockScope = 'world';
@@ -263,6 +308,9 @@ export class ParentArea {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-modal', 'true');
     this.root.setAttribute('aria-label', 'Grown-ups');
+    this.root.addEventListener('keydown', () => {
+      this.keys = true;
+    });
     // Taps inside the parent area never reach the game underneath.
     for (const type of ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchmove'])
       this.root.addEventListener(type, (e) => e.stopPropagation());
@@ -287,9 +335,26 @@ export class ParentArea {
     if (this.isOpen && this.gate.isOpen) this.renderSettings();
   }
 
+  /** A keyboard or a screen reader is in use (opened from the padlock's page mirror, or a key pressed here): focus follows the gate's steps. */
+  private keys = false;
+
+  /**
+   * After a gate step is drawn, put a keyboard's focus on it (ui-redo slice 5):
+   * the hold button, or the question's words (not a digit key: a held Space or
+   * Enter from the hold would type into it), or the first settings tab.
+   */
+  private gateFocus(selector: string): void {
+    if (!this.keys || typeof document === 'undefined') return;
+    const target = this.root.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    if (!target.matches('button, [tabindex]')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
   /** Show the gate. The settings appear only after the gate is passed. */
   open(): void {
     if (this.isOpen) return;
+    this.keys = typeof document !== 'undefined' && !!document.activeElement?.closest?.('#a11y-mirrors');
     this.gate.close();
     this.didReset = false;
     this.seasonChanged = false;
@@ -332,7 +397,7 @@ export class ParentArea {
   /** Who is playing and every child's settings (not their stars or skills, which only play changes). */
   private childrenKey(): string {
     const p = this.deps.progress;
-    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), c.tempo, c.breaths])]);
+    return JSON.stringify([p.child.id, p.children.map((c) => [c.id, c.badge, c.name, c.band, c.style, c.mode, c.hand, c.calm, Boolean(c.captions), Boolean(c.signWords), c.tempo, c.breaths])]);
   }
 
   /** A row of toggle buttons; the pressed one is `current`. */
@@ -478,6 +543,20 @@ export class ParentArea {
     hold.addEventListener('pointercancel', letGo);
     hold.addEventListener('pointerleave', letGo);
     hold.addEventListener('contextmenu', (e) => e.preventDefault());
+    // A keyboard holds it too (ui-redo slice 5): Space or Enter held down for the same 3 seconds.
+    const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
+    hold.addEventListener('keydown', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      if (e.repeat || hold.disabled || this.gate.state === 'holding') return;
+      this.gate.press(this.now());
+      this.watchHold();
+    });
+    hold.addEventListener('keyup', (e) => {
+      if (!isHoldKey(e)) return;
+      e.preventDefault();
+      letGo();
+    });
 
     this.root.replaceChildren(
       el(
@@ -493,6 +572,7 @@ export class ParentArea {
         this.chevronClose(),
       ),
     );
+    this.gateFocus(resting > 0 ? '.p-gate-ask' : '.p-hold');
   }
 
   /** Redraw the ring each frame while held, and move on as soon as 3 seconds have passed. */
@@ -541,8 +621,10 @@ export class ParentArea {
     const pad = this.numberPad('p-num-key', (d) => {
       show(d);
       if (d.length < ANSWER_DIGITS) return;
-      if (this.gate.answer(Number(d), this.now())) this.renderSettings();
-      else if (this.gate.state === 'question') this.renderQuestion(true);
+      if (this.gate.answer(Number(d), this.now())) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+      } else if (this.gate.state === 'question') this.renderQuestion(true);
       else this.renderGate(); // too many wrong: back to the hold, which rests
     }, ANSWER_DIGITS);
     this.root.replaceChildren(
@@ -561,6 +643,7 @@ export class ParentArea {
         this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-sum');
   }
 
   /** The PIN keypad: big digit buttons, dots for what's typed, backspace and OK. */
@@ -575,7 +658,11 @@ export class ParentArea {
     const submit = async () => {
       if (!validPin(typed)) return;
       const ok = await this.gate.answerPin(typed, this.now());
-      if (ok) return this.renderSettings();
+      if (ok) {
+        this.renderSettings();
+        this.gateFocus('.p-tab');
+        return;
+      }
       if (this.gate.state === 'pin') {
         this.renderPin(true);
       } else {
@@ -612,10 +699,11 @@ export class ParentArea {
         'div',
         { className: 'p-card p-gate' },
         this.gateHeader(),
-        el('div', { className: 'p-gate-step' }, el('p', { textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
+        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
         this.chevronClose(),
       ),
     );
+    this.gateFocus('.p-pin-ask');
   }
 
   private renderTabBar(): HTMLElement {
@@ -802,6 +890,10 @@ export class ParentArea {
         el('h3', { textContent: 'Show words when the guide talks' }),
         this.toggles('captions', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.captions ? 'on' : 'off', (v) => set({ captions: v === 'on' })),
         el('p', { className: 'p-help', textContent: 'For a child who can’t hear the voice, or plays with the sound off: the words appear in a bubble as the guide says them.' }),
+        el('h3', { textContent: 'Words on signs' }),
+        this.toggles('signWords', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), me.signWords ? 'on' : 'off', (v) => set({ signWords: v === 'on' })),
+        el('p', { className: 'p-help', textContent: 'The words under the signs on the home map, saying what each place and game teaches. Off keeps the map to pictures; turn on for a child who reads.' }),
+        ...this.voiceSetting(me, set),
         more,
         remove,
       ),
@@ -970,6 +1062,17 @@ export class ParentArea {
       ),
       el(
         'section',
+        { className: 'p-reading-path' },
+        el('h2', { textContent: 'Reading path' }),
+        el('p', { className: 'p-help p-reading-line', textContent: pathLine(pathSummary(ladder ?? freshRecord())) }),
+        el('p', {
+          className: 'p-help',
+          textContent:
+            'The path is at the Sound Bench in the Reading Cabin: stones for sounds, then blending, words, sentences and tiny stories (the sounds stones play now; the others arrive in coming updates). Two stars on a stone open the next one. The third star comes on a later visit, once each sound is sure, and a new set of sounds opens when the last set is sure.',
+        }),
+      ),
+      el(
+        'section',
         { className: 'p-learning-mastery' },
         el('h2', { textContent: 'Skill mastery & next picks' }),
         pills,
@@ -994,10 +1097,59 @@ export class ParentArea {
     return out;
   }
 
+  /** The Voice setting for this child: only voices that can be heard now, and (with the switch on) ones to save. */
+  private voiceSetting(me: Child, set: (settings: Parameters<Progress['updateChild']>[1]) => void): (Node | string)[] {
+    const voices = this.deps.voices;
+    if (!voices) return [];
+    const all = voices.choices();
+    const ready = all.filter((c) => c.ready);
+    const toSave = voices.save ? all.filter((c) => c.canSave) : [];
+    if (ready.length < 2 && toSave.length === 0) return [];
+    const current = ready.some((c) => c.id === me.voice) ? me.voice! : DEFAULT_SET;
+    const label = (id: string): string => ready.find((c) => c.id === id)?.label ?? id;
+    const out: (Node | string)[] = [
+      el('h3', { textContent: 'Voice' }),
+      this.toggles('voice', ready.map((c) => c.id), label, current, (voice) => set({ voice })),
+      el('p', { className: 'p-help', textContent: `Who reads the game to ${childName(me)}. Lines a voice has not recorded yet are read in the usual voice.` }),
+    ];
+    for (const c of toSave) {
+      const saving = this.voiceSave?.voice === c.id ? this.voiceSave : null;
+      const b = el('button', { type: 'button', className: 'p-toggle p-voice-save', textContent: saving?.busy ? `Saving ${c.label}…` : `Save ${c.label} for offline` });
+      b.dataset.voiceSave = c.id;
+      b.disabled = !!this.voiceSave?.busy;
+      b.addEventListener('click', () => void this.saveVoice(c));
+      out.push(el('div', { className: 'p-row' }, b));
+      out.push(
+        el('p', {
+          className: 'p-help p-voice-save-note',
+          textContent: saving?.text ?? `${c.label} is not saved on this tablet yet. Saving it is a one-time download (while online); after that it works offline.`,
+        }),
+      );
+    }
+    return out;
+  }
+
+  private async saveVoice(c: VoiceChoiceItem): Promise<void> {
+    const save = this.deps.voices?.save;
+    if (!save || this.voiceSave?.busy) return;
+    this.voiceSave = { voice: c.id, text: `Saving ${c.label}…`, busy: true };
+    this.renderSettings();
+    const note = (): HTMLElement | null => this.host.querySelector(`[data-voice-save="${c.id}"]`)?.parentElement?.nextElementSibling as HTMLElement | null;
+    const ok = await save(c.id, (done, total) => {
+      if (this.voiceSave?.voice !== c.id) return;
+      this.voiceSave.text = `Saving ${c.label}: ${done} of ${total}`;
+      const p = note();
+      if (p) p.textContent = this.voiceSave.text;
+    });
+    this.voiceSave = ok ? null : { voice: c.id, text: `${c.label} could not be saved. Try again while online.`, busy: false };
+    if (this.activeTab === 'kids' && this.host.dataset.parentTab === 'kids') this.renderSettings();
+  }
+
   private deviceTabContent(): (Node | string)[] {
     const { sound } = this.deps;
     const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
     return [
+      this.installSection(),
       el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
       this.seasonSection(),
       this.picturesSection(),
@@ -1163,6 +1315,66 @@ export class ParentArea {
       open,
       note,
     );
+  }
+
+  /**
+   * "On this tablet" (triage t-025): whether the game runs as an installed app, whether it is saved
+   * for offline play, and the steps to install it on this device (none once it runs as the app).
+   * The offline line is read on the device and looked at again while the save is still going.
+   */
+  private installSection(): HTMLElement | string {
+    const src = this.deps.install;
+    if (!src) return '';
+    const installed = src.installed();
+    const appLine = el('p', { className: 'p-install-state', textContent: installed ? INSTALLED_WORDS.yes : INSTALLED_WORDS.no });
+    appLine.dataset.installed = installed ? 'yes' : 'no';
+    const offlineLine = el('p', { className: 'p-install-state', textContent: 'Checking for offline…' });
+    offlineLine.dataset.offline = 'checking';
+    offlineLine.setAttribute('aria-live', 'polite');
+    const section = el('section', { className: 'p-install' }, el('h2', { textContent: 'On this tablet' }), appLine, offlineLine);
+
+    const look = (first: boolean) => {
+      // Stop once the grown-ups area moved on (another tab, closed): this line is gone.
+      if (!first && !offlineLine.isConnected) return;
+      void src.offline().then((state: OfflineState) => {
+        offlineLine.dataset.offline = state;
+        offlineLine.textContent = OFFLINE_WORDS[state];
+        if (state === 'saving' || state === 'unavailable') window.setTimeout(() => look(false), OFFLINE_RECHECK_MS);
+      });
+    };
+    look(true);
+
+    const help = el('div', { className: 'p-install-help' });
+    const drawHelp = () => {
+      const what = installHelp(src.platform(), { installed, canPrompt: src.canPrompt(), justInstalled: src.justInstalled() });
+      help.dataset.platform = src.platform();
+      help.dataset.steps = what ? (what.button ? 'button' : 'steps') : 'none';
+      if (!what) {
+        help.replaceChildren();
+        return;
+      }
+      const kids: HTMLElement[] = [el('p', { className: 'p-help p-install-lead', textContent: what.lead })];
+      if (what.steps.length > 0) {
+        kids.push(el('ol', { className: 'p-install-steps' }, ...what.steps.map((step) => el('li', {}, stepIcon(step.icon), el('span', { textContent: step.text })))));
+      }
+      if (what.button) {
+        const go = el('button', { type: 'button', className: 'p-install-go', textContent: 'Install' });
+        go.addEventListener('click', () => {
+          go.disabled = true;
+          void src.prompt().then(drawHelp);
+        });
+        kids.push(go);
+      }
+      help.replaceChildren(...kids);
+    };
+    drawHelp();
+    // The browser's offer can come (or go, once used) while this page is open.
+    const stop = src.onChange(() => {
+      if (help.isConnected) drawHelp();
+      else stop();
+    });
+    section.append(help, el('p', { className: 'p-help', textContent: 'Nothing is sent anywhere: the game is saved on this device by the browser.' }));
+    return section;
   }
 
   /** The season the hub's tree shows: the device date, or a grown-up's pick (for the southern hemisphere, say). */

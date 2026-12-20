@@ -49,7 +49,9 @@ describe('the Winding Lantern-Post Shortcut (PANT-2652, plan §4.3)', () => {
   it('once found, the way winds up through the lantern posts, and it is shorter', () => {
     const before = trailBetween('letters', 'sledHill');
     const after = trailBetween('letters', 'sledHill', ALL_HIDDEN);
-    expect(after).toEqual(['letters', 'southWestBend', 'postsLow', 'postsHigh', 'sledHill']);
+    // Since the founder's drawn paths (2026-12-19) the way from Letters follows the painted path to the bend.
+    expect(after[0]).toBe('letters');
+    expect(after.slice(-4)).toEqual(['southWestBend', 'postsLow', 'postsHigh', 'sledHill']);
     expect(length(after)).toBeLessThan(length(before));
     expect(walkTo(TRAIL_NODES.letters, 'sledHill', ALL_HIDDEN).at(-1)).toEqual(TRAIL_NODES.sledHill);
     expect(walkTo(TRAIL_NODES.letters, 'sledHill', ALL_HIDDEN)).toContainEqual(TRAIL_NODES.postsHigh);
@@ -79,14 +81,41 @@ describe('the Winding Lantern-Post Shortcut (PANT-2652, plan §4.3)', () => {
   });
 
   it('finding it changes no way that does not get shorter through it', () => {
+    // All-pairs lengths along the trails, with and without the shortcut (Floyd–Warshall: the walk
+    // graph has ~150 points since the drawn paths, too many to walk every pair one by one).
+    const ix = new Map(nodes.map((n, i) => [n, i]));
+    const lengths = (edges: readonly (readonly [TrailNode, TrailNode])[]): Float64Array[] => {
+      const d = nodes.map((_, i) => Float64Array.from(nodes, (__, j) => (i === j ? 0 : Infinity)));
+      for (const [a, b] of edges) {
+        const w = dist(TRAIL_NODES[a], TRAIL_NODES[b]);
+        const [i, j] = [ix.get(a)!, ix.get(b)!];
+        d[i]![j] = d[j]![i] = Math.min(d[i]![j]!, w);
+      }
+      for (let k = 0; k < nodes.length; k++) for (let i = 0; i < nodes.length; i++) for (let j = 0; j < nodes.length; j++) {
+        const via = d[i]![k]! + d[k]![j]!;
+        if (via < d[i]![j]!) d[i]![j] = via;
+      }
+      return d;
+    };
+    const before = lengths(TRAIL_EDGES);
+    const after = lengths([...TRAIL_EDGES, ...HIDDEN_EDGES]);
+    const secret = SECRET.map((n) => ix.get(n)!);
     for (const a of nodes) {
       if (SECRET.includes(a)) continue;
       for (const b of nodes) {
         if (SECRET.includes(b)) continue;
-        const before = trailBetween(a, b);
-        const after = trailBetween(a, b, ALL_HIDDEN);
-        if (after.some((n) => SECRET.includes(n))) expect(length(after), `${a}->${b}`).toBeLessThan(length(before));
-        else expect(length(after), `${a}->${b}`).toBeCloseTo(length(before), 6);
+        const [i, j] = [ix.get(a)!, ix.get(b)!];
+        const viaSecret = Math.min(...secret.map((k) => after[i]![k]! + after[k]![j]!));
+        if (after[i]![j]! < before[i]![j]! - 1e-6) {
+          // Shorter only through the posts, and that is the way the guide now takes.
+          expect(viaSecret, `${a}->${b}`).toBeCloseTo(after[i]![j]!, 6);
+          expect(trailBetween(a, b, ALL_HIDDEN).some((n) => SECRET.includes(n)), `${a}->${b}`).toBe(true);
+        } else if (viaSecret < before[i]![j]! + 1e-6) {
+          // A tie: the guide keeps the open way it walked before.
+          const path = trailBetween(a, b, ALL_HIDDEN);
+          expect(path.some((n) => SECRET.includes(n)), `${a}->${b} ties`).toBe(false);
+          expect(length(path), `${a}->${b}`).toBeCloseTo(length(trailBetween(a, b)), 6);
+        }
       }
     }
   });

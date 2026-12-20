@@ -1,4 +1,5 @@
 import { DOM_COVER, isCovered } from '../../core/domCover';
+import { reducedMotion } from '../../core/motion';
 import { dayOf } from '../../core/progress';
 import Phaser from 'phaser';
 import { gameFamily } from '../../core/gameList';
@@ -6,7 +7,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, exitDoor, findSpot, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -52,6 +53,7 @@ import {
   effectiveTrees,
   isDevMapAllowed,
   loadDevMapPatch,
+  roundPt,
   shouldAutoOpenDevMap,
   treeTextureKey,
   type DevMapPatch,
@@ -61,6 +63,8 @@ import {
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { seatNudgeFor, seatPoint, slopeTiltDeg } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
+import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
+import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
 import { addPreviewBar, type PreviewBarHandle } from './previewBar';
 import { startVillageFlyIn, type FlyInHandle } from './villageFlyIn';
 import { ARRIVAL, clampCentre, landingCapture } from '../../core/lantern/arrival';
@@ -74,6 +78,7 @@ import { HomeErrands } from './homeErrands';
 import { openPicnic } from '../../ui/picnic';
 import { HomeSecrets } from './homeSecrets';
 import { openTrailEdges } from '../../core/lantern/errands';
+import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 
 const WORLD_SCREEN = worldScreenBounds();
@@ -271,6 +276,7 @@ export class LanternHomeScene extends Phaser.Scene {
   private snowActiveCount = 70;
   /** The musical props and the bedtime dusk (PANT-2651). */
   private toys!: HomeToys;
+  private toyland: HomeToyland | null = null;
   /** The Firefly Lantern Walk and later errands (PANT-2651). */
   private errands!: HomeErrands;
   /** The secret woodland trail discoveries: the tea picnic and the lantern-post shortcut (PANT-2652). */
@@ -284,7 +290,10 @@ export class LanternHomeScene extends Phaser.Scene {
   private devObjects: DevEditableObject[] = [];
   private devOverlay: DevMapOverlayHandle | null = null;
   private thingZones = new Map<string, Phaser.GameObjects.Zone>();
-  private thingOffsets = new Map<string, Pt>();
+  /** Things placed off where they were drawn (baked layout or Dev Mode): drawn point → map, and back. */
+  private thingPlaces = new Map<string, { place: (p: Pt) => Pt; unplace: (p: Pt) => Pt; pose: DevPose }>();
+  /** Props of every kind (music toys, posts, kettle, treasures...): the baked layout is put through these on every host. */
+  private propHandles: DevEditableObject[] = [];
   private pendingOpenActivity: { worldId: string; activityId: string } | null = null;
 
   constructor() {
@@ -344,6 +353,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.placeLabels = [];
     this.gameLabels = [];
     this.labelViews = [];
+    this.signWords = this.svc.progress.child.signWords === true;
     this.showEarned.clear();
     this.picked.clear();
     this.moving.clear();
@@ -366,7 +376,9 @@ export class LanternHomeScene extends Phaser.Scene {
     this.flyIn = null;
     this.devAllowed = isDevMapAllowed();
     this.devEditing = false;
-    this.devPatch = this.devAllowed ? loadDevMapPatch() : null;
+    // A patch saved before its moves were baked changes nothing now (devMapOps.rebaseDevMapPatch).
+    this.devPatch = this.devAllowed ? rebaseDevMapPatch(loadDevMapPatch(), devMapBaseline()) : null;
+    this.propHandles = [];
     this.devObjects = [];
     this.devOverlay = null;
     this.qualityTier = currentQualityTier();
@@ -383,14 +395,15 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addTopBand();
     this.addHero();
     this.addFriend();
-    addWalkerSwitcher(this, this.hero);
+    // The guide tray opens over the map's bottom left: the word labels hide while it is open (ui-redo slice 5).
+    addWalkerSwitcher(this, this.hero, (open) => this.coverLabels('walker-tray', open));
     addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
-    this.thingOffsets.clear();
+    this.thingPlaces.clear();
     this.addThings();
     this.addCocoa();
-    if (this.devAllowed && this.cocoa) this.devObjects.push(...this.cocoa.getDevObjects(this.devPatch?.props));
+    if (this.cocoa) this.propHandles.push(...this.cocoa.getDevObjects(BAKED_PROPS));
     this.toys = new HomeToys({
       scene: this,
       play: (tones) => this.svc.sound.play(tones),
@@ -398,18 +411,29 @@ export class LanternHomeScene extends Phaser.Scene {
       tier: () => this.qualityTier,
       pools: () => this.richGlowObjs,
       mark: markState,
-      onMoveThing: (thingId, dx, dy) => this.moveThing(thingId, dx, dy),
+      onPlaceThing: (thingId, place, unplace, pose) => this.placeThing(thingId, place, unplace, pose),
     });
     this.toys.create();
-    if (this.devAllowed) this.devObjects.push(...this.toys.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.toys.getDevObjects(BAKED_PROPS));
     this.addTreasures();
     this.addAmbientCreatures();
+    // Toy Land: the painted wooden dogs, the peg top, the music box, the yellow block and the market awnings answer a tap.
+    this.toyland = new HomeToyland({
+      scene: this,
+      play: (tones) => this.svc.sound.play(tones),
+      still: () => this.motionStill,
+      busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
+      mark: markState,
+    });
+    this.toyland.create();
+    this.propHandles.push(...this.toyland.getDevObjects(BAKED_PROPS));
     this.errands = new HomeErrands({
       scene: this,
       progress: this.svc.progress,
       play: (tones) => this.svc.sound.play(tones),
       say: (id) => this.say(id),
       calm: () => this.calm,
+      still: () => this.motionStill,
       dusk: () => ({ level: this.toys.level, target: this.toys.target }),
       busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       guide: () => this.hero,
@@ -425,7 +449,7 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.errands.create();
-    if (this.devAllowed) this.devObjects.push(...this.errands.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.errands.getDevObjects(BAKED_PROPS));
     this.secrets = new HomeSecrets({
       picnic: refresh => {
         // The HUD runs in its own scene. Its mute target sits under the help button.
@@ -449,6 +473,7 @@ export class LanternHomeScene extends Phaser.Scene {
       play: (tones) => this.svc.sound.play(tones),
       say: (id) => this.say(id),
       calm: () => this.calm,
+      still: () => this.motionStill,
       dusk: () => this.toys.level,
       busy: () => Boolean(this.card) || this.leaving || this.playing || this.devEditing,
       walkAlong: (to, done) => {
@@ -459,11 +484,12 @@ export class LanternHomeScene extends Phaser.Scene {
       mark: markState,
     });
     this.secrets.create();
-    if (this.devAllowed) this.devObjects.push(...this.secrets.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.secrets.getDevObjects(BAKED_PROPS));
     this.stage = new StoryStage(this, this.hero, this.friends.get('pipkin')!,
       () => !!this.card || this.leaving || this.playing || this.devEditing || !!this.flyIn,
       () => this.syncRider());
-    if (this.devAllowed) this.devObjects.push(...this.stage.getDevObjects(this.devPatch?.props));
+    this.propHandles.push(...this.stage.getDevObjects(BAKED_PROPS));
+    this.applyDevProps();
     this.syncStory();
     // A tablet can stay on the map overnight.
     let storyDay = dayOf(new Date());
@@ -1212,6 +1238,31 @@ export class LanternHomeScene extends Phaser.Scene {
     return this.svc.progress.child.calm;
   }
 
+  /**
+   * Interface motion is still: Calm, or the device asks for reduced motion
+   * (ui-redo slice 5, AC3). The signs' glows, bobs and sways, the game signs'
+   * hops and the "go in?" card's pulse loop for ever, so they ask this, not
+   * only Calm (which also quiets sounds and puffs).
+   */
+  private get motionStill(): boolean {
+    return reducedMotion(this.svc.progress.child.calm);
+  }
+
+  /** What else covers the map's word labels now (the guide tray), besides a game, a paused map or a DOM sheet. */
+  private readonly labelCovers = new Set<string>();
+
+  /** Something drawn over the map comes or goes: the word labels hide under it, so none peeks out round it. */
+  private coverLabels(name: string, on: boolean): void {
+    if (on) this.labelCovers.add(name);
+    else this.labelCovers.delete(name);
+    this.refreshLabels();
+  }
+
+  /** Show the word labels only when nothing covers the map (and the grown-ups' "Words on signs" is on). */
+  private refreshLabels(): void {
+    this.showLabels(!this.playing && !this.sys.isPaused() && !isCovered() && this.labelCovers.size === 0);
+  }
+
   private say(id: string): void {
     this.svc.lines.say(id);
   }
@@ -1283,6 +1334,7 @@ export class LanternHomeScene extends Phaser.Scene {
           kind: 'friend',
           label: spot.id,
           pt: { x: mapPt.x, y: mapPt.y },
+          home: { x: spot.at.x, y: spot.at.y, rotation: 0, scale: 1 },
           radius: 56,
           moveTo: (nextPt) => {
             const s = toScreen(nextPt);
@@ -1299,9 +1351,10 @@ export class LanternHomeScene extends Phaser.Scene {
     this.svc.sound.play(FRIEND_GREET_TONES[id]);
     this.friends.get(id)?.puppet.play('wave');
     this.svc.progress.meetFriend(id);
-    if (this.cocoa?.isWaiting(id)) {
+    // While the guide pulls the cocoa sled, a friend tap delivers or waves: it never swaps the buddy or the rider (t-036).
+    if (this.cocoa?.tapFriend(id)) {
       markState('metFriends', this.svc.progress.metFriends.join(','));
-      return; // it waits here for the cocoa sled
+      return;
     }
     this.svc.progress.setBuddy(id);
     if (id === 'bramble') this.say(line('lantern.friend.bramble'));
@@ -1370,11 +1423,17 @@ export class LanternHomeScene extends Phaser.Scene {
       fx: { puff: FX_PUFF, glow: FX_GLOW },
       payoffDepth: SKILL_LABEL_DEPTH + 10,
       calm: () => this.calm,
+      still: () => this.motionStill,
       busy: () => this.card !== null || this.leaving || this.playing || this.devEditing,
       say: (id) => this.say(id),
       friendView: (id) => (id === this.buddyId ? this.buddyView : (this.friends.get(id) ?? null)),
       sledTexture: () => (SLED.parts[0]?.cut ? this.cutTexture('lantern.cocoa.sled', SLED.parts[0].cut) : null),
-      walkToNode: (node, done) => this.walkAlong(node, done),
+      walkToNode: (node, done) => {
+        this.walkAlong(node, done);
+        const token = this.walkToken;
+        return () => token === this.walkToken;
+      },
+      openEdges: () => this.openEdges(),
       riderChanged: () => this.syncRider(),
     });
     if (!GUIDE_STILL) this.cocoa.create();
@@ -1528,7 +1587,7 @@ export class LanternHomeScene extends Phaser.Scene {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
       const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
-      if ((sp?.beat ?? 0) === 3) {
+      if ((sp?.beat ?? 0) === 3 && !this.motionStill) {
         this.tweens.add({ targets: bubble, scale: 1.12, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       }
       this.storyBubble = bubble;
@@ -1562,7 +1621,7 @@ export class LanternHomeScene extends Phaser.Scene {
         this.storyHintTimer = this.time.delayedCall(8000, () => {
           const at = toScreen(target.area);
           const ring = this.add.circle(at.x, at.y, Math.max(44, (target.area.width * HOME_MAP.scale) / 2), 0xffcc70, 0).setStrokeStyle(6, 0xffcc70, 0.85).setDepth(at.y + 10);
-          this.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          if (!this.motionStill) this.tweens.add({ targets: ring, scale: 1.15, alpha: 0.35, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
           this.storyHintRing = ring;
         });
       }
@@ -1770,6 +1829,18 @@ export class LanternHomeScene extends Phaser.Scene {
   private gameLabels: { id: string; text: string }[] = [];
   /** The drawn labels: a place's can move to make room, a game's stays under its sign. */
   private labelViews: { view: Phaser.GameObjects.Container; fixed: boolean }[] = [];
+  /** The grown-ups' "Words on signs" switch for this child (off by default, triage t-008): off, the labels never show. */
+  private signWords = false;
+
+  /**
+   * Show the word labels, or hide them (under the book, the map, a game, today's path or the gate).
+   * With "Words on signs" off they stay hidden whatever `show` says; tests read data-labels-shown.
+   */
+  private showLabels(show: boolean): void {
+    const on = show && this.signWords;
+    for (const l of this.labelViews) l.view.setVisible(on);
+    markState('labelsShown', on ? '1' : '0');
+  }
 
   /** No two skill labels may touch: the place labels move up or down until they are clear (tests read data-label-overlaps). */
   private spreadSkillLabels(): void {
@@ -1855,7 +1926,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setDisplaySize(sign.displayWidth * 0.72 + 24, 28)
       .setAlpha(0.56)
       .setDepth(foot.y - 1);
-    if (!this.calm) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!this.motionStill) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.devEditing) return;
@@ -1869,6 +1940,7 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'sign',
         label: `sign:${spot.id}`,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: spot.sign.x, y: spot.sign.y, rotation: 0, scale: 1 },
         radius: 64,
         moveTo: (nextPt) => {
           const nf = toScreen(nextPt);
@@ -1883,7 +1955,7 @@ export class LanternHomeScene extends Phaser.Scene {
         },
       });
     }
-    if (this.calm) return;
+    if (this.motionStill) return;
     this.tweens.add({ targets: sign, angle: { from: -2, to: 2 }, duration: 1700 + index * 130, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // One sign after another takes a hop, like a wave going round the map.
     this.time.addEvent({
@@ -1912,6 +1984,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   private spawnVillageTree(edit: DevTreeEdit): DevEditableObject | null {
+    const homeTree = DEFAULT_VILLAGE_TREES.find((t) => t.id === edit.id);
     const key = treeTextureKey(edit.kind);
     if (!this.textures.exists(key)) return null;
     const foot = toScreen({ x: edit.x, y: edit.y });
@@ -1989,6 +2062,7 @@ export class LanternHomeScene extends Phaser.Scene {
       kind: 'tree',
       label: edit.id,
       pt: { x: edit.x, y: edit.y },
+      home: homeTree ? { x: homeTree.x, y: homeTree.y, rotation: 0, scale: 1 } : undefined,
       radius: Math.max(58, edit.h * 0.42),
       hidden: Boolean(edit.hidden),
       treeMeta: meta,
@@ -2128,7 +2202,7 @@ export class LanternHomeScene extends Phaser.Scene {
       word: spot.word,
       stars: Math.min(this.svc.progress.starsIn(place.id), starTotal(place)),
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => this.closeCard('go', place.id),
       onStay: () => this.closeCard('stay'),
@@ -2155,7 +2229,7 @@ export class LanternHomeScene extends Phaser.Scene {
       word: spot.word,
       stars: 0,
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => this.closeCard('go', spot.id),
       onStay: () => this.closeCard('stay'),
@@ -2222,6 +2296,7 @@ export class LanternHomeScene extends Phaser.Scene {
       });
       this.addCritters(play, parade, critters);
     }
+    this.addSpotCritters(parade, critters);
     markState('homeCritter', this.critters.join(' ') || 'none');
     markState('homeGames', at.join(' '));
     markState('gameLabels', labelList(this.gameLabels));
@@ -2237,26 +2312,18 @@ export class LanternHomeScene extends Phaser.Scene {
     const onResume = (): void => {
       this.playing = false;
       markState('homeGame', 'none');
-      const show = !isCovered(); // today's path or the grown-ups' gate may still be over the map
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
+      this.refreshLabels(); // today's path, the grown-ups' gate or the guide tray may still be over the map
       this.tileCol = Number.NaN;
       this.syncTiles();
     };
     this.game.events.on(ACTIVITY_DONE, onDone);
     // The book and the map pause the map under them: its word labels hide, so none peeks out round the sheet (ui-redo slice 3).
-    const onPause = (): void => {
-      for (const l of this.labelViews) l.view.setVisible(false);
-      markState('labelsShown', '0');
-    };
+    const onPause = (): void => this.showLabels(false);
     // Today's path and the grown-ups' gate are DOM sheets that don't pause the map: they say when they cover it.
-    const onCover = (covered: boolean): void => {
-      const show = !covered && !this.playing && !this.sys.isPaused();
-      for (const l of this.labelViews) l.view.setVisible(show);
-      markState('labelsShown', show ? '1' : '0');
-    };
+    const onCover = (): void => this.refreshLabels();
     this.game.events.on(DOM_COVER, onCover);
-    if (isCovered()) onCover(true);
+    markState('signWords', this.signWords ? 'on' : 'off');
+    onCover();
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
     this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -2273,6 +2340,8 @@ export class LanternHomeScene extends Phaser.Scene {
     const key = `${play.placeId}/${spot.id}`;
     const mapPt = this.devPatch?.games[key] ?? g.at;
     const at = toScreen(mapPt);
+    // Where the guide stands to play it: moves with the sign (Dev Mode drags them together).
+    let stand: Pt = { x: g.stand.x + mapPt.x - g.at.x, y: g.stand.y + mapPt.y - g.at.y };
     const foot = at.y + S.size / 2;
     const shade = this.add
       .image(at.x + 8, foot, FX_SHADE)
@@ -2292,7 +2361,7 @@ export class LanternHomeScene extends Phaser.Scene {
       .setScale(S.pin.scale)
       .setDepth(foot + 1)
       .setName(`game-star-${play.placeId}/${spot.id}`);
-    let bob = this.calm ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    let bob = this.motionStill ? null : this.tweens.add({ targets: [sign, pin, badge], y: '-=8', duration: 1000 + index * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     // The game's skill under its sign: the guide stands over the sign to play, and the signs are too close for words over each.
     const skill = kindSkillLabel(spot.kind!);
     const labelView = addSkillLabel(this, { id: key, x: at.x, y: foot + 6, text: skill, size: 'homeGame', side: 'under', depth: SKILL_LABEL_DEPTH });
@@ -2315,7 +2384,7 @@ export class LanternHomeScene extends Phaser.Scene {
       this.svc.sound.play(Tones.tap);
       this.tweens.add({ targets: sign, scaleX: { from: scale, to: scale * 1.12 }, scaleY: { from: scale, to: scale * 0.9 }, duration: 90, yoyo: true });
       // The guide walks over, then the name card asks: the big picture, the game's name said and written.
-      this.walkBeside(play, g.stand, () => this.askGame(play.placeId, spot, kind));
+      this.walkBeside(gameNode(play, g), stand, () => this.askGame(play.placeId, spot, kind));
     });
     if (this.devAllowed) {
       this.devObjects.push({
@@ -2323,10 +2392,12 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'game',
         label: spot.id,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: g.at.x, y: g.at.y, rotation: 0, scale: 1 },
         radius: 54,
         moveTo: (nextPt) => {
           bob?.stop();
           bob = null;
+          stand = { x: g.stand.x + nextPt.x - g.at.x, y: g.stand.y + nextPt.y - g.at.y };
           const na = toScreen(nextPt);
           const nf = na.y + S.size / 2;
           at.x = na.x;
@@ -2366,7 +2437,7 @@ export class LanternHomeScene extends Phaser.Scene {
       badge: badgeTexture(this, gameFamily(kind), CARD_BADGE),
       word: gameName(kind),
       depth: CARD_DEPTH,
-      calm: this.calm,
+      calm: this.motionStill,
       onTap: () => this.svc.sound.play(Tones.tap),
       onGo: () => {
         this.closeGameCard();
@@ -2393,7 +2464,7 @@ export class LanternHomeScene extends Phaser.Scene {
   }
 
   /** Walk to a spot among a place's games: straight there from close by, otherwise along the trail to the place first. */
-  private walkBeside(play: HomePlay, spot: Pt, done: () => void): void {
+  private walkBeside(node: TrailNode, spot: Pt, done: () => void): void {
     const to = toScreen(spot);
     const last = (): void => {
       const token = this.walkToken;
@@ -2402,7 +2473,7 @@ export class LanternHomeScene extends Phaser.Scene {
     if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
       this.walkToken++;
       last();
-    } else this.walkAlong(play.node, last);
+    } else this.walkAlong(node, last);
   }
 
   /** The game's panel opens over the map, which waits under it until the panel closes. */
@@ -2412,7 +2483,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.playing = true;
     this.dragging = false;
     // The map's word labels sit above everything on the map, so they would show through round the game's name card.
-    for (const l of this.labelViews) l.view.setVisible(false);
+    this.showLabels(false);
     markState('homeGame', `${placeId}/${spot.id}`);
     const launch: ActivityLaunch = { worldId: placeId, activityId: spot.id, kind: spot.kind, from: SceneKey.Hub, noCloud: true };
     this.scene.launch(SceneKey.Activity, launch);
@@ -2453,17 +2524,30 @@ export class LanternHomeScene extends Phaser.Scene {
   private addCritters(play: HomePlay, parade: Peekaboo, all: readonly CritterSpot[]): void {
     all.filter((s) => s.worldId === play.placeId).forEach((c, i) => {
       const spot = play.critters[i];
-      if (spot && !parade.isFound(c.id)) this.addCritter(play, parade, c, spot, critterStop(play, i));
+      if (spot && !parade.isFound(c.id)) this.addCritter(play.node, parade, c, spot, critterStop(play, i));
     });
   }
 
-  private addCritter(play: HomePlay, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
+  /**
+   * A critter for every other place, peeking out beside its signpost (`SPOT_CRITTERS`): the guide walks to the
+   * place's junction to see it. The same find as in the place's own zone, so it is gone once found in either.
+   */
+  private addSpotCritters(parade: Peekaboo, all: readonly CritterSpot[]): void {
+    for (const sc of SPOT_CRITTERS) {
+      const c = all.find((s) => s.id === sc.id);
+      if (!c || parade.isFound(c.id)) continue;
+      const node = spotCritterNode(sc);
+      this.addCritter(node, parade, c, sc.at, TRAIL_NODES[node]);
+    }
+  }
+
+  private addCritter(node: TrailNode, parade: Peekaboo, c: CritterSpot, spot: Pt, stop: Pt): void {
     const { progress } = this.svc;
     const mapPt = this.devPatch?.critters[c.id] ?? spot;
     const at = toScreen(mapPt);
     const img = this.add.image(at.x, at.y, critterKey(c.art)).setDepth(at.y).setName(c.id);
     img.setScale(Math.min(HOME_GAME_SIGN.critter / img.width, HOME_GAME_SIGN.critter / img.height));
-    let hop = this.calm ? null : this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
+    let hop = this.motionStill ? null : this.tweens.add({ targets: img, y: at.y - 12, duration: 500, hold: 900, repeatDelay: 1600, yoyo: true, repeat: -1, ease: 'Back.easeOut' });
     const mark = `${c.id}:${Math.round(at.x)},${Math.round(at.y)}`;
     this.critters.push(mark);
     const hit = this.add.zone(at.x, at.y, HOME_GAME_SIGN.critterTouch, HOME_GAME_SIGN.critterTouch).setInteractive({ useHandCursor: true });
@@ -2471,7 +2555,7 @@ export class LanternHomeScene extends Phaser.Scene {
       if (this.card || this.leaving || this.playing || this.devEditing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
       // The guide comes over to where the critter can be seen, and then it is found.
-      this.walkBeside(play, stop, () => {
+      this.walkBeside(node, stop, () => {
         if (parade.find(c.id).verdict !== 'right') return;
         hit.disableInteractive();
         progress.addFind(c.id);
@@ -2501,6 +2585,7 @@ export class LanternHomeScene extends Phaser.Scene {
         kind: 'critter',
         label: c.id,
         pt: { x: mapPt.x, y: mapPt.y },
+        home: { x: spot.x, y: spot.y, rotation: 0, scale: 1 },
         radius: 46,
         moveTo: (nextPt) => {
           hop?.stop();
@@ -2528,13 +2613,13 @@ export class LanternHomeScene extends Phaser.Scene {
 
   private addTreasure(t: WorldTreasure): void {
     const devId = `treasure-${t.id}`;
-    const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+    const saved = BAKED_PROPS[devId];
     let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: t.at.x, y: t.at.y };
     const at = toScreen(livePt);
     const art = this.add.image(at.x, at.y, treasureKey(t.kind)).setDepth(at.y).setName(t.id);
     art.setScale(Math.min(TREASURE_SIZE / art.width, TREASURE_SIZE / art.height));
     const startBob = (y: number) => {
-      if (!this.calm) this.tweens.add({ targets: art, y: y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!this.motionStill) this.tweens.add({ targets: art, y: y - 8, duration: 600, hold: 700, repeatDelay: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     };
     startBob(at.y);
     const mark = `${t.id}:${Math.round(at.x)},${Math.round(at.y)}`;
@@ -2557,7 +2642,7 @@ export class LanternHomeScene extends Phaser.Scene {
           startBob(pos.y);
         },
       };
-      this.devObjects.push(handle);
+      this.propHandles.push(handle);
     }
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
@@ -2598,7 +2683,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const marks: string[] = [];
     AMBIENT_CREATURES.forEach((c, idx) => {
       const devId = `ambient-${c.id}`;
-      const saved = this.devAllowed ? this.devPatch?.props?.[devId] : undefined;
+      const saved = BAKED_PROPS[devId];
       let livePt: Pt = saved ? { x: saved.x, y: saved.y } : { x: c.at.x, y: c.at.y };
       let at = toScreen(livePt);
       const shadow = this.add.ellipse(at.x, at.y + c.size * 0.34, c.size * 0.72, c.size * 0.24, 0x1a2639, 0.22).setDepth(at.y - 2);
@@ -2608,7 +2693,7 @@ export class LanternHomeScene extends Phaser.Scene {
       marks.push(`${c.id}:${Math.round(at.x)},${Math.round(at.y)}`);
 
       const startIdle = () => {
-        if (this.calm || GUIDE_STILL) return;
+        if (this.motionStill || GUIDE_STILL) return;
         const delay = (idx * 230) % 1400;
         if (c.idle === 'flutter') {
           this.tweens.add({ targets: img, y: at.y - 16, angle: c.flipX ? -7 : 7, duration: 950, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -2644,7 +2729,7 @@ export class LanternHomeScene extends Phaser.Scene {
             if (!reacting) startIdle();
           },
         };
-        this.devObjects.push(handle);
+        this.propHandles.push(handle);
       }
       hit.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.card || this.leaving || this.playing || reacting) return;
@@ -2691,20 +2776,59 @@ export class LanternHomeScene extends Phaser.Scene {
   private moveThing(thingId: string, dx: number, dy: number): void {
     const thing = WORLD_THINGS.find((t) => t.id === thingId);
     if (!thing) return;
-    this.thingOffsets.set(thingId, { x: dx, y: dy });
+    const pose: DevPose = { x: thing.area.x + dx, y: thing.area.y + dy, rotation: 0, scale: 1 };
+    this.placeThing(thingId, (p) => ({ x: p.x + dx, y: p.y + dy }), (p) => ({ x: p.x - dx, y: p.y - dy }), pose);
+  }
+
+  /** A thing placed (moved, turned, sized): its tap area follows, and taps are read in the thing as drawn. */
+  private placeThing(thingId: string, place: (p: Pt) => Pt, unplace: (p: Pt) => Pt, pose: DevPose): void {
+    const thing = WORLD_THINGS.find((t) => t.id === thingId);
+    if (!thing) return;
+    this.thingPlaces.set(thingId, { place, unplace, pose });
     const zone = this.thingZones.get(thingId);
     if (zone) {
-      const next = toScreen({ x: thing.area.x + dx, y: thing.area.y + dy });
-      zone.setPosition(next.x, next.y);
+      const next = toScreen(place(thing.area));
+      // A quarter turn swaps the touch area's sides (it stays a box on the map).
+      const turned = Math.abs(Math.abs(pose.rotation) - 90) < 45;
+      const w = (turned ? thing.area.height : thing.area.width) * pose.scale * HOME_MAP.scale;
+      const h = (turned ? thing.area.width : thing.area.height) * pose.scale * HOME_MAP.scale;
+      zone.setPosition(next.x, next.y).setSize(w, h);
+      if (zone.input?.hitArea instanceof Phaser.Geom.Rectangle) zone.input.hitArea.setSize(w, h);
     }
     this.markThings();
   }
 
-  /** Shift a part's live painting point by any Dev Map Editor offset on its parent WorldThing. */
+  /** A point of a thing as drawn, where it is on the map now. */
+  private placed(thingId: string, p: Pt): Pt {
+    return this.thingPlaces.get(thingId)?.place(p) ?? p;
+  }
+
+  /** A point on the map, in the thing as drawn. */
+  private unplaced(thingId: string, p: Pt): Pt {
+    return this.thingPlaces.get(thingId)?.unplace(p) ?? p;
+  }
+
+  /** Shift a part's live painting point to where its WorldThing stands now (baked layout or Dev Mode). */
   private shiftedPart(thingId: string, part: ThingPart): ThingPart {
-    const off = this.thingOffsets.get(thingId);
-    if (!off || (off.x === 0 && off.y === 0)) return part;
-    return { ...part, at: { x: part.at.x + off.x, y: part.at.y + off.y } };
+    if (!this.thingPlaces.has(thingId)) return part;
+    return { ...part, at: this.placed(thingId, part.at) };
+  }
+
+  /**
+   * Every prop handle now stands where the baked layout put it: that is its `home`, what the editor's
+   * change list measures from. Then this browser's Dev Mode patch goes on top (Dev Mode hosts only).
+   */
+  private applyDevProps(): void {
+    for (const h of this.propHandles) {
+      h.home = { x: h.pt.x, y: h.pt.y, rotation: h.pose?.rotation ?? 0, scale: h.pose?.scale ?? 1 };
+      const edit = this.devPatch?.props[h.id];
+      if (!edit) continue;
+      const pose = poseOf(edit);
+      h.moveTo(roundPt(pose));
+      h.pt = { x: pose.x, y: pose.y };
+      if (h.transform && (pose.rotation !== h.home.rotation || pose.scale !== h.home.scale)) h.transform({ rotation: pose.rotation, scale: pose.scale });
+    }
+    if (this.devAllowed) this.devObjects.push(...this.propHandles);
   }
 
     /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
@@ -2741,8 +2865,7 @@ export class LanternHomeScene extends Phaser.Scene {
         if (this.playing && !house) return;
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
-        const off = this.thingOffsets.get(thing.id);
-        const part = pickAt(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy, off);
+        const part = pickAt(thing, this.unplaced(thing.id, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }), busy);
         if (!part && thing.tap === 'pick') {
           // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
           const ready = thing.parts.find(item => !busy.has(item.id));
@@ -2760,10 +2883,10 @@ export class LanternHomeScene extends Phaser.Scene {
         if (house) this.visit(house);
       });
 
-      // Expose non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney) in Dev Map Editor
-      if (this.devAllowed && thing.tap !== 'note' && thing.tap !== 'dusk') {
+      // Non-toy WORLD_THINGS tap zones (sled, ice-pond, garden, firs, lanterns, doors, chimney): baked layout, and Dev Mode handles.
+      if (thing.tap !== 'note' && thing.tap !== 'dusk') {
         const devId = `thing-${thing.id}`;
-        const saved = this.devPatch?.props?.[devId];
+        const saved = BAKED_PROPS[devId];
         const handle: DevEditableObject = {
           id: devId,
           kind: 'prop',
@@ -2776,7 +2899,7 @@ export class LanternHomeScene extends Phaser.Scene {
           },
         };
         if (saved) handle.moveTo(saved);
-        this.devObjects.push(handle);
+        this.propHandles.push(handle);
       }
     }
     this.markThings();
@@ -2786,10 +2909,9 @@ export class LanternHomeScene extends Phaser.Scene {
   private markThings(): void {
     const ripe: string[] = [];
     for (const thing of WORLD_THINGS) {
-      const off = this.thingOffsets.get(thing.id);
       for (const part of thing.parts) {
         if (this.picked.has(`${thing.id}/${part.id}`)) continue;
-        const at = toScreen(off ? { x: part.at.x + off.x, y: part.at.y + off.y } : part.at);
+        const at = toScreen(this.placed(thing.id, part.at));
         ripe.push(`${thing.id}/${part.id}:${Math.round(at.x)},${Math.round(at.y)}`);
       }
     }

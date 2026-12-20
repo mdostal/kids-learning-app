@@ -14,14 +14,19 @@
  * the device's speech. Nothing here is uploaded anywhere; the zip export is a download.
  */
 import type { Line, LineCatalog } from './lines';
-import { textHash } from './voicePack';
+import { isBaseClip, textHash } from './voicePack';
 
 export type TakeVerdict = 'keep' | 'redo';
 
+/** The voice set a take is recorded into when none is named (every take saved before voice sets). */
+export const FOUNDER_VOICE = 'founder';
+
 /** One saved take, as kept in IndexedDB (the blob is the trimmed WAV, or the raw recording if it could not be decoded). */
 export interface TakeRecord {
-  /** `takeKey(id, hash)`. */
+  /** `takeKey(id, hash, voice)`. */
   readonly key: string;
+  /** The voice set it was recorded into ("founder", "grandma"…). Missing on takes from before voice sets: the founder's. */
+  readonly voice?: string;
   readonly id: string;
   readonly hash: string;
   /** The words when it was recorded (so a stale take can show what it says). */
@@ -32,17 +37,29 @@ export interface TakeRecord {
   readonly ext: string;
   readonly durationMs: number;
   readonly recordedAt: string;
+  /** Where it came from when not recorded in the studio ('sound-audit': brought in from the Sound Audit). */
+  readonly from?: string;
 }
 
-/** A keep/redo mark and a note, per line id (a line can be marked before it has a take). */
+/** A keep/redo mark and a note, per line id and voice set (a line can be marked before it has a take). */
 export interface LineMark {
   readonly id: string;
+  /** The voice set the mark is about. Missing on marks from before voice sets: the founder's. */
+  readonly voice?: string;
   verdict?: TakeVerdict;
   note?: string;
+  /** His own "what it should be" for this line (shown over the written direction, and exported). */
+  direction?: string;
   updatedAt?: string;
 }
 
-export const takeKey = (id: string, hash: string): string => `${id}#${hash}`;
+/** The voice set of a take or mark (old ones have none: the founder's). */
+export const voiceOf = (r: { voice?: string }): string => r.voice ?? FOUNDER_VOICE;
+
+/** The founder's keys stay as they were before voice sets (`<id>#<hash>`), so his saved takes keep working. */
+export const takeKey = (id: string, hash: string, voice: string = FOUNDER_VOICE): string => (voice === FOUNDER_VOICE ? `${id}#${hash}` : `${voice}:${id}#${hash}`);
+/** A mark's key in the store: the line id for the founder (as before), `<voice>:<id>` for any other set. */
+export const markKey = (id: string, voice: string = FOUNDER_VOICE): string => (voice === FOUNDER_VOICE ? id : `${voice}:${id}`);
 
 /** Lines with a {slot} (the child's name) are always spoken by the device and cannot be recorded. */
 export const isSlotLine = (line: Pick<Line, 'text'>): boolean => line.text.includes('{');
@@ -75,6 +92,11 @@ export class TakeIndex {
     this.reindex();
   }
 
+  /** The takes of one voice set only. */
+  static forVoice(takes: Iterable<TakeRecord>, voice: string): TakeIndex {
+    return new TakeIndex([...takes].filter((t) => voiceOf(t) === voice));
+  }
+
   put(t: TakeRecord): void {
     this.byKey.set(t.key, t);
     this.reindex();
@@ -100,13 +122,14 @@ export class TakeIndex {
   takeFor(line: Line): TakeRecord | null {
     if (isSlotLine(line)) return null;
     const hash = textHash(line.text);
-    return this.byKey.get(takeKey(line.id, hash)) ?? this.latestByHash.get(hash) ?? null;
+    const own = this.latestById.get(line.id);
+    return (own?.hash === hash ? own : null) ?? this.latestByHash.get(hash) ?? null;
   }
 
   stateOf(line: Line): TakeState {
     if (isSlotLine(line)) return 'device';
     const hash = textHash(line.text);
-    if (this.byKey.has(takeKey(line.id, hash))) return 'recorded';
+    if (this.latestById.get(line.id)?.hash === hash) return 'recorded';
     if (this.latestByHash.has(hash)) return 'shared';
     if (this.latestById.has(line.id)) return 'stale';
     return 'none';
@@ -199,7 +222,9 @@ export function layerTakes(
 ): LineCatalog {
   const out = new Map<string, Line>();
   for (const [id, line] of voiced) {
-    const own = original.get(id)?.audio;
+    // A person's own recording in the lines file wins; a base voice clip there is only the base layer.
+    const audio = original.get(id)?.audio;
+    const own = !!audio && !isBaseClip(audio);
     const take = own ? null : takes.takeFor(original.get(id) ?? line);
     out.set(id, take ? { id, text: line.text, audio: urlFor(take) } : line);
   }
@@ -218,6 +243,8 @@ export interface TakesManifest {
     recordedAt: string;
     verdict: TakeVerdict | null;
     note: string | null;
+    /** His own direction for the line, when he wrote one. */
+    direction?: string;
   }[];
 }
 
@@ -249,6 +276,7 @@ export function planExport(catalog: LineCatalog, takes: TakeIndex, marks: Readon
       recordedAt: take.recordedAt,
       verdict: mark?.verdict ?? null,
       note: mark?.note?.trim() ? mark.note.trim() : null,
+      ...(mark?.direction?.trim() ? { direction: mark.direction.trim() } : {}),
     });
   }
   // Two lines with the same words point at the one file kept for them.
@@ -340,3 +368,35 @@ export function formatBytes(n: number): string {
 
 /** The switch that lets the game speak his takes (kept in src/core/voicePack.ts, which the game loads anyway). */
 export { HEAR_TAKES_KEY } from './voicePack';
+
+// ── The Sound Audit's clips, brought in as takes ────────────────────────────
+
+/** A phoneme clip from the Sound Audit (src/ui/soundAuditClipStore.ts), keyed by the phoneme row id. */
+export interface AuditClip {
+  readonly id: string;
+  readonly recordedAt: string;
+}
+
+/** The game line a Sound Audit row speaks: `letters.phoneme.<row id>` (the audit builds its rows the same way). */
+export const auditLineId = (rowId: string): string => `letters.phoneme.${rowId}`;
+
+export type AuditPlan<C extends AuditClip> =
+  /** No take of this line in the voice set yet (or only one of old words): bring the clip in. */
+  | { clip: C; line: Line; action: 'add' }
+  /** The clip is newer than the studio take: bring it in over the take. */
+  | { clip: C; line: Line; action: 'newer' }
+  /** The studio take is as new or newer: leave it. */
+  | { clip: C; line: Line; action: 'have' }
+  /** The game has no line for this row (yet), or the line says the child's name. */
+  | { clip: C; line: null; action: 'no-line' };
+
+/** What "Bring in my Sound Audit clips" would do with each clip, against one voice set's takes. */
+export function planAuditImport<C extends AuditClip>(clips: readonly C[], catalog: LineCatalog, takes: TakeIndex): AuditPlan<C>[] {
+  return clips.map((clip): AuditPlan<C> => {
+    const line = catalog.get(auditLineId(clip.id));
+    if (!line || isSlotLine(line)) return { clip, line: null, action: 'no-line' };
+    const own = takes.latestById.get(line.id);
+    if (!own || takes.stateOf(line) !== 'recorded') return { clip, line, action: 'add' };
+    return own.recordedAt < clip.recordedAt ? { clip, line, action: 'newer' } : { clip, line, action: 'have' };
+  });
+}

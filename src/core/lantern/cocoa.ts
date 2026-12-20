@@ -8,7 +8,9 @@
  * Places are painting pixels of the home map (`toScreen` converts them).
  */
 
+import type { Delivery } from '../progress';
 import type { Tone } from '../sound';
+import { bakedSpot } from './bakedProps';
 import { FIRST_FRIEND_ID } from './cast';
 import { friendsAtHome, type FriendId } from './friends';
 import type { TrailNode } from './homeMap';
@@ -27,7 +29,7 @@ export interface CocoaSpot {
 }
 
 /** The steaming kettle on a stump beside the sled at Sled Hill: tap it to start a delivery. */
-export const COCOA_KETTLE: CocoaSpot = { id: 'kettle', node: 'sledHill', at: { x: 286, y: 605 }, size: 84 };
+export const COCOA_KETTLE: CocoaSpot = bakedSpot<CocoaSpot>('cocoa-kettle', { id: 'kettle', node: 'sledHill', at: { x: 286, y: 605 }, size: 84 });
 
 /** A snowdrift pops into a puff and grows back; a bell rings one note. */
 export type SledToyKind = 'drift' | 'bell';
@@ -45,7 +47,7 @@ export const TOY_SIZE = 84;
  * houses, game signs, critters, friends and the other world things. They work
  * any time, not only during a delivery.
  */
-export const SLED_TOYS: readonly SledToy[] = [
+export const SLED_TOYS: readonly SledToy[] = ([] as SledToy[]).concat([
   { id: 'drift-gate', kind: 'drift', node: 'westGate', at: { x: -28, y: 473 }, size: TOY_SIZE },
   { id: 'drift-cove', kind: 'drift', node: 'plazaSW', at: { x: 320, y: 717 }, size: TOY_SIZE },
   { id: 'drift-plaza', kind: 'drift', node: 'plazaS', at: { x: 639, y: 681 }, size: TOY_SIZE },
@@ -56,7 +58,7 @@ export const SLED_TOYS: readonly SledToy[] = [
   { id: 'bell-wick', kind: 'bell', node: 'southWestBend', at: { x: 405, y: 829 }, size: TOY_SIZE },
   { id: 'bell-doodle', kind: 'bell', node: 'writing', at: { x: -302, y: 585 }, size: TOY_SIZE },
   { id: 'bell-cove', kind: 'bell', node: 'southWestBend', at: { x: 297, y: 1015 }, size: TOY_SIZE },
-];
+]).map((toy) => bakedSpot(`sled-${toy.id}`, toy));
 
 /** The four bells play C, D, E and G (major pentatonic), so any order sounds like a tune. */
 export const BELL_NOTES: readonly number[] = [1047, 1175, 1319, 1568];
@@ -119,6 +121,70 @@ export function pickDeliveryFriend(met: readonly string[], rider: string, day: s
   const [first] = deliveryTargets(met, rider, day);
   if (first) return first;
   return rider === FALLBACK_FRIEND ? (FIRST_FRIEND_ID as FriendId) : FALLBACK_FRIEND;
+}
+
+/**
+ * The guide counts as beside the chilly friend from this close (painting px),
+ * even when the sled lags behind on its rope. Every friend who can be chilly
+ * stands within this of a trail, so walking to them always delivers (founder
+ * triage t-036: "it has to WORK so we can take it to characters").
+ */
+export const GUIDE_REACH = 160;
+
+/** Friends who could take the cocoa now: home friends in the snow, minus the one riding the sled. */
+export function chillyFriends(rider: string): FriendId[] {
+  return snowyFriends().filter((id) => id !== rider);
+}
+
+/** What the cocoa delivery needs to know to answer a tap. */
+export interface CocoaState {
+  /** The delivery under way (`Progress.delivery`), if any. */
+  readonly delivery?: Delivery;
+  /** The payoff is playing: every tap waits for it to end. */
+  readonly paying: boolean;
+}
+
+/**
+ * A tap on the kettle. `start` a delivery when there is none; while one is
+ * under way, `carrying` (a gentle "you're carrying one" cue and nothing else:
+ * never a second cocoa); `wait` while the payoff plays.
+ */
+export function kettleStep(s: CocoaState): 'start' | 'carrying' | 'wait' {
+  if (s.paying) return 'wait';
+  return s.delivery ? 'carrying' : 'start';
+}
+
+/**
+ * A tap on a friend on the home map.
+ *
+ * - No delivery: `befriend`, the usual (the friend follows the guide).
+ * - A delivery under way, and the friend is the one waiting or another
+ *   friend out in the snow: `deliver` (the child chose who gets the cocoa; the
+ *   guide pulls the sled over and hands it to them).
+ * - Anyone else (the rider, a friend indoors or out of the snow): `wave`, a
+ *   small hello. It never swaps the rider or the walking buddy.
+ * - The payoff is playing: `wait`.
+ */
+export function friendStep(s: CocoaState, id: FriendId): 'befriend' | 'deliver' | 'wave' | 'wait' {
+  if (s.paying) return 'wait';
+  const d = s.delivery;
+  if (!d) return 'befriend';
+  if (id === d.to) return 'deliver';
+  return chillyFriends(d.rider).includes(id) ? 'deliver' : 'wave';
+}
+
+/** The "put the sled back" button: `stop` while a delivery is under way (no penalty), else nothing to stop. */
+export function stopStep(s: CocoaState): 'stop' | 'none' {
+  return s.delivery && !s.paying ? 'stop' : 'none';
+}
+
+/**
+ * The cocoa has arrived: the sled is within `ARRIVE_REACH` of the friend's
+ * ground point, or the guide is within `GUIDE_REACH`. Painting px.
+ */
+export function reachedFriend(friend: Pt, guide: Pt, sled: Pt | null): boolean {
+  if (sled && Math.hypot(sled.x - friend.x, sled.y - friend.y) <= ARRIVE_REACH) return true;
+  return Math.hypot(guide.x - friend.x, guide.y - friend.y) <= GUIDE_REACH;
 }
 
 /**

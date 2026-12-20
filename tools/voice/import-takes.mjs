@@ -3,6 +3,8 @@
  * Put the founder's Voice Studio takes into the game, for everyone.
  *
  *   node tools/voice/import-takes.mjs <takes.zip> [--voice founder] [--repo .] [--include-redo] [--dry-run]
+ *                                     [--label "Dad"] [--confirm | --unconfirm] [--default | --no-default] [--install | --no-install]
+ *   node tools/voice/import-takes.mjs --voice founder --confirm        (flags only, no zip: change what the set is for)
  *
  * <takes.zip> is the studio's "Export takes" download (`?voiceStudio=1`): one file per words hash
  * (`<hash>.wav`, or the raw recording) and manifest.json
@@ -20,8 +22,15 @@
  *     encoding was done when the Leda voice was made), so the settings are matched from the clips.
  *
  * It writes public/audio/voice/<voice>/<hash>.ogg and content/voice/<voice>.json (the hashes), adding
- * to what an earlier import left. The game layers every voice above Leda (src/core/voicePack.ts
- * voiceLayers): per line his recording wins, and Leda speaks the rest. A take whose words are no
+ * to what an earlier import left. Each voice set is its own name (the studio exports the set it records
+ * into: "founder", "grandma"…). A child hears a set only once it is confirmed (src/core/voicePack.ts):
+ *   --confirm     the founder approved it: it shows in the grown-ups' Voice setting (`confirmed`, `confirmedAt`);
+ *   --default     it speaks over Leda for every child, line by line (his pure phonics sounds, say), and is
+ *                 in the first-visit install (only with --confirm does it reach the children);
+ *   --install     its clips go in the first-visit install even though it is a choice (watch the 55 MB budget);
+ *   --label "Dad" the name grown-ups see.
+ * The flags stay in the file from one import to the next until changed. Lines a set has not recorded
+ * are spoken by the default voice (Leda), then the device. A take whose words are no
  * longer in the game is skipped and listed; so is a take marked "redo" unless --include-redo.
  * Clips from an earlier import whose words are gone are removed (they could never play).
  *
@@ -136,24 +145,84 @@ export function encodeTake(bin, input, output) {
   return { inputI: measured ? Number(first.input_i) : null };
 }
 
-/** content/voice/<voice>.json in the same layout tools/voice/pack.py writes. */
-export function voiceJson(voice, hashes) {
+/** What a voice set is for, kept in content/voice/<voice>.json beside its hashes (src/core/voicePack.ts VoicePack). */
+export const META_KEYS = ['label', 'confirmed', 'confirmedAt', 'default', 'install'];
+
+/** A clip's length in seconds (ffprobe, no shell), to two places; 0 if it cannot tell. */
+export function clipSeconds(file, ffprobeBin = 'ffprobe') {
+  const r = spawnSync(ffprobeBin, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
+  return Math.round(Number(String(r.stdout ?? '').trim() || 0) * 100) / 100;
+}
+
+/** content/voice/<voice>.json in the same layout tools/voice/pack.py writes, with the set's flags if it has any. */
+export function voiceJson(voice, hashes, meta = {}) {
   const list = hashes.length ? `[\n${hashes.map((h) => JSON.stringify(h)).join(',\n')}\n]` : '[]';
-  return `{\n"voice": ${JSON.stringify(voice)},\n"hashes": ${list}\n}\n`;
+  const flags = META_KEYS.filter((k) => meta[k] !== undefined && meta[k] !== null).map((k) => `${JSON.stringify(k)}: ${JSON.stringify(meta[k])},\n`);
+  return `{\n"voice": ${JSON.stringify(voice)},\n${flags.join('')}"hashes": ${list}\n}\n`;
+}
+
+/** The flags in an existing content/voice/<voice>.json (none if there is no file). */
+export function readMeta(jsonPath) {
+  if (!existsSync(jsonPath)) return {};
+  const j = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  return Object.fromEntries(META_KEYS.filter((k) => j[k] !== undefined).map((k) => [k, j[k]]));
+}
+
+/**
+ * The flags after a change: `change` has confirm / default / install (true, false or undefined to keep)
+ * and label (a string, '' to drop it, undefined to keep). Confirming stamps confirmedAt; unconfirming drops it.
+ */
+export function applyMeta(meta, change = {}, now = new Date()) {
+  const out = { ...meta };
+  if (change.confirm === true) {
+    out.confirmed = true;
+    out.confirmedAt = now.toISOString();
+  } else if (change.confirm === false) {
+    delete out.confirmed;
+    delete out.confirmedAt;
+  }
+  for (const [flag, key] of [
+    ['default', 'default'],
+    ['install', 'install'],
+  ]) {
+    if (change[flag] === true) out[key] = true;
+    else if (change[flag] === false) delete out[key];
+  }
+  if (typeof change.label === 'string') {
+    if (change.label.trim()) out.label = change.label.trim().slice(0, 40);
+    else delete out.label;
+  }
+  return out;
+}
+
+/** Changes only what a voice set is for (no takes): rewrites content/voice/<voice>.json keeping its hashes. */
+export function setVoiceFlags(voice, { repo = '.', change = {}, now = new Date() } = {}) {
+  checkVoiceName(voice);
+  const jsonPath = join(repo, 'content', 'voice', `${voice}.json`);
+  if (!existsSync(jsonPath)) throw new Error(`no content/voice/${voice}.json yet: import its takes first`);
+  const j = JSON.parse(readFileSync(jsonPath, 'utf8'));
+  const meta = applyMeta(readMeta(jsonPath), change, now);
+  writeFileSync(jsonPath, voiceJson(String(j.voice ?? voice), [...(j.hashes ?? [])], meta));
+  return meta;
+}
+
+function checkVoiceName(voice) {
+  if (!/^[a-z0-9_-]+$/.test(voice)) throw new Error(`voice "${voice}": use lowercase letters, digits, - or _`);
+  if (voice === 'leda') throw new Error('refusing to overwrite the Leda voice; pick another --voice');
 }
 
 /**
  * Imports the takes in `zipPath` into `repo` as `voice`. Returns a report:
  * { imported, stale, redo, missing, mismatched: [{ hash, ids, text }], pruned: [hash], clips, bytes }.
  */
-export function importTakes(zipPath, { voice = 'founder', repo = '.', includeRedo = false, dryRun = false, ffmpegBin = '/usr/bin/ffmpeg', log = () => {} } = {}) {
-  if (!/^[a-z0-9_-]+$/.test(voice)) throw new Error(`voice "${voice}": use lowercase letters, digits, - or _`);
-  if (voice === 'leda') throw new Error('refusing to overwrite the Leda voice; pick another --voice');
+export function importTakes(zipPath, { voice = 'founder', repo = '.', includeRedo = false, dryRun = false, ffmpegBin = '/usr/bin/ffmpeg', log = () => {}, change = {}, now = new Date() } = {}) {
+  checkVoiceName(voice);
   const files = readZip(readFileSync(zipPath));
   const manifestBytes = files.get('manifest.json');
   if (!manifestBytes) throw new Error('the zip has no manifest.json (is it a Voice Studio export?)');
   const manifest = JSON.parse(manifestBytes.toString('utf8'));
   if (!Array.isArray(manifest.lines)) throw new Error('manifest.json has no "lines" list');
+  if (manifest.voice && manifest.voice !== voice) log(`note: the zip was exported from the "${manifest.voice}" voice set; importing it as "${voice}"`);
 
   const current = currentLines(repo);
   const byHash = new Map();
@@ -210,7 +279,7 @@ export function importTakes(zipPath, { voice = 'founder', repo = '.', includeRed
     for (const h of report.pruned) rmSync(join(outDir, `${h}.ogg`), { force: true });
     const hashes = [...keep].sort();
     mkdirSync(join(repo, 'content', 'voice'), { recursive: true });
-    writeFileSync(jsonPath, voiceJson(voice, hashes));
+    writeFileSync(jsonPath, voiceJson(voice, hashes, applyMeta(readMeta(jsonPath), change, now)));
     report.clips = hashes.length;
     report.bytes = hashes.reduce((n, h) => n + statSync(join(outDir, `${h}.ogg`)).size, 0);
   }
@@ -231,17 +300,38 @@ function main() {
     if (i >= 0) argv.splice(i, 1);
     return i >= 0;
   };
-  const voice = opt('--voice', 'founder');
+  const voiceArg = opt('--voice', null);
+  const label = opt('--label', undefined);
+  const tri = (on, off) => (flag(on) ? true : flag(off) ? false : undefined);
+  const change = { confirm: tri('--confirm', '--unconfirm'), default: tri('--default', '--no-default'), install: tri('--install', '--no-install'), label };
   const repo = resolve(opt('--repo', fileURLToPath(new URL('../..', import.meta.url))));
   const ffmpegBin = opt('--ffmpeg', '/usr/bin/ffmpeg');
   const includeRedo = flag('--include-redo');
   const dryRun = flag('--dry-run');
   const zip = argv[0];
+  const flagsOnly = !zip && Object.values(change).some((v) => v !== undefined);
+  // The voice set: --voice, else the one the zip was exported from, else the founder's.
+  let voice = voiceArg ?? 'founder';
+  if (!voiceArg && zip) {
+    try {
+      const m = JSON.parse(readZip(readFileSync(resolve(zip))).get('manifest.json')?.toString('utf8') ?? '{}');
+      if (typeof m.voice === 'string' && /^[a-z0-9_-]+$/.test(m.voice) && m.voice !== 'leda') voice = m.voice;
+    } catch {
+      // importTakes says what is wrong with the zip.
+    }
+  }
+  if (flagsOnly) {
+    const meta = setVoiceFlags(voice, { repo, change });
+    console.log(`voice ${voice}: ${JSON.stringify(meta)}`);
+    console.log('next: npm run build (the install and the grown-ups Voice setting follow these flags)');
+    return;
+  }
   if (!zip) {
-    console.error('usage: node tools/voice/import-takes.mjs <takes.zip> [--voice founder] [--repo .] [--include-redo] [--dry-run]');
+    console.error('usage: node tools/voice/import-takes.mjs <takes.zip> [--voice <set>] [--repo .] [--include-redo] [--dry-run] [--label "Dad"] [--confirm] [--default] [--install]');
+    console.error('       node tools/voice/import-takes.mjs --voice <set> --confirm   (flags only)');
     process.exit(2);
   }
-  const r = importTakes(resolve(zip), { voice, repo, includeRedo, dryRun, ffmpegBin, log: (s) => console.log(s) });
+  const r = importTakes(resolve(zip), { voice, repo, includeRedo, dryRun, ffmpegBin, log: (s) => console.log(s), change });
   const list = (label, items) => {
     if (!items.length) return;
     console.log(`${label} (${items.length}):`);
@@ -255,6 +345,12 @@ function main() {
   if (r.pruned.length) console.log(`${dryRun ? 'would remove' : 'removed'} ${r.pruned.length} older clip(s) whose words are gone: ${r.pruned.join(', ')}`);
   if (!dryRun) {
     console.log(`voice ${voice}: ${r.clips} clips, ${(r.bytes / 1e6).toFixed(2)} MB in public/audio/voice/${voice}/ (content/voice/${voice}.json)`);
+    const meta = readMeta(join(repo, 'content', 'voice', `${voice}.json`));
+    console.log(
+      meta.confirmed
+        ? `confirmed: ${meta.default ? 'speaks over Leda for every child' : 'a choice in the grown-ups Voice setting'}${meta.install || meta.default ? ', in the install' : ', saved for offline when picked'}`
+        : 'not confirmed yet: only heard in the studio and with ?voice=' + voice + ' on the dev preview (add --confirm when it is right)',
+    );
     console.log('next: npm run build (packs the voice and checks the 55 MB install budget), then hear it in the game');
   }
 }

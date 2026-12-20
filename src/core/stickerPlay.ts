@@ -213,3 +213,32 @@ export function parsePlacements(v: unknown, renames: Readonly<Record<string, str
   }
   return out;
 }
+
+/**
+ * A free spot on a page for a sticker put on without dragging (the book's
+ * accessible "put it on the page" button, ui-redo slice 5): of a grid of
+ * candidate spots (0..1 across and down, kept off the edges), the one
+ * farthest from every sticker already there, reading order breaking ties. The
+ * page is wider than tall, so distances across count by `aspect`.
+ */
+export function freeSpot(placed: readonly { x: number; y: number }[], aspect = 1.6, cols = 7, rows = 4): { x: number; y: number } {
+  let best = { x: 0.5, y: 0.5 };
+  let bestD = -1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = pageSpot(0.12 + (0.76 * c) / (cols - 1));
+      const y = pageSpot(0.18 + (0.64 * r) / (rows - 1));
+      const d = placed.length === 0 ? Math.hypot((x - 0.5) * aspect, y - 0.5) * -1 : Math.min(...placed.map((p) => Math.hypot((p.x - x) * aspect, p.y - y)));
+      if (d > bestD + 1e-9) {
+        bestD = d;
+        best = { x, y };
+      }
+    }
+  }
+  return best;
+}
+
+/** Move a placed sticker one keyboard step (arrow keys on its mirror): `step` of the page, kept on the page. */
+export function nudgeSpot(at: { x: number; y: number }, dx: -1 | 0 | 1, dy: -1 | 0 | 1, step = 0.05): { x: number; y: number } {
+  return { x: pageSpot(Math.min(0.94, Math.max(0.06, at.x + dx * step))), y: pageSpot(Math.min(0.92, Math.max(0.08, at.y + dy * step))) };
+}

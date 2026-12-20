@@ -31,11 +31,15 @@
     "verify:epic": "node scripts/verify.mjs epic",
     "verify:weekly": "node scripts/verify.mjs weekly",
     "feedback:import": "node tools/feedback/import.mjs",
+    "taps:sweep": "node tools/taps/sweep.mjs",
+    "layout:sweep": "node tools/layout/sweep.mjs",
     "story:capture": "node tools/story/capture.mjs",
     "story:then": "node tools/story/then-and-now.mjs",
     "story:add": "node tools/story/add-pictures.mjs",
     "story:spend": "node tools/story/spend.mjs",
     "story:page": "node tools/story/page.mjs",
+    "devmap:apply": "node tools/devmap/apply.mjs",
+    "devmap:picture": "node tools/devmap/picture.mjs",
     "vercel": "node scripts/vercel-safe.mjs"
   },
   "dependencies": {
@@ -53,6 +57,7 @@
     "@types/node": "^22.20.7",
     "@types/three": "^0.187.0",
     "eslint": "^10.16.0",
+    "fake-indexeddb": "^6.2.9",
     "globals": "^17.14.0",
     "jsdom": "^31.0.1",
     "sharp": "^0.35.6",

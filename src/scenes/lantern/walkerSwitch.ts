@@ -9,6 +9,9 @@ import type { CastSkin } from '../../lantern/rig';
 import type { PuppetView } from '../../puppet/phaser/PuppetView';
 import { markState, services } from '../../services';
 import { paintGuide, paintWalkerBadge } from './guidePortrait';
+import { findCastMember } from '../../core/lantern/cast';
+import { FOCUS } from '../../core/mirrorLayout';
+import { mirror } from '../../ui/a11yMirrors';
 
 const DEPTH = 46_000;
 
@@ -58,7 +61,7 @@ function makeMedallion(scene: Phaser.Scene, x: number, y: number, id: CastSkin, 
  * picked one wears a gold ring and a check. Tapping the medallion again, a
  * choice, or anywhere else closes the tray. Pictures only — no words.
  */
-export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
+export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?: (open: boolean) => void): void {
   const { progress, sound } = services(scene);
   const W = WALKER_SWITCH;
   let open = false;
@@ -87,7 +90,10 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
   };
 
   const close = (): void => {
-    if (open) markState('walkerTray', 'closed');
+    if (open) {
+      markState('walkerTray', 'closed');
+      onTray?.(false);
+    }
     open = false;
     for (const obj of tray) obj.destroy();
     tray = [];
@@ -114,9 +120,11 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
         scene.tweens.add({ targets: item.container, scale: 1, alpha: 1, y: at.y, duration: 250, delay: i * 40, ease: 'Back.easeOut' });
       }
       tray.push(item.container);
+      mirror(scene, item.container, { label: findCastMember(id)?.name ?? id, order: FOCUS.home + 1, pressed: () => picked });
     });
     badge.setAngle(180);
     markState('walkerTray', `open:${choices.length}`);
+    onTray?.(true);
   };
 
   main.container.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -130,6 +138,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView): void {
     if (open && !over.some((o) => o === main.container || tray.includes(o as Phaser.GameObjects.Container))) close();
   };
   scene.input.on(Phaser.Input.Events.POINTER_DOWN, elsewhere);
+  mirror(scene, main.container, { label: 'Who walks', order: FOCUS.home, pressed: () => open });
 
   apply(progress.walker);
   markState('walkerTray', 'closed');

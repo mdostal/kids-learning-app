@@ -520,6 +520,15 @@ export class PuppetView extends Phaser.GameObjects.Container {
     this.setScale(s * this.beat.sx, s * this.beat.sy)
   }
 
+  /**
+   * The hit zone lives in the scene, not in this container, so it goes with the view: a view drawn once into a
+   * picture (the guide's portrait, the walker badge) left a stray tap target at the scene's top-left corner.
+   */
+  override destroy(fromScene?: boolean): void {
+    this.zone?.destroy()
+    super.destroy(fromScene)
+  }
+
   private syncHitZone(): void {
     const s = this.scaleX || 1
     this.zone.setSize(HIT_W * s, HIT_H * s)

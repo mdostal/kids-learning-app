@@ -46,6 +46,15 @@ def stickers_on(sheet: int) -> list[dict]:
 
 def key_out(cell: Image.Image) -> Image.Image:
     """The thing in a cell, on transparency, trimmed to its box."""
+    alpha = key_mask(cell)
+    rgba = cell.convert('RGBA')
+    rgba.putalpha(alpha)
+    box = alpha.point(lambda a: 255 if a > 12 else 0).getbbox()
+    return rgba.crop(box)
+
+
+def key_mask(cell: Image.Image) -> Image.Image:
+    """The thing's mask in a cell (L, the cell's size): its backdrop keyed off, specks and neighbours dropped."""
     rgb = np.asarray(cell.convert('RGB'), dtype=np.float32)
     h, w, _ = rgb.shape
     k = max(6, min(h, w) // 40)
@@ -138,11 +147,7 @@ def key_out(cell: Image.Image) -> Image.Image:
         if n != main:
             keep[n] = False
     mask = keep[label]
-    alpha = Image.fromarray((mask * 255).astype(np.uint8), mode='L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
-    rgba = cell.convert('RGBA')
-    rgba.putalpha(alpha)
-    box = alpha.point(lambda a: 255 if a > 12 else 0).getbbox()
-    return rgba.crop(box)
+    return Image.fromarray((mask * 255).astype(np.uint8), mode='L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 
 
 def die_cut(sprite: Image.Image) -> Image.Image:

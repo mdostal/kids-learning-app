@@ -8,7 +8,7 @@ import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { numberStyle, tapZone } from '../common';
 import { addPicture, checkMark, Points, sayThenRun } from '../letters/kit';
 import { isCalm, numberLine } from './kit';
-import { BANK_FROG, FAR_BANK, STONE, stoneAt, type Pt } from './layout';
+import { BANK_FROG, BANKS, FAR_BANK, RIVER, STONE, stoneAt, type Pt } from './layout';
 
 const HOP_MS = 360;
 
@@ -47,10 +47,14 @@ export class SkipCountView implements ActivityView {
     markState('path', r.path.join(','));
     const g = this.s.add.graphics();
     // Two grassy banks and the river between them.
-    g.fillStyle(Palette.grass, 1).fillRoundedRect(60, 280, 120, 440, 30).fillRoundedRect(1030, 280, 110, 440, 30);
-    g.fillStyle(Palette.portal, 1).fillRect(170, 290, 870, 420);
+    g.fillStyle(Palette.grass, 1)
+      .fillRoundedRect(BANKS.near.x, BANKS.y, BANKS.near.width, BANKS.height, 30)
+      .fillRoundedRect(BANKS.far.x, BANKS.y, BANKS.far.width, BANKS.height, 30);
+    g.fillStyle(Palette.portal, 1).fillRect(RIVER.x, RIVER.y, RIVER.width, RIVER.height);
     g.lineStyle(4, Palette.blue, 1);
-    for (let y = 330; y < 700; y += 90) for (let x = 210 + ((y / 90) % 2) * 60; x < 1000; x += 180) g.lineBetween(x, y, x + 50, y);
+    const waveLeft = RIVER.x + 40;
+    const waveRight = RIVER.x + RIVER.width - 40;
+    for (let y = 330; y < 700; y += 90) for (let x = waveLeft + ((y / 90) % 2) * 60; x + 50 <= waveRight; x += 180) g.lineBetween(x, y, x + 50, y);
     this.roundObjects.push(g);
     r.stones.forEach((n, i) => {
       const p = stoneAt(i);

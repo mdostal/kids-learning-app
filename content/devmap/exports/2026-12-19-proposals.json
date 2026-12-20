@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "label": "proposals",
+  "updatedAt": "2026-12-19T23:00:00.000Z",
+  "about": "Builder proposals baked over the founder export of 2026-12-19 (PR feat/devmap-v2): chime footbridge turned level and moved off the sled run onto the plaza-to-south spoke; lantern posts 18% bigger; Letters sign beside the Letters junction at the blocks, Writing sign at the foot of the Writing path; swMeadow junction onto the painted path; small nudges so nothing stands on a trail or over a sign. The way up to the north beach games walks the sand on the west shore of the lake instead of straight across the water (sands-neCoast cut).",
+  "trees": {},
+  "signs": {
+    "letters": {
+      "x": -480,
+      "y": 1080
+    },
+    "writing": {
+      "x": -600,
+      "y": 760
+    },
+    "christmas": {
+      "x": 350,
+      "y": 487
+    },
+    "maker": {
+      "x": 1212,
+      "y": 1072
+    },
+    "kwanzaa": {
+      "x": 1163,
+      "y": 600
+    }
+  },
+  "games": {},
+  "critters": {
+    "critter-shore-tide-rocks": {
+      "x": 2560,
+      "y": 672
+    }
+  },
+  "friends": {
+    "glim": {
+      "x": -225,
+      "y": 905
+    }
+  },
+  "props": {
+    "chime-bridge": {
+      "x": 764,
+      "y": 565,
+      "rotation": 90
+    },
+    "secret-post-1": {
+      "x": 290,
+      "y": 840,
+      "scale": 1.18
+    },
+    "secret-post-2": {
+      "x": 150,
+      "y": 790,
+      "scale": 1.18
+    },
+    "secret-post-3": {
+      "x": 44,
+      "y": 519,
+      "scale": 1.18
+    },
+    "cocoa-kettle": {
+      "x": 652,
+      "y": 758
+    },
+    "sled-bell-wick": {
+      "x": 480,
+      "y": 810
+    },
+    "ambient-canyon-beetle": {
+      "x": 2250,
+      "y": -560
+    },
+    "sled-drift-gate": {
+      "x": -80,
+      "y": 490
+    },
+    "sled-drift-plaza": {
+      "x": 560,
+      "y": 690
+    },
+    "treasure-treasure-star-west-meadow": {
+      "x": -1060,
+      "y": 960
+    },
+    "sled-drift-doodle": {
+      "x": -190,
+      "y": 470
+    }
+  },
+  "trailNodes": {
+    "swMeadow": {
+      "x": -930,
+      "y": 872
+    },
+    "westShore1": {
+      "x": 1965,
+      "y": 470
+    },
+    "westShore2": {
+      "x": 1922,
+      "y": 385
+    },
+    "westShore3": {
+      "x": 1872,
+      "y": 262
+    },
+    "westShore4": {
+      "x": 1795,
+      "y": 165
+    },
+    "westShore5": {
+      "x": 1725,
+      "y": 95
+    }
+  },
+  "addedEdges": [
+    [
+      "swMeadow",
+      "s3p0"
+    ],
+    [
+      "swMeadow",
+      "s7p1"
+    ],
+    [
+      "coast",
+      "westShore1"
+    ],
+    [
+      "westShore1",
+      "westShore2"
+    ],
+    [
+      "westShore2",
+      "westShore3"
+    ],
+    [
+      "westShore3",
+      "westShore4"
+    ],
+    [
+      "westShore4",
+      "westShore5"
+    ],
+    [
+      "westShore5",
+      "rhymeBasketStop"
+    ]
+  ],
+  "removedEdges": [
+    [
+      "letters",
+      "swMeadow"
+    ],
+    [
+      "writing",
+      "swMeadow"
+    ],
+    [
+      "sands",
+      "neCoast"
+    ]
+  ],
+  "removedNodes": [
+    "s7p0"
+  ],
+  "comments": [],
+  "strokes": [],
+  "snaps": []
+}

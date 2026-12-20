@@ -15,10 +15,13 @@ import { paintedPlace } from '../core/lantern/places';
 import { blockTiles, findTile, LAUNCH_BLOCK, type WorldTile } from '../core/lantern/worldMap';
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
+import { tapNudge } from './tapNudge';
 import { HudTex } from './hudArt';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
 import { addPlacePicture } from './placePicture';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 
 /** Scenes the map opens over; they pause while it is open. */
 const WALK_SCENES = [SceneKey.Hub, SceneKey.World, SceneKey.Activity] as const;
@@ -390,6 +393,7 @@ export class MapScene extends Phaser.Scene {
     };
     this.onTap(pin, act);
     this.onTap(plateHit, act);
+    mirror(this, pin, { label: placeCaption(id), order: FOCUS.sheet });
 
     const objs: Phaser.GameObjects.GameObject[] = [pin, plateHit];
     if (here) {
@@ -466,6 +470,7 @@ export class MapScene extends Phaser.Scene {
       this.scene.launch(SceneKey.Geo);
       this.scene.bringToTop(SceneKey.Ui);
     });
+    mirror(this, globe, { label: 'The world', order: FOCUS.sheetTray, when: () => !this.card });
   }
 
   /** The cream "put it away" chevron on the lower corner of the child's hand side: it puts the place card away, then the map. */
@@ -486,6 +491,7 @@ export class MapScene extends Phaser.Scene {
         this.closeCard();
       } else this.close();
     });
+    mirror(this, btn, { label: 'Back to play', order: FOCUS.back });
   }
 
   /**
@@ -568,7 +574,7 @@ export class MapScene extends Phaser.Scene {
 
   /** The card's left panel: the room's picture, the place's sign, name and skill, and the green go button. */
   private addCardPanel(card: Phaser.GameObjects.Container, world: WorldDef, zoneId: string, accent: number, L: ReturnType<typeof placeCardLayout>): void {
-    const { nav, sound } = services(this);
+    const { nav, sound, lines } = services(this);
     const B = L.panel;
     const w = B.right - B.left;
     const h = B.bottom - B.top;
@@ -634,7 +640,18 @@ export class MapScene extends Phaser.Scene {
     band.fillStyle(Palette.cream, 0.94).fillRoundedRect(B.left + 8, B.top + 8, w - 16, bandH, 18);
     card.add(band);
     const S = 84;
-    card.add(this.signPicture(world.id, B.left + 10 + S / 2, B.top + 8 + bandH / 2, S / 2));
+    const signAt = { x: B.left + 10 + S / 2, y: B.top + 8 + bandH / 2 };
+    const sign = this.signPicture(world.id, signAt.x, signAt.y, S / 2);
+    card.add(sign);
+    // The sign answers a tap with the place's name, as its pin did (it looked tappable and did nothing, t-017).
+    const signHit = this.add.zone(signAt.x, signAt.y, S + 16, bandH).setName(`map-card-sign-${world.id}`).setInteractive({ useHandCursor: true });
+    this.onTap(signHit, () => {
+      const pic = sign.find((o): o is Phaser.GameObjects.Image => o instanceof Phaser.GameObjects.Image);
+      tapNudge(this, pic ?? signHit, signHit.name);
+      const ask = `lantern.ask.${world.id}`;
+      if (lines.has(ask)) lines.say(ask);
+    });
+    card.add(signHit);
     const textX = B.left + 18 + S;
     const textW = B.right - 14 - textX;
     const name = this.add
@@ -670,6 +687,7 @@ export class MapScene extends Phaser.Scene {
       else this.goZone(world.id, zoneId);
     });
     card.add(hit);
+    mirror(this, hit, { label: `Go to ${placeCaption(world.id)}`, order: FOCUS.sheet + 5 });
     const spot = `${Math.round(m.x)},${Math.round(m.y)}`;
     markState('mapPeekVisit', spot);
     markState('mapPeekGo', spot);
@@ -695,19 +713,22 @@ export class MapScene extends Phaser.Scene {
       .text(cx, b.bottom - 4 - (open ? 3 : 0), roomTitle(world.id, zoneId), { fontFamily: FONT, fontSize: `${C.font}px`, fontStyle: 'bold', color: PaletteHex.ink, align: 'center', wordWrap: { width: w - 8, useAdvancedWrap: true }, lineSpacing: -4 })
       .setOrigin(0.5, 1);
     const pic = label.height > C.font * 1.7 ? C.pictureSmall : C.picture;
+    let img: Phaser.GameObjects.Image | null = null;
     if (tex && this.textures.exists(tex)) {
-      const img = this.add.image(cx, b.top + 6 + pic / 2 - (open ? 3 : 0), tex);
+      img = this.add.image(cx, b.top + 6 + pic / 2 - (open ? 3 : 0), tex);
       img.setScale(Math.min(pic / img.width, pic / img.height));
       card.add(img);
     }
     card.add(label);
     const hit = this.add.zone(cx, (b.top + b.bottom) / 2, w, Math.max(h, 64)).setName(`map-room-${world.id}-${zoneId}`).setInteractive({ useHandCursor: true });
     this.onTap(hit, () => {
-      if (open) return;
+      // The room already showing: its tab still answers (t-017).
+      if (open) return tapNudge(this, img ?? label, hit.name);
       sound.play(Tones.tap);
       this.openCard(world.id, zoneId);
     });
     card.add(hit);
+    mirror(this, hit, { label: roomTitle(world.id, zoneId), order: FOCUS.sheet + 10, pressed: () => open });
   }
 
   /**
@@ -771,6 +792,7 @@ export class MapScene extends Phaser.Scene {
       this.goActivity(world.id, spot.id);
     });
     card.add(hit);
+    mirror(this, hit, { label: earned ? `${label}, won` : label, order: FOCUS.sheetBody });
 
     if (info) this.addHear(card, hear, info.nameLine, label, `${world.id}/${spot.id}`);
   }
@@ -793,6 +815,7 @@ export class MapScene extends Phaser.Scene {
       this.goZone('house', 'main');
     });
     card.add(hit);
+    mirror(this, hit, { label: 'Dress up', order: FOCUS.sheetBody });
   }
 
   /**
@@ -822,6 +845,7 @@ export class MapScene extends Phaser.Scene {
       this.showCaption(card, m, name, btn, nameLine, spoke);
       markState('mapHeard', key);
     });
+    mirror(this, btn, { label: 'Hear the name', order: FOCUS.sheetBody });
   }
 
   /** The words of a spoken name in a bubble over its hear button, until the line ends (at least a moment). */

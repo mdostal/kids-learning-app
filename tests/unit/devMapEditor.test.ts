@@ -219,3 +219,23 @@ describe('Dev Map Editor persistence & exports', () => {
     expect(html).toContain('data:image/png;base64,iVBORw0KGgo=');
   });
 });
+
+describe('deleted trail points and turned props in a patch (devmap v2)', () => {
+  it('drops a deleted point and its edges from the walk graph, and counts it as a change', async () => {
+    const { effectiveTrailGraph: graphOf, emptyDevMapPatch: empty, countPatchChanges: count, parseDevMapPatch: parse, generateTypeScriptPatch: ts } = await import('../../src/core/lantern/devMapEditor');
+    const p = empty();
+    p.removedNodes.push('plazaS');
+    const g = graphOf(p, TRAIL_NODES, TRAIL_EDGES);
+    expect(g.nodes.plazaS).toBeUndefined();
+    expect(g.edges.some(([a, b]) => a === 'plazaS' || b === 'plazaS')).toBe(false);
+    expect(count(p).paths).toBeGreaterThan(0);
+    expect(ts(p)).toContain('plazaS');
+    // An old saved patch (no removedNodes, props without turn) still loads.
+    const old = parse({ version: 1, props: { kettle: { x: 1, y: 2 } }, trees: {}, signs: {} });
+    expect(old.removedNodes).toEqual([]);
+    expect(old.props.kettle).toEqual({ x: 1, y: 2 });
+    const turned = parse({ ...p, props: { 'chime-bridge': { x: 1, y: 2, rotation: 90, scale: 1.2 } } });
+    expect(turned.props['chime-bridge']).toEqual({ x: 1, y: 2, rotation: 90, scale: 1.2 });
+    expect(ts(turned)).toMatch(/chime-bridge.*rotation: 90.*scale: 1\.2/);
+  });
+});

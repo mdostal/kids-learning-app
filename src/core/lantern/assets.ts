@@ -14,6 +14,7 @@ import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
 import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
+import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
 
 export interface PaintedFile {
@@ -77,12 +78,54 @@ export const HOME_PROP_FRAME = {
   bandStump: 17,
 } as const;
 
+/**
+ * Painted story props (story/props.webp, 8x3, 224x224 cells): the soup story's wash tub, pot, soup
+ * and turnips, the shell story's mounds, crab and shells, the button story's things, the errand
+ * keepsakes and the firefly errand's hedgehog. Painted and packed by tools/lantern/story/ (frame order: art/story/picks.json, the
+ * same as here). `storyPicture` draws them; the code drawings stay as the fallback.
+ */
+export const STORY_PROPS_KEY = 'lantern.story.props';
+export const STORY_PROPS_CELL = { frameWidth: 224, frameHeight: 224 } as const;
+export const STORY_PROP_FRAME = {
+  barrel: 0,
+  pot: 1,
+  potOpen: 2,
+  bowl: 3,
+  ladle: 4,
+  muddy: 5,
+  clean: 6,
+  basket: 7,
+  mound: 8,
+  spiral: 9,
+  crab: 10,
+  snug: 11,
+  button: 12,
+  vest: 13,
+  boots: 14,
+  snow: 15,
+  mirror: 16,
+  sewing: 17,
+  'firefly-lantern': 18,
+  'tea-set': 19,
+  'lantern-post': 20,
+  hedgehog: 21,
+} as const;
+
+/** An errand keepsake's painted frame in the story props (`lantern.sticker.tea-set` -> `tea-set`), if it has one. */
+export function keepsakeFrame(keepsakeKey: string): number | undefined {
+  const id = keepsakeKey.replace(/^lantern\.sticker\./, '');
+  return id !== keepsakeKey && id in STORY_PROP_FRAME ? STORY_PROP_FRAME[id as keyof typeof STORY_PROP_FRAME] : undefined;
+}
+
 export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
   { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
+  // Toy Land: the painted toys cut out of the map tiles (tools/lantern/toyland/build.py, src/core/lantern/toyland.ts).
+  { key: TOYLAND_KEY, file: TOYLAND_SHEET.file, frame: { frameWidth: TOYLAND_SHEET.cell, frameHeight: TOYLAND_SHEET.cell } },
   { key: 'lantern.story.star', file: 'story/star.webp' },
+  { key: STORY_PROPS_KEY, file: 'story/props.webp', frame: STORY_PROPS_CELL },
   { key: 'lantern.sticker.star-kite', file: 'sticker/star-kite.webp' },
   { key: 'lantern.place.cloud-meadow.rainbow-kite', file: 'places/cloud-meadow/rainbow-kite.webp' },
   ...ALL_PLUSH_FILES.map((spec) => ({

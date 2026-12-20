@@ -128,6 +128,13 @@ export const WALKER_SWITCH = {
   perColumn: 5,
 } as const;
 
+/**
+ * The cocoa delivery's "put the sled back" button (founder triage t-036: "there
+ * needs to be a way to stop"): a round picture button just right of the guide
+ * medallion, bottom left, shown only while the guide pulls the sled.
+ */
+export const COCOA_STOP = { x: WALKER_SWITCH.main.x + 112, y: WALKER_SWITCH.main.y, size: 88 } as const;
+
 /** Where choice `i` of the guide tray sits (its middle). */
 export function walkerTraySpot(i: number): { x: number; y: number } {
   const w = WALKER_SWITCH;
@@ -326,6 +333,27 @@ export const BOOK = (() => {
     /** The "put it away" chevron: on the sheet's lower corner, on the child's hand side (`right` by default). */
     close: { right: { x: GAME_WIDTH - 56, y: GAME_HEIGHT - 54 }, left: { x: 56, y: GAME_HEIGHT - 54 }, size: 88 },
   } as const;
+})();
+
+/**
+ * The finds basket's shelves (StickerBookScene), in px from the finds frame's left edge (BOOK.finds.left):
+ * each world's sign, then a plank with that world's finds spread over it. The first and last find sit `pad`
+ * in from the plank's ends, so the row is centred on its plank (the layout sweep found it 15 px right, t-016).
+ */
+export const FINDS_SHELF = (() => {
+  const plank = { left: 130, width: BOOK.finds.width - 170 };
+  const pad = 30;
+  return {
+    /** The middle of the world's sign. */
+    sign: 70,
+    plank,
+    pad,
+    /** The middle of find `k` of `n` on its plank. */
+    itemX(k: number, n: number): number {
+      if (n <= 1) return plank.left + plank.width / 2;
+      return plank.left + pad + (k * (plank.width - 2 * pad)) / (n - 1);
+    },
+  };
 })();
 
 /** How many columns and rows of `cell` px fit the book's right page under its header. */
@@ -535,4 +563,32 @@ export function pathStoneX(i: number, goal: number): number {
   const S = PATH_LANTERN.stone;
   const pitch = goal > 1 ? Math.min(S.pitch, (S.to - S.from) / (goal - 1)) : 0;
   return S.from + i * pitch;
+}
+
+/**
+ * The reading path board (epic reading-path, design section 2): the Sound Bench's first screen. A ribbon of
+ * the 5 stages near the top (each segment fills with its own stones at 2 stars), then 7 stones on a gentle
+ * wave, left to right: 2 before the glowing one, the glowing one, and 4 after. Each stone has 3 star slots
+ * under it. Stones are 124 px across, above the Reading Cabin's 96 px band, and everything sits inside
+ * ACTIVITY_AREA (tests/unit/readingPathLayout.test.ts).
+ */
+export const PATH_BOARD = {
+  ribbon: { left: 150, right: GAME_WIDTH - 150, y: 300, height: 40, gap: 12 },
+  stone: { radius: 62 },
+  /** Star slots: centred under the stone, `gap` apart, each about `size` px across. */
+  stars: { dy: 94, gap: 38, size: 34 },
+  stones: [
+    { x: 180, y: 470 },
+    { x: 317, y: 550 },
+    { x: 454, y: 470 },
+    { x: 590, y: 550 },
+    { x: 726, y: 470 },
+    { x: 863, y: 550 },
+    { x: 1000, y: 470 },
+  ],
+} as const;
+
+/** Where star slot `k` (0 to 2) of the stone at `at` sits. */
+export function pathStarAt(at: { x: number; y: number }, k: number): { x: number; y: number } {
+  return { x: at.x + (k - 1) * PATH_BOARD.stars.gap, y: at.y + PATH_BOARD.stars.dy };
 }

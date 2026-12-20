@@ -1,0 +1,114 @@
+name: reading-path
+title: The reading path — sounds to blending to words to sentences to tiny stories, with stars
+target_codebase: /pantheon/code/worktrees/kids-learning-app/reading-path-2 (slice 1 was reading-path)
+methodology: tdd
+version_bump: none
+sidecar_retention: committed
+git_flow:
+  base_branch: dev
+  branch_strategy: per-epic
+planning_team:
+  matched_tags: [phonics-curriculum, ui-in-existing-scene, kid-safety, device-storage]
+  roster: [researcher, technical-writer, tpm (grill, separate model)]
+  per_tag_reasoning:
+    phonics-curriculum: the order, decodability and pure sounds must be right (docs/sources.md)
+    ui-in-existing-scene: the board is a new first screen inside the Sound Bench, not a new game spot
+    kid-safety: CONTRIBUTING.md rules; nothing leaves the device
+    device-storage: path stars live in the per-child ladder record (kla.phonics)
+  confidence: medium
+  gate_decisions: {skip_sign_off: true, collaborative_review: off (single agent), hv_plan: folded into design-discussion section 13}
+owner: hive loop (implementation agent); the founder reviews the proposals P1–P6
+source:
+  triage: t-030
+  founder: >-
+    2026-12-13: "we need HEAVY leaning into the phonics and helping to teach reading and learning sounds so that can
+    move through from just the sounds to light reading to full reading and have stars in there".
+  related: [t-031 (on-device mic and speech, later epic; seam in design 11), t-032 (more to tap and do)]
+docs:
+  research: docs/research-brief.md
+  design: docs/design-discussion.md
+  grill: docs/grill-record.md
+proposals:
+  P1: >-
+    Tricky words follow Letters and Sounds (u5 the to I no go into; u6 he we me be; u7 she was you they all are;
+    my/her later). Refined in slice 2: "she" moved from u6 to u7, where sh is taught (design addendum A1).
+  P2: Sentences and tiny stories are our own writing, checked by a decodability test.
+  P3: The path board is the Sound Bench's first screen (no new game spot); a sitting is planned around the tapped stone.
+  P4: In the Reading Only preset the path is the day's first stop.
+  P5: The founder re-records the stop sounds as pure sounds (cue sheets in docs/plan/phonics-voiceover-script.md).
+  P6: Later, swipe along the whole path (slice 1 shows 7 stones).
+rules:
+  - CONTRIBUTING.md kid rules (no reading needed, everything spoken, targets of at least 64 px (cabin 96), no failure
+    screens, no network or data leaving the device, original art, sound only after a tap, mute always visible).
+  - Every animation has a still path under reduced motion (src/core/motion.ts).
+  - Screen spots live in src/core/layout.ts; tests read them from there.
+  - The install budget passes (scripts/budget.mjs, 550 files, 55 MiB). Slice 1 adds no images.
+stories:
+  - id: reading-path-1
+    title: The path model and path stars (pure rules)
+    file: stories/reading-path-1-model.yaml
+    complexity: medium
+    depends_on: []
+  - id: reading-path-2
+    title: The path board at the Sound Bench; Sounds stones playable
+    file: stories/reading-path-2-board.yaml
+    complexity: high
+    depends_on: [reading-path-1]
+  - id: reading-path-3
+    title: The grown-ups' reading line
+    file: stories/reading-path-3-grownups.yaml
+    complexity: low
+    depends_on: [reading-path-1]
+  - id: reading-path-4
+    title: Pure sounds — the missing phoneme lines, the sound-alike fix and the ratchet
+    file: stories/reading-path-4-pure-sounds.yaml
+    complexity: low
+    depends_on: []
+  - id: reading-path-5
+    title: Blend and Words stones (tricky words)
+    file: stories/reading-path-5-blend-words.yaml
+    complexity: high
+    depends_on: [reading-path-2]
+  - id: reading-path-6
+    title: Today's path aims at the reading stone
+    file: stories/reading-path-6-todays-path.yaml
+    complexity: low
+    depends_on: [reading-path-2]
+  - id: reading-path-7
+    title: Sentences stones
+    file: stories/reading-path-7-sentences.yaml
+    complexity: medium
+    depends_on: [reading-path-5]
+  - id: reading-path-8
+    title: Tiny decodable stories
+    file: stories/reading-path-8-stories.yaml
+    complexity: high
+    depends_on: [reading-path-7]
+  - id: reading-path-9
+    title: Pure stop sounds recorded (founder voice session)
+    file: stories/reading-path-9-voice.yaml
+    complexity: low
+    depends_on: [reading-path-4]
+  - id: reading-path-10
+    title: Verify pass per slice (SimMan zero-reading walk, deployed check)
+    file: stories/reading-path-10-verify.yaml
+    complexity: medium
+    depends_on: [reading-path-2, reading-path-3, reading-path-4]
+delivery:
+  - slice: 1
+    branch: feat/reading-path
+    base: dev
+    pr: https://github.com/mdostal/kids-learning-app/pull/251 (merged)
+    stories: [reading-path-1, reading-path-2, reading-path-3, reading-path-4]
+  - slice: 2
+    branch: feat/reading-path-2
+    base: dev
+    stories: [reading-path-5, reading-path-6]
+  - slice: 3
+    stories: [reading-path-7]
+  - slice: 4
+    stories: [reading-path-8]
+  - slice: voice
+    stories: [reading-path-9]
+  - slice: verify
+    stories: [reading-path-10]

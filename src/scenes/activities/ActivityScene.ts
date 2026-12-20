@@ -10,11 +10,14 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { gameFamily } from '../../core/gameList';
 import { STICKER_TEX } from '../stickers';
 import { badgeTexture } from '../spotSign';
 import { Tex } from '../textures';
 import { FONT } from './common';
+import { FOCUS } from '../../core/mirrorLayout';
+import { mirror } from '../../ui/a11yMirrors';
 import { TutorialOverlay, type TutorialMode } from './TutorialOverlay';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
@@ -451,11 +454,12 @@ export class ActivityScene extends Phaser.Scene {
     name.setX(left + 22 + gap);
     ask.setX(left + 22 + gap);
     // Tap the plate to hear what you do in this game (a grown-up can ask too).
-    this.add
+    const plateZone = this.add
       .zone(centre, n.y, width + 2 * n.border, n.height + 2 * n.border)
       .setName('game-plate')
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.say(doId));
+    mirror(this, plateZone, { label: `${name.text}: what to do`, order: FOCUS.sheet });
     markState('game', this.launch.kind);
     markState('gameName', name.text);
     markState('gamePicture', art ?? 'none');
@@ -484,6 +488,7 @@ export class ActivityScene extends Phaser.Scene {
       this.say(gameDoLine(this.launch.kind));
       this.openTutorial('replay');
     });
+    mirror(this, zone, { label: 'Show me how', order: FOCUS.sheet + 1 });
   }
 
   /** Open the animated 3-step tutorial overlay in auto (first-open, non-blocking) or replay ("?") mode. */
@@ -509,6 +514,7 @@ export class ActivityScene extends Phaser.Scene {
       if (again.length === 1) this.say(again[0]);
       else this.sayChain(again.length ? again : this.view.intro());
     });
+    mirror(this, guide, { label: 'Say it again', order: FOCUS.sheet + 2 });
 
     // A game with one level has nothing to choose between Easy and Hard. Play is always there: every engine defines it.
     const choice = this.levels > 1;
@@ -522,18 +528,22 @@ export class ActivityScene extends Phaser.Scene {
       const g = this.add.graphics().setName(`mode-${mode}-mark`);
       g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
       g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
+      const stars: Phaser.GameObjects.Image[] = [];
       if (mode === 'play') this.drawPlayMark(at.x, at.y, on);
       else {
-        const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
-        for (const [dx, dy] of stars)
-          this.add
-            .image(at.x + dx, at.y + dy, Tex.Star)
-            .setScale(mode === 'easy' ? 0.42 : 0.26)
-            .setAlpha(on ? 1 : 0.5);
+        const spots = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
+        for (const [dx, dy] of spots)
+          stars.push(
+            this.add
+              .image(at.x + dx, at.y + dy, Tex.Star)
+              .setScale(mode === 'easy' ? 0.42 : 0.26)
+              .setAlpha(on ? 1 : 0.5),
+          );
       }
       const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
       zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        if (on) return;
+        // The way already picked: the button still answers (the tap sweep found it silent in every game, t-017).
+        if (on) return tapNudge(this, stars.length ? stars : zone, zone.name);
         this.svc.sound.play(Tones.tap);
         const { worldId, activityId, kind } = this.launch;
         if (mode === 'play') this.svc.progress.setMode('play');
@@ -544,6 +554,7 @@ export class ActivityScene extends Phaser.Scene {
         }
         this.scene.restart({ ...this.launch, switched: true });
       });
+      mirror(this, zone, { label: mode === 'easy' ? 'Easy' : mode === 'hard' ? 'Hard' : 'Just play', order: FOCUS.sheet + 3, pressed: () => on });
     }
 
     const allowsClose = this.svc.areaLock.allowsActivityClose();
@@ -555,6 +566,7 @@ export class ActivityScene extends Phaser.Scene {
         this.svc.lines.stop();
         this.closePanel(false);
       });
+      mirror(this, close, { label: 'Close the game', order: FOCUS.back });
     }
   }
 

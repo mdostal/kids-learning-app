@@ -140,7 +140,8 @@ export const FIRS_SOUTH: WorldThing = {
 export const FIRS_EAST: WorldThing = {
   id: 'firs-east',
   tap: 'shake',
-  node: 'shore',
+  // The bend of the shore path the founder drew (2026-12-19), right below the firs.
+  node: 's10p5',
   area: { x: 1440, y: 500, width: 76, height: 110 },
   parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
 };
@@ -185,7 +186,8 @@ export const FIRS_NE: WorldThing = {
 export const FIRS_SW: WorldThing = {
   id: 'firs-sw',
   tap: 'shake',
-  node: 'swMeadow',
+  // The end of the painted path south-west of the Letters crossing (drawn 2026-12-19).
+  node: 's4p7',
   area: { x: -640, y: 1265, width: 110, height: 110 },
   parts: [{ id: 'pine-sw', at: { x: -640, y: 1265 }, r: 38, cut: { x: -640, y: 1265, width: 110, height: 110 } }],
 };

@@ -22,15 +22,18 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BASE_VOICE as SETS_BASE, inDefault, readVoiceSets } from './voice-sets.mjs';
 
 export const CLIP_RE = /^([0-9a-f]{8})\.ogg$/;
 export const PACK_DIR_SUFFIX = '.packs';
 /**
- * The voice every line falls back to (BASE_VOICE in src/core/voicePack.ts). Any other voice is a
- * person's recordings and wins per line, so a base clip for a line someone recorded never plays:
- * it is left out of the packs (it stays on the server), and recording lines does not grow the install.
+ * The voice every line falls back to (BASE_VOICE in src/core/voicePack.ts). A confirmed voice set that
+ * is part of the default voice (scripts/voice-sets.mjs inDefault) wins per line for every child, so a
+ * base clip for a line that set has never plays: it is left out of the packs (it stays on the server),
+ * and recording lines does not grow the install. A set a grown-up picks instead (a choice) leaves the
+ * base packs whole: children on the usual voice still hear every base clip.
  */
-export const BASE_VOICE = 'leda';
+export const BASE_VOICE = SETS_BASE;
 
 function clipNames(dir) {
   return readdirSync(dir)
@@ -66,13 +69,17 @@ export function packVoice(clipDir, outDir, skip = new Set()) {
   return index;
 }
 
-/** Packs every voice under `<publicDir>/audio/voice`. Returns [{ voice, clips, packs, bytes }]. */
-export function packAll(publicDir) {
+/**
+ * Packs every voice under `<publicDir>/audio/voice`. Returns [{ voice, clips, packs, bytes }]. `sets` are the
+ * content/voice files (scripts/voice-sets.mjs readVoiceSets), read from the repo next to `publicDir` by default.
+ */
+export function packAll(publicDir, sets = readVoiceSets(join(publicDir, '..'))) {
   const root = join(publicDir, 'audio', 'voice');
   if (!existsSync(root)) return [];
   const voices = readdirSync(root).filter((v) => !v.endsWith(PACK_DIR_SUFFIX) && statSync(join(root, v)).isDirectory());
-  // The lines a person recorded: the base voice's clips for them never play.
-  const recorded = new Set(voices.filter((v) => v !== BASE_VOICE).flatMap((v) => clipNames(join(root, v))));
+  // The lines a default set recorded: the base voice's clips for them never play.
+  const over = new Set(sets.filter((s) => s.voice !== BASE_VOICE && inDefault(s)).map((s) => s.voice));
+  const recorded = new Set(voices.filter((v) => over.has(v)).flatMap((v) => clipNames(join(root, v))));
   const done = [];
   for (const voice of voices) {
     const dir = join(root, voice);

@@ -8,7 +8,7 @@ import { textHash } from '../../src/core/voicePack';
 import { encodeWav } from '../../src/core/voiceStudio';
 import { zipBytes } from '../../src/core/zip';
 // @ts-expect-error a plain script, no types
-import { importTakes, LEDA_LOUDNESS, loudness, voiceJson } from '../../tools/voice/import-takes.mjs';
+import { applyMeta, importTakes, LEDA_LOUDNESS, loudness, readMeta, setVoiceFlags, voiceJson } from '../../tools/voice/import-takes.mjs';
 
 const FFMPEG = '/usr/bin/ffmpeg';
 const hasFfmpeg = existsSync(FFMPEG) && spawnSync(FFMPEG, ['-version']).status === 0;
@@ -99,5 +99,40 @@ describe.skipIf(!hasFfmpeg)('tools/voice/import-takes.mjs', () => {
 
   it('never writes over Leda', () => {
     expect(() => importTakes('x.zip', { voice: 'leda' })).toThrow(/Leda/);
+  });
+});
+
+describe('tools/voice/import-takes.mjs: what a voice set is for (--confirm, --default, --install, --label)', () => {
+  const now = new Date('2026-12-20T12:00:00.000Z');
+
+  it('confirming stamps the date; unconfirming drops it; the rest stay until changed', () => {
+    let m = applyMeta({}, { confirm: true, label: ' Dad ' }, now);
+    expect(m).toEqual({ confirmed: true, confirmedAt: now.toISOString(), label: 'Dad' });
+    m = applyMeta(m, { default: true }, now);
+    expect(m.default).toBe(true);
+    expect(m.label).toBe('Dad');
+    m = applyMeta(m, { confirm: false, default: false, label: '' }, now);
+    expect(m).toEqual({});
+  });
+
+  it('the file keeps its hashes and gains the flags; with no flags it is exactly as before', () => {
+    expect(voiceJson('founder', ['a'])).toBe('{\n"voice": "founder",\n"hashes": [\n"a"\n]\n}\n');
+    const withFlags = JSON.parse(voiceJson('founder', ['a', 'b'], { confirmed: true, install: true }));
+    expect(withFlags).toEqual({ voice: 'founder', confirmed: true, install: true, hashes: ['a', 'b'] });
+  });
+
+  it('flags alone (no zip) rewrite content/voice/<set>.json, and refuse Leda or a set with no file', () => {
+    const repo = fixtureRepo();
+    try {
+      const path = join(repo, 'content', 'voice', 'grandma.json');
+      writeFileSync(path, voiceJson('grandma', ['00000001']));
+      setVoiceFlags('grandma', { repo, change: { confirm: true, label: 'Grandma' }, now });
+      expect(readMeta(path)).toEqual({ label: 'Grandma', confirmed: true, confirmedAt: now.toISOString() });
+      expect(JSON.parse(readFileSync(path, 'utf8')).hashes).toEqual(['00000001']);
+      expect(() => setVoiceFlags('leda', { repo, change: { confirm: true } })).toThrow(/Leda/);
+      expect(() => setVoiceFlags('nobody', { repo, change: { confirm: true } })).toThrow(/import its takes first/);
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
   });
 });

@@ -97,6 +97,13 @@ export interface SpeakGate {
 
 export type SpeakListener = (line: Line, speaking: boolean) => void;
 
+/**
+ * Hears every line `say` is asked for, spoken or not (`spoken` is false while
+ * muted or before the first tap), so captions show even on a muted tablet
+ * (ui-redo slice 5, src/core/captions.ts). The line has its {slot} marks filled.
+ */
+export type CaptionListener = (line: Line, spoken: boolean) => void;
+
 /** The one audio helper for spoken lines. */
 export class LinePlayer {
   private current: Line | null = null;
@@ -104,11 +111,12 @@ export class LinePlayer {
   private speakerId: string | null = null;
   private readonly characterVoices = new Map<string, Voice>();
   private listeners = new Set<SpeakListener>();
+  private captionListeners = new Set<CaptionListener>();
   /** Values for {slot} marks in line texts (the child's name). Kept in memory only, never stored or sent. */
   private readonly slots = new Map<string, string>();
 
   constructor(
-    private readonly catalog: LineCatalog,
+    private catalog: LineCatalog,
     private voice: Voice,
     private readonly gate: SpeakGate,
   ) {
@@ -157,6 +165,16 @@ export class LinePlayer {
     return this.voice;
   }
 
+  /**
+   * Swap the catalog (the same lines, other clips: a child picked another voice set). A line playing
+   * now stops, so the next one is in the new voice. The same catalog again changes nothing.
+   */
+  setCatalog(catalog: LineCatalog): void {
+    if (catalog === this.catalog) return;
+    this.stop();
+    this.catalog = catalog;
+  }
+
   /** Swap the default voice (placeholder TTS now, recorded clips later). */
   setVoice(voice: Voice): void {
     this.stop();
@@ -190,8 +208,12 @@ export class LinePlayer {
    */
   say(id: string, speakerId?: string): boolean {
     const line = this.fill(this.get(id));
-    if (!this.gate.unlocked || this.gate.muted) return false;
+    if (!this.gate.unlocked || this.gate.muted) {
+      this.captionListeners.forEach((fn) => fn(line, false));
+      return false;
+    }
     this.stop();
+    this.captionListeners.forEach((fn) => fn(line, true));
     const voice = this.voiceFor(speakerId);
     this.activeVoice = voice;
     this.current = line;
@@ -230,6 +252,12 @@ export class LinePlayer {
   onSpeak(fn: SpeakListener): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
+  }
+
+  /** Hear every line asked for, spoken or not (captions). Returns the unsubscribe. */
+  onCaption(fn: CaptionListener): () => void {
+    this.captionListeners.add(fn);
+    return () => this.captionListeners.delete(fn);
   }
 
   private emit(line: Line, speaking: boolean): void {
