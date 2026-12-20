@@ -1,0 +1,117 @@
+.band-jam {
+  --wood: #a8673b;
+  --dark: #5b3423;
+  --step: 560ms;
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff2ce;
+  border-radius: 40px;
+  padding: 14px;
+  background: radial-gradient(ellipse at top, #ffe9b8, #8fc3b5 55%, #2a5266);
+  box-shadow: 0 10px var(--dark);
+}
+.band-jam::backdrop { background: #122f39b8; }
+.band-jam[open] { display: grid; grid-template-rows: auto minmax(70px, 0.7fr) auto auto; gap: 12px; }
+.band-jam header { display: flex; gap: 10px; }
+.band-jam button {
+  position: relative;
+  border: 3px solid #895442;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff9e9;
+  box-shadow: 0 5px #804637;
+  padding: 0;
+  font-size: clamp(36px, 4.6vw, 52px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.band-jam [hidden] { display: none; }
+.band-jam header .card { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.band-jam button.hint { outline: 5px dashed #006058; outline-offset: -8px; }
+.band-jam button[aria-pressed=true] { outline: 6px solid #006058; background: #cdfff1; z-index: 2; }
+
+/* The forest band: three plushies who bob once a drum step while the box plays. */
+.band-jam .stage { display: flex; justify-content: center; align-items: end; gap: 6%; min-height: 0; }
+.band-jam .plush { height: 100%; max-height: 190px; aspect-ratio: 4/5; background: 0 0 / 400% 200% no-repeat; }
+.band-jam[data-playing=true] .plush { animation: band-bob var(--step) ease-in-out infinite; }
+.band-jam[data-playing=true] .plush:nth-child(2) { animation-direction: reverse; }
+@keyframes band-bob { 50% { translate: 0 -14px; rotate: 4deg; } }
+@media (prefers-reduced-motion: reduce) { .band-jam[data-playing=true] .plush { animation: none; } }
+
+/* The music box drum: 8 steps, a melody row of chime pins over a rhythm row. */
+.band-jam .music-box {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(88px, 1fr));
+  grid-template-rows: repeat(2, minmax(88px, auto));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 34px;
+  background: repeating-linear-gradient(90deg, var(--wood) 0 14px, #b77546 14px 22px);
+  box-shadow: inset 0 -10px #00000033, 0 6px var(--dark);
+}
+.band-jam .music-box button { border-color: #ffe7c0; background: #f7dfba; box-shadow: none; }
+.band-jam .note::after {
+  content: '';
+  position: absolute;
+  inset: auto 18% 12%;
+  height: calc(var(--h, 0) * 70%);
+  border-radius: 14px;
+  background: var(--pin, transparent);
+}
+.band-jam .note.done { background: #cdfff1; }
+.band-jam .music-box .now { background: #fff6a8; translate: 0 -4px; }
+.band-jam[data-lesson=echo] .note:not([data-degree='']) { opacity: 0.85; }
+
+/* The rack: instruments on top, then the colour pins or the Light answers. */
+.band-jam .jam-rack { display: grid; gap: 10px; padding: 10px; background: #663931; border-radius: 34px; }
+.band-jam .kit, .band-jam .pins { display: grid; grid-template-columns: repeat(8, minmax(88px, 1fr)); gap: 8px; }
+.band-jam .kit { grid-template-columns: repeat(6, minmax(88px, 1fr)); }
+.band-jam .jam-rack button { height: clamp(88px, 11vh, 108px); box-shadow: none; }
+.band-jam .pins .answer { grid-column: span 2; }
+.band-jam .pin::after {
+  content: '';
+  position: absolute;
+  inset: auto 22% 14%;
+  height: calc((1 - var(--d) / 12.8) * 70%);
+  border-radius: 14px;
+  background: var(--pin);
+}
+.band-jam [data-degree='0'] { --pin: #e4473f; --d: 0; }
+.band-jam [data-degree='1'] { --pin: #f08a2c; --d: 1; }
+.band-jam [data-degree='2'] { --pin: #f2c931; --d: 2; }
+.band-jam [data-degree='3'] { --pin: #55b548; --d: 3; }
+.band-jam [data-degree='4'] { --pin: #22a69b; --d: 4; }
+.band-jam [data-degree='5'] { --pin: #3b7ddb; --d: 5; }
+.band-jam [data-degree='6'] { --pin: #8a55c9; --d: 6; }
+.band-jam [data-degree='7'] { --pin: #e46aaf; --d: 7; }
+
+/* Instruments with no emoji everywhere, drawn flat. */
+.band-jam .inst { display: inline-block; vertical-align: middle; }
+.band-jam .inst.xylophone, .band-jam .inst.kalimba, .band-jam .inst.flute, .band-jam .inst.maracas { width: 1.2em; height: 1em; }
+.band-jam .inst.xylophone {
+  background: linear-gradient(90deg, #e4473f 0 18%, transparent 18% 27%, #f2c931 27% 45%, transparent 45% 55%,
+    #55b548 55% 73%, transparent 73% 82%, #3b7ddb 82%) 0 100% / 100% 80% no-repeat;
+  -webkit-mask: linear-gradient(170deg, transparent 0 16%, #000 16%);
+  mask: linear-gradient(170deg, transparent 0 16%, #000 16%);
+}
+.band-jam .inst.kalimba {
+  border-radius: 0.18em 0.18em 0.3em 0.3em;
+  background: repeating-linear-gradient(90deg, transparent 0 0.12em, #d9dde2 0.12em 0.2em) 50% 10% / 80% 55% no-repeat, #b06a3a;
+}
+.band-jam .inst.flute {
+  height: 0.28em;
+  border-radius: 0.14em;
+  rotate: -25deg;
+  background: radial-gradient(circle, #5b3423 0 0.05em, transparent 0.06em) 0.25em 50% / 0.22em 100% repeat-x, #e9c779;
+}
+.band-jam .inst.maracas {
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 35%, #ffe08a 0 18%, transparent 19%), #e4473f;
+  width: 0.8em;
+  box-shadow: 0.35em 0.25em 0 -0.06em #3b7ddb;
+}
