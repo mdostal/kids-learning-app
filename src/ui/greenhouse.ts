@@ -29,13 +29,17 @@ function stagePicture(stage: Stage, plant: Plant = 'sunflower'): string {
 
 type Pick = Tool | Plant | 'paint' | 'pattern';
 
+function isPlant(pick: Pick): pick is Plant {
+  return (plants as readonly string[]).includes(pick);
+}
+
 export function openGreenhouse({ progress, lines }: Services, resume: () => void) {
   const game = new Greenhouse(progress.child.greenhouse);
   const calm = progress.child.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dialog = document.createElement('dialog');
   dialog.className = 'greenhouse';
   dialog.ariaLabel = 'Garden Greenhouse';
-  let selected: Pick | undefined;
+  let selected: Exclude<Pick, Plant> | undefined;
   let seed: Plant = 'sunflower';
   let then: { id: string; next: () => void } | undefined;
   let demo: Animation | undefined;
@@ -83,6 +87,7 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
   const pots = Array.from({ length: 3 }, (_, i) => {
     const button = control(shelf, `pot ${i + 1}`, '', 'pot');
     const visitor = add('span', button, 'visitor');
+    visitor.setAttribute('role', 'img');
     const plant = add('span', button, 'plant');
     add('span', button, 'clay');
     button.onclick = () => tendPot(i);
@@ -125,6 +130,7 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
     const who = visitorOf(pot);
     visitor.textContent = who ? visitorIcons[who] : '';
     visitor.dataset.who = who ?? '';
+    visitor.ariaLabel = who ? visitorNames[who] : null;
     button.ariaLabel = `pot ${i + 1}` + (stage && pot.plant ? `, ${plantNames[pot.plant]} ${stage}` : '');
   }
   function draw() {
@@ -208,8 +214,8 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
       else prompt();
       return;
     }
-    if (plants.includes(pick as Plant)) {
-      seed = pick as Plant;
+    if (isPlant(pick) || pick === 'seed') {
+      if (isPlant(pick)) seed = pick;
       selected = 'seed';
       draw();
       return say('pick', { thing: plantNames[seed] + ' seeds' });
@@ -220,11 +226,8 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
   }
   function apply(pick: Pick, i: number) {
     if (!game.free) return choose(pick);
-    if (plants.includes(pick as Plant)) {
-      seed = pick as Plant;
-      pick = 'seed';
-    }
-    selected = pick;
+    if (isPlant(pick)) seed = pick;
+    selected = isPlant(pick) ? 'seed' : pick;
     tendPot(i);
   }
   function tendPot(i: number) {
