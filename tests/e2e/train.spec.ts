@@ -46,7 +46,11 @@ test('lay the loop, route the train through the switch, then build freely', asyn
   await heard('turns right');
   await table.evaluate(el => {
     el.addEventListener('click', () => {
-      el.dataset.demo = String(el.querySelector('[aria-label="curve"]')!.getAnimations().length);
+      // The hint also glows. Only the Help gesture moves the piece toward its gap.
+      const animations = el.querySelector('[aria-label="curve"]')!.getAnimations();
+      el.dataset.demo = String(animations.filter(({ effect }) =>
+        effect instanceof KeyframeEffect && effect.getKeyframes().some(frame => 'translate' in frame)
+      ).length);
     }, { once: true });
   });
   await button('Help').tap();
