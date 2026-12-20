@@ -116,7 +116,7 @@ export class LinePlayer {
   private readonly slots = new Map<string, string>();
 
   constructor(
-    private readonly catalog: LineCatalog,
+    private catalog: LineCatalog,
     private voice: Voice,
     private readonly gate: SpeakGate,
   ) {
@@ -163,6 +163,16 @@ export class LinePlayer {
       if (bound) return bound;
     }
     return this.voice;
+  }
+
+  /**
+   * Swap the catalog (the same lines, other clips: a child picked another voice set). A line playing
+   * now stops, so the next one is in the new voice. The same catalog again changes nothing.
+   */
+  setCatalog(catalog: LineCatalog): void {
+    if (catalog === this.catalog) return;
+    this.stop();
+    this.catalog = catalog;
   }
 
   /** Swap the default voice (placeholder TTS now, recorded clips later). */

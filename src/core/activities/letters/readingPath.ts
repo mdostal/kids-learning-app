@@ -78,8 +78,8 @@ export const SOUND_STONES: Readonly<Record<string, readonly (readonly string[])[
 /** Tiny stories start at this unit (they need enough words to tell something). */
 export const FIRST_STORY_UNIT = 3;
 
-/** Stages that can be played from the board now; the rest are drawn dim and skipped. */
-export const PLAYABLE_STAGES: ReadonlySet<Stage> = new Set<Stage>(['sounds']);
+/** Stages that can be played from the board now; the rest are drawn dim and skipped (Blend and Words: slice 2, pathWords.ts). */
+export const PLAYABLE_STAGES: ReadonlySet<Stage> = new Set<Stage>(['sounds', 'blend', 'words']);
 
 function buildPath(): PathStep[] {
   const out: PathStep[] = [];
@@ -162,9 +162,15 @@ function previousPlayable(step: PathStep): PathStep | undefined {
   return undefined;
 }
 
-/** A stone can be played: its stage is built, its unit is open in the ladder, and the playable stone before has 2 stars. */
+/**
+ * A stone can be played: its stage is built, its unit is open in the ladder,
+ * and the playable stone before has 2 stars. A stone with stars stays open (a
+ * save from before a stage was built keeps every stone it had).
+ */
 export function isOpen(rec: LadderRecord, step: PathStep): boolean {
-  if (!isPlayable(step) || !unitUnlocked(rec, step.unit)) return false;
+  if (!isPlayable(step)) return false;
+  if (starsOf(rec, step) > 0) return true;
+  if (!unitUnlocked(rec, step.unit)) return false;
   const prev = previousPlayable(step);
   return !prev || starsOf(rec, prev) >= OPEN_AT;
 }

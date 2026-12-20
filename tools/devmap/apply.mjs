@@ -13,7 +13,7 @@
  * - games      → HOME_PLAYS `at` and `stand` (the stand moves with the sign). A game moved out of
  *                view of its place's junction gets its own junction (`node`), an existing one if
  *                one is near enough, else a new stop where the guide stands, joined to the trails.
- * - critters   → HOME_PLAYS `critters`
+ * - critters   → HOME_PLAYS `critters` and SPOT_CRITTERS `at`
  * - friends    → FRIEND_SPOTS `at` in src/core/lantern/friends.ts
  * - props      → src/core/lantern/devMapBaked.json `props` (place, turn and size of every prop:
  *                music toys, lantern posts, kettle, sled bells, treasures, critters...). The scene
@@ -318,6 +318,15 @@ export async function applyExport(file, { dry = false, date = null, force = fals
           return text.slice(0, pb) + tail.replace(/critters: \[[^\]]*\],/, `critters: [${play.critters.map(xy).join(', ')}],`);
         });
       }
+    }
+    // The signposts' critters (SPOT_CRITTERS): one line each, keyed by the find id.
+    for (const [id, p] of Object.entries(patch.critters)) {
+      const sc = (homeMap.SPOT_CRITTERS ?? []).find((c) => c.id === id);
+      if (!sc || same(sc.at, p)) continue;
+      mapSrc = replaceBlock(mapSrc, 'export const SPOT_CRITTERS', '\n];', (text) =>
+        text.replace(new RegExp(`(\\{ id: '${reEsc(id)}',[^\\n]*?at: )\\{ x: -?\\d+, y: -?\\d+ \\}`), `$1${xy(p)}`),
+      );
+      critterMoves++;
     }
     say(`critters: ${critterMoves} moved`);
 

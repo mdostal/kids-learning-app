@@ -204,3 +204,48 @@ now.
 ## 14. Scale
 
 Medium overall, small per slice. The H/V plan is folded into §13 (one vertical slice per stage group).
+
+## Addendum, slice 2 (2026-12-19): Blend and Words stones, today's path
+
+**A1. Tricky words (P1, refined).** u5: the, to, I, no, go, into. u6: he, we, me, be. u7: she, was, you, they,
+all, are. "she" moves from u6 to u7 because it needs sh. A Words stone teaches up to 3 of its unit's new
+tricky words per sitting and reviews 1 from an earlier unit. The 3 are the next few each time that stone is
+played (`LadderRecord.pathPlays`), so all of them come round whatever else the child plays in between. A tricky word is never a word to sound out (a test checks this): the guide says it ("Tap the
+word: she") and the child finds it among 2 word cards (3 on Hard). The first one in a sitting says what a
+tricky word is.
+
+**A2. Lines.** The tricky words reuse `words.sight.<word>`, which already exist and say the same words. 42
+decodable words on the stones had no spoken line (sap, puff, chin, rope...). They are added to
+`content/lines/words.json`, and the device voice says them until the next Leda run. The voice-coverage floor
+moves from 0.76 to 0.75, with a dated note (the same handling as earlier epics).
+
+**A3. Decodable only.** A stone's words are its unit's words plus a few pictured extras
+(`EXTRA_WORDS`, using art we already have: pig, bug, duck, fish, shell, drum, bee, hive...). They are kept
+only when every sound in them was taught on a Sounds stone at or before the stone. Before u8, words that start
+or end on two consonants (spin, ant) wait for u8, the blends unit. Picture choices are other words that decode
+at the stone, with a different picture (and a different first letter on Easy). `tests/unit/pathWords.test.ts`
+walks every Blend and Words stone (6 seeds, Easy and Hard, 4 sittings each) and checks every word shown or said.
+
+**A4. Rounds.**
+- **Blend** (4 rounds): the child slides under the sounds and hears them run into the word, then taps its
+  picture (2 pictures on Easy, 3 on Hard). A word with no picture yet is slide-and-hear only (nothing to get
+  wrong). There are at least 2 pictured rounds, with review pictures from earlier units when a unit has few.
+- **Words** (4 to 6 rounds): it opens on a whole word to read, then the child taps its picture. Tapping the
+  word says its sounds and then the word; that counts once as a help. The tricky rounds are mixed in.
+
+**A5. Stars.** ★ means the stone is finished. ★★ means it was finished with at most one helped answer (a
+wrong tap or a "say it for me" tap). ★★★ means a second finish like that in a later sitting
+(`LadderRecord.pathClean` keeps the sitting of the first). Stars never go down. A stone that has stars is
+always open, so a save from slice 1 keeps every stone it had, and the glow takes the child back to the first
+stone still to play.
+
+**A6. Today's path.** PR #253 made the path rotate its lead subject day by day, and `path-gate.spec` expects at
+most one letters stop on the default mix, so the bench is not pinned everywhere. On Reading Only it is pinned
+first (P4), right after any stops already lit (and only when each lit stone has its own stop, so the bench is
+never marked done before it is played). On other mixes the engine leans towards it (+6 review) while a stone waits below two stars.
+
+**A7. Taps.** A tap on a stone that is not open yet, or on a picture before the slide, gets the shared
+`tapNudge` answer (the tap sound and a bounce), plus the guide's pointer.
+
+**A8. Budget.** No new images. The Blend stone shows the sled and the Words stone one of its own pictures.
+The board and cards are drawn in code.

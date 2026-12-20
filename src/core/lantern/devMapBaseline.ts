@@ -9,7 +9,7 @@ import BAKED from './devMapBaked.json' with { type: 'json' };
 import { DEFAULT_VILLAGE_TREES, type DevPropEdit } from './devMapEditor';
 import type { DevMapBaseline } from './devMapOps';
 import { friendsAtHome } from './friends';
-import { HOME_PLAYS, HOME_SPOTS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
+import { HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
 import { findWorld, zonesOf } from '../worlds';
 
 interface BakedLayout {
@@ -26,9 +26,10 @@ export const BAKED_LAYOUT = BAKED as BakedLayout;
 /** Where each baked prop stands, how it is turned and sized (devMapBaked.json `props`). */
 export const BAKED_PROPS: Readonly<Record<string, DevPropEdit>> = BAKED_LAYOUT.props;
 
-/** A critter's id (`critter-<place>-<zone>`) for each place's critter spots, in zone order. */
+/** A critter's id (`critter-<place>-<zone>`) for each place's critter spots, in zone order, then the signposts' critters (`SPOT_CRITTERS`). */
 export function critterSpotIds(): Record<string, Pt> {
   const out: Record<string, Pt> = {};
+  for (const c of SPOT_CRITTERS) out[c.id] = c.at;
   for (const play of HOME_PLAYS) {
     const world = findWorld(play.placeId);
     if (!world) continue;

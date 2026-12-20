@@ -1,6 +1,6 @@
 name: reading-path
 title: The reading path — sounds to blending to words to sentences to tiny stories, with stars
-target_codebase: /pantheon/code/worktrees/kids-learning-app/reading-path
+target_codebase: /pantheon/code/worktrees/kids-learning-app/reading-path-2 (slice 1 was reading-path)
 methodology: tdd
 version_bump: none
 sidecar_retention: committed
@@ -29,7 +29,9 @@ docs:
   design: docs/design-discussion.md
   grill: docs/grill-record.md
 proposals:
-  P1: Tricky words follow Letters and Sounds (u5 the to I no go into; u6 he she we me be; u7 was you they all are; my/her later).
+  P1: >-
+    Tricky words follow Letters and Sounds (u5 the to I no go into; u6 he we me be; u7 she was you they all are;
+    my/her later). Refined in slice 2: "she" moved from u6 to u7, where sh is taught (design addendum A1).
   P2: Sentences and tiny stories are our own writing, checked by a decodability test.
   P3: The path board is the Sound Bench's first screen (no new game spot); a sitting is planned around the tapped stone.
   P4: In the Reading Only preset the path is the day's first stop.
@@ -96,8 +98,11 @@ delivery:
   - slice: 1
     branch: feat/reading-path
     base: dev
+    pr: https://github.com/mdostal/kids-learning-app/pull/251 (merged)
     stories: [reading-path-1, reading-path-2, reading-path-3, reading-path-4]
   - slice: 2
+    branch: feat/reading-path-2
+    base: dev
     stories: [reading-path-5, reading-path-6]
   - slice: 3
     stories: [reading-path-7]

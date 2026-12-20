@@ -383,6 +383,43 @@ export const HOME_PLAYS: readonly HomePlay[] = [
   },
 ];
 
+/**
+ * A shy critter of a place that is not played on the map (its games are in its own screens): one of
+ * the place's peek-a-boo critters (`critter-<place>-<zone>`, the same find as in that zone) peeks out
+ * on the map beside its signpost too, so every place on the map has a critter to find (founder,
+ * triage t-038, 2026-12-19). Found here, it is found there as well, and the other way round.
+ * `at` is in painting pixels; Dev Mode moves it like the HOME_PLAYS critters (`npm run devmap:apply` bakes it here).
+ */
+export interface SpotCritter {
+  /** The find id: `critter-<place>-<zone>` (critterSpots in src/core/activities/finds/everywhere.ts). */
+  id: string;
+  placeId: string;
+  at: Pt;
+}
+
+/**
+ * One for every place with a signpost and no HOME_PLAYS critters, picked to suit the place: the
+ * Christmas mouse by the cabin, a bookworm caterpillar by the toy blocks, an owlet over the Writing
+ * bookcase, the shop mouse in the market meadow. Each stands on painted ground in view of the place's
+ * junction, off the trails and clear of signs, games, houses and things (tests/unit/critters.test.ts).
+ */
+export const SPOT_CRITTERS: readonly SpotCritter[] = [
+  { id: 'critter-christmas-main', placeId: 'christmas', at: { x: 420, y: 650 } },
+  { id: 'critter-hanukkah-main', placeId: 'hanukkah', at: { x: 1040, y: 170 } },
+  { id: 'critter-kwanzaa-harvest-yard', placeId: 'kwanzaa', at: { x: 1300, y: 590 } },
+  { id: 'critter-letters-word-tree', placeId: 'letters', at: { x: -10, y: 1095 } },
+  { id: 'critter-writing-little-letters', placeId: 'writing', at: { x: -655, y: 335 } },
+  { id: 'critter-numbers-shape-shop', placeId: 'numbers', at: { x: 900, y: 1095 } },
+  { id: 'critter-woods-main', placeId: 'woods', at: { x: 965, y: -450 } },
+  { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
+];
+
+/** The junction the guide walks to to find a place's map critter: the place's own (its signpost's). */
+export function spotCritterNode(c: SpotCritter): TrailNode {
+  const spot = HOME_SPOTS.find((s) => s.placeId === c.placeId);
+  return spot ? spotNode(spot) : HOME_START;
+}
+
 export function homePlay(placeId: string): HomePlay | undefined {
   return HOME_PLAYS.find((p) => p.placeId === placeId);
 }

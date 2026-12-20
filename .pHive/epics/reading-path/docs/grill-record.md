@@ -182,3 +182,15 @@ Single grill pass (`loops.grill` not enabled). The writer revised the draft agai
 | F20 ratchet | It checks text *and* clip (a founder `audio` clears it), and the list covers `k`, `ch` and the `.bounce` lines. §10. |
 | F21 tricky words | Moved to the Letters and Sounds placement: u5 Phase 2, u6–u7 Phase 3. `my`/`her` deferred. §3. |
 | F22 Core Call-Out | Named as a deliberate change for the founder to review. `SoundBench` keeps its old constructor, with the plan as an optional argument. §5, §12. |
+
+## Slice 2 review (2026-12-19)
+
+An independent reviewer (a separate model, given the diff and design addendum, not my conclusions) read slice 2.
+It found nothing that could get the game stuck, advance a round twice, or show a word that is not decodable.
+It raised three findings, all fixed:
+
+| # | Finding | Answer |
+| :--- | :--- | :--- |
+| 1 | The Words stone rotated its tricky words by the child's global sitting count, so a child whose plays always land on the same parity could keep getting the same 3 of u5's or u7's 6 words. | Fixed. Each stone now keeps its own play count (`LadderRecord.pathPlays`, parsed and saved). A unit test plays u5's Words stone twice with other sittings in between and sees all 6 words. |
+| 2 | `makePlan` marks the first `lit` stops done, but the lit games are de-duplicated. When the same game was lit twice, the pinned bench became a "done" stop. (The mismatch existed before; pinning made it land on the bench.) | Fixed. The bench is pinned only when each lit stone has its own stop. A regression test fails without the guard. |
+| 3 | `PathWordsPlay.ask()` set a flag, so a guide-button repeat could skip the tricky-word explainer. | Fixed. `ask()` is pure; the explainer is decided when the first tricky round is shown. |

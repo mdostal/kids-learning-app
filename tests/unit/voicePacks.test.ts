@@ -146,7 +146,7 @@ describe('the worker serves clips out of packs', () => {
 });
 
 describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs)', () => {
-  it('is packed next to Leda, and the worker serves each voice’s clips from its own packs', async () => {
+  it('is packed next to Leda, and the worker serves each voice’s clips from its own packs (a confirmed default set)', async () => {
     const { root, clips } = fakeVoice();
     try {
       const founder = join(root, 'audio', 'voice', 'founder');
@@ -157,7 +157,7 @@ describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs
       ]);
       for (const [name, body] of mine) writeFileSync(join(founder, `${name}.ogg`), body);
 
-      const done = packAll(root) as { voice: string; clips: number }[];
+      const done = packAll(root, [{ voice: 'founder', pack: { confirmed: true, default: true } }]) as { voice: string; clips: number }[];
       // Leda's clip for the line the founder recorded never plays, so it is left out of the install packs.
       expect(done.map((d) => `${d.voice}:${d.clips}`).sort()).toEqual(['founder:2', 'leda:4']);
 
@@ -176,6 +176,23 @@ describe('a second recorded voice (the founder’s, tools/voice/import-takes.mjs
       expect((await body('audio/voice/founder/abcdef01.ogg')).equals(mine.get('abcdef01')!)).toBe(true);
       // A clip only Leda has is not in the founder's packs: the server is asked.
       expect(await (await ask('audio/voice/founder/ffffffff.ogg'))!.text()).toBe('network');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('a voice set a grown-up picks instead (a choice, not the default)', () => {
+  it('is packed for its own download, and Leda keeps every clip (children on the usual voice still hear them)', () => {
+    const { root, clips } = fakeVoice();
+    try {
+      const kore = join(root, 'audio', 'voice', 'kore');
+      mkdirSync(kore, { recursive: true });
+      writeFileSync(join(kore, '00aa0001.ogg'), Buffer.from('kore says it'));
+      for (const sets of [[], [{ voice: 'kore', pack: { confirmed: true } }], [{ voice: 'kore', pack: { default: true } }]]) {
+        const done = packAll(root, sets) as { voice: string; clips: number }[];
+        expect(done.map((d) => `${d.voice}:${d.clips}`).sort(), JSON.stringify(sets)).toEqual(['kore:1', `leda:${clips.size}`]);
+      }
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

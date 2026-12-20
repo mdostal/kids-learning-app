@@ -836,3 +836,72 @@ describe('ParentArea: Adaptive Learning Tab', () => {
     expect(launchTrail).toHaveBeenCalledWith({ presetId: 'math-only', locked: true });
   });
 });
+
+describe('ParentArea: the Voice setting (per child)', () => {
+  type Choice = { id: string; label: string; ready: boolean; canSave: boolean };
+  const usual: Choice = { id: 'default', label: 'Usual voice', ready: true, canSave: false };
+  function withVoices(list: () => Choice[], save?: (voice: string, onProgress: (done: number, total: number) => void) => Promise<boolean>) {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, voices: { choices: list, ...(save ? { save } : {}) } });
+    return { host, clock, area, progress };
+  }
+
+  it('is hidden while there is only the usual voice (a child never sees a voice they cannot use)', () => {
+    const s = withVoices(() => [usual]);
+    unlock(s);
+    expect(q('[data-voice]')).toBeNull();
+    expect(q('.p-child-settings')!.textContent).not.toContain('Voice');
+  });
+
+  it('lists the usual voice and every ready set; the pick is this child’s only', () => {
+    const s = withVoices(() => [usual, { id: 'dad', label: 'Dad', ready: true, canSave: false }]);
+    unlock(s);
+    expect([...document.querySelectorAll<HTMLButtonElement>('#parent [data-voice]')].map((b) => b.textContent)).toEqual(['Usual voice', 'Dad']);
+    expect(q('[data-voice="default"]')!.getAttribute('aria-pressed')).toBe('true');
+    q<HTMLButtonElement>('[data-voice="dad"]')!.click();
+    expect(s.progress.child.voice).toBe('dad');
+    expect(q('[data-voice="dad"]')!.getAttribute('aria-pressed')).toBe('true');
+    const first = s.progress.child.id;
+    s.progress.addChild('owl');
+    s.progress.selectChild(s.progress.children.find((c) => c.id !== first)!.id);
+    s.area.close();
+    unlock(s);
+    expect(q('[data-voice="default"]')!.getAttribute('aria-pressed')).toBe('true');
+    q<HTMLButtonElement>('[data-voice="default"]')!.click();
+    expect(s.progress.children.find((c) => c.id === first)!.voice).toBe('dad');
+  });
+
+  it('a confirmed set outside the install is offered to save for offline, with progress, then it can be picked', async () => {
+    let saved = false;
+    let finish: (ok: boolean) => void = () => undefined;
+    const save = vi.fn((_voice: string, onProgress: (done: number, total: number) => void) => {
+      onProgress(1, 3);
+      return new Promise<boolean>((r) => (finish = (ok) => r(ok)));
+    });
+    const s = withVoices(() => [usual, { id: 'kore', label: 'Kore', ready: saved, canSave: !saved }], save);
+    unlock(s);
+    expect(q('[data-voice="kore"]')).toBeNull();
+    q<HTMLButtonElement>('[data-voice-save="kore"]')!.click();
+    expect(save).toHaveBeenCalledWith('kore', expect.any(Function));
+    expect(q('.p-voice-save-note')!.textContent).toBe('Saving Kore: 1 of 3');
+    expect(q<HTMLButtonElement>('[data-voice-save="kore"]')!.disabled).toBe(true);
+    saved = true;
+    finish(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(q('[data-voice-save="kore"]')).toBeNull();
+    expect(q('[data-voice="kore"]')).not.toBeNull();
+  });
+
+  it('a failed save says so and can be tried again', async () => {
+    const s = withVoices(() => [usual, { id: 'kore', label: 'Kore', ready: false, canSave: true }], async () => false);
+    unlock(s);
+    q<HTMLButtonElement>('[data-voice-save="kore"]')!.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(q('.p-voice-save-note')!.textContent).toMatch(/could not be saved/);
+    expect(q<HTMLButtonElement>('[data-voice-save="kore"]')!.disabled).toBe(false);
+  });
+});

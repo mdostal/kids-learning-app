@@ -59,6 +59,24 @@ export function pathSubjects(ctx: Pick<PlanContext, 'presetId' | 'child' | 'nowM
   return { subjects, lead: subjects.length > 0 ? subjects[dayNumber(ctx.nowMs) % subjects.length]! : null };
 }
 
+/** The reading path's home: the Sound Bench in the Reading Cabin (letters world). */
+export const READING_PATH_KEY = 'letters/sound-bench';
+
+/**
+ * Stops pinned to the front of a new path after the lit ones (design proposal
+ * P4, epic reading-path): on Reading Only, the reading path comes first, so a
+ * child whose grown-ups chose reading starts on their next stone. Other mixes
+ * keep the day's turn-taking (the engine leans towards the bench when a stone
+ * is waiting there instead; learningEngine.ts scoreReview).
+ */
+export function pinnedStops(ctx: Pick<PlanContext, 'presetId' | 'child'>, goal: number, lit: readonly LearningNode[]): LearningNode[] {
+  const out = [...lit];
+  if (ctx.presetId !== 'read-only' || out.length >= goal) return out;
+  const bench = learningCatalog().find((n) => n.key === READING_PATH_KEY);
+  if (!bench || out.some((n) => n.key === bench.key) || !isEligibleForPreset(bench, findPreset(ctx.presetId), ctx.child.style)) return out;
+  return [...out, bench];
+}
+
 /**
  * Plan `goal` stops for today's path. `first` are stops already on it (games
  * that lit stones before the plan was made, or a stop a later feature pins to

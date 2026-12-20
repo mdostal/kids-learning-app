@@ -72,10 +72,11 @@ describe('recorded voice', () => {
     // phoneme lines, 0.83 since PANT-2636 added the Reading Cabin lines, 0.82 since PANT-2656 added the
     // Cloud Meadow sky archipelago and Tumbled Star story lines, 0.77 since the sticker playscape added
     // 135 sticker and play-page lines, 0.76 since the reading path added its board lines and the missing
-    // digraph and vowel-team sound lines; put it back to 0.95 after the next voice run.)
+    // digraph and vowel-team sound lines, 0.75 since the reading path's Blend and Words stones (2026-12-19) added
+    // their lines and 42 decodable words; put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
-    expect(covered / plain.length).toBeGreaterThan(0.76);
+    expect(covered / plain.length).toBeGreaterThan(0.75);
   });
 });

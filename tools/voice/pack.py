@@ -12,8 +12,16 @@ played for a line whose current text has that hash, so editing a line's words
 retires its old clip on its own, and the line is spoken by the device until the
 voice is run again. Lines with a {slot} (the child's name) are never packed.
 Clips are only taken for texts that are still in content/lines.
+
+What the set is for (label, confirmed, default, install: src/core/voicePack.ts VoicePack) is kept
+from an existing content/voice/<voice>.json; --label sets the name grown-ups see. A new set is
+not confirmed, so no child hears it until `node tools/voice/import-takes.mjs --voice <voice> --confirm`.
+With --only, only the lines whose id matches are packed (a sample to audition), and the run's
+clips are added to what the folder already has instead of replacing it.
 """
-import argparse, glob, json, os, shutil, sys
+import argparse, glob, json, os, re, shutil, sys
+
+META_KEYS = ('label', 'confirmed', 'confirmedAt', 'default', 'install')
 
 
 def fnv1a(text: str) -> str:
@@ -29,7 +37,17 @@ def main() -> None:
     ap.add_argument('clips')
     ap.add_argument('voice')
     ap.add_argument('--repo', default='.')
+    ap.add_argument('--label', default=None)
+    ap.add_argument('--only', default=None, help='regex on line ids: pack only those (keep the rest of the folder)')
     a = ap.parse_args()
+    if a.voice == 'leda' and a.only:
+        sys.exit('refusing a partial Leda pack')
+    json_path = os.path.join(a.repo, 'content/voice', a.voice + '.json')
+    old = json.load(open(json_path)) if os.path.exists(json_path) else {}
+    meta = {k: old[k] for k in META_KEYS if k in old}
+    if a.label is not None:
+        meta['label'] = a.label
+    only = re.compile(a.only) if a.only else None
 
     index = json.load(open(os.path.join(a.clips, 'index.json')))
     current = set()
@@ -38,11 +56,19 @@ def main() -> None:
             current.add(v['text'].strip())
 
     out = os.path.join(a.repo, 'public/audio/voice', a.voice)
-    if os.path.isdir(out):
+    if os.path.isdir(out) and not only:
         shutil.rmtree(out)
-    os.makedirs(out)
+    os.makedirs(out, exist_ok=True)
     by_hash, skipped_slot, skipped_gone = {}, 0, 0
-    for entry in index['lines'].values():
+    if only:
+        # A sample adds to the clips already there (still only for words that are lines today).
+        for h in old.get('hashes', []):
+            if os.path.exists(os.path.join(out, h + '.ogg')):
+                by_hash[h] = next((t for t in current if fnv1a(t) == h), None)
+        by_hash = {h: t for h, t in by_hash.items() if t is not None}
+    for lid, entry in index['lines'].items():
+        if only and not only.search(lid):
+            continue
         text = entry['text'].strip()
         if '{' in text:
             skipped_slot += 1
@@ -58,9 +84,12 @@ def main() -> None:
         by_hash[h] = text
         shutil.copyfile(os.path.join(a.clips, entry['file']), os.path.join(out, h + '.ogg'))
 
+    for f in os.listdir(out):
+        if f.endswith('.ogg') and f[:-4] not in by_hash:
+            os.remove(os.path.join(out, f))
     missing = sorted(t for t in current if '{' not in t and fnv1a(t) not in by_hash)
-    pack = {'voice': index['voice'], 'hashes': sorted(by_hash)}
-    with open(os.path.join(a.repo, 'content/voice', a.voice + '.json'), 'w') as fh:
+    pack = {'voice': index['voice'], **meta, 'hashes': sorted(by_hash)}
+    with open(json_path, 'w') as fh:
         json.dump(pack, fh, indent=0)
         fh.write('\n')
     size = sum(os.path.getsize(os.path.join(out, f)) for f in os.listdir(out))

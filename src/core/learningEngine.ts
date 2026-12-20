@@ -12,6 +12,7 @@
  */
 
 import { readableWords, type LadderRecord } from './activities/letters/phonemeLadder';
+import { glowingStep, isOpen, OPEN_AT, starsOf } from './activities/letters/readingPath';
 import {
   bandStartingRung,
   breatherNodes,
@@ -208,10 +209,20 @@ function scoreReview(
       pts += 5;
       if (!reason) reason = 'reviews a phonics sound that needed extra tries';
     }
+    // The reading path (epic reading-path, story 6): an open stone still below two stars waits on the bench
+    // (not when the bench was one of the last games played: one go a day, not every turn).
+    const glow = glowingStep(ctx.ladder);
+    if (isOpen(ctx.ladder, glow) && starsOf(ctx.ladder, glow) < OPEN_AT && !ctx.recentKeys.includes(node.key)) {
+      pts += READING_PATH_BONUS;
+      if (!reason) reason = 'plays the next stone on the reading path';
+    }
   }
 
   return { pts: Math.min(25, pts), reason };
 }
+
+/** Review points for the Sound Bench when the child's next reading path stone is waiting there. */
+export const READING_PATH_BONUS = 6;
 
 /** Interleaved cross-subject switching (0..20) producing the natural 2-3 Read -> 1-2 Math rhythm. */
 function scoreSubject(
