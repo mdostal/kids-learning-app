@@ -355,6 +355,345 @@ export function fitStrokes(
   return { nodes, edges, removed, spurs, chains: out };
 }
 
+// ── Knots where drawn paths meet ────────────────────────────────────────────
+
+export interface MergeResult {
+  /** Each merged point and the point it became. */
+  into: Record<string, string>;
+  /** Where the points that took others in now stand (walk points move to the middle of their knot). */
+  moved: Record<string, Pt>;
+}
+
+/**
+ * Drawn paths that meet near one spot leave a knot of crossings and loose ends a few px apart (the
+ * market's star of paths left seven; the Letters crossing five). Every walk point where trails meet
+ * (three or more edges) or end (one edge) within `radius` px of another such point merges with it
+ * into one point in their middle; a knot within `radius` of a named junction (`isWalk` false) merges
+ * into the junction, which stays where it is. Two named junctions never merge.
+ */
+export function mergeKnots(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  isWalk: (id: string) => boolean,
+  radius = 50,
+): MergeResult {
+  const degree = new Map<string, number>();
+  for (const [a, b] of edges) {
+    degree.set(a, (degree.get(a) ?? 0) + 1);
+    degree.set(b, (degree.get(b) ?? 0) + 1);
+  }
+  const loose = Object.keys(nodes).filter((id) => isWalk(id) && degree.has(id) && degree.get(id) !== 2);
+  const named = Object.keys(nodes).filter((id) => !isWalk(id) && degree.has(id));
+  const parent = new Map<string, string>();
+  const find = (id: string): string => {
+    let r = id;
+    while (parent.has(r) && parent.get(r) !== r) r = parent.get(r)!;
+    return r;
+  };
+  const namedIn = new Map<string, string>();
+  const join = (a: string, b: string): void => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra === rb) return;
+    const na = namedIn.get(ra);
+    const nb = namedIn.get(rb);
+    if (na && nb && na !== nb) return;
+    parent.set(rb, ra);
+    if (nb) namedIn.set(ra, nb);
+  };
+  for (const id of named) namedIn.set(id, id);
+  for (let i = 0; i < loose.length; i++) {
+    for (let j = i + 1; j < loose.length; j++) if (dist(nodes[loose[i]!]!, nodes[loose[j]!]!) <= radius) join(loose[i]!, loose[j]!);
+  }
+  // Each knot goes to its nearest named junction in reach, if any.
+  for (const id of loose) {
+    let best: string | null = null;
+    for (const n of named) if (dist(nodes[id]!, nodes[n]!) <= radius && (!best || dist(nodes[id]!, nodes[n]!) < dist(nodes[id]!, nodes[best]!))) best = n;
+    if (best) join(best, id);
+  }
+  const groups = new Map<string, string[]>();
+  for (const id of [...loose, ...named]) {
+    const r = find(id);
+    groups.set(r, [...(groups.get(r) ?? []), id]);
+  }
+  const into: Record<string, string> = {};
+  const moved: Record<string, Pt> = {};
+  for (const members of groups.values()) {
+    if (members.length < 2) continue;
+    // A named junction takes the knot in; else a crossing (x…n…), else the first point by name.
+    const keepId = members.find((m) => !isWalk(m)) ?? [...members].sort((a, b) => Number(!a.startsWith('x')) - Number(!b.startsWith('x')) || a.localeCompare(b, 'en', { numeric: true }))[0]!;
+    if (isWalk(keepId)) {
+      const mid = { x: members.reduce((t, m) => t + nodes[m]!.x, 0) / members.length, y: members.reduce((t, m) => t + nodes[m]!.y, 0) / members.length };
+      moved[keepId] = roundPt(mid);
+    }
+    for (const m of members) if (m !== keepId) into[m] = keepId;
+  }
+  return { into, moved };
+}
+
+/**
+ * A drawn path that ends on another trail (its last point within `reach` px of that trail, but not
+ * at one of its points) is joined to it there: the end moves onto the trail and splits it, so the
+ * two paths meet instead of the end dangling beside the other one.
+ */
+export function joinEnds(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  isEnd: (id: string) => boolean,
+  reach = 40,
+): { moved: Record<string, Pt>; cut: [string, string][]; added: [string, string][] } {
+  const next = new Map<string, string[]>();
+  for (const [a, b] of edges) {
+    next.set(a, [...(next.get(a) ?? []), b]);
+    next.set(b, [...(next.get(b) ?? []), a]);
+  }
+  const moved: Record<string, Pt> = {};
+  const cut: [string, string][] = [];
+  const added: [string, string][] = [];
+  const used = new Set<string>();
+  for (const id of Object.keys(nodes)) {
+    if (next.get(id)?.length !== 1 || !isEnd(id)) continue;
+    const own = next.get(id)![0]!;
+    let best: { d: number; at: Pt; a: string; b: string } | null = null;
+    for (const [a, b] of edges) {
+      if (a === id || b === id || a === own || b === own || used.has(edgeKey(a, b))) continue;
+      const seg = toSegment(nodes[id]!, nodes[a]!, nodes[b]!);
+      if (seg.d <= reach && (!best || seg.d < best.d)) best = { d: seg.d, at: seg.at, a, b };
+    }
+    if (!best) continue;
+    used.add(edgeKey(best.a, best.b));
+    moved[id] = roundPt(best.at);
+    cut.push(normalizeEdge(best.a, best.b));
+    added.push(normalizeEdge(best.a, id), normalizeEdge(id, best.b));
+  }
+  return { moved, cut, added };
+}
+
+// ── Steps across a tile corner ────────────────────────────────────────────
+
+/**
+ * A new walk point on the drawn path one end of a step belongs to: `s<N>p<next>` after the path's
+ * last point (or `x<N>n<next>` for a crossing batch), never an id `nodes` has. Dev Mode's own new
+ * points are `custom<N>`, so a baked point never takes one of those.
+ */
+export function nextPointId(nodes: Readonly<Record<string, Pt>>, a: string, b: string): string {
+  for (const end of [a, b]) {
+    const m = end.match(/^(s\d+p|x\d+n)\d+$/);
+    if (!m) continue;
+    let n = 0;
+    for (const id of Object.keys(nodes)) if (id.startsWith(m[1]!) && /^\d+$/.test(id.slice(m[1]!.length))) n = Math.max(n, Number(id.slice(m[1]!.length)) + 1);
+    return `${m[1]}${n}`;
+  }
+  let n = 1;
+  while (nodes[`s0p${n}`]) n++;
+  return `s0p${n}`;
+}
+
+export interface CornerSplit {
+  /** New walk points, where the step crosses a tile that shares an edge with both ends' tiles. */
+  points: Record<string, Pt>;
+  cut: [string, string][];
+  added: [string, string][];
+}
+
+/**
+ * A straight step from one world tile to a tile that only touches it at a corner (the window
+ * streams tiles that share an edge, tests/unit/worldMap.test.ts) gets a point in the middle of the
+ * stretch it runs through a tile beside both, so the walk stays on its line and every step joins
+ * edge-sharing tiles. Steps further apart than that are left alone (none should be).
+ */
+export function splitCornerSteps(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  tileOf: (p: Pt) => { col: number; row: number },
+  newId?: (a: string, b: string) => string,
+): CornerSplit {
+  const out: CornerSplit = { points: {}, cut: [], added: [] };
+  for (const [a, b] of edges) {
+    const pa = nodes[a];
+    const pb = nodes[b];
+    if (!pa || !pb) continue;
+    const ta = tileOf(pa);
+    const tb = tileOf(pb);
+    if (Math.abs(ta.col - tb.col) !== 1 || Math.abs(ta.row - tb.row) !== 1) continue;
+    // Walk the step in small slices; the longest stretch in a side tile holds the new point.
+    const SLICES = 200;
+    let best: { from: number; to: number } | null = null;
+    let run: { from: number; to: number } | null = null;
+    for (let k = 0; k <= SLICES; k++) {
+      const t = k / SLICES;
+      const p = { x: pa.x + (pb.x - pa.x) * t, y: pa.y + (pb.y - pa.y) * t };
+      const c = tileOf(p);
+      const side = (c.col === ta.col && c.row === tb.row) || (c.col === tb.col && c.row === ta.row);
+      if (side) run = run ? { from: run.from, to: t } : { from: t, to: t };
+      else run = null;
+      if (run && (!best || run.to - run.from > best.to - best.from)) best = { ...run };
+    }
+    if (!best) continue;
+    const t = (best.from + best.to) / 2;
+    const id = newId ? newId(a, b) : nextPointId({ ...nodes, ...out.points }, a, b);
+    out.points[id] = roundPt({ x: pa.x + (pb.x - pa.x) * t, y: pa.y + (pb.y - pa.y) * t });
+    out.cut.push(normalizeEdge(a, b));
+    out.added.push(normalizeEdge(a, id), normalizeEdge(id, b));
+  }
+  return out;
+}
+
+// ── Fewer walk points ─────────────────────────────────────────────────────
+
+export interface ThinOptions {
+  /** A walk point this close (px) to the straight line between the points kept either side of it goes. */
+  readonly tolerance: number;
+  /** No straight step between kept points longer than this (px): a long run keeps points along it. */
+  readonly maxStep: number;
+  /** No step shorter than this (px): a point this close to the one before it goes, unless it ends the run. */
+  readonly minStep: number;
+  /**
+   * May a straight step join these two points? Steps it refuses keep a point between them, as a step
+   * longer than `maxStep` does (the bake refuses steps across corner-touching world tiles).
+   */
+  readonly allow?: (a: Pt, b: Pt) => boolean;
+}
+
+/** About the plaza ring's spacing: its eight points stand some 150 px apart. */
+export const THIN_DEFAULTS: ThinOptions = { tolerance: 12, maxStep: 150, minStep: 32 };
+
+export interface ThinResult {
+  /** Walk points dropped. */
+  removed: string[];
+  /** Edges cut (every edge that touched a dropped point). */
+  cut: [string, string][];
+  /** Edges added between the points kept along each run. */
+  added: [string, string][];
+}
+
+/**
+ * Thin the walk points along the trails, as the plaza circle became an eight-sided ring: a drawn path
+ * is fitted with a point every ~50 px (`fitStrokes`), more than the walk needs. Every run of plain
+ * walk points between two points that stay (a junction where three or more trails meet, a trail end,
+ * or any point `keep` names: named junctions and points the code or tests refer to) keeps only the
+ * points needed to stay within `tolerance` of the drawn line (Ramer–Douglas–Peucker) and no step
+ * longer than `maxStep` (nor one `allow` refuses). Runs keep their ends, so nothing is cut off and
+ * no new dead end appears.
+ */
+export function thinTrails(
+  nodes: Readonly<Record<string, Pt>>,
+  edges: readonly (readonly [string, string])[],
+  keep: (id: string) => boolean,
+  opts: ThinOptions = THIN_DEFAULTS,
+): ThinResult {
+  const next = new Map<string, string[]>();
+  const link = (a: string, b: string): void => {
+    const list = next.get(a) ?? [];
+    if (!list.includes(b)) list.push(b);
+    next.set(a, list);
+  };
+  for (const [a, b] of edges) {
+    if (a === b || !nodes[a] || !nodes[b]) continue;
+    link(a, b);
+    link(b, a);
+  }
+  const stays = (id: string): boolean => keep(id) || (next.get(id)?.length ?? 0) !== 2;
+  const walked = new Set<string>();
+  const runs: string[][] = [];
+  const walkRun = (from: string, first: string): string[] => {
+    const run = [from, first];
+    walked.add(edgeKey(from, first));
+    let prev = from;
+    let here = first;
+    while (!stays(here) && here !== from) {
+      const on = next.get(here)!.find((n) => n !== prev)!;
+      walked.add(edgeKey(here, on));
+      run.push(on);
+      prev = here;
+      here = on;
+    }
+    return run;
+  };
+  for (const id of Object.keys(nodes)) {
+    if (!next.has(id) || !stays(id)) continue;
+    for (const n of next.get(id)!) if (!walked.has(edgeKey(id, n))) runs.push(walkRun(id, n));
+  }
+  // A loop of plain walk points with nothing that stays on it: its first point stays.
+  for (const id of Object.keys(nodes)) {
+    if (!next.has(id) || stays(id)) continue;
+    for (const n of next.get(id)!) if (!walked.has(edgeKey(id, n))) runs.push(walkRun(id, n));
+  }
+
+  const have = new Set(edges.map(([a, b]) => edgeKey(a, b)));
+  const removed = new Set<string>();
+  const cut: [string, string][] = [];
+  const added: [string, string][] = [];
+  for (const run of runs) {
+    if (run.length <= 2) continue;
+    const pts = run.map((id) => nodes[id]!);
+    const kept = new Set<number>([0, run.length - 1]);
+    // Douglas–Peucker over the run's points (indices).
+    const stack: [number, number][] = [[0, run.length - 1]];
+    while (stack.length > 0) {
+      const [i, j] = stack.pop()!;
+      let worst = -1;
+      let worstD = opts.tolerance;
+      for (let k = i + 1; k < j; k++) {
+        const d = toSegment(pts[k]!, pts[i]!, pts[j]!).d;
+        if (d > worstD) {
+          worst = k;
+          worstD = d;
+        }
+      }
+      if (worst > 0) {
+        kept.add(worst);
+        stack.push([i, worst], [worst, j]);
+      }
+    }
+    // No step longer than maxStep: split a long one at the point nearest its middle, until none is.
+    let order = [...kept].sort((a, b) => a - b);
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (let q = 1; q < order.length; q++) {
+        const i = order[q - 1]!;
+        const j = order[q]!;
+        if (j - i < 2 || (dist(pts[i]!, pts[j]!) <= opts.maxStep && (opts.allow?.(pts[i]!, pts[j]!) ?? true))) continue;
+        let along = 0;
+        const cum = [0];
+        for (let k = i + 1; k <= j; k++) cum.push((along += dist(pts[k - 1]!, pts[k]!)));
+        let mid = i + 1;
+        for (let k = i + 1; k < j; k++) if (Math.abs(cum[k - i]! - along / 2) < Math.abs(cum[mid - i]! - along / 2)) mid = k;
+        kept.add(mid);
+        changed = true;
+      }
+      order = [...kept].sort((a, b) => a - b);
+    }
+    // No step shorter than minStep: a point crowding the one before it (or the run's end) goes.
+    for (let q = 1; q < order.length - 1; ) {
+      const crowded = dist(pts[order[q - 1]!]!, pts[order[q]!]!) < opts.minStep || dist(pts[order[q]!]!, pts[order[q + 1]!]!) < opts.minStep;
+      if (crowded && (opts.allow?.(pts[order[q - 1]!]!, pts[order[q + 1]!]!) ?? true)) order.splice(q, 1);
+      else q++;
+    }
+    kept.clear();
+    for (const k of order) kept.add(k);
+    if (order.length === run.length) continue;
+    for (let k = 1; k < run.length; k++) cut.push(normalizeEdge(run[k - 1]!, run[k]!));
+    for (let k = 1; k < run.length - 1; k++) if (!kept.has(k)) removed.add(run[k]!);
+    for (let q = 1; q < order.length; q++) {
+      const a = run[order[q - 1]!]!;
+      const b = run[order[q]!]!;
+      const key = edgeKey(a, b);
+      if (a === b) continue;
+      if (order[q]! - order[q - 1]! === 1) {
+        // An edge of the run kept as it was.
+        const at = cut.findIndex(([u, v]) => edgeKey(u, v) === key);
+        if (at >= 0) cut.splice(at, 1);
+        continue;
+      }
+      if (have.has(key)) continue;
+      have.add(key);
+      added.push(normalizeEdge(a, b));
+    }
+  }
+  return { removed: [...removed], cut, added };
+}
+
 function shortestPath(graph: ReadonlyMap<string, readonly { to: string; len: number }[]>, from: string, to: string): string[] | null {
   const cost = new Map<string, number>([[from, 0]]);
   const via = new Map<string, string>();
