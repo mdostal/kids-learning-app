@@ -1,0 +1,624 @@
+{
+ "source": "art/3d/village/source/painting.jpg",
+ "size": [
+  1376,
+  768
+ ],
+ "note": "Hand-picked pixels in the painting (x right, y down). Corners: G1/G2 are the gable wall's left/right corners as seen from outside it, B1/B2 the back corners on the same sides. Suffix _b = where the corner meets the ground, _t = the wall top under the eave, _e = any pixel on the corner's vertical edge (used where the top or foot is hidden by snow, a porch or the roof). apex = the gable peak. depth_ratio = a weak prior on depth/width where no side wall is seen. Clearing: the edge of the flat snow disk. model_only = points left out of the camera solve and used only to shape that cabin once the camera is fixed (the painting draws the right cabin's near wall a little taller than one box allows).",
+ "cabins": {
+  "center": {
+   "yaw0": 0,
+   "depth_ratio": 1.2,
+   "points": {
+    "G1_b": [
+     667,
+     280
+    ],
+    "G2_b": [
+     826,
+     289
+    ],
+    "G1_t": [
+     667,
+     222
+    ],
+    "G2_t": [
+     825,
+     233
+    ],
+    "apex": [
+     745,
+     175
+    ]
+   }
+  },
+  "right": {
+   "yaw0": -90,
+   "points": {
+    "G1_t": [
+     1023,
+     355
+    ],
+    "G1_e": [
+     1024,
+     405
+    ],
+    "G2_b": [
+     1131,
+     486
+    ],
+    "G2_e": [
+     1129,
+     420
+    ],
+    "B2_b": [
+     1241,
+     449
+    ],
+    "B2_e": [
+     1245,
+     420
+    ],
+    "apex": [
+     1075,
+     310
+    ],
+    "G2_t": [
+     1128,
+     404
+    ]
+   },
+   "model_only": [
+    "G2_t"
+   ]
+  },
+  "left": {
+   "yaw0": 45,
+   "points": {
+    "G1_b": [
+     390,
+     441
+    ],
+    "G1_e": [
+     390,
+     405
+    ],
+    "G2_e": [
+     510,
+     360
+    ],
+    "B1_b": [
+     301,
+     396
+    ],
+    "B1_e": [
+     300,
+     370
+    ],
+    "apex": [
+     460,
+     278
+    ]
+   }
+  }
+ },
+ "clearing": [
+  [
+   587,
+   500
+  ],
+  [
+   617,
+   435
+  ],
+  [
+   660,
+   407
+  ],
+  [
+   750,
+   395
+  ],
+  [
+   880,
+   405
+  ],
+  [
+   930,
+   435
+  ],
+  [
+   960,
+   495
+  ],
+  [
+   945,
+   550
+  ],
+  [
+   895,
+   585
+  ],
+  [
+   770,
+   607
+  ],
+  [
+   655,
+   585
+  ],
+  [
+   610,
+   550
+  ]
+ ],
+ "pines": [
+  {
+   "kind": "fir",
+   "tip": [
+    585,
+    0
+   ],
+   "bottom": [
+    590,
+    122
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    520,
+    0
+   ],
+   "bottom": [
+    525,
+    132
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    455,
+    17
+   ],
+   "bottom": [
+    465,
+    170
+   ],
+   "cut": false,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    375,
+    20
+   ],
+   "bottom": [
+    385,
+    165
+   ],
+   "cut": false,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    340,
+    25
+   ],
+   "bottom": [
+    345,
+    125
+   ],
+   "cut": false,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    415,
+    0
+   ],
+   "bottom": [
+    417,
+    107
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    480,
+    0
+   ],
+   "bottom": null,
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    315,
+    0
+   ],
+   "bottom": [
+    315,
+    95
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    255,
+    0
+   ],
+   "bottom": [
+    260,
+    65
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    200,
+    0
+   ],
+   "bottom": [
+    210,
+    45
+   ],
+   "cut": true,
+   "group": "top-row"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    87,
+    15
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    172,
+    12
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    162,
+    40
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    200,
+    85
+   ],
+   "bottom": [
+    225,
+    245
+   ],
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    110,
+    85
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    132,
+    152
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    97,
+    172
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    20,
+    57
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    17,
+    125
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    32,
+    190
+   ],
+   "bottom": [
+    68,
+    395
+   ],
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    2,
+    10
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    60,
+    0
+   ],
+   "bottom": null,
+   "cut": true,
+   "group": "forest"
+  },
+  {
+   "kind": "fir",
+   "tip": [
+    120,
+    0
+   ],
+   "bottom": null,
+   "cut": true,
+   "group": "forest"
+  },
+  {
+   "kind": "snowy",
+   "tip": [
+    1355,
+    366
+   ],
+   "bottom": [
+    1330,
+    590
+   ],
+   "cut": false,
+   "group": "edge"
+  },
+  {
+   "kind": "snowy",
+   "tip": [
+    930,
+    598
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "edge"
+  },
+  {
+   "kind": "snowy",
+   "tip": [
+    1045,
+    657
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "edge"
+  },
+  {
+   "kind": "snowy",
+   "tip": [
+    128,
+    597
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "edge"
+  },
+  {
+   "kind": "snowy",
+   "tip": [
+    22,
+    548
+   ],
+   "bottom": null,
+   "cut": false,
+   "group": "edge"
+  }
+ ],
+ "forest_polygon": [
+  [
+   0,
+   0
+  ],
+  [
+   300,
+   0
+  ],
+  [
+   300,
+   30
+  ],
+  [
+   250,
+   150
+  ],
+  [
+   280,
+   250
+  ],
+  [
+   200,
+   330
+  ],
+  [
+   150,
+   420
+  ],
+  [
+   0,
+   420
+  ]
+ ],
+ "sled": {
+  "corners": [
+   [
+    55,
+    447
+   ],
+   [
+    118,
+    483
+   ],
+   [
+    147,
+    458
+   ],
+   [
+    86,
+    425
+   ]
+  ],
+  "note": "seat outline on the snow"
+ },
+ "arch": {
+  "left_foot": [
+   1075,
+   175
+  ],
+  "right_foot": [
+   1180,
+   198
+  ],
+  "top": [
+   1135,
+   78
+  ],
+  "note": "stone arch, feet on the plateau edge"
+ },
+ "ground_holes": {
+  "note": "extra patches of the painting replaced by the clean plate: porch steps, lanterns and door mats that would otherwise lie flat on the snow",
+  "polygons": [
+   [
+    [
+     455,
+     385
+    ],
+    [
+     560,
+     380
+    ],
+    [
+     565,
+     465
+    ],
+    [
+     385,
+     470
+    ],
+    [
+     385,
+     440
+    ]
+   ],
+   [
+    [
+     1020,
+     435
+    ],
+    [
+     1085,
+     440
+    ],
+    [
+     1080,
+     480
+    ],
+    [
+     1020,
+     478
+    ]
+   ],
+   [
+    [
+     725,
+     288
+    ],
+    [
+     775,
+     288
+    ],
+    [
+     775,
+     320
+    ],
+    [
+     725,
+     320
+    ]
+   ],
+   [
+    [
+     1040,
+     160
+    ],
+    [
+     1070,
+     160
+    ],
+    [
+     1075,
+     190
+    ],
+    [
+     1040,
+     190
+    ]
+   ]
+  ]
+ }
+}

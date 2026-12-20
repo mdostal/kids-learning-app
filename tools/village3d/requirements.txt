@@ -1,0 +1,13 @@
+# The village3d venv (Python 3.13). Install with the env pinned, so nothing lands under $HOME:
+#   . tools/village3d/env.sh
+#   uv venv --python 3.13 "$VILLAGE3D_VENV"
+#   uv pip install --python "$VILLAGE3D_VENV/bin/python" --index-strategy unsafe-best-match \
+#       --extra-index-url https://download.pytorch.org/whl/cpu -r tools/village3d/requirements.txt
+torch==2.16.0+cpu
+transformers==5.27.1
+huggingface-hub==2.8.0
+safetensors==0.8.0
+opencv-python-headless==5.1.0.95
+scipy==1.18.1
+pillow==13.0.0
+numpy==2.5.5
