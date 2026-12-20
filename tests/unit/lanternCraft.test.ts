@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Progress } from '../../src/core/progress';
 import { BORDER, LanternCraft, LIGHT, PANELS, POSTS, harmonyOf, lessons, plain, readCraft, readLantern, type Goal } from '../../src/core/lantern/lanternCraft';
 
 /** Answer one goal the way a child tapping the glowing thing would. */
@@ -154,5 +155,27 @@ describe('saved lantern craft (PANT-2836)', () => {
     const copy = readLantern(live)!;
     copy.tints[0] = 'red';
     expect(live.tints[0]).toBeNull();
+  });
+});
+
+describe('lantern craft progress (PANT-2836)', () => {
+  it('keeps the workshop per child and clears it on reset', () => {
+    let data = '';
+    const store = { getItem: () => data, setItem: (_: string, value: string) => { data = value; } };
+    const p = new Progress(store);
+    const craft = new LanternCraft({ step: 2 });
+    craft.free = true;
+    craft.paint(0, 'red');
+    craft.hang();
+    p.setLanternCraft(craft.save());
+    expect(new Progress(store).child.lanternCraft?.hung?.[0].tints[0]).toBe('red');
+    expect(new Progress(store).child.lanternCraft?.step).toBe(2);
+    p.selectChild(p.addChild('owl')!);
+    expect(p.child.lanternCraft).toBeUndefined();
+    p.setLanternCraft(new LanternCraft().save());
+    expect(p.child.lanternCraft).toBeUndefined();
+    p.setLanternCraft(craft.save());
+    p.reset();
+    expect(new Progress(store).child.lanternCraft).toBeUndefined();
   });
 });
