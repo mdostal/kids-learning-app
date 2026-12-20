@@ -1,7 +1,7 @@
 id: reading-path-4
 epic: reading-path
 title: Pure sounds — the missing phoneme lines, the sound-alike fix and the ratchet
-status: done-pending-merge
+status: done
 complexity: low
 methodology: tdd
 depends_on: []

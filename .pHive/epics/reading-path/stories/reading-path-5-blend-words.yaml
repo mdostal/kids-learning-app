@@ -1,7 +1,7 @@
 id: reading-path-5
 epic: reading-path
 title: Blend and Words stones (tricky words)
-status: pending
+status: done-pending-merge
 complexity: medium
 methodology: tdd
 depends_on: [reading-path-2]
@@ -11,6 +11,12 @@ description: |
 acceptance_criteria:
   - Unit tests for the new rules and a Playwright spec in both renderers.
   - Every new line is in content/lines with a caption; nothing is fetched during play; nothing leaves the device.
+delivered: |
+  Slice 2 (feat/reading-path-2). src/core/activities/letters/pathWords.ts (rules) and
+  src/scenes/activities/letters/pathWordsView.ts (play), started from the board in SoundBenchView. The tricky
+  words reuse the existing words.sight.<word> lines rather than new words.tricky.<word> ones (same words, already
+  written; design addendum A2). Tests: tests/unit/pathWords.test.ts (decodability, sittings, stars),
+  tests/unit/readingPath.test.ts (opening), tests/e2e/reading-path.spec.ts (a Blend and a Words stone played).
 metric:
   applies: false
   justification: The app has no analytics by rule; this story is checked by its tests and the founder's play-test.

@@ -18,6 +18,8 @@ import { ALTERNATE_PHONEMES, getPhoneticGuide, type PhoneticGuideEntry } from '.
 import { createBrowserSoundGate, Tones, type Tone } from '../core/sound';
 import { barNote, drumHit, PENTA, SOUND_IDS, SOUND_THINGS, tuneMs } from '../core/tune';
 import { withVoicePack, withVoicePacks } from '../core/voicePack';
+import { zipParts, type ZipEntry } from '../core/zip';
+import { askToKeepStorage, ClipStore } from './soundAuditClipStore';
 
 type Verdict = 'keep' | 'soften' | 'replace';
 type VoicePackChoice = 'leda' | 'mine' | 'both';
@@ -152,6 +154,10 @@ export function mountSoundAuditStudio(): void {
   };
   const audit: Record<string, AuditEntry> = loadAuditState();
   const recordings = new Map<string, RecordedClip>();
+  /** Clips are saved in this browser as each recording stops; null where IndexedDB is refused. */
+  let clipStore: ClipStore | null = null;
+  const clipStoreReady = ClipStore.open().then((st) => (clipStore = st));
+  let clipsSaved = true;
 
   let activeTab: TabId = 'phonemes';
   let phonemeFilter: 'all' | 'multi' | 'schwa' | 'missing' | 'recorded' | 'flagged' = 'all';
@@ -452,8 +458,10 @@ export function mountSoundAuditStudio(): void {
         });
         recordingId = null;
         activeRecorder = null;
-        showToast(`Recorded "${rowId}" (${(elapsed / 1000).toFixed(1)}s)`);
+        const clip = recordings.get(rowId)!;
+        showToast(`Recorded "${rowId}" (${(elapsed / 1000).toFixed(1)}s): saving…`);
         onDone();
+        void saveClip(clip);
       };
       recorder.start();
       onDone();
@@ -464,6 +472,52 @@ export function mountSoundAuditStudio(): void {
       onDone();
     }
   };
+
+  /** Writes one clip to this browser's storage at once, so a reload or crash keeps it. */
+  const saveClip = async (clip: RecordedClip): Promise<void> => {
+    await clipStoreReady;
+    if (!clipStore) {
+      clipsSaved = false;
+      updateStatsBar();
+      showToast(`Recorded "${clip.id}" but this browser will not save it: download your clips before closing`);
+      return;
+    }
+    try {
+      await clipStore.put(clip);
+      clipsSaved = true;
+      showToast(`Saved "${clip.id}" (${(clip.durationMs / 1000).toFixed(1)}s) in this browser`);
+    } catch (err) {
+      clipsSaved = false;
+      showToast(`Not saved: ${err instanceof Error ? err.message : 'storage full?'}. Download your clips now`);
+    }
+    updateStatsBar();
+  };
+
+  /** One zip with every clip plus the ratings, named by date. */
+  const downloadAllClipsZip = async (): Promise<void> => {
+    const entries: ZipEntry[] = [];
+    for (const rec of recordings.values()) {
+      entries.push({ name: `clips/phoneme-${rec.id}.${rec.ext}`, data: new Uint8Array(await rec.blob.arrayBuffer()), date: new Date(rec.recordedAt) });
+    }
+    const report = {
+      exportedAt: new Date().toISOString(),
+      audit,
+      recordedPhonemes: [...recordings.values()].map((r) => ({ id: r.id, filename: `clips/phoneme-${r.id}.${r.ext}`, mime: r.mime, durationMs: r.durationMs, recordedAt: r.recordedAt })),
+    };
+    entries.push({ name: 'sound-audit.json', data: new TextEncoder().encode(JSON.stringify(report, null, 2)) });
+    entries.push({ name: 'sound-audit.md', data: new TextEncoder().encode(buildReportMarkdown()) });
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    downloadFile(`ramble-hollow-phonemes-${stamp}.zip`, new Blob(zipParts(entries) as BlobPart[], { type: 'application/zip' }), 'application/zip');
+    showToast(`Downloaded ${recordings.size} clip(s) and your ratings in one zip`);
+  };
+
+  // Leaving mid-recording, or with a clip that failed to save, loses it: ask first.
+  window.addEventListener('beforeunload', (ev) => {
+    if (activeRecorder?.state === 'recording' || !clipsSaved) {
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  });
 
   const makeVerdictRow = (key: string, card: HTMLElement): HTMLElement => {
     const wrap = document.createElement('div');
@@ -597,7 +651,10 @@ export function mountSoundAuditStudio(): void {
     const keep = vals.filter((v) => v.verdict === 'keep').length;
     const soften = vals.filter((v) => v.verdict === 'soften').length;
     const replace = vals.filter((v) => v.verdict === 'replace').length;
-    statsSpan.textContent = `✓ ${keep} · 🔉 ${soften} · ♻ ${replace} · 🎙 ${recordings.size} clips`;
+    const saved = clipStore && clipsSaved ? 'saved in this browser' : 'NOT SAVED: download them';
+    statsSpan.textContent = `✓ ${keep} · 🔉 ${soften} · ♻ ${replace} · 🎙 ${recordings.size} clips (${saved})`;
+    statsSpan.id = 'sa-stats';
+    statsSpan.dataset.clipsSaved = clipStore && clipsSaved ? 'yes' : 'no';
   };
 
   const renderTabs = (): void => {
@@ -784,6 +841,7 @@ export function mountSoundAuditStudio(): void {
         btnRec.type = 'button';
         btnRec.className = `sa-btn sa-btn-rec${isRec ? ' active' : ''}`;
         btnRec.textContent = isRec ? '⏹ Stop Rec' : '🎙 Record Mine';
+        btnRec.dataset.testid = `sa-rec-${r.id}`;
         btnRec.addEventListener('click', () => {
           void startOrStopRecording(r.id, () => render());
         });
@@ -793,6 +851,7 @@ export function mountSoundAuditStudio(): void {
         btnPlayMine.type = 'button';
         btnPlayMine.className = 'sa-btn';
         btnPlayMine.textContent = rec ? `▶ Mine (${(rec.durationMs / 1000).toFixed(1)}s)` : '▶ Mine';
+        btnPlayMine.dataset.testid = `sa-mine-${r.id}`;
         btnPlayMine.disabled = !rec;
         btnPlayMine.addEventListener('click', () => {
           if (rec) playClipUrl(rec.url);
@@ -1164,15 +1223,11 @@ export function mountSoundAuditStudio(): void {
     const dlClipsBtn = document.createElement('button');
     dlClipsBtn.type = 'button';
     dlClipsBtn.className = 'sa-btn';
-    dlClipsBtn.textContent = `⬇ Download All My Clips (${recordings.size})`;
+    dlClipsBtn.id = 'sa-download-clips';
+    dlClipsBtn.textContent = `⬇ Download All My Clips as one zip (${recordings.size})`;
     dlClipsBtn.disabled = recordings.size === 0;
     dlClipsBtn.addEventListener('click', () => {
-      let delay = 0;
-      for (const rec of recordings.values()) {
-        window.setTimeout(() => downloadFile(`phoneme-${rec.id}.${rec.ext}`, rec.blob, rec.mime), delay);
-        delay += 220;
-      }
-      showToast(`Downloading ${recordings.size} recorded clip(s)...`);
+      void downloadAllClipsZip();
     });
 
     const clearBtn = document.createElement('button');
@@ -1207,4 +1262,24 @@ export function mountSoundAuditStudio(): void {
   };
 
   render();
+
+  // Bring back the clips saved in this browser, then keep saving each new one.
+  void (async () => {
+    const st = await clipStoreReady;
+    if (st) {
+      try {
+        const saved = await st.all();
+        for (const c of saved) {
+          if (recordings.has(c.id)) continue;
+          recordings.set(c.id, { id: c.id, blob: c.blob, url: URL.createObjectURL(c.blob), mime: c.mime, ext: c.ext, durationMs: c.durationMs, recordedAt: c.recordedAt });
+        }
+        if (saved.length) showToast(`Brought back ${saved.length} saved clip(s)`);
+      } catch {
+        // Unreadable store: new clips still try to save.
+      }
+      void askToKeepStorage();
+    }
+    root.dataset.clipStore = clipStore ? 'ready' : 'none';
+    render();
+  })();
 }

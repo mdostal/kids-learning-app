@@ -134,6 +134,9 @@ describe('reading path: stars and opening', () => {
     refreshStars(rec);
     expect(unitMastered(rec, u1)).toBe(false);
     const u2first = step('u2-sounds-m-d');
+    // Blend and Words come next while the sounds settle.
+    expect(glowingStep(rec).id).toBe('u1-blend');
+    rec.path = { ...rec.path, 'u1-blend': 2, 'u1-words': 2 };
     expect(isOpen(rec, u2first)).toBe(false);
     // The glow goes back to the earliest u1 stone still below three stars.
     expect(glowingStep(rec).id).toBe('u1-sounds-s-a');
@@ -143,13 +146,31 @@ describe('reading path: stars and opening', () => {
     expect(glowingStep(rec).id).toBe('u2-sounds-m-d');
   });
 
-  it('never opens a stage that is not built yet, and skips it when opening the next Sounds stone', () => {
+  it('opens Blend, then Words, after the Sounds stones; never a stage not built yet, which the next Sounds stone skips', () => {
     const rec = freshRecord();
     master(rec, u1.sounds);
     refreshStars(rec);
-    expect(isOpen(rec, step('u1-blend'))).toBe(false);
+    expect(isOpen(rec, step('u1-blend'))).toBe(true);
     expect(isOpen(rec, step('u1-words'))).toBe(false);
+    expect(glowingStep(rec).id).toBe('u1-blend');
+    rec.path = { ...rec.path, 'u1-blend': 2 };
+    expect(isOpen(rec, step('u1-words'))).toBe(true);
+    expect(isOpen(rec, step('u2-sounds-m-d'))).toBe(false);
+    rec.path = { ...rec.path, 'u1-words': 2 };
+    expect(isOpen(rec, step('u1-sentences'))).toBe(false);
     expect(isOpen(rec, step('u2-sounds-m-d'))).toBe(true);
+  });
+
+  it('a stone with stars stays open (a save from before Blend and Words were built keeps its stones)', () => {
+    const rec = freshRecord();
+    master(rec, [...u1.sounds, ...UNITS[1].sounds]);
+    refreshStars(rec);
+    expect(starsOf(rec, step('u2-sounds-m-d'))).toBe(3);
+    expect(starsOf(rec, step('u1-blend'))).toBe(0);
+    expect(isOpen(rec, step('u2-sounds-m-d'))).toBe(true);
+    expect(isOpen(rec, step('u2-sounds-g-o'))).toBe(true);
+    // The glow takes the child back to the first stone still to play.
+    expect(glowingStep(rec).id).toBe('u1-blend');
   });
 
   it('shows 7 stones: 2 before the glowing one and 4 after (fewer before at the start)', () => {
