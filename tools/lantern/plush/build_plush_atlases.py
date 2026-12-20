@@ -609,6 +609,9 @@ HAT_PNG = REPO / "public/assets/lantern/outfits/winter/hat.png"
 OUT_OVER_HAT = OUT_PLUSH / "over-hat.webp"
 # Skins with a smooth walk strip (plush/<id>-walk.webp, 4 cells in a row), as in plushSprites.ts.
 WALK_STRIPS = {"lantern": 4}
+# Skins whose ears hang down the sides: no over-hat pieces, the ears stay under the hat (12-20 review: Nubbin's
+# ear roots drawn over the cuff read as an orange band across the hat).
+NO_OVER_HAT = {"nubbin"}
 
 
 def write_hat_anchors() -> None:
@@ -624,7 +627,7 @@ def write_hat_anchors() -> None:
         return [sheet.crop(((i % cols) * CELL_W, (i // cols) * CELL_H, (i % cols + 1) * CELL_W, (i // cols + 1) * CELL_H)) for i in range(n)]
 
     def fitted(key: str, cell: Image.Image, profile) -> tuple[dict, str]:
-        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile)
+        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile, over=key.split(":")[0].split("-")[0] not in NO_OVER_HAT)
         if piece is not None:
             pieces.append((key, piece))
         return fit, key if piece is not None else ""
