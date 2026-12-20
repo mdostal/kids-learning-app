@@ -19,8 +19,9 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     await page.evaluate(() => {
-      // Keep the delivery off the Letters route. On Glim days the sled can deliver on the way there.
-      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'sledHill', metFriends: ['wick'] }] }));
+      // One met friend is the recipient every day. Pipkin stands far east, away from the
+      // sled hill (Wick is within reach of it) and the Letters route (Glim is beside it).
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'sledHill', metFriends: ['pipkin'] }] }));
     });
     await page.reload();
     await expectScene(page, 'home');
@@ -28,7 +29,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await mapSettled(page);
     const kettle = (await game.getAttribute('data-cocoa-kettle'))!.split(',').map(Number);
     await tapDesign(page, kettle[0]! - Number(await game.getAttribute('data-cam-x')), kettle[1]! - Number(await game.getAttribute('data-cam-y')));
-    await expect(game).toHaveAttribute('data-delivery', 'nubbin>wick');
+    await expect(game).toHaveAttribute('data-delivery', 'nubbin>pipkin');
     const delivery = await game.getAttribute('data-delivery');
     await page.reload();
     await expectScene(page, 'home');
