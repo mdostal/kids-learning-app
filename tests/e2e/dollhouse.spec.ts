@@ -19,7 +19,7 @@ test('Dollhouse Decorator: guided sorting and spatial words, free play opens, th
   await expectScene(page, 'world:house');
   const house = page.getByRole('dialog', { name: 'Dollhouse' });
   await expect(async () => {
-    if (!(await house.isVisible())) await tapDesign(page, 645, 240);
+    if (!(await house.isVisible())) await tapDesign(page, 820, 240);
     await expect(house).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: waitFor(15000) });
   await expect(page.locator('#game')).toHaveAttribute('data-dollhouse', 'open');
@@ -106,7 +106,7 @@ test('Dollhouse Decorator in calm mode: no motion, help still glows the way', as
   await expectScene(page, 'world:house');
   const house = page.getByRole('dialog', { name: 'Dollhouse' });
   await expect(async () => {
-    if (!(await house.isVisible())) await tapDesign(page, 645, 240);
+    if (!(await house.isVisible())) await tapDesign(page, 820, 240);
     await expect(house).toBeVisible({ timeout: 1500 });
   }).toPass({ timeout: waitFor(15000) });
   await house.getByRole('button', { name: 'Help', exact: true }).tap();

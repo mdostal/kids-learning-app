@@ -786,11 +786,13 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
     props: {
       'toy-box': { x: 1080, y: 470, width: 80, height: 90, standAt: { x: 1080, y: 760 } },
       lantern: { x: 515, y: 200, width: 70, height: 80, standAt: { x: 515, y: 760 } },
+      // The Plushie Salon sign (PANT-2832): on the empty wall between the lantern and the window.
+      salon: { x: 650, y: 215, width: 140, height: 130, standAt: { x: 650, y: 760 } },
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
-      // The Dollhouse Decorator (PANT-2823): a little dollhouse on the empty wall between the hanging lamp and the window, 24 px clear of every other box.
-      dollhouse: { x: 645, y: 240, width: 100, height: 150, standAt: { x: 645, y: 760 } },
+      // The Dollhouse Decorator (PANT-2823): a little dollhouse between the salon and the shop, 24 px clear of every other box.
+      dollhouse: { x: 820, y: 240, width: 100, height: 150, standAt: { x: 820, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },

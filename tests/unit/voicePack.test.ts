@@ -73,13 +73,14 @@ describe('recorded voice', () => {
     // Cloud Meadow sky archipelago and Tumbled Star story lines, 0.77 since the sticker playscape added
     // 135 sticker and play-page lines, 0.76 since the reading path added its board lines and the missing
     // digraph and vowel-team sound lines, 0.75 since the reading path's Blend and Words stones (2026-12-19) added
-    // their lines and 42 decodable words; put it back to 0.95 after the next voice run.)
+    // their lines and 42 decodable words, 0.74 since the Plushie Salon (PANT-2832) added its 20 unslotted lines;
+    // put it back to 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const coverage = (lines: typeof plain) => lines.filter((l) => voiced.get(l.id)?.audio).length / lines.length;
     // Keep the previous floor outside the dollhouse. Its new cues use device speech
-    // until the next recording run (PANT-2823). Measured overall coverage is 73.97%.
-    expect(coverage(plain.filter((l) => !l.id.startsWith('dollhouse.')))).toBeGreaterThan(0.75);
-    expect(coverage(plain)).toBeGreaterThan(0.739);
+    // until the next recording run (PANT-2823).
+    expect(coverage(plain.filter((l) => !l.id.startsWith('dollhouse.')))).toBeGreaterThan(0.74);
+    expect(coverage(plain)).toBeGreaterThan(0.734);
   });
 });
