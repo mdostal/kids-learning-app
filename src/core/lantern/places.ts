@@ -791,6 +791,8 @@ export const PAINTED_PLACES: readonly PaintedPlace[] = [
       outfits: { x: 270, y: 430, width: 80, height: 80, standAt: { x: 270, y: 760 } },
       // The Cozy Shop counter (PANT-2640), run by Pip from beside the toy box: on the empty wall, 24 px clear of every other box.
       atelier: { x: 1040, y: 270, width: 180, height: 140, standAt: { x: 1040, y: 760 } },
+      // The Dollhouse Decorator (PANT-2823): a little dollhouse between the salon and the shop, 24 px clear of every other box.
+      dollhouse: { x: 820, y: 240, width: 100, height: 150, standAt: { x: 820, y: 760 } },
     },
     storySpots: {
       mirror: { x: 310, y: 225, width: 144, height: 200, standAt: { x: 310, y: 760 } },

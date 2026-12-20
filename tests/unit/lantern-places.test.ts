@@ -39,7 +39,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
-    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'lantern', 'outfits', 'salon', 'toy-box']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'dollhouse', 'lantern', 'outfits', 'salon', 'toy-box']);
     expect(Object.keys(house.spots)).toEqual([]);
   });
 
@@ -70,12 +70,12 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(sky.layers?.filter((l) => l.drift || l.sway).map((l) => l.depth)).toEqual([-30, 900]);
   });
 
-  it('the Cozy Shop counter keeps 24 px between its tap box and every other one, and the top bar (PANT-2640)', () => {
+  it.each(['atelier', 'dollhouse'])('%s keeps 24 px between its tap box and every other one, and the top bar', (id) => {
     const house = paintedPlace('house', 'main')!;
-    const shop = house.props!.atelier!;
+    const target = house.props![id]!;
     const edges = (h: Hotspot) => ({ l: h.x - h.width / 2, r: h.x + h.width / 2, t: h.y - h.height / 2, b: h.y + h.height / 2 });
-    const a = edges(shop);
-    for (const { name, at } of hotspotsOf(house).filter((h) => h.name !== 'atelier')) {
+    const a = edges(target);
+    for (const { name, at } of hotspotsOf(house).filter((h) => h.name !== id)) {
       const o = edges(at);
       const gap = Math.max(o.l - a.r, a.l - o.r, o.t - a.b, a.t - o.b);
       expect(gap, name).toBeGreaterThanOrEqual(24);
