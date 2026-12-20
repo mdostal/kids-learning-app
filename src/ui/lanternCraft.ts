@@ -118,7 +118,7 @@ export function openLanternCraft({ progress, lines }: Services, resume: () => vo
   function paper(el: HTMLElement, l: Lantern, i: number) {
     const tint = l.tints[i];
     const cut = l.cuts[i];
-    el.dataset.tint = tint ?? '';
+    el.dataset.paper = tint ?? '';
     el.style.setProperty('--c', tint ? shades[tint] : '');
     el.innerHTML = cut ? shapeSvg(cut) : '';
   }

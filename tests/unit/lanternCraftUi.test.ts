@@ -53,9 +53,9 @@ describe('the lantern workshop dialog (PANT-2836)', () => {
     expect(button('panel 1').classList.contains('hint')).toBe(true);
     button('blue').click();
     expect(said.at(-1)).toBe('craft.warm');
-    expect(button('panel 1').dataset.tint).toBe('');
+    expect(button('panel 1').dataset.paper).toBe('');
     button('red').click();
-    expect(button('panel 1').dataset.tint).toBe('red');
+    expect(button('panel 1').dataset.paper).toBe('red');
     expect(button('panel 2').classList.contains('hint')).toBe(true);
     button('yellow').click();
     button('panel 3').click();

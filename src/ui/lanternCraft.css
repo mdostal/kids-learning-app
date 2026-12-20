@@ -72,9 +72,9 @@
   background: #fff8ee;
   box-shadow: none;
 }
-.craft .panel[data-tint]:not([data-tint='']) { border-style: solid; background: var(--c); }
+.craft .panel[data-paper]:not([data-paper='']) { border-style: solid; background: var(--c); }
 .craft .panel svg { width: 70%; height: auto; }
-.craft.dusk .panel[data-tint]:not([data-tint='']) { box-shadow: 0 0 28px var(--c), inset 0 0 26px #fff6c8; }
+.craft.dusk .panel[data-paper]:not([data-paper='']) { box-shadow: 0 0 28px var(--c), inset 0 0 26px #fff6c8; }
 .craft.dusk .panel svg { filter: drop-shadow(0 0 8px #fff6c8); }
 .craft .tassel {
   width: 88px;
