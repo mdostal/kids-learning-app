@@ -376,7 +376,9 @@ export interface PlushHatPlacement {
   readonly originY: number;
   /** The brim (cuff) width on the head. */
   readonly brimWidth: number;
-  /** The brim line, the hat's top (pom-pom) and its lowest point (the cuff front on the forehead). */
+  /** The hat picture is drawn down to this row (its own px): below the cuff's lip it shows the hat's inside. */
+  readonly cropY: number;
+  /** The brim line, the hat's top (pom-pom) and its lowest point (the cuff's front lip on the forehead). */
   readonly brimY: number;
   readonly top: number;
   readonly bottom: number;
@@ -393,6 +395,7 @@ export function plushHatPlacement(anchor: PlushHatAnchor): PlushHatPlacement {
     originX: art.cuffX / art.width,
     originY: art.cuffY / art.height,
     brimWidth: art.cuffWidth * scaleX,
+    cropY: art.bottomY,
     brimY: anchor.y,
     top: anchor.y - art.cuffY * scaleY,
     bottom: anchor.y + (art.bottomY - art.cuffY) * scaleY,

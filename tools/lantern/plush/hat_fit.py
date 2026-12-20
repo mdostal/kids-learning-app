@@ -37,7 +37,7 @@ HAT_FIT = 1.02
 # Hat height scale over width scale: the soft knit hat sits snug and a little lower than the painting.
 HAT_SQUASH = 0.85
 # Cell px between the hat's lowest point and the top of the eyes.
-HAT_EYE_GAP = 3
+HAT_EYE_GAP = 2
 # Opening disk radius (cell px): antenna stalks, bulbs, ear tips, leaf ears and tufts are thinner than this.
 HAT_SKULL_R = 24
 # Head width over eye-centre spacing (2.0 to 2.5 across the cast where the ears stand clear of the head).
@@ -51,19 +51,26 @@ ALPHA_SOLID = 96
 
 
 def hat_art(hat_png: Path) -> dict:
-    """Where the hat picture's cuff is: its widest row nearest the bottom (the cuff's side edges), its centre,
-    width and the picture's lowest opaque row (the front of the cuff, which sits on the forehead)."""
-    a = np.array(Image.open(hat_png).convert("RGBA"))[..., 3] > ALPHA_SOLID
+    """Where the hat picture's brim is. The picture is painted from a little below, so under the cuff's
+    front lip it shows the dark inside of the hat; worn, the head fills that opening. The brim line is
+    that lip (the first dark row under the cuff in the middle column): the hat is cut there on a plush
+    head (cropY), and its width there is the cuff width matched to the head."""
+    rgba = np.array(Image.open(hat_png).convert("RGBA")).astype(np.float32)
+    a = rgba[..., 3] > ALPHA_SOLID
     widths = a.sum(axis=1)
-    cuff_y = int(np.where(widths >= 0.985 * widths.max())[0].max())
-    xs = np.where(a[cuff_y])[0]
+    band = np.where(widths >= 0.985 * widths.max())[0]
+    xs = np.where(a[int(band[0])])[0]
+    mid = int(round((xs[0] + xs[-1]) / 2))
+    luma = 0.299 * rgba[:, mid, 0] + 0.587 * rgba[:, mid, 1] + 0.114 * rgba[:, mid, 2]
+    lip = int(band[0]) + int(np.argmax(luma[int(band[0]) :] < 0.5 * np.median(luma[int(band[0]) - 20 : int(band[0])])))
+    xs = np.where(a[lip])[0]
     return {
         "width": a.shape[1],
         "height": a.shape[0],
         "cuffX": round((xs[0] + xs[-1] + 1) / 2, 1),
-        "cuffY": cuff_y,
+        "cuffY": lip,
         "cuffWidth": int(xs[-1] - xs[0] + 1),
-        "bottomY": int(np.where(a.any(axis=1))[0].max()),
+        "bottomY": lip,
     }
 
 
@@ -194,8 +201,8 @@ def fit_hat(head: dict, art: dict, eye_share: float, width_cap: float | None) ->
 def hat_silhouette(hat_png: Path, art: dict, fit: dict) -> np.ndarray:
     """The hat's alpha in cell px, placed as PuppetView places it (rot 0)."""
     sx, sy = fit["scale"], fit["scale"] * HAT_SQUASH
-    hat = Image.open(hat_png).convert("RGBA")
-    w, h = max(1, round(art["width"] * sx)), max(1, round(art["height"] * sy))
+    hat = Image.open(hat_png).convert("RGBA").crop((0, 0, art["width"], art["cuffY"]))
+    w, h = max(1, round(art["width"] * sx)), max(1, round(art["cuffY"] * sy))
     hat = hat.resize((w, h), Image.Resampling.LANCZOS)
     ox, oy = fit["x"] - art["cuffX"] * sx, fit["brim"] - art["cuffY"] * sy
     layer = Image.new("RGBA", (CELL_W + 400, CELL_H + 400), (0, 0, 0, 0))

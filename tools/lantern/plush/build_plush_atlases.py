@@ -697,7 +697,7 @@ def write_hat_anchors() -> None:
         "export const PLUSH_HAT_ART = {",
         f"  width: {art['width']},",
         f"  height: {art['height']},",
-        "  /** Centre and width of the cuff at its side edges (the brim line), and the cuff front's lowest row. */",
+        "  /** Centre and width of the cuff at its front lip (the brim line). Below the lip the picture shows the hat's inside, so on a head it is cut at cuffY (bottomY). */",
         f"  cuffX: {art['cuffX']},",
         f"  cuffY: {art['cuffY']},",
         f"  cuffWidth: {art['cuffWidth']},",

@@ -848,6 +848,8 @@ export class PuppetView extends Phaser.GameObjects.Container {
         .setPosition(lx * cos - ly * sin, pose.offsetY + lx * sin + ly * cos)
         .setRotation(pose.rotRad + anchor.rot * (Math.PI / 180) * pose.flipX)
         .setScale(fit.scaleX * sx, fit.scaleY * sy)
+        // Below the cuff's front lip the picture shows the hat's inside; on a head the head fills it.
+        .setCrop(0, 0, this.plushHat.width, fit.cropY)
       this.drawOverHat(anchor.over, pose)
     } else {
       this.plushHat?.setVisible(false)
