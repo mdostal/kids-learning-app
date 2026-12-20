@@ -220,8 +220,7 @@ export function openSalon({ progress, lines }: Services, resume: () => void) {
     }
     const was = game.goal;
     const who = game.look.friend;
-    const asBow = was?.kind === 'bow' && tool === 'clip' && color;
-    after(asBow ? game.pick(color) : game.use(tool, color), was, who);
+    after(game.use(tool, color), was, who);
   }
   function choose(c: Color) {
     color = c;
