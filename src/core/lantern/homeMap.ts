@@ -479,6 +479,50 @@ export function exitDoor(spot: HomeSpot): Pt {
   return spot.door ?? TRAIL_NODES[spotNode(spot)];
 }
 
+/** A signpost as drawn on the home map (screen px): the foot of its post, half its width and its height. */
+export interface SignBox {
+  x: number;
+  y: number;
+  half: number;
+  height: number;
+}
+
+/** The guide's body on the home map (screen px at HOME_GUIDE_SCALE): half its width and its height from the feet. */
+export const GUIDE_BODY = { half: 70, height: 200 } as const;
+
+/** How much of the guide's width a sign may overlap before it counts as hiding the guide (screen px). */
+const SIGN_OVERLAP = 12;
+
+/**
+ * Is a guide standing at `p` (screen px, its feet) hidden behind `sign`? The sign is drawn over the
+ * guide when its foot is lower on the screen (it stands in front), and it hides the guide when its
+ * board reaches up over the guide's feet and the two overlap side by side.
+ */
+export function behindSign(p: Pt, sign: SignBox): boolean {
+  const dy = sign.y - p.y;
+  if (dy <= 0 || dy >= sign.height) return false;
+  return Math.abs(sign.x - p.x) < sign.half + GUIDE_BODY.half - SIGN_OVERLAP;
+}
+
+/**
+ * Where the guide stands at `p` (screen px) in full view of the child: `p` itself when no signpost
+ * hides it, else just beside the sign that does. Verify 12-20: back out of the Writing cabin the guide
+ * stood right behind the Writing sign (its junction is a step above the post), and the Counting,
+ * Letters and House junctions half hide it the same way. Of the two sides, the one with the less
+ * painted ground under the guide's feet (`crowd`, lower is better) wins, then the side the guide
+ * already leans to; a side another sign hides is never used, and with none free the guide stays put.
+ */
+export function clearOfSigns(p: Pt, signs: readonly SignBox[], crowd: (q: Pt) => number = () => 0): Pt {
+  const hiding = signs.find((s) => behindSign(p, s));
+  if (!hiding) return p;
+  const toward = p.x <= hiding.x ? -1 : 1;
+  const sides = [toward, -toward]
+    .map((side) => ({ x: hiding.x + side * (hiding.half + GUIDE_BODY.half), y: p.y }))
+    .filter((q) => !signs.some((s) => behindSign(q, s)));
+  if (sides.length === 0) return p;
+  return sides.reduce((best, q) => (crowd(q) < crowd(best) ? q : best));
+}
+
 /**
  * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
  * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
@@ -627,4 +671,48 @@ export function walkTo(from: Pt, to: TrailNode, open: OpenEdges = NO_HIDDEN): Pt
   const path = trailBetween(nearestNode(from, open), to, open).map((n) => TRAIL_NODES[n]);
   if (path.length >= 2 && dist(from, path[1]!) <= dist(path[0]!, path[1]!)) path.shift();
   return path;
+}
+
+/** How far a walk through `points` goes, starting at `from`. */
+function walkLength(from: Pt, points: readonly Pt[]): number {
+  let total = 0;
+  let at = from;
+  for (const p of points) {
+    total += dist(at, p);
+    at = p;
+  }
+  return total;
+}
+
+/**
+ * The points to walk through to reach any spot by the trails (painting px), not only a junction:
+ * along the trails to the trail point nearest the spot (through whichever end of its stretch is
+ * shorter), then the last short step off the trail onto the spot. A walk that starts on the spot's
+ * own stretch goes straight along it. So a friend or the guide sent to a thing beside the trail
+ * walks there at walking pace, never across the painting (t-045: the sled from far away).
+ */
+export function walkToSpot(from: Pt, spot: Pt, open: OpenEdges = NO_HIDDEN): Pt[] {
+  const q = nearestTrailPoint(spot, open);
+  let edge: readonly [TrailNode, TrailNode] | null = null;
+  let best = Infinity;
+  for (const e of walkableEdges(open)) {
+    const A = TRAIL_NODES[e[0]];
+    const B = TRAIL_NODES[e[1]];
+    // The stretch q lies on: q is on segment AB when the two parts add up to its length.
+    const off = dist(A, q) + dist(q, B) - dist(A, B);
+    if (off < best) {
+      best = off;
+      edge = e;
+    }
+  }
+  const tail = dist(q, spot) > 1 ? [q, spot] : [spot];
+  if (!edge) return tail;
+  // Already on that stretch (or as close to the spot as the trail comes): walk straight along it.
+  const along = nearestTrailPoint(from, open);
+  const onStretch =
+    dist(from, along) < 4 &&
+    Math.abs(dist(TRAIL_NODES[edge[0]], along) + dist(along, TRAIL_NODES[edge[1]]) - dist(TRAIL_NODES[edge[0]], TRAIL_NODES[edge[1]])) < 1;
+  if (onStretch) return tail;
+  const ways = edge.map((end) => [...walkTo(from, end, open), ...tail]);
+  return walkLength(from, ways[0]!) <= walkLength(from, ways[1]!) ? ways[0]! : ways[1]!;
 }

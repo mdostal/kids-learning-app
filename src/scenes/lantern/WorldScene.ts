@@ -532,7 +532,11 @@ export class LanternWorldScene extends WorldScene {
     } else {
       refreshPaw();
     }
-    addWalkerSwitcher(this, hero);
+    // After a switch the new walker wears its own outfit (the peg goes on from it), and a friend seated here who now walks leaves its seat.
+    addWalkerSwitcher(this, hero, undefined, () => {
+      this.applyOutfit();
+      this.syncBuddy(place);
+    });
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
@@ -596,12 +600,19 @@ export class LanternWorldScene extends WorldScene {
     const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
+    // A friend is shown once: the walker wins, then the buddy (t-046).
+    const walker: string = this.hero?.puppet.skin ?? this.svc.progress.walker;
     for (const [fid, view] of this.placeFriends) {
-      const away = fid === id;
+      const away = fid === id || fid === walker;
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
-    if (id === this.buddyId) return;
+    const showBuddy = (): void => {
+      const away = this.buddyId === walker;
+      this.buddyView?.setVisible(!away);
+      if (this.buddyView?.zone.input) this.buddyView.zone.input.enabled = !away;
+    };
+    if (id === this.buddyId) return showBuddy();
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -625,6 +636,7 @@ export class LanternWorldScene extends WorldScene {
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+    showBuddy();
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */

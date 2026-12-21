@@ -3,8 +3,9 @@
  * the deck, slope tilt and the rider seat points. Pure, so it can be unit tested; HomeScene
  * moves the sled, its near rail and the riders as one rig.
  */
-import type { Pt } from './homeMap';
+import { walkToSpot, type OpenEdges, type Pt } from './homeMap';
 import { plushSpecFor } from './plushSprites';
+import { SLED_RIDE } from './worldThings';
 
 /**
  * The deck of the painted sled, measured from its art (the 100x76 cut of SLED in worldThings: the
@@ -66,6 +67,28 @@ export const SLED_SEATS: Readonly<Record<SledSeat, Pt>> = {
   back: deckSeat('back'),
   solo: deckSeat('solo'),
 };
+
+/**
+ * Where the riders stand to climb on (painting px from the crest of the run, `SLED_RIDE[0]`): on the
+ * trail that passes just below the sled, the guide by its front and a rider by its back. t-045
+ * (verify 12-20): a tap on the sled from far away walks both of them here along the trails first;
+ * the hop onto the deck is then a short one.
+ */
+export const SLED_BOARD: Readonly<Record<'hero' | 'rider', { dx: number; dy: number }>> = {
+  hero: { dx: 62, dy: 45 },
+  rider: { dx: -38, dy: 22 },
+};
+
+/** Where `who` stands to climb on the sled (painting px). */
+export function sledBoardSpot(who: keyof typeof SLED_BOARD): Pt {
+  const crest = SLED_RIDE[0]!;
+  return { x: crest.x + SLED_BOARD[who].dx, y: crest.y + SLED_BOARD[who].dy };
+}
+
+/** The walk (painting px) from `from` to where `who` climbs on the sled: along the trails, then the short step to the spot. */
+export function sledBoardWalk(from: Pt, who: keyof typeof SLED_BOARD, open?: OpenEdges): Pt[] {
+  return walkToSpot(from, sledBoardSpot(who), open);
+}
 
 export const MIN_TILT_DEG = 6;
 export const MAX_TILT_DEG = 18;
