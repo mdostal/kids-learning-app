@@ -998,8 +998,13 @@ test.describe('the lantern look', () => {
     await page.waitForTimeout(600);
     await tapSpot(page, SPOTS.homeDoor);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
+    // By the Counting sign: beside it, not behind it (verify 12-20), so a step off the junction.
     const numbers = toScreen(TRAIL_NODES.numbers);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(numbers.x)},${Math.round(numbers.y)}`);
+    const fromNumbers = async () => {
+      const [x, y] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return Number.isFinite(y) ? Math.hypot(x - numbers.x, y - numbers.y) : Infinity;
+    };
+    await expect.poll(fromNumbers).toBeLessThan(260);
     expect(await homeAt()).toBe('numbers');
 
     // Walk on and rest somewhere else. A change in the grown-up area redraws the map: the guide is
@@ -1243,17 +1248,17 @@ test.describe('the lantern look', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    // Start with the guide resting at the plaza north junction, where the ice pond is in view.
+    // Start with the guide resting at the plaza (the ring's north point), where the ice pond is in view.
     await page.evaluate(() => {
       const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
-      saved.children[0].homeAt = 'plazaN';
+      saved.children[0].homeAt = 'plaza';
       localStorage.setItem('kla.progress', JSON.stringify(saved));
     });
     await page.goto('./');
     await expectScene(page, 'home');
     const game = page.locator('#game');
-    const plazaN = toScreen(TRAIL_NODES.plazaN);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plazaN.x)},${Math.round(plazaN.y)}`, { timeout: waitFor(5_000) });
+    const plaza = toScreen(TRAIL_NODES.plaza);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(plaza.x)},${Math.round(plaza.y)}`, { timeout: waitFor(5_000) });
     await mapSettled(page);
 
     // The ice pond is listed among the world things.
@@ -1270,8 +1275,8 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-things-moving', /ice-pond\/ice/);
     await expect(game).toHaveAttribute('data-things-tapped', /ice-pond\/ice/);
 
-    // The guide walks to the pond (it moves from plazaN).
-    await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(10_000) }).not.toBe(`${Math.round(plazaN.x)},${Math.round(plazaN.y)}`);
+    // The guide walks to the pond (it moves from the plaza's north point).
+    await expect.poll(async () => game.getAttribute('data-guide-at'), { timeout: waitFor(10_000) }).not.toBe(`${Math.round(plaza.x)},${Math.round(plaza.y)}`);
 
     // No card opens: the pirouette is just for fun.
     await expect(game).toHaveAttribute('data-card', 'none');

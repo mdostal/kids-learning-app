@@ -42,6 +42,7 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
+import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
@@ -178,7 +179,52 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
+    if (place.id === 'cloud-meadow-sky') this.addTrainSign();
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
+  }
+
+  /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left opens it over the meadow. */
+  private addTrainSign(): void {
+    const key = 'lantern.train-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e2ab6c';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🚂🛤️', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(200, 230, key).setDepth(1).setName('train-table');
+    this.addSpot(sign, { x: 200, y: 660 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the table.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'train');
+      const dismiss = openTrainTable(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**
@@ -453,7 +499,11 @@ export class LanternWorldScene extends WorldScene {
     } else {
       refreshPaw();
     }
-    addWalkerSwitcher(this, hero);
+    // After a switch the new walker wears its own outfit (the peg goes on from it), and a friend seated here who now walks leaves its seat.
+    addWalkerSwitcher(this, hero, undefined, () => {
+      this.applyOutfit();
+      this.syncBuddy(place);
+    });
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
@@ -517,12 +567,19 @@ export class LanternWorldScene extends WorldScene {
     const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
+    // A friend is shown once: the walker wins, then the buddy (t-046).
+    const walker: string = this.hero?.puppet.skin ?? this.svc.progress.walker;
     for (const [fid, view] of this.placeFriends) {
-      const away = fid === id;
+      const away = fid === id || fid === walker;
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
-    if (id === this.buddyId) return;
+    const showBuddy = (): void => {
+      const away = this.buddyId === walker;
+      this.buddyView?.setVisible(!away);
+      if (this.buddyView?.zone.input) this.buddyView.zone.input.enabled = !away;
+    };
+    if (id === this.buddyId) return showBuddy();
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -546,6 +603,7 @@ export class LanternWorldScene extends WorldScene {
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+    showBuddy();
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */

@@ -10,9 +10,10 @@
  */
 
 import type { Critter } from '../activities/finds/everywhere';
+import { FOOTBRIDGE_ART } from './footbridge';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS } from './homeMap';
 import { PAINTED_PLACES, type PaintedPlace } from './places';
-import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
+import { ALL_PLUSH_FILES, PLUSH_CELL, PLUSH_OVER_HAT_ASSET, PLUSH_SEAT_ATLASES, PLUSH_WALK_STRIPS, VILLAGE_TREE_ASSETS } from './plushSprites';
 import { HOME_TILE_ID, WORLD_BACKDROP, WORLD_TILES } from './worldMap';
 import { TOYLAND_KEY, TOYLAND_SHEET } from './toyland';
 import { TREASURE_KINDS, type TreasureKind } from './worldTreasures';
@@ -25,7 +26,7 @@ export interface PaintedFile {
   frame?: { readonly frameWidth: number; readonly frameHeight: number };
 }
 
-const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png'] as const;
+const OUTFIT_FILES = ['outfits/winter/hat.png', 'outfits/winter/scarf.png', 'outfits/winter/mitten.png', 'outfits/winter/mitten-red.png'] as const;
 /** A sign painting is a board on a post: the board (the picture) is this much of its height, from the top. */
 export const SIGN_BOARD = 0.72;
 
@@ -79,6 +80,12 @@ export const HOME_PROP_FRAME = {
 } as const;
 
 /**
+ * The painted Frosted Chime Footbridge: one picture of the whole bridge (deck, rails and front beam),
+ * cut by tools/lantern/footbridge/build.py; src/core/lantern/footbridge.ts lays it along its trail.
+ */
+export const FOOTBRIDGE_KEY = 'lantern.props.footbridge';
+
+/**
  * Painted story props (story/props.webp, 8x3, 224x224 cells): the soup story's wash tub, pot, soup
  * and turnips, the shell story's mounds, crab and shells, the button story's things, the errand
  * keepsakes and the firefly errand's hedgehog. Painted and packed by tools/lantern/story/ (frame order: art/story/picks.json, the
@@ -121,6 +128,7 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
   { key: HOME_MAP.texture, file: 'worlds/winter-isometric-map.jpg' },
   { key: WORLD_BACKDROP.texture, file: WORLD_BACKDROP.file },
   { key: HOME_PROPS_KEY, file: 'props/home-props.webp', frame: HOME_PROPS_CELL },
+  { key: FOOTBRIDGE_KEY, file: FOOTBRIDGE_ART.file },
   { key: 'lantern.props.door-thresholds', file: 'props/door-thresholds.webp', frame: { frameWidth: 320, frameHeight: 320 } },
   // Toy Land: the painted toys cut out of the map tiles (tools/lantern/toyland/build.py, src/core/lantern/toyland.ts).
   { key: TOYLAND_KEY, file: TOYLAND_SHEET.file, frame: { frameWidth: TOYLAND_SHEET.cell, frameHeight: TOYLAND_SHEET.cell } },
@@ -138,6 +146,14 @@ export const LANTERN_ASSETS: readonly PaintedFile[] = [
     file: strip.file,
     frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
   })),
+  // Seated sled frames (one cell per look), used instead of the cropped idle frame on the sled.
+  ...PLUSH_SEAT_ATLASES.map((seat) => ({
+    key: seat.key,
+    file: seat.file,
+    frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height },
+  })),
+  // Antennae, ears and horns drawn over the Dress-up hat (frames are cut from it at runtime).
+  { key: PLUSH_OVER_HAT_ASSET.key, file: PLUSH_OVER_HAT_ASSET.file },
   ...VILLAGE_TREE_ASSETS.map((tree) => ({ key: tree.key, file: tree.file })),
   ...OUTFIT_FILES.map((file) => ({ key: `outfit.winter.${file.split('/').pop()!.replace('.png', '')}`, file })),
   ...HOME_SPOTS.map((spot) => ({ key: signKey(spot.id), file: `signs/${spot.id}.png` })),

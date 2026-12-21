@@ -1,9 +1,31 @@
 import { expect, test, waitFor, type Page } from './test';
 import { DESIGN, expectScene, openMap, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot } from './helpers';
-import { toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { nearestNode, toScreen, trailBetween, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { COCOA_STOP } from '../../src/core/layout';
 import { FRIEND_SPOTS } from '../../src/core/lantern/friends';
-import { answerCard, mapSettled, signOnScreen } from './lantern-helpers';
+import { bakedAt } from '../../src/core/lantern/bakedProps';
+import { answerCard, mapSettled, signOnScreen, walkTrail } from './lantern-helpers';
+
+/*
+ * src/core/lantern/cocoa.ts reads worldSnow.json without an import attribute, which the test runner cannot load,
+ * so the cocoa places come from the bake here, the way cocoa.ts places them (`bakedSpot`).
+ */
+
+/**
+ * The kettle's junction: the founder moved the kettle from Sled Hill to the south of the plaza
+ * (Dev Mode, 12-19 and 12-20), so its junction is the nearest one there, where a child sees it and taps it.
+ */
+const KETTLE_AT = nearestNode(bakedAt('cocoa-kettle', TRAIL_NODES.sledHill));
+
+/** `GUIDE_REACH` in cocoa.ts: the guide hands the cocoa over from this close (painting px). */
+const GUIDE_REACH = 160;
+
+/** Where a home friend stands (painting px). */
+const homeSpot = (id: string): Pt => {
+  const f = FRIEND_SPOTS.find((s) => s.id === id);
+  if (!f || f.where !== 'home') throw new Error(`no home friend ${id}`);
+  return f.at;
+};
 
 /** The child's saved record, as the app keeps it. */
 const me = (page: import('@playwright/test').Page) =>
@@ -18,11 +40,10 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
-    await page.evaluate(() => {
-      // One met friend is the recipient every day. Pipkin stands far east, away from the
-      // sled hill (Wick is within reach of it) and the Letters route (Glim is beside it).
-      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'sledHill', metFriends: ['pipkin'] }] }));
-    });
+    // Keep the recipient away from the Letters route regardless of the day.
+    await page.evaluate((homeAt) => {
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt, metFriends: ['pipkin'] }] }));
+    }, KETTLE_AT);
     await page.reload();
     await expectScene(page, 'home');
     const game = page.locator('#game');
@@ -80,19 +101,30 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await expect(game).toHaveAttribute('data-delivery', 'nubbin>wick', { timeout: waitFor(5_000) });
     await mapSettled(page);
 
-    // Walk up the trail toward Sled Hill, where Wick stands in the founder's layout (258,622, Dev Map 12-19): the sled
-    // follows the path and the guide passes within reach. Tap the trail itself just short of Wick (a tap on Wick would
-    // greet them first, a met-friend heart on top of the cocoa's three).
-    const wick = FRIEND_SPOTS.find((f) => f.id === 'wick');
-    expect(wick && 'at' in wick ? Math.hypot(wick.at.x - TRAIL_NODES.sledHill.x, wick.at.y - TRAIL_NODES.sledHill.y) : Infinity).toBeLessThan(160);
-    const past = toScreen({ x: 330, y: 556 });
+    // Walk down his south-west path to the bend: Wick stands beside the Letters path just past it (the founder
+    // moved Wick there in Dev Mode, 12-20), so the sled follows the path and the guide passes within reach.
+    const wick = homeSpot('wick');
+    const bendAt = TRAIL_NODES.southWestBend;
+    expect(Math.hypot(wick.x - bendAt.x, wick.y - bendAt.y)).toBeLessThan(GUIDE_REACH);
+    // From the plaza the bend lies under the put-the-sled-back button in the bottom left corner, so first walk
+    // halfway down the path (the sled in tow, still out of Wick's reach): then the bend is in the middle of the screen.
+    const down = trailBetween('plazaSW', 'southWestBend');
+    const half = down[Math.floor(down.length / 2)]!;
+    expect(Math.hypot(wick.x - TRAIL_NODES[half].x, wick.y - TRAIL_NODES[half].y)).toBeGreaterThan(GUIDE_REACH);
+    const halfAt = toScreen(TRAIL_NODES[half]);
+    await tapDesign(page, halfAt.x - Number(await game.getAttribute('data-cam-x')), halfAt.y - Number(await game.getAttribute('data-cam-y')));
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(halfAt.x)},${Math.round(halfAt.y)}`, { timeout: waitFor(20_000) });
+    await expect(game).toHaveAttribute('data-delivery', 'nubbin>wick');
+    await mapSettled(page);
+    // Tap the trail itself by the bend (a tap on Wick would greet them first, a met-friend heart on top of the cocoa's three).
+    const past = toScreen({ x: bendAt.x - 15, y: bendAt.y + 7 });
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     const p = { x: past.x - camX, y: past.y - camY };
-    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail by Sled Hill on screen at ${p.x},${p.y}`).toBe(true);
+    expect(p.x > 40 && p.x < 1140 && p.y > 130 && p.y < 790, `trail by the south-west bend on screen at ${p.x},${p.y}`).toBe(true);
     // Keep the older child's finger down while a sibling pops the cove drift
     // and taps open snow. Single-touch touchscreen.tap would lift both fingers.
-    const drift = toScreen({ x: 320, y: 717 });
+    const drift = toScreen(bakedAt('sled-drift-cove', { x: 320, y: 717 }));
     await page.locator('#game canvas').evaluate((canvas, { p, drift, design }) => {
       const box = canvas.getBoundingClientRect();
       const finger = (identifier: number, x: number, y: number) => {
@@ -115,8 +147,13 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
       send('touchend', lead, []);
     }, { p, drift: { x: drift.x - camX, y: drift.y - camY }, design: DESIGN });
     await expect(game).toHaveAttribute('data-sled-toys-popped', /drift-cove/);
-    const hill = toScreen(TRAIL_NODES.sledHill);
-    await expect(game).toHaveAttribute('data-walk-target', `${Math.round(hill.x)},${Math.round(hill.y)}`);
+    // The older child's finger walks: the guide heads down the trail to the bend, and the sibling's taps on open snow
+    // never take the walk over.
+    const route = trailBetween(half, 'southWestBend').map((n) => {
+      const at = toScreen(TRAIL_NODES[n]);
+      return `${Math.round(at.x)},${Math.round(at.y)}`;
+    });
+    await expect.poll(async () => route.includes((await game.getAttribute('data-walk-target')) ?? 'none')).toBe(true);
 
     await expect(game).toHaveAttribute('data-delivery', 'none', { timeout: waitFor(20_000) });
     await expect.poll(async () => (await me(page)).delivery, { timeout: waitFor(5_000) }).toBeUndefined();
@@ -146,9 +183,8 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     };
     /** Where to tap a home friend: the middle of its body, above its feet. */
     const friendBody = (id: string): Pt => {
-      const f = FRIEND_SPOTS.find((s) => s.id === id);
-      if (!f || f.where !== 'home') throw new Error(`no home friend ${id}`);
-      return toScreen({ x: f.at.x, y: f.at.y - 60 });
+      const at = homeSpot(id);
+      return toScreen({ x: at.x, y: at.y - 60 });
     };
     const tapKettle = async (page: Page) => {
       const [x, y] = (await page.locator('#game').getAttribute('data-cocoa-kettle'))!.split(',').map(Number);
@@ -157,7 +193,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     };
 
     test('start, the kettle again only reminds, then the put-the-sled-back button stops it with no penalty', async ({ page }) => {
-      await startAt(page, { homeAt: 'sledHill' });
+      await startAt(page, { homeAt: KETTLE_AT });
       const game = page.locator('#game');
       await expect(game).toHaveAttribute('data-cocoa-stop', 'none');
       await tapKettle(page);
@@ -194,12 +230,20 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     test('start, then tap a chilly friend: the guide pulls the sled over and delivers, and nobody swaps in as buddy', async ({ page }) => {
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await startAt(page, { homeAt: 'sledHill' });
+      await startAt(page, { homeAt: KETTLE_AT });
       const game = page.locator('#game');
       await tapKettle(page);
       await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
+      // Wick stands by the Letters path, past the south-west bend (the founder's 12-20 layout): tow the sled down
+      // the trail toward Wick until Wick is in view, then the child taps Wick.
+      const wickBody = friendBody('wick');
+      const wickInView = async () => {
+        const at = await onScreen(page, wickBody);
+        return at.x > 40 && at.x < 1140 && at.y > 130 && at.y < 790;
+      };
+      await walkTrail(page, nearestNode(homeSpot('wick')), wickInView);
       await mapSettled(page);
-      const wick = await onScreen(page, friendBody('wick'));
+      const wick = await onScreen(page, wickBody);
       expect(wick.x > 40 && wick.x < 1140 && wick.y > 130 && wick.y < 790, `Wick on screen at ${wick.x},${wick.y}`).toBe(true);
       await tapDesign(page, wick.x, wick.y);
       await expect(game).toHaveAttribute('data-cocoa-event', /^(deliver|arrive):wick#/);
@@ -214,7 +258,10 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     });
 
     test('a friend who is not chilly only waves, and the mug bubble shows the way to the one waiting off screen', async ({ page }) => {
-      await startAt(page, { homeAt: 'maker', delivery: { rider: 'nubbin', to: 'glim' } });
+      // The guide stands at the Counting stop, with Ember in view up the market path (Ember stepped off the market
+      // spokes, 12-20, and is no longer in view from the Maker Barn; at the junction beside Ember, the guide's own
+      // touch area covers Ember).
+      await startAt(page, { homeAt: 'numbers', delivery: { rider: 'nubbin', to: 'glim' } });
       const game = page.locator('#game');
       await expect(game).toHaveAttribute('data-cocoa-sled', 'hooked', { timeout: waitFor(10_000) });
       const ember = await onScreen(page, friendBody('ember'));

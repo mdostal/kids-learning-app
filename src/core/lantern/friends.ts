@@ -53,13 +53,13 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
-  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 920, y: 615 }, facing: -1 },
-  { id: 'wick', where: 'home', at: { x: 258, y: 622 }, facing: 1 },
+  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 900, y: 670 }, facing: -1 },
+  { id: 'wick', where: 'home', at: { x: 99, y: 918 }, facing: 1 },
   { id: 'glim', where: 'home', at: { x: -225, y: 905 }, facing: -1 },
   { id: 'pipkin', where: 'home', at: { x: 1420, y: 970 }, facing: -1 },
   { id: 'bramble', where: 'home', at: { x: 276, y: -277 }, facing: 1 },
   { id: 'panda', where: 'home', at: { x: -926, y: 790 }, facing: 1 },
-  { id: 'ember', where: 'home', at: { x: 762, y: 1070 }, facing: -1 },
+  { id: 'ember', where: 'home', at: { x: 735, y: 1010 }, facing: -1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
   { id: 'plum', where: 'place', placeId: 'dress-up-house', seatId: 'window-seat', facing: -1 },

@@ -15,6 +15,7 @@ import { UNITS } from './activities/letters/phonemeLadder';
 import { SOUND_STONES } from './activities/letters/readingPath';
 import { PRE_PRIMER, PRIMER, sightLineId } from './activities/letters/sight';
 import type { Line, LineCatalog } from './lines';
+import { HINT_GROUPS, type HintGroupId } from './soundHints';
 import type { LineMark, TakeState } from './voiceStudio';
 
 const PHONEME = 'letters.phoneme.';
@@ -166,6 +167,8 @@ export function coverage(ids: readonly string[], state: (id: string) => CoverSta
 
 export type SectionSpec =
   | { readonly kind: 'phonics'; readonly group?: string }
+  /** The sound hints he reads for the hint card (src/core/soundHints.ts), in teaching order. */
+  | { readonly kind: 'hints'; readonly group: HintGroupId }
   | { readonly kind: 'area'; readonly area: string }
   | { readonly kind: 'file'; readonly file: string }
   | { readonly kind: 'redo' }
@@ -180,6 +183,8 @@ export function sectionKey(spec: SectionSpec): string {
       return `phonics:${spec.group ?? '*'}`;
     case 'file':
       return `file:${spec.file}`;
+    case 'hints':
+      return `hints:${spec.group}`;
     case 'area':
       return `area:${spec.area}`;
     case 'redo':
@@ -198,6 +203,8 @@ export function sectionLabel(spec: SectionSpec, phonics?: PhonicsSection): strin
       return spec.group ? `Phonics · ${phonics?.groups.find((g) => g.id === spec.group)?.label ?? spec.group}` : 'Phonics (all, teaching order)';
     case 'file':
       return `Lines: ${spec.file}`;
+    case 'hints':
+      return HINT_GROUPS.find((g) => g.id === spec.group)?.label ?? 'Sound hints';
     case 'area':
       return spec.area === 'path' ? 'Reading path' : spec.area === 'phonics' ? 'Letters & phonics' : spec.area;
     case 'redo':
@@ -237,6 +244,8 @@ export function sectionLines(spec: SectionSpec, ctx: SectionContext): Line[] {
         .filter(recordable);
     case 'file':
       return all.filter((l) => fileOf(l.id) === spec.file);
+    case 'hints':
+      return hintLines(ctx.catalog, spec.group);
     case 'area':
       return (ctx.areas ?? gameAreas(ctx.catalog, ctx.phonics)).find((a) => a.id === spec.area)?.ids.map((id) => ctx.catalog.get(id)!).filter(recordable) ?? [];
     case 'redo':
@@ -248,6 +257,12 @@ export function sectionLines(spec: SectionSpec, ctx: SectionContext): Line[] {
     case 'search':
       return spec.query.trim() ? all.filter((l) => ctx.matches(spec.query, l)) : [];
   }
+}
+
+/** The lines of a sound-hint group (hints or three times), in teaching order. */
+export function hintLines(catalog: LineCatalog, group: HintGroupId): Line[] {
+  const ids = HINT_GROUPS.find((g) => g.id === group)?.ids ?? [];
+  return ids.map((id) => catalog.get(id)).filter((l): l is Line => !!l && recordable(l));
 }
 
 const fileOf = (id: string): string => id.slice(0, id.indexOf('.') < 0 ? id.length : id.indexOf('.'));

@@ -1,7 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, tapDesign, tapMapPlace, type PlaceId } from './helpers';
-import { answerCard, mapSettled } from './lantern-helpers';
-import { HOME_PLAYS, SPOT_CRITTERS } from '../../src/core/lantern/homeMap';
+import { answerCard, mapSettled, walkTrail } from './lantern-helpers';
+import { HOME_PLAYS, SPOT_CRITTERS, spotCritterNode } from '../../src/core/lantern/homeMap';
 import { MAP_TOYS } from '../../src/core/lantern/toyland';
 
 /*
@@ -47,8 +47,15 @@ test.describe('critters for every place', () => {
     expect(marks.length).toBe(SPOT_CRITTERS.length + playCritters);
 
     for (const place of ['christmas', 'letters'] as const) {
-      const id = SPOT_CRITTERS.find((c) => c.placeId === place)!.id;
+      const critter = SPOT_CRITTERS.find((c) => c.placeId === place)!;
+      const id = critter.id;
       await visit(page, place);
+      // The founder put the Christmas mouse down by the south-west path (Dev Mode, 12-20), below the cabin's view:
+      // the child walks on to the junction it is seen from (`spotCritterNode`).
+      if (!(await onScreen(page, 'data-home-critter', id))) {
+        await walkTrail(page, spotCritterNode(critter), async () => (await onScreen(page, 'data-home-critter', id)) !== null);
+        await mapSettled(page);
+      }
       const at = await onScreen(page, 'data-home-critter', id);
       expect(at, `${id} in view at ${place}`).not.toBeNull();
       await tapDesign(page, at!.x, at!.y);

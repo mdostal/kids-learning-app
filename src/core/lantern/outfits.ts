@@ -45,8 +45,19 @@ export interface Outfit {
 const S = 1 / GUIDE_TEXELS;
 
 function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: string, place: Pick<LayerMount, 'x' | 'y' | 'ox' | 'oy'>): LayerMount {
-  return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? 'mitten' : layer}`, file, ...place };
+  return { slot, bone, z, texture: `outfit.winter.${layer === 'mittens' ? file.split('/').pop()!.replace('.png', '') : layer}`, file, ...place };
 }
+
+/**
+ * Everyone's mittens are crimson knit with cream cuffs, like the plush models' (Nubbin's, the
+ * ones he gets back in Story 1, and the Dress-up House residents'). The teal pair, painted to
+ * match the guide's own scarf, is Luma's alone (founder, 2026-12-20: the rabbit's are red, the
+ * green ones are another character's).
+ */
+export const MITTEN_FILE = 'outfits/winter/mitten-red.png';
+export const OWN_MITTENS: Partial<Record<CastSkin, { texture: string; file: string }>> = {
+  lantern: { texture: 'outfit.winter.mitten', file: 'outfits/winter/mitten.png' },
+};
 
 /**
  * Winter pictures, painted once and worn by every character: a knitted bobble hat, the guide's own
@@ -55,8 +66,8 @@ function mount(layer: OutfitLayer, slot: string, bone: string, z: number, file: 
 export const WINTER_MOUNTS: readonly LayerMount[] = [
   mount('hat', 'hat', 'head', 12, 'outfits/winter/hat.png', { x: 0, y: -84, ox: 0.5, oy: 0.86 }),
   mount('scarf', 'scarf', 'scarf', 6, 'outfits/winter/scarf.png', { x: 0, y: -49, ox: 0.5, oy: 0.34 }),
-  { ...mount('mittens', 'mittenL', 'armL', 8, 'outfits/winter/mitten.png', { x: 6, y: 34, ox: 0.5, oy: 0.3 }), flip: true },
-  mount('mittens', 'mittenR', 'armR', 8, 'outfits/winter/mitten.png', { x: -6, y: 34, ox: 0.5, oy: 0.3 }),
+  { ...mount('mittens', 'mittenL', 'armL', 8, MITTEN_FILE, { x: 6, y: 34, ox: 0.5, oy: 0.3 }), flip: true },
+  mount('mittens', 'mittenR', 'armR', 8, MITTEN_FILE, { x: -6, y: 34, ox: 0.5, oy: 0.3 }),
 ];
 
 export const OUTFITS: readonly Outfit[] = [
@@ -148,6 +159,11 @@ export function wornTextures(worn: WornLayers): { base: string; key: string; col
   return out;
 }
 
+/** The picture a mount uses on a skin: its own mittens where it has them (OWN_MITTENS). */
+export function mountTexture(m: LayerMount, skin: string): string {
+  return layerOf(m) === 'mittens' ? (OWN_MITTENS[skin as CastSkin]?.texture ?? m.texture) : m.texture;
+}
+
 /**
  * Put the worn layers on a puppet. The same mounts fit every skin. A colour's picture is used only once
  * it exists (`hasTexture`; scenes paint it first, src/scenes/lantern/wool.ts), so a missing one shows the plain wool.
@@ -157,6 +173,6 @@ export function dressPuppet(puppet: Puppet, worn: WornLayers, hasTexture: (key: 
     const layer = layerOf(m);
     const color = layer === 'mittens' ? undefined : worn.color?.[layer];
     const key = color ? woolKey(m.texture, color) : m.texture;
-    puppet.setCover(m.slot, worn[layer] ? attachment(m, color && hasTexture(key) ? key : m.texture) : null);
+    puppet.setCover(m.slot, worn[layer] ? attachment(m, color && hasTexture(key) ? key : mountTexture(m, puppet.skin)) : null);
   }
 }

@@ -56,5 +56,8 @@ drawn paths (red) and pins. `--crop x,y,w,h` is in painting px (tile `c0r0` cove
 ## Files
 
 - `apply.mjs`: the bake. `load.mjs`: loads the game's TypeScript layout modules through Vite.
-- `picture.mjs`: the picture.
+- `picture.mjs`: the picture. `--ground` also outlines the painted ground no trail may cross.
+- `src/core/lantern/paintedGround.ts`: those outlines (buildings, the pine stand west of the plaza, logs, rocks,
+  water), traced from gridded crops of this picture. `tests/unit/paintedGround.test.ts` keeps every trail off
+  them, keeps the plaza a ring, and checks that a drawn path is walked unless it runs across one.
 - `src/core/lantern/devMapOps.ts`: the pure editor model (stroke fitting, path ops, poses, undo, rebase).

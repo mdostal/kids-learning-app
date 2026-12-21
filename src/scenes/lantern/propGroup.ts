@@ -7,10 +7,17 @@
  * Members are added while the group is still where it was drawn (pose = its drawn centre, upright,
  * size 1); `place` then puts every member where the pose says. `toDrawn` maps a point on the map
  * back into the group as drawn, so the pure hit tests (`plankAt`, `pickAt`) keep their own numbers.
+ *
+ * A pose moves, turns and sizes the group exactly as it would one flat picture of the whole prop
+ * (founder, 12-20): every member's spot turns about the centre and every member's own angle turns by
+ * the same amount, every member takes the same size, and the members keep their drawing order. No
+ * member stays upright and none sorts again by where its turned spot lands, so the picture never
+ * comes apart (`placeMember`, tests/unit/propGroup.test.ts). A member's resting angle is kept in its
+ * `restAngle` data, for taps that wiggle it to come back to.
  */
 
-import { HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
-import { placePart, unplacePart, type DevPose } from '../../core/lantern/devMapOps';
+import { HOME_MAP, type Pt } from '../../core/lantern/homeMap';
+import { placeMember, placePart, unplacePart, type DevPose, type DrawnMember } from '../../core/lantern/devMapOps';
 
 type Placeable = Phaser.GameObjects.GameObject &
   Phaser.GameObjects.Components.Transform &
@@ -18,14 +25,8 @@ type Placeable = Phaser.GameObjects.GameObject &
 
 interface Member {
   obj: Placeable;
-  /** Where it stands in the group as drawn (painting px). */
-  drawn: Pt;
-  sx: number;
-  sy: number;
-  /** Its depth against its own y, as drawn. */
-  depthOff: number;
-  /** Turns with the group (parts lying on the ground); characters stay upright. */
-  turns: boolean;
+  /** How it was drawn: spot (painting px), own angle, size and depth (screen). */
+  drawn: DrawnMember;
   onPlace?: (at: Pt) => void;
 }
 
@@ -42,16 +43,13 @@ export class PropGroup {
   }
 
   /** Add a picture where it stands now (the group must still be as drawn). `drawnY` overrides a y that bobs. */
-  add(obj: Placeable | null | undefined, opts: { turns?: boolean; drawnY?: number; onPlace?: (at: Pt) => void } = {}): void {
+  add(obj: Placeable | null | undefined, opts: { drawnY?: number; onPlace?: (at: Pt) => void } = {}): void {
     if (!obj) return;
     const y = opts.drawnY ?? obj.y;
+    const angle = typeof obj.getData('restAngle') === 'number' ? (obj.getData('restAngle') as number) : obj.angle;
     this.members.push({
       obj,
-      drawn: { x: obj.x / HOME_MAP.scale, y: y / HOME_MAP.scale },
-      sx: obj.scaleX,
-      sy: obj.scaleY,
-      depthOff: obj.depth - y,
-      turns: opts.turns ?? true,
+      drawn: { at: { x: obj.x / HOME_MAP.scale, y: y / HOME_MAP.scale }, angle, scaleX: obj.scaleX, scaleY: obj.scaleY, depth: obj.depth },
       onPlace: opts.onPlace,
     });
   }
@@ -60,13 +58,14 @@ export class PropGroup {
   place(pose: DevPose): void {
     this.current = { ...pose };
     for (const m of this.members) {
-      const at = toScreen(placePart(m.drawn, this.centre, pose));
-      m.obj.setPosition(at.x, at.y);
-      m.obj.setScale(m.sx * pose.scale, m.sy * pose.scale);
-      if (m.turns) m.obj.setAngle(pose.rotation);
-      m.obj.setDepth(at.y + m.depthOff * pose.scale);
+      const placed = placeMember(m.drawn, this.centre, pose, HOME_MAP.scale);
+      m.obj.setPosition(placed.x, placed.y);
+      m.obj.setScale(placed.scaleX, placed.scaleY);
+      m.obj.setAngle(placed.angle);
+      m.obj.setData('restAngle', placed.angle);
+      m.obj.setDepth(placed.depth);
       if (m.obj.getData('scaleY') !== undefined) m.obj.setData('scaleY', m.obj.scaleY);
-      m.onPlace?.(at);
+      m.onPlace?.({ x: placed.x, y: placed.y });
     }
   }
 
