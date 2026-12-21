@@ -12,6 +12,7 @@
  */
 
 import type { ToyFoley } from './foleyToys';
+import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
 
 /**
@@ -269,34 +270,38 @@ export const ICE_POND: WorldThing = {
 };
 
 /**
- * The Frosted Chime Footbridge on the Sled Hill trail, just east of the snowy fir on the
- * west tile seam (PANT-2651). It is drawn in code over the snow. Six planks rise
- * C D E G A C from west to east, so walking east plays up the scale and walking west
- * down it; four icicles hang under the south rail.
+ * The Frosted Chime Footbridge on the Sled Hill trail (PANT-2651): one painted picture, a flat deck of
+ * six planks laid along the trail the guide walks across (`footbridge.ts`). The planks rise
+ * C D E G A C from west to east, so walking east plays up the scale and walking west down it; four
+ * icicles hang under the front beam. The parts sit where the picture's planks and beam are.
  */
 export const CHIME_BRIDGE: WorldThing = {
   id: 'chime-bridge',
   tap: 'note',
   node: 'sledHill',
-  area: { x: 135, y: 540, width: 130, height: 80 },
+  // The whole picture, turned along the trail, and the icicles under it.
+  area: { x: 133, y: 560, width: 176, height: 122 },
   parts: [
-    ...[0, 1, 2, 3, 4, 5].map((deg): ThingPart => ({ id: `plank-${deg}`, at: { x: 82 + deg * 21, y: 535 }, r: 9, note: deg, foley: ['wood', 'snow'] })),
-    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: { x: 98 + i * 26, y: 568 }, r: 7, note: deg, foley: ['ice'] })),
+    ...PLANK_SPOTS.map((at, deg): ThingPart => ({ id: `plank-${deg}`, at, r: 9, note: deg, foley: ['wood', 'snow'] })),
+    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: ICICLE_SPOTS[i]!, r: 7, note: deg, foley: ['ice'] })),
   ],
 };
 
-/** A plank's footprint across the bridge (painting px): half its width along the trail, half its length across it. */
-export const PLANK_HALF = { x: 10.5, y: 30 } as const;
+/** A plank's footprint on the deck (painting px): half its width along the deck, half its length across it. */
+export const PLANK_HALF = { x: PLANK_PITCH / 2, y: 30 } as const;
 
-/** The plank under a point on the bridge (the guide's feet), if any. */
+/** The plank under a point on the bridge (the guide's feet), if any: measured along and across the deck, which follows its trail. */
 export function plankAt(p: Pt, offset?: Pt): ThingPart | undefined {
-  const px = offset ? p.x - offset.x : p.x;
-  const py = offset ? p.y - offset.y : p.y;
-  return CHIME_BRIDGE.parts.find((q) => q.id.startsWith('plank-') && Math.abs(px - q.at.x) <= PLANK_HALF.x && Math.abs(py - q.at.y) <= PLANK_HALF.y);
+  const at = deckLocal(offset ? { x: p.x - offset.x, y: p.y - offset.y } : p);
+  return CHIME_BRIDGE.parts.find((q) => {
+    if (!q.id.startsWith('plank-')) return false;
+    const plank = deckLocal(q.at);
+    return Math.abs(at.along - plank.along) <= PLANK_HALF.x && Math.abs(at.across - plank.across) <= PLANK_HALF.y;
+  });
 }
 
 /** Where the beaver pops up on the east bank of the bridge to clap. */
-export const BEAVER_AT: Pt = { x: 190, y: 596 };
+export const BEAVER_AT: Pt = { x: 232, y: 598 };
 
 /**
  * The Acorn Xylophone in the Whisper Woods clearing, below the hollow log (PANT-2651).

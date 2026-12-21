@@ -1,0 +1,14 @@
+{
+  "file": "footbridge-20261221T0332Z.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "Edit the attached picture of a wooden footbridge. Keep everything exactly the same (the camera, the six planks, the wood, the snow, the light, the navy background, the size and position), with one change: remove the four short upright corner posts (the stubby log stumps standing at the four corners). Instead, each of the two long round log rails simply runs the full length of the bridge and ends in a plain cut log end, lying on the deck edge. Also close the thin dark gaps between the six planks so they lie tight side by side as one solid flat floor (just a fine seam line between planks). No text, no outlines.\n",
+  "references": [
+    "art/footbridge/footbridge-parent-20261221T0318Z.jpg"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "created": "2026-12-21T03:32:39+00:00",
+  "approved_by": null,
+  "prompt_file": "art/footbridge/footbridge.prompt.txt"
+}
