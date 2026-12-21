@@ -26,13 +26,19 @@ interface ArrivalLog {
   clipShown?: number;
   clipGone?: number;
   clipFailed?: number;
+  /**
+   * When a probe timer of the stall window, started as the clip went up, actually fired. On a busy
+   * machine the page's main thread runs late, so the game's own stall timer fires late by the same
+   * amount; this is the soonest Lite could take over there.
+   */
+  stallProbeFired?: number;
   /** Whether the clip (with its landing-frame poster) was still on screen when Lite took over. */
   posterUpAtFallback?: boolean;
 }
 
 /** Note when each `data-fly-in` value appears, when the clip goes up and down, and when it fails. */
 async function watchArrival(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+  await page.addInitScript((stallMs) => {
     const log: ArrivalLog = { states: [] };
     (window as unknown as { __arrival: ArrivalLog }).__arrival = log;
     const fail = (e: Event) => {
@@ -42,7 +48,10 @@ async function watchArrival(page: Page): Promise<void> {
     document.addEventListener('stalled', fail, true);
     new MutationObserver(() => {
       const clip = document.querySelector('[data-flyin="clip"]');
-      if (clip && log.clipShown === undefined) log.clipShown = performance.now();
+      if (clip && log.clipShown === undefined) {
+        log.clipShown = performance.now();
+        setTimeout(() => (log.stallProbeFired = performance.now()), stallMs);
+      }
       if (!clip && log.clipShown !== undefined && log.clipGone === undefined) log.clipGone = performance.now();
       const state = document.getElementById('game')?.dataset.flyIn;
       if (state && state !== log.states.at(-1)?.[0]) {
@@ -50,7 +59,7 @@ async function watchArrival(page: Page): Promise<void> {
         if (state === 'lite-fallback') log.posterUpAtFallback = !!clip;
       }
     }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-fly-in'] });
-  });
+  }, ARRIVAL.stallMs);
 }
 
 const arrivalLog = (page: Page) => page.evaluate(() => (window as unknown as { __arrival: ArrivalLog }).__arrival);
@@ -81,14 +90,23 @@ test.describe('the arrival in airplane mode', () => {
     const ms = (n?: number) => (n === undefined ? 'none' : `${n.toFixed(1)} ms`);
     test.info().annotations.push({
       type: 'fallback',
-      description: `clip up → lite-fallback ${ms(at['lite-fallback'] - log.clipShown!)}; clip failure → lite-fallback ${ms(log.clipFailed === undefined ? undefined : at['lite-fallback'] - log.clipFailed)}`,
+      description: `clip up → lite-fallback ${ms(at['lite-fallback'] - log.clipShown!)}; clip up → stall probe ${ms(log.stallProbeFired === undefined ? undefined : log.stallProbeFired - log.clipShown!)}; clip failure → lite-fallback ${ms(log.clipFailed === undefined ? undefined : at['lite-fallback'] - log.clipFailed)}`,
     });
     // Lite takes over no later than the stall window (plus one frame), counted from the clip going up.
+    // The window ends when a timer of that length started then actually fires: a loaded machine runs
+    // the page's timers late (682 ms for a 300 ms timer at load 60), and the game's by the same amount.
     expect(log.clipShown).toBeDefined();
-    expect(at['lite-fallback'] - log.clipShown!).toBeLessThanOrEqual(ARRIVAL.stallMs + 16 * waitFor(1));
+    const windowEnd = Math.max(log.clipShown! + ARRIVAL.stallMs, log.stallProbeFired ?? Infinity);
+    expect(at['lite-fallback']).toBeLessThanOrEqual(windowEnd + 16 * waitFor(1));
     // The evicted clip fails outright offline, and Lite takes over within one frame of the failure.
-    expect(log.clipFailed).toBeDefined();
-    expect(at['lite-fallback'] - log.clipFailed!).toBeLessThanOrEqual(16);
+    // On a loaded machine the failure can reach the page after the stall timer has already switched
+    // to Lite (and the clip has come down, so its error never fires); then Lite came from the timer,
+    // which must not have fired before the window was up.
+    if (log.clipFailed !== undefined && log.clipFailed <= at['lite-fallback']) {
+      expect(at['lite-fallback'] - log.clipFailed).toBeLessThanOrEqual(16);
+    } else {
+      expect(at['lite-fallback'] - log.clipShown!).toBeGreaterThanOrEqual(ARRIVAL.stallMs - 16);
+    }
     // The poster was still up when Lite took over, and came down only after.
     expect(log.posterUpAtFallback).toBe(true);
     expect(log.clipGone).toBeGreaterThanOrEqual(at['lite-fallback']);

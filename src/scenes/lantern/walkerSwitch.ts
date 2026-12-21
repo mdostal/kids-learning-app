@@ -15,6 +15,7 @@ import { wornOn } from '../../core/lantern/plushSprites';
 import { findCastMember } from '../../core/lantern/cast';
 import { FOCUS } from '../../core/mirrorLayout';
 import { mirror } from '../../ui/a11yMirrors';
+import { dressWorn } from './wool';
 
 const DEPTH = 46_000;
 
@@ -63,8 +64,11 @@ function makeMedallion(scene: Phaser.Scene, x: number, y: number, id: CastSkin, 
  * from the market art along the bottom edge and clear of the top bar. The
  * picked one wears a gold ring and a check. Tapping the medallion again, a
  * choice, or anywhere else closes the tray. Pictures only — no words.
+ *
+ * The new walker puts on its own saved outfit (verify 12-20: Wick took over in Lantern's hat), and
+ * `onSwitch` lets the scene hide that friend's other self (t-046: a second Nubbin stood at the plaza).
  */
-export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?: (open: boolean) => void): void {
+export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?: (open: boolean) => void, onSwitch?: (id: CastSkin) => void): void {
   const { progress, sound } = services(scene);
   const W = WALKER_SWITCH;
   let open = false;
@@ -93,6 +97,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?
       const worn = progress.outfitOf(id);
       dressWorn(scene, hero.puppet, worn);
       markState('outfit', wornLabel(wornOn(id, worn)));
+      onSwitch?.(id);
     }
     markState('walker', id);
     paintGuide(scene);
@@ -110,6 +115,20 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?
     badge.setAngle(0);
   };
 
+  /**
+   * Put the tray away when the finger lifts, not as it lands: gone at once, the lift would fall on
+   * whatever is under the choice (a house or a sign by the plaza) and open its card.
+   */
+  const closeOnLift = (): void => {
+    const lifted = (): void => {
+      scene.input.off(Phaser.Input.Events.POINTER_UP, lifted);
+      scene.input.off(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+      close();
+    };
+    scene.input.on(Phaser.Input.Events.POINTER_UP, lifted);
+    scene.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, lifted);
+  };
+
   const show = (): void => {
     close();
     open = true;
@@ -122,7 +141,7 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?
       item.container.on(Phaser.Input.Events.POINTER_DOWN, () => {
         sound.play(Tones.tap);
         if (progress.setWalker(id, met())) apply(id);
-        close();
+        closeOnLift();
       });
       // Pop in one after another from the medallion (the mockup's tray), or appear at once under reduced motion.
       if (!still) {

@@ -40,8 +40,9 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await recordSpeech(page);
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
+    // Keep the recipient away from the Letters route regardless of the day.
     await page.evaluate((homeAt) => {
-      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt }] }));
+      localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt, metFriends: ['pipkin'] }] }));
     }, KETTLE_AT);
     await page.reload();
     await expectScene(page, 'home');
@@ -49,7 +50,7 @@ test.describe('tandem sled cocoa delivery (PANT-2641)', () => {
     await mapSettled(page);
     const kettle = (await game.getAttribute('data-cocoa-kettle'))!.split(',').map(Number);
     await tapDesign(page, kettle[0]! - Number(await game.getAttribute('data-cam-x')), kettle[1]! - Number(await game.getAttribute('data-cam-y')));
-    await expect(game).toHaveAttribute('data-delivery', /^nubbin>.+/);
+    await expect(game).toHaveAttribute('data-delivery', 'nubbin>pipkin');
     const delivery = await game.getAttribute('data-delivery');
     await page.reload();
     await expectScene(page, 'home');

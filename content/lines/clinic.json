@@ -1,0 +1,22 @@
+{
+  "lines": {
+    "temperature": {"text":"Puff is shivering. Can you check with the thermometer?"},
+    "blanket": {"text":"Chilly paws! Wrap Puff in the blanket."},
+    "thread": {"text":"Pip has a loose button and tangled yarn. Let's smooth the thread and stitch it on."},
+    "listen": {"text":"Plum looks sleepy. Let's listen to a heartbeat with the stethoscope."},
+    "cocoa": {"text":"A squeaky tummy! Give Plum some warm cocoa."},
+    "clean": {"text":"Sprout feels shy. Let's gently clean the fuzzy spot with a sponge."},
+    "heart": {"text":"Stitch on a soft heart patch."},
+    "hug": {"text":"Sprout wants a hug. Give a gentle squeeze."},
+    "tea": {"text":"One last thing. Share some warm tea."},
+    "star": {"text":"A star bandage! Wrap it around a paw."},
+    "free": {"text":"Your turn to play! Try any tool. Tap the pictures to help more friends."},
+    "help": {"text":"Tap a tool or slide it to your friend. The rainbow lets you play your way."},
+    "giggle": {"text":"Stethoscope! Thump thump. Tee hee hee!"},
+    "cozy": {"text":"Warm cocoa."},
+    "check": {"text":"Thermometer."},
+    "sew": {"text":"Thread for sewing."},
+    "wrap": {"text":"A cozy blanket."},
+    "wash": {"text":"A soft sponge."}
+  }
+}

@@ -190,21 +190,12 @@ describe('things that move when tapped', () => {
 });
 
 describe('musical toys and the twilight bell (PANT-2651)', () => {
-  it('the footbridge planks rise west to east, and the trail across it steps on every plank', () => {
+  it('the footbridge planks rise west to east, and off the bridge there is no plank', () => {
     const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
     expect(planks.map((p) => p.note)).toEqual([0, 1, 2, 3, 4, 5]);
     for (let i = 1; i < planks.length; i++) expect(planks[i]!.at.x).toBeGreaterThan(planks[i - 1]!.at.x);
     expect(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('icicle-')).map((p) => p.note)).toEqual([5, 6, 7, 6]);
-    // The guide walks the straight trail from Sled Hill to West Gate: every plank is under it once.
-    const a = TRAIL_NODES.sledHill;
-    const b = TRAIL_NODES.westGate;
-    const met: string[] = [];
-    for (let k = 0; k <= 400; k++) {
-      const t = k / 400;
-      const hit = plankAt({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-      if (hit && met[met.length - 1] !== hit.id) met.push(hit.id);
-    }
-    expect(met).toEqual(planks.map((p) => p.id).reverse());
+    // The walk over it, on its real trail with the baked pose: tests/unit/footbridge.test.ts.
     expect(plankAt({ x: CHIME_BRIDGE.area.x, y: CHIME_BRIDGE.area.y - 200 })).toBeUndefined();
   });
 

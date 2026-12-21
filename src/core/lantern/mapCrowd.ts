@@ -21,6 +21,7 @@ import baked from './devMapBaked.json' with { type: 'json' };
 import { placePart, poseOf, toSegment } from './devMapOps';
 import type { DevPropEdit } from './devMapEditor';
 import { ERRANDS } from './errands';
+import { BRIDGE_PIVOT } from './footbridge';
 import { FRIEND_SPOTS } from './friends';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
 import { MAP_TOYS } from './toyland';
@@ -65,7 +66,7 @@ const PROPS: Readonly<Record<string, DevPropEdit>> = (baked as { props?: Record<
 
 /** The musical props the scene builds from parts and poses as one group, and the middle it turns about. */
 const GROUP_CENTRES: Readonly<Record<string, (t: WorldThing) => Pt>> = {
-  'chime-bridge': (t) => mean(t.parts.filter((p) => p.id.startsWith('plank-')).map((p) => p.at)),
+  'chime-bridge': () => BRIDGE_PIVOT,
   'acorn-xylophone': (t) => mean(t.parts.map((p) => p.at)),
   'dial-bell': (t) => t.parts[0]!.at,
 };

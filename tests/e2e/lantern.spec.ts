@@ -631,6 +631,7 @@ test.describe('the lantern look', () => {
     await expect(game).toHaveAttribute('data-map-rooms', '0');
     await page.mouse.up();
     await expect(game).toHaveAttribute('data-map-rooms', /^letters:/);
+    await expect(game).toHaveAttribute('data-map-card-sheet', 'open', { timeout: waitFor(10_000) }); // the card has risen
     const visit = (await game.getAttribute('data-map-peek-visit')) ?? '';
     const [vx, vy] = visit.split(',').map(Number);
     await tapDesign(page, vx!, vy!);
@@ -999,8 +1000,13 @@ test.describe('the lantern look', () => {
     await page.waitForTimeout(600);
     await tapSpot(page, SPOTS.homeDoor);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
+    // By the Counting sign: beside it, not behind it (verify 12-20), so a step off the junction.
     const numbers = toScreen(TRAIL_NODES.numbers);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(numbers.x)},${Math.round(numbers.y)}`);
+    const fromNumbers = async () => {
+      const [x, y] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return Number.isFinite(y) ? Math.hypot(x - numbers.x, y - numbers.y) : Infinity;
+    };
+    await expect.poll(fromNumbers).toBeLessThan(260);
     expect(await homeAt()).toBe('numbers');
 
     // Walk on and rest somewhere else. A change in the grown-up area redraws the map: the guide is

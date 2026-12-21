@@ -1,4 +1,6 @@
+import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
+import { parseClay, type ClaySave } from './lantern/clay';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
@@ -127,7 +129,10 @@ interface Sale {
 }
 
 export interface Child {
+  clinicPatch?: Patch;
   picnicCloth?: Motif;
+  /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
+  clay?: ClaySave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
@@ -404,6 +409,8 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const clay = parseClay(o.clay);
+  if (clay) child.clay = clay;
   const train = parseTrain(o.train);
   if (train) child.train = train;
   const jam = readJam(o.jam);
@@ -417,6 +424,7 @@ function parseChild(v: unknown): Child | null {
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
+  if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
   if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
@@ -526,6 +534,7 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.clay) copy.clay = parseClay(c.clay);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
@@ -914,6 +923,24 @@ export class Progress {
     this.addTokens('meet-friend');
     this.changed();
     return true;
+  }
+
+  /** The current child's clay hut, if they have played in it. */
+  get clay(): ClaySave | undefined {
+    return parseClay(this.me.clay);
+  }
+
+  setClay(save: ClaySave): void {
+    const valid = parseClay(save);
+    if (valid) this.me.clay = valid;
+    else delete this.me.clay;
+    this.changed();
+  }
+
+  wearPatch(patch: Patch): void {
+    if (this.me.clinicPatch === patch) return;
+    this.me.clinicPatch = patch;
+    this.changed();
   }
 
   /** The current child's train table, if they have played at it. */
@@ -1396,6 +1423,7 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.clay &&
       !me.train &&
       !me.jam &&
       !me.greenhouse &&
@@ -1404,6 +1432,7 @@ export class Progress {
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.homeAt &&
@@ -1421,6 +1450,7 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.clay;
     delete me.train;
     delete me.jam;
     delete me.greenhouse;
@@ -1429,6 +1459,7 @@ export class Progress {
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.clinicPatch;
     me.skills = {};
     delete me.room;
     delete me.homeAt;

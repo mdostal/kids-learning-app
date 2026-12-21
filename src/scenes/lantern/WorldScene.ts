@@ -1,3 +1,4 @@
+import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { openSalon } from '../../ui/salon';
 import { createCanvasTexture } from '../canvasTexture';
@@ -41,6 +42,7 @@ import { dressWorn } from './wool';
 import { PlaceFx } from './placeFx';
 import { SkyBounce } from './skyBounce';
 import { tumbledStar } from './tumbledStar';
+import { openClayHut } from '../../ui/clay';
 import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
 
@@ -138,6 +140,19 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
+    if (place.id === 'dress-up-house') {
+      const kit = this.add.circle(730, 224, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
+      this.add.text(730, 224, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
+      kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.leaving || document.querySelector('.clinic')) return;
+        this.scene.pause();
+        const dismiss = openClinic(this.svc, () => {
+          this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          if (this.scene.isPaused()) this.scene.resume();
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      });
+    }
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
@@ -165,8 +180,54 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
+    if (place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
+  }
+
+  /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
+  private addClaySign(): void {
+    const key = 'lantern.clay-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e8b48a';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🏺🔥', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    // On the snowy far bank behind the pond, between the bubble and the lily pad, clear of every game's box.
+    const sign = this.add.image(680, 255, key).setDepth(1).setName('clay-hut');
+    this.addSpot(sign, { x: 680, y: 760 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the hut.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'clay');
+      const dismiss = openClayHut(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left opens it over the meadow. */
@@ -485,7 +546,11 @@ export class LanternWorldScene extends WorldScene {
     } else {
       refreshPaw();
     }
-    addWalkerSwitcher(this, hero);
+    // After a switch the new walker wears its own outfit (the peg goes on from it), and a friend seated here who now walks leaves its seat.
+    addWalkerSwitcher(this, hero, undefined, () => {
+      this.applyOutfit();
+      this.syncBuddy(place);
+    });
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
@@ -549,12 +614,19 @@ export class LanternWorldScene extends WorldScene {
     const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
+    // A friend is shown once: the walker wins, then the buddy (t-046).
+    const walker: string = this.hero?.puppet.skin ?? this.svc.progress.walker;
     for (const [fid, view] of this.placeFriends) {
-      const away = fid === id;
+      const away = fid === id || fid === walker;
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
-    if (id === this.buddyId) return;
+    const showBuddy = (): void => {
+      const away = this.buddyId === walker;
+      this.buddyView?.setVisible(!away);
+      if (this.buddyView?.zone.input) this.buddyView.zone.input.enabled = !away;
+    };
+    if (id === this.buddyId) return showBuddy();
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -578,6 +650,7 @@ export class LanternWorldScene extends WorldScene {
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+    showBuddy();
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */

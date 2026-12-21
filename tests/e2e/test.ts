@@ -9,8 +9,8 @@ export const waitFor = (ms: number): number => ms * SCALE;
 
 /** What the browser prints when the GPU refuses something (a texture, a shader, a draw call). */
 const GPU_FAULT = /WebGL|GL_INVALID|GL_OUT_OF|shader/i;
-/** Benign driver performance notes (e.g. ReadPixels stall during screenshots), matching scripts/deploy-check.mjs. */
-const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,/i;
+/** Benign driver performance notes (e.g. ReadPixels stall during screenshots), matching scripts/deploy-check.mjs; and Firefox's two (playwright.firefox.config.ts). */
+const GPU_NOTE = /GL Driver Message \([^)]*,\s*Performance,|WebGL warning: generateMipmap: .* lazy initialization|WebGL warning: texImage: Alpha-premult and y-flip are deprecated/i;
 
 /**
  * Every browser test goes through this `test`. Two things are checked on each one, whatever it is
