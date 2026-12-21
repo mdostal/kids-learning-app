@@ -62,6 +62,13 @@ export function buildCatalog(files: Record<string, unknown>): LineCatalog {
   return lines;
 }
 
+/**
+ * A line with a bare sound written between slashes ("This letter makes the /h/ sound…", "/b/ ... /b/"):
+ * only a person can say it (src/core/soundHints.ts). The device voice reads "/h/" as "slash h slash"
+ * or "aitch", so it never speaks one: such a line plays only from a recording.
+ */
+export const isBareSoundText = (text: string): boolean => /(^|[\s(])\/[^/\s]+\/(?=$|[\s.,!?)])/.test(text);
+
 /** Parameters for a character's placeholder on-device TTS voice. */
 export interface VoiceProfile {
   readonly id: string;
@@ -292,7 +299,7 @@ export class TtsVoice implements Voice {
   }
 
   speak(line: Line, onEnd: () => void): void {
-    if (!this.synth) {
+    if (!this.synth || isBareSoundText(line.text)) {
       onEnd();
       return;
     }
@@ -405,6 +412,10 @@ export class NativeTtsVoice implements Voice {
       onEnd();
     };
     this.pending = finish;
+    if (isBareSoundText(line.text)) {
+      finish();
+      return;
+    }
     // 'ambient' on iOS: follows the silent switch and mixes with other audio, like the web voice.
     this.speaker
       .speak({

@@ -19,7 +19,8 @@
  * Enter accept & next, K keep & next, R redo, ← back, → skip, Esc close.
  */
 import { LINES, VOICE_LAYERS } from '../../content';
-import { GUIDE_VOICE_PROFILE, type Line } from '../../core/lines';
+import { GUIDE_VOICE_PROFILE, isBareSoundText, type Line } from '../../core/lines';
+import { cleanWordTimes, HINT_GROUPS, hintWords, wordTimesFromTaps, type HintGroupId, type WordTap } from '../../core/soundHints';
 import { directionFor } from '../../core/voiceDirections';
 import { BASE_VOICE, defaultLayers, isConfirmed, setLabel, textHash, withVoicePacks } from '../../core/voicePack';
 import {
@@ -31,6 +32,7 @@ import {
   findSession,
   firstNeeding,
   gameAreas,
+  hintLines,
   isVowelTailed,
   loadSessions,
   loadStudioVoices,
@@ -84,6 +86,10 @@ import { FolderBackup, folderBackupSupported } from './folderBackup';
 import { openTakeStore, readSoundAuditClips, rescueTakes, type SoundAuditClip } from './voiceStudioStore';
 
 const MIC_EXPLAINED_KEY = 'kla.voiceStudio.micExplained.v1';
+/** The sidebar groups of the sound hints (src/core/soundHints.ts). */
+const HINTS_GROUP = '@hints';
+const THREE_GROUP = '@hints-three';
+const HINT_GROUP_OF: Readonly<Record<string, HintGroupId>> = { [HINTS_GROUP]: 'hint', [THREE_GROUP]: 'three' };
 const AUTOPLAY_KEY = 'kla.voiceStudio.autoplay.v1';
 /** Takes are kept as 32 kHz mono WAV: clear for speech (sibilants up to 16 kHz), two thirds the size of 48 kHz. */
 const TAKE_RATE = 32000;
@@ -174,7 +180,7 @@ function button(label: string, cls: string, testId: string, onClick: () => void,
 }
 
 /** A decoded recording, trimmed, mixed to mono and resampled: the WAV take and its length. Null if it cannot be decoded. */
-async function processTake(raw: Blob, ctx: BaseAudioContext): Promise<{ blob: Blob; durationMs: number; trimmedMs: number } | null> {
+async function processTake(raw: Blob, ctx: BaseAudioContext): Promise<{ blob: Blob; durationMs: number; trimmedMs: number; leadMs: number } | null> {
   try {
     const decoded = await ctx.decodeAudioData(await raw.arrayBuffer());
     const n = decoded.length;
@@ -212,6 +218,8 @@ async function processTake(raw: Blob, ctx: BaseAudioContext): Promise<{ blob: Bl
       blob: new Blob([wav.buffer as ArrayBuffer], { type: 'audio/wav' }),
       durationMs: Math.round((samples.length / rate) * 1000),
       trimmedMs: Math.round(((n - (b - a)) / decoded.sampleRate) * 1000),
+      /** The silence cut from the start: word taps are moved back by this much. */
+      leadMs: Math.round((a / decoded.sampleRate) * 1000),
     };
   } catch {
     return null;
@@ -242,7 +250,7 @@ async function rescueExport(): Promise<number | null> {
     const safe = t.key.replace(/[^\w.-]+/g, '_');
     entries.push({ name: `all-takes/${voiceOf(t)}/${safe}.${t.ext || 'bin'}`, data: new Uint8Array(await t.blob.arrayBuffer()), date: new Date(t.recordedAt || now) });
   }
-  entries.push({ name: 'all-takes/takes.json', data: enc(`${JSON.stringify(r.takes.map((t) => ({ key: t.key, voice: voiceOf(t), id: t.id, hash: t.hash, text: t.text, mime: t.mime, ext: t.ext, durationMs: t.durationMs, recordedAt: t.recordedAt, bytes: t.blob.size, ...(t.from ? { from: t.from } : {}) })), null, 2)}\n`), date: now });
+  entries.push({ name: 'all-takes/takes.json', data: enc(`${JSON.stringify(r.takes.map((t) => ({ key: t.key, voice: voiceOf(t), id: t.id, hash: t.hash, text: t.text, mime: t.mime, ext: t.ext, durationMs: t.durationMs, recordedAt: t.recordedAt, bytes: t.blob.size, ...(t.from ? { from: t.from } : {}), ...(cleanWordTimes(t.words).length ? { words: cleanWordTimes(t.words) } : {}) })), null, 2)}\n`), date: now });
   entries.push({ name: 'all-takes/marks.json', data: enc(`${JSON.stringify(r.marks, null, 2)}\n`), date: now });
   const parts = zipParts(entries, now);
   download(`ramble-hollow-voice-studio-rescue-${stamp(now)}.zip`, new Blob(parts.map((p) => p.buffer as ArrayBuffer), { type: 'application/zip' }));
@@ -411,7 +419,7 @@ export async function mountVoiceStudio(): Promise<void> {
     const heardMade = !heard || heard.startsWith(`audio/voice/${BASE_VOICE}/`);
     return {
       uh: l.id.startsWith('letters.phoneme.') && isVowelTailed(l.text) && !mine && heardMade,
-      noClip: !l.text.includes('{') && !heard,
+      noClip: !l.text.includes('{') && !heard && !isBareSoundText(l.text),
     };
   };
 
@@ -425,6 +433,9 @@ export async function mountVoiceStudio(): Promise<void> {
     }
   })();
   let group: string | null = typeof view.group === 'string' ? view.group : null;
+  // `?voiceStudio=1&group=hints` (or three, phonics, path, a lines file) opens on that group.
+  const urlGroup = new URLSearchParams(window.location.search).get('group');
+  if (urlGroup) group = ({ hints: HINTS_GROUP, three: THREE_GROUP, phonics: '@phonics', path: '@path' } as Record<string, string>)[urlGroup] ?? urlGroup;
   let filter: StudioFilter = view.filter && (STUDIO_FILTERS as readonly string[]).includes(view.filter) ? view.filter : 'all';
   const saveView = (): void => {
     try {
@@ -475,10 +486,15 @@ export async function mountVoiceStudio(): Promise<void> {
     if (u) URL.revokeObjectURL(u);
     takeUrls.delete(key);
   };
-  const playCurrentVoice = (line: Line): void => {
+  const playCurrentVoice = (line: Line, quiet = false): void => {
     const v = voiced.get(line.id) ?? line;
     if (v.audio) return playUrl(v.audio);
     stopSound();
+    // "/h/" is for a person to say: the device would read "slash h slash" (src/core/lines.ts isBareSoundText).
+    if (isBareSoundText(line.text)) {
+      if (!quiet) toast('No usual voice for a bare sound: only you can say it');
+      return;
+    }
     if (!('speechSynthesis' in window)) return toast('This browser has no speech');
     const u = new SpeechSynthesisUtterance(line.text.replace(/\{(\w+)\}/g, 'Sam'));
     u.rate = GUIDE_VOICE_PROFILE.rate;
@@ -499,6 +515,7 @@ export async function mountVoiceStudio(): Promise<void> {
   };
   const currentVoiceName = (line: Line): string => {
     if (line.text.includes('{')) return 'device speech';
+    if (isBareSoundText(line.text) && !voiced.get(line.id)?.audio) return 'nothing yet (only you can say it)';
     const audio = voiced.get(line.id)?.audio;
     if (!audio) return 'device speech';
     if (LINES.get(line.id)?.audio && !LINES.get(line.id)!.audio!.startsWith(`audio/voice/${BASE_VOICE}/`)) return 'its own recording';
@@ -735,7 +752,7 @@ export async function mountVoiceStudio(): Promise<void> {
       groupsCol.append(b);
     }
     const item = (key: string | null, label: string, c: { total: number; recorded: number; kept: number }, testId?: string): void => {
-      const b = el('button', `vs-group${group === key ? ' on' : ''}${key === PHONICS_GROUP || key === PATH_GROUP ? ' vs-group-main' : ''}`);
+      const b = el('button', `vs-group${group === key ? ' on' : ''}${key === PHONICS_GROUP || key === PATH_GROUP || (key !== null && key in HINT_GROUP_OF) ? ' vs-group-main' : ''}`);
       b.type = 'button';
       b.dataset.group = key ?? '*';
       if (testId) b.dataset.testid = testId;
@@ -752,20 +769,22 @@ export async function mountVoiceStudio(): Promise<void> {
         saveView();
         renderGroups();
         renderList();
-        if (key === PHONICS_GROUP) selectResume();
+        if (key === PHONICS_GROUP || (key !== null && key in HINT_GROUP_OF)) selectResume();
       });
       groupsCol.append(b);
     };
     item(PHONICS_GROUP, 'Phonics (teaching order)', coverIds(areas.find((a) => a.id === 'phonics')!.ids), 'vs-group-phonics');
     item(PATH_GROUP, 'Reading path', coverIds(pathArea.ids), 'vs-group-path');
+    for (const g of HINT_GROUPS) item(g.id === 'hint' ? HINTS_GROUP : THREE_GROUP, g.id === 'hint' ? '💡 Sound hints' : '🔁 Sounds, three times', coverIds(g.ids.filter((id) => LINES.has(id))), `vs-group-hints-${g.id}`);
     item(null, 'All lines', sum);
-    for (const a of areas) if (a.id.startsWith('file:')) item(a.id.slice(5), a.label, coverIds(a.ids));
+    for (const a of areas) if (a.id.startsWith('file:') && a.id !== 'file:hints') item(a.id.slice(5), a.label, coverIds(a.ids));
   }
 
   /** The lines of the chosen group, in its own order (phonics: teaching order). */
   function groupLines(): Line[] {
     if (group === PHONICS_GROUP) return phonics.items.map((i) => LINES.get(i.id)!);
     if (group === PATH_GROUP) return pathArea.ids.map((id) => LINES.get(id)!);
+    if (group !== null && HINT_GROUP_OF[group]) return hintLines(LINES, HINT_GROUP_OF[group]);
     if (group === null) return all;
     return all.filter((l) => lineFile(l.id) === group);
   }
@@ -915,6 +934,10 @@ export async function mountVoiceStudio(): Promise<void> {
   let recorder: MediaRecorder | null = null;
   let recLine: Line | null = null;
   let recStart = 0;
+  /** Word chips tapped during this recording (a sound hint's example words; optional). */
+  let taps: WordTap[] = [];
+  /** When the recorder really started (its start event; Firefox can take a moment): word taps count from here. */
+  let tapZero = 0;
   let meterRaf = 0;
   let busy = false;
   const meterFill = el('span', 'vs-meter-fill');
@@ -1002,7 +1025,12 @@ export async function mountVoiceStudio(): Promise<void> {
       rec.onstop = () => void finishTake(l, new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' }), ext, into);
       recorder = rec;
       recLine = l;
+      taps = [];
       recStart = performance.now();
+      tapZero = recStart;
+      rec.onstart = () => {
+        tapZero = performance.now();
+      };
       rec.start();
       cancelAnimationFrame(meterRaf);
       meterLoop();
@@ -1038,6 +1066,8 @@ export async function mountVoiceStudio(): Promise<void> {
   async function finishTake(l: Line, raw: Blob, ext: string, into: string): Promise<void> {
     const rawMs = performance.now() - recStart;
     recLine = null;
+    const tapped = taps;
+    taps = [];
     try {
       if (rawMs < 350 || raw.size === 0) {
         toast('Too short: not saved');
@@ -1046,6 +1076,8 @@ export async function mountVoiceStudio(): Promise<void> {
       const processed = actx ? await processTake(raw, actx) : null;
       const hash = textHash(l.text);
       const blob = processed?.blob ?? raw;
+      const durationMs = processed?.durationMs ?? Math.round(rawMs);
+      const wordTimes = tapped.length ? wordTimesFromTaps(hintWords(l.id), tapped, processed?.leadMs ?? 0, durationMs) : [];
       const take: TakeRecord = {
         key: takeKey(l.id, hash, into),
         voice: into,
@@ -1055,8 +1087,9 @@ export async function mountVoiceStudio(): Promise<void> {
         blob,
         mime: blob.type,
         ext: processed ? 'wav' : extFor(raw.type, ext),
-        durationMs: processed?.durationMs ?? Math.round(rawMs),
+        durationMs,
         recordedAt: new Date().toISOString(),
+        ...(wordTimes.length ? { words: wordTimes } : {}),
       };
       const idx = takesOf(into);
       const old = idx.latestById.get(l.id);
@@ -1073,7 +1106,8 @@ export async function mountVoiceStudio(): Promise<void> {
         savedCount = await store.countTakes();
       });
       void backupTake(into, take);
-      toast(processed ? `Saved ${(take.durationMs / 1000).toFixed(1)} s (trimmed ${(processed.trimmedMs / 1000).toFixed(1)} s of silence)` : `Saved ${(take.durationMs / 1000).toFixed(1)} s (could not trim)`);
+      const timed = wordTimes.length ? ` · ${wordTimes.length} word${wordTimes.length === 1 ? '' : 's'} timed` : '';
+      toast(processed ? `Saved ${(take.durationMs / 1000).toFixed(1)} s (trimmed ${(processed.trimmedMs / 1000).toFixed(1)} s of silence)${timed}` : `Saved ${(take.durationMs / 1000).toFixed(1)} s (could not trim)${timed}`);
       refreshLine(l);
       if (runner) runner.tookTake(l, take);
       else if (autoplay && selected?.id === l.id) playUrl(urlOf(take));
@@ -1084,6 +1118,73 @@ export async function mountVoiceStudio(): Promise<void> {
       renderDeck();
       runner?.render();
     }
+  }
+
+  // ── Word chips (sound hints) ─────────────────────────────────────────────
+  /** Is a sound hint with example words being recorded now? */
+  const tappingWords = (): readonly string[] => (recorder && recLine ? hintWords(recLine.id) : []);
+  /** Marks when word `i` is said (a tap on its chip, or keys 1-4 / W). Optional, never in the way. */
+  function tapWord(i: number): void {
+    const words = tappingWords();
+    if (i < 0 || i >= words.length) return;
+    taps.push({ index: i, atMs: performance.now() - tapZero });
+    const cur = document.querySelector('[data-testid="vs-word-chips"]');
+    const fresh = recLine ? wordChips(recLine) : null;
+    if (cur && fresh) cur.replaceWith(fresh);
+  }
+  /** W: the next word not tapped yet. */
+  function tapNextWord(): void {
+    const words = tappingWords();
+    const done = new Set(taps.map((t) => t.index));
+    const i = words.findIndex((_, k) => !done.has(k));
+    if (i >= 0) tapWord(i);
+  }
+  /** A word key while a sound hint records (1-4, W); false for any other key or moment. */
+  function wordKey(e: KeyboardEvent): boolean {
+    if (!tappingWords().length) return false;
+    if (e.key === 'w' || e.key === 'W') {
+      tapNextWord();
+      return true;
+    }
+    if (/^[1-9]$/.test(e.key)) {
+      tapWord(Number(e.key) - 1);
+      return true;
+    }
+    return false;
+  }
+  /**
+   * A sound hint's example words as chips. While he records it, he can tap each as he says it, so the
+   * hint card's pictures can light up with his voice later; after, they show the times saved with the take.
+   */
+  function wordChips(l: Line): HTMLElement | null {
+    const words = hintWords(l.id);
+    if (!words.length) return null;
+    const recording = recorder !== null && recLine?.id === l.id;
+    const box = el('div', `vs-chips${recording ? ' live' : ''}`);
+    box.dataset.testid = 'vs-word-chips';
+    const last = new Map<number, number>();
+    for (const t of taps) last.set(t.index, t.atMs);
+    const saved = cleanWordTimes(takes.takeFor(l)?.words);
+    box.append(
+      el(
+        'span',
+        'vs-chips-tip',
+        recording
+          ? 'Tap each word as you say it (or keys 1–4, W = next word). Optional.'
+          : saved.length
+            ? 'Word times saved with this take:'
+            : 'Optional: while recording, tap each word as you say it, so the pictures can follow your voice.',
+      ),
+    );
+    words.forEach((w, i) => {
+      const at = recording ? last.get(i) : saved.find((x) => x.word === w)?.atMs;
+      const chip = button(`${i + 1} · ${w}${at !== undefined ? ` · ${(at / 1000).toFixed(1)} s` : ''}`, `vs-chip${at !== undefined ? ' on' : ''}`, 'vs-word-chip', () => tapWord(i));
+      chip.dataset.word = w;
+      if (at !== undefined) chip.dataset.atMs = String(Math.round(at));
+      chip.disabled = !recording;
+      box.append(chip);
+    });
+    return box;
   }
 
   function toggleRecording(): void {
@@ -1246,7 +1347,8 @@ export async function mountVoiceStudio(): Promise<void> {
     grid.append(rec, playTake, playVoice, ...(setClip ? [setClip] : []), keep, redo, del, next);
     if (slot) grid.prepend(el('p', 'vs-slot', 'This line says the child’s name, so the device always speaks it. It cannot be recorded.'));
     bindField(note, 'note', l);
-    deck.replaceChildren(crumbs, words, direction, status, meter, grid, note, opts, keys);
+    const chips = wordChips(l);
+    deck.replaceChildren(crumbs, words, ...(chips ? [chips] : []), direction, status, meter, grid, note, opts, keys);
   }
 
   // ── Export ───────────────────────────────────────────────────────────────
@@ -1353,12 +1455,12 @@ export async function mountVoiceStudio(): Promise<void> {
     if (!lines.length) return toast('Nothing in that section');
     const now = new Date();
     // Phonics opens where he left off: the first sound with no take (or marked redo), in teaching order.
-    const at = spec.kind === 'phonics' && !fresh ? firstNeeding(lines.map((l) => l.id), needs) : 0;
+    const at = (spec.kind === 'phonics' || spec.kind === 'hints') && !fresh ? firstNeeding(lines.map((l) => l.id), needs) : 0;
     const s = old ? rerun(old, lines.map((l) => l.id), now) : newSession(spec, voice, lines, sectionLabel(spec, phonics), now, at);
     openRunner(s);
   }
   /** A phonics run moved on past what he has recorded since (in the list, the Sound Audit or another run). */
-  const resumed = (s: Session): Session => (s.spec.kind === 'phonics' ? resumeSession(s, needs, new Date()) : s);
+  const resumed = (s: Session): Session => (s.spec.kind === 'phonics' || s.spec.kind === 'hints' ? resumeSession(s, needs, new Date()) : s);
 
   /** "Run this list": the list on screen as a section. */
   function runList(): void {
@@ -1369,6 +1471,7 @@ export async function mountVoiceStudio(): Promise<void> {
     else if (query.trim()) spec = { kind: 'search', query };
     else if (group === PHONICS_GROUP) spec = { kind: 'phonics' };
     else if (group === PATH_GROUP) spec = { kind: 'area', area: 'path' };
+    else if (group && HINT_GROUP_OF[group]) spec = { kind: 'hints', group: HINT_GROUP_OF[group] };
     else if (group) spec = { kind: 'file', file: group };
     else spec = { kind: 'missing', voice };
     startSection(spec);
@@ -1474,9 +1577,10 @@ export async function mountVoiceStudio(): Promise<void> {
       el('p', 'vs-dim', 'Each line: what it should be, the usual voice (if you want it), a count-in, record, play back, next. Your place is remembered; run it again whenever, or just the lines marked redo.'),
       rememberedBox,
       section('Phonics, in teaching order', startAt(), entry({ kind: 'phonics' }), ...phonics.groups.map((g) => entry({ kind: 'phonics', group: g.id }, g.label))),
+      section('Sound hints (for the hint card)', ...HINT_GROUPS.map((g) => entry({ kind: 'hints', group: g.id }))),
       section('Lists', entry({ kind: 'area', area: 'path' }), entry({ kind: 'redo' }), entry({ kind: 'stale' }), ...voiceList().map((v) => entry({ kind: 'missing', voice: v }))),
       section('Search', search, searchGo),
-      section('Lines files', ...areas.filter((a) => a.id.startsWith('file:')).map((a) => entry({ kind: 'file', file: a.id.slice(5) }))),
+      section('Lines files', ...areas.filter((a) => a.id.startsWith('file:') && a.id !== 'file:hints').map((a) => entry({ kind: 'file', file: a.id.slice(5) }))),
     );
     const row = el('div', 'vs-modal-row');
     row.append(button('Close', '', 'vs-picker-close', close));
@@ -1529,7 +1633,7 @@ export async function mountVoiceStudio(): Promise<void> {
       if (!l) return;
       const clip = audition(l);
       if (clip) playUrl(clip);
-      else if (runOpts.ref) playCurrentVoice(l);
+      else if (runOpts.ref) playCurrentVoice(l, true);
     };
     const go = (next: Session): void => {
       if (recorder) return toast('Stop the take first (Space)');
@@ -1675,7 +1779,8 @@ export async function mountVoiceStudio(): Promise<void> {
       const words = el('div', 'vs-run-words', l.text);
       words.dataset.testid = 'vs-run-words';
       bindField(note, 'note', l);
-      box.replaceChildren(head, el('div', 'vs-row-id', l.id), words, directionCard(l), status, countEl, meter, grid, note, opts, keyRow);
+      const chips = wordChips(l);
+      box.replaceChildren(head, el('div', 'vs-row-id', l.id), words, ...(chips ? [chips] : []), directionCard(l), status, countEl, meter, grid, note, opts, keyRow);
     }
 
     runner = {
@@ -1689,6 +1794,7 @@ export async function mountVoiceStudio(): Promise<void> {
       },
       key: (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return false;
+        if (wordKey(e)) return true;
         const l = lineNow();
         switch (e.key) {
           case ' ':
@@ -1752,6 +1858,10 @@ export async function mountVoiceStudio(): Promise<void> {
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (wordKey(e)) {
+      e.preventDefault();
+      return;
+    }
     const l = selected;
     switch (e.key) {
       case ' ':
@@ -2062,6 +2172,13 @@ const CSS = `
 .vs-crumbs code { font-size: 12px; color: #b9cbea; overflow-wrap: anywhere; }
 .vs-words { font-size: 26px; line-height: 1.3; font-weight: 700; color: #fff8e6; overflow-wrap: anywhere; }
 .vs-status { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.vs-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vs-chips-tip { width: 100%; color: #9fb4db; font-size: 13px; }
+.vs-chips.live .vs-chips-tip { color: #ffd98e; }
+.vs-chip { font-size: 18px; min-height: 48px; padding: 8px 16px; border-radius: 999px; }
+.vs-chips.live .vs-chip { border-color: #ffd98e; background: #3a3320; }
+.vs-chip:disabled { opacity: 0.75; cursor: default; }
+.vs-chip.on, .vs-chips.live .vs-chip.on { background: #2f6b46; border-color: #6fdc8c; color: #eafff0; }
 .vs-dim { color: #9fb4db; font-size: 13px; }
 .vs-stale { width: 100%; font-size: 13px; color: #ffd4a0; background: rgba(245,176,65,0.12); border-left: 3px solid #f5b041; padding: 6px 9px; border-radius: 4px; }
 .vs-meter { position: relative; height: 34px; border-radius: 10px; background: #18243b; border: 1.5px solid #2c4168; overflow: hidden; flex: none; }
