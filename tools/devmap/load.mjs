@@ -36,6 +36,7 @@ export async function loadLayout() {
     const homeMap = await loader.load('/src/core/lantern/homeMap.ts');
     const editor = await loader.load('/src/core/lantern/devMapEditor.ts');
     const friends = await loader.load('/src/core/lantern/friends.ts');
+    const ground = await loader.load('/src/core/lantern/paintedGround.ts');
     return {
       nodes: { ...homeMap.TRAIL_NODES },
       edges: homeMap.TRAIL_EDGES.map(([a, b]) => [a, b]),
@@ -44,6 +45,7 @@ export async function loadLayout() {
       plays: homeMap.HOME_PLAYS.map((p) => ({ placeId: p.placeId, node: p.node, games: p.games, critters: p.critters })),
       friends: friends.FRIEND_SPOTS.filter((f) => f.where === "home").map((f) => ({ id: f.id, at: f.at })),
       trees: editor.DEFAULT_VILLAGE_TREES.map((t) => ({ ...t })),
+      ground: ground.PAINTED_BLOCKERS.map((b) => ({ id: b.id, kind: b.kind, outline: b.outline.map((p) => ({ ...p })) })),
     };
   } finally {
     await loader.close();

@@ -1,7 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, tapDesign } from './helpers';
 import { mapSettled, tapSign } from './lantern-helpers';
-import { toScreen, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
+import { toScreen, trailBetween, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
 import { PLUSH_SKINS } from '../../src/core/lantern/plushSprites';
 import { SLED } from '../../src/core/lantern/worldThings';
 
@@ -127,7 +127,7 @@ test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
     await snap(page, info, 'west-meadow-behind-spruce');
   });
 
-  test('Rich: walking past tree-north-fir and tree-sw-spruce fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
+  test('Rich: walking past tree-north-fir and tree-se-fir fades each canopy once and clears it once (no edge flicker)', async ({ page }, info) => {
     const game = page.locator('#game');
     // North: from the pine gate down past tree-north-fir to the Christmas cabin (the cabin covers the
     // plaza ring's north-west junction, so the walk goes to its sign).
@@ -140,16 +140,19 @@ test.describe('canopy peek-a-boo (plan §4, §6.3)', () => {
     await expect(game).toHaveAttribute('data-canopy-alpha', 'none', { timeout: waitFor(5_000) });
     expect(fadesOf(await recorded(page), 'tree-north-fir')).toEqual({ fades: 1, clears: 1 });
 
-    // South-west: from the plaza ring down to the south-west bend, past tree-sw-spruce.
-    await openAt(page, 'plazaSW', 'rich');
+    // South-east: from the shore bend along the founder's shore path (his stroke s10, 12-20), which runs behind
+    // tree-se-fir, to the third walk point on it, past the tree. (His south-west path from the plaza now runs in
+    // front of tree-sw-spruce, so no trail passes behind that one.)
+    await openAt(page, 'shoreBend', 'rich');
     await record(page, ['data-canopy-faded', 'data-canopy-alpha']);
-    await walkTo(page, 'southWestBend');
-    await expect.poll(async () => fadesOf(await recorded(page), 'tree-sw-spruce').fades, { timeout: waitFor(10_000) }).toBe(1);
-    await snap(page, info, 'behind-sw-spruce');
-    const bend = toScreen(TRAIL_NODES.southWestBend);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(bend.x)},${Math.round(bend.y)}`, { timeout: waitFor(20_000) });
+    const pastFir = trailBetween('shoreBend', 'shore')[3]!;
+    await walkTo(page, pastFir);
+    await expect.poll(async () => fadesOf(await recorded(page), 'tree-se-fir').fades, { timeout: waitFor(10_000) }).toBe(1);
+    await snap(page, info, 'behind-se-fir');
+    const end = toScreen(TRAIL_NODES[pastFir]);
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(end.x)},${Math.round(end.y)}`, { timeout: waitFor(20_000) });
     await expect(game).toHaveAttribute('data-canopy-alpha', 'none', { timeout: waitFor(5_000) });
-    expect(fadesOf(await recorded(page), 'tree-sw-spruce')).toEqual({ fades: 1, clears: 1 });
+    expect(fadesOf(await recorded(page), 'tree-se-fir')).toEqual({ fades: 1, clears: 1 });
   });
 
   test('Lite: the foreground pines are not drawn, so nothing fades', async ({ page }) => {

@@ -1,0 +1,980 @@
+{
+  "$comment": "Sound hints (founder 12-20): one line per sound, read by the founder in the Voice Studio for the hint card that comes later (\"This letter makes the /h/ sound, like in hat, happy and heart\"), and the \"Sounds, three times\" lines (hints.three.*). Not spoken anywhere in play yet, and never by the device voice (the /h/ marks: src/core/lines.ts isBareSoundText). Besides text: sound = the phonics guide id (src/core/phoneticGuide.ts), spelling = the letters the child is looking at, show = the sound as written, hold = a sound you can hold (said once, held) or a quick one (said three times), words = the example words, in the order they are said, for the hint card's pictures. src/core/soundHints.ts reads it; tests/unit/soundHints.test.ts checks it.",
+  "lines": {
+    "s": {
+      "text": "This letter makes the /s/ sound, like in sun, sock and seal.",
+      "sound": "s",
+      "spelling": "s",
+      "show": "/s/",
+      "hold": true,
+      "words": [
+        "sun",
+        "sock",
+        "seal"
+      ]
+    },
+    "a": {
+      "text": "This letter makes the /ă/ sound, like in apple, ant and cat.",
+      "sound": "a",
+      "spelling": "a",
+      "show": "/ă/",
+      "hold": true,
+      "words": [
+        "apple",
+        "ant",
+        "cat"
+      ]
+    },
+    "t": {
+      "text": "This letter makes the /t/ sound, like in top, tent and toes.",
+      "sound": "t",
+      "spelling": "t",
+      "show": "/t/",
+      "hold": false,
+      "words": [
+        "top",
+        "tent",
+        "toes"
+      ]
+    },
+    "p": {
+      "text": "This letter makes the /p/ sound, like in pig, pan and pear.",
+      "sound": "p",
+      "spelling": "p",
+      "show": "/p/",
+      "hold": false,
+      "words": [
+        "pig",
+        "pan",
+        "pear"
+      ]
+    },
+    "i": {
+      "text": "This letter makes the /ĭ/ sound, like in igloo, insect and fish.",
+      "sound": "i",
+      "spelling": "i",
+      "show": "/ĭ/",
+      "hold": true,
+      "words": [
+        "igloo",
+        "insect",
+        "fish"
+      ]
+    },
+    "n": {
+      "text": "This letter makes the /n/ sound, like in nose, net and nest.",
+      "sound": "n",
+      "spelling": "n",
+      "show": "/n/",
+      "hold": true,
+      "words": [
+        "nose",
+        "net",
+        "nest"
+      ]
+    },
+    "m": {
+      "text": "This letter makes the /m/ sound, like in mop, map and milk.",
+      "sound": "m",
+      "spelling": "m",
+      "show": "/m/",
+      "hold": true,
+      "words": [
+        "mop",
+        "map",
+        "milk"
+      ]
+    },
+    "d": {
+      "text": "This letter makes the /d/ sound, like in dog, duck and door.",
+      "sound": "d",
+      "spelling": "d",
+      "show": "/d/",
+      "hold": false,
+      "words": [
+        "dog",
+        "duck",
+        "door"
+      ]
+    },
+    "g": {
+      "text": "This letter makes the /g/ sound, like in goat, gift and goose.",
+      "sound": "g",
+      "spelling": "g",
+      "show": "/g/",
+      "hold": false,
+      "words": [
+        "goat",
+        "gift",
+        "goose"
+      ]
+    },
+    "o": {
+      "text": "This letter makes the /ŏ/ sound, like in octopus, otter and ox.",
+      "sound": "o",
+      "spelling": "o",
+      "show": "/ŏ/",
+      "hold": true,
+      "words": [
+        "octopus",
+        "otter",
+        "ox"
+      ]
+    },
+    "c": {
+      "text": "This letter makes the /k/ sound, like in cat, cup and cap.",
+      "sound": "c",
+      "spelling": "c",
+      "show": "/k/",
+      "hold": false,
+      "words": [
+        "cat",
+        "cup",
+        "cap"
+      ]
+    },
+    "k": {
+      "text": "This letter makes the /k/ sound, like in kite, key and kitten.",
+      "sound": "k",
+      "spelling": "k",
+      "show": "/k/",
+      "hold": false,
+      "words": [
+        "kite",
+        "key",
+        "kitten"
+      ]
+    },
+    "ck": {
+      "text": "These letters make the /k/ sound, like in duck, sock and clock.",
+      "sound": "ck",
+      "spelling": "ck",
+      "show": "/k/",
+      "hold": false,
+      "words": [
+        "duck",
+        "sock",
+        "clock"
+      ]
+    },
+    "e": {
+      "text": "This letter makes the /ĕ/ sound, like in egg, elephant and elbow.",
+      "sound": "e",
+      "spelling": "e",
+      "show": "/ĕ/",
+      "hold": true,
+      "words": [
+        "egg",
+        "elephant",
+        "elbow"
+      ]
+    },
+    "u": {
+      "text": "This letter makes the /ŭ/ sound, like in umbrella, sun and cup.",
+      "sound": "u",
+      "spelling": "u",
+      "show": "/ŭ/",
+      "hold": true,
+      "words": [
+        "umbrella",
+        "sun",
+        "cup"
+      ]
+    },
+    "r": {
+      "text": "This letter makes the /r/ sound, like in rabbit, rocket and rug.",
+      "sound": "r",
+      "spelling": "r",
+      "show": "/r/",
+      "hold": true,
+      "words": [
+        "rabbit",
+        "rocket",
+        "rug"
+      ]
+    },
+    "h": {
+      "text": "This letter makes the /h/ sound, like in hat, happy and heart.",
+      "sound": "h",
+      "spelling": "h",
+      "show": "/h/",
+      "hold": false,
+      "words": [
+        "hat",
+        "happy",
+        "heart"
+      ]
+    },
+    "b": {
+      "text": "This letter makes the /b/ sound, like in ball, bed and bus.",
+      "sound": "b",
+      "spelling": "b",
+      "show": "/b/",
+      "hold": false,
+      "words": [
+        "ball",
+        "bed",
+        "bus"
+      ]
+    },
+    "f": {
+      "text": "This letter makes the /f/ sound, like in fish, fan and fox.",
+      "sound": "f",
+      "spelling": "f",
+      "show": "/f/",
+      "hold": true,
+      "words": [
+        "fish",
+        "fan",
+        "fox"
+      ]
+    },
+    "l": {
+      "text": "This letter makes the /l/ sound, like in log, leaf and lamp.",
+      "sound": "l",
+      "spelling": "l",
+      "show": "/l/",
+      "hold": true,
+      "words": [
+        "log",
+        "leaf",
+        "lamp"
+      ]
+    },
+    "ff": {
+      "text": "These letters make the /f/ sound, like in sniff, muffin and waffle.",
+      "sound": "ff",
+      "spelling": "ff",
+      "show": "/f/",
+      "hold": true,
+      "words": [
+        "sniff",
+        "muffin",
+        "waffle"
+      ]
+    },
+    "ll": {
+      "text": "These letters make the /l/ sound, like in bell, ball and shell.",
+      "sound": "ll",
+      "spelling": "ll",
+      "show": "/l/",
+      "hold": true,
+      "words": [
+        "bell",
+        "ball",
+        "shell"
+      ]
+    },
+    "ss": {
+      "text": "These letters make the /s/ sound, like in kiss, dress and grass.",
+      "sound": "ss",
+      "spelling": "ss",
+      "show": "/s/",
+      "hold": true,
+      "words": [
+        "kiss",
+        "dress",
+        "grass"
+      ]
+    },
+    "j": {
+      "text": "This letter makes the /j/ sound, like in jam, jump and jelly.",
+      "sound": "j",
+      "spelling": "j",
+      "show": "/j/",
+      "hold": false,
+      "words": [
+        "jam",
+        "jump",
+        "jelly"
+      ]
+    },
+    "v": {
+      "text": "This letter makes the /v/ sound, like in van, vest and violin.",
+      "sound": "v",
+      "spelling": "v",
+      "show": "/v/",
+      "hold": true,
+      "words": [
+        "van",
+        "vest",
+        "violin"
+      ]
+    },
+    "w": {
+      "text": "This letter makes the /w/ sound, like in web, wagon and window.",
+      "sound": "w",
+      "spelling": "w",
+      "show": "/w/",
+      "hold": false,
+      "words": [
+        "web",
+        "wagon",
+        "window"
+      ]
+    },
+    "x": {
+      "text": "This letter makes the /ks/ sound, like in fox, box and six.",
+      "sound": "x",
+      "spelling": "x",
+      "show": "/ks/",
+      "hold": false,
+      "words": [
+        "fox",
+        "box",
+        "six"
+      ]
+    },
+    "y": {
+      "text": "This letter makes the /y/ sound, like in yo-yo, yarn and yogurt.",
+      "sound": "y",
+      "spelling": "y",
+      "show": "/y/",
+      "hold": false,
+      "words": [
+        "yo-yo",
+        "yarn",
+        "yogurt"
+      ]
+    },
+    "z": {
+      "text": "This letter makes the /z/ sound, like in zebra, zipper and zoo.",
+      "sound": "z",
+      "spelling": "z",
+      "show": "/z/",
+      "hold": true,
+      "words": [
+        "zebra",
+        "zipper",
+        "zoo"
+      ]
+    },
+    "qu": {
+      "text": "These letters make the /kw/ sound, like in queen, quilt and quack.",
+      "sound": "qu",
+      "spelling": "qu",
+      "show": "/kw/",
+      "hold": false,
+      "words": [
+        "queen",
+        "quilt",
+        "quack"
+      ]
+    },
+    "sh": {
+      "text": "These letters make the /sh/ sound, like in ship, sheep and shoe.",
+      "sound": "sh",
+      "spelling": "sh",
+      "show": "/sh/",
+      "hold": true,
+      "words": [
+        "ship",
+        "sheep",
+        "shoe"
+      ]
+    },
+    "ch": {
+      "text": "These letters make the /ch/ sound, like in cheese, chick and chair.",
+      "sound": "ch",
+      "spelling": "ch",
+      "show": "/ch/",
+      "hold": false,
+      "words": [
+        "cheese",
+        "chick",
+        "chair"
+      ]
+    },
+    "th": {
+      "text": "These letters make the /th/ sound, like in thumb, three and bath.",
+      "sound": "th",
+      "spelling": "th",
+      "show": "/th/",
+      "hold": true,
+      "words": [
+        "thumb",
+        "three",
+        "bath"
+      ]
+    },
+    "ng": {
+      "text": "These letters make the /ng/ sound, like in ring, sing and swing.",
+      "sound": "ng",
+      "spelling": "ng",
+      "show": "/ng/",
+      "hold": true,
+      "words": [
+        "ring",
+        "sing",
+        "swing"
+      ]
+    },
+    "wh": {
+      "text": "These letters make the /w/ sound, like in whale, wheel and whistle.",
+      "sound": "wh",
+      "spelling": "wh",
+      "show": "/w/",
+      "hold": false,
+      "words": [
+        "whale",
+        "wheel",
+        "whistle"
+      ]
+    },
+    "st": {
+      "text": "These letters make the /st/ sound, like in star, stamp and stool.",
+      "sound": "st",
+      "spelling": "st",
+      "show": "/st/",
+      "hold": false,
+      "words": [
+        "star",
+        "stamp",
+        "stool"
+      ]
+    },
+    "sp": {
+      "text": "These letters make the /sp/ sound, like in spoon, sponge and spin.",
+      "sound": "sp",
+      "spelling": "sp",
+      "show": "/sp/",
+      "hold": false,
+      "words": [
+        "spoon",
+        "sponge",
+        "spin"
+      ]
+    },
+    "sn": {
+      "text": "These letters make the /sn/ sound, like in snail, snow and sneeze.",
+      "sound": "sn",
+      "spelling": "sn",
+      "show": "/sn/",
+      "hold": false,
+      "words": [
+        "snail",
+        "snow",
+        "sneeze"
+      ]
+    },
+    "tr": {
+      "text": "These letters make the /tr/ sound, like in tree, truck and train.",
+      "sound": "tr",
+      "spelling": "tr",
+      "show": "/tr/",
+      "hold": false,
+      "words": [
+        "tree",
+        "truck",
+        "train"
+      ]
+    },
+    "bl": {
+      "text": "These letters make the /bl/ sound, like in block, blanket and blueberry.",
+      "sound": "bl",
+      "spelling": "bl",
+      "show": "/bl/",
+      "hold": false,
+      "words": [
+        "block",
+        "blanket",
+        "blueberry"
+      ]
+    },
+    "gr": {
+      "text": "These letters make the /gr/ sound, like in grapes, grass and grin.",
+      "sound": "gr",
+      "spelling": "gr",
+      "show": "/gr/",
+      "hold": false,
+      "words": [
+        "grapes",
+        "grass",
+        "grin"
+      ]
+    },
+    "fl": {
+      "text": "These letters make the /fl/ sound, like in flag, flower and fly.",
+      "sound": "fl",
+      "spelling": "fl",
+      "show": "/fl/",
+      "hold": false,
+      "words": [
+        "flag",
+        "flower",
+        "fly"
+      ]
+    },
+    "cr": {
+      "text": "These letters make the /kr/ sound, like in crab, crown and crayon.",
+      "sound": "cr",
+      "spelling": "cr",
+      "show": "/kr/",
+      "hold": false,
+      "words": [
+        "crab",
+        "crown",
+        "crayon"
+      ]
+    },
+    "ge": {
+      "text": "These letters make the /j/ sound, like in gem, orange and cage.",
+      "sound": "ge",
+      "spelling": "ge",
+      "show": "/j/",
+      "hold": false,
+      "words": [
+        "gem",
+        "orange",
+        "cage"
+      ]
+    },
+    "ce": {
+      "text": "These letters make the /s/ sound, like in cereal, ice and face.",
+      "sound": "ce",
+      "spelling": "ce",
+      "show": "/s/",
+      "hold": true,
+      "words": [
+        "cereal",
+        "ice",
+        "face"
+      ]
+    },
+    "a-e": {
+      "text": "These letters make the /ā/ sound, like in ape, cake and gate.",
+      "sound": "a_e",
+      "spelling": "a-e",
+      "show": "/ā/",
+      "hold": true,
+      "words": [
+        "ape",
+        "cake",
+        "gate"
+      ]
+    },
+    "i-e": {
+      "text": "These letters make the /ī/ sound, like in ice, kite and bike.",
+      "sound": "i_e",
+      "spelling": "i-e",
+      "show": "/ī/",
+      "hold": true,
+      "words": [
+        "ice",
+        "kite",
+        "bike"
+      ]
+    },
+    "o-e": {
+      "text": "These letters make the /ō/ sound, like in nose, cone and bone.",
+      "sound": "o_e",
+      "spelling": "o-e",
+      "show": "/ō/",
+      "hold": true,
+      "words": [
+        "nose",
+        "cone",
+        "bone"
+      ]
+    },
+    "u-e": {
+      "text": "These letters make the /ū/ sound, like in cube, mule and cute.",
+      "sound": "u_e",
+      "spelling": "u-e",
+      "show": "/ū/",
+      "hold": true,
+      "words": [
+        "cube",
+        "mule",
+        "cute"
+      ]
+    },
+    "ai": {
+      "text": "These letters make the /ā/ sound, like in rain, tail and paint.",
+      "sound": "ai",
+      "spelling": "ai",
+      "show": "/ā/",
+      "hold": true,
+      "words": [
+        "rain",
+        "tail",
+        "paint"
+      ]
+    },
+    "ee": {
+      "text": "These letters make the /ē/ sound, like in bee, tree and feet.",
+      "sound": "ee",
+      "spelling": "ee",
+      "show": "/ē/",
+      "hold": true,
+      "words": [
+        "bee",
+        "tree",
+        "feet"
+      ]
+    },
+    "oa": {
+      "text": "These letters make the /ō/ sound, like in boat, goat and toast.",
+      "sound": "oa",
+      "spelling": "oa",
+      "show": "/ō/",
+      "hold": true,
+      "words": [
+        "boat",
+        "goat",
+        "toast"
+      ]
+    },
+    "oo": {
+      "text": "These letters make the /ōō/ sound, like in moon, zoo and boot.",
+      "sound": "oo",
+      "spelling": "oo",
+      "show": "/ōō/",
+      "hold": true,
+      "words": [
+        "moon",
+        "zoo",
+        "boot"
+      ]
+    },
+    "oo.short": {
+      "text": "These letters make the /ŏŏ/ sound, like in book, foot and cook.",
+      "sound": "oo.short",
+      "spelling": "oo",
+      "show": "/ŏŏ/",
+      "hold": true,
+      "words": [
+        "book",
+        "foot",
+        "cook"
+      ]
+    },
+    "th.voiced": {
+      "text": "These letters make the /th/ sound, like in feather, weather and together.",
+      "sound": "th.voiced",
+      "spelling": "th",
+      "show": "/th/",
+      "hold": true,
+      "words": [
+        "feather",
+        "weather",
+        "together"
+      ]
+    },
+    "ar": {
+      "text": "These letters make the /ar/ sound, like in arm, car and jar.",
+      "sound": "ar",
+      "spelling": "ar",
+      "show": "/ar/",
+      "hold": true,
+      "words": [
+        "arm",
+        "car",
+        "jar"
+      ]
+    },
+    "or": {
+      "text": "These letters make the /or/ sound, like in corn, fork and horse.",
+      "sound": "or",
+      "spelling": "or",
+      "show": "/or/",
+      "hold": true,
+      "words": [
+        "corn",
+        "fork",
+        "horse"
+      ]
+    },
+    "er": {
+      "text": "These letters make the /er/ sound, like in tiger, water and sweater.",
+      "sound": "er",
+      "spelling": "er",
+      "show": "/er/",
+      "hold": true,
+      "words": [
+        "tiger",
+        "water",
+        "sweater"
+      ]
+    },
+    "oi": {
+      "text": "These letters make the /oi/ sound, like in oink, coin and point.",
+      "sound": "oi",
+      "spelling": "oi",
+      "show": "/oi/",
+      "hold": true,
+      "words": [
+        "oink",
+        "coin",
+        "point"
+      ]
+    },
+    "ou": {
+      "text": "These letters make the /ow/ sound, like in cloud, house and mouse.",
+      "sound": "ou",
+      "spelling": "ou",
+      "show": "/ow/",
+      "hold": true,
+      "words": [
+        "cloud",
+        "house",
+        "mouse"
+      ]
+    },
+    "aw": {
+      "text": "These letters make the /aw/ sound, like in paw, straw and yawn.",
+      "sound": "aw",
+      "spelling": "aw",
+      "show": "/aw/",
+      "hold": true,
+      "words": [
+        "paw",
+        "straw",
+        "yawn"
+      ]
+    },
+    "air": {
+      "text": "These letters make the /air/ sound, like in hair, chair and stairs.",
+      "sound": "air",
+      "spelling": "air",
+      "show": "/air/",
+      "hold": true,
+      "words": [
+        "hair",
+        "chair",
+        "stairs"
+      ]
+    },
+    "ear": {
+      "text": "These letters make the /ear/ sound, like in ear, hear and beard.",
+      "sound": "ear",
+      "spelling": "ear",
+      "show": "/ear/",
+      "hold": true,
+      "words": [
+        "ear",
+        "hear",
+        "beard"
+      ]
+    },
+    "zh": {
+      "text": "This letter makes the /zh/ sound, like in treasure, measure and television.",
+      "sound": "zh",
+      "spelling": "s",
+      "show": "/zh/",
+      "hold": true,
+      "words": [
+        "treasure",
+        "measure",
+        "television"
+      ]
+    },
+    "schwa": {
+      "text": "This letter makes the /uh/ sound, like in sofa, panda and banana.",
+      "sound": "schwa",
+      "spelling": "a",
+      "show": "/uh/",
+      "hold": false,
+      "words": [
+        "sofa",
+        "panda",
+        "banana"
+      ]
+    },
+    "three.s": {
+      "text": "/s/ (hold it, once)"
+    },
+    "three.a": {
+      "text": "/ă/ (hold it, once)"
+    },
+    "three.t": {
+      "text": "/t/ ... /t/ ... /t/"
+    },
+    "three.p": {
+      "text": "/p/ ... /p/ ... /p/"
+    },
+    "three.i": {
+      "text": "/ĭ/ (hold it, once)"
+    },
+    "three.n": {
+      "text": "/n/ (hold it, once)"
+    },
+    "three.m": {
+      "text": "/m/ (hold it, once)"
+    },
+    "three.d": {
+      "text": "/d/ ... /d/ ... /d/"
+    },
+    "three.g": {
+      "text": "/g/ ... /g/ ... /g/"
+    },
+    "three.o": {
+      "text": "/ŏ/ (hold it, once)"
+    },
+    "three.c": {
+      "text": "/k/ ... /k/ ... /k/"
+    },
+    "three.k": {
+      "text": "/k/ ... /k/ ... /k/"
+    },
+    "three.ck": {
+      "text": "/k/ ... /k/ ... /k/"
+    },
+    "three.e": {
+      "text": "/ĕ/ (hold it, once)"
+    },
+    "three.u": {
+      "text": "/ŭ/ (hold it, once)"
+    },
+    "three.r": {
+      "text": "/r/ (hold it, once)"
+    },
+    "three.h": {
+      "text": "/h/ ... /h/ ... /h/"
+    },
+    "three.b": {
+      "text": "/b/ ... /b/ ... /b/"
+    },
+    "three.f": {
+      "text": "/f/ (hold it, once)"
+    },
+    "three.l": {
+      "text": "/l/ (hold it, once)"
+    },
+    "three.ff": {
+      "text": "/f/ (hold it, once)"
+    },
+    "three.ll": {
+      "text": "/l/ (hold it, once)"
+    },
+    "three.ss": {
+      "text": "/s/ (hold it, once)"
+    },
+    "three.j": {
+      "text": "/j/ ... /j/ ... /j/"
+    },
+    "three.v": {
+      "text": "/v/ (hold it, once)"
+    },
+    "three.w": {
+      "text": "/w/ ... /w/ ... /w/"
+    },
+    "three.x": {
+      "text": "/ks/ ... /ks/ ... /ks/"
+    },
+    "three.y": {
+      "text": "/y/ ... /y/ ... /y/"
+    },
+    "three.z": {
+      "text": "/z/ (hold it, once)"
+    },
+    "three.qu": {
+      "text": "/kw/ ... /kw/ ... /kw/"
+    },
+    "three.sh": {
+      "text": "/sh/ (hold it, once)"
+    },
+    "three.ch": {
+      "text": "/ch/ ... /ch/ ... /ch/"
+    },
+    "three.th": {
+      "text": "/th/ (hold it, once)"
+    },
+    "three.ng": {
+      "text": "/ng/ (hold it, once)"
+    },
+    "three.wh": {
+      "text": "/w/ ... /w/ ... /w/"
+    },
+    "three.st": {
+      "text": "/st/ ... /st/ ... /st/"
+    },
+    "three.sp": {
+      "text": "/sp/ ... /sp/ ... /sp/"
+    },
+    "three.sn": {
+      "text": "/sn/ ... /sn/ ... /sn/"
+    },
+    "three.tr": {
+      "text": "/tr/ ... /tr/ ... /tr/"
+    },
+    "three.bl": {
+      "text": "/bl/ ... /bl/ ... /bl/"
+    },
+    "three.gr": {
+      "text": "/gr/ ... /gr/ ... /gr/"
+    },
+    "three.fl": {
+      "text": "/fl/ ... /fl/ ... /fl/"
+    },
+    "three.cr": {
+      "text": "/kr/ ... /kr/ ... /kr/"
+    },
+    "three.ge": {
+      "text": "/j/ ... /j/ ... /j/"
+    },
+    "three.ce": {
+      "text": "/s/ (hold it, once)"
+    },
+    "three.a-e": {
+      "text": "/ā/ (hold it, once)"
+    },
+    "three.i-e": {
+      "text": "/ī/ (hold it, once)"
+    },
+    "three.o-e": {
+      "text": "/ō/ (hold it, once)"
+    },
+    "three.u-e": {
+      "text": "/ū/ (hold it, once)"
+    },
+    "three.ai": {
+      "text": "/ā/ (hold it, once)"
+    },
+    "three.ee": {
+      "text": "/ē/ (hold it, once)"
+    },
+    "three.oa": {
+      "text": "/ō/ (hold it, once)"
+    },
+    "three.oo": {
+      "text": "/ōō/ (hold it, once)"
+    },
+    "three.oo.short": {
+      "text": "/ŏŏ/ (hold it, once)"
+    },
+    "three.th.voiced": {
+      "text": "/th/ buzzy (hold it, once)"
+    },
+    "three.ar": {
+      "text": "/ar/ (hold it, once)"
+    },
+    "three.or": {
+      "text": "/or/ (hold it, once)"
+    },
+    "three.er": {
+      "text": "/er/ (hold it, once)"
+    },
+    "three.oi": {
+      "text": "/oi/ (hold it, once)"
+    },
+    "three.ou": {
+      "text": "/ow/ (hold it, once)"
+    },
+    "three.aw": {
+      "text": "/aw/ (hold it, once)"
+    },
+    "three.air": {
+      "text": "/air/ (hold it, once)"
+    },
+    "three.ear": {
+      "text": "/ear/ (hold it, once)"
+    },
+    "three.zh": {
+      "text": "/zh/ (hold it, once)"
+    },
+    "three.schwa": {
+      "text": "/uh/ ... /uh/ ... /uh/"
+    }
+  }
+}

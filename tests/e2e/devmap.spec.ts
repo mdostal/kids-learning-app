@@ -35,10 +35,10 @@ test.describe('Dev Mode map editor', () => {
     await openDevMode(page);
     await expect(page.locator('#ramble-dev-map-toolbar')).toBeVisible();
 
-    // The bridge stands where the bake put it: level (turned 90°) on the plaza's south spoke.
+    // The bridge stands where the founder put it (12-20): flat on the Sled Hill trail, a size bigger.
     const baked = (await object(page, 'chime-bridge'))!;
-    expect(baked.pt).toEqual({ x: 764, y: 565 });
-    expect(baked.pose).toEqual({ rotation: 90, scale: 1 });
+    expect(baked.pt).toEqual({ x: 427, y: 560 });
+    expect(baked.pose).toEqual({ rotation: 0, scale: 1.1 });
     expect(await changes(page)).toEqual([]);
 
     // Drag it: the whole prop moves, with no snapping.
@@ -52,13 +52,13 @@ test.describe('Dev Mode map editor', () => {
     const moved = (await object(page, 'chime-bridge'))!;
     expect(moved.pt.x).toBeGreaterThan(baked.pt.x + 20);
     expect(moved.pt.y).toBeGreaterThan(baked.pt.y + 10);
-    expect(moved.pose).toEqual({ rotation: 90, scale: 1 });
+    expect(moved.pose).toEqual({ rotation: 0, scale: 1.1 });
 
     // Turn it twice and make it bigger, from the inspector.
     await page.click('#dev-rot-cw');
     await page.click('#dev-rot-cw');
     await page.click('#dev-size-up');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 120, scale: 1.1 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.21 });
 
     // "What changed" lists just the bridge.
     await page.click('#dev-changes');
@@ -68,9 +68,9 @@ test.describe('Dev Mode map editor', () => {
     // Undo the resize and one turn, redo the turn.
     await page.click('#dev-undo');
     await page.click('#dev-undo');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 105, scale: 1 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 15, scale: 1.1 });
     await page.click('#dev-redo');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 120, scale: 1 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.1 });
     const placed = (await object(page, 'chime-bridge'))!;
 
     // Export: the file devmap:apply reads has the bridge's place and turn.
@@ -78,14 +78,14 @@ test.describe('Dev Mode map editor', () => {
     await expect(page.locator('#dev-export-code')).toContainText('chime-bridge');
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#dev-export-download')]);
     const exported = JSON.parse(readFileSync((await download.path())!, 'utf8')) as { props: Record<string, unknown> };
-    expect(exported.props['chime-bridge']).toEqual({ x: placed.pt.x, y: placed.pt.y, rotation: 120 });
+    expect(exported.props['chime-bridge']).toEqual({ x: placed.pt.x, y: placed.pt.y, rotation: 30, scale: 1.1 });
 
     // A reload draws it where it was left.
     await page.keyboard.press('Escape');
     await openDevMode(page);
     const again = (await object(page, 'chime-bridge'))!;
     expect(again.pt).toEqual(placed.pt);
-    expect(again.pose).toEqual({ rotation: 120, scale: 1 });
+    expect(again.pose).toEqual({ rotation: 30, scale: 1.1 });
     expect(await changes(page)).toEqual([expect.stringContaining('chime-bridge')]);
   });
 

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
+import { critterKey, FOOTBRIDGE_KEY, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
+import { ART_MID, ART_SCALE, BRIDGE_PIVOT, DECK, FOOTBRIDGE_ART, fromArt } from '../../core/lantern/footbridge';
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
@@ -48,11 +49,35 @@ const TEX = {
   moon: 'lantern.toy.bell-moon',
   star: 'lantern.toy.star',
   bandStump: 'lantern.toy.band-stump',
+  bridgeShadow: 'lantern.toy.bridge-shadow',
+  bridgeShade: 'lantern.toy.bridge-shade',
 } as const;
 
 /** The longest log of the xylophone (degree 0) and how much shorter each next one is (painting px). */
 const LOG_LONG = 80;
 const LOG_STEP = 5;
+/**
+ * The painted frames (home-props.webp, 192 px cells) fill only part of their cell, so each is drawn
+ * by the size of what is painted, not of the cell: the share of the cell the log fills across and down.
+ */
+const LOG_FILL = { x: 76 / 192, y: 177 / 192 } as const;
+/**
+ * How the logs were drawn before the painted art (b45b7200's parent, founder 12-20: "they were nice,
+ * just needed moving"): 15 wide, LOG_LONG down to LOG_LONG - 7 LOG_STEP long, centred on one line,
+ * 22 apart, longest on the left. The painted log keeps that look: as long as its note, and 17 wide
+ * across its cut end so its rounded side reads as wide as the old flat bar.
+ */
+const LOG_SHOWN = 17;
+/** A stepped-on plank sinks into its shade (the plank's own shape in dark wood, over the picture) and comes back up. */
+const PLANK_PRESS = { colour: '#3a2210', alpha: 0.3, ms: 240 } as const;
+/** The footbridge's shadow on the snow: its outline softened (`blur`, picture px) in a cool snow-shade, offset (painting px) away from the light. */
+const BRIDGE_SHADOW = { x: 3, y: 6, blur: 8, colour: '#4f6390', alpha: 0.42 } as const;
+/** The angle a prop group's picture rests at (its group's turn; see PropGroup): a wiggle comes back to it. */
+function restAngle(obj: Phaser.GameObjects.Components.Transform & { getData(key: string): unknown }): number {
+  const a = obj.getData('restAngle');
+  return typeof a === 'number' ? a : 0;
+}
+
 /** How many notes the `toyNotes` test hook keeps. */
 const NOTES_KEPT = 16;
 const BELL_GAP_MS = 180;
@@ -100,6 +125,9 @@ export class HomeToys {
   private bell: PropGroup | null = null;
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
+  /** The painted footbridge (the whole picture) and its shadow on the snow; each plank's shade is its part (see addDeck). */
+  private deck: Phaser.GameObjects.Image | null = null;
+  private deckShadow: Phaser.GameObjects.Image | null = null;
   private bellPost: Phaser.GameObjects.Image | null = null;
   private bellFace: Phaser.GameObjects.Image | null = null;
   private veil: Phaser.GameObjects.Rectangle | null = null;
@@ -223,6 +251,7 @@ export class HomeToys {
   private bounce(thing: WorldThing, part: ThingPart): void {
     const img = this.parts.get(`${thing.id}/${part.id}`);
     if (!img) return;
+    if (img.getData('press')) return this.press(img);
     const base = img.getData('scaleY') as number;
     this.scene.tweens.killTweensOf(img);
     img.setScale(img.scaleX, base * 0.9);
@@ -233,19 +262,26 @@ export class HomeToys {
 
   private addBridge(): void {
     const s = HOME_MAP.scale;
+    const painted = this.scene.textures.exists(FOOTBRIDGE_KEY);
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
+    // The deck lies on the ground: everything standing on it draws in front.
+    const deckDepth = (DECK.centre.y - 30) * s;
+    if (painted) this.addDeck(deckDepth);
     for (const part of CHIME_BRIDGE.parts) {
-      const at = toScreen(part.at);
       const plank = part.id.startsWith('plank-');
+      if (plank && painted) continue; // cut from the picture in addDeck
+      const at = toScreen(part.at);
       const img = (
-        hasProps
-          ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, plank ? HOME_PROP_FRAME.bridgePlank : HOME_PROP_FRAME.bridgeIcicle)
-          : this.scene.add.image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
+        plank
+          ? this.scene.add.image(at.x, at.y, TEX.plank).setDisplaySize(18 * s, 56 * s)
+          : hasProps
+            ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, HOME_PROP_FRAME.bridgeIcicle).setDisplaySize(14 * s, 24 * s)
+            : this.scene.add.image(at.x, at.y, TEX.icicle).setDisplaySize(9 * s, 18 * s)
       )
-        .setDisplaySize(plank ? 24 * s : 14 * s, plank ? 62 * s : 24 * s)
         .setOrigin(0.5, plank ? 0.5 : 0)
-        // The deck lies on the ground: everything standing on it draws in front.
-        .setDepth(plank ? at.y - 30 * s : at.y)
+        // A plank lies along the deck; an icicle hangs straight down from under the front beam, its top tucked behind the picture.
+        .setAngle(plank ? DECK.angle : 0)
+        .setDepth(plank ? deckDepth + 0.01 * ((part.note ?? 0) + 1) : painted ? deckDepth - 1 : at.y)
         .setName(`toy-${CHIME_BRIDGE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${CHIME_BRIDGE.id}/${part.id}`, img);
@@ -257,6 +293,75 @@ export class HomeToys {
     this.beaverY = at.y;
   }
 
+  /**
+   * The painted footbridge, laid along its trail (founder 12-20: one solid deck, not a fence or a
+   * staircase): its soft shadow, the whole picture, and over each plank that plank's shade, cut from
+   * the same picture and clear at rest, which a stepped-on or tapped plank flashes (see press).
+   */
+  private addDeck(depth: number): void {
+    const s = HOME_MAP.scale;
+    const { width, height, deck } = FOOTBRIDGE_ART;
+    const src = (): CanvasImageSource => this.scene.textures.get(FOOTBRIDGE_KEY).getSourceImage() as CanvasImageSource;
+    const pad = BRIDGE_SHADOW.blur * 2;
+    // The picture's outline in one flat colour (its shadow softened by drawing it round a small disc of offsets).
+    const silhouette = (ctx: CanvasRenderingContext2D, colour: string, blur: number, at: number, w: number, h: number): void => {
+      const offsets: [number, number][] = [];
+      for (let dy = -blur; dy <= blur; dy += 2) for (let dx = -blur; dx <= blur; dx += 2) if (dx * dx + dy * dy <= blur * blur) offsets.push([dx, dy]);
+      ctx.globalAlpha = blur ? 2.5 / offsets.length : 1;
+      for (const [dx, dy] of offsets) ctx.drawImage(src(), at + dx, at + dy);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = colour;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    this.paint(TEX.bridgeShadow, width + 2 * pad, height + 2 * pad, (ctx) => silhouette(ctx, BRIDGE_SHADOW.colour, BRIDGE_SHADOW.blur, pad, width + 2 * pad, height + 2 * pad));
+    this.paint(TEX.bridgeShade, width, height, (ctx) => silhouette(ctx, PLANK_PRESS.colour, 0, 0, width, height));
+    const at = toScreen(DECK.centre);
+    // Its soft shadow on the snow, cast down and to the right by the map's upper-left light.
+    const shade = toScreen({ x: DECK.centre.x + BRIDGE_SHADOW.x, y: DECK.centre.y + BRIDGE_SHADOW.y });
+    this.deckShadow = this.scene.add
+      .image(shade.x, shade.y, TEX.bridgeShadow)
+      .setOrigin((ART_MID.x + pad) / (width + 2 * pad), (ART_MID.y + pad) / (height + 2 * pad))
+      .setScale(ART_SCALE * s)
+      .setAngle(DECK.angle)
+      .setAlpha(BRIDGE_SHADOW.alpha)
+      .setDepth(depth - 2)
+      .setName(`toy-${CHIME_BRIDGE.id}-shadow`);
+    this.deck = this.scene.add
+      .image(at.x, at.y, FOOTBRIDGE_KEY)
+      .setOrigin(ART_MID.x / width, ART_MID.y / height)
+      .setScale(ART_SCALE * s)
+      .setAngle(DECK.angle)
+      .setDepth(depth)
+      .setName(`toy-${CHIME_BRIDGE.id}-deck`);
+    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
+    for (const [i, part] of planks.entries()) {
+      const [l, r] = FOOTBRIDGE_ART.planks[i]!;
+      const mid = { x: (l! + r!) / 2, y: ART_MID.y };
+      const spot = toScreen(fromArt(mid));
+      const img = this.scene.add
+        .image(spot.x, spot.y, TEX.bridgeShade)
+        .setOrigin(mid.x / width, mid.y / height)
+        .setCrop(l!, deck.top, r! - l!, deck.bottom - deck.top)
+        .setScale(ART_SCALE * s)
+        .setAngle(DECK.angle)
+        .setAlpha(0)
+        .setDepth(depth + 0.01 * (i + 1))
+        .setName(`toy-${CHIME_BRIDGE.id}-${part.id}`);
+      img.setData('scaleY', img.scaleY);
+      img.setData('press', true);
+      this.parts.set(`${CHIME_BRIDGE.id}/${part.id}`, img);
+    }
+  }
+
+  /** A plank of the painted deck sinks into its shade and comes back up (the picture itself never moves). */
+  private press(img: Phaser.GameObjects.Image): void {
+    this.scene.tweens.killTweensOf(img);
+    img.setAlpha(PLANK_PRESS.alpha);
+    this.scene.tweens.add({ targets: img, alpha: 0, duration: PLANK_PRESS.ms, ease: 'Sine.easeOut' });
+  }
+
   /** After a full crossing the beaver on the bank pops up, claps twice and ducks down (calm: a nod, no sound). */
   private beaverClaps(): void {
     const beaver = this.beaver;
@@ -266,8 +371,9 @@ export class HomeToys {
     beaver.setData('pops', pops);
     this.host.mark('beaver', String(pops));
     this.scene.tweens.killTweensOf(beaver);
-    beaver.setY(this.beaverY + 18).setAlpha(0).setAngle(0);
-    const nod = { angle: calm ? 8 : 0, duration: 260, yoyo: true, ease: 'Sine.easeInOut' };
+    const rest = restAngle(beaver);
+    beaver.setY(this.beaverY + 18).setAlpha(0).setAngle(rest);
+    const nod = { angle: rest + (calm ? 8 : 0), duration: 260, yoyo: true, ease: 'Sine.easeInOut' };
     this.scene.tweens.chain({
       targets: beaver,
       tweens: [
@@ -285,15 +391,18 @@ export class HomeToys {
     const s = HOME_MAP.scale;
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
     for (const part of ACORN_XYLOPHONE.parts) {
-      const at = toScreen(part.at);
       const log = part.note !== undefined;
+      const long = log ? LOG_LONG - part.note! * LOG_STEP : 0;
+      // As before the painted art (founder 12-20): bars of falling length, longest on the left, centred on
+      // one line like a real xylophone's, each showing LOG_SHOWN wide and `long` long.
+      const at = toScreen(part.at);
       const img = (
         hasProps
           ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, log ? HOME_PROP_FRAME.xyloLog : HOME_PROP_FRAME.acorn)
           : this.scene.add.image(at.x, at.y, log ? TEX.log : TEX.acorn)
       )
-        .setDisplaySize(log ? 22 * s : 32 * s, log ? (LOG_LONG - part.note! * LOG_STEP) * s : 32 * s)
-        .setDepth(at.y + (log ? (LOG_LONG - part.note! * LOG_STEP) * s * 0.5 : 0))
+        .setDisplaySize(log ? (hasProps ? LOG_SHOWN / LOG_FILL.x : LOG_SHOWN) * s : 32 * s, log ? (hasProps ? long / LOG_FILL.y : long) * s : 32 * s)
+        .setDepth(at.y + long * s * 0.5)
         .setName(`toy-${ACORN_XYLOPHONE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${ACORN_XYLOPHONE.id}/${part.id}`, img);
@@ -439,8 +548,9 @@ export class HomeToys {
     // Friendly tactile bounce on the stump
     if (this.bandConductor) {
       this.scene.tweens.killTweensOf(this.bandConductor);
-      this.bandConductor.setAngle(-6);
-      this.scene.tweens.add({ targets: this.bandConductor, angle: 0, duration: 240, ease: 'Back.easeOut' });
+      const rest = restAngle(this.bandConductor);
+      this.bandConductor.setAngle(rest - 6);
+      this.scene.tweens.add({ targets: this.bandConductor, angle: rest, duration: 240, ease: 'Back.easeOut' });
     }
     const song = BAND_SONGS[this.bandSongIdx]!;
     this.host.mark('forestBand', this.bandPlaying ? `playing:${song.id}` : 'idle');
@@ -521,15 +631,16 @@ export class HomeToys {
     const rec = this.bandSprites.get(member.id);
     if (rec) {
       this.scene.tweens.killTweensOf(rec.sprite);
-      rec.sprite.setY(rec.baseY);
+      const rest = restAngle(rec.sprite);
+      rec.sprite.setY(rec.baseY).setAngle(rest);
       this.scene.tweens.add({
         targets: rec.sprite,
         y: rec.baseY - (calm ? 4 : 9),
-        angle: degree % 2 === 0 ? -5 : 5,
+        angle: rest + (degree % 2 === 0 ? -5 : 5),
         duration: 120,
         yoyo: true,
         ease: 'Sine.easeOut',
-        onComplete: () => rec.sprite.setAngle(0),
+        onComplete: () => rec.sprite.setAngle(rest),
       });
       if (!calm) this.floatBandNote(rec.sprite.x, rec.baseY - 34, member.noteColor, degree);
     }
@@ -642,12 +753,14 @@ export class HomeToys {
       out.push(handleFor('dial-bell', 'Sun/Moon Bell', DIAL_BELL, this.bell, 34));
     }
 
-    // 2. Frosted Chime Footbridge: planks, icicles and the beaver on the bank.
+    // 2. Frosted Chime Footbridge: the painted deck, its planks, the icicles and the beaver on the bank.
     const bridgeParts = CHIME_BRIDGE.parts.map((p) => this.parts.get(`${CHIME_BRIDGE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (bridgeParts.length > 0) {
-      this.bridge ??= this.makeGroup(centre(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'))), (g) => {
+      this.bridge ??= this.makeGroup(BRIDGE_PIVOT, (g) => {
+        g.add(this.deckShadow);
+        g.add(this.deck);
         for (const img of bridgeParts) g.add(img);
-        g.add(this.beaver, { turns: false, drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
+        g.add(this.beaver, { drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
       });
       out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));
     }
@@ -657,11 +770,11 @@ export class HomeToys {
     if (xyloParts.length > 0) {
       this.xylo ??= this.makeGroup(centre(ACORN_XYLOPHONE.parts), (g) => {
         for (const img of xyloParts) g.add(img);
-        g.add(this.bandConductor, { turns: false });
-        g.add(this.bandConductorGlow, { turns: false });
+        g.add(this.bandConductor);
+        g.add(this.bandConductorGlow);
         for (const rec of this.bandSprites.values()) {
-          g.add(rec.sprite, { turns: false, drawnY: rec.baseY, onPlace: (at) => (rec.baseY = at.y) });
-          g.add(rec.stump, { turns: false });
+          g.add(rec.sprite, { drawnY: rec.baseY, onPlace: (at) => (rec.baseY = at.y) });
+          g.add(rec.stump);
         }
       });
       out.push(handleFor('acorn-xylophone', 'Acorn Xylophone & Band', ACORN_XYLOPHONE, this.xylo, 58));

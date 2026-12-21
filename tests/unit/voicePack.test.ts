@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
-import { buildCatalog } from '../../src/core/lines';
+import { buildCatalog, isBareSoundText } from '../../src/core/lines';
 import { LINES } from '../../src/content';
 import { canPlayClips, DEFAULT_VOICE, resolveVoice, textHash, VOICE_KEY, withVoicePack } from '../../src/core/voicePack';
 import LEDA from '../../content/voice/leda.json';
@@ -77,7 +77,8 @@ describe('recorded voice', () => {
     // 0.73 after Garden Greenhouse (PANT-2834), 0.72 after Forest Band (PANT-2833) and train table (PANT-2831),
     // 0.71 after Clay Hut (PANT-2835) added unrecorded lines. Restore 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
-    const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
+    // Bare-sound lines (the sound hints, "/h/") are only ever a person's: no made voice reads them.
+    const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio && !isBareSoundText(l.text));
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
     expect(covered / plain.length).toBeGreaterThan(0.71);
   });

@@ -205,6 +205,8 @@ export function mountSoundAuditStudio(): void {
     void audio.play().catch(() => onEnd?.());
   };
 
+  /** Wait after speechSynthesis.cancel() before the next speak(), so it is not dropped. */
+  const SPEAK_AFTER_CANCEL_MS = 60;
   const speakBrowser = (text: string, opts?: { rate?: number; pitch?: number }): void => {
     stopSpeechAndClip();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -212,7 +214,9 @@ export function mountSoundAuditStudio(): void {
     u.lang = 'en-US';
     u.rate = opts?.rate ?? 0.9;
     u.pitch = opts?.pitch ?? 1.05;
-    window.speechSynthesis.speak(u);
+    // Founder 12-20: some cast greetings (Bramble's) did not play. speak() straight after cancel() is dropped by
+    // Firefox and Chrome on Linux now and then, more under load; a short wait after the cancel lets it through.
+    window.setTimeout(() => window.speechSynthesis.speak(u), SPEAK_AFTER_CANCEL_MS);
   };
 
   const playTones = (tones: readonly Tone[], volScale = 1): void => {
