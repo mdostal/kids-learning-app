@@ -15,7 +15,6 @@ import { wornOn } from '../../core/lantern/plushSprites';
 import { findCastMember } from '../../core/lantern/cast';
 import { FOCUS } from '../../core/mirrorLayout';
 import { mirror } from '../../ui/a11yMirrors';
-import { dressWorn } from './wool';
 
 const DEPTH = 46_000;
 
