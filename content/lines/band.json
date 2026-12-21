@@ -1,0 +1,67 @@
+{
+  "lines": {
+    "welcome": {
+      "text": "Welcome to the Chime Bridge Pavilion! The forest band wants to play with you."
+    },
+    "pitch": {
+      "text": "Listen! Is this note high like a bird, or low like a bear?"
+    },
+    "tempo": {
+      "text": "Listen to the band. Is it fast like a bunny, or slow like a turtle?"
+    },
+    "xylophone": {
+      "text": "Find the xylophone. It has wooden bars, short and long."
+    },
+    "bell": {
+      "text": "Find the bell. Ding, ding!"
+    },
+    "flute": {
+      "text": "Find the flute. The plushie hums into it, toot!"
+    },
+    "drum": {
+      "text": "Find the drum. Boom, boom!"
+    },
+    "echo": {
+      "text": "Watch the pins and listen. Now tap the same four notes."
+    },
+    "layer": {
+      "text": "Now add a rhythm. Put a drum on each glowing beat, under the tune."
+    },
+    "yes": {
+      "text": "Yes! The band wiggles with joy."
+    },
+    "again": {
+      "text": "Listen once more. You can do it."
+    },
+    "light-done": {
+      "text": "You know high, low, fast and slow! Now make your own lullaby."
+    },
+    "deeper-done": {
+      "text": "Melody and rhythm together! What a band. Your turn to jam."
+    },
+    "free": {
+      "text": "Your music box! Pick a pin, then tap the top row. Press play."
+    },
+    "help": {
+      "text": "Tap the glowing picture. Or slide it onto the music box."
+    },
+    "pick": {
+      "text": "The {instrument}! Tap the music box."
+    },
+    "play": {
+      "text": "Round and round goes the music box!"
+    },
+    "stop": {
+      "text": "The music box rests."
+    },
+    "fast": {
+      "text": "Fast like a bunny!"
+    },
+    "slow": {
+      "text": "Slow like a sleepy turtle."
+    },
+    "clear": {
+      "text": "All clear. Time for a fresh lullaby!"
+    }
+  }
+}

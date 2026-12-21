@@ -1,4 +1,7 @@
 import { motifs, type Motif } from './lantern/picnic';
+import { parseTrain, type TrainSave } from './lantern/train';
+import { readJam, type JamSave } from './lantern/bandJam';
+import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readSalon, type SalonSave } from './lantern/salon';
 /**
@@ -125,6 +128,12 @@ interface Sale {
 
 export interface Child {
   picnicCloth?: Motif;
+  /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
+  train?: TrainSave;
+  /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
+  jam?: JamSave;
+  /** The Garden Greenhouse's next lesson and free-play pots (PANT-2834). */
+  greenhouse?: GreenhouseSave;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
   lanternCraft?: CraftSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
@@ -395,6 +404,12 @@ function parseChild(v: unknown): Child | null {
   });
   child.done = keys(o.done);
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const train = parseTrain(o.train);
+  if (train) child.train = train;
+  const jam = readJam(o.jam);
+  if (jam) child.jam = jam;
+  const greenhouse = readGreenhouse(o.greenhouse);
+  if (greenhouse) child.greenhouse = greenhouse;
   const lanternCraft = readCraft(o.lanternCraft);
   if (lanternCraft) child.lanternCraft = lanternCraft;
   const salon = readSalon(o.salon);
@@ -511,6 +526,9 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.train) copy.train = parseTrain(c.train);
+  if (c.jam) copy.jam = readJam(c.jam);
+  if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
@@ -898,9 +916,37 @@ export class Progress {
     return true;
   }
 
+  /** The current child's train table, if they have played at it. */
+  get train(): TrainSave | undefined {
+    return parseTrain(this.me.train);
+  }
+
+  setTrain(save: TrainSave): void {
+    const valid = parseTrain(save);
+    if (valid) this.me.train = valid;
+    else delete this.me.train;
+    this.changed();
+  }
+
   setPicnicCloth(motif: Motif): void {
     if (this.me.picnicCloth === motif) return;
     this.me.picnicCloth = motif;
+    this.changed();
+  }
+
+  /** Keep the band jam's next lesson and free-play song for this child (PANT-2833). */
+  setJam(save: JamSave): void {
+    const jam = readJam(save);
+    if (jam) this.me.jam = jam;
+    else delete this.me.jam;
+    this.changed();
+  }
+
+  /** Keep the greenhouse's next lesson and free-play pots for this child (PANT-2834). */
+  setGreenhouse(save: GreenhouseSave): void {
+    const greenhouse = readGreenhouse(save);
+    if (greenhouse) this.me.greenhouse = greenhouse;
+    else delete this.me.greenhouse;
     this.changed();
   }
 
@@ -1350,6 +1396,9 @@ export class Progress {
       me.treasures.length === 0 &&
       !me.stories &&
       !me.picnicCloth &&
+      !me.train &&
+      !me.jam &&
+      !me.greenhouse &&
       !me.lanternCraft &&
       !me.salon &&
       !me.errands &&
@@ -1372,6 +1421,9 @@ export class Progress {
     me.treasures = [];
     delete me.stories;
     delete me.picnicCloth;
+    delete me.train;
+    delete me.jam;
+    delete me.greenhouse;
     delete me.lanternCraft;
     delete me.salon;
     delete me.errands;
