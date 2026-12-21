@@ -27,10 +27,13 @@ import {
   SLED_RIDE_SCALE,
   SLED_SEAT_T,
   SLED_SEATS,
+  sledBoardSpot,
+  sledBoardWalk,
   slopeTiltDeg,
 } from '../../src/core/lantern/sledRig';
 import { SLED, SLED_RIDE } from '../../src/core/lantern/worldThings';
-import { HOME_MAP } from '../../src/core/lantern/homeMap';
+import { edgeKey, HOME_MAP, nearestTrailPoint, TRAIL_EDGES, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
 import sharp from 'sharp';
 
 describe('sled ride rig (PANT-2632 plan §5)', () => {
@@ -192,6 +195,56 @@ describe('sled ride rig (PANT-2632 plan §5)', () => {
       const h = 1 + b.readUIntLE(27, 3);
       expect({ w, h }).toEqual({ w: PLUSH_CELL.width * seat.looks.length, h: PLUSH_CELL.height });
       expect(loaded.get(seat.key)).toMatchObject({ file: seat.file, frame: { frameWidth: PLUSH_CELL.width, frameHeight: PLUSH_CELL.height } });
+    }
+  });
+});
+
+describe('walking to the sled (t-045)', () => {
+  const crest = SLED_RIDE[0]!;
+  const len = (a: Pt, b: Pt): number => Math.hypot(b.x - a.x, b.y - a.y);
+  const nodeAt = (p: Pt): TrailNode | undefined => (Object.keys(TRAIL_NODES) as TrailNode[]).find((n) => len(TRAIL_NODES[n], p) < 0.5);
+  const edges = new Set(TRAIL_EDGES.map(([a, b]) => edgeKey(a, b)));
+
+  it('the riders climb on from the trail just below the sled, clear of the painted ground', () => {
+    for (const who of ['hero', 'rider'] as const) {
+      const spot = sledBoardSpot(who);
+      expect(len(spot, crest), who).toBeLessThan(90);
+      expect(len(spot, nearestTrailPoint(spot)), `${who} stands on the trail`).toBeLessThan(6);
+      for (const b of PAINTED_BLOCKERS) expect(insideOutline(spot, b.outline), `${who} on ${b.id}`).toBe(false);
+    }
+  });
+
+  it('from s33p3, far off, the walk follows the trail junction by junction and ends at the sled', () => {
+    const from = TRAIL_NODES.s33p3;
+    const walk = sledBoardWalk(from, 'hero');
+    expect(walk.at(-1)).toEqual(sledBoardSpot('hero'));
+    const junctions = walk.map(nodeAt).filter((n): n is TrailNode => n !== undefined);
+    expect(junctions).toEqual(['s33p6', 's33p9', 's33p11']);
+    for (let i = 1; i < junctions.length; i++) expect(edges.has(edgeKey(junctions[i - 1]!, junctions[i]!)), `${junctions[i - 1]}-${junctions[i]}`).toBe(true);
+    // Every step but the last two (onto the trail point and off it) is a trail edge.
+    let at: Pt = from;
+    for (const p of walk) {
+      for (const b of PAINTED_BLOCKERS) expect(shareInside(at, p, b.outline), `step to ${p.x},${p.y} on ${b.id}`).toBe(0);
+      at = p;
+    }
+  });
+
+  it('from Sled Hill, beside it, the guide only steps along the trail to the sled', () => {
+    const walk = sledBoardWalk(TRAIL_NODES.sledHill, 'hero');
+    expect(walk.every((p) => nodeAt(p) === undefined)).toBe(true);
+    expect(walk.reduce((sum, p, i) => sum + len(i === 0 ? TRAIL_NODES.sledHill : walk[i - 1]!, p), 0)).toBeLessThan(len(TRAIL_NODES.sledHill, crest));
+  });
+
+  it('a rider by the guide walks the short way to the back of the sled, and every walk keeps off the painting', () => {
+    for (const node of ['plaza', 'westGate', 'christmas', 'letters', 'postsHigh'] as const) {
+      for (const who of ['hero', 'rider'] as const) {
+        let at: Pt = TRAIL_NODES[node];
+        for (const p of sledBoardWalk(at, who)) {
+          for (const b of PAINTED_BLOCKERS) expect(shareInside(at, p, b.outline), `${node} ${who} on ${b.id}`).toBe(0);
+          at = p;
+        }
+        expect(at, `${node} ${who}`).toEqual(sledBoardSpot(who));
+      }
     }
   });
 });

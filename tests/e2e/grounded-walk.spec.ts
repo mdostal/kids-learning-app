@@ -202,6 +202,60 @@ test.describe('sled ride (plan §5, §6.4)', () => {
     });
   }
 
+  // t-045 (verify 12-20): tapped from s33p3, ~1000 px off, both riders glided to the sled in ~55 ms and never walked.
+  test('t-045: tapped from far away, the guide and its buddy walk the trails to the sled, then climb on', async ({ page }) => {
+    await page.addInitScript(() => ((window as unknown as Record<string, unknown>).__klaTapSweep = true));
+    await openAt(page, 's33p3', 'rich', { walker: 'lantern', buddy: 'nubbin' });
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-buddy', 'nubbin');
+    const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+    const [sx, sy] = entry!.split(':')[1]!.split(',').map(Number) as [number, number];
+    // Every frame from now on: where the guide and the buddy stand, and the ride's state.
+    await page.evaluate(() => {
+      type Pos = { x: number; y: number };
+      const g = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { getByName(n: string): Pos | null } } } } }).__klaGame;
+      const scene = g.scene.getScene('hub');
+      const track: { t: number; hx: number; hy: number; bx: number; by: number; ride: string }[] = [];
+      (window as unknown as { __sledTrack: typeof track }).__sledTrack = track;
+      const tick = (): void => {
+        const hero = scene.children.getByName('guide');
+        const buddy = scene.children.getByName('buddy');
+        if (hero && buddy) track.push({ t: performance.now(), hx: hero.x, hy: hero.y, bx: buddy.x, by: buddy.y, ride: document.getElementById('game')!.dataset.sledRide ?? '' });
+        if (track.length < 20_000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await tapDesign(page, sx - Number(await game.getAttribute('data-cam-x')), sy - Number(await game.getAttribute('data-cam-y')));
+    await expect(game).toHaveAttribute('data-sled-ride', 'dismount', { timeout: waitFor(30_000) });
+    const track = await page.evaluate(() => (window as unknown as { __sledTrack: { t: number; hx: number; hy: number; bx: number; by: number; ride: string }[] }).__sledTrack);
+    const mount = track.findIndex((f) => f.ride === 'mount');
+    expect(mount, 'the ride starts').toBeGreaterThan(0);
+    const before = track.slice(0, mount);
+    const at = track[mount]!;
+    const crest = toScreen(SLED.parts[0]!.at);
+    // They climb on from beside the sled, not from where they stood.
+    expect(Math.hypot(at.hx - crest.x, at.hy - crest.y), 'the guide is by the sled when it climbs on').toBeLessThan(160);
+    expect(Math.hypot(at.bx - crest.x, at.by - crest.y), 'the buddy is by the sled when it climbs on').toBeLessThan(160);
+    // On foot: no frame moves either of them more than a walking step (a stalled frame still walks only 1/20 s).
+    let heroStep = 0;
+    let buddyStep = 0;
+    for (let i = 1; i < before.length; i++) {
+      heroStep = Math.max(heroStep, Math.hypot(before[i]!.hx - before[i - 1]!.hx, before[i]!.hy - before[i - 1]!.hy));
+      buddyStep = Math.max(buddyStep, Math.hypot(before[i]!.bx - before[i - 1]!.bx, before[i]!.by - before[i - 1]!.by));
+    }
+    expect(heroStep, 'the guide walks, never glides').toBeLessThan(40);
+    expect(buddyStep, 'the buddy walks, never glides').toBeLessThan(40);
+    // Along the trails: the guide passes the junctions between s33p3 and the sled.
+    for (const node of ['s33p6', 's33p9', 's33p11'] as const) {
+      const p = toScreen(TRAIL_NODES[node]);
+      const near = Math.min(...before.map((f) => Math.hypot(f.hx - p.x, f.hy - p.y)));
+      expect(near, `the guide walks by ${node}`).toBeLessThan(30);
+    }
+    // At walking pace: the trail there is ~380 painting px, over 470 screen px, so close to two seconds.
+    const off = before.find((f) => Math.hypot(f.hx - before[0]!.hx, f.hy - before[0]!.hy) > 1) ?? at;
+    expect(at.t - off.t, 'the walk takes walking time').toBeGreaterThan(1_200);
+  });
+
   test('Story 1 on Lite rides the same way', async ({ page }, info) => {
     const log = await ride(page, info, 'lite', 'lantern', 'nubbin');
     expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);

@@ -1,6 +1,8 @@
 import { expect, test, waitFor } from './test';
 import { expectScene, tapDesign } from './helpers';
 import { EXIT_MOMENTS, type ExitMomentId } from '../../src/core/lantern/exitMoments';
+import { behindSign, HOME_SPOTS, type SignBox } from '../../src/core/lantern/homeMap';
+import { tapSign } from './lantern-helpers';
 
 /*
  * PANT-2666: walking out of a building plays a short moment at its door, alongside the
@@ -46,4 +48,58 @@ test('reduced motion: the light spill and nothing else', async ({ page }) => {
   await page.goto('./?look=lantern&quality=rich&swoop=0&exitFrom=christmas.snow-yard&exitHold=300');
   await expectScene(page, 'home');
   await expect(page.locator('#game')).toHaveAttribute('data-exit-moment', 'light-spill:reduced', { timeout: waitFor(10_000) });
+});
+
+/** Where the guide stands and every signpost on the map (screen px), read from the game. */
+async function guideAndSigns(page: import('@playwright/test').Page): Promise<{ guide: { x: number; y: number }; signs: (SignBox & { id: string })[] }> {
+  return page.evaluate(() => {
+    type Obj = { name: string; x: number; y: number; displayWidth: number; displayHeight: number };
+    const g = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { list: Obj[]; getByName(n: string): Obj } } } } }).__klaGame;
+    const scene = g.scene.getScene('hub');
+    const guide = scene.children.getByName('guide');
+    const signs = scene.children.list
+      .filter((o) => o.name.startsWith('sign-'))
+      .map((o) => ({ id: o.name.slice(5), x: o.x, y: o.y, half: o.displayWidth / 2, height: o.displayHeight }));
+    return { guide: { x: guide.x, y: guide.y }, signs };
+  });
+}
+
+/** Wait until the guide stands still (it may step aside as it comes out). */
+async function guideStill(page: import('@playwright/test').Page): Promise<void> {
+  const game = page.locator('#game');
+  let last = '';
+  for (let same = 0; same < 4; ) {
+    await page.waitForTimeout(200);
+    const now = (await game.getAttribute('data-guide-at')) ?? '';
+    same = now === last ? same + 1 : 0;
+    last = now;
+  }
+}
+
+// Verify 12-20 (c2-sign-letters-ERROR.png): back out of the Writing cabin the guide stood right behind the Writing signpost.
+test('back out of any place, and on its way into one, the guide stands in full view of the signposts', async ({ page }) => {
+  test.setTimeout(test.info().timeout * 4);
+  await page.addInitScript(() => ((window as unknown as Record<string, unknown>).__klaTapSweep = true));
+  const game = page.locator('#game');
+  for (const spot of HOME_SPOTS) {
+    await page.goto(`./?look=lantern&quality=rich&swoop=0&exitFrom=${spot.id}`);
+    await expectScene(page, 'home');
+    await expect(game).toHaveAttribute('data-guide-at', /\d/, { timeout: waitFor(10_000) });
+    await guideStill(page);
+    const { guide, signs } = await guideAndSigns(page);
+    expect(signs.filter((s) => behindSign(guide, s)).map((s) => s.id), `out of ${spot.id}, hidden behind`).toEqual([]);
+  }
+  // Walked to the Writing sign (tapped), the guide waits for the answer beside it, not behind it.
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+    saved.children[0].homeAt = 's35p5';
+    localStorage.setItem('kla.progress', JSON.stringify(saved));
+  });
+  await page.goto('./?look=lantern&quality=rich&swoop=0');
+  await expectScene(page, 'home');
+  await guideStill(page);
+  await tapSign(page, 'writing');
+  await guideStill(page);
+  const { guide, signs } = await guideAndSigns(page);
+  expect(signs.filter((s) => behindSign(guide, s)).map((s) => s.id), 'at the Writing card, hidden behind').toEqual([]);
 });
