@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { critterKey, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
+import { critterKey, FOOTBRIDGE_KEY, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
+import { ART_MID, ART_SCALE, BRIDGE_PIVOT, DECK, FOOTBRIDGE_ART, fromArt } from '../../core/lantern/footbridge';
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
@@ -48,6 +49,8 @@ const TEX = {
   moon: 'lantern.toy.bell-moon',
   star: 'lantern.toy.star',
   bandStump: 'lantern.toy.band-stump',
+  bridgeShadow: 'lantern.toy.bridge-shadow',
+  bridgeShade: 'lantern.toy.bridge-shade',
 } as const;
 
 /** The longest log of the xylophone (degree 0) and how much shorter each next one is (painting px). */
@@ -55,11 +58,9 @@ const LOG_LONG = 80;
 const LOG_STEP = 5;
 /**
  * The painted frames (home-props.webp, 192 px cells) fill only part of their cell, so each is drawn
- * by the size of what is painted, not of the cell: the share of the cell the log and the plank fill
- * across (the plank's face, which leans) and down.
+ * by the size of what is painted, not of the cell: the share of the cell the log fills across and down.
  */
 const LOG_FILL = { x: 76 / 192, y: 177 / 192 } as const;
-const PLANK_FILL = { x: 56 / 192, y: 180 / 192 } as const;
 /**
  * How the logs were drawn before the painted art (b45b7200's parent, founder 12-20: "they were nice,
  * just needed moving"): 15 wide, LOG_LONG down to LOG_LONG - 7 LOG_STEP long, centred on one line,
@@ -67,17 +68,10 @@ const PLANK_FILL = { x: 56 / 192, y: 180 / 192 } as const;
  * across its cut end so its rounded side reads as wide as the old flat bar.
  */
 const LOG_SHOWN = 17;
-/**
- * The footbridge's deck (founder 12-20: "the chime foot bridge was solid a few revisions ago"): the
- * planks sit 21 apart and each shows a face PLANK_SHOWN wide, so neighbours overlap a little and the
- * six read as one deck, PLANK_LONG across the trail. Two side beams (painted logs laid along the
- * trail, two to a side) frame it; the icicles hang under the south one.
- */
-const PLANK_SHOWN = 24;
-const PLANK_LONG = 64;
-const BEAM_THICK = 11;
-/** How far the beams run past the end planks (painting px). */
-const BEAM_OVERHANG = 6;
+/** A stepped-on plank sinks into its shade (the plank's own shape in dark wood, over the picture) and comes back up. */
+const PLANK_PRESS = { colour: '#3a2210', alpha: 0.3, ms: 240 } as const;
+/** The footbridge's shadow on the snow: its outline softened (`blur`, picture px) in a cool snow-shade, offset (painting px) away from the light. */
+const BRIDGE_SHADOW = { x: 3, y: 6, blur: 8, colour: '#4f6390', alpha: 0.42 } as const;
 /** The angle a prop group's picture rests at (its group's turn; see PropGroup): a wiggle comes back to it. */
 function restAngle(obj: Phaser.GameObjects.Components.Transform & { getData(key: string): unknown }): number {
   const a = obj.getData('restAngle');
@@ -131,8 +125,9 @@ export class HomeToys {
   private bell: PropGroup | null = null;
   private beaver: Phaser.GameObjects.Image | null = null;
   private beaverY = 0;
-  /** The footbridge's side beams (painted logs along the trail): only part of the picture, never tapped. */
-  private beams: Phaser.GameObjects.Image[] = [];
+  /** The painted footbridge (the whole picture) and its shadow on the snow; each plank's shade is its part (see addDeck). */
+  private deck: Phaser.GameObjects.Image | null = null;
+  private deckShadow: Phaser.GameObjects.Image | null = null;
   private bellPost: Phaser.GameObjects.Image | null = null;
   private bellFace: Phaser.GameObjects.Image | null = null;
   private veil: Phaser.GameObjects.Rectangle | null = null;
@@ -256,6 +251,7 @@ export class HomeToys {
   private bounce(thing: WorldThing, part: ThingPart): void {
     const img = this.parts.get(`${thing.id}/${part.id}`);
     if (!img) return;
+    if (img.getData('press')) return this.press(img);
     const base = img.getData('scaleY') as number;
     this.scene.tweens.killTweensOf(img);
     img.setScale(img.scaleX, base * 0.9);
@@ -266,27 +262,26 @@ export class HomeToys {
 
   private addBridge(): void {
     const s = HOME_MAP.scale;
+    const painted = this.scene.textures.exists(FOOTBRIDGE_KEY);
     const hasProps = this.scene.textures.exists(HOME_PROPS_KEY);
-    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
-    const deckY = planks.length ? planks[0]!.at.y : 0;
     // The deck lies on the ground: everything standing on it draws in front.
-    const deckDepth = (deckY - 30) * s;
-    if (hasProps && planks.length) this.addBeams(planks, deckDepth);
+    const deckDepth = (DECK.centre.y - 30) * s;
+    if (painted) this.addDeck(deckDepth);
     for (const part of CHIME_BRIDGE.parts) {
-      const at = toScreen(part.at);
       const plank = part.id.startsWith('plank-');
+      if (plank && painted) continue; // cut from the picture in addDeck
+      const at = toScreen(part.at);
       const img = (
-        hasProps
-          ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, plank ? HOME_PROP_FRAME.bridgePlank : HOME_PROP_FRAME.bridgeIcicle)
-          : this.scene.add.image(at.x, at.y, plank ? TEX.plank : TEX.icicle)
+        plank
+          ? this.scene.add.image(at.x, at.y, TEX.plank).setDisplaySize(18 * s, 56 * s)
+          : hasProps
+            ? this.scene.add.image(at.x, at.y, HOME_PROPS_KEY, HOME_PROP_FRAME.bridgeIcicle).setDisplaySize(14 * s, 24 * s)
+            : this.scene.add.image(at.x, at.y, TEX.icicle).setDisplaySize(9 * s, 18 * s)
       )
-        .setDisplaySize(
-          plank ? (hasProps ? PLANK_SHOWN / PLANK_FILL.x : 24) * s : 14 * s,
-          plank ? (hasProps ? PLANK_LONG / PLANK_FILL.y : 62) * s : 24 * s,
-        )
         .setOrigin(0.5, plank ? 0.5 : 0)
-        // West to east, each plank a hair above the one before, so the overlaps always stack the same way.
-        .setDepth(plank ? deckDepth + (part.note ?? 0) * 0.01 : at.y)
+        // A plank lies along the deck; an icicle hangs straight down from under the front beam, its top tucked behind the picture.
+        .setAngle(plank ? DECK.angle : 0)
+        .setDepth(plank ? deckDepth + 0.01 * ((part.note ?? 0) + 1) : painted ? deckDepth - 1 : at.y)
         .setName(`toy-${CHIME_BRIDGE.id}-${part.id}`);
       img.setData('scaleY', img.scaleY);
       this.parts.set(`${CHIME_BRIDGE.id}/${part.id}`, img);
@@ -299,34 +294,72 @@ export class HomeToys {
   }
 
   /**
-   * The two side beams along the deck, north (behind the planks) and south (in front of them, with the
-   * icicles under it). Each is two painted logs laid end to end with their cut ends out.
+   * The painted footbridge, laid along its trail (founder 12-20: one solid deck, not a fence or a
+   * staircase): its soft shadow, the whole picture, and over each plank that plank's shade, cut from
+   * the same picture and clear at rest, which a stepped-on or tapped plank flashes (see press).
    */
-  private addBeams(planks: readonly ThingPart[], deckDepth: number): void {
+  private addDeck(depth: number): void {
     const s = HOME_MAP.scale;
-    const west = planks[0]!.at.x - PLANK_SHOWN / 2 - BEAM_OVERHANG;
-    const east = planks[planks.length - 1]!.at.x + PLANK_SHOWN / 2 + BEAM_OVERHANG;
-    const half = (east - west) / 2;
-    const y = planks[0]!.at.y;
-    for (const [side, by, depth] of [
-      ['north', y - PLANK_LONG / 2 + BEAM_THICK / 2 - 2, deckDepth - 1],
-      ['south', y + PLANK_LONG / 2 - BEAM_THICK / 2 + 2, deckDepth + 1],
-    ] as const) {
-      for (const [end, angle] of [
-        ['west', 90],
-        ['east', -90],
-      ] as const) {
-        // The log is painted upright with its cut end at the bottom: turned a quarter, the cut end faces out.
-        const at = toScreen({ x: end === 'west' ? west + half / 2 : east - half / 2, y: by });
-        const beam = this.scene.add
-          .image(at.x, at.y, HOME_PROPS_KEY, HOME_PROP_FRAME.xyloLog)
-          .setDisplaySize((BEAM_THICK / LOG_FILL.x) * s, ((half + 2) / LOG_FILL.y) * s)
-          .setAngle(angle)
-          .setDepth(depth)
-          .setName(`toy-${CHIME_BRIDGE.id}-beam-${side}-${end}`);
-        this.beams.push(beam);
-      }
+    const { width, height, deck } = FOOTBRIDGE_ART;
+    const src = (): CanvasImageSource => this.scene.textures.get(FOOTBRIDGE_KEY).getSourceImage() as CanvasImageSource;
+    const pad = BRIDGE_SHADOW.blur * 2;
+    // The picture's outline in one flat colour (its shadow softened by drawing it round a small disc of offsets).
+    const silhouette = (ctx: CanvasRenderingContext2D, colour: string, blur: number, at: number, w: number, h: number): void => {
+      const offsets: [number, number][] = [];
+      for (let dy = -blur; dy <= blur; dy += 2) for (let dx = -blur; dx <= blur; dx += 2) if (dx * dx + dy * dy <= blur * blur) offsets.push([dx, dy]);
+      ctx.globalAlpha = blur ? 2.5 / offsets.length : 1;
+      for (const [dx, dy] of offsets) ctx.drawImage(src(), at + dx, at + dy);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = colour;
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    this.paint(TEX.bridgeShadow, width + 2 * pad, height + 2 * pad, (ctx) => silhouette(ctx, BRIDGE_SHADOW.colour, BRIDGE_SHADOW.blur, pad, width + 2 * pad, height + 2 * pad));
+    this.paint(TEX.bridgeShade, width, height, (ctx) => silhouette(ctx, PLANK_PRESS.colour, 0, 0, width, height));
+    const at = toScreen(DECK.centre);
+    // Its soft shadow on the snow, cast down and to the right by the map's upper-left light.
+    const shade = toScreen({ x: DECK.centre.x + BRIDGE_SHADOW.x, y: DECK.centre.y + BRIDGE_SHADOW.y });
+    this.deckShadow = this.scene.add
+      .image(shade.x, shade.y, TEX.bridgeShadow)
+      .setOrigin((ART_MID.x + pad) / (width + 2 * pad), (ART_MID.y + pad) / (height + 2 * pad))
+      .setScale(ART_SCALE * s)
+      .setAngle(DECK.angle)
+      .setAlpha(BRIDGE_SHADOW.alpha)
+      .setDepth(depth - 2)
+      .setName(`toy-${CHIME_BRIDGE.id}-shadow`);
+    this.deck = this.scene.add
+      .image(at.x, at.y, FOOTBRIDGE_KEY)
+      .setOrigin(ART_MID.x / width, ART_MID.y / height)
+      .setScale(ART_SCALE * s)
+      .setAngle(DECK.angle)
+      .setDepth(depth)
+      .setName(`toy-${CHIME_BRIDGE.id}-deck`);
+    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
+    for (const [i, part] of planks.entries()) {
+      const [l, r] = FOOTBRIDGE_ART.planks[i]!;
+      const mid = { x: (l! + r!) / 2, y: ART_MID.y };
+      const spot = toScreen(fromArt(mid));
+      const img = this.scene.add
+        .image(spot.x, spot.y, TEX.bridgeShade)
+        .setOrigin(mid.x / width, mid.y / height)
+        .setCrop(l!, deck.top, r! - l!, deck.bottom - deck.top)
+        .setScale(ART_SCALE * s)
+        .setAngle(DECK.angle)
+        .setAlpha(0)
+        .setDepth(depth + 0.01 * (i + 1))
+        .setName(`toy-${CHIME_BRIDGE.id}-${part.id}`);
+      img.setData('scaleY', img.scaleY);
+      img.setData('press', true);
+      this.parts.set(`${CHIME_BRIDGE.id}/${part.id}`, img);
     }
+  }
+
+  /** A plank of the painted deck sinks into its shade and comes back up (the picture itself never moves). */
+  private press(img: Phaser.GameObjects.Image): void {
+    this.scene.tweens.killTweensOf(img);
+    img.setAlpha(PLANK_PRESS.alpha);
+    this.scene.tweens.add({ targets: img, alpha: 0, duration: PLANK_PRESS.ms, ease: 'Sine.easeOut' });
   }
 
   /** After a full crossing the beaver on the bank pops up, claps twice and ducks down (calm: a nod, no sound). */
@@ -720,12 +753,13 @@ export class HomeToys {
       out.push(handleFor('dial-bell', 'Sun/Moon Bell', DIAL_BELL, this.bell, 34));
     }
 
-    // 2. Frosted Chime Footbridge: planks, icicles and the beaver on the bank.
+    // 2. Frosted Chime Footbridge: the painted deck, its planks, the icicles and the beaver on the bank.
     const bridgeParts = CHIME_BRIDGE.parts.map((p) => this.parts.get(`${CHIME_BRIDGE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (bridgeParts.length > 0) {
-      this.bridge ??= this.makeGroup(centre(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'))), (g) => {
+      this.bridge ??= this.makeGroup(BRIDGE_PIVOT, (g) => {
+        g.add(this.deckShadow);
+        g.add(this.deck);
         for (const img of bridgeParts) g.add(img);
-        for (const beam of this.beams) g.add(beam);
         g.add(this.beaver, { drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
       });
       out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));
