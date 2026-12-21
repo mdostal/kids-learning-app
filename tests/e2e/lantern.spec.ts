@@ -9,6 +9,8 @@ import { SLED, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { ACTIVITY_BAR, BOOK, WALKER_SWITCH, walkerTraySpot } from '../../src/core/layout';
 import { writeToEnd } from './trace';
+import { walkChoices } from '../../src/core/lantern/walker';
+import { FIRST_FRIEND_ID } from '../../src/core/lantern/cast';
 
 test.describe('which look opens', () => {
   test.use({ pinLook: null });
@@ -1315,6 +1317,41 @@ test.describe('the lantern look', () => {
     await tapDesign(page, place.wayBack.x, place.wayBack.y);
     await expect(game).toHaveAttribute('data-scene', 'home', { timeout: waitFor(30_000) });
     expect(outside).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('in the Dress-up House each walker wears its own saved outfit: no mittens on Lantern, Nubbin keeps its winter mittens', async ({ page }) => {
+    test.setTimeout(waitFor(180_000));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const game = page.locator('#game');
+    const full = { hat: true, scarf: true, mittens: true };
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await page.evaluate((full) => {
+      const saved = JSON.parse(localStorage.getItem('kla.progress') ?? 'null') ?? { v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] };
+      saved.children[0].homeAt = 'house';
+      saved.children[0].outfits = { lantern: full, nubbin: full };
+      localStorage.setItem('kla.progress', JSON.stringify(saved));
+    }, full);
+    await page.goto('./?look=lantern');
+    await expectScene(page, 'home');
+    await mapSettled(page);
+    await tapSign(page, 'house');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:house');
+    // Lantern has no mitten art: its December outfit shows as the hat and scarf.
+    await expect(game).toHaveAttribute('data-walker', 'lantern');
+    await expect(game).toHaveAttribute('data-outfit', 'hat,scarf', { timeout: waitFor(10_000) });
+    // Switching to Nubbin dresses Nubbin from its own save, mittens included (the old walker's layers do not carry over).
+    const at = walkerTraySpot(walkChoices([FIRST_FRIEND_ID, 'wick', 'bramble', 'panda', 'ember']).indexOf('nubbin'));
+    await page.waitForTimeout(600);
+    await tapDesign(page, WALKER_SWITCH.main.x, WALKER_SWITCH.main.y);
+    await expect(game).toHaveAttribute('data-walker-tray', /^open:/);
+    await page.waitForTimeout(400);
+    await tapDesign(page, at.x, at.y);
+    await expect(game).toHaveAttribute('data-walker', 'nubbin', { timeout: waitFor(10_000) });
+    await expect(game).toHaveAttribute('data-outfit', 'hat,scarf,mittens', { timeout: waitFor(10_000) });
     expect(errors).toEqual([]);
   });
 
