@@ -15,6 +15,7 @@ import {
   swapLayers,
   wornLabel,
 } from '../../src/core/lantern/outfits';
+import { PLUSH_SKINS, plushHasMittens, wornOn } from '../../src/core/lantern/plushSprites';
 import { Puppet } from '../../src/puppet/puppet';
 import { parseRig } from '../../src/puppet/schema';
 
@@ -99,5 +100,52 @@ describe('outfit layers (PANT-2145)', () => {
       seen.add(wornLabel(worn));
     }
     expect([...seen].sort()).toEqual(['hat,scarf', 'hat,scarf,mittens', 'scarf', 'scarf,mittens']);
+  });
+});
+
+describe('mittens only where there is mitten art (Christmas release)', () => {
+  // A plush shows mittens only as a painted model; these seven have none yet (v2: paint them, or fit an overlay).
+  const NO_MITTEN_ART = ['lantern', 'wick', 'glim', 'pipkin', 'bramble', 'panda', 'ember'];
+  const WITH_MITTEN_ART = ['nubbin', 'puff', 'sprout', 'plum', 'pip'];
+
+  it('knows which plush skins have mitten art', () => {
+    for (const skin of NO_MITTEN_ART) expect(plushHasMittens(skin), skin).toBe(false);
+    for (const skin of WITH_MITTEN_ART) expect(plushHasMittens(skin), skin).toBe(true);
+    expect([...NO_MITTEN_ART, ...WITH_MITTEN_ART].sort()).toEqual(PLUSH_SKINS.map((s) => s.skin).sort());
+  });
+
+  it('a Dress-up tap on a skin with no mitten art never offers mittens and is never a dead tap', () => {
+    for (const skin of NO_MITTEN_ART) {
+      // Start from the old December outfit (everything on, saved before this fix) and from the default.
+      for (const start of [{ hat: true, scarf: true, mittens: true }, seasonalDefault()]) {
+        let worn = start;
+        const seen = new Set<string>();
+        for (let i = 0; i < 6; i++) {
+          const next = swapLayers(worn, true, plushHasMittens(skin));
+          expect(next.mittens, skin).toBe(false);
+          expect(wornLabel(wornOn(skin, next)), `${skin}: a tap changes what is shown`).not.toBe(wornLabel(wornOn(skin, worn)));
+          seen.add(wornLabel(next));
+          worn = next;
+        }
+        expect([...seen].sort(), skin).toEqual(['hat,scarf', 'scarf']);
+      }
+    }
+  });
+
+  it('the December outfit on a skin with no mitten art is the hat and scarf, with no mitten pictures', () => {
+    const december = swapLayers(seasonalDefault(), true, plushHasMittens('lantern'));
+    expect(wornLabel(december)).toBe('hat,scarf');
+    expect(wornLabel(wornOn('lantern', { hat: true, scarf: true, mittens: true }))).toBe('hat,scarf');
+    const puppet = new Puppet(parseRig(roundCreature), 'lantern');
+    dressPuppet(puppet, wornOn('lantern', { hat: true, scarf: true, mittens: true }));
+    expect(puppet.coverOf('mittenR')).toBeNull();
+    expect(puppet.coverOf('mittenL')).toBeNull();
+  });
+
+  it('skins with mitten art keep the full cycle', () => {
+    for (const skin of WITH_MITTEN_ART) {
+      expect(wornOn(skin, { hat: true, scarf: true, mittens: true }).mittens).toBe(true);
+      expect(wornLabel(swapLayers(seasonalDefault(), true, plushHasMittens(skin)))).toBe('hat,scarf,mittens');
+    }
   });
 });

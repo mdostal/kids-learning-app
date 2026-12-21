@@ -20,7 +20,7 @@ import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
-import { isPlushSkin } from '../../core/lantern/plushSprites';
+import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -585,12 +585,13 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero || this.leaving) return;
     const skin = hero.puppet.skin;
-    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin));
+    // A skin with no mitten art leaves mittens out of the cycle, so no tap is a dead tap (plushHasMittens)
+    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin), plushHasMittens(skin));
     this.svc.progress.setOutfit(skin, next);
     dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
-    markState('outfit', wornLabel(next));
+    markState('outfit', wornLabel(wornOn(skin, next)));
   }
 
   /** The Plushie Salon's painted sign: a round mirror with a polish bottle and a bow (PANT-2832). */
@@ -668,7 +669,7 @@ export class LanternWorldScene extends WorldScene {
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
     dressWorn(this, hero.puppet, worn);
-    markState('outfit', wornLabel(worn));
+    markState('outfit', wornLabel(wornOn(hero.puppet.skin, worn)));
   }
 
   protected override dance(): void {
