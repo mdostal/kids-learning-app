@@ -6,6 +6,7 @@ import { FIRST_FRIEND_ID } from '../../src/core/lantern/cast';
 import { friendsAtHome, friendsInPlace } from '../../src/core/lantern/friends';
 import { swapLayers, wornLabel, type WornLayers } from '../../src/core/lantern/outfits';
 import { paintedPlace } from '../../src/core/lantern/places';
+import { plushHasMittens, wornOn } from '../../src/core/lantern/plushSprites';
 import { walkChoices } from '../../src/core/lantern/walker';
 
 /*
@@ -112,10 +113,11 @@ test('a walker switch in the Dress-up House puts on the new walker’s own outfi
 
   // The peg goes on from what Wick has on.
   const peg = paintedPlace('house', 'main')!.props!.outfits!;
-  const next = swapLayers(wick, true);
+  // Wick has no mitten picture, so its cycle leaves mittens out and no tap is a dead tap.
+  const next = swapLayers(wick, true, plushHasMittens('wick'));
   await expect(async () => {
     if ((await game.getAttribute('data-outfit')) === wornLabel(wick)) await tapDesign(page, peg.x, peg.y);
-    await expect(game).toHaveAttribute('data-outfit', wornLabel(next), { timeout: 6_000 });
+    await expect(game).toHaveAttribute('data-outfit', wornLabel(wornOn('wick', next)), { timeout: 6_000 });
   }).toPass({ timeout: waitFor(40_000) });
   expect(await probe(page, 'world')).toMatchObject({ hat: next.hat, scarf: next.scarf });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress')!).children[0].outfits);
