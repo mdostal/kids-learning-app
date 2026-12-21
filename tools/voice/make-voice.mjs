@@ -61,6 +61,9 @@ async function studioCore(repo) {
   return { directionFor: dirs.directionFor, directionText: dirs.directionText, phonics: sections.phonicsSection(catalog) };
 }
 
+/** A bare sound between slashes ("/h/"): src/core/lines.ts isBareSoundText, which only a person says. */
+const BARE_SOUND = /(^|[\s(])\/[^/\s]+\/(?=$|[\s.,!?)])/;
+
 /** Which line ids to make: the first N phonics lines in teaching order, ids matching a pattern, or all. */
 export function pickIds(all, { phonics = null, only = null, every = false, limit = Infinity, phonicsOrder = [] }) {
   let ids;
@@ -68,7 +71,8 @@ export function pickIds(all, { phonics = null, only = null, every = false, limit
   else if (only) ids = [...all.keys()].filter((id) => only.test(id));
   else if (every) ids = [...all.keys()];
   else throw new Error('say which lines: --phonics N, --only <regex> or --all');
-  return ids.filter((id) => !all.get(id).includes('{')).slice(0, limit);
+  // A {name} line is the device's; a bare-sound line ("/h/", content/lines/hints.json) is only ever a person's.
+  return ids.filter((id) => !all.get(id).includes('{') && !BARE_SOUND.test(all.get(id))).slice(0, limit);
 }
 
 /** The director's notes the Gemini engine reads (never spoken). */
