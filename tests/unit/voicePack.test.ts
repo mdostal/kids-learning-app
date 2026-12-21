@@ -74,13 +74,13 @@ describe('recorded voice', () => {
     // 135 sticker and play-page lines, 0.76 since the reading path added its board lines and the missing
     // digraph and vowel-team sound lines, 0.75 since the reading path's Blend and Words stones (2026-12-19) added
     // their lines and 42 decodable words, 0.74 since Plushie Salon (PANT-2832) and Lantern Craft (PANT-2836),
-    // 0.73 after Garden Greenhouse (PANT-2834), and 0.72 after Forest Band (PANT-2833) added unrecorded lines. Restore 0.95 after the next voice run.)
+    // 0.73 after Garden Greenhouse (PANT-2834), 0.72 after Forest Band (PANT-2833) and train table (PANT-2831) added unrecorded lines. Restore 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio);
     const coverage = (lines: typeof plain) => lines.filter((l) => voiced.get(l.id)?.audio).length / lines.length;
     // Keep the previous floor outside the dollhouse. Its new cues use device speech
     // until the next recording run (PANT-2823).
     expect(coverage(plain.filter((l) => !l.id.startsWith('dollhouse.')))).toBeGreaterThan(0.72);
-    expect(coverage(plain)).toBeGreaterThan(0.7142);
+    expect(coverage(plain)).toBeGreaterThan(0.7095);
   });
 });
