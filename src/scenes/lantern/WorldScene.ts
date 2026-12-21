@@ -1,3 +1,4 @@
+import { openClinic } from '../../ui/clinic';
 import { dayOf } from '../../core/progress';
 import { openSalon } from '../../ui/salon';
 import { createCanvasTexture } from '../canvasTexture';
@@ -138,6 +139,19 @@ export class LanternWorldScene extends WorldScene {
     super.buildPlace();
     const place = this.place;
     if (!place) return;
+    if (place.id === 'dress-up-house') {
+      const kit = this.add.circle(730, 224, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
+      this.add.text(730, 224, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
+      kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.leaving || document.querySelector('.clinic')) return;
+        this.scene.pause();
+        const dismiss = openClinic(this.svc, () => {
+          this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          if (this.scene.isPaused()) this.scene.resume();
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      });
+    }
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Sprout Patch potting shed's greenhouse studio (PANT-2834).

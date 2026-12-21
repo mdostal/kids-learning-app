@@ -1,3 +1,4 @@
+import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
@@ -127,6 +128,7 @@ interface Sale {
 }
 
 export interface Child {
+  clinicPatch?: Patch;
   picnicCloth?: Motif;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
@@ -417,6 +419,7 @@ function parseChild(v: unknown): Child | null {
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
+  if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
   if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
@@ -916,6 +919,12 @@ export class Progress {
     return true;
   }
 
+  wearPatch(patch: Patch): void {
+    if (this.me.clinicPatch === patch) return;
+    this.me.clinicPatch = patch;
+    this.changed();
+  }
+
   /** The current child's train table, if they have played at it. */
   get train(): TrainSave | undefined {
     return parseTrain(this.me.train);
@@ -1404,6 +1413,7 @@ export class Progress {
       !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.homeAt &&
@@ -1429,6 +1439,7 @@ export class Progress {
     delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.clinicPatch;
     me.skills = {};
     delete me.room;
     delete me.homeAt;

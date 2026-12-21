@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
-import { buildCatalog, isBareSoundText } from '../../src/core/lines';
+import { buildCatalog, ClipVoice, isBareSoundText } from '../../src/core/lines';
 import { LINES } from '../../src/content';
 import { canPlayClips, DEFAULT_VOICE, resolveVoice, textHash, VOICE_KEY, withVoicePack } from '../../src/core/voicePack';
 import LEDA from '../../content/voice/leda.json';
@@ -9,6 +9,8 @@ function memStore(init: Record<string, string> = {}) {
   const m = new Map(Object.entries(init));
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m };
 }
+
+const studio = /^clinic\./;
 
 describe('recorded voice', () => {
   it('hashes words the same way as tools/voice/pack.py', () => {
@@ -59,7 +61,7 @@ describe('recorded voice', () => {
     expect(voiced.size).toBe(catalog.size);
   });
 
-  it('the Leda pack has a file for every clip it lists and nothing else, and speaks nearly every line in the game', () => {
+  it('the Leda pack has a file for every clip it lists and nothing else, and retains coverage outside the clinic', () => {
     const dir = 'public/audio/voice/leda';
     const files = new Set(readdirSync(dir));
     for (const h of LEDA.hashes) expect(files.has(`${h}.ogg`), h).toBe(true);
@@ -77,8 +79,26 @@ describe('recorded voice', () => {
     // 0.73 after Garden Greenhouse (PANT-2834), 0.72 after Forest Band (PANT-2833) and train table (PANT-2831) added unrecorded lines. Restore 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     // Bare-sound lines (the sound hints, "/h/") are only ever a person's: no made voice reads them.
-    const plain = [...LINES.values()].filter((l) => !l.text.includes('{') && !l.audio && !isBareSoundText(l.text));
+    const plain = [...LINES.values()].filter((l) => !studio.test(l.id) && !l.text.includes('{') && !l.audio && !isBareSoundText(l.text));
     const covered = plain.filter((l) => voiced.get(l.id)?.audio).length;
     expect(covered / plain.length).toBeGreaterThan(0.72);
+  });
+
+  it('hands every unrecorded clinic cue to device speech until the next Leda run', () => {
+    const spoken: string[] = [];
+    const voice = new ClipVoice({
+      speak(line, end) { spoken.push(line.text); end(); },
+      cancel() {},
+    }, () => { throw new Error('Unexpected clip request'); });
+    const catalog = withVoicePack(LINES, LEDA, 'x/');
+    const cues = [...catalog.values()].filter(l => studio.test(l.id) && !l.audio);
+    expect([...catalog.keys()].filter(id => studio.test(id)).length).toBeGreaterThanOrEqual(18);
+    // Track the clinic backlog separately so new cues cannot dilute the base coverage check.
+    expect(cues.filter(l => !l.text.includes('{')).length).toBeLessThanOrEqual(18);
+    for (const cue of cues) {
+      expect(cue.text.trim()).not.toBe('');
+      voice.speak(cue, () => {});
+    }
+    expect(spoken).toEqual(cues.map(l => l.text));
   });
 });
