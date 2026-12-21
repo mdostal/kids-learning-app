@@ -7,7 +7,7 @@ import { gameName, line, lineGroup } from '../../content';
 import { critterKey, gameSignKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, loadPaintedFile, signKey, treasureKey } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsAtHome, type FriendId } from '../../core/lantern/friends';
 import { critterSpots, HUB_ID, Peekaboo, PEEKABOO_ID, type CritterSpot } from '../../core/activities/finds/everywhere';
-import { critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
+import { clearOfSigns, critterStop, exitDoor, findSpot, gameNode, guideStill, HOME_GAME_SIGN, HOME_GUIDE_SCALE, HOME_HOUSES, HOME_MAP, HOME_MAP_HEIGHT, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, SPOT_CRITTERS, spotCritterNode, spotForPlace, spotNode, toScreen, TRAIL_NODES, trailNode, walkTo, walkToSpot, type HomePlay, type HomeSpot, type OpenEdges, type Pt, type TrailNode } from '../../core/lantern/homeMap';
 import { exitFromQuery, planExitMoment, shouldAutoArrive } from '../../core/lantern/exitMoments';
 import { paintedPlace } from '../../core/lantern/places';
 import { ExitMomentView } from './exitMoment';
@@ -61,7 +61,8 @@ import {
   type DevTreeKind,
 } from '../../core/lantern/devMapEditor';
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
-import { railTopY, seatNudgeFor, seatPoint, SLED_RIDE_SCALE, slopeTiltDeg, type SledSeat } from '../../core/lantern/sledRig';
+import { insideOutline, PAINTED_BLOCKERS } from '../../core/lantern/paintedGround';
+import { railTopY, seatNudgeFor, seatPoint, sledBoardWalk, SLED_RIDE_SCALE, slopeTiltDeg, type SledSeat } from '../../core/lantern/sledRig';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
 import { poseOf, rebaseDevMapPatch, type DevPose } from '../../core/lantern/devMapOps';
@@ -144,6 +145,8 @@ const LABEL_NEAR = 460;
 const LABEL_EDGE = 10;
 /** Nearer than this to a game's standing spot (screen px), the guide walks straight over, not back to the trail first. */
 const STRAIGHT_WALK = 320;
+/** How long the guide waits by the sled for its rider to walk over before riding alone (ms). */
+const SLED_RIDER_WAIT_MS = 12_000;
 
 /** The guide has come to rest after standing still this long (s); where it rests is where the child starts next time. */
 const REST = 0.6;
@@ -180,6 +183,16 @@ export class LanternHomeScene extends Phaser.Scene {
   private friends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
+  /**
+   * The walk to the sled before a ride (t-045): the walk's token (a tap elsewhere, a drag or a card
+   * changes it and calls the ride off), the rider walking over, where a rider that is not the buddy
+   * goes back to, and what to do when it is over or called off.
+   */
+  private sledWalk: { token: number; rider: PuppetView | null; riderHome: Pt | null; done: () => void } | null = null;
+  /** The buddy stays where the ride put it (walking to its seat, riding) instead of following the guide. */
+  private holdBuddy = false;
+  /** The signposts as drawn (each picture and its own scale, before any hop), so the guide can stand clear of them. */
+  private signPosts: { img: Phaser.GameObjects.Image; scale: number }[] = [];
   private at: string | undefined;
   /** The zone of `at` the child walked out of, which picks the exit moment at its door. */
   private from: string | undefined;
@@ -337,6 +350,8 @@ export class LanternHomeScene extends Phaser.Scene {
     this.leaving = false;
     this.card = null;
     this.walkToken = 0;
+    this.sledWalk = null;
+    this.holdBuddy = false;
     this.dragging = false;
     this.setDown = false;
     this.playing = false;
@@ -349,6 +364,7 @@ export class LanternHomeScene extends Phaser.Scene {
     this.storyHintTimer = null;
     this.stage = undefined!;
     this.placeLabels = [];
+    this.signPosts = [];
     this.gameLabels = [];
     this.labelViews = [];
     this.signWords = this.svc.progress.child.signWords === true;
@@ -394,7 +410,16 @@ export class LanternHomeScene extends Phaser.Scene {
     this.addHero();
     this.addFriend();
     // The guide tray opens over the map's bottom left: the word labels hide while it is open (ui-redo slice 5).
-    addWalkerSwitcher(this, this.hero, (open) => this.coverLabels('walker-tray', open));
+    addWalkerSwitcher(
+      this,
+      this.hero,
+      (open) => this.coverLabels('walker-tray', open),
+      // The friend who now walks is not also standing at its spot or following (t-046), and Nubbin walks in his mittens once the story gave them back.
+      () => {
+        this.syncRider();
+        this.syncStory();
+      },
+    );
     addPathLantern(this);
     this.addGames();
     this.thingZones.clear();
@@ -876,9 +901,10 @@ export class LanternHomeScene extends Phaser.Scene {
     for (const f of this.friends.values()) {
       if (f.visible) f.tick(dt);
     }
+    if (this.sledWalk && this.sledWalk.token !== this.walkToken) this.callOffSledWalk();
     if (this.buddyView) {
       this.buddyView.tick(dt);
-      if (!this.hero.airborne) {
+      if (!this.hero.airborne && !this.holdBuddy) {
         const target = buddyTarget(
           { x: this.hero.x, y: this.hero.y },
           this.hero.facing,
@@ -1275,10 +1301,25 @@ export class LanternHomeScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Where the guide stands at `p` (screen px) in full view: beside a signpost that would hide it, else
+   * `p` (verify 12-20: out of the Writing cabin it stood behind the Writing sign). The side with the
+   * less painted ground (a stall's crates, a shelf) under its feet wins.
+   */
+  private standClear(p: Pt): Pt {
+    const s = HOME_MAP.scale;
+    const signs = this.signPosts.map(({ img, scale }) => ({ x: img.x, y: img.y, half: (img.width * scale) / 2, height: SIGN_HEIGHT }));
+    const feet = [-40, 0, 40].flatMap((dx) => [0, -25].map((dy) => ({ dx, dy })));
+    const crowd = (q: Pt): number =>
+      feet.filter(({ dx, dy }) => PAINTED_BLOCKERS.some((b) => insideOutline({ x: q.x / s + dx, y: q.y / s + dy }, b.outline))).length;
+    return clearOfSigns(p, signs, crowd);
+  }
+
   private addHero(): void {
     const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     const node = this.startNode();
-    const start = toScreen(TRAIL_NODES[node]);
+    // Out of a place, the guide comes out beside its signpost, never behind it (verify 12-20). Back where it rested, it stands on its junction.
+    const start = spot ? this.standClear(toScreen(TRAIL_NODES[node])) : toScreen(TRAIL_NODES[node]);
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);
     this.restedAt = node;
@@ -1394,18 +1435,24 @@ export class LanternHomeScene extends Phaser.Scene {
     this.syncRider();
   }
 
-  /** A friend is shown once: following the guide, riding in the cocoa sled, or waiting at home. */
+  /**
+   * A friend is shown once: walking as the walker, following the guide, riding in the cocoa sled, or
+   * waiting at home. The walker wins over the rest (t-046: picking Nubbin by the plaza left the
+   * standing Nubbin there too).
+   */
   private syncRider(): void {
     const id = this.svc.progress.buddy ?? null;
+    const walker: string = this.hero.puppet.skin;
     const sewing = sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()));
     const riding = this.cocoa?.riderId ?? null;
     for (const [fid, view] of this.friends) {
-      const away = (sewing && fid === 'nubbin') || (fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting);
+      const away = fid === walker || (sewing && fid === 'nubbin') || ((fid === id || fid === riding) && !(fid === 'pipkin' && this.stage?.waiting));
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
+    markState('friendsShown', [...this.friends].filter(([, v]) => v.visible).map(([fid]) => fid).join(',') || 'none');
     if (this.buddyView) {
-      const away = (sewing && this.buddyId === 'nubbin') || this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
+      const away = this.buddyId === walker || (sewing && this.buddyId === 'nubbin') || this.buddyId === riding || (this.buddyId === 'pipkin' && this.stage?.waiting);
       this.buddyView.setVisible(!away);
       if (this.buddyView.zone.input) this.buddyView.zone.input.enabled = !away;
     }
@@ -1577,12 +1624,12 @@ export class LanternHomeScene extends Phaser.Scene {
     if (friend && friend.puppet.skin === MITTEN_STORY.friend) {
       friend.setPlushVariant(nubbinVariant);
     }
-    if (this.hero.puppet.skin === MITTEN_STORY.friend) {
-      this.hero.setPlushVariant(nubbinVariant);
-    }
+    // The walker's model: Nubbin's mittens, or none once someone else walks (a walker switch keeps the one view).
+    this.hero.setPlushVariant(this.hero.puppet.skin === MITTEN_STORY.friend ? nubbinVariant : null);
     if (GUIDE_STILL) return;
 
-    if (friend && (beat?.bubble === 'prop' || mittenReplayDue(this.svc.progress.child.stories ?? {}, dayOf(new Date())))) {
+    // No bubble over a Nubbin who is hidden (he is the walker now, or away sewing).
+    if (friend?.visible && (beat?.bubble === 'prop' || mittenReplayDue(this.svc.progress.child.stories ?? {}, dayOf(new Date())))) {
       const back = this.add.circle(0, 0, 32, 0xfffaf0, 0.95).setStrokeStyle(4, 0xd8b47c);
       const art = storyPropArt(this, MITTEN_STORY.prop, 42);
       const bubble = this.add.container(friend.x, friend.y - 210, [back, art]).setDepth(friend.y + 40).setName('story-bubble-mitten');
@@ -1899,6 +1946,7 @@ export class LanternHomeScene extends Phaser.Scene {
     const sign = this.add.image(foot.x, foot.y, signKey(spot.id)).setOrigin(0.5, 1).setDepth(foot.y).setName(`sign-${spot.id}`);
     const scale = SIGN_HEIGHT / sign.height;
     sign.setScale(scale);
+    this.signPosts.push({ img: sign, scale });
     const place = spot.placeId ? findPlace(spot.placeId) : undefined;
     let labelView: Phaser.GameObjects.Container | null = null;
     if (place) {
@@ -2134,9 +2182,15 @@ export class LanternHomeScene extends Phaser.Scene {
     this.add.zone(GAME_WIDTH / 2, TOP_BAND / 2, GAME_WIDTH, TOP_BAND).setScrollFactor(0).setDepth(45_000).setInteractive();
   }
 
-  /** Walk the trail to a sign (or to its games, for a place played on the map), then ask or greet there. */
+  /** Walk the trail to a sign (or to its games, for a place played on the map), then ask or greet there, in full view beside its signpost. */
   private visit(spot: HomeSpot): void {
-    this.walkAlong(spotNode(spot), () => this.ask(spot));
+    this.walkAlong(spotNode(spot), () => {
+      const at = { x: this.hero.x, y: this.hero.y };
+      const clear = this.standClear(at);
+      if (clear.x === at.x && clear.y === at.y) return this.ask(spot);
+      const token = this.walkToken;
+      this.hero.walkTo(clear.x, clear.y, () => token === this.walkToken && this.ask(spot));
+    });
   }
 
   /** The trail stretches walkable now: the open trails plus any secret path the child has found (PANT-2652). */
@@ -2943,15 +2997,85 @@ export class LanternHomeScene extends Phaser.Scene {
     else if (thing.tap === 'ride') {
       const waiting = nextBeat(MITTEN_STORY, this.svc.progress.storyProgress(MITTEN_STORY.id));
       const storyRider = waiting?.moment === 'seat' && waiting.thing === thing.id ? this.storyFriendView(MITTEN_STORY.friend) : null;
-      const rider = storyRider ?? this.buddyView;
-      this.ride(part, tex, rider);
+      // A friend hidden for now (the walker wears that skin, or it is away) does not ride.
+      const rider = [storyRider, this.buddyView].find((v) => v?.visible) ?? null;
+      // The sled stays busy until the riders are off it (or the walk to it is called off), not for a set time.
+      this.walkToSled(part, tex, rider, () => {
+        this.moving.delete(key);
+        this.markThings();
+      });
     } else if (thing.tap === 'spin') this.spin(part);
     else this.peek(part, tex);
     this.handleStoryEvent({ trigger: 'tapThing', thing: thing.id });
+    if (thing.tap === 'ride') return;
     this.time.delayedCall(TAP_MS[thing.tap], () => {
       this.moving.delete(key);
       this.markThings();
     });
+  }
+
+  /**
+   * Before a ride the guide walks to the sled along the trails, at walking pace, and the rider walks
+   * to its back (t-045, verify 12-20: from far away both glided there in a blink). The buddy follows
+   * the guide as on any walk and then steps to its spot; a friend waiting elsewhere (Story 1's
+   * Nubbin) walks over along the trails too. A tap elsewhere on the way calls the ride off.
+   */
+  private walkToSled(part: ThingPart, tex: string | null, rider: PuppetView | null, done: () => void): void {
+    // Up in the air (carried, landing) or already on a sled: no walk, and the sled is free again.
+    if (this.hero.airborne || this.hero.riding) return done();
+    const token = ++this.walkToken;
+    const open = this.openEdges();
+    const mapPt = (v: PuppetView): Pt => ({ x: v.x / HOME_MAP.scale, y: v.y / HOME_MAP.scale });
+    const heroHome = { x: this.hero.x, y: this.hero.y };
+    const riderHome = rider && rider !== this.buddyView ? { x: rider.x, y: rider.y } : null;
+    this.sledWalk = { token, rider, riderHome, done };
+    markState('sledWalk', 'guide');
+    this.hero.walkPath(sledBoardWalk(mapPt(this.hero), 'hero', open).map(toScreen), () => {
+      if (token !== this.walkToken) return;
+      this.hero.facing = 1;
+      const go = (who: PuppetView | null): void => {
+        if (token !== this.walkToken || this.sledWalk?.token !== token) return;
+        this.sledWalk = null;
+        markState('sledWalk', 'none');
+        this.ride(part, tex, who, { heroHome, riderHome: who ? riderHome : null, done });
+      };
+      if (!rider) return go(null);
+      // The buddy stops following and walks to the back of the sled.
+      this.holdBuddy = true;
+      markState('sledWalk', 'rider');
+      let started = false;
+      rider.walkPath(sledBoardWalk(mapPt(rider), 'rider', open).map(toScreen), () => {
+        if (started) return;
+        started = true;
+        go(rider);
+      });
+      // A rider that cannot walk over (picked up, say) is left out rather than flown onto the deck.
+      this.time.delayedCall(SLED_RIDER_WAIT_MS, () => {
+        if (started || token !== this.walkToken) return;
+        started = true;
+        rider.stopWalk();
+        this.holdBuddy = false;
+        if (riderHome) this.walkFriendBack(rider, riderHome);
+        go(null);
+      });
+    });
+  }
+
+  /** The walk to the sled was called off (a tap elsewhere, a drag): the sled is free again and the rider goes back. */
+  private callOffSledWalk(): void {
+    const walk = this.sledWalk;
+    if (!walk) return;
+    this.sledWalk = null;
+    this.holdBuddy = false;
+    markState('sledWalk', 'none');
+    if (walk.rider && walk.riderHome) this.walkFriendBack(walk.rider, walk.riderHome);
+    walk.done();
+  }
+
+  /** A friend who left its spot for a ride walks back to it along the trails. */
+  private walkFriendBack(view: PuppetView, home: Pt): void {
+    const s = HOME_MAP.scale;
+    view.walkPath(walkToSpot({ x: view.x / s, y: view.y / s }, { x: home.x / s, y: home.y / s }, this.openEdges()).map(toScreen));
   }
 
   /** A fir shivers from its foot, and puffs of snow tumble off its branches and melt into the drifts. */
@@ -3080,7 +3204,8 @@ export class LanternHomeScene extends Phaser.Scene {
    * riders. The rig drives each puppet's position, which keeps PuppetView's own depth, perspective
    * scale and hit zone in world space (rather than reparenting the puppets into a Container).
    */
-  private ride(part: ThingPart, tex: string | null, rider: PuppetView | null = null): void {
+  private ride(part: ThingPart, tex: string | null, rider: PuppetView | null, after: { heroHome: Pt; riderHome: Pt | null; done: () => void }): void {
+    const { heroHome, riderHome, done } = after;
     const s = HOME_MAP.scale;
     const pts = SLED_RIDE.map(toScreen);
     const [crest, mid, end] = pts as [Pt, Pt, Pt];
@@ -3162,17 +3287,24 @@ export class LanternHomeScene extends Phaser.Scene {
     const dismount = () => {
       seated = false;
       markState('sledRide', 'dismount');
+      this.holdBuddy = false;
+      done();
       const step = 26 * rig.scale;
       if (rider && riderStart) {
         rider.dismount(rig.x - step, contact());
         rider.puppet.play('land');
-        rider.walkTo(riderStart.x, riderStart.y);
+        // A friend that walked over from its own spot goes back there by the trails; the buddy walks back up with the guide.
+        if (riderHome) this.walkFriendBack(rider, riderHome);
+        else rider.walkTo(riderStart.x, riderStart.y);
       }
       this.hero.dismount(rig.x + step, contact());
       this.hero.puppet.play('land');
       const token = this.walkToken;
       this.time.delayedCall(220, () => {
-        if (token === this.walkToken) this.hero.walkTo(start.x, start.y);
+        // Back up the slope to where it climbed on, then along the trails to where it was when the sled was tapped.
+        if (token !== this.walkToken) return;
+        const back = walkToSpot({ x: start.x / s, y: start.y / s }, { x: heroHome.x / s, y: heroHome.y / s }, this.openEdges()).map(toScreen);
+        this.hero.walkPath([start, ...back]);
       });
       const fade = [sled, rail, patch].filter((o): o is Phaser.GameObjects.Image => o !== null);
       this.tweens.add({ targets: fade, alpha: 0, duration: 280, onComplete: () => fade.forEach((o) => o.destroy()) });
