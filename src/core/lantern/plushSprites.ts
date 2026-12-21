@@ -19,7 +19,14 @@
  */
 import type { CastSkin } from '../../lantern/rig';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
-import { PLUSH_HAT_ANCHORS, type PlushHatAnchor } from './plushAnchors';
+import {
+  PLUSH_HAT_ANCHORS,
+  PLUSH_HAT_ART,
+  PLUSH_OVER_HAT_FILE,
+  PLUSH_SEAT_HAT_ANCHORS,
+  PLUSH_WALK_HAT_ANCHORS,
+  type PlushHatAnchor,
+} from './plushAnchors';
 import { strideLift, WALK_LEAN_DEG } from './stride';
 
 export const PLUSH_FRAME = {
@@ -54,6 +61,17 @@ export interface PlushVariantAsset {
   readonly file: string;
 }
 
+/**
+ * A skin's sled seat frames (founder 12-20: sitting on the sled, legs whole, not cut off): a one-row
+ * atlas of 256x320 cells with the seat on footY 308, one cell per look in `looks` (null = base model).
+ * Built by `tools/lantern/plush/build_plush_atlases.py --seat` from art/characters/<id>/seat/.
+ */
+export interface PlushSeatAsset {
+  readonly key: string;
+  readonly file: string;
+  readonly looks: readonly (PlushVariantName | null)[];
+}
+
 export interface PlushWalkStripAsset {
   readonly key: string;
   readonly file: string;
@@ -84,21 +102,26 @@ export interface PlushSkinSpec {
   readonly walkStrip?: PlushWalkStripAsset;
   /** Sled seat nudge in art px for round versus tall bodies (PANT-2632 plan §5); default 0, 0. */
   readonly seatNudge?: { readonly dx: number; readonly dy: number };
+  /** Seated sled frames (every skin has them, for each look it can ride in); without them, or if the atlas fails to load, the ride uses SEAT_FALLBACK (the cropped idle frame). */
+  readonly seat?: PlushSeatAsset;
+  /** Hat fit per seat cell, measured like hatAnchor (PLUSH_SEAT_HAT_ANCHORS); null for a look that never wears the Dress-up hat. */
+  readonly seatHatAnchor?: readonly (PlushHatAnchor | null)[];
+  /** Hat fit per walk strip frame (PLUSH_WALK_HAT_ANCHORS), when the skin has a walk strip. */
+  readonly walkHatAnchor?: readonly PlushHatAnchor[];
   /**
-   * Head crown per frame (8 entries, atlas cell px relative to the foot origin), measured from the atlas by
-   * tools/lantern/plush/build_plush_atlases.py. The Dress-up hat sits here instead of at one fixed height.
+   * Where the Dress-up hat sits per frame (8 entries, atlas cell px relative to the foot origin): the brim
+   * line, the head's width there, skull top and eye line, and what pokes out over the hat. Measured from
+   * the atlas by tools/lantern/plush/hat_fit.py, so the hat fits each head instead of one fixed size.
    */
   readonly hatAnchor: readonly PlushHatAnchor[];
 }
 
-/** How far below the head crown the hat's brim origin sits (cell px), so the hat is pulled down onto the head. */
-export const PLUSH_HAT_SINK = 16;
-
-const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
+const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor' | 'seatHatAnchor' | 'walkHatAnchor'>[] = [
   {
     skin: 'lantern',
     key: 'lantern.plush.lantern',
     file: 'plush/lantern.webp',
+    seat: { key: 'lantern.plush.lantern.seat', file: 'plush/lantern-seat.webp', looks: [null] },
     walkStrip: { key: 'lantern.plush.lantern.walk', file: 'plush/lantern-walk.webp', frames: 4 },
     hasLanternGlow: true,
     glowColor: 0xffcf70,
@@ -111,6 +134,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'wick',
     key: 'lantern.plush.wick',
     file: 'plush/wick.webp',
+    seat: { key: 'lantern.plush.wick.seat', file: 'plush/wick-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffbe68,
     personality: 'peppy',
@@ -122,6 +146,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'glim',
     key: 'lantern.plush.glim',
     file: 'plush/glim.webp',
+    seat: { key: 'lantern.plush.glim.seat', file: 'plush/glim-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffe082,
     personality: 'peppy',
@@ -133,6 +158,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'pipkin',
     key: 'lantern.plush.pipkin',
     file: 'plush/pipkin.webp',
+    seat: { key: 'lantern.plush.pipkin.seat', file: 'plush/pipkin-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xffc878,
     personality: 'curious',
@@ -154,11 +180,13 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
       mittens: { key: 'lantern.plush.nubbin.mittens', file: 'plush/nubbin-mittens.webp' },
       winter: { key: 'lantern.plush.nubbin.winter', file: 'plush/nubbin-winter.webp' },
     },
+    seat: { key: 'lantern.plush.nubbin.seat', file: 'plush/nubbin-seat.webp', looks: [null, 'mittens', 'winter'] },
   },
   {
     skin: 'bramble',
     key: 'lantern.plush.bramble',
     file: 'plush/bramble.webp',
+    seat: { key: 'lantern.plush.bramble.seat', file: 'plush/bramble-seat.webp', looks: [null] },
     hasLanternGlow: false,
     glowColor: 0xffcf70,
     personality: 'curious',
@@ -173,6 +201,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'panda',
     key: 'lantern.plush.panda',
     file: 'plush/panda.webp',
+    seat: { key: 'lantern.plush.panda.seat', file: 'plush/panda-seat.webp', looks: [null] },
     hasLanternGlow: false,
     glowColor: 0xffdf80,
     personality: 'peppy',
@@ -184,6 +213,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'ember',
     key: 'lantern.plush.ember',
     file: 'plush/ember.webp',
+    seat: { key: 'lantern.plush.ember.seat', file: 'plush/ember-seat.webp', looks: [null] },
     hasLanternGlow: true,
     glowColor: 0xff9b4a,
     personality: 'curious',
@@ -195,6 +225,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'puff',
     key: 'lantern.plush.puff',
     file: 'plush/puff.webp',
+    seat: { key: 'lantern.plush.puff.seat', file: 'plush/puff-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.puff.mittens', file: 'plush/puff-mittens.webp' },
       winter: { key: 'lantern.plush.puff.winter', file: 'plush/puff-winter.webp' },
@@ -210,6 +241,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'sprout',
     key: 'lantern.plush.sprout',
     file: 'plush/sprout.webp',
+    seat: { key: 'lantern.plush.sprout.seat', file: 'plush/sprout-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.sprout.mittens', file: 'plush/sprout-mittens.webp' },
       winter: { key: 'lantern.plush.sprout.winter', file: 'plush/sprout-winter.webp' },
@@ -225,6 +257,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'plum',
     key: 'lantern.plush.plum',
     file: 'plush/plum.webp',
+    seat: { key: 'lantern.plush.plum.seat', file: 'plush/plum-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.plum.mittens', file: 'plush/plum-mittens.webp' },
       winter: { key: 'lantern.plush.plum.winter', file: 'plush/plum-winter.webp' },
@@ -240,6 +273,7 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
     skin: 'pip',
     key: 'lantern.plush.pip',
     file: 'plush/pip.webp',
+    seat: { key: 'lantern.plush.pip.seat', file: 'plush/pip-seat.webp', looks: [null, 'mittens', 'winter'] },
     variants: {
       mittens: { key: 'lantern.plush.pip.mittens', file: 'plush/pip-mittens.webp' },
       winter: { key: 'lantern.plush.pip.winter', file: 'plush/pip-winter.webp' },
@@ -256,7 +290,12 @@ const SKINS: readonly Omit<PlushSkinSpec, 'hatAnchor'>[] = [
 export const PLUSH_SKINS: readonly PlushSkinSpec[] = SKINS.map((spec) => ({
   ...spec,
   hatAnchor: PLUSH_HAT_ANCHORS[spec.skin] ?? [],
+  ...(spec.seat ? { seatHatAnchor: PLUSH_SEAT_HAT_ANCHORS[spec.skin] ?? [] } : {}),
+  ...(spec.walkStrip ? { walkHatAnchor: PLUSH_WALK_HAT_ANCHORS[spec.skin] ?? [] } : {}),
 }));
+
+/** The over-hat atlas: antennae, ears and horns cut from the plush cells, drawn over the Dress-up hat. */
+export const PLUSH_OVER_HAT_ASSET = { key: 'lantern.plush.over-hat', file: PLUSH_OVER_HAT_FILE } as const;
 
 /** Every plushie spritesheet file (base skins + wearable gear variants) for asset preloading. */
 export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap((spec) => [
@@ -268,6 +307,26 @@ export const ALL_PLUSH_FILES: readonly PlushVariantAsset[] = PLUSH_SKINS.flatMap
 export const PLUSH_WALK_STRIPS: readonly PlushWalkStripAsset[] = PLUSH_SKINS.map((s) => s.walkStrip).filter(
   (w): w is PlushWalkStripAsset => w !== undefined,
 );
+
+/** Every sled seat atlas (one per skin that has seated art), loaded with the plush atlases. */
+export const PLUSH_SEAT_ATLASES: readonly PlushSeatAsset[] = PLUSH_SKINS.map((s) => s.seat).filter(
+  (a): a is PlushSeatAsset => a !== undefined,
+);
+
+/**
+ * The seat cell for the look a plush wears (base, mittens or winter), or undefined when the skin has
+ * no seated art for that look (the ride then falls back to the cropped idle frame).
+ */
+export function plushSeatFrame(spec: PlushSkinSpec, look: PlushVariantName | null): number | undefined {
+  const i = spec.seat?.looks.indexOf(look) ?? -1;
+  return i >= 0 ? i : undefined;
+}
+
+/** The look (variant) a texture key is for: the base model, or one of the skin's gear variants. */
+export function plushLookOfKey(spec: PlushSkinSpec, key: string): PlushVariantName | null {
+  for (const [name, v] of Object.entries(spec.variants ?? {})) if (v?.key === key) return name as PlushVariantName;
+  return null;
+}
 
 /** Map distance-driven stride phase (radians, 2π = full left+right cycle) onto a multi-frame walk strip. */
 export function smoothWalkFrame(phase: number, frames: number): number {
@@ -305,6 +364,47 @@ export function plushVariantForWorn(
 /** Hat anchor for one atlas frame, or the idle frame's anchor when that frame was not measured. */
 export function plushHatAnchor(spec: PlushSkinSpec, frame: number): PlushHatAnchor | undefined {
   return spec.hatAnchor[frame] ?? spec.hatAnchor[0];
+}
+
+/** The hat's fit on one cell, in that cell's px (relative to the foot origin, y down), before the pose. */
+export interface PlushHatPlacement {
+  /** Hat picture px to cell px, across and down. */
+  readonly scaleX: number;
+  readonly scaleY: number;
+  /** The hat picture's origin (its cuff line's centre), as a fraction of the picture. */
+  readonly originX: number;
+  readonly originY: number;
+  /** The brim (cuff) width on the head. */
+  readonly brimWidth: number;
+  /** The hat picture is drawn down to this row (its own px): below the cuff's lip it shows the hat's inside. */
+  readonly cropY: number;
+  /** The brim line, the hat's top (pom-pom) and its lowest point (the cuff's front lip on the forehead). */
+  readonly brimY: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** Where the Dress-up hat goes on a cell: cuff as wide as the head (PLUSH_HAT_ART.fit), cuff line on the anchor. */
+export function plushHatPlacement(anchor: PlushHatAnchor): PlushHatPlacement {
+  const art = PLUSH_HAT_ART;
+  const scaleX = (anchor.width * art.fit) / art.cuffWidth;
+  const scaleY = scaleX * art.squash;
+  return {
+    scaleX,
+    scaleY,
+    originX: art.cuffX / art.width,
+    originY: art.cuffY / art.height,
+    brimWidth: art.cuffWidth * scaleX,
+    cropY: art.bottomY,
+    brimY: anchor.y,
+    top: anchor.y - art.cuffY * scaleY,
+    bottom: anchor.y + (art.bottomY - art.cuffY) * scaleY,
+  };
+}
+
+/** The over-hat piece's frame name in the over-hat atlas. */
+export function overHatFrame(piece: { readonly ax: number; readonly ay: number }): string {
+  return `${piece.ax},${piece.ay}`;
 }
 
 export function isPlushSkin(skin: string): boolean {
@@ -345,6 +445,10 @@ export interface PlushPoseInput {
   readonly stridePhase?: number;
   /** Forward-lean amount 0…1, ramped in when a walk starts and out when it ends (default 1 walking, 0 standing). */
   readonly lean?: number;
+  /** The look the plush wears (null = base model), which picks the seat cell on the sled. */
+  readonly look?: PlushVariantName | null;
+  /** False when the skin's seat atlas failed to load, so the sled uses the cropped fallback. Default true. */
+  readonly seatArt?: boolean;
 }
 
 export interface PlushPoseResult {
@@ -360,6 +464,8 @@ export interface PlushPoseResult {
   readonly rotRad: number;
   /** Fraction of the cell to crop off the bottom (the fallback sled seat tucks the legs into the sled). */
   readonly cropBottom?: number;
+  /** 'seat': `frame` is a cell of the skin's seat atlas (`spec.seat`), not of its 4x2 pose atlas. */
+  readonly texture?: 'seat';
 }
 
 /**
@@ -421,6 +527,11 @@ export function selectPlushPose(input: PlushPoseInput): PlushPoseResult {
   // The rider's tilt is the sled's (the rig turns the whole puppet), so the pose adds none.
   if (action === 'seat') {
     const jolt = Math.sin(time * 10.5) * SEAT_FALLBACK.joltPx;
+    const seatFrame = input.seatArt === false ? undefined : plushSeatFrame(spec, input.look ?? null);
+    if (seatFrame !== undefined) {
+      // Real seated art: legs bent forward and whole, the seat on the foot baseline. No crop.
+      return { texture: 'seat', frame: seatFrame, flipX: facing, offsetY: jolt, scaleX: 1, scaleY: 1, rotRad: 0 };
+    }
     return {
       frame: blinking ? PLUSH_FRAME.blink : PLUSH_FRAME.idle,
       flipX: facing,
