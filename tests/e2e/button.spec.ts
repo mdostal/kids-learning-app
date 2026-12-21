@@ -1,4 +1,4 @@
-import { expect, test, type Page } from './test';
+import { expect, test, waitFor, type Page } from './test';
 import { expectScene, tapDesign, toMyStickers } from './helpers';
 import { answerCard, tapSign } from './lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
@@ -17,6 +17,9 @@ async function enter(page: Page) {
 }
 
 test('brush, carry, resume stitching and twirl once for the wooden keepsake', async ({ page }, info) => {
+  // Two scene entries, three reloads and up to twenty sticker book page turns: about 25 s idle, but close to the 60 s
+  // default in a CPU-throttled test container, where the host's load (which sets E2E_SCALE) still looks low (PANT-2829).
+  test.setTimeout(waitFor(150_000));
   await page.goto('./?look=lantern&quality=lite');
   await expectScene(page, 'home');
   await page.evaluate(() => {
