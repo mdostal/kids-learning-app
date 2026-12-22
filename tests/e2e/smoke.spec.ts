@@ -269,6 +269,70 @@ test.describe('recorded voice', () => {
   });
 });
 
+/**
+ * Later clips (content/voice-later.json): the Leda clips made after the install reached its size limit.
+ * They are not in the install list; the saved game fetches their packs by itself, and then they play offline.
+ */
+test.describe('later voice clips', () => {
+  test.use({ pinVoice: null });
+
+  const later = (JSON.parse(readFileSync('content/voice-later.json', 'utf8')) as { leda: string[] }).leda;
+  const linesOf = (file: string) => JSON.parse(readFileSync(`content/lines/${file}.json`, 'utf8')).lines as Record<string, { text: string }>;
+  /** Two lines from each studio, two sticker names and two home map lines: [line id, words]. */
+  const picks = ['shop', 'greenhouse', 'salon', 'craft', 'band', 'clay', 'clinic', 'train', 'stickers', 'lantern'].flatMap((file) => {
+    const mine = Object.entries(linesOf(file)).filter(([, l]) => !l.text.includes('{') && later.includes(textHash(l.text.trim())));
+    return [mine[0], mine.at(-1)!].map(([key, l]) => [`${file}.${key}`, l.text.trim()] as const);
+  });
+
+  test('are outside the install list, arrive by themselves once the game is saved, and then each line plays its clip offline, not device speech', async ({ page, context, request }) => {
+    test.slow();
+    expect(picks).toHaveLength(20);
+    const sw = await (await request.get('sw.js')).text();
+    expect(sw).not.toContain('leda-later');
+    const install = (await (await request.get('audio/voice/leda.packs/index.json')).json()) as { clips: Record<string, unknown> };
+    const packed = (await (await request.get('audio/voice/leda-later.packs/index.json')).json()) as { clips: Record<string, unknown> };
+    expect(Object.keys(packed.clips).sort()).toEqual([...later].sort());
+    expect(later.filter((h) => h in install.clips)).toEqual([]);
+
+    await recordSpeech(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clipLog: string[]; Audio: typeof Audio };
+      w.__clipLog = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (!src?.includes('audio/voice/')) return;
+          for (const what of ['playing', 'ended', 'error']) this.addEventListener(what, () => w.__clipLog.push(`${what} ${src}`));
+        }
+      };
+    });
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    // Nobody taps anything: the saved game asks its service worker, which fetches the later packs (index last).
+    const arrived = () => page.evaluate(async () => !!(await caches.match(new URL('audio/voice/leda-later.packs/index.json', document.baseURI).href)));
+    await expect.poll(arrived, { timeout: waitFor(60_000) }).toBe(true);
+    expect(await page.evaluate(async () => (await caches.keys()).filter((k) => k.includes('voice')))).toEqual(['kla-v2-voice-leda-later']);
+
+    await page.reload();
+    await expectScene(page, 'hub');
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await context.setOffline(true);
+    await page.waitForTimeout(500);
+    await tapDesign(page, 400, 700); // the first tap lets sound play
+    const log = () => page.evaluate(() => (window as unknown as { __clipLog: string[] }).__clipLog);
+    for (const [id, text] of picks) {
+      const clip = `audio/voice/leda/${textHash(text)}.ogg`;
+      expect(await page.evaluate((line) => (window as unknown as { __klaSay: (id: string) => boolean }).__klaSay(line), id), id).toBe(true);
+      await expect.poll(log, { timeout: waitFor(20_000), message: `${id} plays ${clip} to its end` }).toContain(`ended ${clip}`);
+      expect(await log(), id).not.toContain(`error ${clip}`);
+    }
+    const said = await spoken(page);
+    for (const [id, text] of picks) expect(said, `${id} is not spoken by the device`).not.toContain(text);
+    await context.setOffline(false);
+  });
+});
+
 test.describe('offline in the look a child opens', () => {
   test.use({ pinLook: null, pinVoice: null });
 

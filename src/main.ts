@@ -506,6 +506,8 @@ progress.onChange(markCalm);
 
 // Browser tests only (navigator.webdriver): which tweens still run, so the reduced-motion check can see the interface settle.
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTweens = () => motionProbe(game);
+// Browser tests only: say a line by its id through the game's own player, so a test can hear which voice speaks it.
+if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaSay = (id: string) => lines.say(id);
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) {
