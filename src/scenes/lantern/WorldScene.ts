@@ -45,6 +45,7 @@ import { tumbledStar } from './tumbledStar';
 import { openClayHut } from '../../ui/clay';
 import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
+import { openQuiltStudio } from '../../ui/quilt';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -183,6 +184,7 @@ export class LanternWorldScene extends WorldScene {
     if (place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
+    if (place.id === 'reading-cabin') this.addQuiltSign();
   }
 
   /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
@@ -265,6 +267,59 @@ export class LanternWorldScene extends WorldScene {
       this.scene.pause();
       markState('studio', 'train');
       const dismiss = openTrainTable(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
+  /**
+   * The Patchwork Quilt studio (PANT-2837): a little quilt hangs on the Reading Cabin's upper
+   * wall above the right window, the warm cabin's loom corner, clear of every game's box.
+   */
+  private addQuiltSign(): void {
+    const key = 'lantern.quilt-sign';
+    const w = 150;
+    const h = 150;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#6d4426';
+        g.fillRect(10, 6, w - 20, 12);
+        const fabric = ['#e8574c', '#f6cf45', '#4f9be6', '#56b878'];
+        const side = (w - 30) / 4;
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col < 4; col++) {
+            g.fillStyle = fabric[(row + col) % 4];
+            g.fillRect(15 + col * side, 20 + row * side, side, side);
+          }
+        }
+        g.strokeStyle = '#fff4dc';
+        g.lineWidth = 3;
+        g.setLineDash([6, 5]);
+        g.strokeRect(19, 24, w - 38, 4 * side - 8);
+        g.setLineDash([]);
+        g.font = '44px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🧵', w / 2, 20 + 2 * side);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(775, 190, key).setDepth(1).setName('quilt-studio');
+    this.addSpot(sign, { x: 760, y: 700 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the studio.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'quilt');
+      const dismiss = openQuiltStudio(this.svc, () => {
         this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
         markState('studio', 'none');
         if (hud) hud.enabled = enabled;
