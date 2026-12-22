@@ -158,13 +158,10 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
-<<<<<<< HEAD
   /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
   stargazer?: StargazerSave;
-=======
   /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
   weather?: WeatherSave;
->>>>>>> origin/dev
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -453,13 +450,10 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
-<<<<<<< HEAD
   const stargazer = readStargazerSave(o.stargazer);
   if (stargazer) child.stargazer = stargazer;
-=======
   const weather = readWeatherSave(o.weather);
   if (weather) child.weather = weather;
->>>>>>> origin/dev
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -585,11 +579,8 @@ function cloneChild(c: Child): Child {
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
-<<<<<<< HEAD
   if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
-=======
   if (c.weather) copy.weather = readWeatherSave(c.weather);
->>>>>>> origin/dev
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -1552,11 +1543,8 @@ export class Progress {
       !me.lanternCraft &&
       !me.theater &&
       !me.quilt &&
-<<<<<<< HEAD
       !me.stargazer &&
-=======
       !me.weather &&
->>>>>>> origin/dev
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1589,11 +1577,8 @@ export class Progress {
     delete me.lanternCraft;
     delete me.theater;
     delete me.quilt;
-<<<<<<< HEAD
     delete me.stargazer;
-=======
     delete me.weather;
->>>>>>> origin/dev
     delete me.salon;
     delete me.errands;
     me.metFriends = [];
