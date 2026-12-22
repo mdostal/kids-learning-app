@@ -1,7 +1,7 @@
 import { lineGroup } from '../content';
 import {
   MIDDLE, NEAR, PLACES, SHOWN, STORIES, TheaterStudio, actors, backdrops, effects, fableOf, props, shadowScale,
-  type Actor, type Backdrop, type Cue, type Effect, type Goal, type Outcome, type Prop, type Stage,
+  type Actor, type Backdrop, type Feeling, type Cue, type Effect, type Goal, type Outcome, type Prop, type Stage,
 } from '../core/lantern/theater';
 import { Tones } from '../core/sound';
 import type { Services } from '../services';
@@ -13,6 +13,7 @@ export const propIcons: Record<Prop, string> = { balloon: '🎈', teddy: '🧸',
 const backdropIcons: Record<Backdrop, string> = { sunny: '☀️🌳', rainy: '🌧️🌲', snowy: '❄️⛄', night: '🌙🏰' };
 const effectIcons: Record<Effect, string> = { drum: '🥁', whoosh: '💨', giggle: '😆', toot: '🎺', bell: '🔔' };
 const effectTones = { drum: Tones.stomp, whoosh: Tones.swing, giggle: Tones.giggle, toot: Tones.toot, bell: Tones.chime };
+const feelingFaces: Record<Feeling, string> = { happy: '😊', sad: '😢', scared: '😨', sleepy: '😴' };
 const names: Record<string, string> = { pip: 'Pip', bramble: 'Bramble' };
 /** A recorded show plays one cue this often. */
 const BEAT_MS = 800;
@@ -39,7 +40,7 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
   function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
     then = undefined;
     const id = 'theater.' + key;
-    if (!cues.includes(id)) return;
+    if (!cues.includes(id)) return next?.();
     for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
     const spoken = lines.say(id);
     for (const k of Object.keys(slots)) lines.setSlot(k, '');
@@ -114,11 +115,10 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
     actorRack.set(a, button);
     rackItem(button, actorButtons, () => chooseActor(a), i => onPlace(i, { actor: a }));
   }
-  const effectButtons = effects.map(e => {
+  for (const e of effects) {
     const button = control(rack, e, effectIcons[e], 'free-only');
     button.onclick = () => { if (!replaying()) act(game.effect(e), { kind: 'effect', effect: e }); };
-    return button;
-  });
+  }
   const applause = control(rack, 'Applause', '👏', 'free-only');
   const pull = control(rack, 'Curtain', '🎭', 'free-only');
   const velvet = control(rack, 'Curtain color', '', 'free-only velvet');
@@ -130,7 +130,7 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
     if (goal.kind === 'beat') return ['1️⃣', '2️⃣', '3️⃣'][goal.beat] + '❓';
     if (goal.kind === 'shadow') return goal.size === 'big' ? '👤⬆️' : '👤⬇️';
     if (goal.kind === 'backdrop') return '🖼️❓';
-    return propIcons[goal.prop].replace(/./u, '') + '💭❓';
+    return feelingFaces[fableOf(game.lesson)!.beats[goal.beat].feeling] + '❓';
   }
   /** Draw the stage: the studio's, or a frame of a show being replayed. */
   function draw(view: Stage = game.stage) {
@@ -321,7 +321,7 @@ export function openPuppetTheater({ progress, lines, sound }: Services, resume: 
   closer.onclick = () => { const was = game.goal; after(game.slide(1), was, 1); };
   farther.onclick = () => { const was = game.goal; after(game.slide(-1), was, -1); };
   applause.onclick = () => { if (!replaying()) act(game.clap(), { kind: 'clap' }); };
-  pull.onclick = () => { if (!replaying()) act(game.pull(), { kind: 'curtain', open: !game.stage.open }); };
+  pull.onclick = () => { if (!replaying()) act(game.pull(), { kind: 'curtain', open: game.stage.open }); };
   velvet.onclick = () => { if (!replaying()) act(game.drape(), { kind: 'drape', curtain: game.stage.curtain }); };
   spot.onclick = () => { if (!replaying()) act(game.light(), { kind: 'spot', spot: game.stage.spot }); };
   mode.onclick = () => {
