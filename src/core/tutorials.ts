@@ -8,7 +8,8 @@
  * pieces and ends with earning a star.
  */
 
-import { GAME_LIST, gameCard, type GameKind } from './gameList';
+import { GAME_LIST, gameCard } from './gameList';
+import { Palette } from './palette';
 import type { ActivityKind } from './worlds';
 
 /** Visual animation archetypes rendered by TutorialOverlay. */
@@ -25,7 +26,11 @@ export type DemoKind =
   | 'memory-flip'
   | 'music-tap'
   | 'calm-breathe'
-  | 'hunt-find';
+  | 'hunt-find'
+  | 'picture-pair'
+  | 'holiday';
+
+type HolidayBoard = 'menorah' | 'kinara' | 'dreidel' | 'latkes';
 
 export interface TutorialStep {
   /** Short badge pill label (e.g. "Step 1", "Step 2", "Star!"). */
@@ -84,6 +89,7 @@ export interface CountSample {
 export interface TraceSample {
   /** Glyph or path shape drawn as the dotted guide ("A", "c", "3", "wave", "circle", "maze"). */
   glyph: string;
+  cursive?: boolean;
 }
 
 /** Concrete props for a sort-bins demo. */
@@ -119,6 +125,11 @@ export interface MemorySample {
 }
 
 export interface TutorialSample {
+  notes?: readonly [number, number];
+  breath?: readonly [string, string];
+  paints?: readonly [number, number];
+  board?: HolidayBoard;
+  pictures?: readonly [string, string];
   match?: readonly [MatchPair, MatchPair, MatchPair];
   choice?: ChoiceSample;
   spell?: SpellSample;
@@ -142,8 +153,32 @@ export interface TutorialSpec {
 
 type CustomSpec = Omit<TutorialSpec, 'kind' | 'title' | 'summary'>;
 
-/** Bespoke tutorials for flagship games across reading, phonics, spelling, math, building & calm. */
-const CUSTOM: Partial<Record<ActivityKind, CustomSpec>> = {
+function steps(first: string, second: string, finish = 'Finish the round to earn a star!'): TutorialSpec['steps'] {
+  return [{ badge: 'Step 1', caption: first }, { badge: 'Step 2', caption: second }, { badge: 'Star!', caption: finish }];
+}
+
+function holiday(board: HolidayBoard, first: string, second: string, finish: string): CustomSpec {
+  return { demo: 'holiday', sample: { board }, steps: steps(first, second, finish) };
+}
+
+function pair(from: string, to: string, first: string, second: string): CustomSpec {
+  return { demo: 'picture-pair', sample: { pictures: [from, to] }, steps: steps(first, second) };
+}
+
+function choice(prompt: string, choices: ChoiceSample['choices'], answerIndex: 0 | 1 | 2, secondPrompt: string, secondAnswerIndex: 0 | 1 | 2, first: string, second: string): CustomSpec {
+  return { demo: 'tap-choice', sample: { choice: { prompt, choices, answerIndex, secondPrompt, secondAnswerIndex } }, steps: steps(first, second) };
+}
+
+function trace(glyph: string, second: string, cursive = false): CustomSpec {
+  return { demo: 'trace-stroke', sample: { trace: { glyph, cursive } }, steps: steps('Start at the green dot and follow the line.', second, 'Finish writing to earn a star!') };
+}
+
+function hunt(targetArt: string, first: string): CustomSpec {
+  return { demo: 'hunt-find', sample: { hunt: { targetArt, targetLabel: first } }, steps: steps(first, 'Look around for the next one.', 'Find them all to earn a star!') };
+}
+
+// No family fallback. A new activity must choose its own example.
+export const TUTORIALS: Record<ActivityKind, CustomSpec> = {
   // ---- READING & MATCHING ----
   'picture-word': {
     demo: 'drag-match',
@@ -694,7 +729,7 @@ const CUSTOM: Partial<Record<ActivityKind, CustomSpec>> = {
   },
   xylophone: {
     demo: 'music-tap',
-    sample: {},
+    sample: { notes: [0, 2] },
     steps: [
       { badge: 'Step 1', caption: 'Listen to the rainbow notes as the bars glow!' },
       { badge: 'Step 2', caption: 'Tap the matching colored bars to play the tune back!' },
@@ -703,7 +738,7 @@ const CUSTOM: Partial<Record<ActivityKind, CustomSpec>> = {
   },
   rhythm: {
     demo: 'music-tap',
-    sample: {},
+    sample: { notes: [0, 0] },
     steps: [
       { badge: 'Step 1', caption: 'Listen closely to the drum beat!' },
       { badge: 'Step 2', caption: 'Tap the drum in the same rhythm right back!' },
@@ -712,7 +747,7 @@ const CUSTOM: Partial<Record<ActivityKind, CustomSpec>> = {
   },
   breathing: {
     demo: 'calm-breathe',
-    sample: {},
+    sample: { breath: ['In...', 'Out...'] },
     steps: [
       { badge: 'Step 1', caption: 'Breathe in slowly as the balloon grows big and round...' },
       { badge: 'Step 2', caption: 'Now breathe out gently as the balloon floats smaller...' },
@@ -748,225 +783,94 @@ const CUSTOM: Partial<Record<ActivityKind, CustomSpec>> = {
   },
   'free-draw': {
     demo: 'paint-tap',
-    sample: {},
+    sample: { paints: [Palette.coral, Palette.sun] },
     steps: [
       { badge: 'Step 1', caption: 'Pick your favorite crayon color from the palette!' },
       { badge: 'Step 2', caption: 'Draw anything you imagine right on the paper!' },
       { badge: 'Star!', caption: 'Tap Done when your masterpiece is ready for a star!' },
     ],
   },
-};
 
-/** Smart fallback per GameKind so every one of the 108 games gets a tailored animated demo. */
-function defaultForFamily(kind: ActivityKind, family: GameKind, does: string, picture: string): CustomSpec {
-  switch (family) {
-    case 'letters':
-      return {
-        demo: 'tap-choice',
-        sample: { choice: {
-          prompt: 'Listen & tap!',
-          choices: ['A', 'B', 'C'],
-          answerIndex: 0,
-          secondPrompt: 'Now try next!',
-          secondAnswerIndex: 1,
-        } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Tap the matching letter when you hear it!' },
-          { badge: 'Star!', caption: 'Finish the round to earn a star!' },
-        ],
-      };
-    case 'phonics':
-      return {
-        demo: 'tap-choice',
-        sample: { choice: {
-          prompt: 'Listen closely!',
-          choices: ['m', 's', 'a'],
-          answerIndex: 0,
-          secondPrompt: 'Hear the sound!',
-          secondAnswerIndex: 2,
-        } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Tap the card that matches the sound!' },
-          { badge: 'Star!', caption: 'Match every sound to earn a star!' },
-        ],
-      };
-    case 'spell':
-      return {
-        demo: 'spell-blocks',
-        sample: { spell: { pictureArt: 'word-cat', tokens: ['c', 'a', 't'], style: 'tiles' } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Put each letter in order to spell the word!' },
-          { badge: 'Star!', caption: 'Spell the words to earn a star!' },
-        ],
-      };
-    case 'read':
-      return {
-        demo: 'drag-match',
-        sample: {
-          match: [
-            { card: 'cat', targetArt: 'word-cat' },
-            { card: 'dog', targetArt: 'word-dog' },
-            { card: 'sun', targetArt: 'word-sun' },
-          ],
-        },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Read the next word and match it the same way!' },
-          { badge: 'Star!', caption: 'Finish every word to earn a star!' },
-        ],
-      };
-    case 'trace': {
-      const glyph =
-        kind === 'trace-numbers'
-          ? '3'
-          : kind === 'trace-shapes'
-            ? 'circle'
-            : kind.includes('warm-up')
-              ? 'wave'
-              : kind.includes('lower') || kind.includes('cursive')
-                ? 'c'
-                : 'A';
-      return {
-        demo: 'trace-stroke',
-        sample: { trace: { glyph } },
-        steps: [
-          { badge: 'Step 1', caption: 'Start on the glowing dot and trace along the guide!' },
-          { badge: 'Step 2', caption: does },
-          { badge: 'Star!', caption: 'Finish tracing cleanly to earn a star!' },
-        ],
-      };
-    }
-    case 'count':
-      return {
-        demo: 'count-tap',
-        sample: { count: { itemArt: picture, count: 3, choices: ['2', '3', '4'], answerIndex: 1 } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Count 1, 2, 3 and tap the matching number!' },
-          { badge: 'Star!', caption: 'Finish counting to earn a star!' },
-        ],
-      };
-    case 'numbers':
-    case 'add':
-    case 'money':
-    case 'measure':
-    case 'shapes':
-      return {
-        demo: 'tap-choice',
-        sample: { choice: {
-          prompt: family === 'money' ? 'Pay 5¢' : family === 'shapes' ? 'Find ●' : 'Pick the answer!',
-          choices: family === 'money' ? ['1¢', '5¢', '10¢'] : family === 'shapes' ? ['●', '■', '▲'] : ['3', '5', '7'],
-          answerIndex: family === 'shapes' ? 0 : 1,
-          secondPrompt: 'Try one more!',
-          secondAnswerIndex: family === 'shapes' ? 1 : 2,
-        } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Look carefully and tap the right answer!' },
-          { badge: 'Star!', caption: 'Solve each round to earn a star!' },
-        ],
-      };
-    case 'patterns':
-      return {
-        demo: 'pattern-next',
-        sample: { pattern: { row: ['●', '★', '●', '★'], answer: '●', other: '■' } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Pick the piece that keeps the pattern going!' },
-          { badge: 'Star!', caption: 'Complete the pattern to earn a star!' },
-        ],
-      };
-    case 'sort':
-      return {
-        demo: 'sort-bins',
-        sample: { sort: {
-          bins: ['Group A', 'Group B'],
-          items: [
-            { label: '1', bin: 0 },
-            { label: '2', bin: 1 },
-          ],
-        } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Put each item into the spot where it belongs!' },
-          { badge: 'Star!', caption: 'Sort them all to earn a star!' },
-        ],
-      };
-    case 'match':
-      return {
-        demo: 'memory-flip',
-        sample: { memory: { pairs: ['★', '♥'] } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Find two that look the same!' },
-          { badge: 'Star!', caption: 'Match every pair to earn a star!' },
-        ],
-      };
-    case 'hunt':
-      return {
-        demo: 'hunt-find',
-        sample: { hunt: { targetArt: picture, targetLabel: 'Find it!' } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Tap each hidden treasure when you spot it!' },
-          { badge: 'Star!', caption: 'Find everything on your list to earn a star!' },
-        ],
-      };
-    case 'build':
-      return {
-        demo: 'build-place',
-        sample: { build: { baseArt: picture, baseLabel: 'Build!', pieces: ['Top', 'Decor'] } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Drag pieces from the tray right onto the scene!' },
-          { badge: 'Star!', caption: 'Finish decorating to earn a star!' },
-        ],
-      };
-    case 'art':
-      return {
-        demo: 'paint-tap',
-        sample: {},
-        steps: [
-          { badge: 'Step 1', caption: 'Tap a bright color from the palette!' },
-          { badge: 'Step 2', caption: does },
-          { badge: 'Star!', caption: 'Color the picture to earn a star!' },
-        ],
-      };
-    case 'puzzle':
-      return {
-        demo: 'trace-stroke',
-        sample: { trace: { glyph: 'maze' } },
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Follow the path step by step!' },
-          { badge: 'Star!', caption: 'Finish the puzzle to earn a star!' },
-        ],
-      };
-    case 'music':
-      return {
-        demo: 'music-tap',
-        sample: {},
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Listen, then tap back the matching sound!' },
-          { badge: 'Star!', caption: 'Finish the tune to earn a star!' },
-        ],
-      };
-    case 'calm':
-      return {
-        demo: 'calm-breathe',
-        sample: {},
-        steps: [
-          { badge: 'Step 1', caption: does },
-          { badge: 'Step 2', caption: 'Move slowly and breathe together!' },
-          { badge: 'Star!', caption: 'Finish calmly to earn a star!' },
-        ],
-      };
-  }
-}
+  // The first two moves on the real holiday boards.
+  menorah: holiday('menorah', 'Tap the tall helper candle, the shamash.', 'Now light the candle on the right for night one.', 'Light each night’s candles to earn a star!'),
+  kinara: holiday('kinara', 'Light the black candle in the middle first.', 'Next, light the red candle on the far left.', 'Light all seven candles to earn a star!'),
+  dreidel: holiday('dreidel', 'Tap the dreidel to spin it. Listen for the letter.', 'Gimel! Tap the hand with all the coins.', 'Match each spin to its picture to earn a star!'),
+  latkes: holiday('latkes', 'Tap the potato three times to grate it.', 'Tap the bowl to mix, then the spoon to scoop.', 'Cook, flip and top your latkes to earn a star!'),
+
+  // Listening, reading and spelling.
+  'sound-bench': choice('Hear /m/', ['s', 'm', 't'], 1, 'Hear /t/', 2, 'Tap the letter that makes the sound.', 'Listen for the next sound on the bench.'),
+  'sound-bee': choice('Hear /s/', ['s', 'a', 't'], 0, 'Hear /a/', 1, 'Help the bee find the sound you hear.', 'Tap the next letter for the bee.'),
+  'slide-sled': pair('sled', 'word-cat', 'Slide the sled past c, a and t.', 'Tap the cat when you hear “cat”.'),
+  'read-reveal': pair('word-card', 'word-dog', 'Slide under the word as you read it.', 'Keep sliding to see the dog appear.'),
+  'letter-leaves': {
+    demo: 'spell-blocks',
+    sample: { spell: { pictureArt: 'word-sun', tokens: ['s', 'u', 'n'], style: 'tiles' } },
+    steps: steps('Catch the s leaf first for “sun”.', 'Catch u and n to finish the word.', 'Catch the letters in order to earn a star!'),
+  },
+  'hush-song': pair('owlet-nest', 'fir-tree', 'Tap the owlet to start its song.', 'Tap the pines to hear them and free a note.'),
+  'sound-match': pair('ear', 'frog', 'Listen closely. What goes “ribbit”?', 'Tap the frog when you hear it.'),
+  'dreidel-letters': pair('letter-gimel', 'letter-hei', 'When you hear Gimel, tap its picture.', 'Now listen for Hei and find it.'),
+
+  // Numbers, comparisons and shapes.
+  'ten-frame': pair('passenger', 'ten-boat', 'Tap a seat for each friend you hear.', 'Tap the sail when everyone is aboard.'),
+  'more-or-less': choice('More: ●● or ●●●', ['2', '3', 'Same'], 1, 'Fewer: ●● or ●●●', 0, 'Which group has more?', 'Now find the smaller group.'),
+  'quick-look': choice('● ● ●', ['2', '3', '4'], 1, '● ●   ● ●', 2, 'Look quickly at the dots.', 'Tap how many you saw.'),
+  'make-ten': choice('3 + ? = 5', ['1', '2', '3'], 1, '7 + ? = 10', 2, 'Add two dots to make five.', 'Add three more to make ten.'),
+  balance: choice('Heavier?', ['Rock', 'Leaf', 'Same'], 0, 'Lighter?', 1, 'Compare a rock and a leaf on the scale.', 'Which one makes its side go up?'),
+  'number-line': choice('2 + 1 hop', ['2', '3', '4'], 1, '3 + 1 hop', 2, 'Follow the frog one hop from two.', 'Tap the number where the frog lands.'),
+  'missing-number': choice('1   ?   3', ['2', '4', '6'], 0, '3   ?   5', 1, 'Find the number between one and three.', 'Fill the next gap in the row.'),
+  'skip-count': choice('2   4   ?', ['4', '6', '8'], 1, '4   6   ?', 2, 'Hop by twos from stone to stone.', 'Which stone comes after six?'),
+  'shape-hunt': choice('Find a circle', ['■', '●', '▲'], 1, 'Find a triangle', 2, 'Look for the round shape.', 'Find the shape with three sides.'),
+  coins: choice('Pay 5¢', ['1¢', '5¢', '10¢'], 1, 'Pay 10¢', 2, 'Tap a coin worth five cents.', 'Now pick the coin worth ten cents.'),
+  'shop-change': choice('2¢ + 3¢', ['4¢', '5¢', '6¢'], 1, '2¢ + 4¢', 2, 'Add the two prices in the shop.', 'Tap the total for both things.'),
+  measure: choice('■■■', ['2', '3', '4'], 1, '■■■■', 2, 'Line up blocks end to end.', 'Count how many blocks long it is.'),
+  'firefly-numbers': choice('Catch 1', ['2', '1', '3'], 1, 'Catch 2', 0, 'Find the firefly with number one.', 'Catch the next firefly in order.'),
+
+  // Each writing sample uses the same stroke data as its activity.
+  'warm-up-lines': trace('zigzag', 'Follow the zigzag up and down.'),
+  'trace-shapes': trace('circle', 'Go all the way around the circle.'),
+  'print-upper-lines': trace('E', 'Draw the straight lines of big E.'),
+  'print-upper-slants': trace('A', 'Slant down each side of big A.'),
+  'print-upper-curves': trace('D', 'Curve around the side of big D.'),
+  'trace-numbers': trace('2', 'Curve around and slide down to write two.'),
+  'print-lower-c': trace('a', 'Start little a with a round c.'),
+  'print-lower-down': trace('t', 'Pull down, then cross little t.'),
+  'print-lower-humps': trace('n', 'Make the hump of little n.'),
+  'print-lower-rest': trace('e', 'Go across and around for little e.'),
+  'letter-partners': trace('Aa', 'Write big A, then its little partner.'),
+  'cursive-warm-up': trace('loops', 'Keep moving through the loops.'),
+  'cursive-lower-1': trace('u', 'Swing up to start little u.', true),
+  'cursive-lower-2': trace('a', 'Curve over and around for little a.', true),
+  'cursive-upper': trace('C', 'Sweep around to make a big C.', true),
+  'cursive-joins': trace('it', 'Keep the letters joined as you write “it”.', true),
+  'free-letters': trace('L', 'Listen, then write the letter on your own.'),
+  'write-words': trace('cat', 'Write c, a and t to make “cat”.'),
+  'my-name': trace('Sam', 'Write your name one letter at a time.'),
+  'greeting-card': trace('Hi', 'Write a greeting, then decorate your card.'),
+
+  // Decorating, colouring, collecting and exploring.
+  'calm-coloring': pair('crayon-box', 'flower', 'Choose a color from the box.', 'Tap a petal to fill it in.'),
+  coloring: pair('crayon', 'snowman', 'Tap a crayon to pick a color.', 'Tap the snowman’s scarf to color it.'),
+  'hanukkah-coloring': pair('crayon', 'dreidel', 'Pick a crayon for your picture.', 'Tap part of the dreidel to fill it in.'),
+  'trim-tree': pair('ornament', 'big-tree', 'Choose an ornament from the tray.', 'Put it on the big tree.'),
+  gingerbread: pair('heart', 'gingerbread-house', 'Choose a candy decoration.', 'Place it on the gingerbread house.'),
+  'snow-friend': pair('snowman', 'snow-friend', 'Start with the biggest snowball.', 'Stack smaller snowballs on top.'),
+  'sticker-scene': pair('scene-frame', 'sticker', 'Pick a place for your picture.', 'Put a sticker wherever you like.'),
+  'hanukkah-window': pair('star', 'window', 'Choose a star for your window.', 'Tap the window to put it there.'),
+  'kwanzaa-table': pair('mkeka', 'unity-cup', 'Lay the woven mat on the table first.', 'Set the unity cup on the mat.'),
+  'corn-for-each': pair('corn', 'child-a', 'Pick up an ear of corn.', 'Give one to each child.'),
+  'season-tree': pair('leaf', 'season-tree', 'Choose a leaf for the season.', 'Place it on a branch of the tree.'),
+  'season-sort': choice('Snow', ['Spring', 'Fall', 'Winter'], 2, 'Falling leaves', 1, 'Which season has snow?', 'When do the leaves turn and fall?'),
+  'treasure-map': pair('map', 'treasure-chest', 'Look at which way the map points.', 'Follow the turns to the treasure.'),
+  'ornament-hunt': hunt('ornament', 'Find an ornament of the color you hear.'),
+  'wreath-walk': hunt('pinecone', 'Collect pinecones for the wreath.'),
+  'gelt-hunt': hunt('gelt', 'Find a chocolate coin for the pouch.'),
+  'harvest-walk': hunt('apple', 'Pick fruit for the harvest basket.'),
+  'shape-walk': hunt('book', 'Look for rectangles on your walk.'),
+  'scavenger-list': hunt('acorn', 'Find the acorns on your list.'),
+  'color-hunt': hunt('crab', 'Look for red things on the beach.'),
+  'look-find': hunt('bee', 'Look for the bee in the meadow.'),
+};
 
 const CACHE = new Map<ActivityKind, TutorialSpec>();
 
@@ -975,12 +879,11 @@ export function tutorialFor(kind: ActivityKind): TutorialSpec {
   const cached = CACHE.get(kind);
   if (cached) return cached;
   const card = gameCard(kind);
-  const custom = CUSTOM[kind] ?? defaultForFamily(kind, card.family.kind, card.does, card.picture);
   const spec: TutorialSpec = {
     kind,
     title: card.name,
     summary: card.does,
-    ...custom,
+    ...TUTORIALS[kind],
   };
   CACHE.set(kind, spec);
   return spec;

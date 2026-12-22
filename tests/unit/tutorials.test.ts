@@ -1,9 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { ACTIVITY_BAR, ACTIVITY_NAME, HUD } from '../../src/core/layout';
-import { allTutorialKinds, tutorialFor } from '../../src/core/tutorials';
+import { allTutorialKinds, TUTORIALS, tutorialFor, type DemoKind, type TutorialSample } from '../../src/core/tutorials';
 import { GAME_LIST } from '../../src/core/gameList';
 
 describe('universal game tutorials', () => {
+  it('requires an explicit sample for every game, without a family fallback', () => {
+    expect(Object.keys(TUTORIALS).sort()).toEqual(Object.keys(GAME_LIST).sort());
+    const prop: Record<DemoKind, keyof TutorialSample> = {
+      'drag-match': 'match', 'spell-blocks': 'spell', 'tap-choice': 'choice', 'count-tap': 'count',
+      'trace-stroke': 'trace', 'sort-bins': 'sort', 'pattern-next': 'pattern', 'build-place': 'build',
+      'paint-tap': 'paints', 'memory-flip': 'memory', 'music-tap': 'notes', 'calm-breathe': 'breath',
+      'hunt-find': 'hunt', 'picture-pair': 'pictures', holiday: 'board',
+    };
+    for (const kind of allTutorialKinds()) {
+      const { demo, sample } = tutorialFor(kind);
+      expect(sample[prop[demo]], kind).toBeDefined();
+    }
+  });
+
+  it.each(['menorah', 'kinara', 'dreidel', 'latkes'] as const)('shows the %s board on its own tutorial', (kind) => {
+    expect(tutorialFor(kind)).toMatchObject({ demo: 'holiday', sample: { board: kind } });
+  });
+
   it('provides a complete 3-step animated tutorial for every game in GAME_LIST', () => {
     const kinds = allTutorialKinds();
     expect(kinds.length).toBe(Object.keys(GAME_LIST).length);
