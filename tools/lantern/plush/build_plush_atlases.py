@@ -605,10 +605,89 @@ def extract_sprite_rgba(
     return Image.fromarray(rgba, mode="RGBA")
 
 
+SCARF_YARN = 0.9  # sure yarn: the hue test gives it at least this recolour weight
+SCARF_NEAR_PX = 8  # a pixel's yarn and fur colours: the means of the sure yarn and the clear fur within this many px...
+SCARF_NEAR_MIN = 0.02  # ...when at least this share of that square holds some (else the figure's mean yarn or fur)
+SCARF_FUR_WARM = 1.08  # clear fur holds at least this much more red than green (golden fur 1.15 to 1.3; olive shaded yarn under 1)
+SCARF_SHADED = 0.5  # shaded yarn the hue test was not sure of: at least this share of yarn, not warm, and joined to the scarf...
+SCARF_SHADED_PX = 24  # ...through at most this many px of the same (the underside of a fluttering tail, the ends round the neck)
+SCARF_EDGE_PX = 4  # the scarf's soft edge (yarn blended into fur, and its shadow line) lies within this many px of the scarf
+SCARF_EDGE_FADE = 2  # ...and its share of yarn fades out over the last of them
+
+
+def grow(mask: np.ndarray, px: int = 1) -> np.ndarray:
+    """`mask` grown by `px` (a square of 2 px + 1)."""
+    return np.array(Image.fromarray(mask.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(2 * px + 1))) > 0
+
+
+def unmix_scarf_edge(rgb: np.ndarray, recoloured: np.ndarray, mask: np.ndarray, alpha: np.ndarray) -> np.ndarray:
+    """Recolour the scarf's soft edge and its shaded yarn, which the hue test in recolor_teal_scarf misses.
+
+    Where teal yarn blends into golden fur (and in the shadow line under the scarf) a pixel is neither teal nor
+    fur: an olive grey the hue test gives little or no weight, so it stayed as a teal rim round the new colour.
+    Yarn in shadow with fur light on it (the underside of a fluttering tail) is the same olive. Each such pixel
+    is read as a mix of the yarn and the fur beside it, lit or in shadow (`a` yarn + `b` fur, both from 0 up,
+    least squares), and its share of yarn changes colour with the yarn: `a` times the step from the old yarn
+    colour to the new one. Fur holds no yarn (`a` is 0) and stays as it is.
+    `rgb` and `recoloured` are 0 to 1; returns `recoloured` with those pixels replaced.
+    """
+    seen = alpha > 8
+    yarn = (mask >= SCARF_YARN) & seen
+    # Clear fur: solid, away from the yarn, and warm (golden or cream: more red than green, which shaded yarn is not)
+    warm = rgb[:, :, 0] > rgb[:, :, 1] * SCARF_FUR_WARM
+    fur = (alpha >= 252) & ~grow(mask > 0.1, SCARF_EDGE_PX + SCARF_EDGE_FADE) & warm
+    if not yarn.any() or not fur.any():
+        return recoloured
+
+    def near_colour(values: np.ndarray, where: np.ndarray) -> np.ndarray:
+        mean, share = box_mean(values, where.astype(np.float64), SCARF_NEAR_PX)
+        return np.where((share >= SCARF_NEAR_MIN)[..., None], mean, values[where].mean(axis=0))
+
+    old_yarn = near_colour(rgb, yarn)
+    new_yarn = near_colour(recoloured, yarn)
+    near_fur = near_colour(rgb, fur)
+
+    # pixel = a * yarn + b * fur, a and b not below 0 (two colours, so the least squares has a closed form)
+    yy = (old_yarn * old_yarn).sum(axis=2)
+    ff = (near_fur * near_fur).sum(axis=2)
+    yf = (old_yarn * near_fur).sum(axis=2)
+    py = (rgb * old_yarn).sum(axis=2)
+    pf = (rgb * near_fur).sum(axis=2)
+    det = np.maximum(yy * ff - yf * yf, 1e-9)
+    a = (py * ff - pf * yf) / det
+    b = (pf * yy - py * yf) / det
+    a = np.where(b < 0, py / np.maximum(yy, 1e-9), a)  # no fur in it: all yarn, lit or in shadow
+    # A mix is no brighter than its parts: light beyond that is pale fur (a cream rim of light), not yarn
+    a = np.clip(np.minimum(a, 1.0 - np.maximum(b, 0.0)), 0.0, 1.0)
+
+    # The scarf: sure yarn, plus the shaded yarn joined to it
+    scarf = yarn.copy()
+    shaded = (a >= SCARF_SHADED) & seen & ~warm
+    for _ in range(SCARF_SHADED_PX):
+        more = grow(scarf) & shaded & ~scarf
+        if not more.any():
+            break
+        scarf |= more
+    # ...and its soft edge, fading out
+    reach = scarf.astype(np.float32)
+    grown = scarf
+    for d in range(1, SCARF_EDGE_PX + 1):
+        wider = grow(grown)
+        reach[wider & ~grown] = min(1.0, (SCARF_EDGE_PX + 1 - d) / SCARF_EDGE_FADE)
+        grown = wider
+
+    edge = (reach > 0) & ~yarn & seen
+    share = (a * reach)[edge][:, None]
+    out = recoloured.copy()
+    out[edge] = np.clip(rgb[edge] + share * (new_yarn[edge] - old_yarn[edge]), 0.0, 1.0)
+    return out
+
+
 def recolor_teal_scarf(rgba_img: Image.Image, target_hue_deg: float, sat_mult: float = 1.0, val_mult: float = 1.0) -> Image.Image:
     """
     Knit-preserving HSV recolor targeting ONLY the teal scarf pixels (including
     its soft yarn borders) while keeping golden fur, lanterns, and eyes untouched.
+    The soft edge between yarn and fur is recoloured by unmix_scarf_edge.
     """
     arr = np.array(rgba_img, dtype=np.float32)
     rgb = arr[:, :, :3] / 255.0
@@ -671,6 +750,7 @@ def recolor_teal_scarf(rgba_img: Image.Image, target_hue_deg: float, sat_mult: f
         g * (1 - mask) + ng * mask,
         b * (1 - mask) + nb * mask,
     ], axis=2)
+    out_rgb = unmix_scarf_edge(rgb, out_rgb, mask, alpha)
     out = np.dstack([np.clip(out_rgb * 255.0, 0, 255).astype(np.uint8), alpha.astype(np.uint8)])
     return Image.fromarray(out, mode="RGBA")
 
