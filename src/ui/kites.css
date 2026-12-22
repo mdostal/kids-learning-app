@@ -1,0 +1,121 @@
+.kites {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #ffffff;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#d8f1ff, #a9dcf5 60%, #8cc97a);
+  box-shadow: 0 10px #3f7fa6;
+}
+.kites::backdrop { background: #12304ab8; }
+.kites[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.kites header { display: flex; gap: 12px; }
+.kites button {
+  position: relative;
+  border: 3px solid #6aa6c9;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fbfdff;
+  box-shadow: 0 5px #3f7fa6;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.kites button[hidden] { display: none; }
+.kites header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.kites button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.kites button.hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
+.kites button[aria-pressed=true] { outline: 6px solid #c2410c; background: #ffedd5; z-index: 2; }
+
+/* Breeze Ridge: open sky over a grassy ridge, with a few soft clouds. */
+.kites .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 14% 6% at 20% 18%, #ffffffd0 60%, transparent 62%),
+    radial-gradient(ellipse 18% 7% at 78% 12%, #ffffffc0 60%, transparent 62%),
+    linear-gradient(#bfe6ff 0 80%, #8cc97a 80%);
+}
+.kites .choices[hidden], .kites .bench[hidden], .kites .sky[hidden], .kites .face[hidden] { display: none; }
+
+/* Two wind-word cards side by side. */
+.kites .choices { display: flex; gap: 40px; height: 70%; }
+.kites .choice { width: 260px; display: grid; place-items: center; padding: 16px; font-size: 96px; background: #fbfdff; }
+.kites .choice .arrow { font-size: 56px; }
+.kites .tail-card { font-size: 48px; line-height: 1.1; }
+.kites:not([data-calm]) .breeze { animation: kite-sway 2.4s ease-in-out infinite; }
+.kites:not([data-calm]) .gust { animation: kite-sway 0.6s ease-in-out infinite; }
+
+/* The workbench: the kite's two wing panels, and its tail of bows below. */
+.kites .bench { display: flex; flex-direction: column; align-items: center; height: 94%; }
+.kites .kite { position: relative; display: flex; width: min(52%, 360px); height: 62%; }
+.kites .wing {
+  flex: 1;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--tissue);
+}
+.kites .wing.hint { outline-offset: -18px; }
+/* Each shape is its two halves: a diamond's triangles, a box's squares, a dragon's scalloped wings. */
+.kites .kite[data-shape='diamond'] .wing:first-child { clip-path: polygon(100% 0, 100% 100%, 0 38%); }
+.kites .kite[data-shape='diamond'] .wing:nth-child(2) { clip-path: polygon(0 0, 100% 38%, 0 100%); }
+.kites .kite[data-shape='box'] .wing:first-child { border: 5px solid #c9a26b; border-right-width: 3px; }
+.kites .kite[data-shape='box'] .wing:nth-child(2) { border: 5px solid #c9a26b; border-left-width: 3px; }
+.kites .kite[data-shape='dragon'] .wing:first-child { clip-path: polygon(100% 6%, 100% 94%, 0 76%, 22% 52%, 0 30%); }
+.kites .kite[data-shape='dragon'] .wing:nth-child(2) { clip-path: polygon(0 6%, 100% 30%, 78% 52%, 100% 76%, 0 94%); }
+/* A bamboo spine down the middle. */
+.kites .kite::after { content: ''; position: absolute; left: calc(50% - 3px); top: 0; bottom: 0; width: 6px; background: #c9a26b; pointer-events: none; }
+.kites .kite.hint { outline: 5px dashed #c2410c; outline-offset: 6px; border-radius: 20px; }
+.kites .face { position: absolute; left: 50%; top: 34%; translate: -50% 0; font-size: 64px; pointer-events: none; z-index: 1; }
+.kites:not([data-calm]) .kite[data-flight='spin'] { animation: kite-spin 2.2s linear infinite; }
+.kites:not([data-calm]) .kite[data-flight='tilt'] { animation: kite-tilt 1.6s ease-in-out infinite; }
+.kites[data-calm] .kite[data-flight='tilt'] { rotate: -10deg; }
+
+.kites .tails { display: flex; gap: 18px; flex: 1; min-height: 0; padding-top: 4px; pointer-events: none; }
+.kites .tail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 36px;
+  background: linear-gradient(90deg, transparent 46%, #e8574c 46% 54%, transparent 54%);
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.05;
+}
+
+/* Free play's sky: a grid of cells to swoop the kite across, with floating bells to catch. */
+.kites .sky { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px; width: 94%; height: 90%; }
+.kites .cell { background: #ffffff38; border: 3px dashed #ffffffb0; box-shadow: none; }
+.kites .flyer { display: inline-block; font-size: 64px; }
+.kites:not([data-calm]) .flyer[data-flight='spin'] { animation: kite-spin 1.4s linear infinite; }
+.kites:not([data-calm]) .flyer[data-flight='tilt'] { animation: kite-tilt 1.2s ease-in-out infinite; }
+.kites:not([data-calm]) .flyer[data-flight='steady'] { animation: kite-sway 2.4s ease-in-out infinite; }
+.kites:not([data-calm]) .bell { display: inline-block; animation: kite-bob 2s ease-in-out infinite; }
+.kites .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+
+.kites .kite-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  background: #3f7fa6;
+  border-radius: 34px;
+}
+.kite-rack button { flex: 1 0 88px; height: 88px; box-shadow: none; }
+.kite-rack .swatch { display: inline-block; width: 56px; height: 56px; border-radius: 12px; border: 3px solid #ffffffc0; vertical-align: middle; }
+
+@keyframes kite-spin { to { rotate: 360deg; } }
+@keyframes kite-tilt { 0%, 100% { rotate: -14deg; } 50% { rotate: -4deg; } }
+@keyframes kite-sway { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+@keyframes kite-bob { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }

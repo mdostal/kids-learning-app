@@ -25,6 +25,7 @@ import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSp
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addKiteSign } from './kiteSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -187,7 +188,11 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
     if (place.id === 'picture-pond-clearing') this.addClaySign();
-    if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'cloud-meadow-sky') {
+      this.addTrainSign();
+      // Breeze Ridge's kite workshop (PANT-2846).
+      addKiteSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    }
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
   }
