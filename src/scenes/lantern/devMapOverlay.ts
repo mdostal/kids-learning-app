@@ -6,7 +6,9 @@
  *   - Pick up, drag, resize, flip, hide, or add 3D village trees, signposts,
  *     game medallions, shy critters, and plushie friends in real time; move a
  *     whole prop (art, tap area and the guide's stand together), turn it and
- *     resize it (music toys, lantern posts, kettle...).
+ *     resize it (music toys, lantern posts, kettle...). A flat thing lying on the
+ *     snow (the chime footbridge) turns on the ground, about its middle, by the
+ *     buttons or by dragging its aim knob; the spin on the screen is a second control.
  *   - Undo and redo every edit; see "what changed" from the baked map, line by
  *     line, and take back any one line.
  *   - Toggle & interactively edit clickable walkable trails (`TRAIL_NODES`,
@@ -47,6 +49,7 @@ import {
 import { HOME_HOUSES, HOME_MAP, TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../core/lantern/homeMap';
 import { findTile, tileAt } from '../../core/lantern/worldMap';
 import {
+  aimGround,
   clampScale,
   DevMapHistory,
   deleteTrailPoint,
@@ -54,6 +57,7 @@ import {
   nextCustomId,
   normalizeRotation,
   poseOf,
+  poseStep,
   propEdit,
   samePose,
   traceStrokeIntoPatch,
@@ -64,18 +68,32 @@ import {
 
 export type DevObjectKind = 'tree' | 'sign' | 'game' | 'critter' | 'friend' | 'prop';
 
+/**
+ * How a thing is turned and sized: `rotation` spins it on the screen (degrees clockwise), `ground` turns
+ * a flat thing on the ground (degrees clockwise seen from above; only things that take it carry it).
+ */
+export interface DevTurn {
+  rotation: number;
+  scale: number;
+  ground?: number;
+}
+
 export interface DevEditableObject {
   readonly id: string;
   readonly kind: DevObjectKind;
   readonly label: string;
   /** Current painting coordinates. */
   pt: Pt;
-  /** Turn (degrees clockwise) and size now, for things that can turn or resize. */
-  pose?: { rotation: number; scale: number };
+  /** Turn and size now, for things that can turn or resize. */
+  pose?: DevTurn;
   /** Where it stands with no Dev Mode edits (the baked layout): what the change list measures from. */
   home?: DevPose;
-  /** Which of turn and resize it takes (`transform`). */
-  can?: { rotate?: boolean; scale?: boolean };
+  /** Which of spin, resize and turn on the ground it takes (`transform`). */
+  can?: { rotate?: boolean; scale?: boolean; ground?: boolean };
+  /** One step along its long side, in the thing as drawn: the way the aim knob points. Default: east. */
+  readonly axis?: Pt;
+  /** Its visual middle on the map now, which it turns about and where its handle is drawn. Default: `pt`. */
+  middle?(): Pt;
   /** Approximate hit radius in painting pixels. */
   readonly radius: number;
   hidden?: boolean;
@@ -83,7 +101,7 @@ export interface DevEditableObject {
   /** Move the whole thing (art, touch area and the spot the guide stands at) to a painting point. */
   moveTo(pt: Pt): void;
   /** Turn and resize the whole thing about its middle. */
-  transform?(t: { rotation: number; scale: number }): void;
+  transform?(t: DevTurn): void;
   setHidden?(hidden: boolean): void;
   updateTree?(edit: DevTreeEdit): void;
 }
@@ -118,13 +136,25 @@ interface DevNotes {
   comments: DevCommentPin[];
 }
 
+/** An editable thing as the test hook shows it: `middle` is its visual middle on the map now. */
+export interface DevObjectView {
+  id: string;
+  kind: DevObjectKind;
+  pt: Pt;
+  middle: Pt;
+  pose?: DevTurn;
+  hidden: boolean;
+}
+
 /** What Playwright and the console can read and do in Dev Mode (only where Dev Mode is allowed). */
 export interface DevMapTestHook {
   readonly active: boolean;
   patch(): DevMapPatch;
-  object(id: string): { id: string; kind: DevObjectKind; pt: Pt; pose?: { rotation: number; scale: number }; hidden: boolean } | null;
+  object(id: string): DevObjectView | null;
   /** Every editable thing, as `object` gives it. */
-  objects(): { id: string; kind: DevObjectKind; pt: Pt; pose?: { rotation: number; scale: number }; hidden: boolean }[];
+  objects(): DevObjectView[];
+  /** Where a thing's aim knob is on the map (painting px), if it turns on the ground. */
+  aimKnob(id: string): Pt | null;
   /** Where a painting point is on the page (CSS px), to tap or drag it. */
   screenOf(pt: Pt): Pt;
   focus(pt: Pt): void;
@@ -193,7 +223,7 @@ export function attachDevMapOverlay(
   let linkFromNodeId: string | null = null;
   let cursorPaintingPt: Pt = { x: 765, y: 500 };
 
-  let dragMode: 'none' | 'pan' | 'object' | 'node' | 'draw' = 'none';
+  let dragMode: 'none' | 'pan' | 'object' | 'node' | 'draw' | 'aim' = 'none';
   let dragObj: DevEditableObject | null = null;
   let dragNodeId: string | null = null;
   let dragOffset: Pt = { x: 0, y: 0 };
@@ -761,7 +791,7 @@ export function attachDevMapOverlay(
         o.pt = { x: pose.x, y: pose.y };
         o.moveTo(o.pt);
         if (o.transform) {
-          const t = { rotation: pose.rotation, scale: pose.scale };
+          const t = turnOf(o, pose);
           o.transform(t);
           o.pose = t;
         }
@@ -856,24 +886,76 @@ export function attachDevMapOverlay(
   const selectedObject = (): DevEditableObject | null =>
     (selectedObjId ? adapter.getObjects().find((o) => o.id === selectedObjId && !o.hidden) : null) ?? null;
 
+  /** A full pose as the thing's own turn: the ground turn only for a thing that takes one. */
+  const turnOf = (o: DevEditableObject, pose: DevTurn): DevTurn =>
+    o.can?.ground ? { rotation: pose.rotation, scale: pose.scale, ground: pose.ground ?? 0 } : { rotation: pose.rotation, scale: pose.scale };
+
+  /** A thing's visual middle on the map: what it turns about, and where its handle is drawn and grabbed. */
+  const midOf = (o: DevEditableObject): Pt => o.middle?.() ?? o.pt;
+
   /** Keep a prop's place, turn and size in the patch (and forget it when it is back home). */
   const recordPose = (o: DevEditableObject): void => {
     const pose = o.pose ?? { rotation: 0, scale: 1 };
-    patch.props[o.id] = propEdit({ x: o.pt.x, y: o.pt.y, rotation: pose.rotation, scale: pose.scale });
+    patch.props[o.id] = propEdit({ x: o.pt.x, y: o.pt.y, rotation: pose.rotation, scale: pose.scale, ground: pose.ground });
     dropIfHome(o);
   };
 
-  /** Turn the selected thing by `delta` degrees, or upright (null). */
+  /** Spin the selected thing on the screen by `delta` degrees, or upright (null). */
   const turnSelected = (delta: number | null): void => {
     const o = selectedObject();
     if (!o || o.kind !== 'prop' || !o.transform || !o.can?.rotate) return;
     const pose = o.pose ?? { rotation: 0, scale: 1 };
-    const t = { rotation: delta === null ? 0 : normalizeRotation(pose.rotation + delta), scale: pose.scale };
+    const t = turnOf(o, { ...pose, rotation: delta === null ? 0 : normalizeRotation(pose.rotation + delta) });
     change(() => {
       o.transform!(t);
       o.pose = t;
       recordPose(o);
     });
+  };
+
+  /** Turn the selected flat thing on the ground by `delta` degrees, or back to how it was drawn (null). */
+  const groundSelected = (delta: number | null): void => {
+    const o = selectedObject();
+    if (!o || o.kind !== 'prop' || !o.transform || !o.can?.ground) return;
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const t = turnOf(o, { ...pose, ground: delta === null ? 0 : normalizeRotation((pose.ground ?? 0) + delta) });
+    change(() => {
+      o.transform!(t);
+      o.pose = t;
+      recordPose(o);
+    });
+  };
+
+  /** The turn a key makes: on the ground for a flat thing, on the screen for the rest. */
+  const mainTurn = (delta: number): void => (selectedObject()?.can?.ground ? groundSelected(delta) : turnSelected(delta));
+
+  /** How far past a thing's hit radius its aim knob sits (painting px), and how near a tap must be to grab it (CSS px). */
+  const AIM_REACH = 30;
+  const AIM_GRAB = 18;
+
+  /** A point `deg` round the ground circle the aim knob rides (the thing's own ground turn when left out). */
+  const aimPoint = (o: DevEditableObject, deg?: number): Pt => {
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const axis = o.axis ?? { x: 1, y: 0 };
+    const len = (o.radius + AIM_REACH) / Math.hypot(axis.x, axis.y);
+    const step = poseStep({ x: axis.x * len, y: axis.y * len }, { rotation: pose.rotation, scale: 1, ground: deg ?? pose.ground ?? 0 });
+    const mid = midOf(o);
+    return { x: mid.x + step.x, y: mid.y + step.y };
+  };
+
+  /** Where a thing's aim knob is on the map: out past its end, the way its long side points on the ground. */
+  const aimKnobOf = (o: DevEditableObject | null): Pt | null => (o && !o.hidden && o.kind === 'prop' && o.can?.ground && o.transform ? aimPoint(o) : null);
+
+  /** Dragging the aim knob: the thing's long side follows the pointer round the ground (Shift: 15° steps). */
+  const aimAt = (o: DevEditableObject, pt: Pt, coarse: boolean): void => {
+    const pose = o.pose ?? { rotation: 0, scale: 1 };
+    const ground = aimGround(midOf(o), pt, o.axis ?? { x: 1, y: 0 }, pose.rotation, coarse ? 15 : 1);
+    if (ground === (pose.ground ?? 0)) return;
+    const t = turnOf(o, { ...pose, ground });
+    o.transform!(t);
+    o.pose = t;
+    const readout = document.getElementById('dev-ground-angle');
+    if (readout) readout.textContent = `${ground}°`;
   };
 
   /** Resize the selected thing by `factor`, or back to its drawn size (null). Trees grow by height. */
@@ -895,7 +977,7 @@ export function attachDevMapOverlay(
     }
     if (o.kind !== 'prop' || !o.transform || !o.can?.scale) return;
     const pose = o.pose ?? { rotation: 0, scale: 1 };
-    const t = { rotation: pose.rotation, scale: factor === null ? 1 : clampScale(pose.scale * factor) };
+    const t = turnOf(o, { ...pose, scale: factor === null ? 1 : clampScale(pose.scale * factor) });
     change(() => {
       o.transform!(t);
       o.pose = t;
@@ -1000,8 +1082,9 @@ export function attachDevMapOverlay(
     for (const o of objs) {
       if (o.hidden) continue;
       // For tall vertical objects (trees, signs, friends), bias hit center slightly above foot
-      const cy = o.kind === 'tree' ? o.pt.y - (o.treeMeta?.h ?? 160) * 0.34 : o.kind === 'sign' || o.kind === 'friend' ? o.pt.y - 42 : o.pt.y;
-      const d = Math.hypot(pt.x - o.pt.x, pt.y - cy);
+      const mid = midOf(o);
+      const cy = o.kind === 'tree' ? o.pt.y - (o.treeMeta?.h ?? 160) * 0.34 : o.kind === 'sign' || o.kind === 'friend' ? o.pt.y - 42 : mid.y;
+      const d = Math.hypot(pt.x - mid.x, pt.y - cy);
       if (d <= o.radius && d < bestD) {
         best = o;
         bestD = d;
@@ -1167,15 +1250,54 @@ export function attachDevMapOverlay(
     info.textContent = `${badge.tag}: ${sel.label} (${Math.round(sel.pt.x)}, ${Math.round(sel.pt.y)})${extra}`;
     contextArea.appendChild(info);
 
+    /** A turn control: its name, the angle now, and its buttons. */
+    const turnRow = (caption: string, title: string, angle: number, angleId: string, ...buttons: HTMLElement[]): HTMLElement[] => {
+      const name = document.createElement('span');
+      name.textContent = caption;
+      name.title = title;
+      name.style.cssText = 'font-weight:800;color:#f5cf7a;';
+      const readout = document.createElement('span');
+      readout.id = angleId;
+      readout.title = title;
+      readout.textContent = `${angle}°`;
+      readout.style.cssText = 'font-family:ui-monospace,SFMono-Regular,monospace;font-weight:800;min-width:40px;text-align:center;color:#fff9ed;';
+      return [sep(), name, ...buttons.slice(0, 2), readout, ...buttons.slice(2)];
+    };
+    const canGround = Boolean(sel.can?.ground && sel.transform);
     const canTurn = Boolean(sel.can?.rotate && sel.transform);
     const canSize = Boolean(sel.can?.scale && sel.transform);
-    if (canTurn) {
+    if (canGround) {
       contextArea.append(
-        sep(),
-        makeBtn('⟲ 15°', 'Turn left 15° (Shift+R)', () => turnSelected(-15), 'dev-rot-ccw'),
-        makeBtn('⟳ 15°', 'Turn right 15° (R)', () => turnSelected(15), 'dev-rot-cw'),
-        makeBtn('⟳ 90°', 'Turn a quarter', () => turnSelected(90), 'dev-rot-90'),
-        makeBtn('⤒ Upright', 'Reset the turn to upright', () => turnSelected(null), 'dev-rot-reset'),
+        ...turnRow(
+          '🧭 Turn on the ground',
+          'Aim it another way across the snow: it turns about its middle and still lies flat. Drag the round knob on the map to aim it by hand (Shift: 15° steps).',
+          pose?.ground ?? 0,
+          'dev-ground-angle',
+          makeBtn('⟲ 15°', 'Turn left 15° on the ground (Shift+R)', () => groundSelected(-15), 'dev-ground-ccw'),
+          makeBtn('⟲ 5°', 'Turn left 5° on the ground (,)', () => groundSelected(-5), 'dev-ground-ccw-5'),
+          makeBtn('⟳ 5°', 'Turn right 5° on the ground (.)', () => groundSelected(5), 'dev-ground-cw-5'),
+          makeBtn('⟳ 15°', 'Turn right 15° on the ground (R)', () => groundSelected(15), 'dev-ground-cw'),
+          makeBtn('↺ 0°', 'Reset the ground turn: back to how it was drawn', () => groundSelected(null), 'dev-ground-reset'),
+        ),
+      );
+    }
+    if (canTurn) {
+      const keys = canGround ? ['', '', '', ''] : [' (Shift+R)', ' (,)', ' (.)', ' (R)'];
+      contextArea.append(
+        ...turnRow(
+          canGround ? '⤾ Spin on the screen' : '⤾ Turn',
+          canGround
+            ? 'Spin the picture on the screen, about its middle. On a flat thing this tips it up or down a slope; to aim it another way use the turn on the ground.'
+            : 'Turn it about its middle.',
+          pose?.rotation ?? 0,
+          'dev-rot-angle',
+          makeBtn('⟲ 15°', `Spin left 15°${keys[0]}`, () => turnSelected(-15), 'dev-rot-ccw'),
+          makeBtn('⟲ 5°', `Spin left 5°${keys[1]}`, () => turnSelected(-5), 'dev-rot-ccw-5'),
+          makeBtn('⟳ 5°', `Spin right 5°${keys[2]}`, () => turnSelected(5), 'dev-rot-cw-5'),
+          makeBtn('⟳ 15°', `Spin right 15°${keys[3]}`, () => turnSelected(15), 'dev-rot-cw'),
+          makeBtn('⟳ 90°', 'Spin a quarter', () => turnSelected(90), 'dev-rot-90'),
+          makeBtn('⤒ Upright', 'Reset the spin to upright', () => turnSelected(null), 'dev-rot-reset'),
+        ),
       );
     }
     if (canSize) {
@@ -1318,7 +1440,7 @@ export function attachDevMapOverlay(
     else {
       const hint = document.createElement('span');
       hint.style.cssText = 'color:#c6d9f5;';
-      hint.textContent = 'Drag anything to move it (the whole thing moves: art, tap area and where the guide stands) · Tap it to turn or resize · Drag open snow to pan · Scroll to zoom';
+      hint.textContent = 'Drag anything to move it (the whole thing moves: art, tap area and where the guide stands) · Tap it to turn or resize (the footbridge turns on the ground: drag its knob to aim it) · Drag open snow to pan · Scroll to zoom';
       contextArea.appendChild(hint);
     }
 
@@ -1414,7 +1536,17 @@ export function attachDevMapOverlay(
       return;
     }
 
-    // Move tool: check if pointer grabbed an editable object
+    // Move tool: the selected thing's aim knob first, then any editable thing under the pointer.
+    const aimed = selectedObject();
+    const knob = aimKnobOf(aimed);
+    const knobCss = knob ? paintingToOverlay(knob, getCanvasRect()) : null;
+    const ptCss = paintingToOverlay(pt, getCanvasRect());
+    if (aimed && knobCss && Math.hypot(ptCss.x - knobCss.x, ptCss.y - knobCss.y) <= AIM_GRAB) {
+      dragBefore = snapshot();
+      dragMode = 'aim';
+      dragObj = aimed;
+      return;
+    }
     const hitObj = findObjectAt(pt);
     if (hitObj) {
       selectedObjId = hitObj.id;
@@ -1471,6 +1603,11 @@ export function attachDevMapOverlay(
       return;
     }
 
+    if (dragMode === 'aim' && dragObj) {
+      aimAt(dragObj, pt, e.shiftKey);
+      return;
+    }
+
     if (dragMode === 'node' && dragNodeId) {
       if (Math.hypot(e.clientX - panLastClient.x, e.clientY - panLastClient.y) > 4) {
         patch.trailNodes[dragNodeId] = roundPt({ x: pt.x + dragOffset.x, y: pt.y + dragOffset.y });
@@ -1507,6 +1644,11 @@ export function attachDevMapOverlay(
       else persist();
     } else if (dragMode === 'object' && dragObj) {
       recordObjectMove(dragObj);
+      dragObj = null;
+      if (before) commit(before);
+      else persist();
+    } else if (dragMode === 'aim' && dragObj) {
+      recordPose(dragObj);
       dragObj = null;
       if (before) commit(before);
       else persist();
@@ -1584,7 +1726,8 @@ export function attachDevMapOverlay(
     else if (e.key === '2') setTool('paths');
     else if (e.key === '3') setTool('comment');
     else if (e.key === '4') setTool('draw');
-    else if (key === 'r' && tool === 'move') turnSelected(e.shiftKey ? -15 : 15);
+    else if (key === 'r' && tool === 'move') mainTurn(e.shiftKey ? -15 : 15);
+    else if ((e.key === ',' || e.key === '.') && tool === 'move') mainTurn(e.key === ',' ? -5 : 5);
     else if (e.key === '[' && tool === 'move') sizeSelected(1 / 1.1);
     else if (e.key === ']' && tool === 'move') sizeSelected(1.1);
     else if ((e.key === 'Delete' || e.key === 'Backspace') && tool === 'paths') deleteSelectedPoint();
@@ -1761,11 +1904,49 @@ export function attachDevMapOverlay(
     if (tool === 'move') {
       for (const o of adapter.getObjects()) {
         if (o.hidden) continue;
-        const p = p2o(o.pt);
+        const p = p2o(midOf(o));
         if (p.x < -120 || p.x > rect.width + 120 || p.y < -120 || p.y > rect.height + 120) continue;
         const isSel = o.id === selectedObjId;
         const isHov = o.id === hoveredObjId;
         const badge = KIND_BADGE[o.kind];
+
+        // The aim knob of a selected flat thing: the ground circle it rides, a line out from the middle, and the knob.
+        const knobAt = isSel ? aimKnobOf(o) : null;
+        if (knobAt) {
+          const k = p2o(knobAt);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 190, 11, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          for (let deg = 0; deg <= 360; deg += 6) {
+            const q = p2o(aimPoint(o, deg));
+            if (deg === 0) ctx.moveTo(q.x, q.y);
+            else ctx.lineTo(q.x, q.y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = '#ffbe0b';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(k.x, k.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(k.x, k.y, dragMode === 'aim' ? 11 : 9, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff9ed';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          const angle = `${o.pose?.ground ?? 0}°`;
+          ctx.font = 'bold 11.5px system-ui, sans-serif';
+          const aw = ctx.measureText(angle).width;
+          ctx.fillStyle = 'rgba(16, 26, 48, 0.92)';
+          ctx.fillRect(k.x + 13, k.y - 10, aw + 10, 20);
+          ctx.fillStyle = '#ffea9c';
+          ctx.fillText(angle, k.x + 18, k.y + 4);
+          ctx.restore();
+        }
 
         ctx.save();
         ctx.beginPath();
@@ -1921,7 +2102,7 @@ export function attachDevMapOverlay(
     if (w.__rambleDevMap === hook) delete w.__rambleDevMap;
   };
 
-  const view = (o: DevEditableObject) => ({ id: o.id, kind: o.kind, pt: { ...o.pt }, pose: o.pose ? { ...o.pose } : undefined, hidden: Boolean(o.hidden) });
+  const view = (o: DevEditableObject): DevObjectView => ({ id: o.id, kind: o.kind, pt: { ...o.pt }, middle: { ...midOf(o) }, pose: o.pose ? { ...o.pose } : undefined, hidden: Boolean(o.hidden) });
   const hook: DevMapTestHook = {
     get active() {
       return active;
@@ -1932,6 +2113,7 @@ export function attachDevMapOverlay(
       return o ? view(o) : null;
     },
     objects: () => adapter.getObjects().map(view),
+    aimKnob: (id) => aimKnobOf(adapter.getObjects().find((x) => x.id === id) ?? null),
     screenOf: (pt) => {
       const rect = getCanvasRect();
       const p = paintingToOverlay(pt, rect);
