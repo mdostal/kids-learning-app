@@ -108,6 +108,25 @@ test.describe('the lantern look', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the Writing board opens again after leaving the cabin and after reloading the saved junction', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'home');
+    await openMap(page);
+    await tapMapPlace(page, 'writing');
+    await expect(page.locator('#game')).toHaveAttribute('data-card', 'writing');
+    await answerCard(page, 'go');
+    await expectScene(page, 'world:writing');
+    await page.waitForTimeout(600);
+    const door = paintedPlace('writing', 'main')!.wayBack;
+    await tapDesign(page, door.x, door.y);
+    await expectScene(page, 'home');
+    await tapSign(page, 'writing');
+    await answerCard(page, 'stay');
+    await page.reload();
+    await expectScene(page, 'home');
+    await tapSign(page, 'writing');
+  });
+
   test('a place with no painted inside yet: the painted guide stands at its normal size, not three times it (founder, 2026-12-12)', async ({ page }) => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');

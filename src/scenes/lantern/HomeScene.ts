@@ -1325,8 +1325,8 @@ export class LanternHomeScene extends Phaser.Scene {
   private addHero(): void {
     const spot = this.at ? (spotForPlace(this.at) ?? findSpot(this.at)) : undefined;
     const node = this.startNode();
-    // Out of a place, the guide comes out beside its signpost, never behind it (verify 12-20). Back where it rested, it stands on its junction.
-    const start = spot ? this.standClear(toScreen(TRAIL_NODES[node])) : toScreen(TRAIL_NODES[node]);
+    // The saved junction can be behind the same board as a freshly visited doorway.
+    const start = this.standClear(toScreen(TRAIL_NODES[node]));
     this.childId = this.svc.progress.childId;
     if (spot) this.svc.progress.setHomeAt(node);
     this.restedAt = node;
@@ -1982,7 +1982,10 @@ export class LanternHomeScene extends Phaser.Scene {
       .setAlpha(0.56)
       .setDepth(foot.y - 1);
     if (!this.motionStill) this.tweens.add({ targets: glow, alpha: { from: GLOW_BRIGHT, to: GLOW_DIM }, duration: 1500 + index * 110, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30).setInteractive({ useHandCursor: true });
+    // The guide's draggable zone is added later at depth 0. Keep the board tappable
+    // even when a walker stands behind it, including at negative world coordinates.
+    const hit = this.add.zone(foot.x, foot.y - SIGN_HEIGHT / 2, Math.max(170, sign.displayWidth + 34), SIGN_HEIGHT + 30)
+      .setDepth(1).setInteractive({ useHandCursor: true });
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.devEditing) return;
       this.svc.sound.play(Tones.tap);
