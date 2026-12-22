@@ -5,6 +5,7 @@ import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
+import { readTheater, type TheaterSave } from './lantern/theater';
 import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
@@ -141,6 +142,8 @@ export interface Child {
   greenhouse?: GreenhouseSave;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
   lanternCraft?: CraftSave;
+  /** The Puppet Theater's next lesson, free-play stage and recorded show (PANT-2841). */
+  theater?: TheaterSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -419,6 +422,8 @@ function parseChild(v: unknown): Child | null {
   if (greenhouse) child.greenhouse = greenhouse;
   const lanternCraft = readCraft(o.lanternCraft);
   if (lanternCraft) child.lanternCraft = lanternCraft;
+  const theater = readTheater(o.theater);
+  if (theater) child.theater = theater;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -539,6 +544,7 @@ function cloneChild(c: Child): Child {
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
+  if (c.theater) copy.theater = readTheater(c.theater);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -985,6 +991,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Puppet Theater's lesson, free-play stage and recorded show for this child (PANT-2841). */
+  setTheater(save: TheaterSave): void {
+    const theater = readTheater(save);
+    if (theater) this.me.theater = theater;
+    else delete this.me.theater;
+    this.changed();
+  }
+
   /** Keep the salon's next request and free-play look for this child (PANT-2832). */
   setSalon(save: SalonSave): void {
     const salon = readSalon(save);
@@ -1428,6 +1442,7 @@ export class Progress {
       !me.jam &&
       !me.greenhouse &&
       !me.lanternCraft &&
+      !me.theater &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1455,6 +1470,7 @@ export class Progress {
     delete me.jam;
     delete me.greenhouse;
     delete me.lanternCraft;
+    delete me.theater;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];
