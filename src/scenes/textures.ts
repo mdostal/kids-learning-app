@@ -23,6 +23,7 @@ import snowman from '../../docs/art/snowman.svg?url';
 import speakerOff from '../../docs/art/speaker-off.svg?url';
 import speaker from '../../docs/art/speaker.svg?url';
 import star from '../../docs/art/star.svg?url';
+import heart from '../../docs/art/heart.svg?url';
 import stickerSlot from '../../docs/art/sticker-slot.svg?url';
 import sticker from '../../docs/art/sticker.svg?url';
 import tree from '../../docs/art/tree.svg?url';
@@ -127,6 +128,15 @@ import wordPan from '../../docs/art/word-pan.svg?url';
 import wordPen from '../../docs/art/word-pen.svg?url';
 import wordPig from '../../docs/art/word-pig.svg?url';
 import wordPin from '../../docs/art/word-pin.svg?url';
+import wordTapSvg from '../../docs/art/word-tap.svg?raw';
+import wordNapSvg from '../../docs/art/word-nap.svg?raw';
+import wordTinSvg from '../../docs/art/word-tin.svg?raw';
+import wordAntSvg from '../../docs/art/word-ant.svg?raw';
+import wordSitSvg from '../../docs/art/word-sit.svg?raw';
+import wordTipSvg from '../../docs/art/word-tip.svg?raw';
+import wordPitSvg from '../../docs/art/word-pit.svg?raw';
+import wordSipSvg from '../../docs/art/word-sip.svg?raw';
+import wordPatSvg from '../../docs/art/word-pat.svg?raw';
 import wordPot from '../../docs/art/word-pot.svg?url';
 import wordShip from '../../docs/art/word-ship.svg?url';
 import wordSun from '../../docs/art/word-sun.svg?url';
@@ -160,6 +170,7 @@ import shopBell from '../../docs/art/shop-bell.svg?url';
 import rulerRibbon from '../../docs/art/ruler-ribbon.svg?url';
 import weighScale from '../../docs/art/weigh-scale.svg?url';
 import shopStall from '../../docs/art/shop-stall.svg?url';
+import readingMedallionSvg from '../../docs/art/reading-medallion.svg?raw';
 
 // Cloud Meadow stickers (story K17).
 import crayonBox from '../../docs/art/crayon-box.svg?url';
@@ -213,7 +224,9 @@ import traceCursiveC from '../../docs/art/trace-cursive-c.svg?url';
 import traceCursiveJoin from '../../docs/art/trace-cursive-join.svg?url';
 import letterPairTiles from '../../docs/art/letter-pair-tiles.svg?url';
 import letterTiles from '../../docs/art/letter-tiles.svg?url';
+import letterDice from '../../docs/art/letter-dice.svg?url';
 import lookFind from '../../docs/art/look-find.svg?url';
+import owletNest from '../../docs/art/owlet-nest.svg?url';
 import leaf from '../../docs/art/leaf.svg?url';
 import lookCloud from '../../docs/art/look-cloud.svg?url';
 import lookRainCloud from '../../docs/art/look-rain-cloud.svg?url';
@@ -347,6 +360,7 @@ export const Tex = {
   Door: 'door',
   HomeDoor: 'home-door',
   Star: 'star',
+  Heart: 'heart',
   Speaker: 'speaker',
   SpeakerOff: 'speaker-off',
   Cloud: 'cloud',
@@ -418,6 +432,15 @@ export const Tex = {
   WordPen: 'word-pen',
   WordPig: 'word-pig',
   WordPin: 'word-pin',
+  WordTap: 'word-tap',
+  WordNap: 'word-nap',
+  WordTin: 'word-tin',
+  WordAnt: 'word-ant',
+  WordSit: 'word-sit',
+  WordTip: 'word-tip',
+  WordPit: 'word-pit',
+  WordSip: 'word-sip',
+  WordPat: 'word-pat',
   WordPot: 'word-pot',
   WordShip: 'word-ship',
   WordSun: 'word-sun',
@@ -495,6 +518,7 @@ export const Tex = {
   RulerRibbon: 'ruler-ribbon',
   WeighScale: 'weigh-scale',
   ShopStall: 'shop-stall',
+  ReadingMedallion: 'reading-medallion',
   CrayonBox: 'crayon-box',
   Paintbrush: 'paintbrush',
   Maze: 'maze',
@@ -542,7 +566,9 @@ export const Tex = {
   TraceCursiveJoin: 'trace-cursive-join',
   LetterPairTiles: 'letter-pair-tiles',
   LetterTiles: 'letter-tiles',
+  LetterDice: 'letter-dice',
   LookFind: 'look-find',
+  OwletNest: 'owlet-nest',
   Leaf: 'leaf',
   LookCloud: 'look-cloud',
   LookRainCloud: 'look-rain-cloud',
@@ -661,6 +687,16 @@ export const Tex = {
 } as const;
 
 /** Texture key -> docs/art file and its size in design pixels. */
+/**
+ * A small docs/art SVG carried inside the script as a base64 data URL, not as its own file (PANT-2636): the install
+ * list has a file budget (tests/e2e/smoke.spec.ts, INSTALL_BUDGET), and a 1 KB picture is not worth a request.
+ * Phaser's loader decodes base64 data URLs itself; Vite's own inlined SVGs are URL-encoded, which it cannot read
+ * (hence assetsInlineLimit in vite.config.ts). The SVG must be plain ASCII (tests/unit/art.test.ts checks).
+ */
+export function inlineSvg(svg: string): string {
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
 const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Guide]: { url: guide, width: GUIDE.width, height: GUIDE.height },
   [Tex.GuideTalk]: { url: guideTalk, width: GUIDE.width, height: GUIDE.height },
@@ -668,6 +704,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.Door]: { url: door, width: 160, height: 220 },
   [Tex.HomeDoor]: { url: homeDoor, width: HOME_DOOR.width, height: HOME_DOOR.height },
   [Tex.Star]: { url: star, width: 128, height: 124 },
+  [Tex.Heart]: { url: heart, width: 128, height: 124 },
   [Tex.Speaker]: { url: speaker, width: 88, height: 88 },
   [Tex.SpeakerOff]: { url: speakerOff, width: 88, height: 88 },
   [Tex.Cloud]: { url: cloud, width: 180, height: 100 },
@@ -740,6 +777,15 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.WordPen]: { url: wordPen, width: 160, height: 160 },
   [Tex.WordPig]: { url: wordPig, width: 160, height: 128 },
   [Tex.WordPin]: { url: wordPin, width: 160, height: 160 },
+  [Tex.WordTap]: { url: inlineSvg(wordTapSvg), width: 160, height: 160 },
+  [Tex.WordNap]: { url: inlineSvg(wordNapSvg), width: 160, height: 160 },
+  [Tex.WordTin]: { url: inlineSvg(wordTinSvg), width: 160, height: 160 },
+  [Tex.WordAnt]: { url: inlineSvg(wordAntSvg), width: 160, height: 160 },
+  [Tex.WordSit]: { url: inlineSvg(wordSitSvg), width: 160, height: 160 },
+  [Tex.WordTip]: { url: inlineSvg(wordTipSvg), width: 160, height: 160 },
+  [Tex.WordPit]: { url: inlineSvg(wordPitSvg), width: 160, height: 160 },
+  [Tex.WordSip]: { url: inlineSvg(wordSipSvg), width: 160, height: 160 },
+  [Tex.WordPat]: { url: inlineSvg(wordPatSvg), width: 160, height: 160 },
   [Tex.WordPot]: { url: wordPot, width: 160, height: 140 },
   [Tex.WordShip]: { url: wordShip, width: 160, height: 160 },
   [Tex.WordSun]: { url: wordSun, width: 160, height: 160 },
@@ -817,6 +863,7 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.RulerRibbon]: { url: rulerRibbon, width: 160, height: 160 },
   [Tex.WeighScale]: { url: weighScale, width: 160, height: 160 },
   [Tex.ShopStall]: { url: shopStall, width: 300, height: 220 },
+  [Tex.ReadingMedallion]: { url: inlineSvg(readingMedallionSvg), width: 120, height: 120 },
   [Tex.CrayonBox]: { url: crayonBox, width: 128, height: 128 },
   [Tex.Paintbrush]: { url: paintbrush, width: 128, height: 128 },
   [Tex.Maze]: { url: mazeSticker, width: 128, height: 128 },
@@ -863,7 +910,9 @@ const ART: Record<string, { url: string; width: number; height: number }> = {
   [Tex.TraceCursiveJoin]: { url: traceCursiveJoin, width: 128, height: 128 },
   [Tex.LetterPairTiles]: { url: letterPairTiles, width: 128, height: 128 },
   [Tex.LetterTiles]: { url: letterTiles, width: 128, height: 128 },
+  [Tex.LetterDice]: { url: letterDice, width: 128, height: 128 },
   [Tex.LookFind]: { url: lookFind, width: 128, height: 128 },
+  [Tex.OwletNest]: { url: owletNest, width: 128, height: 128 },
   [Tex.Leaf]: { url: leaf, width: 96, height: 96 },
   [Tex.LookCloud]: { url: lookCloud, width: 128, height: 128 },
   [Tex.LookRainCloud]: { url: lookRainCloud, width: 128, height: 128 },

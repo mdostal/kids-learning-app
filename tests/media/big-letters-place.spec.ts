@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectScene, mapSpot, openMap, tapDesign, tapSpot } from '../e2e/helpers';
+import { expectScene, openMap, tapDesign, tapMapPlace } from '../e2e/helpers';
 import { answerCard } from '../e2e/lantern-helpers';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { writeToEnd } from '../e2e/trace';
@@ -20,7 +20,7 @@ test('capture the Big Letters cabin', async ({ page }) => {
   await page.goto('./?look=lantern');
   await expectScene(page, 'home');
   await openMap(page);
-  await tapSpot(page, mapSpot('writing'));
+  await tapMapPlace(page, 'writing');
   await expect(page.locator('#game')).toHaveAttribute('data-card', 'writing', { timeout: 30_000 });
   await answerCard(page, 'go');
   await expectScene(page, 'world:writing');

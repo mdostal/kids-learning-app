@@ -4,7 +4,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign } from './helpers
 
 test('the real-world map opens from the picture map and names a country', async ({ page }) => {
   await recordSpeech(page);
-  await page.goto('./');
+  await page.goto('./?globe=1');
   await expectScene(page, 'hub');
   await openMap(page);
   await tapDesign(page, GEO.open.x, GEO.open.y);

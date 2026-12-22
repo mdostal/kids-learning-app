@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { line } from '../content';
 import { GEO, geoDots } from '../core/geography';
+import { culturalTownById, type CulturalTravelMode } from '../core/lantern/culturalTowns';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 import { Palette } from '../core/palette';
 import { SceneKey } from '../core/worlds';
@@ -77,21 +78,46 @@ export class GeographyScene extends Phaser.Scene {
   private showVisit(village: string | null): void {
     this.visitBtn?.destroy();
     this.visitBtn = undefined;
-    const target = village === 'diwali' ? SceneKey.Diwali : village === 'greece' ? SceneKey.Greece : village === 'italy' ? SceneKey.Italy : village === 'norway' ? SceneKey.Norway : village === 'finland' ? SceneKey.Finland : village === 'china' ? SceneKey.China : null;
-    if (!target) return;
+    const town = culturalTownById(village);
+    if (!town) return;
+    const target = town.sceneKey;
     const { x, y, r } = GEO.visit;
     const c = this.add.container(x, y).setDepth(3).setName('geo-visit');
+    const halo = this.add.circle(0, 0, r + 6, town.themeColor, 0.35);
     const bg = this.add.circle(0, 0, r, Palette.gold).setStrokeStyle(5, Palette.ink).setInteractive({ useHandCursor: true });
     const icon = this.add.graphics();
     icon.fillStyle(Palette.white, 1).fillRoundedRect(-14, -18, 28, 36, { tl: 14, tr: 14, bl: 2, br: 2 });
     icon.fillStyle(Palette.wood, 1).fillCircle(6, 2, 3);
-    c.add([bg, icon]);
+    const badge = this.drawTravelBadge(town.mode, town.themeColor, r);
+    c.add([halo, bg, icon, badge]);
     this.onTap(bg, () => {
       if (this.scene.isActive(target)) return;
       this.scene.launch(target);
       this.scene.bringToTop(SceneKey.Ui);
     });
     this.visitBtn = c;
+  }
+
+  /** Word-free badge on the visit portal indicating how the outer-ring town is reached (walk/sail/bridge). */
+  private drawTravelBadge(mode: CulturalTravelMode, color: number, r: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    const bx = r - 6;
+    const by = -r + 6;
+    g.fillStyle(color, 1).fillCircle(bx, by, 14);
+    g.lineStyle(2.5, Palette.ink, 1).strokeCircle(bx, by, 14);
+    g.fillStyle(Palette.white, 1);
+    if (mode === 'sail') {
+      g.fillTriangle(bx - 4, by + 4, bx + 6, by + 4, bx, by - 7);
+      g.fillRoundedRect(bx - 7, by + 5, 14, 3, 1);
+    } else if (mode === 'bridge') {
+      g.fillRect(bx - 7, by - 2, 14, 3);
+      g.fillRect(bx - 6, by + 1, 3, 5);
+      g.fillRect(bx + 3, by + 1, 3, 5);
+    } else {
+      g.fillCircle(bx - 3, by - 2, 3);
+      g.fillCircle(bx + 3, by + 3, 3);
+    }
+    return g;
   }
 
   private onTap(target: Phaser.GameObjects.GameObject, act: () => void): void {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Sign (letter dice): one big toy die seen from a corner, a capital A on its front face where the pips would be, and a few round dots left on its top and side. -->
+  <path d="M 18 42 L 40 20 L 112 20 L 90 42 Z" fill="#ffd34d" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 90 42 L 112 20 L 112 92 L 90 114 Z" fill="#ff8a5c" stroke="#2b3a55" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="18" y="42" width="72" height="72" rx="10" fill="#fff3d6" stroke="#2b3a55" stroke-width="5"/>
+  <path d="M 36 101 L 54 55 L 72 101 M 42 86 L 66 86" fill="none" stroke="#e85d5d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="31" r="4.5" fill="#2b3a55"/>
+  <circle cx="65" cy="31" r="4.5" fill="#2b3a55"/>
+  <circle cx="80" cy="31" r="4.5" fill="#2b3a55"/>
+  <circle cx="101" cy="50" r="4.5" fill="#2b3a55"/>
+  <circle cx="101" cy="84" r="4.5" fill="#2b3a55"/>
+</svg>

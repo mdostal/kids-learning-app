@@ -34,19 +34,18 @@ export const ITALY_VILLAGE = {
  * placed in a staggered, non-grid neighbourhood, plus three customs/traditions and a food plate.
  */
 export const ITALY_SPOTS: readonly ItalySpot[] = [
-  // Entry food plate beside the flag
-  { id: 'food', kind: 'food', region: 'mainland', x: 260, y: 166, r: 42, line: 'italy.food' },
-  // 3 mainland Italy landmarks (staggered across the warm hillside & canal)
-  { id: 'colosseum', kind: 'landmark', region: 'mainland', x: 235, y: 325, r: 54, line: 'italy.landmark.colosseum' },
-  { id: 'venice', kind: 'landmark', region: 'mainland', x: 455, y: 265, r: 54, line: 'italy.landmark.venice' },
-  { id: 'pisa', kind: 'landmark', region: 'mainland', x: 645, y: 350, r: 54, line: 'italy.landmark.pisa' },
+  { id: 'food', kind: 'food', region: 'mainland', x: 335, y: 162, r: 42, line: 'italy.food' },
+  // 3 mainland Italy landmarks
+  { id: 'colosseum', kind: 'landmark', region: 'mainland', x: 220, y: 345, r: 54, line: 'italy.landmark.colosseum' },
+  { id: 'venice', kind: 'landmark', region: 'mainland', x: 475, y: 270, r: 54, line: 'italy.landmark.venice' },
+  { id: 'pisa', kind: 'landmark', region: 'mainland', x: 650, y: 370, r: 54, line: 'italy.landmark.pisa' },
   // 2 Sicily landmarks on the separate island part across the strait
-  { id: 'etna', kind: 'landmark', region: 'sicily', x: 920, y: 315, r: 54, line: 'italy.landmark.etna' },
-  { id: 'agrigento', kind: 'landmark', region: 'sicily', x: 935, y: 505, r: 54, line: 'italy.landmark.agrigento' },
+  { id: 'etna', kind: 'landmark', region: 'sicily', x: 925, y: 310, r: 54, line: 'italy.landmark.etna' },
+  { id: 'agrigento', kind: 'landmark', region: 'sicily', x: 945, y: 505, r: 54, line: 'italy.landmark.agrigento' },
   // 3 customs & traditions (2 mainland, 1 Sicilian)
-  { id: 'passeggiata', kind: 'tradition', region: 'mainland', x: 250, y: 585, r: 46, line: 'italy.tradition.passeggiata' },
-  { id: 'befana', kind: 'tradition', region: 'mainland', x: 485, y: 605, r: 46, line: 'italy.tradition.befana' },
-  { id: 'carretto', kind: 'tradition', region: 'sicily', x: 760, y: 605, r: 46, line: 'italy.tradition.carretto' },
+  { id: 'passeggiata', kind: 'tradition', region: 'mainland', x: 245, y: 635, r: 46, line: 'italy.tradition.passeggiata' },
+  { id: 'befana', kind: 'tradition', region: 'mainland', x: 485, y: 655, r: 46, line: 'italy.tradition.befana' },
+  { id: 'carretto', kind: 'tradition', region: 'sicily', x: 770, y: 640, r: 46, line: 'italy.tradition.carretto' },
 ];
 
 export const ITALY_LANDMARK_IDS: readonly string[] = ITALY_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);

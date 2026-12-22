@@ -9,7 +9,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  */
 const config: CapacitorConfig = {
   appId: 'com.mdostal.kidslearning',
-  appName: 'Kids Learning App',
+  appName: 'Ramble Hollow',
   webDir: 'dist',
   // Kids-safety: the app never loads anything from the network. No remote server URL,
   // no navigation away from the bundled files.

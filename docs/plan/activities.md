@@ -461,6 +461,17 @@ Letters are drawn from the shared stroke data and always spoken with their name;
 - **Accept:** the extra tiles are never letters the word already has; a word with a doubled letter (pup) gets one tile per letter.
 - **Story:** W10 (PANT-1776), tiles first.
 
+#### SP-23 `letters/letter-dice` Letter dice
+- **Where:** Block Bridge. **Ages:** A, B. **Skill:** `letter-names`. **Mechanic:** tap.
+- **Goal:** know a capital letter by its name.
+- **Play:** 3 to 6 big dice tumble onto the table, each showing a capital letter. Nubbin names a letter and the child taps the die that shows it; the tapped die rolls over and the next ask comes with a fresh roll. A wrong die is a hint (first the name again, then the right die glows), never a loss.
+- **Levels:** L1 three dice, the letter also on Nubbin's sign; L2 four dice, voice only; L3 six dice with look-alikes (E/F, O/Q, M/W, from `LOOK_ALIKE` in `find-letter`).
+- **Reward:** sticker `letter-dice` (a big dotted die showing a letter).
+- **Lines:** `letters.dice.intro`, `.ask`, `.hint`, `.hint-hard`, `.done`, plus the shared letter-name and letter-sound lines.
+- **Assets:** the sticker only; the dice are drawn.
+- **Accept:** look-alikes share the table only at L3; never the same letter asked twice in a row.
+- **Story:** W10b (PANT-2155).
+
 #### SP-24 `letters/look-find` Look and find
 - **Where:** Letter Garden, Sprout Patch. **Ages:** A, B. **Skill:** `look-find`. **Mechanic:** tap.
 - **Goal:** find named things in one busy painted picture.

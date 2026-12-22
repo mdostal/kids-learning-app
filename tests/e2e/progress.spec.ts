@@ -1,5 +1,6 @@
 import { expect, test, waitFor } from './test';
 import { earnStar, expectScene, openActivity, passGate, playToEnd, SPOTS, tapSpot, enterPlace } from './helpers';
+import { BOOK } from '../../src/core/layout';
 
 const PROGRESS_KEY = 'kla.progress';
 const saved = (page: import('@playwright/test').Page) =>
@@ -53,12 +54,13 @@ test.describe('hub, stars and the sticker book', () => {
     await tapSpot(page, SPOTS.homeDoor);
     await page.waitForTimeout(800);
     await expect(game).toHaveAttribute('data-book', 'open');
-    await expectScene(page, 'world:letters');
-    // Tapping the dimmed edge outside the page closes the book, and nothing else happens.
-    await tapSpot(page, { x: 40, y: 800 });
+    // Letter pairs is in the Sprout Patch, the garden's second zone since the Reading Cabin (PANT-2636).
+    await expectScene(page, 'world:letters:sprout-patch');
+    // Tapping the dimmed band outside the sheet (above it, between the top bar's buttons) closes the book, and nothing else happens.
+    await tapSpot(page, { x: 600, y: BOOK.sheet.top - 30 });
     await expect(game).toHaveAttribute('data-book', 'closed');
     await page.waitForTimeout(800);
-    await expectScene(page, 'world:letters');
+    await expectScene(page, 'world:letters:sprout-patch');
   });
 });
 
@@ -79,6 +81,22 @@ test.describe('grown-up gate and parent area', () => {
     await expect(game).toHaveAttribute('data-parent', 'closed');
   });
 
+  test('credits are plain text behind the gate on the Device tab', async ({ page }) => {
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    const credits = page.locator('#parent .p-credits');
+    await tapSpot(page, SPOTS.grownUp);
+    await expect(credits).toHaveCount(0);
+    await passGate(page);
+    await page.locator('#parent [data-tab="device"]').click();
+    await expect(credits).toContainText('Credits and licences');
+    await expect(credits.locator('a, button, input, iframe')).toHaveCount(0);
+    await credits.locator('p').last().scrollIntoViewIfNeeded();
+    await expect(credits.locator('p').last()).toBeInViewport();
+    await page.getByRole('button', { name: 'Back to play' }).click();
+    await expect(credits).toBeHidden();
+  });
+
   test('Easy/Hard switch and sound setting are saved on the device', async ({ page }) => {
     await page.goto('./');
     await expectScene(page, 'hub');
@@ -90,6 +108,7 @@ test.describe('grown-up gate and parent area', () => {
     await expect(page.locator('#parent [data-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
     expect((await saved(page)).children[0].mode).toBe('hard');
 
+    await page.locator('#parent [data-tab="device"]').click();
     await page.locator('#parent [data-sound="off"]').click();
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
 
@@ -98,6 +117,7 @@ test.describe('grown-up gate and parent area', () => {
     await tapSpot(page, SPOTS.grownUp);
     await passGate(page); // locked again after a reload
     await expect(page.locator('#parent [data-mode="hard"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#parent [data-tab="device"]').click();
     await expect(page.locator('#parent [data-sound="off"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -120,7 +140,8 @@ test.describe('grown-up gate and parent area', () => {
     await page.getByRole('button', { name: 'Back to play' }).click();
 
     await expect(game).toHaveAttribute('data-stars', '0');
-    await expectScene(page, 'world:letters');
+    // Find the letter is in the Sprout Patch (PANT-2636): back to play lands where the child was.
+    await expectScene(page, 'world:letters:sprout-patch');
     expect((await saved(page)).children[0].done).toEqual([]);
   });
 });

@@ -1,20 +1,23 @@
 import { expect, test, type Page, waitFor } from './test';
 import { readFileSync } from 'node:fs';
+import { textHash } from '../../src/core/voicePack';
 import { expectScene, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapSpot, enterPlace, walkToZone, openSign } from './helpers';
 
-/** Design-pixel spots in the Letter Garden's three zones (src/core/worlds.ts, letters world). */
+/** Design-pixel spots in the Letter Garden's zones after the Reading Cabin (src/core/worlds.ts, letters world). */
 const SPROUT_PATCH = {
   'find-letter': { x: 190, y: 690 },
   'letter-pairs': { x: 560, y: 520 },
   'letter-sounds': { x: 800, y: 540 },
   'abc-train': { x: 1040, y: 580 },
   'look-find': { x: 620, y: 700 },
+  'hush-song': { x: 330, y: 470 },
 } as const;
 const BLOCK_BRIDGE = {
   'spin-blocks': { x: 470, y: 640 },
   'letter-wheel': { x: 820, y: 620 },
   'holiday-words': { x: 640, y: 500 },
   'letter-tiles': { x: 240, y: 730 },
+  'letter-dice': { x: 330, y: 520 },
   'big-blocks': { x: 940, y: 720 },
 } as const;
 const PICTURE_POND = {
@@ -76,7 +79,7 @@ async function walkToWordTree(page: Page): Promise<void> {
   await walkTo(page, 'word-tree');
 }
 
-/** Open an activity, walking to its zone first when it isn't in the Sprout Patch. */
+/** Open an activity, walking to its zone first (openSign walks from the Reading Cabin to the Sprout Patch). */
 async function open(page: Page, kind: Kind): Promise<void> {
   if (kind in BLOCK_BRIDGE) await walkTo(page, 'block-bridge');
   if (kind in PICTURE_POND) {
@@ -118,49 +121,47 @@ async function tapTarget(page: Page): Promise<void> {
 }
 
 test.describe('Letter Garden', () => {
-  test('the Sprout Patch: find the letter, the three phonics games and look and find play to their star in Easy; each gives its sticker', async ({ page }) => {
-    test.setTimeout(waitFor(600_000)); // five whole games in one test; the shared build box is often heavily loaded
+  test('the Sprout Patch: find the letter, the three phonics games, look and find and the owlet\'s hush-song play to their star in Easy; each gives its sticker', async ({ page }) => {
+    test.setTimeout(waitFor(720_000)); // six whole games in one test; the shared build box is often heavily loaded
     await enterGarden(page);
     const game = page.locator('#game');
-    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(5);
+    expect(await playZone(page, SPROUT_PATCH, 0)).toBe(6);
     await heardAll(page, ['Letter Garden', 'Letters are growing', 'busy meadow']);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('kla.progress') ?? 'null'));
-    expect(saved.children[0].done).toHaveLength(5);
+    expect(saved.children[0].done).toHaveLength(6);
     await tapSpot(page, SPOTS.book);
-    await expect(game).toHaveAttribute('data-stickers', '5');
+    await expect(game).toHaveAttribute('data-stickers', '6');
   });
 
   test('a game with one level has no Easy and Hard buttons; a game with more keeps them', async ({ page }) => {
-    // Letter sounds has one level until its sounds are recorded. Easy and Hard used to show lit there, and neither did anything.
-    // Play stays on the bar, but data-mode-buttons is hidden when there is no Easy/Hard choice (PANT-1826).
+    // Breathing buddy (hub cloud button) has one level, so Easy and Hard stay hidden while Play stays on the bar (PANT-1826).
     await page.goto('./');
     await expectScene(page, 'hub');
-    await enterPlace(page, 'letters');
     const game = page.locator('#game');
-    const open = async (kind: keyof typeof SPROUT_PATCH) => {
-      await openSign(page, SPROUT_PATCH[kind], kind);
-    };
-    await open('letter-sounds');
+    await tapDesign(page, 470, 70); // HUD.breathe
+    await expect(game).toHaveAttribute('data-activity', 'breathing:play', { timeout: waitFor(15_000) });
     await expect(game).toHaveAttribute('data-level-buttons', 'hidden');
     await expect(game).toHaveAttribute('data-mode-buttons', 'shown');
     // A tap where Hard used to be changes nothing.
     await tapDesign(page, HARD.x, HARD.y);
     await page.waitForTimeout(600);
-    await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
+    await expect(game).toHaveAttribute('data-activity', 'breathing:play');
     await expect(game).toHaveAttribute('data-mode', 'easy');
     await tapDesign(page, 1075, 178); // the close button (ACTIVITY_BAR.close)
     await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(10_000) });
-    await open('find-letter');
+    // Now that all 26 bare phonics clips are recorded, letter-sounds has all 3 levels unlocked.
+    await enterPlace(page, 'letters');
+    await openSign(page, SPROUT_PATCH['letter-sounds'], 'letter-sounds');
     await expect(game).toHaveAttribute('data-level-buttons', 'shown');
     await tapDesign(page, HARD.x, HARD.y);
     await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
   });
 
-  test('Block Bridge: the five spelling games play to their star in Easy', async ({ page }) => {
-    test.setTimeout(waitFor(1_100_000)); // five whole spelling games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
+  test('Block Bridge: the five spelling games and letter dice play to their star in Easy', async ({ page }) => {
+    test.setTimeout(waitFor(1_250_000)); // six whole games in one test, bigger words with 4- and 5-letter words, on a shared, often loaded box
     await enterGarden(page);
     await walkTo(page, 'block-bridge');
-    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(5);
+    expect(await playZone(page, BLOCK_BRIDGE, 0)).toBe(6);
     await heardAll(page, ['Spin each block', 'You spelled it']);
   });
 
@@ -360,7 +361,7 @@ test.describe('Letter Garden', () => {
     await page.waitForTimeout(600);
     await expect(game).toHaveAttribute('data-stars', '0');
   });
-  test('letter sounds: a wrong card gets the sound again and no point; Hard is level 1 too until the sounds are recorded', async ({ page }) => {
+  test('letter sounds: a wrong card gets the sound again and no point; Hard jumps to level 3 now that sounds are recorded', async ({ page }) => {
     await enterGarden(page);
     const game = page.locator('#game');
     await open(page, 'letter-sounds');
@@ -378,11 +379,11 @@ test.describe('Letter Garden', () => {
     const sound = await attr(page, 'letter');
     const phoneme = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
     await expect.poll(async () => (await spoken(page)).filter((s) => s === phoneme).length, { timeout: waitFor(8_000) }).toBeGreaterThanOrEqual(2); // asked, then again
-    // Founder question 2: bare sounds wait for a recorded voice, so there is one level and Hard is that level too.
+    // Bare letter sounds are recorded (content/lines/letters.json), so Hard opens level 3.
     await tapDesign(page, HARD.x, HARD.y);
-    await page.waitForTimeout(800);
+    await expect(game).toHaveAttribute('data-mode', 'hard', { timeout: waitFor(8_000) });
     await expect(game).toHaveAttribute('data-activity', 'letter-sounds:play');
-    await expect(game).toHaveAttribute('data-level', '1');
+    await expect(game).toHaveAttribute('data-level', '3');
   });
 
   test('syllable clap: one tap too many is checked when the taps stop, and the word is clapped again', async ({ page }) => {
@@ -408,7 +409,45 @@ test.describe('Letter Garden', () => {
     await page.waitForTimeout(500);
     const before = (await spoken(page)).length;
     await tapDesign(page, 220, 480);
-    // At least three bare sounds ("Kuh.", "Aah.", "Tuh.") follow the tap.
-    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*\.$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
+    // At least three bare sounds ("Kuh.", "Aah.", "Tuh.", k is "Kuh!") follow the tap.
+    await expect.poll(async () => (await spoken(page)).slice(before).filter((s) => /^[A-Z][a-z]*[.!]$/.test(s)).length, { timeout: waitFor(10_000) }).toBeGreaterThanOrEqual(3);
+  });
+
+  test("hush-song: wake the owlet, find the three sounds, hear the lullaby and earn a star", async ({ page }) => {
+    await enterGarden(page);
+    const game = page.locator('#game');
+    await open(page, 'hush-song');
+    await expect(game).toHaveAttribute('data-hush', 'wake');
+    await playToEnd(page, 'hush-song', 30);
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
+  });
+});
+
+test.describe('Letter Garden, recorded voice', () => {
+  test.use({ pinVoice: null });
+
+  test("the bare sounds are the founder's recordings (his voice set above Leda), not Leda's clips", async ({ page, request }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clips: string[]; Audio: typeof Audio };
+      w.__clips = [];
+      const Real = w.Audio;
+      w.Audio = class extends Real {
+        constructor(src?: string) {
+          super(src);
+          if (src) w.__clips.push(src);
+        }
+      };
+    });
+    await enterGarden(page);
+    await open(page, 'letter-sounds');
+    const sound = await attr(page, 'letter');
+    const words = (JSON.parse(readFileSync('content/lines/letters.json', 'utf8')).lines as Record<string, { text: string }>)[`phoneme.${sound}`].text;
+    const clip = `audio/voice/founder/${textHash(words)}.ogg`;
+    const clips = () => page.evaluate(() => (window as unknown as { __clips: string[] }).__clips.filter((c) => c.includes('audio/voice/')));
+    await expect.poll(clips, { timeout: waitFor(10_000) }).toContain(clip);
+    expect((await clips()).some((c) => c.includes('audio/voice/leda/') && c.endsWith(`${textHash(words)}.ogg`))).toBe(false);
+    const res = await request.get(clip);
+    expect(res.ok(), clip).toBe(true);
+    expect((await res.body()).subarray(0, 4).toString()).toBe('OggS');
   });
 });

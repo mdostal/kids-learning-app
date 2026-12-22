@@ -3,7 +3,7 @@ import { allActivities, findWorld, gameArt, gameNameLine, SceneKey, signLook, SP
 import { Tones } from '../core/sound';
 import { gameFamily } from '../core/gameList';
 import { gameName, line } from '../content';
-import { GAME_WIDTH, HOME_DOOR, HUD, ZONE_SIGN } from '../core/layout';
+import { GAME_WIDTH, HOME_DOOR, HUD, MIN_TOUCH_TARGET, ZONE_SIGN } from '../core/layout';
 import { placeCard } from '../core/lantern/homeMap';
 import { CARD_BADGE, showAskCard } from './askCard';
 import { STICKER_TEX } from './stickers';
@@ -46,6 +46,38 @@ export interface SpotSign {
   pin: Phaser.GameObjects.Image;
   standAt: Point;
   rest: () => void;
+}
+
+/** The smallest hit area a finger finds (the tap sweep's bar): a star by a sign is kept to this, as signs sit close. */
+const FINGER = 44;
+
+type Tappable = Phaser.GameObjects.GameObject & { width: number; height: number; displayWidth: number; displayHeight: number; scaleX: number; scaleY: number };
+
+/**
+ * A tap on `from` (a game's name, the star on its sign) is a tap on `to` (the game's sign). They used to take no
+ * taps, so a tap on them only walked the guide past the game (t-017). The hit area is at least `min` px a side:
+ * grown evenly (`toward: 0`), or only toward the sign (`toward: -1` up, `1` down), so it never reaches past the
+ * thing to someone else's sign (a label is drawn over everything, so its hit area would win there).
+ */
+function passTap(from: Tappable, to: Phaser.GameObjects.GameObject, min: number, toward: -1 | 0 | 1 = 0): void {
+  const sx = from.scaleX || 1;
+  const sy = from.scaleY || 1;
+  const w = Math.max(from.displayWidth, min) / sx;
+  const h = Math.max(from.displayHeight, min) / sy;
+  const top = toward === 0 ? (from.height - h) / 2 : toward < 0 ? from.height - h : 0;
+  from.setInteractive({ hitArea: new Phaser.Geom.Rectangle((from.width - w) / 2, top, w, h), hitAreaCallback: Phaser.Geom.Rectangle.Contains, useHandCursor: true });
+  // A label is drawn over everything, so its hit area can lie over a neighbour's sign: a sign under the finger wins,
+  // and only a tap on no sign goes to this thing's own game.
+  from.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (p: Phaser.Input.Pointer) => signUnder(from.scene, p, to).emit(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, p));
+}
+
+/** The game sign (`activity-<id>`) under the pointer, else `fallback`. */
+function signUnder(scene: Phaser.Scene, p: Phaser.Input.Pointer, fallback: Phaser.GameObjects.GameObject): Phaser.GameObjects.GameObject {
+  const at = p.positionToCamera(scene.cameras.main) as Phaser.Math.Vector2;
+  const hit = scene.children.list.find(
+    (o) => o.name.startsWith('activity-') && o.active && (o as Phaser.GameObjects.Image).visible && (o as Phaser.GameObjects.Image).getBounds().contains(at.x, at.y),
+  );
+  return hit ?? fallback;
 }
 
 /** The ids of the lines that name the games (content/lines/games.json). */
@@ -114,28 +146,47 @@ export class WorldScene extends WalkScene {
   }
 
   protected buildPlace(): void {
+    const { areaLock } = this.svc;
+    const zones = zonesOf(this.world);
     if (this.zoneIndex === 0) {
-      const home = this.homeDoor();
-      this.addSpot(home.img.setName('home'), home.standAt, () => {
-        this.svc.sound.play(Tones.door);
-        this.say(line('guide.home.back'));
-        this.leave(() => this.svc.nav.goHome());
-      });
-    } else {
+      if (areaLock.allowsHome()) {
+        const home = this.homeDoor();
+        this.addSpot(home.img.setName('home'), home.standAt, () => {
+          this.svc.sound.play(Tones.door);
+          this.say(line('guide.home.back'));
+          this.leave(() => this.svc.nav.goHome());
+        });
+      }
+    } else if (areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex - 1].id)) {
       this.addZoneSign('back', this.zoneIndex - 1);
     }
-    if (this.zoneIndex < zonesOf(this.world).length - 1) this.addZoneSign('next', this.zoneIndex + 1);
+    if (this.zoneIndex < zones.length - 1 && areaLock.allowsZoneChange(this.world.id, zones[this.zoneIndex + 1].id)) {
+      this.addZoneSign('next', this.zoneIndex + 1);
+    }
+    const medallion = this.zoneIndex > 0 && areaLock.allowsZoneChange(this.world.id, zones[0].id) ? this.medallionSpot() : null;
+    if (medallion) {
+      this.addSpot(medallion.img.setName('medallion'), medallion.standAt, () => {
+        this.svc.sound.play(Tones.door);
+        this.say(line('letters.cabin.medallion'));
+        this.leave(() => this.svc.nav.goZone(0));
+      });
+    }
+    markState('medallion', medallion ? `${Math.round(medallion.img.x)},${Math.round(medallion.img.y - medallion.img.displayHeight / 2)}` : 'none');
 
     this.earned = [];
     markState('earned', '');
     markState('gameCard', 'none');
+    const avoid = this.skillLabelAvoid();
     const labels: { id: string; text: string; box: Rect }[] = [];
+    const seenTexts = new Set<string>();
     for (const spot of this.zone.activities) {
       this.addActivity(spot);
-      const label = this.addSkillLabel(spot, labels.map((l) => l.box));
+      const label = this.addSkillLabel(spot, [...avoid, ...labels.map((l) => l.box)], seenTexts);
       if (label) labels.push(label);
     }
     markState('gameLabels', labelList(labels));
+    // Where each game's label is (its middle), for the tests: a tap on it opens its game as its sign does.
+    markState('gameLabelsAt', labels.map((l) => `${l.id}@${Math.round(l.box.x + l.box.width / 2)},${Math.round(l.box.y + l.box.height / 2)}`).join(' ') || 'none');
     // Where a child taps each game, and the way on, so a walk can open every one without a second list of spots.
     markState(
       'spots',
@@ -186,6 +237,15 @@ export class WorldScene extends WalkScene {
   /** The door home, in a world's first zone, and where the guide stands to use it. */
   protected homeDoor(): TapSpot {
     return { img: this.add.image(HOME_DOOR.x, HOME_DOOR.y, Tex.HomeDoor).setOrigin(0.5, 1).setDepth(1), standAt: HOME_DOOR.standAt };
+  }
+
+  /** The zone's reading medallion (PANT-2636), standing on its post; the guide waits beside it. */
+  protected medallionSpot(): TapSpot | null {
+    const at = this.zone.medallion;
+    if (!at) return null;
+    const img = this.add.image(at.x, at.y, Tex.ReadingMedallion).setOrigin(0.5, 1).setDepth(1);
+    if (!this.calm) this.tweens.add({ targets: img, angle: { from: -4, to: 4 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    return { img, standAt: { x: at.x + 90, y: at.y + 60 } };
   }
 
   /**
@@ -248,21 +308,42 @@ export class WorldScene extends WalkScene {
     return [{ x: spot.x, y: spot.y - SPOT_SIGN.size / 2 - 18, side: 'over' }];
   }
 
+  /** Extra screen boxes (such as painted room plaques) that game skill labels should stay clear of. */
+  protected skillLabelAvoid(): Rect[] {
+    return [];
+  }
+
   /**
    * The game's skill in big words by its sign (playtest check C7), e.g. "Letter
    * sounds": at the first of its spots that keeps clear of the top bar and of
    * the labels already drawn (`taken`), or the first spot when none does.
    */
-  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[]): { id: string; text: string; box: Rect } | null {
+  /** Hook for painted rooms to hide duplicate skill pills at rest and reveal them on hover/focus. */
+  protected styleSkillLabel(label: Phaser.GameObjects.Container, duplicate: boolean): void {
+    if (duplicate) label.setData('duplicate', true);
+  }
+
+  private addSkillLabel(spot: ActivitySpot, taken: readonly Rect[], seenTexts: Set<string>): { id: string; text: string; box: Rect } | null {
     if (!spot.kind) return null;
     const text = kindSkillLabel(spot.kind);
+    const duplicate = seenTexts.has(text);
+    seenTexts.add(text);
     const [first, ...rest] = this.skillLabelSpots(spot);
     const label = addSkillLabel(this, { id: spot.id, text, size: 'game', depth: SKILL_LABEL_DEPTH, ...first });
     const clear = () => {
       const box = skillLabelBox(label);
-      return box.y >= HUD_BOTTOM && !taken.some((t) => overlaps(box, t, LABEL_GAP));
+      return (
+        box.y >= HUD_BOTTOM &&
+        box.x >= 8 &&
+        box.x + box.width <= GAME_WIDTH - 8 &&
+        !taken.some((t) => overlaps(box, t, LABEL_GAP))
+      );
     };
     if (!clear() && !rest.some((at) => (moveSkillLabel(label, at), clear()))) moveSkillLabel(label, first);
+    this.styleSkillLabel(label, duplicate);
+    // A tap on a game's label is a tap on its sign.
+    const sign = this.children.getByName(`activity-${spot.id}`) as Phaser.GameObjects.Image | null;
+    if (sign) passTap(label, sign, MIN_TOUCH_TARGET, label.y > sign.y ? -1 : 1);
     return { id: spot.id, text, box: skillLabelBox(label) };
   }
 
@@ -282,6 +363,8 @@ export class WorldScene extends WalkScene {
     const { sign, pin, standAt, rest } = this.spotSign(spot);
     sign.setName(`activity-${spot.id}`);
     pin.setName(`star-${spot.id}`);
+    // The star on a game's sign is part of the sign.
+    passTap(pin, sign, FINGER);
     this.showDone.set(spot.id, () => {
       rest();
       pin.setTexture(Tex.Star);
@@ -403,6 +486,7 @@ export class WorldScene extends WalkScene {
   private reward(spot: ActivitySpot): void {
     const { progress } = this.svc;
     if (!progress.complete(this.world.id, spot.id)) {
+      progress.replayed(this.world.id, spot.id); // a heart for playing again (PANT-2640)
       this.say(this.world.againLine);
       return;
     }

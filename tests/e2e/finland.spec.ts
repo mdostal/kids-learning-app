@@ -5,7 +5,7 @@ import { expectScene, openMap, recordSpeech, spoken, tapDesign } from './helpers
 
 test('opens the Finnish village from Finland on the real-world map', async ({ page }) => {
   await recordSpeech(page);
-  await page.goto('./');
+  await page.goto('./?globe=1');
   await expectScene(page, 'hub');
   await openMap(page);
   await tapDesign(page, GEO.open.x, GEO.open.y);

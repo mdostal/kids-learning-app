@@ -139,7 +139,7 @@ export class DreidelView implements ActivityView {
     const { choices } = this.rules;
     this.cards = choices.map((move) => {
       const at = cardFor(move, choices);
-      const card = this.host.add.container(at.x, at.y, [this.cardBack(), ...this.cardPicture(move)]);
+      const card = this.host.add.container(at.x, at.y, [this.cardBack(), ...movePicture(this.host, move)]);
       card.setSize(CARD.width, CARD.height).setName(`card-${move}`).setInteractive({ useHandCursor: true });
       card.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.choose(move, card));
       card.setScale(0);
@@ -158,23 +158,6 @@ export class DreidelView implements ActivityView {
     g.fillStyle(Palette.white, 1).fillRoundedRect(-CARD.width / 2, -CARD.height / 2, CARD.width, CARD.height, 24);
     g.lineStyle(6, Palette.ink, 1).strokeRoundedRect(-CARD.width / 2, -CARD.height / 2, CARD.width, CARD.height, 24);
     return g;
-  }
-
-  /** Pictures, no words: an empty hand, a full hand, a hand with some coins, a coin going into the pot. */
-  private cardPicture(move: Move): Phaser.GameObjects.Image[] {
-    const add = this.host.add;
-    const hand = () => add.image(0, 28, Tex.Hand);
-    const coin = (x: number, y: number) => add.image(x, y, Tex.Gelt).setScale(0.6);
-    switch (move) {
-      case 'nothing':
-        return [hand()];
-      case 'take-all':
-        return [hand(), coin(-36, 6), coin(0, 0), coin(36, 6), coin(-18, -24), coin(18, -24), coin(0, -48)];
-      case 'take-half':
-        return [hand(), coin(-20, 6), coin(20, 6)];
-      case 'put-one':
-        return [coin(-62, -30), add.image(-6, -30, Tex.Arrow).setScale(0.6), add.image(36, 34, Tex.Bowl).setScale(0.45)];
-    }
   }
 
   /** Coins in the pot (piled on the rim) and the child's coins (a row at the bottom). */
@@ -197,5 +180,22 @@ export class DreidelView implements ActivityView {
   private mark(): void {
     const r = this.rules;
     markState('dreidel', `${r.phase}|${this.spinning ? '' : (r.letter ?? '')}|${r.choices.join(',')}|${r.coins.pot},${r.coins.mine}`);
+  }
+}
+
+/** Pictures, no words: an empty hand, a full hand, a hand with some coins, a coin going into the pot. */
+export function movePicture(scene: Phaser.Scene, move: Move): Phaser.GameObjects.Image[] {
+  const add = scene.add;
+  const hand = () => add.image(0, 28, Tex.Hand);
+  const coin = (x: number, y: number) => add.image(x, y, Tex.Gelt).setScale(0.6);
+  switch (move) {
+    case 'nothing':
+      return [hand()];
+    case 'take-all':
+      return [hand(), coin(-36, 6), coin(0, 0), coin(36, 6), coin(-18, -24), coin(18, -24), coin(0, -48)];
+    case 'take-half':
+      return [hand(), coin(-20, 6), coin(20, 6)];
+    case 'put-one':
+      return [coin(-62, -30), add.image(-6, -30, Tex.Arrow).setScale(0.6), add.image(36, 34, Tex.Bowl).setScale(0.45)];
   }
 }

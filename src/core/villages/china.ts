@@ -31,15 +31,15 @@ export const CHINA_VILLAGE = {
  * plus three customs and a food plate.
  */
 export const CHINA_SPOTS: readonly ChinaSpot[] = [
-  { id: 'food', kind: 'food', x: 260, y: 166, r: 42, line: 'china.food' },
-  { id: 'great-wall', kind: 'landmark', x: 240, y: 315, r: 54, line: 'china.landmark.great-wall' },
-  { id: 'forbidden-city', kind: 'landmark', x: 465, y: 265, r: 54, line: 'china.landmark.forbidden-city' },
-  { id: 'suzhou-garden', kind: 'landmark', x: 740, y: 280, r: 54, line: 'china.landmark.suzhou-garden' },
-  { id: 'temple-of-heaven', kind: 'landmark', x: 945, y: 385, r: 54, line: 'china.landmark.temple-of-heaven' },
-  { id: 'grand-canal', kind: 'landmark', x: 235, y: 545, r: 54, line: 'china.landmark.grand-canal' },
-  { id: 'harvest', kind: 'tradition', x: 485, y: 615, r: 46, line: 'china.tradition.harvest' },
-  { id: 'rice', kind: 'tradition', x: 690, y: 600, r: 46, line: 'china.tradition.rice' },
-  { id: 'home-garden', kind: 'tradition', x: 895, y: 615, r: 46, line: 'china.tradition.home-garden' },
+  { id: 'food', kind: 'food', x: 350, y: 158, r: 42, line: 'china.food' },
+  { id: 'great-wall', kind: 'landmark', x: 215, y: 330, r: 54, line: 'china.landmark.great-wall' },
+  { id: 'forbidden-city', kind: 'landmark', x: 515, y: 270, r: 54, line: 'china.landmark.forbidden-city' },
+  { id: 'suzhou-garden', kind: 'landmark', x: 790, y: 295, r: 54, line: 'china.landmark.suzhou-garden' },
+  { id: 'temple-of-heaven', kind: 'landmark', x: 965, y: 440, r: 54, line: 'china.landmark.temple-of-heaven' },
+  { id: 'grand-canal', kind: 'landmark', x: 235, y: 550, r: 54, line: 'china.landmark.grand-canal' },
+  { id: 'harvest', kind: 'tradition', x: 470, y: 660, r: 46, line: 'china.tradition.harvest' },
+  { id: 'rice', kind: 'tradition', x: 695, y: 645, r: 46, line: 'china.tradition.rice' },
+  { id: 'home-garden', kind: 'tradition', x: 920, y: 668, r: 46, line: 'china.tradition.home-garden' },
 ];
 
 export const CHINA_LANDMARK_IDS: readonly string[] = CHINA_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);

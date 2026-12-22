@@ -5,6 +5,7 @@ import { BACKDROPS, sceneTray, SCENE_PROMPTS, stageArea, STAGE, type Backdrop } 
 import { Palette } from '../../../core/palette';
 import { stickerSlots } from '../../../core/worlds';
 import { markState } from '../../../services';
+import { guideScale } from '../../lantern/guidePortrait';
 import { Tex } from '../../textures';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
@@ -86,7 +87,7 @@ export class StickerSceneView implements ActivityView {
     this.s.setInstruction(next);
     this.s.sayChain([next, line('maker.scene.tell')]);
 
-    const tell = this.s.add.image(TELL_AT.x, TELL_AT.y, Tex.GuideTalk).setDepth(32);
+    const tell = this.s.add.image(TELL_AT.x, TELL_AT.y, guideScale(this.s) < 1 ? Tex.Guide : Tex.GuideTalk).setDepth(32);
     tell.setScale(TELL_SIZE / Math.max(tell.width, tell.height));
     tapZone(this.s, TELL_AT.x, TELL_AT.y, TELL_SIZE, TELL_SIZE, () => this.tell(tell)).setDepth(33).setName('scene-tell');
 

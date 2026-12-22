@@ -38,10 +38,10 @@ export function haloTexture(scene: Phaser.Scene, width: number, height: number, 
   ctx.lineJoin = 'round';
   ctx.shadowColor = 'rgba(255, 214, 110, 1)';
   for (const [line, blur, alpha] of [
-    [8, pad * 0.7, 0.28],
-    [8, pad * 0.7, 0.28],
-    [5, pad * 0.45, 0.4],
-    [2.5, pad * 0.2, 0.8],
+    [7, pad * 0.75, 0.16],
+    [6, pad * 0.55, 0.18],
+    [4, pad * 0.35, 0.24],
+    [2, pad * 0.18, 0.45],
   ] as const) {
     ctx.lineWidth = line;
     ctx.shadowBlur = blur;

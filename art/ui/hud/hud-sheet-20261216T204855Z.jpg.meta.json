@@ -1,0 +1,15 @@
+{
+  "model": "gemini-nano-banana-3",
+  "provider": "gemini",
+  "prompt": "A set of six chunky handmade wool-felt game buttons for a toddler storybook app, matching the attached icon and wordmark: golden-honey felt shapes (#F0B23C to #E8A53A) on round deep-navy felt cushions (#1F2F66) with a soft teal cable-knit rim (#3E8F95), warm upper-left key light, golden rim light, warm lantern glow as the only light effect, soft baked drop shadow, flat even pale warm-grey background (#E9E6E1), arranged in a 3 column by 2 row grid, evenly spaced, each button centered in its cell with at least 10% empty margin, nothing touching or crossing a cell edge, no text, no letters, no numbers, no outlines, no glossy plastic, no grid lines.\nTop row, left to right:\n(1) Sticker Book: a chunky felt storybook on its cushion, the cover stitched with a small golden star sticker.\n(2) Map: a folded felt picture map on its cushion, with a stitched dotted path and a tiny lantern pin.\n(3) Star: a plump golden felt star with a soft inner glow, standing on its own with NO cushion.\nBottom row, left to right:\n(4) Grown-Up Lock: a small, plain, muted felt padlock on a smaller, quieter cushion; deliberately calm, not playful.\n(5) Sound on: a felt speaker on its cushion with two teal knit sound arcs.\n(6) Sound off: the exact same felt speaker and cushion as (5), with the two arcs replaced by a soft teal felt \"x\" cross-stitch.\n",
+  "references": [
+    "docs/brand/icon-4.jpg",
+    "docs/brand/wordmark-1.jpg"
+  ],
+  "size": "2K",
+  "aspect": "3:2",
+  "seed": null,
+  "date": "20261216T204855Z",
+  "cost_usd": null,
+  "approved_by": null
+}

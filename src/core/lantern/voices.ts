@@ -41,6 +41,27 @@ export const CHARACTER_VOICES: Readonly<Record<CastSkin, CharacterVoiceSpec>> = 
     profile: { id: 'voice.nubbin', rate: 0.96, pitch: 1.38, lang: 'en-US' },
     greetingStyle: 'bouncy warm giggle',
   },
+  wick: {
+    characterId: 'wick',
+    voiceId: 'voice.wick',
+    role: 'friend',
+    profile: { id: 'voice.wick', rate: 1.0, pitch: 1.44, lang: 'en-US' },
+    greetingStyle: 'peppy joyful lantern giggle',
+  },
+  glim: {
+    characterId: 'glim',
+    voiceId: 'voice.glim',
+    role: 'friend',
+    profile: { id: 'voice.glim', rate: 0.92, pitch: 1.24, lang: 'en-US' },
+    greetingStyle: 'soft pine-trail lantern hum',
+  },
+  pipkin: {
+    characterId: 'pipkin',
+    voiceId: 'voice.pipkin',
+    role: 'friend',
+    profile: { id: 'voice.pipkin', rate: 0.98, pitch: 1.32, lang: 'en-US' },
+    greetingStyle: 'curious bright lantern chime',
+  },
   puff: {
     characterId: 'puff',
     voiceId: 'voice.puff',
@@ -76,7 +97,29 @@ export const CHARACTER_VOICES: Readonly<Record<CastSkin, CharacterVoiceSpec>> = 
     profile: { id: 'voice.bramble', rate: 0.92, pitch: 0.98, lang: 'en-US' },
     greetingStyle: 'warm woodsy hum',
   },
+  panda: {
+    characterId: 'panda',
+    voiceId: 'voice.panda',
+    role: 'friend',
+    profile: { id: 'voice.panda', rate: 0.99, pitch: 1.28, lang: 'en-US' },
+    greetingStyle: 'bouncy starry whoosh-giggle',
+  },
+  ember: {
+    characterId: 'ember',
+    voiceId: 'voice.ember',
+    role: 'friend',
+    profile: { id: 'voice.ember', rate: 0.95, pitch: 1.1, lang: 'en-US' },
+    greetingStyle: 'cozy warm hearth purr-chuckle',
+  },
 };
+
+/**
+ * Sleepy Owlet (PANT-2637, Hush-Song story): not a walking friend, so not in
+ * CAST, but it talks in its own second voice, higher and slower than the
+ * guide's. A founder recording drops in per line with an "audio" field.
+ */
+export const OWLET_ID = 'owlet';
+export const OWLET_VOICE: VoiceProfile = { id: 'voice.owlet', rate: 0.85, pitch: 1.6, lang: 'en-US' };
 
 export function voiceSpecFor(characterId: CastSkin): CharacterVoiceSpec {
   return CHARACTER_VOICES[characterId];

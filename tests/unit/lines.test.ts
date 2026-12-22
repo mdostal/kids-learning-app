@@ -1,3 +1,5 @@
+import { HOME_NAME_LINES } from '../../src/core/book';
+import { SOUND_HINTS } from '../../src/core/soundHints';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -18,11 +20,14 @@ import {
 import { LINES } from '../../src/content';
 import { REAL_PLACES } from '../../src/core/geography';
 import { CHINA_LINES } from '../../src/core/villages/china';
+import { JAPAN_LINES } from '../../src/core/villages/japan';
+import { KOREA_LINES } from '../../src/core/villages/korea';
 import { DIWALI_LINES } from '../../src/core/villages/diwali';
 import { GREECE_LINES } from '../../src/core/villages/greece';
 import { FINLAND_LINES } from '../../src/core/villages/finland';
 import { ITALY_LINES } from '../../src/core/villages/italy';
 import { NORWAY_LINES } from '../../src/core/villages/norway';
+import { ERRAND_LINES } from '../../src/core/lantern/errands';
 import { WORLDS, worldLines } from '../../src/core/worlds';
 
 const LINES_DIR = 'content/lines';
@@ -342,6 +347,14 @@ describe('the real lines files', () => {
     for (const id of NORWAY_LINES) used.add(id);
     for (const id of FINLAND_LINES) used.add(id);
     for (const id of CHINA_LINES) used.add(id);
+    for (const id of JAPAN_LINES) used.add(id);
+    for (const id of KOREA_LINES) used.add(id);
+    // Errands name their step lines as data (PANT-2651).
+    for (const id of ERRAND_LINES) used.add(id);
+    // The sticker book names home's stickers from data (src/core/book.ts).
+    for (const id of Object.values(HOME_NAME_LINES)) used.add(id);
+    // The sound hints are recorded ahead in the Voice Studio; the hint card that says them comes later (src/core/soundHints.ts).
+    for (const h of SOUND_HINTS) used.add(h.lineId).add(h.threeId);
     for (const id of used) expect(LINES.has(id), `line "${id}" is used in src but missing from content/lines`).toBe(true);
     for (const p of prefixes) expect(linesWithPrefix(LINES, p).length, `no lines start with "${p}"`).toBeGreaterThan(0);
     for (const id of LINES.keys()) {

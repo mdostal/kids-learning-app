@@ -43,14 +43,23 @@ export type FriendSpot = HomeFriendSpot | PlaceFriendSpot;
 
 /**
  * Where each friend lives in the world, matching docs/lantern/world-lore.md:
- * - Nubbin (first friend) waits right by the snowy plaza so a child meets them first.
+ * - Nubbin (first friend) waits at the east edge of the snowy plaza with generous breathing room.
+ * - Wick (bead-eye Lantern Kin in a cranberry scarf) greets kids along the southwest snow trail
+ *   toward Sled Hill & Counting Cove, keeping the central plaza uncluttered.
+ * - Glim (pine-scarf Lantern Kin) reads and explores by the Letter Garden / Book area.
+ * - Pipkin (plum-scarf Lantern Kin) visits the east market / shell shore trail.
  * - Bramble the red fox waits by the trail to the Whispering Pine Forest.
  * - The four core-spot friends (Cloud Puff, Leaf Sprout, Pom-Pom Plum, Coral Pip)
  *   sit on the four seats in the Dress-up House.
  */
 export const FRIEND_SPOTS: readonly FriendSpot[] = [
-  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 875, y: 515 }, facing: -1 },
-  { id: 'bramble', where: 'home', at: { x: 668, y: 350 }, facing: -1 },
+  { id: FIRST_FRIEND_ID as FriendId, where: 'home', at: { x: 900, y: 670 }, facing: -1 },
+  { id: 'wick', where: 'home', at: { x: 99, y: 918 }, facing: 1 },
+  { id: 'glim', where: 'home', at: { x: -225, y: 905 }, facing: -1 },
+  { id: 'pipkin', where: 'home', at: { x: 1420, y: 970 }, facing: -1 },
+  { id: 'bramble', where: 'home', at: { x: 276, y: -277 }, facing: 1 },
+  { id: 'panda', where: 'home', at: { x: -926, y: 790 }, facing: 1 },
+  { id: 'ember', where: 'home', at: { x: 735, y: 1010 }, facing: -1 },
   { id: 'puff', where: 'place', placeId: 'dress-up-house', seatId: 'bench', facing: 1 },
   { id: 'sprout', where: 'place', placeId: 'dress-up-house', seatId: 'chair', facing: 1 },
   { id: 'plum', where: 'place', placeId: 'dress-up-house', seatId: 'window-seat', facing: -1 },
@@ -74,9 +83,29 @@ export const FRIEND_GREET_TONES: Readonly<Record<FriendId, readonly Tone[]>> = {
     { freq: 587, to: 784, ms: 90, wave: 'triangle', vol: 0.7 },
     { freq: 880, ms: 110, wave: 'sine', vol: 0.65 },
   ],
+  wick: [
+    { freq: 740, to: 988, ms: 75, wave: 'sine', vol: 0.68 },
+    { freq: 1175, ms: 95, wave: 'sine', vol: 0.62 },
+  ],
+  glim: [
+    { freq: 622, to: 830, ms: 85, wave: 'triangle', vol: 0.65 },
+    { freq: 932, ms: 105, wave: 'sine', vol: 0.6 },
+  ],
+  pipkin: [
+    { freq: 698, to: 880, ms: 80, wave: 'sine', vol: 0.66 },
+    { freq: 1047, to: 1175, ms: 100, wave: 'triangle', vol: 0.58 },
+  ],
   bramble: [
     { freq: 659, ms: 70, wave: 'triangle', vol: 0.65 },
     { freq: 988, to: 1175, ms: 110, wave: 'sine', vol: 0.6 },
+  ],
+  panda: [
+    { freq: 523, to: 1047, ms: 120, wave: 'sine', vol: 0.66 },
+    { freq: 1319, ms: 90, wave: 'triangle', vol: 0.62 },
+  ],
+  ember: [
+    { freq: 440, to: 587, ms: 95, wave: 'triangle', vol: 0.68 },
+    { freq: 784, to: 659, ms: 110, wave: 'sine', vol: 0.62 },
   ],
   puff: [
     { freq: 784, to: 1047, ms: 110, wave: 'sine', vol: 0.6 },
@@ -127,4 +156,23 @@ export function buddyTarget(
   const ty = Math.min(bounds.maxY, Math.max(bounds.minY, rawY));
   if (Math.hypot(tx - buddy.x, ty - buddy.y) < BUDDY_FOLLOW_THRESHOLD) return null;
   return { x: tx, y: ty };
+}
+
+/** Space for two plush walkers, including a little snow between their coats (screen px). */
+const STEP_ASIDE = 144;
+
+/** Overlap in the painting matters even when a friend stands a little further up the trail. */
+export function nearFriend(p: Pt, other: Pt, margin = 0): boolean {
+  return Math.abs(p.x - other.x) < STEP_ASIDE - 8 + margin && Math.abs(p.y - other.y) < 174;
+}
+
+/** At rest, step to the nearer clear side. Prefer open ground over a roof or sign. */
+export function besideFriends(at: Pt, friends: readonly Pt[], crowd: (p: Pt) => number): Pt {
+  const near = friends.find((f) => nearFriend(at, f));
+  if (!near) return at;
+  const side = at.x < near.x ? -1 : 1;
+  const choices = [side, -side].map((dir) => ({ x: near.x + dir * STEP_ASIDE, y: at.y }))
+    .filter((p) => !friends.some((f) => nearFriend(p, f)));
+  if (!choices.length) return at;
+  return choices.reduce((best, p) => crowd(p) < crowd(best) ? p : best);
 }

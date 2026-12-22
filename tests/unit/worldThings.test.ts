@@ -2,8 +2,12 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
-import { GARDEN, GARDEN_TILE, PICK_REACH, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS, WORLD_THINGS, type WorldThing } from '../../src/core/lantern/worldThings';
+import {
+  ACORN_RUN, ACORN_XYLOPHONE, CHIME_BRIDGE, DIAL_BELL, GARDEN, GARDEN_TILE, MAX_ACORNS, PICK_REACH, pickAt, plankAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, THING_TAPS,
+  WORLD_THINGS, type WorldThing,
+} from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { bakedAt, bakedScale } from '../../src/core/lantern/bakedProps';
 
 /** Playtest check C8: every interactive thing in the world is listed, reachable and tappable. */
 
@@ -82,8 +86,13 @@ describe('world things (check C8)', () => {
       // A door or a chimney is part of its own house: it sits on that house and the tap still visits it.
       for (const [name, box] of others) if (name !== `house ${t.house}`) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
     }
+    // Each where it stands now: the Dev Map bake moved the musical toys (the footbridge was laid on the Sled Hill trail).
+    const drawnBox = (t: WorldThing): Box => {
+      const k = bakedScale(t.id) * HOME_MAP.scale;
+      return { ...toScreen(bakedAt(t.id, t.area)), width: t.area.width * k, height: t.area.height * k };
+    };
     for (const [i, a] of WORLD_THINGS.entries()) {
-      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(areaBox(a), areaBox(b)), `${a.id} over ${b.id}`).toBe(false);
+      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(drawnBox(a), drawnBox(b)), `${a.id} over ${b.id}`).toBe(false);
     }
   });
 });
@@ -127,7 +136,7 @@ describe('things that move when tapped', () => {
 
   it('play for a moment, long enough to watch and short enough to tap again', () => {
     for (const tap of THING_TAPS) {
-      if (tap === 'pick') continue;
+      if (tap === 'pick' || tap === 'note') continue;
       expect(TAP_MS[tap], tap).toBeGreaterThanOrEqual(800);
       expect(TAP_MS[tap], tap).toBeLessThanOrEqual(3000);
     }
@@ -142,7 +151,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        if (t.tap === 'puff' || t.tap === 'spin') continue;
+        // A chimney puffs and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);
@@ -182,5 +192,42 @@ describe('things that move when tapped', () => {
       expect(SLED_RIDE[i]!.x).toBeGreaterThan(SLED_RIDE[i - 1]!.x);
       expect(SLED_RIDE[i]!.y).toBeGreaterThan(SLED_RIDE[i - 1]!.y);
     }
+  });
+});
+
+describe('musical toys and the twilight bell (PANT-2651)', () => {
+  it('the footbridge planks rise west to east, and off the bridge there is no plank', () => {
+    const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
+    expect(planks.map((p) => p.note)).toEqual([0, 1, 2, 3, 4, 5]);
+    for (let i = 1; i < planks.length; i++) expect(planks[i]!.at.x).toBeGreaterThan(planks[i - 1]!.at.x);
+    expect(CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('icicle-')).map((p) => p.note)).toEqual([5, 6, 7, 6]);
+    // The walk over it, on its real trail with the baked pose: tests/unit/footbridge.test.ts.
+    expect(plankAt({ x: CHIME_BRIDGE.area.x, y: CHIME_BRIDGE.area.y - 200 })).toBeUndefined();
+  });
+
+  it('the xylophone has 8 logs C5 to E6 left to right, and the acorn run falls home to the lowest', () => {
+    const logs = ACORN_XYLOPHONE.parts.filter((p) => p.note !== undefined);
+    expect(logs.map((p) => p.note)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(ACORN_XYLOPHONE.parts.some((p) => p.id === 'basket' && p.note === undefined)).toBe(true);
+    expect(ACORN_RUN[0]).toBe(7);
+    expect(ACORN_RUN[ACORN_RUN.length - 1]).toBe(0);
+    expect(MAX_ACORNS).toEqual({ rich: 3, lite: 1 });
+  });
+
+  it('every musical part has a scale degree on the 8-note scale and a surface sound', () => {
+    for (const t of WORLD_THINGS.filter((w) => w.tap === 'note')) {
+      for (const part of t.parts) {
+        if (part.note === undefined) continue;
+        expect(part.note, `${t.id}/${part.id}`).toBeGreaterThanOrEqual(0);
+        expect(part.note, `${t.id}/${part.id}`).toBeLessThanOrEqual(7);
+        expect(part.foley?.length, `${t.id}/${part.id} foley`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('the bell stands on the plaza ring by its junction', () => {
+    expect(DIAL_BELL.tap).toBe('dusk');
+    expect(DIAL_BELL.node).toBe('plazaNE');
+    expect(Math.hypot(DIAL_BELL.area.x - TRAIL_NODES.plazaNE.x, DIAL_BELL.area.y - TRAIL_NODES.plazaNE.y)).toBeLessThan(120);
   });
 });

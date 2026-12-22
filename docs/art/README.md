@@ -45,6 +45,7 @@ Bright, simple, rounded, readable on a tablet at arm's length.
 | `door.svg` | A world door: wooden arch around a swirly portal. |
 | `home-door.svg` | The way back to the hub: a little house. |
 | `star.svg` | An activity spot: a plump smiling star. |
+| `heart.svg` | The HUD heart counter and Cozy Shop prices (PANT-2640): a plump smiling heart, the star's partner (128 x 124). |
 | `tree.svg`, `bush.svg`, `flower.svg` | Props placed per scene (`src/core/worlds.ts`). |
 | `cloud.svg` | Sky decoration. |
 | `speaker.svg`, `speaker-off.svg` | The always-on-screen mute button. |
@@ -126,6 +127,15 @@ Word pictures for the spelling words in `content/words/` (each word's `picture` 
 | `word-drum.svg` | "drum": a red drum with two drumsticks. |
 | `word-ship.svg` | "ship": a wooden sailing ship on a wave. |
 | `word-cake.svg` | "cake": a birthday cake with three candles. |
+| `word-tap.svg` | "tap": a silver water tap on a wall with a blue handle and a blue drop falling from the spout. |
+| `word-nap.svg` | "nap": a teddy bear asleep on a white pillow under a lilac blanket, with two blue "z" shapes (drawn, not lettered). |
+| `word-tin.svg` | "tin": a shiny silver tin can with ribbed sides and an open top. |
+| `word-ant.svg` | "ant": a red ant from the side with three round body parts, six legs and two feelers. |
+| `word-sit.svg` | "sit": a lilac plush bunny sitting on a wooden stool, feet dangling. |
+| `word-tip.svg` | "tip": a close-up of a yellow pencil's sharp tip with a short blue line drawn from it. |
+| `word-pit.svg` | "pit": a hole dug in the grass with a dirt pile beside it and a shovel stuck in the pile. |
+| `word-sip.svg` | "sip": a coral paper cup with a lid and a bendy red straw, a blue drop popping from the straw. |
+| `word-pat.svg` | "pat": a hand in a blue sleeve patting a happy brown puppy on the head. |
 | `frog.svg` | A friendly green frog: word picture "frog" and the picture-word sticker. |
 | `letter-flower.svg` | Sticker (find the letter): a pink flower with a capital A in its center. |
 | `letter-block.svg` | Sticker (spin the blocks): a wooden toy block with a lowercase a. |
@@ -200,6 +210,7 @@ Up to four children share the tablet (plan section 3). Each picks an animal badg
 | `ruler-ribbon.svg` | Sticker (measuring): a ribbon with a bow lying along a row of measuring blocks. |
 | `weigh-scale.svg` | Sticker (heavier or lighter): a balance tipped down under a stone, with a feather up high. |
 | `shop-stall.svg` | Counting Cove scenery (Shape Shop): a seaside stall with a striped awning, shapes on the shelf and coins on the counter (300 x 220). |
+| `reading-medallion.svg` | Letter Garden scenery (Sprout Patch): a round gold badge on a post with an open storybook; tapping it walks Nubbin to the Reading Cabin (120 x 120). |
 | `turtle.svg` | Counting Cove: a round green sea turtle with a wide plain shell (200 x 140). Quick look shows its dots on the shell; also its sticker. |
 | `apple-basket.svg` | Sticker (make five, make ten): a level balance with a basket of apples on each pan. |
 | `pier.svg` | Sticker (number line jumps): pier planks over the water and a frog mid-jump. |
@@ -274,7 +285,9 @@ Whisper Woods and Shell Shore stickers, the things a child finds and counts, and
 | `speech-bubble.svg` | Sticker (sentence builder, K9): a light blue speech bubble with a big tail holding three word tiles. (128 x 128). Filled in PANT-1836: the white bubble vanished on the white sign and the tester saw only three coloured squares. |
 | `bee-badge.svg` | Sticker (spelling bee, K9): a round gold badge with a smiling striped bee and two ribbons. (128 x 128). |
 | `letter-tiles.svg` | Sticker (letter tiles, W10): three square letter tiles in a row, cream, coral and light blue, with the letters c, a and t on them. (128 x 128). |
+| `letter-dice.svg` | Sticker (letter dice, W10): one big toy die seen from a corner, a red capital A on its cream front face where the pips would be, a yellow top with three dots and a coral side with two. (128 x 128). |
 | `look-find.svg` | Sticker (look and find, W10): a little painted meadow in a round wooden frame, a ladybug on the grass under a white cloud. (128 x 128). |
+| `owlet-nest.svg` | Sticker (Sleepy Owlet's Hush-Song, PANT-2637): a sleeping owlet in its twig nest under a moon, a gold music note beside it, on a dusk-blue disc (128 x 128). |
 | `leaf.svg` | Find (look and find, W10): a round green leaf on a short stem, with its middle vein (96 x 96). |
 | `look-cloud.svg` | Find (look and find, W10): a plain white cloud with an ink outline, so it reads on the cream panel and the sky alike (128 x 128). Not the sky decoration `cloud.svg`, which has no outline. |
 | `look-rain-cloud.svg` | Find (look and find, W10): a silver rain cloud with three blue drops, the white cloud's look-alike at L3 (128 x 128). |

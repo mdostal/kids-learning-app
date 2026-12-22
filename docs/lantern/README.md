@@ -103,6 +103,7 @@ No scene code is needed. Games and stars are kept by place and game, so two plac
 ## Other documents here
 
 - `world-lore.md`, `cast.md`: the world and who lives in it (working names).
+- `stories.md`: the rules for stories with the cast, Story 1 (Nubbin's Missing Mitten) and the next ones.
 - `style-bible.md`, `art-pipeline.md`: how the look is described to an image model and how parts are cut.
 - `sheets/`: character model sheets used as references.
 

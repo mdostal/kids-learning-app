@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';"
+    />
+    <title>Build History &amp; Ariadne UI Cleanup Stories — Ramble Hollow</title>
+    <meta
+      name="description"
+      content="Six build stories from 18 days of Ramble Hollow: 898 commits, two Ariadne UI complexity & contrast cleanups, 12 plushies across 9 species, Three.js + Phaser 3, and 16 offline voice packs."
+    />
+    <link rel="canonical" href="https://ramblehollow.com/stories.html" />
+    <meta property="og:title" content="Build History &amp; Ariadne UI Cleanup Stories — Ramble Hollow" />
+    <meta
+      property="og:description"
+      content="How we built 113 zero-tracking kids' games in 18 days and used Ariadne UI audits to clean up both the app and ramblehollow.com."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ramblehollow.com/stories.html" />
+    <meta property="og:image" content="https://ramblehollow.com/assets/og-share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/icon-512.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="reading-progress" aria-hidden="true">
+      <span id="reading-progress-fill" class="reading-progress-fill"></span>
+    </div>
+
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="top-ribbon">
+      <div class="container top-ribbon-inner">
+        <span class="ribbon-pill"><span class="ribbon-dot" aria-hidden="true"></span>Free Fall OSS · Drop #1</span>
+        <span class="ribbon-hide-sm">18-Day Build History &amp; Ariadne UI Cleanup Case Study ·</span>
+        <a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play ramblehollow.app</a>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/icon-512.png" alt="" width="38" height="38" />
+          <span>Ramble Hollow</span>
+        </a>
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="stories.html" aria-current="page">Stories</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play Free</a>
+          <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="subhero">
+        <div class="container">
+          <span class="eyebrow">898 Commits · 177 PRs · 2 Ariadne Audits · 18 Days</span>
+          <h1>The Stories Behind Ramble Hollow</h1>
+          <p>
+            How a single founder pledge turned into 113 zero-tracking kids' games, 12 named 3D plushies across 9 species, and a ruthless two-part <strong>Ariadne UI cleanup</strong> across both the kids' app and <code>ramblehollow.com</code>.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#ariadne-cleanup">Jump to Ariadne Cleanup</a>
+            <a
+              class="btn btn-secondary"
+              href="https://github.com/mdostal/kids-learning-app/blob/dev/docs/CONTENT_STORIES.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Full Markdown Story Pack</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="stories-feed-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">6 Field-Reported Stories</span>
+            <h2 id="stories-feed-heading">Filter by topic or drag the Before/After slider</h2>
+            <p>Each chapter links to verified commits, pull requests, and real Ariadne screenshots captured during the 18-day build.</p>
+          </div>
+
+          <div id="story-filters" class="filter-row" role="group" aria-label="Filter stories by topic">
+            <button type="button" class="chip" data-category="all" aria-pressed="true">All 6 Stories</button>
+            <button type="button" class="chip" data-category="ariadne" aria-pressed="false">Ariadne UI Cleanup</button>
+            <button type="button" class="chip" data-category="art" aria-pressed="false">3D Plushies &amp; Species</button>
+            <button type="button" class="chip" data-category="engineering" aria-pressed="false">Engineering &amp; Privacy</button>
+            <button type="button" class="chip" data-category="launch" aria-pressed="false">History &amp; Free Fall OSS</button>
+          </div>
+          <p id="story-status" class="sr-only" aria-live="polite">Showing 6 of 6 stories.</p>
+
+          <ul id="story-stack" class="story-stack">
+            <!-- STORY 1: ARIADNE UI CLEANUP (FEATURED) -->
+            <li id="ariadne-cleanup" class="story-card story-card-featured" data-categories="ariadne engineering">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge story-badge-gold">Featured · Ariadne UI Cleanup</span>
+                  <span class="story-date">Dec 13–16, 2026</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="ariadne-cleanup">Copy link</button>
+              </div>
+              <h2>Two Ariadne Audits, 28 Contrast Failures &amp; How Objective UI Cleanup Reshaped Everything</h2>
+              <p class="story-lead">
+                Fast shipping hides complexity in plain sight. Running <strong>Ariadne</strong>—our Playwright + WCAG/APCA + DOM visual-complexity auditor—first exposed a 171-control Adult Menu and a 92.5/100 crowded village tile inside the app, then caught 28 contrast failures on v1 of <code>ramblehollow.com</code>.
+              </p>
+              <ul class="story-kpis">
+                <li>Adult Menu: 171 → &le;35 controls (PR #160)</li>
+                <li>Village: 92.5/100 → 9 tiles (PR #166)</li>
+                <li>Site: 41.3 HEAVY → CLEAR · 0 fails</li>
+              </ul>
+
+              <div class="ba-compare" data-ba-compare>
+                <div class="ba-head">
+                  <strong>Interactive Village Cleanup (Dec 13 → Dec 15)</strong>
+                  <span data-ba-readout>50% Before / 50% After</span>
+                </div>
+                <div class="ba-viewport">
+                  <img
+                    class="ba-layer ba-layer-after"
+                    src="assets/hero-village.webp"
+                    alt="After Ariadne cleanup: open cobblestone Village Plaza with 3D plushie friends Luma, Nubbin, and Wick and spread-out cottages"
+                    width="1180"
+                    height="748"
+                  />
+                  <img
+                    class="ba-layer ba-layer-before"
+                    src="assets/stories/village-crowded-before.webp"
+                    alt="Before Ariadne cleanup: Dec 13 Village Center scoring 92.5 out of 100 with 10 signposts and overlapping labels crowded onto one tile"
+                    width="1180"
+                    height="748"
+                  />
+                  <span class="ba-tag ba-tag-before">Before · 92.5/100</span>
+                  <span class="ba-tag ba-tag-after">After · 9 Tiles</span>
+                  <div class="ba-divider" aria-hidden="true">
+                    <span class="ba-handle">
+                      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M7.5 5.5L3 10L7.5 14.5M12.5 5.5L17 10L12.5 14.5" stroke="#1c1304" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+                <div class="ba-range-wrap">
+                  <label class="ba-range-label" for="village-ba-range">Slide to compare</label>
+                  <input
+                    id="village-ba-range"
+                    class="ba-range"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="50"
+                    aria-label="Compare crowded Dec 13 Village Center against cleaned-up Ramble Hollow plaza"
+                  />
+                </div>
+              </div>
+
+              <div class="evidence-grid">
+                <figure class="evidence-figure evidence-figure-adult">
+                  <img
+                    src="assets/stories/ariadne-adult-before.webp"
+                    alt="Dec 13 Ariadne capture of the crowded Adult Settings dialog with 171 controls and clipped Age Band buttons"
+                    width="1080"
+                    height="675"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>Before · In-App Adult Settings (Dec 13)</strong>
+                    171 controls in one scroll modal, 2.11:1 teal contrast fails, and Age Band A/E buttons clipping off the card. Rebuilt into 4 clean tabs in PR #160.
+                  </figcaption>
+                </figure>
+                <figure class="evidence-figure">
+                  <img
+                    src="assets/stories/website-v1-before.webp"
+                    alt="Dec 15 Ariadne capture of ramblehollow.com v1 baseline scoring 41.3 HEAVY with 28 contrast failures"
+                    width="1180"
+                    height="738"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    <strong>Before · ramblehollow.com v1 (Dec 15)</strong>
+                    41.3 HEAVY complexity, 28 WCAG contrast fails, 2,108 visible words, 53 sections, and hidden mobile nav. Fixed via 30-agent critique + 3 iterative passes.
+                  </figcaption>
+                </figure>
+              </div>
+
+              <div class="ariadne-chart-card">
+                <h3>Website Ariadne Score &amp; Contrast Progression (v1 → Pass 3)</h3>
+                <p>Lower Ariadne visual complexity scores are calmer (&lt;35 = CLEAR). Contrast failures dropped from 28 to 0 and stayed at 0 across all 5 HTML pages through every polish pass.</p>
+                <svg
+                  class="ariadne-svg"
+                  viewBox="0 0 760 226"
+                  role="img"
+                  aria-label="Chart showing ramblehollow.com Ariadne complexity falling from 41.3 Desktop and 39.3 Mobile in v1 with 28 contrast fails down to 28.3 Desktop and 26.7 Mobile CLEAR with 0 contrast fails in Pass 3"
+                >
+                  <rect x="0" y="0" width="760" height="226" rx="14" fill="#0b1820" />
+                  <!-- CLEAR threshold line at y=88 (score 35.0) -->
+                  <line x1="60" y1="88" x2="736" y2="88" stroke="#6ec4ce" stroke-dasharray="6 6" stroke-width="1.5" />
+                  <text x="734" y="80" text-anchor="end" fill="#8fd6df" font-size="11" font-weight="700">CLEAR ceiling (35.0)</text>
+
+                  <!-- Horizontal guides -->
+                  <line x1="60" y1="44" x2="736" y2="44" stroke="rgba(255,249,239,0.12)" stroke-width="1" />
+                  <line x1="60" y1="132" x2="736" y2="132" stroke="rgba(255,249,239,0.12)" stroke-width="1" />
+                  <line x1="60" y1="176" x2="736" y2="176" stroke="rgba(255,249,239,0.22)" stroke-width="1" />
+
+                  <!-- Y-axis labels -->
+                  <text x="50" y="48" text-anchor="end" fill="#c9d9e0" font-size="11">50</text>
+                  <text x="50" y="92" text-anchor="end" fill="#c9d9e0" font-size="11">35</text>
+                  <text x="50" y="136" text-anchor="end" fill="#c9d9e0" font-size="11">20</text>
+                  <text x="50" y="180" text-anchor="end" fill="#c9d9e0" font-size="11">5</text>
+
+                  <!-- v1 Baseline: Desktop 41.3 (y=69), Mobile 39.3 (y=75), 28 fails -->
+                  <rect x="86" y="69" width="32" height="107" rx="5" fill="#d96b6b" />
+                  <rect x="122" y="75" width="32" height="101" rx="5" fill="#f09c7b" />
+                  <text x="102" y="62" text-anchor="middle" fill="#ffd6d6" font-size="11" font-weight="700">41.3</text>
+                  <text x="138" y="68" text-anchor="middle" fill="#ffe1d4" font-size="11" font-weight="700">39.3</text>
+                  <text x="120" y="198" text-anchor="middle" fill="#f6efe2" font-size="11.5" font-weight="700">v1 Baseline</text>
+                  <text x="120" y="213" text-anchor="middle" fill="#ffb8b8" font-size="10" font-weight="700">28 fails · 2,108w</text>
+
+                  <!-- v2 Rebuild: Desktop 29.7 (y=103), Mobile 28.3 (y=108), 0 fails -->
+                  <rect x="218" y="103" width="32" height="73" rx="5" fill="#f2c14e" />
+                  <rect x="254" y="108" width="32" height="68" rx="5" fill="#6ec4ce" />
+                  <text x="234" y="96" text-anchor="middle" fill="#ffd97d" font-size="11" font-weight="700">29.7</text>
+                  <text x="270" y="101" text-anchor="middle" fill="#9de0e8" font-size="11" font-weight="700">28.3</text>
+                  <text x="252" y="198" text-anchor="middle" fill="#f6efe2" font-size="11.5" font-weight="700">v2 Rebuild</text>
+                  <text x="252" y="213" text-anchor="middle" fill="#9ce5b8" font-size="10" font-weight="700">0 fails · CLEAR</text>
+
+                  <!-- Pass 1: Desktop 29.9 (y=103), Mobile 28.3 (y=108), +Stories Hub -->
+                  <rect x="350" y="103" width="32" height="73" rx="5" fill="#f2c14e" />
+                  <rect x="386" y="108" width="32" height="68" rx="5" fill="#6ec4ce" />
+                  <text x="366" y="96" text-anchor="middle" fill="#ffd97d" font-size="11" font-weight="700">29.9</text>
+                  <text x="402" y="101" text-anchor="middle" fill="#9de0e8" font-size="11" font-weight="700">28.3</text>
+                  <text x="384" y="198" text-anchor="middle" fill="#f6efe2" font-size="11.5" font-weight="700">Pass 1</text>
+                  <text x="384" y="213" text-anchor="middle" fill="#9ce5b8" font-size="10" font-weight="700">+Stories · 0 fails</text>
+
+                  <!-- Pass 2: Desktop 28.8 (y=106), Mobile 27.1 (y=111), -13 controls -->
+                  <rect x="482" y="106" width="32" height="70" rx="5" fill="#f2c14e" />
+                  <rect x="518" y="111" width="32" height="65" rx="5" fill="#6ec4ce" />
+                  <text x="498" y="99" text-anchor="middle" fill="#ffd97d" font-size="11" font-weight="700">28.8</text>
+                  <text x="534" y="104" text-anchor="middle" fill="#9de0e8" font-size="11" font-weight="700">27.1</text>
+                  <text x="516" y="198" text-anchor="middle" fill="#f6efe2" font-size="11.5" font-weight="700">Pass 2</text>
+                  <text x="516" y="213" text-anchor="middle" fill="#9ce5b8" font-size="10" font-weight="700">53 ctrls · 0 fails</text>
+
+                  <!-- Pass 3 Final: Desktop 28.3 (y=108), Mobile 26.7 (y=112), 1,084 words -->
+                  <rect x="614" y="108" width="32" height="68" rx="5" fill="#5fd194" />
+                  <rect x="650" y="112" width="32" height="64" rx="5" fill="#6ec4ce" />
+                  <text x="630" y="101" text-anchor="middle" fill="#a8f5ca" font-size="11" font-weight="700">28.3</text>
+                  <text x="666" y="105" text-anchor="middle" fill="#9de0e8" font-size="11" font-weight="700">26.7</text>
+                  <text x="648" y="198" text-anchor="middle" fill="#f6efe2" font-size="11.5" font-weight="700">Pass 3 Final</text>
+                  <text x="648" y="213" text-anchor="middle" fill="#9ce5b8" font-size="10" font-weight="700">0 fails · 1,084w</text>
+
+                  <!-- Legend -->
+                  <rect x="68" y="14" width="12" height="12" rx="3" fill="#f2c14e" />
+                  <text x="86" y="24" fill="#f6efe2" font-size="11" font-weight="700">Desktop (1440px)</text>
+                  <rect x="208" y="14" width="12" height="12" rx="3" fill="#6ec4ce" />
+                  <text x="226" y="24" fill="#f6efe2" font-size="11" font-weight="700">Mobile (390px)</text>
+                  <rect x="336" y="14" width="12" height="12" rx="3" fill="#5fd194" />
+                  <text x="354" y="24" fill="#f6efe2" font-size="11" font-weight="700">Pass 3 Final Desktop</text>
+                </svg>
+              </div>
+
+              <details class="story-details">
+                <summary>Read the full Ariadne audit breakdown (PRs #160, #164, #166, #167 &amp; 3-pass site rebuild)</summary>
+                <p>
+                  <strong>Inside the kids' app (Dec 13):</strong> Ariadne flagged `/settings` as HEAVY (`168–171` controls against a `100` ceiling) because all 10 worlds dumped ~120 quick-jump buttons into one scroll panel, while active teal buttons failed WCAG AA at `2.11:1`. PR #160 rebuilt the Grown-Up dialog into 4 clean tabs (`Kids &amp; Learning`, `Quick Jump`, `Safety &amp; Area Lock`, `Progress &amp; Device`). On the map side, spatial metrics showed `28/49` objects (`57.1%`) and `10/11` signposts piled onto Center Tile `(0,0)` while 5 of 9 tiles were empty; PRs #164, #166, and #167 spread towns cleanly across all 9 tiles and added an automated `home-map-spacing.test.ts` regression guard.
+                </p>
+                <p>
+                  <strong>On ramblehollow.com (Dec 15–16):</strong> v1 failed 28 contrast checks (`.pillar-metric` at `3.11:1`, `.eyebrow` at `3.34:1`), had 2,108 visible words and 43 `<article>` wrappers, and hid mobile navigation completely. After a 30-agent panel critique, we split the site into focused pages, replaced every contrast token with WCAG AA/AAA ink (`6.63:1–7.78:1`), swapped card wrappers to semantic `<ul><li>`, and ran 3 iterative optimization passes verified by live Ariadne crawls.
+                </p>
+              </details>
+            </li>
+
+            <!-- STORY 2: 18-DAY HISTORY -->
+            <li id="18-day-build" class="story-card" data-categories="launch engineering">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge">Build History</span>
+                  <span class="story-date">Nov 28 – Dec 16, 2026</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="18-day-build">Copy link</button>
+              </div>
+              <h2>From Blank Repo to 113 Voice-Guided Kids' Games in 18 Days</h2>
+              <p class="story-lead">
+                Ramble Hollow began with two commits and one rule: zero subscriptions, zero tracking, zero ads. Pairing human creative direction with Pantheon multi-agent sprints—every PR gated by TypeScript, ESLint, Vitest, and Playwright—delivered 10 painted worlds in under three weeks.
+              </p>
+              <blockquote class="story-quote">
+                "We aren't trying to make money on it at all — just releasing a free app to kids."
+              </blockquote>
+              <ul class="story-kpis">
+                <li>898 commits (peak: 225/day on Dec 3)</li>
+                <li>177 merged PRs · 6 model families</li>
+                <li>61.8k LOC app + 32.7k LOC tests</li>
+                <li>99 suites · 1,579 unit tests</li>
+              </ul>
+              <details class="story-details">
+                <summary>Read the 4-phase timeline (Nov 28 → Dec 16)</summary>
+                <ul>
+                  <li><strong>Days 1–2 (Nov 28–29):</strong> Locked the founder spec, scaffolded Vite + Phaser 3 + PWA, and landed the CI zero-network privacy test before building any world.</li>
+                  <li><strong>Days 3–6 (Nov 30 – Dec 3):</strong> Shipped all 10 learning worlds and 113 voice-guided activities spanning phonics, math, print &amp; school cursive, art, music, maker crafts, winter holidays, and nature.</li>
+                  <li><strong>Days 7–13 (Dec 4–10):</strong> Recorded 1,839 voice clips, added native tablet wrappers, and rejected flat 2D placeholders in favor of a hand-painted isometric winter village.</li>
+                  <li><strong>Days 14–18 (Dec 12–16):</strong> Ran Ariadne UI audits, built universal animated `?` tutorials, packed 16 offline voice bundles, finished 12 cohesive 3D plushies across 9 species, shipped Three.js 3D Fly-In &amp; `?devmap=1`, and launched Free Fall OSS Drop #1.</li>
+                </ul>
+              </details>
+            </li>
+
+            <!-- STORY 3: PLUSHIE CAST & 9 SPECIES -->
+            <li id="plushie-taxonomy" class="story-card" data-categories="art">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge story-badge-green">Art Direction &amp; Lore</span>
+                  <span class="story-date">Dec 10–15, 2026</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="plushie-taxonomy">Copy link</button>
+              </div>
+              <h2>"Wait, That Was a Bunny?!" — Designing 12 Named Plushies Across 9 Creature Species</h2>
+              <p class="story-lead">
+                Halfway through the sprint we scrapped flat 2D sprites for warm 3D felt plushies. Then a live review caught Nubbin wearing the village guide's exact teal scarf—sparking our Name + Species worldbuilding taxonomy.
+              </p>
+              <ul class="story-kpis">
+                <li>12 named friends · 4 / 4 / 4 balance</li>
+                <li>9 distinct creature species</li>
+                <li>4×2 chroma-matted WebP sprite sheets</li>
+                <li>3 wearable outfits (mittens, winter, boots)</li>
+              </ul>
+              <details class="story-details">
+                <summary>See how the Name + Species taxonomy works (and funds $0 software)</summary>
+                <p>
+                  Every resident in <code>src/core/lantern/cast.ts</code> carries both a <strong>personal name</strong> and a <strong>creature species</strong>: four <strong>Lantern Sprites</strong> (<em>Luma</em>, <em>Wick</em>, <em>Glim</em>, <em>Pipkin</em>), four <strong>Hollow Spirits</strong> (<em>Mallow</em> the Cloud Puff, <em>Fern</em> the Leaf Sprout, <em>Plum</em> the Pom-Pom Sprite, <em>Pip</em> the Coral Critter), and four <strong>Meadow &amp; Woodland Friends</strong> (<em>Nubbin</em> the Lop-Eared Bunny—whose matching teal scarf was gifted by Luma—<em>Bramble</em> the Red Fox, <em>Rocket</em> the Panda Cub, and <em>Ember</em> the Hearth Dragon).
+                </p>
+                <p>
+                  Now whole neighborhoods of Leaf Sprouts, Cloud Puffs, and Lantern Sprites can populate new worlds, while optional physical plushie toys of the original cast fund future translations without ever adding a store link or ad inside the kids' app.
+                </p>
+              </details>
+            </li>
+
+            <!-- STORY 4: THREE.JS FLY-IN + DEVMAP -->
+            <li id="hybrid-3d-devmap" class="story-card" data-categories="engineering">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge">WebGL &amp; Tooling</span>
+                  <span class="story-date">Dec 15, 2026 · PR #180 &amp; #187</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="hybrid-3d-devmap">Copy link</button>
+              </div>
+              <h2>Three.js 3D Village Fly-In → 60 fps Phaser 3 + Building a Live <code>?devmap=1</code> Editor Inside the Game</h2>
+              <p class="story-lead">
+                Opening Ramble Hollow swoops a 3D Three.js camera over snowy pines before handing off seamlessly to 60 fps Phaser 3 gameplay—while a built-in dev-only map editor lets creators drag cottages, signs, and plushies right inside the live canvas.
+              </p>
+              <ul class="story-kpis">
+                <li>Three.js → Phaser 3 zero-flash handoff</li>
+                <li>3 adaptive tiers: High · Balanced · Lite</li>
+                <li>?devmap=1 drag, path-trace, annotate &amp; export</li>
+              </ul>
+              <details class="story-details">
+                <summary>Inspect the hybrid rendering &amp; map editor details</summary>
+                <p>
+                  Instead of choosing between heavy full-3D web bundles and static 2D menus, PR #180 renders a lightweight Three.js perspective swoop-in over the painted cobblestone ground plane and upright plushie sprites, then hands control to Phaser 3 with adaptive quality detection (<code>?quality=high|balanced|lite</code>) for older family iPads.
+                </p>
+                <p>
+                  To end blind coordinate tweaking in TypeScript, PR #187 added <code>?devmap=1</code>: a dev/preview-only overlay for dragging props, tracing walkable paths, dropping review pins, sketching art notes on the canvas, and exporting JSON or annotated PNGs—with zero production gameplay overhead.
+                </p>
+              </details>
+            </li>
+
+            <!-- STORY 5: CI PRIVACY & 16 VOICE PACKS -->
+            <li id="privacy-voice-packs" class="story-card" data-categories="engineering">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge story-badge-green">Privacy &amp; Offline PWA</span>
+                  <span class="story-date">Dec 13, 2026 · PR #175</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="privacy-voice-packs">Copy link</button>
+              </div>
+              <h2>Enforcing Zero Network Calls With 15 Lines of CI Code (Plus 16 Offline Voice Packs)</h2>
+              <p class="story-lead">
+                Privacy promises rot when left in marketing copy. In Ramble Hollow, zero network traffic is a unit test that fails CI if <code>fetch(</code>, <code>WebSocket</code>, or any external URL touches <code>src/</code>—paired with a binary voice packer so iPads work offline on 5-hour flights.
+              </p>
+              <ul class="story-kpis">
+                <li>0 app-initiated network calls (CI-enforced)</li>
+                <li>2,141 spoken lines · 1,839 clips → 16 packs</li>
+                <li>Workbox precache cut from 2,300+ → ~534 entries</li>
+              </ul>
+              <details class="story-details">
+                <summary>How PR #175 solved iPad Safari offline precaching</summary>
+                <p>
+                  Bundling 1,839 individual OGG voice recordings alongside painted art created 2,300+ service-worker precache entries that stalled Safari installs on older tablets. <code>scripts/pack-voice.mjs</code> packs every spoken clip into 16 compact binary bundles with byte-range manifests at build time, cutting precache entries by 76% while keeping instant offline narration (and optional <code>?voice=device</code> fallback).
+                </p>
+              </details>
+            </li>
+
+            <!-- STORY 6: FREE FALL OSS DROP #1 -->
+            <li id="free-fall-drop-1" class="story-card" data-categories="launch">
+              <div class="story-meta">
+                <div class="story-meta-left">
+                  <span class="story-badge story-badge-gold">Free Fall OSS · Drop #1</span>
+                  <span class="story-date">Dec 16, 2026</span>
+                </div>
+                <button type="button" class="copy-link-btn" data-anchor="free-fall-drop-1">Copy link</button>
+              </div>
+              <h2>Buying 5 Clean Domains &amp; Launching Free Fall OSS · Drop #1</h2>
+              <p class="story-lead">
+                Ramble Hollow kicks off <strong>Free Fall OSS</strong>—thoughtfully crafted open-source software built to stay free forever, anchored on five clean domains so families and schools never type a cryptic preview URL.
+              </p>
+              <ul class="story-kpis">
+                <li>ramblehollow.com · .app · .dev · .org · .kids</li>
+                <li>MIT Open-Source code · Self-hostable by schools</li>
+                <li>Ready-to-share HN, LinkedIn, Reddit &amp; Reel pack</li>
+              </ul>
+              <details class="story-details">
+                <summary>Explore the domain map &amp; open-source distribution pack</summary>
+                <ul>
+                  <li><strong>ramblehollow.com</strong> — Parent &amp; educator storybook home, cast showcase, build stories, and school IT summary.</li>
+                  <li><strong>ramblehollow.app</strong> (plus <strong>.org</strong> &amp; <strong>.kids</strong>) — Direct 1-tap offline PWA with zero outbound links.</li>
+                  <li><strong>ramblehollow.dev</strong> — Live development preview &amp; <code>?devmap=1</code> contributor sandbox.</li>
+                </ul>
+                <p>
+                  Want the ready-to-publish Show HN post, 6-part Ariadne thread, Reddit write-up, and 60-second short video script? Grab them directly in <a href="https://github.com/mdostal/kids-learning-app/blob/dev/docs/CONTENT_STORIES.md" target="_blank" rel="noopener noreferrer"><code>docs/CONTENT_STORIES.md</code></a> or query <a href="data/ramble-hollow.json"><code>data/ramble-hollow.json</code></a>.
+                </p>
+              </details>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>Ramble Hollow · Build Stories</strong>
+          <p>Free Fall OSS · Drop #1 · Full repo story pack at <a href="https://github.com/mdostal/kids-learning-app/blob/dev/docs/CONTENT_STORIES.md" target="_blank" rel="noopener noreferrer" style="color: #ffd97d;">docs/CONTENT_STORIES.md</a>.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play App</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html">Press &amp; Schools</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="data/ramble-hollow.json">JSON Feed</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

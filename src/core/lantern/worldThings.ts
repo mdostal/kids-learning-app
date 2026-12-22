@@ -11,6 +11,8 @@
  * like `homeMap.ts`.
  */
 
+import type { ToyFoley } from './foleyToys';
+import { deckLocal, ICICLE_SPOTS, PLANK_PITCH, PLANK_SPOTS } from './footbridge';
 import { type Pt, type TrailNode } from './homeMap';
 
 /**
@@ -22,13 +24,24 @@ import { type Pt, type TrailNode } from './homeMap';
  * - `peek`: the door swings open on a warm room, someone inside peeks out and blinks, and it shuts.
  * - `ride`: the guide hops onto the sled for a short, joyful ride down the snowy hill.
  * - `spin`: the guide does a spinning pirouette on the ice with sparkles (ice pond).
+ * - `note`: the part plays its pentatonic note (a plank, an icicle or a log) and bounces (PANT-2651).
+ *   It is never busy: the voice budget in foleyToys.ts keeps fast taps from piling up.
+ * - `dusk`: the sun-and-moon bell rings and the home map drifts into dusk, or back to day (PANT-2651).
  */
-export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin';
+export type ThingTap = 'pick' | 'shake' | 'swing' | 'puff' | 'peek' | 'ride' | 'spin' | 'note' | 'dusk';
 
-export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin'];
+export const THING_TAPS: readonly ThingTap[] = ['pick', 'shake', 'swing', 'puff', 'peek', 'ride', 'spin', 'note', 'dusk'];
 
 /** How long each kind of reaction lasts (ms); a part is not tapped again until it is over. */
-export const TAP_MS: Record<Exclude<ThingTap, 'pick'>, number> = { shake: 1100, swing: 2000, puff: 1800, peek: 2400, ride: 2600, spin: 2200 };
+export const TAP_MS: Record<Exclude<ThingTap, 'pick' | 'note'>, number> = {
+  shake: 1100,
+  swing: 2000,
+  puff: 1800,
+  peek: 2400,
+  ride: 2600,
+  spin: 2200,
+  dusk: 1200,
+};
 
 /** One tappable part of a thing (a vegetable in the garden, one tree of a stand, a lantern, a door). */
 export interface ThingPart {
@@ -43,6 +56,10 @@ export interface ThingPart {
    * its top and its left edge.
    */
   cut?: Pt & { width: number; height: number };
+  /** A musical part's scale degree (0..7 of `PENTA`); a `note` part without one is not an instrument (the acorn basket). */
+  note?: number;
+  /** The surface sounds under a musical part's note. */
+  foley?: readonly ToyFoley[];
 }
 
 export interface WorldThing {
@@ -96,11 +113,11 @@ export const GARDEN: WorldThing = {
   ],
 };
 
-/** Snow-laden firs at the bottom-left of the village, below the Clouds sign. */
+/** Snow-laden firs at the bottom-left of Ramble Hollow, beside Sled Hill. */
 export const FIRS_WEST: WorldThing = {
   id: 'firs-west',
   tap: 'shake',
-  node: 'calm',
+  node: 'sledHill',
   area: { x: 115, y: 705, width: 230, height: 126 },
   parts: [
     { id: 'fir-1', at: { x: 45, y: 700 }, r: 42, cut: { x: 45, y: 646, width: 96, height: 244 } },
@@ -108,11 +125,11 @@ export const FIRS_WEST: WorldThing = {
   ],
 };
 
-/** The two snowy firs at the bottom of the plaza, between the Counting sign and the Making games. */
+/** The two snowy firs at the south edge of Ramble Hollow. */
 export const FIRS_SOUTH: WorldThing = {
   id: 'firs-south',
   tap: 'shake',
-  node: 'maker',
+  node: 'shoreBend',
   area: { x: 1012, y: 735, width: 166, height: 66 },
   parts: [
     { id: 'fir-1', at: { x: 950, y: 735 }, r: 30, cut: { x: 925, y: 683, width: 116, height: 170 } },
@@ -120,14 +137,60 @@ export const FIRS_SOUTH: WorldThing = {
   ],
 };
 
-/** A snowy fir past the Kwanzaa house, where the village meets the coast. */
+/** A snowy fir past the Kwanzaa house, where the village meets Shell Shore coast. */
 export const FIRS_EAST: WorldThing = {
   id: 'firs-east',
   tap: 'shake',
-  node: 'maker',
-  // Only the fir clear of the Shore signpost: the one behind the sign would steal its taps.
+  // The bend of the shore path the founder drew (2026-12-19), right below the firs.
+  node: 's10p5',
   area: { x: 1440, y: 500, width: 76, height: 110 },
   parts: [{ id: 'fir-1', at: { x: 1436, y: 500 }, r: 36, cut: { x: 1437, y: 475, width: 96, height: 210 } }],
+};
+
+/** A snow-dusted pine along the West Town trail between Doodle Path and Cloud Meadow (-1, 0). */
+export const FIRS_WEST_MEADOW: WorldThing = {
+  id: 'firs-west-meadow',
+  tap: 'shake',
+  node: 'writing',
+  area: { x: -780, y: 605, width: 110, height: 110 },
+  parts: [{ id: 'pine-west', at: { x: -780, y: 605 }, r: 38, cut: { x: -780, y: 605, width: 110, height: 110 } }],
+};
+
+/** A tall whispering pine east of the Whisper Woods clearing (0, -1). */
+export const FIRS_NORTH: WorldThing = {
+  id: 'firs-north',
+  tap: 'shake',
+  node: 'woods',
+  area: { x: 960, y: -560, width: 110, height: 110 },
+  parts: [{ id: 'pine-north', at: { x: 960, y: -560 }, r: 38, cut: { x: 960, y: -560, width: 110, height: 110 } }],
+};
+
+/** A snowy forest pine in the north-west pine clearing (-1, -1). */
+export const FIRS_NW: WorldThing = {
+  id: 'firs-nw',
+  tap: 'shake',
+  node: 'nwClearing',
+  area: { x: -340, y: -460, width: 110, height: 110 },
+  parts: [{ id: 'pine-nw', at: { x: -340, y: -460 }, r: 38, cut: { x: -340, y: -460, width: 110, height: 110 } }],
+};
+
+/** A breezy coastal pine on the north-east headlands (1, -1). */
+export const FIRS_NE: WorldThing = {
+  id: 'firs-ne',
+  tap: 'shake',
+  node: 'neCoast',
+  area: { x: 1660, y: -310, width: 110, height: 110 },
+  parts: [{ id: 'pine-ne', at: { x: 1660, y: -310 }, r: 38, cut: { x: 1660, y: -310, width: 110, height: 110 } }],
+};
+
+/** A shady pine in the south-west meadow near Letter Garden (-1, 1). */
+export const FIRS_SW: WorldThing = {
+  id: 'firs-sw',
+  tap: 'shake',
+  // The end of the painted path south-west of the Letters crossing (drawn 2026-12-19).
+  node: 's4p7',
+  area: { x: -640, y: 1265, width: 110, height: 110 },
+  parts: [{ id: 'pine-sw', at: { x: -640, y: 1265 }, r: 38, cut: { x: -640, y: 1265, width: 110, height: 110 } }],
 };
 
 /** The Christmas cabin's lanterns: one hanging from the porch roof, one standing on the step rail. */
@@ -152,15 +215,14 @@ export const HANUKKAH_CHIMNEY: WorldThing = {
   parts: [{ id: 'chimney', at: { x: 818, y: 134 }, r: 16 }],
 };
 
-/** The three houses' front doors. */
+/** The three holiday houses' front doors — full unclipped touch areas now that signposts stand well clear. */
 export const DOORS: readonly WorldThing[] = [
   {
     id: 'christmas-door',
     tap: 'peek',
     node: 'christmas',
     house: 'christmas',
-    // The Christmas signpost stands just below the door, so only the top of the door answers.
-    area: { x: 460, y: 358, width: 56, height: 52 },
+    area: { x: 460, y: 382, width: 56, height: 68 },
     parts: [{ id: 'door', at: { x: 460, y: 382 }, r: 16, cut: { x: 460, y: 388, width: 30, height: 56 } }],
   },
   {
@@ -176,41 +238,132 @@ export const DOORS: readonly WorldThing[] = [
     tap: 'peek',
     node: 'kwanzaa',
     house: 'kwanzaa',
-    // The Kwanzaa signpost stands in front of the door's foot, so only the top of the door answers.
-    area: { x: 1077, y: 392, width: 56, height: 52 },
+    area: { x: 1077, y: 410, width: 56, height: 74 },
     parts: [{ id: 'door', at: { x: 1077, y: 400 }, r: 18, cut: { x: 1077, y: 421, width: 30, height: 78 } }],
   },
 ];
 
-/** The sled's path down Sled Hill (painting pixels): crest, mid-slope groove, and snowy landing. */
+/**
+ * The sled's path down Sled Hill (painting pixels): the crest where it rests, the middle of the slope, and
+ * the open snow west of the chime bridge, which the founder's 12-20 layout put where the run used to end.
+ * A short run: it stops before the bridge and the little lit tree, with room for the nose and the hop off.
+ */
 export const SLED_RIDE: readonly Pt[] = [
-  { x: 98, y: 452 },
-  { x: 245, y: 548 },
-  { x: 375, y: 638 },
+  { x: 100, y: 481 },
+  { x: 157, y: 521 },
+  { x: 214, y: 562 },
 ];
 
-/** The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). */
+/**
+ * The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). It is a prop of
+ * its own (src/core/lantern/sledRig.ts, src/scenes/lantern/sledProp.ts) that rests where the small
+ * sled was painted on the map (that one is painted out), in the wedge between the two trails that
+ * meet at Sled Hill: the trail from s33p9 passes behind its backrest and the west gate trail in front
+ * of its runners. The area is the resting sled's box (SLED_REST_BOX).
+ */
 export const SLED: WorldThing = {
   id: 'sled',
   tap: 'ride',
-  node: 'calm',
-  area: { x: 98, y: 452, width: 100, height: 76 },
-  parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
+  node: 'sledHill',
+  area: { x: 100, y: 481, width: 176, height: 144 },
+  parts: [{ id: 'sled', at: { x: 100, y: 481 }, r: 76 }],
 };
 
 /** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */
 export const ICE_POND: WorldThing = {
   id: 'ice-pond',
   tap: 'spin',
-  node: 'plazaN',
-  // The touch area sits just below and to the left of the guide's resting spot at plaza so
-  // it never swallows a drag on the guide (PANT-2049 review: the pond blocked guide carry).
-  area: { x: 700, y: 540, width: 140, height: 80 },
-  parts: [{ id: 'ice', at: { x: 700, y: 540 }, r: 40 }],
+  node: 'plaza',
+  // Set clear of the guide's starting spot (`plaza`, the ring's north point) so it never swallows a drag on the guide.
+  area: { x: 675, y: 536, width: 128, height: 74 },
+  parts: [{ id: 'ice', at: { x: 675, y: 536 }, r: 36 }],
+};
+
+/**
+ * The Frosted Chime Footbridge on the Sled Hill trail (PANT-2651): one painted picture, a flat deck of
+ * six planks laid along the trail the guide walks across (`footbridge.ts`). The planks rise
+ * C D E G A C from west to east, so walking east plays up the scale and walking west down it; four
+ * icicles hang under the front beam. The parts sit where the picture's planks and beam are.
+ */
+export const CHIME_BRIDGE: WorldThing = {
+  id: 'chime-bridge',
+  tap: 'note',
+  node: 'sledHill',
+  // The whole picture, turned along the trail, and the icicles under it.
+  area: { x: 133, y: 560, width: 176, height: 122 },
+  parts: [
+    ...PLANK_SPOTS.map((at, deg): ThingPart => ({ id: `plank-${deg}`, at, r: 9, note: deg, foley: ['wood', 'snow'] })),
+    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: ICICLE_SPOTS[i]!, r: 7, note: deg, foley: ['ice'] })),
+  ],
+};
+
+/** A plank's footprint on the deck (painting px): half its width along the deck, half its length across it. */
+export const PLANK_HALF = { x: PLANK_PITCH / 2, y: 30 } as const;
+
+/** The plank under a point on the bridge (the guide's feet), if any: measured along and across the deck, which follows its trail. */
+export function plankAt(p: Pt, offset?: Pt): ThingPart | undefined {
+  const at = deckLocal(offset ? { x: p.x - offset.x, y: p.y - offset.y } : p);
+  return CHIME_BRIDGE.parts.find((q) => {
+    if (!q.id.startsWith('plank-')) return false;
+    const plank = deckLocal(q.at);
+    return Math.abs(at.along - plank.along) <= PLANK_HALF.x && Math.abs(at.across - plank.across) <= PLANK_HALF.y;
+  });
+}
+
+/** Where the beaver pops up on the east bank of the bridge to clap. */
+export const BEAVER_AT: Pt = { x: 232, y: 598 };
+
+/**
+ * The Acorn Xylophone in the Whisper Woods clearing, below the hollow log (PANT-2651).
+ * Eight birch logs from the longest and lowest on the left to the shortest and highest
+ * on the right (C5 up to E6), and an acorn basket above the high end: a tap on it rolls
+ * an acorn down the logs.
+ */
+export const ACORN_XYLOPHONE: WorldThing = {
+  id: 'acorn-xylophone',
+  tap: 'note',
+  node: 'woods',
+  area: { x: 640, y: -325, width: 210, height: 100 },
+  parts: [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((deg): ThingPart => ({ id: `log-${deg}`, at: { x: 558 + deg * 22, y: -318 }, r: 10, note: deg, foley: ['wood'] })),
+    { id: 'basket', at: { x: 727, y: -356 }, r: 14 },
+  ],
+};
+
+/** The acorn's falling run down the logs (scale degrees), the gap between notes (ms), and how many may roll at once. */
+export const ACORN_RUN: readonly number[] = [7, 5, 4, 2, 0];
+export const ACORN_GAP_MS = 140;
+export const MAX_ACORNS = { rich: 3, lite: 1 } as const;
+
+/** The Bedtime Twilight Dial: a sun-and-moon bell on a short post on the open snow east of the plaza (PANT-2651). */
+export const DIAL_BELL: WorldThing = {
+  id: 'dial-bell',
+  tap: 'dusk',
+  node: 'plazaNE',
+  area: { x: 900, y: 458, width: 56, height: 70 },
+  parts: [{ id: 'bell', at: { x: 900, y: 450 }, r: 20 }],
 };
 
 /** Every interactive thing on the home map. */
-export const WORLD_THINGS: readonly WorldThing[] = [GARDEN, FIRS_WEST, FIRS_SOUTH, FIRS_EAST, PORCH_LANTERNS, HANUKKAH_CHIMNEY, ICE_POND, ...DOORS, SLED];
+export const WORLD_THINGS: readonly WorldThing[] = [
+  GARDEN,
+  FIRS_WEST,
+  FIRS_SOUTH,
+  FIRS_EAST,
+  FIRS_WEST_MEADOW,
+  FIRS_NORTH,
+  FIRS_NW,
+  FIRS_NE,
+  FIRS_SW,
+  PORCH_LANTERNS,
+  HANUKKAH_CHIMNEY,
+  ICE_POND,
+  ...DOORS,
+  SLED,
+  CHIME_BRIDGE,
+  ACORN_XYLOPHONE,
+  DIAL_BELL,
+];
 
 /** How long a picked part takes to grow back (ms). */
 export const REGROW_MS = 6000;
@@ -223,12 +376,14 @@ export const PICK_REACH = 40;
  * moving), if it is within reach of the tap (a part growing back is skipped, so
  * tapping on picks its neighbours). Undefined for a tap on bare ground.
  */
-export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>): ThingPart | undefined {
+export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, offset?: Pt): ThingPart | undefined {
+  const px = offset ? p.x - offset.x : p.x;
+  const py = offset ? p.y - offset.y : p.y;
   let best: ThingPart | undefined;
   let bestFar = Infinity;
   for (const part of thing.parts) {
     if (picked.has(part.id)) continue;
-    const far = Math.hypot(part.at.x - p.x, part.at.y - p.y) - part.r;
+    const far = Math.hypot(part.at.x - px, part.at.y - py) - part.r;
     if (far < bestFar) {
       best = part;
       bestFar = far;

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HOLD_MS } from '../../src/core/gate';
+import { HOLD_MS, REST_MS } from '../../src/core/gate';
 import { PinStore, PIN_KEY } from '../../src/core/pin';
+import { AreaLockStore } from '../../src/core/areaLock';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
 import { gameName } from '../../src/core/gameList';
 import { isOpen, PLACES } from '../../src/core/places';
 import { allActivities, findWorld } from '../../src/core/worlds';
-import { ParentArea } from '../../src/parent/parentArea';
+import { ParentArea, walletText } from '../../src/parent/parentArea';
 import { memoryBackend, Pictures, type SavedPicture } from '../../src/core/pictures';
 
 function memoryStore() {
@@ -21,14 +22,16 @@ function setup(pictures?: Pictures, cardImage?: (p: SavedPicture) => Promise<str
   const sound = { muted: false, setMuted: vi.fn((m: boolean) => void (sound.muted = m)) };
   const clock = { t: 0 };
   const onClose = vi.fn();
-  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore });
-  return { host, store, progress, sound, clock, onClose, area };
+  const phonics = { forget: vi.fn() };
+  const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, onClose, pictures, cardImage, pinStore, phonics });
+  return { host, store, progress, sound, clock, onClose, phonics, area };
 }
 
-const q = (sel: string) => document.querySelector<HTMLElement>(`#parent ${sel}`);
+const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`#parent ${sel}`);
 const button = (text: string | RegExp) =>
   [...document.querySelectorAll<HTMLButtonElement>('#parent button')].find((b) =>
-    typeof text === 'string' ? b.textContent === text : text.test(b.textContent ?? ''),
+    // A picture button (the gate's chevron) is found by its spoken name.
+    [b.textContent, b.getAttribute('aria-label') ?? ''].some((t) => (typeof text === 'string' ? t === text : text.test(t))),
   )!;
 const fire = (node: Element, type: string) => node.dispatchEvent(new Event(type, { bubbles: true }));
 
@@ -40,13 +43,17 @@ function hold(s: { clock: { t: number } }, ms: number) {
   fire(b, 'pointerup');
 }
 
+/** Type a two-digit answer on the gate's number pad: right, or one too many. */
 function answerSum(right: boolean) {
-  const [, a, b] = /What is (\d+) \+ (\d+)\?/.exec(q('.p-sum')!.textContent!)!;
-  const answer = Number(a) + Number(b);
-  const pick = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-choice')].find((x) =>
-    right ? Number(x.textContent) === answer : Number(x.textContent) !== answer,
-  )!;
-  pick.click();
+  const [, a, b, c] = /What is (\d+) \+ (\d+) \+ (\d+)\?/.exec(q('.p-sum')!.textContent!)!;
+  const answer = Number(a) + Number(b) + Number(c) + (right ? 0 : 1);
+  typeNumber(String(answer));
+}
+
+function typeNumber(digits: string) {
+  for (const d of digits) {
+    [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((x) => x.textContent === d)!.click();
+  }
 }
 
 function unlock(s: { area: ParentArea; clock: { t: number } }) {
@@ -78,7 +85,7 @@ describe('ParentArea: the grown-up gate', () => {
   it('hold 3 seconds, then a wrong answer keeps it locked with a new sum', () => {
     s.area.open();
     hold(s, HOLD_MS);
-    expect(q('.p-sum')!.textContent).toMatch(/What is \d+ \+ \d+\?/);
+    expect(q('.p-sum')!.textContent).toMatch(/What is \d+ \+ \d+ \+ \d+\?/);
     answerSum(false);
     expect(q('.p-settings')).toBeNull();
     expect(q('.p-wrong')!.hidden).toBe(false);
@@ -91,6 +98,54 @@ describe('ParentArea: the grown-up gate', () => {
     answerSum(false);
     answerSum(false);
     expect(q('.p-hold')).not.toBeNull();
+  });
+
+  it('after three wrong answers the hold rests, even when the area is closed and opened again', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    answerSum(false);
+    answerSum(false);
+    answerSum(false);
+    expect(s.host.dataset.gate).toBe('resting');
+    expect(q<HTMLButtonElement>('.p-hold')!.disabled).toBe(true);
+    s.area.close();
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('resting');
+    hold(s, HOLD_MS);
+    expect(q('.p-sum')).toBeNull();
+    s.clock.t += REST_MS;
+    s.area.close();
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('hold');
+    hold(s, HOLD_MS);
+    answerSum(true);
+    expect(s.area.unlocked).toBe(true);
+  });
+
+  it('the gate is for grown-ups in pictures: a padlock badge, what it keeps safe, and a chevron back to play', () => {
+    s.area.open();
+    expect(s.host.dataset.gate).toBe('hold');
+    expect(q('.p-gate-badge svg')).not.toBeNull();
+    expect(document.querySelectorAll('#parent .p-protects li').length).toBe(4);
+    const back = button('Back to play');
+    expect(back.classList.contains('p-chevron')).toBe(true);
+    expect(back.querySelector('svg')).not.toBeNull();
+    back.click();
+    expect(s.area.isOpen).toBe(false);
+  });
+
+  it('the sum is typed on a number pad and checks itself at two digits', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    expect(document.querySelectorAll('#parent .p-num-key').length).toBe(11);
+    expect(q('.p-pin-pad')).toBeNull(); // the PIN pad stays its own thing
+    typeNumber('1');
+    expect(q('.p-typed')!.textContent).toContain('1');
+    expect(s.host.dataset.gate).toBe('sum');
+    typeNumber('⌫'); // a slip can be taken back
+    expect(q('.p-typed')!.textContent).not.toContain('1');
+    answerSum(true);
+    expect(s.area.unlocked).toBe(true);
   });
 
   it('the right answer opens the settings', () => {
@@ -135,6 +190,7 @@ describe('ParentArea: settings', () => {
   });
 
   it('sound on and off', () => {
+    q('[data-tab="device"]')!.click();
     expect(q('[data-sound="on"]')!.getAttribute('aria-pressed')).toBe('true');
     q('[data-sound="off"]')!.click();
     expect(s.sound.setMuted).toHaveBeenLastCalledWith(true);
@@ -148,6 +204,7 @@ describe('ParentArea: settings', () => {
     s.area.open();
     expect(q('.p-privacy')).toBeNull();
     unlock(s);
+    q('[data-tab="device"]')!.click();
     const details = q('.p-privacy') as HTMLDetailsElement;
     expect(details.open).toBe(false);
     expect(details.querySelector('summary')!.textContent).toBe('Privacy policy');
@@ -159,11 +216,31 @@ describe('ParentArea: settings', () => {
     s.progress.complete('stub', 'star-2');
     button('Reset progress').click();
     expect(s.progress.totalStars).toBe(2); // not yet
+    expect(s.phonics.forget).not.toHaveBeenCalled();
     button(/Tap again/).click();
     expect(s.progress.totalStars).toBe(0);
+    expect(s.phonics.forget).toHaveBeenCalledWith(s.progress.child.id); // the phonics ladder goes too (PANT-2636)
     expect(q('.p-stars')!.textContent).toBe('Fox: 0 stars earned so far.');
+    expect(q('.p-wallet')!.textContent).toBe(walletText(0, 0, 0));
     button('Back to play').click();
     expect(s.onClose).toHaveBeenCalledWith({ reset: true, changed: true });
+  });
+
+  it('tells grown-ups the shop wallet in words', () => {
+    expect(walletText(1, 3, 2)).toBe('In the jar: 1 heart and 3 stars to spend. Cozy Shop: 2 things bought.');
+    expect(walletText(0, 1, 1)).toBe('In the jar: 0 hearts and 1 star to spend. Cozy Shop: 1 thing bought.');
+  });
+
+  it('counts treats in the pocket as shop things bought', () => {
+    const t = setup();
+    t.progress.earn('activity-replay', 3);
+    t.progress.openShop();
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    expect(t.progress.buy('treat-cookie')).toBe('bought');
+    t.progress.closeShop();
+    expect(t.progress.owned.length).toBe(0);
+    unlock(t);
+    expect(q('.p-wallet')!.textContent).toBe(walletText(1, 0, 2));
   });
 
   it('the reset confirmation runs out if the grown-up waits', () => {
@@ -191,6 +268,7 @@ describe('ParentArea: My pictures', () => {
     await pictures.save('kwanzaa/table', {}, []);
     const s = setup(pictures);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
     expect(q('.p-picture-count')!.textContent).toContain('2 of 30');
     expect(q('.p-pictures')!.textContent).toContain('Kwanzaa table');
@@ -207,6 +285,7 @@ describe('ParentArea: My pictures', () => {
     const cardImage = vi.fn(async () => 'data:image/png;base64,AAAA');
     const s = setup(pictures, cardImage);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(2));
     expect(q('.p-pictures')!.textContent).toContain('Card');
     expect(document.querySelectorAll('#parent .p-card-print')).toHaveLength(1);
@@ -239,6 +318,7 @@ describe('ParentArea: My pictures', () => {
     await pictures.save('writing/greeting-card', { front: 'winter' }, []);
     const s = setup(pictures);
     unlock(s);
+    q('[data-tab="device"]')!.click();
     await vi.waitFor(() => expect(document.querySelectorAll('#parent .p-pictures li')).toHaveLength(1));
     expect(document.querySelector('#parent .p-card-print')).toBeNull();
   });
@@ -246,6 +326,7 @@ describe('ParentArea: My pictures', () => {
   it('hides the section without a picture store', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="device"]')!.click();
     expect(q('.p-picture-count')!.closest('section')!.hidden).toBe(true);
   });
 });
@@ -295,6 +376,36 @@ describe('ParentArea: children (plan section 3)', () => {
     expect(q('.p-child-settings h2')!.textContent).toBe("Ada's settings");
   });
 
+  it('"Show words when the guide talks" is off by default, saved per child, and kept across a reload', () => {
+    expect(q('[data-captions="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-child-settings')!.textContent).toContain('Show words when the guide talks');
+    q('[data-captions="on"]')!.click();
+    expect(s.progress.child.captions).toBe(true);
+    expect(q('[data-captions="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].captions).toBe(true);
+    expect(new Progress(s.store).child.captions).toBe(true);
+    button('Back to play').click(); // the game hears that something changed
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+    unlock(s);
+    q('[data-captions="off"]')!.click();
+    expect(s.progress.child.captions).toBeUndefined();
+  });
+
+  it('"Words on signs" is off by default, saved per child, and tells the game something changed', () => {
+    expect(q('[data-sign-words="off"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.p-child-settings')!.textContent).toContain('Words on signs');
+    q('[data-sign-words="on"]')!.click();
+    expect(s.progress.child.signWords).toBe(true);
+    expect(q('[data-sign-words="on"]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(JSON.parse(s.store.data.get(PROGRESS_KEY)!).children[0].signWords).toBe(true);
+    expect(new Progress(s.store).child.signWords).toBe(true);
+    button('Back to play').click(); // the map redraws with the words
+    expect(s.onClose).toHaveBeenCalledWith({ reset: false, changed: true });
+    unlock(s);
+    q('[data-sign-words="off"]')!.click();
+    expect(s.progress.child.signWords).toBeUndefined();
+  });
+
   it('tapping a child makes them the player and tells the game something changed', () => {
     button('+ Add a child').click();
     const first = s.progress.children[0]!.id;
@@ -309,8 +420,10 @@ describe('ParentArea: children (plan section 3)', () => {
     button('+ Add a child').click();
     button('Remove Owl').click();
     expect(s.progress.children).toHaveLength(2);
+    const owl = s.progress.child.id;
     button(/Tap again to remove Owl/).click();
     expect(s.progress.children.map((c) => c.badge)).toEqual(['fox']);
+    expect(s.phonics.forget).toHaveBeenCalledWith(owl);
   });
 
   it('shows the badge picture when the game gives one', () => {
@@ -406,12 +519,14 @@ describe('ParentArea: the grown-up PIN', () => {
   it('without a pinStore dep, no PIN section appears', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     expect(q('.p-settings')!.textContent).not.toContain('Grown-up PIN');
   });
 
   it('with no PIN set, the settings show "Set a PIN"', () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     expect(s.area.unlocked).toBe(true);
     expect(button('Set a PIN')).toBeTruthy();
     expect(q('.p-settings')!.textContent).toContain('No PIN set');
@@ -420,6 +535,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('setting a PIN: type twice, then it is saved', async () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     button('Set a PIN').click();
     // Type the PIN the first time.
     await typePin('5678');
@@ -436,6 +552,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('mismatched confirmation starts over', async () => {
     const s = pinSetup();
     unlock(s);
+    q('[data-tab="lock"]')!.click();
     button('Set a PIN').click();
     await typePin('1234');
     expect(q('.p-card')!.textContent).toContain('Type it again');
@@ -489,6 +606,7 @@ describe('ParentArea: the grown-up PIN', () => {
     hold(s, HOLD_MS);
     await typePin('1234');
     await vi.waitFor(() => expect(q('.p-settings')).not.toBeNull());
+    q('[data-tab="lock"]')!.click();
     // Remove the PIN
     button('Remove PIN').click();
     await vi.waitFor(() => expect(button('Set a PIN')).toBeTruthy());
@@ -504,6 +622,7 @@ describe('ParentArea: the grown-up PIN', () => {
   it('hides Jump to a place when no jump dep is given', () => {
     const s = setup();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     expect(q('.p-jumps')).toBeNull();
   });
 
@@ -530,6 +649,7 @@ describe('ParentArea: jump to a place', () => {
   it('lists every place and every activity, and marks closed places', () => {
     const s = withJump();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     const places = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-jump-place')];
     expect(places.map((b) => b.dataset.place)).toEqual(PLACES.map((p) => p.id));
     for (const place of PLACES) {
@@ -551,6 +671,7 @@ describe('ParentArea: jump to a place', () => {
   it('closes the area and calls the jump dep with the place or activity ids', () => {
     const s = withJump();
     unlock(s);
+    q('[data-tab="jump"]')!.click();
     const place = document.querySelector<HTMLButtonElement>('#parent .p-jump-place[data-place="letters"]')!;
     place.click();
     expect(s.area.isOpen).toBe(false);
@@ -561,10 +682,226 @@ describe('ParentArea: jump to a place', () => {
     s.area.open();
     hold(s, HOLD_MS);
     answerSum(true);
+    q('[data-tab="jump"]')!.click();
     const act = document.querySelector<HTMLButtonElement>('#parent .p-jump-act[data-place="letters"]')!;
     const id = act.dataset.activity;
     act.click();
     expect(s.area.isOpen).toBe(false);
     expect(s.jump.activity).toHaveBeenCalledWith('letters', id);
+  });
+});
+
+describe('ParentArea: 4-tab layout & Jump search (PANT-2483)', () => {
+  it('renders 4 tabs and filters Jump worlds live via search', () => {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const jump = { place: vi.fn(), activity: vi.fn() };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, jump });
+    unlock({ area, clock });
+
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('#parent [role="tab"]')];
+    expect(tabs.map((t) => t.dataset.tab)).toEqual(['kids', 'jump', 'lock', 'device']);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+
+    // Switch to Jump tab: all world accordions start collapsed
+    q('[data-tab="jump"]')!.click();
+    const accordions = [...document.querySelectorAll<HTMLDetailsElement>('#parent details.p-jump-world')];
+    expect(accordions.length).toBeGreaterThan(0);
+    expect(accordions.every((d) => !d.open)).toBe(true);
+
+    // Search narrows places and auto-opens matching accordion
+    const search = document.querySelector<HTMLInputElement>('#parent .p-jump-search')!;
+    search.value = 'find-letter';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    const lettersDetails = document.querySelector<HTMLDetailsElement>('#parent details.p-jump-world[data-place="letters"]')!;
+    expect(lettersDetails.hidden).toBe(false);
+    expect(lettersDetails.open).toBe(true);
+    const numbersDetails = document.querySelector<HTMLDetailsElement>('#parent details.p-jump-world[data-place="numbers"]')!;
+    expect(numbersDetails.hidden).toBe(true);
+  });
+});
+
+describe('ParentArea: Parental Area / Game Lock (PANT-2430)', () => {
+  it('locks to a selected world or activity, calls onAreaLockChange, and unlocks cleanly', () => {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const areaLock = new AreaLockStore(memoryStore());
+    const onAreaLockChange = vi.fn();
+    const clock = { t: 0 };
+    const area = new ParentArea(host, {
+      progress,
+      sound,
+      areaLock,
+      onAreaLockChange,
+      currentLocation: () => ({ kind: 'world', worldId: 'letters', zoneId: 'main' }),
+      now: () => clock.t,
+      rng: () => 0.3,
+    });
+    unlock({ area, clock });
+    q('[data-tab="lock"]')!.click();
+
+    expect(q('.p-lock-status')!.getAttribute('data-locked')).toBe('0');
+    // Quick-lock to current location closes settings and persists lock
+    q('[data-lock-current="1"]')!.click();
+    expect(area.isOpen).toBe(false);
+    expect(areaLock.lock).toEqual({ kind: 'world', worldId: 'letters', zoneId: 'main' });
+    expect(onAreaLockChange).toHaveBeenLastCalledWith({ kind: 'world', worldId: 'letters', zoneId: 'main' });
+
+    // Reopen, switch to Lock tab, and unlock
+    unlock({ area, clock });
+    q('[data-tab="lock"]')!.click();
+    expect(q('.p-lock-status')!.getAttribute('data-locked')).toBe('1');
+    q('[data-lock-clear="1"]')!.click();
+    expect(areaLock.locked).toBe(false);
+    expect(onAreaLockChange).toHaveBeenLastCalledWith(null);
+
+    // Pick a single activity via dropdowns and lock
+    const worldSel = document.querySelector<HTMLSelectElement>('#parent [data-lock-world]')!;
+    worldSel.value = 'letters';
+    worldSel.dispatchEvent(new Event('change'));
+    const scopeSel = document.querySelector<HTMLSelectElement>('#parent [data-lock-scope]')!;
+    scopeSel.value = 'activity:find-letter';
+    scopeSel.dispatchEvent(new Event('change'));
+    q('[data-lock-apply="1"]')!.click();
+    expect(areaLock.lock).toEqual({ kind: 'activity', worldId: 'letters', activityId: 'find-letter' });
+  });
+});
+
+describe('ParentArea: About Ramble Hollow (PANT-2402)', () => {
+  it('shows the plain-language About Ramble Hollow summary on the Device tab behind the gate', () => {
+    const s = setup();
+    unlock(s);
+    q('[data-tab="device"]')!.click();
+
+    const about = q('.p-about');
+    expect(about).not.toBeNull();
+    const text = about!.textContent ?? '';
+    expect(text).toContain('About Ramble Hollow');
+    expect(text).toContain('free');
+    expect(text).toContain('no ads');
+    expect(text).toContain('no purchases');
+    expect(text).toContain('no accounts');
+    expect(text).toContain('no data collected');
+    expect(text).toContain('stays on this device');
+    expect(text).toContain('no outside links');
+  });
+});
+
+describe('ParentArea: Adaptive Learning Tab', () => {
+  it('renders the Learning tab with presets, mastery summary, explainability top-3, and launch/lock actions', async () => {
+    const { LearningSessionStore } = await import('../../src/core/learningSession');
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const areaLock = new AreaLockStore(memoryStore());
+    const onAreaLockChange = vi.fn();
+    const learningStore = new LearningSessionStore(memoryStore());
+    const launchTrail = vi.fn();
+    const clock = { t: 10_000 };
+
+    const area = new ParentArea(host, {
+      progress,
+      sound,
+      areaLock,
+      onAreaLockChange,
+      learning: { store: learningStore, launchTrail },
+      now: () => clock.t,
+      rng: () => 0.3,
+    });
+
+    unlock({ area, clock });
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('#parent [role="tab"]')];
+    expect(tabs.map((t) => t.dataset.tab)).toEqual(['kids', 'learning', 'jump', 'lock', 'device']);
+
+    q('[data-tab="learning"]')!.click();
+    expect(q('.p-learning-section')).not.toBeNull();
+    expect(q('.p-explain-card')).not.toBeNull();
+    expect(document.querySelectorAll('#parent .p-explain-item').length).toBeGreaterThan(0);
+
+    // Switch preset to Math Only
+    q('[data-preset="math-only"]')!.click();
+    expect(learningStore.getConfig(progress.child.id).presetId).toBe('math-only');
+
+    // Lock Child to Trail sets AreaLock kind 'learning' and launches Trail
+    q('[data-learn-lock="1"]')!.click();
+    expect(area.isOpen).toBe(false);
+    expect(areaLock.lock).toEqual({ kind: 'learning', presetId: 'math-only' });
+    expect(onAreaLockChange).toHaveBeenLastCalledWith({ kind: 'learning', presetId: 'math-only' });
+    expect(launchTrail).toHaveBeenCalledWith({ presetId: 'math-only', locked: true });
+  });
+});
+
+describe('ParentArea: the Voice setting (per child)', () => {
+  type Choice = { id: string; label: string; ready: boolean; canSave: boolean };
+  const usual: Choice = { id: 'default', label: 'Usual voice', ready: true, canSave: false };
+  function withVoices(list: () => Choice[], save?: (voice: string, onProgress: (done: number, total: number) => void) => Promise<boolean>) {
+    document.body.innerHTML = '<div id="game"></div>';
+    const host = document.getElementById('game')!;
+    const progress = new Progress(memoryStore());
+    const sound = { muted: false, setMuted: vi.fn() };
+    const clock = { t: 0 };
+    const area = new ParentArea(host, { progress, sound, now: () => clock.t, rng: () => 0.3, voices: { choices: list, ...(save ? { save } : {}) } });
+    return { host, clock, area, progress };
+  }
+
+  it('is hidden while there is only the usual voice (a child never sees a voice they cannot use)', () => {
+    const s = withVoices(() => [usual]);
+    unlock(s);
+    expect(q('[data-voice]')).toBeNull();
+    expect(q('.p-child-settings')!.textContent).not.toContain('Voice');
+  });
+
+  it('lists the usual voice and every ready set; the pick is this child’s only', () => {
+    const s = withVoices(() => [usual, { id: 'dad', label: 'Dad', ready: true, canSave: false }]);
+    unlock(s);
+    expect([...document.querySelectorAll<HTMLButtonElement>('#parent [data-voice]')].map((b) => b.textContent)).toEqual(['Usual voice', 'Dad']);
+    expect(q('[data-voice="default"]')!.getAttribute('aria-pressed')).toBe('true');
+    q<HTMLButtonElement>('[data-voice="dad"]')!.click();
+    expect(s.progress.child.voice).toBe('dad');
+    expect(q('[data-voice="dad"]')!.getAttribute('aria-pressed')).toBe('true');
+    const first = s.progress.child.id;
+    s.progress.addChild('owl');
+    s.progress.selectChild(s.progress.children.find((c) => c.id !== first)!.id);
+    s.area.close();
+    unlock(s);
+    expect(q('[data-voice="default"]')!.getAttribute('aria-pressed')).toBe('true');
+    q<HTMLButtonElement>('[data-voice="default"]')!.click();
+    expect(s.progress.children.find((c) => c.id === first)!.voice).toBe('dad');
+  });
+
+  it('a confirmed set outside the install is offered to save for offline, with progress, then it can be picked', async () => {
+    let saved = false;
+    let finish: (ok: boolean) => void = () => undefined;
+    const save = vi.fn((_voice: string, onProgress: (done: number, total: number) => void) => {
+      onProgress(1, 3);
+      return new Promise<boolean>((r) => (finish = (ok) => r(ok)));
+    });
+    const s = withVoices(() => [usual, { id: 'kore', label: 'Kore', ready: saved, canSave: !saved }], save);
+    unlock(s);
+    expect(q('[data-voice="kore"]')).toBeNull();
+    q<HTMLButtonElement>('[data-voice-save="kore"]')!.click();
+    expect(save).toHaveBeenCalledWith('kore', expect.any(Function));
+    expect(q('.p-voice-save-note')!.textContent).toBe('Saving Kore: 1 of 3');
+    expect(q<HTMLButtonElement>('[data-voice-save="kore"]')!.disabled).toBe(true);
+    saved = true;
+    finish(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(q('[data-voice-save="kore"]')).toBeNull();
+    expect(q('[data-voice="kore"]')).not.toBeNull();
+  });
+
+  it('a failed save says so and can be tried again', async () => {
+    const s = withVoices(() => [usual, { id: 'kore', label: 'Kore', ready: false, canSave: true }], async () => false);
+    unlock(s);
+    q<HTMLButtonElement>('[data-voice-save="kore"]')!.click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(q('.p-voice-save-note')!.textContent).toMatch(/could not be saved/);
+    expect(q<HTMLButtonElement>('[data-voice-save="kore"]')!.disabled).toBe(false);
   });
 });

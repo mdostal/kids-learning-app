@@ -18,82 +18,66 @@ steps:
     expected: "The map has closed. The screen shows an outdoor place with the round teal creature and several round white signs that each have a small picture on them."
     do: { vision: "the round place picture on the map that shows a wooden toy block with a lowercase letter a on it" }
 
-  - action: "[find-letter] Tap the picture sign that shows a pink flower with a capital letter A in its center"
-    expected: "A small cream card with a brown border has appeared. It shows a big picture of a pink flower with a capital letter A in its center and has a round green button with a white triangle on it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a pink flower with a capital letter A in its center" }
-
-  - action: "[find-letter] Tap the round green button with the white triangle on the card"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a pink flower with a capital letter A in its center."
-    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
-
-  - action: "[find-letter] Look at the game's opening screen"
-    expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
-    do: { wait: 2500 }
-
-  - action: "[find-letter] Tap the round close button with the white X"
-    expected: "The cream panel is gone and the round white picture signs are visible again."
-    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
-
-  - action: "[letter-pairs] Tap the picture sign that shows a cream tile with a capital A and a light blue tile with a small a, joined by a red link"
-    expected: "A small cream card with a brown border has appeared. It shows a big picture of a cream tile with a capital A and a light blue tile with a small a, joined by a red link and has a round green button with a white triangle on it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a capital A and a light blue tile with a small a, joined by a red link" }
-
-  - action: "[letter-pairs] Tap the round green button with the white triangle on the card"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a capital A and a light blue tile with a small a, joined by a red link."
-    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
-
-  - action: "[letter-pairs] Look at the game's opening screen"
-    expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
-    do: { wait: 2500 }
-
-  - action: "[letter-pairs] Tap the round close button with the white X"
-    expected: "The cream panel is gone and the round white picture signs are visible again."
-    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
-
-  - action: "[letter-sounds] Tap the picture sign that shows a cream tile with a small letter m and blue sound waves coming out of it"
+  - action: "[sound-bench] Tap the picture sign that shows a cream tile with a small letter m and blue sound waves coming out of it"
     expected: "A small cream card with a brown border has appeared. It shows a big picture of a cream tile with a small letter m and blue sound waves coming out of it and has a round green button with a white triangle on it."
     do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a cream tile with a small letter m and blue sound waves coming out of it" }
 
-  - action: "[letter-sounds] Tap the round green button with the white triangle on the card"
+  - action: "[sound-bench] Tap the round green button with the white triangle on the card"
     expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a cream tile with a small letter m and blue sound waves coming out of it."
     do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
-  - action: "[letter-sounds] Look at the game's opening screen"
+  - action: "[sound-bench] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
     do: { wait: 2500 }
 
-  - action: "[letter-sounds] Tap the round close button with the white X"
+  - action: "[sound-bench] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[abc-train] Tap the picture sign that shows a toy train engine with a puff of smoke"
-    expected: "A small cream card with a brown border has appeared. It shows a big picture of a toy train engine with a puff of smoke and has a round green button with a white triangle on it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a toy train engine with a puff of smoke" }
+  - action: "[sound-bee] Tap the picture sign that shows a round yellow bee with black stripes and see-through wings"
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a round yellow bee with black stripes and see-through wings and has a round green button with a white triangle on it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a round yellow bee with black stripes and see-through wings" }
 
-  - action: "[abc-train] Tap the round green button with the white triangle on the card"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a toy train engine with a puff of smoke."
+  - action: "[sound-bee] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a round yellow bee with black stripes and see-through wings."
     do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
-  - action: "[abc-train] Look at the game's opening screen"
+  - action: "[sound-bee] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
     do: { wait: 2500 }
 
-  - action: "[abc-train] Tap the round close button with the white X"
+  - action: "[sound-bee] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }
 
-  - action: "[look-find] Tap the picture sign that shows a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud"
-    expected: "A small cream card with a brown border has appeared. It shows a big picture of a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud and has a round green button with a white triangle on it."
-    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud" }
+  - action: "[slide-sled] Tap the picture sign that shows a blue river with gray stepping stones leading across it between grassy banks"
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a blue river with gray stepping stones leading across it between grassy banks and has a round green button with a white triangle on it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a blue river with gray stepping stones leading across it between grassy banks" }
 
-  - action: "[look-find] Tap the round green button with the white triangle on the card"
-    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a little painted meadow in a round wooden frame, a red ladybug on the grass under a white cloud."
+  - action: "[slide-sled] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a blue river with gray stepping stones leading across it between grassy banks."
     do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
 
-  - action: "[look-find] Look at the game's opening screen"
+  - action: "[slide-sled] Look at the game's opening screen"
     expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
     do: { wait: 2500 }
 
-  - action: "[look-find] Tap the round close button with the white X"
+  - action: "[slide-sled] Tap the round close button with the white X"
+    expected: "The cream panel is gone and the round white picture signs are visible again."
+    do: { vision: "the round orange button with a white X at the top right of the cream panel" }
+
+  - action: "[read-reveal] Tap the picture sign that shows a magnifying glass with a wooden handle and a light blue lens"
+    expected: "A small cream card with a brown border has appeared. It shows a big picture of a magnifying glass with a wooden handle and a light blue lens and has a round green button with a white triangle on it."
+    do: { vision: "the round white picture sign (on a post or lying flat) whose picture is a magnifying glass with a wooden handle and a light blue lens" }
+
+  - action: "[read-reveal] Tap the round green button with the white triangle on the card"
+    expected: "A large cream panel with a brown border has opened, and the small name plate on the panel's top edge shows a small picture of a magnifying glass with a wooden handle and a light blue lens."
+    do: { vision: "the round green button with a white triangle pointing right, on the small cream card" }
+
+  - action: "[read-reveal] Look at the game's opening screen"
+    expected: "Look only at the big cream panel. All four of these are true: (1) nothing inside it is cut off by the panel's brown border; (2) no picture, number or letter lies on top of another one so that part of it is hidden or hard to see; (3) every number and letter in it is easy to read; (4) from the pictures alone, without reading any words, a young child could tell what to tap or do first."
+    do: { wait: 2500 }
+
+  - action: "[read-reveal] Tap the round close button with the white X"
     expected: "The cream panel is gone and the round white picture signs are visible again."
     do: { vision: "the round orange button with a white X at the top right of the cream panel" }

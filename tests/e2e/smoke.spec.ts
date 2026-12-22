@@ -1,10 +1,13 @@
 import { expect, test, waitFor } from './test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { textHash } from '../../src/core/voicePack';
+import { BUDGET, mb } from '../../scripts/budget.mjs';
 import { audioContexts, countAudioContexts, earnStar, endSpeech, expectScene, recordSpeech, spoken, SPOTS, tapDesign, enterPlace } from './helpers';
 
 const guideLines = JSON.parse(readFileSync('content/lines/guide.json', 'utf8')).lines;
 const worldLines = JSON.parse(readFileSync('content/lines/worlds.json', 'utf8')).lines;
+const lanternLines = JSON.parse(readFileSync('content/lines/lantern.json', 'utf8')).lines;
 
 test.describe('smoke', () => {
   test('loads the hub with no errors and no sound before a tap', async ({ page }) => {
@@ -60,8 +63,11 @@ test.describe('smoke', () => {
     await endSpeech(page);
     await expect(page.locator('#game')).toHaveAttribute('data-speaking', '0');
 
+    // The map's place card says where the pin goes before the go button is tapped (ui-redo slice 3).
     await enterPlace(page, 'letters');
-    await expect.poll(() => spoken(page)).toEqual([guideLines.welcome.text, guideLines['map.open'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
+    await expect
+      .poll(() => spoken(page))
+      .toEqual([guideLines.welcome.text, guideLines['map.open'].text, lanternLines['ask.letters'].text, guideLines['door.go'].text, worldLines['letters.arrive'].text]);
 
     await tapDesign(page, 1116, 64); // mute
     await expect(page.locator('#game')).toHaveAttribute('data-muted', '1');
@@ -71,18 +77,55 @@ test.describe('smoke', () => {
     expect((await spoken(page)).length).toBe(before);
   });
 
-  test('installable manifest: landscape, icons present', async ({ page, request }) => {
+  test('installable manifest: Ramble Hollow branding, favicon.ico, Apple touch, standard + maskable icons, and OG share card', async ({ page, request }) => {
     await page.goto('./');
+    await expect(page).toHaveTitle('Ramble Hollow');
+
+    // 1. Multi-resolution favicon.ico (ICO header magic: 00 00 01 00)
+    const fav = await request.get('favicon.ico');
+    expect(fav.ok(), 'favicon.ico').toBe(true);
+    const favBuf = await fav.body();
+    expect(favBuf.subarray(0, 4).toString('hex')).toBe('00000100');
+    expect(favBuf.readUInt16LE(4)).toBeGreaterThanOrEqual(2); // multiple icon sizes packed
+
+    // 2. Apple Touch Icon (180x180 valid PNG for iOS/iPadOS Home Screen)
+    const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+    expect(appleHref).toBeTruthy();
+    const appleRes = await request.get(appleHref!);
+    expect(appleRes.ok(), appleHref!).toBe(true);
+    const appleBuf = await appleRes.body();
+    expect(appleBuf.subarray(0, 4).toString('hex')).toBe('89504e47');
+    expect({ w: appleBuf.readUInt32BE(16), h: appleBuf.readUInt32BE(20) }).toEqual({ w: 180, h: 180 });
+
+    // 3. Web App Manifest (Chrome/Edge/Android/iOS PWA installability)
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     expect(href).toBeTruthy();
     const manifest = await (await request.get(href!)).json();
+    expect(manifest.name).toBe('Ramble Hollow');
+    expect(manifest.short_name).toBe('Ramble Hollow');
     expect(manifest.orientation).toBe('landscape');
     expect(manifest.display).toBe('fullscreen');
-    for (const icon of manifest.icons as { src: string; sizes: string }[]) {
+    expect(manifest.id).toBeTruthy();
+
+    const icons = manifest.icons as { src: string; sizes: string; purpose?: string }[];
+    for (const icon of icons) {
       const res = await request.get(icon.src);
       expect(res.ok(), icon.src).toBe(true);
+      const buf = await res.body();
+      expect(buf.subarray(0, 4).toString('hex'), `${icon.src} PNG header`).toBe('89504e47');
+      const [wantW, wantH] = icon.sizes.split('x').map(Number);
+      expect({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) }, icon.src).toEqual({ w: wantW, h: wantH });
     }
-    expect((manifest.icons as { sizes: string }[]).map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(icons.some((i) => i.purpose?.includes('maskable'))).toBe(true);
+
+    // 4. Open Graph social share card (iMessage / WhatsApp / X link preview)
+    const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(ogImg).toBeTruthy();
+    const ogRes = await request.get(ogImg!);
+    expect(ogRes.ok(), ogImg!).toBe(true);
+    const ogBuf = await ogRes.body();
+    expect(ogBuf.subarray(0, 2).toString('hex')).toBe('ffd8'); // JPEG
   });
 
   test('runs offline after the first visit', async ({ page, context }) => {
@@ -106,6 +149,80 @@ test.describe('smoke', () => {
     await page.reload();
     await expectScene(page, 'hub');
     await expect(page.locator('#game')).toHaveAttribute('data-stars', '1');
+    await context.setOffline(false);
+  });
+});
+
+/**
+ * What a first visit downloads (founder, 2026-12-12: the host counted tens of thousands of requests).
+ * The install list is every file a new device fetches once; this is the one place its limits are set.
+ */
+// Current launch copy (2026-12-14): 500 files / ~48.5 MB (voice packs + 24 painted interiors + 9 launch 1x/2x tiles).
+// The byte limit is scripts/budget.mjs's (55 MiB, 57,671,680 bytes), so the build check and this test can't disagree.
+const INSTALL_BUDGET = { files: 550, bytes: BUDGET.maxBytes };
+
+test.describe('the install copy stays small in requests', () => {
+  test('the install list is within the budget, and holds the voice as packs, not one file per line', async ({ request }) => {
+    const sw = await (await request.get('sw.js')).text();
+    const urls = [...sw.matchAll(/url:"([^"]+)"/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(50);
+    expect(urls.length, 'files in the install list').toBeLessThanOrEqual(INSTALL_BUDGET.files);
+    expect(urls.filter((u) => /audio\/voice\/[^/]+\/[0-9a-f]{8}\.ogg$/.test(u))).toEqual([]);
+    const packs = urls.filter((u) => u.endsWith('.pack'));
+    expect(packs.length).toBeGreaterThan(0);
+    // At most 16 packs per recorded voice (Leda, and the founder's once imported: tools/voice/import-takes.mjs).
+    const voices = new Set(packs.map((u) => /audio\/voice\/([^/]+)\.packs\//.exec(u)?.[1]));
+    expect(packs.length).toBeLessThanOrEqual(16 * voices.size);
+    expect(urls).toContain('audio/voice/leda.packs/index.json');
+    // The size on disk of the build the test server is serving (playwright.config.ts builds `dist`).
+    const bytes = [...new Set(urls)].reduce((n, u) => n + statSync(join('dist', u)).size, 0);
+    expect(bytes, `bytes in the install list (${mb(bytes)} of ${mb(INSTALL_BUDGET.bytes)})`).toBeLessThanOrEqual(INSTALL_BUDGET.bytes);
+  });
+
+  test('offline, a spoken line plays from its pack: the same bytes as the clip on the server, whole and in part', async ({ page, context, request }) => {
+    test.slow();
+    const index = (await (await request.get('audio/voice/leda.packs/index.json')).json()) as { clips: Record<string, [number, number, number]> };
+    const picks = [Object.keys(index.clips)[0], Object.keys(index.clips)[900], Object.keys(index.clips).at(-1)!];
+    const real = new Map<string, Buffer>();
+    for (const clip of picks) real.set(clip, await (await request.get(`audio/voice/leda/${clip}.ogg`)).body());
+
+    await page.goto('./');
+    await expectScene(page, 'hub');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    await context.setOffline(true);
+
+    for (const clip of picks) {
+      const got = await page.evaluate(async (url) => {
+        const whole = await fetch(url);
+        const part = await fetch(url, { headers: { Range: 'bytes=100-299' } });
+        const hex = async (r: Response) => [...new Uint8Array(await r.arrayBuffer())].map((b) => b.toString(16).padStart(2, '0')).join('');
+        return { status: whole.status, type: whole.headers.get('content-type'), whole: await hex(whole), partStatus: part.status, range: part.headers.get('content-range'), part: await hex(part) };
+      }, `audio/voice/leda/${clip}.ogg`);
+      const want = real.get(clip)!;
+      expect(got.status, clip).toBe(200);
+      expect(got.type).toBe('audio/ogg');
+      expect(got.whole === want.toString('hex'), `${clip} whole`).toBe(true);
+      expect(got.partStatus).toBe(206);
+      expect(got.range).toBe(`bytes 100-299/${want.length}`);
+      expect(got.part === want.subarray(100, 300).toString('hex'), `${clip} part`).toBe(true);
+    }
+
+    // And a real media element plays one, offline.
+    const played = await page.evaluate(
+      (url) =>
+        new Promise<string>((done) => {
+          const a = new Audio(url);
+          a.addEventListener('loadedmetadata', () => done(`ok ${a.duration > 0}`));
+          a.addEventListener('error', () => done('error'));
+          setTimeout(() => done('timeout'), 15000);
+        }),
+      `audio/voice/leda/${picks[1]}.ogg`,
+    );
+    expect(played).toBe('ok true');
     await context.setOffline(false);
   });
 });

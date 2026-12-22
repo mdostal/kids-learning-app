@@ -56,8 +56,8 @@ html, body {
 #parent h1 { margin: 0 0 8px; font-size: 30px; }
 #parent h2 { margin: 18px 0 8px; font-size: 22px; }
 #parent p { margin: 6px 0; }
-#parent .p-help { font-size: 16px; opacity: 0.8; }
-#parent .p-wrong { color: #e85d5d; opacity: 1; }
+#parent .p-help { font-size: 16px; color: #3f4d63; opacity: 1; }
+#parent .p-wrong { color: #b91c1c; opacity: 1; font-weight: 600; }
 #parent button {
   font: inherit;
   min-height: 64px;
@@ -69,11 +69,11 @@ html, body {
   cursor: pointer;
   padding: 0 24px;
 }
-#parent .p-row { display: flex; gap: 16px; justify-content: center; }
-#parent .p-toggle { min-width: 140px; }
-#parent .p-toggle[aria-pressed="true"] { background: #3cc7a8; color: #ffffff; }
+#parent .p-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+#parent .p-toggle { min-width: 112px; padding: 8px 18px; }
+#parent .p-toggle[aria-pressed="true"] { background: #0f766e; color: #ffffff; }
 #parent .p-reset { background: #ffffff; margin: 8px 0; }
-#parent .p-confirm { background: #e85d5d; color: #ffffff; }
+#parent .p-confirm { background: #b91c1c; color: #ffffff; }
 #parent .p-close { margin-top: 22px; background: #ffd34d; }
 #parent .p-pictures { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
 #parent .p-pictures li { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 6px 0; }
@@ -100,11 +100,93 @@ html, body {
 #parent .p-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 #parent .p-choice { font-size: 28px; padding: 0; }
 #parent .p-pin-dots { font-size: 32px; letter-spacing: 8px; min-height: 44px; margin: 12px 0; }
-#parent .p-pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
-#parent .p-pin-key { font-size: 28px; padding: 0; min-height: 72px; }
-#parent .p-pin-ok { background: #3cc7a8; color: #ffffff; font-size: 22px; }
+#parent .p-pin-pad, #parent .p-num-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; }
+#parent .p-pin-key, #parent .p-num-key { font-size: 28px; padding: 0; min-height: 72px; }
+#parent .p-pin-ok { background: #0f766e; color: #ffffff; font-size: 22px; }
 #parent .p-pin-back { font-size: 24px; }
+/* The grown-ups gate (ui-redo slice 4): what it protects on the left, the step on the right, a chevron to go back to play. */
+#parent .p-card.p-gate {
+  position: relative;
+  width: min(940px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 8px 32px;
+  align-items: center;
+  padding: 24px 36px 28px;
+  border: 10px solid #a0643a;
+  border-radius: 34px;
+  box-shadow: 0 10px 0 rgba(122, 74, 42, 0.35);
+  /* The chevron hangs over the corner, like the sheets'. */
+  overflow: visible;
+  max-height: none;
+}
+#parent .p-gate-side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#parent .p-gate-side h1 { font-size: 28px; }
+#parent .p-gate-badge svg { width: 200px; height: 120px; display: block; }
+#parent .p-protects { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+#parent .p-protect { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 18px; padding: 6px 10px; font-size: 18px; font-weight: 700; text-align: left; }
+#parent .p-protect-pic svg { width: 44px; height: 44px; display: block; }
+#parent .p-gate-step { display: flex; flex-direction: column; align-items: center; }
+#parent .p-gate-step .p-hold { margin: 10px auto 4px; }
+#parent .p-hold.is-resting { opacity: 0.55; cursor: default; }
+#parent .p-gate-step .p-sum { margin: 4px 0; font-size: 32px; }
+#parent .p-typed { font-size: 36px; font-weight: 800; letter-spacing: 6px; min-height: 44px; margin: 0 0 10px; }
+#parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { width: 100%; max-width: 300px; gap: 10px; }
+#parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 66px; }
+#parent .p-gate-step .p-pin-dots { margin: 4px 0 10px; }
+#parent .p-chevron {
+  position: absolute;
+  bottom: -26px;
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 6px solid #a0643a;
+  background: #fff3d6;
+  color: #7a4a2a;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#parent .p-chevron-right { right: -26px; }
+#parent .p-chevron-left { left: -26px; }
+#parent .p-chevron svg { width: 48px; height: 48px; display: block; margin: 0 auto; }
+#parent .p-chevron:active { transform: translateY(3px) scale(0.94); }
+@media (max-width: 760px) {
+  #parent .p-card.p-gate { grid-template-columns: 1fr; }
+  #parent .p-gate-badge svg { width: 150px; height: 90px; }
+}
+/*
+ * A phone on its side (up to 520 px tall): the gate was taller than the window and its chevron hung off the
+ * bottom (layout sweep, t-016). It shrinks to fit, keys and buttons stay at least 48 px; a window shorter
+ * still scrolls instead of cutting the card off.
+ */
+@media (max-height: 520px) {
+  #parent { align-items: safe center; overflow-y: auto; padding: 24px 0; box-sizing: border-box; }
+  #parent .p-card { max-height: calc(100vh - 48px); }
+  #parent .p-card.p-gate { padding: 10px 28px 14px; gap: 2px 24px; border-width: 8px; }
+  #parent .p-gate-badge svg { width: 120px; height: 72px; }
+  #parent .p-gate-side { gap: 2px; }
+  #parent .p-gate-side h1 { font-size: 22px; margin: 0; }
+  #parent .p-protects { gap: 6px; margin-top: 2px; }
+  #parent .p-protect { padding: 2px 8px; font-size: 15px; border-radius: 14px; }
+  #parent .p-protect-pic svg { width: 30px; height: 30px; }
+  #parent .p-gate-step p { margin: 2px 0; font-size: 17px; }
+  #parent .p-gate-step .p-hold { width: 132px; height: 132px; margin: 6px auto 2px; font-size: 22px; }
+  #parent .p-gate-step .p-sum { font-size: 24px; margin: 0; }
+  #parent .p-gate-step .p-typed { font-size: 26px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-dots { font-size: 24px; min-height: 32px; margin: 0 0 4px; }
+  #parent .p-gate-step .p-pin-pad, #parent .p-gate-step .p-num-pad { gap: 6px; max-width: 260px; }
+  #parent .p-gate-step .p-pin-key, #parent .p-gate-step .p-num-key { min-height: 48px; font-size: 22px; }
+  #parent .p-chevron { width: 72px; height: 72px; min-width: 72px; bottom: -20px; border-width: 5px; }
+  #parent .p-chevron svg { width: 40px; height: 40px; }
+  #parent .p-chevron-right { right: -20px; }
+  #parent .p-chevron-left { left: -20px; }
+}
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
+#parent .p-credits { text-align: left; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; }
+#parent .p-credits h3 { margin: 18px 0 6px; font-size: 19px; }
+#parent .p-credits p { margin-bottom: 12px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
 #parent .p-children, #parent .p-badges { flex-wrap: wrap; gap: 10px; }
@@ -115,7 +197,7 @@ html, body {
 /* The big-kid mark sits on the lower-right of a D/E child's badge; it is not a button, just a picture. */
 #parent .p-child, #parent .p-badge { position: relative; }
 #parent .p-big-kid { position: absolute; right: 0; bottom: 0; width: 22px !important; height: 22px !important; }
-#parent .p-child[aria-pressed="true"], #parent .p-badge[aria-pressed="true"] { background: #3cc7a8; }
+#parent .p-child[aria-pressed="true"], #parent .p-badge[aria-pressed="true"] { background: #0f766e; color: #ffffff; }
 #parent .p-badge:disabled { opacity: 0.3; cursor: default; }
 #parent .p-add { background: #ffd34d; }
 #parent .p-name { font: inherit; min-height: 56px; width: min(320px, 70%); border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; }
@@ -124,9 +206,34 @@ html, body {
 #parent .p-jumps { text-align: left; }
 #parent .p-jump-group { margin: 10px 0; }
 #parent .p-jump-place { display: block; width: 100%; text-align: left; margin-bottom: 6px; }
-#parent .p-jump-place[data-open="0"] { opacity: 0.7; }
+#parent .p-jump-place[data-open="0"] { background: #f4ebd8; color: #3f4d63; border-style: dashed; }
 #parent .p-jump-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 #parent .p-jump-act { min-height: 48px; font-size: 16px; padding: 0 14px; }
+
+/* Parent tab navigation (4 tabs, or 5 with Adaptive Learning) & Area Lock controls */
+#parent .p-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; }
+#parent .p-tab { min-height: 52px; padding: 0 8px; font-size: 17px; font-weight: 700; border-radius: 16px; }
+#parent .p-tab[aria-selected="true"] { background: #0f766e; color: #ffffff; }
+#parent .p-tab-panel { text-align: center; }
+#parent .p-more-settings { margin: 14px 0 6px; padding: 6px 14px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
+#parent .p-more-settings summary { min-height: 48px; line-height: 48px; font-size: 18px; font-weight: 700; cursor: pointer; }
+#parent .p-jump-search { font: inherit; width: 100%; min-height: 52px; border: 4px solid #2b3a55; border-radius: 16px; padding: 0 14px; box-sizing: border-box; background: #ffffff; color: #2b3a55; margin: 6px 0 12px; }
+#parent .p-jump-world { margin: 8px 0; padding: 8px 12px; background: #faecc8; border: 3px solid #2b3a55; border-radius: 18px; }
+#parent .p-jump-world[hidden] { display: none; }
+#parent .p-jump-summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style-position: outside; }
+#parent .p-jump-summary .p-jump-place { flex: 1; margin: 0; min-height: 50px; padding: 6px 14px; font-size: 18px; }
+#parent .p-jump-coming .p-jump-place { margin: 0; min-height: 50px; padding: 6px 14px; font-size: 18px; }
+#parent .p-jump-count { font-size: 14px; font-weight: 700; color: #3f4d63; white-space: nowrap; }
+#parent .p-jump-world .p-jump-acts { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #2b3a55; }
+#parent .p-jump-act[hidden] { display: none; }
+#parent .p-lock-status { display: inline-block; margin: 6px 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 16px; background: #ffffff; border: 3px solid #2b3a55; color: #2b3a55; }
+#parent .p-lock-status[data-locked="1"] { background: #0f766e; color: #ffffff; }
+#parent .p-lock-quick { margin-bottom: 12px; }
+#parent .p-lock-form { display: flex; flex-direction: column; gap: 10px; max-width: 460px; margin: 0 auto 10px; text-align: left; }
+#parent .p-field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 16px; }
+#parent .p-select { font: inherit; min-height: 52px; border: 4px solid #2b3a55; border-radius: 14px; padding: 0 12px; background: #ffffff; color: #2b3a55; box-sizing: border-box; width: 100%; }
+#parent .p-lock-apply { background: #0f766e; color: #ffffff; margin-top: 4px; }
+
 #parent .p-progress { width: min(860px, 94vw); }
 #parent .p-table { width: 100%; border-collapse: collapse; font-size: 17px; margin: 6px 0 10px; }
 #parent .p-table th, #parent .p-table td { border-bottom: 2px solid #e8d9b5; padding: 6px 8px; text-align: left; }
@@ -158,8 +265,485 @@ html, body {
 #update-bar[hidden] { display: none; }
 #update-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #update-bar[data-state='getting'] svg, #update-bar[data-state='updating'] svg { animation: ub-turn 1.2s linear infinite; }
-#update-bar .ub-btn { min-width: 110px; height: 64px; padding: 0 22px; border-radius: 32px; border: 0; background: #3f9b4b; color: #fff; font: inherit; cursor: pointer; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18); }
+#update-bar .ub-btn { min-width: 110px; height: 64px; padding: 0 22px; border-radius: 32px; border: 0; background: #247a32; color: #fff; font: inherit; cursor: pointer; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.18); }
 #update-bar .ub-btn:active { transform: translateY(2px); box-shadow: none; }
 #update-bar .ub-btn:disabled { background: #9aa3b1; cursor: default; }
 @keyframes ub-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #update-bar svg { animation: none !important; } }
+
+/* Debug / playtest feedback mode (?debug=1 / ?feedback=1, or toggled in Grown-ups' area). */
+#feedback-ui { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b3a55; touch-action: manipulation; }
+#feedback-ui .fb-hud { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15; display: flex; gap: 10px; align-items: center; }
+#feedback-ui .fb-hud[hidden] { display: none; }
+#feedback-ui .fb-fab { position: relative; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #2b3a55; background: #fff6e3; color: #2b3a55; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.25), inset 0 -4px 0 rgba(0, 0, 0, 0.12); opacity: 0.92; }
+#feedback-ui .fb-fab:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+#feedback-ui .fb-fab svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#feedback-ui .fb-snap-btn { background: #ffd34d; }
+#feedback-ui .fb-badge { position: absolute; top: -6px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: #b91c1c; color: #fff; font: 700 13px/24px system-ui, sans-serif; text-align: center; box-sizing: border-box; border: 2px solid #fff6e3; }
+#feedback-ui .fb-badge[hidden] { display: none; }
+
+#feedback-ui .fb-overlay { position: fixed; inset: 0; z-index: 25; background: rgba(30, 40, 59, 0.62); display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); box-sizing: border-box; }
+#feedback-ui .fb-overlay[hidden] { display: none; }
+#feedback-ui .fb-card { background: #fff6e3; border: 4px solid #2b3a55; border-radius: 22px; padding: 16px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; max-height: 92vh; overflow: auto; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+#feedback-ui .fb-composer-card { width: min(680px, 95vw); }
+#feedback-ui .fb-drawer-card { width: min(860px, 96vw); height: min(88vh, 760px); }
+
+#feedback-ui .fb-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#feedback-ui .fb-head strong { font-size: 19px; margin-right: auto; }
+#feedback-ui .fb-ctx-pill, #feedback-ui .fb-loc-pill { font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; background: #efe4ca; color: #2b3a55; padding: 4px 8px; border-radius: 8px; }
+#feedback-ui .fb-err-pill { font: 700 12px/1.3 system-ui, sans-serif; background: #b91c1c; color: #fff; padding: 3px 8px; border-radius: 999px; }
+
+#feedback-ui .fb-shot-wrap { background: #1e283b; border-radius: 14px; overflow: hidden; border: 3px solid #2b3a55; display: flex; flex-direction: column; }
+#feedback-ui .fb-shot-stage { background: #1e283b; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#feedback-ui .fb-canvas { display: block; width: min(100%, calc(44vh * var(--fb-ar, 1.438))); height: auto; max-width: 100%; max-height: 44vh; touch-action: none; cursor: crosshair; background: #1e283b; }
+#feedback-ui .fb-shot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: #2b3a55; color: #fff6e3; font-size: 13px; }
+#feedback-ui .fb-shot-bar span { margin-right: auto; opacity: 0.9; }
+
+/* Full-screen draw mode: strip modal card chrome so the user circles directly on the full-size game frame. */
+#feedback-ui .fb-overlay.fb-annotating { background: rgba(15, 22, 34, 0.86); padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+#feedback-ui .fb-overlay.fb-annotating .fb-composer-card { background: transparent; border: none; box-shadow: none; padding: 0; width: auto; max-width: 98vw; max-height: 98vh; overflow: visible; gap: 0; }
+#feedback-ui .fb-overlay.fb-annotating .fb-head,
+#feedback-ui .fb-overlay.fb-annotating .fb-chips,
+#feedback-ui .fb-overlay.fb-annotating .fb-textarea,
+#feedback-ui .fb-overlay.fb-annotating .fb-actions { display: none; }
+#feedback-ui .fb-overlay.fb-annotating .fb-shot-wrap { border-color: #ffd34d; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
+#feedback-ui .fb-overlay.fb-annotating .fb-canvas { width: min(96vw, calc((100vh - 86px) * var(--fb-ar, 1.438))); height: auto; max-width: 96vw; max-height: calc(100vh - 86px); }
+
+#feedback-ui .fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#feedback-ui .fb-chip { min-height: 38px; padding: 4px 12px; border-radius: 999px; border: 2px solid #2b3a55; background: #fff; color: #2b3a55; font: 600 14px/1.2 system-ui, sans-serif; cursor: pointer; }
+#feedback-ui .fb-chip[aria-pressed="true"] { background: #2b3a55; color: #fff6e3; }
+#feedback-ui .fb-chip.fb-sev-major[aria-pressed="true"] { background: #d97706; border-color: #92400e; color: #fff; }
+#feedback-ui .fb-chip.fb-sev-blocker[aria-pressed="true"] { background: #dc2626; border-color: #7f1d1d; color: #fff; }
+
+#feedback-ui .fb-textarea { width: 100%; box-sizing: border-box; font: 16px/1.4 system-ui, -apple-system, sans-serif; padding: 10px 12px; border: 3px solid #2b3a55; border-radius: 14px; background: #fff; color: #2b3a55; resize: vertical; min-height: 76px; }
+#feedback-ui .fb-actions { display: flex; gap: 10px; justify-content: flex-end; }
+#feedback-ui .fb-btn { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 3px solid #2b3a55; background: #fff; color: #2b3a55; font: 700 15px/1.2 system-ui, sans-serif; cursor: pointer; }
+#feedback-ui .fb-btn:disabled { opacity: 0.45; cursor: default; }
+#feedback-ui .fb-btn-primary { background: #0f766e; color: #fff; }
+#feedback-ui .fb-btn-danger { background: #b91c1c; color: #fff; }
+#feedback-ui .fb-icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 3px solid #2b3a55; background: #fff; color: #2b3a55; display: grid; place-items: center; cursor: pointer; padding: 0; }
+#feedback-ui .fb-icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+
+#feedback-ui .fb-export-bar, #feedback-ui .fb-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#feedback-ui .fb-select { min-height: 38px; padding: 4px 10px; border-radius: 10px; border: 2px solid #2b3a55; background: #fff; color: #2b3a55; font: 600 14px/1.2 system-ui, sans-serif; margin-left: auto; }
+
+#feedback-ui .fb-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+#feedback-ui .fb-empty { text-align: center; padding: 32px 16px; color: #465368; margin: 0; }
+#feedback-ui .fb-item { display: flex; gap: 12px; padding: 10px; border-radius: 14px; background: #fff; border: 2px solid #d9ccb2; align-items: flex-start; }
+#feedback-ui .fb-item-sent { background: #f5efe2; border-color: #c9baa0; }
+#feedback-ui .fb-thumb { width: 152px; aspect-ratio: 1180/820; object-fit: cover; border-radius: 10px; border: 2px solid #2b3a55; background: #1e283b; cursor: zoom-in; flex-shrink: 0; }
+#feedback-ui .fb-thumb-empty { display: grid; place-items: center; color: #fff6e3; font-size: 12px; cursor: default; }
+#feedback-ui .fb-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#feedback-ui .fb-item-meta { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+#feedback-ui .fb-pill { font: 700 12px/1.2 system-ui, sans-serif; padding: 3px 8px; border-radius: 999px; background: #eef1f6; color: #2b3a55; }
+#feedback-ui .fb-pill.fb-sev-major { background: #ffe4b5; color: #7a4100; }
+#feedback-ui .fb-pill.fb-sev-blocker { background: #ffd4d4; color: #8c1919; }
+#feedback-ui .fb-sent-pill { font: 700 11px/1.2 system-ui, sans-serif; padding: 2px 7px; border-radius: 999px; background: #0f766e; color: #fff; }
+#feedback-ui .fb-item-comment { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 15px; }
+#feedback-ui .fb-item-sub { font-size: 12px; color: #465368; }
+#feedback-ui .fb-item-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#feedback-ui .fb-mini-btn { min-height: 32px; padding: 3px 10px; border-radius: 9px; border: 2px solid #2b3a55; background: #fff6e3; color: #2b3a55; font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer; }
+#feedback-ui .fb-mini-btn:disabled { opacity: 0.45; cursor: default; }
+#feedback-ui .fb-mini-danger { color: #a61c1c; border-color: #a61c1c; background: #fff0f0; }
+#feedback-ui .fb-mini-primary { background: #0f766e; color: #fff; border-color: #fff6e3; }
+#feedback-ui .fb-foot { margin: 0; font-size: 12px; color: #465368; }
+
+#feedback-ui .fb-lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(15, 22, 34, 0.88); display: grid; place-items: center; padding: 18px; cursor: zoom-out; }
+#feedback-ui .fb-lightbox[hidden] { display: none; }
+#feedback-ui .fb-lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; border: 3px solid #fff6e3; }
+
+#feedback-ui .fb-toast { position: fixed; left: 50%; top: max(14px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 35; background: #2b3a55; color: #fff6e3; padding: 10px 18px; border-radius: 999px; font: 700 15px/1.2 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); pointer-events: none; }
+#feedback-ui .fb-toast[hidden] { display: none; }
+
+/* Today's path (ui-redo slice 4): the Learning Trail as a sheet of pictures, below #parent (z-index 20). */
+#learning-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(40px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right)) max(44px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+  background: rgba(30, 22, 14, 0.55);
+  font: 20px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #3a2415;
+  touch-action: manipulation;
+  box-sizing: border-box;
+}
+#learning-trail[hidden] { display: none; }
+#learning-trail .lt-card {
+  position: relative;
+  width: min(760px, 92vw);
+  box-sizing: border-box;
+  padding: 30px 34px 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  background: #fff6e3;
+  border: 10px solid #8a5a2e;
+  border-radius: 36px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45), inset 0 0 0 3px #e9d2a6;
+}
+#learning-trail button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#learning-trail button svg { display: block; pointer-events: none; }
+
+/* Today's stops (triage t-035): each the place's signpost with the game's sticker on it, and a star slot under it. */
+#learning-trail .lt-stops { list-style: none; margin: 42px 0 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+#learning-trail .lt-stop-slot { display: flex; }
+#learning-trail .lt-stop {
+  position: relative;
+  width: 132px;
+  height: 178px;
+  box-sizing: border-box;
+  padding: 8px 6px 6px;
+  border-radius: 26px;
+  border: 5px solid #d9c4a0;
+  background: #fffdf6;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 6px 0 rgba(122, 90, 50, 0.3);
+  transition: transform 0.15s ease-out;
+}
+#learning-trail .lt-stop-pic { position: relative; width: 100%; height: 118px; pointer-events: none; }
+#learning-trail .lt-stop-sign { display: block; width: 100%; height: 100%; object-fit: contain; }
+#learning-trail .lt-stop-game {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #fffdf6;
+  border: 3px solid #e9d2a6;
+  box-shadow: 0 3px 0 rgba(122, 90, 50, 0.3);
+}
+#learning-trail .lt-stop-star { width: 40px; height: 40px; pointer-events: none; }
+#learning-trail .lt-stop-star svg { width: 100%; height: 100%; }
+#learning-trail .lt-stop.is-done { border-color: #e0a82e; background: #fff1c4; }
+#learning-trail .lt-stop.is-picked {
+  border: 6px solid #ffcf4d;
+  transform: translateY(-6px);
+  box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 30px rgba(255, 186, 60, 0.85);
+  animation: lt-glow 1.8s ease-in-out infinite;
+}
+/* The lantern hangs over the stop it suggests: "follow the lantern". */
+#learning-trail .lt-stop-lantern { position: absolute; top: -54px; left: 50%; width: 46px; height: 54px; margin-left: -23px; pointer-events: none; }
+#learning-trail .lt-stop-lantern svg { width: 100%; height: 100%; transform-origin: 50% 0; animation: lt-sway 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 190, 70, 0.9)); }
+#learning-trail .lt-stop.is-new-star .lt-stop-star svg { animation: lt-pop 0.6s ease-out both; }
+#learning-trail .lt-stop-star.is-heard svg { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-stone-link { width: 26px; height: 10px; margin: 0 4px; border-radius: 5px; background: repeating-linear-gradient(90deg, #c9b8a0 0 8px, transparent 8px 13px); }
+#learning-trail .lt-stone-link.is-done { background: #e0a82e; }
+#learning-trail .lt-stops[data-count='5'] .lt-stop { width: 114px; }
+#learning-trail .lt-stops[data-count='5'] .lt-stone-link { width: 14px; margin: 0 3px; }
+
+/* The guide on the sheet's corner: tap to hear what today's path is. */
+#learning-trail .lt-guide {
+  position: absolute;
+  top: -44px;
+  left: -36px;
+  width: 112px;
+  height: 112px;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#learning-trail .lt-guide-face {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 80px;
+  height: 100px;
+  margin-left: -40px;
+  border-radius: 0 0 40px 40px;
+  background-repeat: no-repeat;
+  background-size: 400% 200%;
+  background-position: 100% 0;
+  pointer-events: none;
+}
+#learning-trail .lt-guide .lt-hear-mark { right: -14px; bottom: -8px; width: 52px; height: 52px; }
+#learning-trail .lt-guide .lt-hear-mark svg { width: 30px; height: 30px; }
+#learning-trail .lt-guide.is-heard .lt-hear-mark { animation: lt-pulse 0.6s ease-out; }
+#learning-trail .lt-hear-mark {
+  position: absolute;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #4aa3df;
+  color: #fff;
+  border: 4px solid #fff6e3;
+  box-shadow: 0 4px 0 rgba(30, 80, 120, 0.35);
+  pointer-events: none;
+}
+
+/* The picked stop's name, and the big play button that starts it. */
+#learning-trail .lt-next { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+#learning-trail .lt-game-title { margin: 0; font-size: 26px; font-weight: 800; text-align: center; color: #3a2415; }
+#learning-trail .lt-play-btn {
+  width: 200px;
+  height: 96px;
+  border-radius: 48px;
+  border: 5px solid #fff6e3;
+  background: linear-gradient(180deg, #5cbf4f, #2f8a36);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 0 #22662a;
+}
+#learning-trail .lt-play-btn svg { width: 60px; height: 60px; }
+#learning-trail .lt-play-btn:active,
+#learning-trail .lt-stop:active,
+#learning-trail .lt-guide:active,
+#learning-trail .lt-chevron:active { transform: translateY(4px) scale(0.96); }
+
+/* Back to play: the cream chevron the book and the map use, on the child's hand side. */
+#learning-trail .lt-chevron {
+  position: absolute;
+  bottom: -34px;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid #8a5a2e;
+  background: #fff3d6;
+  color: #7a4a2a;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(122, 74, 42, 0.3);
+}
+#learning-trail .lt-chevron svg { width: 52px; height: 52px; }
+#learning-trail .lt-chevron-right { right: -34px; }
+#learning-trail .lt-chevron-left { left: -34px; }
+
+/* Locked to the path: a padlock picture for the grown-up, no way out for the child. */
+#learning-trail .lt-parent-btn {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border-radius: 50%;
+  border: 5px solid #fff6e3;
+  background: #2b3a55;
+  color: #fff6e3;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 rgba(20, 30, 50, 0.35);
+}
+#learning-trail .lt-parent-btn svg { width: 44px; height: 44px; }
+
+/* A finished path: the lantern lights up, the hearts earned, and play for a new path. */
+#learning-trail .lt-celebrate { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#learning-trail .lt-celebrate-lantern svg { width: 150px; height: 175px; filter: drop-shadow(0 0 24px rgba(255, 190, 70, 0.9)); animation: lt-sway 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+#learning-trail .lt-hearts { display: flex; gap: 12px; }
+#learning-trail .lt-heart svg { width: 60px; height: 60px; animation: lt-pop 0.5s ease-out both; }
+#learning-trail .lt-heart:nth-child(2) svg { animation-delay: 0.15s; }
+#learning-trail .lt-heart:nth-child(3) svg { animation-delay: 0.3s; }
+
+@keyframes lt-glow { 0%, 100% { box-shadow: 0 0 0 6px rgba(255, 211, 77, 0.45), 0 0 22px rgba(255, 186, 60, 0.7); } 50% { box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.6), 0 0 36px rgba(255, 186, 60, 1); } }
+@keyframes lt-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes lt-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes lt-pop { 0% { transform: scale(0); } 70% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-stop.is-picked,
+  #learning-trail .lt-stop-lantern svg,
+  #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+  #learning-trail .lt-stop-star.is-heard svg,
+  #learning-trail .lt-guide.is-heard .lt-hear-mark,
+  #learning-trail .lt-celebrate-lantern svg,
+  #learning-trail .lt-heart svg { animation: none; }
+  #learning-trail .lt-stop { transition: none; }
+}
+@media (max-height: 700px) {
+  #learning-trail .lt-card { gap: 14px; padding: 22px 28px 30px; }
+  #learning-trail .lt-stop { height: 150px; }
+  #learning-trail .lt-stop-pic { height: 94px; }
+}
+/*
+ * A phone on its side (360 to 520 px tall): the card is taller than the window, so its play button and chevron
+ * were off the bottom (layout sweep, t-016). Everything shrinks to fit; the stops and buttons stay at least
+ * 64 px. If a window is shorter still, the sheet scrolls rather than cutting the card off (`safe center`).
+ */
+@media (max-height: 520px) {
+  #learning-trail { padding: 30px 40px; align-items: safe center; overflow-y: auto; }
+  #learning-trail .lt-card { gap: 8px; padding: 10px 24px 22px; border-width: 8px; border-radius: 30px; }
+  #learning-trail .lt-stops { margin-top: 34px; }
+  #learning-trail .lt-stop { width: 112px; height: 116px; padding: 5px 5px 4px; border-radius: 20px; }
+  #learning-trail .lt-stops[data-count='5'] .lt-stop { width: 100px; }
+  #learning-trail .lt-stop-pic { height: 70px; }
+  #learning-trail .lt-stop-game { width: 40px; height: 40px; }
+  #learning-trail .lt-stop-star { width: 30px; height: 30px; }
+  #learning-trail .lt-stop-lantern { top: -40px; width: 34px; height: 40px; margin-left: -17px; }
+  #learning-trail .lt-guide { top: -30px; left: -26px; width: 84px; height: 84px; border-width: 5px; }
+  #learning-trail .lt-guide-face { width: 60px; height: 75px; margin-left: -30px; }
+  #learning-trail .lt-guide .lt-hear-mark { right: -12px; bottom: -8px; width: 44px; height: 44px; }
+  #learning-trail .lt-guide .lt-hear-mark svg { width: 26px; height: 26px; }
+  #learning-trail .lt-next { gap: 4px; }
+  #learning-trail .lt-game-title { font-size: 21px; }
+  #learning-trail .lt-play-btn { width: 160px; height: 66px; border-radius: 33px; box-shadow: 0 6px 0 #22662a; }
+  #learning-trail .lt-play-btn svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron { width: 72px; height: 72px; bottom: -26px; }
+  #learning-trail .lt-chevron svg { width: 42px; height: 42px; }
+  #learning-trail .lt-chevron-right { right: -26px; }
+  #learning-trail .lt-chevron-left { left: -26px; }
+  #learning-trail .lt-parent-btn { width: 64px; height: 64px; top: -24px; right: -24px; }
+  #learning-trail .lt-parent-btn svg { width: 36px; height: 36px; }
+  #learning-trail .lt-celebrate { gap: 8px; }
+  #learning-trail .lt-celebrate-lantern svg { width: 90px; height: 105px; }
+  #learning-trail .lt-heart svg { width: 40px; height: 40px; }
+}
+
+/* Parent Area Learning Tab (mastery badges, presets, explainability card) */
+#parent .p-learn-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 14px; }
+#parent .p-learn-start { background: #1e874b; color: #ffffff; border-color: #14532d; font-weight: 700; }
+#parent .p-learn-lock { background: #ffd34d; color: #2b3a55; font-weight: 700; }
+#parent .p-mastery-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+#parent .p-mastery-pill {
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2.5px solid #2b3a55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+#parent .p-mastery-pill strong { font-size: 22px; line-height: 1.1; }
+#parent .p-mastery-pill span { font-size: 12px; font-weight: 700; color: #465368; }
+#parent .p-mastery-pill.is-mastered strong { color: #166534; }
+#parent .p-mastery-pill.is-steady strong { color: #0f766e; }
+#parent .p-mastery-pill.is-building strong { color: #b45309; }
+#parent .p-mastery-pill.is-due strong { color: #b91c1c; }
+#parent .p-explain-card {
+  text-align: left;
+  background: #ffffff;
+  border: 3px solid #2b3a55;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin: 10px 0;
+}
+#parent .p-explain-card h3 { margin: 0 0 8px; font-size: 17px; }
+#parent .p-explain-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+#parent .p-explain-item {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #fdf6e6;
+  border: 2px solid #e4d1aa;
+  font-size: 14px;
+}
+#parent .p-explain-item.is-top { background: #edf8f6; border-color: #0f766e; }
+#parent .p-explain-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+#parent .p-explain-pts { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 700; color: #0f766e; }
+#parent .p-explain-why { margin: 3px 0 0; font-size: 13px; color: #3f4d63; }
+#parent .p-skill-bars { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+#parent .p-skill-bar-row { display: flex; align-items: center; gap: 8px; font-size: 14px; background: #ffffff; padding: 6px 10px; border-radius: 10px; }
+#parent .p-skill-bar-label { flex: 1; font-weight: 600; }
+#parent .p-skill-bar-track { width: 96px; height: 10px; border-radius: 999px; background: #e8dec8; overflow: hidden; flex-shrink: 0; }
+#parent .p-skill-bar-fill { height: 100%; border-radius: 999px; background: #0f766e; }
+#parent .p-skill-bar-band { font-size: 11px; font-weight: 700; text-transform: uppercase; min-width: 72px; text-align: right; color: #465368; }
+
+
+/*
+ * Accessible mirrors of the canvas controls (ui-redo slice 5, src/ui/a11yMirrors.ts). One layer the game's
+ * design size (1180 x 820), laid over the canvas by a transform; each mirror is a real button over its control.
+ * They take no pointer events, so a finger still reaches the canvas; a keyboard or a screen reader uses them,
+ * and only the focused one shows: a thick gold ring with an ink edge, readable on snow, grass and the night sky.
+ */
+#a11y-mirrors,
+#a11y-captions {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1180px;
+  height: 820px;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+#a11y-mirrors { z-index: 2; }
+#a11y-captions { z-index: 19; }
+#a11y-mirrors .a11y-mirror {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: transparent;
+  font-size: 1px;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+#a11y-mirrors .a11y-mirror[hidden] { display: none; }
+#a11y-mirrors .a11y-mirror:focus { outline: none; }
+#a11y-mirrors .a11y-mirror:focus-visible {
+  outline: 6px solid #ffd34d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #223355, 0 0 0 14px rgba(34, 51, 85, 0.45);
+}
+
+/* The caption bubble: the words the guide says, in the top bar's free middle, with a sound-wave mark (AC2). */
+#a11y-captions .cap-bubble {
+  position: absolute;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  padding: 10px 22px 10px 12px;
+  border-radius: 28px;
+  background: #fff6e3;
+  border: 4px solid #8a5a2e;
+  box-shadow: 0 5px 0 rgba(90, 58, 28, 0.3);
+  color: #2b2018;
+  font-family: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow: hidden;
+}
+#a11y-captions .cap-bubble[hidden] { display: none; }
+#a11y-captions .cap-wave { flex: none; width: 44px; height: 44px; }
+#a11y-captions .cap-wave svg { display: block; width: 44px; height: 44px; }
+#a11y-captions .cap-text { margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Calm (a grown-up's setting) stills the page's own motion the way prefers-reduced-motion does (ui-redo slice 5, AC3). */
+:root[data-calm='1'] #learning-trail .lt-stop.is-picked,
+:root[data-calm='1'] #learning-trail .lt-stop-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-stop.is-new-star .lt-stop-star svg,
+:root[data-calm='1'] #learning-trail .lt-stop-star.is-heard svg,
+:root[data-calm='1'] #learning-trail .lt-guide.is-heard .lt-hear-mark,
+:root[data-calm='1'] #learning-trail .lt-celebrate-lantern svg,
+:root[data-calm='1'] #learning-trail .lt-heart svg { animation: none; }
+:root[data-calm='1'] #learning-trail .lt-stop { transition: none; }
+:root[data-calm='1'] #learning-trail .lt-play-btn:active,
+:root[data-calm='1'] #learning-trail .lt-stop:active,
+:root[data-calm='1'] #learning-trail .lt-guide:active,
+:root[data-calm='1'] #learning-trail .lt-chevron:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  #learning-trail .lt-play-btn:active,
+  #learning-trail .lt-stop:active,
+  #learning-trail .lt-guide:active,
+  #learning-trail .lt-chevron:active { transform: none; }
+}
+
+/* "On this tablet" (src/core/installHelp.ts): installed or not, saved for offline or not, install steps */
+#parent .p-install-state { font-size: 18px; font-weight: 700; margin: 4px 0; }
+#parent .p-install-state[data-installed="yes"], #parent .p-install-state[data-offline="ready"] { color: #0f766e; }
+#parent .p-install-state[data-offline="saving"] { color: #8a5200; }
+#parent .p-install-state[data-installed="no"], #parent .p-install-state[data-offline="checking"] { color: #3f4d63; }
+#parent .p-install-steps { list-style: none; padding: 0; margin: 10px auto; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+#parent .p-install-steps li { display: flex; align-items: center; gap: 12px; background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 6px 12px; font-size: 17px; }
+#parent .p-step-icon { flex: none; width: 40px; height: 40px; color: #2b3a55; }
+#parent .p-step-icon svg { width: 40px; height: 40px; display: block; }
+#parent .p-install-go { background: #0f766e; color: #ffffff; margin: 6px 0; }
+#parent .p-install-go:disabled { opacity: 0.55; cursor: default; }

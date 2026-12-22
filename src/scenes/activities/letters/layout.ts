@@ -266,3 +266,55 @@ export function lookListAt(i: number, n: number): Pt {
  * a band A target (96 px) keeps more than 24 px of air on every side.
  */
 export const LOOK_SPOTS: readonly Pt[] = [0, 1].flatMap((row) => [0, 1, 2, 3].map((col) => ({ x: 160 + col * 180 + row * 90, y: 350 + row * 300 })));
+
+// Letter dice (SP-23): the dice land on a table; with Nubbin's sign they move right, like the flowers.
+/** A die's side, in design px (bigger than band A's 96 px tap target). */
+export const DIE = 130;
+/** The table the dice land on, centred on the game's panel (at x 600 it sat 10 px right; layout sweep, t-016). */
+export const DICE_TABLE = { x: 590, y: 760, width: 1000, height: 60 };
+/** Where die i of n lands (n is 3, 4 or 6): one row, or two rows of three. */
+export function dieAt(i: number, n: number, sign: boolean): Pt {
+  const left = sign ? 420 : 160;
+  const right = 1040;
+  const perRow = n > 4 ? 3 : n;
+  const row = Math.floor(i / perRow);
+  const col = i % perRow;
+  const step = (right - left) / perRow;
+  const rows = Math.ceil(n / perRow);
+  return {
+    x: left + step * (col + 0.5),
+    y: rows === 1 ? 560 : 440 + row * 210,
+  };
+}
+
+// Reading Cabin (PANT-2636). Every tap target here is at least 112 px.
+/** Sound Bench: the plush mouth card on the left (tap it to hear the sound again); the find tiles are soundCardAt. */
+export const MOUTH: Pt = { x: 230, y: 470 };
+export const MOUTH_CARD = { width: 240, height: 240 };
+/** A slide track: tile i of n, centred on x = cx. Word sounds use SLIDE_TILE; sentence words use SENTENCE_TILE. */
+export const SLIDE_TILE = { width: 130, height: 130, step: 150 };
+export const SENTENCE_TILE = { width: 180, height: 130, step: 200 };
+export function slideTileAt(i: number, n: number, cx: number, y: number, step: number = SLIDE_TILE.step): Pt {
+  return { x: cx + (i - (n - 1) / 2) * step, y };
+}
+/** Slide Sled (and the bench's blend step): the track on top, the pictures under it. */
+export const SLED_TRACK_Y = 340;
+export const SLED_CX = 590;
+export const BENCH_CX = 720;
+export function sledChoiceAt(i: number, n: number, cx: number = SLED_CX): Pt {
+  return { x: cx + (i - (n - 1) / 2) * 290, y: 620 };
+}
+export const SLED_CARD = { width: 260, height: 220 };
+
+// Reading path word stones (pathWordsView.ts): the word to read above its picture choices, and tricky word cards.
+export const PATH_WORD: Pt = { x: SLED_CX, y: 330 };
+export const PATH_WORD_CARD = { width: 380, height: 150 };
+export const PATH_TRICKY_Y = 500;
+export const PATH_TRICKY_CARD = { width: 300, height: 170, step: 340 };
+export function pathTrickyAt(i: number, n: number): Pt {
+  return { x: SLED_CX + (i - (n - 1) / 2) * PATH_TRICKY_CARD.step, y: PATH_TRICKY_Y };
+}
+/** Story Book: the picture that paints in on top, the word to read under it. */
+export const BOOK_PICTURE: Pt = { x: 590, y: 420 };
+export const BOOK_PICTURE_BOX = { width: 320, height: 240 };
+export const BOOK_TRACK_Y = 680;

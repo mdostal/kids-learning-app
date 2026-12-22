@@ -1,3 +1,4 @@
+import { DOM_COVER, isCovered, setCover } from './core/domCover';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -5,23 +6,27 @@ import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore } from './core/sound';
 import { Progress } from './core/progress';
 import { PinStore } from './core/pin';
+import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
+import { LadderStore } from './core/activities/letters/phonemeLadder';
 import { ParentArea } from './parent/parentArea';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
-import { SceneKey } from './core/worlds';
-import { registerServiceWorker } from './pwa';
+import { findWorld, SceneKey, zonesOf } from './core/worlds';
+import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
 import { isNativeApp, nativeSpeaker } from './native';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
 import { LanternWorldScene } from './scenes/lantern/WorldScene';
 import { playedAtHome } from './core/lantern/homeMap';
-import { resolveLook, TEST_LOOK_GLOBAL } from './core/look';
+import { resolveLook, TEST_GAME_GLOBAL, TEST_LOOK_GLOBAL } from './core/look';
 import { DiwaliScene } from './scenes/DiwaliScene';
 import { FinlandScene } from './scenes/FinlandScene';
 import { GeographyScene } from './scenes/GeographyScene';
 import { ChinaScene } from './scenes/ChinaScene';
+import { JapanScene } from './scenes/JapanScene';
+import { KoreaScene } from './scenes/KoreaScene';
 import { GreeceScene } from './scenes/GreeceScene';
 import { ItalyScene } from './scenes/ItalyScene';
 import { NorwayScene } from './scenes/NorwayScene';
@@ -31,39 +36,80 @@ import { UiScene } from './scenes/UiScene';
 import { WhoScene } from './scenes/WhoScene';
 import { WorldScene } from './scenes/WorldScene';
 import { artUrl, badgeTex, Tex } from './scenes/textures';
-import { ActivityScene } from './scenes/activities/ActivityScene';
+import { STICKER_TEX } from './scenes/stickers';
+import { ACTIVITY_CLOSED, ActivityScene } from './scenes/activities/ActivityScene';
+import { ShopScene } from './scenes/ShopScene';
 import { FIRST_TAP, markState, setServices, watchState } from './services';
+import { gamePicture } from './core/gameList';
+import { LearningSessionStore, type ActivityClosed } from './core/learningSession';
+import { LearningTrailOverlay } from './ui/learningTrailOverlay';
 import { MusicPlayer } from './core/music';
-import { createBrowserVoice, LinePlayer } from './core/lines';
-import { bindCastVoices, createCastVoices } from './core/lantern/voices';
-import { canPlayClips, resolveVoice, withVoicePack } from './core/voicePack';
-import LEDA from '../content/voice/leda.json';
-import { LINES } from './content';
+import { createBrowserVoice, LinePlayer, type LineCatalog } from './core/lines';
+import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
+import { canPlayClips, forcedVoiceSet, HEAR_TAKES_KEY, layersFor, mergeLayers, resolveVoice, TEST_VOICES_GLOBAL, voiceChoices, voiceLayers, withoutClips, withVoicePacks, type VoicePack } from './core/voicePack';
+import { savedVoices, saveVoiceOffline, voiceDownloadOn } from './core/voiceDownload';
+import { LINES, VOICE_LAYERS } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
 import { mountViewTools } from './ui/viewToolsPanel';
+import { deviceFeedbackStore, ErrorLog, feedbackOn, setFeedbackEnabled } from './core/feedback';
+import { captureMiniScreenshot, installErrorLog, readGameContext } from './ui/feedbackCapture';
+import { mountFeedbackUi } from './ui/feedbackPanel';
+import { isPlaytestToolsEnabled } from './core/playtestGate';
 import { DPR, installHiDpi } from './scenes/hiDpi';
 import { boot } from './ui/bootScreen';
+import { isDevMapAllowed } from './core/lantern/devMapEditor';
+import { mirrors } from './ui/a11yMirrors';
+import { CaptionBar } from './ui/captionBar';
+import { motionProbe } from './ui/motionProbe';
 
 // The game's script is here: the first step of the boot screen's bar (src/core/boot.ts).
 boot.step('script', 1);
 
-// The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
-let lookStore: Storage | null = null;
-try {
-  lookStore = window.localStorage;
-} catch {
-  // Private windows: the address bar alone decides.
-}
-const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
-// Home base is the hub scene in either look: same key, so the rest of the app does not care which.
-const Home = look === 'lantern' ? LanternHomeScene : HubScene;
-// Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
-const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+// The browser's install offer can come at any moment after load: kept for the grown-ups' Install button.
+keepInstallOffer();
 
-// The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
-installHiDpi();
-const game = new Phaser.Game({
+const devTools = isDevMapAllowed();
+const studio = devTools ? new URLSearchParams(window.location.search) : null;
+
+if (studio?.get('soundAudit') === '1') {
+  // Dev/preview-only Sound Audit & Phoneme Recording Studio: lazy-loaded so it adds 0 KB to child startup.
+  void import('./ui/soundAuditStudio').then((m) => m.mountSoundAuditStudio());
+} else if (studio?.get('voiceStudio') === '1') {
+  // Dev/preview-only Voice Studio (the founder records the lines): lazy-loaded the same way.
+  void import('./ui/voiceStudio/voiceStudioPage').then((m) => m.mountVoiceStudio());
+} else if (devTools && hearTakes()) {
+  // "Hear my takes in the game" is on (dev/preview only): his takes are loaded before the first line is spoken.
+  void import('./ui/voiceStudio/voiceStudioGame').then((m) => m.loadTakesOverlay()).then(bootGame, () => bootGame());
+} else {
+  bootGame();
+}
+
+function hearTakes(): boolean {
+  try {
+    return localStorage.getItem(HEAR_TAKES_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function bootGame(takes?: (voiced: LineCatalog) => LineCatalog): void {
+  // The painted Lantern look opens on every device; `?look=classic` shows the flat screens for one launch only (src/core/look.ts).
+  let lookStore: Storage | null = null;
+  try {
+    lookStore = window.localStorage;
+  } catch {
+    // Private windows: the address bar alone decides.
+  }
+  const look = resolveLook(window.location.search, lookStore, (window as unknown as Record<string, unknown>)[TEST_LOOK_GLOBAL]);
+  // Home base is the hub scene in either look: same key, so the rest of the app does not care which.
+  const Home = look === 'lantern' ? LanternHomeScene : HubScene;
+  // Worlds too: in the lantern look a zone with a painted place shows as that place (src/core/lantern/places.ts).
+  const World = look === 'lantern' ? LanternWorldScene : WorldScene;
+
+  // The canvas has the screen's pixels, up to 2 per design px; every camera zooms to match, so scenes stay in design px (scenes/hiDpi.ts).
+  installHiDpi();
+  const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: PaletteHex.sky,
@@ -81,8 +127,11 @@ const game = new Phaser.Game({
   fps: { panicMax: 0 },
   // The activity panel draws over the world; the UI scene draws on top of play, and only the
   // launch badge picker ("who is playing?") draws over the UI.
-  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, UiScene, WhoScene],
+  scene: [BootScene, Home, World, ActivityScene, StickerBookScene, MapScene, GeographyScene, DiwaliScene, GreeceScene, ItalyScene, NorwayScene, FinlandScene, ChinaScene, JapanScene, KoreaScene, ShopScene, UiScene, WhoScene],
 });
+
+// The tap sweep (tools/taps/sweep.mjs) reads the game's tappable objects; only its test browser sets the global.
+if ((window as unknown as Record<string, unknown>)[TEST_GAME_GLOBAL]) (window as unknown as Record<string, unknown>).__klaGame = game;
 
 // Which renderer drew the game: the tablets use WebGL, the fast browser tests use Canvas (playwright.config.ts).
 game.events.once(Phaser.Core.Events.READY, () => {
@@ -96,23 +145,115 @@ const nav = new Navigator((place) => {
   game.scene.stop(SceneKey.Hub);
   game.scene.stop(SceneKey.World);
   if (place.scene === SceneKey.World) game.scene.start(SceneKey.World, { worldId: place.worldId, zone: place.zone, open: place.open });
-  else game.scene.start(SceneKey.Hub, { at: place.at });
+  else game.scene.start(SceneKey.Hub, { at: place.at, from: place.from, ...(place.openActivity ? { openActivity: place.openActivity } : {}) });
 }, look === 'lantern' ? playedAtHome : undefined);
 // The recorded voice speaks every line it has; `?voice=device` uses the device's own speech (src/core/voicePack.ts).
 const useClips = resolveVoice(window.location.search, lookStore) === 'leda' && canPlayClips(typeof Audio === 'undefined' ? null : new Audio());
-const voiced = useClips ? withVoicePack(LINES, LEDA, 'audio/voice/leda/') : LINES;
+// The recorded voice sets layer per line: the child's chosen set (a grown-up's pick, if confirmed), then the
+// default voice (confirmed default sets over Leda), then the device; the studio's takes go over them
+// (src/core/voicePack.ts layersFor, src/core/voiceStudio.ts). Browser tests may add made-up sets.
+const testVoices = navigator.webdriver ? ((window as unknown as Record<string, unknown>)[TEST_VOICES_GLOBAL] as Record<string, VoicePack> | undefined) : undefined;
+const allVoices = testVoices ? mergeLayers(VOICE_LAYERS, voiceLayers(testVoices)) : VOICE_LAYERS;
+// Dev/preview only: `?voice=<set>` hears any set in the game (confirmed or not), to audition it.
+const forcedVoice = devTools ? forcedVoiceSet(window.location.search, allVoices) : null;
+const voiceLayersFor = (choice: string | undefined) => layersFor(forcedVoice ?? choice, allVoices, { force: forcedVoice !== null });
+const catalogs = new Map<string, LineCatalog>();
+function catalogFor(choice: string | undefined): LineCatalog {
+  const layers = voiceLayersFor(choice);
+  const key = useClips ? layers.map((l) => l.voice).join('>') : 'device';
+  let catalog = catalogs.get(key);
+  if (!catalog) {
+    const packed = useClips ? withVoicePacks(LINES, layers) : withoutClips(LINES);
+    catalog = takes ? takes(packed) : packed;
+    catalogs.set(key, catalog);
+  }
+  return catalog;
+}
 const native = nativeSpeaker();
-const lines = new LinePlayer(voiced, createBrowserVoice(native), sound);
+const lines = new LinePlayer(catalogFor(undefined), createBrowserVoice(native), sound);
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
+lines.registerVoice(OWLET_ID, createBrowserVoice(native, OWLET_VOICE));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
 const progress = new Progress(deviceStore());
+// The child's Voice setting picks the clips; another child, another voice (nothing is fetched to switch).
+const hearChildVoice = (): void => {
+  lines.setCatalog(catalogFor(progress.child.voice));
+  markState('voiceSet', useClips ? (voiceLayersFor(progress.child.voice)[0]?.voice ?? 'device') : 'device');
+};
+hearChildVoice();
+progress.onChange(hearChildVoice);
 // Saved decorating pictures: IndexedDB on this device only, never sent anywhere.
 const pictures = devicePictures();
 // The hub tree's season: the device date unless a grown-up picked one (one value on this device).
 const season = new SeasonSetting(deviceStore());
+// Optional parental area / game lock (PANT-2430): saved on this device only.
+const areaLock = new AreaLockStore(deviceStore());
+// Reading Cabin phonics ladder + Adaptive Learning Trail session store (both device-only).
+const phonicsLadder = new LadderStore(deviceStore());
+const learning = new LearningSessionStore(deviceStore());
+
+const gameHost = document.getElementById('game')!;
+let trailBooted = false;
+const trail = new LearningTrailOverlay(gameHost, {
+  progress,
+  learning,
+  areaLock,
+  sound,
+  readLadder: (childId) => phonicsLadder.load(childId),
+  launchGame: (candidate) => {
+    for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who, SceneKey.Shop, SceneKey.Activity]) {
+      game.scene.stop(key);
+    }
+    const art = gamePicture(candidate.node.kind, candidate.node.worldId);
+    game.scene.start(SceneKey.Activity, {
+      worldId: candidate.node.worldId,
+      activityId: candidate.node.activityId,
+      kind: candidate.node.kind,
+      picture: STICKER_TEX[art],
+      fromTrail: true,
+      noCloud: true,
+    });
+    game.scene.bringToTop(SceneKey.Ui);
+  },
+  openParent: () => parent.open(),
+  say: (id) => lines.say(id),
+  onVisibilityChange: (open) => cover('trail', open),
+});
+
+/** Tell the scenes whether a DOM sheet (today's path, the grown-ups' area) covers the game (src/core/domCover.ts). */
+function cover(name: string, on: boolean): void {
+  game.events.emit(DOM_COVER, setCover(name, on));
+  // The sheet went: a keyboard's focus comes back to the mirror that opened it (ui-redo slice 5).
+  if (!on) mirrors.refocus();
+}
+
+// Unified activity-closed telemetry: every game feeds the offline BKT + Ebbinghaus model,
+// and games launched from the Learning Trail award stars/hearts directly and return to the Trail card.
+game.events.on(ACTIVITY_CLOSED, (payload: ActivityClosed) => {
+  const inTrail = Boolean(payload.fromTrail || areaLock.lock?.kind === 'learning');
+  const child = progress.child;
+  const outcome = learning.recordClosed(child, payload, phonicsLadder.load(child.id), inTrail);
+  if (!inTrail) return;
+  let earnedBonusHearts = 0;
+  if (payload.earned) {
+    if (!progress.complete(payload.worldId, payload.activityId)) {
+      progress.replayed(payload.worldId, payload.activityId);
+    }
+    if (outcome.chapterCompleted) {
+      earnedBonusHearts = progress.earn('trail-keepsake').hearts;
+    }
+  }
+  trail.open({
+    justWon: payload.earned,
+    chapterCompleted: outcome.chapterCompleted,
+    earnedBonusHearts,
+  });
+});
+
 /** Put away overlays so a grown-up jump lands on the place, not on a map or an open game. */
 function parentJump(go: () => void): void {
-  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Norway, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
+  trail.forceClose();
+  for (const key of [SceneKey.Geo, SceneKey.Diwali, SceneKey.Greece, SceneKey.Italy, SceneKey.Norway, SceneKey.Finland, SceneKey.China, SceneKey.Japan, SceneKey.Korea, SceneKey.Map, SceneKey.Book, SceneKey.Who]) game.scene.stop(key);
   if (nav.place.scene === SceneKey.Hub && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity))) {
     game.scene.stop(SceneKey.Activity);
     if (game.scene.isPaused(SceneKey.Hub)) game.scene.resume(SceneKey.Hub);
@@ -126,18 +267,105 @@ function hubGo(placeId: string): void {
   hub.goToPlace?.(placeId);
 }
 
-const parent = new ParentArea(document.getElementById('game')!, {
+// Playtest debug & feedback capture (#139) and view tools (?tools=1) are gated off
+// in release builds so children cannot reach them via URL params, localStorage, or
+// the Grown-ups' area (src/core/playtestGate.ts).
+const playtestEnabled = isPlaytestToolsEnabled();
+const feedbackDeps = (() => {
+  if (!playtestEnabled) {
+    markState('feedback', 'off');
+    return undefined;
+  }
+  const feedbackErrors = new ErrorLog();
+  installErrorLog(feedbackErrors);
+  const feedbackStore = deviceFeedbackStore();
+  const feedbackPrefStore = deviceStore();
+  const feedbackUi = mountFeedbackUi(document.body, {
+    store: feedbackStore,
+    initialHudVisible: feedbackOn(window.location.search, feedbackPrefStore),
+    capture: async () => ({
+      screenshot: await captureMiniScreenshot(game),
+      context: readGameContext(feedbackErrors, document.getElementById('game')),
+    }),
+  });
+  markState('feedback', feedbackUi.isHudVisible() ? 'on' : 'off');
+  return {
+    enabled: () => feedbackUi.isHudVisible(),
+    setEnabled: (on: boolean) => {
+      setFeedbackEnabled(on, feedbackPrefStore);
+      feedbackUi.setHudVisible(on);
+      markState('feedback', on ? 'on' : 'off');
+    },
+    openTray: () => {
+      void feedbackUi.openTray();
+    },
+    counts: () => feedbackStore.counts(),
+  };
+})();
+
+const parent = new ParentArea(gameHost, {
   progress,
   pictures,
   season,
   sound,
+  areaLock,
+  currentLocation: (): AreaLock | null => {
+    const act = game.scene.getScene(SceneKey.Activity) as { launch?: { worldId: string; activityId: string } } | null;
+    if (act && (game.scene.isActive(SceneKey.Activity) || game.scene.isPaused(SceneKey.Activity)) && act.launch) {
+      return { kind: 'activity', worldId: act.launch.worldId, activityId: act.launch.activityId };
+    }
+    if (nav.place.scene === SceneKey.World) {
+      const world = findWorld(nav.place.worldId);
+      const zone = world ? zonesOf(world)[nav.place.zone] : undefined;
+      return zone ? { kind: 'world', worldId: nav.place.worldId, zoneId: zone.id } : { kind: 'world', worldId: nav.place.worldId };
+    }
+    return null;
+  },
+  onAreaLockChange: (lock) => {
+    parentJump(() => {
+      nav.arrived();
+      if (lock?.kind === 'learning') {
+        trail.open({ presetId: lock.presetId });
+      } else if (lock) {
+        nav.enterLocked(lock);
+      } else {
+        // Unlocked: refresh active activity or world so close button / home door / zone signs return immediately.
+        const act = game.scene.getScene(SceneKey.Activity);
+        if (act && (act.scene.isActive() || act.scene.isPaused())) act.scene.restart();
+        const worldScene = game.scene.getScene(SceneKey.World);
+        if (worldScene && (worldScene.scene.isActive() || worldScene.scene.isPaused())) worldScene.scene.restart();
+      }
+    });
+  },
   pinStore: new PinStore(deviceStore()),
+  // Per child: the usual voice or a confirmed voice set (src/core/voicePack.ts voiceChoices); a set outside the
+  // install is saved for offline by a grown-up's tap only while that switch is on (src/core/voiceDownload.ts).
+  voices: {
+    choices: () => (useClips ? voiceChoices(allVoices, { saved: savedVoices(lookStore), download: voiceDownloadOn(window.location.search, devTools) }) : []),
+    save: (voice, onProgress) => saveVoiceOffline(typeof navigator.serviceWorker === 'undefined' ? null : navigator.serviceWorker, voice, onProgress, lookStore),
+  },
   frame: (cb) => requestAnimationFrame(cb),
-  onOpen: () => lines.stop(),
+  onOpen: () => {
+    lines.stop();
+    trail.pauseTimer();
+    cover('parent', true);
+  },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
   // Grown-ups can print or save a greeting card; it is drawn here on the device.
   cardImage,
+  phonics: phonicsLadder,
+  learning: {
+    store: learning,
+    readLadder: (childId) => phonicsLadder.load(childId),
+    launchTrail: ({ presetId }) => {
+      for (const key of [SceneKey.Geo, SceneKey.Map, SceneKey.Book, SceneKey.Who, SceneKey.Activity]) game.scene.stop(key);
+      trail.open({ presetId });
+    },
+  },
+  feedback: feedbackDeps,
+  // "On this tablet": installed or not, saved for offline or not, and how to install (src/core/installHelp.ts).
+  install: installSource({ nativeApp: isNativeApp(), offlineEnabled: import.meta.env.PROD && !isNativeApp() }),
   jump: {
     place: (placeId) => parentJump(() => {
       if (nav.place.scene === SceneKey.Hub) hubGo(placeId);
@@ -149,6 +377,11 @@ const parent = new ParentArea(document.getElementById('game')!, {
     }),
   },
   onClose: ({ reset, changed }) => {
+    cover('parent', false);
+    if (trail.isOpen && !reset && !changed) {
+      trail.resumeTimer();
+      return;
+    }
     if (!reset && !changed) return;
     // Progress was erased, or another child is playing, or a child's settings changed: redraw the
     // place so its stars, stickers, levels and calm setting are that child's. An open game closes.
@@ -156,13 +389,45 @@ const parent = new ParentArea(document.getElementById('game')!, {
     game.scene.stop(SceneKey.Map);
     game.scene.stop(SceneKey.Book);
     game.scene.stop(SceneKey.Activity);
+    if (areaLock.lock?.kind === 'learning') {
+      trail.open({ presetId: areaLock.lock.presetId });
+      return;
+    }
+    if (areaLock.lock) {
+      trail.forceClose();
+      nav.arrived();
+      nav.enterLocked(areaLock.lock);
+      return;
+    }
+    trail.forceClose();
     for (const key of [SceneKey.Hub, SceneKey.World]) {
       const scene = game.scene.getScene(key);
       if (scene && (scene.scene.isActive() || scene.scene.isPaused())) scene.scene.restart();
     }
   },
 });
-setServices(game, { nav, sound, lines, progress, parent, pictures, season });
+setServices(game, {
+  nav,
+  sound,
+  lines,
+  progress,
+  parent,
+  pictures,
+  season,
+  areaLock,
+  learning,
+  openTrail: (opts) => trail.open(opts),
+});
+
+// If the device was locked to the Learning Trail before reload, open it as soon as boot finishes.
+watchState((key, value) => {
+  if (key === 'scene' && value !== 'loading' && !trailBooted) {
+    trailBooted = true;
+    if (areaLock.lock?.kind === 'learning' && !trail.isOpen && !parent.isOpen) {
+      trail.open({ presetId: areaLock.lock.presetId });
+    }
+  }
+});
 
 // Quiet background music, one piece per area (src/core/music.ts). It follows the screens, starts only after
 // the first tap, and obeys the mute button. The files are in the app; a device that cannot play them has none.
@@ -181,6 +446,7 @@ watchState((key, value) => {
   if (key === 'scene') music.scene(value);
   else if (key === 'worldTile') music.tile(value);
   else if (key === 'activity') music.game(value !== 'none');
+  else if (key === 'duskMusic') music.dusk(value === 'dusk' || value === 'hush' ? value : 'day');
   else return;
   markMusic();
 });
@@ -191,24 +457,56 @@ sound.onMuteChange(() => {
 // The page going to the background (the tablet's home button) stops the music at once; coming back fades it in again.
 document.addEventListener('visibilitychange', () => music.away(document.hidden));
 
-// View tools (zoom and tilt, for trying how the world is framed): only with ?tools=1, remembered on this device.
-// With the panel off the saved view is not read, so a device handed to a child always shows the normal view.
-const tools = toolsOn(window.location.search, deviceStore());
+// View tools (zoom and tilt, for trying how the world is framed): only in dev/playtest builds with ?tools=1.
+// In release builds `playtestEnabled` is false so a device handed to a child always shows the normal view.
+const tools = playtestEnabled && toolsOn(window.location.search, deviceStore());
 const view = viewSetting(tools ? deviceStore() : null);
 if (tools) mountViewTools(document.body, view, (v) => markState('view', `${v.zoom},${v.tilt}`));
 
 // No sound until the child taps; the first tap anywhere unlocks audio.
-window.addEventListener(
-  'pointerdown',
-  () => {
-    if (sound.unlocked) return;
-    sound.unlock();
-    music.refresh();
-    markMusic();
-    game.events.emit(FIRST_TAP);
-  },
-  { capture: true },
-);
+function firstTap(): void {
+  if (sound.unlocked) return;
+  sound.unlock();
+  music.refresh();
+  markMusic();
+  game.events.emit(FIRST_TAP);
+}
+window.addEventListener('pointerdown', firstTap, { capture: true });
+
+// Accessible mirrors of the canvas controls (ui-redo slice 5): a real button over each one, for a keyboard, a
+// switch or a screen reader. Using one counts as the first tap. They hide while a DOM sheet covers the game.
+mirrors.install(game, document.body, { covered: isCovered, onUse: firstTap });
+
+// Captions: the words of every line in the top bar's middle, when a grown-up switched them on or the sound is off.
+const activityUp = (): boolean => {
+  const act = game.scene.getScene(SceneKey.Activity);
+  // From its start, not only once running: a game says its first line from create(), before it runs.
+  const status = act?.sys.settings.status ?? Phaser.Scenes.PENDING;
+  return status >= Phaser.Scenes.START && status <= Phaser.Scenes.PAUSED;
+};
+const captions = new CaptionBar(document.body, {
+  onCaption: (fn) => lines.onCaption(fn),
+  onSpeak: (fn) => lines.onSpeak(fn),
+  captions: () => progress.child.captions === true,
+  muted: () => sound.muted,
+  plate: activityUp,
+  mark: markState,
+});
+mirrors.addStage(captions.stage);
+watchState((key) => {
+  if (key === 'activity' || key === 'scene') captions.place();
+});
+
+// Calm stills the page's own motion too (today's path), the way prefers-reduced-motion does (src/style.css).
+const markCalm = (): void => {
+  document.documentElement.dataset.calm = progress.child.calm ? '1' : '0';
+};
+markCalm();
+progress.onChange(markCalm);
+
+// Browser tests only (navigator.webdriver): which tweens still run, so the reduced-motion check can see the interface settle.
+if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTweens = () => motionProbe(game);
 
 // In the tablet apps the files are already on the device, so no service worker there.
 if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();
+}

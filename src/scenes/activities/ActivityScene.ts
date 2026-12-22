@@ -10,11 +10,15 @@ import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { gameFamily } from '../../core/gameList';
 import { STICKER_TEX } from '../stickers';
 import { badgeTexture } from '../spotSign';
 import { Tex } from '../textures';
 import { FONT } from './common';
+import { FOCUS } from '../../core/mirrorLayout';
+import { mirror } from '../../ui/a11yMirrors';
+import { TutorialOverlay, type TutorialMode } from './TutorialOverlay';
 import { CountView } from './CountView';
 import { ColoringView } from './ColoringView';
 import { DecorateView } from './DecorateView';
@@ -43,8 +47,13 @@ import { BlendItView } from './letters/BlendItView';
 import { FirstSoundView } from './letters/FirstSoundView';
 import { LetterPairsView } from './letters/LetterPairsView';
 import { LetterTilesView } from './letters/LetterTilesView';
+import { LetterDiceView } from './letters/LetterDiceView';
 import { LookFindView } from './letters/LookFindView';
+import { HushSongView } from './letters/HushSongView';
 import { LetterSoundsView } from './letters/LetterSoundsView';
+import { ReadRevealView } from './letters/ReadRevealView';
+import { SlideSledView } from './letters/SlideSledView';
+import { SoundBenchView } from './letters/SoundBenchView';
 import { RhymeTimeView } from './letters/RhymeTimeView';
 import { SyllableClapView } from './letters/SyllableClapView';
 import { CompoundWordsView } from './letters/CompoundWordsView';
@@ -109,6 +118,10 @@ const GAME_DOS = new Set(lineGroup('games.do.'));
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
+/** Game event: an activity closed (either completed or exited early), carrying telemetry for Adaptive Learning Mode. */
+export const ACTIVITY_CLOSED = 'activity-closed';
+
+export type { ActivityClosed } from '../../core/learningSession';
 
 export interface ActivityLaunch {
   worldId: string;
@@ -122,6 +135,8 @@ export interface ActivityLaunch {
   noCloud?: boolean;
   /** The picture on the name plate, for a game with no spot in a world (default: the sticker its spot gives). */
   art?: StickerArt;
+  /** Set when launched from the Adaptive Learning Trail so rewards & return flow cleanly back to the Trail. */
+  fromTrail?: boolean;
 }
 
 export interface ActivityDone {
@@ -175,13 +190,20 @@ const VIEWS: Record<ActivityKind, (scene: ActivityScene) => ActivityView> = {
   'compound-words': (s) => new CompoundWordsView(s),
   'letter-pairs': (s) => new LetterPairsView(s),
   'letter-tiles': (s) => new LetterTilesView(s),
+  'letter-dice': (s) => new LetterDiceView(s),
   'look-find': (s) => new LookFindView(s),
+  'hush-song': (s) => new HushSongView(s),
   'letter-sounds': (s) => new LetterSoundsView(s),
   'first-sound': (s) => new FirstSoundView(s),
   'abc-train': (s) => new AbcTrainView(s),
   'rhyme-time': (s) => new RhymeTimeView(s),
   'syllable-clap': (s) => new SyllableClapView(s),
   'blend-it': (s) => new BlendItView(s),
+  // Reading Cabin (PANT-2636).
+  'sound-bench': (s) => new SoundBenchView(s),
+  'sound-bee': (s) => new LetterSoundsView(s, 'sound-bee'),
+  'slide-sled': (s) => new SlideSledView(s),
+  'read-reveal': (s) => new ReadRevealView(s),
   'ornament-hunt': ornamentHuntView,
   'wreath-walk': wreathWalkView,
   'gelt-hunt': geltHuntView,
@@ -292,6 +314,9 @@ export class ActivityScene extends Phaser.Scene {
   private round: RoundResult | null = null;
   /** The skill record just went up: Nubbin cheers with the done line. */
   private wentUp = false;
+  private tutorial: TutorialOverlay | null = null;
+  private startedAtMs = 0;
+  private recordedRounds: RoundResult[] = [];
 
   constructor() {
     super(SceneKey.Activity);
@@ -324,6 +349,9 @@ export class ActivityScene extends Phaser.Scene {
     this.finished = false;
     this.round = null;
     this.wentUp = false;
+    this.tutorial = null;
+    this.startedAtMs = Date.now();
+    this.recordedRounds = [];
   }
 
   create(): void {
@@ -338,6 +366,7 @@ export class ActivityScene extends Phaser.Scene {
     panel.fillStyle(Palette.cream, 1).fillRoundedRect(p.x, p.y, p.width, p.height, 34);
     this.addBar();
     this.addNamePlate();
+    this.addHelpButton();
 
     this.view = VIEWS[this.launch.kind](this);
     const modeLine = this.mode === 'play' ? line('activity.mode.play') : this.mode === 'easy' ? line('activity.mode.easy') : line('activity.mode.hard');
@@ -357,7 +386,14 @@ export class ActivityScene extends Phaser.Scene {
     markState('mode', this.mode);
     markState('level', String(this.level + 1));
     markState('hint', 'none');
+    markState('tutorial', 'none');
+    // Show the animated 3-step sample tutorial once on a child's first open of each game.
+    if (!this.launch.switched && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
+      this.svc.progress.markTutorialSeen(this.launch.kind);
+      this.openTutorial('auto');
+    }
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.clearTarget();
       this.chain++;
       off();
       this.then?.timer.remove();
@@ -367,6 +403,9 @@ export class ActivityScene extends Phaser.Scene {
       markState('gameName', '');
       markState('gamePicture', 'none');
       markState('gameAsk', '');
+      this.tutorial?.dismiss();
+      this.tutorial = null;
+      markState('tutorial', 'none');
       markState('target', '');
     });
   }
@@ -415,16 +454,53 @@ export class ActivityScene extends Phaser.Scene {
     name.setX(left + 22 + gap);
     ask.setX(left + 22 + gap);
     // Tap the plate to hear what you do in this game (a grown-up can ask too).
-    this.add
+    const plateZone = this.add
       .zone(centre, n.y, width + 2 * n.border, n.height + 2 * n.border)
       .setName('game-plate')
       .setInteractive({ useHandCursor: true })
       .on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.say(doId));
+    mirror(this, plateZone, { label: `${name.text}: what to do`, order: FOCUS.sheet });
     markState('game', this.launch.kind);
     markState('gameName', name.text);
     markState('gamePicture', art ?? 'none');
     markState('gameKind', family.kind);
     markState('gameAsk', ask.text);
+  }
+
+  /** Round "?" button beside the name plate: replays the animated 3-step tutorial anytime. */
+  private addHelpButton(): void {
+    const at = ACTIVITY_BAR.help;
+    const g = this.add.graphics().setDepth(3).setName('activity-help-mark');
+    g.fillStyle(Palette.sun, 1).fillCircle(at.x, at.y, 34);
+    g.lineStyle(5, Palette.wood, 1).strokeCircle(at.x, at.y, 34);
+    this.add
+      .text(at.x, at.y + 1, '?', { fontFamily: FONT, fontSize: '38px', fontStyle: 'bold', color: PaletteHex.ink })
+      .setOrigin(0.5)
+      .setDepth(4)
+      .setName('activity-help-glyph');
+    const zone = this.add
+      .zone(at.x, at.y, 76, 76)
+      .setDepth(5)
+      .setName('activity-help')
+      .setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      this.svc.sound.play(Tones.tap);
+      this.say(gameDoLine(this.launch.kind));
+      this.openTutorial('replay');
+    });
+    mirror(this, zone, { label: 'Show me how', order: FOCUS.sheet + 1 });
+  }
+
+  /** Open the animated 3-step tutorial overlay in auto (first-open, non-blocking) or replay ("?") mode. */
+  openTutorial(mode: TutorialMode): void {
+    this.tutorial?.dismiss();
+    this.tutorial = new TutorialOverlay(this, this.launch.kind, mode, {
+      calm: this.svc.progress.child.calm,
+      playTone: (tone) => this.svc.sound.play(tone),
+      onDismiss: () => {
+        this.tutorial = null;
+      },
+    });
   }
 
   /** Guide (replay), Easy and Hard (pictures: one star, three stars), close. */
@@ -438,6 +514,7 @@ export class ActivityScene extends Phaser.Scene {
       if (again.length === 1) this.say(again[0]);
       else this.sayChain(again.length ? again : this.view.intro());
     });
+    mirror(this, guide, { label: 'Say it again', order: FOCUS.sheet + 2 });
 
     // A game with one level has nothing to choose between Easy and Hard. Play is always there: every engine defines it.
     const choice = this.levels > 1;
@@ -451,18 +528,22 @@ export class ActivityScene extends Phaser.Scene {
       const g = this.add.graphics().setName(`mode-${mode}-mark`);
       g.fillStyle(on ? Palette.white : Palette.cream, 1).fillCircle(at.x, at.y, 42);
       g.lineStyle(6, on ? Palette.sunDark : Palette.snowShade, 1).strokeCircle(at.x, at.y, 42);
+      const stars: Phaser.GameObjects.Image[] = [];
       if (mode === 'play') this.drawPlayMark(at.x, at.y, on);
       else {
-        const stars = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
-        for (const [dx, dy] of stars)
-          this.add
-            .image(at.x + dx, at.y + dy, Tex.Star)
-            .setScale(mode === 'easy' ? 0.42 : 0.26)
-            .setAlpha(on ? 1 : 0.5);
+        const spots = mode === 'easy' ? [[0, 0]] : [[-18, 10], [18, 10], [0, -14]];
+        for (const [dx, dy] of spots)
+          stars.push(
+            this.add
+              .image(at.x + dx, at.y + dy, Tex.Star)
+              .setScale(mode === 'easy' ? 0.42 : 0.26)
+              .setAlpha(on ? 1 : 0.5),
+          );
       }
       const zone = this.add.zone(at.x, at.y, 88, 88).setName(`mode-${mode}`).setInteractive({ useHandCursor: true });
       zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-        if (on) return;
+        // The way already picked: the button still answers (the tap sweep found it silent in every game, t-017).
+        if (on) return tapNudge(this, stars.length ? stars : zone, zone.name);
         this.svc.sound.play(Tones.tap);
         const { worldId, activityId, kind } = this.launch;
         if (mode === 'play') this.svc.progress.setMode('play');
@@ -473,14 +554,20 @@ export class ActivityScene extends Phaser.Scene {
         }
         this.scene.restart({ ...this.launch, switched: true });
       });
+      mirror(this, zone, { label: mode === 'easy' ? 'Easy' : mode === 'hard' ? 'Hard' : 'Just play', order: FOCUS.sheet + 3, pressed: () => on });
     }
 
-    const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
-    close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      this.svc.sound.play(Tones.tap);
-      this.svc.lines.stop();
-      this.closePanel(false);
-    });
+    const allowsClose = this.svc.areaLock.allowsActivityClose();
+    markState('activityClose', allowsClose ? 'shown' : 'hidden');
+    if (allowsClose) {
+      const close = this.add.image(b.close.x, b.close.y, Tex.Close).setName('activity-close').setInteractive({ useHandCursor: true }); // 88x88
+      close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+        this.svc.sound.play(Tones.tap);
+        this.svc.lines.stop();
+        this.closePanel(false);
+      });
+      mirror(this, close, { label: 'Close the game', order: FOCUS.back });
+    }
   }
 
   /** A kite: Play's own picture, not a count of stars. */
@@ -578,6 +665,12 @@ export class ActivityScene extends Phaser.Scene {
     this.then = { id, run, timer };
   }
 
+  /** Forget the step waiting on a line without running it. */
+  private dropThen(): void {
+    this.then?.timer.remove();
+    this.then = null;
+  }
+
   private flushThen(): void {
     const then = this.then;
     if (!then) return;
@@ -593,12 +686,14 @@ export class ActivityScene extends Phaser.Scene {
    */
   react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
     if (fb.kind === 'wrong') {
+      this.showGuideRing();
       this.noteRound('hint');
       this.svc.sound.play(Tones.oops);
       markState('hint', fb.hint);
       this.say(hintLine(fb.hint));
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
+      this.hideGuideRing();
       this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
@@ -627,12 +722,14 @@ export class ActivityScene extends Phaser.Scene {
   feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
+      this.hideGuideRing();
       this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
       if (out.roundDone) this.endRound();
       return;
     }
+    this.showGuideRing();
     this.noteRound(out.hint === 'show' ? 'glow' : 'hint');
     this.svc.sound.play(Tones.oops);
     markState('hint', out.hint);
@@ -655,13 +752,47 @@ export class ActivityScene extends Phaser.Scene {
     this.tweens.add({ targets: target, x: x + 12, duration: 60, yoyo: true, repeat: 2, onComplete: () => target.setX(x) });
   }
 
-  /** Where the right answer is right now (for the e2e tests, and handy when debugging). */
+  private guideTarget?: {x: number; y: number};
+  private guideRing?: Phaser.GameObjects.Arc;
+  private guideTimer?: Phaser.Time.TimerEvent;
+
+  private hideGuideRing(): void {
+    this.guideTimer?.remove();
+    this.guideTimer = undefined;
+    if (this.guideRing) {
+      this.tweens.killTweensOf(this.guideRing);
+      this.guideRing.destroy();
+      this.guideRing = undefined;
+    }
+    markState('guideRing', '');
+  }
+
+  /** A quiet visual cue. Keep the spoken second-try demonstrations and their scoring separate. */
+  showGuideRing(): void {
+    if (!this.guideTarget || this.guideRing || this.finished) return;
+    const {x,y} = this.guideTarget;
+    const ring = this.guideRing = this.add.circle(x,y,56).setStrokeStyle(6,Palette.sun).setDepth(49);
+    markState('guideRing', Math.round(x) + ',' + Math.round(y));
+    if (!this.svc.progress.child.calm) {
+      this.tweens.add({targets:ring,scale:1.13,alpha:.55,duration:800,yoyo:true,repeat:-1});
+    }
+  }
+
+  /** Follow the live answer, including a change from a carried item to its bin. */
   setTarget(x: number, y: number): void {
     markState('target', `${Math.round(x)},${Math.round(y)}`);
+    if (!['numbers', 'woods', 'shore', 'maker'].includes(this.launch.worldId) &&
+        !['harvest', 'harvest-walk', 'corn-for-each'].includes(this.launch.kind)) return;
+    if (this.guideTarget?.x === x && this.guideTarget.y === y && (this.guideTimer || this.guideRing)) return;
+    this.hideGuideRing();
+    this.guideTarget = {x,y};
+    this.guideTimer = this.time.delayedCall(8000, () => this.showGuideRing());
   }
 
   /** Nothing to point at (for instance while the last item flies to its basket). */
   clearTarget(): void {
+    this.hideGuideRing();
+    this.guideTarget = undefined;
     markState('target', '');
   }
 
@@ -671,10 +802,13 @@ export class ActivityScene extends Phaser.Scene {
     this.endRound();
     // Nothing is being asked any more: the guide goes back to the opening line alone.
     this.setAsk([]);
+    // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
+    // it would cut into the closing lines and the done line would never be said (PANT-2401).
+    this.dropThen();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
-    markState('target', '');
+    this.clearTarget();
     this.svc.sound.play(Tones.sparkle);
     const star = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, Tex.Star).setScale(0).setDepth(100);
     this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });
@@ -682,9 +816,22 @@ export class ActivityScene extends Phaser.Scene {
     const done = () => {
       if (closed) return;
       closed = true;
+      if (!this.svc.areaLock.allowsActivityClose()) {
+        // Locked to this single activity: award the star directly and replay cleanly.
+        this.svc.progress.complete(this.launch.worldId, this.launch.activityId);
+        this.scene.restart({ ...this.launch, switched: true });
+        return;
+      }
       this.closePanel(true);
     };
-    star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    // The star takes a tap only once the done line has begun: a tap meant for the last item, landing as the
+    // star appears, would otherwise close the panel before the done line is ever said (PANT-2401).
+    const off = this.svc.lines.onSpeak((l, speaking) => {
+      if (l.id !== doneLine || !speaking) return;
+      off();
+      star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
     const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
     this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
     this.time.delayedCall(12_000, done);
@@ -704,6 +851,7 @@ export class ActivityScene extends Phaser.Scene {
   endRound(): void {
     if (this.round === null || this.finished) return;
     const { worldId, activityId, kind } = this.launch;
+    this.recordedRounds.push(this.round);
     const step = this.svc.progress.recordRound(worldId, activityId, kind, this.round);
     this.round = null;
     if (step === 'up') this.wentUp = true;
@@ -712,10 +860,35 @@ export class ActivityScene extends Phaser.Scene {
 
   /** Back to the world; with `earned`, the world gives the star, sticker and surprise. */
   private closePanel(earned: boolean): void {
-    const { worldId, activityId } = this.launch;
+    const { worldId, activityId, kind, fromTrail } = this.launch;
     this.chain++;
-    this.scene.resume(this.launch.from ?? SceneKey.World);
-    if (earned) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
+    const durationMs = Math.max(0, Date.now() - this.startedAtMs);
+    const rounds = [...this.recordedRounds];
+    let firstCount = 0;
+    let hintCount = 0;
+    let glowCount = 0;
+    for (const r of rounds) {
+      if (r === 'first') firstCount++;
+      else if (r === 'hint') hintCount++;
+      else glowCount++;
+    }
+    this.game.events.emit(ACTIVITY_CLOSED, {
+      worldId,
+      activityId,
+      kind,
+      earned,
+      durationMs,
+      rounds,
+      firstCount,
+      hintCount,
+      glowCount,
+      fromTrail: Boolean(fromTrail),
+    });
+    const resumeKey = this.launch.from ?? SceneKey.World;
+    if (!fromTrail && this.scene.isPaused(resumeKey)) {
+      this.scene.resume(resumeKey);
+    }
+    if (earned && !fromTrail) this.game.events.emit(ACTIVITY_DONE, { worldId, activityId } satisfies ActivityDone);
     this.scene.stop();
   }
 }

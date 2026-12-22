@@ -5,13 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { critterKey, LANTERN_ASSETS, PAINTED_CRITTERS, PLACE_ASSETS, WORLD_TILE_ASSETS } from '../../src/core/lantern/assets';
 import { CRITTERS } from '../../src/core/activities/finds/everywhere';
 import { blockTiles, findTile, largeTile, LAUNCH_BLOCK, PAINTED_BLOCK, tileAt, worldScreenBounds } from '../../src/core/lantern/worldMap';
-import { critterStop, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
+import { ALL_HIDDEN, critterStop, gameNode, HOME_CARD, HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_MAP_WIDTH, HOME_PLAYS, HOME_SPOTS, HOME_START, nearestNode, nearestTrailPoint, placeCard, playedAtHome, restNode, spotForPlace, spotNode, toScreen, TRAIL_EDGES, TRAIL_NODES, trailBetween, trailNode, walkTo, type TrailNode } from '../../src/core/lantern/homeMap';
 import { allActivities, findWorld, zonesOf } from '../../src/core/worlds';
 import { DEFAULT_LOOK, OLD_LOOK_KEY, parseLook, resolveLook } from '../../src/core/look';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { findPlace, isOpen, PLACES } from '../../src/core/places';
-import { CAST_SKINS, roundCreature } from '../../src/lantern/rig';
+
 import { LINES } from '../../src/content';
+import { STICKER_PLAY_ASSETS } from '../../src/core/stickerPlay';
 
 const ROOT = 'public/assets/lantern';
 
@@ -102,20 +103,23 @@ describe('home base map', () => {
   it('every junction can be reached from the start along the trails', () => {
     for (const edge of TRAIL_EDGES) for (const n of edge) expect(nodes).toContain(n);
     for (const n of nodes) {
-      const path = trailBetween(HOME_START, n);
+      // The secret shortcut's junctions only once it is found (PANT-2652).
+      const path = trailBetween(HOME_START, n, ALL_HIDDEN);
       expect(path[0]).toBe(HOME_START);
       expect(path.at(-1), `${n} is cut off`).toBe(n);
     }
   });
 
   it('walks the short way round and never doubles back', () => {
-    expect(trailBetween('hanukkah', 'numbers')).toEqual(['hanukkah', 'plazaN', 'plaza', 'plazaS', 'numbers']);
+    // (The Counting stop is reached by the founder's market paths since 12-20, not straight down from plazaS.)
+    // The plaza is a ring with nothing across its middle (12-20): from the north point the short way round is west.
+    expect(trailBetween('hanukkah', 'plazaS')).toEqual(['hanukkah', 'plaza', 'plazaNW', 'plazaW', 'plazaSW', 'plazaSSW', 'plazaS']);
     expect(trailBetween('letters', 'letters')).toEqual(['letters']);
     // Standing between two junctions, heading for the far one: skip the one behind.
-    const mid = { x: 700, y: 610 };
+    const mid = { x: 735, y: 619 };
     expect(nearestNode(mid)).toBe('plazaS');
     const path = walkTo(mid, 'letters');
-    expect(path[0]).toEqual(TRAIL_NODES.plazaSW);
+    expect(path[0]).toEqual(TRAIL_NODES.plazaSSW);
     expect(path.at(-1)).toEqual(TRAIL_NODES.letters);
   });
 
@@ -131,10 +135,14 @@ describe('home base map', () => {
         }),
       );
     // Released over a junction, it lands on the junction.
-    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n])).toEqual(TRAIL_NODES[n]);
+    for (const n of nodes) expect(nearestTrailPoint(TRAIL_NODES[n], ALL_HIDDEN)).toEqual(TRAIL_NODES[n]);
     // Released off the middle of a trail, it lands between the two junctions, on the trail itself.
-    const mid = { x: (TRAIL_NODES.plaza.x + TRAIL_NODES.plazaS.x) / 2, y: (TRAIL_NODES.plaza.y + TRAIL_NODES.plazaS.y) / 2 };
-    expect(nearestTrailPoint({ x: mid.x + 30, y: mid.y })).toEqual(mid);
+    const [A, B] = [TRAIL_NODES.plazaSSW, TRAIL_NODES.plazaS];
+    const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    const len = dist(A, B);
+    const landed = nearestTrailPoint({ x: mid.x - (30 * (B.y - A.y)) / len, y: mid.y - (30 * (A.x - B.x)) / len });
+    expect(landed.x).toBeCloseTo(mid.x, 6);
+    expect(landed.y).toBeCloseTo(mid.y, 6);
     // Far off the trail it still comes down somewhere on the trail, not past an end.
     const far = nearestTrailPoint({ x: 2400, y: 900 });
     expect(onTrail(far)).toBeLessThanOrEqual(1);
@@ -243,16 +251,17 @@ describe('small places played on the map itself (PANT-1835)', () => {
   });
 
   it('away from the games, the remembered spot is the nearest junction', () => {
-    for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) expect(restNode(TRAIL_NODES[id]), id).toBe(id);
+    for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) expect(restNode(TRAIL_NODES[id], ALL_HIDDEN), id).toBe(id);
     expect(restNode({ x: TRAIL_NODES.coast.x + 10, y: TRAIL_NODES.coast.y + 10 })).toBe('coast');
   });
 
   it('the guide stands on a tile beside each game, not on a sign, a short walk from the place junction, where it hides no sign', () => {
     const bounds = worldScreenBounds();
     for (const play of HOME_PLAYS) {
-      const node = toScreen(TRAIL_NODES[play.node]);
       const signs = play.games.map((g) => toScreen(g.at));
       for (const g of play.games) {
+        // A game moved up its place's path (Dev Mode) has its own junction; the rest use the place's.
+        const node = toScreen(TRAIL_NODES[gameNode(play, g)]);
         const standCell = tileAt(g.stand);
         expect(findTile(standCell.col, standCell.row), `${g.activityId} stand outside every tile`).toBeDefined();
         const stand = toScreen(g.stand);
@@ -261,10 +270,10 @@ describe('small places played on the map itself (PANT-1835)', () => {
         expect(stand.y, g.activityId).toBeLessThanOrEqual(own.y - S.size / 2);
         expect(far(stand, own), g.activityId).toBeLessThanOrEqual(170);
         for (const at of signs) expect(far(stand, at), g.activityId).toBeGreaterThanOrEqual(S.size / 2 + 10);
-        expect(far(stand, node), g.activityId).toBeLessThanOrEqual(320);
-        // A guide resting by a game is remembered at the place's junction, so the next start shows the whole row.
-        expect(restNode(g.stand), g.activityId).toBe(play.node);
-        expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(play.node);
+        expect(far(stand, node), g.activityId).toBeLessThanOrEqual(GAME_WIDTH / 2);
+        // A guide resting by a game is remembered at the game's junction, so the next start shows the whole row.
+        expect(restNode(g.stand), g.activityId).toBe(gameNode(play, g));
+        expect(restNode({ x: g.stand.x + 0.4, y: g.stand.y - 0.4 }), g.activityId).toBe(gameNode(play, g));
         // The guide stands at the junction to say "the games are right here": it must not stand in front of
         // a sign. A sign level with its feet or lower is drawn over them; a higher one has to be off to the side.
         if (own.y < node.y) expect(Math.abs(own.x - node.x), `the guide at ${play.node} hides ${g.activityId}`).toBeGreaterThanOrEqual(S.size / 2 + 70);
@@ -294,7 +303,7 @@ describe('small places played on the map itself (PANT-1835)', () => {
         // (the camera keeps the guide in the middle) and clear of the top bar.
         for (const g of play.games) expect(far(toScreen(g.stand), critter), `${g.activityId} stand on a critter`).toBeGreaterThanOrEqual(S.critter);
         const stop = toScreen(critterStop(play, i));
-        expect([node, ...play.games.map((g) => toScreen(g.stand))]).toContainEqual(stop);
+        expect([toScreen(TRAIL_NODES[play.node]), ...play.games.map((g) => toScreen(g.stand))]).toContainEqual(stop);
         expect(Math.abs(critter.x - stop.x) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_WIDTH / 2);
         expect(Math.abs(critter.y - stop.y) + S.critter / 2, `${play.placeId} critter ${i} off screen`).toBeLessThanOrEqual(GAME_HEIGHT / 2 - 118);
       });
@@ -337,11 +346,14 @@ describe('painted art (docs/lantern/README.md)', () => {
   const onDisk = (readdirSync(ROOT, { recursive: true, encoding: 'utf8' }) as string[])
     .map((f) => f.split('\\').join('/'))
     .filter((f) => /\.(png|jpg|webp)$/.test(f))
+    // The arrival's frames are rendered, not painted (tools/arrival/; scripts/arrival-check.mjs checks them).
+    .filter((f) => !f.startsWith('arrival/'))
     .sort();
   const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { files: Record<string, { model?: string; prompt?: string; approved_by?: string | null }> };
 
   it('the app loads every painted file, and nothing else is in the folder', () => {
-    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS];
+    // The sticker book's play pages load their stickers and pages when the book opens (sticker-playscape).
+    const all = [...LANTERN_ASSETS, ...PLACE_ASSETS, ...WORLD_TILE_ASSETS, ...STICKER_PLAY_ASSETS];
     // World tiles outside the launch block are painted and kept, but only loaded with ?world=all.
     const loaded = new Set(all.map((a) => a.file));
     const unshown = blockTiles(PAINTED_BLOCK).map((t) => t.file).filter((f) => !loaded.has(f));
@@ -363,13 +375,8 @@ describe('painted art (docs/lantern/README.md)', () => {
     }
   });
 
-  it('every picture a character wears is loaded', () => {
-    const keys = new Set(LANTERN_ASSETS.map((a) => a.key));
-    for (const skin of CAST_SKINS) {
-      for (const [slot, attachment] of Object.entries(roundCreature.skins[skin] ?? {})) {
-        if (attachment) expect(keys.has((attachment as { texture: string }).texture), `${skin}.${slot}`).toBe(true);
-      }
-    }
+  it('ships no cut-out faces or body parts, even for fallback rendering', () => {
+    expect(onDisk.filter(file => /^(characters|faces)\//.test(file))).toEqual([]);
   });
 
   it('a painted critter is loaded and worn; one without a painting keeps its flat picture (PANT-2051)', () => {

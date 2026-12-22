@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { line } from '../../../content';
-import { LetterSounds } from '../../../core/activities/letters/letter-sounds';
+import { LetterSounds, type LetterSoundsKind } from '../../../core/activities/letters/letter-sounds';
 import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import { Tex } from '../../textures';
@@ -12,7 +12,10 @@ import { BEE, SOUND_CARD, soundCardAt } from './layout';
 
 const CARD_COLORS = [Palette.cream, Palette.portalLight, Palette.guideBelly, Palette.applesauce];
 
-/** Letter sounds (SP-03): the bee buzzes a sound; tap the letter that makes it. Tap the bee to hear it again. */
+/**
+ * Letter sounds (SP-03): the bee buzzes a sound; tap the letter that makes it. Tap the bee to hear it again.
+ * Sound Bee (Reading Cabin, PANT-2636) is the same game on one phonics unit's letters.
+ */
 export class LetterSoundsView implements ActivityView {
   private readonly game: LetterSounds;
   private readonly points: Points;
@@ -20,8 +23,11 @@ export class LetterSoundsView implements ActivityView {
   private readonly bee: Phaser.GameObjects.Image;
   private at = new Map<string, { x: number; y: number }>();
 
-  constructor(private readonly s: ActivityScene) {
-    this.game = new LetterSounds(s.mode, s.rng, s.level + 1);
+  constructor(
+    private readonly s: ActivityScene,
+    kind: LetterSoundsKind = 'letter-sounds',
+  ) {
+    this.game = new LetterSounds(s.mode, s.rng, s.level + 1, kind);
     this.points = new Points(s);
     this.bee = s.add.image(BEE.x, BEE.y, Tex.Bee).setScale(1.7);
     s.tweens.add({ targets: this.bee, y: BEE.y - 18, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

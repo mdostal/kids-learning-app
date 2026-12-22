@@ -7,7 +7,7 @@
  * that are not built yet. A place without a world is closed ("coming soon").
  */
 
-import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR } from './layout';
+import { doorStarsHalfWidth, GAME_WIDTH, HUB_DOOR, MAP_PINS, MAP_SHEET } from './layout';
 import { Palette } from './palette';
 import { allActivities, findWorld, type StickerArt } from './worlds';
 
@@ -151,33 +151,45 @@ export function hubStart(d: Date): { x: number; y: number } {
 }
 
 /**
- * The picture map (HUD map button): one row per lane on a page, each place a
- * circle in its color with dots for its stars under it (no numbers). Screen
- * coordinates; the e2e helpers tap these.
+ * The picture map (HUD map button, ui-redo slice 3): the painted 3x3 Ramble
+ * Hollow world on a paper sheet, every place pinned to its landmark. The
+ * sizes and spots live in src/core/layout.ts (MAP_SHEET, MAP_PINS), where the
+ * tests read them.
  */
 export const MAP = {
-  page: { x: 590, y: 440, width: 1000, height: 660 },
-  rows: { winter: 300, learning: 570 } as Record<Lane, number>,
-  gap: { winter: 200, learning: 135 } as Record<Lane, number>,
-  radius: 56,
-  /** The white disc a place's picture sits on is this much smaller than its ring. */
-  pictureInset: 10,
-  dot: { r: 8, gap: 20, perRow: 6 },
+  world: MAP_SHEET.world,
+  radius: MAP_SHEET.pin,
+  pictureInset: MAP_SHEET.pictureInset,
 } as const;
 
-/** Where a place sits on the map: its lane's row, spread evenly around the middle. */
+/** Each place's pin on the picture map, on its landmark in the painting (layout.ts MAP_PINS). */
+export const MAP_SPOTS: Readonly<Record<string, { x: number; y: number }>> = MAP_PINS;
+
+/** Where a place sits on the world map (geographic pin on the 3x3 launch world). */
 export function mapSpot(id: string): { x: number; y: number } {
   const p = findPlace(id);
-  if (!p) throw new Error(`Unknown place "${id}"`);
-  const row = PLACES.filter((q) => q.lane === p.lane);
-  const i = row.indexOf(p);
-  return { x: MAP.page.x + (i - (row.length - 1) / 2) * MAP.gap[p.lane], y: MAP.rows[p.lane] };
+  const spot = MAP_SPOTS[id];
+  if (!p || !spot) throw new Error(`Unknown place "${id}"`);
+  return { ...spot };
 }
 
-/** Star dot `i` of `total` under a map spot, relative to the spot's centre (rows of six, centred). */
-export function mapDotAt(i: number, total: number): { dx: number; dy: number } {
-  const { r, gap, perRow } = MAP.dot;
-  const row = Math.floor(i / perRow);
-  const inRow = Math.min(perRow, total - row * perRow);
-  return { dx: ((i % perRow) - (inRow - 1) / 2) * gap, dy: MAP.radius + 20 + r + row * gap };
+/** The main room's name on the place card's room tabs (the other rooms use their zone's name). */
+export const MAIN_ROOM_NAMES: Readonly<Record<string, string>> = {
+  letters: 'Reading Cabin',
+  writing: 'Big Letters',
+  numbers: 'Tide Pools',
+  woods: 'Leafy Trail',
+  shore: 'Shell Shore',
+  maker: 'Maker Barn',
+  calm: 'Crayon Hill',
+  christmas: 'Living Room',
+  hanukkah: 'Dining Room',
+  kwanzaa: 'Family Room',
+  house: 'Dress-Up House',
+};
+
+/** A place's name on its map plate and place card: the working name, without " world" (e.g. "Kwanzaa"). */
+export function placeCaption(id: string): string {
+  if (id === 'house') return 'Dress-Up House';
+  return (findPlace(id)?.name ?? id).replace(/ world$/, '');
 }

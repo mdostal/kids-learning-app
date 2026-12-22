@@ -42,6 +42,6 @@ describe('the tester walk covers the whole game', () => {
   });
 
   it('the walk files are what the generator writes now (not left stale after a change to the words)', () => {
-    expect(execFileSync('node', ['scripts/simman-walk.mjs', 'check'], { encoding: 'utf8' })).toContain('52 walks up to date');
+    expect(execFileSync('node', ['scripts/simman-walk.mjs', 'check'], { encoding: 'utf8' })).toContain('54 walks up to date');
   });
 });

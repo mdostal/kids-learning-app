@@ -1,7 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
-import { answerCard, gameOnScreen, mapSettled } from './lantern-helpers';
-import { answerGameCard, enterPlace, expectScene, mapSpot, openMap, openSign, tapDesign, tapSpot, welcomed, type PlaceId } from './helpers';
-import { playedAtHome } from '../../src/core/lantern/homeMap';
+import { answerCard, gameOnScreen, mapSettled, walkTrail } from './lantern-helpers';
+import { answerGameCard, enterPlace, expectScene, openMap, openSign, tapDesign, tapMapPlace, welcomed, type PlaceId } from './helpers';
+import { gameNode, HOME_PLAYS, playedAtHome } from '../../src/core/lantern/homeMap';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 
 /** Every place a child can open from the picture map (src/core/places.ts). */
@@ -38,10 +38,10 @@ async function playZone(page: Page): Promise<void> {
   }
 }
 
-/** Follow the way-back signs to the first zone, then the door home. */
+/** Follow the way-back signs to the first zone, then the door home (four signs back from the fifth zone, then the door). */
 async function goHome(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 5; i++) {
     const home = (await game.getAttribute('data-way-home')) ?? 'none';
     if (home !== 'none') {
       const [x, y] = home.split(',').map(Number);
@@ -61,10 +61,10 @@ async function goHome(page: Page): Promise<void> {
   throw new Error('never found the door home');
 }
 
-/** Walk every zone of the world the child is in. */
+/** Walk every zone of the world the child is in (at most MAX_ZONES in src/core/worlds.ts: five since the Reading Cabin, PANT-2636). */
 async function walkWorld(page: Page): Promise<void> {
   const game = page.locator('#game');
-  for (let zone = 0; zone < 4; zone++) {
+  for (let zone = 0; zone < 5; zone++) {
     await playZone(page);
     const next = (await game.getAttribute('data-zone-next')) ?? 'none';
     if (next === 'none') return;
@@ -136,7 +136,7 @@ test.describe('nothing is closed (lantern)', () => {
 
     for (const id of PLACES) {
       await openMap(page);
-      await tapSpot(page, mapSpot(id));
+      await tapMapPlace(page, id);
       await expect(game).toHaveAttribute('data-map', '0');
       if (playedAtHome(id)) {
         await expectScene(page, 'home');
@@ -144,15 +144,30 @@ test.describe('nothing is closed (lantern)', () => {
         await mapSettled(page);
         const games = ((await game.getAttribute('data-home-games')) ?? '').split(' ').filter((g) => g.startsWith(`${id}/`));
         expect(games.length, id).toBeGreaterThan(0);
-        for (const entry of games) {
+        for (const [index, entry] of games.entries()) {
+          // Each game leaves the camera at its own stand. Return to the junction
+          // so the next sign is visible even across the full width of the beach.
+          if (index > 0) {
+            await openMap(page);
+            await tapMapPlace(page, id);
+            await expect(game).toHaveAttribute('data-map', '0');
+          }
           const key = entry.split(':')[0]!;
-          await mapSettled(page); // back from the last game the map may still be sliding to the guide
+          await mapSettled(page);
+          // A game that stands at its own stop up the beach (the founder's 12-19 layout) is a short walk on.
+          const play = HOME_PLAYS.find((p) => p.placeId === id)!;
+          const stop = gameNode(play, play.games.find((g) => `${id}/${g.activityId}` === key)!);
+          if (!(await gameOnScreen(page, key))) await walkTrail(page, stop, async () => (await gameOnScreen(page, key)) !== null);
+          await mapSettled(page);
           const at = await gameOnScreen(page, key);
           expect(at, `${key} is off screen after the map walk`).not.toBeNull();
-          await tapDesign(page, at!.x, at!.y);
+          // Arriving on a game's own stop opens its card already; a second tap would close it.
+          if ((await game.getAttribute('data-game-card')) !== key) await tapDesign(page, at!.x, at!.y);
+          await expect(game, key).toHaveAttribute('data-game-card', key, { timeout: waitFor(30_000) });
           await answerGameCard(page, 'go');
           await expect(game).toHaveAttribute('data-activity', /:play$/, { timeout: waitFor(30_000) });
           await closeActivity(page, key);
+          await expect(game).toHaveAttribute('data-home-game', 'none');
           await expectScene(page, 'home');
         }
         continue;

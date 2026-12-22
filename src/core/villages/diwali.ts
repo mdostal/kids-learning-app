@@ -27,14 +27,14 @@ export const DIWALI_VILLAGE = {
  * Four landmarks, a sweets plate, and three games, staggered so they do not line up.
  */
 export const DIWALI_SPOTS: readonly DiwaliSpot[] = [
-  { id: 'sweets', kind: 'food', x: 270, y: 168, r: 42, line: 'diwali.food' },
-  { id: 'diyas', kind: 'landmark', x: 230, y: 330, r: 54, line: 'diwali.landmark.diyas' },
-  { id: 'rangoli', kind: 'landmark', x: 470, y: 270, r: 54, line: 'diwali.landmark.rangoli' },
-  { id: 'mandir', kind: 'landmark', x: 760, y: 290, r: 54, line: 'diwali.landmark.mandir' },
-  { id: 'home', kind: 'landmark', x: 980, y: 400, r: 54, line: 'diwali.landmark.home' },
-  { id: 'count', kind: 'game', x: 250, y: 560, r: 46, line: 'diwali.game.count' },
-  { id: 'match', kind: 'game', x: 520, y: 600, r: 46, line: 'diwali.game.match' },
-  { id: 'share', kind: 'game', x: 800, y: 560, r: 46, line: 'diwali.game.share' },
+  { id: 'sweets', kind: 'food', x: 325, y: 162, r: 42, line: 'diwali.food' },
+  { id: 'diyas', kind: 'landmark', x: 220, y: 335, r: 54, line: 'diwali.landmark.diyas' },
+  { id: 'rangoli', kind: 'landmark', x: 485, y: 275, r: 54, line: 'diwali.landmark.rangoli' },
+  { id: 'mandir', kind: 'landmark', x: 765, y: 285, r: 54, line: 'diwali.landmark.mandir' },
+  { id: 'home', kind: 'landmark', x: 975, y: 405, r: 54, line: 'diwali.landmark.home' },
+  { id: 'count', kind: 'game', x: 265, y: 575, r: 46, line: 'diwali.game.count' },
+  { id: 'match', kind: 'game', x: 535, y: 615, r: 46, line: 'diwali.game.match' },
+  { id: 'share', kind: 'game', x: 815, y: 585, r: 46, line: 'diwali.game.share' },
 ];
 
 export const DIWALI_LANDMARK_IDS: readonly string[] = DIWALI_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);

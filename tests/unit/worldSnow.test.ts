@@ -14,7 +14,7 @@ describe('where it snows on the painted world', () => {
   });
 
   it('it snows all over the winter village', () => {
-    for (const id of ['plaza', 'christmas', 'hanukkah', 'kwanzaa', 'letters', 'numbers', 'maker', 'calm'] as const) {
+    for (const id of ['plaza', 'christmas', 'hanukkah', 'kwanzaa', 'sledHill', 'writing', 'calm'] as const) {
       expect(snowfallAt(TRAIL_NODES[id]), id).toBeGreaterThanOrEqual(0.9);
     }
     const { width, height } = HOME_MAP.image;

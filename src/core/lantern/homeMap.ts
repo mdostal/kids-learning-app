@@ -110,38 +110,117 @@ export function placeCard(
 
 /** Trail junctions. The guide only ever walks from one of these to a neighbour. */
 export const TRAIL_NODES = {
-  plaza: { x: 765, y: 500 },
-  plazaN: { x: 745, y: 378 },
-  plazaNE: { x: 895, y: 400 },
-  plazaE: { x: 985, y: 490 },
-  plazaSE: { x: 935, y: 590 },
-  plazaS: { x: 765, y: 632 },
-  plazaSW: { x: 590, y: 602 },
-  plazaW: { x: 545, y: 495 },
-  plazaNW: { x: 600, y: 395 },
+  // Center town (0, 0): Ramble Hollow plaza and three Holiday cabins. The plaza is the painted ring
+  // of footprints round the snowy middle (the founder's "big decagon type shape", 12-20): ten points on
+  // it, walked round the ring, and the paths join it where they arrive. Nothing crosses the middle.
+  // `plaza`, where the guide starts, is the ring's north point, where the Hanukkah path comes in: the
+  // one spot on the ring with all three holiday signs in view.
+  plaza: { x: 752, y: 369 },
+  plazaNE: { x: 900, y: 396 },
+  plazaE: { x: 987, y: 490 },
+  plazaSE: { x: 940, y: 585 },
+  plazaSSE: { x: 855, y: 612 },
+  plazaS: { x: 765, y: 621 },
+  plazaSSW: { x: 680, y: 616 },
+  plazaSW: { x: 594, y: 603 },
+  plazaW: { x: 540, y: 495 },
+  plazaNW: { x: 603, y: 404 },
   hanukkah: { x: 745, y: 322 },
-  christmas: { x: 540, y: 455 },
+  christmas: { x: 510, y: 462 },
   kwanzaa: { x: 1032, y: 486 },
-  woods: { x: 582, y: 322 },
+  sledHill: { x: 248, y: 540 },
+  pineGate: { x: 560, y: 152 },
   shoreBend: { x: 1030, y: 606 },
-  maker: { x: 1150, y: 585 },
-  // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
-  house: { x: 2420, y: 1320 },
-  shore: { x: 1255, y: 700 },
-  coastGate: { x: 1500, y: 758 },
-  beachPath: { x: 1800, y: 690 },
-  coast: { x: 2010, y: 610 },
-  // Behind the middle of Shell Shore's row of games, so the guide stands over the signs and hides none.
-  sands: { x: 2210, y: 490 },
-  meadowTurn: { x: 1620, y: 930 },
-  meadowPath: { x: 1700, y: 1050 },
-  farm: { x: 2030, y: 1170 },
+
+  // North town (0, -1), (-1, -1), (1, -1): Whisper Woods & scenic pine overlooks.
+  northTrail: { x: 560, y: -155 },
+  woods: { x: 680, y: -415 },
+  nwPines: { x: 130, y: -435 },
+  nwClearing: { x: -445, y: -300 },
+  neOverlook: { x: 1128, y: -277 },
+  neCoast: { x: 1920, y: -260 },
+
+  // West town (-1, 0): Doodle Path (Writing) & Cloud Meadow (Calm).
+  westGate: { x: -175, y: 545 },
+  writing: { x: -606, y: 688 },
+  westMeadow: { x: -326, y: 186 },
+  calm: { x: -1012, y: 180 },
+
+  // East town (1, 0): Shell Shore coast & full east beach.
+  shore: { x: 1561, y: 833 },
+  coastGate: { x: 1763, y: 766 },
+  beachPath: { x: 1880, y: 705 },
+  coast: { x: 2038, y: 594 },
+  // Behind the middle of Shell Shore's spread-out row of 5 games, so the guide hides none.
+  sands: { x: 2235, y: 585 },
+
+  // South-west & South town (-1, 1) & (0, 1): Letter Garden, Counting Cove & Maker Barn yard.
+  southWestBend: { x: 240, y: 865 },
+  // The Winding Lantern-Post Shortcut (PANT-2652): hidden until a child lights its posts (`HIDDEN_EDGES`).
+  postsLow: { x: 20, y: 700 },
+  postsHigh: { x: 90, y: 560 },
+  letters: { x: -370, y: 1019 },
+  swMeadow: { x: -930, y: 872 },
+  numbers: { x: 562, y: 1148 },
+  maker: { x: 845, y: 1260 },
+  marketMid: { x: 1265, y: 970 },
+
+  // South-east town (1, 1): Market, Farm Garden & Dress-up House.
+  meadowTurn: { x: 1660, y: 920 },
+  meadowPath: { x: 1770, y: 1090 },
   market: { x: 1440, y: 1040 },
-  marketMid: { x: 1080, y: 1130 },
-  letters: { x: 552, y: 690 },
-  numbers: { x: 770, y: 705 },
-  writing: { x: 395, y: 565 },
-  calm: { x: 205, y: 520 },
+  farm: { x: 2030, y: 1170 },
+  // The lower cottage on the farm tile: the Dress-up House (PANT-2141).
+  house: { x: 2395, y: 1345 },
+
+  // The north-east coast's stops: the rhyme basket and the treasure map.
+  rhymeBasketStop: { x: 1681, y: 55 },
+  treasureMapStop: { x: 2371, y: -464 },
+
+  // The west shore of the north beach lake (content/devmap/exports/2026-12-19-proposals.json, npm run devmap:apply).
+  westShore1: { x: 1965, y: 470 }, westShore2: { x: 1922, y: 385 }, westShore3: { x: 1872, y: 262 }, westShore4: { x: 1795, y: 165 },
+  westShore5: { x: 1725, y: 95 },
+
+  // Where the woods trail bends round the xylophone (content/devmap/exports/2026-12-20-tidy.json).
+  woodsBend: { x: 780, y: -285 },
+
+  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
+  s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
+  s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
+  s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
+  s3p5: { x: -671, y: 833 }, s3p10: { x: -422, y: 935 }, s4p0: { x: -310, y: 834 }, s4p2: { x: -403, y: 880 },
+  s4p5: { x: -526, y: 969 }, s4p7: { x: -601, y: 1039 }, s5p2: { x: -650, y: 738 }, s6p3: { x: -866, y: 706 },
+  s7p2: { x: -997, y: 865 }, s7p5: { x: -1098, y: 826 }, s8p2: { x: -1080, y: 903 }, s9p0: { x: -1148, y: 912 },
+  s9p2: { x: -1256, y: 1006 }, s9p4: { x: -1360, y: 1028 }, s10p0: { x: 1097, y: 631 }, s10p2: { x: 1190, y: 662 },
+  s10p5: { x: 1329, y: 709 }, s10p6: { x: 1385, y: 740 }, s10p8: { x: 1457, y: 781 }, s11p0: { x: 1567, y: 908 },
+  s11p2: { x: 1563, y: 1005 }, s11p3: { x: 1534, y: 1034 }, s11p6: { x: 1343, y: 1075 }, s11p9: { x: 1208, y: 1132 },
+  s11p10: { x: 1153, y: 1125 }, s12p2: { x: 1672, y: 1028 }, s12p6: { x: 1916, y: 1115 }, s13p3: { x: 1691, y: 768 },
+  s13p4: { x: 1790, y: 726 }, s14p0: { x: -88, y: -606 }, s14p2: { x: -5, y: -550 }, s14p4: { x: 82, y: -499 },
+  s14p5: { x: 157, y: -401 }, s14p7: { x: 85, y: -334 }, s14p9: { x: 10, y: -268 }, s14p11: { x: -69, y: -207 },
+  s14p13: { x: -150, y: -110 }, s14p15: { x: -215, y: -40 }, s14p17: { x: -255, y: 40 }, s14p19: { x: -264, y: 126 },
+  s14p20: { x: -290, y: 250 }, s15p1: { x: 107, y: -273 }, s15p3: { x: 195, y: -222 }, s15p5: { x: 291, y: -190 },
+  s15p7: { x: 392, y: -182 }, s15p9: { x: 494, y: -177 }, s15p10: { x: 595, y: -171 }, s15p12: { x: 697, y: -179 },
+  s15p14: { x: 799, y: -179 }, s15p16: { x: 900, y: -185 }, s15p18: { x: 1001, y: -200 }, s17p0: { x: 849, y: 390 },
+  s17p2: { x: 978, y: 314 }, s17p4: { x: 1054, y: 250 }, s17p6: { x: 1113, y: 170 }, s17p8: { x: 1184, y: 100 },
+  s17p10: { x: 1269, y: 47 }, s17p12: { x: 1349, y: -10 }, s17p14: { x: 1400, y: -96 }, s18p0: { x: 1442, y: -127 },
+  s18p3: { x: 1577, y: -176 }, s18p5: { x: 1668, y: -211 }, s18p8: { x: 1810, y: -244 }, s19p0: { x: 1242, y: -349 },
+  s19p2: { x: 1335, y: -329 }, s19p4: { x: 1438, y: -326 }, s19p5: { x: 1490, y: -324 }, s19p7: { x: 1592, y: -312 },
+  s19p9: { x: 1693, y: -268 }, s19p10: { x: 1746, y: -312 }, s19p12: { x: 1849, y: -307 }, s19p13: { x: 1898, y: -293 },
+  s20p0: { x: 1618, y: 58 }, s20p2: { x: 1522, y: 45 }, s20p9: { x: 1460, y: 30 }, s20p10: { x: 1388, y: -4 },
+  s21p2: { x: 1690, y: 172 }, s22p1: { x: 2138, y: 1203 }, s22p3: { x: 2236, y: 1232 }, s22p5: { x: 2337, y: 1243 },
+  s23p0: { x: 2425, y: 1236 }, s23p1: { x: 2459, y: 1194 }, s23p3: { x: 2525, y: 1124 }, s24p2: { x: 1051, y: 1132 },
+  s24p4: { x: 951, y: 1125 }, s24p6: { x: 852, y: 1114 }, s25p0: { x: 933, y: 1011 }, s25p2: { x: 843, y: 1072 },
+  s26p0: { x: 628, y: 1048 }, s26p4: { x: 777, y: 1175 }, s27p0: { x: 818, y: 974 }, s27p2: { x: 828, y: 1089 },
+  s28p0: { x: 634, y: 1295 }, s28p2: { x: 686, y: 1201 }, s29p0: { x: 805, y: 1304 }, s30p0: { x: 979, y: 1226 },
+  s30p3: { x: 849, y: 1172 }, s31p0: { x: 539, y: 1099 }, s31p2: { x: 637, y: 1119 }, s32p0: { x: 523, y: 1215 },
+  s32p2: { x: 618, y: 1170 }, s32p3: { x: 681, y: 1176 }, s33p3: { x: -222, y: 398 }, s33p6: { x: -113, y: 443 },
+  s33p9: { x: 30, y: 470 }, s33p11: { x: 123, y: 481 }, s34p12: { x: -558, y: 867 }, s35p0: { x: -730, y: 833 },
+  s35p2: { x: -725, y: 740 }, s35p5: { x: -738, y: 600 }, s35p8: { x: -725, y: 450 }, s35p10: { x: -750, y: 356 },
+  s35p12: { x: -752, y: 258 }, s36p0: { x: -1370, y: -188 }, s36p2: { x: -1302, y: -115 }, s36p5: { x: -1187, y: -22 },
+  s36p7: { x: -1116, y: 48 }, s36p9: { x: -1045, y: 117 }, s36p10: { x: -957, y: 162 }, s36p12: { x: -861, y: 189 },
+  s36p17: { x: -614, y: 209 }, s36p19: { x: -515, y: 205 }, s36p21: { x: -417, y: 193 }, s36p23: { x: -269, y: 172 },
+  s37p6: { x: 582, y: 1058 }, s37p8: { x: 669, y: 1098 }, x1n0: { x: -469, y: 901 }, x4n1: { x: 762, y: 1133 },
+  x4n8: { x: -748, y: 183 },
 } as const satisfies Record<string, Pt>;
 
 export type TrailNode = keyof typeof TRAIL_NODES;
@@ -151,35 +230,76 @@ export function trailNode(id: string | undefined): TrailNode | undefined {
   return id !== undefined && Object.hasOwn(TRAIL_NODES, id) ? (id as TrailNode) : undefined;
 }
 
-const RING: readonly TrailNode[] = ['plazaN', 'plazaNE', 'plazaE', 'plazaSE', 'plazaS', 'plazaSW', 'plazaW', 'plazaNW'];
+/**
+ * The plaza ring, walked round in order from plazaNE back to `plaza` (its north point). Its last step,
+ * plaza to plazaNE, is two trail steps through `s17p0`, where his north-east path (stroke 4) starts on the ring.
+ */
+export const PLAZA_RING: readonly TrailNode[] = ['plazaNE', 'plazaE', 'plazaSE', 'plazaSSE', 'plazaS', 'plazaSSW', 'plazaSW', 'plazaW', 'plazaNW', 'plaza'];
 
 export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
-  ...RING.map((node, i) => [node, RING[(i + 1) % RING.length]!] as const),
-  ...RING.map((node) => ['plaza', node] as const),
-  ['plazaN', 'hanukkah'],
+  ...PLAZA_RING.slice(1).map((node, i) => [PLAZA_RING[i]!, node] as const),
+  // Holiday cabins in Ramble Hollow (0, 0).
+  ['plaza', 'hanukkah'],
   ['plazaW', 'christmas'],
   ['plazaNW', 'christmas'],
   ['plazaE', 'kwanzaa'],
-  ['plazaNW', 'woods'],
+  // North Whisper Woods & outer pine loop ((0,-1), (-1,-1), (1,-1)).
+  ['plazaNW', 'pineGate'],
+  // West Sled Hill & West Town (-1, 0).
+  ['sledHill', 'westGate'],
+  // East Shell Shore Coast (1, 0).
   ['plazaSE', 'shoreBend'],
-  ['shoreBend', 'maker'],
-  ['shoreBend', 'shore'],
-  ['maker', 'shore'],
-  ['shore', 'coastGate'],
-  ['coastGate', 'beachPath'],
   ['beachPath', 'coast'],
   ['coast', 'sands'],
+  // South-east Meadow, Market, Farm & Dress-up House (1, 1).
   ['coastGate', 'meadowTurn'],
   ['meadowTurn', 'meadowPath'],
-  ['meadowPath', 'farm'],
-  ['farm', 'house'],
-  ['meadowPath', 'market'],
   ['market', 'marketMid'],
-  ['plazaSW', 'letters'],
-  ['plazaS', 'numbers'],
-  ['plazaW', 'writing'],
-  ['plazaSW', 'writing'],
-  ['writing', 'calm'],
+  // South & South-west Yards ((0, 1) and (-1, 1)).
+  // The north-east coast's stops.
+  ['neCoast', 'treasureMapStop'],
+  // Builder proposals (content/devmap/exports/2026-12-19-proposals.json): the west shore walk.
+  ['coast', 'westShore1'], ['westShore1', 'westShore2'], ['westShore2', 'westShore3'], ['westShore3', 'westShore4'],
+  ['westShore4', 'westShore5'], ['westShore5', 'rhymeBasketStop'],
+  // The woods trail bends round the xylophone, not through it (content/devmap/exports/2026-12-20-tidy.json).
+  ['northTrail', 'woodsBend'], ['woodsBend', 'woods'],
+  // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-20-follow.json (npm run devmap:apply).
+  ['plazaSW', 'sledHill'],
+  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json), npm run devmap:apply).
+  ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 's1p8'],
+  ['s1p8', 's1p9'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'], ['s1p14', 's1p16'],
+  ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'], ['s3p2', 's6p3'],
+  ['s3p2', 's35p0'], ['s3p2', 'swMeadow'], ['s3p5', 's5p2'], ['s3p5', 's34p12'], ['s3p5', 's35p0'],
+  ['s3p10', 'x1n0'], ['s4p0', 's4p2'], ['s4p2', 'x1n0'], ['s4p5', 's4p7'], ['s4p5', 'x1n0'],
+  ['s5p2', 'writing'], ['s7p2', 's7p5'], ['s7p2', 's8p2'], ['s7p2', 'swMeadow'], ['s8p2', 's9p0'],
+  ['s9p0', 's9p2'], ['s9p2', 's9p4'], ['s10p0', 's10p2'], ['s10p0', 'shoreBend'], ['s10p2', 's10p5'],
+  ['s10p5', 's10p6'], ['s10p6', 's10p8'], ['s10p8', 'shore'], ['s11p0', 's11p2'], ['s11p0', 'shore'],
+  ['s11p2', 's11p3'], ['s11p2', 's12p2'], ['s11p3', 'market'], ['s11p6', 's11p9'], ['s11p6', 'market'],
+  ['s11p9', 's11p10'], ['s11p10', 's24p2'], ['s12p2', 'meadowPath'], ['s12p6', 'farm'], ['s12p6', 'meadowPath'],
+  ['s13p3', 'coastGate'], ['s13p3', 'shore'], ['s13p4', 'beachPath'], ['s13p4', 'coastGate'], ['s14p0', 's14p2'],
+  ['s14p2', 's14p4'], ['s14p4', 'nwPines'], ['s14p5', 's14p7'], ['s14p5', 'nwPines'], ['s14p7', 's14p9'],
+  ['s14p7', 's15p1'], ['s14p9', 's14p11'], ['s14p11', 's14p13'], ['s14p13', 's14p15'], ['s14p15', 's14p17'],
+  ['s14p15', 'nwClearing'], ['s14p17', 's14p19'], ['s14p19', 's36p23'], ['s14p19', 'westMeadow'], ['s14p20', 's33p3'],
+  ['s14p20', 'westMeadow'], ['s15p1', 's15p3'], ['s15p3', 's15p5'], ['s15p5', 's15p7'], ['s15p7', 's15p9'],
+  ['s15p9', 'northTrail'], ['s15p10', 's15p12'], ['s15p10', 'northTrail'], ['s15p12', 's15p14'], ['s15p14', 's15p16'],
+  ['s15p16', 's15p18'], ['s15p18', 'neOverlook'], ['s17p0', 'plaza'], ['s17p0', 'plazaNE'], ['s17p2', 's17p4'],
+  ['s17p2', 'plazaNE'], ['s17p4', 's17p6'], ['s17p6', 's17p8'], ['s17p8', 's17p10'], ['s17p10', 's17p12'],
+  ['s17p12', 's17p14'], ['s17p12', 's20p10'], ['s17p14', 's18p0'], ['s18p0', 's18p3'], ['s18p3', 's18p5'],
+  ['s18p5', 's18p8'], ['s18p8', 'neCoast'], ['s19p0', 's19p2'], ['s19p0', 'neOverlook'], ['s19p2', 's19p4'],
+  ['s19p4', 's19p5'], ['s19p5', 's19p7'], ['s19p7', 's19p9'], ['s19p9', 's19p10'], ['s19p10', 's19p12'],
+  ['s19p12', 's19p13'], ['s19p13', 'neCoast'], ['s20p0', 's20p2'], ['s20p0', 's21p2'], ['s20p0', 'rhymeBasketStop'],
+  ['s20p2', 's20p9'], ['s20p9', 's20p10'], ['s21p2', 'westShore4'], ['s22p1', 's22p3'], ['s22p1', 'farm'],
+  ['s22p3', 's22p5'], ['s22p5', 's23p0'], ['s23p0', 's23p1'], ['s23p0', 'house'], ['s23p1', 's23p3'],
+  ['s24p2', 's24p4'], ['s24p4', 's24p6'], ['s24p6', 'x4n1'], ['s25p0', 's25p2'], ['s25p2', 'x4n1'],
+  ['s26p0', 's37p6'], ['s26p0', 'x4n1'], ['s26p4', 's29p0'], ['s26p4', 'x4n1'], ['s27p0', 's27p2'],
+  ['s27p2', 'x4n1'], ['s28p0', 's28p2'], ['s28p2', 'x4n1'], ['s29p0', 'maker'], ['s30p0', 's30p3'],
+  ['s30p3', 'x4n1'], ['s31p0', 's31p2'], ['s31p0', 'numbers'], ['s31p2', 'x4n1'], ['s32p0', 's32p2'],
+  ['s32p0', 'numbers'], ['s32p2', 's32p3'], ['s32p3', 'x4n1'], ['s33p3', 's33p6'], ['s33p6', 's33p9'],
+  ['s33p9', 's33p11'], ['s33p11', 'sledHill'], ['s34p12', 'x1n0'], ['s35p0', 's35p2'], ['s35p2', 's35p5'],
+  ['s35p5', 's35p8'], ['s35p8', 's35p10'], ['s35p10', 's35p12'], ['s35p12', 'x4n8'], ['s36p0', 's36p2'],
+  ['s36p2', 's36p5'], ['s36p5', 's36p7'], ['s36p7', 's36p9'], ['s36p9', 'calm'], ['s36p10', 's36p12'],
+  ['s36p10', 'calm'], ['s36p12', 'x4n8'], ['s36p17', 's36p19'], ['s36p17', 'x4n8'], ['s36p19', 's36p21'],
+  ['s36p21', 'westMeadow'], ['s36p23', 'westMeadow'], ['s37p6', 's37p8'], ['s37p8', 'x4n1'],
 ];
 
 export interface HomeSpot {
@@ -193,22 +313,28 @@ export interface HomeSpot {
   word: string;
   /** Where the signpost's foot stands. */
   sign: Pt;
+  /**
+   * The foot of the building's front door, where its exit moment plays (PANT-2666).
+   * Only spots with a painted building have one; the others use the spot's node.
+   */
+  door?: Pt;
 }
 
 export const HOME_SPOTS: readonly HomeSpot[] = [
-  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 440, y: 535 } },
-  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 852, y: 372 } },
-  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1008, y: 566 } },
-  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: 485, y: 715 } },
-  { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: 330, y: 590 } },
-  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 845, y: 728 } },
-  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 585, y: 272 } },
-  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 1318, y: 668 } },
-  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1215, y: 560 } },
-  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: 255, y: 615 } },
-  { id: 'house', room: true, word: 'House', sign: { x: 2280, y: 1380 } },
+  // Center town (0, 0): Holiday cabin signposts tucked right beside each cottage yard, clear of doors & lanterns.
+  { id: 'christmas', placeId: 'christmas', word: 'Christmas', sign: { x: 350, y: 487 }, door: { x: 460, y: 410 } },
+  { id: 'hanukkah', placeId: 'hanukkah', word: 'Hanukkah', sign: { x: 879, y: 342 }, door: { x: 746, y: 284 } },
+  { id: 'kwanzaa', placeId: 'kwanzaa', word: 'Kwanzaa', sign: { x: 1163, y: 600 }, door: { x: 1076, y: 452 } },
+  // Outer-ring towns across the 3x3 world (order preserved for stable skill-label reporting).
+  { id: 'letters', placeId: 'letters', word: 'Letters', sign: { x: -460, y: 1140 } },
+  { id: 'writing', placeId: 'writing', word: 'Writing', sign: { x: -600, y: 760 } },
+  { id: 'numbers', placeId: 'numbers', word: 'Counting', sign: { x: 636, y: 1217 } },
+  { id: 'woods', placeId: 'woods', word: 'Woods', sign: { x: 600, y: -520 } },
+  { id: 'shore', placeId: 'shore', word: 'Shore', sign: { x: 2148, y: 515 } },
+  { id: 'maker', placeId: 'maker', word: 'Making', sign: { x: 1212, y: 1072 } },
+  { id: 'calm', placeId: 'calm', word: 'Clouds', sign: { x: -1126, y: 232 } },
+  { id: 'house', room: true, word: 'House', sign: { x: 2335, y: 1358 }, door: { x: 2526, y: 1376 } },
 ];
-
 /**
  * A place played on the map itself (PANT-1835): its game signs stand on the
  * map at `node` (beside its signpost, or down the trail on another tile like
@@ -222,10 +348,26 @@ export const HOME_SPOTS: readonly HomeSpot[] = [
  */
 export interface HomePlay {
   placeId: string;
-  /** The junction the guide walks to on the way to any of the games. */
+  /** The junction the guide walks to on the way to any of the games (unless a game has its own). */
   node: TrailNode;
-  games: readonly { activityId: string; at: Pt; stand: Pt }[];
+  games: readonly HomeGame[];
   critters: readonly Pt[];
+}
+
+/**
+ * One game sign on the map. `node` is the game's own junction when it stands out of view of the
+ * place's (spread along a coast, say): the guide walks there on the way to it and rests there after.
+ */
+export interface HomeGame {
+  activityId: string;
+  at: Pt;
+  stand: Pt;
+  node?: TrailNode;
+}
+
+/** The junction the guide walks to on the way to a game: its own, or its place's. */
+export function gameNode(play: HomePlay, game: HomeGame): TrailNode {
+  return game.node ?? play.node;
 }
 
 /** A game's sign on the map (screen px): the disc, its square touch area, the star pinned to its corner, and the critter's picture and touch area. */
@@ -235,27 +377,73 @@ export const HOME_PLAYS: readonly HomePlay[] = [
   {
     placeId: 'maker',
     node: 'maker',
+    // Organically staggered across the Maker Barn meadow instead of a flat horizontal row.
     games: [
-      { activityId: 'build-house', at: { x: 1056, y: 655 }, stand: { x: 1062, y: 605 } },
-      { activityId: 'my-room', at: { x: 1150, y: 694 }, stand: { x: 1156, y: 644 } },
-      { activityId: 'pattern-quilt', at: { x: 1244, y: 726 }, stand: { x: 1248, y: 676 } },
+      { activityId: 'build-house', at: { x: 436, y: 1397 }, stand: { x: 436, y: 1337 } },
+      { activityId: 'my-room', at: { x: 845, y: 1435 }, stand: { x: 845, y: 1375 } },
+      { activityId: 'pattern-quilt', at: { x: 1088, y: 1290 }, stand: { x: 1088, y: 1230 } },
     ],
-    critters: [{ x: 962, y: 656 }],
+    critters: [{ x: 1230, y: 1410 }],
   },
   {
     placeId: 'shore',
     node: 'sands',
+    // Staggered organically along the curved coastline & tide pools.
     games: [
-      { activityId: 'shell-sort', at: { x: 2040, y: 520 }, stand: { x: 2044, y: 470 } },
-      { activityId: 'color-hunt', at: { x: 2134, y: 590 }, stand: { x: 2138, y: 540 } },
-      { activityId: 'rhyme-basket', at: { x: 2228, y: 560 }, stand: { x: 2232, y: 510 } },
-      { activityId: 'tide-pool-count', at: { x: 2322, y: 590 }, stand: { x: 2326, y: 540 } },
-      { activityId: 'treasure-map', at: { x: 2416, y: 560 }, stand: { x: 2420, y: 510 } },
+      { activityId: 'shell-sort', at: { x: 1956, y: -234 }, stand: { x: 1956, y: -289 }, node: 'neCoast' },
+      { activityId: 'color-hunt', at: { x: 2150, y: 655 }, stand: { x: 2150, y: 600 } },
+      { activityId: 'rhyme-basket', at: { x: 1681, y: 110 }, stand: { x: 1681, y: 55 }, node: 'rhymeBasketStop' },
+      { activityId: 'tide-pool-count', at: { x: 2352, y: 549 }, stand: { x: 2352, y: 489 } },
+      { activityId: 'treasure-map', at: { x: 2371, y: -409 }, stand: { x: 2371, y: -464 }, node: 'treasureMapStop' },
     ],
-    // By the rocks where the trail meets the sand, and by the tide pool past the last game.
-    critters: [{ x: 1948, y: 455 }, { x: 2508, y: 560 }],
+    // By the rocky headland west of the warm beach, and by the tide pool past the easternmost game.
+    critters: [{ x: 1960, y: 568 }, { x: 2560, y: 672 }],
   },
 ];
+
+/**
+ * A shy critter of a place that is not played on the map (its games are in its own screens): one of
+ * the place's peek-a-boo critters (`critter-<place>-<zone>`, the same find as in that zone) peeks out
+ * on the map beside its signpost too, so every place on the map has a critter to find (founder,
+ * triage t-038, 2026-12-19). Found here, it is found there as well, and the other way round.
+ * `at` is in painting pixels; Dev Mode moves it like the HOME_PLAYS critters (`npm run devmap:apply` bakes it here).
+ */
+export interface SpotCritter {
+  /** The find id: `critter-<place>-<zone>` (critterSpots in src/core/activities/finds/everywhere.ts). */
+  id: string;
+  placeId: string;
+  at: Pt;
+  /**
+   * The junction the guide walks to to see it, when the place's own (its signpost's) is out of view:
+   * the founder put the Christmas mouse down by the south-west path, below the cabin's view, and the
+   * Kwanzaa yard's critter out by the shore (12-20).
+   */
+  node?: TrailNode;
+}
+
+/**
+ * One for every place with a signpost and no HOME_PLAYS critters, picked to suit the place: the
+ * Christmas mouse by the cabin, a bookworm caterpillar by the toy blocks, an owlet over the Writing
+ * bookcase, the shop mouse in the market meadow. Each stands on painted ground in view of the place's
+ * junction, off the trails and clear of signs, games, houses and things (tests/unit/critters.test.ts).
+ */
+export const SPOT_CRITTERS: readonly SpotCritter[] = [
+  { id: 'critter-christmas-main', placeId: 'christmas', at: { x: 396, y: 748 }, node: 'plazaSW' },
+  { id: 'critter-hanukkah-main', placeId: 'hanukkah', at: { x: 1040, y: 170 } },
+  { id: 'critter-kwanzaa-harvest-yard', placeId: 'kwanzaa', at: { x: 1556, y: 698 }, node: 'shore' },
+  { id: 'critter-letters-word-tree', placeId: 'letters', at: { x: -10, y: 1095 } },
+  { id: 'critter-writing-little-letters', placeId: 'writing', at: { x: -622, y: 500 } },
+  { id: 'critter-numbers-shape-shop', placeId: 'numbers', at: { x: 933, y: 1069 } },
+  { id: 'critter-woods-main', placeId: 'woods', at: { x: 965, y: -450 } },
+  { id: 'critter-calm-main', placeId: 'calm', at: { x: -880, y: 90 } },
+];
+
+/** The junction the guide walks to to find a place's map critter: the place's own (its signpost's). */
+export function spotCritterNode(c: SpotCritter): TrailNode {
+  if (c.node) return c.node;
+  const spot = HOME_SPOTS.find((s) => s.placeId === c.placeId);
+  return spot ? spotNode(spot) : HOME_START;
+}
 
 export function homePlay(placeId: string): HomePlay | undefined {
   return HOME_PLAYS.find((p) => p.placeId === placeId);
@@ -286,13 +474,65 @@ export function spotNode(spot: HomeSpot): TrailNode {
   return (spot.placeId ? homePlay(spot.placeId)?.node : undefined) ?? spot.id;
 }
 
-/** The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign. */
-export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number })[] = [
-  { id: 'christmas', x: 400, y: 330, width: 250, height: 210 },
-  { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170 },
-  { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210 },
+/** Where a building's exit moment plays (painting pixels): its door, or the spot's node when it has none. */
+export function exitDoor(spot: HomeSpot): Pt {
+  return spot.door ?? TRAIL_NODES[spotNode(spot)];
+}
+
+/** A signpost as drawn on the home map (screen px): the foot of its post, half its width and its height. */
+export interface SignBox {
+  x: number;
+  y: number;
+  half: number;
+  height: number;
+}
+
+/** The guide's body on the home map (screen px at HOME_GUIDE_SCALE): half its width and its height from the feet. */
+export const GUIDE_BODY = { half: 70, height: 200 } as const;
+
+/** How much of the guide's width a sign may overlap before it counts as hiding the guide (screen px). */
+const SIGN_OVERLAP = 12;
+
+/**
+ * Is a guide standing at `p` (screen px, its feet) hidden behind `sign`? The sign is drawn over the
+ * guide when its foot is lower on the screen (it stands in front), and it hides the guide when its
+ * board reaches up over the guide's feet and the two overlap side by side.
+ */
+export function behindSign(p: Pt, sign: SignBox): boolean {
+  const dy = sign.y - p.y;
+  if (dy <= 0 || dy >= sign.height) return false;
+  return Math.abs(sign.x - p.x) < sign.half + GUIDE_BODY.half - SIGN_OVERLAP;
+}
+
+/**
+ * Where the guide stands at `p` (screen px) in full view of the child: `p` itself when no signpost
+ * hides it, else just beside the sign that does. Verify 12-20: back out of the Writing cabin the guide
+ * stood right behind the Writing sign (its junction is a step above the post), and the Counting,
+ * Letters and House junctions half hide it the same way. Of the two sides, the one with the less
+ * painted ground under the guide's feet (`crowd`, lower is better) wins, then the side the guide
+ * already leans to; a side another sign hides is never used, and with none free the guide stays put.
+ */
+export function clearOfSigns(p: Pt, signs: readonly SignBox[], crowd: (q: Pt) => number = () => 0): Pt {
+  const hiding = signs.find((s) => behindSign(p, s));
+  if (!hiding) return p;
+  const toward = p.x <= hiding.x ? -1 : 1;
+  const sides = [toward, -toward]
+    .map((side) => ({ x: hiding.x + side * (hiding.half + GUIDE_BODY.half), y: p.y }))
+    .filter((q) => !signs.some((s) => behindSign(q, s)));
+  if (sides.length === 0) return p;
+  return sides.reduce((best, q) => (crowd(q) < crowd(best) ? q : best));
+}
+
+/**
+ * The painted houses (centre and size in painting pixels). Tapping one is the same as tapping its sign.
+ * `windows` are the middles of the painted window panes, which glow amber at dusk (PANT-2651).
+ */
+export const HOME_HOUSES: readonly (Pt & { id: TrailNode; width: number; height: number; windows: readonly Pt[] })[] = [
+  { id: 'christmas', x: 400, y: 330, width: 250, height: 210, windows: [{ x: 330, y: 307 }, { x: 425, y: 378 }, { x: 493, y: 362 }] },
+  { id: 'hanukkah', x: 750, y: 205, width: 210, height: 170, windows: [{ x: 746, y: 203 }, { x: 697, y: 262 }, { x: 795, y: 262 }] },
+  { id: 'kwanzaa', x: 1145, y: 368, width: 250, height: 210, windows: [{ x: 1045, y: 385 }, { x: 1170, y: 438 }, { x: 1213, y: 424 }] },
   // The lower cottage on the farm tile (painting pixels of the world, not the tile).
-  { id: 'house', x: 2520, y: 1288, width: 200, height: 160 },
+  { id: 'house', x: 2520, y: 1288, width: 200, height: 160, windows: [{ x: 2533, y: 1338 }] },
 ];
 
 /** Where the guide stands on a fresh launch. */
@@ -310,9 +550,45 @@ function dist(a: Pt, b: Pt): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-export function nearestNode(p: Pt): TrailNode {
+/**
+ * Secret trails (plan `docs/plan/pentatonic-toys-twilight-secret-trails.md` §4.3, PANT-2652): edges
+ * that are not in `TRAIL_EDGES` and only join the trails once a child has found them. The way
+ * finding takes the set of found edges (`edgeKey`s); with none, it behaves as if they were not there,
+ * and a junction only these edges reach is never walked to, rested at, or landed on.
+ */
+export const HIDDEN_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
+  ['southWestBend', 'postsLow'],
+  ['postsLow', 'postsHigh'],
+  ['postsHigh', 'sledHill'],
+];
+
+/** The found hidden edges, as `edgeKey`s. */
+export type OpenEdges = ReadonlySet<string>;
+
+/** One name for an edge, whichever way round it is written. */
+export function edgeKey(a: TrailNode, b: TrailNode): string {
+  return a < b ? `${a}~${b}` : `${b}~${a}`;
+}
+
+export const NO_HIDDEN: OpenEdges = new Set<string>();
+export const ALL_HIDDEN: OpenEdges = new Set(HIDDEN_EDGES.map(([a, b]) => edgeKey(a, b)));
+
+const OPEN_NODES = new Set<TrailNode>(TRAIL_EDGES.flat());
+
+/** Whether the guide may go to this junction: on the open trails, or at the end of a found edge. */
+export function nodeOpen(node: TrailNode, open: OpenEdges = NO_HIDDEN): boolean {
+  return OPEN_NODES.has(node) || HIDDEN_EDGES.some(([a, b]) => (a === node || b === node) && open.has(edgeKey(a, b)));
+}
+
+/** The trail edges a child can walk now: the open ones plus the hidden ones found. */
+export function walkableEdges(open: OpenEdges = NO_HIDDEN): readonly (readonly [TrailNode, TrailNode])[] {
+  return open.size === 0 ? TRAIL_EDGES : [...TRAIL_EDGES, ...HIDDEN_EDGES.filter(([a, b]) => open.has(edgeKey(a, b)))];
+}
+
+export function nearestNode(p: Pt, open: OpenEdges = NO_HIDDEN): TrailNode {
   let best: TrailNode = HOME_START;
   for (const id of Object.keys(TRAIL_NODES) as TrailNode[]) {
+    if (!nodeOpen(id, open)) continue;
     if (dist(p, TRAIL_NODES[id]) < dist(p, TRAIL_NODES[best])) best = id;
   }
   return best;
@@ -320,20 +596,23 @@ export function nearestNode(p: Pt): TrailNode {
 
 /**
  * The junction to remember for a guide that has come to rest: standing by one
- * of a place's games it is that place's junction (the nearest one may be a
- * bend down the trail, with half the games off screen), otherwise the nearest.
+ * of a place's games it is that game's junction (`gameNode`: the nearest one may
+ * be a bend down the trail, with half the games off screen), otherwise the nearest.
  */
-export function restNode(p: Pt): TrailNode {
-  const play = HOME_PLAYS.find((h) => h.games.some((g) => dist(p, g.stand) < 4));
-  return play?.node ?? nearestNode(p);
+export function restNode(p: Pt, open: OpenEdges = NO_HIDDEN): TrailNode {
+  for (const play of HOME_PLAYS) {
+    const game = play.games.find((g) => dist(p, g.stand) < 4);
+    if (game) return gameNode(play, game);
+  }
+  return nearestNode(p, open);
 }
 
-function neighbours(node: TrailNode): TrailNode[] {
-  return TRAIL_EDGES.flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
+function neighbours(node: TrailNode, open: OpenEdges): TrailNode[] {
+  return walkableEdges(open).flatMap(([a, b]) => (a === node ? [b] : b === node ? [a] : []));
 }
 
-/** The shortest way along the trails between two junctions, both ends included. */
-export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
+/** The shortest way along the trails between two junctions, both ends included. Hidden edges count only once found. */
+export function trailBetween(from: TrailNode, to: TrailNode, openEdges: OpenEdges = NO_HIDDEN): TrailNode[] {
   const cost = new Map<TrailNode, number>([[from, 0]]);
   const via = new Map<TrailNode, TrailNode>();
   const open = new Set<TrailNode>([from]);
@@ -342,7 +621,7 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
     for (const n of open) if (here === undefined || cost.get(n)! < cost.get(here)!) here = n;
     if (here === undefined || here === to) break;
     open.delete(here);
-    for (const next of neighbours(here)) {
+    for (const next of neighbours(here, openEdges)) {
       const c = cost.get(here)! + dist(TRAIL_NODES[here], TRAIL_NODES[next]);
       if (c < (cost.get(next) ?? Infinity)) {
         cost.set(next, c);
@@ -365,10 +644,10 @@ export function trailBetween(from: TrailNode, to: TrailNode): TrailNode[] {
  * pixels): the guide is flown to the finger and released, then glides down
  * and lands here, on the trail itself rather than the nearest junction.
  */
-export function nearestTrailPoint(p: Pt): Pt {
+export function nearestTrailPoint(p: Pt, open: OpenEdges = NO_HIDDEN): Pt {
   let best: Pt = TRAIL_NODES[HOME_START];
   let bestD = dist(p, best);
-  for (const [a, b] of TRAIL_EDGES) {
+  for (const [a, b] of walkableEdges(open)) {
     const A = TRAIL_NODES[a];
     const B = TRAIL_NODES[b];
     const len2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2;
@@ -388,8 +667,52 @@ export function nearestTrailPoint(p: Pt): Pt {
  * standing (it may have been carried off the trail). The first junction is
  * skipped when walking to it would mean doubling back.
  */
-export function walkTo(from: Pt, to: TrailNode): Pt[] {
-  const path = trailBetween(nearestNode(from), to).map((n) => TRAIL_NODES[n]);
+export function walkTo(from: Pt, to: TrailNode, open: OpenEdges = NO_HIDDEN): Pt[] {
+  const path = trailBetween(nearestNode(from, open), to, open).map((n) => TRAIL_NODES[n]);
   if (path.length >= 2 && dist(from, path[1]!) <= dist(path[0]!, path[1]!)) path.shift();
   return path;
+}
+
+/** How far a walk through `points` goes, starting at `from`. */
+function walkLength(from: Pt, points: readonly Pt[]): number {
+  let total = 0;
+  let at = from;
+  for (const p of points) {
+    total += dist(at, p);
+    at = p;
+  }
+  return total;
+}
+
+/**
+ * The points to walk through to reach any spot by the trails (painting px), not only a junction:
+ * along the trails to the trail point nearest the spot (through whichever end of its stretch is
+ * shorter), then the last short step off the trail onto the spot. A walk that starts on the spot's
+ * own stretch goes straight along it. So a friend or the guide sent to a thing beside the trail
+ * walks there at walking pace, never across the painting (t-045: the sled from far away).
+ */
+export function walkToSpot(from: Pt, spot: Pt, open: OpenEdges = NO_HIDDEN): Pt[] {
+  const q = nearestTrailPoint(spot, open);
+  let edge: readonly [TrailNode, TrailNode] | null = null;
+  let best = Infinity;
+  for (const e of walkableEdges(open)) {
+    const A = TRAIL_NODES[e[0]];
+    const B = TRAIL_NODES[e[1]];
+    // The stretch q lies on: q is on segment AB when the two parts add up to its length.
+    const off = dist(A, q) + dist(q, B) - dist(A, B);
+    if (off < best) {
+      best = off;
+      edge = e;
+    }
+  }
+  const tail = dist(q, spot) > 1 ? [q, spot] : [spot];
+  if (!edge) return tail;
+  // Already on that stretch (or as close to the spot as the trail comes): walk straight along it.
+  const along = nearestTrailPoint(from, open);
+  const onStretch =
+    dist(from, along) < 4 &&
+    Math.abs(dist(TRAIL_NODES[edge[0]], along) + dist(along, TRAIL_NODES[edge[1]]) - dist(TRAIL_NODES[edge[0]], TRAIL_NODES[edge[1]])) < 1;
+  if (onStretch) return tail;
+  const ways = edge.map((end) => [...walkTo(from, end, open), ...tail]);
+  return walkLength(from, ways[0]!) <= walkLength(from, ways[1]!) ? ways[0]! : ways[1]!;
 }

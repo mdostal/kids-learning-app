@@ -62,6 +62,13 @@ export function buildCatalog(files: Record<string, unknown>): LineCatalog {
   return lines;
 }
 
+/**
+ * A line with a bare sound written between slashes ("This letter makes the /h/ sound…", "/b/ ... /b/"):
+ * only a person can say it (src/core/soundHints.ts). The device voice reads "/h/" as "slash h slash"
+ * or "aitch", so it never speaks one: such a line plays only from a recording.
+ */
+export const isBareSoundText = (text: string): boolean => /(^|[\s(])\/[^/\s]+\/(?=$|[\s.,!?)])/.test(text);
+
 /** Parameters for a character's placeholder on-device TTS voice. */
 export interface VoiceProfile {
   readonly id: string;
@@ -97,6 +104,13 @@ export interface SpeakGate {
 
 export type SpeakListener = (line: Line, speaking: boolean) => void;
 
+/**
+ * Hears every line `say` is asked for, spoken or not (`spoken` is false while
+ * muted or before the first tap), so captions show even on a muted tablet
+ * (ui-redo slice 5, src/core/captions.ts). The line has its {slot} marks filled.
+ */
+export type CaptionListener = (line: Line, spoken: boolean) => void;
+
 /** The one audio helper for spoken lines. */
 export class LinePlayer {
   private current: Line | null = null;
@@ -104,11 +118,12 @@ export class LinePlayer {
   private speakerId: string | null = null;
   private readonly characterVoices = new Map<string, Voice>();
   private listeners = new Set<SpeakListener>();
+  private captionListeners = new Set<CaptionListener>();
   /** Values for {slot} marks in line texts (the child's name). Kept in memory only, never stored or sent. */
   private readonly slots = new Map<string, string>();
 
   constructor(
-    private readonly catalog: LineCatalog,
+    private catalog: LineCatalog,
     private voice: Voice,
     private readonly gate: SpeakGate,
   ) {
@@ -157,6 +172,16 @@ export class LinePlayer {
     return this.voice;
   }
 
+  /**
+   * Swap the catalog (the same lines, other clips: a child picked another voice set). A line playing
+   * now stops, so the next one is in the new voice. The same catalog again changes nothing.
+   */
+  setCatalog(catalog: LineCatalog): void {
+    if (catalog === this.catalog) return;
+    this.stop();
+    this.catalog = catalog;
+  }
+
   /** Swap the default voice (placeholder TTS now, recorded clips later). */
   setVoice(voice: Voice): void {
     this.stop();
@@ -190,8 +215,12 @@ export class LinePlayer {
    */
   say(id: string, speakerId?: string): boolean {
     const line = this.fill(this.get(id));
-    if (!this.gate.unlocked || this.gate.muted) return false;
+    if (!this.gate.unlocked || this.gate.muted) {
+      this.captionListeners.forEach((fn) => fn(line, false));
+      return false;
+    }
     this.stop();
+    this.captionListeners.forEach((fn) => fn(line, true));
     const voice = this.voiceFor(speakerId);
     this.activeVoice = voice;
     this.current = line;
@@ -232,6 +261,12 @@ export class LinePlayer {
     return () => this.listeners.delete(fn);
   }
 
+  /** Hear every line asked for, spoken or not (captions). Returns the unsubscribe. */
+  onCaption(fn: CaptionListener): () => void {
+    this.captionListeners.add(fn);
+    return () => this.captionListeners.delete(fn);
+  }
+
   private emit(line: Line, speaking: boolean): void {
     this.listeners.forEach((fn) => fn(line, speaking));
   }
@@ -264,7 +299,7 @@ export class TtsVoice implements Voice {
   }
 
   speak(line: Line, onEnd: () => void): void {
-    if (!this.synth) {
+    if (!this.synth || isBareSoundText(line.text)) {
       onEnd();
       return;
     }
@@ -377,6 +412,10 @@ export class NativeTtsVoice implements Voice {
       onEnd();
     };
     this.pending = finish;
+    if (isBareSoundText(line.text)) {
+      finish();
+      return;
+    }
     // 'ambient' on iOS: follows the silent switch and mixes with other audio, like the web voice.
     this.speaker
       .speak({

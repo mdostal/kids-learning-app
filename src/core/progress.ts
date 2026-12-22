@@ -1,3 +1,11 @@
+import type { Patch } from './lantern/clinic';
+import { motifs, type Motif } from './lantern/picnic';
+import { parseClay, type ClaySave } from './lantern/clay';
+import { parseTrain, type TrainSave } from './lantern/train';
+import { readJam, type JamSave } from './lantern/bandJam';
+import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
+import { readCraft, type CraftSave } from './lantern/lanternCraft';
+import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -16,15 +24,21 @@ import type { KeyValueStore } from './sound';
 import { isFindId } from './finds';
 import { isFriendId, type FriendId } from './lantern/friends';
 import { isTreasureId } from './lantern/worldTreasures';
+import { ERRAND_IDS, findErrand, isErrandId, type ErrandProgress } from './lantern/errands';
+import { findStory, isStoryId, STORY_IDS, type StoryProgress } from './lantern/stories';
 import { FIRST_FRIEND_ID, GUIDE_ID } from './lantern/cast';
 import { chooseWalker, isWalkerSkin, resolvedWalker } from './lantern/walker';
 import type { CastSkin } from '../lantern/rig';
 import { adapt, BANDS, bandLevel, KEEP_ROUNDS, KINDS, kindSkills, ROUND_RESULTS, type Band, type RoundResult } from './skills';
 import { allActivities, WORLDS, type ActivityKind } from './worlds';
 import { BREATH_COUNTS, TEMPOS, type BreathCount, type Tempo } from './tune';
+import { DEFAULT_SET, VOICE_SET_RE } from './voicePack';
 import type { Piece } from './activities/maker/board';
 import { validRoom } from './activities/maker/room';
 import { isCastSkin, seasonalDefault, type WornLayers } from './lantern/outfits';
+import { onPage, PAGE_CAP, PLAY_PAGES, parsePlacements, pageSpot, pageTilt, findPlaySticker, SAVED_CAP, type Placement } from './stickerPlay';
+import { EQUIP_SLOTS, isShopItemId, ownedColor, shopItem, type EquipSlot } from './economy/catalog';
+import { BONUS_STAR_CAP, EARN, HEART_CAP, JARS, POCKET_CAP, type EarnReason, type Jars } from './economy/earn';
 
 export const PROGRESS_KEY = 'kla.progress';
 export const PROGRESS_VERSION = 2;
@@ -79,7 +93,56 @@ export interface SkillRecord {
   day: string;
 }
 
+/** Hearts and stars to spend, and what the Cozy Shop sold this child (PANT-2640 plan section 2). */
+export interface Wallet {
+  /** Hearts to spend now. 0..HEART_CAP. */
+  hearts: number;
+  /** Stars earned outside activities (deliveries), lifetime. 0..BONUS_STAR_CAP. */
+  bonusStars: number;
+  /** Stars spent in the shop, lifetime. Never more than done.length + bonusStars. */
+  starsSpent: number;
+  /** Shop item ids owned, in the order bought (treats are not owned: they wait in `pocket`). */
+  owned: string[];
+  /** Picked per slot, from owned items only. */
+  equip?: Partial<Record<EquipSlot, string>>;
+  /** Treats waiting to be given to a friend, by item id. 1..POCKET_CAP each. */
+  pocket?: Record<string, number>;
+  /** Friends who have had a cocoa delivery (the first time pays a star). */
+  delivered?: FriendId[];
+}
+
+/** A cocoa delivery under way (PANT-2641 draws it; saved so it carries on after a reload). */
+export interface Delivery {
+  /** Who rides the sled holding the mug. */
+  rider: FriendId | 'lantern';
+  /** The shivering friend the cocoa goes to. */
+  to: FriendId;
+}
+
+export type BuyResult = 'bought' | 'owned' | 'short' | 'unknown';
+
+/** What a purchase in this shop visit took, so it can be given back before the shop closes. */
+interface Sale {
+  id: string;
+  hearts: number;
+  stars: number;
+}
+
 export interface Child {
+  clinicPatch?: Patch;
+  picnicCloth?: Motif;
+  /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
+  clay?: ClaySave;
+  /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
+  train?: TrainSave;
+  /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
+  jam?: JamSave;
+  /** The Garden Greenhouse's next lesson and free-play pots (PANT-2834). */
+  greenhouse?: GreenhouseSave;
+  /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
+  lanternCraft?: CraftSave;
+  /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
+  salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
   id: string;
   badge: Badge;
@@ -92,6 +155,25 @@ export interface Child {
   hand: Hand;
   /** Fewer animations. */
   calm: boolean;
+  /**
+   * Show the words when the guide talks (captions), for a child who can't hear
+   * the voice. Off unless a grown-up turns it on. The switch is ui-redo slice 4;
+   * the caption bubbles that read it are slice 5.
+   */
+  captions?: boolean;
+  /**
+   * Show the words on the home map's signs (what each place and game teaches).
+   * Off unless a grown-up turns it on: most children here can't read yet, and
+   * the founder found the words clutter (triage t-008). Old saves have no field
+   * and read as off.
+   */
+  signWords?: boolean;
+  /**
+   * The voice set this child hears (a grown-up's pick in the Voice setting): a confirmed set's name
+   * (content/voice/<name>.json). Missing means the usual voice. A name the game no longer has, or one
+   * not confirmed, is heard as the usual voice (src/core/voicePack.ts layersFor).
+   */
+  voice?: string;
   /** Rhythm drums' speed (Music Pond): slow beats get a wider timing window. */
   tempo: Tempo;
   /** How many breaths Breathing buddy counts (3, 5 or 10). */
@@ -106,6 +188,10 @@ export interface Child {
   treasures: string[];
   /** Friends this child has met in the world (W2c; ids from FRIEND_IDS), in the order met. */
   metFriends: FriendId[];
+  /** Stories this child has started (PANT-2382; ids from STORIES): the beat reached and whether the keepsake was earned. */
+  stories?: Record<string, StoryProgress>;
+  /** Errands this child has started (PANT-2651; ids from ERRANDS): the step reached and whether it was ever finished. */
+  errands?: Record<string, ErrandProgress>;
   /** The friend currently walking alongside the guide as a travel buddy (W2c), if any. */
   buddy?: FriendId;
   /** My room (BD-07): the pieces of the one room this child furnished; Nubbin's room in the hub shows it. */
@@ -119,6 +205,14 @@ export interface Child {
   walker?: CastSkin;
   /** Outfit layers worn by each cast skin (PANT-2145). Missing means the seasonal default (winter). */
   outfits?: Record<string, WornLayers>;
+  /** Activity kinds whose first-time animated tutorial this child has already seen. */
+  seenTutorials?: string[];
+  /** Hearts, spendable stars and shop things (PANT-2640). Missing means none yet. */
+  wallet?: Wallet;
+  /** A cocoa delivery under way, if any (PANT-2640). */
+  delivery?: Delivery;
+  /** Stickers placed on the sticker book's play pages (sticker-playscape), bottom first. Missing means none. */
+  playPages?: Placement[];
 }
 
 /** A junction id as saved in `homeAt`: a short plain word, checked again by the map that reads it. */
@@ -131,7 +225,7 @@ export interface ProgressData {
   current: string;
 }
 
-export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'tempo' | 'breaths'>>;
+export type ChildSettings = Partial<Pick<Child, 'badge' | 'name' | 'band' | 'style' | 'mode' | 'hand' | 'calm' | 'captions' | 'signWords' | 'voice' | 'tempo' | 'breaths'>>;
 
 export function newChild(id: string, badge: Badge, settings: ChildSettings = {}): Child {
   const child: Child = { id, badge, band: 'a', style: 'print', mode: 'easy', hand: 'right', calm: false, tempo: 'normal', breaths: 5, done: [], skills: {}, finds: [], treasures: [], metFriends: [] };
@@ -147,6 +241,7 @@ export function activityKey(worldId: string, activityId: string): string {
 }
 
 const KEY_RE = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+const TUTORIAL_KIND_RE = /^[a-z0-9-]+$/;
 const ID_RE = /^c[1-9]$/;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** Letters (any language), spaces, hyphens and apostrophes. */
@@ -171,6 +266,18 @@ function applySettings(child: Child, s: ChildSettings): Child {
   if (s.mode !== undefined && MODES.includes(s.mode)) child.mode = s.mode;
   if (s.hand !== undefined && HANDS.includes(s.hand)) child.hand = s.hand;
   if (s.calm !== undefined) child.calm = s.calm === true;
+  if (s.captions !== undefined) {
+    if (s.captions === true) child.captions = true;
+    else delete child.captions;
+  }
+  if (s.signWords !== undefined) {
+    if (s.signWords === true) child.signWords = true;
+    else delete child.signWords;
+  }
+  if ('voice' in s) {
+    if (typeof s.voice === 'string' && VOICE_SET_RE.test(s.voice) && s.voice !== DEFAULT_SET) child.voice = s.voice;
+    else delete child.voice;
+  }
   if (s.tempo !== undefined && TEMPOS.includes(s.tempo)) child.tempo = s.tempo;
   if (s.breaths !== undefined && (BREATH_COUNTS as readonly number[]).includes(s.breaths)) child.breaths = s.breaths;
   return child;
@@ -182,6 +289,95 @@ const treasureIds = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.
 const friendIds = (v: unknown): FriendId[] => (Array.isArray(v) ? [...new Set(v.filter((k): k is FriendId => typeof k === 'string' && isFriendId(k)))] : []);
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 const int = (v: unknown, max: number): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+
+/** Saved story progress, keeping only known stories and beats each story still has. */
+function parseStories(v: unknown): Record<string, StoryProgress> | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const out: Record<string, StoryProgress> = {};
+  for (const [id, raw] of Object.entries(o)) {
+    const story = isStoryId(id) ? findStory(id) : undefined;
+    const rec = obj(raw);
+    if (!story || !rec) continue;
+    const keepsake = rec.keepsake === true;
+    const beat = int(rec.beat, story.beats.length) ?? 0;
+    const step = int(rec.step, (story.beats[beat]?.taps ?? 1) - 1) ?? 0;
+    const sp: StoryProgress = { beat, keepsake, step, plays: int(rec.plays, 999999) ?? 0 };
+    if (typeof rec.day === 'string' && DAY_RE.test(rec.day)) sp.day = rec.day;
+    if (id === 'soup' && beat === 1) {
+      const mask = int(rec.picked, 7) ?? 0;
+      sp.picked = mask.toString(2).replaceAll('0', '').length === step ? mask : (1 << step) - 1;
+    }
+    if (beat > 0 || keepsake) out[id] = sp;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** A whole number clamped into 0..max; anything else is 0. */
+const count = (v: unknown, max: number): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, Math.floor(v))) : 0);
+
+/** A saved wallet, keeping only known items and numbers that make sense. `earned` is the lifetime activity stars. */
+export function parseWallet(v: unknown, earned: number): Wallet | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const bonusStars = count(o.bonusStars, BONUS_STAR_CAP);
+  const owned = Array.isArray(o.owned) ? [...new Set(o.owned.filter((id): id is string => isShopItemId(id) && shopItem(id)!.slot !== 'treat'))] : [];
+  const wallet: Wallet = { hearts: count(o.hearts, HEART_CAP), bonusStars, starsSpent: Math.min(count(o.starsSpent, BONUS_STAR_CAP * 2), earned + bonusStars), owned };
+  const eq = obj(o.equip);
+  if (eq) {
+    const equip: Partial<Record<EquipSlot, string>> = {};
+    for (const slot of EQUIP_SLOTS) {
+      const id = eq[slot];
+      if (typeof id === 'string' && owned.includes(id) && shopItem(id)?.slot === slot) equip[slot] = id;
+    }
+    if (Object.keys(equip).length) wallet.equip = equip;
+  }
+  const po = obj(o.pocket);
+  if (po) {
+    const pocket: Record<string, number> = {};
+    for (const [id, n] of Object.entries(po)) {
+      const c = count(n, POCKET_CAP);
+      if (c > 0 && shopItem(id)?.slot === 'treat') pocket[id] = c;
+    }
+    if (Object.keys(pocket).length) wallet.pocket = pocket;
+  }
+  const delivered = friendIds(o.delivered);
+  if (delivered.length) wallet.delivered = delivered;
+  return wallet;
+}
+
+/** A saved delivery, or undefined when it no longer makes sense (never an error). */
+export function parseDelivery(v: unknown): Delivery | undefined {
+  const o = obj(v);
+  if (!o || typeof o.to !== 'string' || !isFriendId(o.to)) return undefined;
+  const rider = o.rider;
+  if (typeof rider !== 'string' || (rider !== 'lantern' && !isFriendId(rider)) || rider === o.to) return undefined;
+  return { rider, to: o.to };
+}
+
+function cloneWallet(w: Wallet): Wallet {
+  const copy: Wallet = { ...w, owned: [...w.owned] };
+  if (w.equip) copy.equip = { ...w.equip };
+  if (w.pocket) copy.pocket = { ...w.pocket };
+  if (w.delivered) copy.delivered = [...w.delivered];
+  return copy;
+}
+
+/** Saved errand progress, keeping only known errands and steps each errand still has. */
+function parseErrands(v: unknown): Record<string, ErrandProgress> | undefined {
+  const o = obj(v);
+  if (!o) return undefined;
+  const out: Record<string, ErrandProgress> = {};
+  for (const [id, raw] of Object.entries(o)) {
+    const errand = isErrandId(id) ? findErrand(id) : undefined;
+    const rec = obj(raw);
+    if (!errand || !rec) continue;
+    const done = rec.done === true;
+    const step = int(rec.step, errand.steps.length) ?? 0;
+    if (step > 0 || done) out[id] = { step, done };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 function parseSkill(v: unknown): SkillRecord | null {
   const o = obj(v);
@@ -205,13 +401,30 @@ function parseChild(v: unknown): Child | null {
     mode: o.mode as Mode,
     hand: o.hand as Hand,
     calm: o.calm === true,
+    captions: o.captions === true,
+    signWords: o.signWords === true,
+    ...(typeof o.voice === 'string' ? { voice: o.voice } : {}),
     tempo: o.tempo as Tempo,
     breaths: o.breaths as BreathCount,
   });
   child.done = keys(o.done);
+  for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
+  const clay = parseClay(o.clay);
+  if (clay) child.clay = clay;
+  const train = parseTrain(o.train);
+  if (train) child.train = train;
+  const jam = readJam(o.jam);
+  if (jam) child.jam = jam;
+  const greenhouse = readGreenhouse(o.greenhouse);
+  if (greenhouse) child.greenhouse = greenhouse;
+  const lanternCraft = readCraft(o.lanternCraft);
+  if (lanternCraft) child.lanternCraft = lanternCraft;
+  const salon = readSalon(o.salon);
+  if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
   child.treasures = treasureIds(o.treasures);
   child.metFriends = friendIds(o.metFriends);
+  if (o.clinicPatch === 'heart' || o.clinicPatch === 'star') child.clinicPatch = o.clinicPatch;
   if (typeof o.buddy === 'string' && isFriendId(o.buddy)) {
     child.buddy = o.buddy;
     if (!child.metFriends.includes(o.buddy)) child.metFriends.push(o.buddy);
@@ -220,8 +433,22 @@ function parseChild(v: unknown): Child | null {
   if (typeof o.walker === 'string' && isWalkerSkin(o.walker) && o.walker !== GUIDE_ID && resolvedWalker(o.walker, [o.walker]) === o.walker) {
     child.walker = o.walker;
   }
-  const outfits = parseOutfits(o.outfits);
+  const wallet = parseWallet(o.wallet, child.done.length);
+  if (wallet) child.wallet = wallet;
+  const delivery = parseDelivery(o.delivery);
+  if (delivery) child.delivery = delivery;
+  const outfits = parseOutfits(o.outfits, wallet?.owned ?? []);
   if (outfits) child.outfits = outfits;
+  if (Array.isArray(o.seenTutorials)) {
+    const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
+    if (seen.length) child.seenTutorials = seen;
+  }
+  const stories = parseStories(o.stories);
+  if (stories) child.stories = stories;
+  const errands = parseErrands(o.errands);
+  if (errands) child.errands = errands;
+  const placed = parsePlacements(o.playPages);
+  if (placed.length) child.playPages = placed;
   if (Array.isArray(o.room)) {
     const room = validRoom(o.room.filter(isPiece));
     if (room.length) child.room = room;
@@ -274,20 +501,26 @@ export function dayOf(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function parseOutfits(v: unknown): Record<string, WornLayers> | undefined {
+function parseOutfits(v: unknown, owned: readonly string[]): Record<string, WornLayers> | undefined {
   const o = obj(v);
   if (!o) return undefined;
   const out: Record<string, WornLayers> = {};
   for (const [id, raw] of Object.entries(o)) {
     const worn = obj(raw);
     if (!isCastSkin(id) || !worn) continue;
-    out[id] = {
-      hat: worn.hat === true,
-      scarf: worn.scarf === true,
-      mittens: worn.mittens === true,
-    };
+    out[id] = cleanWorn(worn, owned);
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+/** Worn layers as booleans, with a hat or scarf color kept only when it is an owned shop item's. */
+function cleanWorn(worn: Record<string, unknown>, owned: readonly string[]): WornLayers {
+  const out: WornLayers = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+  const t = obj(worn.color);
+  const hat = ownedColor('hat', t?.hat, owned);
+  const scarf = ownedColor('scarf', t?.scarf, owned);
+  if (hat || scarf) out.color = { ...(hat ? { hat } : {}), ...(scarf ? { scarf } : {}) };
+  return out;
 }
 
 function isPiece(v: unknown): v is Piece {
@@ -301,10 +534,28 @@ function cloneChild(c: Child): Child {
   for (const [k, s] of Object.entries(c.skills)) skills[k] = { ...s, rounds: [...s.rounds] };
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
+  if (c.clay) copy.clay = parseClay(c.clay);
+  if (c.train) copy.train = parseTrain(c.train);
+  if (c.jam) copy.jam = readJam(c.jam);
+  if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
+  if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
+  if (c.salon) copy.salon = readSalon(c.salon);
+  if (c.stories) {
+    copy.stories = {};
+    for (const [id, sp] of Object.entries(c.stories)) copy.stories[id] = { ...sp };
+  }
+  if (c.errands) {
+    copy.errands = {};
+    for (const [id, ep] of Object.entries(c.errands)) copy.errands[id] = { ...ep };
+  }
   if (c.outfits) {
     copy.outfits = {};
-    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn };
+    for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
+  if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
+  if (c.wallet) copy.wallet = cloneWallet(c.wallet);
+  if (c.delivery) copy.delivery = { ...c.delivery };
+  if (c.playPages) copy.playPages = c.playPages.map((pl) => ({ ...pl }));
   return copy;
 }
 
@@ -313,6 +564,8 @@ export type ProgressListener = (p: Progress) => void;
 export class Progress {
   private data: ProgressData;
   private listeners = new Set<ProgressListener>();
+  /** Purchases in the open shop visit (in memory only: closing the shop makes them final). */
+  private visit: Sale[] | null = null;
 
   constructor(
     private readonly store: KeyValueStore | null,
@@ -400,6 +653,7 @@ export class Progress {
     if (!this.data.children.some((c) => c.id === id)) return false;
     if (this.data.current !== id) {
       this.data.current = id;
+      this.visit = null;
       this.changed();
     }
     return true;
@@ -429,6 +683,15 @@ export class Progress {
     this.me.done.push(key);
     this.changed();
     return true;
+  }
+
+  /**
+   * An activity already finished was finished again (the "again" cheer): a heart, since the first
+   * finish was its star. Returns the hearts added (0 at the cap or for an unfinished activity).
+   */
+  replayed(worldId: string, activityId: string): number {
+    if (!this.isDone(worldId, activityId)) return 0;
+    return this.earn('activity-replay').hearts;
   }
 
   /** Stars earned in one world. */
@@ -482,9 +745,9 @@ export class Progress {
   /** Remember which outfit layers this child put on `skin`. Unknown skins are ignored. */
   setOutfit(skin: string, worn: WornLayers): void {
     if (!isCastSkin(skin)) return;
-    const next = { hat: worn.hat === true, scarf: worn.scarf === true, mittens: worn.mittens === true };
+    const next = cleanWorn(worn as unknown as Record<string, unknown>, this.me.wallet?.owned ?? []);
     const prev = this.me.outfits?.[skin];
-    if (prev && prev.hat === next.hat && prev.scarf === next.scarf && prev.mittens === next.mittens) return;
+    if (prev && JSON.stringify(prev) === JSON.stringify(next)) return;
     this.me.outfits = { ...this.me.outfits, [skin]: next };
     this.save();
   }
@@ -536,6 +799,112 @@ export class Progress {
     return this.me.treasures.length;
   }
 
+  // Stories (PANT-2382, current child) ---------------------------------------
+
+  /** How far this child got in a story; undefined when never started. */
+  storyProgress(id: string): StoryProgress | undefined {
+    const sp = this.me.stories?.[id];
+    return sp ? { ...sp } : undefined;
+  }
+
+  /** A counted action saves immediately and pays nothing until the beat finishes. */
+  stepStory(id: string, picked?: number): void {
+    const sp = this.me.stories?.[id];
+    const beat = sp && findStory(id)?.beats[sp.beat];
+    if (!sp || !beat || (sp.step ?? 0) + 1 >= (beat.taps ?? 1)) return;
+    sp.step = (sp.step ?? 0) + 1;
+    if (picked !== undefined) sp.picked = (sp.picked ?? 0) | (1 << picked);
+    this.changed();
+  }
+
+  /**
+   * One beat of a story done: saves the beat reached. On the last beat the
+   * keepsake is earned. Returns true only when this beat earned the keepsake
+   * for the first time (replays just play). Unknown stories, and a story
+   * already finished in this play, are ignored.
+   */
+  advanceStory(id: string): boolean {
+    const story = findStory(id);
+    if (!story) return false;
+    const sp = this.me.stories?.[id] ?? { beat: 0, keepsake: false };
+    if (sp.beat >= story.beats.length) return false;
+    sp.beat += 1;
+    sp.step = 0;
+    delete sp.picked;
+    sp.plays ??= 0;
+    if (sp.beat === story.beats.length) {
+      sp.plays++;
+      sp.day = dayOf(this.now());
+    }
+    const earned = sp.beat === story.beats.length && !sp.keepsake;
+    if (earned) sp.keepsake = true;
+    this.me.stories = { ...this.me.stories, [id]: sp };
+    this.addTokens('story-beat');
+    if (earned) this.addTokens('story-keepsake');
+    this.changed();
+    return earned;
+  }
+
+  /** Play a finished story again from its first beat; the keepsake is kept. */
+  replayStory(id: string): void {
+    const sp = this.me.stories?.[id];
+    if (!sp || sp.beat !== findStory(id)?.beats.length) return;
+    sp.beat = 0;
+    this.changed();
+  }
+
+  /** Ids of the stories whose keepsake this child has earned, in story order (the sticker book's "Stories" page). */
+  get storyKeepsakes(): string[] {
+    return STORY_IDS.filter((id) => this.me.stories?.[id]?.keepsake);
+  }
+
+  // Errands (PANT-2651, current child) ---------------------------------------
+
+  /** How far this child got in an errand; undefined when never started. */
+  errandProgress(id: string): ErrandProgress | undefined {
+    const ep = this.me.errands?.[id];
+    return ep ? { ...ep } : undefined;
+  }
+
+  /** Every errand this child has started, for the `errands` test hook. */
+  get errands(): Record<string, ErrandProgress> {
+    const out: Record<string, ErrandProgress> = {};
+    for (const [id, ep] of Object.entries(this.me.errands ?? {})) out[id] = { ...ep };
+    return out;
+  }
+
+  /**
+   * One step of an errand done: saves the step reached. On the last step the
+   * errand is finished. Returns true only when this step finished it for the
+   * first time, earning the keepsake (replays just play). Unknown errands, and
+   * an errand already finished in this play, are ignored.
+   */
+  advanceErrand(id: string): boolean {
+    const errand = findErrand(id);
+    if (!errand) return false;
+    const ep = this.me.errands?.[id] ?? { step: 0, done: false };
+    if (ep.step >= errand.steps.length) return false;
+    ep.step += 1;
+    const earned = ep.step === errand.steps.length && !ep.done;
+    if (earned) ep.done = true;
+    this.me.errands = { ...this.me.errands, [id]: ep };
+    this.changed();
+    return earned;
+  }
+
+  /** Play a finished errand again from its first step; the keepsake is kept. */
+  replayErrand(id: string): void {
+    const ep = this.me.errands?.[id];
+    if (!ep || ep.step === 0) return;
+    ep.step = 0;
+    this.changed();
+  }
+
+  /** Ids of the errands this child has finished, in errand order (their keepsakes go on the "Stories" page). */
+  get errandKeepsakes(): string[] {
+    return ERRAND_IDS.filter((id) => this.me.errands?.[id]?.done);
+  }
+
   // Friends and travel buddies (W2c, current child) ---------------------------
 
   /** Friends this child has met in the world, in the order met. */
@@ -551,8 +920,77 @@ export class Progress {
   meetFriend(id: string): boolean {
     if (!isFriendId(id) || this.me.metFriends.includes(id)) return false;
     this.me.metFriends.push(id);
+    this.addTokens('meet-friend');
     this.changed();
     return true;
+  }
+
+  /** The current child's clay hut, if they have played in it. */
+  get clay(): ClaySave | undefined {
+    return parseClay(this.me.clay);
+  }
+
+  setClay(save: ClaySave): void {
+    const valid = parseClay(save);
+    if (valid) this.me.clay = valid;
+    else delete this.me.clay;
+    this.changed();
+  }
+
+  wearPatch(patch: Patch): void {
+    if (this.me.clinicPatch === patch) return;
+    this.me.clinicPatch = patch;
+    this.changed();
+  }
+
+  /** The current child's train table, if they have played at it. */
+  get train(): TrainSave | undefined {
+    return parseTrain(this.me.train);
+  }
+
+  setTrain(save: TrainSave): void {
+    const valid = parseTrain(save);
+    if (valid) this.me.train = valid;
+    else delete this.me.train;
+    this.changed();
+  }
+
+  setPicnicCloth(motif: Motif): void {
+    if (this.me.picnicCloth === motif) return;
+    this.me.picnicCloth = motif;
+    this.changed();
+  }
+
+  /** Keep the band jam's next lesson and free-play song for this child (PANT-2833). */
+  setJam(save: JamSave): void {
+    const jam = readJam(save);
+    if (jam) this.me.jam = jam;
+    else delete this.me.jam;
+    this.changed();
+  }
+
+  /** Keep the greenhouse's next lesson and free-play pots for this child (PANT-2834). */
+  setGreenhouse(save: GreenhouseSave): void {
+    const greenhouse = readGreenhouse(save);
+    if (greenhouse) this.me.greenhouse = greenhouse;
+    else delete this.me.greenhouse;
+    this.changed();
+  }
+
+  /** Keep the Lantern Craft workshop's lesson, table and hung lanterns for this child (PANT-2836). */
+  setLanternCraft(save: CraftSave): void {
+    const craft = readCraft(save);
+    if (craft) this.me.lanternCraft = craft;
+    else delete this.me.lanternCraft;
+    this.changed();
+  }
+
+  /** Keep the salon's next request and free-play look for this child (PANT-2832). */
+  setSalon(save: SalonSave): void {
+    const salon = readSalon(save);
+    if (salon) this.me.salon = salon;
+    else delete this.me.salon;
+    this.changed();
   }
 
   /** The friend currently walking alongside the guide as a travel buddy, if any. */
@@ -579,6 +1017,248 @@ export class Progress {
     this.me.buddy = id;
     this.changed();
     return true;
+  }
+
+  // Hearts, stars and the Cozy Shop (PANT-2640, current child) ---------------
+
+  /** Hearts to spend now. */
+  get hearts(): number {
+    return this.me.wallet?.hearts ?? 0;
+  }
+
+  /** Stars to spend now: every star earned (activities and deliveries) minus the ones spent. Lifetime stars stay in `totalStars`. */
+  get starJar(): number {
+    const w = this.me.wallet;
+    return Math.max(0, this.me.done.length + (w?.bonusStars ?? 0) - (w?.starsSpent ?? 0));
+  }
+
+  /** Earn the tokens `reason` pays (src/core/economy/earn.ts). Returns what was actually added (hearts stop at the cap). */
+  earn(reason: EarnReason, n = 1): { hearts: number; stars: number } {
+    const got = this.addTokens(reason, n);
+    if (got.hearts || got.stars) this.changed();
+    return got;
+  }
+
+  /** Add tokens without saving (callers save once for the whole change). */
+  private addTokens(reason: EarnReason, n = 1): { hearts: number; stars: number } {
+    const pay = EARN[reason];
+    const times = Math.max(0, Math.floor(n));
+    if (!pay || times === 0) return { hearts: 0, stars: 0 };
+    const w = this.wallet();
+    const hearts = Math.min(HEART_CAP - w.hearts, pay.hearts * times);
+    const stars = Math.min(BONUS_STAR_CAP - w.bonusStars, pay.stars * times);
+    w.hearts += hearts;
+    w.bonusStars += stars;
+    return { hearts, stars };
+  }
+
+  /** The current child's wallet, made on first use. */
+  private wallet(): Wallet {
+    return (this.me.wallet ??= { hearts: 0, bonusStars: 0, starsSpent: 0, owned: [] });
+  }
+
+  /** Item ids this child owns, in the order bought. */
+  get owned(): string[] {
+    return [...(this.me.wallet?.owned ?? [])];
+  }
+
+  owns(itemId: string): boolean {
+    return this.me.wallet?.owned.includes(itemId) ?? false;
+  }
+
+  /** What `price` of `pay` would take from each jar now, or null when the child is short. */
+  private charge(pay: 'hearts' | 'stars', price: number, jars: Jars): { hearts: number; stars: number } | null {
+    if (jars === 'one') {
+      if (this.hearts + this.starJar < price) return null;
+      const hearts = Math.min(this.hearts, price);
+      return { hearts, stars: price - hearts };
+    }
+    const have = pay === 'hearts' ? this.hearts : this.starJar;
+    if (have < price) return null;
+    return pay === 'hearts' ? { hearts: price, stars: 0 } : { hearts: 0, stars: price };
+  }
+
+  /** Whether the child can buy `itemId` now (the shop shows hollow price icons when not). */
+  canBuy(itemId: string, jars: Jars = JARS): boolean {
+    const item = shopItem(itemId);
+    if (!item || this.ownsAll(itemId)) return false;
+    return this.charge(item.pay, item.price, jars) !== null;
+  }
+
+  /** True when buying more of `itemId` would do nothing: owned, or a treat with a full pocket. */
+  ownsAll(itemId: string): boolean {
+    const item = shopItem(itemId);
+    if (!item) return false;
+    return item.slot === 'treat' ? this.pocketCount(itemId) >= POCKET_CAP : this.owns(itemId);
+  }
+
+  /**
+   * Buy a shop item: the price leaves the jar and the item goes on straight away (ribbons, toppings
+   * and chimes are picked; treats go in the pocket). 'owned' and 'short' change nothing.
+   */
+  buy(itemId: string, jars: Jars = JARS): BuyResult {
+    const item = shopItem(itemId);
+    if (!item) return 'unknown';
+    if (this.ownsAll(itemId)) return 'owned';
+    const cost = this.charge(item.pay, item.price, jars);
+    if (!cost) return 'short';
+    const w = this.wallet();
+    w.hearts -= cost.hearts;
+    w.starsSpent += cost.stars;
+    if (item.slot === 'treat') w.pocket = { ...w.pocket, [itemId]: this.pocketCount(itemId) + 1 };
+    else w.owned.push(itemId);
+    if ((EQUIP_SLOTS as readonly string[]).includes(item.slot)) w.equip = { ...w.equip, [item.slot]: itemId };
+    this.visit?.push({ id: itemId, ...cost });
+    this.changed();
+    return 'bought';
+  }
+
+  /** The shop opened: purchases from now on can be given back until `closeShop()`. */
+  openShop(): void {
+    this.visit = [];
+  }
+
+  /** The shop closed: this visit's purchases are final. */
+  closeShop(): void {
+    this.visit = null;
+  }
+
+  /** Items bought in this shop visit that can still be given back, oldest first. */
+  get boughtThisVisit(): string[] {
+    return (this.visit ?? []).map((s) => s.id);
+  }
+
+  /** Give back an item bought in this shop visit: the full price goes back in the jar. */
+  giveBack(itemId: string): boolean {
+    const i = this.visit ? this.visit.map((s) => s.id).lastIndexOf(itemId) : -1;
+    const item = shopItem(itemId);
+    const w = this.me.wallet;
+    if (i < 0 || !item || !w) return false;
+    const sale = this.visit!.splice(i, 1)[0]!;
+    w.hearts = Math.min(HEART_CAP, w.hearts + sale.hearts);
+    w.starsSpent = Math.max(0, w.starsSpent - sale.stars);
+    if (item.slot === 'treat') {
+      const left = this.pocketCount(itemId) - 1;
+      if (left > 0) w.pocket = { ...w.pocket, [itemId]: left };
+      else if (w.pocket) {
+        delete w.pocket[itemId];
+        if (!Object.keys(w.pocket).length) delete w.pocket;
+      }
+    } else {
+      w.owned = w.owned.filter((id) => id !== itemId);
+      if (w.equip) {
+        for (const slot of EQUIP_SLOTS) if (w.equip[slot] === itemId) delete w.equip[slot];
+        if (!Object.keys(w.equip).length) delete w.equip;
+      }
+      // A color from the item given back comes off every outfit it was on.
+      if (item.color && this.me.outfits) {
+        for (const [skin, worn] of Object.entries(this.me.outfits)) this.me.outfits[skin] = cleanWorn(worn as unknown as Record<string, unknown>, w.owned);
+      }
+    }
+    this.changed();
+    return true;
+  }
+
+  /** The item picked for a slot, if any. */
+  equipped(slot: EquipSlot): string | undefined {
+    return this.me.wallet?.equip?.[slot];
+  }
+
+  /** Pick an owned item for a slot, or clear it with null. Returns false for an item not owned or for another slot. */
+  equip(slot: EquipSlot, itemId: string | null): boolean {
+    if (!EQUIP_SLOTS.includes(slot)) return false;
+    const w = this.me.wallet;
+    if (itemId === null) {
+      if (!w?.equip?.[slot]) return false;
+      delete w.equip[slot];
+      if (!Object.keys(w.equip).length) delete w.equip;
+      this.changed();
+      return true;
+    }
+    if (!w || !this.owns(itemId) || shopItem(itemId)?.slot !== slot) return false;
+    if (w.equip?.[slot] === itemId) return true;
+    w.equip = { ...w.equip, [slot]: itemId };
+    this.changed();
+    return true;
+  }
+
+  /** How many of a treat wait in the pocket. */
+  pocketCount(itemId: string): number {
+    return this.me.wallet?.pocket?.[itemId] ?? 0;
+  }
+
+  /** Give a pocketed treat to a friend (a munch and a happy line). Returns false when there is none. */
+  giveTreat(itemId: string, to: FriendId): boolean {
+    const w = this.me.wallet;
+    const n = this.pocketCount(itemId);
+    if (!w?.pocket || n <= 0 || !isFriendId(to)) return false;
+    if (n > 1) w.pocket[itemId] = n - 1;
+    else {
+      delete w.pocket[itemId];
+      if (!Object.keys(w.pocket).length) delete w.pocket;
+    }
+    this.changed();
+    return true;
+  }
+
+  // Cocoa deliveries (PANT-2640 section 4; PANT-2641 draws them) -------------
+
+  /** The delivery under way, if any. */
+  get delivery(): Delivery | undefined {
+    return this.me.delivery ? { ...this.me.delivery } : undefined;
+  }
+
+  /** Start a delivery and save it straight away. False when one is already under way or the pair is not valid. */
+  startDelivery(d: Delivery): boolean {
+    if (this.me.delivery) return false;
+    const ok = parseDelivery(d);
+    if (!ok) return false;
+    this.me.delivery = ok;
+    this.changed();
+    return true;
+  }
+
+  /** The cocoa arrived: pays the delivery (plus a star the first time for this friend), records the friend and clears the delivery. */
+  finishDelivery(): { hearts: number; stars: number } {
+    const d = this.me.delivery;
+    if (!d) return { hearts: 0, stars: 0 };
+    const w = this.wallet();
+    const got = this.addTokens('delivery');
+    if (!w.delivered?.includes(d.to)) {
+      got.stars += this.addTokens('delivery-first').stars;
+      w.delivered = [...(w.delivered ?? []), d.to];
+    }
+    delete this.me.delivery;
+    this.changed();
+    return got;
+  }
+
+  /**
+   * The child chose another friend for the cocoa under way (they tapped a
+   * chilly friend). The rider stays. False when there is no delivery, it
+   * already goes to them, or the pair is not valid (the rider cannot get its own cocoa).
+   */
+  redirectDelivery(to: FriendId): boolean {
+    const d = this.me.delivery;
+    if (!d || d.to === to) return false;
+    const ok = parseDelivery({ rider: d.rider, to });
+    if (!ok) return false;
+    this.me.delivery = ok;
+    this.changed();
+    return true;
+  }
+
+  /** Drop the delivery under way, with no penalty: the "put the sled back" button on the home map (founder triage t-036). */
+  cancelDelivery(): void {
+    if (!this.me.delivery) return;
+    delete this.me.delivery;
+    this.changed();
+  }
+
+  /** How many shop things this child has (owned plus pocketed treats), for the grown-up page. */
+  get shopCount(): number {
+    const w = this.me.wallet;
+    return (w?.owned.length ?? 0) + Object.values(w?.pocket ?? {}).reduce((a, b) => a + b, 0);
   }
 
   // Levels (current child) ----------------------------------------------------
@@ -668,35 +1348,128 @@ export class Progress {
     return kindByKey().get(key);
   }
 
+  // Tutorials (current child) -------------------------------------------------
+
+  /** True once this child has seen the first-open animated tutorial for this game kind. */
+  hasSeenTutorial(kind: ActivityKind): boolean {
+    return this.me.seenTutorials?.includes(kind) ?? false;
+  }
+
+  /** Remember that this child has seen this game kind's first-open tutorial. Returns true only the first time. */
+  markTutorialSeen(kind: ActivityKind): boolean {
+    if (!TUTORIAL_KIND_RE.test(kind)) return false;
+    if (this.me.seenTutorials?.includes(kind)) return false;
+    this.me.seenTutorials = [...(this.me.seenTutorials ?? []), kind];
+    this.changed();
+    return true;
+  }
+
+  // Play pages (sticker-playscape) -----------------------------------------------
+
+  /** The stickers on a play page that this version draws, bottom first (copies). */
+  placements(page: number): Placement[] {
+    return onPage(this.me.playPages ?? [], page).map((pl) => ({ ...pl }));
+  }
+
+  /** True when a page holds PAGE_CAP stickers already. */
+  pageFull(page: number): boolean {
+    return onPage(this.me.playPages ?? [], page).length >= PAGE_CAP;
+  }
+
+  /**
+   * Put a sticker on a page, on top. x and y are 0..1 across and down the page; r is the tilt.
+   * Returns its number, or null when the page is full or the sticker or page is not known.
+   * Saved quietly: nothing a listener shows (stars, stickers, settings) has changed.
+   */
+  placeSticker(page: number, id: string, x: number, y: number, r = 0): number | null {
+    if (!Number.isInteger(page) || page < 0 || page >= PLAY_PAGES.length || !findPlaySticker(id) || this.pageFull(page)) return null;
+    const list = this.me.playPages ?? [];
+    if (list.length >= SAVED_CAP) return null;
+    const n = list.reduce((m, pl) => Math.max(m, pl.n + 1), 0);
+    this.me.playPages = [...list, { n, s: id, p: page, x: pageSpot(x), y: pageSpot(y), r: pageTilt(r) }];
+    this.save();
+    return n;
+  }
+
+  /** Move placed sticker `n` to (x, y), and bring it to the top. False when there is no such sticker. */
+  moveSticker(n: number, x: number, y: number): boolean {
+    const list = this.me.playPages ?? [];
+    const pl = list.find((p) => p.n === n);
+    if (!pl) return false;
+    this.me.playPages = [...list.filter((p) => p !== pl), { ...pl, x: pageSpot(x), y: pageSpot(y) }];
+    this.save();
+    return true;
+  }
+
+  /** Take placed sticker `n` off its page. False when there is no such sticker. */
+  removeSticker(n: number): boolean {
+    const list = this.me.playPages ?? [];
+    const next = list.filter((p) => p.n !== n);
+    if (next.length === list.length) return false;
+    if (next.length) this.me.playPages = next;
+    else delete this.me.playPages;
+    this.save();
+    return true;
+  }
+
   // Reset ---------------------------------------------------------------------
 
-  /** Forget the current child's stars, stickers, finds, treasures, met friends, buddy, levels, room and place on the home map (the grown-up's "reset progress"). Settings stay. */
+  /** Forget the current child's stars, stickers, finds, treasures, stories, errands, met friends, buddy, levels, room, place on the home map, hearts, shop things, delivery and play pages (the grown-up's "reset progress"). Settings stay. */
   reset(): void {
     const me = this.me;
     if (
       me.done.length === 0 &&
       me.finds.length === 0 &&
       me.treasures.length === 0 &&
+      !me.stories &&
+      !me.picnicCloth &&
+      !me.clay &&
+      !me.train &&
+      !me.jam &&
+      !me.greenhouse &&
+      !me.lanternCraft &&
+      !me.salon &&
+      !me.errands &&
       me.metFriends.length === 0 &&
       !me.buddy &&
+      !me.clinicPatch &&
       Object.keys(me.skills).length === 0 &&
       !me.room &&
       !me.homeAt &&
       !me.walker &&
-      !me.outfits
+      !me.outfits &&
+      !me.seenTutorials &&
+      !me.wallet &&
+      !me.delivery &&
+      !me.playPages
     ) {
       return;
     }
     me.done = [];
     me.finds = [];
     me.treasures = [];
+    delete me.stories;
+    delete me.picnicCloth;
+    delete me.clay;
+    delete me.train;
+    delete me.jam;
+    delete me.greenhouse;
+    delete me.lanternCraft;
+    delete me.salon;
+    delete me.errands;
     me.metFriends = [];
     delete me.buddy;
+    delete me.clinicPatch;
     me.skills = {};
     delete me.room;
     delete me.homeAt;
     delete me.walker;
     delete me.outfits;
+    delete me.seenTutorials;
+    delete me.wallet;
+    delete me.delivery;
+    delete me.playPages;
+    this.visit = null;
     this.changed();
   }
 

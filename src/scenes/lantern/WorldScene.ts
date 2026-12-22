@@ -1,32 +1,58 @@
+import { openClinic } from '../../ui/clinic';
+import { dayOf } from '../../core/progress';
+import { openSalon } from '../../ui/salon';
+import { createCanvasTexture } from '../canvasTexture';
+import { sewingNook } from './sewingNook';
+import { heldProp, sewingOpen } from '../../core/lantern/stories';
+import { storyPropArt } from '../storyArt';
 import Phaser from 'phaser';
 import { line, lineGroup } from '../../content';
-import { critterKey, LANTERN_ASSET_ROOT, LANTERN_ASSETS, placeAsset } from '../../core/lantern/assets';
+import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
-import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
 import type { Line } from '../../core/lines';
 import { clampToArea, type Point, type Rect } from '../../core/walk';
-import { signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { SceneKey, signLook, SPOT_SIGN, type ActivitySpot } from '../../core/worlds';
+import { itemsIn } from '../../core/economy/catalog';
 import type { SkillLabelSpot } from '../skillLabel';
 import type { CritterSpot } from '../../core/activities/finds/everywhere';
 import { roundCreature } from '../../lantern/rig';
-import { dressPuppet, swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { swapLayers, wornLabel } from '../../core/lantern/outfits';
+import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
+import { addBandSign } from './bandSign';
+import { addGreenhouseSign } from './greenhouseSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
 import { markState } from '../../services';
+import { tapNudge } from '../tapNudge';
 import { signTexture } from '../spotSign';
+import type { ShopLaunch } from '../ShopScene';
+import { shopPicture } from '../shopArt';
+import { Tex } from '../textures';
 import { WorldScene, type SpotSign, type TapSpot } from '../WorldScene';
 import { haloTexture, paceWords } from './shared';
+import { paintGuide } from './guidePortrait';
 import { addWalkerSwitcher } from './walkerSwitch';
+import { drawLayers, MEDALLION_SIZE, medallionTexture, placeFiles, tuftTexture } from './layeredPlace';
+import { dressWorn } from './wool';
+import { PlaceFx } from './placeFx';
+import { SkyBounce } from './skyBounce';
+import { tumbledStar } from './tumbledStar';
+import { openClayHut } from '../../ui/clay';
+import { openTrainTable } from '../../ui/train';
+import { openLanternCraft } from '../../ui/lanternCraft';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
-const HALO_BRIGHT = 1;
-const HALO_DIM = 0.6;
-const HALO_EARNED = 0.4;
+const HALO_BRIGHT = 0.48;
+const HALO_DIM = 0.2;
+const HALO_EARNED = 0.12;
+const HALO_HOVER = 0.85;
 /** The ways out are lit too, but still and fainter: the games are what the room is for. */
-const HALO_WAY = 0.5;
+const HALO_WAY = 0.22;
 /** A walk shorter than this is not worth starting (a finger dragged slowly just ahead of the guide). */
 const SHORT_WALK = 30;
 
@@ -42,31 +68,48 @@ const SHORT_WALK = 30;
  */
 export class LanternWorldScene extends WorldScene {
   private place: PaintedPlace | null = null;
+  private carried?: ReturnType<typeof storyPropArt>;
   private hero: PuppetView | null = null;
   private placeFriends = new Map<FriendId, PuppetView>();
   private buddyView: PuppetView | null = null;
   private buddyId: FriendId | null = null;
   private markedAt = '';
+  private tier: QualityTier = 'rich';
+  /** Cloud prints and tuft bounces, only in places that have them (PANT-2656). */
+  private fx: PlaceFx | null = null;
+  private sky: SkyBounce | null = null;
+  private pendingTufts: [string, Phaser.GameObjects.Image, Hotspot][] = [];
+
+  private reducedSkyMotion = false;
+
+  protected override get calm(): boolean {
+    return super.calm || this.reducedSkyMotion;
+  }
 
   override init(data: { worldId?: string; zone?: number; open?: string }): void {
     super.init(data);
-    this.place = paintedPlace(this.world.id, this.zone.id) ?? null;
+    this.place = paintedPlace(this.world.id, this.zone.id, previewPlaceId()) ?? null;
+    this.reducedSkyMotion = !!this.place?.tufts && detectDeviceFacts().reducedMotion === true;
+    this.tier = currentQualityTier();
     this.hero = null;
     this.placeFriends.clear();
     this.buddyView = null;
     this.buddyId = null;
     this.markedAt = '';
+    this.fx = null;
+    this.sky = null;
+    this.pendingTufts = [];
   }
 
   preload(): void {
     const place = this.place;
     if (!place) return;
-    for (const asset of [...LANTERN_ASSETS, placeAsset(place)]) {
-      if (!this.textures.exists(asset.key)) this.load.image(asset.key, LANTERN_ASSET_ROOT + asset.file);
+    for (const asset of [...LANTERN_ASSETS, ...placeFiles(place, this.tier)]) {
+      if (!this.textures.exists(asset.key)) loadPaintedFile(this.load, asset);
     }
-    // No painting, no place: the flat view still works.
+    // No painting, no place: the flat view still works. A preview place draws placeholders instead.
     const failed = (file: Phaser.Loader.File): void => {
-      if (file.key === place.texture) this.place = null;
+      if (file.key === place.texture && !PREVIEW_PLACES.includes(place)) this.place = null;
     };
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, failed);
     this.load.once(Phaser.Loader.Events.COMPLETE, () => this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, failed));
@@ -82,23 +125,206 @@ export class LanternWorldScene extends WorldScene {
 
   protected override drawBackground(): void {
     if (!this.place) return super.drawBackground();
+    if (this.place.layers && (this.tier === 'rich' || !this.textures.exists(this.place.texture))) {
+      drawLayers(this, this.place, { moving: this.tier === 'rich' && !this.calm, front: this.tier === 'rich' });
+      return;
+    }
     this.add.image(0, 0, this.place.texture).setOrigin(0).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(-10);
   }
 
   protected override buildPlace(): void {
     markState('place', this.place?.id ?? 'none');
+    markState('quality', this.tier);
     // Marks the room's welcome as spoken, so the line catalog keeps it (friends are not here yet).
     if (this.place?.id === 'dress-up-house') line('lantern.house.arrive');
     super.buildPlace();
     const place = this.place;
     if (!place) return;
+    if (place.id === 'dress-up-house') {
+      // Above the window seat, clear of the salon mirror, Plum and the shop.
+      const kit = this.add.circle(873, 172, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
+      this.add.text(kit.x, kit.y, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
+      kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.leaving || document.querySelector('.clinic')) return;
+        this.scene.pause();
+        const dismiss = openClinic(this.svc, () => {
+          this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+          if (this.scene.isPaused()) this.scene.resume();
+        });
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+      });
+    }
+    // The Chime Bridge Pavilion's band jam studio (PANT-2833).
+    if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
+    if (place.id === 'sprout-patch-shed') addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
     for (const [id, at] of Object.entries(place.props ?? {})) {
-      const dress = place.id === 'dress-up-house' && id === 'outfits';
-      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => (dress ? this.dressUp() : this.svc.sound.play(Tones.tap)));
+      const house = place.id === 'dress-up-house';
+      if (house && id === 'salon') {
+        this.salonSign(at);
+        this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.salon());
+        continue;
+      }
+      // The Cozy Shop counter is not in the painting: the stall picture stands on its spot (PANT-2640).
+      if (house && id === 'atelier') this.add.image(at.x, at.y + at.height / 2, Tex.ShopStall).setOrigin(0.5, 1).setScale(at.width / 300).setDepth(0.5).setName('atelier');
+      const action = house && id === 'outfits' ? () => this.dressUp() : house && id === 'atelier' ? () => this.openShop() : () => this.svc.sound.play(Tones.tap);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, action);
     }
+    // Bounce pads: drawn over the walk deck so they can squash; tapping one walks the guide onto
+    // it and bounces (plan §3.5). The bounce needs the guide, so the tufts join it in addGuide.
+    for (const [id, at] of Object.entries(place.tufts ?? {})) {
+      const tuft = this.add.image(at.x, at.y, tuftTexture(this)).setDepth(0).setName(id);
+      tuft.setScale(at.width / tuft.width);
+      this.pendingTufts.push([id, tuft, at]);
+      this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
+    }
+    if (place.id === 'picture-pond-clearing') this.addClaySign();
+    if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'firefly-glen') this.addLanternCraftSign();
+  }
+
+  /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
+  private addClaySign(): void {
+    const key = 'lantern.clay-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e8b48a';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🏺🔥', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    // On the snowy far bank behind the pond, between the bubble and the lily pad, clear of every game's box.
+    const sign = this.add.image(680, 255, key).setDepth(1).setName('clay-hut');
+    this.addSpot(sign, { x: 680, y: 760 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the hut.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'clay');
+      const dismiss = openClayHut(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
+  /** The Meadow Overlook train table (PANT-2831): a painted sign at the top left opens it over the meadow. */
+  private addTrainSign(): void {
+    const key = 'lantern.train-sign';
+    const w = 170;
+    const h = 130;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.fillStyle = '#7a4a2a';
+        g.fillRect(78, 90, 14, 40);
+        g.fillStyle = '#e2ab6c';
+        g.strokeStyle = '#8a5a35';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.roundRect(5, 5, w - 10, 92, 22);
+        g.fill();
+        g.stroke();
+        g.font = '58px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('🚂🛤️', w / 2, 54);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(200, 230, key).setDepth(1).setName('train-table');
+    this.addSpot(sign, { x: 200, y: 660 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the table.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'train');
+      const dismiss = openTrainTable(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
+  }
+
+  /**
+   * The Lantern Craft workshop (PANT-2836): a painted paper lantern hangs in the glen's empty
+   * upper right, clear of the clipboard, and opens the workshop over the glen.
+   */
+  private addLanternCraftSign(): void {
+    const key = 'lantern.craft-sign';
+    const w = 150;
+    const h = 170;
+    if (!this.textures.exists(key)) {
+      const tex = createCanvasTexture(this, key, w, h);
+      if (tex) {
+        const g = tex.getContext();
+        g.strokeStyle = '#6d4426';
+        g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(w / 2, 0);
+        g.lineTo(w / 2, 24);
+        g.stroke();
+        g.fillStyle = '#ffd27a';
+        g.beginPath();
+        g.ellipse(w / 2, 90, 66, 64, 0, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#6d4426';
+        g.fillRect(w / 2 - 34, 20, 68, 12);
+        g.fillRect(w / 2 - 34, 150, 68, 12);
+        g.font = '56px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('✂️', w / 2, 92);
+        tex.refresh();
+      }
+    }
+    const sign = this.add.image(1060, 250, key).setDepth(1).setName('lantern-craft');
+    this.addSpot(sign, { x: 1050, y: 780 }, () => {
+      // The HUD runs in its own scene; keep its buttons from answering taps through the workshop.
+      const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+      const enabled = hud?.enabled ?? false;
+      if (hud) hud.enabled = false;
+      this.svc.sound.play(Tones.tap);
+      this.scene.pause();
+      markState('studio', 'lantern-craft');
+      const dismiss = openLanternCraft(this.svc, () => {
+        this.events.off(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+        markState('studio', 'none');
+        if (hud) hud.enabled = enabled;
+        if (this.scene.isPaused()) this.scene.resume();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, dismiss);
+    });
   }
 
   /**
@@ -121,6 +347,15 @@ export class LanternWorldScene extends WorldScene {
     return { img: this.halo(this.place.wayBack, HALO_WAY), standAt: this.place.wayBack.standAt };
   }
 
+  /** The medallion is not in the painting: its picture stands in the place's medallion box. */
+  protected override medallionSpot(): TapSpot | null {
+    const at = this.place?.medallion;
+    if (!this.place) return super.medallionSpot();
+    if (!at || !this.zone.medallion) return null;
+    const img = this.add.image(at.x, at.y + at.height / 2, Tex.ReadingMedallion).setOrigin(0.5, 1).setDisplaySize(at.width, at.height).setDepth(1);
+    return { img, standAt: at.standAt };
+  }
+
   protected override zoneSign(side: 'next' | 'back'): TapSpot {
     const at = side === 'next' ? this.place?.wayOn : this.place?.wayBack;
     if (!at) return super.zoneSign(side);
@@ -133,19 +368,54 @@ export class LanternWorldScene extends WorldScene {
     const sign = this.halo(at, HALO_BRIGHT);
     const breathe = 1300 + this.zone.activities.indexOf(spot) * 120;
     if (!this.calm) this.tweens.add({ targets: sign, alpha: { from: HALO_BRIGHT, to: HALO_DIM }, duration: breathe, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
-    const tag = plaqueAt(at);
-    this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    if (this.place?.medallions) this.addMedallion(spot, at);
+    else {
+      // The painted thing is the room's decor; the little picture sign on it says which game it opens (PANT-2044).
+      const tag = plaqueAt(at);
+      this.add.image(tag.x, tag.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2).setScale(PLAQUE.scale).setName(`plaque-${spot.id}`);
+    }
     const corner = pinAt(at);
     const pin = this.add.image(corner.x, corner.y, this.emptyStar()).setDepth(2).setScale(SPOT_SIGN.pin.scale);
     const hop = this.calm ? null : this.tweens.add({ targets: pin, y: '-=8', duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    let earned = false;
     const rest = () => {
+      earned = true;
       hop?.stop();
       pin.setY(corner.y);
       this.tweens.killTweensOf(sign);
       sign.setAlpha(HALO_EARNED);
     };
+    // Subtle hover reveal keeps the painted room calm at rest while clarifying interactive props.
+    sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+      sign.setAlpha(HALO_HOVER);
+      const lbl = this.children.getByName(`skill-label-${spot.id}`) as Phaser.GameObjects.Container | null;
+      if (lbl) lbl.setAlpha(0.96);
+    });
+    sign.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
+      sign.setAlpha(earned ? HALO_EARNED : HALO_BRIGHT);
+      const lbl = this.children.getByName(`skill-label-${spot.id}`) as Phaser.GameObjects.Container | null;
+      if (lbl && lbl.getData('restAlpha') !== undefined) lbl.setAlpha(lbl.getData('restAlpha') as number);
+    });
     return { sign, pin, standAt: at.standAt, rest };
+  }
+
+  /**
+   * A game as a felt medallion hung on its landmark, showing the game's own
+   * picture sign (PANT-2656, plan §2.5). Unless calm it bobs (gentler on Lite), and on
+   * Rich a hotspot marked `sway` also rocks a few degrees. Its tap box is the hotspot at
+   * rest, so a moving medallion is never missed.
+   */
+  private addMedallion(spot: ActivitySpot, at: Hotspot): void {
+    const disc = this.add.image(at.x, at.y, medallionTexture(this)).setDepth(2).setName(`medallion-${spot.id}`);
+    disc.setScale(MEDALLION_SIZE / disc.width);
+    const sign = this.add.image(at.x, at.y, signTexture(this, signLook(this.world.id, spot))).setDepth(2);
+    sign.setScale((MEDALLION_SIZE * 0.72) / sign.width);
+    if (this.calm) return;
+    const rich = this.tier === 'rich';
+    const i = this.zone.activities.indexOf(spot);
+    const duration = rich ? 2400 : 3200;
+    this.tweens.add({ targets: [disc, sign], y: at.y - (rich ? 8 : 5), duration, delay: (i * 370) % duration, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (rich && at.sway) this.tweens.add({ targets: [disc, sign], angle: { from: -3, to: 3 }, duration: duration * 1.3, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /**
@@ -157,12 +427,40 @@ export class LanternWorldScene extends WorldScene {
     if (!at) return super.skillLabelSpots(spot);
     const top = at.y - at.height / 2;
     const bottom = at.y + at.height / 2;
+    const left = at.x - at.width / 2;
+    const right = at.x + at.width / 2;
     return [
       { x: at.x, y: top - 8, side: 'over' },
       { x: at.x, y: bottom + 8, side: 'under' },
       { x: at.x, y: top + 8, side: 'under' },
       { x: at.x, y: bottom - 8, side: 'over' },
+      { x: left - 110, y: Math.max(128, at.y - 34), side: 'under' },
+      { x: right + 110, y: Math.max(128, at.y - 34), side: 'under' },
     ];
+  }
+
+  /**
+   * In painted rooms (PANT-2486), deduplicate repeating skill pills (e.g. 3× "Writing capitals")
+   * by keeping only the first pill per skill visible at rest and revealing repeats on hover.
+   */
+  protected override styleSkillLabel(label: Phaser.GameObjects.Container, duplicate: boolean): void {
+    if (!this.place) return;
+    const restAlpha = duplicate ? 0 : 0.86;
+    label.setData('restAlpha', restAlpha);
+    label.setAlpha(restAlpha);
+  }
+
+  protected override skillLabelAvoid(): Rect[] {
+    if (!this.place) return [];
+    if (this.place.medallions) {
+      const m = MEDALLION_SIZE / 2;
+      return Object.values(this.place.spots).map((at) => ({ x: at.x - m, y: at.y - m, width: m * 2, height: m * 2 }));
+    }
+    const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
+    return Object.values(this.place.spots).map((at) => {
+      const tag = plaqueAt(at);
+      return { x: tag.x - r, y: tag.y - r, width: r * 2, height: r * 2 };
+    });
   }
 
   /**
@@ -186,14 +484,37 @@ export class LanternWorldScene extends WorldScene {
 
   /** The lantern puppet walks the floor; the flat guide picture stays as its unseen anchor, so the world scene's own code still knows where the guide is. */
   protected override addGuide(): void {
+    paintGuide(this, true);
     super.addGuide();
     const place = this.place;
     if (!place) return;
     this.guide.setVisible(false).disableInteractive().setName('guide-anchor');
     const { floor } = place;
     const bounds = { minX: floor.x, maxX: floor.x + floor.width, minY: floor.y, maxY: floor.y + floor.height, scaleRange: place.guideScale };
-    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds });
+    const sky = Object.keys(place.tufts ?? {}).length > 0 || place.fx?.prints === 'cloud';
+    // In the sky the guide's shadow is the place's own sky-blue one (plan §3.3), not the snow one.
+    const hero = new PuppetView(this, this.guide.x, this.guide.y, new Puppet(parseRig(roundCreature), this.svc.progress.walker, { seed: 11 }), { interactive: false, bounds, shadow: !sky });
     hero.setDepth(hero.y).setName('guide');
+    if (place.fx?.prints === 'cloud') {
+      const fx = (this.fx = new PlaceFx(this, this.tier));
+      hero.onStep = (x, y, _foot, dirX, dirY) => fx.print(x, y, dirX, dirY, hero.scaleX || 1);
+    }
+    if (sky) {
+      this.sky = new SkyBounce(this, {
+        place,
+        hero,
+        tier: this.tier,
+        calm: this.calm,
+        fx: this.fx,
+        clamp: (p) => clampToArea(p, this.walkArea),
+        // Hero only, never in calm, never before the first tap unlocks audio (plan §3.4).
+        fwump: (tones) => {
+          if (!this.calm && this.svc.sound.unlocked) this.svc.sound.play(tones);
+        },
+      });
+      for (const [id, img, at] of this.pendingTufts) this.sky.addTuft(id, img, at);
+    }
+    this.pendingTufts = [];
     // Tap the guide: a wave and a hello. Only a press that began on the guide counts, so a finger
     // dragged across the floor and lifted where the guide caught it up says nothing.
     const hello = lineGroup('lantern.hello.');
@@ -204,11 +525,33 @@ export class LanternWorldScene extends WorldScene {
     hero.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (!pressed || this.leaving) return;
       pressed = false;
-      hero.puppet.play('wave');
-      if (!this.svc.lines.speaking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      // While a line is playing there is no hello, and a wave alone is a sway too small to see: a hop then.
+      // The tap sound either way, so the tap always answers (the tap sweep found it silent, t-017).
+      const talking = !!this.svc.lines.speaking;
+      hero.puppet.play(talking ? 'cheer' : 'wave');
+      if (!talking) this.say(Phaser.Utils.Array.GetRandom(hello));
+      tapNudge(this, hero, 'guide', { bounce: false });
     });
     this.hero = hero;
-    addWalkerSwitcher(this, hero);
+    this.carried = undefined;
+    const refreshPaw = () => {
+      this.carried?.destroy();
+      const held = heldProp(this.svc.progress.child.stories ?? {});
+      this.carried = held ? storyPropArt(this, held.key, 54) : undefined;
+      markState('storyCarry', held?.key ?? '');
+    };
+    if (place.id === 'dress-up-house' && place.storySpots && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date()))) {
+      sewingNook(this, place.storySpots, refreshPaw);
+    } else if (place.id === 'cloud-meadow-sky' && place.storySpots) {
+      tumbledStar(this, place.storySpots, this.sky, refreshPaw);
+    } else {
+      refreshPaw();
+    }
+    // After a switch the new walker wears its own outfit (the peg goes on from it), and a friend seated here who now walks leaves its seat.
+    addWalkerSwitcher(this, hero, undefined, () => {
+      this.applyOutfit();
+      this.syncBuddy(place);
+    });
     this.applyOutfit();
     this.addPlaceFriends(place);
     // The puppet's own mouth moves while a line is spoken; the flat guide's picture bubble stays away.
@@ -226,6 +569,8 @@ export class LanternWorldScene extends WorldScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       off();
       this.hero = null;
+      this.fx = null;
+      this.sky = null;
       this.placeFriends.clear();
       this.buddyView = null;
       this.buddyId = null;
@@ -250,12 +595,13 @@ export class LanternWorldScene extends WorldScene {
       view.setScale(place.guideScale[0]);
       view.setDepth(seat.y);
       view.setName(`friend-${spot.id}`);
-      dressPuppet(view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
+      dressWorn(this, view.puppet, this.svc.progress.outfitOf(view.puppet.skin));
       view.zone.on(Phaser.Input.Events.POINTER_UP, () => {
         if (this.leaving) return;
         this.svc.sound.play(FRIEND_GREET_TONES[spot.id]);
         view.puppet.play('wave');
         this.svc.progress.meetFriend(spot.id);
+        this.giveTreat(spot.id, view);
         this.svc.progress.setBuddy(spot.id);
         this.syncBuddy(place);
       });
@@ -265,15 +611,23 @@ export class LanternWorldScene extends WorldScene {
   }
 
   private syncBuddy(place: PaintedPlace): void {
-    const id = this.svc.progress.buddy ?? null;
+    const saved = this.svc.progress.buddy;
+    const id = saved === 'nubbin' && sewingOpen(this.svc.progress.child.stories ?? {}, dayOf(new Date())) ? null : saved ?? null;
     markState('metFriends', this.svc.progress.metFriends.join(','));
     markState('buddy', id ?? '');
+    // A friend is shown once: the walker wins, then the buddy (t-046).
+    const walker: string = this.hero?.puppet.skin ?? this.svc.progress.walker;
     for (const [fid, view] of this.placeFriends) {
-      const away = fid === id;
+      const away = fid === id || fid === walker;
       view.setVisible(!away);
       if (view.zone.input) view.zone.input.enabled = !away;
     }
-    if (id === this.buddyId) return;
+    const showBuddy = (): void => {
+      const away = this.buddyId === walker;
+      this.buddyView?.setVisible(!away);
+      if (this.buddyView?.zone.input) this.buddyView.zone.input.enabled = !away;
+    };
+    if (id === this.buddyId) return showBuddy();
     this.buddyView?.destroy();
     this.buddyView = null;
     this.buddyId = id;
@@ -290,13 +644,14 @@ export class LanternWorldScene extends WorldScene {
     buddy.facing = this.hero.facing;
     buddy.setDepth(buddy.y);
     buddy.setName('buddy');
-    dressPuppet(buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
+    dressWorn(this, buddy.puppet, this.svc.progress.outfitOf(buddy.puppet.skin));
     buddy.zone.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.leaving) return;
       this.svc.sound.play(FRIEND_GREET_TONES[id]);
       buddy.puppet.play('cheer');
     });
     this.buddyView = buddy;
+    showBuddy();
   }
 
   /** Swap the walker's outfit layers and keep the choice on this device. */
@@ -304,20 +659,91 @@ export class LanternWorldScene extends WorldScene {
     const hero = this.hero;
     if (!hero || this.leaving) return;
     const skin = hero.puppet.skin;
-    const next = swapLayers(this.svc.progress.outfitOf(skin));
+    // A skin with no mitten art leaves mittens out of the cycle, so no tap is a dead tap (plushHasMittens)
+    const next = swapLayers(this.svc.progress.outfitOf(skin), isPlushSkin(skin), plushHasMittens(skin));
     this.svc.progress.setOutfit(skin, next);
-    dressPuppet(hero.puppet, next);
+    dressWorn(this, hero.puppet, next);
     hero.puppet.play('cheer');
     this.svc.sound.play(Tones.tap);
-    markState('outfit', wornLabel(next));
+    markState('outfit', wornLabel(wornOn(skin, next)));
+  }
+
+  /** The Plushie Salon's painted sign: a round mirror with a polish bottle and a bow (PANT-2832). */
+  private salonSign(at: Hotspot): void {
+    const key = 'salon-sign';
+    const sign = this.textures.exists(key) ? null : createCanvasTexture(this, key, 128, 128);
+    if (sign) {
+      const c = sign.context;
+      c.fillStyle = '#d99c3d';
+      c.beginPath();
+      c.ellipse(64, 64, 58, 62, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#eaf8ff';
+      c.beginPath();
+      c.ellipse(64, 64, 48, 52, 0, 0, Math.PI * 2);
+      c.fill();
+      c.font = '44px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('💅', 46, 76);
+      c.fillText('🎀', 80, 44);
+      sign.refresh();
+    }
+    if (this.textures.exists(key)) this.add.image(at.x, at.y, key).setDisplaySize(at.height, at.height).setDepth(0.5).setName('salon');
+  }
+
+  /** Open the Plushie Salon over the room: the room and the HUD's input wait until it closes. */
+  private salon(): void {
+    if (!this.hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    const hud = this.scene.manager.getScene(SceneKey.Ui)?.input;
+    const enabled = hud?.enabled ?? false;
+    if (hud) hud.enabled = false;
+    this.scene.pause();
+    const shutdown = Phaser.Scenes.Events.SHUTDOWN;
+    const dismiss = openSalon(this.svc, () => {
+      this.events.off(shutdown, dismiss);
+      if (hud) hud.enabled = enabled;
+      if (this.scene.isPaused()) this.scene.resume();
+    });
+    this.events.once(shutdown, dismiss);
+  }
+
+  /** Open the Cozy Shop over the room (it pauses the room until it closes). */
+  private openShop(): void {
+    const hero = this.hero;
+    if (!hero || this.leaving) return;
+    this.svc.sound.play(Tones.tap);
+    this.scene.launch(SceneKey.Shop, { from: this.scene.key as SceneKey, skin: hero.puppet.skin, onWear: () => this.applyOutfit() } satisfies ShopLaunch);
+    this.scene.pause();
+  }
+
+  /** A treat from the pocket, if there is one: it hops to the friend, who munches it and says thank you. */
+  private giveTreat(to: FriendId, view: PuppetView): void {
+    const treat = itemsIn('treat').find((it) => this.svc.progress.pocketCount(it.id) > 0);
+    if (!treat || !this.hero || !this.svc.progress.giveTreat(treat.id, to)) return;
+    const pic = shopPicture(this, treat, this.hero.x, this.hero.y - 120, 64).setDepth(view.depth + 1);
+    this.tweens.add({
+      targets: pic,
+      x: view.x,
+      y: view.y - 90,
+      duration: 500,
+      ease: 'Sine.easeInOut',
+      onComplete: () => this.tweens.add({ targets: pic, scale: 0, duration: 400, ease: 'Back.easeIn', onComplete: () => pic.destroy() }),
+    });
+    this.time.delayedCall(700, () => {
+      view.puppet.play('cheer');
+      this.svc.lines.sayAs(to, line('shop.treat.thanks'));
+    });
+    markState('pocket', this.svc.progress.pocketCount(treat.id));
   }
 
   private applyOutfit(): void {
     const hero = this.hero;
     if (!hero) return;
     const worn = this.svc.progress.outfitOf(hero.puppet.skin);
-    dressPuppet(hero.puppet, worn);
-    markState('outfit', wornLabel(worn));
+    dressWorn(this, hero.puppet, worn);
+    markState('outfit', wornLabel(wornOn(hero.puppet.skin, worn)));
   }
 
   protected override dance(): void {
@@ -329,6 +755,8 @@ export class LanternWorldScene extends WorldScene {
     if (!this.hero) return super.walkTo(p, onArrive);
     if (this.leaving) return;
     const to = clampToArea(p, this.walkArea);
+    // Mid-bounce a walk waits for the touchdown; on a tuft, a tap on the next tuft hops across.
+    if (this.sky?.intercept(to, () => this.walkTo(p, onArrive))) return;
     // Open floor a step away: stay put, or a slow drag makes the guide start and stop without end.
     if (!onArrive && Math.hypot(to.x - this.hero.x, to.y - this.hero.y) < SHORT_WALK) return;
     this.hero.walkTo(to.x, to.y, onArrive);
@@ -339,9 +767,14 @@ export class LanternWorldScene extends WorldScene {
     if (!this.sys.isActive()) return;
     const dt = Math.min(delta / 1000, 1 / 20);
     if (this.hero) {
+      this.fx?.tick(delta);
+      this.sky?.tick(dt);
       this.hero.tick(dt);
-      this.guide.setPosition(this.hero.x, this.hero.y);
-      const at = `${Math.round(this.hero.x)},${Math.round(this.hero.y)}`;
+      this.carried?.setPosition(this.hero.x + this.hero.facing * 34, this.hero.y - 46).setDepth(this.hero.y+6);
+      // In the air the guide's anchor is the point on the deck under it, so taps and walks measure from there.
+      const ground = this.sky?.ground ?? this.hero;
+      this.guide.setPosition(ground.x, ground.y);
+      const at = `${Math.round(ground.x)},${Math.round(ground.y)}`;
       if (at !== this.markedAt) markState('guideAt', (this.markedAt = at));
     }
     for (const f of this.placeFriends.values()) {

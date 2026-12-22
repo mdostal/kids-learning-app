@@ -1,12 +1,14 @@
+import type { AreaLock } from './areaLock';
 import { findPlace } from './places';
 import { findWorld, SceneKey, zonesOf } from './worlds';
 
 /**
- * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch).
+ * In the hub, `at` is the place whose door Nubbin stands in front of (none on a fresh launch), and
+ * `from` the zone of that world the child walked out of (its building exit moment, PANT-2666).
  * In a world, `open` is an activity the world opens as soon as it shows (the hub's cloud button).
  */
 export type Place =
-  | { scene: typeof SceneKey.Hub; at?: string }
+  | { scene: typeof SceneKey.Hub; at?: string; from?: string; openActivity?: { worldId: string; activityId: string } }
   | { scene: typeof SceneKey.World; worldId: string; zone: number; open?: string };
 
 export type SceneStarter = (place: Place) => void;
@@ -58,20 +60,38 @@ export class Navigator {
    * the world opens it (the hub's cloud button opens the breathing buddy).
    * Unknown worlds or activities are ignored (returns false).
    */
-  openActivity(worldId: string, activityId: string): boolean {
+  openActivity(worldId: string, activityId: string, direct = false): boolean {
     const world = findWorld(worldId);
     if (this.busy || !world) return false;
-    if (this.atHome(worldId)) return this.enterWorld(worldId);
+    if (!direct && this.atHome(worldId)) return this.enterWorld(worldId);
     const zone = zonesOf(world).findIndex((z) => z.activities.some((a) => a.id === activityId));
     if (zone < 0) return false;
     return this.go({ scene: SceneKey.World, worldId, zone, open: activityId });
+  }
+
+  /** Return to the painted home map at a home-played world (e.g. maker/shore) and open one of its games over HomeScene. */
+  openHomeActivity(worldId: string, activityId: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    return this.go({ scene: SceneKey.Hub, at: worldId, openActivity: { worldId, activityId } });
+  }
+
+  /** Jump directly to a specific zone inside a world (e.g. Block Bridge or Picture Pond from the world map). */
+  enterZone(worldId: string, zoneId: string): boolean {
+    const world = findWorld(worldId);
+    if (this.busy || !world) return false;
+    const zone = zonesOf(world).findIndex((z) => z.id === zoneId);
+    if (zone < 0) return false;
+    return this.go({ scene: SceneKey.World, worldId, zone });
   }
 
   /** Back to the hub from anywhere; Nubbin comes out in front of the world's own door. */
   goHome(): boolean {
     const here = this.current;
     if (this.busy || here.scene === SceneKey.Hub) return false;
-    return this.go({ scene: SceneKey.Hub, at: here.worldId });
+    const world = findWorld(here.worldId);
+    const from = world ? zonesOf(world)[here.zone]?.id : undefined;
+    return this.go({ scene: SceneKey.Hub, at: here.worldId, ...(from ? { from } : {}) });
   }
 
   /**
@@ -85,6 +105,25 @@ export class Navigator {
     if (this.busy || here.scene === SceneKey.Hub || !findPlace(placeId)) return false;
     if (findWorld(placeId)) return this.enterWorld(placeId);
     return this.go({ scene: SceneKey.Hub, at: placeId });
+  }
+
+  /**
+   * Jump straight into a parental-locked destination (PANT-2430), bypassing `atHome`
+   * so even small places like Craft or Shell Shore stay confined inside their world
+   * or single activity with no home map to wander away to.
+   */
+  enterLocked(lock: AreaLock): boolean {
+    if (lock.kind === 'learning') return true;
+    const world = findWorld(lock.worldId);
+    if (!world) return false;
+    const zones = zonesOf(world);
+    if (lock.kind === 'activity') {
+      const zone = zones.findIndex((z) => z.activities.some((a) => a.id === lock.activityId));
+      if (zone < 0) return false;
+      return this.go({ scene: SceneKey.World, worldId: world.id, zone, open: lock.activityId });
+    }
+    const zone = lock.zoneId ? Math.max(0, zones.findIndex((z) => z.id === lock.zoneId)) : 0;
+    return this.go({ scene: SceneKey.World, worldId: world.id, zone });
   }
 
   /** The renderer calls this once the new scene is on screen, so double taps can't stack transitions. */

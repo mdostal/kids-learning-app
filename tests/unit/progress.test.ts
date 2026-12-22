@@ -221,6 +221,35 @@ describe('Progress: save and load on the device', () => {
   });
 });
 
+describe('Progress: "Words on signs" (triage t-008)', () => {
+  it('is off for a new child and for an old save with no field', () => {
+    expect(new Progress(memoryStore()).child.signWords).toBeUndefined();
+    const old = memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [] }] }) });
+    expect(new Progress(old).child.signWords).toBeUndefined();
+    // Anything but true reads as off.
+    const odd = memoryStore({ [PROGRESS_KEY]: JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', signWords: 'yes' }] }) });
+    expect(new Progress(odd).child.signWords).toBeUndefined();
+  });
+
+  it('turns on and off per child, is saved, survives a reload and a reset', () => {
+    const store = memoryStore();
+    const p = new Progress(store);
+    const second = p.addChild('owl')!;
+    p.updateChild('c1', { signWords: true });
+    expect(p.child.signWords).toBe(true);
+    expect(first(store).signWords).toBe(true);
+    expect(saved(store).children.find((c) => c.id === second)!.signWords).toBeUndefined();
+    expect(new Progress(store).child.signWords).toBe(true);
+    p.complete('stub', 'star-1');
+    p.reset();
+    expect(p.child.signWords).toBe(true);
+    p.updateChild('c1', { signWords: false });
+    expect(p.child.signWords).toBeUndefined();
+    expect('signWords' in first(store)).toBe(false);
+    expect(new Progress(store).child.signWords).toBeUndefined();
+  });
+});
+
 describe('Progress: up to four children', () => {
   it('adds children with their own badge, settings, stars and finds', () => {
     const store = memoryStore();
@@ -435,5 +464,33 @@ describe('parseProgress: broken or old data never breaks the app', () => {
     expect(data.children[1].name).toBeUndefined();
     // Unknown drum speeds and breath counts fall back to the defaults.
     expect(data.children[1]).toMatchObject({ tempo: 'normal', breaths: 5 });
+  });
+});
+
+describe("seenTutorials persistence", () => {
+  it("tracks seen tutorials per child, persists them, and clears on reset", () => {
+    const store = memoryStore();
+    const p1 = new Progress(store);
+    expect(p1.hasSeenTutorial("picture-word")).toBe(false);
+    expect(p1.markTutorialSeen("picture-word")).toBe(true);
+    expect(p1.markTutorialSeen("picture-word")).toBe(false);
+    expect(p1.hasSeenTutorial("picture-word")).toBe(true);
+    expect(p1.hasSeenTutorial("letter-tiles")).toBe(false);
+
+    // Persists across reload
+    const p2 = new Progress(store);
+    expect(p2.hasSeenTutorial("picture-word")).toBe(true);
+    expect(p2.hasSeenTutorial("letter-tiles")).toBe(false);
+
+    // Separate per child
+    const c2 = p2.addChild("owl")!;
+    p2.selectChild(c2);
+    expect(p2.hasSeenTutorial("picture-word")).toBe(false);
+    p2.selectChild("c1");
+    expect(p2.hasSeenTutorial("picture-word")).toBe(true);
+
+    // Resetting clears seen tutorials so child can see them again
+    p2.reset();
+    expect(p2.hasSeenTutorial("picture-word")).toBe(false);
   });
 });

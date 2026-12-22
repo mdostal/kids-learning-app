@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
 import { HOME_CARD } from '../core/lantern/homeMap';
 import { GAME_HEIGHT, GAME_WIDTH } from '../core/layout';
 
@@ -61,7 +63,7 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   const cx = spec.cardX;
   const cy = GAME_HEIGHT / 2 + 44;
   const card = scene.add.container(0, 0).setDepth(spec.depth);
-  const shade = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.28).setOrigin(0).setInteractive();
+  const shade = scene.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d2b3a, 0.56).setOrigin(0).setInteractive();
   shade.on(Phaser.Input.Events.POINTER_UP, () => spec.onStay());
   const panel = scene.add.graphics();
   panel.fillStyle(0x000000, 0.18).fillRoundedRect(cx - CARD_W / 2 - 14, cy - CARD_H / 2 - 4, CARD_W + 28, CARD_H + 28, 50);
@@ -131,5 +133,6 @@ function cardButton(scene: Phaser.Scene, x: number, y: number, r: number, color:
   }
   const hit = scene.add.zone(x, y, Math.max(2 * r, 112), Math.max(2 * r, 112)).setInteractive({ useHandCursor: true }).setName(`card-${kind}`);
   hit.on(Phaser.Input.Events.POINTER_UP, action);
+  mirror(scene, hit, { label: kind === 'go' ? 'Go in' : 'Stay here', order: FOCUS.modal + 10 });
   return [g, hit];
 }

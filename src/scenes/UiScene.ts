@@ -1,94 +1,268 @@
 import Phaser from 'phaser';
-import { HUD } from '../core/layout';
-import { PaletteHex } from '../core/palette';
+import { JARS } from '../core/economy/earn';
+import { GROWN_UP_CORNER, HUD, HUD_CHIP, HUD_SIZE, hudChipBox, type HudButton } from '../core/layout';
+import { reducedMotion } from '../core/motion';
+import { Palette, PaletteHex } from '../core/palette';
 import { Tones } from '../core/sound';
 import { SceneKey } from '../core/worlds';
 import { markState, services } from '../services';
+import { FOCUS } from '../core/mirrorLayout';
+import { mirror } from '../ui/a11yMirrors';
+import { HudTex } from './hudArt';
 import { Tex } from './textures';
 
 /**
- * Always-on-top overlay, in every scene: the mute button, the sticker book
- * and star counter, the map, and the grown-ups padlock (which only opens the gate).
+ * Draw a top bar button at its `HUD_SIZE` and, if it is tappable, give it a
+ * square hit area of `HUD_SIZE[key].hit` around its middle (#177). The hit area
+ * doesn't depend on the art's shape or transparent edges, so a swap of the art
+ * can't shrink it below the kid (112 px) or grown-up (64 px) target.
+ */
+function hudImage(scene: Phaser.Scene, key: HudButton, tex: string, name: string): Phaser.GameObjects.Image {
+  const { art, hit } = HUD_SIZE[key];
+  const img = scene.add.image(HUD[key].x, HUD[key].y, tex).setName(name);
+  const scale = art / Math.max(img.width, img.height);
+  img.setScale(scale);
+  if (hit > 0) {
+    const side = hit / scale; // the hit area is in the texture's own pixels
+    img.setInteractive({
+      hitArea: new Phaser.Geom.Rectangle((img.width - side) / 2, (img.height - side) / 2, side, side),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      useHandCursor: true,
+    });
+  }
+  return img;
+}
+
+/**
+ * A tapped button's press: it squashes a little and springs back (the mockup's
+ * `:active` press), from whatever size it is drawn at. Still under reduced motion.
+ */
+function bounce(scene: Phaser.Scene, img: Phaser.GameObjects.Image): void {
+  if (scene.tweens.isTweening(img) || reducedMotion(services(scene).progress.child.calm)) return;
+  const rest = img.scale;
+  scene.tweens.add({ targets: img, scale: rest * 0.9, duration: 70, ease: 'Quad.easeOut', yoyo: true, onComplete: () => img.setScale(rest) });
+}
+
+/**
+ * A jar chip (ui-redo slice 1): a cream pill hanging from a button's
+ * lower-right corner, with the jar's picture and its count. It only shows; a
+ * tap on it reaches the button under it. `set` redraws it for a count, growing
+ * to the left as the count gets more digits (HUD_CHIP, hudChipBox).
+ */
+interface JarChip {
+  readonly container: Phaser.GameObjects.Container;
+  readonly icon: Phaser.GameObjects.Image;
+  set(n: number): void;
+}
+
+function jarChip(scene: Phaser.Scene, jar: 'stars' | 'hearts', tex: string): JarChip {
+  const c = HUD_CHIP;
+  const back = scene.add.graphics();
+  const icon = scene.add.image(0, 0, tex);
+  icon.setScale(HUD_SIZE[jar].art / Math.max(icon.width, icon.height));
+  const count = scene.add
+    .text(0, 0, '0', {
+      fontFamily: '"Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif',
+      fontSize: `${c.font}px`,
+      fontStyle: 'bold',
+      color: PaletteHex.ink,
+    })
+    .setOrigin(1, 0.5);
+  // The chip's own origin is its right edge's middle, so it grows to the left.
+  const on = HUD[c.on[jar]];
+  const container = scene.add.container(on.x + c.right, on.y + c.dy, [back, icon, count]).setName(`${jar}-chip`);
+  const set = (n: number) => {
+    const text = String(n);
+    const box = hudChipBox(jar, text.length);
+    const width = box.right - box.left;
+    const h = c.height;
+    back.clear();
+    back.fillStyle(Palette.woodDark, 0.28).fillRoundedRect(-width, -h / 2 + 5, width, h, h / 2);
+    back.fillStyle(Palette.cream, 1).fillRoundedRect(-width, -h / 2, width, h, h / 2);
+    icon.setPosition(-width + c.padLeft + HUD_SIZE[jar].art / 2, 0);
+    count.setText(text).setPosition(-c.padRight, 1);
+  };
+  set(0);
+  return { container, icon, set };
+}
+
+/**
+ * Always-on-top overlay, in every scene: the sticker book with the star jar,
+ * the map with the heart jar, and the grown-ups' corner (the padlock, which only
+ * opens the gate, and the mute button).
  */
 export class UiScene extends Phaser.Scene {
   constructor() {
     super(SceneKey.Ui);
   }
 
-  create(): void {
-    const { sound, progress, parent } = services(this);
+  /** The map is up and staying: a map that is fading away after a close counts as gone, so a quick tap on the book still opens it. */
+  private mapShowing(): boolean {
+    return this.scene.isActive(SceneKey.Map) && !(this.scene.get(SceneKey.Map) as { isClosing?: boolean }).isClosing;
+  }
 
-    const mute = this.add
-      .image(HUD.mute.x, HUD.mute.y, sound.muted ? Tex.SpeakerOff : Tex.Speaker)
-      .setName('mute')
-      .setInteractive({ useHandCursor: true }); // 88x88 texture, above the 64 px minimum
+  /** The book is up and staying: a book sliding away after a close counts as gone (ui-redo slice 5), as the map does. */
+  private bookShowing(): boolean {
+    return this.scene.isActive(SceneKey.Book) && !(this.scene.get(SceneKey.Book) as { isClosing?: boolean }).isClosing;
+  }
+
+  /** A sheet still sliding or fading away after its close ends now, so the next one opens at once. */
+  private endClosing(key: string): void {
+    if (this.scene.isActive(key)) this.scene.stop(key);
+  }
+
+  create(): void {
+    const { sound, progress, parent, areaLock } = services(this);
+
+    // The grown-ups' corner: one soft cream pill behind the padlock and the sound button (the mockup's cluster).
+    const g = GROWN_UP_CORNER;
+    this.add
+      .graphics()
+      .setName('grown-up-corner')
+      .fillStyle(Palette.cream, g.alpha)
+      .fillRoundedRect(g.left, g.top, g.right - g.left, g.bottom - g.top, g.radius);
+
+    const mute = hudImage(this, 'mute', sound.muted ? HudTex.SpeakerOff : HudTex.Speaker, 'mute');
     mute.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+      bounce(this, mute);
       sound.toggleMute();
       sound.play(Tones.tap);
     });
-    const offMute = sound.onMuteChange((muted) => {
-      mute.setTexture(muted ? Tex.SpeakerOff : Tex.Speaker);
+    // data-mute-icon says which picture the button shows, so the tests can hold it to data-muted on every screen.
+    const showMute = (muted: boolean) => {
+      mute.setTexture(muted ? HudTex.SpeakerOff : HudTex.Speaker);
       markState('muted', muted ? '1' : '0');
-    });
-    markState('muted', sound.muted ? '1' : '0');
+      markState('muteIcon', muted ? 'off' : 'on');
+    };
+    const offMute = sound.onMuteChange(showMute);
+    showMute(sound.muted);
 
     // Sticker book: opens over whatever scene is showing.
-    const book = this.add.image(HUD.book.x, HUD.book.y, Tex.Book).setName('book').setInteractive({ useHandCursor: true }); // 96x88
+    const book = hudImage(this, 'book', HudTex.Book, 'book');
     book.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Who)) return;
+      if (!areaLock.allowsHudOverlay()) return;
+      // The book button again puts the open book away (ui-redo slice 2).
+      if (this.bookShowing()) {
+        bounce(this, book);
+        this.scene.get(SceneKey.Book).events.emit('close-request');
+        return;
+      }
+      // On the open map the book takes its place (the tap sweep found this tap did nothing, t-017).
+      if (this.mapShowing() && !this.scene.isActive(SceneKey.Geo)) this.scene.get(SceneKey.Map).events.emit('close-request');
+      else if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
-      this.tweens.add({ targets: book, scale: 1.12, duration: 90, yoyo: true });
+      bounce(this, book);
+      // A book still sliding away from a close ends now, and a fresh one opens: a quick close-and-open is not lost.
+      this.endClosing(SceneKey.Book);
+      this.endClosing(SceneKey.Map);
       this.scene.launch(SceneKey.Book);
       this.scene.bringToTop(); // the mute button stays on top of the book too
     });
 
     // Map: a picture map of every place; tap one to go there.
-    const map = this.add.image(HUD.map.x, HUD.map.y, Tex.Map).setName('map').setInteractive({ useHandCursor: true }); // 96x88
+    const map = hudImage(this, 'map', HudTex.Map, 'map');
     map.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      if (this.scene.isActive(SceneKey.Map) || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Book) || this.scene.isActive(SceneKey.Who)) return;
+      if (!areaLock.allowsHudOverlay()) return;
+      // The map button again puts the open map away (ui-redo slice 3), unless the real-world globe is open over it.
+      if (this.mapShowing() && !this.scene.isActive(SceneKey.Geo)) {
+        bounce(this, map);
+        this.scene.get(SceneKey.Map).events.emit('close-request');
+        return;
+      }
+      // On the open book the map takes its place (the tap sweep found this tap did nothing, t-017).
+      if (this.bookShowing() && !this.scene.isActive(SceneKey.Geo)) this.scene.get(SceneKey.Book).events.emit('close-request');
+      else if (this.mapShowing() || this.scene.isActive(SceneKey.Geo) || this.scene.isActive(SceneKey.Diwali) || this.scene.isActive(SceneKey.Greece) || this.scene.isActive(SceneKey.Italy) || this.scene.isActive(SceneKey.Norway) || this.scene.isActive(SceneKey.Finland) || this.scene.isActive(SceneKey.China) || this.scene.isActive(SceneKey.Japan) || this.scene.isActive(SceneKey.Korea) || this.bookShowing() || this.scene.isActive(SceneKey.Who)) return;
       sound.play(Tones.tap);
-      this.tweens.add({ targets: map, scale: 1.12, duration: 90, yoyo: true });
+      bounce(this, map);
+      // A map still fading from a close ends now, and a fresh one opens: a quick close-and-open is not lost.
+      // So does a book still sliding away (ui-redo slice 5: a tap on the map while the book went did nothing).
+      this.endClosing(SceneKey.Map);
+      this.endClosing(SceneKey.Book);
       this.scene.launch(SceneKey.Map);
       this.scene.bringToTop();
     });
 
-    // Star counter: a star and the number of stars earned.
-    const star = this.add.image(HUD.stars.x, HUD.stars.y, Tex.Star).setScale(0.5).setName('stars');
-    const count = this.add
-      .text(HUD.stars.x + 38, HUD.stars.y, '0', {
-        fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-        fontSize: '44px',
-        fontStyle: 'bold',
-        color: PaletteHex.ink,
-        stroke: PaletteHex.white,
-        strokeThickness: 8,
-      })
-      .setOrigin(0, 0.5);
-    let shown = progress.totalStars;
+    // The jars (PANT-2640, ui-redo slice 1): what the child can spend, as chips on the book (stars) and the map (hearts).
+    // Stars show the jar, not the lifetime count. The heart chip waits until the child has a heart, so a new child sees one
+    // counter, not two zeros; the first heart that lands pops it in.
+    const one = JARS === 'one';
+    const stars = jarChip(this, 'stars', HudTex.Star);
+    const hearts = jarChip(this, 'hearts', Tex.Heart);
+    // With one jar, the star chip holds hearts and stars together.
+    const jar = (p: typeof progress) => (one ? p.hearts + p.starJar : p.starJar);
+    const heartsShow = (n: number) => !one && n > 0;
+    let shown = jar(progress);
+    let shownHearts = progress.hearts;
+    const still = () => reducedMotion(progress.child.calm);
     const showStars = (n: number) => {
-      count.setText(String(n));
-      markState('stars', n);
+      stars.set(n);
+      markState('stars', progress.totalStars);
+      markState('starJar', progress.starJar);
+    };
+    const showHearts = (n: number) => {
+      hearts.set(n);
+      hearts.container.setVisible(heartsShow(n));
+      markState('hearts', n);
+      markState('heartsChip', heartsShow(n) ? 'shown' : 'hidden');
     };
     showStars(shown);
+    showHearts(shownHearts);
+    const pop = (chip: JarChip, first: boolean) => {
+      if (still()) return;
+      if (first) {
+        chip.container.setScale(0.2);
+        this.tweens.add({ targets: chip.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
+      } else this.tweens.add({ targets: chip.container, scale: 1.18, duration: 140, yoyo: true, onComplete: () => chip.container.setScale(1) });
+    };
     const offProgress = progress.onChange((p) => {
-      const n = p.totalStars;
+      const n = jar(p);
+      const h = p.hearts;
+      // Earning counts up once the flying token lands; spending counts down at once, as the tokens leave the jar.
       if (n > shown) {
-        // Count up once the flying star lands.
         this.time.delayedCall(700, () => {
-          showStars(n);
-          this.tweens.add({ targets: [star, count], scale: '*=1.3', duration: 140, yoyo: true });
+          showStars(jar(p));
+          pop(stars, false);
         });
       } else showStars(n);
+      if (h > shownHearts) {
+        const first = !heartsShow(shownHearts);
+        this.time.delayedCall(700, () => {
+          showHearts(p.hearts);
+          pop(hearts, first);
+        });
+      } else showHearts(h);
       shown = n;
+      shownHearts = h;
     });
 
     // Grown-ups padlock: small and plain, so it doesn't invite play. It opens the gate only.
-    const lock = this.add.image(HUD.grownUp.x, HUD.grownUp.y, Tex.GrownUp).setName('grownup').setInteractive({ useHandCursor: true }); // 72x72
+    const lock = hudImage(this, 'grownUp', HudTex.GrownUp, 'grownup');
     lock.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => parent.open());
+
+    // The page's accessible mirrors (ui-redo slice 5): the child's buttons first, the grown-ups' corner last.
+    mirror(this, book, { label: 'Sticker book', order: FOCUS.hudKid });
+    mirror(this, map, { label: 'Map', order: FOCUS.hudKid });
+    mirror(this, lock, { label: 'Grown-ups', order: FOCUS.hudGrownUp });
+    mirror(this, mute, { label: 'Sound', order: FOCUS.hudGrownUp, pressed: () => !sound.muted });
+
+    // Parental area lock (PANT-2430): hide Picture Map & Sticker Book overlays while locked;
+    // keep sound, the star and heart jars, and the grown-ups padlock always reachable.
+    const syncAreaLock = () => {
+      const allowed = areaLock.allowsHudOverlay();
+      for (const btn of [book, map]) {
+        btn.setVisible(allowed);
+        if (allowed) btn.setInteractive({ useHandCursor: true });
+        else btn.disableInteractive();
+      }
+      markState('areaLock', areaLock.tag());
+    };
+    syncAreaLock();
+    const offAreaLock = areaLock.onChange(syncAreaLock);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       offMute();
       offProgress();
+      offAreaLock();
     });
   }
 }

@@ -9,7 +9,7 @@
 import type { RigInput } from '../puppet/schema'
 
 export const DEFAULT_SKIN = 'lantern' as const
-export const CAST_SKINS = ['lantern', 'nubbin', 'puff', 'sprout', 'plum', 'pip', 'bramble'] as const
+export const CAST_SKINS = ['lantern', 'nubbin', 'wick', 'glim', 'pipkin', 'puff', 'sprout', 'plum', 'pip', 'bramble', 'panda', 'ember'] as const
 export type CastSkin = (typeof CAST_SKINS)[number]
 
 /**
@@ -44,18 +44,20 @@ function shared3dFaces(eyeY = -2, mouthY = -4, eyeStyle: 'bead' | 'large' = 'bea
 function plushFriendSkin(
   id: 'nubbin' | 'puff' | 'sprout' | 'plum' | 'pip',
   eyeStyle: 'bead' | 'large',
-  ear: { x: number; y: number; oy: number },
+  ear: { x: number; y: number; ox?: number; oy: number; rot?: number },
 ) {
+  const earOx = ear.ox ?? 0.72;
+  const earRot = ear.rot ?? 0;
   return {
     body: { texture: `${id}.body`, y: -32, sx: S, sy: S },
     belly: null,
     head: { texture: `${id}.head`, y: -52, sx: S, sy: S },
-    earL: { texture: `${id}.earL`, x: ear.x, y: ear.y, ox: 0.72, oy: ear.oy, sx: S, sy: S },
-    earR: { texture: `${id}.earR`, x: -ear.x, y: ear.y, ox: 0.28, oy: ear.oy, sx: S, sy: S },
-    armL: { texture: `${id}.armL`, x: 12, y: -4, ox: 0.63, oy: 0.15, sx: S, sy: S },
-    armR: { texture: `${id}.armR`, x: -12, y: -4, ox: 0.37, oy: 0.15, sx: S, sy: S },
-    legL: { texture: `${id}.legL`, y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
-    legR: { texture: `${id}.legR`, y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    earL: { texture: `${id}.earL`, x: ear.x, y: ear.y, ox: earOx, oy: ear.oy, sx: S, sy: S, rot: earRot },
+    earR: { texture: `${id}.earR`, x: -ear.x, y: ear.y, ox: 1 - earOx, oy: ear.oy, sx: S, sy: S, rot: -earRot },
+    armL: { texture: `${id}.armL`, x: 16, y: 0, ox: 0.63, oy: 0.15, sx: S, sy: S },
+    armR: { texture: `${id}.armR`, x: -16, y: 0, ox: 0.37, oy: 0.15, sx: S, sy: S },
+    legL: { texture: `${id}.legL`, y: -10, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    legR: { texture: `${id}.legR`, y: -10, ox: 0.5, oy: 0.13, sx: S, sy: S },
     tail: { texture: `${id}.tail`, x: 10, y: 12, ox: 0.84, oy: 0.52, sx: S, sy: S },
     cheekL: null,
     cheekR: null,
@@ -74,16 +76,16 @@ function lanternSkin() {
     body: { texture: 'lantern.body', y: -32, sx: S, sy: S },
     belly: null,
     head: { texture: 'lantern.head', y: -52, sx: S, sy: S },
-    earL: { texture: 'lantern.earL', x: 18, y: 6, ox: 0.89, oy: 0.96, sx: S, sy: S },
-    earR: { texture: 'lantern.earR', x: -18, y: 6, ox: 0.11, oy: 0.96, sx: S, sy: S },
-    armL: { texture: 'lantern.armL', x: 12, y: -4, ox: 0.63, oy: 0.15, sx: S, sy: S },
-    armR: { texture: 'lantern.armR', x: -12, y: -4, ox: 0.37, oy: 0.15, sx: S, sy: S },
-    legL: { texture: 'lantern.legL', y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
-    legR: { texture: 'lantern.legR', y: -12, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    earL: { texture: 'lantern.earL', x: 18, y: 12, ox: 0.89, oy: 0.96, sx: S, sy: S },
+    earR: { texture: 'lantern.earR', x: -18, y: 12, ox: 0.11, oy: 0.96, sx: S, sy: S },
+    armL: { texture: 'lantern.armL', x: 15, y: 0, ox: 0.63, oy: 0.15, sx: S, sy: S },
+    armR: { texture: 'lantern.armR', x: -15, y: 0, ox: 0.37, oy: 0.15, sx: S, sy: S },
+    legL: { texture: 'lantern.legL', y: -10, ox: 0.5, oy: 0.13, sx: S, sy: S },
+    legR: { texture: 'lantern.legR', y: -10, ox: 0.5, oy: 0.13, sx: S, sy: S },
     tail: { texture: 'lantern.tail', x: 10, y: 14, ox: 0.88, oy: 0.55, sx: S, sy: S },
     cheekL: null,
     cheekR: null,
-    scarf: { texture: 'lantern.scarf', y: -60, ox: 0.5, oy: 0.34, sx: S, sy: S },
+    scarf: { texture: 'lantern.scarf', y: -49, ox: 0.5, oy: 0.34, sx: S, sy: S },
     ...shared3dFaces(-2, -4),
   }
 }
@@ -96,18 +98,18 @@ function brambleSkin() {
   return {
     body: { texture: 'bramble.body', y: -32, sx: S, sy: S },
     belly: null,
-    head: { texture: 'bramble.head', y: -50, sx: S, sy: S },
-    earL: { texture: 'bramble.earL', x: 10, y: 20, ox: 0.73, oy: 0.92, sx: S, sy: S },
-    earR: { texture: 'bramble.earR', x: -10, y: 20, ox: 0.27, oy: 0.92, sx: S, sy: S },
-    armL: { texture: 'bramble.armL', x: 14, y: -4, ox: 0.69, oy: 0.15, sx: S, sy: S },
-    armR: { texture: 'bramble.armR', x: -14, y: -4, ox: 0.31, oy: 0.15, sx: S, sy: S },
-    legL: { texture: 'bramble.legL', y: -14, ox: 0.5, oy: 0.13, sx: S, sy: S },
-    legR: { texture: 'bramble.legR', y: -14, ox: 0.5, oy: 0.13, sx: S, sy: S },
-    tail: { texture: 'bramble.tail', x: 16, y: 4, ox: 0.11, oy: 0.45, sx: -S, sy: S },
+    head: { texture: 'bramble.head', y: -46, sx: S, sy: S },
+    earL: { texture: 'bramble.earL', x: 13, y: 27, ox: 0.68, oy: 0.85, sx: S, sy: S, rot: 2 },
+    earR: { texture: 'bramble.earR', x: -13, y: 27, ox: 0.32, oy: 0.85, sx: S, sy: S, rot: -2 },
+    armL: { texture: 'bramble.armL', x: 20, y: 2, ox: 0.72, oy: 0.16, sx: S, sy: S, rot: -5 },
+    armR: { texture: 'bramble.armR', x: -20, y: 2, ox: 0.28, oy: 0.16, sx: S, sy: S, rot: 5 },
+    legL: { texture: 'bramble.legL', y: -8, ox: 0.5, oy: 0.14, sx: S, sy: S },
+    legR: { texture: 'bramble.legR', y: -8, ox: 0.5, oy: 0.14, sx: S, sy: S },
+    tail: { texture: 'bramble.tail', x: 16, y: 10, ox: 0.11, oy: 0.45, sx: -S, sy: S },
     cheekL: null,
     cheekR: null,
     scarf: null,
-    ...shared3dFaces(-8, 4),
+    ...shared3dFaces(-4, 8),
   }
 }
 
@@ -117,7 +119,7 @@ export const roundCreature: RigInput = {
   bones: [
     { id: 'root', x: 0, y: 0 },
     { id: 'body', parent: 'root', x: 0, y: -40 },
-    { id: 'head', parent: 'body', x: 0, y: -85 },
+    { id: 'head', parent: 'body', x: 0, y: -73 },
     { id: 'earL', parent: 'head', x: -38, y: -92, rot: -12 },
     { id: 'earR', parent: 'head', x: 38, y: -92, rot: 12 },
     { id: 'eyeL', parent: 'head', x: -24, y: -55 },
@@ -156,12 +158,17 @@ export const roundCreature: RigInput = {
   ],
   skins: {
     lantern: lanternSkin(),
-    nubbin: plushFriendSkin('nubbin', 'large', { x: 10, y: 26, oy: 0.24 }),
-    puff: plushFriendSkin('puff', 'large', { x: 12, y: 12, oy: 0.85 }),
-    sprout: plushFriendSkin('sprout', 'bead', { x: 14, y: 10, oy: 0.92 }),
-    plum: plushFriendSkin('plum', 'large', { x: 12, y: 10, oy: 0.92 }),
-    pip: plushFriendSkin('pip', 'bead', { x: 14, y: 14, oy: 0.90 }),
+    nubbin: plushFriendSkin('nubbin', 'large', { x: -19, y: 28, ox: 0.58, oy: 0.22, rot: 10 }),
+    wick: lanternSkin(),
+    glim: lanternSkin(),
+    pipkin: { ...lanternSkin(), ...shared3dFaces(-2, -4, 'large') },
+    puff: plushFriendSkin('puff', 'large', { x: 10, y: 18, oy: 0.84 }),
+    sprout: plushFriendSkin('sprout', 'bead', { x: 14, y: 20, oy: 0.88 }),
+    plum: plushFriendSkin('plum', 'large', { x: 12, y: 18, oy: 0.88 }),
+    pip: plushFriendSkin('pip', 'bead', { x: 14, y: 20, oy: 0.86 }),
     bramble: brambleSkin(),
+    panda: { ...brambleSkin(), ...shared3dFaces(-4, 8, 'large') },
+    ember: { ...brambleSkin(), ...shared3dFaces(-4, 8, 'large') },
   },
   clips: {
     idle: {
@@ -249,6 +256,31 @@ export const roundCreature: RigInput = {
         head: { rot: [[0, 0], [0.4, 4], [0.8, -2], [1.2, 3], [1.6, 0]] },
         armR: { rot: [[0, 0], [0.5, -35], [1.1, -25], [1.6, 0]] },
       },
+    },
+    // Chilly friend moment (Story 1, PANT-2382): a gentle shivery wiggle, hugging one paw.
+    shiver: {
+      duration: 1.1,
+      bones: {
+        body: { rot: [[0, 0], [0.15, -5], [0.3, 5], [0.45, -5], [0.6, 5], [0.75, -3], [0.95, 2], [1.1, 0]], sy: [[0, 1], [0.3, 0.96], [0.75, 0.97], [1.1, 1]] },
+        head: { rot: [[0, 0], [0.15, 4], [0.3, -4], [0.45, 4], [0.6, -4], [1.1, 0]] },
+        armL: { rot: [[0, 0], [0.2, -32], [0.85, -32], [1.1, 0]] },
+        armR: { rot: [[0, 0], [0.2, 42], [0.85, 42], [1.1, 0]] },
+      },
+      slots: { eyeL: [[0.1, 'eye.wide'], [0.95, 'eye.open']], eyeR: [[0.1, 'eye.wide'], [0.95, 'eye.open']], mouth: [[0.1, 'mouth.O'], [0.95, 'mouth.rest']] },
+    },
+    // Riding behind the guide on the sled (Story 1, PANT-2382): tucked legs, happy face.
+    seat: {
+      duration: 0.9,
+      loop: true,
+      bones: {
+        body: { rot: [[0, -6], [0.45, -2], [0.9, -6]], sy: [[0, 0.96], [0.45, 1], [0.9, 0.96]] },
+        head: { rot: [[0, 4], [0.45, -2], [0.9, 4]] },
+        armL: { rot: [[0, 35], [0.45, 45], [0.9, 35]] },
+        armR: { rot: [[0, -35], [0.45, -45], [0.9, -35]] },
+        legL: { rot: [[0, -52], [0.45, -46], [0.9, -52]] },
+        legR: { rot: [[0, 52], [0.45, 46], [0.9, 52]] },
+      },
+      slots: { eyeL: [[0, 'eye.happy']], eyeR: [[0, 'eye.happy']], mouth: [[0, 'mouth.E']] },
     },
   },
   springs: [

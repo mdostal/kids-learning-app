@@ -13,6 +13,7 @@
  * painting's own pixels; the scene scales them with `toScreen`.
  */
 
+import { bakedSpot } from './bakedProps';
 import { type Pt, type TrailNode } from './homeMap';
 
 export type TreasureKind = 'coin' | 'ring' | 'star';
@@ -37,23 +38,32 @@ export const TREASURE_TOUCH = 96;
  * outskirts, the meadow trail and the coast. Each lies beside a trail junction,
  * clear of signposts, houses, games and the tappable world things.
  */
-export const WORLD_TREASURES: readonly WorldTreasure[] = [
-  // The meadow trail, south of the village.
-  { id: 'treasure-coin-market', kind: 'coin', at: { x: 1350, y: 980 }, node: 'market' },
-  { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1000, y: 1200 }, node: 'marketMid' },
-  { id: 'treasure-star-meadow-path', kind: 'star', at: { x: 1780, y: 1120 }, node: 'meadowPath' },
-  { id: 'treasure-coin-meadow-turn', kind: 'coin', at: { x: 1560, y: 880 }, node: 'meadowTurn' },
-  // The coast path, east of the village.
-  { id: 'treasure-ring-coast-gate', kind: 'ring', at: { x: 1450, y: 700 }, node: 'coastGate' },
-  { id: 'treasure-star-beach-path', kind: 'star', at: { x: 1850, y: 620 }, node: 'beachPath' },
-  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2000, y: 700 }, node: 'coast' },
-  // The village outskirts.
-  { id: 'treasure-ring-numbers', kind: 'ring', at: { x: 820, y: 810 }, node: 'numbers' },
-  { id: 'treasure-star-letters', kind: 'star', at: { x: 430, y: 810 }, node: 'letters' },
-  { id: 'treasure-coin-writing', kind: 'coin', at: { x: 300, y: 700 }, node: 'writing' },
-  { id: 'treasure-ring-farm', kind: 'ring', at: { x: 1950, y: 1230 }, node: 'farm' },
-  { id: 'treasure-star-plaza-s', kind: 'star', at: { x: 700, y: 700 }, node: 'plazaS' },
-];
+export const WORLD_TREASURES: readonly WorldTreasure[] = ([] as WorldTreasure[]).concat([
+  // South-east meadow & farm trail (1, 1) and (0, 1).
+  { id: 'treasure-coin-market', kind: 'coin', at: { x: 1410, y: 1185 }, node: 'market' },
+  { id: 'treasure-ring-market-mid', kind: 'ring', at: { x: 1235, y: 815 }, node: 'shore' },
+  { id: 'treasure-star-meadow-path', kind: 'star', at: { x: 1795, y: 1235 }, node: 'meadowPath' },
+  { id: 'treasure-coin-meadow-turn', kind: 'coin', at: { x: 1805, y: 905 }, node: 'meadowTurn' },
+  { id: 'treasure-ring-farm', kind: 'ring', at: { x: 1965, y: 1415 }, node: 'farm' },
+  // East Shell Shore coast path (1, 0).
+  { id: 'treasure-ring-coast-gate', kind: 'ring', at: { x: 1445, y: 755 }, node: 'shore' },
+  { id: 'treasure-star-beach-path', kind: 'star', at: { x: 1995, y: 745 }, node: 'beachPath' },
+  { id: 'treasure-coin-coast', kind: 'coin', at: { x: 2255, y: 765 }, node: 'sands' },
+  // Center plaza (0, 0).
+  { id: 'treasure-star-plaza-s', kind: 'star', at: { x: 685, y: 710 }, node: 'plazaS' },
+  // South & South-west meadow yards (0, 1) and (-1, 1).
+  { id: 'treasure-ring-numbers', kind: 'ring', at: { x: 390, y: 1245 }, node: 'numbers' },
+  { id: 'treasure-star-letters', kind: 'star', at: { x: -65, y: 1185 }, node: 'letters' },
+  { id: 'treasure-coin-sw-meadow', kind: 'coin', at: { x: -895, y: 1130 }, node: 'swMeadow' },
+  // West Town trail (-1, 0).
+  { id: 'treasure-coin-writing', kind: 'coin', at: { x: -725, y: 310 }, node: 's35p10' },
+  { id: 'treasure-star-west-meadow', kind: 'star', at: { x: -985, y: 865 }, node: 's8p2' },
+  // North Whisper Woods, NW Pine Forest & NE Headlands ((0, -1), (-1, -1), (1, -1)).
+  { id: 'treasure-ring-woods', kind: 'ring', at: { x: 435, y: -345 }, node: 'woods' },
+  { id: 'treasure-ring-north-trail', kind: 'ring', at: { x: 755, y: -185 }, node: 'northTrail' },
+  { id: 'treasure-coin-nw-pines', kind: 'coin', at: { x: -420, y: -225 }, node: 'nwClearing' },
+  { id: 'treasure-star-ne-coast', kind: 'star', at: { x: 1995, y: -335 }, node: 'neCoast' },
+]).map((t) => bakedSpot(`treasure-${t.id}`, t));
 
 export const TREASURE_IDS: readonly string[] = WORLD_TREASURES.map((t) => t.id);
 

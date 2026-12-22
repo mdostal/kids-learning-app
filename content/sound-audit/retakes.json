@@ -1,0 +1,38 @@
+{
+ "$comment": "Founder takes to record again, for the game and the open phonics library. From the 12-19 import's checks (tools/voice/import-sound-audit.mjs: clipping and cut-off ends measured on the raw takes). A take recorded in the Sound Audit on or after `since` counts as done. redo: a problem a listener hears; listen: check by ear, redo only if it sounds wrong. Founder 2026-12-20, by ear: \"all of the sounds sound right when playing them -- i think they are fine\". The measured redo and listen flags are cleared; his ear decides.",
+ "since": "2026-12-20",
+ "redo": {},
+ "listen": {},
+ "cleared": {
+  "by": "founder",
+  "on": "2026-12-20",
+  "was_redo": [
+   "ai",
+   "b.bounce",
+   "bl",
+   "ch",
+   "cr",
+   "e",
+   "ee",
+   "h",
+   "k",
+   "o",
+   "oo",
+   "sh",
+   "st",
+   "u",
+   "u_e",
+   "w",
+   "wh",
+   "x"
+  ],
+  "was_listen": [
+   "a",
+   "a_e",
+   "ch.bounce",
+   "gr",
+   "sh.long",
+   "sp"
+  ]
+ }
+}

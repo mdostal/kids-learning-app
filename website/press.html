@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';"
+    />
+    <title>Press Kit, Schools &amp; Free Fall OSS — Ramble Hollow</title>
+    <meta
+      name="description"
+      content="Fact sheet, clean domains, School IT COPPA summary, press screenshots, and structured JSON data feed for Ramble Hollow (Free Fall OSS Drop #1)."
+    />
+    <link rel="canonical" href="https://ramblehollow.com/press.html" />
+    <link rel="icon" href="assets/favicon.ico" />
+    <link rel="apple-touch-icon" href="assets/icon-512.png" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <div class="top-ribbon">
+      <div class="container top-ribbon-inner">
+        <span class="ribbon-pill"><span class="ribbon-dot" aria-hidden="true"></span>Free Fall OSS · Drop #1</span>
+        <span class="ribbon-hide-sm">Press Fact Sheet, School IT Overview &amp; Live JSON Feed</span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html">
+          <img src="assets/icon-512.png" alt="" width="38" height="38" />
+          <span>Ramble Hollow</span>
+        </a>
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="stories.html">Stories</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="press.html" aria-current="page">Press &amp; Schools</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play Free</a>
+          <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="subhero">
+        <div class="container">
+          <span class="eyebrow">Press &amp; Educator Resources</span>
+          <h1>Fact Sheet, Domains &amp; School IT Summary</h1>
+          <p>
+            Everything journalists, educators, librarians, and open-source reviewers need to cover or deploy Ramble Hollow—the first launch in the <strong>Free Fall OSS</strong> series.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="data/ramble-hollow.json" target="_blank" rel="noopener noreferrer">Open Live JSON Feed</a>
+            <a class="btn btn-secondary" href="privacy.html">Read Privacy Policy</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="facts-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">At a Glance</span>
+            <h2 id="facts-heading">Editorial Fact Sheet</h2>
+          </div>
+
+          <table class="data-table">
+            <tbody>
+              <tr><th>Project Name</th><td><strong>Ramble Hollow</strong> (Free Fall OSS · Drop #1)</td></tr>
+              <tr><th>Audience</th><td>Children ages 3–7 (Pre-K through 1st grade); zero reading required</td></tr>
+              <tr><th>Price &amp; License</th><td>$0 forever, zero ads, zero paywalls · MIT Open-Source code (<code>mdostal/kids-learning-app</code>)</td></tr>
+              <tr><th>Curriculum Scope</th><td>10 painted worlds · 113 voice-guided activities (Phonics, Math, Print &amp; Cursive Writing, Art, Music, Maker Barn, Christmas, Hanukkah, Kwanzaa, Whisper Woods, Shell Shore)</td></tr>
+              <tr><th>Original Cast</th><td>12 named 3D plushie friends across 9 creature species (4 Lantern Sprites, 4 Hollow Spirits, 4 Meadow &amp; Woodland Friends)</td></tr>
+              <tr><th>Offline &amp; Privacy</th><td>Zero accounts, zero analytics, zero third-party SDKs; 16 bundled offline voice packs (2,141 spoken lines); CI-enforced zero-network gate in <code>tests/unit/privacy.test.ts</code></td></tr>
+              <tr><th>Official Domains</th><td>
+                <a href="https://ramblehollow.com">ramblehollow.com</a> (Home) ·
+                <a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">ramblehollow.app</a> (Play PWA) ·
+                <code>ramblehollow.dev</code> (Dev Preview) ·
+                <a href="https://ramblehollow.org" target="_blank" rel="noopener noreferrer">ramblehollow.org</a> &amp;
+                <a href="https://ramblehollow.kids" target="_blank" rel="noopener noreferrer">ramblehollow.kids</a> (App Shortcuts)
+              </td></tr>
+              <tr><th>Creator &amp; Contact</th><td>Mathew Dostal · <a href="mailto:me@mdostal.com">me@mdostal.com</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="schools" class="band band-alt" aria-labelledby="schools-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Classrooms, Libraries &amp; District IT</span>
+            <h2 id="schools-heading">One-minute COPPA &amp; FERPA deployment checklist</h2>
+            <p>Designed so teachers and school IT teams can deploy Ramble Hollow to shared iPads or Chromebooks without student-data risk.</p>
+          </div>
+
+          <ul class="safety-grid">
+            <li class="safety-card">
+              <h3>No student PII collected or transmitted</h3>
+              <p>Zero login, zero email, zero cloud sync, zero cookies, and zero analytics. Optional first-name labels stay strictly in local browser storage on the tablet.</p>
+            </li>
+            <li class="safety-card">
+              <h3>Works behind strict school firewalls</h3>
+              <p>Once cached by the browser service worker (or self-hosted on a school intranet from the MIT repo), gameplay makes zero outbound requests.</p>
+            </li>
+            <li class="safety-card">
+              <h3>Multi-student iPad support</h3>
+              <p>Supports up to 4 on-device profiles with animal badges, Easy/Hard difficulty toggles, and age bands behind a Grown-Up Gate.</p>
+            </li>
+            <li class="safety-card">
+              <h3>Respectful, separate holiday worlds</h3>
+              <p>Christmas Village, Hanukkah Cove, and Kwanzaa Meadow are separate, fact-checked cultural worlds—each optional and easy to explore alongside year-round phonics, math, and nature worlds.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="media-heading">
+        <div class="container">
+          <div class="section-header">
+            <span class="eyebrow">Press &amp; Brand Assets</span>
+            <h2 id="media-heading">High-resolution screenshots &amp; structured data feed</h2>
+            <p>All images below are hosted directly on <code>ramblehollow.com</code> for press, blog posts, and curriculum reviews.</p>
+          </div>
+
+          <ul class="pillars-grid">
+            <li class="pillar-card">
+              <img src="assets/hero-village.webp" alt="Ramble Hollow Village Plaza screenshot" width="1180" height="748" loading="lazy" style="border-radius: 10px; margin-bottom: 12px;" />
+              <h3>Village Plaza (1180×748)</h3>
+              <p><a href="assets/hero-village.webp" target="_blank" rel="noopener noreferrer">Download WebP</a> · <a href="assets/og-share.jpg" target="_blank" rel="noopener noreferrer">Social Card JPG</a></p>
+            </li>
+            <li class="pillar-card">
+              <img src="assets/flyin-3d.webp" alt="Ramble Hollow 3D Village Fly-In screenshot" width="1180" height="820" loading="lazy" style="border-radius: 10px; margin-bottom: 12px;" />
+              <h3>3D Village Fly-In</h3>
+              <p><a href="assets/flyin-3d.webp" target="_blank" rel="noopener noreferrer">Download WebP</a> · Three.js swoop-in camera</p>
+            </li>
+            <li class="pillar-card">
+              <img src="assets/world-map.webp" alt="Ramble Hollow 10-World Map screenshot" width="1180" height="820" loading="lazy" style="border-radius: 10px; margin-bottom: 12px;" />
+              <h3>10-World Map &amp; Tutorials</h3>
+              <p><a href="assets/world-map.webp" target="_blank" rel="noopener noreferrer">World Map</a> · <a href="assets/tutorial-phonics.webp" target="_blank" rel="noopener noreferrer">Phonics Tutorial</a> · <a href="assets/icon-512.png" target="_blank" rel="noopener noreferrer">512px App Icon</a></p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>Ramble Hollow · Press &amp; Schools</strong>
+          <p>Free Fall OSS · Drop #1 · Structured feed at <a href="data/ramble-hollow.json" style="color: #ffd97d;">ramblehollow.com/data/ramble-hollow.json</a></p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="stories.html">Build Stories</a></li>
+            <li><a href="https://ramblehollow.app" target="_blank" rel="noopener noreferrer">Play App</a></li>
+            <li><a href="engineering.html">Engineering</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="https://github.com/mdostal/kids-learning-app" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

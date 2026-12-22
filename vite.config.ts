@@ -1,10 +1,32 @@
 import { defineConfig } from 'vitest/config';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cpus, loadavg } from 'node:os';
 import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
+import { installs, readVoiceSets } from './scripts/voice-sets.mjs';
+
+/**
+ * Dev-server-only HMR listener (`ramble:save-dev-map`) so local `npm run dev`
+ * sessions can save Dev Map Editor patches straight to `.dev-map-layout.json`
+ * with zero network APIs (`fetch`/`XHR`) anywhere in `src/`.
+ */
+function devMapSavePlugin() {
+  return {
+    name: 'ramble-dev-map-save',
+    configureServer(server: { ws: { on: (event: string, fn: (data: unknown) => void) => void } }) {
+      server.ws.on('ramble:save-dev-map', (payload) => {
+        try {
+          const outPath = fileURLToPath(new URL('./.dev-map-layout.json', import.meta.url));
+          writeFileSync(outPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+        } catch {
+          // ignore write errors in dev helper
+        }
+      });
+    },
+  };
+}
 
 /**
  * World tiles outside the launch block stay out of the install download (they are
@@ -18,6 +40,17 @@ const outerTiles = readdirSync(fileURLToPath(new URL('./public/assets/lantern/wo
     return !inBlock(LAUNCH_BLOCK, Number(m[1]), Number(m[2]));
   })
   .map((f) => `assets/lantern/worlds/tiles/${f}`);
+
+/**
+ * Voice sets outside the first-visit install (scripts/voice-sets.mjs): their packs stay on the server.
+ * Only the default voice is installed; a set a grown-up picks instead is saved for offline when picked
+ * (src/core/voiceDownload.ts, behind a switch), so a second voice never grows the first download.
+ */
+const voiceRoot = fileURLToPath(new URL('./public/audio/voice', import.meta.url));
+const voiceSets = readVoiceSets(fileURLToPath(new URL('.', import.meta.url)));
+const outerVoices = (existsSync(voiceRoot) ? readdirSync(voiceRoot) : [])
+  .filter((v) => !v.includes('.') && !installs(v, voiceSets))
+  .map((v) => `audio/voice/${v}.packs/**`);
 
 /**
  * This build's name: the commit it was made from. Shown on the grown-ups page and set on the game
@@ -45,31 +78,53 @@ export default defineConfig({
     assetsInlineLimit: (file) => (file.endsWith('.svg') ? false : undefined),
   },
   plugins: [
+    devMapSavePlugin(),
     VitePWA({
       // The worker this builds WAITS once fetched, until a page sends it SKIP_WAITING (src/pwa.ts does, on the
       // bar's tap). `public/sw-update.js` is the part of it that moves on pages saved from builds with no bar.
       registerType: 'autoUpdate',
       injectRegister: false, // registered in src/pwa.ts
-      includeAssets: ['icons/icon.svg'],
+      includeAssets: [
+        'favicon.ico',
+        'icons/icon.svg',
+        'icons/favicon-16.png',
+        'icons/favicon-32.png',
+        'icons/apple-touch-icon.png',
+        'icons/icon-maskable-512.png',
+        'icons/og-share.jpg',
+      ],
       manifest: {
-        name: 'Kids Learning App',
-        short_name: 'Kids App',
-        description: 'Walk around, step through doors, play and learn.',
+        id: './',
+        name: 'Ramble Hollow',
+        short_name: 'Ramble Hollow',
+        description: 'Walk around Ramble Hollow, step through cozy doors, play and learn.',
         display: 'fullscreen',
         orientation: 'landscape',
-        background_color: '#bfe8ff',
-        theme_color: '#5bb8f0',
+        background_color: '#183054',
+        theme_color: '#183054',
         start_url: './',
         scope: './',
         icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
+        // Bump cacheId so returning devices that precached unhashed assets/lantern/** with revision: null
+        // drop the old precache bucket completely on activation (see public/sw-update.js).
+        cacheId: 'kla-v2',
         // Painted art (public/assets/lantern) is jpg, png and webp; it is cached at install like everything else.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,webp,json,webmanifest,ogg}'],
-        globIgnores: ['**/node_modules/**', ...outerTiles],
+        // The recorded voice goes in as a few packs (scripts/pack-voice.mjs), never as one file per line:
+        // public/sw-update.js cuts each clip out of its pack. The arrival clip (mp4) is precached on every
+        // device too, and sw-update.js serves it in byte ranges for iOS.
+        globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
+        // The Voice Studio's chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
+        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', 'assets/voiceStudio*.js', ...outerTiles, ...outerVoices],
+        // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
+        // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
+        // matched them and emitted revision: null, freezing painted art across deploys.
+        dontCacheBustURLsMatching: /^assets\/[^/]+-[A-Za-z0-9_-]{8}\.[^/]+$/,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: 'index.html',
         importScripts: ['sw-update.js'],

@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { CollectGame } from '../../src/core/activities/finds/collect';
 import { dailyRng } from '../../src/core/activities/finds/daily';
 import { geltHunt } from '../../src/core/activities/finds/holiday';
-import { ACTIVITY_BAR } from '../../src/core/layout';
-import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign } from './helpers';
+import { ACTIVITY_BAR, GAME_HEIGHT, GAME_WIDTH } from '../../src/core/layout';
+import { expectScene, recordSpeech, SPOTS, spoken, tapDesign, tapSpot, enterPlace, openSign, toMyStickers } from './helpers';
+import { BOOK } from '../../src/core/layout';
 
 /*
  * The holiday finds (story K1): each world's second zone and its two
@@ -96,6 +97,27 @@ test.describe('Holiday finds', () => {
     });
   }
 
+  test('a tap on the star as it appears does not skip the done line', async ({ page }) => {
+    test.setTimeout(waitFor(90_000));
+    // A tap meant for the last item can land on the star the moment it shows (PANT-2401).
+    await enterZone(page, 'kwanzaa');
+    const game = page.locator('#game');
+    await open(page, FIRST, 'harvest-walk');
+    for (let i = 0; i < 90; i++) {
+      if ((await game.getAttribute('data-activity')) !== 'harvest-walk:play') break;
+      const target = await game.getAttribute('data-target');
+      if (target) {
+        const [x, y] = target.split(',').map(Number);
+        await tapDesign(page, x, y);
+      }
+      await page.waitForTimeout(450);
+    }
+    await expect(game).toHaveAttribute('data-activity', 'harvest-walk:done');
+    await tapDesign(page, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40);
+    await expect(game).toHaveAttribute('data-activity', 'none', { timeout: waitFor(15_000) });
+    expect(await spoken(page)).toContain(said('kwanzaa.harvest-walk.done'));
+  });
+
   test('the zone signs walk to the next zone and back', async ({ page }) => {
     await enterZone(page, 'christmas');
     await expect.poll(async () => spoken(page), { timeout: waitFor(5_000) }).toContain(said('christmas.zone.gingerbread-lane'));
@@ -162,7 +184,8 @@ test.describe('Holiday finds', () => {
 });
 
 /** The sticker book's page tabs (src/scenes/StickerBookScene.ts: page left 90, top 110). */
-const BOOK_TAB = { stickers: { x: 160, y: 170 }, finds: { x: 290, y: 170 } } as const;
+/** The book's tabs: the first place's (the stickers side) and the finds basket, last on the strip. */
+const BOOK_TAB = { stickers: BOOK.tabAt(0), finds: BOOK.findsTab } as const;
 const savedFinds = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem('kla.progress') ?? '{}') as { children?: { finds: string[] }[] }).children?.[0]?.finds ?? []);
 
 test.describe('My finds shelf', () => {
@@ -187,7 +210,9 @@ test.describe('My finds shelf', () => {
     await expectScene(page, 'hub');
     await tapSpot(page, SPOTS.book);
     await expect(game).toHaveAttribute('data-book', 'open');
-    await expect(game).toHaveAttribute('data-book-page', 'stickers');
+    // It opens on the play pages (sticker-playscape); "my stickers" leads to the place pages and the basket.
+    await expect(game).toHaveAttribute('data-book-page', 'play');
+    await toMyStickers(page);
     await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
     await expect(game).toHaveAttribute('data-book-page', 'finds');
     await expect(game).toHaveAttribute('data-finds', '1');
@@ -211,6 +236,7 @@ test.describe('My finds shelf', () => {
         await tapSpot(page, SPOTS.book);
         await expect(game).toHaveAttribute('data-book', 'open', { timeout: waitFor(10_000) });
       }
+      await toMyStickers(page);
       await tapDesign(page, BOOK_TAB.finds.x, BOOK_TAB.finds.y);
       await expect(game).toHaveAttribute('data-book-page', 'finds', { timeout: waitFor(5_000) });
     }).toPass({ timeout: waitFor(60_000) });

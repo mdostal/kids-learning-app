@@ -3,7 +3,7 @@
  * public/privacy.html for the store listings (docs/store.md). A unit test keeps the two the same.
  */
 
-export const PRIVACY_UPDATED = '2026-12-12';
+export const PRIVACY_UPDATED = '2026-12-16';
 
 export interface PolicyPart {
   readonly heading: string;
@@ -28,7 +28,7 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
   {
     heading: 'Voice',
     text: [
-      "The guide's voice comes from the text to speech built into the tablet. The app only gives it the guide's own fixed lines, never anything a child or grown-up typed.",
+      "The guide's spoken lines come from pre-recorded voice packs bundled inside the app (with optional built-in device speech as a fallback). The app never records your child's voice and never sends audio or typed text anywhere.",
     ],
   },
   {
@@ -37,7 +37,7 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
       'The app asks for no camera, microphone, location, contacts or photos. Its in-game camera only saves a picture of what the child made, inside the app.',
       "The app makes no network requests. On Android the app framework's standard network permission is listed, but the app does not use it.",
       "When the app is used in a web browser, the browser downloads the app's own files and, while the app is open, looks now and then for a newer version of them. That request carries nothing about your child or what was played.",
-      'There are no links out of the app, no chat and no ads in any screen.',
+      'There are no links out of the app, no chat, no store links and no ads in any screen.',
     ],
   },
   {
@@ -49,7 +49,7 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
   {
     heading: 'Changes and questions',
     text: [
-      "If this policy changes, the new version comes with an app update and shows the date it was updated. For questions, use the developer contact on the app's store page.",
+      'If this policy changes, the new version comes with an app update and shows the date it was updated. Operated by Mathew Dostal (Ramble Hollow Open Source Project). For privacy questions, email me@mdostal.com.',
     ],
   },
 ];

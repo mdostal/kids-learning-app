@@ -41,55 +41,55 @@ The things are listed left to right in the order the prompt places them. The gam
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Sprout Patch) | A potting shed opening onto the garden | a big felt flower (find-letter), seed pot (letter-pairs), toy bee by a hive (letter-sounds), little wooden toy train on a track (abc-train), a magnifying glass on a flower pot (look-find) |
-| block-bridge | A playroom with a toy-block bridge across it | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), letter tiles on a tray (letter-tiles), one big soft block (big-blocks) |
-| picture-pond | A garden pond clearing | toy frog (picture-word), big bubble (missing-letter), lily pad (first-sound), toy drum (rhyme-time), drum sticks (syllable-clap), toy robot on a stump (blend-it) |
-| word-tree | A little library inside a hollow tree | small tree in a pot (word-family), bubble wand (sight-pop), cards on a table (sight-memory), big puzzle piece (compound-words), blank speech-bubble sign (sentence-builder), bee badge on a cushion (spelling-bee) |
+| main (Sprout Patch) | A potting shed opening onto the garden (**done**) | a big felt flower (find-letter), seed pot (letter-pairs), toy bee by a hive (letter-sounds), little wooden toy train on a track (abc-train), a magnifying glass on a flower pot (look-find) |
+| block-bridge | A playroom with a toy-block bridge across it (**done**) | a blank letter block (spin-blocks), a blank wooden wheel (letter-wheel), a block with a holiday ribbon (holiday-words), letter tiles on a tray (letter-tiles), a big toy die on a rug (letter-dice), one big soft block (big-blocks) |
+| picture-pond | A garden pond clearing (**done**) | toy frog (picture-word), big bubble (missing-letter), lily pad (first-sound), toy drum (rhyme-time), drum sticks (syllable-clap), toy robot on a stump (blend-it) |
+| word-tree | A little library inside a hollow tree (**done**) | small tree in a pot (word-family), bubble wand (sight-pop), cards on a table (sight-memory), big puzzle piece (compound-words), blank speech-bubble sign (sentence-builder), bee badge on a cushion (spelling-bee) |
 
 #### Counting Cove (numbers)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Tide Pools) | A beach hut by the water | toy crab (count-tap), bucket (match-amount), little toy boat (ten-frame), fishing net (more-or-less), toy turtle (quick-look) |
-| hop-dock | A wooden dock | log with a toy frog (hop-in), bird on a post (fly-away), apple basket (make-ten), balance scale (balance) |
-| number-pier | The end of the pier | a blank pier post (number-line), buoy (missing-number), toy fish (hungry-fish), toy seal (order-numbers), stepping stones in the water (skip-count) |
-| shape-shop | A little corner shop | striped awning (shape-hunt), shape sorter box (shape-sort), string of beads (patterns), coin purse (coins), shop bell on the counter (shop-change), ribbon tape measure (measure) |
+| main (Tide Pools) | A beach hut by the water (**done**) | toy crab (count-tap), bucket (match-amount), little toy boat (ten-frame), fishing net (more-or-less), toy turtle (quick-look) |
+| hop-dock | A wooden dock (**done**) | log with a toy frog (hop-in), bird on a post (fly-away), apple basket (make-ten), balance scale (balance) |
+| number-pier | The end of the pier (**done**) | a blank pier post (number-line), buoy (missing-number), toy fish (hungry-fish), toy seal (order-numbers), stepping stones in the water (skip-count) |
+| shape-shop | A little corner shop (**done**) | striped awning (shape-hunt), shape sorter box (shape-sort), string of beads (patterns), coin purse (coins), shop bell on the counter (shop-change), ribbon tape measure (measure) |
 
 #### Cloud Meadow (calm)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Crayon Hill) | A quiet art room | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
-| music-pond | A pond clearing at dusk | toy xylophone (xylophone), big shell to listen to (sound-match), drum shaped like a frog (rhythm), soft cloud floating low (breathing) |
+| main (Crayon Hill) | A quiet art room (**done**) | crayon box (coloring), paintbrush on an easel (free-draw), wooden maze toy (mazes), dot picture on the wall (dot-to-dot), cards on a low table (memory), puzzle on the floor mat (jigsaw) |
+| music-pond | A pond clearing at dusk (**done**) | toy xylophone (xylophone), big shell to listen to (sound-match), drum shaped like a frog (rhythm), soft cloud floating low (breathing) |
 
 #### Whisper Woods (woods)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main (Leafy Trail) | A forest clearing | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
-| firefly-glen | The same woods at night | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
+| main (Leafy Trail) | A forest clearing (**done**) | basket of leaves (leaf-sort), one big leaf on a branch (letter-leaves), basket by a stump (first-sound-hunt), wooden shape sign (shape-walk), small tree in four seasons (season-sort) |
+| firefly-glen | The same woods at night (**done**) | jar with fireflies (firefly-numbers), checklist on a clipboard by a stump (scavenger-list) |
 
 #### Christmas (christmas)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A living room with a fir tree | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
-| gingerbread-lane | A warm kitchen | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
-| snow-yard | A snowy back yard | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
+| main | A living room with a fir tree (**done**) | fir tree (tree), one ornament (count), present (presents), sled by the door (maze), snowman seen through the window (coloring) |
+| gingerbread-lane | A warm kitchen (**done**) | basket of ornaments (ornament-hunt), wreath on the door (wreath-walk), big tree in the corner (trim-the-tree), gingerbread house on the table (gingerbread-house) |
+| snow-yard | A snowy back yard (**done**) | snow friend (snow-friend), empty picture frame on an easel (sticker-scene) |
 
 #### Hanukkah (hanukkah)
 
 | Zone | Place | Things (game) |
 |---|---|---|
-| main | A family dining room at evening | menorah on the window sill (menorah), dreidel (dreidel), plate of latkes (latkes), crayons on the table (coloring) |
-| window-street | A street of house windows at night | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
+| main | A family dining room at evening (**done**) | menorah on the window sill (menorah), dreidel (dreidel), plate of latkes (latkes), crayons on the table (coloring) |
+| window-street | A street of house windows at night (**done**) | gelt pouch (gelt-hunt), dreidel on a step (dreidel-letters), a lit window (window) |
 
 #### Kwanzaa (kwanzaa)
 
 | Zone | Place | Things (game) |
 |---|---|---|
 | main | A family room | kinara (kinara), harvest basket (harvest), mkeka mat (pattern), unity cup (coloring) |
-| harvest-yard | A harvest yard | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
+| harvest-yard | A harvest yard (**done**) | mazao (fruit and vegetables) (harvest-walk), muhindi (ears of corn) (corn-for-each), the Kwanzaa table (table) |
 
 ### Prompt template
 

@@ -7,7 +7,9 @@
 import cvc from '../../../../content/words/cvc.json';
 import four from '../../../../content/words/four.json';
 import holiday from '../../../../content/words/holiday.json';
+import satpin from '../../../../content/words/satpin.json';
 import levels from '../../../../content/letters/levels.json';
+import { UNITS } from './phonemeLadder';
 import type { Mode } from '../../progress';
 
 export interface Word {
@@ -26,6 +28,20 @@ export interface HolidayWord extends Word {
 export const CVC_WORDS: readonly Word[] = cvc.words;
 export const FOUR_WORDS: readonly Word[] = four.words;
 export const HOLIDAY_WORDS: readonly HolidayWord[] = holiday.words as HolidayWord[];
+
+const UNIT_WORD_SET: ReadonlySet<string> = new Set(UNITS.flatMap((u) => u.words));
+const SATPIN_SET: ReadonlySet<string> = new Set(satpin.words.map((w) => w.word));
+
+/**
+ * The Reading Cabin's picture words across Units 1–9 (phonemeLadder.ts):
+ * Unit 1 SATPIN words plus every matching Unit 2–9 decodable picture word from
+ * cvc.json and four.json so Sound Bench, Slide Blend, and Story Book keep growing
+ * past Unit 1. Kept separate from ALL_WORDS (spelling pool).
+ */
+export const PHONICS_WORDS: readonly Word[] = [
+  ...satpin.words,
+  ...[...CVC_WORDS, ...FOUR_WORDS].filter((w) => !SATPIN_SET.has(w.word) && UNIT_WORD_SET.has(w.word)),
+];
 
 export const WORD_LISTS = { cvc: CVC_WORDS, four: FOUR_WORDS } as const;
 export type WordListName = keyof typeof WORD_LISTS;

@@ -17,9 +17,9 @@ const FONT = '"Baloo 2", "Nunito", "Trebuchet MS", system-ui, sans-serif';
  * together, so the words wrap narrower than the gap between two signs.
  */
 export const SKILL_LABEL = {
-  place: { font: 30, wrap: 280, padX: 18, padY: 6, rim: 4 },
-  game: { font: 24, wrap: 190, padX: 14, padY: 4, rim: 3 },
-  homeGame: { font: 20, wrap: 104, padX: 6, padY: 3, rim: 3 },
+  place: { font: 20, wrap: 170, padX: 11, padY: 4, rim: 2.5 },
+  game: { font: 18, wrap: 150, padX: 10, padY: 3, rim: 2 },
+  homeGame: { font: 16, wrap: 98, padX: 6, padY: 2, rim: 2 },
 } as const;
 export type SkillLabelSize = keyof typeof SKILL_LABEL;
 
@@ -32,8 +32,9 @@ export interface SkillLabelSpot {
 
 /**
  * Draw a skill label at a spot (SkillLabelSpot). Named `skill-label-<id>`
- * so the tests can find it. It never moves (words that bob are hard to read)
- * and takes no taps, so the thing under it is still what a child taps.
+ * so the tests can find it. It never moves (words that bob are hard to read).
+ * It takes no taps of its own: a world passes a tap on a game's label to the
+ * game's sign (WorldScene.addSkillLabel).
  */
 export function addSkillLabel(
   scene: Phaser.Scene,
@@ -53,9 +54,11 @@ export function addSkillLabel(
   const w = words.width + S.padX * 2;
   const h = words.height + S.padY * 2;
   const tag = scene.add.graphics();
-  tag.fillStyle(0x000000, 0.18).fillRoundedRect(-w / 2, -h / 2 + 4, w, h, Math.min(18, h / 2));
-  tag.fillStyle(Palette.cream, 1).fillRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
-  tag.lineStyle(S.rim, Palette.ink, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, Math.min(18, h / 2));
+  const r = Math.min(14, h / 2);
+  tag.fillStyle(0x000000, 0.14).fillRoundedRect(-w / 2, -h / 2 + 3, w, h, r);
+  // Solid, never see-through (ui-redo slice 1: the washed-out tags on snow were hard to read in glare).
+  tag.fillStyle(Palette.cream, 1).fillRoundedRect(-w / 2, -h / 2, w, h, r);
+  tag.lineStyle(S.rim, Palette.wood, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, r);
   const label = scene.add.container(0, 0, [tag, words]).setDepth(spec.depth).setSize(w, h).setName(`skill-label-${spec.id}`);
   return moveSkillLabel(label, spec);
 }
@@ -68,6 +71,40 @@ export function moveSkillLabel(label: Phaser.GameObjects.Container, at: SkillLab
 /** The box a label covers. */
 export function skillLabelBox(label: Phaser.GameObjects.Container): { x: number; y: number; width: number; height: number } {
   return { x: label.x - label.width / 2, y: label.y - label.height / 2, width: label.width, height: label.height };
+}
+
+/** A rectangle by its edges. */
+export interface Edges {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * How far to shift a label's box so it lies inside `safe` (ui-redo slice 1:
+ * labels were cut off at the top of the screen, under the top bar, and ran
+ * off the right edge). A box wider or taller than `safe` keeps its left or
+ * top edge in. Returns {dx: 0, dy: 0} when it already fits.
+ */
+export function keepInView(box: { x: number; y: number; width: number; height: number }, safe: Edges): { dx: number; dy: number } {
+  let dx = 0;
+  let dy = 0;
+  if (box.x + box.width > safe.right) dx = safe.right - (box.x + box.width);
+  if (box.x + dx < safe.left) dx = safe.left - box.x;
+  if (box.y + box.height > safe.bottom) dy = safe.bottom - (box.y + box.height);
+  if (box.y + dy < safe.top) dy = safe.top - box.y;
+  return { dx, dy };
+}
+
+/**
+ * Keep a drawn label inside `safe` (world coordinates) without moving the
+ * label itself: its tag and words shift inside it, so the label's own spot
+ * (which Dev Mode drags and spreadLabels moves) is never changed.
+ */
+export function nudgeSkillLabel(label: Phaser.GameObjects.Container, safe: Edges): void {
+  const { dx, dy } = keepInView(skillLabelBox(label), safe);
+  for (const part of label.list as unknown as Phaser.GameObjects.Components.Transform[]) part.setPosition(dx, dy);
 }
 
 /** A label's box for spreadLabels: `fixed` ones stay where they are (a game's label belongs under its own sign). */

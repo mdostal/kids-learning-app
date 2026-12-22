@@ -31,18 +31,15 @@ export const GREECE_VILLAGE = {
  * plus three Greek & Greek Orthodox traditions and a food plate.
  */
 export const GREECE_SPOTS: readonly GreeceSpot[] = [
-  // Entry food plate beside the flag
-  { id: 'food', kind: 'food', x: 260, y: 166, r: 42, line: 'greece.food' },
-  // 5 landmarks (staggered across hill, village, and harbour)
-  { id: 'parthenon', kind: 'landmark', x: 240, y: 315, r: 54, line: 'greece.landmark.parthenon' },
-  { id: 'island-house', kind: 'landmark', x: 465, y: 265, r: 54, line: 'greece.landmark.island-house' },
-  { id: 'orthodox-church', kind: 'landmark', x: 740, y: 280, r: 54, line: 'greece.landmark.orthodox-church' },
-  { id: 'epidaurus', kind: 'landmark', x: 945, y: 385, r: 54, line: 'greece.landmark.epidaurus' },
-  { id: 'harbour', kind: 'landmark', x: 235, y: 545, r: 54, line: 'greece.landmark.harbour' },
-  // 3 Greek & Greek Orthodox traditions along the lower village square
-  { id: 'pascha', kind: 'tradition', x: 485, y: 615, r: 46, line: 'greece.tradition.pascha' },
-  { id: 'nameday', kind: 'tradition', x: 690, y: 600, r: 46, line: 'greece.tradition.nameday' },
-  { id: 'epiphany', kind: 'tradition', x: 895, y: 615, r: 46, line: 'greece.tradition.epiphany' },
+  { id: 'food', kind: 'food', x: 335, y: 162, r: 42, line: 'greece.food' },
+  { id: 'parthenon', kind: 'landmark', x: 230, y: 345, r: 54, line: 'greece.landmark.parthenon' },
+  { id: 'island-house', kind: 'landmark', x: 485, y: 290, r: 54, line: 'greece.landmark.island-house' },
+  { id: 'orthodox-church', kind: 'landmark', x: 755, y: 265, r: 54, line: 'greece.landmark.orthodox-church' },
+  { id: 'epidaurus', kind: 'landmark', x: 955, y: 410, r: 54, line: 'greece.landmark.epidaurus' },
+  { id: 'harbour', kind: 'landmark', x: 215, y: 565, r: 54, line: 'greece.landmark.harbour' },
+  { id: 'pascha', kind: 'tradition', x: 485, y: 655, r: 46, line: 'greece.tradition.pascha' },
+  { id: 'nameday', kind: 'tradition', x: 710, y: 672, r: 46, line: 'greece.tradition.nameday' },
+  { id: 'epiphany', kind: 'tradition', x: 930, y: 648, r: 46, line: 'greece.tradition.epiphany' },
 ];
 
 export const GREECE_LANDMARK_IDS: readonly string[] = GREECE_SPOTS.filter((s) => s.kind === 'landmark').map((s) => s.id);

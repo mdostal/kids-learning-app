@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, PLAQUE, plaqueAt, type Hotspot } from '../../src/core/lantern/places';
+import { GUIDE_HEIGHT, guideScaleAt, HALO_PAD, hotspotsOf, HUD_BOXES, PAINTED_PLACES, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot } from '../../src/core/lantern/places';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
 import { findWorld, SPOT_SIGN, zonesOf } from '../../src/core/worlds';
 
@@ -15,15 +15,75 @@ describe('painted places (lantern look, PANT-1834)', () => {
     expect(paintedPlace('writing', 'little-letters')?.id).toBe('little-letters-garden-room');
     expect(paintedPlace('writing', 'loop-lane')?.id).toBe('loop-lane-attic');
     expect(paintedPlace('writing', 'paper-porch')?.id).toBe('paper-porch');
-    expect(paintedPlace('letters', 'main')).toBeUndefined();
+    // The Reading Cabin (PANT-2636 / PANT-3000) is the Letter Garden's painted first zone; Sprout Patch is second.
+    expect(paintedPlace('letters', 'main')?.id).toBe('reading-cabin');
+    expect(paintedPlace('letters', 'sprout-patch')?.id).toBe('sprout-patch-shed');
+    expect(paintedPlace('letters', 'block-bridge')?.id).toBe('block-bridge-playroom');
+    expect(paintedPlace('letters', 'picture-pond')?.id).toBe('picture-pond-clearing');
+    expect(paintedPlace('letters', 'word-tree')?.id).toBe('word-tree-library');
+    expect(paintedPlace('numbers', 'main')?.id).toBe('tide-pools-hut');
+    expect(paintedPlace('numbers', 'hop-dock')?.id).toBe('hop-dock');
+    expect(paintedPlace('numbers', 'number-pier')?.id).toBe('number-pier');
+    expect(paintedPlace('numbers', 'shape-shop')?.id).toBe('shape-shop');
+    expect(paintedPlace('woods', 'main')?.id).toBe('leafy-trail');
+    expect(paintedPlace('woods', 'firefly-glen')?.id).toBe('firefly-glen');
+    expect(paintedPlace('calm', 'main')?.id).toBe('cloud-meadow-sky');
+    expect(paintedPlace('calm', 'music-pond')?.id).toBe('music-pond');
+    expect(paintedPlace('kwanzaa', 'harvest-yard')?.id).toBe('harvest-yard');
+    expect(paintedPlace('christmas', 'main')?.id).toBe('christmas-living-room');
+    expect(paintedPlace('christmas', 'gingerbread-lane')?.id).toBe('gingerbread-lane');
+    expect(paintedPlace('christmas', 'snow-yard')?.id).toBe('snow-yard');
+    expect(paintedPlace('hanukkah', 'main')?.id).toBe('hanukkah-dining-room');
+    expect(paintedPlace('hanukkah', 'window-street')?.id).toBe('window-street');
+    expect(paintedPlace('kwanzaa', 'main')?.id).toBe('kwanzaa-family-room');
     expect(paintedPlace('house', 'main')?.id).toBe('dress-up-house');
     const house = paintedPlace('house', 'main')!;
     expect(Object.keys(house.seats ?? {}).sort()).toEqual(['bench', 'beside-toy-box', 'chair', 'window-seat']);
-    expect(Object.keys(house.props ?? {}).sort()).toEqual(['lantern', 'outfits', 'toy-box']);
+    expect(Object.keys(house.props ?? {}).sort()).toEqual(['atelier', 'lantern', 'outfits', 'salon', 'toy-box']);
     expect(Object.keys(house.spots)).toEqual([]);
   });
 
-  for (const place of PAINTED_PLACES) {
+  it('a preview place opens only when asked for, and only in its own zone (PANT-2656)', () => {
+    expect(previewPlaceId('?place=cloud-meadow-sky')).toBe('cloud-meadow-sky');
+    expect(previewPlaceId('')).toBeNull();
+    expect(paintedPlace('calm', 'main', 'cloud-meadow-sky')?.id).toBe('cloud-meadow-sky');
+    expect(paintedPlace('calm', 'music-pond', 'cloud-meadow-sky')?.id).toBe('music-pond');
+    expect(paintedPlace('calm', 'main', 'no-such-place')?.id).toBe('cloud-meadow-sky');
+    for (const p of PREVIEW_PLACES) expect(PAINTED_PLACES.some((q) => q.id === p.id), p.id).toBe(false);
+  });
+
+  it('the sky archipelago has three tufts and medallions at least 112 px (PANT-2656)', () => {
+    const sky = paintedPlace('calm', 'main')!;
+    expect(sky.minTouch).toBe(112);
+    expect(sky.medallions).toBe(true);
+    expect(Object.keys(sky.tufts ?? {})).toEqual(['tuft-left', 'tuft-middle', 'tuft-right']);
+    for (const [id, t] of Object.entries(sky.tufts ?? {})) {
+      // The guide bounces on the tuft's top, which is on the walk deck.
+      expect(t.standAt.x, id).toBe(t.x);
+      expect(t.standAt.y, id).toBeLessThan(t.y);
+      expect(t.standAt.y, id).toBeGreaterThanOrEqual(sky.floor.y);
+    }
+    const depths = (sky.layers ?? []).map((l) => l.depth);
+    expect(depths).toEqual([...depths].sort((a, b) => a - b));
+    expect(sky.layers?.filter((l) => l.depth > 0).map((l) => l.texture)).toEqual(['lantern.place.cloud-meadow.l4']);
+    // Only layers with no hotspots on them move.
+    expect(sky.layers?.filter((l) => l.drift || l.sway).map((l) => l.depth)).toEqual([-30, 900]);
+  });
+
+  it('the Cozy Shop counter keeps 24 px between its tap box and every other one, and the top bar (PANT-2640)', () => {
+    const house = paintedPlace('house', 'main')!;
+    const shop = house.props!.atelier!;
+    const edges = (h: Hotspot) => ({ l: h.x - h.width / 2, r: h.x + h.width / 2, t: h.y - h.height / 2, b: h.y + h.height / 2 });
+    const a = edges(shop);
+    for (const { name, at } of hotspotsOf(house).filter((h) => h.name !== 'atelier')) {
+      const o = edges(at);
+      const gap = Math.max(o.l - a.r, a.l - o.r, o.t - a.b, a.t - o.b);
+      expect(gap, name).toBeGreaterThanOrEqual(24);
+    }
+    for (const hud of HUD_BOXES) expect(a.l < hud.right && a.r > hud.left && a.t < hud.bottom + 24).toBe(false);
+  });
+
+  for (const place of [...PAINTED_PLACES, ...PREVIEW_PLACES]) {
     describe(place.id, () => {
       const world = findWorld(place.worldId)!;
       const zones = zonesOf(world);
@@ -43,7 +103,7 @@ describe('painted places (lantern look, PANT-1834)', () => {
       it('every thing is big enough for a small finger and on the screen with its light', () => {
         for (const { name, at } of hotspotsOf(place)) {
           const b = box(at);
-          expect(Math.min(at.width, at.height), name).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+          expect(Math.min(at.width, at.height), name).toBeGreaterThanOrEqual(place.minTouch ?? MIN_TOUCH_TARGET);
           expect(b.left + HALO_PAD, name).toBeGreaterThanOrEqual(0);
           expect(b.right - HALO_PAD, name).toBeLessThanOrEqual(GAME_WIDTH);
           expect(b.top, name).toBeGreaterThanOrEqual(0);
@@ -95,6 +155,8 @@ describe('painted places (lantern look, PANT-1834)', () => {
       });
 
       it("each thing wears its game's picture sign, inside its box, clear of the top bar, the stars and the other things", () => {
+        // A medallion place draws the sign as the medallion itself, filling the thing's box.
+        if (place.medallions) return;
         const r = (SPOT_SIGN.size / 2) * PLAQUE.scale;
         const plaques = Object.entries(place.spots).map(([id, at]) => ({ id, at, ...plaqueAt(at) }));
         for (const p of plaques) {
