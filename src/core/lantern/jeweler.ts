@@ -56,6 +56,8 @@ const ABB: Piece[] = ['star', 'bell', 'bell', 'star', 'bell', 'bell'];
 /** The mirror necklace: three beads, the shell, then the same three backwards. */
 const LEFT: Piece[] = ['pearl', 'star', 'cube'];
 export const WRIST = 5;
+/** Where the hero charm sits on the mirror necklace. */
+export const CENTER = LEFT.length;
 
 const copy = (pattern: Piece[]): Goal[] => [...pattern.map((piece): Goal => ({ kind: 'string', piece })), { kind: 'clasp' }];
 
@@ -97,6 +99,8 @@ export class Jeweler {
   get strand(): Strand { return this.free ? this.sandbox : this.guided; }
   get lesson(): Lesson | undefined { return this.free ? undefined : lessons[this.step]; }
   get goal(): Goal | undefined { return this.lesson?.goals[this.goalAt]; }
+  /** How many of the lesson's goals are done. */
+  get at(): number { return this.goalAt; }
   /** The friend the next gift goes to. */
   get nextFriend(): Friend { return friends[this.gifts.length % friends.length]; }
 
