@@ -175,8 +175,6 @@ describe('patchwork quilt rules (PANT-2837)', () => {
     expect(studio.spin(0)).toBe(false);
     expect(studio.sew(0, null)).toBe('ok');
     expect(studio.quilt[0]?.motif).toBeUndefined();
-    expect(studio.unpick(0)).toBe('ok');
-    expect(studio.quilt[0]).toBeNull();
     expect(studio.drapeOn('picnic')).toBe('ok');
     studio.lay(5, 'square', 'red');
     studio.clear();

@@ -201,13 +201,6 @@ export class QuiltStudio {
     return 'ok';
   }
 
-  /** Take the patch off (free play). */
-  unpick(cell: number): Outcome {
-    if (!this.free || !inRange(cell, CELLS)) return false;
-    this.sandbox[cell] = null;
-    return 'ok';
-  }
-
   /** Drape the free-play quilt over the bed or the picnic glade. */
   drapeOn(where: Drape): Outcome {
     if (!this.free) return false;
