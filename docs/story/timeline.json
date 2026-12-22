@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-20",
+  "updated": "2026-12-22",
   "eras": [
     {
       "id": "flat-2d",
@@ -1443,6 +1443,50 @@
       "note": "Not reached: 06-game (no game opened).",
       "target": "preview",
       "build": "9c04b20ad85e"
+    },
+    {
+      "id": "capture-2026-12-22-holiday-tutorials",
+      "date": "2026-12-22",
+      "era": "ariadne",
+      "kind": "capture",
+      "title": "Holiday how-to pictures and grown-up credits",
+      "what": "The menorah, kinara, dreidel and latkes show their opening moves. Credits sit behind the grown-up gate, and the Dress-up House signs each have room.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/09-grown-ups-gate.jpg",
+          "caption": "The grown-ups' gate (holiday-tutorials)",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/credits-1-after.jpg",
+          "caption": "Credits on the Device tab",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/menorah-before.jpg",
+          "caption": "Before: Light the menorah",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/menorah-after.jpg",
+          "caption": "After: Light the menorah",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/house-tablet-before.jpg",
+          "caption": "Before: Dress-up House",
+          "source": "capture"
+        },
+        {
+          "src": "shots/2026-12-22-holiday-tutorials/house-tablet-after.jpg",
+          "caption": "After: Dress-up House",
+          "source": "capture"
+        }
+      ],
+      "target": "local",
+      "build": "c314d9600cb8"
     }
   ]
 }

@@ -184,6 +184,9 @@ html, body {
   #parent .p-chevron-left { left: -20px; }
 }
 #parent h3 { margin: 14px 0 6px; font-size: 18px; }
+#parent .p-credits { text-align: left; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; }
+#parent .p-credits h3 { margin: 18px 0 6px; font-size: 19px; }
+#parent .p-credits p { margin-bottom: 12px; }
 #parent .p-privacy summary { min-height: 64px; line-height: 64px; font-size: 18px; font-weight: bold; cursor: pointer; }
 #parent .p-privacy p { font-size: 16px; line-height: 1.4; }
 #parent .p-children, #parent .p-badges { flex-wrap: wrap; gap: 10px; }
