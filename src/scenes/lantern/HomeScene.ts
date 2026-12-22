@@ -3432,7 +3432,8 @@ export class LanternHomeScene extends Phaser.Scene {
           x: mid.x,
           y: mid.y,
           angle: tiltDown,
-          duration: 560,
+          // The run takes about 0.9 s (it was 1.2 s): the founder asked for a faster ride (12-21).
+          duration: 430,
           ease: 'Quad.easeIn',
           onStart: () => {
             if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
@@ -3444,7 +3445,7 @@ export class LanternHomeScene extends Phaser.Scene {
           y: end.y,
           // Halfway along the run-out the sled still tips with the slope, then it eases level.
           angle: { getStart: () => tiltRun, getEnd: () => 0 },
-          duration: 640,
+          duration: 480,
           ease: 'Quad.easeOut',
           onStart: () => puffAt(mid.x, mid.y + 8 * s),
           onUpdate: applyRig,
