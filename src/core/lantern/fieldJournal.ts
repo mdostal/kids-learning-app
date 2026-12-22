@@ -99,6 +99,13 @@ export const lessons: readonly Lesson[] = [
 /** Lessons before this index are Guided Light; finishing them opens free play. */
 export const LIGHT = 2;
 
+/** The tray find a goal points at (the find to sort by tree), if it points at one. */
+export function goalFind(lesson: Lesson | undefined, goal: Goal | undefined): number | undefined {
+  if (!lesson || goal?.kind !== 'tree') return undefined;
+  const i = lesson.tray.findIndex(f => f.find === goal.find);
+  return i < 0 ? undefined : i;
+}
+
 /** Whether a tray find answers a goal: the right word, season or size. Tree goals are answered with a tree, not a find. */
 export function answers(goal: Goal, pick: Rubbing): boolean {
   if (goal.kind === 'word') return described[goal.word].includes(pick.find);
@@ -160,8 +167,9 @@ export class FieldJournal {
   tree(tree: Tree): Outcome {
     const goal = this.goal;
     if (goal?.kind !== 'tree' || treeOf[goal.find] !== tree) return false;
-    const find = FIELD.find(f => f.find === goal.find)!;
-    this.guided.slots[this.nextSlot()] = { ...find };
+    const index = FIELD.findIndex(f => f.find === goal.find);
+    this.taken.add(index);
+    this.guided.slots[this.nextSlot()] = { ...FIELD[index] };
     return this.advance();
   }
 

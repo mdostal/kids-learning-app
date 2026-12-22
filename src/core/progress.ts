@@ -7,6 +7,7 @@ import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readJournalSave, type JournalSave } from './lantern/fieldJournal';
 import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
@@ -147,6 +148,8 @@ export interface Child {
   lanternCraft?: CraftSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Nature Rubbing Field Journal's next lesson, journal pages and open page (PANT-2850). */
+  journal?: JournalSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -429,6 +432,8 @@ function parseChild(v: unknown): Child | null {
   if (lanternCraft) child.lanternCraft = lanternCraft;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const journal = readJournalSave(o.journal);
+  if (journal) child.journal = journal;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -551,6 +556,7 @@ function cloneChild(c: Child): Child {
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.journal) copy.journal = readJournalSave(c.journal);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -1009,6 +1015,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Nature Rubbing Field Journal's lesson, pages and open page for this child (PANT-2850). */
+  setJournal(save: JournalSave): void {
+    const journal = readJournalSave(save);
+    if (journal) this.me.journal = journal;
+    else delete this.me.journal;
+    this.changed();
+  }
+
   /** Keep the Lantern Craft workshop's lesson, table and hung lanterns for this child (PANT-2836). */
   setLanternCraft(save: CraftSave): void {
     const craft = readCraft(save);
@@ -1462,6 +1476,7 @@ export class Progress {
       !me.greenhouse &&
       !me.lanternCraft &&
       !me.quilt &&
+      !me.journal &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1491,6 +1506,7 @@ export class Progress {
     delete me.greenhouse;
     delete me.lanternCraft;
     delete me.quilt;
+    delete me.journal;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];
