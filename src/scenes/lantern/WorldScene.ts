@@ -26,6 +26,8 @@ import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addJournalSign } from './journalSign';
+import { addToymakerSign } from './toymakerSign';
+import { addTheaterSign } from './theaterSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -164,6 +166,10 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
+    if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Reading Cabin's puppet theater (PANT-2841).
+    if (place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
