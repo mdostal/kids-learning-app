@@ -174,7 +174,7 @@ export class Mailroom {
     this.free = this.done >= 2;
     this.level = this.done % 2;
     this.mail = save?.mail.map((l) => ({ to: l.to, card: copyCard(l.card) })) ?? [];
-    this.card = blankCard();
+    this.card = this.startCard();
   }
 
   get lightGoal(): LightGoal | undefined {
