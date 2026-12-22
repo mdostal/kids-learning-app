@@ -21,7 +21,7 @@ import baked from './devMapBaked.json' with { type: 'json' };
 import { placePart, poseOf, toSegment } from './devMapOps';
 import type { DevPropEdit } from './devMapEditor';
 import { ERRANDS } from './errands';
-import { BRIDGE_PIVOT } from './footbridge';
+import { BRIDGE_ANCHOR, DECK } from './footbridge';
 import { FRIEND_SPOTS } from './friends';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
 import { SLED_GROUND } from './sledRig';
@@ -65,12 +65,15 @@ export const FRIEND_GAP = 220;
 
 const PROPS: Readonly<Record<string, DevPropEdit>> = (baked as { props?: Record<string, DevPropEdit> }).props ?? {};
 
-/** The musical props the scene builds from parts and poses as one group, and the middle it turns about. */
+/** The musical props the scene builds from parts and poses as one group, and the point of each its pose puts in place. */
 const GROUP_CENTRES: Readonly<Record<string, (t: WorldThing) => Pt>> = {
-  'chime-bridge': () => BRIDGE_PIVOT,
+  'chime-bridge': () => BRIDGE_ANCHOR,
   'acorn-xylophone': (t) => mean(t.parts.map((p) => p.at)),
   'dial-bell': (t) => t.parts[0]!.at,
 };
+
+/** The visual middle a group turns about, where it is not the point above (the footbridge: the middle of its deck). */
+const GROUP_PIVOTS: Readonly<Record<string, Pt>> = { 'chime-bridge': DECK.centre };
 
 function mean(pts: readonly Pt[]): Pt {
   return {
@@ -84,7 +87,7 @@ export function placedPart(thing: WorldThing, at: Pt): Pt {
   const centre = GROUP_CENTRES[thing.id];
   if (centre) {
     const edit = PROPS[thing.id];
-    return edit ? placePart(at, centre(thing), poseOf(edit)) : at;
+    return edit ? placePart(at, centre(thing), poseOf(edit), GROUP_PIVOTS[thing.id]) : at;
   }
   const moved = PROPS[`thing-${thing.id}`];
   return moved ? { x: at.x + moved.x - thing.area.x, y: at.y + moved.y - thing.area.y } : at;

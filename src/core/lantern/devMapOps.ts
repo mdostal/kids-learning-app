@@ -14,7 +14,7 @@
  */
 
 import { edgeKey, effectiveTrailGraph, normalizeEdge, roundPt, toggleTrailEdge, type DevMapPatch, type DevPropEdit, type DevStroke, type DevTreeEdit, type VillageTreeDef } from './devMapEditor';
-import type { Pt } from './homeMap';
+import { GROUND_RATIO, type Pt } from './homeMap';
 
 // ── Geometry ────────────────────────────────────────────────────────────────
 
@@ -823,9 +823,11 @@ export function traceStrokeIntoPatch(
 export interface DevPose {
   x: number;
   y: number;
-  /** Degrees clockwise. */
+  /** Degrees clockwise on the screen. */
   rotation: number;
   scale: number;
+  /** A turn on the ground: degrees clockwise seen from above (left out or 0 = as drawn). See `groundTurn`. */
+  ground?: number;
 }
 
 export const SCALE_LIMITS = { min: 0.4, max: 2.5 } as const;
@@ -833,7 +835,10 @@ export const SCALE_LIMITS = { min: 0.4, max: 2.5 } as const;
 /** A prop edit as a full pose (defaults filled in). */
 export function poseOf(edit: DevPropEdit | Pt): DevPose {
   const e = edit as DevPropEdit;
-  return { x: e.x, y: e.y, rotation: normalizeRotation(e.rotation ?? 0), scale: e.scale ?? 1 };
+  const pose: DevPose = { x: e.x, y: e.y, rotation: normalizeRotation(e.rotation ?? 0), scale: e.scale ?? 1 };
+  const ground = normalizeRotation(e.ground ?? 0);
+  if (ground !== 0) pose.ground = ground;
+  return pose;
 }
 
 /** Degrees in -180 (excluded) .. 180, rounded to a whole degree. */
@@ -853,15 +858,23 @@ export function propEdit(pose: DevPose): DevPropEdit {
   const out: DevPropEdit = { x: Math.round(pose.x), y: Math.round(pose.y) };
   const rotation = normalizeRotation(pose.rotation);
   const scale = clampScale(pose.scale);
+  const ground = normalizeRotation(pose.ground ?? 0);
   if (rotation !== 0) out.rotation = rotation;
   if (scale !== 1) out.scale = scale;
+  if (ground !== 0) out.ground = ground;
   return out;
 }
 
 export function samePose(a: DevPropEdit | Pt, b: DevPropEdit | Pt): boolean {
   const p = poseOf(a);
   const q = poseOf(b);
-  return Math.round(p.x) === Math.round(q.x) && Math.round(p.y) === Math.round(q.y) && p.rotation === q.rotation && Math.abs(p.scale - q.scale) < 0.005;
+  return (
+    Math.round(p.x) === Math.round(q.x) &&
+    Math.round(p.y) === Math.round(q.y) &&
+    p.rotation === q.rotation &&
+    Math.abs(p.scale - q.scale) < 0.005 &&
+    (p.ground ?? 0) === (q.ground ?? 0)
+  );
 }
 
 /** Turn a point about a centre by `deg` degrees clockwise (screen y points down). */
@@ -872,11 +885,65 @@ export function rotateAbout(p: Pt, centre: Pt, deg: number): Pt {
   return { x: centre.x + dx * Math.cos(r) - dy * Math.sin(r), y: centre.y + dx * Math.sin(r) + dy * Math.cos(r) };
 }
 
-/** A part of a group placed by its pose: sized and turned about the group's drawn centre, then moved. */
-export function placePart(part: Pt, drawnCentre: Pt, pose: DevPose): Pt {
-  const scaled = { x: drawnCentre.x + (part.x - drawnCentre.x) * pose.scale, y: drawnCentre.y + (part.y - drawnCentre.y) * pose.scale };
-  const turned = rotateAbout(scaled, drawnCentre, pose.rotation);
-  return { x: turned.x + pose.x - drawnCentre.x, y: turned.y + pose.y - drawnCentre.y };
+/**
+ * A step on the map, turned on the ground by `deg` degrees clockwise seen from above. The painting shows
+ * the ground squashed from front to back by `ratio` (`GROUND_RATIO`), so the step is stretched back to
+ * the ground's own shape, turned there, and squashed again: P·R(deg)·P⁻¹ with P = diag(1, ratio). A
+ * step east turned a quarter points south and is `ratio` as long on the map; a circle on the ground (an
+ * ellipse on the map) turns onto itself. 0 is no turn: the step comes back as it is.
+ */
+export function groundTurn(v: Pt, deg: number, ratio: number = GROUND_RATIO): Pt {
+  if (!deg) return v;
+  const r = (deg * Math.PI) / 180;
+  const cos = Math.cos(r);
+  const sin = Math.sin(r);
+  return { x: v.x * cos - (v.y / ratio) * sin, y: v.x * ratio * sin + v.y * cos };
+}
+
+/** Which way a step on the map points on the ground: degrees clockwise from east, seen from above. */
+export function groundBearing(v: Pt, ratio: number = GROUND_RATIO): number {
+  return (Math.atan2(v.y / ratio, v.x) * 180) / Math.PI;
+}
+
+/** A step in a prop as drawn, as the pose shows it on the map: sized, turned on the ground, then turned on the screen. */
+export function poseStep(v: Pt, pose: Pick<DevPose, 'rotation' | 'scale' | 'ground'>, ratio: number = GROUND_RATIO): Pt {
+  const turned = groundTurn({ x: v.x * pose.scale, y: v.y * pose.scale }, pose.ground ?? 0, ratio);
+  return pose.rotation ? rotateAbout(turned, { x: 0, y: 0 }, pose.rotation) : turned;
+}
+
+/** The inverse of `poseStep`: a step on the map, in the prop as drawn. */
+export function unposeStep(v: Pt, pose: Pick<DevPose, 'rotation' | 'scale' | 'ground'>, ratio: number = GROUND_RATIO): Pt {
+  const unturned = groundTurn(pose.rotation ? rotateAbout(v, { x: 0, y: 0 }, -pose.rotation) : v, -(pose.ground ?? 0), ratio);
+  return { x: unturned.x / pose.scale, y: unturned.y / pose.scale };
+}
+
+/**
+ * The ground turn that aims a prop's long axis (`axis`, a step in the prop as drawn) at the point `to`
+ * on the map, from the prop's middle `mid`: what dragging the editor's aim knob sets. Whole degrees,
+ * snapped to `snap` degrees (1 = every degree).
+ */
+export function aimGround(mid: Pt, to: Pt, axis: Pt, rotation: number, snap = 1, ratio: number = GROUND_RATIO): number {
+  const v = rotateAbout({ x: to.x - mid.x, y: to.y - mid.y }, { x: 0, y: 0 }, -rotation);
+  const deg = groundBearing(v, ratio) - groundBearing(axis, ratio);
+  return normalizeRotation(Math.round(deg / snap) * snap);
+}
+
+const samePoint = (a: Pt, b: Pt): boolean => a.x === b.x && a.y === b.y;
+
+/**
+ * A part of a group placed by its pose. The pose's `x, y` is where the group's drawn centre stands when
+ * it is not turned; the group is sized about that centre and turned about `pivot`, its visual middle
+ * (the middle of the footbridge's deck), so a turn never swings it away from where it lies. A group
+ * with no pivot of its own turns about its drawn centre.
+ */
+export function placePart(part: Pt, drawnCentre: Pt, pose: DevPose, pivot: Pt = drawnCentre): Pt {
+  if (!pose.ground && (!pose.rotation || samePoint(pivot, drawnCentre))) {
+    const scaled = { x: drawnCentre.x + (part.x - drawnCentre.x) * pose.scale, y: drawnCentre.y + (part.y - drawnCentre.y) * pose.scale };
+    const turned = rotateAbout(scaled, drawnCentre, pose.rotation);
+    return { x: turned.x + pose.x - drawnCentre.x, y: turned.y + pose.y - drawnCentre.y };
+  }
+  const step = poseStep({ x: part.x - pivot.x, y: part.y - pivot.y }, pose);
+  return { x: pose.x + (pivot.x - drawnCentre.x) * pose.scale + step.x, y: pose.y + (pivot.y - drawnCentre.y) * pose.scale + step.y };
 }
 
 /** One picture of a group as drawn: its spot (painting px), own angle (degrees), size and depth (screen). */
@@ -888,6 +955,28 @@ export interface DrawnMember {
   readonly depth: number;
 }
 
+/**
+ * How a picture of a group takes a turn on the ground:
+ * - `flat` (the default): it lies on the ground (the footbridge's deck, its shadow, a plank), so it is
+ *   turned and squashed with the ground;
+ * - `hung`: it keeps its own shape and hangs from the flat picture (an icicle under the beam): its spot
+ *   moves with the ground and it stays in the flat pictures' drawing order;
+ * - `standing`: it keeps its own shape and stands on the ground by itself (the beaver on the bank): its
+ *   spot moves with the ground and it sorts by where its feet now are.
+ */
+export type GroundStance = 'flat' | 'hung' | 'standing';
+
+export interface MemberPlacing {
+  /** The group's visual middle (painting px, as drawn), which turns pivot about. Default: the drawn centre. */
+  readonly pivot?: Pt;
+  readonly stance?: GroundStance;
+  /**
+   * A shadow cast by the picture at this spot of the group (painting px, as drawn): on a ground turn it
+   * stays the same way from that spot, since the light does not turn with the prop.
+   */
+  readonly castFrom?: Pt;
+}
+
 /** One picture of a group as placed, on screen (design px). */
 export interface PlacedMember {
   readonly x: number;
@@ -896,33 +985,78 @@ export interface PlacedMember {
   readonly scaleX: number;
   readonly scaleY: number;
   readonly depth: number;
+  /**
+   * Set for a flat picture turned on the ground. It is then drawn as R(spin)·P·R(ground)·P⁻¹ over the
+   * picture at its own `angle` and size, with P = diag(1, ratio): an outer holder turned `spin` degrees
+   * with scaleY `ratio`, in it a holder turned `ground` degrees with scaleY 1/`ratio`, and in that the picture.
+   */
+  readonly skew?: { readonly spin: number; readonly ground: number; readonly ratio: number };
 }
 
 /**
  * A picture of a group placed by the group's pose exactly as one flat picture of the whole group is
- * moved, turned and sized (founder, 12-20): its spot turns about the drawn centre and its own angle
+ * moved, turned and sized (founder, 12-20): its spot turns about the group's middle and its own angle
  * turns by the same amount, it takes the group's size, and its depth keeps its drawn place against
  * the group's other pictures (offset from the group centre, sized) so the drawing order never changes
  * as the group turns. `mapScale` is the map's painting-to-screen scale (`HOME_MAP.scale`): it is the
  * same both ways, so a turn on the painting is the same turn on screen.
+ *
+ * A turn on the ground (`pose.ground`) moves every spot by `groundTurn`; a flat picture is drawn with
+ * the same mapping (`skew`), one that hangs or stands keeps its shape (`GroundStance`).
  */
-export function placeMember(m: DrawnMember, drawnCentre: Pt, pose: DevPose, mapScale: number): PlacedMember {
-  const at = placePart(m.at, drawnCentre, pose);
+export function placeMember(m: DrawnMember, drawnCentre: Pt, pose: DevPose, mapScale: number, how: MemberPlacing = {}): PlacedMember {
+  const pivot = how.pivot ?? drawnCentre;
+  const ground = pose.ground ?? 0;
+  if (!ground) {
+    const at = placePart(m.at, drawnCentre, pose, pivot);
+    return {
+      x: at.x * mapScale,
+      y: at.y * mapScale,
+      angle: m.angle + pose.rotation,
+      scaleX: m.scaleX * pose.scale,
+      scaleY: m.scaleY * pose.scale,
+      depth: pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale,
+    };
+  }
+  let at: Pt;
+  if (how.castFrom) {
+    const from = placePart(how.castFrom, drawnCentre, pose, pivot);
+    const cast = poseStep({ x: m.at.x - how.castFrom.x, y: m.at.y - how.castFrom.y }, { rotation: pose.rotation, scale: pose.scale });
+    at = { x: from.x + cast.x, y: from.y + cast.y };
+  } else {
+    at = placePart(m.at, drawnCentre, pose, pivot);
+  }
+  const stance = how.stance ?? 'flat';
+  const groupDepth = pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale;
   return {
     x: at.x * mapScale,
     y: at.y * mapScale,
-    angle: m.angle + pose.rotation,
+    angle: stance === 'flat' ? m.angle : m.angle + pose.rotation,
     scaleX: m.scaleX * pose.scale,
     scaleY: m.scaleY * pose.scale,
-    depth: pose.y * mapScale + (m.depth - drawnCentre.y * mapScale) * pose.scale,
+    // A standing picture sorts by its feet, wherever the turn put them.
+    depth: stance === 'standing' ? at.y * mapScale + (m.depth - m.at.y * mapScale) * pose.scale : groupDepth,
+    ...(stance === 'flat' ? { skew: { spin: pose.rotation, ground, ratio: GROUND_RATIO } } : {}),
   };
 }
 
+/** A step in a flat picture's own frame (after its own angle and size), as a `skew` shows it on screen. */
+export function skewStep(v: Pt, skew: NonNullable<PlacedMember['skew']>): Pt {
+  return rotateAbout(groundTurn(v, skew.ground, skew.ratio), { x: 0, y: 0 }, skew.spin);
+}
+
 /** The inverse of `placePart`: where a point on the placed group was in the group as drawn. */
-export function unplacePart(p: Pt, drawnCentre: Pt, pose: DevPose): Pt {
-  const back = { x: p.x - pose.x + drawnCentre.x, y: p.y - pose.y + drawnCentre.y };
-  const unturned = rotateAbout(back, drawnCentre, -pose.rotation);
-  return { x: drawnCentre.x + (unturned.x - drawnCentre.x) / pose.scale, y: drawnCentre.y + (unturned.y - drawnCentre.y) / pose.scale };
+export function unplacePart(p: Pt, drawnCentre: Pt, pose: DevPose, pivot: Pt = drawnCentre): Pt {
+  if (!pose.ground && (!pose.rotation || samePoint(pivot, drawnCentre))) {
+    const back = { x: p.x - pose.x + drawnCentre.x, y: p.y - pose.y + drawnCentre.y };
+    const unturned = rotateAbout(back, drawnCentre, -pose.rotation);
+    return { x: drawnCentre.x + (unturned.x - drawnCentre.x) / pose.scale, y: drawnCentre.y + (unturned.y - drawnCentre.y) / pose.scale };
+  }
+  const step = unposeStep(
+    { x: p.x - pose.x - (pivot.x - drawnCentre.x) * pose.scale, y: p.y - pose.y - (pivot.y - drawnCentre.y) * pose.scale },
+    pose,
+  );
+  return { x: pivot.x + step.x, y: pivot.y + step.y };
 }
 
 // ── Rebase over the baked layout ────────────────────────────────────────────
@@ -1065,7 +1199,7 @@ export function listPatchChanges(patch: DevMapPatch): DevChange[] {
   for (const [kind, word, rec] of named) for (const [id, p] of Object.entries(rec)) out.push({ kind, id, text: `${word} ${id} → ${xy(p)}`, at: p });
   for (const [id, p] of Object.entries(patch.props)) {
     const pose = poseOf(p);
-    const extra = `${pose.rotation ? ` · turned ${pose.rotation}°` : ''}${pose.scale !== 1 ? ` · ×${pose.scale}` : ''}`;
+    const extra = `${pose.ground ? ` · turned ${pose.ground}° on the ground` : ''}${pose.rotation ? ` · turned ${pose.rotation}°` : ''}${pose.scale !== 1 ? ` · ×${pose.scale}` : ''}`;
     out.push({ kind: 'prop', id, text: `Prop ${id} → ${xy(p)}${extra}`, at: p });
   }
   for (const [id, p] of Object.entries(patch.trailNodes)) out.push({ kind: 'point', id, text: `Path point ${id} → ${xy(p)}`, at: p });

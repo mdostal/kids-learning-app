@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BAKED_PROPS } from '../../src/core/lantern/devMapBaseline';
 import { placePart, poseOf, unplacePart } from '../../src/core/lantern/devMapOps';
 import {
-  ART_SCALE, BRIDGE_PIVOT, DECK, deckLocal, FOOTBRIDGE_ART, fromArt, ICICLE_SPOTS, onDeck, PLANK_PITCH, PLANK_SPOTS,
+  ART_SCALE, BRIDGE_ANCHOR, DECK, deckLocal, FOOTBRIDGE_ART, fromArt, ICICLE_SPOTS, onDeck, PLANK_PITCH, PLANK_SPOTS,
 } from '../../src/core/lantern/footbridge';
 import { TRAIL_EDGES, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { CHIME_BRIDGE, pickAt, plankAt } from '../../src/core/lantern/worldThings';
@@ -11,16 +11,16 @@ import { CHIME_BRIDGE, pickAt, plankAt } from '../../src/core/lantern/worldThing
 /** The founder's 12-20 note: "the chime footbridge was solid a few revisions ago and now it looks like it wants to be a staircase". */
 describe('the Frosted Chime Footbridge is one solid deck on its trail', () => {
   const pose = poseOf(BAKED_PROPS['chime-bridge']!);
-  const drawn = (p: Pt): Pt => unplacePart(p, BRIDGE_PIVOT, pose);
+  const drawn = (p: Pt): Pt => unplacePart(p, BRIDGE_ANCHOR, pose);
   const a = TRAIL_NODES.sledHill;
   const b = TRAIL_NODES.plazaSW;
   const planks = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('plank-'));
   const icicles = CHIME_BRIDGE.parts.filter((p) => p.id.startsWith('icicle-'));
 
-  it('stays where the founder put it: the baked pose still lands the same pivot at (427, 560)', () => {
+  it('stays where the founder put it: the baked pose still lands the same anchor at (427, 560)', () => {
     expect(BAKED_PROPS['chime-bridge']).toEqual({ x: 427, y: 560, scale: 1.1 });
-    expect(BRIDGE_PIVOT).toEqual({ x: 135, y: 535 });
-    expect(placePart(BRIDGE_PIVOT, BRIDGE_PIVOT, pose)).toEqual({ x: 427, y: 560 });
+    expect(BRIDGE_ANCHOR).toEqual({ x: 135, y: 535 });
+    expect(placePart(BRIDGE_ANCHOR, BRIDGE_ANCHOR, pose)).toEqual({ x: 427, y: 560 });
     expect(TRAIL_EDGES.some(([p, q]) => (p === 'plazaSW' && q === 'sledHill') || (p === 'sledHill' && q === 'plazaSW'))).toBe(true);
   });
 
