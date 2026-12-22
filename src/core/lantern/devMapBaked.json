@@ -29,6 +29,11 @@
       "date": "2026-12-20",
       "export": "content/devmap/exports/2026-12-20-follow.json",
       "exportedAt": "2026-12-20T22:00:00.000Z"
+    },
+    {
+      "date": "2026-12-22",
+      "export": "content/devmap/exports/2026-12-22-treasures.json",
+      "exportedAt": "2026-12-22T09:30:00.000Z"
     }
   ],
   "props": {
@@ -124,33 +129,69 @@
       "x": -766,
       "y": 678
     },
+    "treasure-treasure-coin-coast": {
+      "x": 2075,
+      "y": 570
+    },
     "treasure-treasure-coin-market": {
-      "x": 1441,
-      "y": 1184
+      "x": 1270,
+      "y": 1130
     },
     "treasure-treasure-coin-meadow-turn": {
-      "x": 1794,
-      "y": 899
+      "x": 1760,
+      "y": 810
+    },
+    "treasure-treasure-coin-sw-meadow": {
+      "x": -690,
+      "y": 862
     },
     "treasure-treasure-coin-writing": {
-      "x": -830,
-      "y": 330
+      "x": -885,
+      "y": 211
+    },
+    "treasure-treasure-ring-farm": {
+      "x": 2150,
+      "y": 1235
+    },
+    "treasure-treasure-ring-market-mid": {
+      "x": 1544,
+      "y": 934
     },
     "treasure-treasure-ring-north-trail": {
-      "x": 790,
-      "y": -120
+      "x": 954,
+      "y": -164
     },
     "treasure-treasure-ring-numbers": {
-      "x": 350,
-      "y": 1325
+      "x": 768,
+      "y": 1240
     },
     "treasure-treasure-ring-woods": {
-      "x": 459,
-      "y": -313
+      "x": 451,
+      "y": -152
+    },
+    "treasure-treasure-star-beach-path": {
+      "x": 1925,
+      "y": 700
+    },
+    "treasure-treasure-star-letters": {
+      "x": -124,
+      "y": 1057
+    },
+    "treasure-treasure-star-meadow-path": {
+      "x": 1694,
+      "y": 1068
+    },
+    "treasure-treasure-star-ne-coast": {
+      "x": 2043,
+      "y": -348
+    },
+    "treasure-treasure-star-plaza-s": {
+      "x": 540,
+      "y": 686
     },
     "treasure-treasure-star-west-meadow": {
-      "x": -1060,
-      "y": 960
+      "x": -1275,
+      "y": 1038
     }
   },
   "strokeIds": [
@@ -610,6 +651,10 @@
       {
         "x": -830,
         "y": 330
+      },
+      {
+        "x": -885,
+        "y": 211
       }
     ],
     "props/acorn-xylophone": [
@@ -628,6 +673,10 @@
       {
         "x": 459,
         "y": -313
+      },
+      {
+        "x": 451,
+        "y": -152
       }
     ],
     "trailNodes/swMeadow": [
@@ -689,6 +738,10 @@
       {
         "x": -1060,
         "y": 960
+      },
+      {
+        "x": -1275,
+        "y": 1038
       }
     ],
     "props/sled-drift-doodle": [
@@ -775,12 +828,20 @@
       {
         "x": 350,
         "y": 1325
+      },
+      {
+        "x": 768,
+        "y": 1240
       }
     ],
     "props/treasure-treasure-coin-meadow-turn": [
       {
         "x": 1794,
         "y": 899
+      },
+      {
+        "x": 1760,
+        "y": 810
       }
     ],
     "props/secret-tuft-3": [
@@ -799,6 +860,10 @@
       {
         "x": 1441,
         "y": 1184
+      },
+      {
+        "x": 1270,
+        "y": 1130
       }
     ],
     "props/toy-peg-top": [
@@ -885,6 +950,10 @@
       {
         "x": 790,
         "y": -120
+      },
+      {
+        "x": 954,
+        "y": -164
       }
     ],
     "trailNodes/postsLow": [
@@ -1035,6 +1104,60 @@
       {
         "x": -725,
         "y": 740
+      }
+    ],
+    "props/treasure-treasure-coin-coast": [
+      {
+        "x": 2075,
+        "y": 570
+      }
+    ],
+    "props/treasure-treasure-coin-sw-meadow": [
+      {
+        "x": -690,
+        "y": 862
+      }
+    ],
+    "props/treasure-treasure-ring-farm": [
+      {
+        "x": 2150,
+        "y": 1235
+      }
+    ],
+    "props/treasure-treasure-ring-market-mid": [
+      {
+        "x": 1544,
+        "y": 934
+      }
+    ],
+    "props/treasure-treasure-star-beach-path": [
+      {
+        "x": 1925,
+        "y": 700
+      }
+    ],
+    "props/treasure-treasure-star-letters": [
+      {
+        "x": -124,
+        "y": 1057
+      }
+    ],
+    "props/treasure-treasure-star-meadow-path": [
+      {
+        "x": 1694,
+        "y": 1068
+      }
+    ],
+    "props/treasure-treasure-star-ne-coast": [
+      {
+        "x": 2043,
+        "y": -348
+      }
+    ],
+    "props/treasure-treasure-star-plaza-s": [
+      {
+        "x": 540,
+        "y": 686
       }
     ]
   }

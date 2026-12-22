@@ -245,12 +245,13 @@ export const DOORS: readonly WorldThing[] = [
 
 /**
  * The sled's path down Sled Hill (painting pixels): the crest where it rests, the middle of the slope, and
- * the snowy landing in front of the footbridge. A straight run, heading the way the sled picture points.
+ * the open snow west of the chime bridge, which the founder's 12-20 layout put where the run used to end.
+ * A short run: it stops before the bridge and the little lit tree, with room for the nose and the hop off.
  */
 export const SLED_RIDE: readonly Pt[] = [
   { x: 100, y: 481 },
-  { x: 236, y: 562 },
-  { x: 372, y: 644 },
+  { x: 157, y: 521 },
+  { x: 214, y: 562 },
 ];
 
 /**

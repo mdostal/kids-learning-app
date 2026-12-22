@@ -4,6 +4,7 @@ import {
   BUDDY_FOLLOW_THRESHOLD,
   BUDDY_OFFSET_X,
   BUDDY_OFFSET_Y,
+  besideFriends,
   buddyTarget,
   FRIEND_GREET_TONES,
   FRIEND_IDS,
@@ -12,6 +13,7 @@ import {
   friendsInPlace,
   isFriendId,
 } from '../../src/core/lantern/friends';
+import { toScreen, TRAIL_NODES } from '../../src/core/lantern/homeMap';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { parseProgress, Progress } from '../../src/core/progress';
 import type { KeyValueStore } from '../../src/core/sound';
@@ -144,5 +146,23 @@ describe('Progress: met friends and travel buddy persistence (PANT-2143)', () =>
     const parsed = parseProgress(raw);
     expect(parsed.children[0].metFriends).toEqual(['nubbin', 'puff']);
     expect(parsed.children[0].buddy).toBe('puff');
+  });
+});
+
+describe('room for a guide and buddy at a stop', () => {
+  it.each([['wick', 's1p11'], ['nubbin', 'plazaSSE'], ['panda', 'swMeadow']] as const)('stands beside %s without moving the friend', (id, node) => {
+    const friend = toScreen(friendsAtHome().find((f) => f.id === id)!.at);
+    const at = toScreen(TRAIL_NODES[node]);
+    const guide = besideFriends(at, [friend], () => 0);
+    const buddy = besideFriends(guide, [guide, friend], () => 0);
+    for (const [a, b] of [[friend, guide], [guide, buddy], [friend, buddy]] as const) {
+      expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(136);
+    }
+    expect(besideFriends(guide, [friend], () => 0)).toBe(guide);
+  });
+
+  it('takes the open side even if the other is nearer', () => {
+    const stop = besideFriends({ x: -20, y: 0 }, [{ x: 0, y: 0 }], (p) => Number(p.x < 0));
+    expect(stop.x).toBeGreaterThan(0);
   });
 });
