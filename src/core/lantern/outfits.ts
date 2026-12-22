@@ -131,10 +131,21 @@ export function sameWorn(a: WornLayers, b: WornLayers): boolean {
  */
 const PLUSH_CYCLE: readonly WornLayers[] = [...CYCLE.filter((c) => c.scarf), WINTER_WORN];
 
-/** The next layer swap a tap in the Dress-up House makes. `plush` is true when the walker is a plush model. */
-export function swapLayers(worn: WornLayers, plush = false): WornLayers {
-  const cycle = plush ? PLUSH_CYCLE : CYCLE;
-  const i = cycle.findIndex((c) => sameWorn(c, worn));
+/** The layers as worn by a skin with no mitten picture: hat and scarf only. */
+export function withoutMittens(worn: WornLayers): WornLayers {
+  return worn.mittens ? { ...worn, mittens: false } : worn;
+}
+
+/**
+ * The next layer swap a tap in the Dress-up House makes. `plush` is true when the walker is a plush model;
+ * `mittens` is false for a skin with no mitten picture (plushHasMittens), whose cycle then leaves mittens out,
+ * so every tap changes what the child sees.
+ */
+export function swapLayers(worn: WornLayers, plush = false, mittens = true): WornLayers {
+  const full = plush ? PLUSH_CYCLE : CYCLE;
+  const cycle = mittens ? full : full.map(withoutMittens).filter((c, i, all) => all.findIndex((d) => sameWorn(c, d)) === i);
+  const now = mittens ? worn : withoutMittens(worn);
+  const i = cycle.findIndex((c) => sameWorn(c, now));
   const next = { ...(cycle[(i + 1) % cycle.length] ?? cycle[0]!) };
   return worn.color ? { ...next, color: { ...worn.color } } : next;
 }

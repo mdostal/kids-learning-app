@@ -18,6 +18,7 @@
  *   7: blink     — cozy giggling blink pose
  */
 import type { CastSkin } from '../../lantern/rig';
+import { withoutMittens, type WornLayers } from './outfits';
 import { BOUNCE_CROUCH, BOUNCE_PROFILES, stretchAt } from './bounce';
 import {
   PLUSH_HAT_ANCHORS,
@@ -359,6 +360,21 @@ export function plushVariantForWorn(
   if (worn.hat && worn.mittens && spec.variants?.winter) return 'winter';
   if (worn.mittens && spec.variants?.mittens) return 'mittens';
   return null;
+}
+
+/**
+ * True when a skin can show mittens: a plush has them only as a painted model (its mittens or winter atlas).
+ * Lantern, Wick, Glim, Pipkin, Bramble, Panda and Ember have none yet, so they do not offer mittens in the
+ * Dress-up House and their December outfit is the hat and scarf. A skin drawn on the rig wears the mitten pictures.
+ */
+export function plushHasMittens(skin: string): boolean {
+  const spec = BY_SKIN.get(skin);
+  return !spec || spec.variants?.mittens !== undefined || spec.variants?.winter !== undefined;
+}
+
+/** The layers a skin shows of those it is dressed in: no mittens on a plush without mitten art (plushHasMittens). */
+export function wornOn(skin: string, worn: WornLayers): WornLayers {
+  return plushHasMittens(skin) ? worn : withoutMittens(worn);
 }
 
 /** Hat anchor for one atlas frame, or the idle frame's anchor when that frame was not measured. */

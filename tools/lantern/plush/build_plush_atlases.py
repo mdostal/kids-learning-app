@@ -188,6 +188,268 @@ def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shad
     return gap
 
 
+# Feet matting (founder 12-20, second pass: the verifier still saw paper between and around the feet in the standing
+# frames, the Lantern Kin and Pip's walk). The studio paper, lit or in shadow, lies on one colour line through the
+# black point: k * paper. Its floor shadow keeps that line (a little warmth bounced from the fur aside), fur does not.
+FEET_BAND = 0.14  # the lowest share of the figure (soles, ankles and the floor round them)
+FEET_FLOOR_RISE = 0.03  # the floor (its shadow, the pale ring round the soles) lies within this share of the figure above the floor line...
+FEET_FLOOR_REACH = 0.1  # ...the lowest fur within this share of the figure to either side
+FEET_PAD_DEV = 8.0  # a paw pad differs from the paper line by this much on average...
+FEET_PAD_COS = 0.3  # ...in a tint unlike the fur's (cosine with the fur's own tint under this)...
+FEET_PAD_MIN_PX = 6  # ...over at least this many px
+FEET_PAD_RADIUS = 0.03  # the fur round a pixel, for its tint: this share of the cell height
+FEET_REF_H = 330.0  # the px sizes below are for a figure this tall in its source cell (they scale with it)
+FEET_PAPER_RESID = 26.0  # paper and its floor shadow sit this close to the paper line (cream fur 26-40 on the cool sheets)
+FEET_PAPER_K = 0.5  # ...and are no darker than half the paper (dark fur, a panda's grey, and boots are)
+POCKET_RESID = 12.0  # a sealed pocket between the feet holds paper this close to the paper line...
+POCKET_K = 0.75  # ...and this bright
+POCKET_MIN_PX = 4  # ...in at least this many pixels (a pale paw pad holds none)
+FEET_GROW_RESID = 52.0  # what was found grows into warmer shadow (fur light bounced onto the floor) up to this far off the line...
+FEET_GROW_PX = 4  # ...by this many px...
+FEET_GROW_SHARE = 0.65  # ...into pixels off the paper line by under this share of the most coloured fur within...
+FEET_GROW_FUR_PX = 10  # ...this many px
+FEET_BRIDGE_PX = 3  # a line of contact shadow this thin, with the floor cleared above and below it, goes too
+FRINGE_RADIUS = 3  # a soft-edge pixel in the legs takes the colour of the fur within this many px
+# A cheer or dangle frame stands on the floor when this many px of shadowed paper per px of figure height lie round
+# its lowest point (painted standing: 0.28 to 4; held up in the air: 0.13 at most).
+FLOOR_CONTACT_SHADOW = 0.2
+# Lit and tinted (off the paper line by this much, and this bright): a pad or sole in the light, never floor shadow
+FEET_LIT_RESID = 20.0
+FEET_LIT_K = 0.72
+LEG_SOFT_EDGE = 0.4  # the lowest share of the figure whose soft edges do
+
+
+def paper_line(rgb: np.ndarray, bg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Each pixel's brightness along the paper's colour line (k: 1 is the paper, 0 black) and its distance from it."""
+    k = (rgb * bg).sum(axis=2) / np.maximum((bg * bg).sum(axis=2), 1.0)
+    resid = np.sqrt(((rgb - k[..., None] * bg) ** 2).sum(axis=2))
+    return k, resid
+
+
+def paw_pad_mask(rgb: np.ndarray, bg: np.ndarray, floor_start: int) -> np.ndarray:
+    """Paw pads below `floor_start` that are as pale or as grey as the paper and its floor shadow (Puff's cream pads
+    on a raised foot, in shadow, are as grey as the floor). The floor shadow is tinted, if at all, toward the fur
+    whose light it catches; a pad is felt of its own colour. Blobs of paper-line pixels (cut apart by a 1 px
+    erosion) that differ from the paper by FEET_PAD_DEV or more, in a tint that is not the fur's (cosine under
+    FEET_PAD_COS), are pads: the matte keeps them."""
+    h, w, _ = rgb.shape
+    k, resid = paper_line(rgb, bg)
+    dev = rgb - k[..., None] * bg
+    low = np.zeros((h, w), dtype=bool)
+    low[floor_start:] = True
+    dist = np.sqrt(((rgb - bg) ** 2).sum(axis=2))
+    cand = low & (resid < FEET_PAPER_RESID) & (k >= FEET_PAPER_K) & (k <= 1.12) & (dist > 8.0)
+    # The tint of the fur round each pixel (FEET_PAD_RADIUS of the cell height)
+    fur = low & ((resid >= FEET_PAPER_RESID) | (k < FEET_PAPER_K)) & (dist > 30.0)
+    radius = max(2, int(round(FEET_PAD_RADIUS * h)))
+    fur_dev, near_fur = box_mean(dev, fur.astype(np.float32), radius)
+    fur_len = np.sqrt((fur_dev**2).sum(axis=2))
+    dev_len = np.sqrt((dev**2).sum(axis=2))
+    # Beside fur with no tint of its own (a panda's black and grey) there is no tint to tell a pad from paper by:
+    # no pads there (a panda's pads are pink felt, well off the paper line anyway).
+    cos_px = np.where(fur_len > 6.0, (dev * fur_dev).sum(axis=2) / np.maximum(dev_len * fur_len, 1e-6), 1.0)
+    pad_px = cand & (near_fur > 0.02) & (dev_len >= FEET_PAD_DEV) & (cos_px < FEET_PAD_COS)
+    lab, n = label_components(pad_px)
+    if n == 0:
+        return np.zeros((h, w), dtype=bool)
+    size = np.bincount(lab.ravel(), minlength=n + 1)
+    big = size >= FEET_PAD_MIN_PX
+    big[0] = False
+    pad_px = big[lab]
+    # Close the pad over its dimmer pixels (in shadow a pad's tint fades into the noise)
+    closed = np.array(Image.fromarray(pad_px.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))) > 0
+    grown = np.array(Image.fromarray(closed.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+    return grown & cand
+
+
+def feet_zones(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray) -> tuple[int, np.ndarray, float, np.ndarray] | None:
+    """The feet band's top row, the floor zone and the figure's height over FEET_REF_H (px sizes scale with it);
+    None for an empty cell. The floor zone is the band within FEET_FLOOR_RISE of the figure above the floor
+    line under each column: the lowest fur within FEET_FLOOR_REACH of the figure to either side (the floor
+    recedes up the picture, so a back foot and its shadow stand higher than a front foot). The last is the open
+    floor: the band's columns with no fur that near."""
+    h, w = bg_mask.shape
+    fg = ~bg_mask
+    rows = np.where(fg.sum(axis=1) >= 2)[0]
+    if len(rows) == 0:
+        return None
+    top, bot = int(rows[0]), int(rows[-1])
+    band_top = int(bot - FEET_BAND * (bot - top))
+    k, resid = paper_line(rgb, bg)
+    fur = fg & ~((resid < FEET_PAPER_RESID) & (k >= FEET_PAPER_K) & (k <= 1.12))
+    fur[:band_top] = False
+    ys = np.arange(h)[:, None]
+    lowest = np.where(fur.any(axis=0), np.where(fur, ys, -1).max(axis=0), -1)
+    reach = max(1, int(round(FEET_FLOOR_REACH * (bot - top))))
+    padded = np.pad(lowest, reach, constant_values=-1)
+    near = np.max(np.stack([padded[i : i + w] for i in range(2 * reach + 1)]), axis=0)
+    # A column with no fur near it holds only floor (a shadow cast away from the feet): all of its band is floor
+    rise = FEET_FLOOR_RISE * (bot - top)
+    line = np.where(near >= 0, near - rise, band_top)
+    zone = ys >= np.maximum(band_top, line)[None, :]
+    open_floor = (near < 0)[None, :] & (ys >= band_top)
+    return band_top, zone, (bot - top) / FEET_REF_H, open_floor
+
+
+def touches_floor(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray) -> bool:
+    """Whether a cheer or dangle frame is painted standing on the floor: shadowed paper (on the paper line, k under
+    0.9) round its lowest point, FLOOR_CONTACT_SHADOW px per px of figure height or more. A plush held up in the
+    air (Bramble's dangle) casts none there, and its lowest part can be a pale tail tip."""
+    fg = ~bg_mask
+    rows = np.where(fg.sum(axis=1) >= 2)[0]
+    if len(rows) == 0:
+        return False
+    top, bot = int(rows[0]), int(rows[-1])
+    tall = bot - top
+    xs = np.where(fg[bot - int(0.05 * tall) : bot + 1].any(axis=0))[0]
+    y0, y1 = bot - int(0.06 * tall), min(rgb.shape[0], bot + int(0.04 * tall))
+    x0, x1 = max(0, int(xs.min() - 0.15 * tall)), min(rgb.shape[1], int(xs.max() + 0.15 * tall))
+    k, resid = paper_line(rgb[y0:y1, x0:x1], bg[y0:y1, x0:x1])
+    shadow = bg_mask[y0:y1, x0:x1] & (resid < 14.0) & (k < 0.9) & (k > 0.3)
+    return shadow.sum() >= FLOOR_CONTACT_SHADOW * tall
+
+
+def feet_paper_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, pads: np.ndarray | None = None, grounded: bool = True, lit_soles: bool = False) -> np.ndarray:
+    """Paper and floor shadow the matte kept in the feet band (FEET_BAND of the figure).
+
+    Two kinds: (1) paper-line pixels (FEET_PAPER_RESID, FEET_PAPER_K) joined to the outside through other such
+    pixels: the floor shadow round and under the soles, the pale ring the Lantern Kin stand in, the grey bar of
+    shadow that joins two standing feet; (2) sealed pockets of them that hold real paper (POCKET_RESID, POCKET_K):
+    the patch of paper between two standing legs that the shadow under the feet closes off. Fur, felt and boots
+    carry colour or are dark, off the paper line; paw pads (`pads`, paw_pad_mask) stay too. A frame off the ground
+    (`grounded` False: cheer, dangle) has no floor under it, so only (2): its lowest part can be a pale tail tip.
+    """
+    h, w = bg_mask.shape
+    fg = ~bg_mask
+    zones = feet_zones(rgb, bg, bg_mask)
+    if zones is None:
+        return np.zeros((h, w), dtype=bool)
+    band_top, floor_zone, unit, open_floor = zones
+
+    def px(n: float) -> int:
+        return max(1, int(round(n * unit)))
+
+    keep_out = pads if pads is not None else np.zeros((h, w), dtype=bool)
+    k, resid = paper_line(rgb, bg)
+    # With `lit_soles` (the Dress-up cast's cool sheets and the seats off them, where cream and pink pads and pale tail tips sit
+    # in the light (tinted, and brighter than the shadow round the feet) stays, on the floor or not. Not on the warm
+    # Lantern Kin sheet, whose floor ring is just as warm and bright.
+    if grounded and lit_soles:
+        keep_out = keep_out | ((resid >= FEET_LIT_RESID) & (k >= FEET_LIT_K))
+    paperish = (resid < FEET_PAPER_RESID) & (k >= FEET_PAPER_K) & (k <= 1.12)
+    cand = fg & paperish & ~keep_out
+    cand[:band_top] = False
+    if not cand.any():
+        return cand
+    # A sealed patch joined to a paw pad is that pad's shaded edge, where its tint fades too far for paw_pad_mask
+    # (a patch open to the outside is floor shadow, which paw_pad_mask can mistake for a pad where it is tinted)
+    if keep_out.any():
+        near_pad = np.array(Image.fromarray(keep_out.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+        open_to = np.array(Image.fromarray(bg_mask.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+        plab, pn = label_components(cand)
+        on_pad = np.zeros(pn + 1, dtype=bool)
+        on_pad[np.unique(plab[near_pad & cand])] = True
+        on_pad[np.unique(plab[open_to & cand])] = False
+        on_pad[0] = False
+        keep_out = keep_out | on_pad[plab]
+        cand &= ~keep_out
+    # (2) pockets of bright paper anywhere in the band (sealed off, or opening onto the floor between the feet)
+    lab, n = label_components(cand)
+    strict = cand & (resid < POCKET_RESID) & (k >= POCKET_K)
+    seeds = np.bincount(lab[strict], minlength=n + 1)
+    keep = seeds >= POCKET_MIN_PX
+    outside = np.array(Image.fromarray(bg_mask.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+    if not grounded:
+        # Off the ground, paper open to the outside is flooded already: a pocket is sealed, never a pale tail tip
+        keep[np.unique(lab[outside & cand])] = False
+    keep[0] = False
+    found = keep[lab]
+    # (1) on the floor (a raised foot's sole above it, in shadow, can be as grey as the floor) and open to the outside
+    if not grounded:
+        floor_zone = np.zeros((h, w), dtype=bool)
+        open_floor = floor_zone
+    floor = cand & ~found & floor_zone
+    flab, fn = label_components(floor)
+    touching = np.zeros(fn + 1, dtype=bool)
+    touching[np.unique(flab[outside & floor])] = True
+    touching[0] = False
+    found |= touching[flab]
+    # On the floor the shadow can carry the fur's warmth well off the paper line (bounced light): clear that too where
+    # it is joined to the outside, but never pastel fur (off the line by FEET_GROW_SHARE of the most coloured fur near)
+    size = 2 * px(FEET_GROW_FUR_PX) + 1
+    fur_resid = np.array(Image.fromarray(np.clip(resid * fg, 0, 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(size)), dtype=np.float32)
+    off_line = resid < np.minimum(FEET_GROW_RESID, FEET_GROW_SHARE * fur_resid)
+    warm = fg & ~keep_out & (floor_zone | open_floor) & off_line & (k >= FEET_PAPER_K) & (k <= 1.12)
+    wlab, wn = label_components(warm | found)
+    hit = np.zeros(wn + 1, dtype=bool)
+    hit[np.unique(wlab[(outside | found) & (warm | found)])] = True
+    hit[0] = False
+    found |= hit[wlab] & warm
+    # The shadow in a pocket and on the floor takes on some of the fur's warmth near the feet: grow into it a few px
+    # (a pocket anywhere in the band, the floor only on the floor).
+    # (never into fur: off_line, as above)
+    growable = fg & ~keep_out & off_line & (k >= FEET_PAPER_K) & (k <= 1.12)
+    growable[:band_top] = False
+    on_floor = growable & floor_zone
+    pocket_area = found & ~floor
+    floor_area = found & floor
+    for seeds_mask, room in ((pocket_area, growable), (floor_area, on_floor)):
+        grownm = seeds_mask
+        for _ in range(px(FEET_GROW_PX)):
+            grown = np.array(Image.fromarray(grownm.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(3))) > 0
+            nxt = grownm | (grown & room)
+            if (nxt == grownm).all():
+                break
+            grownm = nxt
+        found = found | grownm
+    # What is left of the contact shadow under a cleared gap: a line at most FEET_BRIDGE_PX tall, open above and below.
+    clear = bg_mask | found
+    tall = px(FEET_BRIDGE_PX)
+    up = np.full((h, w), tall + 1)
+    down = np.full((h, w), tall + 1)
+    for d in range(tall, 0, -1):
+        up[d:][clear[:-d]] = d
+        down[:-d][clear[d:]] = d
+    # (in the floor zone; elsewhere in the band only near the paper line, as growth: a streak trailing a heel)
+    thin_line = fg & ~found & ~keep_out & (up + down - 1 <= tall)
+    bridge = thin_line & (floor_zone | (growable if grounded else np.zeros_like(growable)))
+    return found | bridge
+
+
+def box_mean(values: np.ndarray, weight: np.ndarray, radius: int) -> tuple[np.ndarray, np.ndarray]:
+    """Weighted mean of `values` (h x w x 3) over a (2r+1) square, and the weight found there (0 to 1)."""
+    k = 2 * radius + 1
+    wsum = np.zeros(weight.shape, dtype=np.float64)
+    vsum = np.zeros(values.shape, dtype=np.float64)
+    pw = np.pad(weight.astype(np.float64), radius)
+    pv = np.pad(values.astype(np.float64) * weight[..., None], ((radius, radius), (radius, radius), (0, 0)))
+    cw = pw.cumsum(0).cumsum(1)
+    cv = pv.cumsum(0).cumsum(1)
+    cw = np.pad(cw, ((1, 0), (1, 0)))
+    cv = np.pad(cv, ((1, 0), (1, 0), (0, 0)))
+    h, w = weight.shape
+    wsum = cw[k : k + h, k : k + w] - cw[:h, k : k + w] - cw[k : k + h, :w] + cw[:h, :w]
+    vsum = cv[k : k + h, k : k + w] - cv[:h, k : k + w] - cv[k : k + h, :w] + cv[:h, :w]
+    return vsum / np.maximum(wsum, 1e-6)[..., None], wsum / (k * k)
+
+
+def bleed_fur_colour(rgb: np.ndarray, alpha: np.ndarray, pale: np.ndarray) -> np.ndarray:
+    """Give the `pale` soft-edge pixels the colour of the solid fur next to them (FRINGE_RADIUS), so a soft edge
+    between the legs fades to fur, not to a pale line of paper."""
+    solid = (alpha >= 0.99).astype(np.float32)
+    size = 2 * FRINGE_RADIUS + 1
+    weight = np.array(Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(FRINGE_RADIUS)), dtype=np.float32)
+    out = rgb.copy()
+    has = pale & (weight > 255.0 / (size * size) * 0.5)
+    for c in range(3):
+        num = np.array(
+            Image.fromarray(np.clip(rgb[:, :, c] * solid, 0, 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(FRINGE_RADIUS)),
+            dtype=np.float32,
+        )
+        out[:, :, c][has] = np.clip(num[has] / np.maximum(weight[has], 1e-3) * 255.0, 0, 255)
+    return out
+
+
 def extract_sprite_rgba(
     cell_img: Image.Image,
     *,
@@ -202,6 +464,8 @@ def extract_sprite_rgba(
     seed_erode: int = 0,
     strip_leg_gaps: bool = True,
     paper_chroma_max: float | None = None,
+    lit_soles: bool = False,
+    clean_feet: bool = True,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
@@ -242,6 +506,10 @@ def extract_sprite_rgba(
         | ((chroma < shadow_chroma_max) & (luma > shadow_luma_min) & (dist < bg_tol * 2.2))
         | is_floor_shadow
     )
+    # Paw pads as grey as the floor shadow (a raised foot's sole, in shadow) are never backdrop
+    clean_feet = clean_feet and strip_leg_gaps
+    pads = paw_pad_mask(rgb, bg, floor_start) if clean_feet else np.zeros((h, w), dtype=bool)
+    is_bg_candidate &= ~pads
 
     # seed_erode r: flood the backdrop through candidates eroded by r px, then grow it back r px. A
     # channel narrower than 2r + 1 (a pale rim light where fur meets the backdrop) no longer lets the
@@ -268,7 +536,7 @@ def extract_sprite_rgba(
 
     # Clear the enclosed leg gap (and any other sealed-off patch of studio paper between limbs)
     if strip_leg_gaps:
-        bg_mask = bg_mask | enclosed_gap_mask(rgb, bg, bg_mask, cast_shadow)
+        bg_mask = bg_mask | (enclosed_gap_mask(rgb, bg, bg_mask, cast_shadow) & ~pads)
 
     # Keep only the largest connected foreground component so detached studio floor
     # shadows under jumping/dangling feet (cheer, dangle) are 100% eliminated.
@@ -279,13 +547,23 @@ def extract_sprite_rgba(
             sizes[0] = 0
             bg_mask = comp != int(np.argmax(sizes))
 
+    # Paper and floor shadow left round and between the feet (see feet_paper_mask), then the largest piece again
+    if clean_feet:
+        grounded = not airborne or touches_floor(rgb, bg, bg_mask)
+        bg_mask = bg_mask | feet_paper_mask(rgb, bg, bg_mask, pads, grounded=grounded, lit_soles=lit_soles)
+        comp, n = label_components(~bg_mask)
+        if n > 1:
+            sizes = np.bincount(comp.ravel(), minlength=n + 1)
+            sizes[0] = 0
+            bg_mask = comp != int(np.argmax(sizes))
+
     # Also trim ultra-pale beige paper contact sliver right beneath grounded soles
     if strip_floor_shadow:
         ys_fg = np.where(~bg_mask)[0]
         if len(ys_fg) > 0:
             y_bot = int(ys_fg.max())
             sole_band = np.arange(h)[:, None] >= (y_bot - 12)
-            pale_shadow = sole_band & (chroma < 42.0) & (luma > 165.0)
+            pale_shadow = sole_band & (chroma < 42.0) & (luma > 165.0) & ~pads
             bg_mask = bg_mask | pale_shadow
 
     # Dilate bg_mask by 3px to build a clean anti-aliased fur transition band
@@ -314,6 +592,14 @@ def extract_sprite_rgba(
     # Also gently warm-desaturate paper bleed on outermost semi-opaque edge pixels
     very_edge = (alpha_out > 0.05) & (alpha_out < 0.70)
     decon[very_edge] = np.clip(decon[very_edge] * 0.92, 0, 255)
+    # In the legs every soft edge takes the colour of the fur beside it: unmixed from the paper, an edge between
+    # two legs still came out pale (a light line between dark legs on the floor).
+    if clean_feet:
+        rows = np.where((alpha_out > 0.5).sum(axis=1) >= 2)[0]
+        if len(rows):
+            legs = np.zeros((h, w), dtype=bool)
+            legs[int(rows[-1] - LEG_SOFT_EDGE * (rows[-1] - rows[0])) :] = True
+            decon = bleed_fur_colour(decon, alpha_out, legs & (alpha_out > 0.0) & (alpha_out < 0.99))
 
     rgba = np.dstack([decon.astype(np.uint8), (alpha_out * 255).astype(np.uint8)])
     return Image.fromarray(rgba, mode="RGBA")
@@ -516,6 +802,7 @@ def build_character_atlas(
     shadow_luma_min: float = 170.0,
     floor_start_pct: float | None = None,
     paper_chroma_max: float | None = None,
+    lit_soles: bool = False,
 ) -> list[Image.Image]:
     sheet = Image.open(sheet_path).convert("RGB")
     sw, sh = sheet.size
@@ -540,6 +827,7 @@ def build_character_atlas(
             strip_inner_holes=strip_inner_holes,
             floor_start_pct=floor_start_pct,
             paper_chroma_max=paper_chroma_max,
+            lit_soles=lit_soles,
         )
         if scarf_recolor is not None:
             rgba = recolor_teal_scarf(rgba, *scarf_recolor)
@@ -562,6 +850,34 @@ def build_character_atlas(
     atlas.save(out_path, format="WEBP", quality=92, method=6)
     print(f"Wrote {out_path.name}: {atlas.size}, {out_path.stat().st_size / 1024:.1f} KB")
     return frames
+
+
+# The Lantern's smooth walk strip (plush/<id>-walk.webp, WALK_STRIPS): four stride frames painted in one row on a tall
+# sheet, the feet about 80% down, so the floor zone starts higher than in the 4x2 sheets.
+WALK_STRIP_SHEETS = {"lantern": ("lantern_smooth_walk_strip_1797559831266.jpg", 286)}
+WALK_STRIP_FLOOR = 0.72
+
+
+def build_walk_strip(sheet_path: Path, out_path: Path, frames: int, target_h: int) -> list[Image.Image]:
+    """Matte a row of walk frames (the 4x2 atlases' matte) into one strip of 256x320 cells, feet on footY 308."""
+    sheet = Image.open(sheet_path).convert("RGB")
+    cw = sheet.width // frames
+    cells = []
+    for i in range(frames):
+        cell = sheet.crop((i * cw, 0, (i + 1) * cw, sheet.height))
+        cells.append(normalize_frame(extract_sprite_rgba(cell, floor_start_pct=WALK_STRIP_FLOOR), target_h=target_h, foot_y=308))
+    strip = Image.new("RGBA", (CELL_W * frames, CELL_H), (0, 0, 0, 0))
+    for i, c in enumerate(cells):
+        strip.alpha_composite(c, (i * CELL_W, 0))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    strip.save(out_path, format="WEBP", quality=92, method=6)
+    print(f"Wrote {out_path.name}: {strip.size}, {out_path.stat().st_size / 1024:.1f} KB")
+    return cells
+
+
+def build_walk_strips() -> None:
+    for skin, (sheet, target_h) in WALK_STRIP_SHEETS.items():
+        build_walk_strip(ARTIFACTS / sheet, OUT_PLUSH / f"{skin}-walk.webp", WALK_STRIPS[skin], target_h)
 
 
 def build_village_trees(sheet_path: Path) -> list[Image.Image]:
@@ -752,6 +1068,7 @@ def main() -> None:
     build_character_atlas(bead_sheet, OUT_PLUSH / "wick.webp", scarf_recolor=(352.0, 1.35, 0.92))
     build_character_atlas(bead_sheet, OUT_PLUSH / "glim.webp", scarf_recolor=(138.0, 1.10, 0.80))
     build_character_atlas(look_sheet, OUT_PLUSH / "pipkin.webp", scarf_recolor=(292.0, 1.05, 0.84))
+    build_walk_strips()
 
     # Core friends + wearable model variants (real worn gear, never floating stickers!)
     build_character_atlas(nubbin_sheet, OUT_PLUSH / "nubbin.webp", strip_inner_holes=False, target_h=258)
@@ -833,7 +1150,7 @@ def main() -> None:
 
 # Nano Banana 3 studio-white matting: keeps bright cream cloud tufts & pale cheek highlights solid
 # while sweeping 100% of the soft studio floor shadow under grounded feet.
-DRESS_UP_MATTING = dict(bg_tol=18.0, shadow_chroma_max=12.0, shadow_luma_min=228.0, floor_start_pct=0.76, paper_chroma_max=12.0)
+DRESS_UP_MATTING = dict(bg_tol=18.0, shadow_chroma_max=12.0, shadow_luma_min=228.0, floor_start_pct=0.76, paper_chroma_max=12.0, lit_soles=True)
 
 
 def build_dress_up_only() -> None:
@@ -958,8 +1275,16 @@ def border_connected(mask: np.ndarray) -> np.ndarray:
     return seen
 
 
-def matte_seat(painting: Path) -> Image.Image:
-    """One seat painting on clean alpha, trimmed to the figure."""
+# Seated, a plush shows its soles (cream and pink pads) and its tail low down, by the floor: they keep their lit
+# pixels (lit_soles), except on the Lantern Kin's warm paintings, whose floor ring is as warm and bright as they are.
+SEAT_WARM_PAPER = {"lantern", "wick", "glim", "pipkin"}
+# The Dress-up cast's seats were clean of paper already, and their cream tails and pads sit right on the floor's
+# shadow: they keep the matte without the feet steps (clean_feet off), which only frayed them.
+SEAT_PLAIN_FEET = {"puff", "sprout", "plum"}
+
+
+def matte_seat(painting: Path, lit_soles: bool = False, clean_feet: bool = True) -> Image.Image:
+    """One seat painting on clean alpha, trimmed to the figure (`lit_soles`: see feet_paper_mask)."""
     src = np.array(Image.open(painting).convert("RGB"), dtype=np.float32)
     # A seated plush leaves a wide grey contact shadow under its tail and legs, darker than the
     # standing frames' one. Paint the neutral grey below 72% of the height back to the studio
@@ -976,15 +1301,19 @@ def matte_seat(painting: Path) -> Image.Image:
     src[shadow] = bg[shadow]
     # The backdrop is near-neutral (chroma under 10), so a tight neutral band keeps the pale cream hat cuff and tail.
     rgba = extract_sprite_rgba(
-        Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0, seed_erode=SEAT_SEED_ERODE, bg_tol=SEAT_BG_TOL
+        Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0, seed_erode=SEAT_SEED_ERODE, bg_tol=SEAT_BG_TOL,
+        lit_soles=lit_soles,
+        clean_feet=clean_feet,
     )
     ys, xs = np.where(np.array(rgba)[:, :, 3] > 28)
     return rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
 
 
-def build_seat_frame(painting: Path, standing_idle: Image.Image, scarf_rgb: tuple[int, int, int]) -> Image.Image:
+def build_seat_frame(
+    painting: Path, standing_idle: Image.Image, scarf_rgb: tuple[int, int, int], lit_soles: bool = False, clean_feet: bool = True
+) -> Image.Image:
     """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308."""
-    trimmed = matte_seat(painting)
+    trimmed = matte_seat(painting, lit_soles, clean_feet)
     scale = head_height(standing_idle, scarf_rgb) / head_height(trimmed, scarf_rgb)
     target_h = int(round(trimmed.height * scale))
     stand_h = int(np.ptp(np.where(np.array(standing_idle)[:, :, 3] > 28)[0])) + 1
@@ -1004,7 +1333,7 @@ def build_seats() -> None:
             sheet = f"{cid}-{look}" if look else cid
             painting = REPO / "art/characters" / cid / "seat" / f"{sheet}_seat.jpg"
             atlas = Image.open(OUT_PLUSH / f"{sheet}.webp").convert("RGBA")
-            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H)), SEAT_SCARF_RGB[cid]))
+            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H)), SEAT_SCARF_RGB[cid], cid not in SEAT_WARM_PAPER, cid not in SEAT_PLAIN_FEET))
         out = OUT_PLUSH / f"{cid}-seat.webp"
         sheet_img = Image.new("RGBA", (CELL_W * len(cells), CELL_H), (0, 0, 0, 0))
         for i, cell in enumerate(cells):
@@ -1018,6 +1347,10 @@ if __name__ == "__main__":
 
     if "--seat" in sys.argv:
         build_seats()
+        write_hat_anchors()
+        sys.exit(0)
+    if "--walk-strip" in sys.argv:
+        build_walk_strips()
         write_hat_anchors()
         sys.exit(0)
     if "--dress-up-only" in sys.argv:

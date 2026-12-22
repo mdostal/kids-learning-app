@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { LANTERN_ASSETS } from '../../src/core/lantern/assets';
 import type { PlushHatAnchor } from '../../src/core/lantern/plushAnchors';
@@ -98,4 +99,76 @@ describe('the Dress-up hat fits every plush head', () => {
       expect(p.x + p.w, cell).toBeLessThanOrEqual(PLUSH_CELL.width / 2);
     }
   });
+
+  // Founder, 12-20: "Panda's ears are completely covered by the Dress-up hat". Its round ears sit low on the head,
+  // half inside the head dome, so only their tips came back over the hat; the whole ear does now.
+  it("shows Rocket Panda's whole ears over the hat, not just their tips", async () => {
+    const panda = PLUSH_SKINS.find((s) => s.skin === 'panda')!;
+    const raw = async (file: string) => sharp(join(ROOT, file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const atlas = await raw(panda.file);
+    const over = await raw(PLUSH_OVER_HAT_ASSET.file);
+    // The piece's alpha is softened to half along its cut (hat_fit.over_hat_piece): count it from there.
+    const dark = (d: Buffer, i: number, alpha = 200) => d[i + 3]! > alpha && 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]! < EAR_LUMA;
+    const shares: string[] = [];
+    panda.hatAnchor.forEach((anchor, f) => {
+      const p = anchor.over;
+      expect(p, `panda frame ${f}`).not.toBeNull();
+      const ox = (f % 4) * PLUSH_CELL.width;
+      const oy = Math.floor(f / 4) * PLUSH_CELL.height;
+      const a = anchor.width / 2;
+      const b = anchor.y - anchor.skullTop + 2;
+      const W = PLUSH_CELL.width;
+      const brim = Math.floor(anchor.y + PLUSH_CELL.footY); // cell rows above this are above the brim
+      const cx = anchor.x + W / 2;
+      const inDome = (x: number, y: number) => ((x - cx) / a) ** 2 + ((y - brim) / b) ** 2 <= 1;
+      const isDark = (x: number, y: number) => dark(atlas.data, ((oy + y) * atlas.info.width + ox + x) * 4);
+      // The ears: dark fur above the brim joined to the dark fur outside the head dome (the eye patches, also dark,
+      // reach above the brim inside the dome but are not joined to the ears).
+      const ear = new Uint8Array(W * brim);
+      const queue: number[] = [];
+      for (let y = 0; y < brim; y++) {
+        for (let x = 0; x < W; x++) {
+          if (!inDome(x, y) && isDark(x, y)) {
+            ear[y * W + x] = 1;
+            queue.push(y * W + x);
+          }
+        }
+      }
+      while (queue.length) {
+        const i = queue.pop()!;
+        const x0 = i % W;
+        const y0 = (i - x0) / W;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = x0 + dx;
+            const y = y0 + dy;
+            if (x < 0 || y < 0 || x >= W || y >= brim || ear[y * W + x] || !isDark(x, y)) continue;
+            ear[y * W + x] = 1;
+            queue.push(y * W + x);
+          }
+        }
+      }
+      let hidden = 0;
+      let shown = 0;
+      for (let y = 0; y < brim; y++) {
+        for (let x = 0; x < W; x++) {
+          if (!ear[y * W + x] || !inDome(x, y)) continue;
+          hidden++;
+          const px = x - W / 2 - p!.x;
+          const py = y - PLUSH_CELL.footY - p!.y;
+          if (px >= 0 && py >= 0 && px < p!.w && py < p!.h && dark(over.data, ((p!.ay + py) * over.info.width + p!.ax + px) * 4, 100)) shown++;
+        }
+      }
+      expect(hidden, `panda frame ${f}: dark ear px inside the head dome`).toBeGreaterThan(MIN_EAR_PX);
+      if (shown < EAR_SHOWN * hidden) shares.push(`frame ${f}: ${shown}/${hidden}`);
+    });
+    expect(shares, 'panda frames whose ears the hat still hides (shown/ear px)').toEqual([]);
+  });
 });
+
+/** Panda ear fur is darker than this (luma); its cream head is far lighter. */
+const EAR_LUMA = 110;
+/** Each frame has at least this many dark ear px inside the head dome, above the brim. */
+const MIN_EAR_PX = 15;
+/** Share of those the over-hat piece draws back over the hat. */
+const EAR_SHOWN = 0.9;
