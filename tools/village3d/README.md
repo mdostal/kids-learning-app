@@ -9,7 +9,7 @@ one, so that a fly-over or fly-through moves through real geometry instead of ti
 - The three cabins are low-poly models fitted to their painted silhouettes. Their fronts carry the
   painting by camera projection. Their sides and backs are Gemini paintings made from crops of the
   same picture.
-- Every painted pine is a 3D tree. The stone arch and the sled are simple models.
+- Every painted pine is a 3D tree. The stone arch is a simple model. The [sled](sled/README.md) has bent runners, a slatted deck and rider anchors.
 
 Output:
 
@@ -68,7 +68,7 @@ work area; nothing big is written to the repo.
 | 9. kit | `v3d_blender -b -P tools/village3d/build_scene.py -- --work $W --no-stretch-guard --save $W/village-bake.blend`, then `v3d_blender -b $W/village-bake.blend -P tools/village3d/export_kit.py -- --work $W --out art/3d/village/village.glb` | `art/3d/village/village.glb` and `village.json` |
 | 10. kit check | `v3d_blender -b -P tools/village3d/check_glb.py -- --glb art/3d/village/village.glb --painting art/3d/village/source/painting.jpg --out $W/export/check` | renders the `.glb` alone from its camera and 35° off; exits 1 past `--max-mae` |
 
-The hand-picked pixels (cabin corners, the clearing, every pine's tip and foot, the sled, the arch,
+The hand-picked pixels (cabin corners, the clearing, every pine's tip and foot, the original sled, the arch,
 the ground holes) are in `data/annotations.json`. The solved results of record are committed
 in `data/`: `camera.json`, `cabins.json` and `pines.json`. `tests/unit/village3dKit.test.ts` checks
 them, the env pins and the kit.

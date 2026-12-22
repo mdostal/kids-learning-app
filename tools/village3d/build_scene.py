@@ -7,7 +7,7 @@ design §B2). Grown from tools/arrival/render.py (the designed camera-projection
         [--frames] [--closeups] [--stills 0,37,74] [--save $VILLAGE3D_SCRATCH/village.blend]
 
 Reads (all under --work): solve/camera.json, cabins/cabins.json, terrain/terrain.npz,
-terrain/pines.json, tex/*, and tools/village3d/data/annotations.json (sled, arch).
+terrain/pines.json, tex/*, and tools/village3d/data/annotations.json (arch).
 
 What is real geometry here:
   - the snow terrain (a heightfield from monocular depth, clearing levelled, cabin pads);
@@ -39,6 +39,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from kit import cabin_geom  # noqa: E402
+from sled import build_sled as sled_model, hill  # noqa: E402
 
 OUT_W, OUT_H = 1180, 820
 FPS = 25
@@ -365,13 +366,19 @@ def build_terrain(work, mats, coll):
     sk = mesh_object("snow_skirt", [(-260, -120, -0.4), (300, -120, -0.4), (300, 380, -0.4), (-260, 380, -0.4)], [(0, 1, 2, 3)], coll)
     sk.data.materials.append(ob.data.materials[0])
 
+    return ob, terrain_height(t)
+
+
+def terrain_height(t):
+    z, x0, y0, cell = t["z"], float(t["x0"]), float(t["y0"]), float(t["cell"])
+
     def zf(x, y):
         fx = np.clip((x - x0) / cell - 0.5, 0, z.shape[1] - 1.001)
         fy = np.clip((y - y0) / cell - 0.5, 0, z.shape[0] - 1.001)
         i, j = int(fy), int(fx)
         ty, tx = fy - i, fx - j
         return float(z[i, j] * (1 - tx) * (1 - ty) + z[i, j + 1] * tx * (1 - ty) + z[i + 1, j] * (1 - tx) * ty + z[i + 1, j + 1] * tx * ty)
-    return ob, zf
+    return zf
 
 
 WALL_FACES = {"wall_front": "front", "gable_front": "front", "wall_back": "back", "gable_back": "back",
@@ -583,30 +590,19 @@ def build_arch(ann, proj, zf, mats, coll):
     return ob
 
 
-def build_sled(ann, proj, zf, mats, coll):
-    pts = [ray_hit(proj, zf, c) for c in ann["sled"]["corners"]]
-    c = sum(pts, Vector()) / 4
-    ax = (pts[1] - pts[0] + pts[2] - pts[3]) / 2
-    ay = (pts[3] - pts[0] + pts[2] - pts[1]) / 2
-    L, Wd = ax.length, ay.length
-    ax, ay = ax.normalized(), ay.normalized()
-    up = Vector((0, 0, 1))
-    verts, faces = [], []
-
-    def box(cu, cv, cz, hu, hv, hz):
-        base = len(verts)
-        for dz in (-hz, hz):
-            for du, dv in ((-hu, -hv), (hu, -hv), (hu, hv), (-hu, hv)):
-                verts.append(c + ax * (cu + du) + ay * (cv + dv) + up * (cz + dz))
-        faces.extend([(base + 4, base + 5, base + 6, base + 7), (base + 0, base + 1, base + 5, base + 4), (base + 1, base + 2, base + 6, base + 5),
-                      (base + 2, base + 3, base + 7, base + 6), (base + 3, base + 0, base + 4, base + 7), (base, base + 3, base + 2, base + 1)])
-    for i in range(4):  # seat slats
-        box(0, -Wd / 2 + Wd * (i + 0.5) / 4, 0.42, L / 2, Wd / 9, 0.04)
-    for s in (-1, 1):  # runners
-        box(0, s * Wd * 0.42, 0.18, L / 2 * 1.05, 0.05, 0.2)
-    box(L / 2 * 0.95, 0, 0.6, 0.05, Wd / 2, 0.2)  # back rest
-    ob = mesh_object("sled", verts, faces, coll, recalc=True)
-    ob.data.materials.append(mats.painted("sled_wood", mats.color_fallback((0.35, 0.17, 0.06))))
+def build_sled(proj, zf, mats, coll):
+    ob = sled_model.build(coll)
+    ob.matrix_world = hill.pose(proj, zf, 0)
+    # Keep the curved grain, including on the hidden side. The village uses
+    # emission for its depth pass and for the kit's unlit texture bake.
+    mat = ob.data.materials[0]
+    image = next(n.image for n in mat.node_tree.nodes if n.type == "TEX_IMAGE")
+    g = Graph(mat)
+    uv = g.node("ShaderNodeUVMap", uv_map="Wood")
+    rgb = g.image(image, uv.outputs["UV"]).outputs["Color"]
+    _, _, _, depth = proj.nodes(g)
+    mats._finish(g, mats.shaded(g, rgb, ambient=.44, gain=.74), depth)
+    mats.all.append(mat)
     return ob
 
 
@@ -734,7 +730,7 @@ def main():
         build_cabin(n, p, mats, coll)
     build_pines(work, mats, coll)
     build_arch(ann, proj, zf, mats, coll)
-    build_sled(ann, proj, zf, mats, coll)
+    build_sled(proj, zf, mats, coll)
     set_cam(cam, proj.camera_matrix(), fov_paint)
     mats.set_mode(depth=True)
     scene.render.resolution_x, scene.render.resolution_y = proj.W * 2, proj.H * 2
@@ -760,7 +756,7 @@ def main():
         build_cabin(n, p, mats, coll)
     build_pines(work, mats, coll)
     build_arch(ann, proj, zf, mats, coll)
-    build_sled(ann, proj, zf, mats, coll)
+    build_sled(proj, zf, mats, coll)
     mats.set_mode(depth=False)
     scene.render.resolution_x, scene.render.resolution_y = OUT_W, OUT_H
     scene.render.filter_size = 1.2
@@ -822,4 +818,5 @@ def main():
     print("done")
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,64 @@
+{
+  "units": "metres",
+  "forward": "+X",
+  "up": "+Z",
+  "size": [
+    3.434591770172119,
+    1.5750000476837158,
+    1.4075236320495605
+  ],
+  "triangles": 9412,
+  "bytes": 356508,
+  "nodes": {
+    "sled": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "ground_back": [
+      -0.8288549780845642,
+      0.0,
+      0.0
+    ],
+    "ground_front": [
+      0.6674849987030029,
+      0.0,
+      0.0
+    ],
+    "rope": [
+      0.9315450191497803,
+      0.0,
+      0.6724799871444702
+    ],
+    "seat_back": [
+      -0.5207849740982056,
+      0.0,
+      0.8476049900054932
+    ],
+    "seat_front": [
+      0.39609000086784363,
+      0.0,
+      0.8476049900054932
+    ]
+  },
+  "parameters": {
+    "metres_per_unit": 0.0075,
+    "length_scale": 0.978,
+    "height_scale": 0.934,
+    "origin_x": 140,
+    "deck_length": 280,
+    "deck_width": 208,
+    "deck_height": 121,
+    "plank_thickness": 16,
+    "gap": 2.6,
+    "rake": 23,
+    "rise": 83,
+    "runner_spacing": 180,
+    "runner_width": 28,
+    "runner_height": 25,
+    "rear_leg": 27,
+    "front_leg": 231,
+    "tail": -39,
+    "grain_seed": 381
+  }
+}
