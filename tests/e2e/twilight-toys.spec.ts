@@ -251,6 +251,8 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
     const { x, y, width, height } = CHIME_BRIDGE.area;
     const corner = placePart({ x: x + width / 2 - 6, y: y + height / 2 - 6 }, BRIDGE_ANCHOR, pose, DECK.centre);
     expect(nearestNode(corner)).toBe('plazaSW');
+    // The card has closed and the camera has come back to the guide: the tap lands where it is aimed.
+    await mapSettled(page);
     await tapMap(page, corner, "the snow under the bridge picture's south-east corner");
     await guideAt('plazaSW');
     expect(await notes()).toBe('none');
