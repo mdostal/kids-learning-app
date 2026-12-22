@@ -126,10 +126,9 @@ export const SLED_SEATS: Readonly<Record<SledSeat, Pt>> = {
 
 /**
  * Where each rider lands when it hops out at the bottom of the run, in painting px from the sled's
- * centre: past the sled's nose, on the snow in front of it, so nobody is left standing inside the sled
- * while it goes home. The guide lands further down the hill, the second rider beside it.
+ * centre: on the near side of the runners. Jumping forward past the nose would land on the bridge.
  */
-export const SLED_HOP_OFF = { hero: { dx: 124, dy: 42 }, rider: { dx: 70, dy: 60 } } as const;
+export const SLED_HOP_OFF = { hero: { dx: 63, dy: 84 }, rider: { dx: -15, dy: 93 } } as const;
 
 /**
  * Where the riders stand to climb on (painting px from the crest of the run, `SLED_RIDE[0]`, the

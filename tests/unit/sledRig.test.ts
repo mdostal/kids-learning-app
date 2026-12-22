@@ -349,18 +349,23 @@ describe('after the ride (founder 12-21: nobody walks back up the hill)', () => 
     return side.every((v) => v >= 0) || side.every((v) => v <= 0);
   };
 
-  it('the riders hop out past the nose of the sled: off its ground, right of its runners, side by side', () => {
-    const nose = Math.max(...SLED_FOOTPRINT.map((q) => q.x * SLED_RIDE_SCALE));
+  it('stays west of the footbridge through the run and both hops', () => {
+    // The western post is at x=330 in the painting. Include the runner shadow
+    // and the half-width of a standing plush walker, not just the seat points.
+    for (const p of SLED_RIDE) expect(p.x + SLED_REST_WIDTH * SLED_RIDE_GROW / 2 + 12).toBeLessThan(330);
+    for (const who of ['hero', 'rider'] as const) expect(landing(who).x + 50).toBeLessThan(330);
+  });
+
+  it('the riders hop out on the near side, off the runners and side by side', () => {
     for (const who of ['hero', 'rider'] as const) {
       expect(onFootprint(off(who)), `${who} lands on the sled`).toBe(false);
-      expect(SLED_HOP_OFF[who].dx, `${who} lands past the near runner`).toBeGreaterThan(SLED_FOOTPRINT[1]!.x * SLED_RIDE_SCALE + 40);
+      expect(SLED_HOP_OFF[who].dy, `${who} lands beyond the runner`).toBeGreaterThan(SLED_FOOTPRINT[1]!.y * SLED_RIDE_SCALE + 16);
       // A hop, not a flight: within a sled's length of where it sat.
       const seat = SLED_SEATS[who === 'hero' ? 'front' : 'back'];
       expect(len({ x: seat.x * SLED_RIDE_SCALE, y: seat.y * SLED_RIDE_SCALE }, off(who)), `${who} hops`).toBeLessThan(SLED_REST_WIDTH * SLED_RIDE_GROW * 0.75);
       for (const b of PAINTED_BLOCKERS) expect(insideOutline(landing(who), b.outline), `${who} lands on ${b.id}`).toBe(false);
     }
-    expect(SLED_HOP_OFF.hero.dx, 'the guide lands past the nose').toBeGreaterThan(nose);
-    expect(len(off('hero'), off('rider')), 'room for two').toBeGreaterThan(45);
+    expect(len(off('hero'), off('rider')), 'room for two').toBeGreaterThan(75);
   });
 
   it('from the bottom the guide walks the trails straight to where it was, never back towards the crest first', () => {

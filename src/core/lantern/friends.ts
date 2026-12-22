@@ -157,3 +157,22 @@ export function buddyTarget(
   if (Math.hypot(tx - buddy.x, ty - buddy.y) < BUDDY_FOLLOW_THRESHOLD) return null;
   return { x: tx, y: ty };
 }
+
+/** Space for two plush walkers, including a little snow between their coats (screen px). */
+const STEP_ASIDE = 144;
+
+/** Overlap in the painting matters even when a friend stands a little further up the trail. */
+export function nearFriend(p: Pt, other: Pt, margin = 0): boolean {
+  return Math.abs(p.x - other.x) < STEP_ASIDE - 8 + margin && Math.abs(p.y - other.y) < 174;
+}
+
+/** At rest, step to the nearer clear side. Prefer open ground over a roof or sign. */
+export function besideFriends(at: Pt, friends: readonly Pt[], crowd: (p: Pt) => number): Pt {
+  const near = friends.find((f) => nearFriend(at, f));
+  if (!near) return at;
+  const side = at.x < near.x ? -1 : 1;
+  const choices = [side, -side].map((dir) => ({ x: near.x + dir * STEP_ASIDE, y: at.y }))
+    .filter((p) => !friends.some((f) => nearFriend(p, f)));
+  if (!choices.length) return at;
+  return choices.reduce((best, p) => crowd(p) < crowd(best) ? p : best);
+}
