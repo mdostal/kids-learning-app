@@ -117,6 +117,11 @@ export const Tones = {
     { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
     { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
   ],
+  /** A bucket of wet sand patted down: a soft low thump and a little pat (PANT-2845). */
+  pat: [
+    { freq: 240, to: 150, ms: 70, wave: 'triangle', vol: 0.5 },
+    { freq: 320, to: 260, ms: 40, wave: 'triangle', vol: 0.3 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },
