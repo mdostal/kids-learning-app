@@ -24,8 +24,9 @@ import { ERRANDS } from './errands';
 import { BRIDGE_PIVOT } from './footbridge';
 import { FRIEND_SPOTS } from './friends';
 import { HOME_MAP, HOME_PLAYS, HOME_SPOTS, SPOT_CRITTERS, TRAIL_EDGES, TRAIL_NODES, type Pt } from './homeMap';
+import { SLED_GROUND } from './sledRig';
 import { MAP_TOYS } from './toyland';
-import { WORLD_THINGS, type WorldThing } from './worldThings';
+import { SLED, WORLD_THINGS, type WorldThing } from './worldThings';
 import { WORLD_TREASURES } from './worldTreasures';
 
 /** Painted critters that are birds: they may perch on a thing. Everyone else stands on open ground. */
@@ -97,6 +98,11 @@ export function mapItems(): MapItem[] {
   for (const play of HOME_PLAYS) for (const g of play.games) items.push({ id: `game-${g.activityId}`, kind: 'game', at: g.at, r: 42 });
   for (const thing of WORLD_THINGS) {
     for (const part of thing.parts) {
+      // The sled is a picture far bigger than the ground it stands on: its runners' footprint counts, not its tap reach.
+      if (thing.id === SLED.id) {
+        items.push({ id: `${thing.id}/${part.id}`, kind: 'thing', at: placedPart(thing, { x: part.at.x + SLED_GROUND.dx, y: part.at.y + SLED_GROUND.dy }), r: Math.round(SLED_GROUND.r) });
+        continue;
+      }
       items.push({ id: `${thing.id}/${part.id}`, kind: 'thing', at: placedPart(thing, part.at), r: Math.max(14, part.r), ...(WALK_ON.has(thing.id) ? { walkOn: true } : {}) });
     }
   }

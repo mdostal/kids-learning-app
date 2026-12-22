@@ -3,7 +3,7 @@ import { expectScene, tapDesign } from './helpers';
 import { mapSettled, tapSign } from './lantern-helpers';
 import { toScreen, trailBetween, TRAIL_NODES, type TrailNode } from '../../src/core/lantern/homeMap';
 import { PLUSH_SKINS } from '../../src/core/lantern/plushSprites';
-import { SLED } from '../../src/core/lantern/worldThings';
+import { SLED, SLED_RIDE } from '../../src/core/lantern/worldThings';
 
 /*
  * Verify for the grounded walk, canopy peek-a-boo and sled rig (PANT-2633; plan §6 in
@@ -180,25 +180,29 @@ async function ride(page: Page, info: import('@playwright/test').TestInfo, quali
     await page.waitForTimeout(Math.max(0, at - (Date.now() - start)));
     await snap(page, info, `${walker}-${quality}-${at}ms`);
   }
-  await expect(game).toHaveAttribute('data-sled-ride', 'dismount', { timeout: waitFor(10_000) });
+  // The riders hop off at the bottom; the empty sled is back at the crest by itself, and only then is it free again.
+  await expect(game).toHaveAttribute('data-sled-ride', 'back', { timeout: waitFor(10_000) });
   await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
   expect(errors).toEqual([]);
   return recorded(page);
 }
+
+/** The ride's states in order: climb on, ride, hop off at the bottom, the empty sled back at the crest. */
+const RIDE_STATES = ['mount', 'riding', 'dismount', 'back'];
 
 test.describe('sled ride (plan §5, §6.4)', () => {
   // Story 1: the guide rides in front with Nubbin behind.
   // The founder moved tree-sled-fir off the run on 12-19, so no canopy hides the riders any more.
   test('Story 1: the guide and Nubbin mount, ride and step off', async ({ page }, info) => {
     const log = await ride(page, info, 'rich', 'lantern', 'nubbin');
-    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(RIDE_STATES);
   });
 
   for (const { skin } of PLUSH_SKINS) {
     test(`${skin} as hero rides the sled on Rich`, async ({ page }, info) => {
       const buddy = skin === 'nubbin' ? 'wick' : 'nubbin';
       const log = await ride(page, info, 'rich', skin, buddy);
-      expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+      expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(RIDE_STATES);
     });
   }
 
@@ -256,9 +260,128 @@ test.describe('sled ride (plan §5, §6.4)', () => {
     expect(at.t - off.t, 'the walk takes walking time').toBeGreaterThan(1_200);
   });
 
+  // The founder (12-21): the sled was a small painted one swapped for a much bigger cut, and after the ride the
+  // riders trudged up the hill with it and then walked all the way back to where they had been.
+  test('the sled is a prop that grows no more than 1.15x, the riders sit on its deck, it comes home by itself and the guide walks straight back from the bottom', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => ((window as unknown as Record<string, unknown>).__klaTapSweep = true));
+    // Below the hill, on the trail the sled lands by: the way home from the bottom never leads back up the slope.
+    await openAt(page, 's1p18', 'rich', { walker: 'lantern', buddy: 'nubbin' });
+    const game = page.locator('#game');
+    const home = toScreen(TRAIL_NODES.s1p18);
+    const crest = toScreen(SLED.parts[0]!.at);
+    const bottom = toScreen(SLED_RIDE[2]!);
+    type Frame = { hx: number; hy: number; bx: number; by: number; sx: number; sy: number; scale: number; angle: number; alpha: number; shown: boolean; w: number; ride: string };
+    await page.evaluate(() => {
+      type Obj = { x: number; y: number; scaleX: number; rotation: number; alpha: number; visible: boolean; width: number };
+      const g = (window as unknown as { __klaGame: { scene: { getScene(k: string): { children: { getByName(n: string): Obj | null } } } } }).__klaGame;
+      const scene = g.scene.getScene('hub');
+      const track: unknown[] = [];
+      (window as unknown as { __sledTrack: unknown[] }).__sledTrack = track;
+      const tick = (): void => {
+        const hero = scene.children.getByName('guide');
+        const buddy = scene.children.getByName('buddy');
+        const sled = scene.children.getByName('sled');
+        if (hero && buddy && sled)
+          track.push({ hx: hero.x, hy: hero.y, bx: buddy.x, by: buddy.y, sx: sled.x, sy: sled.y, scale: sled.scaleX, angle: sled.rotation, alpha: sled.alpha, shown: sled.visible, w: sled.width, ride: document.getElementById('game')!.dataset.sledRide ?? '' });
+        if (track.length < 20_000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+    const [sx, sy] = entry!.split(':')[1]!.split(',').map(Number) as [number, number];
+    const at = { x: sx - Number(await game.getAttribute('data-cam-x')), y: sy - Number(await game.getAttribute('data-cam-y')) };
+    // From down here the sled is in the top left corner of the screen: tap the part of it clear of the buttons there.
+    const tap = { x: Math.max(at.x, 60), y: Math.max(at.y, 150) };
+    expect(Math.hypot(tap.x - at.x, tap.y - at.y), `the sled can be tapped from s1p18 (it is at ${at.x},${at.y})`).toBeLessThan(70);
+    await tapDesign(page, tap.x, tap.y);
+    await expect(game).toHaveAttribute('data-sled-ride', 'back', { timeout: waitFor(40_000) });
+    await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(5_000) });
+    // The guide is back where it stood when the sled was tapped.
+    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(home.x)},${Math.round(home.y)}`, { timeout: waitFor(15_000) });
+    await page.waitForTimeout(500);
+    const track = await page.evaluate(() => (window as unknown as { __sledTrack: Frame[] }).__sledTrack);
+    const first = (state: string): number => track.findIndex((f) => f.ride === state);
+    const [mount, riding, dismount, back] = RIDE_STATES.map(first) as [number, number, number, number];
+    expect(mount, 'the ride starts').toBeGreaterThan(0);
+    expect(riding > mount && dismount > riding && back > dismount, `states in order: ${mount} ${riding} ${dismount} ${back}`).toBe(true);
+
+    // 1. One sled all along: it rests at the crest, shown, before anyone climbs on.
+    const rest = track[0]!;
+    expect(rest.shown && rest.alpha === 1, 'the sled is on the hill before the ride').toBe(true);
+    expect(Math.hypot(rest.sx - crest.x, rest.sy - crest.y), 'it rests at the crest').toBeLessThan(1.5);
+
+    // 2. It grows only a little when the riders climb on (it used to jump to 2.3x the painted one).
+    const grow = Math.max(...track.map((f) => f.scale)) / rest.scale;
+    expect(grow, 'growth when the riders climb on').toBeLessThanOrEqual(1.15);
+    expect(grow, 'it still pops a little').toBeGreaterThan(1.02);
+
+    // 3. The riders sit on the deck: fixed to the sled picture all the way down, the buddy behind the guide.
+    const seated = track.slice(riding + 1, dismount).map((f) => {
+      const local = (x: number, y: number): { x: number; y: number } => {
+        const dx = (x - f.sx) / f.scale;
+        const dy = (y - f.sy) / f.scale;
+        return { x: dx * Math.cos(-f.angle) - dy * Math.sin(-f.angle), y: dx * Math.sin(-f.angle) + dy * Math.cos(-f.angle) };
+      };
+      return { hero: local(f.hx, f.hy), buddy: local(f.bx, f.by), half: f.w / 2 };
+    });
+    expect(seated.length, 'frames of the ride').toBeGreaterThan(10);
+    const span = (v: number[]): number => Math.max(...v) - Math.min(...v);
+    for (const who of ['hero', 'buddy'] as const) {
+      expect(span(seated.map((f) => f[who].x)), `${who} keeps its seat (x)`).toBeLessThan(3);
+      expect(span(seated.map((f) => f[who].y)), `${who} keeps its seat (y)`).toBeLessThan(3);
+      // On the deck: the middle of the picture, not hanging off an end or under the runners.
+      const seat = seated[0]![who];
+      expect(Math.abs(seat.x), `${who} sits over the deck (x ${seat.x})`).toBeLessThan(seated[0]!.half * 0.6);
+      expect(seat.y > -seated[0]!.half * 0.45 && seat.y < seated[0]!.half * 0.35, `${who} sits on the deck (y ${seat.y})`).toBe(true);
+    }
+    expect(seated[0]!.hero.x - seated[0]!.buddy.x, 'the buddy sits behind the guide').toBeGreaterThan(60);
+
+    // 4. The empty sled is not carried up the hill: after the hop off it is at the bottom, then at the crest, nowhere between.
+    for (const f of track.slice(dismount)) {
+      const where = Math.min(Math.hypot(f.sx - bottom.x, f.sy - bottom.y), Math.hypot(f.sx - crest.x, f.sy - crest.y));
+      expect(where, `the sled is at the bottom or at the crest (${f.sx},${f.sy})`).toBeLessThan(30);
+    }
+    const last = track[track.length - 1]!;
+    expect(Math.hypot(last.sx - crest.x, last.sy - crest.y), 'the sled is back at the crest').toBeLessThan(1.5);
+    expect(last.shown && last.alpha === 1, 'and shown').toBe(true);
+    expect(last.scale, 'at its resting size').toBeCloseTo(rest.scale, 4);
+    expect(last.angle, 'level').toBeCloseTo(0, 4);
+
+    // 5. Nobody trudges up the slope: from the hop off on, the guide and the buddy stay down the hill.
+    const after = track.slice(dismount);
+    const run = Math.hypot(bottom.x - crest.x, bottom.y - crest.y);
+    expect(Math.min(...after.map((f) => Math.hypot(f.hx - crest.x, f.hy - crest.y))), 'the guide stays down the hill').toBeGreaterThan(run - 60);
+    expect(Math.min(...after.map((f) => Math.hypot(f.bx - crest.x, f.by - crest.y))), 'the buddy stays down the hill').toBeGreaterThan(run - 60);
+    expect(Math.hypot(last.hx - home.x, last.hy - home.y), 'the guide ends where it started').toBeLessThan(2);
+    expect(errors).toEqual([]);
+  });
+
+  test('a tap elsewhere while the guide walks back from the bottom is obeyed, and the sled is free again', async ({ page }) => {
+    await openAt(page, SLED.node as TrailNode, 'rich');
+    const game = page.locator('#game');
+    const entry = ((await game.getAttribute('data-world-things')) ?? '').split(' ').find((e) => e.startsWith('sled/sled:'));
+    const [x, y] = entry!.split(':')[1]!.split(',').map(Number);
+    await tapDesign(page, x! - Number(await game.getAttribute('data-cam-x')), y! - Number(await game.getAttribute('data-cam-y')));
+    await expect(game).toHaveAttribute('data-sled-ride', 'back', { timeout: waitFor(15_000) });
+    await expect(game).toHaveAttribute('data-things-moving', 'none');
+    // The guide has just set off for the crest junction it came from: send it to the plaza instead.
+    await walkTo(page, 'plazaSW');
+    const there = toScreen(TRAIL_NODES.plazaSW);
+    const guideAt = async (): Promise<number> => {
+      const [gx, gy] = ((await game.getAttribute('data-guide-at')) ?? '').split(',').map(Number) as [number, number];
+      return Math.hypot(gx - there.x, gy - there.y);
+    };
+    // (The map is still sliding when the tap lands, so the guide stops within a few steps of the junction.)
+    await expect.poll(guideAt, { timeout: waitFor(15_000) }).toBeLessThan(40);
+    await page.waitForTimeout(1_500);
+    expect(await guideAt(), 'the guide stays at the plaza: it does not go on to the crest').toBeLessThan(40);
+  });
+
   test('Story 1 on Lite rides the same way', async ({ page }, info) => {
     const log = await ride(page, info, 'lite', 'lantern', 'nubbin');
-    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(['mount', 'riding', 'dismount']);
+    expect(log.filter((e) => e.attr === 'data-sled-ride').map((e) => e.value)).toEqual(RIDE_STATES);
   });
 });
 

@@ -2134,6 +2134,32 @@
         "art/footbridge/footbridge-parent-20261221T0318Z.jpg"
       ]
     },
+    "props/sled.webp": {
+      "kind": "prop",
+      "size": "480x393",
+      "provider": "gemini",
+      "model": "gemini-3-pro-image",
+      "approved_by": null,
+      "created_at": "2026-12-21T23:55:46Z",
+      "notes": "The Sled Hill sled as a picture of its own (founder 12-21: the ride's sled, a blown-up cut of the painted map, was \"a placeholder\" that \"looks like trash over the others\"): the sled painted on the map, painted again bigger and clean in the same three-quarter view (slatted deck, low backrest at the upper left, two runners that curl up at the lower right). One picture for the sled that rests on the hill, the ride and the cocoa delivery's tow sled. Painted on navy (art/sled/sled-20261221T2355Z.jpg; its full prompt, model and references are in its .meta.json). Cut, sized and measured (the deck's near edge, the rail line, the seat line, the near runner's ground line, the step across the sled: src/core/lantern/sledArt.json) by tools/lantern/sled/build.py.",
+      "prompt": "One game prop in the look of the home map (soft 3D rendered winter storybook, warm honey-brown wood, warm upper-left light): the small wooden sled that stands on the map's snowy hill, painted again bigger, sharp and clean on its own in the same three-quarter view from above, pointing down to the lower right: a flat deck of four slats, a low backrest at the back, two runners that curl up at the front, no snow on it, on a flat navy backdrop. Original design; no text.",
+      "sources": [
+        "art/sled/sled-20261221T2355Z.jpg"
+      ]
+    },
+    "props/sled-hill-snow.webp": {
+      "kind": "prop",
+      "size": "149x123",
+      "provider": "derived (the home map it is cut from; nothing new generated)",
+      "model": "gemini-4-neon (Antigravity image tool)",
+      "prompt": "none of its own: cut out of the home map (worlds/winter-isometric-map.jpg) with the painted sled filled in from the snow round it by tools/lantern/sled/build.py",
+      "approved_by": null,
+      "created_at": "2026-12-22T00:40:00Z",
+      "notes": "The patch of the home map (worlds/winter-isometric-map.jpg) under the small sled painted on Sled Hill, with that sled and its shadow painted out, so the sled prop (props/sled.webp) can stand there on its own. Not generated: tools/lantern/sled/build.py finds the painted sled's wood by its colour, fills its shape and its shadow in from the snow round them (a smooth membrane fill with a little of the snow's own grain) and fades the patch out over untouched snow. src/core/lantern/sledArt.json (`bare`) says where it goes on the map.",
+      "sources": [
+        "public/assets/lantern/worlds/winter-isometric-map.jpg"
+      ]
+    },
     "props/door-thresholds.webp": {
       "kind": "prop-atlas",
       "size": "960x960",

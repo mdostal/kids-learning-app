@@ -7,6 +7,7 @@ import {
   WORLD_THINGS, type WorldThing,
 } from '../../src/core/lantern/worldThings';
 import { GAME_HEIGHT, GAME_WIDTH, MIN_TOUCH_TARGET } from '../../src/core/layout';
+import { bakedAt, bakedScale } from '../../src/core/lantern/bakedProps';
 
 /** Playtest check C8: every interactive thing in the world is listed, reachable and tappable. */
 
@@ -85,8 +86,13 @@ describe('world things (check C8)', () => {
       // A door or a chimney is part of its own house: it sits on that house and the tap still visits it.
       for (const [name, box] of others) if (name !== `house ${t.house}`) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
     }
+    // Each where it stands now: the Dev Map bake moved the musical toys (the footbridge was laid on the Sled Hill trail).
+    const drawnBox = (t: WorldThing): Box => {
+      const k = bakedScale(t.id) * HOME_MAP.scale;
+      return { ...toScreen(bakedAt(t.id, t.area)), width: t.area.width * k, height: t.area.height * k };
+    };
     for (const [i, a] of WORLD_THINGS.entries()) {
-      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(areaBox(a), areaBox(b)), `${a.id} over ${b.id}`).toBe(false);
+      for (const b of WORLD_THINGS.slice(i + 1)) expect(overlaps(drawnBox(a), drawnBox(b)), `${a.id} over ${b.id}`).toBe(false);
     }
   });
 });
@@ -145,8 +151,8 @@ describe('things that move when tapped', () => {
   it('cut their moving picture from painted launch tiles, around the part', () => {
     for (const t of moving) {
       for (const part of t.parts) {
-        // A chimney puffs and the guide spins; the musical toys and the bell are drawn in code, not cut from the painting.
-        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk') continue;
+        // A chimney puffs and the guide spins; the musical toys, the bell and the sled are pictures of their own, not cut from the painting.
+        if (t.tap === 'puff' || t.tap === 'spin' || t.tap === 'note' || t.tap === 'dusk' || t.tap === 'ride') continue;
         const cut = part.cut;
         expect(cut, `${t.id}/${part.id} cut`).toBeDefined();
         expect(Math.abs(part.at.x - cut!.x) * 2, `${t.id}/${part.id} across`).toBeLessThanOrEqual(cut!.width);

@@ -920,7 +920,7 @@ test.describe('the lantern look', () => {
     expect(errors).toEqual([]);
   });
 
-  test('tapping the sled takes the guide on a joyful ride down Sled Hill and back (C8, PANT-2047)', async ({ page }) => {
+  test('tapping the sled takes the guide on a joyful ride down Sled Hill, and it walks back to where it was (C8, PANT-2047)', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('./?look=lantern');
@@ -952,9 +952,10 @@ test.describe('the lantern look', () => {
     // During the ride the guide moves down the hill, and no card opens.
     await expect(game).not.toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(3_000) });
     await expect(game).toHaveAttribute('data-card', 'none');
-    // When the ride finishes, the guide is back at the junction and ready to ride again.
+    // When the ride finishes the sled is back at the crest by itself and can be tapped again, and the guide
+    // walks from the bottom to the junction it stood at.
     await expect(game).toHaveAttribute('data-things-moving', 'none', { timeout: waitFor(10_000) });
-    await expect(game).toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(5_000) });
+    await expect(game).toHaveAttribute('data-guide-at', atCalm, { timeout: waitFor(10_000) });
     expect(errors).toEqual([]);
   });
 
