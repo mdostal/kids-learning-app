@@ -1,0 +1,30 @@
+{
+  "lines": {
+    "plank": { "text": "Welcome to the Pine Woods Carpenter Shed! Let's build a pull cart. Find the plank, the long flat piece of wood." },
+    "axle": { "text": "Find the axle. It is the round stick the wheels spin on." },
+    "wheel": { "text": "Find the wheels! Wheels go on in a pair, one on each end of the axle." },
+    "peg": { "text": "Find the peg. A peg holds the pull string." },
+    "runners": { "text": "Now a sled! Find the runners. They slide over the snow." },
+    "fin": { "text": "Find the fin. A fin helps the sled go straight." },
+    "pairs2": { "text": "This cart needs two pairs of wheels. Put on an axle, then the wheels." },
+    "pairs3": { "text": "This long train car needs three pairs of wheels. An axle, then wheels!" },
+    "count1": { "text": "One pair. That is two wheels! Add another axle." },
+    "count2": { "text": "Two pairs. That is four wheels! Add one more axle." },
+    "counted2": { "text": "Two pairs of wheels, four wheels in all! Tap the ramp to test-roll it." },
+    "counted3": { "text": "Three pairs of wheels, six wheels in all! Tap the ramp to test-roll it." },
+    "roll": { "text": "It is ready! Tap the ramp to test-roll it." },
+    "rolled": { "text": "Whee! Down the ramp it goes, and onto the toy shelf." },
+    "light": { "text": "Plank, axle, wheels, peg, runners and fin, and pairs of wheels. You know your toy parts!" },
+    "balance": { "text": "This sled tips over! Two plushies sit on the left. Sit plushies on the right until it is level." },
+    "fit": { "text": "Two plushies want a ride, but this cart only fits one. Add a plank to make it longer." },
+    "fitwheels": { "text": "A long cart needs more wheels. Add an axle, then a pair of wheels." },
+    "mirror": { "text": "Paint the other half to match, like a mirror. Which color goes next to the middle?" },
+    "mirror2": { "text": "Make both halves of the train match. Paint the stripes like a mirror." },
+    "deeper": { "text": "Level sleds, long carts and mirror stripes. You are a real toymaker!" },
+    "free": { "text": "Build anything you like! Snap on parts, paint stripes, sit plushies down, and test-roll it on the ramp." },
+    "help": { "text": "Tap the glowing button. It shows what to do next." },
+    "apart": { "text": "Clatter! All the parts come off for a fresh start." },
+    "start": { "text": "Pick a plank, runners or a spinning top to start." },
+    "nowheels": { "text": "A cart needs wheels to roll. Add an axle, then wheels." }
+  }
+}
