@@ -193,7 +193,8 @@ export function gameScreen(g) {
     next: async (h) => {
       if (!h.sawTutorial) return null;
       const tut = await h.data('tutorial');
-      if (tut && tut !== 'none') await h.tapDesign(590, 470);
+      // Its "Let's play!" (TUTORIAL_CARD.controls.play in src/core/tutorials.ts): a tap on the card itself closes nothing.
+      if (tut && tut !== 'none') await h.tapDesign(795, 712);
       await h.waitData('tutorial', (v) => !v || v === 'none', 15_000);
       await h.settled(4000);
       await h.wait(1000);
