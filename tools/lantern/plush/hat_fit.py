@@ -55,6 +55,13 @@ EAR_CLOSE_R = 3
 EYE_LUMA = 55
 
 ALPHA_SOLID = 96
+# A head whose centre and skull top move no more than this between two cells of the same pose (idle and blink)
+# is holding still: the measure wobbles by a pixel or two with the atlas's lossy encoding.
+HOLD_PX = 2
+# A cell keeps the fit it has in the anchor table while a new measure stays within this of it (keep_fit). The most
+# a re-encode moved a measure with the head untouched was 3 px (the top of Glim's eyes in the talk frame, 12-22).
+KEEP_PX = 3
+KEPT_VALUES = ("x", "brim", "width", "skull_top", "eye_top")
 
 
 def hat_art(hat_png: Path) -> dict:
@@ -289,12 +296,57 @@ def skin_profile(idle: Image.Image, art: dict) -> tuple[float, float | None]:
     return (eye_top - head["skull_top"]) / width, cap
 
 
-def fit_cell(cell: Image.Image, hat_png: Path, art: dict, profile: tuple[float, float | None], over: bool = True) -> tuple[dict, Image.Image | None]:
-    """Anchor values and over-hat piece for one cell."""
+def fit_like(fit: dict, like_head: dict, head: dict) -> dict:
+    """Another cell's `fit` (measured on `like_head`) carried onto this cell's `head`: the same hat, moved with
+    the head where the head itself moved more than HOLD_PX (its centre sideways, its skull top up or down)."""
+    dx = head["cx"] - like_head["cx"]
+    dy = head["skull_top"] - like_head["skull_top"]
+    dx = dx if abs(dx) > HOLD_PX else 0
+    dy = dy if abs(dy) > HOLD_PX else 0
+    return {**fit, "x": fit["x"] + dx, "brim": fit["brim"] + dy, "skull_top": fit["skull_top"] + dy, "eye_top": fit["eye_top"] + dy}
+
+
+def keep_fit(fit: dict, kept: dict | None, art: dict) -> dict:
+    """The fit this cell had in the anchor table as last written (`kept`), while the new measure stays within
+    KEEP_PX of it in every value; the new `fit` otherwise.
+
+    The atlases are lossy WebP, and a fit is measured on them as shipped: writing an atlas again (for a speck
+    cleared at a foot) shifts an eye's top row or the head's width by a pixel or two with the head's painting
+    untouched, and the hat then sat a pixel off on cells nobody meant to change."""
+    if kept is None or any(abs(fit[k] - kept[k]) > KEEP_PX for k in KEPT_VALUES):
+        return fit
+    return {**fit, **{k: kept[k] for k in KEPT_VALUES}, "scale": kept["width"] * HAT_FIT / art["cuffWidth"]}
+
+
+def fit_cell(
+    cell: Image.Image,
+    hat_png: Path,
+    art: dict,
+    profile: tuple[float, float | None],
+    over: bool = True,
+    like: tuple[Image.Image, dict] | None = None,
+    kept: dict | None = None,
+) -> tuple[dict, Image.Image | None]:
+    """Anchor values and over-hat piece for one cell.
+
+    With `like` (the blink cell is given the idle cell and idle's fit), the hat is not fitted to this cell's own
+    eyes: it takes the fit of `like`, carried onto this head (fit_like). Shut eyes are lash lines, which read as
+    eyes only when they happen to pass eye_pair's size limits, so a blink frame fitted on its own put the hat
+    about 6 px lower than idle (and a re-encode of the atlas could flip it): the hat jumped at every blink.
+
+    `kept`: the cell's values in the anchor table as last written (keep_fit). Not used with `like`."""
     head = measure_head(cell)
-    fit = fit_hat(head, art, *profile)
+    if like is None:
+        fit = keep_fit(fit_hat(head, art, *profile), kept, art)
+    else:
+        fit = fit_like(like[1], measure_head(like[0]), head)
     piece = over_hat_piece(head, fit, hat_silhouette(hat_png, art, fit)) if over else None
     return fit, piece
+
+
+def kept_fit(x: float, y: float, width: float, skull_top: float, eye_top: float) -> dict:
+    """A row of the anchor table (anchor_ts) back in cell px, as keep_fit takes it."""
+    return {"x": x + CELL_W // 2, "brim": y + FOOT_Y, "width": width, "skull_top": int(skull_top) + FOOT_Y, "eye_top": int(eye_top) + FOOT_Y}
 
 
 def anchor_ts(fit: dict, piece_ref: str) -> str:
