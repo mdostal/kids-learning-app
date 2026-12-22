@@ -245,6 +245,15 @@ test.describe('bedtime twilight and the musical props (PANT-2651)', () => {
     await tapSign(page, 'christmas');
     await answerCard(page, 'stay');
     expect(await notes()).toBe('none');
+    // The bridge's picture is wider than its deck. Its south-east corner, turned, lies on the snow between the deck
+    // and the ring, further from every plank and icicle than a tap reaches: a tap there walks the guide to the ring.
+    const pose = bakedBridge();
+    const { x, y, width, height } = CHIME_BRIDGE.area;
+    const corner = placePart({ x: x + width / 2 - 6, y: y + height / 2 - 6 }, BRIDGE_ANCHOR, pose, DECK.centre);
+    expect(nearestNode(corner)).toBe('plazaSW');
+    await tapMap(page, corner, "the snow under the bridge picture's south-east corner");
+    await guideAt('plazaSW');
+    expect(await notes()).toBe('none');
     expect(errors).toEqual([]);
   });
 

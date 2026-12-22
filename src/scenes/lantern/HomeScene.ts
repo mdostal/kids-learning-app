@@ -83,6 +83,8 @@ import { openTrailEdges } from '../../core/lantern/errands';
 import { HomeToyland } from './homeToyland';
 import { HomeToys } from './homeToys';
 
+/** No part is busy: a tap is asked only whether it reaches a part at all. */
+const NO_PARTS: ReadonlySet<string> = new Set();
 const WORLD_SCREEN = worldScreenBounds();
 /** The backdrop is a picture of every painted tile, so it covers the painted block even when only the launch block is shown. */
 const BACKDROP_SCREEN = worldScreenBounds(PAINTED_BOUNDS);
@@ -2911,13 +2913,16 @@ export class LanternHomeScene extends Phaser.Scene {
   /**
    * Whether a point of a thing's tap zone (the zone's own px, from its top left corner) is on the thing. A zone
    * is a box on the screen, which is the touch area of a thing that is only moved, spun or sized; turned on the
-   * ground the touch area is a slanted shape inside it, and a tap in the zone's corners is open snow.
+   * ground the touch area is a slanted shape inside it, and a tap in the zone's corners is open snow. So is a
+   * tap in the turned shape that reaches no part: the shape is the whole picture, wider than the deck, and
+   * turned it lies over snow a child taps to walk on (the plaza ring beside the baked footbridge).
    */
   private onThing(thing: WorldThing, zone: Phaser.GameObjects.Zone, x: number, y: number): boolean {
     const placing = this.thingPlaces.get(thing.id);
     if (!placing?.pose.ground) return true;
     const s = HOME_MAP.scale;
-    return inPlacedArea(thing, { x: (zone.x - zone.displayOriginX + x) / s, y: (zone.y - zone.displayOriginY + y) / s }, placing);
+    const at = { x: (zone.x - zone.displayOriginX + x) / s, y: (zone.y - zone.displayOriginY + y) / s };
+    return inPlacedArea(thing, at, placing) && pickPlaced(thing, at, NO_PARTS, placing) !== undefined;
   }
 
   /** A point of a thing as drawn, where it is on the map now. */
