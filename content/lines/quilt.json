@@ -1,0 +1,70 @@
+{
+  "lines": {
+    "name-square": {
+      "text": "Welcome to the quilt corner! Find the square. A square has four sides, all the same."
+    },
+    "name-triangle": {
+      "text": "Find the triangle. A triangle has three sides."
+    },
+    "tile": {
+      "text": "This patch is half empty. Which shape fills the gap? Tap it."
+    },
+    "tiled": {
+      "text": "Two triangles make a square!"
+    },
+    "warm": {
+      "text": "Warm colors live on this side. Pick red, orange or yellow for the glowing patch."
+    },
+    "cool": {
+      "text": "Cool colors live on this side. Pick blue, green or purple for the glowing patch."
+    },
+    "checker": {
+      "text": "A checkerboard! Yellow, blue, yellow, blue. Which color goes in the glowing patch?"
+    },
+    "pinwheel": {
+      "text": "Let's make a pinwheel! Tap the glowing patch to turn it until it matches the card."
+    },
+    "turn": {
+      "text": "Turn, turn! Keep tapping."
+    },
+    "mirror": {
+      "text": "A mirror quilt! This corner matches the one beside it, like a reflection. Which color goes here?"
+    },
+    "sewn": {
+      "text": "Stitch, stitch! Your quilt is finished."
+    },
+    "light": {
+      "text": "Wonderful! The quilt corner is yours. Make any quilt you like."
+    },
+    "all": {
+      "text": "Every quilt is sewn! What a cozy blanket."
+    },
+    "free": {
+      "text": "Free play! Pick a shape and a fabric, then tap the quilt."
+    },
+    "pick-fabric": {
+      "text": "{fabric} fabric! Tap a patch."
+    },
+    "pick-shape": {
+      "text": "A {shape}! Tap a patch."
+    },
+    "pick-motif": {
+      "text": "A {motif} patch! Tap the quilt to sew it on."
+    },
+    "first": {
+      "text": "Pick a fabric first, then tap the quilt."
+    },
+    "bed": {
+      "text": "Tuck it in! The quilt is on the bed."
+    },
+    "picnic": {
+      "text": "Out to the glade! The quilt is a picnic blanket."
+    },
+    "clear": {
+      "text": "A fresh quilt. Let's sew another!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

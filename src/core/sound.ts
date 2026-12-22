@@ -112,6 +112,11 @@ export const Tones = {
     { freq: 2093, ms: 40, vol: 0.55 },
     { freq: 3136, ms: 180, vol: 0.3 },
   ],
+  /** A needle through quilt fabric: two soft in-and-out stitches (PANT-2837). */
+  stitch: [
+    { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
+    { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },
