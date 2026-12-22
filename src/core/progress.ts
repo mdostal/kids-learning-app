@@ -8,6 +8,7 @@ import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
 import { readSalon, type SalonSave } from './lantern/salon';
+import { readWeatherSave, type WeatherSave } from './lantern/weather';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -147,6 +148,8 @@ export interface Child {
   lanternCraft?: CraftSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
+  weather?: WeatherSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -429,6 +432,8 @@ function parseChild(v: unknown): Child | null {
   if (lanternCraft) child.lanternCraft = lanternCraft;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const weather = readWeatherSave(o.weather);
+  if (weather) child.weather = weather;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -551,6 +556,7 @@ function cloneChild(c: Child): Child {
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -998,6 +1004,14 @@ export class Progress {
     const greenhouse = readGreenhouse(save);
     if (greenhouse) this.me.greenhouse = greenhouse;
     else delete this.me.greenhouse;
+    this.changed();
+  }
+
+  /** Keep the Sky Deck Weather Conductor's lesson and free-play sky for this child (PANT-2844). */
+  setWeather(save: WeatherSave): void {
+    const weather = readWeatherSave(save);
+    if (weather) this.me.weather = weather;
+    else delete this.me.weather;
     this.changed();
   }
 
@@ -1462,6 +1476,7 @@ export class Progress {
       !me.greenhouse &&
       !me.lanternCraft &&
       !me.quilt &&
+      !me.weather &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1491,6 +1506,7 @@ export class Progress {
     delete me.greenhouse;
     delete me.lanternCraft;
     delete me.quilt;
+    delete me.weather;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];

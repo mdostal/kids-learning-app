@@ -86,8 +86,8 @@ export function openWeatherConductor({ progress, lines, sound }: Services, resum
   // The sky is one big button: in free play a tap hangs a lantern-spark where it lands.
   const sky = control(dialog, 'Sky', '', 'sky');
   const aurora = add('div', sky, 'aurora');
-  const sun = add('div', sky, 'sun');
-  const arc = add('div', sky, 'rainbow');
+  add('div', sky, 'sun');
+  add('div', sky, 'rainbow');
   const cloud = add('div', sky, 'cloud');
   const rain = add('div', sky, 'rain');
   const snow = add('div', sky, 'snow');
