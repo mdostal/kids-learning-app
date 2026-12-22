@@ -2,6 +2,7 @@ import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
+import { parseMailroom, type MailroomSave } from './lantern/mailroom';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
@@ -139,6 +140,8 @@ export interface Child {
   clay?: ClaySave;
   /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
   kitchen?: KitchenSave;
+  /** The Village Post Office mailroom (PANT-2848): guided lessons finished and the cards in the cubbies. */
+  mailroom?: MailroomSave;
   /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
   toymaker?: ToymakerSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
@@ -425,6 +428,8 @@ function parseChild(v: unknown): Child | null {
   if (clay) child.clay = clay;
   const kitchen = parseKitchen(o.kitchen);
   if (kitchen) child.kitchen = kitchen;
+  const mailroom = parseMailroom(o.mailroom);
+  if (mailroom) child.mailroom = mailroom;
   const toymaker = parseToymaker(o.toymaker);
   if (toymaker) child.toymaker = toymaker;
   const train = parseTrain(o.train);
@@ -556,6 +561,7 @@ function cloneChild(c: Child): Child {
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.clay) copy.clay = parseClay(c.clay);
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
+  if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
@@ -970,6 +976,18 @@ export class Progress {
     const valid = parseKitchen(save);
     if (valid) this.me.kitchen = valid;
     else delete this.me.kitchen;
+    this.changed();
+  }
+
+  /** The current child's post office mailroom, if they have sent mail in it. */
+  get mailroom(): MailroomSave | undefined {
+    return parseMailroom(this.me.mailroom);
+  }
+
+  setMailroom(save: MailroomSave): void {
+    const valid = parseMailroom(save);
+    if (valid) this.me.mailroom = valid;
+    else delete this.me.mailroom;
     this.changed();
   }
 
@@ -1489,6 +1507,7 @@ export class Progress {
       !me.picnicCloth &&
       !me.clay &&
       !me.kitchen &&
+      !me.mailroom &&
       !me.toymaker &&
       !me.train &&
       !me.jam &&
@@ -1520,6 +1539,7 @@ export class Progress {
     delete me.picnicCloth;
     delete me.clay;
     delete me.kitchen;
+    delete me.mailroom;
     delete me.toymaker;
     delete me.train;
     delete me.jam;
