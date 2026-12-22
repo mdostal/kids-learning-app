@@ -25,6 +25,7 @@ import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSp
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addJournalSign } from './journalSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -190,6 +191,8 @@ export class LanternWorldScene extends WorldScene {
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
+    // The Pine Woods trailhead's Nature Rubbing Field Journal (PANT-2850).
+    if (place.id === 'leafy-trail') addJournalSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
   }
 
   /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
