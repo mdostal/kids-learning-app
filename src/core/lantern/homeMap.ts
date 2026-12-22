@@ -42,6 +42,16 @@ export const HOME_MAP = {
   scale: (GAME_HEIGHT / 768) * 1.45 * HOME_ZOOM,
 } as const;
 
+/**
+ * How much the painting squashes the ground from front to back: a circle lying on the snow is painted as
+ * an ellipse this many times as tall as it is wide. Worked out from the plaza, the one round thing painted
+ * flat on the ground: an ellipse fitted to the ten points of its ring of footprints (`PLAZA_RING`) is
+ * 0.555 as tall as wide, their bounding box 0.564, and the ring measured on the painting itself 0.556.
+ * tests/unit/groundTurn.test.ts checks it against the ring. A thing turned on the ground in Dev Mode is
+ * drawn with it (`groundTurn` in devMapOps.ts).
+ */
+export const GROUND_RATIO = 0.56;
+
 export function toScreen(p: Pt): Pt {
   return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
 }

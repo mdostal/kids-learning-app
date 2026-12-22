@@ -1,0 +1,137 @@
+.mailroom {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff4d6;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #fdf6e6, #d9c3a0 55%, #7a5a3a);
+  box-shadow: 0 10px #4f3a24;
+}
+.mailroom::backdrop { background: #2a1a10b8; }
+.mailroom[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.mailroom header, .mailroom .mail-rack { display: flex; gap: 10px; }
+.mailroom button {
+  position: relative;
+  border: 3px solid #7a5a35;
+  border-radius: 26px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fffbee;
+  box-shadow: 0 5px #5f4628;
+  padding: 0;
+  font-size: clamp(38px, 5vw, 54px);
+  line-height: 1;
+  cursor: pointer;
+}
+.mailroom button[hidden], .mailroom [hidden] { display: none; }
+.mailroom header button:nth-child(2) { flex: 1; }
+.mailroom .mail-rack { justify-content: center; flex-wrap: wrap; }
+.mailroom .mail-rack button { min-width: 80px; min-height: 80px; }
+.mailroom .shelf.small { font-size: 30px; }
+.mailroom .pay { font-size: 32px; }
+.mailroom .wax { background: radial-gradient(circle, var(--seal) 52%, #fffbee 56%); }
+.mailroom button[aria-pressed=true] { outline: 6px solid #ffd447; translate: 0 -6px; }
+.mailroom .hint { animation: mailroom-glow 1.2s ease-in-out infinite alternate; }
+@keyframes mailroom-glow { to { box-shadow: 0 0 0 8px #fff3a0, 0 5px #5f4628; } }
+
+.mailroom .stage { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: center; }
+.mailroom .desk { display: grid; place-items: center; gap: 12px; min-height: 0; height: 100%; align-content: center; }
+.mailroom .subject { font-size: 96px; line-height: 1; text-align: center; }
+.mailroom .subject.envelope { padding: 10px 24px; border-radius: 24px; background: var(--bag); }
+.mailroom .subject.parcel.small { font-size: 60px; }
+.mailroom .subject.parcel.big { font-size: 140px; }
+.mailroom .subject.address {
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border: 6px solid #7a5a35;
+  border-radius: 24px;
+  background: #fffbee;
+  font: 700 110px/1 system-ui, sans-serif;
+  color: #3b2a1a;
+}
+
+/* The postcard: a watercolour wash with stickers, a stamp in the corner and a wax seal. */
+.mailroom .postcard {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 3 / 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 90px 24px 24px;
+  box-sizing: border-box;
+  border: 8px solid #fffbee;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 30% 30%, color-mix(in srgb, var(--wash, #bfe3f5) 55%, #fff), var(--wash, #bfe3f5) 70%);
+  box-shadow: 0 10px #5f4628;
+}
+.mailroom .postcard .sticker { font-size: 52px; min-width: 64px; min-height: 64px; border: 0; background: none; box-shadow: none; }
+.mailroom .postcard .stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 64px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+  background: #fffbee;
+  border: 4px dashed #b2392f;
+}
+.mailroom .postcard .seal {
+  position: absolute;
+  bottom: 14px;
+  right: 18px;
+  width: 64px;
+  height: 64px;
+  border-radius: 46% 54% 50% 48%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--seal) 60%, #fff), var(--seal) 60%);
+  box-shadow: inset 0 -4px #0003, 0 3px #0004;
+}
+
+.mailroom .cubbies {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 10px;
+  padding: 12px;
+  border: 8px solid #8a5a35;
+  border-radius: 22px;
+  background: #b07a48;
+}
+.mailroom .cubbies button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border-color: color-mix(in srgb, var(--friend) 60%, #5f4628);
+  background: linear-gradient(#5f3f22 0 18%, #f6e2c0 18%);
+}
+.mailroom .cubbies .letter {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--friend);
+  font: 700 40px/1 system-ui, sans-serif;
+  color: #2a1a10;
+}
+.mailroom .cubbies .mail { font-size: 22px; min-height: 22px; }
+.mailroom .cubbies .glow { animation: mailroom-delivered 2.4s ease-out; }
+@keyframes mailroom-delivered {
+  from { filter: drop-shadow(0 0 22px #ffd447) brightness(1.3); scale: 1.12; }
+  to { filter: none; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mailroom .hint { animation: none; outline: 6px solid #fff3a0; }
+  .mailroom .cubbies .glow { animation: none; }
+}
+.mailroom.calm .hint { animation: none; outline: 6px solid #fff3a0; }

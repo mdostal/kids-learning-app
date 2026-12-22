@@ -1,0 +1,28 @@
+{
+  "lines": {
+    "stamp-pond": { "text": "Welcome to the Post Office! A stamp pays for the mail. This postcard shows the pond. Find the pond stamp." },
+    "stamp-bridge": { "text": "This postcard shows the bridge. Find the bridge stamp." },
+    "stamp-garden": { "text": "This postcard shows the garden. Find the garden stamp." },
+    "bag-blue": { "text": "An envelope holds a letter inside. This envelope is blue. Put it in the blue mail bag." },
+    "shelf-big": { "text": "A parcel is a package in the mail. This parcel is big. Put it on the big shelf." },
+    "seal": { "text": "A seal keeps the envelope closed. Press the warm wax seal. Tap the seal." },
+    "press": { "text": "Press, squish! Again!" },
+    "send": { "text": "All ready! Tap the mail slot to send it." },
+    "light": { "text": "Stamp, envelope, parcel and seal. You know the mail words!" },
+    "to-pipkin": { "text": "This card is for Pipkin. Pipkin starts with P, like pig and pear. Find the cubby with the P." },
+    "to-luma": { "text": "This card is for Luma. Luma starts with L, like leaf and lamp. Find the cubby with the L." },
+    "to-fern": { "text": "This card is for Fern. Fern starts with F, like fish and fox. Find the cubby with the F." },
+    "postage-3": { "text": "This parcel needs three stars. Add stamps until there are three stars." },
+    "postage-5": { "text": "This big parcel needs five stars. Add stamps until there are five stars." },
+    "over": { "text": "Oops, that is too many stars. Try a one-star stamp." },
+    "sent": { "text": "Into the cubby it goes!" },
+    "deeper": { "text": "You found the first letters and paid just the right stars. What a mail helper!" },
+    "free": { "text": "Make any postcard! Paint, add stickers, a stamp and a wax seal, then tap a friend's cubby." },
+    "squish": { "text": "Squish! A shiny wax seal." },
+    "delivered": { "text": "Delivered! Your friend giggles at the postcard. Hee hee!" },
+    "help": { "text": "Tap the glowing button. It shows what to do next." },
+    "empty": { "text": "Decorate the postcard first, then tap a cubby." },
+    "full": { "text": "The postcard is full of stickers! Tap one to peel it off." },
+    "fresh": { "text": "A fresh blank postcard." }
+  }
+}

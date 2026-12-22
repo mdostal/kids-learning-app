@@ -366,7 +366,15 @@ async function walk(browser, url, dir, run, args) {
     });
 
     await step('closed', async () => {
-      await tap(SPOT.closeGame);
+      // A first visit shows the game's "how to play" card over it. A tap on the X then closes the card and
+      // nothing else (TutorialOverlay: the way out closes the instructions, not the game); the next tap closes the game.
+      // (A build from before that change closes both on the first tap: then there is no second tap to make.)
+      if (((await attr('tutorial')) ?? 'none') !== 'none') {
+        await tap(SPOT.closeGame);
+        await waitAttr('tutorial', (v) => !v || v === 'none', 10_000);
+        await page.waitForTimeout(500);
+      }
+      if (((await attr('activity')) ?? 'none') !== 'none') await tap(SPOT.closeGame);
       await waitAttr('activity', (v) => v === 'none', 10_000);
       await page.waitForTimeout(800);
       await shot('closed');
