@@ -49,10 +49,21 @@ test('name the kite shapes, then build a dragon kite, fly it and catch a bell', 
   // Free play: every control is a big target on the tablet.
   await button('Free play').tap();
   await heard('Free play!');
-  expect(await workshop.locator('button:not([hidden])').evaluateAll(bs => bs.every(b => {
-    const r = b.getBoundingClientRect();
-    return r.width >= 88 && r.height >= 88 && r.bottom <= innerHeight && r.right <= innerWidth;
-  }))).toBe(true);
+  async function checkTargets(count: number) {
+    const controls = workshop.getByRole('button');
+    await expect(controls).toHaveCount(count);
+    for (const viewport of [{ width: 1180, height: 820 }, { width: 1024, height: 768 }]) {
+      await page.setViewportSize(viewport);
+      const failures = await controls.evaluateAll(buttons => buttons.flatMap(button => {
+        const r = button.getBoundingClientRect();
+        return r.width >= 88 && r.height >= 88 && r.top >= 0 && r.left >= 0
+          && r.bottom <= innerHeight && r.right <= innerWidth
+          ? [] : [{ name: button.ariaLabel, rect: r.toJSON() }];
+      }));
+      expect(failures, `Controls at ${viewport.width}×${viewport.height}`).toEqual([]);
+    }
+  }
+  await checkTargets(18); // Five header buttons, two wings and eleven tools.
   await button('dragon').tap();
   await button('green').tap();
   await button('left wing').tap();
@@ -63,6 +74,7 @@ test('name the kite shapes, then build a dragon kite, fly it and catch a bell', 
   await expect(workshop.locator('.kite')).toHaveAttribute('data-flight', 'steady');
   await button('Fly').tap();
   await heard('Tap the sky');
+  await checkTargets(20); // Four header buttons, fifteen cells and Land.
   await button('sky 2').tap();
   await heard('You caught a bell');
   await button('Land').tap();
