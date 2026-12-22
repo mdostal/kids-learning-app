@@ -1,0 +1,85 @@
+{
+  "lines": {
+    "name-pearl": {
+      "text": "Welcome to the bead shop! Find the pearl. A pearl is round and shiny, like sea glass."
+    },
+    "name-cube": {
+      "text": "Find the cube. A cube is a wooden block with six flat sides."
+    },
+    "name-star": {
+      "text": "Find the star. This clay star has five points."
+    },
+    "name-bell": {
+      "text": "Find the bell. A bell charm goes jingle."
+    },
+    "name-clasp": {
+      "text": "Find the clasp. The clasp closes your bracelet."
+    },
+    "ab": {
+      "text": "Copy the card: pearl, cube, pearl, cube. Tap the bead that comes next."
+    },
+    "abb": {
+      "text": "Copy the card: star, bell, bell, star, bell, bell. Tap the bead that comes next."
+    },
+    "next": {
+      "text": "Which bead comes next?"
+    },
+    "clasp": {
+      "text": "All the beads are on! Tap the clasp to close it."
+    },
+    "mirror": {
+      "text": "A necklace with a shell in the middle. Make both sides match: find the bead that mirrors the glowing one."
+    },
+    "mirror-next": {
+      "text": "Now match the next one."
+    },
+    "wrist": {
+      "text": "This wrist needs five beads. String five beads, then tap the clasp."
+    },
+    "count": {
+      "text": "{n}!"
+    },
+    "full": {
+      "text": "Five beads! It fits. Now tap the clasp."
+    },
+    "done": {
+      "text": "Beautiful! Clasped and ready to wear."
+    },
+    "light": {
+      "text": "Wonderful! The bead shop is yours. Make any jewelry you like."
+    },
+    "all": {
+      "text": "Every piece is finished! Shell Shore sparkles."
+    },
+    "free": {
+      "text": "Free play! String any beads, close the clasp, and wrap a gift for a friend."
+    },
+    "pick": {
+      "text": "A {piece}. Clink!"
+    },
+    "cord-full": {
+      "text": "The cord is full. Tap the clasp!"
+    },
+    "closed": {
+      "text": "Clasped! Tap the gift box to wrap it for {friend}."
+    },
+    "wrap": {
+      "text": "Wrapped with a bow, for {friend}!"
+    },
+    "not-closed": {
+      "text": "Close it with the clasp first, then wrap it."
+    },
+    "undo": {
+      "text": "Off it slides."
+    },
+    "cord": {
+      "text": "A {color} cord."
+    },
+    "clear": {
+      "text": "A fresh cord. Let's make another!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

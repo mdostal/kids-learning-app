@@ -112,6 +112,11 @@ export const Tones = {
     { freq: 2093, ms: 40, vol: 0.55 },
     { freq: 3136, ms: 180, vol: 0.3 },
   ],
+  /** A wooden or clay bead drops onto the cord: a short hollow click (PANT-2840). */
+  bead: [
+    { freq: 1180, to: 900, ms: 30, wave: 'triangle', vol: 0.5 },
+    { freq: 1560, ms: 60, wave: 'triangle', vol: 0.25 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },
