@@ -9,12 +9,12 @@ export const backdrops = ['sunny', 'rainy', 'snowy', 'night'] as const;
 export type Backdrop = typeof backdrops[number];
 export const actors = ['bunny', 'fox', 'bear', 'owl'] as const;
 export type Actor = typeof actors[number];
-export const props = ['balloon', 'hanky', 'lantern', 'blanket'] as const;
+export const props = ['balloon', 'teddy', 'lantern', 'bed'] as const;
 export type Prop = typeof props[number];
 export const feelings = ['happy', 'sad', 'scared', 'sleepy'] as const;
 export type Feeling = typeof feelings[number];
-/** The prop that shows each feeling: a balloon for happy, a hanky for sad, a lantern for scared, a blanket for sleepy. */
-export const FEELING_PROP: Record<Feeling, Prop> = { happy: 'balloon', sad: 'hanky', scared: 'lantern', sleepy: 'blanket' };
+/** The prop that shows each feeling: a balloon for happy, a teddy for sad, a lantern for scared, a little bed for sleepy. */
+export const FEELING_PROP: Record<Feeling, Prop> = { happy: 'balloon', sad: 'teddy', scared: 'lantern', sleepy: 'bed' };
 export const curtains = ['red', 'blue', 'gold'] as const;
 export type Curtain = typeof curtains[number];
 export const spotlights = ['warm', 'pink', 'blue', 'green'] as const;

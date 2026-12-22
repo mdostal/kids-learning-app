@@ -18,7 +18,7 @@
     "bramble-1": { "text": "The middle. Night comes, and Bramble misses home. Which backdrop is night?" },
     "bramble-2": { "text": "The end. The sun comes up, and Bramble sees home! Which backdrop is sunny?" },
     "feel-happy": { "text": "{actor} feels happy! Which prop shows happy?" },
-    "feel-sad": { "text": "{actor} feels sad. Which prop shows sad?" },
+    "feel-sad": { "text": "{actor} feels sad. Which prop helps when you feel sad?" },
     "feel-scared": { "text": "{actor} feels scared. Which prop helps when you are scared?" },
     "feel-sleepy": { "text": "{actor} feels sleepy. Which prop shows sleepy?" },
     "bow": { "text": "The end! Everybody takes a bow." },

@@ -82,7 +82,7 @@ describe('puppet theater rules (PANT-2841)', () => {
     expect(studio.backdrop('rainy')).toBe(false);
     expect(studio.backdrop('sunny')).toBe('ok');
     expect(studio.stage.backdrop).toBe('sunny');
-    expect(studio.prop('hanky')).toBe(false);
+    expect(studio.prop('teddy')).toBe(false);
     expect(studio.prop('balloon')).toBe('ok');
     expect(studio.stage.cast[MIDDLE]?.prop).toBe('balloon');
     expect(studio.goal).toEqual({ kind: 'backdrop', beat: 1, backdrop: 'rainy' });
@@ -121,11 +121,11 @@ describe('puppet theater rules (PANT-2841)', () => {
     const studio = new TheaterStudio();
     studio.toggle();
     expect(studio.stage).toEqual(bare());
-    expect(studio.prop('hanky', 0)).toBe(false);
+    expect(studio.prop('teddy', 0)).toBe(false);
     expect(studio.silly(0)).toBeUndefined();
     expect(studio.cast(0, 'fox')).toBe('ok');
-    expect(studio.prop('hanky', 0)).toBe('ok');
-    expect(studio.stage.cast[0]).toEqual({ actor: 'fox', prop: 'hanky' });
+    expect(studio.prop('teddy', 0)).toBe('ok');
+    expect(studio.stage.cast[0]).toEqual({ actor: 'fox', prop: 'teddy' });
     expect(studio.silly(0)).toBe(0);
     expect(studio.silly(0)).toBe(1);
     expect(studio.silly(0)).toBe(2);
@@ -195,12 +195,12 @@ describe('puppet theater rules (PANT-2841)', () => {
     studio.toggle();
     studio.record();
     studio.cast(0, 'bear');
-    studio.prop('blanket', 0);
+    studio.prop('bed', 0);
     studio.record();
     const again = new TheaterStudio(readTheater(JSON.parse(JSON.stringify(studio.save()))));
     expect(again.step).toBe(2);
     again.toggle();
-    expect(again.stage.cast[0]).toEqual({ actor: 'bear', prop: 'blanket' });
+    expect(again.stage.cast[0]).toEqual({ actor: 'bear', prop: 'bed' });
     expect(again.frames()).toHaveLength(2);
 
     expect(readTheater(null)).toBeUndefined();

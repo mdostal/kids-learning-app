@@ -19,7 +19,7 @@ flat CSS, emoji and SVG: no new painted or 3D assets.
 * **Guided Deeper:** a three-beat illustrated fable (beginning, middle, end). Each beat is
   spoken; the child picks the backdrop that matches the weather in the story (sunny,
   rainy, snowy, night) and the prop that matches how the actor feels (happy: balloon;
-  sad: hanky; scared: lantern; sleepy: blanket). Two fables, original. The clipboard
+  sad: teddy; scared: lantern; sleepy: little bed). Two fables, original. The clipboard
   button resumes them from free play.
 * **Free play:** pull the curtain, pick a backdrop, a curtain color and a spotlight color,
   put actors and props in the three places, tap an actor for one of its silly voice lines,
