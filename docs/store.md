@@ -1,6 +1,6 @@
 # Store listing: kids category checklist
 
-Submitting to the stores is the founder's step, from his own Google Play Console and App Store Connect accounts. This page is what to fill in and what the app already does to qualify. Builds: docs/android.md and docs/ios.md.
+The first release goes out under the Firefly Events developer accounts and moves to Dostal Technology later (founder, 2026-12-22). This page is what to fill in and what the app already does to qualify. Builds: docs/android.md and docs/ios.md.
 
 The app is **free** with no money anywhere: no purchases, subscriptions, ads, upsells or sign-up (README, "Free, no money"). List it as free in each store's kids/family section.
 
@@ -18,7 +18,7 @@ The app is **free** with no money anywhere: no purchases, subscriptions, ads, up
 | Outside links in kid screens | None. There are no outside links in the app at all | Same test |
 | Chat, user content shared | None. Drawings stay on the device | |
 | Parent area | Behind a grown-up gate: hold 3 seconds, then a sum. Settings, reset, the Progress page and the privacy policy are there | `src/core/gate.ts`, `tests/e2e/progress.spec.ts` |
-| Speech | The device's own text-to-speech, offline. Nothing is recorded; the app never uses the microphone | `src/native.ts` |
+| Speech | Recorded clips shipped inside the app, with the device's own text-to-speech as the fallback, all offline. Nothing is recorded; the app never uses the microphone | `src/core/lines.ts`, `src/native.ts` |
 | Works offline | Yes, fully | |
 
 ## Privacy policy
@@ -26,7 +26,7 @@ The app is **free** with no money anywhere: no purchases, subscriptions, ads, up
 Both stores need a privacy policy URL, and Play needs it for every app in the Families program.
 
 - The text is `src/parent/privacy.ts`. It is shown in the parent area (Privacy policy, behind the gate) and published as `public/privacy.html`. A unit test keeps the two the same: after changing the text, run `UPDATE_PRIVACY=1 npx vitest run tests/unit/privacy.test.ts` and commit both.
-- **To do before submitting:** host it at a public URL. Once the Vercel deploy (PR #7) is live, the URL is `https://<that domain>/privacy.html`. Any static host works. The page is a single self-contained file.
+- It is public at `https://ramblehollow.app/privacy.html` (checked 2026-12-22). The page is a single self-contained file.
 - It has no contact email. It points to the developer contact on the store page, which both stores require anyway. To add an email, edit the last section in `src/parent/privacy.ts`.
 
 ## Google Play: Families
@@ -37,7 +37,7 @@ In Play Console, open **Policy and programs, App content**:
 - [ ] **Ads:** "No, my app does not contain ads".
 - [ ] **App access:** all functionality is available without special access (no login).
 - [ ] **Content rating:** IARC questionnaire, category for a game or reference app for children. No violence, fear, gambling, user interaction, sharing of location, or purchases. Expect "Everyone" / PEGI 3.
-- [ ] **Target audience and content:** age groups "5 and under" and "6-8" (the app is for about 3 to 7). With only children's age groups selected, the app is in the **Families** program and must follow the Families policy: no ads (or only certified ad SDKs), no collection of device identifiers from children, and a privacy policy. The app meets all of it.
+- [ ] **Target audience and content:** age groups "5 and under", "6-8" and "9-12" (founder, 2026-12-22: "from zero to like twelve"; the games are made for about 3 to 7). With only children's age groups selected, the app is in the **Families** program and must follow the Families policy: no ads (or only certified ad SDKs), no collection of device identifiers from children, and a privacy policy. The app meets all of it.
 - [ ] **Data safety:** "Does your app collect or share any of the required user data types?" **No**. Data is stored only on the device and never sent off it, which Play does not count as collection. Encryption in transit: not applicable (nothing is sent). Deletion: the grown-ups' area resets a child or removes it; uninstalling deletes everything.
 - [ ] **Government apps, financial features, health:** no.
 - [ ] **News app:** no.
@@ -62,7 +62,7 @@ In Play Console, open **Policy and programs, App content**:
 
 App Store Connect, the app's page:
 
-- [ ] **Category:** primary Education (or Games). Turn on **Made for Kids** and pick the age range **5 and under** or **6-8**. An app in the Kids Category must follow App Review Guideline 1.3 and 5.1.4: no third-party analytics or ads, no outside links, purchases or other distractions unless behind a parental gate, and no sending data off the device about children. The app has no outside links or purchases, and its settings are behind the grown-up gate anyway.
+- [ ] **Category:** primary Education (or Games). Turn on **Made for Kids** and pick one age range. Apple allows only one of 5 and under, 6-8 and 9-11, and it cannot be changed after approval; the proposal is **5 and under**, the band most of the games are made for (the founder asked for 0 to 12, which Apple has no band for). An app in the Kids Category must follow App Review Guideline 1.3 and 5.1.4: no third-party analytics or ads, no outside links, purchases or other distractions unless behind a parental gate, and no sending data off the device about children. The app has no outside links or purchases, and its settings are behind the grown-up gate anyway.
 - [ ] **Age rating:** answer "None" to every content question and "No" to web access, user-generated content, messaging, gambling and contests. Made for Kids sets the rating to match the age range.
 - [ ] **App Privacy:** "Do you or your third-party partners collect data from this app?" **No**. The listing then shows "Data Not Collected". This matches `PrivacyInfo.xcprivacy`.
 - [ ] **Privacy policy URL:** the hosted URL above.
@@ -75,11 +75,11 @@ App Store Connect, the app's page:
 
 ## Before the first upload (decide once, cannot change later)
 
-- [ ] **App name.** "Kids Learning App" is the working name (README: "the name gets chosen later"). Store names must be unique per store. Change `appName` in `capacitor.config.ts` and the places listed in docs/android.md.
-- [ ] **App id / bundle id.** `com.mdostal.kidslearning` is a working id. It is permanent on both stores after the first upload, so confirm it (for example under the founder's own domain or a company domain).
+- [x] **App name.** "Ramble Hollow" (`appName` in `capacitor.config.ts`; the Android and iPad projects carry it too). Listing text: docs/store-listing.md.
+- [x] **App id / bundle id.** `app.ramblehollow`, confirmed by the founder on 2026-12-22. It is permanent on both stores after the first upload.
 - [ ] **Developer accounts.** Google Play: a one-time registration fee and identity verification. Apple Developer Program: a yearly fee. Both are the founder's. The app itself stays free.
 - [ ] **Upload key** generated and stored (docs/android.md). On Apple, signing comes from the founder's team (docs/ios.md).
-- [ ] **Privacy policy hosted** at a public URL.
+- [x] **Privacy policy hosted**: `https://ramblehollow.app/privacy.html`.
 - [ ] **Developer contact email** for both store pages.
 - [ ] **A short screen recording of each world** on the review page (README, release rule).
 

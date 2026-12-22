@@ -1,4 +1,4 @@
-package com.mdostal.kidslearning;
+package app.ramblehollow;
 
 import android.os.Bundle;
 import androidx.core.view.WindowCompat;
