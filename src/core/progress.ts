@@ -7,6 +7,7 @@ import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
@@ -147,6 +148,8 @@ export interface Child {
   lanternCraft?: CraftSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
+  stargazer?: StargazerSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -429,6 +432,8 @@ function parseChild(v: unknown): Child | null {
   if (lanternCraft) child.lanternCraft = lanternCraft;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const stargazer = readStargazerSave(o.stargazer);
+  if (stargazer) child.stargazer = stargazer;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -551,6 +556,7 @@ function cloneChild(c: Child): Child {
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -1009,6 +1015,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Stargazer studio's lesson and free-play sky for this child (PANT-2849). */
+  setStargazer(save: StargazerSave): void {
+    const stargazer = readStargazerSave(save);
+    if (stargazer) this.me.stargazer = stargazer;
+    else delete this.me.stargazer;
+    this.changed();
+  }
+
   /** Keep the Lantern Craft workshop's lesson, table and hung lanterns for this child (PANT-2836). */
   setLanternCraft(save: CraftSave): void {
     const craft = readCraft(save);
@@ -1462,6 +1476,7 @@ export class Progress {
       !me.greenhouse &&
       !me.lanternCraft &&
       !me.quilt &&
+      !me.stargazer &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1491,6 +1506,7 @@ export class Progress {
     delete me.greenhouse;
     delete me.lanternCraft;
     delete me.quilt;
+    delete me.stargazer;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];
