@@ -884,6 +884,8 @@ export class TreasureMapView implements ActivityView {
       if (out.done) {
         this.s.locked = true;
         this.s.clearTarget();
+        // A child who digs before the note's clue has been read out: the clue stops, the treasure is found.
+        this.s.hush();
         const chest = this.s.add.image(m.at.x, m.at.y - 30, Tex.TreasureChest).setDepth(6).setScale(0);
         this.s.tweens.add({ targets: chest, scale: 1, y: m.at.y - 60, duration: 450, ease: 'Back.easeOut' });
         const shelfId = shelfItem('treasure-map', '');

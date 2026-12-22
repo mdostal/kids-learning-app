@@ -443,6 +443,8 @@ export class CollectView<K extends string> implements ActivityView {
     });
     const p = this.nextPoint();
     if (p) this.s.setTarget(p.x, p.y);
-    else this.s.clearTarget();
+    // With everything found the target is the finale's (the tide pools' last question): this runs when the
+    // last item lands, 420 ms after its number was said, and a short word had the question up by then.
+    else if (!this.game.done) this.s.clearTarget();
   }
 }

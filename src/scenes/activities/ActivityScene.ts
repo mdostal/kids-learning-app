@@ -623,6 +623,16 @@ export class ActivityScene extends Phaser.Scene {
     return this.svc.lines.say(id);
   }
 
+  /**
+   * Stop what is being read out, and the lines queued after it: for words the child's last move has
+   * made untrue (the clue to a treasure that has just been dug up). A step waiting in sayThen runs first.
+   */
+  hush(): void {
+    this.flushThen();
+    this.chain++;
+    this.svc.lines.stop();
+  }
+
   /** Say lines one after another; any new line said in between cancels the rest. Nothing after the game has finished (see say). */
   sayChain(ids: readonly string[], then?: () => void): void {
     if (this.finished) return;
@@ -915,6 +925,8 @@ export class ActivityScene extends Phaser.Scene {
     // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
     // it would cut into the closing lines and the done line would never be said (PANT-2401).
     this.dropThen();
+    // So are the lines a view still had queued (the rest of a clue): the one being said may end, nothing new begins after the star.
+    this.chain++;
     this.allDone();
     this.finished = true;
     this.locked = true;
