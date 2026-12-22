@@ -1358,7 +1358,7 @@ export class ParentArea {
     const drawHelp = () => {
       const what = installHelp(src.platform(), { installed, canPrompt: src.canPrompt(), justInstalled: src.justInstalled() });
       help.dataset.platform = src.platform();
-      help.dataset.steps = what ? (what.button ? 'button' : 'steps') : 'none';
+      help.dataset.steps = what ? (what.offered ? 'button' : 'steps') : 'none';
       if (!what) {
         help.replaceChildren();
         return;
@@ -1369,11 +1369,20 @@ export class ParentArea {
       }
       if (what.button) {
         const go = el('button', { type: 'button', className: 'p-install-go', textContent: 'Install' });
+        // Said when the browser has no install box to show (a managed browser): the button never does nothing.
+        const none = el('p', { className: 'p-help p-install-none', textContent: '' });
+        none.setAttribute('aria-live', 'polite');
+        none.hidden = true;
         go.addEventListener('click', () => {
+          if (!src.canPrompt()) {
+            none.textContent = what.noOffer ?? '';
+            none.hidden = false;
+            return;
+          }
           go.disabled = true;
           void src.prompt().then(drawHelp);
         });
-        kids.push(go);
+        kids.push(go, none);
       }
       help.replaceChildren(...kids);
     };
