@@ -1,0 +1,187 @@
+.theater {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #f3d27a;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #7a3b52, #3c1f35 60%, #24132a);
+  box-shadow: 0 10px #1c0f20;
+}
+.theater::backdrop { background: #1a0f22c4; }
+.theater[open] { display: grid; grid-template-rows: auto minmax(240px,1fr) auto; gap: 14px; }
+.theater header { display: flex; gap: 12px; }
+.theater button {
+  position: relative;
+  border: 3px solid #6d4a2b;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff4dc;
+  box-shadow: 0 5px #4a3020;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.theater header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.theater button[hidden] { display: none; }
+.theater button.hint { outline: 5px dashed #ffd84a; outline-offset: -8px; }
+.theater button[aria-pressed=true] { outline: 6px solid #ffd84a; background: #fff1a8; z-index: 2; }
+
+/* The stage: a painted backdrop in a wooden frame, under a spotlight, between curtains. */
+.theater .stage {
+  position: relative;
+  overflow: hidden;
+  border: 14px solid #8a5a2e;
+  border-bottom-width: 26px;
+  border-radius: 24px 24px 12px 12px;
+  background: var(--sky, #e8dcc6);
+  --velvet: #b3243b;
+  --light: #fff1b866;
+}
+.theater .stage[data-backdrop=sunny] { --sky: linear-gradient(#9fd8ff, #d8f3ff 55%, #8fcf6b 55%, #5fae4f); }
+.theater .stage[data-backdrop=rainy] { --sky: repeating-linear-gradient(105deg, #ffffff33 0 2px, transparent 2px 18px), linear-gradient(#7d8ea3, #b4c0cc 55%, #6f9a6a 55%, #4e7a4c); }
+.theater .stage[data-backdrop=snowy] { --sky: radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 34px 34px, linear-gradient(#c7dcef, #eef6ff 55%, #ffffff 55%, #dfe9f3); }
+.theater .stage[data-backdrop=night] { --sky: radial-gradient(circle, #fff8c0 1.5px, transparent 2.5px) 0 0 / 46px 46px, linear-gradient(#141c4a, #2e3a7a 55%, #2d4a3a 55%, #1d3328); }
+.theater .stage[data-curtain=blue] { --velvet: #2b4fb0; }
+.theater .stage[data-curtain=gold] { --velvet: #c8941e; }
+.theater .stage[data-spot=pink] { --light: #ff8fd066; }
+.theater .stage[data-spot=blue] { --light: #8fc8ff66; }
+.theater .stage[data-spot=green] { --light: #9fff9a66; }
+.theater .stage .backdrop {
+  position: absolute;
+  inset: 8px 12% auto;
+  height: 30%;
+  background: transparent;
+  border: 3px dashed #ffffff55;
+  box-shadow: none;
+}
+.theater .stage .backdrop span { font-size: clamp(44px, 8vh, 80px); }
+.theater .places {
+  position: absolute;
+  inset: auto 6% 6% 6%;
+  height: 52%;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+}
+.theater .place { display: grid; justify-items: center; gap: 6px; }
+.theater .place .actor {
+  width: clamp(110px, 18vw, 170px);
+  height: clamp(110px, 22vh, 170px);
+  font-size: clamp(70px, 14vh, 120px);
+  background: #ffffff2e;
+  border: 4px dashed #ffffff88;
+  box-shadow: none;
+}
+.theater .place .actor[data-actor]:not([data-actor='']) { border-style: solid; border-color: transparent; background: transparent; }
+.theater .place .held-prop { min-width: 88px; background: #fff4dccc; }
+.theater .spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 42% 70% at 50% 85%, var(--light), transparent 70%);
+  pointer-events: none;
+}
+.theater .curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  background: repeating-linear-gradient(90deg, #0000 0 14px, #0003 14px 22px), var(--velvet);
+  transition: width .6s ease;
+  pointer-events: none;
+}
+.theater .curtain.left { left: 0; border-radius: 0 0 60% 0; }
+.theater .curtain.right { right: 0; border-radius: 0 0 0 60%; }
+.theater .stage[data-open=false] .curtain { width: 51%; border-radius: 0; }
+.theater .reaction {
+  position: absolute;
+  top: 10px;
+  right: 16%;
+  font-size: clamp(48px, 8vh, 72px);
+  pointer-events: none;
+}
+
+/* Beginning, middle, end: the story cards. */
+.theater .cards {
+  position: absolute;
+  inset: 34% 8% auto;
+  display: none;
+  justify-content: center;
+  gap: 4%;
+}
+.theater[data-lesson=order] .cards { display: flex; }
+.theater[data-lesson=order] .places, .theater[data-lesson=order] .backdrop { visibility: hidden; }
+.theater .story-card {
+  width: clamp(120px, 18vw, 180px);
+  height: clamp(140px, 26vh, 210px);
+  border-radius: 18px;
+  font-size: clamp(64px, 12vh, 110px);
+}
+.theater .story-card:not([data-laid='']) { background: #d7ffe6; }
+.theater .story-card:not([data-laid=''])::after {
+  content: attr(data-laid);
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  font-size: 32px;
+  color: #2f5a43;
+}
+
+/* Shadows: a lamp, a puppet between it and a sheet, and the puppet's shadow on the sheet. */
+.theater .shadowbox {
+  position: absolute;
+  inset: 8% 6% 8%;
+  display: none;
+  background: #2a1d24;
+  border-radius: 20px;
+  --near: 0.33;
+}
+.theater[data-lesson=shadow] .shadowbox { display: block; }
+.theater[data-lesson=shadow] .places, .theater[data-lesson=shadow] .backdrop { visibility: hidden; }
+.theater .sheet {
+  position: absolute;
+  inset: 6% auto 6% 4%;
+  width: 40%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 50%, #fff6d8, #e8d8b0);
+  border-radius: 10px;
+}
+.theater .shadow { font-size: clamp(60px, 12vh, 100px); filter: brightness(0) opacity(.75); transition: scale .3s ease; }
+.theater .puppet {
+  position: absolute;
+  top: 40%;
+  left: calc(48% + var(--near) * 30%);
+  font-size: clamp(50px, 9vh, 80px);
+  transition: left .3s ease;
+}
+.theater .lamp { position: absolute; top: 36%; right: 4%; font-size: clamp(60px, 11vh, 96px); }
+
+.theater .theater-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  background: #5b3a26;
+  border-radius: 34px;
+}
+.theater-rack button { height: clamp(88px, 12vh, 110px); box-shadow: none; }
+.theater-rack button.velvet { background: var(--velvet, #b3243b); }
+.theater-rack button.velvet[data-curtain=blue] { --velvet: #2b4fb0; }
+.theater-rack button.velvet[data-curtain=gold] { --velvet: #c8941e; }
+/* Only what the lesson needs is on the rack. */
+.theater-rack .slide, .theater-rack .scene, .theater-rack .prop, .theater-rack .free-only { display: none; }
+.theater[data-lesson=words] .theater-rack, .theater[data-lesson=order] .theater-rack { visibility: hidden; }
+.theater[data-lesson=shadow] .theater-rack .slide,
+.theater[data-lesson=pip] .theater-rack :is(.scene, .prop),
+.theater[data-lesson=bramble] .theater-rack :is(.scene, .prop),
+.theater[data-lesson=free] .theater-rack :is(.scene, .prop, .free-only) { display: block; }
+.theater[data-replay=true] .theater-rack { opacity: .5; }
+@media (prefers-reduced-motion: reduce) {
+  .theater .curtain, .theater .shadow, .theater .puppet { transition: none; }
+}

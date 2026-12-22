@@ -2,10 +2,13 @@ import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
+import { parseMailroom, type MailroomSave } from './lantern/mailroom';
+import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
+import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
 import { readStargazerSave, type StargazerSave } from './lantern/stargazer';
 import { readSalon, type SalonSave } from './lantern/salon';
@@ -138,6 +141,10 @@ export interface Child {
   clay?: ClaySave;
   /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
   kitchen?: KitchenSave;
+  /** The Village Post Office mailroom (PANT-2848): guided lessons finished and the cards in the cubbies. */
+  mailroom?: MailroomSave;
+  /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
+  toymaker?: ToymakerSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
@@ -146,6 +153,8 @@ export interface Child {
   greenhouse?: GreenhouseSave;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
   lanternCraft?: CraftSave;
+  /** The Puppet Theater's next lesson, free-play stage and recorded show (PANT-2841). */
+  theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
   /** The Stargazer studio's next lesson and free-play sky (PANT-2849). */
@@ -422,6 +431,10 @@ function parseChild(v: unknown): Child | null {
   if (clay) child.clay = clay;
   const kitchen = parseKitchen(o.kitchen);
   if (kitchen) child.kitchen = kitchen;
+  const mailroom = parseMailroom(o.mailroom);
+  if (mailroom) child.mailroom = mailroom;
+  const toymaker = parseToymaker(o.toymaker);
+  if (toymaker) child.toymaker = toymaker;
   const train = parseTrain(o.train);
   if (train) child.train = train;
   const jam = readJam(o.jam);
@@ -430,6 +443,8 @@ function parseChild(v: unknown): Child | null {
   if (greenhouse) child.greenhouse = greenhouse;
   const lanternCraft = readCraft(o.lanternCraft);
   if (lanternCraft) child.lanternCraft = lanternCraft;
+  const theater = readTheater(o.theater);
+  if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
   const stargazer = readStargazerSave(o.stargazer);
@@ -551,10 +566,13 @@ function cloneChild(c: Child): Child {
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.clay) copy.clay = parseClay(c.clay);
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
+  if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
+  if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
+  if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
   if (c.stargazer) copy.stargazer = readStargazerSave(c.stargazer);
   if (c.salon) copy.salon = readSalon(c.salon);
@@ -967,6 +985,30 @@ export class Progress {
     this.changed();
   }
 
+  /** The current child's post office mailroom, if they have sent mail in it. */
+  get mailroom(): MailroomSave | undefined {
+    return parseMailroom(this.me.mailroom);
+  }
+
+  setMailroom(save: MailroomSave): void {
+    const valid = parseMailroom(save);
+    if (valid) this.me.mailroom = valid;
+    else delete this.me.mailroom;
+    this.changed();
+  }
+
+  /** The current child's toymaker bench, if they have played at it. */
+  get toymaker(): ToymakerSave | undefined {
+    return parseToymaker(this.me.toymaker);
+  }
+
+  setToymaker(save: ToymakerSave): void {
+    const valid = parseToymaker(save);
+    if (valid) this.me.toymaker = valid;
+    else delete this.me.toymaker;
+    this.changed();
+  }
+
   wearPatch(patch: Patch): void {
     if (this.me.clinicPatch === patch) return;
     this.me.clinicPatch = patch;
@@ -1028,6 +1070,14 @@ export class Progress {
     const craft = readCraft(save);
     if (craft) this.me.lanternCraft = craft;
     else delete this.me.lanternCraft;
+    this.changed();
+  }
+
+  /** Keep the Puppet Theater's lesson, free-play stage and recorded show for this child (PANT-2841). */
+  setTheater(save: TheaterSave): void {
+    const theater = readTheater(save);
+    if (theater) this.me.theater = theater;
+    else delete this.me.theater;
     this.changed();
   }
 
@@ -1471,10 +1521,13 @@ export class Progress {
       !me.picnicCloth &&
       !me.clay &&
       !me.kitchen &&
+      !me.mailroom &&
+      !me.toymaker &&
       !me.train &&
       !me.jam &&
       !me.greenhouse &&
       !me.lanternCraft &&
+      !me.theater &&
       !me.quilt &&
       !me.stargazer &&
       !me.salon &&
@@ -1501,10 +1554,13 @@ export class Progress {
     delete me.picnicCloth;
     delete me.clay;
     delete me.kitchen;
+    delete me.mailroom;
+    delete me.toymaker;
     delete me.train;
     delete me.jam;
     delete me.greenhouse;
     delete me.lanternCraft;
+    delete me.theater;
     delete me.quilt;
     delete me.stargazer;
     delete me.salon;
