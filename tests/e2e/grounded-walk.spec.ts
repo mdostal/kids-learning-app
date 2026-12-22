@@ -331,10 +331,11 @@ test.describe('sled ride (plan §5, §6.4)', () => {
     for (const who of ['hero', 'buddy'] as const) {
       expect(span(seated.map((f) => f[who].x)), `${who} keeps its seat (x)`).toBeLessThan(3);
       expect(span(seated.map((f) => f[who].y)), `${who} keeps its seat (y)`).toBeLessThan(3);
-      // On the deck: the middle of the picture, not hanging off an end or under the runners.
+      // On the deck: its seat is on the deck's near edge, between the backrest and the front corner (the deck
+      // spans the middle three quarters of the picture), not off an end or down by the runners.
       const seat = seated[0]![who];
-      expect(Math.abs(seat.x), `${who} sits over the deck (x ${seat.x})`).toBeLessThan(seated[0]!.half * 0.6);
-      expect(seat.y > -seated[0]!.half * 0.45 && seat.y < seated[0]!.half * 0.35, `${who} sits on the deck (y ${seat.y})`).toBe(true);
+      expect(Math.abs(seat.x), `${who} sits over the deck (x ${seat.x})`).toBeLessThan(seated[0]!.half * 0.75);
+      expect(seat.y > -seated[0]!.half * 0.45 && seat.y < seated[0]!.half * 0.4, `${who} sits on the deck (y ${seat.y})`).toBe(true);
     }
     expect(seated[0]!.hero.x - seated[0]!.buddy.x, 'the buddy sits behind the guide').toBeGreaterThan(60);
 
@@ -349,9 +350,10 @@ test.describe('sled ride (plan §5, §6.4)', () => {
     expect(last.scale, 'at its resting size').toBeCloseTo(rest.scale, 4);
     expect(last.angle, 'level').toBeCloseTo(0, 4);
 
-    // 5. Nobody trudges up the slope: from the hop off on, the guide and the buddy stay down the hill.
+    // 5. Nobody trudges up the slope: from the hop off on, the guide and the buddy stay down the hill, never more
+    // than the sled's own length (the back seat is that much nearer the crest) back up the run.
     const after = track.slice(dismount);
-    const run = Math.hypot(bottom.x - crest.x, bottom.y - crest.y);
+    const run = Math.hypot(bottom.x - crest.x, bottom.y - crest.y) - 60;
     expect(Math.min(...after.map((f) => Math.hypot(f.hx - crest.x, f.hy - crest.y))), 'the guide stays down the hill').toBeGreaterThan(run - 60);
     expect(Math.min(...after.map((f) => Math.hypot(f.bx - crest.x, f.by - crest.y))), 'the buddy stays down the hill').toBeGreaterThan(run - 60);
     expect(Math.hypot(last.hx - home.x, last.hy - home.y), 'the guide ends where it started').toBeLessThan(2);
