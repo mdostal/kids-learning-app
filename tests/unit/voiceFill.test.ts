@@ -96,8 +96,11 @@ describe('checking a run (tools/voice/check-clips.mjs)', () => {
       expect(await checkWords(clip, 'Sap.', opts(['Sep.', 'Zap.', lineIsA ? 'A' : 'B']))).toMatchObject({ words: 'judged' });
       expect(await checkWords(clip, 'Sap.', opts(['Sep.', 'Zap.', lineIsA ? 'B' : 'A']))).toMatchObject({ words: 'failed' });
       expect(await checkWords(clip, 'Sap.', opts(['Sep.', '[nothing]', 'NEITHER']))).toMatchObject({ words: 'failed' });
+      // Another spelling of the same sounds is the same words: one word or two at once, the rest by the choice.
+      expect(await checkWords(clip, 'A pufferfish.', opts(['a puffer fish']))).toMatchObject({ words: 'heard' });
+      expect(await checkWords(clip, 'By the harbour.', opts(['By the harbor.', 'By the harbor', 'SAME']))).toMatchObject({ words: 'judged', judge: 'SAME' });
       // The line itself is only ever shown beside what was heard, never as a yes/no question.
-      expect(asked.filter((a) => a.startsWith('quick'))).toHaveLength(5);
+      expect(asked.filter((a) => a.startsWith('quick'))).toHaveLength(7);
       expect(asked.some((a) => /should say|does (it|this) say/i.test(a))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });

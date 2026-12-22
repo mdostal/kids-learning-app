@@ -22,7 +22,9 @@
  *     punctuation and number spelling aside) pass as `heard`. A single word is easy to mishear ("Sap."),
  *     so when the words differ a second, stronger model writes them down too, again without the line.
  *     If that differs as well, it is asked which of two is spoken, the line or what was written down;
- *     only the line passes, as `judged`. Anything else fails. Only the clip and the line's words are sent.
+ *     the line, or "they sound the same" (harbour and harbor, 17 May and the 17th of May), passes as
+ *     `judged`. Anything else fails. Only the clip and the line's words are sent. Read the `judged`
+ *     ones yourself: a rare word ("mkeka") can pass here on a guess.
  *
  * The report `{ checked, failed, clips: { <file>: { ids, text, seconds, I, TP, problems, words, heard, heard2, judge } } }`
  * remembers each clip by its bytes, so running again only checks clips that are new or were made again.
@@ -121,12 +123,13 @@ const BLIND = 'Write down exactly the words spoken in this short audio clip from
  */
 export async function checkWords(file, text, { model = WORDS_MODEL, judgeModel = JUDGE_MODEL, key, ask = gemini } = {}) {
   const audio = { inlineData: { mimeType: 'audio/ogg', data: readFileSync(file).toString('base64') } };
-  const want = sameWordsKey(text);
+  // Written as one word or two ("pufferfish", "puffer fish") is the same words.
+  const same = (a) => sameWordsKey(a).replace(/ /g, '') === sameWordsKey(text).replace(/ /g, '');
   const heard = await ask(model, [{ text: BLIND }, audio], key);
-  if (sameWordsKey(heard) === want) return { words: 'heard', heard };
+  if (same(heard)) return { words: 'heard', heard };
   // A second listener, still not told the line.
   const heard2 = await ask(judgeModel, [{ text: BLIND }, audio], key);
-  if (sameWordsKey(heard2) === want) return { words: 'heard', heard, heard2 };
+  if (same(heard2)) return { words: 'heard', heard, heard2 };
   // Both wrote something else: which is spoken, the line or what was written down? The order changes with the words.
   const other = sameWordsKey(heard2) && !/nothing/i.test(heard2) ? heard2 : heard;
   const lineFirst = textHash(text).charCodeAt(7) % 2 === 0;
@@ -138,15 +141,17 @@ export async function checkWords(file, text, { model = WORDS_MODEL, judgeModel =
         text:
           'Listen to this short audio clip. Two people wrote down what it says:\n' +
           `A: "${a}"\nB: "${b}"\n` +
-          'Which one has exactly the words that are spoken, with no word missing, added, changed or cut off? Punctuation and capital letters do not matter. ' +
-          'Answer with one word: A, B, or NEITHER (also NEITHER if there is no clear speech).',
+          'First compare A and B as they would sound read aloud. If they sound the same, and differ only in spelling, spacing, or how a number or a date is written ' +
+          '("harbour" and "harbor", "2,000" and "two thousand", "17 May" and "the 17th of May"), answer SAME. A different, missing or extra word is never the same ("a" and "the", "turnip" and "turnips", "here is" and "here\'s").\n' +
+          'Otherwise: which one has exactly the words that are spoken, with no word missing, added, changed or cut off? Punctuation and capital letters do not matter. ' +
+          'Answer with one word: SAME, A, B, or NEITHER (also NEITHER if there is no clear speech).',
       },
       audio,
     ],
     key,
   );
-  const pick = /^\W*(A|B|NEITHER)\b/i.exec(judge)?.[1]?.toUpperCase();
-  return { words: pick === (lineFirst ? 'A' : 'B') ? 'judged' : 'failed', heard, heard2, judge: judge.slice(0, 120) };
+  const pick = /^\W*(SAME|A|B|NEITHER)\b/i.exec(judge)?.[1]?.toUpperCase();
+  return { words: pick === 'SAME' || pick === (lineFirst ? 'A' : 'B') ? 'judged' : 'failed', heard, heard2, judge: judge.slice(0, 120) };
 }
 
 async function pool(items, jobs, fn) {
