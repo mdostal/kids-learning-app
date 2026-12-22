@@ -5,15 +5,11 @@ import { Tones } from '../../core/sound';
 import { markState, type Services } from '../../services';
 import { openStargazer } from '../../ui/stargazer';
 import { createCanvasTexture } from '../canvasTexture';
+import { STAR_SIGN } from '../../core/lantern/places';
 
 const KEY = 'lantern.star-sign';
 const W = 170;
 const H = 130;
-/**
- * Twilight Observatory Hill: in Music Pond's open dusk sky, up and right of the band jam sign,
- * left of the far shore's trees, high above the shell and drum games.
- */
-export const STAR_SIGN = { x: 720, y: 110 } as const;
 
 /**
  * The Stargazer sign (PANT-2849): a little star chart on a post opens the Stargazer

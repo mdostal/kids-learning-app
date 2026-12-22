@@ -1,6 +1,5 @@
 import { expect, test, waitFor } from './test';
-import { CLOUD_MEADOW_SKY } from '../../src/core/lantern/places';
-import { STAR_SIGN } from '../../src/scenes/lantern/starSign';
+import { CLOUD_MEADOW_SKY, STAR_SIGN } from '../../src/core/lantern/places';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, walkToZone } from './helpers';
 import { answerCard } from './lantern-helpers';
 

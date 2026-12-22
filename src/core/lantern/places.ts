@@ -113,6 +113,13 @@ export function plaqueAt(h: Hotspot): Pt {
 const SKY = 'places/cloud-meadow/';
 
 /**
+ * Twilight Observatory Hill (PANT-2849): the Stargazer's star-chart sign in Music Pond's
+ * open dusk sky, up and right of the band jam sign, left of the far shore's trees, high
+ * above the shell and drum games. Kept here, free of Phaser, so e2e specs can import it.
+ */
+export const STAR_SIGN = { x: 720, y: 110 } as const;
+
+/**
  * Cloud Meadow's first zone as an open sky archipelago (PANT-2656, plan
  * docs/plan/cloud-meadow-sky-archipelago.md): quilted-cotton cloud decks, each
  * game a felt medallion on a kite tail, pinwheel, buoy or hammock, and three
