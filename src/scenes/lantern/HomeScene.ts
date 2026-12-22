@@ -2883,7 +2883,17 @@ export class LanternHomeScene extends Phaser.Scene {
     if (!thing) return;
     this.thingPlaces.set(thingId, { place, unplace, pose });
     const zone = this.thingZones.get(thingId);
-    if (zone) {
+    if (zone && pose.ground) {
+      // Turned on the ground: the touch area is the box round its four corners, where they now lie.
+      const { x, y, width, height } = thing.area;
+      const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => toScreen(place({ x: x + (u! * width) / 2, y: y + (v! * height) / 2 })));
+      const left = Math.min(...corners.map((c) => c.x));
+      const right = Math.max(...corners.map((c) => c.x));
+      const top = Math.min(...corners.map((c) => c.y));
+      const bottom = Math.max(...corners.map((c) => c.y));
+      zone.setPosition((left + right) / 2, (top + bottom) / 2).setSize(right - left, bottom - top);
+      if (zone.input?.hitArea instanceof Phaser.Geom.Rectangle) zone.input.hitArea.setSize(right - left, bottom - top);
+    } else if (zone) {
       const next = toScreen(place(thing.area));
       // A quarter turn swaps the touch area's sides (it stays a box on the map).
       const turned = Math.abs(Math.abs(pose.rotation) - 90) < 45;
@@ -2918,13 +2928,16 @@ export class LanternHomeScene extends Phaser.Scene {
    */
   private applyDevProps(): void {
     for (const h of this.propHandles) {
-      h.home = { x: h.pt.x, y: h.pt.y, rotation: h.pose?.rotation ?? 0, scale: h.pose?.scale ?? 1 };
+      h.home = { x: h.pt.x, y: h.pt.y, rotation: h.pose?.rotation ?? 0, scale: h.pose?.scale ?? 1, ground: h.pose?.ground ?? 0 };
       const edit = this.devPatch?.props[h.id];
       if (!edit) continue;
       const pose = poseOf(edit);
+      const ground = h.can?.ground ? (pose.ground ?? 0) : 0;
       h.moveTo(roundPt(pose));
       h.pt = { x: pose.x, y: pose.y };
-      if (h.transform && (pose.rotation !== h.home.rotation || pose.scale !== h.home.scale)) h.transform({ rotation: pose.rotation, scale: pose.scale });
+      if (h.transform && (pose.rotation !== h.home.rotation || pose.scale !== h.home.scale || ground !== h.home.ground)) {
+        h.transform({ rotation: pose.rotation, scale: pose.scale, ground });
+      }
     }
     if (this.devAllowed) this.devObjects.push(...this.propHandles);
   }
