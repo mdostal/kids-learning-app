@@ -77,7 +77,7 @@ export function paintCraft(el: HTMLElement, craft: Craft) {
 }
 
 export function openOrigami({ progress, lines, sound }: Services, resume: () => void) {
-  const bench = new OrigamiBench(progress.origami);
+  const bench = new OrigamiBench(progress.child.origami);
   const calm = progress.child.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dialog = document.createElement('dialog');
   dialog.className = 'origami';

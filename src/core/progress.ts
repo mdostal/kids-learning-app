@@ -7,6 +7,7 @@ import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readSalon, type SalonSave } from './lantern/salon';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
@@ -147,6 +148,8 @@ export interface Child {
   lanternCraft?: CraftSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
+  origami?: OrigamiSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -429,6 +432,8 @@ function parseChild(v: unknown): Child | null {
   if (lanternCraft) child.lanternCraft = lanternCraft;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const origami = parseOrigami(o.origami);
+  if (origami) child.origami = origami;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -551,6 +556,7 @@ function cloneChild(c: Child): Child {
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -998,6 +1004,14 @@ export class Progress {
     const greenhouse = readGreenhouse(save);
     if (greenhouse) this.me.greenhouse = greenhouse;
     else delete this.me.greenhouse;
+    this.changed();
+  }
+
+  /** Keep the Origami Folding Bench's finished lessons and fleet for this child (PANT-2847). */
+  setOrigami(save: OrigamiSave): void {
+    const origami = parseOrigami(save);
+    if (origami) this.me.origami = origami;
+    else delete this.me.origami;
     this.changed();
   }
 
@@ -1462,6 +1476,7 @@ export class Progress {
       !me.greenhouse &&
       !me.lanternCraft &&
       !me.quilt &&
+      !me.origami &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1491,6 +1506,7 @@ export class Progress {
     delete me.greenhouse;
     delete me.lanternCraft;
     delete me.quilt;
+    delete me.origami;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];
