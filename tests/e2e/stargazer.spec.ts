@@ -7,7 +7,8 @@ import { answerCard } from './lantern-helpers';
  * PANT-2849 (docs/plan/stargazer.md): the Stargazer studio opens from the star chart in
  * Music Pond's dusk sky. The first lesson joins a kite of stars, counting them.
  */
-test.use({ viewport: { width: 1024, height: 768 } });
+// Reduced motion stills the hint star's twinkle (Calm Mode), so Playwright sees the star as stable and can tap it.
+test.use({ viewport: { width: 1024, height: 768 }, reducedMotion: 'reduce' });
 
 test.describe('Star Hill (PANT-2849)', () => {
   test('the star chart over Music Pond opens the studio; the kite stars join, it closes back to the pond', async ({ page }) => {
