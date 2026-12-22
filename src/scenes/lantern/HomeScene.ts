@@ -62,7 +62,7 @@ import {
 } from '../../core/lantern/devMapEditor';
 import { CANOPY_ALPHA, hidesBehind, RUSTLE_COOLDOWN_S, stepCanopyAlpha } from '../../core/lantern/canopy';
 import { insideOutline, PAINTED_BLOCKERS } from '../../core/lantern/paintedGround';
-import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, slopeTiltDeg, type SledSeat } from '../../core/lantern/sledRig';
+import { seatNudgeFor, seatPoint, sledBoardWalk, SLED_ART, SLED_CONTACT_Y, SLED_HOP_OFF, SLED_REST_SCALE, SLED_RIDE_SCALE, SLED_RUN_MS, sledRun, sledRunEase, sledRunPose, type SledSeat } from '../../core/lantern/sledRig';
 import { SledProp, sledTextures } from './sledProp';
 import { attachDevMapOverlay, type DevEditableObject, type DevMapOverlayHandle } from './devMapOverlay';
 import { BAKED_PROPS, devMapBaseline } from '../../core/lantern/devMapBaseline';
@@ -3289,11 +3289,12 @@ export class LanternHomeScene extends Phaser.Scene {
     const { heroHome, riderHome, done } = after;
     const s = HOME_MAP.scale;
     const crest = toScreen(this.sledCrest());
-    const [, mid, end] = SLED_RIDE.map(toScreen) as [Pt, Pt, Pt];
+    // The whole run on screen: from where the sled rests now (Dev Mode can move it) down every point of the path.
+    const run = sledRun([crest, ...SLED_RIDE.slice(1).map(toScreen)]);
+    const end = run.pts[run.pts.length - 1]!;
+    const pose = { x: crest.x, y: crest.y, angle: 0 };
     const heroNudge = seatNudgeFor(this.hero.puppet.skin);
     const riderNudge = rider ? seatNudgeFor(rider.puppet.skin) : { dx: 0, dy: 0 };
-    const tiltDown = slopeTiltDeg(crest, mid, this.calm);
-    const tiltRun = slopeTiltDeg(mid, end, this.calm);
 
     // Cancel any walk in progress so the puppet does not fight the sled, and face downhill.
     this.walkToken++;
@@ -3342,7 +3343,7 @@ export class LanternHomeScene extends Phaser.Scene {
 
     // Hop the riders onto the deck (where it will be once the sled has popped and tipped), then hand them to the rig.
     // They climb on from the trail behind the sled, so in the air they are drawn over all of it (its rail too).
-    const mountAngle = tiltDown * 0.4;
+    const mountAngle = sledRunPose(run, 0, this.calm, pose).angle;
     const hopLift = (this.calm ? 8 : 22) * s;
     const hops: Phaser.Tweens.Tween[] = [];
     const hop = (who: PuppetView, which: SledSeat, nudge: { dx: number; dy: number }) => {
@@ -3460,39 +3461,48 @@ export class LanternHomeScene extends Phaser.Scene {
             applyRig();
           },
         },
-        {
-          x: mid.x,
-          y: mid.y,
-          angle: tiltDown,
-          // A quick run (the founder asked for a faster ride, 12-21): half a second over the short slope
-          // that is left before the footbridge, a little quicker on screen than the old 0.9 s long run.
-          duration: 210,
-          ease: 'Quad.easeIn',
-          onStart: () => {
-            if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
-          },
-          onUpdate: applyRig,
-        },
-        {
-          x: end.x,
-          y: end.y,
-          // Halfway along the run-out the sled still tips with the slope, then it eases level.
-          angle: { getStart: () => tiltRun, getEnd: () => 0 },
-          duration: 290,
-          ease: 'Quad.easeOut',
-          onStart: () => puffAt(mid.x, mid.y + 8 * s),
-          onUpdate: applyRig,
-          onComplete: () => {
-            this.svc.sound.play(Tones.sparkle);
-            this.hero.puppet.play('cheer');
-            puffAt(end.x, end.y + 8 * s);
-            const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(contact() + 0.04);
-            this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
-          },
-        },
-        { y: end.y - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true, onUpdate: applyRig, onComplete: dismount },
       ],
+      onComplete: () => slide(),
     });
+
+    // The ride itself: the sled follows the whole path at one pace (it picks up speed, flies, then slows to a
+    // stop by the trail), tipped with the slope it is on and level again at the bottom. Snow puffs fly up behind
+    // it all the way down: one every stretch of slope (calm mode: only at the bends).
+    const puffEvery = (this.calm ? 150 : 70) * s;
+    let puffed = 0;
+    const slide = (): void => {
+      if (!this.calm) puffAt(crest.x, crest.y + 8 * s);
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: SLED_RUN_MS,
+        onUpdate: (tween) => {
+          const u = sledRunEase(tween.getValue() ?? 1);
+          sledRunPose(run, u, this.calm, pose);
+          rig.x = pose.x;
+          rig.y = pose.y;
+          rig.angle = pose.angle;
+          applyRig();
+          if (u * run.length - puffed >= puffEvery && u < 0.97) {
+            puffed = u * run.length;
+            puffAt(rig.x - 24 * s, rig.y + 8 * s);
+          }
+        },
+        onComplete: () => {
+          rig.x = end.x;
+          rig.y = end.y;
+          rig.angle = 0;
+          applyRig();
+          this.svc.sound.play(Tones.sparkle);
+          this.hero.puppet.play('cheer');
+          puffAt(end.x, end.y + 8 * s);
+          const glow = this.add.image(end.x, end.y, FX_GLOW).setDisplaySize(54 * s, 54 * s).setDepth(contact() + 0.04);
+          this.tweens.add({ targets: glow, alpha: 0, displayWidth: 96 * s, displayHeight: 96 * s, duration: 420, ease: 'Quad.easeOut', onComplete: () => glow.destroy() });
+          // A little bounce at the bottom, then everybody hops off.
+          this.tweens.add({ targets: rig, y: end.y - (this.calm ? 8 : 18) * s, duration: 150, ease: 'Sine.easeOut', yoyo: true, onUpdate: applyRig, onComplete: dismount });
+        },
+      });
+    };
   }
 
   /**

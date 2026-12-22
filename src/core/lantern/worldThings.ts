@@ -244,14 +244,18 @@ export const DOORS: readonly WorldThing[] = [
 ];
 
 /**
- * The sled's path down Sled Hill (painting pixels): the crest where it rests, the middle of the slope, and
- * the open snow west of the chime bridge, which the founder's 12-20 layout put where the run used to end.
- * A short run: it stops before the bridge and the little lit tree, with room for the nose and the hop off.
+ * The sled's path down Sled Hill (painting pixels): the crest where it rests, then the whole slope, right and
+ * down, under the front of the chime bridge and on to the edge of the walking trail south of it (the trail
+ * from s1p18 up to the plaza). The founder drew it on a 50 px grid (12-22): "the footbridge is not in the way",
+ * "all the way down the hill, a little ridiculous", and from the old bottom at (372, 644) "down one more
+ * block, right two blocks", so the sled "ends up just at the edge of the walking path".
  */
 export const SLED_RIDE: readonly Pt[] = [
   { x: 100, y: 481 },
-  { x: 157, y: 521 },
-  { x: 214, y: 562 },
+  { x: 236, y: 562 },
+  { x: 372, y: 644 },
+  { x: 422, y: 669 },
+  { x: 472, y: 694 },
 ];
 
 /**
