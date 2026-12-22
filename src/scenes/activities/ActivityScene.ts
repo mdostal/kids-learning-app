@@ -8,6 +8,7 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
+import { firstTimeTutorialsOn } from '../../core/tutorials';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { tapNudge } from '../tapNudge';
@@ -388,7 +389,7 @@ export class ActivityScene extends Phaser.Scene {
     markState('hint', 'none');
     markState('tutorial', 'none');
     // Show the animated 3-step sample tutorial once on a child's first open of each game.
-    if (!this.launch.switched && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
+    if (!this.launch.switched && firstTimeTutorialsOn() && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
       this.svc.progress.markTutorialSeen(this.launch.kind);
       this.openTutorial('auto');
     }
@@ -491,11 +492,12 @@ export class ActivityScene extends Phaser.Scene {
     mirror(this, zone, { label: 'Show me how', order: FOCUS.sheet + 1 });
   }
 
-  /** Open the animated 3-step tutorial overlay in auto (first-open, non-blocking) or replay ("?") mode. */
+  /** Open the animated 3-step "how to play" card: 'auto' on a game's first open, 'replay' from the "?" button. */
   openTutorial(mode: TutorialMode): void {
     this.tutorial?.dismiss();
     this.tutorial = new TutorialOverlay(this, this.launch.kind, mode, {
       calm: this.svc.progress.child.calm,
+      level: this.level,
       playTone: (tone) => this.svc.sound.play(tone),
       onDismiss: () => {
         this.tutorial = null;
