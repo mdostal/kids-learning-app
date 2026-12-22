@@ -20,6 +20,7 @@ import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
+import { CREDITS } from './credits';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
@@ -245,6 +246,14 @@ function privacySection(): HTMLElement {
     details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
   }
   return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
+}
+
+function creditsSection(): HTMLElement {
+  const section = el('section', { className: 'p-credits' }, el('h2', { textContent: CREDITS.title }));
+  for (const { heading, paragraphs } of CREDITS.sections) {
+    section.append(el('h3', { textContent: heading }), ...paragraphs.map((textContent) => el('p', { textContent })));
+  }
+  return section;
 }
 
 /** The gate's badge: a padlock between a grown-up and a child (pictures only). */
@@ -1156,6 +1165,7 @@ export class ParentArea {
       this.feedbackSection(),
       aboutSection(),
       privacySection(),
+      creditsSection(),
       el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
     ];
   }
