@@ -1,0 +1,13 @@
+{
+  "file": "cleanplate-notrees-01.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "Edit this exact picture. Remove every green fir tree (the dense forest at the top-left and the row of firs along the top). Where they stood, show the smooth snow-covered hillside that would be underneath, with gentle drifts and soft blue shadows, continuing the pebble footpath at the left naturally. Keep EVERYTHING else exactly as it is, pixel for pixel: same camera, framing, lighting and colours, the round clearing, the pebble paths, the desert cliffs at the top-right. Same soft 3D-render style. No new objects, no text.\n",
+  "references": [
+    "gemini/out/cleanplate-01.jpg"
+  ],
+  "aspect": "16:9",
+  "size": "2K",
+  "created": "2026-12-20T18:04:12+00:00",
+  "approved_by": null
+}

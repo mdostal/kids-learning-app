@@ -1,0 +1,360 @@
+{
+  "image_size": [
+    1376,
+    768
+  ],
+  "focal_px": 3434.831624545528,
+  "fov_deg": {
+    "horizontal": 22.65302175811696,
+    "vertical": 12.757888658924095
+  },
+  "principal_point": [
+    688.0,
+    384.0
+  ],
+  "camera": {
+    "location_m": [
+      0.0,
+      0.0,
+      65.60224384138081
+    ],
+    "pitch_deg": 33.623239851027634,
+    "roll_deg": -1.0047293442013736,
+    "yaw_deg": 0.0,
+    "convention": "world z up, ground z=0, camera looks along +y (north) tilted down by pitch; roll about the view axis"
+  },
+  "clearing_m": {
+    "center": [
+      2.7734681584981775,
+      92.07242314717337
+    ],
+    "radius": 6.2158705212630885
+  },
+  "cabins_m": {
+    "center": {
+      "center": [
+        2.6920261859151875,
+        108.72253552195885
+      ],
+      "base_z": -0.15739419520603268,
+      "yaw_deg": -8.78963090056642,
+      "half_width": 2.871681223658727,
+      "half_depth": 3.446974718636803,
+      "wall_h": 2.4,
+      "gable_h": 2.1649570559922933,
+      "ridge_offset": -0.01845594945268123
+    },
+    "right": {
+      "center": [
+        14.916828177198743,
+        95.37270610256127
+      ],
+      "base_z": 0.014456403718509033,
+      "yaw_deg": -55.041246000066394,
+      "half_width": 2.5819794292931855,
+      "half_depth": 2.595509905278554,
+      "wall_h": 2.95898041016433,
+      "gable_h": 2.6515634545623508,
+      "ridge_offset": -0.30654388357674983
+    },
+    "left": {
+      "center": [
+        -9.747077383513439,
+        99.25790245115596
+      ],
+      "base_z": -0.07375925082760694,
+      "yaw_deg": 49.077270933494276,
+      "half_width": 2.952967122892641,
+      "half_depth": 2.1611239892035057,
+      "wall_h": 2.3409437590384523,
+      "gable_h": 2.340855589143424,
+      "ridge_offset": 0.7575485421574364
+    }
+  },
+  "error_px": {
+    "corners_rms": 1.4090474093137915,
+    "corners_max": 3.321549828804353,
+    "corners_mean": 1.0501900570179863,
+    "clearing_rms": 2.6444504783495826,
+    "clearing_max": 5.674508777904786
+  },
+  "points": [
+    {
+      "cabin": "center",
+      "point": "G1_b",
+      "picked": [
+        667,
+        280
+      ],
+      "model": [
+        667.6,
+        279.43
+      ],
+      "err_px": 0.83
+    },
+    {
+      "cabin": "center",
+      "point": "G2_b",
+      "picked": [
+        826,
+        289
+      ],
+      "model": [
+        825.24,
+        289.54
+      ],
+      "err_px": 0.93
+    },
+    {
+      "cabin": "center",
+      "point": "G1_t",
+      "picked": [
+        667,
+        222
+      ],
+      "model": [
+        666.4,
+        222.57
+      ],
+      "err_px": 0.83
+    },
+    {
+      "cabin": "center",
+      "point": "G2_t",
+      "picked": [
+        825,
+        233
+      ],
+      "model": [
+        825.75,
+        232.45
+      ],
+      "err_px": 0.93
+    },
+    {
+      "cabin": "center",
+      "point": "apex",
+      "picked": [
+        745,
+        175
+      ],
+      "model": [
+        745.0,
+        175.0
+      ],
+      "err_px": 0.0
+    },
+    {
+      "cabin": "right",
+      "point": "G1_t",
+      "picked": [
+        1023,
+        355
+      ],
+      "model": [
+        1024.67,
+        355.07
+      ],
+      "err_px": 1.67
+    },
+    {
+      "cabin": "right",
+      "point": "G1_e",
+      "picked": [
+        1024,
+        405
+      ],
+      "model": [
+        1023.09,
+        388.43
+      ],
+      "err_px": 1.69
+    },
+    {
+      "cabin": "right",
+      "point": "G2_b",
+      "picked": [
+        1131,
+        486
+      ],
+      "model": [
+        1127.68,
+        485.84
+      ],
+      "err_px": 3.32
+    },
+    {
+      "cabin": "right",
+      "point": "G2_e",
+      "picked": [
+        1129,
+        420
+      ],
+      "model": [
+        1127.68,
+        485.84
+      ],
+      "err_px": 3.21
+    },
+    {
+      "cabin": "right",
+      "point": "B2_b",
+      "picked": [
+        1241,
+        449
+      ],
+      "model": [
+        1241.68,
+        449.06
+      ],
+      "err_px": 0.68
+    },
+    {
+      "cabin": "right",
+      "point": "B2_e",
+      "picked": [
+        1245,
+        420
+      ],
+      "model": [
+        1241.68,
+        449.06
+      ],
+      "err_px": 0.68
+    },
+    {
+      "cabin": "right",
+      "point": "apex",
+      "picked": [
+        1075,
+        310
+      ],
+      "model": [
+        1075.0,
+        310.0
+      ],
+      "err_px": 0.0
+    },
+    {
+      "cabin": "left",
+      "point": "G1_b",
+      "picked": [
+        390,
+        441
+      ],
+      "model": [
+        391.36,
+        440.91
+      ],
+      "err_px": 1.37
+    },
+    {
+      "cabin": "left",
+      "point": "G1_e",
+      "picked": [
+        390,
+        405
+      ],
+      "model": [
+        391.36,
+        440.91
+      ],
+      "err_px": 1.35
+    },
+    {
+      "cabin": "left",
+      "point": "G2_e",
+      "picked": [
+        510,
+        360
+      ],
+      "model": [
+        510.33,
+        366.3
+      ],
+      "err_px": 0.0
+    },
+    {
+      "cabin": "left",
+      "point": "B1_b",
+      "picked": [
+        301,
+        396
+      ],
+      "model": [
+        301.7,
+        395.94
+      ],
+      "err_px": 0.7
+    },
+    {
+      "cabin": "left",
+      "point": "B1_e",
+      "picked": [
+        300,
+        370
+      ],
+      "model": [
+        301.7,
+        395.94
+      ],
+      "err_px": 0.7
+    },
+    {
+      "cabin": "left",
+      "point": "apex",
+      "picked": [
+        460,
+        278
+      ],
+      "model": [
+        460.0,
+        278.0
+      ],
+      "err_px": 0.0
+    }
+  ],
+  "model_fit_points": [
+    {
+      "cabin": "right",
+      "point": "G1_t",
+      "err_px": 7.9
+    },
+    {
+      "cabin": "right",
+      "point": "G1_e",
+      "err_px": 0.37
+    },
+    {
+      "cabin": "right",
+      "point": "G2_b",
+      "err_px": 8.77
+    },
+    {
+      "cabin": "right",
+      "point": "G2_e",
+      "err_px": 0.66
+    },
+    {
+      "cabin": "right",
+      "point": "B2_b",
+      "err_px": 10.53
+    },
+    {
+      "cabin": "right",
+      "point": "B2_e",
+      "err_px": 2.03
+    },
+    {
+      "cabin": "right",
+      "point": "apex",
+      "err_px": 0.0
+    },
+    {
+      "cabin": "right",
+      "point": "G2_t",
+      "err_px": 13.67
+    }
+  ],
+  "model_fit_max_px": 13.67
+}

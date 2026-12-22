@@ -1,0 +1,13 @@
+{
+  "file": "left-back-01.jpg",
+  "provider": "gemini",
+  "model": "gemini-3-pro-image",
+  "prompt": "This is a cosy cabin from a soft 3D-render style winter village picture for a children's game. Paint a flat, straight-on ORTHOGRAPHIC elevation of its back gable wall (the log wall opposite the porch with the wreath door), as one texture for a 3D model: the wall seen exactly face-on with no perspective, filling the whole image edge to edge, no sky, no ground, no background, no roof seen from above. Match the cabin's own materials, colours, trim, window style, warm window glow and the soft painterly lighting of the picture exactly. Stacked round golden-brown logs forming a rectangle with a triangular gable above, one small warm window in the gable, pine garland with tiny warm lights along the roof edges. Leave the area outside the wall and gable triangle pure flat white. No text, no people, no animals.\n",
+  "references": [
+    "gemini/refs/cabin-left.png"
+  ],
+  "aspect": "4:3",
+  "size": "1K",
+  "created": "2026-12-20T18:00:52+00:00",
+  "approved_by": null
+}

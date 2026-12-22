@@ -1443,6 +1443,38 @@
       "note": "Not reached: 06-game (no game opened).",
       "target": "preview",
       "build": "9c04b20ad85e"
+    },
+    {
+      "id": "art-2026-12-20-village3d-test-render",
+      "date": "2026-12-20",
+      "era": "iso-3d",
+      "kind": "archive",
+      "title": "3D village test render (third try, at the founder's gate)",
+      "what": "The winter painting rebuilt as real geometry: solved camera (1.41 px rms), depth terrain, three modelled cabins, 101 pine models; a 3 s Eevee orbit that ends on the painting. Waiting for his go.",
+      "prs": [],
+      "commits": [],
+      "pictures": [
+        {
+          "src": "shots/2026-12-20-village3d-test-render/contact-today.jpg",
+          "caption": "Before: today's arrival clip, the flat painting warped as a sheet",
+          "source": "art"
+        },
+        {
+          "src": "shots/2026-12-20-village3d-test-render/contact-3d.jpg",
+          "caption": "After (test): the 3D village, 3 s orbit and descent",
+          "source": "art"
+        },
+        {
+          "src": "shots/2026-12-20-village3d-test-render/closeups.jpg",
+          "caption": "Each cabin from 3 angles (honest: plain roof backs, boxy porch)",
+          "source": "art"
+        },
+        {
+          "src": "shots/2026-12-20-village3d-test-render/last-frame-vs-painting.jpg",
+          "caption": "The last frame beside the painting (mean difference 8.9/255)",
+          "source": "art"
+        }
+      ]
     }
   ]
 }

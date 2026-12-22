@@ -1,0 +1,27 @@
+{
+  "source": "art/3d/village/source/painting.jpg (solved camera: tools/village3d/data/camera.json)",
+  "units": "metres, Y-up (glTF); +X east, -Z north",
+  "objects": {
+    "cabins": [
+      "cabin_center",
+      "cabin_left",
+      "cabin_right"
+    ],
+    "props": [
+      "arch",
+      "sled"
+    ],
+    "pines": 101,
+    "pine_meshes": 13,
+    "terrain": "terrain",
+    "camera": "painting_camera"
+  },
+  "baked_px": {
+    "cabin": 2048,
+    "prop": 512
+  },
+  "webp_quality": 88,
+  "meshopt": true,
+  "bytes": 1359524,
+  "raw_bytes": 2845876
+}
