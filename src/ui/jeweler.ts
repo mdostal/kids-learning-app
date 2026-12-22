@@ -163,7 +163,12 @@ export function openJeweler({ progress, lines, sound }: Services, resume: () => 
       bead.classList.toggle('hint', hint);
       if (partner >= 0) cord.children[partner]?.classList.add('mirror');
     }
-    if (s.closed) add('span', cord, 'bead closed').innerHTML = partSvg('clasp');
+    if (s.closed) {
+      const end = add('span', cord, 'bead closed');
+      end.role = 'listitem';
+      end.ariaLabel = 'clasp';
+      end.innerHTML = partSvg('clasp');
+    }
     wrist.hidden = goal?.kind !== 'count';
     if (goal?.kind === 'count') {
       wrist.ariaLabel = `wrist: ${next} of ${goal.n} beads`;
