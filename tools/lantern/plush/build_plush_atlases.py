@@ -17,7 +17,9 @@ Frames (4 cols x 2 rows, each 256x320 -> 1024x640 WebP):
 """
 from collections import deque
 from pathlib import Path
+import json
 import os
+import re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -98,6 +100,9 @@ GAP_SEED_TOL = 16.0  # a gap pixel is within this RGB distance of the fitted bac
 GAP_MIN_PX = 40  # smaller pockets are fur sheen or a catchlight, never a gap
 GAP_GROW_PX = 8  # how far a found gap grows into its own soft shadow and anti-aliased rim
 GAP_CORE_PX = 3  # a gap is still there after eroding it this far (a thin seam between two fur colours is not)
+GAP_GLOW_CHROMA = 7.5  # `glow`: a big pocket beside a lit lantern bulb takes on a little of its glow (cream fur: 9 to 20 more chroma than the paper)...
+GAP_GLOW_PX = 400  # ...when it holds this many px...
+GAP_GLOW_CORE_PX = 40  # ...this many of them left after the GAP_CORE_PX erosion
 LEG_ZONE = 0.62  # gaps whose middle sits below this share of the figure height are leg gaps
 CAST_SHADOW_CHROMA = 8.0  # a foot's cast shadow carries at most this much more chroma than the paper
 CAST_SHADOW_LUMA_MIN = 150.0  # ...and is lighter than this (the shaded fur under a sole is darker)
@@ -123,7 +128,7 @@ def cast_shadow_mask(rgb: np.ndarray, bg: np.ndarray, in_floor: np.ndarray) -> n
     return in_floor & band & (extra_chroma < CAST_SHADOW_CHROMA) & (luma > CAST_SHADOW_LUMA_MIN) & (luma < bg_luma)
 
 
-def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shadow: np.ndarray | None = None) -> np.ndarray:
+def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shadow: np.ndarray | None = None, glow: bool = False) -> np.ndarray:
     """Studio paper inside the figure that a flood fill from the cell border cannot reach.
 
     Between two striding legs the contact shadow joins the feet, so the paper in the gap is sealed off
@@ -136,6 +141,8 @@ def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shad
     figure), within 10.5 and 10. Pockets of `shadow` (cast_shadow_mask: the grey floor shadow pooled
     between the feet, sealed off the same way) go too. A gap then grows GAP_GROW_PX into neighbouring
     paper-coloured or soft grey shadow pixels, so its shaded floor and rim go too.
+    With `glow` (the Lantern Kin's seat paintings) a big pocket may carry a little more colour
+    (GAP_GLOW_CHROMA, GAP_GLOW_PX, GAP_GLOW_CORE_PX): the paper between Glim's antenna and its lit bulb.
     """
     h, w, _ = rgb.shape
     dist = np.sqrt(np.sum((rgb - bg) ** 2, axis=2))
@@ -165,6 +172,8 @@ def enclosed_gap_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, shad
     # close to the paper, but it is gone after a GAP_CORE_PX erosion.
     core = np.array(Image.fromarray(((pockets > 0) * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(2 * GAP_CORE_PX + 1))) > 0
     core_size = np.bincount(flat, weights=core.ravel().astype(np.float64), minlength=n + 1)
+    if glow:
+        paper |= (mean_d <= 8.5) & (mean_c <= GAP_GLOW_CHROMA) & (size >= GAP_GLOW_PX) & (core_size >= GAP_GLOW_CORE_PX)
     keep = (size >= GAP_MIN_PX) & (core_size >= GAP_MIN_PX / 4) & (paper | leg_paper)
     keep[0] = False
     gap = keep[pockets]
@@ -416,6 +425,322 @@ def feet_paper_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, pads: 
     return found | bridge
 
 
+FADE_STEP = 12.0  # the floor ends at an edge: the fur beside a cleared piece is this much further off the paper line...
+FADE_PX = 3  # ...within this many px of where the two meet
+FADE_MIN_PX = 40  # a smaller piece is an edge, not fur
+
+
+def fading_fur_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, feet: np.ndarray) -> np.ndarray:
+    """The pieces of `feet` (what feet_paper_mask would clear) that are pale fur in shade, not floor.
+
+    On the Lantern Kin's warm seat paintings the floor's shadow takes on the fur's warmth, and the shaded
+    underside of a cream tail (Pipkin's) has the same colour: feet_paper_mask cut a ragged bite out of the tail.
+    The floor ends at an edge (dark contact shadow, then golden fur well off the paper line); shaded pale fur
+    fades into the lit fur beside it. A piece (FADE_MIN_PX or more) whose own edge is no more than FADE_STEP
+    nearer the paper line than the fur within FADE_PX of it is fur, and stays."""
+    out = np.zeros(bg_mask.shape, dtype=bool)
+    unit = figure_unit(bg_mask)
+    if unit is None or not feet.any():
+        return out
+    reach = max(1, int(round(FADE_PX * unit)))
+    _k, resid = paper_line(rgb, bg)
+    rest = ~bg_mask & ~feet
+    lab, n = label_components(feet)
+    sizes = np.bincount(lab.ravel(), minlength=n + 1)
+    for i in range(1, n + 1):
+        if sizes[i] < FADE_MIN_PX * unit * unit:
+            continue
+        ys, xs = np.nonzero(lab == i)
+        box = (slice(max(0, ys.min() - 2 * reach), ys.max() + 2 * reach + 1), slice(max(0, xs.min() - 2 * reach), xs.max() + 2 * reach + 1))
+        piece = lab[box] == i
+        beside = grow(piece, reach) & rest[box]
+        if not beside.any():
+            continue
+        own = grow(beside, reach) & piece
+        if np.median(resid[box][beside]) - np.median(resid[box][own]) < FADE_STEP:
+            out[box] |= piece
+    return out
+
+
+# Notch tips and floor slivers (the 12-21 survey of all 23 looks: 2 to 3 px cream specks on the inner edge of the
+# Lantern Kin's hands, white pockets between Nubbin's ears and neck, a white wedge between ear and body, a speck
+# where Ember's ear meets the horn, a pocket between Bramble's boot cuffs, slivers of floor shadow beside a foot).
+NOTCH_PALE_K = 0.76  # paper in the tip of a notch, lit: this bright along the paper line...
+NOTCH_PALE_RESID = 62.0  # ...and at most this far off it (light bounced off the fur tints it cream)
+NOTCH_SHADE_K = 0.45  # paper further down the notch, in shadow: down to this bright...
+NOTCH_SHADE_RESID = 30.0  # ...and nearer the line (grey, not fur)
+NOTCH_LINK_K = 0.2  # the deep shadow that closes a notch (it stays, as the crease between the two parts): down to this bright...
+NOTCH_LINK_RESID = 22.0  # ...this near the line...
+NOTCH_LINK_PX = 12  # ...and within this many px of the outside; a tip behind it still counts as joined to the outside
+NOTCH_WIDTH_PX = 3  # a notch is narrow: gone when the outside plus the paper is opened by this radius
+NOTCH_EDGE_PX = 4  # the outline's own soft edge: wide paper within this many px of the outside is not pale fur
+NOTCH_MIN_PX = 3  # a tip holds at least this many px...
+NOTCH_CORE_PX = 2  # ...this many of them lit and not on the outline (those show; the outline's soft edge does not)...
+NOTCH_MAX_PX = 400  # ...and at most this many (a cream belly or a fur trim is bigger, and wider)
+NOTCH_MOUTH = 0.45  # at most this share of its edge is open to the outside (a tuft on the outline: half or more)
+NOTCH_CONTRAST = 0.2  # its lit paper is this much brighter (k) than the fur on its walls...
+NOTCH_FAINT = 0.15  # ...or this much, when it lies deep in a notch: the figure fills NOTCH_DEEP of the NOTCH_DEEP_PX round it...
+NOTCH_DEEP = 0.78  # (a Lantern Kin hand on the body 0.8 to 0.93; the rim of light along an antenna stalk or a leg 0.57 to 0.83)
+NOTCH_DEEP_PX = 4
+NOTCH_FAINT_CORE_PX = 9  # ...and it is a lit blob: this many lit px off the outline (the rim of light on a stalk: 6 to 8)...
+NOTCH_FAINT_LIT = 0.4  # ...at least this share of it (a grey crease between two parts is mostly shadow)
+NOTCH_REAL = 0.1  # a white wedge holds real paper (within GAP_SEED_TOL of the paper colour): at least this share of it
+NOTCH_TINT_PX = 40  # a tip of tinted paper only (no real paper in it) holds at most this many lit px (three times as many with its shadow)...
+NOTCH_TINT_PALE = 0.08  # ...with at most this share of pale fur or yarn...
+NOTCH_TINT_REACH_PX = 6  # ...within this many px of it (off the outline's soft edge)
+NOTCH_SHUT_MOUTH = 0.05  # ...and one with hardly any edge open to the outside (this share at most: it is reached through other paper or the shadow)...
+NOTCH_SHUT_PX = 40  # ...at most this many px in all, with no more than...
+NOTCH_SHUT_PALE = 0.01  # ...this share of pale round it (Sprout's flecked scarf and knit hat, the rib of a mitten: 50 px up, or 0.02 up)
+NOTCH_BRIDGE_PX = 2  # the soft edge between a cleared tip and the outside goes with it, this far round the tip
+NOTCH_SEALED_PX = 20  # a pocket sealed off between the legs (Bramble's boot cuffs) holds at least this many px...
+NOTCH_SEALED_PAPER = 0.4  # ...this share of them real paper (GAP_SEED_TOL)
+SLIVER_WIDTH_PX = 2  # a sliver is thin: gone when the figure is opened by this radius
+SLIVER_K = (0.3, 0.8)  # floor shadow: darker than lit paper and fur trim, lighter than boots and black fur
+SLIVER_MIN_PX = 3
+SLIVER_ROOT_PX = 6  # a sliver's root, where it runs on under cleared floor before it meets the sole, is at most this long
+SLIVER_RIM_PX = 3  # `rim`: the floor shadow left as a pale line along the underside of a seated leg is at most this tall...
+SLIVER_RIM_RESID = 32.0  # ...or, where it ends under the leg's dark contact line, SLIVER_CAPPED_RIM_PX tall and this far off the paper line
+SLIVER_CAPPED_RIM_PX = 5
+
+
+def opened(mask: np.ndarray, px: int) -> np.ndarray:
+    """`mask` without its parts thinner than a square of 2 px + 1 (eroded, then grown back)."""
+    eroded = np.array(Image.fromarray(mask.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(2 * px + 1))) > 0
+    return grow(eroded, px)
+
+
+def component_sums(lab: np.ndarray, n: int, where: np.ndarray, values: np.ndarray | None = None) -> np.ndarray:
+    """Per component of `lab` (1 to n): how many of its pixels lie in `where`, or the sum of `values` there."""
+    sel = where & (lab > 0)
+    return np.bincount(lab[sel], weights=None if values is None else values[sel], minlength=n + 1).astype(np.float64)
+
+
+def figure_unit(bg_mask: np.ndarray) -> float | None:
+    """The figure's height over FEET_REF_H (px sizes scale with it); None for an empty cell."""
+    rows = np.where((~bg_mask).sum(axis=1) >= 2)[0]
+    return (int(rows[-1]) - int(rows[0])) / FEET_REF_H if len(rows) else None
+
+
+def notch_paper_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, report: list | None = None) -> np.ndarray:
+    """Paper left in the tip of a notch: where two parts of the figure meet (a hand on the body, an ear on the neck
+    or on a horn, a cheek on a mitten) the paper between them narrows to a point. Light bounced off the fur tints
+    the paper there cream, or the fur's shadow greys it, so the flood fill stops short and the tip stays as a pale
+    speck (or, where the shadow closes the notch, as a white wedge). Colour alone cannot tell it from cream fur;
+    shape can. Paper pixels (lit: NOTCH_PALE_K, NOTCH_PALE_RESID; in shadow: NOTCH_SHADE_K, NOTCH_SHADE_RESID)
+    that are gone when the outside plus the paper is opened (NOTCH_WIDTH_PX) lie in something narrow. A piece of
+    them is a tip when it is joined to the outside through paper (or through the deep shadow that closes a notch,
+    near the outside: NOTCH_LINK_K, NOTCH_LINK_RESID, NOTCH_LINK_PX), holds lit paper off the outline
+    (NOTCH_CORE_PX), is walled in by fur clearly darker than its lit paper (NOTCH_CONTRAST; or a little darker,
+    NOTCH_FAINT, when it is a lit blob deep in a notch: NOTCH_FAINT_CORE_PX, NOTCH_FAINT_LIT, NOTCH_DEEP) with
+    little of its edge open (NOTCH_MOUTH), touches no wide pale area inside the figure (the thin end of a cream
+    belly, a muzzle or a fur trim is fur), and is paper by one of two signs: it holds real paper (NOTCH_REAL of it within GAP_SEED_TOL of
+    the paper: a white wedge), or it is small (NOTCH_TINT_PX) with no pale fur or yarn round it (NOTCH_TINT_PALE
+    within NOTCH_TINT_REACH_PX: a rim of light on fur, flecked yarn and knit ribs are long, or sit among more of
+    the same; smaller still, with none, when hardly any edge of it is open to the outside: NOTCH_SHUT_MOUTH,
+    NOTCH_SHUT_PX, NOTCH_SHUT_PALE).
+    A pocket not joined to the outside goes only between the legs (LEG_ZONE), when it is mostly real
+    paper (NOTCH_SEALED_PX, NOTCH_SEALED_PAPER): higher up, a sealed pale spot is an eye highlight, a tooth or a
+    stitch. `report` collects one record per narrow piece (for the QA sheets)."""
+    h, w = bg_mask.shape
+    none = np.zeros((h, w), dtype=bool)
+    unit = figure_unit(bg_mask)
+    if unit is None:
+        return none
+
+    def px(n: float) -> int:
+        return max(1, int(round(n * unit)))
+
+    fg = ~bg_mask
+    k, resid = paper_line(rgb, bg)
+    pale = fg & (k >= NOTCH_PALE_K) & (k <= 1.12) & (resid <= NOTCH_PALE_RESID)
+    shade = fg & ~pale & (k >= NOTCH_SHADE_K) & (resid <= NOTCH_SHADE_RESID)
+    paper = pale | shade
+    wide = opened(bg_mask | paper, px(NOTCH_WIDTH_PX))
+    narrow = paper & ~wide
+    lab, n = label_components(narrow)
+    if n == 0:
+        return none
+    outline = grow(bg_mask)
+    edge = grow(bg_mask, px(NOTCH_EDGE_PX))
+    deep = paper & ~narrow & ~edge
+
+    def touching(where: np.ndarray) -> np.ndarray:
+        out = np.zeros(n + 1, dtype=bool)
+        out[np.unique(lab[where & (lab > 0)])] = True
+        return out
+
+    size = component_sums(lab, n, narrow)
+    lit = component_sums(lab, n, pale)
+    core = component_sums(lab, n, pale & ~outline)
+    lit_k = component_sums(lab, n, pale, k) / np.maximum(lit, 1)
+    real = component_sums(lab, n, np.sqrt(((rgb - bg) ** 2).sum(axis=2)) < GAP_SEED_TOL)
+    # Joined to the outside through paper, or through the deep shadow that closes a notch
+    link = paper | (fg & (k >= NOTCH_LINK_K) & (k < NOTCH_SHADE_K) & (resid <= NOTCH_LINK_RESID) & grow(bg_mask, px(NOTCH_LINK_PX)))
+    plab, pn = label_components(link)
+    open_paper = np.zeros(pn + 1, dtype=bool)
+    open_paper[np.unique(plab[outline & link])] = True
+    open_paper[0] = False
+    joined = touching(open_paper[plab])
+    # Its edge: open to the outside, on fur (and how bright that fur is), or on pale fur
+    mouth = np.zeros(n + 1)
+    wall = np.zeros(n + 1)
+    wall_k = np.zeros(n + 1)
+    on_pale_fur = touching(grow(deep))
+    lab_p = np.pad(lab, 1)
+    out_p = np.pad(bg_mask, 1, constant_values=True)
+    fur_p = np.pad(fg & ~paper, 1)
+    k_p = np.pad(k, 1)
+    for dy, dx in ((0, 1), (2, 1), (1, 0), (1, 2)):
+        beside = (lab > 0) & (lab_p[dy : dy + h, dx : dx + w] != lab)
+        mouth += component_sums(lab, n, beside & out_p[dy : dy + h, dx : dx + w])
+        on_fur = beside & fur_p[dy : dy + h, dx : dx + w]
+        wall += component_sums(lab, n, on_fur)
+        wall_k += component_sums(lab, n, on_fur, k_p[dy : dy + h, dx : dx + w])
+    contrast = lit_k - wall_k / np.maximum(wall, 1)
+    u2 = unit * unit
+    ys, xs = np.nonzero(lab)
+    y0 = np.full(n + 1, h)
+    y1 = np.zeros(n + 1, dtype=int)
+    x0 = np.full(n + 1, w)
+    x1 = np.zeros(n + 1, dtype=int)
+    np.minimum.at(y0, lab[ys, xs], ys)
+    np.maximum.at(y1, lab[ys, xs], ys)
+    np.minimum.at(x0, lab[ys, xs], xs)
+    np.maximum.at(x1, lab[ys, xs], xs)
+
+    def round_piece(i: int, reach: int) -> tuple[tuple[slice, slice], np.ndarray, np.ndarray]:
+        """A piece's box grown by `reach`, the piece in it, and the ring of `reach` px round the piece."""
+        box = (slice(max(0, y0[i] - reach), y1[i] + reach + 1), slice(max(0, x0[i] - reach), x1[i] + reach + 1))
+        piece = lab[box] == i
+        return box, piece, grow(piece, reach) & ~piece
+
+    shaped = (wall > 0) & joined & ~on_pale_fur & (size >= NOTCH_MIN_PX * u2) & (size <= NOTCH_MAX_PX * u2) & (core >= NOTCH_CORE_PX * u2)
+    # A faint tip counts only deep in a notch
+    deep = np.zeros(n + 1, dtype=bool)
+    for i in np.nonzero(shaped & (contrast >= NOTCH_FAINT) & (contrast < NOTCH_CONTRAST) & (core >= np.maximum(NOTCH_FAINT_CORE_PX * u2, NOTCH_FAINT_LIT * size)))[0]:
+        box, _piece, ring = round_piece(i, px(NOTCH_DEEP_PX))
+        deep[i] = fg[box][ring].mean() >= NOTCH_DEEP
+    walled = (wall > 0) & ((contrast >= NOTCH_CONTRAST) | deep) & ~on_pale_fur & (size <= NOTCH_MAX_PX * u2)
+    tip = walled & shaped & (mouth <= NOTCH_MOUTH * (mouth + wall))
+    white = real >= NOTCH_REAL * size
+    # A tinted tip: small, and no pale fur or yarn round it
+    reach = px(NOTCH_TINT_REACH_PX)
+    pale_round = np.zeros(n + 1)
+    tinted = np.zeros(n + 1, dtype=bool)
+    for i in np.nonzero(tip & ~white & (lit <= NOTCH_TINT_PX * u2) & (size <= 3 * NOTCH_TINT_PX * u2))[0]:
+        box, _piece, ring = round_piece(i, reach)
+        around = ring & fg[box] & ~edge[box]
+        pale_round[i] = float(pale[box][around].mean()) if around.any() else 0.0
+        shut = mouth[i] <= NOTCH_SHUT_MOUTH * (mouth[i] + wall[i])
+        tinted[i] = pale_round[i] <= (NOTCH_SHUT_PALE if shut else NOTCH_TINT_PALE) and not (shut and size[i] > NOTCH_SHUT_PX * u2)
+    # A sealed pocket, between the legs only
+    rows = np.where(fg.sum(axis=1) >= 2)[0]
+    leg_y = rows[0] + LEG_ZONE * (rows[-1] - rows[0])
+    mean_y = component_sums(lab, n, narrow, np.repeat(np.arange(h, dtype=np.float64), w).reshape(h, w)) / np.maximum(size, 1)
+    sealed = walled & ~joined & (mean_y >= leg_y) & (size >= NOTCH_SEALED_PX * u2) & (real >= NOTCH_SEALED_PAPER * size)
+    keep = (tip & (white | tinted)) | sealed
+    keep[0] = False
+    if report is not None:
+        for i in range(1, n + 1):
+            if size[i] >= NOTCH_MIN_PX * u2:
+                report.append(dict(
+                    i=i, keep=bool(keep[i]), size=int(size[i]), core=int(core[i]), real=float(real[i] / size[i]), joined=bool(joined[i]),
+                    contrast=float(contrast[i]), mouth=float(mouth[i] / max(1.0, mouth[i] + wall[i])), on_pale_fur=bool(on_pale_fur[i]),
+                    pale_round=float(pale_round[i]), wall_k=float(wall_k[i] / max(1.0, wall[i])), y=int((y0[i] + y1[i]) // 2), x=int((x0[i] + x1[i]) // 2), unit=unit,
+                ))
+        report.append(lab)
+    found = keep[lab]
+    if not found.any():
+        return none
+    # The outline's soft edge between a tip and the outside goes with it
+    bridge = paper & ~narrow & edge & grow(found, px(NOTCH_BRIDGE_PX))
+    return found | bridge
+
+
+def floor_rim_mask(shadow: np.ndarray, bg_mask: np.ndarray, tall: int, cap: np.ndarray | None = None) -> np.ndarray:
+    """The `shadow` pixels in an unbroken run of at most `tall` straight above the cleared floor; with `cap`, only
+    the runs that end under a `cap` pixel."""
+    out = np.zeros(bg_mask.shape, dtype=bool)
+    below = bg_mask
+    for _ in range(tall):
+        step = np.zeros_like(out)
+        step[:-1] = shadow[:-1] & below[1:]
+        if not (step & ~out).any():
+            break
+        out |= step
+        below = step
+    if cap is None:
+        return out
+    capped = np.zeros_like(out)
+    capped[1:] = out[1:] & cap[:-1]
+    for _ in range(tall):
+        step = np.zeros_like(out)
+        step[1:] = out[1:] & capped[:-1]
+        if not (step & ~capped).any():
+            break
+        capped |= step
+    return capped
+
+
+def floor_sliver_mask(rgb: np.ndarray, bg: np.ndarray, bg_mask: np.ndarray, pads: np.ndarray, rim: bool = False) -> np.ndarray:
+    """Thin leftovers of floor shadow in the feet band: the darkest line of a foot's contact shadow sticking out
+    beside the sole (darker than FEET_PAPER_K, so feet_paper_mask leaves it), and shards of shadow between two
+    cleared patches. Thin (gone when the figure is opened by SLIVER_WIDTH_PX), on the paper line as the floor is
+    (FEET_PAPER_RESID, or as far off it as the floor's warm shadow: FEET_GROW_RESID, FEET_GROW_SHARE), and of the
+    shadow's brightness (SLIVER_K: lit paper and white fur trim are brighter, boots and black fur darker). A sliver
+    goes with its root: the same rows of shadow running on under cleared floor to the foot (SLIVER_ROOT_PX).
+    With `rim` (the Lantern Kin's seat paintings), also the line of floor along the underside of a leg, in the
+    lower half of the feet band, straight above cleared floor. Either shadow on the paper line itself
+    (FEET_PAPER_RESID), at most SLIVER_RIM_PX tall; or shadow a little off it (SLIVER_RIM_RESID) and lit floor
+    warmed by the fur (as bright as FEET_PAPER_K, as far off the line as the floor's warm shadow), at most
+    SLIVER_CAPPED_RIM_PX tall, when the run ends under the dark contact line of the leg (darker than
+    FEET_PAPER_K): under a cream tail it ends under more pale fur, and stays."""
+    h, w = bg_mask.shape
+    fg = ~bg_mask
+    zones = feet_zones(rgb, bg, bg_mask)
+    if zones is None:
+        return np.zeros((h, w), dtype=bool)
+    band_top, _floor_zone, unit, _open_floor = zones
+
+    def px(n: float) -> int:
+        return max(1, int(round(n * unit)))
+
+    k, resid = paper_line(rgb, bg)
+    size = 2 * px(FEET_GROW_FUR_PX) + 1
+    fur_resid = np.array(Image.fromarray(np.clip(resid * fg, 0, 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(size)), dtype=np.float32)
+    on_line = resid < np.maximum(FEET_PAPER_RESID, np.minimum(FEET_GROW_RESID, FEET_GROW_SHARE * fur_resid))
+    shadow = fg & ~pads & on_line & (k >= SLIVER_K[0]) & (k <= SLIVER_K[1])
+    shadow[:band_top] = False
+    thin = shadow & ~opened(fg, px(SLIVER_WIDTH_PX))
+    if rim:
+        rows = np.where(fg.sum(axis=1) >= 2)[0]
+        floor_band = np.zeros((h, w), dtype=bool)
+        floor_band[int(rows[-1] - FEET_BAND / 2 * (rows[-1] - rows[0])) :] = True
+        grey = shadow & floor_band & (resid < FEET_PAPER_RESID)
+        warm = fg & ~pads & floor_band & (resid < np.minimum(FEET_GROW_RESID, FEET_GROW_SHARE * fur_resid)) & (k >= FEET_PAPER_K) & (k <= 1.12)
+        dusk = fg & ~pads & floor_band & (resid < SLIVER_RIM_RESID) & (k >= SLIVER_K[0]) & (k <= SLIVER_K[1])
+        contact = fg & ~dusk & ~warm & (k < FEET_PAPER_K)
+        thin |= floor_rim_mask(grey, bg_mask, px(SLIVER_RIM_PX)) | floor_rim_mask(dusk | warm, bg_mask, px(SLIVER_CAPPED_RIM_PX), contact)
+    lab, n = label_components(thin)
+    if n == 0:
+        return thin
+    keep = np.bincount(lab.ravel(), minlength=n + 1) >= SLIVER_MIN_PX * unit * unit
+    keep[0] = False
+    found = keep[lab]
+    # A sliver's root. Opening the figure leaves the last of a sliver on the foot it sticks out of: the same rows
+    # of shadow, still under cleared floor (within a sliver's thickness of it), up to where the foot stands over them.
+    root = floor_rim_mask(shadow[::-1], bg_mask[::-1], 2 * px(SLIVER_WIDTH_PX))[::-1] & ~found
+    for _ in range(px(SLIVER_ROOT_PX)):
+        step = np.zeros_like(found)
+        step[:, 1:] |= found[:, :-1]
+        step[:, :-1] |= found[:, 1:]
+        step &= root & ~found
+        if not step.any():
+            break
+        found |= step
+    return found
+
+
 def box_mean(values: np.ndarray, weight: np.ndarray, radius: int) -> tuple[np.ndarray, np.ndarray]:
     """Weighted mean of `values` (h x w x 3) over a (2r+1) square, and the weight found there (0 to 1)."""
     k = 2 * radius + 1
@@ -450,6 +775,34 @@ def bleed_fur_colour(rgb: np.ndarray, alpha: np.ndarray, pale: np.ndarray) -> np
     return out
 
 
+RIM_FUR_PX = 6  # the fur beside a soft-edge pixel: the mean of the solid fur within this many px
+RIM_MIN_DIST = 40.0  # ...at least this far (RGB) from the paper: paler fur (a cream tail, a lit bulb) is too near it to tell the two apart
+RIM_SOLID = 0.5  # a soft-edge pixel that is at least this much fur keeps its own colour, unmixed; below, it takes the fur's
+
+
+def unmix_paper_rim(rgb: np.ndarray, bg: np.ndarray, alpha: np.ndarray, colour: np.ndarray, band: np.ndarray, solid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """The soft edge (`band`) read as a mix of the paper and the fur beside it: alpha and colour without the paper.
+
+    The fringe's alpha comes from the distance to the paper colour alone, so with a tight background band (the
+    seats' SEAT_BG_TOL) a pixel that is half golden fur and half paper counts as solid and keeps its mixed colour:
+    a thin pale cream rim on a dark ground. Here each `band` pixel is placed on the line from the paper colour to
+    the mean colour of the `solid` fur within RIM_FUR_PX of it (RIM_MIN_DIST or more from the paper): its place
+    on that line is its share of fur. Alpha is never raised; the colour is the pixel's own with the paper taken
+    out (RIM_SOLID or more fur) or the fur's. Returns (alpha, colour)."""
+    fur, share = box_mean(rgb, solid.astype(np.float64), RIM_FUR_PX)
+    span = fur - bg
+    span2 = (span * span).sum(axis=2)
+    ok = band & (share > 0) & (span2 >= RIM_MIN_DIST * RIM_MIN_DIST)
+    t = np.clip(((rgb - bg) * span).sum(axis=2) / np.maximum(span2, 1.0), 0.0, 1.0)
+    out_alpha = np.where(ok, np.minimum(alpha, t), alpha)
+    unmixed = np.clip((rgb - (1.0 - t[..., None]) * bg) / np.maximum(t, RIM_SOLID)[..., None], 0, 255)
+    out_colour = colour.copy()
+    own = ok & (t >= RIM_SOLID)
+    out_colour[own] = unmixed[own]
+    out_colour[ok & ~own] = fur[ok & ~own]
+    return out_alpha, out_colour
+
+
 def extract_sprite_rgba(
     cell_img: Image.Image,
     *,
@@ -466,6 +819,11 @@ def extract_sprite_rgba(
     paper_chroma_max: float | None = None,
     lit_soles: bool = False,
     clean_feet: bool = True,
+    clean_specks: bool = True,
+    glow_pockets: bool = False,
+    keep_fading_fur: bool = False,
+    floor_rim: bool = False,
+    unmix_rim: bool = False,
 ) -> Image.Image:
     """
     Flood-fill from the cell border to separate background + soft neutral studio
@@ -473,6 +831,10 @@ def extract_sprite_rgba(
     (cream belly, eye catchlights, snow caps on pine trees). With `strip_leg_gaps`,
     studio paper the flood fill cannot reach (the gap between striding legs, sealed
     off by the contact shadow between the feet) is cleared too: see enclosed_gap_mask.
+
+    The speck steps (`clean_specks`: notch_paper_mask, floor_sliver_mask; `keep_fading_fur`: fading_fur_mask;
+    `unmix_rim`: unmix_paper_rim) never move the figure: when one of them changes the matte, the matte without
+    them rides along as `.info["register"]`, and normalize_frame trims, scales and centres on that one.
     """
     rgb = np.array(cell_img.convert("RGB"), dtype=np.float32)
     h, w, _ = rgb.shape
@@ -536,7 +898,7 @@ def extract_sprite_rgba(
 
     # Clear the enclosed leg gap (and any other sealed-off patch of studio paper between limbs)
     if strip_leg_gaps:
-        bg_mask = bg_mask | (enclosed_gap_mask(rgb, bg, bg_mask, cast_shadow) & ~pads)
+        bg_mask = bg_mask | (enclosed_gap_mask(rgb, bg, bg_mask, cast_shadow, glow=glow_pockets) & ~pads)
 
     # Keep only the largest connected foreground component so detached studio floor
     # shadows under jumping/dangling feet (cheer, dangle) are 100% eliminated.
@@ -548,61 +910,92 @@ def extract_sprite_rgba(
             bg_mask = comp != int(np.argmax(sizes))
 
     # Paper and floor shadow left round and between the feet (see feet_paper_mask), then the largest piece again
+    def largest_piece(mask: np.ndarray) -> np.ndarray:
+        comp, n = label_components(~mask)
+        if n <= 1:
+            return mask
+        sizes = np.bincount(comp.ravel(), minlength=n + 1)
+        sizes[0] = 0
+        return comp != int(np.argmax(sizes))
+
+    register_mask = None  # the matte without the speck steps, once one of them has changed it
+    grounded = False
     if clean_feet:
         grounded = not airborne or touches_floor(rgb, bg, bg_mask)
-        bg_mask = bg_mask | feet_paper_mask(rgb, bg, bg_mask, pads, grounded=grounded, lit_soles=lit_soles)
-        comp, n = label_components(~bg_mask)
-        if n > 1:
-            sizes = np.bincount(comp.ravel(), minlength=n + 1)
-            sizes[0] = 0
-            bg_mask = comp != int(np.argmax(sizes))
+        feet = feet_paper_mask(rgb, bg, bg_mask, pads, grounded=grounded, lit_soles=lit_soles)
+        fading = fading_fur_mask(rgb, bg, bg_mask, feet) if keep_fading_fur else None
+        if fading is not None and fading.any():
+            register_mask = largest_piece(bg_mask | feet)
+            feet = feet & ~fading
+        bg_mask = largest_piece(bg_mask | feet)
 
-    # Also trim ultra-pale beige paper contact sliver right beneath grounded soles
-    if strip_floor_shadow:
-        ys_fg = np.where(~bg_mask)[0]
-        if len(ys_fg) > 0:
-            y_bot = int(ys_fg.max())
-            sole_band = np.arange(h)[:, None] >= (y_bot - 12)
-            pale_shadow = sole_band & (chroma < 42.0) & (luma > 165.0) & ~pads
-            bg_mask = bg_mask | pale_shadow
+    # Paper left in the tips of notches, and thin leftovers of floor shadow (see notch_paper_mask, floor_sliver_mask)
+    if clean_specks and strip_leg_gaps:
+        specks = notch_paper_mask(rgb, bg, bg_mask) & ~pads
+        if clean_feet and grounded:
+            specks |= floor_sliver_mask(rgb, bg, bg_mask | specks, pads, rim=floor_rim)
+        if specks.any():
+            if register_mask is None:
+                register_mask = bg_mask
+            bg_mask = largest_piece(bg_mask | specks)
 
-    # Dilate bg_mask by 3px to build a clean anti-aliased fur transition band
-    bg_pil = Image.fromarray(bg_mask.astype(np.uint8) * 255)
-    bg_dilated = np.array(bg_pil.filter(ImageFilter.MaxFilter(7))) > 0
-    bg_inner1 = np.array(bg_pil.filter(ImageFilter.MaxFilter(3))) > 0
-    fringe = (~bg_mask) & bg_dilated
+    def finish(bg_mask: np.ndarray, unmix_rim: bool) -> Image.Image:
+        """The soft-edged, colour-cleaned cut-out for one background mask."""
+        # Also trim ultra-pale beige paper contact sliver right beneath grounded soles
+        if strip_floor_shadow:
+            ys_fg = np.where(~bg_mask)[0]
+            if len(ys_fg) > 0:
+                y_bot = int(ys_fg.max())
+                sole_band = np.arange(h)[:, None] >= (y_bot - 12)
+                pale_shadow = sole_band & (chroma < 42.0) & (luma > 165.0) & ~pads
+                bg_mask = bg_mask | pale_shadow
 
-    alpha = (~bg_mask).astype(np.float32)
-    fringe_a = np.clip((dist - (bg_tol * 0.75)) / soft_band, 0.0, 1.0)
-    alpha[fringe] = np.minimum(alpha[fringe], fringe_a[fringe])
-    # Slightly choke the outermost 1px shell to eliminate any studio paper rim on dark blue
-    alpha[bg_inner1 & (~bg_mask)] *= 0.65
+        # Dilate bg_mask by 3px to build a clean anti-aliased fur transition band
+        bg_pil = Image.fromarray(bg_mask.astype(np.uint8) * 255)
+        bg_dilated = np.array(bg_pil.filter(ImageFilter.MaxFilter(7))) > 0
+        bg_inner1 = np.array(bg_pil.filter(ImageFilter.MaxFilter(3))) > 0
+        fringe = (~bg_mask) & bg_dilated
 
-    alpha_img = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=0.75))
-    alpha_soft = np.array(alpha_img, dtype=np.float32) / 255.0
-    core = ~bg_dilated
-    alpha_out = np.where(core, 1.0, np.where(bg_mask, 0.0, alpha_soft))
-    alpha_out = np.where(alpha_out < 0.08, 0.0, alpha_out)
+        alpha = (~bg_mask).astype(np.float32)
+        fringe_a = np.clip((dist - (bg_tol * 0.75)) / soft_band, 0.0, 1.0)
+        alpha[fringe] = np.minimum(alpha[fringe], fringe_a[fringe])
+        # Slightly choke the outermost 1px shell to eliminate any studio paper rim on dark blue
+        alpha[bg_inner1 & (~bg_mask)] *= 0.65
 
-    # Strong color decontamination in the soft fringe so dark backdrops show warm fur, never paper white
-    decon = rgb.copy()
-    semi = (alpha_out > 0.05) & (alpha_out < 0.99)
-    a_safe = np.maximum(alpha_out[semi], 0.35)[:, None]
-    decon[semi] = np.clip((rgb[semi] - (1.0 - alpha_out[semi][:, None]) * bg[semi]) / a_safe, 0, 255)
-    # Also gently warm-desaturate paper bleed on outermost semi-opaque edge pixels
-    very_edge = (alpha_out > 0.05) & (alpha_out < 0.70)
-    decon[very_edge] = np.clip(decon[very_edge] * 0.92, 0, 255)
-    # In the legs every soft edge takes the colour of the fur beside it: unmixed from the paper, an edge between
-    # two legs still came out pale (a light line between dark legs on the floor).
-    if clean_feet:
-        rows = np.where((alpha_out > 0.5).sum(axis=1) >= 2)[0]
-        if len(rows):
-            legs = np.zeros((h, w), dtype=bool)
-            legs[int(rows[-1] - LEG_SOFT_EDGE * (rows[-1] - rows[0])) :] = True
-            decon = bleed_fur_colour(decon, alpha_out, legs & (alpha_out > 0.0) & (alpha_out < 0.99))
+        alpha_img = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(radius=0.75))
+        alpha_soft = np.array(alpha_img, dtype=np.float32) / 255.0
+        core = ~bg_dilated
+        alpha_out = np.where(core, 1.0, np.where(bg_mask, 0.0, alpha_soft))
+        alpha_out = np.where(alpha_out < 0.08, 0.0, alpha_out)
 
-    rgba = np.dstack([decon.astype(np.uint8), (alpha_out * 255).astype(np.uint8)])
-    return Image.fromarray(rgba, mode="RGBA")
+        # Strong color decontamination in the soft fringe so dark backdrops show warm fur, never paper white
+        decon = rgb.copy()
+        semi = (alpha_out > 0.05) & (alpha_out < 0.99)
+        a_safe = np.maximum(alpha_out[semi], 0.35)[:, None]
+        decon[semi] = np.clip((rgb[semi] - (1.0 - alpha_out[semi][:, None]) * bg[semi]) / a_safe, 0, 255)
+        # Also gently warm-desaturate paper bleed on outermost semi-opaque edge pixels
+        very_edge = (alpha_out > 0.05) & (alpha_out < 0.70)
+        decon[very_edge] = np.clip(decon[very_edge] * 0.92, 0, 255)
+        # In the legs every soft edge takes the colour of the fur beside it: unmixed from the paper, an edge between
+        # two legs still came out pale (a light line between dark legs on the floor).
+        if clean_feet:
+            rows = np.where((alpha_out > 0.5).sum(axis=1) >= 2)[0]
+            if len(rows):
+                legs = np.zeros((h, w), dtype=bool)
+                legs[int(rows[-1] - LEG_SOFT_EDGE * (rows[-1] - rows[0])) :] = True
+                decon = bleed_fur_colour(decon, alpha_out, legs & (alpha_out > 0.0) & (alpha_out < 0.99))
+        # The pale rim of paper in the soft edge (see unmix_paper_rim)
+        if unmix_rim:
+            alpha_out, decon = unmix_paper_rim(rgb, bg, alpha_out, decon, fringe & (alpha_out > 0.0), core & ~bg_mask)
+            alpha_out = np.where(alpha_out < 0.08, 0.0, alpha_out)
+
+        rgba = np.dstack([decon.astype(np.uint8), (alpha_out * 255).astype(np.uint8)])
+        return Image.fromarray(rgba, mode="RGBA")
+
+    out = finish(bg_mask, unmix_rim)
+    if register_mask is not None or unmix_rim:
+        out.info["register"] = finish(bg_mask if register_mask is None else register_mask, False)
+    return out
 
 
 SCARF_YARN = 0.9  # sure yarn: the hue test gives it at least this recolour weight
@@ -755,6 +1148,20 @@ def recolor_teal_scarf(rgba_img: Image.Image, target_hue_deg: float, sat_mult: f
     return Image.fromarray(out, mode="RGBA")
 
 
+def register_matte(rgba: Image.Image) -> Image.Image:
+    """The matte a frame is registered on: its `.info["register"]` (the matte without the speck steps), when it
+    has one that holds all of it; else the matte itself."""
+    register = rgba.info.get("register")
+    if register is None:
+        return rgba
+    ys, xs = np.where(np.array(rgba)[:, :, 3] > 28)
+    hy, hx = np.where(np.array(register)[:, :, 3] > 28)
+    if len(ys) and len(hy) and (ys.min() < hy.min() or ys.max() > hy.max() or xs.min() < hx.min() or xs.max() > hx.max()):
+        print("    (the cleaned matte reaches outside the one it is registered on: registered on itself)")
+        return rgba
+    return register
+
+
 def normalize_frame(
     rgba: Image.Image,
     target_h: int = 294,
@@ -768,8 +1175,12 @@ def normalize_frame(
 
     `scale_mult` and `shift_x` (from register_stride) scale around the foot origin and nudge sideways, so a
     stride frame's head and body land where the other stride frame's do.
+    A matte that carries `.info["register"]` (extract_sprite_rgba: the same matte without the speck steps) is
+    trimmed, scaled and centred as that one would be, so clearing a speck under a foot or on the outline never
+    moves or rescales the figure.
     """
-    arr = np.array(rgba)
+    register = register_matte(rgba)
+    arr = np.array(register)
     ys, xs = np.where(arr[:, :, 3] > 28)
     if len(ys) == 0:
         return Image.new("RGBA", (CELL_W, CELL_H), (0, 0, 0, 0))
@@ -784,7 +1195,7 @@ def normalize_frame(
     resized = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
 
     # Center horizontally by weighted x-centroid of bottom 65% (body core, ignores fluttering scarf tail)
-    rarr = np.array(resized)
+    rarr = np.array(resized if register is rgba else register.crop((x0, y0, x1, y1)).resize((nw, nh), Image.Resampling.LANCZOS))
     body_slice = rarr[int(nh * 0.35) :, :, 3] > 100
     by, bx = np.where(body_slice)
     cx = float(bx.mean()) if len(bx) > 0 else nw / 2.0
@@ -910,14 +1321,23 @@ def build_character_atlas(
             lit_soles=lit_soles,
         )
         if scarf_recolor is not None:
+            register = rgba.info.get("register")
             rgba = recolor_teal_scarf(rgba, *scarf_recolor)
+            if register is not None:
+                rgba.info["register"] = register
         frame = normalize_frame(rgba, target_h=target_h, foot_y=308, lift_px=lifts.get(name, 0))
         frames.append(frame)
         mattes.append(rgba)
 
     # Lay walkB's head and body over walkA's so the swap at each foot plant does not wobble
+    # (measured on the register mattes, so a speck cleared in either frame cannot tip the choice)
     a, b = FRAME_NAMES.index("walkA"), FRAME_NAMES.index("walkB")
-    scale_mult, shift_x = register_stride(frames[a], frames[b])
+
+    def registered(i: int) -> Image.Image:
+        register = mattes[i].info.get("register")
+        return frames[i] if register is None else normalize_frame(register, target_h=target_h, foot_y=308)
+
+    scale_mult, shift_x = register_stride(registered(a), registered(b))
     if (scale_mult, shift_x) != (1.0, 0):
         frames[b] = normalize_frame(mattes[b], target_h=target_h, foot_y=308, scale_mult=scale_mult, shift_x=shift_x)
     print(f"  {out_path.stem}: walkB registered to walkA (scale {scale_mult:.2f}, shift {shift_x:+d} px)")
@@ -1010,7 +1430,33 @@ WALK_STRIPS = {"lantern": 4}
 NO_OVER_HAT = {"nubbin"}
 
 
-def write_hat_anchors() -> None:
+# The anchor tables in plushAnchors.ts, and the key each one's cells have in the over-hat atlas
+HAT_TABLES = {"PLUSH_HAT_ANCHORS": "frames", "PLUSH_SEAT_HAT_ANCHORS": "seat", "PLUSH_WALK_HAT_ANCHORS": "walk"}
+HAT_CELL_KEYS = {"frames": "", "seat": "seat", "walk": "walk"}
+
+
+def read_hat_anchors() -> dict[tuple[str, str, int], dict]:
+    """The fits in plushAnchors.ts as last written, by (table kind, skin, cell), in cell px (hat_fit.kept_fit)."""
+    import hat_fit as hf
+
+    kept: dict[tuple[str, str, int], dict] = {}
+    if not OUT_ANCHORS.exists():
+        return kept
+    kind = skin = None
+    i = 0
+    for line in OUT_ANCHORS.read_text().split("\n"):
+        if m := re.match(r"export const (\w+):", line):
+            kind, skin = HAT_TABLES.get(m.group(1)), None
+        elif m := re.match(r"  ([\w-]+): \[$", line):
+            skin, i = m.group(1), 0
+        elif kind and skin and line.startswith("    "):
+            if m := re.match(r"    \{ x: ([-\d.]+), y: ([-\d.]+), rot: 0, width: ([-\d.]+), skullTop: (-?\d+), eyeTop: (-?\d+),", line):
+                kept[(kind, skin, i)] = hf.kept_fit(*(float(v) for v in m.groups()))
+            i += 1
+    return kept
+
+
+def write_hat_anchors(refit: bool = False) -> None:
     """Fit the Dress-up hat to every plush cell (tools/lantern/plush/hat_fit.py) and write the generated
     anchor table for PuppetView plus the over-hat atlas (antennae, ears and horns drawn over the hat)."""
     import hat_fit as hf
@@ -1022,24 +1468,34 @@ def write_hat_anchors() -> None:
         sheet = Image.open(path).convert("RGBA")
         return [sheet.crop(((i % cols) * CELL_W, (i // cols) * CELL_H, (i % cols + 1) * CELL_W, (i // cols + 1) * CELL_H)) for i in range(n)]
 
-    def fitted(key: str, cell: Image.Image, profile) -> tuple[dict, str]:
-        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile, over=key.split(":")[0].split("-")[0] not in NO_OVER_HAT)
+    # A cell keeps the fit it has in the table as last written while the new measure is within hat_fit.KEEP_PX of
+    # it (hat_fit.keep_fit): writing an atlas again must not move a hat by a pixel. `--refit` fits all from scratch.
+    kept = {} if refit else read_hat_anchors()
+
+    def fitted(kind: str, skin: str, i: int, cell: Image.Image, profile, like: tuple[Image.Image, dict] | None = None) -> tuple[dict, str]:
+        key = f"{skin}:{HAT_CELL_KEYS[kind]}{i}"
+        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile, over=skin not in NO_OVER_HAT, like=like, kept=kept.get((kind, skin, i)))
         if piece is not None:
             pieces.append((key, piece))
         return fit, key if piece is not None else ""
+
+    # The blink frame wears idle's hat (hat_fit.fit_cell `like`): the hat must not move when a character blinks
+    idle, blink = FRAME_NAMES.index("idle"), FRAME_NAMES.index("blink")
 
     table: dict[str, dict[str, list]] = {}
     for skin in PLUSH_SKIN_IDS:
         frames = cells_of(OUT_PLUSH / f"{skin}.webp", 8, 4)
         profile = hf.skin_profile(frames[0], art)
-        entry: dict[str, list] = {"frames": [fitted(f"{skin}:{f}", c, profile) for f, c in enumerate(frames)]}
+        row: list = [fitted("frames", skin, f, c, profile) if f != blink else None for f, c in enumerate(frames)]
+        row[blink] = fitted("frames", skin, blink, frames[blink], profile, like=(frames[idle], row[idle][0]))
+        entry: dict[str, list] = {"frames": row}
         # Only the base look wears the Dress-up hat on the sled (the winter look has its own knitted on).
         looks = SEAT_LOOKS.get(skin, [])
         seat = cells_of(OUT_PLUSH / f"{skin}-seat.webp", len(looks), len(looks)) if looks else []
-        entry["seat"] = [fitted(f"{skin}:seat{i}", c, profile) if look is None else None for i, (look, c) in enumerate(zip(looks, seat))]
+        entry["seat"] = [fitted("seat", skin, i, c, profile) if look is None else None for i, (look, c) in enumerate(zip(looks, seat))]
         if skin in WALK_STRIPS:
             strip = cells_of(OUT_PLUSH / f"{skin}-walk.webp", WALK_STRIPS[skin], WALK_STRIPS[skin])
-            entry["walk"] = [fitted(f"{skin}:walk{i}", c, profile) for i, c in enumerate(strip)]
+            entry["walk"] = [fitted("walk", skin, i, c, profile) for i, c in enumerate(strip)]
         table[skin] = entry
 
     atlas, refs = hf.pack(pieces)
@@ -1361,10 +1817,31 @@ SEAT_WARM_PAPER = {"lantern", "wick", "glim", "pipkin"}
 # The Dress-up cast's seats were clean of paper already, and their cream tails and pads sit right on the floor's
 # shadow: they keep the matte without the feet steps (clean_feet off), which only frayed them.
 SEAT_PLAIN_FEET = {"puff", "sprout", "plum"}
+# The speck steps (notch_paper_mask, floor_sliver_mask) run on the seats checked by eye, cell by cell (12-21). At
+# seat size they misread the others: the rim of light on Rocket Panda's grey paw and the leaf on Sprout's head as
+# notch tips, the white of Sprout's eye in profile (a few px from the outline) as a pocket, and on Lantern the
+# corner where the arm meets the cream belly as a notch (a 2 px nick in the belly). Those keep the matte they
+# had (on Wick's seat the steps change nothing). Look at every changed spot on snow and on navy before adding a
+# skin here.
+SEAT_CLEAN_SPECKS = {"glim", "pipkin", "nubbin", "bramble", "ember"}
 
 
-def matte_seat(painting: Path, lit_soles: bool = False, clean_feet: bool = True) -> Image.Image:
-    """One seat painting on clean alpha, trimmed to the figure (`lit_soles`: see feet_paper_mask)."""
+# A seat holds its size. The scale reads the head's height off the standing atlas as shipped, and writing that
+# atlas again (or a change at its scarf edge) moves the reading by a pixel or two: the seat then came out 1-2 px
+# taller or shorter with its own painting untouched (Wick's and Glim's did, 12-22). seat_sizes.json records each
+# seat's height in the cell; a new reading within SEAT_HOLD_PX of the record keeps the record. Further off, the
+# new reading is taken and recorded. To size a seat from scratch, delete its line.
+SEAT_SIZES = Path(__file__).with_name("seat_sizes.json")
+SEAT_HOLD_PX = 3
+
+
+def matte_seat(painting: Path, lit_soles: bool = False, clean_feet: bool = True, warm_paper: bool = False, clean_specks: bool = False) -> Image.Image:
+    """One seat painting on clean alpha, trimmed to the figure (`lit_soles`: see feet_paper_mask; `clean_specks`:
+    SEAT_CLEAN_SPECKS).
+
+    `warm_paper` (the Lantern Kin): the paper pocket by a lit bulb goes (enclosed_gap_mask `glow`), a cream tail
+    keeps its shaded underside (fading_fur_mask), the line of floor shadow under a leg goes (floor_sliver_mask
+    `rim`), and the pale rim of paper round the soft edge is unmixed (unmix_paper_rim)."""
     src = np.array(Image.open(painting).convert("RGB"), dtype=np.float32)
     # A seated plush leaves a wide grey contact shadow under its tail and legs, darker than the
     # standing frames' one. Paint the neutral grey below 72% of the height back to the studio
@@ -1384,57 +1861,102 @@ def matte_seat(painting: Path, lit_soles: bool = False, clean_feet: bool = True)
         Image.fromarray(src.astype(np.uint8)), strip_inner_holes=False, floor_start_pct=0.80, shadow_chroma_max=12.0, seed_erode=SEAT_SEED_ERODE, bg_tol=SEAT_BG_TOL,
         lit_soles=lit_soles,
         clean_feet=clean_feet,
+        clean_specks=clean_specks,
+        glow_pockets=warm_paper,
+        keep_fading_fur=warm_paper,
+        floor_rim=warm_paper,
+        unmix_rim=warm_paper,
     )
-    ys, xs = np.where(np.array(rgba)[:, :, 3] > 28)
-    return rgba.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    # Trimmed as the matte it is registered on (see extract_sprite_rgba), which is trimmed with it
+    register = register_matte(rgba)
+    ys, xs = np.where(np.array(register)[:, :, 3] > 28)
+    box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+    trimmed = rgba.crop(box)
+    if register is not rgba:
+        trimmed.info["register"] = register.crop(box)
+    else:
+        trimmed.info.pop("register", None)
+    return trimmed
 
 
 def build_seat_frame(
-    painting: Path, standing_idle: Image.Image, scarf_rgb: tuple[int, int, int], lit_soles: bool = False, clean_feet: bool = True
+    painting: Path,
+    standing_idle: Image.Image,
+    scarf_rgb: tuple[int, int, int],
+    lit_soles: bool = False,
+    clean_feet: bool = True,
+    warm_paper: bool = False,
+    clean_specks: bool = False,
+    sizes: dict[str, int] | None = None,
 ) -> Image.Image:
-    """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308."""
-    trimmed = matte_seat(painting, lit_soles, clean_feet)
-    scale = head_height(standing_idle, scarf_rgb) / head_height(trimmed, scarf_rgb)
-    target_h = int(round(trimmed.height * scale))
+    """Matte one seat painting and fit it into a 256x320 cell: the head as big as the standing idle frame's, seat on footY 308.
+
+    `sizes`: the recorded seat heights (SEAT_SIZES), by painting name; this seat's is kept or recorded in it."""
+    trimmed = matte_seat(painting, lit_soles, clean_feet, warm_paper, clean_specks)
+    scale = head_height(standing_idle, scarf_rgb) / head_height(trimmed.info.get("register", trimmed), scarf_rgb)
+    target_h = read_h = int(round(trimmed.height * scale))
+    if sizes is not None:
+        if abs(read_h - sizes.get(painting.name, read_h)) <= SEAT_HOLD_PX:
+            target_h = sizes.get(painting.name, read_h)
+            scale = target_h / trimmed.height
+        sizes[painting.name] = target_h
     stand_h = int(np.ptp(np.where(np.array(standing_idle)[:, :, 3] > 28)[0])) + 1
     # Seated, a plush loses only its short legs (0.9 to 1.0 of its standing height); far off that, the scarf was misread.
     if not 0.8 <= target_h / stand_h <= 1.05:
         raise SystemExit(f"{painting.name}: seated height {target_h} is {target_h / stand_h:.2f} of standing {stand_h}")
     if trimmed.width * scale > CELL_W - 12:
         raise SystemExit(f"{painting.name}: the seated figure would be wider than the cell")
-    print(f"  {painting.name}: seated {target_h} px of standing {stand_h} ({target_h / stand_h:.2f})")
+    held = "" if target_h == read_h else f", held (read {read_h})"
+    print(f"  {painting.name}: seated {target_h} px of standing {stand_h} ({target_h / stand_h:.2f}){held}")
     return normalize_frame(trimmed, target_h=target_h, foot_y=308)
 
 
 def build_seats() -> None:
+    sizes: dict[str, int] = json.loads(SEAT_SIZES.read_text()) if SEAT_SIZES.exists() else {}
+    recorded = dict(sizes)
     for cid, looks in SEAT_LOOKS.items():
         cells = []
         for look in looks:
             sheet = f"{cid}-{look}" if look else cid
             painting = REPO / "art/characters" / cid / "seat" / f"{sheet}_seat.jpg"
             atlas = Image.open(OUT_PLUSH / f"{sheet}.webp").convert("RGBA")
-            cells.append(build_seat_frame(painting, atlas.crop((0, 0, CELL_W, CELL_H)), SEAT_SCARF_RGB[cid], cid not in SEAT_WARM_PAPER, cid not in SEAT_PLAIN_FEET))
+            cells.append(
+                build_seat_frame(
+                    painting,
+                    atlas.crop((0, 0, CELL_W, CELL_H)),
+                    SEAT_SCARF_RGB[cid],
+                    lit_soles=cid not in SEAT_WARM_PAPER,
+                    clean_feet=cid not in SEAT_PLAIN_FEET,
+                    warm_paper=cid in SEAT_WARM_PAPER,
+                    clean_specks=cid in SEAT_CLEAN_SPECKS,
+                    sizes=sizes,
+                )
+            )
         out = OUT_PLUSH / f"{cid}-seat.webp"
         sheet_img = Image.new("RGBA", (CELL_W * len(cells), CELL_H), (0, 0, 0, 0))
         for i, cell in enumerate(cells):
             sheet_img.alpha_composite(cell, (i * CELL_W, 0))
         sheet_img.save(out, format="WEBP", quality=92, method=6)
         print(f"Wrote {out.name}: {sheet_img.size}, {out.stat().st_size / 1024:.1f} KB")
+    if sizes != recorded:
+        SEAT_SIZES.write_text(json.dumps(dict(sorted(sizes.items())), indent=2) + "\n")
+        print(f"Wrote {SEAT_SIZES.name}: {sorted(k for k in sizes if sizes[k] != recorded.get(k))}")
 
 
 if __name__ == "__main__":
     import sys
 
+    refit = "--refit" in sys.argv
     if "--seat" in sys.argv:
         build_seats()
-        write_hat_anchors()
+        write_hat_anchors(refit)
         sys.exit(0)
     if "--walk-strip" in sys.argv:
         build_walk_strips()
-        write_hat_anchors()
+        write_hat_anchors(refit)
         sys.exit(0)
     if "--dress-up-only" in sys.argv:
         build_dress_up_only()
     elif "--anchors-only" not in sys.argv:
         main()
-    write_hat_anchors()
+    write_hat_anchors(refit)
