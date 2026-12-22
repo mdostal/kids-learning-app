@@ -130,7 +130,7 @@ export function openJeweler({ progress, lines, sound }: Services, resume: () => 
     if (goal.kind === 'name') return partSvg(goal.part);
     if (goal.kind === 'clasp') return partSvg('clasp');
     if (goal.kind === 'count') return `🖐️ ${goal.n}`;
-    return game.lesson?.id === 'mirror' ? '🪞' : '❓';
+    return game.lesson?.id === 'mirror' ? '🪞' : '📿';
   }
   function draw() {
     demo?.cancel();

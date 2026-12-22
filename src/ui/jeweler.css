@@ -43,6 +43,7 @@
   border-radius: 40px;
   background: repeating-linear-gradient(90deg, #d9a46a 0 60px, #cf9a60 60px 120px);
   overflow: hidden;
+  min-height: 0;
   padding: 12px;
 }
 /* The pattern card to copy (Guided Light). */
@@ -90,8 +91,10 @@
 
 .jeweler .shelf {
   display: grid;
-  grid-template-rows: repeat(5, 1fr);
+  grid-template-rows: repeat(5, minmax(0, 1fr));
   gap: 6px;
+  min-height: 0;
+  overflow: hidden;
   padding: 10px;
   border-radius: 40px;
   background: linear-gradient(#8a5a35, #6d4426);
@@ -99,6 +102,8 @@
 .jeweler .gift {
   display: grid;
   place-items: center;
+  min-height: 0;
+  line-height: 1;
   border-bottom: 8px solid #4a2c18;
   font-size: clamp(30px, 4vw, 44px);
 }
