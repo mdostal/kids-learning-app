@@ -4,13 +4,12 @@ import { SceneKey } from '../../core/worlds';
 import { Tones } from '../../core/sound';
 import { markState, type Services } from '../../services';
 import { openFieldJournal } from '../../ui/fieldJournal';
+import { JOURNAL_SIGN } from '../../core/lantern/fieldJournal';
 import { createCanvasTexture } from '../canvasTexture';
 
 const KEY = 'lantern.journal-sign';
 const W = 140;
 const H = 120;
-/** Where the sign hangs on Leafy Trail: on the big pine left of the felt leaf, above the leaf basket. */
-export const JOURNAL_SIGN = { x: 330, y: 215 };
 
 /**
  * The Pine Woods field journal (PANT-2850): a little leaf-pressed notebook hangs on the big pine

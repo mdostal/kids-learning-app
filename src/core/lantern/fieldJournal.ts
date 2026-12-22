@@ -4,6 +4,8 @@
  * Guided Deeper matches leaf silhouettes to seasons and lays out a page from smallest leaf to
  * biggest, and free play keeps its own journal of crayon rubbings, washes and stamps.
  */
+/** Where the journal sign hangs on Leafy Trail: on the big pine left of the felt leaf, above the leaf basket. */
+export const JOURNAL_SIGN = { x: 330, y: 215 };
 export const finds = ['oak', 'birch', 'pine', 'dogwood', 'pinecone', 'feather', 'bark'] as const;
 export type Find = typeof finds[number];
 export const words = ['lobed', 'toothed', 'needle', 'smooth', 'rough'] as const;

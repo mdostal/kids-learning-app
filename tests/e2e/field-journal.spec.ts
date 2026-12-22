@@ -1,7 +1,7 @@
 import { expect, test, waitFor } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
-import { JOURNAL_SIGN as SIGN } from '../../src/scenes/lantern/journalSign';
+import { JOURNAL_SIGN as SIGN } from '../../src/core/lantern/fieldJournal';
 
 test.describe('Field Journal (PANT-2850)', () => {
   test('the trailhead notebook opens the journal; the lobed leaf is rubbed in, it closes back to the trail', async ({ page }) => {
