@@ -1,49 +1,105 @@
 /**
- * The sled ride rig (PANT-2632, plan §5 in docs/plan/grounded-walk-footprints-occlusion-sled.md):
- * the deck, slope tilt and the rider seat points. Pure, so it can be unit tested; HomeScene
- * moves the sled, its near rail and the riders as one rig.
+ * The sled rig (PANT-2632, plan §5 in docs/plan/grounded-walk-footprints-occlusion-sled.md): the
+ * sled picture's deck, its sizes on the map, the slope tilt and the rider seat points. Pure, so it
+ * can be unit tested; src/scenes/lantern/sledProp.ts draws the sled and HomeScene moves it, its
+ * near rail and the riders as one rig.
  */
+import ART from './sledArt.json' with { type: 'json' };
 import { walkToSpot, type OpenEdges, type Pt } from './homeMap';
 import { plushSpecFor } from './plushSprites';
 import { SLED_RIDE } from './worldThings';
 
 /**
- * The deck of the painted sled, measured from its art (the 100x76 cut of SLED in worldThings: the
- * backrest at the upper left, the deck running down to the right, the curled runners at the front),
- * in sled-local art px with the cut's centre at 0, 0, before any scale. Founder 12-20: the riders
- * sit ON the deck, not over it.
- *
- * The deck is a slatted board seen from above and to the side. Its near long edge (the edge nearest
- * the viewer, the bottom of the lowest slat) runs from `nearBack` at the backrest to `nearFront` at
- * the front board. A rider's seat (the bottom of the seated body, the seat cell's foot baseline) lies
- * on that edge's line, `seatAbove` px above it; the near slat and the side board under it, from
- * `railAbove` px above the edge down, are drawn over the riders, so the rail covers a rider's lower
- * edge by `railAbove - seatAbove` px and the rider reads as sitting in the sled.
+ * The painted sled (public/assets/lantern/props/sled.webp) and where its deck is, measured from the
+ * picture by tools/lantern/sled/build.py, in the picture's own px (founder 12-21: the sled cut from
+ * the map was "a placeholder" that "looks like trash over the others").
+ */
+export const SLED_ART = ART;
+
+/** Sled-local px: the picture's px counted from its centre, before any scale. The rig turns and sizes the sled about that centre. */
+const local = (p: Pt): Pt => ({ x: p.x - ART.width / 2, y: p.y - ART.height / 2 });
+
+/**
+ * The deck in sled-local px. It is a slatted board seen from above and to the side: the backrest at
+ * the upper left, the front at the lower right. Its near edge (the crease where the top of the
+ * nearest slat meets its side) runs from `nearBack`, under the backrest, to `nearFront`, the front
+ * corner. A rider's seat (the bottom of the seated body, the seat cell's foot baseline) lies
+ * `seatBelow` px under that edge, and everything of the sled from `railAbove` px over the edge down
+ * (the near slat's side, the side board, the near legs and runner) is drawn over the riders: so the
+ * rail covers a rider's lower edge by `seatBelow + railAbove` px and the rider reads as sitting in
+ * the sled, its bottom on the deck (founder 12-20: ON the deck, not over it).
  */
 export const SLED_DECK = {
-  nearBack: { x: -38, y: -2.5 },
-  nearFront: { x: 7, y: 15 },
-  /** A seat sits this far above the near edge (art px). */
-  seatAbove: 3,
-  /** The near rail (near slat and side board) starts this far above the near edge (art px). */
-  railAbove: 5.5,
+  nearBack: local(ART.nearEdge.back),
+  nearFront: local(ART.nearEdge.front),
+  /** A seat sits this far under the near edge (picture px). */
+  seatBelow: ART.seat.back.y - ART.nearEdge.back.y,
+  /** The near rail starts this far over the near edge (picture px). */
+  railAbove: ART.nearEdge.back.y - ART.rail.back.y,
 } as const;
 
 /**
- * Where each rider sits along the deck: 0 at the backrest, 1 at the front board. The hero rides in
- * front, the buddy (or Nubbin in Story 1 beat 5) behind; alone, the hero sits in the middle.
+ * Where each rider sits along the near edge: 0 at its back end (under the backrest), 1 at the front
+ * corner. The hero rides in front, the buddy (or Nubbin in Story 1 beat 5) behind, its back against
+ * the backrest; alone, the hero sits in the middle.
  */
-export const SLED_SEAT_T = { front: 0.78, back: 0.2, solo: 0.55 } as const;
+export const SLED_SEAT_T = { front: 0.93, back: 0.3, solo: 0.62 } as const;
 export type SledSeat = keyof typeof SLED_SEAT_T;
 
 /**
- * The painted sled is a small prop (a seated rider is about 1.5 times its height), so for the ride it
- * grows to this many times its painted size while the riders hop on: big enough that both fit on the
- * deck. The painted one stays covered by a snow patch at the crest.
+ * How wide the sled is on the map (painting px across the whole picture). Founder 12-21: the sled
+ * "bumps up in size a bit too much" when the riders climb on (it jumped from the small painted sled
+ * to 2.3 times that, about 216 px). Now it is a real prop that rests on the hill at nearly its ride
+ * size, as small as two seated riders still fit on its deck, and gives only a small friendly pop
+ * (SLED_RIDE_GROW) when they hop on.
  */
-export const SLED_RIDE_SCALE = 2.3;
+export const SLED_REST_WIDTH = 176;
+/** The sled grows by this much while the riders hop on. */
+export const SLED_RIDE_GROW = 1.1;
+/** The cocoa delivery's tow sled is this wide (painting px): the size it has always had (1.6 times the old painted sled). */
+export const SLED_TOW_WIDTH = 150;
 
-/** The near edge's height (art px, y down) at sled-local x: a straight line through nearBack and nearFront. */
+/** Painting px per picture px at rest on the hill, on the ride, and in tow. Times HOME_MAP.scale it is the sled image's own scale. */
+export const SLED_REST_SCALE = SLED_REST_WIDTH / ART.width;
+export const SLED_RIDE_SCALE = SLED_REST_SCALE * SLED_RIDE_GROW;
+export const SLED_TOW_SCALE = SLED_TOW_WIDTH / ART.width;
+
+/** The resting sled's box on the map (painting px), for its tap zone and its Dev Mode handle. */
+export const SLED_REST_BOX = { width: Math.round(SLED_REST_WIDTH), height: Math.round(ART.height * SLED_REST_SCALE) } as const;
+
+/**
+ * Where the near runner meets the snow, as a height in sled-local px: the middle of its ground line.
+ * The sled, its rail and its riders sort at this height on the map, so a pine standing in front of
+ * the runner covers them and one behind it is covered.
+ */
+export const SLED_CONTACT_Y = (ART.ground.back.y + ART.ground.front.y) / 2 - ART.height / 2;
+
+/**
+ * The sled's footprint on the snow, in sled-local px: the near runner's foot (back, front), then the
+ * far runner's (front, back). The far runner's foot is the near one moved across the sled.
+ */
+export const SLED_FOOTPRINT: readonly Pt[] = [
+  local(ART.ground.back),
+  local(ART.ground.front),
+  local({ x: ART.ground.front.x + ART.across.x, y: ART.ground.front.y + ART.across.y }),
+  local({ x: ART.ground.back.x + ART.across.x, y: ART.ground.back.y + ART.across.y }),
+];
+
+/**
+ * The ground the resting sled takes up, as the map's crowding check counts it (mapCrowd.ts): the
+ * biggest circle that fits inside its footprint, as an offset from the sled's centre and a radius
+ * (painting px). No trail may pass through it.
+ */
+export const SLED_GROUND: { readonly dx: number; readonly dy: number; readonly r: number } = (() => {
+  const [a, b, c, d] = SLED_FOOTPRINT as [Pt, Pt, Pt, Pt];
+  const along = { x: b.x - a.x, y: b.y - a.y };
+  const over = { x: d.x - a.x, y: d.y - a.y };
+  const area = Math.abs(along.x * over.y - along.y * over.x);
+  const longest = Math.max(Math.hypot(along.x, along.y), Math.hypot(over.x, over.y));
+  return { dx: ((a.x + c.x) / 2) * SLED_REST_SCALE, dy: ((a.y + c.y) / 2) * SLED_REST_SCALE, r: (area / longest / 2) * SLED_REST_SCALE };
+})();
+
+/** The near edge's height (sled-local px, y down) at sled-local x: a straight line through nearBack and nearFront. */
 export function nearEdgeY(x: number): number {
   const { nearBack: a, nearFront: b } = SLED_DECK;
   return a.y + ((x - a.x) * (b.y - a.y)) / (b.x - a.x);
@@ -54,14 +110,14 @@ export function railTopY(x: number): number {
   return nearEdgeY(x) - SLED_DECK.railAbove;
 }
 
-/** A seat on the deck in sled-local art px (before scale and tilt). */
+/** A seat on the deck in sled-local px (before scale and tilt). */
 export function deckSeat(seat: SledSeat): Pt {
-  const { nearBack: a, nearFront: b, seatAbove } = SLED_DECK;
+  const { nearBack: a, nearFront: b, seatBelow } = SLED_DECK;
   const t = SLED_SEAT_T[seat];
-  return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) - seatAbove };
+  return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) + seatBelow };
 }
 
-/** The seats in sled-local art px (the cocoa delivery's tow sled uses the back one). */
+/** The seats in sled-local px (the cocoa delivery's tow sled uses the solo one). */
 export const SLED_SEATS: Readonly<Record<SledSeat, Pt>> = {
   front: deckSeat('front'),
   back: deckSeat('back'),
@@ -69,25 +125,31 @@ export const SLED_SEATS: Readonly<Record<SledSeat, Pt>> = {
 };
 
 /**
- * Where the riders stand to climb on (painting px from the crest of the run, `SLED_RIDE[0]`): on the
- * trail that passes just below the sled, the guide by its front and a rider by its back. t-045
- * (verify 12-20): a tap on the sled from far away walks both of them here along the trails first;
- * the hop onto the deck is then a short one.
+ * Where each rider lands when it hops out at the bottom of the run, in painting px from the sled's
+ * centre: past the sled's nose, on the snow in front of it, so nobody is left standing inside the sled
+ * while it goes home. The guide lands further down the hill, the second rider beside it.
+ */
+export const SLED_HOP_OFF = { hero: { dx: 124, dy: 42 }, rider: { dx: 70, dy: 60 } } as const;
+
+/**
+ * Where the riders stand to climb on (painting px from the crest of the run, `SLED_RIDE[0]`, the
+ * resting sled's centre): on the trail that passes just behind the sled, the guide by its front and
+ * a rider by its back. t-045 (verify 12-20): a tap on the sled from far away walks both of them here
+ * along the trails first; the hop onto the deck is then a short one.
  */
 export const SLED_BOARD: Readonly<Record<'hero' | 'rider', { dx: number; dy: number }>> = {
-  hero: { dx: 62, dy: 45 },
-  rider: { dx: -38, dy: 22 },
+  hero: { dx: 62, dy: 18 },
+  rider: { dx: -70, dy: -11 },
 };
 
-/** Where `who` stands to climb on the sled (painting px). */
-export function sledBoardSpot(who: keyof typeof SLED_BOARD): Pt {
-  const crest = SLED_RIDE[0]!;
+/** Where `who` stands to climb on the sled (painting px); `crest` is where the sled rests now (Dev Mode can move it). */
+export function sledBoardSpot(who: keyof typeof SLED_BOARD, crest: Pt = SLED_RIDE[0]!): Pt {
   return { x: crest.x + SLED_BOARD[who].dx, y: crest.y + SLED_BOARD[who].dy };
 }
 
 /** The walk (painting px) from `from` to where `who` climbs on the sled: along the trails, then the short step to the spot. */
-export function sledBoardWalk(from: Pt, who: keyof typeof SLED_BOARD, open?: OpenEdges): Pt[] {
-  return walkToSpot(from, sledBoardSpot(who), open);
+export function sledBoardWalk(from: Pt, who: keyof typeof SLED_BOARD, open?: OpenEdges, crest?: Pt): Pt[] {
+  return walkToSpot(from, sledBoardSpot(who, crest), open);
 }
 
 export const MIN_TILT_DEG = 6;
@@ -108,14 +170,14 @@ export function slopeTiltDeg(a: Pt, b: Pt, calm: boolean): number {
   return (calm ? tilt / 2 : tilt) * (sign || 1);
 }
 
-/** A skin's seat nudge (art px), 0, 0 unless the skin sets one. */
+/** A skin's seat nudge (sled picture px), 0, 0 unless the skin sets one. */
 export function seatNudgeFor(skin: string): { dx: number; dy: number } {
   const n = plushSpecFor(skin)?.seatNudge;
   return { dx: n?.dx ?? 0, dy: n?.dy ?? 0 };
 }
 
 /**
- * Where a rider sits: the deck seat (plus the skin's nudge) on the sled art centred at (sledX, sledY),
+ * Where a rider sits: the deck seat (plus the skin's nudge, in picture px) on the sled centred at (sledX, sledY),
  * scaled to the screen (`scale` is the sled image's own scale), mirrored when the sled faces left
  * (`facing` -1, its image flipped) and turned with the sled, written into `out` so the per-frame rig
  * update allocates nothing. The rider's foot origin goes here.

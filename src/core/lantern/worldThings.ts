@@ -243,20 +243,29 @@ export const DOORS: readonly WorldThing[] = [
   },
 ];
 
-/** The sled's path down Sled Hill (painting pixels): crest, mid-slope groove, and snowy landing. */
+/**
+ * The sled's path down Sled Hill (painting pixels): the crest where it rests, the middle of the slope, and
+ * the snowy landing in front of the footbridge. A straight run, heading the way the sled picture points.
+ */
 export const SLED_RIDE: readonly Pt[] = [
-  { x: 98, y: 452 },
-  { x: 245, y: 548 },
-  { x: 375, y: 638 },
+  { x: 100, y: 481 },
+  { x: 236, y: 562 },
+  { x: 372, y: 644 },
 ];
 
-/** The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). */
+/**
+ * The wooden sled at the crest of Sled Hill, west of the Christmas cabin (PANT-2047). It is a prop of
+ * its own (src/core/lantern/sledRig.ts, src/scenes/lantern/sledProp.ts) that rests where the small
+ * sled was painted on the map (that one is painted out), in the wedge between the two trails that
+ * meet at Sled Hill: the trail from s33p9 passes behind its backrest and the west gate trail in front
+ * of its runners. The area is the resting sled's box (SLED_REST_BOX).
+ */
 export const SLED: WorldThing = {
   id: 'sled',
   tap: 'ride',
   node: 'sledHill',
-  area: { x: 98, y: 452, width: 100, height: 76 },
-  parts: [{ id: 'sled', at: { x: 98, y: 452 }, r: 36, cut: { x: 98, y: 452, width: 100, height: 76 } }],
+  area: { x: 100, y: 481, width: 176, height: 144 },
+  parts: [{ id: 'sled', at: { x: 100, y: 481 }, r: 76 }],
 };
 
 /** The frozen pond in the middle of the village plaza: a tap makes the guide pirouette on the ice. */

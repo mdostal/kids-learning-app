@@ -23,24 +23,39 @@ import {
   railTopY,
   seatNudgeFor,
   seatPoint,
+  SLED_ART,
+  SLED_CONTACT_Y,
   SLED_DECK,
+  SLED_FOOTPRINT,
+  SLED_GROUND,
+  SLED_HOP_OFF,
+  SLED_REST_BOX,
+  SLED_REST_SCALE,
+  SLED_REST_WIDTH,
+  SLED_RIDE_GROW,
   SLED_RIDE_SCALE,
   SLED_SEAT_T,
   SLED_SEATS,
+  SLED_TOW_SCALE,
+  SLED_TOW_WIDTH,
   sledBoardSpot,
   sledBoardWalk,
   slopeTiltDeg,
 } from '../../src/core/lantern/sledRig';
-import { SLED, SLED_RIDE } from '../../src/core/lantern/worldThings';
-import { edgeKey, HOME_MAP, nearestTrailPoint, TRAIL_EDGES, TRAIL_NODES, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
+import { PICK_REACH, SLED, SLED_RIDE } from '../../src/core/lantern/worldThings';
+import { edgeKey, HIDDEN_EDGES, HOME_MAP, nearestTrailPoint, TRAIL_EDGES, TRAIL_NODES, walkToSpot, type Pt, type TrailNode } from '../../src/core/lantern/homeMap';
 import { insideOutline, PAINTED_BLOCKERS, shareInside } from '../../src/core/lantern/paintedGround';
 import sharp from 'sharp';
+
+const len = (a: Pt, b: Pt): number => Math.hypot(b.x - a.x, b.y - a.y);
 
 describe('sled ride rig (PANT-2632 plan §5)', () => {
   it('tilts half the slope, clamped to 6°…18°, and halves it in calm mode', () => {
     const [crest, mid, end] = SLED_RIDE as [typeof SLED_RIDE[0], typeof SLED_RIDE[0], typeof SLED_RIDE[0]];
     const down = slopeTiltDeg(crest, mid, false);
-    expect(down).toBeCloseTo((0.5 * Math.atan2(96, 147) * 180) / Math.PI, 6); // ≈ 16.6°
+    expect(down).toBeCloseTo((0.5 * Math.atan2(mid.y - crest.y, mid.x - crest.x) * 180) / Math.PI, 6); // ≈ 14°
+    expect(down).toBeGreaterThan(MIN_TILT_DEG);
+    expect(down).toBeLessThan(MAX_TILT_DEG);
     expect(slopeTiltDeg(crest, mid, true)).toBeCloseTo(down / 2, 6);
     expect(slopeTiltDeg(mid, end, false)).toBeGreaterThan(MIN_TILT_DEG);
     expect(slopeTiltDeg({ x: 0, y: 0 }, { x: 100, y: 2 }, false)).toBe(MIN_TILT_DEG);
@@ -49,23 +64,86 @@ describe('sled ride rig (PANT-2632 plan §5)', () => {
   });
 
   // Founder 12-20: the riders sit ON the deck, not over it.
-  it('puts every seat on the deck: just inside its near edge, under the near rail, back to front in order', () => {
+  it('puts every seat on the deck: just under its near edge, under the near rail, back to front in order', () => {
     for (const seat of ['back', 'solo', 'front'] as const) {
       const p = deckSeat(seat);
       expect(SLED_SEATS[seat]).toEqual(p);
-      // On the line along the deck's near edge, seatAbove px inside it.
-      expect(nearEdgeY(p.x) - p.y, seat).toBeCloseTo(SLED_DECK.seatAbove, 6);
-      // Between the backrest and the front board.
+      // On the line along the deck's near edge, seatBelow px under it.
+      expect(p.y - nearEdgeY(p.x), seat).toBeCloseTo(SLED_DECK.seatBelow, 6);
+      // Between the back of the deck and its front corner.
       expect(p.x).toBeGreaterThan(SLED_DECK.nearBack.x);
       expect(p.x).toBeLessThan(SLED_DECK.nearFront.x);
       // The near rail starts above the seat, so it is drawn over the rider's lower edge.
-      expect(p.y - railTopY(p.x), seat).toBeCloseTo(SLED_DECK.railAbove - SLED_DECK.seatAbove, 6);
+      expect(p.y - railTopY(p.x), seat).toBeCloseTo(SLED_DECK.railAbove + SLED_DECK.seatBelow, 6);
       expect(railTopY(p.x)).toBeLessThan(p.y);
     }
+    expect(SLED_DECK.seatBelow).toBeGreaterThan(0);
+    expect(SLED_DECK.railAbove).toBeGreaterThanOrEqual(0);
     expect(SLED_SEAT_T.back).toBeLessThan(SLED_SEAT_T.solo);
     expect(SLED_SEAT_T.solo).toBeLessThan(SLED_SEAT_T.front);
     // The deck runs down to the right (the front is nearer the bottom of the screen than the backrest).
     expect(deckSeat('front').y).toBeGreaterThan(deckSeat('back').y);
+  });
+
+  // Founder 12-21: the sled "bumps up in size a bit too much".
+  it('rests on the hill at nearly its ride size: a pop of at most 1.15, and never bigger than the old ride sled', () => {
+    expect(SLED_RIDE_GROW).toBeGreaterThanOrEqual(1);
+    expect(SLED_RIDE_GROW).toBeLessThanOrEqual(1.15);
+    expect(SLED_RIDE_SCALE / SLED_REST_SCALE).toBeCloseTo(SLED_RIDE_GROW, 9);
+    // The old ride sled was the painted one (94 px across on the map) at 2.3 times its size.
+    expect(SLED_REST_WIDTH * SLED_RIDE_GROW).toBeLessThanOrEqual(94 * 2.3);
+    // The cocoa delivery's tow sled keeps its size: 1.6 times the painted one.
+    expect(SLED_TOW_WIDTH).toBeCloseTo(94 * 1.6, 0);
+    expect(SLED_TOW_SCALE * SLED_ART.width).toBeCloseTo(SLED_TOW_WIDTH, 9);
+    // Its tap zone and Dev Mode handle are the resting sled's box, centred on the crest of the run.
+    expect(SLED_REST_BOX).toEqual({ width: SLED_REST_WIDTH, height: Math.round((SLED_REST_WIDTH * SLED_ART.height) / SLED_ART.width) });
+    expect(SLED.area).toEqual({ ...SLED_RIDE[0]!, ...SLED_REST_BOX });
+    expect(SLED.parts[0]!.at).toEqual(SLED_RIDE[0]);
+    // A tap anywhere in the zone reaches the sled.
+    expect(SLED.parts[0]!.r + PICK_REACH).toBeGreaterThanOrEqual(Math.hypot(SLED_REST_BOX.width, SLED_REST_BOX.height) / 2);
+    // Nothing is cut from the painted map any more.
+    expect(SLED.parts[0]!.cut).toBeUndefined();
+  });
+
+  it('sorts at the near runner: the contact height is the middle of its ground line, below the deck', () => {
+    const { ground, height } = SLED_ART;
+    expect(SLED_CONTACT_Y).toBeCloseTo((ground.back.y + ground.front.y) / 2 - height / 2, 9);
+    for (const seat of ['back', 'solo', 'front'] as const) expect(SLED_CONTACT_Y, seat).toBeGreaterThan(deckSeat(seat).y);
+    expect(SLED_CONTACT_Y).toBeLessThan(height / 2);
+  });
+
+  // Two trails meet at Sled Hill and the sled rests in the wedge between them. The small painted sled sat on one.
+  it("rests clear of the trails: none crosses the near runner, or comes far under the sled's deck", () => {
+    const crest = SLED_RIDE[0]!;
+    const onMap = (p: Pt): Pt => ({ x: crest.x + p.x * SLED_REST_SCALE, y: crest.y + p.y * SLED_REST_SCALE });
+    const quad = SLED_FOOTPRINT.map(onMap) as [Pt, Pt, Pt, Pt];
+    /** How far a point is to the inside of the side a -> b (painting px; the footprint runs anticlockwise on the screen). */
+    const within = (p: Pt, a: Pt, b: Pt): number => -((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / len(a, b);
+    const depthIn = (p: Pt): number => Math.max(0, Math.min(...quad.map((a, i) => within(p, a, quad[(i + 1) % 4]!))));
+    const middle = { x: (quad[0].x + quad[2].x) / 2, y: (quad[0].y + quad[2].y) / 2 };
+    expect(depthIn(middle), 'the middle is inside').toBeGreaterThan(20);
+    // The crowding check's circle is the biggest that fits in the footprint, about its middle.
+    expect(len(middle, { x: crest.x + SLED_GROUND.dx, y: crest.y + SLED_GROUND.dy })).toBeLessThan(0.01);
+    expect(SLED_GROUND.r).toBeCloseTo(depthIn(middle), 6);
+    let deepest = 0;
+    for (const [a, b] of [...TRAIL_EDGES, ...HIDDEN_EDGES]) {
+      const A = TRAIL_NODES[a];
+      const B = TRAIL_NODES[b];
+      if (Math.min(len(A, crest), len(B, crest)) > 400) continue;
+      const steps = Math.ceil(len(A, B));
+      for (let i = 0; i <= steps; i++) {
+        const p = { x: A.x + ((B.x - A.x) * i) / steps, y: A.y + ((B.y - A.y) * i) / steps };
+        const depth = depthIn(p);
+        deepest = Math.max(deepest, depth);
+        // A trail that clips the footprint does so at its far side, under the deck: never by the near runner.
+        if (depth > 0) expect(within(p, quad[0], quad[1]), `${a}-${b} at ${Math.round(p.x)},${Math.round(p.y)}`).toBeGreaterThan(30);
+      }
+    }
+    // The trail behind the sled clips the far corner of its footprint, which the deck hides: the guide reads as walking behind it.
+    expect(deepest).toBeLessThan(12);
+    // The patch that paints out the map's own small sled lies over where it was painted, under the resting sled.
+    expect(len(SLED_ART.bare, { x: 98, y: 452 })).toBeLessThan(12);
+    expect(len(SLED_ART.bare, crest)).toBeLessThan(40);
   });
 
   it('places a rider on its deck seat scaled with the sled, turning and mirroring with it', () => {
@@ -94,28 +172,36 @@ describe('sled ride rig (PANT-2632 plan §5)', () => {
     }
   });
 
-  it('measured the deck from the sled art: wood under every seat and along the rail, snow above the backrest', async () => {
-    const cut = SLED.parts[0]!.cut!;
-    const left = Math.round(cut.x - cut.width / 2);
-    const top = Math.round(cut.y - cut.height / 2);
-    const { data, info } = await sharp(join(__dirname, '../../public/assets/lantern/worlds/winter-isometric-map.jpg'))
-      .extract({ left, top, width: cut.width, height: cut.height })
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const px = (lx: number, ly: number): [number, number, number] => {
-      const i = (Math.round(ly + cut.height / 2) * info.width + Math.round(lx + cut.width / 2)) * info.channels;
-      return [data[i]!, data[i + 1]!, data[i + 2]!];
+  it('measured the deck from the sled picture: wood under every seat and along the rail, air above the deck and under it', async () => {
+    const file = join(__dirname, '../../public/assets/lantern', SLED_ART.file);
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect({ width: info.width, height: info.height }).toEqual({ width: SLED_ART.width, height: SLED_ART.height });
+    // Sled-local px (from the picture's centre) to a pixel.
+    const px = (lx: number, ly: number): [number, number, number, number] => {
+      const i = (Math.round(ly + info.height / 2) * info.width + Math.round(lx + info.width / 2)) * info.channels;
+      return [data[i]!, data[i + 1]!, data[i + 2]!, data[i + 3]!];
     };
-    // Painted wood is warm (red well over blue); the snow round the sled is cool (blue over red), lit or shaded.
-    const wood = ([r, , b]: [number, number, number]) => r - b > 35;
-    const snow = ([r, , b]: [number, number, number]) => b > r + 10;
+    // Painted wood is solid and warm (red well over blue).
+    const wood = ([r, , b, a]: [number, number, number, number]) => a > 250 && r - b > 35;
+    const clear = ([, , , a]: [number, number, number, number]) => a < 8;
     for (const seat of ['back', 'solo', 'front'] as const) {
       const p = deckSeat(seat);
-      expect(wood(px(p.x, p.y + 1)), `${seat} seat on wood ${px(p.x, p.y + 1)}`).toBe(true);
-      expect(wood(px(p.x, railTopY(p.x) + 2)), `${seat} rail is wood`).toBe(true);
+      expect(wood(px(p.x, p.y)), `${seat} seat on wood ${px(p.x, p.y)}`).toBe(true);
+      // The deck's top is just over the near edge, the rail (the slat's side and the side board) just under it.
+      expect(wood(px(p.x, nearEdgeY(p.x) - 6)), `${seat} deck is wood`).toBe(true);
+      expect(wood(px(p.x, railTopY(p.x) + 3)), `${seat} rail is wood`).toBe(true);
     }
-    // Above the deck's far edge, past the backrest, is snow.
-    expect(snow(px(30, -30)), `${px(30, -30)}`).toBe(true);
+    // Clean edges: the corners of the picture are clear, and so is the air between the deck and the near runner.
+    for (const [x, y] of [[-0.48, -0.1], [0.48, -0.48], [0.48, 0.48], [-0.48, 0.48]] as const) expect(clear(px(x * info.width, y * info.height)), `${x},${y}`).toBe(true);
+    const under = deckSeat('solo');
+    expect(clear(px(under.x - 20, nearEdgeY(under.x - 20) + 28)), 'under the deck').toBe(true);
+    // The near runner stands on its ground line.
+    const g = { x: (SLED_ART.ground.back.x + SLED_ART.ground.front.x) / 2 - info.width / 2, y: SLED_CONTACT_Y };
+    expect(wood(px(g.x, g.y - 4)), 'the runner over its ground line').toBe(true);
+    expect(clear(px(g.x, g.y + 5)), 'snow under the runner').toBe(true);
+    // The patch of bare snow is the size the tool says.
+    const bare = await sharp(join(__dirname, '../../public/assets/lantern', SLED_ART.bare.file)).metadata();
+    expect({ width: bare.width, height: bare.height }).toEqual({ width: SLED_ART.bare.width, height: SLED_ART.bare.height });
   });
 
   it('defaults every skin to no seat nudge', () => {
@@ -201,11 +287,10 @@ describe('sled ride rig (PANT-2632 plan §5)', () => {
 
 describe('walking to the sled (t-045)', () => {
   const crest = SLED_RIDE[0]!;
-  const len = (a: Pt, b: Pt): number => Math.hypot(b.x - a.x, b.y - a.y);
   const nodeAt = (p: Pt): TrailNode | undefined => (Object.keys(TRAIL_NODES) as TrailNode[]).find((n) => len(TRAIL_NODES[n], p) < 0.5);
   const edges = new Set(TRAIL_EDGES.map(([a, b]) => edgeKey(a, b)));
 
-  it('the riders climb on from the trail just below the sled, clear of the painted ground', () => {
+  it('the riders climb on from the trail just behind the sled, clear of the painted ground', () => {
     for (const who of ['hero', 'rider'] as const) {
       const spot = sledBoardSpot(who);
       expect(len(spot, crest), who).toBeLessThan(90);
@@ -246,5 +331,58 @@ describe('walking to the sled (t-045)', () => {
         expect(at, `${node} ${who}`).toEqual(sledBoardSpot(who));
       }
     }
+  });
+});
+
+describe('after the ride (founder 12-21: nobody walks back up the hill)', () => {
+  const [crest, , bottom] = SLED_RIDE as readonly [Pt, Pt, Pt];
+  /** A hop-off spot as a point, painting px from the sled's centre. */
+  const off = (who: 'hero' | 'rider'): Pt => ({ x: SLED_HOP_OFF[who].dx, y: SLED_HOP_OFF[who].dy });
+  const landing = (who: 'hero' | 'rider'): Pt => ({ x: bottom.x + off(who).x, y: bottom.y + off(who).y });
+  /** Is p (painting px from the sled's centre) on the ground the ride-size sled stands on? */
+  const onFootprint = (p: Pt): boolean => {
+    const quad = SLED_FOOTPRINT.map((q) => ({ x: q.x * SLED_RIDE_SCALE, y: q.y * SLED_RIDE_SCALE }));
+    const side = quad.map((a, i) => {
+      const b = quad[(i + 1) % quad.length]!;
+      return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    });
+    return side.every((v) => v >= 0) || side.every((v) => v <= 0);
+  };
+
+  it('the riders hop out past the nose of the sled: off its ground, right of its runners, side by side', () => {
+    const nose = Math.max(...SLED_FOOTPRINT.map((q) => q.x * SLED_RIDE_SCALE));
+    for (const who of ['hero', 'rider'] as const) {
+      expect(onFootprint(off(who)), `${who} lands on the sled`).toBe(false);
+      expect(SLED_HOP_OFF[who].dx, `${who} lands past the near runner`).toBeGreaterThan(SLED_FOOTPRINT[1]!.x * SLED_RIDE_SCALE + 40);
+      // A hop, not a flight: within a sled's length of where it sat.
+      const seat = SLED_SEATS[who === 'hero' ? 'front' : 'back'];
+      expect(len({ x: seat.x * SLED_RIDE_SCALE, y: seat.y * SLED_RIDE_SCALE }, off(who)), `${who} hops`).toBeLessThan(SLED_REST_WIDTH * SLED_RIDE_GROW * 0.75);
+      for (const b of PAINTED_BLOCKERS) expect(insideOutline(landing(who), b.outline), `${who} lands on ${b.id}`).toBe(false);
+    }
+    expect(SLED_HOP_OFF.hero.dx, 'the guide lands past the nose').toBeGreaterThan(nose);
+    expect(len(off('hero'), off('rider')), 'room for two').toBeGreaterThan(45);
+  });
+
+  it('from the bottom the guide walks the trails straight to where it was, never back towards the crest first', () => {
+    const from = landing('hero');
+    const run = len(crest, bottom);
+    for (const node of ['plazaSW', 's1p18', 'plaza', 'letters', 'southWestBend'] as const) {
+      const home = TRAIL_NODES[node];
+      const walk = walkToSpot(from, home);
+      expect(walk.at(-1), node).toEqual(home);
+      expect(Math.min(...walk.map((p) => len(p, crest))), `${node}: the walk keeps down the hill`).toBeGreaterThan(run - 60);
+      let at: Pt = from;
+      for (const p of walk) {
+        for (const b of PAINTED_BLOCKERS) expect(shareInside(at, p, b.outline), `${node}: step to ${p.x},${p.y} on ${b.id}`).toBe(0);
+        at = p;
+      }
+    }
+  });
+
+  it('a guide that was up at the crest junction gets back there by the trail, in fewer steps than the old climb and walk back', () => {
+    const walk = walkToSpot(landing('hero'), TRAIL_NODES.sledHill);
+    expect(walk.at(-1)).toEqual(TRAIL_NODES.sledHill);
+    // It never goes to the sled first: the old ride walked the slope to the crest, then on to the junction.
+    expect(Math.min(...walk.map((p) => len(p, crest)))).toBeGreaterThan(len(TRAIL_NODES.sledHill, crest) - 1);
   });
 });
