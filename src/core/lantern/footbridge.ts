@@ -15,11 +15,13 @@ import type { Pt } from './homeMap';
 export { ART as FOOTBRIDGE_ART };
 
 /**
- * The point the bridge's group turns about and the baked pose (devMapBaked.json `props.chime-bridge`)
- * puts in place: the middle of its planks as they were drawn before the deck was laid along the trail.
- * Fixed, so laying the deck along the trail did not move the bridge on the map.
+ * The point of the bridge as drawn that the baked pose (devMapBaked.json `props.chime-bridge`) puts in
+ * place and sizes it about: the middle of its planks as they were drawn before the deck was laid along
+ * the trail. Fixed, so laying the deck along the trail did not move the bridge on the map. It is not
+ * where the bridge turns: that is the middle of its deck (`DECK.centre`), 11 px south of here, so a
+ * turn in Dev Mode keeps the deck where it lies (founder, 12-22: it turned "from a really weird spot").
  */
-export const BRIDGE_PIVOT: Pt = { x: 135, y: 535 };
+export const BRIDGE_ANCHOR: Pt = { x: 135, y: 535 };
 
 /**
  * The deck's middle and its turn (degrees, clockwise): along the Sled Hill → plaza south-west trail the
@@ -28,6 +30,9 @@ export const BRIDGE_PIVOT: Pt = { x: 135, y: 535 };
  * tests/unit/footbridge.test.ts checks it against the trail.
  */
 export const DECK = { centre: { x: 134.5, y: 546.4 }, angle: 10.3 } as const;
+
+/** One step east along the deck, in the bridge as drawn: the way the bridge points, for Dev Mode's aim knob. */
+export const DECK_AXIS: Pt = { x: Math.cos((DECK.angle * Math.PI) / 180), y: Math.sin((DECK.angle * Math.PI) / 180) };
 
 /** How far apart the planks are along the deck (painting px): the deck is six of them long. */
 export const PLANK_PITCH = 21;

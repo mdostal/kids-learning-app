@@ -114,6 +114,11 @@ async function freshPage() {
   }
   const context = await browser.newContext({ ...VIEW, isMobile: false, serviceWorkers: 'block' });
   await context.addInitScript(installTapProbe, {});
+  // A game's first-time "how to play" card lies over the game and takes every tap until it is closed. This sweep is
+  // about each game's own start screen, so the card stays away (TEST_TUTORIALS_GLOBAL in src/core/tutorials.ts).
+  await context.addInitScript(() => {
+    window.__klaTestTutorials = 'off';
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

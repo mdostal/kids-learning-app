@@ -24,8 +24,11 @@ import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
+import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addJewelerSign } from './jewelerSign';
+import { addToymakerSign } from './toymakerSign';
+import { addTheaterSign } from './theaterSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -48,6 +51,7 @@ import { openClayHut } from '../../ui/clay';
 import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
 import { openQuiltStudio } from '../../ui/quilt';
+import { addWeatherSign } from './weatherSign';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -166,6 +170,10 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
+    if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Reading Cabin's puppet theater (PANT-2841).
+    if (place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
@@ -189,8 +197,11 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
+    // The Paper Porch's Village Post Office mailroom (PANT-2848).
+    if (place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'cloud-meadow-sky') addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
   }
