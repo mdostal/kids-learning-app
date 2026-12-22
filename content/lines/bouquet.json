@@ -1,11 +1,11 @@
 {
   "lines": {
-    "stem": { "text": "Welcome to the Bouquet Bar! Every flower has parts. The stem is the long green part that holds the flower up. Tap the stem." },
+    "stem": { "text": "Welcome to the Bouquet Bar! The stem is the long green part that holds a flower up. Tap the stem." },
     "leaf": { "text": "Leaves are flat and green. They drink up the sunshine. Tap the leaf." },
     "petal": { "text": "Petals are the soft, bright parts of the flower. Tap the petals." },
     "bud": { "text": "A bud is a flower that is still closed up tight. Tap the bud." },
     "berry": { "text": "Berries are little round fruits that hold seeds. Tap the berries." },
-    "sort": { "text": "Red, orange and yellow are warm colours, like the sun. Blue and purple are cool colours, like snowy shadows. This rose is red. Warm basket, or cool basket?" },
+    "sort": { "text": "Red, orange and yellow are warm, like the sun. Blue and purple are cool, like snow. Red: warm or cool?" },
     "sort-red": { "text": "A red flower! Is red warm or cool?" },
     "sort-orange": { "text": "An orange flower! Is orange warm or cool?" },
     "sort-yellow": { "text": "A yellow flower! Is yellow warm or cool?" },
