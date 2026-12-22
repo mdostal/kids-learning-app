@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { ACTIVITY_BAR } from '../../src/core/layout';
 import { expect, SCALE, test, type Page, waitFor } from './test';
 import { endTimes, FINISH_TONES, recordTimeline, spokenFrom, SPOKEN_PACE, timeline, type SpeechPace, type TimelineEvent } from './endTimeline';
@@ -68,10 +68,10 @@ function expectEnding(g: Game, events: TimelineEvent[], times: ReturnType<typeof
   // The finish sound is the game's own: it is not heard for a right answer along the way.
   expect(events.filter((e) => e.type === 'tone' && e.what === FINISH_TONES)).toHaveLength(1);
   // From the star on: "Good job! All done!", a cheer for going up a level if there is one, the game's closing line. Nothing else cuts in.
-  const closing = spokenFrom(events, times.tap + times.star!).filter((t) => t !== LEVEL_UP);
+  const closing = spokenFrom(events, times.starAt).filter((t) => t !== LEVEL_UP);
   expect(closing.slice(0, 2), 'the closing words').toEqual([ALL_DONE, said(g.done)]);
   // Nothing more is asked once the game says it is done: no tap on a marked answer after the cue.
-  expect(events.filter((e) => e.type === 'tap' && e.value && e.t > times.tap + times.cue!), 'answers asked for after the cue').toEqual([]);
+  expect(events.filter((e) => e.type === 'tap' && e.value && e.t > times.cueAt), 'answers asked for after the cue').toEqual([]);
   // The panel closed after its closing words, not at the 12 second backstop.
   expect(times.closed! - times.star!, 'the panel closed by itself').toBeLessThan(10_000);
 }
@@ -79,13 +79,20 @@ function expectEnding(g: Game, events: TimelineEvent[], times: ReturnType<typeof
 test.describe('the end of a game', () => {
   test.setTimeout(waitFor(240_000));
 
+  // A failure keeps the stopwatch's record beside its other output: every tap, mark, line and sound with its time.
+  test.afterEach(async ({ page }, info) => {
+    if (info.status === info.expectedStatus) return;
+    const events = await timeline(page).catch(() => []);
+    writeFileSync(info.outputPath('timeline.json'), JSON.stringify(events, null, 1));
+  });
+
   test('rhyme time: "All done!" shows with the last right answer, the rhyme is still read out, then the star and the closing words', async ({ page }) => {
     await open(page, RHYME_TIME, QUICK);
     const { events, times } = await playOut(page, RHYME_TIME);
     expectEnding(RHYME_TIME, events, times);
     expect(times.cue!, 'the cue is prompt').toBeLessThan(PROMPT_MS);
     // The two rhyming words are read between the cue and the star: the cue does not cut the teaching short.
-    const between = events.filter((e) => e.type === 'tts' && e.t > times.tap && e.t < times.tap + times.star!);
+    const between = events.filter((e) => e.type === 'tts' && e.t > times.tap && e.t < times.starAt);
     expect(between.length, 'the rhyme is read out before the star').toBeGreaterThanOrEqual(2);
     expect(between.map((e) => e.what)).not.toContain(ALL_DONE);
   });
@@ -103,7 +110,7 @@ test.describe('the end of a game', () => {
     const { events, times } = await playOut(page, LETTER_LEAVES);
     expectEnding(LETTER_LEAVES, events, times);
     // The word is spelled letter by letter between the cue and the star.
-    const between = events.filter((e) => e.type === 'tts' && e.t > times.tap + times.cue! && e.t < times.tap + times.star!);
+    const between = events.filter((e) => e.type === 'tts' && e.t > times.cueAt && e.t < times.starAt);
     expect(between.map((e) => e.what), 'the spelling is read out after the cue').toContain(said('letters.spin.spelled'));
   });
 
@@ -112,7 +119,7 @@ test.describe('the end of a game', () => {
     await open(page, COUNT_TAP, SPOKEN_PACE);
     const { events, times } = await playOut(page, COUNT_TAP);
     expectEnding(COUNT_TAP, events, times);
-    expect(spokenFrom(events, times.tap + times.cue!), 'nothing is asked after the end').not.toContain(said('cove.count-tap.ask'));
+    expect(spokenFrom(events, times.cueAt), 'nothing is asked after the end').not.toContain(said('cove.count-tap.ask'));
   });
 
   test('build a house: the build step being done is not the end; the cue waits for the green done button', async ({ page }) => {
@@ -130,7 +137,7 @@ test.describe('the end of a game', () => {
     expectEnding(SCAVENGER, events, times);
     const lines = JSON.parse(readFileSync('content/lines/woods.json', 'utf8')).lines as Record<string, { text: string }>;
     const found = new Set(Object.entries(lines).filter(([id]) => id.startsWith('scavenger-list.found.')).map(([, l]) => l.text));
-    const ticked = events.filter((e) => e.type === 'tts' && found.has(e.what ?? '') && e.t < times.tap + times.star!);
+    const ticked = events.filter((e) => e.type === 'tts' && found.has(e.what ?? '') && e.t < times.starAt);
     expect(ticked, 'things found before the end').toHaveLength(4);
   });
 
@@ -142,8 +149,11 @@ test.describe('the end of a game', () => {
     await expect(game).toHaveAttribute('data-activity', 'treasure-map:play');
     const { events, times } = await playOut(page, TREASURE);
     expectEnding(TREASURE, events, times);
-    const before = events.filter((e) => e.type === 'tts' && e.t < times.tap + times.cue!).map((e) => e.what);
+    const before = events.filter((e) => e.type === 'tts' && e.t < times.cueAt).map((e) => e.what);
     expect(before, 'the first mound holds a note with the next step').toContain(said('shore.treasure-map.clue'));
+    // The second mound is dug while the note's clue is still being read out: the clue stops there, it does not run on past the treasure.
+    const after = events.filter((e) => e.type === 'tts' && e.t > times.cueAt && e.t < times.starAt).map((e) => e.what);
+    expect(after, 'no clue is read out once the treasure is found').toEqual([]);
   });
 
   test('tide pool count on Hard: the last creature is not the end; the cue waits for "which pool had the most?"', async ({ page }) => {
@@ -155,7 +165,7 @@ test.describe('the end of a game', () => {
     const { events, times } = await playOut(page, TIDE_POOLS);
     // expectEnding: no answer was asked for after the cue, so the cue did not come with the last creature.
     expectEnding(TIDE_POOLS, events, times);
-    const before = events.filter((e) => e.type === 'tts' && e.t < times.tap + times.cue!).map((e) => e.what);
+    const before = events.filter((e) => e.type === 'tts' && e.t < times.cueAt).map((e) => e.what);
     expect(before, 'the last question is asked before the cue').toContain(said('shore.tide-pool-count.most'));
   });
 

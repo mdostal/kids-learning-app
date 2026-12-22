@@ -122,7 +122,7 @@ export const FINISH_TONES = '784 1047 1319 1568';
  * Read the end of one game from the stopwatch. The last right answer is the last tap on the marked
  * answer before the game showed it was over (the cue, or the star in a build without the cue).
  */
-export function endTimes(events: readonly TimelineEvent[], kind: string): EndTimes & { tap: number } {
+export function endTimes(events: readonly TimelineEvent[], kind: string): EndTimes & { tap: number; cueAt: number; starAt: number } {
   const at = (pred: (e: TimelineEvent) => boolean, from = 0): TimelineEvent | undefined => events.find((e) => e.t >= from && pred(e));
   const star = at((e) => e.type === 'mark' && e.key === 'activity' && e.value === `${kind}:done`);
   const cue = at((e) => e.type === 'mark' && e.key === 'all-done' && e.value === kind);
@@ -132,6 +132,9 @@ export function endTimes(events: readonly TimelineEvent[], kind: string): EndTim
   const since = (e: TimelineEvent | undefined): number | null => (e ? Math.round(e.t - tap) : null);
   return {
     tap,
+    // The page's own times of the cue and the star, unrounded: what is said in the same frame as the star comes after it.
+    cueAt: cue?.t ?? NaN,
+    starAt: star?.t ?? NaN,
     cue: since(cue),
     sound: since(at((e) => e.type === 'tone' && e.what === FINISH_TONES, tap)),
     star: since(star),
