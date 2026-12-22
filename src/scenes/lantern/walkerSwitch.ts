@@ -9,10 +9,12 @@ import type { CastSkin } from '../../lantern/rig';
 import type { PuppetView } from '../../puppet/phaser/PuppetView';
 import { markState, services } from '../../services';
 import { paintGuide, paintWalkerBadge } from './guidePortrait';
+import { dressWorn } from './wool';
+import { wornLabel } from '../../core/lantern/outfits';
+import { wornOn } from '../../core/lantern/plushSprites';
 import { findCastMember } from '../../core/lantern/cast';
 import { FOCUS } from '../../core/mirrorLayout';
 import { mirror } from '../../ui/a11yMirrors';
-import { dressWorn } from './wool';
 
 const DEPTH = 46_000;
 
@@ -89,7 +91,11 @@ export function addWalkerSwitcher(scene: Phaser.Scene, hero: PuppetView, onTray?
   const apply = (id: CastSkin): void => {
     if (hero.puppet.skin !== id) {
       hero.setSkin(id);
-      dressWorn(scene, hero.puppet, progress.outfitOf(id));
+      // Dress the new walker in its own saved outfit: the old walker's pictures must not carry over
+      // (a skin with no mitten art would hand a mitten-less outfit to Nubbin and lose its winter model).
+      const worn = progress.outfitOf(id);
+      dressWorn(scene, hero.puppet, worn);
+      markState('outfit', wornLabel(wornOn(id, worn)));
       onSwitch?.(id);
     }
     markState('walker', id);

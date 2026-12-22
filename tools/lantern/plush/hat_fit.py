@@ -44,6 +44,13 @@ HAT_SKULL_R = 24
 HAT_EYE_SPAN = 2.35
 # Over-hat pieces: a component counts as an appendage when at least this many of its px are outside the hat.
 OVER_HAT_MIN_OUTSIDE = 12
+# An appendage this far (RGB distance of medians) from the head's colour is followed down into the head dome,
+# through pixels within EAR_COLOUR_DIST of its own colour (and nearer it than the head), so a low round ear
+# comes out whole over the hat's cuff.
+EAR_HEAD_DIST = 90.0
+EAR_COLOUR_DIST = 70.0
+# Closing radius (cell px) over the ear found in the dome.
+EAR_CLOSE_R = 3
 # Dark threshold (luma) for eyes and eye patches.
 EYE_LUMA = 55
 
@@ -210,6 +217,30 @@ def hat_silhouette(hat_png: Path, art: dict, fit: dict) -> np.ndarray:
     return np.array(layer.crop((200, 200, 200 + CELL_W, 200 + CELL_H)))[..., 3]
 
 
+def ear_in_dome(rgb: np.ndarray, part: np.ndarray, inside: np.ndarray, head_rgb: np.ndarray) -> np.ndarray:
+    """The rest of an appendage that runs down into the head dome, when its colour stands out from the head.
+
+    Round ears that sit low on the head (Rocket Panda's dark ears) lie half inside the dome, so the hat's cuff
+    hid their lower half. When the appendage is clearly another colour than the head (EAR_HEAD_DIST), the dome
+    pixels connected to it and close to its colour (EAR_COLOUR_DIST) are the same ear and come out over the hat
+    too. Ears painted in the head's own colour (the fox, Puff) stay as they are: there is no edge to follow.
+    """
+    out = np.zeros(inside.shape, dtype=bool)
+    ear_rgb = np.median(rgb[part[:, 0], part[:, 1]], axis=0)
+    if np.linalg.norm(ear_rgb - head_rgb) < EAR_HEAD_DIST:
+        return out
+    near = inside & (np.linalg.norm(rgb - ear_rgb, axis=2) < EAR_COLOUR_DIST)
+    near &= np.linalg.norm(rgb - ear_rgb, axis=2) < np.linalg.norm(rgb - head_rgb, axis=2)
+    seed = np.zeros_like(out)
+    seed[part[:, 0], part[:, 1]] = True
+    for c in components(near | seed):
+        if seed[c[:, 0], c[:, 1]].any():
+            out[c[:, 0], c[:, 1]] = True
+    # Close the ear over its lit tufts (lighter than EAR_COLOUR_DIST allows), so the knit does not show through it
+    out = _morph(_morph(out | seed, EAR_CLOSE_R, False), EAR_CLOSE_R, True)
+    return out & inside
+
+
 def over_hat_piece(head: dict, fit: dict, hat_alpha: np.ndarray) -> Image.Image | None:
     """The cell's appendage pixels the hat would cover (antennae, ears, horns), cut from the cell, or None.
 
@@ -225,10 +256,15 @@ def over_hat_piece(head: dict, fit: dict, hat_alpha: np.ndarray) -> Image.Image 
     hat = hat_alpha > 128
     app = mask & ~dome & (yy <= fit["brim"])
     keep = np.zeros_like(mask)
+    rgb = head["rgba"][..., :3]
+    inside = mask & dome & (yy <= fit["brim"])
+    head_rgb = np.median(rgb[inside], axis=0) if inside.any() else None
     for c in components(app):
         outside = (~hat[c[:, 0], c[:, 1]]).sum()
         if outside >= OVER_HAT_MIN_OUTSIDE:
             keep[c[:, 0], c[:, 1]] = True
+            if head_rgb is not None:
+                keep |= ear_in_dome(rgb, c, inside, head_rgb)
     # Only what the hat covers is needed (the rest of the appendage shows already), plus a 2 px overlap.
     near_hat = _morph(hat_alpha > 8, 2, False)
     keep &= near_hat
