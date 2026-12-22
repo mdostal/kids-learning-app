@@ -47,7 +47,7 @@ import { MusicPlayer } from './core/music';
 import { createBrowserVoice, LinePlayer, type LineCatalog } from './core/lines';
 import { bindCastVoices, createCastVoices, OWLET_ID, OWLET_VOICE } from './core/lantern/voices';
 import { canPlayClips, forcedVoiceSet, HEAR_TAKES_KEY, layersFor, mergeLayers, resolveVoice, TEST_VOICES_GLOBAL, voiceChoices, voiceLayers, withoutClips, withVoicePacks, type VoicePack } from './core/voicePack';
-import { savedVoices, saveVoiceOffline, voiceDownloadOn } from './core/voiceDownload';
+import { fetchLaterClips, savedVoices, saveVoiceOffline, voiceDownloadOn } from './core/voiceDownload';
 import { LINES, VOICE_LAYERS } from './content';
 import { PaletteHex } from './core/palette';
 import { toolsOn, viewSetting } from './core/viewTools';
@@ -508,5 +508,10 @@ progress.onChange(markCalm);
 if (navigator.webdriver) (window as unknown as Record<string, unknown>).__klaTweens = () => motionProbe(game);
 
 // In the tablet apps the files are already on the device, so no service worker there.
-if (import.meta.env.PROD && !isNativeApp()) registerServiceWorker();
+if (import.meta.env.PROD && !isNativeApp()) {
+  registerServiceWorker();
+  // The recorded voice's later clips are not in the first download: the saved app fetches them now, in the
+  // background, from this same site (src/core/voiceDownload.ts). Not on a device that uses its own speech.
+  if (useClips && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('refresh')) void fetchLaterClips(navigator.serviceWorker);
+}
 }
