@@ -25,6 +25,7 @@ import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSp
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addOrigamiSign } from './origamiSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
 import { parseRig } from '../../puppet/schema';
@@ -163,6 +164,8 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Brookside Pavilion's origami folding bench on Hop Dock (PANT-2847).
+    if (place.id === 'hop-dock') addOrigamiSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
