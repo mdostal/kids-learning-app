@@ -23,6 +23,32 @@ test.describe('release build kid-safety gate (playtest & view tools unreachable)
   });
 });
 
+test.describe('production hostname', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('even a playtest build ignores tool switches and old preferences on the kids’ site', async ({ page, baseURL }) => {
+    // Serve only local files, with the same hostname check as a deployment.
+    const site = 'https://kids-learning-app-jade.vercel.app/';
+    await page.route(site + '**', async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, baseURL).href }) });
+    });
+    await page.goto(site + '?tools=1&debug=1&feedback=1');
+    await expectScene(page, 'hub');
+    const tools = page.locator('#feedback-ui, #view-tools');
+    await expect(tools).toHaveCount(0);
+    const saved = await page.evaluate(() => [localStorage.getItem('kla.tools.v1'), localStorage.getItem('kla.feedback.v1')]);
+    expect(saved).toEqual([null, null]);
+    await page.evaluate(() => {
+      localStorage.setItem('kla.tools.v1', '1');
+      localStorage.setItem('kla.feedback.v1', '1');
+    });
+    await page.goto(site);
+    await expectScene(page, 'hub');
+    await expect(tools).toHaveCount(0);
+  });
+});
+
 test.describe('debug / playtest feedback mode', () => {
   test.skip(!PLAYTEST_ENABLED, 'Playtest feedback mode requires VITE_PLAYTEST_TOOLS=1');
   test('stays hidden by default; ?debug=1 enables it, snaps real mini screenshots, annotates, persists, and exports individual & batch issues', async ({ page }) => {

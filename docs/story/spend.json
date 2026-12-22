@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-19",
+  "generated": "2026-12-22",
   "notes": [
     "Days are UTC.",
     "Dollar figures are estimates at API list prices (see prices). Work on a subscription plan is not billed per token, so they say what the same tokens would cost on the API, not what was paid.",
@@ -13,8 +13,8 @@
   "sources": {
     "git": "non-merge commits on origin/dev + origin/main",
     "prs": "gh pr list --state merged",
-    "tokens": "70 Claude Code transcript files on the build machine (numbers only)",
-    "deployments": "Vercel CLI list of project kids-learning-app, as of 2026-12-19",
+    "tokens": "111 Claude Code transcript files on the build machine (numbers only)",
+    "deployments": "Vercel CLI list of project kids-learning-app, as of 2026-12-19 (kept from the last run)",
     "images": "public/assets/lantern/manifest.json and art/**/*.meta.json"
   },
   "prices": {
@@ -150,74 +150,82 @@
     "unpricedModels": []
   },
   "totals": {
-    "days": 19,
+    "days": 22,
     "from": "2026-11-28",
-    "to": "2026-12-19",
-    "commits": 850,
-    "linesAdded": 188365,
-    "linesRemoved": 19860,
-    "mergedPrs": 229,
+    "to": "2026-12-22",
+    "commits": 969,
+    "linesAdded": 253149,
+    "linesRemoved": 23297,
+    "mergedPrs": 270,
     "deployments": 1041,
     "productionDeployments": 42,
-    "imageGenerations": 294,
-    "replies": 5657,
+    "imageGenerations": 344,
+    "replies": 12406,
     "fastReplies": 0,
     "tokens": {
-      "input": 11814,
-      "output": 5924473,
-      "cacheRead": 1116201443,
-      "cacheWrite": 21692172
+      "input": 184256,
+      "output": 11870809,
+      "cacheRead": 2445175940,
+      "cacheWrite": 42530366
     },
     "tokensByModel": {
       "claude-opus-5-5": {
-        "input": 5222,
-        "output": 2059138,
-        "cacheRead": 505305385,
-        "cacheWrite": 7062285,
-        "replies": 2483
+        "input": 16930,
+        "output": 6684086,
+        "cacheRead": 1611028884,
+        "cacheWrite": 22231676,
+        "replies": 8133
       },
       "claude-fable-5-2": {
-        "input": 6580,
-        "output": 3856712,
-        "cacheRead": 610883906,
-        "cacheWrite": 14575387,
-        "replies": 3168
+        "input": 167252,
+        "output": 5116199,
+        "cacheRead": 832510787,
+        "cacheWrite": 19836508,
+        "replies": 4236
       },
       "claude-haiku-5-5": {
-        "input": 12,
-        "output": 8623,
-        "cacheRead": 12152,
-        "cacheWrite": 54500,
-        "replies": 6
+        "input": 32,
+        "output": 31054,
+        "cacheRead": 229211,
+        "cacheWrite": 257660,
+        "replies": 16
+      },
+      "claude-sonnet-5-5": {
+        "input": 42,
+        "output": 39470,
+        "cacheRead": 1407058,
+        "cacheWrite": 204522,
+        "replies": 21
       }
     },
-    "usdEstimate": 664.99,
+    "usdEstimate": 1279.19,
     "makers": {
-      "claude:claude-opus-5.5": 576,
-      "multica:default": 532,
-      "claude:claude-fable-5.2": 95,
-      "multica:anthropic-claude": 16,
-      "hive": 165,
+      "claude:claude-opus-5.5": 676,
+      "multica:default": 575,
+      "claude:claude-fable-5.2": 102,
+      "multica:anthropic-claude": 19,
+      "hive": 206,
       "multica:zhipu-glm": 4,
       "multica:moonshot-kimi": 7,
       "multica:google-gemini": 46,
       "multica:xai-grok": 25,
       "multica:alibaba-qwen": 6,
       "person": 34,
-      "multica:openai-codex": 24
+      "multica:openai-codex": 36
     },
     "prBranches": {
-      "multica": 141,
-      "other": 83,
+      "multica": 149,
+      "other": 116,
       "release": 4,
       "vulcan": 1
     },
     "imageModels": {
-      "gemini-3-pro-image": 239,
-      "gemini-4-neon (Antigravity image tool)": 3,
+      "gemini-3-pro-image": 287,
+      "gemini-4-neon (Antigravity image tool)": 4,
       "gemini-3-pro-image-preview": 17,
       "gemini-nano-banana-3": 33,
-      "nano-banana-3": 2
+      "nano-banana-3": 2,
+      "none (cut from the approved plush atlases; no new painting)": 1
     }
   },
   "days": [
@@ -847,13 +855,14 @@
     },
     {
       "date": "2026-12-18",
-      "commits": 44,
-      "linesAdded": 23931,
-      "linesRemoved": 2324,
+      "commits": 51,
+      "linesAdded": 24354,
+      "linesRemoved": 2334,
       "mergedPrs": 10,
       "makers": {
-        "claude:claude-opus-5.5": 14,
-        "multica:openai-codex": 24,
+        "claude:claude-opus-5.5": 15,
+        "multica:default": 1,
+        "multica:openai-codex": 30,
         "person": 6
       },
       "prBranches": {
@@ -894,37 +903,200 @@
     },
     {
       "date": "2026-12-19",
-      "commits": 15,
-      "linesAdded": 4165,
-      "linesRemoved": 3437,
-      "mergedPrs": 7,
+      "commits": 42,
+      "linesAdded": 26284,
+      "linesRemoved": 4767,
+      "mergedPrs": 16,
       "makers": {
-        "claude:claude-opus-5.5": 15
+        "claude:claude-opus-5.5": 40,
+        "multica:default": 1,
+        "multica:openai-codex": 2
       },
       "prBranches": {
-        "other": 7
+        "other": 16
       },
       "tokens": {
         "claude-opus-5-5": {
-          "input": 1540,
-          "output": 535858,
-          "cacheRead": 159390858,
-          "cacheWrite": 1695332,
-          "replies": 733
+          "input": 5656,
+          "output": 2151686,
+          "cacheRead": 554646085,
+          "cacheWrite": 7203916,
+          "replies": 2733
+        },
+        "claude-sonnet-5-5": {
+          "input": 30,
+          "output": 27657,
+          "cacheRead": 886636,
+          "cacheWrite": 179793,
+          "replies": 15
         }
       },
       "tokenTotals": {
-        "input": 1540,
-        "output": 535858,
-        "cacheRead": 159390858,
-        "cacheWrite": 1695332
+        "input": 5686,
+        "output": 2179343,
+        "cacheRead": 555532721,
+        "cacheWrite": 7383709
       },
-      "replies": 733,
-      "usdEstimate": 56.16,
+      "replies": 2748,
+      "usdEstimate": 212.43,
       "deployments": {
         "total": 27,
         "production": 0,
         "preview": 27,
+        "error": 0
+      },
+      "imageGenerations": 9
+    },
+    {
+      "date": "2026-12-20",
+      "commits": 72,
+      "linesAdded": 35714,
+      "linesRemoved": 1412,
+      "mergedPrs": 15,
+      "makers": {
+        "claude:claude-opus-5.5": 68,
+        "multica:anthropic-claude": 2,
+        "multica:openai-codex": 4,
+        "hive": 41,
+        "multica:default": 41
+      },
+      "prBranches": {
+        "other": 10,
+        "multica": 5
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 5308,
+          "output": 2205619,
+          "cacheRead": 499161447,
+          "cacheWrite": 6785133,
+          "replies": 2562
+        },
+        "claude-fable-5-2": {
+          "input": 26,
+          "output": 53575,
+          "cacheRead": 1464202,
+          "cacheWrite": 156634,
+          "replies": 13
+        },
+        "claude-sonnet-5-5": {
+          "input": 12,
+          "output": 11813,
+          "cacheRead": 520422,
+          "cacheWrite": 24729,
+          "replies": 6
+        },
+        "claude-haiku-5-5": {
+          "input": 14,
+          "output": 16209,
+          "cacheRead": 186193,
+          "cacheWrite": 165680,
+          "replies": 7
+        }
+      },
+      "tokenTotals": {
+        "input": 5360,
+        "output": 2287216,
+        "cacheRead": 501332264,
+        "cacheWrite": 7132176
+      },
+      "replies": 2588,
+      "usdEstimate": 201.35,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 38
+    },
+    {
+      "date": "2026-12-21",
+      "commits": 8,
+      "linesAdded": 3912,
+      "linesRemoved": 290,
+      "mergedPrs": 13,
+      "makers": {
+        "claude:claude-fable-5.2": 2,
+        "claude:claude-opus-5.5": 6,
+        "multica:anthropic-claude": 1
+      },
+      "prBranches": {
+        "other": 10,
+        "multica": 3
+      },
+      "tokens": {
+        "claude-opus-5-5": {
+          "input": 2284,
+          "output": 803501,
+          "cacheRead": 211306825,
+          "cacheWrite": 2875674,
+          "replies": 1088
+        },
+        "claude-fable-5-2": {
+          "input": 158610,
+          "output": 50531,
+          "cacheRead": 8823691,
+          "cacheWrite": 513869,
+          "replies": 66
+        },
+        "claude-haiku-5-5": {
+          "input": 6,
+          "output": 6222,
+          "cacheRead": 30866,
+          "cacheWrite": 37480,
+          "replies": 3
+        }
+      },
+      "tokenTotals": {
+        "input": 160900,
+        "output": 860254,
+        "cacheRead": 220161382,
+        "cacheWrite": 3427023
+      },
+      "replies": 1157,
+      "usdEstimate": 94.63,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
+        "error": 0
+      },
+      "imageGenerations": 3
+    },
+    {
+      "date": "2026-12-22",
+      "commits": 5,
+      "linesAdded": 2616,
+      "linesRemoved": 395,
+      "mergedPrs": 4,
+      "makers": {
+        "claude:claude-fable-5.2": 5
+      },
+      "prBranches": {
+        "other": 4
+      },
+      "tokens": {
+        "claude-fable-5-2": {
+          "input": 2036,
+          "output": 1155381,
+          "cacheRead": 211338988,
+          "cacheWrite": 4590618,
+          "replies": 989
+        }
+      },
+      "tokenTotals": {
+        "input": 2036,
+        "output": 1155381,
+        "cacheRead": 211338988,
+        "cacheWrite": 4590618
+      },
+      "replies": 989,
+      "usdEstimate": 161.95,
+      "deployments": {
+        "total": 0,
+        "production": 0,
+        "preview": 0,
         "error": 0
       },
       "imageGenerations": 0

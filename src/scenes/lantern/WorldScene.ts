@@ -142,8 +142,9 @@ export class LanternWorldScene extends WorldScene {
     const place = this.place;
     if (!place) return;
     if (place.id === 'dress-up-house') {
-      const kit = this.add.circle(730, 224, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
-      this.add.text(730, 224, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
+      // Above the window seat, clear of the salon mirror, Plum and the shop.
+      const kit = this.add.circle(873, 172, 68, 0xfffae6).setStrokeStyle(6, 0xae6258).setDepth(2);
+      this.add.text(kit.x, kit.y, '💗🩺', { fontSize: '50px' }).setOrigin(0.5).setDepth(3);
       kit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
         if (this.leaving || document.querySelector('.clinic')) return;
         this.scene.pause();
