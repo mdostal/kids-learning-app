@@ -1,0 +1,154 @@
+.sandcastle {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff6e0;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#bfe8ff, #8fd3f0 55%, #3e9cc4);
+  box-shadow: 0 10px #1f5a78;
+}
+.sandcastle::backdrop { background: #0f2a38b8; }
+.sandcastle[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.sandcastle header { display: flex; gap: 12px; }
+.sandcastle button {
+  position: relative;
+  border: 3px solid #b0814f;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fffaf0;
+  box-shadow: 0 5px #8a6238;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.sandcastle button[hidden] { display: none; }
+.sandcastle header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.sandcastle header button:nth-child(2) .block { display: inline-block; width: 1.4em; height: 0.8em; vertical-align: middle; }
+.sandcastle button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.sandcastle button.hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
+.sandcastle button[aria-pressed=true] { outline: 6px solid #c2410c; background: #ffedd5; z-index: 2; }
+
+/* The beach: sky and sea at the top, warm sand below, a gentle wave line between. */
+.sandcastle .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 40px;
+  overflow: hidden;
+  background: linear-gradient(#cdeeff 0 22%, #5fb7d9 22% 30%, #f7dfa8 30%, #ecc77f);
+}
+
+/* Two compare cards side by side. */
+.sandcastle .choices { display: flex; gap: 40px; height: 70%; }
+.sandcastle .choices[hidden], .sandcastle .beach[hidden], .sandcastle .moat[hidden], .sandcastle .arch-span[hidden] { display: none; }
+.sandcastle .choice {
+  width: 260px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 16px;
+  background: #fff6e0;
+}
+.sandcastle .mini { display: flex; flex-direction: column-reverse; align-items: center; width: 70%; }
+.sandcastle .mini .block { width: 100%; height: 70px; }
+.sandcastle .bucket {
+  display: block;
+  height: 120px;
+  border-radius: 10px 10px 30px 30px;
+  background: linear-gradient(#e8574c 0 18%, #f28b5b 18%);
+  border: 3px solid #a3352d;
+}
+.sandcastle .bucket.full { background: linear-gradient(#a37a46 0 40%, #f28b5b 40%); }
+.sandcastle .kelp { font-size: 96px; }
+
+/* The beach itself: a row of tower spots, each a button. */
+.sandcastle .beach {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: end;
+  gap: 8px;
+  width: 94%;
+  height: 86%;
+}
+.sandcastle .tower {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  min-width: 0;
+  padding: 6px 0;
+  border-style: dashed;
+  border-color: #c79a5a;
+  background: #f7e3b4a0;
+  box-shadow: none;
+}
+.sandcastle .block {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 22%;
+  flex: none;
+  border-radius: 10px 10px 4px 4px;
+  background: repeating-linear-gradient(90deg, #e2b56c 0 8px, #d9a95c 8px 16px);
+  border: 2px solid #a87a3c;
+  box-sizing: border-box;
+}
+.sandcastle .block[data-size='wide'] { width: 96%; }
+.sandcastle .block[data-size='middle'] { width: 70%; }
+.sandcastle .block[data-size='narrow'] { width: 44%; }
+.sandcastle .block.hint { outline: 5px dashed #c2410c; outline-offset: 2px; }
+.sandcastle .deco { font-size: clamp(24px, 3vw, 38px); line-height: 1; }
+.sandcastle .deco svg { width: 1em; height: 1em; }
+.sandcastle .flag { height: 18%; font-size: clamp(30px, 4vw, 48px); }
+.sandcastle .flag svg { width: 1em; height: 1em; }
+
+/* The arch lesson: a shell-mosaic span joins the two gate towers. */
+.sandcastle .arch-span {
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 22%;
+  height: 40px;
+  border-radius: 40px 40px 0 0;
+  background: repeating-linear-gradient(90deg, #e2b56c 0 14px, #f6b8a0 14px 22px);
+  border: 3px solid #a87a3c;
+  pointer-events: none;
+}
+
+/* The free-play moat, with a driftwood bridge across. */
+.sandcastle .moat {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 2%;
+  height: 7%;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #4aa6cf;
+  pointer-events: none;
+}
+.sandcastle .bridge { font-size: clamp(24px, 3vw, 36px); }
+.sandcastle .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+
+.sandcastle .sand-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  background: #8a6238;
+  border-radius: 34px;
+}
+.sand-rack button { flex: 1 0 88px; height: 88px; box-shadow: none; }
+.sand-rack .pail { display: grid; place-items: end center; padding-bottom: 8px; }
+.sand-rack .pail .bucket { height: 54px; }
