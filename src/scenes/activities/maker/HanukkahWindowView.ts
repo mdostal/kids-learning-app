@@ -157,7 +157,8 @@ export class HanukkahWindowView implements ActivityView {
     const r = this.rules;
     if (!r || this.s.locked) return;
     const placing = r.phase === 'place';
-    const fb = this.s.react(r.tapHolder(h), (hint) => HINT[hint], this.candles[h].visible ? this.candles[h] : undefined);
+    // `more`: the last candle ends the menorah, not the game (the window is decorated next).
+    const fb = this.s.react(r.tapHolder(h), (hint) => HINT[hint], this.candles[h].visible ? this.candles[h] : undefined, true);
     if (fb.kind === 'wrong' || fb.kind === 'ignored') return;
     this.refresh();
     this.s.pop(this.candles[h]);

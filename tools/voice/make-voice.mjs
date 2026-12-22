@@ -4,8 +4,13 @@
  * clip by clip in the Voice Studio before anything reaches a child.
  *
  *   node tools/voice/make-voice.mjs --engine gemini|chirp --speaker <Kore|Aoede|Leda…> --out <dir>
- *        [--phonics N | --only <regex on line ids> | --all] [--limit N] [--model <gemini tts model>]
+ *        [--phonics N | --only <regex on line ids> | --all | --missing] [--limit N] [--model <gemini tts model>]
  *        [--repo .] [--no-directions] [--dry-run]
+ *
+ * --missing makes only the lines the device speaks today (no clip in the default voice:
+ * tools/voice/missing-lines.mjs); with --only as well, the ones of those whose id matches. That is how
+ * Leda is topped up after new lines are written: make (chirp, Leda), check (tools/voice/check-clips.mjs),
+ * then add them to the set (`python3 tools/voice/pack.py <dir> leda --add --later`).
  *
  * Then put the clips in the game as a voice set (not confirmed, so only heard in the studio and with
  * `?voice=<set>` on the dev preview):
@@ -31,6 +36,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipSeconds, encodeTake } from './import-takes.mjs';
+import { missingLines } from './missing-lines.mjs';
 
 export const GEMINI_MODEL = 'gemini-3.1-flash-tts-preview';
 const GEMINI_URL = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -65,12 +71,13 @@ async function studioCore(repo) {
 const BARE_SOUND = /(^|[\s(])\/[^/\s]+\/(?=$|[\s.,!?)])/;
 
 /** Which line ids to make: the first N phonics lines in teaching order, ids matching a pattern, or all. */
-export function pickIds(all, { phonics = null, only = null, every = false, limit = Infinity, phonicsOrder = [] }) {
+export function pickIds(all, { phonics = null, only = null, every = false, limit = Infinity, phonicsOrder = [], missing = null }) {
   let ids;
   if (phonics !== null) ids = phonicsOrder.filter((id) => all.has(id)).slice(0, phonics);
+  else if (missing) ids = [...all.keys()].filter((id) => missing.has(id) && (!only || only.test(id)));
   else if (only) ids = [...all.keys()].filter((id) => only.test(id));
   else if (every) ids = [...all.keys()];
-  else throw new Error('say which lines: --phonics N, --only <regex> or --all');
+  else throw new Error('say which lines: --phonics N, --only <regex>, --missing or --all');
   // A {name} line is the device's; a bare-sound line ("/h/", content/lines/hints.json) is only ever a person's.
   return ids.filter((id) => !all.get(id).includes('{') && !BARE_SOUND.test(all.get(id))).slice(0, limit);
 }
@@ -232,15 +239,17 @@ async function main() {
   const limit = Number(opt('--limit', 'Infinity'));
   const model = opt('--model', GEMINI_MODEL);
   const every = flag('--all');
+  const onlyMissing = flag('--missing');
   const noDirections = flag('--no-directions');
   const dryRun = flag('--dry-run');
   if (!['gemini', 'chirp'].includes(engine) || !speaker || !out) {
-    console.error('usage: node tools/voice/make-voice.mjs --engine gemini|chirp --speaker <name> --out <dir> (--phonics N | --only <regex> | --all) [--limit N] [--model m] [--no-directions] [--dry-run]');
+    console.error('usage: node tools/voice/make-voice.mjs --engine gemini|chirp --speaker <name> --out <dir> (--phonics N | --only <regex> | --all | --missing) [--limit N] [--model m] [--no-directions] [--dry-run]');
     process.exit(2);
   }
   const lines = readLines(repo);
   const core = await studioCore(repo);
-  const ids = pickIds(lines, { phonics: phonics === null ? null : Number(phonics), only: only ? new RegExp(only) : null, every, limit, phonicsOrder: core.phonics.items.map((i) => i.id) });
+  const missing = onlyMissing ? new Set((await missingLines(repo)).map((l) => l.id)) : null;
+  const ids = pickIds(lines, { phonics: phonics === null ? null : Number(phonics), only: only ? new RegExp(only) : null, every, limit, phonicsOrder: core.phonics.items.map((i) => i.id), missing });
   const directions = noDirections ? null : (id) => core.directionText(core.directionFor(id));
   console.log(`${engine} ${speaker}: ${ids.length} line(s) into ${out}`);
   const r = await makeVoice({ engine, speaker, out: resolve(out), ids, lines, model, directions, dryRun, log: (s) => console.log(s) });

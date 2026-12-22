@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "label": "bridge-north",
+  "updatedAt": "2026-12-22T22:00:00.000Z",
+  "about": "Founder, 12-22, after the sled's long run went in: the chime footbridge \"can go up just north, an entire grid square\" and be turned \"from the walking path that's over there in the circle towards the hill, which basically gives them a walking path out of there across the little Christmas house's lawn area into that little hill\" (\"normally a bridge over something, but it's all snowed in\"). The bridge moves 24 px east and 64 px north onto the cabin's lawn and is turned 33 degrees on the ground so its deck lies along a new trail from the west of the plaza ring (plazaW) to Sled Hill; the old trail from plazaSW to Sled Hill, which ran under it and along the sled run, is cut.",
+  "trees": {},
+  "signs": {},
+  "games": {},
+  "critters": {},
+  "friends": {},
+  "props": {
+    "chime-bridge": {
+      "x": 451,
+      "y": 496,
+      "scale": 1.1,
+      "ground": -33
+    }
+  },
+  "trailNodes": {},
+  "removedNodes": [],
+  "addedEdges": [
+    [
+      "plazaW",
+      "sledHill"
+    ]
+  ],
+  "removedEdges": [
+    [
+      "plazaSW",
+      "sledHill"
+    ]
+  ],
+  "comments": [],
+  "strokes": [],
+  "snaps": []
+}
