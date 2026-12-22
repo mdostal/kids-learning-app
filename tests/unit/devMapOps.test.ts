@@ -125,6 +125,7 @@ describe("the founder's baked map (2026-12-19)", () => {
       'content/devmap/exports/2026-12-20-paths.json',
       'content/devmap/exports/2026-12-20-tidy.json',
       'content/devmap/exports/2026-12-20-follow.json',
+      'content/devmap/exports/2026-12-22-treasures.json',
     ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
