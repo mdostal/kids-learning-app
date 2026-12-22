@@ -21,15 +21,15 @@ The units are metres. The file is Y-up, as glTF always is. +X is east and -Z is 
 | --- | --- | --- |
 | `terrain` | the snow heightfield, 0.5 m mesh, about 115 x 118 m | the clean ground plate, projected from the painting's camera, fading to snow past the picture's edges |
 | `cabin_center`, `cabin_right`, `cabin_left` | walls, gables, thick snow roofs with overhangs, chimney, steps, porch, dormer | one 2048² atlas each, baked from the render's materials (the painting where it saw the cabin, the Gemini walls and roof snow elsewhere) |
-| `arch`, `sled` | simple models | a 512² bake each |
+| `arch`, `sled` | stone arch and [bent-ash sled](../../../tools/village3d/sled/README.md) | a 512² bake each |
 | `pine_*` (101 instances, 13 shared meshes) | 28 painted pines and the 73-tree fir stand | pine strip textures unrolled from the painted pines (not the painting's exact pixels) |
 | `painting_camera` | the solved camera | at this camera the kit lines up with the painting |
 
 Checked by `tools/village3d/check_glb.py`, which renders the file by itself from `painting_camera`:
 
-- The mean difference from the painting is 16.6/255.
-- Inside the pines (15% of the frame) it is 44/255, because the pines carry strips rather than the
-  painted pixels. Everywhere else it is 11.6/255.
+- The mean difference from the painting is 16.71/255 with the new sled.
+- In the original kit, the difference inside the pines (15% of the frame) was 44/255, because the pines carry strips rather than the
+  painted pixels. Everywhere else it was 11.6/255.
 - The render itself, with live projection, is 8.9/255.
 
 ## Load it (three.js)
