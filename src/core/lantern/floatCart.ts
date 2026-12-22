@@ -229,7 +229,7 @@ export class FloatCart {
       if (!isFlavor(layer)) return 'wrong';
     } else if (layer !== this.want) return 'wrong';
     this.treat.layers.push(layer);
-    return this.phase === 'serve' ? 'good' : 'changed';
+    return (this.phase as Phase) === 'serve' ? 'good' : 'changed';
   }
 
   /** Swap the cone, cup or mug (free play only: a lesson hands the right one over). Cocoa stays only in a mug. */
