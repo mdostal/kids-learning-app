@@ -86,6 +86,7 @@ describe('the toymaker bench rules', () => {
     expect(bench.cue).toBe('plank');
     playLight(bench);
     expect(bench.finished).toBe(true);
+    expect(bench.cue).toBe('light');
     bench.next();
     expect(bench.done).toBe(1);
     expect(bench.level).toBe(1);

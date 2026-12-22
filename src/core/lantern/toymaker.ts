@@ -254,6 +254,8 @@ export class ToyBench {
   /** The cue to say now. */
   get cue(): string {
     if (this.free) return 'free';
+    // A finished lesson is cheered until next() moves on.
+    if (this.finished) return this.level === 0 ? 'light' : 'deeper';
     const light = this.lightGoal;
     if (light?.pairs) {
       // Counting goals count the pairs out loud as they go on: two wheels in each pair.
