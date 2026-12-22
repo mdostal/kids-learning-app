@@ -1,7 +1,7 @@
 import { lineGroup } from '../content';
 import { findCastMember } from '../core/lantern/cast';
 import {
-  colours, friends, kinds, piece, plantParts, rows, sizes, warmthOf, wornBy, FlowerBar, RING, VASE,
+  ARRANGE, colours, friends, kinds, piece, plantParts, rows, sizes, warmthOf, wornBy, FlowerBar, RING, VASE,
   type Colour, type Friend, type Kind, type Made, type Piece, type PlantPart, type Result, type Size, type Warmth,
 } from '../core/lantern/bouquet';
 import { Tones } from '../core/sound';
@@ -204,6 +204,8 @@ export function openBouquet({ progress, lines, sound }: Services, resume: () => 
       b.hidden = free ? made.kind !== 'bouquet' : !bench.some((st) => st.size === s);
       b.ariaLabel = free ? s : s + ' stem';
       b.ariaPressed = free ? String(bar.size === s) : null;
+      // The bench never lines the stems up tallest first: finding the tallest is the lesson.
+      b.style.order = free ? '' : String(ARRANGE.findIndex((x) => x.size === s));
       const st = bench.find((x) => x.size === s);
       b.replaceChildren(stemEl(st ?? { kind: 'leaf' }, s));
     }

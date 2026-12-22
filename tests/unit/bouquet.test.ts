@@ -66,11 +66,12 @@ describe('the bouquet bar rules', () => {
     expect(b.add('leaf')).toBe('wrong');
     expect(b.add('daisy')).toBe('good');
     expect(b.cue).toBe('next');
-    while (b.phase === 'ring') b.add(b.wantKind!);
+    const weave = () => { while (b.phase === 'ring') b.add(b.wantKind!); };
+    weave();
     b.give('nubbin');
     expect(b.cue).toBe('ring-1');
     const pattern = (DEEP_GOALS[1] as { pattern: readonly string[] }).pattern;
-    while (b.phase === 'ring') b.add(b.wantKind!);
+    weave();
     expect(b.crown!.ring.map((p) => p.kind)).toEqual([...pattern, ...pattern]);
     b.give('puff');
     // The vase: the tallest first, whatever order the bench offers.

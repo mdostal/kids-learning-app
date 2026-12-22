@@ -90,6 +90,7 @@ describe('the bouquet bar dialog', () => {
     // The bench offers each stem; the tallest goes in first.
     expect(said.at(-1)).toBe('bouquet.tall');
     expect(shown('tall stem') && shown('middle stem') && shown('short stem')).toBe(true);
+    expect(button('tall stem').style.order).toBe('2');
     tap('short stem');
     expect(said.at(-1)).toBe('bouquet.tall');
     tap('tall stem');
