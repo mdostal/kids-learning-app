@@ -15,7 +15,7 @@ import { playEntranceMoment, type EntranceMomentHandle } from './entranceMoment'
 import { snowfallAt } from '../../core/lantern/worldSnow';
 import { FOOTPRINT_TIERS, onIce, placePrint, PRINT_STYLE, printShapeFor, printTextureKey, surfaceAt } from '../../core/lantern/footprints';
 import { ensureFootprintTextures } from './footprintTextures';
-import { GARDEN_TILE, pickAt, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
+import { GARDEN_TILE, inPlacedArea, pickPlaced, REGROW_MS, SLED, SLED_RIDE, TAP_MS, WORLD_THINGS, type ThingPart, type WorldThing } from '../../core/lantern/worldThings';
 import { StoryStage } from "./storyStage";
 import { mittenReplayDue, sewingOpen, heldProp, beatDone, MITTEN_STORY, nextBeat, propPlace, type BeatTrigger } from '../../core/lantern/stories';
 import { TREASURE_SIZE, TREASURE_TOUCH, WORLD_TREASURES, type WorldTreasure } from '../../core/lantern/worldTreasures';
@@ -2884,7 +2884,9 @@ export class LanternHomeScene extends Phaser.Scene {
     this.thingPlaces.set(thingId, { place, unplace, pose });
     const zone = this.thingZones.get(thingId);
     if (zone && pose.ground) {
-      // Turned on the ground: the touch area is the box round its four corners, where they now lie.
+      // Turned on the ground: the zone is the box round the touch area's four corners, where they now lie. The
+      // touch area itself is the turned shape inside that box (`onThing`): the box round the baked footbridge is
+      // near twice its size and reached over the plaza ring and the cabin's door spot, where a tap must walk the guide.
       const { x, y, width, height } = thing.area;
       const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => toScreen(place({ x: x + (u! * width) / 2, y: y + (v! * height) / 2 })));
       const left = Math.min(...corners.map((c) => c.x));
@@ -2906,14 +2908,21 @@ export class LanternHomeScene extends Phaser.Scene {
     this.markThings();
   }
 
+  /**
+   * Whether a point of a thing's tap zone (the zone's own px, from its top left corner) is on the thing. A zone
+   * is a box on the screen, which is the touch area of a thing that is only moved, spun or sized; turned on the
+   * ground the touch area is a slanted shape inside it, and a tap in the zone's corners is open snow.
+   */
+  private onThing(thing: WorldThing, zone: Phaser.GameObjects.Zone, x: number, y: number): boolean {
+    const placing = this.thingPlaces.get(thing.id);
+    if (!placing?.pose.ground) return true;
+    const s = HOME_MAP.scale;
+    return inPlacedArea(thing, { x: (zone.x - zone.displayOriginX + x) / s, y: (zone.y - zone.displayOriginY + y) / s }, placing);
+  }
+
   /** A point of a thing as drawn, where it is on the map now. */
   private placed(thingId: string, p: Pt): Pt {
     return this.thingPlaces.get(thingId)?.place(p) ?? p;
-  }
-
-  /** A point on the map, in the thing as drawn. */
-  private unplaced(thingId: string, p: Pt): Pt {
-    return this.thingPlaces.get(thingId)?.unplace(p) ?? p;
   }
 
   /** Shift a part's live painting point to where its WorldThing stands now (baked layout or Dev Mode). */
@@ -2965,6 +2974,8 @@ export class LanternHomeScene extends Phaser.Scene {
         .zone(at.x, at.y, thing.area.width * HOME_MAP.scale, thing.area.height * HOME_MAP.scale)
         .setInteractive({ useHandCursor: true })
         .setName(`thing-${thing.id}`);
+      // The zone's box, and within it the thing's own touch area where that is not the whole box (`onThing`).
+      if (zone.input) zone.input.hitAreaCallback = (box: Phaser.Geom.Rectangle, x: number, y: number): boolean => box.contains(x, y) && this.onThing(thing, zone, x, y);
       this.thingZones.set(thing.id, zone);
       zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
         if (this.card || this.leaving) return;
@@ -2972,7 +2983,7 @@ export class LanternHomeScene extends Phaser.Scene {
         if (this.playing && !house) return;
         const w = this.cameras.main.getWorldPoint(p.x, p.y);
         const busy = new Set([...this.picked, ...this.moving].filter((k) => k.startsWith(`${thing.id}/`)).map((k) => k.slice(thing.id.length + 1)));
-        const part = pickAt(thing, this.unplaced(thing.id, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }), busy);
+        const part = pickPlaced(thing, { x: w.x / HOME_MAP.scale, y: w.y / HOME_MAP.scale }, busy, this.thingPlaces.get(thing.id));
         if (!part && thing.tap === 'pick') {
           // Bare soil is not a failure. Show a ripe vegetable that can still be picked.
           const ready = thing.parts.find(item => !busy.has(item.id));
