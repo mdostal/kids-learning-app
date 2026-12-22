@@ -283,7 +283,7 @@ export function openToymaker({ progress, lines, sound }: Services, resume: () =>
     mode.ariaLabel = free ? 'Guided play' : 'Free play';
     mode.textContent = free ? '📋' : '🌈';
     const want = bench.wantPart;
-    card.textContent = free ? '' : want ? partIcons[want] : (cards[bench.cue] ?? partIcons.wheel);
+    card.textContent = free ? '' : bench.ready ? '🛝' : want ? partIcons[want] : (cards[bench.cue] ?? partIcons.wheel);
     card.classList.toggle('empty', free);
     paintToy(toyCanvas, t);
     toyButton.ariaLabel = toyName(t);
