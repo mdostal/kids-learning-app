@@ -87,6 +87,19 @@ function cardStop(key: string): TrailNode | undefined {
   return play && g ? gameNode(play, g) : undefined;
 }
 
+/**
+ * The guide rests at `at`, or just beside it: back on a saved junction that a sign board would hide it behind,
+ * it stands to one side of the board (same height on the map, at most a board and a body away).
+ */
+export async function expectGuideAtOrBeside(page: Page, at: { x: number; y: number }, timeout = waitFor(15_000)): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [x, y] = ((await page.locator('#game').getAttribute('data-guide-at')) ?? '').split(',').map(Number);
+      return Number.isFinite(x) && Math.abs(x! - at.x) <= 240 && Math.abs(y! - at.y) <= 1;
+    }, { timeout })
+    .toBe(true);
+}
+
 /** The trail junction the guide stands on now (`data-guide-at` is in screen-map px). */
 async function guideNode(page: Page): Promise<TrailNode> {
   const [x, y] = ((await page.locator('#game').getAttribute('data-guide-at')) ?? '').split(',').map(Number);
@@ -127,7 +140,8 @@ export async function walkTrail(page: Page, to: TrailNode, until?: () => Promise
     const camY = Number(await game.getAttribute('data-cam-y'));
     // Signs, games, world things, toys and critters answer a tap themselves: never tap the trail right beside one.
     const things: { x: number; y: number }[] = [];
-    for (const attr of ['data-signs', 'data-home-games', 'data-world-things', 'data-map-toys', 'data-home-critter']) {
+    // A treasure by the trail takes a tap near it too (they sit within 40 px of a trail).
+    for (const attr of ['data-signs', 'data-home-games', 'data-world-things', 'data-map-toys', 'data-home-critter', 'data-home-treasure']) {
       for (const entry of ((await game.getAttribute(attr)) ?? '').split(' ').filter(Boolean)) {
         const [x, y] = (entry.split(':').pop() ?? '').split(',').map(Number);
         if (Number.isFinite(x) && Number.isFinite(y)) things.push({ x: x! - camX, y: y! - camY });

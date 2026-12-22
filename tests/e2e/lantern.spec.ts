@@ -1,7 +1,7 @@
 import { expect, test, waitFor } from './test';
 import { answerGameCard, DESIGN, expectScene, openSign, mapSpot, openMap, passGate, playToEnd, recordSpeech, spoken, SPOTS, tapDesign, tapMapPlace, tapSpot, toMyStickers } from './helpers';
 import { gameNode, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_EDGES, TRAIL_NODES } from '../../src/core/lantern/homeMap';
-import { answerCard, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
+import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
 import { friendsAtHome } from '../../src/core/lantern/friends';
@@ -900,7 +900,7 @@ test.describe('the lantern look', () => {
       await page.goto('./');
       await expectScene(page, 'home');
       const at = toScreen(TRAIL_NODES[node]);
-      await expect(game, node).toHaveAttribute('data-guide-at', `${Math.round(at.x)},${Math.round(at.y)}`, { timeout: waitFor(5_000) });
+      await expectGuideAtOrBeside(page, { x: Math.round(at.x), y: Math.round(at.y) }, waitFor(5_000));
       await mapSettled(page);
       for (const thing of moving.filter((t) => t.node === node)) {
         for (const part of thing.parts) {
@@ -1330,7 +1330,7 @@ test.describe('the lantern look', () => {
     await page.goto('./?look=lantern');
     await expectScene(page, 'home');
     const houseAt = toScreen(TRAIL_NODES.house);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(houseAt.x)},${Math.round(houseAt.y)}`, { timeout: waitFor(15_000) });
+    await expectGuideAtOrBeside(page, { x: Math.round(houseAt.x), y: Math.round(houseAt.y) });
     await mapSettled(page);
     await tapSign(page, 'house');
     await answerCard(page, 'go');
