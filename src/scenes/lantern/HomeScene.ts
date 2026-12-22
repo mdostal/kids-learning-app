@@ -2708,7 +2708,7 @@ export class LanternHomeScene extends Phaser.Scene {
     hit.on(Phaser.Input.Events.POINTER_UP, () => {
       if (this.card || this.leaving || this.playing || !hit.input?.enabled) return;
       this.svc.sound.play(Tones.tap);
-      this.walkToTreasure({ ...t, at: livePt }, () => {
+      this.walkToTreasure(livePt, () => {
         hit.disableInteractive();
         this.svc.progress.addTreasure(t.id);
         this.treasures = this.treasures.filter((m) => m !== mark);
@@ -2893,17 +2893,13 @@ export class LanternHomeScene extends Phaser.Scene {
     if (this.devAllowed) this.devObjects.push(...this.propHandles);
   }
 
-    /** Walk the guide along the trails to the treasure's junction, then over to the treasure itself. */
-  private walkToTreasure(t: WorldTreasure, done: () => void): void {
-    const to = toScreen(t.at);
-    const last = (): void => {
-      const token = this.walkToken;
-      this.hero.walkTo(to.x, to.y, () => token === this.walkToken && done());
-    };
-    if (Phaser.Math.Distance.Between(this.hero.x, this.hero.y, to.x, to.y) < STRAIGHT_WALK) {
-      this.walkToken++;
-      last();
-    } else this.walkAlong(t.node, last);
+  /** Follow the open trails to the nearest point, then take the short step to the treasure. */
+  private walkToTreasure(at: Pt, done: () => void): void {
+    const token = ++this.walkToken;
+    const from = { x: this.hero.x / HOME_MAP.scale, y: this.hero.y / HOME_MAP.scale };
+    this.hero.walkPath(walkToSpot(from, at, this.openEdges()).map(toScreen), () => {
+      if (token === this.walkToken) done();
+    });
   }
 
   /**
