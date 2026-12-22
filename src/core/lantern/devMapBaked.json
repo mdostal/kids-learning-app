@@ -34,6 +34,11 @@
       "date": "2026-12-22",
       "export": "content/devmap/exports/2026-12-22-treasures.json",
       "exportedAt": "2026-12-22T09:30:00.000Z"
+    },
+    {
+      "date": "2026-12-22",
+      "export": "content/devmap/exports/2026-12-22-bridge-north.json",
+      "exportedAt": "2026-12-22T22:00:00.000Z"
     }
   ],
   "props": {
@@ -54,9 +59,10 @@
       "y": -560
     },
     "chime-bridge": {
-      "x": 427,
-      "y": 560,
-      "scale": 1.1
+      "x": 451,
+      "y": 496,
+      "scale": 1.1,
+      "ground": -33
     },
     "cocoa-kettle": {
       "x": 725,
@@ -609,6 +615,12 @@
         "x": 427,
         "y": 560,
         "scale": 1.1
+      },
+      {
+        "x": 451,
+        "y": 496,
+        "scale": 1.1,
+        "ground": -33
       }
     ],
     "props/sled-drift-gate": [

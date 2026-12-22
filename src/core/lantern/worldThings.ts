@@ -60,6 +60,12 @@ export interface ThingPart {
   note?: number;
   /** The surface sounds under a musical part's note. */
   foley?: readonly ToyFoley[];
+  /**
+   * It hangs from its thing and keeps its own shape (an icicle under the footbridge's beam). When the thing
+   * is turned on the ground it is not turned and squashed with it: it hangs straight down from where the
+   * turn put its `at`, and a tap reaches it there (`pickPlaced`).
+   */
+  hangs?: boolean;
 }
 
 export interface WorldThing {
@@ -284,20 +290,23 @@ export const ICE_POND: WorldThing = {
 };
 
 /**
- * The Frosted Chime Footbridge on the Sled Hill trail (PANT-2651): one painted picture, a flat deck of
- * six planks laid along the trail the guide walks across (`footbridge.ts`). The planks rise
- * C D E G A C from west to east, so walking east plays up the scale and walking west down it; four
- * icicles hang under the front beam. The parts sit where the picture's planks and beam are.
+ * The Frosted Chime Footbridge (PANT-2651): one painted picture, a flat deck of six planks laid along the
+ * trail the guide walks across (`footbridge.ts`). Since 12-22 that is the trail from Sled Hill to the west
+ * of the plaza ring, across the Christmas cabin's lawn (until then, the trail to the ring's south-west);
+ * the baked pose puts it there, turned on the ground. The planks rise C D E G A C from west to east, so
+ * walking east (towards the plaza) plays up the scale and walking west down it; four icicles hang under
+ * the front beam. The parts sit where the picture's planks and beam are, in the bridge as drawn.
  */
 export const CHIME_BRIDGE: WorldThing = {
   id: 'chime-bridge',
   tap: 'note',
   node: 'sledHill',
-  // The whole picture, turned along the trail, and the icicles under it.
+  // The whole picture as drawn (its deck at `DECK.angle`) and the icicles under it. The baked pose moves, sizes
+  // and turns it with the bridge (`inPlacedArea`).
   area: { x: 133, y: 560, width: 176, height: 122 },
   parts: [
     ...PLANK_SPOTS.map((at, deg): ThingPart => ({ id: `plank-${deg}`, at, r: 9, note: deg, foley: ['wood', 'snow'] })),
-    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: ICICLE_SPOTS[i]!, r: 7, note: deg, foley: ['ice'] })),
+    ...[5, 6, 7, 6].map((deg, i): ThingPart => ({ id: `icicle-${i}`, at: ICICLE_SPOTS[i]!, r: 7, note: deg, foley: ['ice'], hangs: true })),
   ],
 };
 
@@ -314,7 +323,7 @@ export function plankAt(p: Pt, offset?: Pt): ThingPart | undefined {
   });
 }
 
-/** Where the beaver pops up on the east bank of the bridge to clap. */
+/** Where the beaver pops up on the east bank of the bridge to clap (in the bridge as drawn: it moves and turns with it). */
 export const BEAVER_AT: Pt = { x: 232, y: 598 };
 
 /**
@@ -388,6 +397,53 @@ export function pickAt(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, of
   for (const part of thing.parts) {
     if (picked.has(part.id)) continue;
     const far = Math.hypot(part.at.x - px, part.at.y - py) - part.r;
+    if (far < bestFar) {
+      best = part;
+      bestFar = far;
+    }
+  }
+  return bestFar <= PICK_REACH ? best : undefined;
+}
+
+/**
+ * How a thing stands on the map once the baked layout or Dev Mode has placed it (moved, turned, sized):
+ * `place` takes a point of the thing as drawn to the map, `unplace` takes a point of the map back.
+ */
+export interface ThingPlacing {
+  place(p: Pt): Pt;
+  unplace(p: Pt): Pt;
+  pose: { readonly scale: number; readonly ground?: number };
+}
+
+/** Whether a point of the map is in a placed thing's touch area: its box as drawn, moved, turned and sized with the thing. */
+export function inPlacedArea(thing: WorldThing, p: Pt, placing?: ThingPlacing): boolean {
+  const at = placing ? placing.unplace(p) : p;
+  return Math.abs(at.x - thing.area.x) <= thing.area.width / 2 && Math.abs(at.y - thing.area.y) <= thing.area.height / 2;
+}
+
+/**
+ * The part a tap at `p` (on the map) reaches on a placed thing: `pickAt`, read in the thing as drawn.
+ *
+ * A thing turned on the ground is drawn turned and squashed, and so are its flat parts (a plank of the
+ * footbridge), so for them the tap is read in the thing as drawn, where they are the shape they always
+ * were. A part that `hangs` keeps its shape and hangs from where the turn put it, so it is measured on
+ * the map from there: read as drawn, a tap on the lower end of an icicle landed on the next icicle along.
+ */
+export function pickPlaced(thing: WorldThing, p: Pt, picked: ReadonlySet<string>, placing?: ThingPlacing): ThingPart | undefined {
+  if (!placing) return pickAt(thing, p, picked);
+  const drawn = placing.unplace(p);
+  if (!placing.pose.ground) return pickAt(thing, drawn, picked);
+  let best: ThingPart | undefined;
+  let bestFar = Infinity;
+  for (const part of thing.parts) {
+    if (picked.has(part.id)) continue;
+    let far: number;
+    if (part.hangs) {
+      const at = placing.place(part.at);
+      far = Math.hypot(at.x - p.x, at.y - p.y) / placing.pose.scale - part.r;
+    } else {
+      far = Math.hypot(part.at.x - drawn.x, part.at.y - drawn.y) - part.r;
+    }
     if (far < bestFar) {
       best = part;
       bestFar = far;
