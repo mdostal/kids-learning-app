@@ -219,7 +219,7 @@ export function openSandcastle({ progress, lines, sound }: Services, resume: () 
       return after(game.decorate(use as Deco | 'driftwood', i), was);
     }
     if (use) held = use;
-    let done: Outcome = false;
+    let done: Outcome;
     if (!held) {
       draw();
       return say('first');
