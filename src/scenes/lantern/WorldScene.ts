@@ -50,6 +50,7 @@ import { openClayHut } from '../../ui/clay';
 import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
 import { openQuiltStudio } from '../../ui/quilt';
+import { addWeatherSign } from './weatherSign';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -197,6 +198,7 @@ export class LanternWorldScene extends WorldScene {
     if (place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'cloud-meadow-sky') addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
   }
