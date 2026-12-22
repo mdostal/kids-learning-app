@@ -24,6 +24,7 @@ import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
+import { addBouquetSign } from './bouquetSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
 import { Puppet } from '../../puppet/puppet';
@@ -162,6 +163,8 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Little Letters glass garden room's Bouquet Bar (PANT-2843).
+    if (place.id === 'little-letters-garden-room') addBouquetSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
