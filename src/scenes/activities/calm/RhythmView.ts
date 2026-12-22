@@ -166,7 +166,8 @@ export class RhythmView implements ActivityView {
     if (out.roundDone) this.s.endRound();
     if (out.done) {
       this.s.clearTarget();
-      this.s.time.delayedCall(400, () => this.s.finish(line('calm.rhythm.done')));
+      // The last drum beat sounds first; then the "all done" cue and its own sound.
+      this.s.time.delayedCall(250, () => this.s.finish(line('calm.rhythm.done')));
       return;
     }
     if (out.roundDone && !this.game.free) {
