@@ -686,7 +686,8 @@ export class ScavengerListView implements ActivityView {
       this.tick(id);
       const shelfId = shelfItem('scavenger-list', t.item);
       if (shelfId) this.s.svc.progress.addFind(shelfId);
-      if (out.roundDone) {
+      // The whole list, not one thing on it: every find ends a round, and the game ended on the first (a list of four, one tick).
+      if (out.done) {
         this.peekList();
         this.hideTimer?.remove();
         this.s.locked = true;
@@ -879,14 +880,16 @@ export class TreasureMapView implements ActivityView {
       if (out.verdict === 'wrong') this.s.shake(this.mounds.get(id)!);
       if (out.verdict !== 'right') return;
       this.show();
-      if (out.roundDone) {
+      // The last step, not the first: every dig ends a round, and a two-step map ended at its first mound.
+      if (out.done) {
         this.s.locked = true;
         this.s.clearTarget();
         const chest = this.s.add.image(m.at.x, m.at.y - 30, Tex.TreasureChest).setDepth(6).setScale(0);
         this.s.tweens.add({ targets: chest, scale: 1, y: m.at.y - 60, duration: 450, ease: 'Back.easeOut' });
         const shelfId = shelfItem('treasure-map', '');
         if (shelfId) this.s.svc.progress.addFind(shelfId);
-        this.s.time.delayedCall(700, () => this.s.finish(line('shore.treasure-map.done')));
+        // The chest pops up (450 ms); the "all done" cue is already showing.
+        this.s.time.delayedCall(450, () => this.s.finish(line('shore.treasure-map.done')));
         return;
       }
       // A note in the hole: the next step.
