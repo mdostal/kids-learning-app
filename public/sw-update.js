@@ -76,8 +76,20 @@ self.addEventListener('activate', (event) => {
  * The game still asks for `audio/voice/<voice>/<clip>.ogg`; this cuts those bytes out of the saved
  * pack. Anything that goes wrong (pack not saved yet, a clip the index does not know) sends the
  * request to the server as before, where the single clips still are.
+ *
+ * Later clips. The first download has a size limit, so a voice's newer clips are in packs of their
+ * own, `audio/voice/<voice>-later.packs/`, outside the install (scripts/pack-voice.mjs,
+ * content/voice-later.json). The page asks for them once the game is saved (`KLA_SAVE_VOICE` with
+ * `<voice>-later`, src/core/voiceDownload.ts fetchLaterClips); they go into their own cache like a
+ * second voice does (saveVoice below) and a clip is then cut out of them the same way. Until they
+ * have arrived, a later clip is asked from the server, but only waited for CLIP_WAIT_MS: after that
+ * the request fails, and the game speaks the line with the device's voice (src/core/lines.ts
+ * ClipVoice), so play never waits on the network.
  */
 const CLIP_URL = /\/audio\/voice\/([a-z0-9_-]+)\/([0-9a-f]{8})\.ogg$/;
+/** scripts/voice-sets.mjs LATER_SUFFIX. */
+const LATER = '-later';
+const CLIP_WAIT_MS = 1500;
 const packIndexes = new Map();
 
 const saved = (path) => caches.match(new URL(path, self.registration.scope).href, { ignoreSearch: true });
@@ -101,6 +113,7 @@ function byteRange(header, size) {
   return [first, last];
 }
 
+/** `voice` is the name the packs are under: a voice set, or `<voice>-later` for its later clips. */
 async function clipFromPack(request, voice, clip) {
   const index = await packIndex(voice);
   const where = index?.clips?.[clip];
@@ -179,10 +192,28 @@ self.addEventListener('fetch', (event) => {
   if (!m) return;
   event.respondWith(
     clipFromPack(event.request, m[1], m[2])
+      .then((res) => res ?? clipFromPack(event.request, m[1] + LATER, m[2]))
       .catch(() => null)
-      .then((res) => res ?? fetch(event.request)),
+      .then((res) => res ?? clipFromServer(event.request, m[1])),
   );
 });
+
+/**
+ * A clip that is not on the device. For a voice in the install that is a later clip whose pack has
+ * not arrived: the server is given CLIP_WAIT_MS to start answering. Any other voice (one that is
+ * only on the server, auditioned on a preview) is asked as before, with no limit.
+ */
+async function clipFromServer(request, voice) {
+  const installed = await packIndex(voice).catch(() => null);
+  if (!installed || typeof AbortController === 'undefined') return fetch(request);
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), CLIP_WAIT_MS);
+  try {
+    return await fetch(request, { signal: stop.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Saving a second voice for offline (src/core/voiceDownload.ts; switched off unless the founder
@@ -191,6 +222,10 @@ self.addEventListener('fetch', (event) => {
  * site into its own cache (`kla-v2-voice-<name>`, kept across updates like the precache) and says
  * how far it got. The index goes in last, so a half-finished save is never read: `clipFromPack`
  * above finds the packs with `caches.match`, and the voice then plays offline.
+ *
+ * The default voice's later clips are saved the same way, without a grown-up's tap (they are part
+ * of the voice every child hears): the page asks at each launch, a pack already saved is not
+ * fetched again, and packs an update no longer names are dropped.
  */
 const VOICE_NAME = /^[a-z0-9_-]{1,32}$/;
 
@@ -215,6 +250,12 @@ async function saveVoice(voice, tell) {
     tell({ type: 'progress', done, total: packs.length });
   }
   await cache.put(indexUrl, res);
+  // Packs of an earlier version (a pack's name changes with its clips) are not in the index any more.
+  const keep = new Set([indexUrl, ...packs.map((name) => new URL(name, base).href)]);
+  for (const old of await cache.keys()) {
+    const at = typeof old === 'string' ? old : old.url;
+    if (!keep.has(at)) await cache.delete(old);
+  }
   packIndexes.delete(voice);
 }
 
