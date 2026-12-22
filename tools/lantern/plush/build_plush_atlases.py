@@ -1294,7 +1294,14 @@ def build_character_atlas(
     floor_start_pct: float | None = None,
     paper_chroma_max: float | None = None,
     lit_soles: bool = False,
+    blink_from_idle: bool = True,
 ) -> list[Image.Image]:
+    """One skin's 4x2 atlas from its model sheet.
+
+    `blink_from_idle`: the blink cell is the idle cell with only the eyes shut (blink_eyes.py), not the sheet's
+    own blink painting, which is a separate figure (head a few px off, another mouth, other arms; on the Lantern
+    Kin sheets, which paint it closest, still another outline and a mouth line a pixel lower) and made the walker
+    turn into a different drawing at every blink. Off ships the sheet's painting as it is."""
     sheet = Image.open(sheet_path).convert("RGB")
     sw, sh = sheet.size
     cw, ch = sw // 4, sh // 2
@@ -1341,6 +1348,17 @@ def build_character_atlas(
     if (scale_mult, shift_x) != (1.0, 0):
         frames[b] = normalize_frame(mattes[b], target_h=target_h, foot_y=308, scale_mult=scale_mult, shift_x=shift_x)
     print(f"  {out_path.stem}: walkB registered to walkA (scale {scale_mult:.2f}, shift {shift_x:+d} px)")
+
+    if blink_from_idle:
+        import blink_eyes
+
+        idle, blink = FRAME_NAMES.index("idle"), FRAME_NAMES.index("blink")
+        try:
+            frames[blink], shut = blink_eyes.blink_from_idle(frames[idle], frames[blink])
+        except blink_eyes.NotPlaced as why:
+            raise SystemExit(f"{out_path.stem}: the blink cell cannot be built from the idle cell: {why}")
+        eyes = "; ".join("box %d,%d-%d,%d, lid line moved %+d,%+d" % (*e["box"], *e["moved"]) for e in shut["eyes"])
+        print(f"  {out_path.stem}: blink is idle with the eyes shut ({eyes})")
 
     atlas = Image.new("RGBA", (CELL_W * 4, CELL_H * 2), (0, 0, 0, 0))
     for idx, fr in enumerate(frames):
@@ -1472,14 +1490,16 @@ def write_hat_anchors(refit: bool = False) -> None:
     # it (hat_fit.keep_fit): writing an atlas again must not move a hat by a pixel. `--refit` fits all from scratch.
     kept = {} if refit else read_hat_anchors()
 
-    def fitted(kind: str, skin: str, i: int, cell: Image.Image, profile, like: tuple[Image.Image, dict] | None = None) -> tuple[dict, str]:
+    def fitted(kind: str, skin: str, i: int, cell: Image.Image, profile) -> tuple[dict, str]:
         key = f"{skin}:{HAT_CELL_KEYS[kind]}{i}"
-        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile, over=skin not in NO_OVER_HAT, like=like, kept=kept.get((kind, skin, i)))
+        fit, piece = hf.fit_cell(cell, HAT_PNG, art, profile, over=skin not in NO_OVER_HAT, kept=kept.get((kind, skin, i)))
         if piece is not None:
             pieces.append((key, piece))
         return fit, key if piece is not None else ""
 
-    # The blink frame wears idle's hat (hat_fit.fit_cell `like`): the hat must not move when a character blinks
+    # The blink cell is the idle cell with only the eyes shut (blink_eyes.py), and it shows for a few frames in
+    # place of idle: it takes idle's row whole, the hat's place and the over-hat piece alike, so nothing but the
+    # eyes can move at a blink.
     idle, blink = FRAME_NAMES.index("idle"), FRAME_NAMES.index("blink")
 
     table: dict[str, dict[str, list]] = {}
@@ -1487,7 +1507,7 @@ def write_hat_anchors(refit: bool = False) -> None:
         frames = cells_of(OUT_PLUSH / f"{skin}.webp", 8, 4)
         profile = hf.skin_profile(frames[0], art)
         row: list = [fitted("frames", skin, f, c, profile) if f != blink else None for f, c in enumerate(frames)]
-        row[blink] = fitted("frames", skin, blink, frames[blink], profile, like=(frames[idle], row[idle][0]))
+        row[blink] = row[idle]
         entry: dict[str, list] = {"frames": row}
         # Only the base look wears the Dress-up hat on the sled (the winter look has its own knitted on).
         looks = SEAT_LOOKS.get(skin, [])

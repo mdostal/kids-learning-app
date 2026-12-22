@@ -20,6 +20,13 @@ import { markState } from '../../services';
 import { STICKER_TEX } from '../stickers';
 import { Tex } from '../textures';
 import { FONT } from './common';
+import { CANDLES, LIGHTING_ORDER } from '../../core/activities/kinara';
+import { glyphStrokes, shapeStrokes, warmUpPath } from '../../core/activities/writing/geometry';
+import { GRATE_TAPS } from '../../core/hanukkah/latkes';
+import { HOLDERS } from '../../core/hanukkah/menorah';
+import { movePicture } from './DreidelView';
+import { CANDLE_HEIGHT, CUP_Y, holderX, SHAMASH_CUP_Y, SHAMASH_X } from './layout';
+import { drawCandle, drawFlame, KWANZAA_COLOR } from './shapes';
 
 export type TutorialMode = 'auto' | 'replay';
 
@@ -346,6 +353,12 @@ export class TutorialOverlay {
 
   private playDemo(token: number, stepMs: number): void {
     switch (this.spec.demo) {
+      case 'holiday':
+        this.demoHoliday(stepMs);
+        break;
+      case 'picture-pair':
+        this.demoPicturePair(stepMs);
+        break;
       case 'drag-match':
         this.demoDragMatch(token, stepMs);
         break;
@@ -385,6 +398,117 @@ export class TutorialOverlay {
       case 'hunt-find':
         this.demoHuntFind(token, stepMs);
         break;
+    }
+  }
+
+  /** Move the same hand through the sample and show the effect of each tap. */
+  private demonstrate(taps: { at: number; x: number; y: number; act: () => void }[], stepMs: number): void {
+    const hand = this.createHand(taps[0].x - 60, 46);
+    for (const { at, x, y, act } of taps) {
+      this.after(at, () => {
+        this.tween({
+          targets: hand, x: x + 5, y: y + 8, duration: 280, ease: 'Sine.easeInOut',
+          onComplete: () => {
+            this.pulseRipple(x, y);
+            act();
+            this.stage.bringToTop(hand);
+          },
+        });
+      });
+    }
+    this.after(stepMs * 2 - 120, () => hand.setAlpha(0));
+  }
+
+  private sampleImage(key: string, x: number, y: number, scale: number): Phaser.GameObjects.Image {
+    const image = this.scene.add.image(x, y, key).setScale(scale);
+    this.stage.add(image);
+    return image;
+  }
+
+  private demoPicturePair(stepMs: number): void {
+    const pictures = this.spec.sample.pictures!;
+    this.sampleImage(Tex.Arrow, 0, 0, 0.65);
+    this.demonstrate(pictures.map((art, i) => {
+      const x = i ? 145 : -145;
+      const image = this.sampleImage(resolveTex(this.scene, art) ?? art, x, 0, 1);
+      image.setScale(125 / Math.max(image.width, image.height));
+      return { at: i * stepMs + 220, x, y: 0, act: () => this.addCheckBadge(x + 55, -50) };
+    }), stepMs);
+  }
+
+  private demoHoliday(stepMs: number): void {
+    switch (this.spec.sample.board) {
+      case 'menorah': {
+        // Night one. Scale the actual menorah, its two candles and their cup positions together.
+        const k = 0.48;
+        this.sampleImage(Tex.Menorah, 0, 16, k);
+        const candles = [
+          { x: 0, y: 16 + (SHAMASH_CUP_Y - CUP_Y) * k, key: Tex.Shamash },
+          { x: (holderX(HOLDERS - 1) - SHAMASH_X) * k, y: 16, key: Tex.Candle },
+        ];
+        this.demonstrate(candles.map(({ x, y, key }, i) => {
+          this.sampleImage(key, x, y, k).setOrigin(0.5, 1);
+          return {
+            at: i * stepMs + 240, x, y: y - 28,
+            act: () => this.sampleImage(Tex.Flame, x, y - (CANDLE_HEIGHT - 6) * k, k).setOrigin(0.5, 1),
+          };
+        }), stepMs);
+        break;
+      }
+      case 'kinara': {
+        const holder = this.scene.add.graphics();
+        this.stage.add(holder);
+        holder.lineStyle(5, Palette.ink).fillStyle(Palette.wood);
+        holder.fillRoundedRect(-195, 36, 390, 26, 12).strokeRoundedRect(-195, 36, 390, 26, 12);
+        holder.fillRect(-38, 62, 76, 22).strokeRect(-38, 62, 76, 22);
+        const xFor = (i: number) => (i - 3) * 54;
+        CANDLES.forEach((color, i) => drawCandle(holder, xFor(i), 36, 28, 82, KWANZAA_COLOR[color]));
+        this.demonstrate(LIGHTING_ORDER.slice(0, 2).map((index, i) => ({
+          at: i * stepMs + 240, x: xFor(index), y: -10,
+          act: () => drawFlame(holder, xFor(index), -55, 16),
+        })), stepMs);
+        break;
+      }
+      case 'dreidel': {
+        const dreidel = this.sampleImage(Tex.Dreidel, -145, 0, 0.6);
+        const letter = this.sampleImage(Tex.LetterGimel, -145, -2, 0.6).setVisible(false);
+        this.sampleImage(Tex.Bowl, 95, -36, 0.55);
+        for (const x of [78, 112]) this.sampleImage(Tex.Gelt, x, -58, 0.47);
+        const cards = [25, 165].map((x, i) => {
+          const bg = this.scene.add.graphics().fillStyle(Palette.cream).lineStyle(6, Palette.ink);
+          bg.fillRoundedRect(-95, -80, 190, 160, 24).strokeRoundedRect(-95, -80, 190, 160, 24);
+          const card = this.scene.add.container(x, 42, [bg, ...movePicture(this.scene, i ? 'take-all' : 'nothing')]).setScale(0.57);
+          this.stage.add(card);
+          return card.setVisible(false);
+        });
+        this.demonstrate([
+          { at: 180, x: -145, y: 0, act: () => {
+            this.tween({ targets: dreidel, scaleX: 0.12, duration: 120, yoyo: true, repeat: 2, onComplete: () => {
+              letter.setVisible(true);
+              cards.forEach((card) => card.setVisible(true));
+            } });
+          } },
+          { at: stepMs + 160, x: 165, y: 42, act: () => this.addCheckBadge(216, 4) },
+        ], stepMs);
+        break;
+      }
+      case 'latkes': {
+        const potato = this.sampleImage(Tex.Potato, -170, 0, 0.85);
+        this.sampleImage(Tex.Bowl, 0, 0, 0.85);
+        const shreds = this.sampleImage(Tex.Shreds, 0, -24, 0.85).setVisible(false);
+        const spoon = this.sampleImage(Tex.Spoon, 170, 0, 0.8);
+        this.demonstrate([
+          ...Array.from({ length: GRATE_TAPS }, (_, i) => ({
+            at: 140 + i * 530, x: -170, y: 0, act: () => {
+              this.tween({ targets: potato, y: -12, duration: 120, yoyo: true });
+              shreds.setVisible(true).setScale((i + 1) * 0.85 / GRATE_TAPS);
+            },
+          })),
+          { at: stepMs + 100, x: 0, y: 0, act: () => this.tween({ targets: shreds, angle: 18, duration: 140, yoyo: true, repeat: 1 }) },
+          { at: stepMs + 940, x: 170, y: 0, act: () => this.tween({ targets: spoon, y: -15, duration: 160, yoyo: true }) },
+        ], stepMs);
+        break;
+      }
     }
   }
 
@@ -788,68 +912,33 @@ export class TutorialOverlay {
   }
 
   // ---- 5. TRACE-STROKE (Letters, Numbers, Shapes, Cursive, Mazes, Dot-to-Dot) ----
-  private demoTraceStroke(token: number, stepMs: number): void {
-    const glyph = this.spec.sample.trace?.glyph ?? 'A';
-    const pts: Array<{ x: number; y: number }> =
-      glyph === 'maze'
-        ? [
-            { x: -190, y: 45 },
-            { x: -110, y: 45 },
-            { x: -110, y: -45 },
-            { x: 20, y: -45 },
-            { x: 20, y: 38 },
-            { x: 180, y: 38 },
-          ]
-        : glyph === 'wave'
-          ? [
-              { x: -200, y: 20 },
-              { x: -120, y: -48 },
-              { x: -40, y: 42 },
-              { x: 40, y: -48 },
-              { x: 120, y: 42 },
-              { x: 200, y: -20 },
-            ]
-          : glyph === 'circle'
-            ? Array.from({ length: 13 }, (_, i) => {
-                const a = -Math.PI / 2 + (i / 12) * Math.PI * 2;
-                return { x: Math.cos(a) * 66, y: Math.sin(a) * 66 };
-              })
-            : glyph === 'c'
-              ? Array.from({ length: 9 }, (_, i) => {
-                  const a = -0.5 + (i / 8) * (Math.PI * 1.35 + 0.5);
-                  return { x: Math.cos(a + Math.PI * 0.15) * -62, y: Math.sin(a + Math.PI * 0.15) * 62 };
-                })
-              : glyph === '3'
-                ? [
-                    { x: -35, y: -56 },
-                    { x: 32, y: -56 },
-                    { x: 38, y: -12 },
-                    { x: -12, y: 0 },
-                    { x: 42, y: 18 },
-                    { x: 32, y: 58 },
-                    { x: -38, y: 54 },
-                  ]
-                : glyph === 'dots'
-                  ? [
-                      { x: -130, y: 40 },
-                      { x: -45, y: -55 },
-                      { x: 45, y: -55 },
-                      { x: 130, y: 40 },
-                    ]
-                  : [
-                      // Big 'A'
-                      { x: -58, y: 60 },
-                      { x: 0, y: -64 },
-                      { x: 58, y: 60 },
-                    ];
+  private sampleStrokes(glyph: string, cursive: boolean): { x: number; y: number }[][] {
+    const centre = { x: 0, y: 0 };
+    switch (glyph) {
+      case 'maze':
+        return [[{ x: -190, y: 45 }, { x: -110, y: 45 }, { x: -110, y: -45 }, { x: 20, y: -45 },
+          { x: 20, y: 38 }, { x: 180, y: 38 }]];
+      case 'dots':
+        return [[{ x: -130, y: 40 }, { x: -45, y: -55 }, { x: 45, y: -55 }, { x: 130, y: 40 }]];
+      case 'loops':
+      case 'zigzag':
+        return [warmUpPath(glyph).map(({ x, y }) => ({ x: (x - 590) / 2, y: (y - 530) / 3 }))];
+      case 'circle':
+        return shapeStrokes('circle', centre, 132);
+      default:
+        return glyphStrokes(glyph, centre, 1.6, cursive ? 'cursive' : 'print');
+    }
+  }
 
-    // Draw dashed/soft guide track
+  private demoTraceStroke(token: number, stepMs: number): void {
+    const { glyph, cursive } = this.spec.sample.trace!;
+    const strokes = this.sampleStrokes(glyph, !!cursive);
+    const pts = strokes.flat();
     const guide = this.scene.add.graphics();
     guide.lineStyle(18, Palette.snowShade, 0.85);
-    guide.beginPath();
-    guide.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) guide.lineTo(pts[i].x, pts[i].y);
-    guide.strokePath();
+    for (const stroke of strokes) guide.strokePoints(stroke, false);
+    // A lifted pen must not draw a connecting line between strokes.
+    const starts = new Set(strokes.map((stroke) => stroke[0]));
     this.stage.add(guide);
 
     // Start dot (green) & finish star/dot
@@ -882,14 +971,15 @@ export class TutorialOverlay {
       let hx = pts[0].x;
       let hy = pts[0].y;
       for (let i = 1; i <= full && i < pts.length; i++) {
-        ink.lineTo(pts[i].x, pts[i].y);
+        if (starts.has(pts[i])) ink.moveTo(pts[i].x, pts[i].y);
+        else ink.lineTo(pts[i].x, pts[i].y);
         hx = pts[i].x;
         hy = pts[i].y;
       }
       if (full < segs) {
         hx = Phaser.Math.Linear(pts[full].x, pts[full + 1].x, rem);
         hy = Phaser.Math.Linear(pts[full].y, pts[full + 1].y, rem);
-        ink.lineTo(hx, hy);
+        if (!starts.has(pts[full + 1])) ink.lineTo(hx, hy);
       }
       ink.strokePath();
       hand.setPosition(hx + 8, hy + 8);
@@ -1164,9 +1254,10 @@ export class TutorialOverlay {
 
   // ---- 9. PAINT-TAP (Coloring Pages & Free Draw) ----
   private demoPaintTap(token: number, stepMs: number): void {
+    const [roofColor, wallColor] = this.spec.sample.paints!;
     const swatches = [
-      { y: -48, color: Palette.coral },
-      { y: 0, color: Palette.sun },
+      { y: -48, color: roofColor },
+      { y: 0, color: wallColor },
       { y: 48, color: Palette.blue },
     ];
     swatches.forEach((s) => {
@@ -1202,7 +1293,7 @@ export class TutorialOverlay {
         duration: 280,
         onComplete: () => {
           if (this.destroyed || token !== this.runId) return;
-          this.pulseRipple(-185, -48, Palette.coral);
+          this.pulseRipple(-185, -48, roofColor);
           this.tween({
             targets: hand,
             x: 46,
@@ -1210,8 +1301,8 @@ export class TutorialOverlay {
             duration: 500,
             onComplete: () => {
               if (this.destroyed || token !== this.runId) return;
-              drawRoof(Palette.coral);
-              this.pulseRipple(40, -34, Palette.coral);
+              drawRoof(roofColor);
+              this.pulseRipple(40, -34, roofColor);
             },
           });
         },
@@ -1228,7 +1319,7 @@ export class TutorialOverlay {
         duration: 320,
         onComplete: () => {
           if (this.destroyed || token !== this.runId) return;
-          this.pulseRipple(-185, 0, Palette.sun);
+          this.pulseRipple(-185, 0, wallColor);
           this.tween({
             targets: hand,
             x: 46,
@@ -1236,8 +1327,8 @@ export class TutorialOverlay {
             duration: 500,
             onComplete: () => {
               if (this.destroyed || token !== this.runId) return;
-              drawWall(Palette.sun);
-              this.pulseRipple(40, 34, Palette.sun);
+              drawWall(wallColor);
+              this.pulseRipple(40, 34, wallColor);
               this.addCheckBadge(138, -54);
             },
           });
@@ -1321,12 +1412,18 @@ export class TutorialOverlay {
 
   // ---- 11. MUSIC-TAP (Xylophone, Rhythm) ----
   private demoMusicTap(token: number, stepMs: number): void {
+    const [first, second] = this.spec.sample.notes!;
     const colors = [Palette.coral, Palette.sun, Palette.grass, Palette.blue];
     const xs = [-150, -50, 50, 150];
     const hs = [126, 112, 98, 84];
     const bars: Phaser.GameObjects.Container[] = [];
 
-    colors.forEach((col, i) => {
+    if (this.spec.kind === 'rhythm') {
+      xs[0] = 0;
+      const drum = this.scene.add.container(0, 0, this.scene.add.image(0, 0, Tex.FrogDrum));
+      this.stage.add(drum);
+      bars.push(drum);
+    } else colors.forEach((col, i) => {
       const c = this.scene.add.container(xs[i], 10);
       const bg = this.scene.add.graphics();
       bg.fillStyle(col, 1).fillRoundedRect(-32, -hs[i] / 2, 64, hs[i], 16);
@@ -1365,19 +1462,20 @@ export class TutorialOverlay {
     };
 
     // Step 1: listen (bars glow)
-    hitBar(0, false, 240);
-    hitBar(2, false, 860);
+    hitBar(first, false, 240);
+    hitBar(second, false, 860);
     // Step 2: play back with hand
-    hitBar(0, true, stepMs + 140);
-    hitBar(2, true, stepMs + 820);
+    hitBar(first, true, stepMs + 140);
+    hitBar(second, true, stepMs + 820);
     this.after(stepMs * 2 - 120, () => hand.setAlpha(0));
   }
 
   // ---- 12. CALM-BREATHE (Balloon Breathing) ----
   private demoCalmBreathe(token: number, stepMs: number): void {
+    const [inhale, exhale] = this.spec.sample.breath!;
     const balloon = this.scene.add.circle(0, -10, 44, Palette.portal, 1).setStrokeStyle(4, Palette.blue, 1);
     const label = this.scene.add
-      .text(0, -10, 'In...', { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: PaletteHex.ink })
+      .text(0, -10, inhale, { fontFamily: FONT, fontSize: '24px', fontStyle: 'bold', color: PaletteHex.ink })
       .setOrigin(0.5);
     this.stage.add([balloon, label]);
 
@@ -1388,7 +1486,7 @@ export class TutorialOverlay {
 
     this.after(stepMs + 100, () => {
       if (this.destroyed || token !== this.runId) return;
-      label.setText('Out...');
+      label.setText(exhale);
       this.tween({ targets: balloon, scale: 0.9, duration: stepMs - 300, ease: 'Sine.easeInOut' });
     });
   }

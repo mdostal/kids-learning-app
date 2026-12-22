@@ -864,6 +864,18 @@ export class CocoaDelivery {
   private endPayoff(friend: PuppetView): void {
     this.paying = false;
     this.parked = true;
+    // The tow can stop against the lit spruce and post by Wick. Roll the empty
+    // sled onto the open stretch below the mouse, keeping its rail in register.
+    if (friend.puppet.skin === 'wick' && this.sled) {
+      const park = toScreen({ x: 405, y: 876 });
+      this.host.scene.tweens.add({
+        targets: this.rail ? [this.sled, this.rail] : this.sled,
+        x: `+=${park.x - this.sled.x}`,
+        y: `+=${park.y - this.sled.y}`,
+        duration: this.still ? 0 : 360,
+        ease: 'Quad.easeOut',
+      });
+    }
     this.host.hero.speedScale = 1;
     this.rope?.destroy();
     this.rope = null;
