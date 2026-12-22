@@ -23,6 +23,7 @@ import { roundCreature } from '../../lantern/rig';
 import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
+import { addKitchenSign } from './kitchenSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addToymakerSign } from './toymakerSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -158,7 +159,10 @@ export class LanternWorldScene extends WorldScene {
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
-    if (place.id === 'sprout-patch-shed') addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (place.id === 'sprout-patch-shed') {
+      addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+      addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    }
     // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
     if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {

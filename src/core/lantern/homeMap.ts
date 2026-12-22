@@ -184,7 +184,7 @@ export const TRAIL_NODES = {
   // Where the woods trail bends round the xylophone (content/devmap/exports/2026-12-20-tidy.json).
   woodsBend: { x: 780, y: -285 },
 
-  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
+  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -265,7 +265,7 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   ['northTrail', 'woodsBend'], ['woodsBend', 'woods'],
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-20-follow.json (npm run devmap:apply).
   ['plazaSW', 'sledHill'],
-  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json), npm run devmap:apply).
+  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json), npm run devmap:apply).
   ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 's1p8'],
   ['s1p8', 's1p9'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'], ['s1p14', 's1p16'],
   ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'], ['s3p2', 's6p3'],

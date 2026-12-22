@@ -1,6 +1,7 @@
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
+import { parseKitchen, type KitchenSave } from './lantern/kitchen';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
@@ -134,6 +135,8 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
   clay?: ClaySave;
+  /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
+  kitchen?: KitchenSave;
   /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
   toymaker?: ToymakerSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
@@ -414,6 +417,8 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
+  const kitchen = parseKitchen(o.kitchen);
+  if (kitchen) child.kitchen = kitchen;
   const toymaker = parseToymaker(o.toymaker);
   if (toymaker) child.toymaker = toymaker;
   const train = parseTrain(o.train);
@@ -540,6 +545,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.clay) copy.clay = parseClay(c.clay);
+  if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
@@ -940,6 +946,18 @@ export class Progress {
     const valid = parseClay(save);
     if (valid) this.me.clay = valid;
     else delete this.me.clay;
+    this.changed();
+  }
+
+  /** The current child's garden kitchen, if they have cooked in it. */
+  get kitchen(): KitchenSave | undefined {
+    return parseKitchen(this.me.kitchen);
+  }
+
+  setKitchen(save: KitchenSave): void {
+    const valid = parseKitchen(save);
+    if (valid) this.me.kitchen = valid;
+    else delete this.me.kitchen;
     this.changed();
   }
 
@@ -1442,6 +1460,7 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
+      !me.kitchen &&
       !me.toymaker &&
       !me.train &&
       !me.jam &&
@@ -1470,6 +1489,7 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
+    delete me.kitchen;
     delete me.toymaker;
     delete me.train;
     delete me.jam;

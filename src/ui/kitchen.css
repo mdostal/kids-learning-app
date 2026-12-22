@@ -1,0 +1,147 @@
+.kitchen {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff4d6;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #fdf6e6, #e9c99a 55%, #8f6a3f);
+  box-shadow: 0 10px #5a3f22;
+}
+.kitchen::backdrop { background: #2a1a10b8; }
+.kitchen[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.kitchen header, .kitchen .kitchen-rack { display: flex; gap: 10px; }
+.kitchen button {
+  position: relative;
+  border: 3px solid #8a5a35;
+  border-radius: 26px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fffbee;
+  box-shadow: 0 5px #6f4628;
+  padding: 0;
+  font-size: clamp(38px, 5vw, 54px);
+  line-height: 1;
+  cursor: pointer;
+}
+.kitchen button[hidden], .kitchen [hidden] { display: none; }
+.kitchen header button:nth-child(2) { flex: 1; }
+.kitchen .kitchen-rack { justify-content: center; flex-wrap: wrap; }
+.kitchen .kitchen-rack button { min-width: 80px; min-height: 80px; }
+.kitchen .broth { border-color: #fffbee; }
+.kitchen button[aria-pressed=true] { outline: 6px solid #ffd447; translate: 0 -6px; }
+.kitchen .hint { animation: kitchen-glow 1.2s ease-in-out infinite alternate; }
+@keyframes kitchen-glow { to { box-shadow: 0 0 0 8px #fff3a0, 0 5px #6f4628; } }
+
+.kitchen .stage { min-height: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr) 190px; gap: 12px; align-items: center; }
+.kitchen .board {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 16px 8px;
+  border: 6px solid #a8743f;
+  border-radius: 30px;
+  background: repeating-linear-gradient(90deg, #e9bf82 0 16px, #dfb174 16px 32px);
+}
+.kitchen .board .food { font-size: 84px; }
+.kitchen .board .beats { font-size: 30px; letter-spacing: 6px; color: #6f4628; }
+.kitchen .counter { grid-column: 2; display: grid; place-items: center; min-height: 0; height: 100%; }
+
+/* The bento: a big rice corner on the left, four side places on the right. */
+.kitchen .box {
+  width: min(100%, 520px);
+  aspect-ratio: 4 / 3;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  padding: 14px;
+  border: 8px solid #b2392f;
+  border-radius: 34px;
+  background: #3b2420;
+  box-shadow: 0 10px #6e1f19;
+}
+.kitchen .box button {
+  min-width: 0;
+  min-height: 88px;
+  border: 3px dashed #c9a27a;
+  border-radius: 20px;
+  background: #fbefd9;
+  box-shadow: none;
+  font-size: clamp(44px, 6vw, 70px);
+}
+.kitchen .box button.filled { border-style: solid; }
+.kitchen .box button:first-child { grid-row: span 2; }
+
+/* The rice ball and its face: plain shapes, no new art. */
+.kitchen .riceball {
+  position: relative;
+  display: inline-block;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 46% 46% 50% 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f1ede4 70%);
+  box-shadow: inset 0 -6px #ddd6c6;
+}
+.kitchen .riceball i { position: absolute; display: block; }
+.kitchen .riceball .eyes { left: 26%; right: 26%; top: 40%; height: 14%; background: radial-gradient(circle, #222 55%, transparent 60%) 0 0 / 50% 100% repeat-x; }
+.kitchen .riceball .nose { left: 43%; width: 14%; top: 56%; height: 10%; border-radius: 50%; background: #5a3a2a; }
+.kitchen .riceball .cheeks { left: 14%; right: 14%; top: 58%; height: 12%; background: radial-gradient(circle, #f59aa8 55%, transparent 60%) 0 0 / 25% 100% no-repeat, radial-gradient(circle, #f59aa8 55%, transparent 60%) 100% 0 / 25% 100% no-repeat; }
+.kitchen .riceball .whiskers { left: 8%; right: 8%; top: 60%; height: 12%; background: repeating-linear-gradient(#333 0 2px, transparent 2px 8px) 0 0 / 28% 100% no-repeat, repeating-linear-gradient(#333 0 2px, transparent 2px 8px) 100% 0 / 28% 100% no-repeat; }
+.kitchen .riceball .round-ears, .kitchen .riceball .long-ears, .kitchen .riceball .pointy-ears { left: 0; right: 0; top: -14%; height: 30%; }
+.kitchen .riceball .round-ears { background: radial-gradient(circle, #3a2a22 60%, transparent 64%) 6% 0 / 32% 100% no-repeat, radial-gradient(circle, #3a2a22 60%, transparent 64%) 94% 0 / 32% 100% no-repeat; }
+.kitchen .riceball .long-ears { top: -50%; height: 60%; background: radial-gradient(ellipse, #f3eee4 60%, transparent 64%) 18% 0 / 24% 100% no-repeat, radial-gradient(ellipse, #f3eee4 60%, transparent 64%) 82% 0 / 24% 100% no-repeat; }
+.kitchen .riceball .pointy-ears { background: conic-gradient(from 150deg at 50% 0, #3a2a22 0 60deg, transparent 0) 8% 0 / 30% 100% no-repeat, conic-gradient(from 150deg at 50% 0, #3a2a22 0 60deg, transparent 0) 92% 0 / 30% 100% no-repeat; }
+.kitchen .part .riceball { width: 64px; }
+
+.kitchen .bowl {
+  width: min(100%, 440px);
+  aspect-ratio: 2 / 1;
+  border: 10px solid #fffbee;
+  border-radius: 20px 20px 220px 220px;
+  background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--broth, #f2c14e) 70%, #fff), var(--broth, #f2c14e));
+  box-shadow: 0 12px #6f4628;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 4px;
+  font-size: 48px;
+}
+
+.kitchen .table {
+  grid-column: 3;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 6px solid #7a4a2a;
+  border-radius: 22px;
+  background: #f6e2c0;
+  overflow: hidden;
+}
+.kitchen .plate {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  border-radius: 50%;
+  background: #fffbee;
+  box-shadow: 0 4px #c9a27a;
+}
+.kitchen .plate.soup { background: radial-gradient(circle, var(--broth) 45%, #fffbee 48%); }
+.kitchen .plate.glow { animation: kitchen-served 2.4s ease-out; }
+@keyframes kitchen-served {
+  from { filter: drop-shadow(0 0 22px #ffd447) brightness(1.3); scale: 1.25; }
+  to { filter: none; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kitchen .hint { animation: none; outline: 6px solid #fff3a0; }
+  .kitchen .plate.glow { animation: none; }
+}
+.kitchen.calm .hint { animation: none; outline: 6px solid #fff3a0; }
