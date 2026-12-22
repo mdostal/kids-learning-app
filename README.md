@@ -88,7 +88,7 @@ Our privacy guarantee isn't just marketing copy — it is **unit-tested on every
 - **Zero network calls in `src/`:** Static analysis fails CI if `fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `window.open(`, `_blank`, `location.href =`, or any external `http(s)://` URL ever enters `src/`.
 - **100% On-Device Storage:** Up to 4 child profiles per tablet, each with an animal badge, progress, stars, sticker book, drawings, and adaptive difficulty stored strictly in `localStorage`.
 - **Grown-Up Gate:** Parent settings, per-child progress reports, and print/export controls sit behind a hold-and-solve adult gate.
-- **100% Offline PWA:** All **1,839 pre-recorded voice clips** (2,141 spoken lines) are packed at build time into **16 precache voice packs** so the entire game installs cleanly onto an iPad or Android tablet and plays on airplane mode.
+- **100% Offline PWA:** **2,581 pre-recorded voice clips** are packed at build time into voice packs. The first voice run (1,843 clips) is in the install's **precache voice packs** (16 per voice), so the entire game installs cleanly onto an iPad or Android tablet and plays on airplane mode; the 738 clips made since arrive in 16 more packs from the same site right after the install, and until then the tablet's own voice speaks those lines.
 
 ---
 
