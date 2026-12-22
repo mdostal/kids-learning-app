@@ -1246,11 +1246,12 @@ export function attachDevMapOverlay(
     info.id = 'dev-inspector-label';
     info.style.cssText = `color:${badge.color};font-weight:700;`;
     const pose = sel.pose;
-    const extra = pose && (pose.rotation || pose.scale !== 1) ? ` · ${pose.rotation}° · ×${pose.scale}` : '';
+    // The two turns have their own readouts beside their buttons; the size is told here.
+    const extra = pose && pose.scale !== 1 ? ` · ×${pose.scale}` : '';
     info.textContent = `${badge.tag}: ${sel.label} (${Math.round(sel.pt.x)}, ${Math.round(sel.pt.y)})${extra}`;
     contextArea.appendChild(info);
 
-    /** A turn control: its name, the angle now, and its buttons. */
+    /** A turn control, kept together on one line: its name, its buttons and, in the middle of them, the angle now. */
     const turnRow = (caption: string, title: string, angle: number, angleId: string, ...buttons: HTMLElement[]): HTMLElement[] => {
       const name = document.createElement('span');
       name.textContent = caption;
@@ -1261,7 +1262,10 @@ export function attachDevMapOverlay(
       readout.title = title;
       readout.textContent = `${angle}°`;
       readout.style.cssText = 'font-family:ui-monospace,SFMono-Regular,monospace;font-weight:800;min-width:40px;text-align:center;color:#fff9ed;';
-      return [sep(), name, ...buttons.slice(0, 2), readout, ...buttons.slice(2)];
+      const row = document.createElement('span');
+      row.style.cssText = 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap;';
+      row.append(name, ...buttons.slice(0, 2), readout, ...buttons.slice(2));
+      return [sep(), row];
     };
     const canGround = Boolean(sel.can?.ground && sel.transform);
     const canTurn = Boolean(sel.can?.rotate && sel.transform);
@@ -1278,6 +1282,10 @@ export function attachDevMapOverlay(
           makeBtn('⟳ 5°', 'Turn right 5° on the ground (.)', () => groundSelected(5), 'dev-ground-cw-5'),
           makeBtn('⟳ 15°', 'Turn right 15° on the ground (R)', () => groundSelected(15), 'dev-ground-cw'),
           makeBtn('↺ 0°', 'Reset the ground turn: back to how it was drawn', () => groundSelected(null), 'dev-ground-reset'),
+          // Past a quarter turn the one painted view shows its back. A bridge has two ends: half a turn less aims it the same way, front side showing.
+          ...(Math.abs(pose?.ground ?? 0) > 90
+            ? [makeBtn('⇄ Front side', 'It is turned past a quarter, so the picture shows its back. Turn it half a turn: the same aim, with its front side showing (its two ends swap)', () => groundSelected(180), 'dev-ground-front')]
+            : []),
         ),
       );
     }
@@ -1959,7 +1967,9 @@ export function attachDevMapOverlay(
         ctx.stroke();
 
         if (isSel || isHov) {
-          const turned = o.pose && (o.pose.rotation !== 0 || o.pose.scale !== 1) ? ` ${o.pose.rotation}° ×${o.pose.scale}` : '';
+          const turned = o.pose
+            ? `${o.pose.ground ? ` · ground ${o.pose.ground}°` : ''}${o.pose.rotation ? ` · spin ${o.pose.rotation}°` : ''}${o.pose.scale !== 1 ? ` · ×${o.pose.scale}` : ''}`
+            : '';
           const text = `${o.label} (${Math.round(o.pt.x)}, ${Math.round(o.pt.y)})${turned}`;
           ctx.font = 'bold 11.5px system-ui, sans-serif';
           const tw = ctx.measureText(text).width;
