@@ -1,0 +1,32 @@
+{
+  "lines": {
+    "half": { "text": "Welcome to the Folding Bench! Edge meets edge. Find the line that folds it in half." },
+    "corner": { "text": "Corner meets corner. Find the line that goes from corner to corner." },
+    "triangle": { "text": "Two top corners fold down to the middle, like a pointy hat. Find the triangle line." },
+    "diamond": { "text": "All four corners fold into the middle. Find the diamond lines." },
+    "fold": { "text": "Good line! Now tap the paper to fold it. Crease, crease!" },
+    "first": { "text": "What comes first? Tap the picture." },
+    "next": { "text": "What comes next?" },
+    "last": { "text": "And what comes last?" },
+    "float": { "text": "Your paper is ready! Tap the boat button to float it down the brook." },
+    "light": { "text": "Half, corner, triangle and diamond, first, next and last. You are a folder!" },
+    "boat": { "text": "Let's fold a whole boat, five folds! First fold, edge meets edge, in half." },
+    "frog": { "text": "Now a hopping frog, five folds! First fold, corner to corner." },
+    "step-half": { "text": "Next fold: in half, edge meets edge." },
+    "step-corner": { "text": "Next fold: corner to corner." },
+    "step-triangle": { "text": "Next fold: corners down to make a triangle." },
+    "step-diamond": { "text": "Next fold: all four corners in, a diamond." },
+    "race-pointy": { "text": "Boat race on the brook! Float the boat with the pointy hull." },
+    "race-round": { "text": "Now float the boat with the round hull." },
+    "race-flat": { "text": "And now the boat with the flat hull." },
+    "fastest": { "text": "Which hull went the fastest? Tap that boat." },
+    "deeper": { "text": "The pointy hull cuts through the water, so it zooms! The flat hull pushes lots of water, so it goes slow. Clever folding!" },
+    "floated": { "text": "Wheee! Off it floats down the brook." },
+    "hop": { "text": "Ribbit! Hop, hop, splash! Hee hee!" },
+    "free": { "text": "Fold anything you like! Pick a paper, stamp it, pick a shape, fold it, then float it down the brook." },
+    "help": { "text": "Tap the glowing button. It shows what to do next." },
+    "unfolded": { "text": "Fold it all the way first, then float it." },
+    "full": { "text": "That sheet is full of stamps! Fold it, or start a fresh sheet." },
+    "fresh": { "text": "A fresh new sheet of paper!" }
+  }
+}

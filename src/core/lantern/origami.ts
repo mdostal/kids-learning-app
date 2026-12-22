@@ -251,27 +251,24 @@ export class OrigamiBench {
     return { done: this.done, fleet: this.fleet.map(copyCraft) };
   }
 
-  /** Tap a crease line. Light: it waits to be folded. Deeper: the fold is made at once. Free play: a fold on the sheet. */
+  /** Tap a crease line. Light: it waits to be folded. Deeper: the fold is made at once. */
   pickCrease(fold: Fold): Result {
-    if (this.free) {
-      if (this.folded.length >= RECIPES[this.figure].length) return 'wrong';
-      this.folded.push(fold);
-      return 'changed';
-    }
-    if (this.phase !== 'crease') return 'wrong';
-    if (fold !== this.wantFold) return 'wrong';
-    if (this.lightGoal) this.crease = fold;
-    else this.folded.push(fold);
+    if (this.phase !== 'crease' || fold !== this.wantFold) return 'wrong';
+    if (this.lightGoal) {
+      // The last lesson's folded shape gives way to a fresh square with the new crease on it.
+      this.folded = [];
+      this.crease = fold;
+    } else this.folded.push(fold);
     return 'good';
   }
 
   /** Guided Light: tap the paper to fold along the picked crease, and the next shape comes. */
   foldPaper(): Result {
     if (this.phase !== 'fold') return 'wrong';
-    this.folded.push(this.crease!);
+    // The folded shape stays on the bench until the next crease is picked.
+    this.folded = [this.crease!];
     this.crease = undefined;
     this.step++;
-    this.folded = [];
     return 'good';
   }
 
