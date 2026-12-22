@@ -99,7 +99,7 @@ export function openBouquet({ progress, lines, sound }: Services, resume: () => 
   plant.ariaLabel = 'Plant';
   const partButtons = new Map<PlantPart, HTMLButtonElement>();
   for (const part of plantParts) {
-    const b = control(plant, part, '');
+    const b = control(plant, part + ' on the plant', '');
     b.classList.add('part', part);
     add('span', b, 'shape');
     b.onclick = () => act(bar.touch(part));
