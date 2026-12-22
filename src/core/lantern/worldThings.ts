@@ -251,8 +251,9 @@ export const DOORS: readonly WorldThing[] = [
 
 /**
  * The sled's path down Sled Hill (painting pixels): the crest where it rests, then the whole slope, right and
- * down, under the front of the chime bridge and on to the edge of the walking trail south of it (the trail
- * from s1p18 up to the plaza). The founder drew it on a 50 px grid (12-22): "the footbridge is not in the way",
+ * down, over the open snow where the chime bridge used to lie and on to the edge of the walking trail south
+ * of it (the trail from s1p18 up to the plaza). The bridge is on the cabin lawn to the north since the 12-22
+ * bake, well clear of the run. The founder drew the run on a 50 px grid (12-22): "the footbridge is not in the way",
  * "all the way down the hill, a little ridiculous", and from the old bottom at (372, 644) "down one more
  * block, right two blocks", so the sled "ends up just at the edge of the walking path".
  */
