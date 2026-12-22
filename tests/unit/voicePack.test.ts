@@ -78,7 +78,7 @@ describe('recorded voice', () => {
     // their lines and 42 decodable words, 0.74 since Plushie Salon (PANT-2832) and Lantern Craft (PANT-2836),
     // 0.73 after Garden Greenhouse (PANT-2834), 0.72 after Forest Band (PANT-2833) and train table (PANT-2831),
     // 0.71 after Clay Hut (PANT-2835), 0.70 after Garden Kitchen (PANT-2838), 0.69 after the quilt studio (PANT-2837) and
-    // Puppet Theater (PANT-2841), 0.68 after the toymaker bench (PANT-2839),
+    // Puppet Theater (PANT-2841), 0.68 after the toymaker bench (PANT-2839) and Weather Conductor (PANT-2844),
     // 0.67 after Stargazer (PANT-2849) added unrecorded lines. Restore 0.95 after the next voice run.)
     const voiced = withVoicePack(LINES, LEDA, 'x/');
     // Bare-sound lines (the sound hints, "/h/") are only ever a person's: no made voice reads them.
