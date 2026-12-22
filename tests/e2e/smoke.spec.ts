@@ -326,9 +326,18 @@ test.describe('later voice clips', () => {
       expect(await page.evaluate((line) => (window as unknown as { __klaSay: (id: string) => boolean }).__klaSay(line), id), id).toBe(true);
       await expect.poll(log, { timeout: waitFor(20_000), message: `${id} plays ${clip} to its end` }).toContain(`ended ${clip}`);
       expect(await log(), id).not.toContain(`error ${clip}`);
+      // What played is the clip in the repo, byte for byte (the one whose words were checked), cut out of its later pack.
+      const served = await page.evaluate(async (url) => [...new Uint8Array(await (await fetch(url)).arrayBuffer())].map((b) => b.toString(16).padStart(2, '0')).join(''), clip);
+      expect(served === readFileSync(join('public', clip)).toString('hex'), `${id}: the bytes of ${clip}`).toBe(true);
     }
     const said = await spoken(page);
     for (const [id, text] of picks) expect(said, `${id} is not spoken by the device`).not.toContain(text);
+
+    // Had the later packs not arrived (here they are taken away), the offline device speaks the line itself.
+    expect(await page.evaluate(() => caches.delete('kla-v2-voice-leda-later'))).toBe(true);
+    const [lostId, lostText] = picks[0];
+    await page.evaluate((line) => (window as unknown as { __klaSay: (id: string) => boolean }).__klaSay(line), lostId);
+    await expect.poll(() => spoken(page), { timeout: waitFor(10_000), message: `${lostId} falls back to device speech` }).toContain(lostText);
     await context.setOffline(false);
   });
 });
