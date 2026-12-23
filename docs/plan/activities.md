@@ -493,9 +493,9 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Play:** help a ladybug get home by tracing its path; the path fills with color as the finger moves.
 - **Levels:** L1 wide straight paths; L2 curves and slants; L3 zigzags and loops, narrower.
 - **Reward:** sticker `ladybug`.
-- **Lines:** `.intro`, `.again` ("Start at the green dot"), `.done`.
+- **Lines:** `.intro`, `.again` ("The ladybug is waiting for you. Put your finger on it and pull it along the path": said when a finger goes down away from the ladybug, and as help when the child keeps drawing and the ladybug is not coming along), `.done`.
 - **Assets:** ladybug, homes.
-- **Accept:** leaving the path never fails a round; the bug just waits at the edge until the finger comes back.
+- **Accept:** leaving the path never fails a round; the bug just waits at the edge until the finger comes back. A finger anywhere on the ladybug's picture pulls it, on every level (the picture is wider than the narrow paths), and a finger going down within a fingertip of the picture picks it up with no hint (founder, 2026-12-23). The words are about the ladybug, never the green dot: the dot stays at the start and the ladybug does not.
 - **Story:** K6.
 
 #### WR-02 `writing/trace-shapes` Trace shapes

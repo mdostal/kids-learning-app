@@ -35,6 +35,13 @@ interface Point {
 }
 
 /** How big a placed piece is drawn on a shrunken scene (a little bigger than true, so it can be seen). */
+/** Games where something rides the traced path to a goal, as in the game itself. */
+const RIDES: Partial<Record<string, { rider: string; goal: string }>> = {
+  maze: { rider: Tex.Sled, goal: Tex.Present },
+  'warm-up-lines': { rider: Tex.Ladybug, goal: Tex.BugHome },
+  'cursive-warm-up': { rider: Tex.Kite, goal: Tex.Cloud },
+};
+
 function placedBox(art: SampleArt): number {
   if (art.art === 'piece') return Phaser.Math.Clamp(pieceBox(art.kind) * 0.45, 28, 110);
   if (art.art === 'snowball') return 68;
@@ -645,12 +652,13 @@ export class TutorialDemo {
     // A lifted pen must not draw a connecting line between strokes.
     const starts = new Set(strokes.map((stroke) => stroke[0]));
     this.add(this.scene.add.circle(pts[0].x, pts[0].y, 14, Palette.grass, 1).setStrokeStyle(3, Palette.leafDark, 1));
-    // The Christmas maze: a sled slides along the path to a present.
-    const sledRun = this.spec.kind === 'maze';
-    if (sledRun) this.image(Tex.Present, last.x + 4, last.y - 6, 50);
+    // The Christmas maze: a sled slides along the path to a present. The warm-ups: the ladybug goes
+    // to its home and the kite to its cloud, under the finger, as in the game.
+    const ride = RIDES[this.spec.kind];
+    if (ride) this.image(ride.goal, last.x + 4, last.y - 6, 50);
     else this.add(this.scene.add.circle(last.x, last.y, 12, Palette.sun, 1).setStrokeStyle(3, Palette.sunDark, 1));
     const ink = this.gfx();
-    const rider = sledRun ? this.image(Tex.Sled, pts[0].x, pts[0].y - 8, 56) : null;
+    const rider = ride ? this.image(ride.rider, pts[0].x, pts[0].y - 8, 56) : null;
     const hand = this.hand(pts[0].x + 8, pts[0].y + 8);
     const progress = { t: 0 };
 
