@@ -119,6 +119,11 @@ export const Tones = {
     { freq: 2093, ms: 40, vol: 0.55 },
     { freq: 3136, ms: 180, vol: 0.3 },
   ],
+  /** A wooden or clay bead drops onto the cord: a short hollow click (PANT-2840). */
+  bead: [
+    { freq: 1180, to: 900, ms: 30, wave: 'triangle', vol: 0.5 },
+    { freq: 1560, ms: 60, wave: 'triangle', vol: 0.25 },
+  ],
   /** A needle through quilt fabric: two soft in-and-out stitches (PANT-2837). */
   stitch: [
     { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
