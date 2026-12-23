@@ -1,11 +1,11 @@
 {
   "schemaVersion": "2.1.0",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-23",
   "project": {
     "name": "Ramble Hollow",
     "repo": "mdostal/kids-learning-app",
     "tagline": "A cozy, 100% free, zero-tracking 3D-plushie learning world for kids ages 3–7.",
-    "shortPitch": "Walk through a hand-painted winter village with 12 named 3D plushie friends across 9 creature species and play 113 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
+    "shortPitch": "Walk through a painted winter village with 12 named 3D plushie friends across 9 creature species and play 118 voice-guided phonics, math, writing, music, and winter-holiday games—100% free, offline-first, and open source under MIT.",
     "license": "MIT",
     "licenseNote": "Source code is MIT licensed. Original plushie character designs, painted artwork, and recorded voices belong to the Ramble Hollow project and may be used freely within the open-source app.",
     "ageRange": "3–7",
@@ -21,6 +21,9 @@
       "website": "https://ramblehollow.com/",
       "stories": "https://ramblehollow.com/stories.html",
       "playProduction": "https://ramblehollow.app",
+      "googlePlay": "https://play.google.com/store/apps/details?id=app.ramblehollow",
+      "googlePlayStatus": "in review since 2026-12-23",
+      "appStoreStatus": "iPad app built, not yet submitted",
       "playDevPreview": "https://ramblehollow.dev",
       "devMapPreview": "https://ramblehollow.dev/?devmap=1",
       "orgRedirect": "https://ramblehollow.org",
@@ -35,27 +38,27 @@
     }
   },
   "metrics": {
-    "buildWindow": "2026-11-28 to 2026-12-16",
-    "buildDays": 18,
-    "commits": 898,
-    "mergedPRs": 177,
+    "buildWindow": "2026-11-28 to 2026-12-23",
+    "buildDays": 25,
+    "commits": 1603,
+    "mergedPRs": 294,
     "worlds": 10,
-    "activities": 113,
-    "uniqueActivityKinds": 112,
-    "collectibleStickers": 113,
+    "activities": 118,
+    "uniqueActivityKinds": 117,
+    "collectibleStickers": 117,
     "plushieCharacters": 12,
     "creatureSpecies": 9,
-    "wearablePlushVariants": 3,
-    "spokenLines": 2141,
-    "recordedVoiceClips": 1839,
+    "wearablePlushVariants": 11,
+    "spokenLines": 3067,
+    "recordedVoiceClips": 2638,
     "voicePrecachePacks": 16,
     "musicTracks": 3,
-    "srcFiles": 307,
-    "srcLinesOfCode": 61836,
-    "testFiles": 223,
-    "testLinesOfCode": 32727,
-    "unitTestSuites": 99,
-    "passingUnitTests": 1579,
+    "srcFiles": 449,
+    "srcLinesOfCode": 106126,
+    "testFiles": 319,
+    "testLinesOfCode": 52246,
+    "unitTestSuites": 205,
+    "passingUnitTests": 2819,
     "appInitiatedNetworkCalls": 0,
     "ads": 0,
     "accountsRequired": 0,
@@ -163,8 +166,19 @@
       "bio": "Knit teal scarf · the first Lantern Sprite to light the cobblestone plaza for new explorers.",
       "portrait": "assets/plush/lantern.webp",
       "greetTones": [
-        { "freq": 659, "to": 880, "ms": 85, "wave": "sine", "vol": 0.42 },
-        { "freq": 1047, "ms": 115, "wave": "triangle", "vol": 0.36 }
+        {
+          "freq": 659,
+          "to": 880,
+          "ms": 85,
+          "wave": "sine",
+          "vol": 0.42
+        },
+        {
+          "freq": 1047,
+          "ms": 115,
+          "wave": "triangle",
+          "vol": 0.36
+        }
       ]
     },
     {
@@ -181,8 +195,19 @@
       "bio": "Cranberry-rose scarf · greets walkers heading toward Sled Hill and Counting Cove.",
       "portrait": "assets/plush/wick.webp",
       "greetTones": [
-        { "freq": 740, "to": 988, "ms": 75, "wave": "sine", "vol": 0.42 },
-        { "freq": 1175, "ms": 95, "wave": "sine", "vol": 0.36 }
+        {
+          "freq": 740,
+          "to": 988,
+          "ms": 75,
+          "wave": "sine",
+          "vol": 0.42
+        },
+        {
+          "freq": 1175,
+          "ms": 95,
+          "wave": "sine",
+          "vol": 0.36
+        }
       ]
     },
     {
@@ -199,8 +224,19 @@
       "bio": "Pine-green scarf · loves quiet storybook corners and letter trails in Letter Garden.",
       "portrait": "assets/plush/glim.webp",
       "greetTones": [
-        { "freq": 622, "to": 830, "ms": 85, "wave": "triangle", "vol": 0.4 },
-        { "freq": 932, "ms": 105, "wave": "sine", "vol": 0.35 }
+        {
+          "freq": 622,
+          "to": 830,
+          "ms": 85,
+          "wave": "triangle",
+          "vol": 0.4
+        },
+        {
+          "freq": 932,
+          "ms": 105,
+          "wave": "sine",
+          "vol": 0.35
+        }
       ]
     },
     {
@@ -217,8 +253,20 @@
       "bio": "Plum-lavender scarf · cheerful explorer wandering East Market toward Shell Shore.",
       "portrait": "assets/plush/pipkin.webp",
       "greetTones": [
-        { "freq": 698, "to": 880, "ms": 80, "wave": "sine", "vol": 0.4 },
-        { "freq": 1047, "to": 1175, "ms": 100, "wave": "triangle", "vol": 0.34 }
+        {
+          "freq": 698,
+          "to": 880,
+          "ms": 80,
+          "wave": "sine",
+          "vol": 0.4
+        },
+        {
+          "freq": 1047,
+          "to": 1175,
+          "ms": 100,
+          "wave": "triangle",
+          "vol": 0.34
+        }
       ]
     },
     {
@@ -235,8 +283,19 @@
       "bio": "Sky-blue marshmallow bear · one of the bouncy Cloud Puffs who drift over Cloud Meadow.",
       "portrait": "assets/plush/puff.webp",
       "greetTones": [
-        { "freq": 784, "to": 1047, "ms": 110, "wave": "sine", "vol": 0.38 },
-        { "freq": 1175, "ms": 90, "wave": "sine", "vol": 0.32 }
+        {
+          "freq": 784,
+          "to": 1047,
+          "ms": 110,
+          "wave": "sine",
+          "vol": 0.38
+        },
+        {
+          "freq": 1175,
+          "ms": 90,
+          "wave": "sine",
+          "vol": 0.32
+        }
       ]
     },
     {
@@ -253,8 +312,19 @@
       "bio": "Mint-green leaf-eared sprite · one of the Leaf Sprouts who tend Letter Garden & Whisper Woods.",
       "portrait": "assets/plush/sprout.webp",
       "greetTones": [
-        { "freq": 523, "ms": 80, "wave": "triangle", "vol": 0.4 },
-        { "freq": 659, "to": 784, "ms": 100, "wave": "triangle", "vol": 0.35 }
+        {
+          "freq": 523,
+          "ms": 80,
+          "wave": "triangle",
+          "vol": 0.4
+        },
+        {
+          "freq": 659,
+          "to": 784,
+          "ms": 100,
+          "wave": "triangle",
+          "vol": 0.35
+        }
       ]
     },
     {
@@ -271,9 +341,25 @@
       "bio": "Soft lavender crown pom-poms · giggly Pom-Pom Sprite who loves Music Pond and silly hats.",
       "portrait": "assets/plush/plum.webp",
       "greetTones": [
-        { "freq": 440, "to": 523, "ms": 95, "wave": "sine", "vol": 0.42 },
-        { "freq": 659, "ms": 95, "wave": "sine", "vol": 0.38 },
-        { "freq": 587, "ms": 110, "wave": "sine", "vol": 0.32 }
+        {
+          "freq": 440,
+          "to": 523,
+          "ms": 95,
+          "wave": "sine",
+          "vol": 0.42
+        },
+        {
+          "freq": 659,
+          "ms": 95,
+          "wave": "sine",
+          "vol": 0.38
+        },
+        {
+          "freq": 587,
+          "ms": 110,
+          "wave": "sine",
+          "vol": 0.32
+        }
       ]
     },
     {
@@ -290,9 +376,24 @@
       "bio": "Warm coral-peach pebble collector · smallest critter in the hollow with a speckled tummy.",
       "portrait": "assets/plush/pip.webp",
       "greetTones": [
-        { "freq": 880, "ms": 60, "wave": "sine", "vol": 0.36 },
-        { "freq": 1047, "ms": 60, "wave": "sine", "vol": 0.36 },
-        { "freq": 1319, "ms": 90, "wave": "sine", "vol": 0.32 }
+        {
+          "freq": 880,
+          "ms": 60,
+          "wave": "sine",
+          "vol": 0.36
+        },
+        {
+          "freq": 1047,
+          "ms": 60,
+          "wave": "sine",
+          "vol": 0.36
+        },
+        {
+          "freq": 1319,
+          "ms": 90,
+          "wave": "sine",
+          "vol": 0.32
+        }
       ]
     },
     {
@@ -309,8 +410,19 @@
       "bio": "Floppy-eared meadow bunny wearing a matching teal scarf gifted by Luma (plus Winter & Mittens outfits).",
       "portrait": "assets/plush/nubbin.webp",
       "greetTones": [
-        { "freq": 587, "to": 784, "ms": 90, "wave": "triangle", "vol": 0.42 },
-        { "freq": 880, "ms": 110, "wave": "sine", "vol": 0.38 }
+        {
+          "freq": 587,
+          "to": 784,
+          "ms": 90,
+          "wave": "triangle",
+          "vol": 0.42
+        },
+        {
+          "freq": 880,
+          "ms": 110,
+          "wave": "sine",
+          "vol": 0.38
+        }
       ]
     },
     {
@@ -327,8 +439,19 @@
       "bio": "Bushy white-tipped tail · scouts Whisper Woods and wears bright yellow Rain Boots in puddle weather.",
       "portrait": "assets/plush/bramble.webp",
       "greetTones": [
-        { "freq": 659, "ms": 70, "wave": "triangle", "vol": 0.4 },
-        { "freq": 988, "to": 1175, "ms": 110, "wave": "sine", "vol": 0.36 }
+        {
+          "freq": 659,
+          "ms": 70,
+          "wave": "triangle",
+          "vol": 0.4
+        },
+        {
+          "freq": 988,
+          "to": 1175,
+          "ms": 110,
+          "wave": "sine",
+          "vol": 0.36
+        }
       ]
     },
     {
@@ -345,8 +468,19 @@
       "bio": "Golden red-striped scarf & stitched toy rocket backpack · loves snowy hills, tinkering, and stargazing.",
       "portrait": "assets/plush/panda.webp",
       "greetTones": [
-        { "freq": 523, "to": 1047, "ms": 120, "wave": "sine", "vol": 0.4 },
-        { "freq": 1319, "ms": 90, "wave": "triangle", "vol": 0.36 }
+        {
+          "freq": 523,
+          "to": 1047,
+          "ms": 120,
+          "wave": "sine",
+          "vol": 0.4
+        },
+        {
+          "freq": 1319,
+          "ms": 90,
+          "wave": "triangle",
+          "vol": 0.36
+        }
       ]
     },
     {
@@ -363,8 +497,20 @@
       "bio": "Soft felt dragon wings & navy scarf · gentle visitor from Ember Canyon who admires snowmen from a warm distance.",
       "portrait": "assets/plush/ember.webp",
       "greetTones": [
-        { "freq": 440, "to": 587, "ms": 95, "wave": "triangle", "vol": 0.42 },
-        { "freq": 784, "to": 659, "ms": 110, "wave": "sine", "vol": 0.38 }
+        {
+          "freq": 440,
+          "to": 587,
+          "ms": 95,
+          "wave": "triangle",
+          "vol": 0.42
+        },
+        {
+          "freq": 784,
+          "to": 659,
+          "ms": 110,
+          "wave": "sine",
+          "vol": 0.38
+        }
       ]
     }
   ],
@@ -375,11 +521,29 @@
       "category": "Phonics & Reading",
       "subjectGroup": "phonics",
       "ageLabel": "Ages 3–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Sprout Patch", "Block Bridge", "Picture Pond", "Word Tree"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Sprout Patch",
+        "Block Bridge",
+        "Picture Pond",
+        "Word Tree"
+      ],
       "activityCount": 19,
       "summary": "Full early-reading progression from letter recognition and phonics sounds to word families, Dolch sight words, sentence building, and spelling bees.",
-      "highlights": ["Find the Letter", "Letter Sounds & First Sound", "ABC Train", "Spin Blocks & Alphabet Wheel", "Blend It & Rhyme Time", "Syllable Clap", "Word Families & Sight Words", "Sentence Builder & Spelling Bee"]
+      "highlights": [
+        "Find the Letter",
+        "Letter Sounds & First Sound",
+        "ABC Train",
+        "Spin Blocks & Alphabet Wheel",
+        "Blend It & Rhyme Time",
+        "Syllable Clap",
+        "Word Families & Sight Words",
+        "Sentence Builder & Spelling Bee"
+      ]
     },
     {
       "id": "numbers",
@@ -387,11 +551,29 @@
       "category": "Math & Logic",
       "subjectGroup": "math",
       "ageLabel": "Ages 3–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Tide Pools", "Hop Dock", "Number Pier", "Shape Shop"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Tide Pools",
+        "Hop Dock",
+        "Number Pier",
+        "Shape Shop"
+      ],
       "activityCount": 19,
       "summary": "Concrete-to-abstract math covering counting, subitizing, ten-frames, hopping addition and flying subtraction, skip counting, shapes, coins, and measurement.",
-      "highlights": ["Count & Tap", "Ten-Frame Boats & Quick Look", "Hop In (Add) & Fly Away (Subtract)", "Make 5 / Make 10", "Number Line Jumps & Hungry Fish", "Skip Counting", "Shape Hunt & Sort", "Play Coins, Shopkeeper & Measuring"]
+      "highlights": [
+        "Count & Tap",
+        "Ten-Frame Boats & Quick Look",
+        "Hop In (Add) & Fly Away (Subtract)",
+        "Make 5 / Make 10",
+        "Number Line Jumps & Hungry Fish",
+        "Skip Counting",
+        "Shape Hunt & Sort",
+        "Play Coins, Shopkeeper & Measuring"
+      ]
     },
     {
       "id": "writing",
@@ -399,11 +581,28 @@
       "category": "Writing & Fine Motor",
       "subjectGroup": "writing-art",
       "ageLabel": "Ages 4–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Big Letters", "Little Letters", "Loop Lane (Cursive)", "Paper Porch"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Big Letters",
+        "Little Letters",
+        "Loop Lane (Cursive)",
+        "Paper Porch"
+      ],
       "activityCount": 16,
       "summary": "Stroke-guided handwriting from warm-up lines and shapes through print capitals, lowercase families, custom-stroke school cursive, My Name, and greeting cards.",
-      "highlights": ["Warm-Up Lines & Trace Shapes", "Print Capitals & Lowercase", "Trace Numbers 0–9", "Letter Partners", "Custom-Stroke School Cursive & Joins", "Free Write with Gentle Check", "My Name & Make a Card"]
+      "highlights": [
+        "Warm-Up Lines & Trace Shapes",
+        "Print Capitals & Lowercase",
+        "Trace Numbers 0–9",
+        "Letter Partners",
+        "Custom-Stroke School Cursive & Joins",
+        "Free Write with Gentle Check",
+        "My Name & Make a Card"
+      ]
     },
     {
       "id": "calm",
@@ -411,11 +610,25 @@
       "category": "Calm, Art & Music",
       "subjectGroup": "writing-art",
       "ageLabel": "Ages 3–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Crayon Hill", "Music Pond"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Crayon Hill",
+        "Music Pond"
+      ],
       "activityCount": 10,
       "summary": "Low-stimulation creative and sensory play with a 20-page coloring book, free draw studio, finger mazes, jigsaw puzzles, xylophone, drums, and a breathing buddy.",
-      "highlights": ["20-Page Tap-to-Color Book", "Free Draw Studio", "Finger-Trace Mazes & Dot-to-Dot", "Memory Match & 4/9/16-Piece Jigsaws", "Rainbow Xylophone & Rhythm Drums", "Sound Match & Breathing Buddy"]
+      "highlights": [
+        "20-Page Tap-to-Color Book",
+        "Free Draw Studio",
+        "Finger-Trace Mazes & Dot-to-Dot",
+        "Memory Match & 4/9/16-Piece Jigsaws",
+        "Rainbow Xylophone & Rhythm Drums",
+        "Sound Match & Breathing Buddy"
+      ]
     },
     {
       "id": "maker",
@@ -423,11 +636,22 @@
       "category": "Creative Building",
       "subjectGroup": "math",
       "ageLabel": "Ages 4–7",
-      "ageBands": ["5-6", "6-7"],
-      "zones": ["Workbench", "Nubbin's Corner"],
+      "ageBands": [
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Workbench",
+        "Nubbin's Corner"
+      ],
       "activityCount": 4,
       "summary": "Spatial reasoning and creative design: build houses from blueprints, furnish a room visible inside the village window, symmetry pattern quilts, and a seasonal tree.",
-      "highlights": ["Build a House", "My Room (Live Village Window)", "Pattern Quilt (6×6 Symmetry)", "Seasonal Tree"]
+      "highlights": [
+        "Build a House",
+        "My Room (Live Village Window)",
+        "Pattern Quilt (6×6 Symmetry)",
+        "Seasonal Tree"
+      ]
     },
     {
       "id": "christmas",
@@ -435,11 +659,24 @@
       "category": "Winter Holidays",
       "subjectGroup": "holidays-nature",
       "ageLabel": "Ages 3–6",
-      "ageBands": ["3-4", "5-6"],
-      "zones": ["Tree Square", "Gingerbread Lane", "Snow Yard"],
+      "ageBands": [
+        "3-4",
+        "5-6"
+      ],
+      "zones": [
+        "Tree Square",
+        "Gingerbread Lane",
+        "Snow Yard"
+      ],
       "activityCount": 11,
       "summary": "Respectful festive holiday play featuring tree decorating, ornament counting, present wrapping, snowy mazes, gingerbread houses, snow friends, and walk-and-collect finds.",
-      "highlights": ["Trim the Tree & Count Ornaments", "Wrap & Match Presents", "Snowy Maze & Coloring", "Gingerbread House & Snow Friend", "Ornament Hunt & Wreath Walk"]
+      "highlights": [
+        "Trim the Tree & Count Ornaments",
+        "Wrap & Match Presents",
+        "Snowy Maze & Coloring",
+        "Gingerbread House & Snow Friend",
+        "Ornament Hunt & Wreath Walk"
+      ]
     },
     {
       "id": "hanukkah",
@@ -447,11 +684,24 @@
       "category": "Winter Holidays",
       "subjectGroup": "holidays-nature",
       "ageLabel": "Ages 3–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Menorah Square", "Window Street"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Menorah Square",
+        "Window Street"
+      ],
       "activityCount": 7,
       "summary": "Fact-checked Hanukkah traditions: lighting the menorah night-by-night with the shamash, spinning the dreidel (nun, gimel, hei, shin), making latkes, and gelt hunts.",
-      "highlights": ["Light the Menorah (1–8 + Shamash)", "Spin the Dreidel (Letters & Meanings)", "Make Latkes", "Hanukkah Window", "Gelt & Dreidel Hunts"]
+      "highlights": [
+        "Light the Menorah (1–8 + Shamash)",
+        "Spin the Dreidel (Letters & Meanings)",
+        "Make Latkes",
+        "Hanukkah Window",
+        "Gelt & Dreidel Hunts"
+      ]
     },
     {
       "id": "kwanzaa",
@@ -459,11 +709,24 @@
       "category": "Winter Holidays",
       "subjectGroup": "holidays-nature",
       "ageLabel": "Ages 3–7",
-      "ageBands": ["3-4", "5-6", "6-7"],
-      "zones": ["Kinara Circle", "Harvest Yard"],
+      "ageBands": [
+        "3-4",
+        "5-6",
+        "6-7"
+      ],
+      "zones": [
+        "Kinara Circle",
+        "Harvest Yard"
+      ],
       "activityCount": 7,
       "summary": "Fact-checked Kwanzaa celebration: lighting the seven principles on the kinara (3 red, 1 black, 3 green), counting mazao and muhindi, mkeka patterns, and setting the table.",
-      "highlights": ["Seven Principles Kinara", "Harvest Basket (Mazao) & Corn (Muhindi)", "Mkeka Patterns", "Kwanzaa Table", "Harvest Walk & Corn Count"]
+      "highlights": [
+        "Seven Principles Kinara",
+        "Harvest Basket (Mazao) & Corn (Muhindi)",
+        "Mkeka Patterns",
+        "Kwanzaa Table",
+        "Harvest Walk & Corn Count"
+      ]
     },
     {
       "id": "woods",
@@ -471,11 +734,22 @@
       "category": "Nature Walks",
       "subjectGroup": "holidays-nature",
       "ageLabel": "Ages 3–6",
-      "ageBands": ["3-4", "5-6"],
-      "zones": ["Leafy Trail", "Firefly Glen"],
+      "ageBands": [
+        "3-4",
+        "5-6"
+      ],
+      "zones": [
+        "Leafy Trail",
+        "Firefly Glen"
+      ],
       "activityCount": 7,
       "summary": "Outdoor exploration walks blending sorting, counting, letter-catching, shapes, sound hunts, four seasons, and a multi-zone scavenger hunt.",
-      "highlights": ["Leaf Sort & Firefly Numbers", "Letter Leaves & Shape Walk", "Sound Hunt & Four Seasons", "Multi-Zone Scavenger Hunt"]
+      "highlights": [
+        "Leaf Sort & Firefly Numbers",
+        "Letter Leaves & Shape Walk",
+        "Sound Hunt & Four Seasons",
+        "Multi-Zone Scavenger Hunt"
+      ]
     },
     {
       "id": "shore",
@@ -483,11 +757,22 @@
       "category": "Nature Walks",
       "subjectGroup": "holidays-nature",
       "ageLabel": "Ages 3–6",
-      "ageBands": ["3-4", "5-6"],
-      "zones": ["Sandy Bay", "Tide Rocks"],
+      "ageBands": [
+        "3-4",
+        "5-6"
+      ],
+      "zones": [
+        "Sandy Bay",
+        "Tide Rocks"
+      ],
       "activityCount": 5,
       "summary": "Coastal discovery games for sorting shells, hunting colors, counting tide pools, matching rhymes, and following left/right treasure maps.",
-      "highlights": ["Shell Sort & Color Hunt", "Tide Pool Count", "Rhyme Basket", "Left/Right Treasure Map"]
+      "highlights": [
+        "Shell Sort & Color Hunt",
+        "Tide Pool Count",
+        "Rhyme Basket",
+        "Left/Right Treasure Map"
+      ]
     }
   ],
   "timeline": [
@@ -509,7 +794,7 @@
     {
       "date": "2026-12-04 – 2026-12-10",
       "phase": "Days 7–13 · Voice Recording, Native Wrappers & Visual Pivot",
-      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a hand-painted isometric storybook world ('Ramble Hollow')."
+      "summary": "Recorded 1,839 voice clips, added Capacitor iOS/Android tablet builds, rejected flat 2D placeholders, and pivoted to a painted isometric storybook world ('Ramble Hollow')."
     },
     {
       "date": "2026-12-12 – 2026-12-14",
@@ -606,17 +891,99 @@
   ],
   "ariadneHistory": {
     "inAppDec13": {
-      "adultSettingsBefore": { "controls": 171, "status": "HEAVY", "contrastFailRatio": "2.11:1" },
-      "adultSettingsAfter": { "tabs": 4, "maxControlsPerTab": 35, "status": "CLEAR", "pr": 160 },
-      "villageCenterBefore": { "spatialScore": 92.5, "centerObjects": "28/49 (57.1%)", "centerSignposts": "10/11" },
-      "villageCenterAfter": { "tilesPopulated": "9/9", "spacingGuardTest": "tests/unit/home-map-spacing.test.ts", "prs": [164, 166, 167] }
+      "adultSettingsBefore": {
+        "controls": 171,
+        "status": "HEAVY",
+        "contrastFailRatio": "2.11:1"
+      },
+      "adultSettingsAfter": {
+        "tabs": 4,
+        "maxControlsPerTab": 35,
+        "status": "CLEAR",
+        "pr": 160
+      },
+      "villageCenterBefore": {
+        "spatialScore": 92.5,
+        "centerObjects": "28/49 (57.1%)",
+        "centerSignposts": "10/11"
+      },
+      "villageCenterAfter": {
+        "tilesPopulated": "9/9",
+        "spacingGuardTest": "tests/unit/home-map-spacing.test.ts",
+        "prs": [
+          164,
+          166,
+          167
+        ]
+      }
     },
     "websitePasses": [
-      { "stage": "v1 Baseline", "desktopScore": 41.3, "mobileScore": 39.3, "desktopControls": 67, "desktopWords": 2108, "contrastFailures": 28, "heavyScreens": 1, "status": "HEAVY" },
-      { "stage": "v2 Rebuild", "desktopScore": 29.7, "mobileScore": 28.3, "desktopControls": 65, "desktopWords": 1210, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
-      { "stage": "Pass 1 (+Stories Hub & Unclipped Hero)", "desktopScore": 29.9, "mobileScore": 28.3, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 66, "desktopWords": 1225, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
-      { "stage": "Pass 2 (3-Col Install & Unified Worlds)", "desktopScore": 28.8, "mobileScore": 27.1, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 53, "desktopWords": 1242, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" },
-      { "stage": "Pass 3 Final (Mobile Polish & Copy Tightening)", "desktopScore": 28.3, "mobileScore": 26.7, "storiesDesktopScore": 26.7, "storiesMobileScore": 26.1, "desktopControls": 53, "desktopWords": 1084, "contrastFailures": 0, "heavyScreens": 0, "status": "CLEAR" }
+      {
+        "stage": "v1 Baseline",
+        "desktopScore": 41.3,
+        "mobileScore": 39.3,
+        "desktopControls": 67,
+        "desktopWords": 2108,
+        "contrastFailures": 28,
+        "heavyScreens": 1,
+        "status": "HEAVY"
+      },
+      {
+        "stage": "v2 Rebuild",
+        "desktopScore": 29.7,
+        "mobileScore": 28.3,
+        "desktopControls": 65,
+        "desktopWords": 1210,
+        "contrastFailures": 0,
+        "heavyScreens": 0,
+        "status": "CLEAR"
+      },
+      {
+        "stage": "Pass 1 (+Stories Hub & Unclipped Hero)",
+        "desktopScore": 29.9,
+        "mobileScore": 28.3,
+        "storiesDesktopScore": 26.7,
+        "storiesMobileScore": 26.1,
+        "desktopControls": 66,
+        "desktopWords": 1225,
+        "contrastFailures": 0,
+        "heavyScreens": 0,
+        "status": "CLEAR"
+      },
+      {
+        "stage": "Pass 2 (3-Col Install & Unified Worlds)",
+        "desktopScore": 28.8,
+        "mobileScore": 27.1,
+        "storiesDesktopScore": 26.7,
+        "storiesMobileScore": 26.1,
+        "desktopControls": 53,
+        "desktopWords": 1242,
+        "contrastFailures": 0,
+        "heavyScreens": 0,
+        "status": "CLEAR"
+      },
+      {
+        "stage": "Pass 3 Final (Mobile Polish & Copy Tightening)",
+        "desktopScore": 28.3,
+        "mobileScore": 26.7,
+        "storiesDesktopScore": 26.7,
+        "storiesMobileScore": 26.1,
+        "desktopControls": 53,
+        "desktopWords": 1084,
+        "contrastFailures": 0,
+        "heavyScreens": 0,
+        "status": "CLEAR"
+      }
+    ]
+  },
+  "media": {
+    "dressUpCastNb3": "https://ramblehollow.com/assets/dressup-cast-nb3.webp",
+    "sculptedHudIconsNb3": "https://ramblehollow.com/assets/hud-icons-nb3.webp",
+    "winterPortraits": [
+      "https://ramblehollow.com/assets/plush/puff-winter.webp",
+      "https://ramblehollow.com/assets/plush/sprout-winter.webp",
+      "https://ramblehollow.com/assets/plush/plum-winter.webp",
+      "https://ramblehollow.com/assets/plush/pip-winter.webp"
     ]
   }
 }
