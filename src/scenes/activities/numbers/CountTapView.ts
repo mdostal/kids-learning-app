@@ -81,7 +81,12 @@ export class CountTapView implements ActivityView {
     this.roundObjects.push(badge, num);
     if (!isCalm(this.s)) this.s.tweens.add({ targets: crab.img, y: crab.at.y - 16, duration: 120, yoyo: true });
     const r = this.game.current!;
-    if (k === r.n) sayThenRun(this.s, [numberLine(k)], () => this.s.say(line('cove.count-tap.ask')));
+    // Asked only while the answer is still wanted: a quick child has answered before the number is said, and
+    // this step's backup timer then spoke "How many crabs?" over the next round, or over the game's last words.
+    if (k === r.n)
+      sayThenRun(this.s, [numberLine(k)], () => {
+        if (!this.s.locked && this.game.current === r) this.s.say(line('cove.count-tap.ask'));
+      });
     else this.s.say(numberLine(k));
     this.updateTarget();
   }

@@ -86,6 +86,14 @@ describe('recorded voice', () => {
     expect(covered / plain.length).toBeGreaterThan(0.66);
   });
 
+  it('the line that ends every game ("Good job! All done!") is a recorded clip, never device speech', () => {
+    const voiced = withVoicePack(LINES, LEDA, 'x/');
+    const said = LINES.get('activity.all-done')!;
+    expect(said.text).toBe('Good job! All done!');
+    expect(voiced.get('activity.all-done')?.audio).toBe(`x/${textHash(said.text)}.ogg`);
+    expect(existsSync(`public/audio/voice/leda/${textHash(said.text)}.ogg`)).toBe(true);
+  });
+
   it('hands every unrecorded clinic cue to device speech until the next Leda run', () => {
     const spoken: string[] = [];
     const voice = new ClipVoice({

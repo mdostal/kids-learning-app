@@ -16,13 +16,17 @@
  * Grouping by the first digit keeps packs steady between releases: a new or changed line
  * changes one pack, and the others are not downloaded again.
  *
+ * Clips listed in content/voice-later.json arrive after the install (scripts/voice-sets.mjs readLater):
+ * they are left out of `<voice>.packs/` and packed the same way into `<voice>-later.packs/`, which the
+ * install leaves out (vite.config.ts) and the service worker fetches once the game is saved.
+ *
  * The output is made by `npm run build` and is not kept in git.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE_VOICE as SETS_BASE, inDefault, readVoiceSets } from './voice-sets.mjs';
+import { BASE_VOICE as SETS_BASE, inDefault, laterName, LATER_SUFFIX, readLater, readVoiceSets } from './voice-sets.mjs';
 
 export const CLIP_RE = /^([0-9a-f]{8})\.ogg$/;
 export const PACK_DIR_SUFFIX = '.packs';
@@ -42,9 +46,12 @@ function clipNames(dir) {
     .sort();
 }
 
-/** Packs one voice folder into `outDir`, leaving out the clips named in `skip`. Returns the index it wrote. */
-export function packVoice(clipDir, outDir, skip = new Set()) {
-  const clips = clipNames(clipDir).filter((c) => !skip.has(c));
+/**
+ * Packs one voice folder into `outDir`, leaving out the clips named in `skip`; with `only`, just the
+ * clips named in it. Returns the index it wrote.
+ */
+export function packVoice(clipDir, outDir, skip = new Set(), only = null) {
+  const clips = clipNames(clipDir).filter((c) => !skip.has(c) && (!only || only.has(c)));
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const index = { v: 1, packs: [], clips: {} };
@@ -70,22 +77,32 @@ export function packVoice(clipDir, outDir, skip = new Set()) {
 }
 
 /**
- * Packs every voice under `<publicDir>/audio/voice`. Returns [{ voice, clips, packs, bytes }]. `sets` are the
- * content/voice files (scripts/voice-sets.mjs readVoiceSets), read from the repo next to `publicDir` by default.
+ * Packs every voice under `<publicDir>/audio/voice`. Returns [{ voice, clips, packs, bytes }], with a
+ * second entry `<voice>-later` for a voice that has later clips. `sets` are the content/voice files
+ * (scripts/voice-sets.mjs readVoiceSets) and `later` the clips that arrive after the install (readLater),
+ * both read from the repo next to `publicDir` by default.
  */
-export function packAll(publicDir, sets = readVoiceSets(join(publicDir, '..'))) {
+export function packAll(publicDir, sets = readVoiceSets(join(publicDir, '..')), later = readLater(join(publicDir, '..'))) {
   const root = join(publicDir, 'audio', 'voice');
   if (!existsSync(root)) return [];
   const voices = readdirSync(root).filter((v) => !v.endsWith(PACK_DIR_SUFFIX) && statSync(join(root, v)).isDirectory());
+  const clash = voices.find((v) => v.endsWith(LATER_SUFFIX));
+  if (clash) throw new Error(`voice folder "${clash}": a name ending in "${LATER_SUFFIX}" is kept for later packs`);
   // The lines a default set recorded: the base voice's clips for them never play.
   const over = new Set(sets.filter((s) => s.voice !== BASE_VOICE && inDefault(s)).map((s) => s.voice));
   const recorded = new Set(voices.filter((v) => over.has(v)).flatMap((v) => clipNames(join(root, v))));
   const done = [];
+  const sized = (voice, index) => ({ voice, clips: Object.keys(index.clips).length, packs: index.packs.length, bytes: Object.values(index.clips).reduce((n, c) => n + c[2], 0) });
   for (const voice of voices) {
     const dir = join(root, voice);
-    const index = packVoice(dir, join(root, voice + PACK_DIR_SUFFIX), voice === BASE_VOICE ? recorded : new Set());
-    const bytes = Object.values(index.clips).reduce((n, c) => n + c[2], 0);
-    done.push({ voice, clips: Object.keys(index.clips).length, packs: index.packs.length, bytes });
+    const replaced = voice === BASE_VOICE ? recorded : new Set();
+    const after = later.get(voice) ?? new Set();
+    done.push(sized(voice, packVoice(dir, join(root, voice + PACK_DIR_SUFFIX), new Set([...replaced, ...after]))));
+    // The clips that arrive after the install, in packs of their own (a replaced clip never plays: left out here too).
+    const laterDir = join(root, laterName(voice) + PACK_DIR_SUFFIX);
+    const laterIndex = after.size ? packVoice(dir, laterDir, replaced, after) : null;
+    if (laterIndex && Object.keys(laterIndex.clips).length) done.push(sized(laterName(voice), laterIndex));
+    else rmSync(laterDir, { recursive: true, force: true });
   }
   return done;
 }

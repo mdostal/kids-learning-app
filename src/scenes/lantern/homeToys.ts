@@ -768,7 +768,7 @@ export class HomeToys {
         g.add(this.deck);
         // The planks lie flat with the deck; an icicle hangs straight down from the beam and the beaver stands on the bank.
         for (const part of CHIME_BRIDGE.parts) {
-          g.add(this.parts.get(`${CHIME_BRIDGE.id}/${part.id}`), { stance: part.id.startsWith('icicle-') ? 'hung' : 'flat' });
+          g.add(this.parts.get(`${CHIME_BRIDGE.id}/${part.id}`), { stance: part.hangs ? 'hung' : 'flat' });
         }
         g.add(this.beaver, { drawnY: this.beaverY, stance: 'standing', onPlace: (at) => (this.beaverY = at.y) });
       });
