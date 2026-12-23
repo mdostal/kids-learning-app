@@ -3,6 +3,7 @@ import { line } from '../../content';
 import { CountGame } from '../../core/activities/count';
 import { XMAS_COLORS } from '../../core/activities/rules';
 import { Palette } from '../../core/palette';
+import { reducedMotion } from '../../core/motion';
 import { Tex } from '../textures';
 import { markState } from '../../services';
 import type { ActivityScene, ActivityView } from './ActivityScene';
@@ -113,9 +114,11 @@ export class CountView implements ActivityView {
     this.s.feedback(out, { say: line('christmas.count.hint'), show: () => this.countAlong(n) });
     if (out.verdict === 'wrong') this.s.shake(button);
     if (out.verdict !== 'right') return;
-    this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
+    // The last answer under Calm or reduced motion: the ending is still, so the card does not pop and the box does not bounce (PANT-3322).
+    const still = out.done && reducedMotion(isCalm(this.s));
+    if (!still) this.s.tweens.add({ targets: button, scale: 1.3, duration: 160, yoyo: true });
     // The right card's number lands in the box above the tree.
-    this.note.found(n, isCalm(this.s));
+    this.note.found(n, isCalm(this.s) || still);
     if (out.done) {
       this.s.finish(line('christmas.count.done'));
       return;

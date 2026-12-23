@@ -28,6 +28,7 @@ import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addOrigamiSign } from './origamiSign';
+import { addJewelerSign } from './jewelerSign';
 import { addKiteSign } from './kiteSign';
 import { addToymakerSign } from './toymakerSign';
 import { addTheaterSign } from './theaterSign';
@@ -165,7 +166,9 @@ export class LanternWorldScene extends WorldScene {
     }
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-    // The Sprout Patch potting shed's greenhouse studio (PANT-2834).
+    // The Tide Pools beach hut's charm jeweler (PANT-2840).
+    if (place.id === 'tide-pools-hut') addJewelerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Sprout Patch potting shed's greenhouse and kitchen studios.
     if (place.id === 'sprout-patch-shed') {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
