@@ -28,3 +28,11 @@ at least 18 units apart (tested), so they never crowd at the smallest studio siz
   and SVG only: no new painted or 3D assets, nothing leaves the device.
 * The repo has no place named "Twilight Observatory Hill"; Music Pond is the existing dusk
   place with open sky, so the studio lives there until a dedicated hill is painted.
+
+## Offline install budget
+
+Keep the entire child studio in the offline install under the existing 55 MiB cap.
+Exclude only the lazy Sound Audit entry chunk, gated by isDevMapAllowed in
+src/main.ts, alongside Voice Studio. Its first use on a preview host needs a
+connection. Verify the chunk still builds, the worker omits it, and the
+precached game still includes Star Hill.
