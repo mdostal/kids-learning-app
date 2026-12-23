@@ -1,10 +1,13 @@
 import { expect, test, waitFor } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { studioOpen } from '../../src/core/lantern/studios';
 
 /** The bead sign in the Tide Pools hut window (src/scenes/lantern/jewelerSign.ts). */
 const SIGN = { x: 590, y: 230 };
 
+// Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
+test.skip(!studioOpen('jeweler'), 'studio closed until its hands-on revamp');
 test.describe('Charm Jeweler (PANT-2840)', () => {
   test('the Tide Pools sign opens the bead shop; beads are named, it closes back to the hut', async ({ page }) => {
     test.setTimeout(waitFor(180_000));
