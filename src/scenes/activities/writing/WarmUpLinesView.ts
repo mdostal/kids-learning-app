@@ -58,6 +58,8 @@ export class WarmUpLinesView implements ActivityView {
   private readonly look: WarmUpLook;
   /** When the "it is waiting for you" help was last said, so it is not said over itself. */
   private helped = -Infinity;
+  /** The flier's size at rest (a hop in progress must not be taken for it). */
+  private rest = 1;
 
   constructor(
     private readonly s: ActivityScene,
@@ -101,6 +103,7 @@ export class WarmUpLinesView implements ActivityView {
     this.home = addPicture(s, this.look.home, end.x, end.y - 30, 150, this.look.home === Tex.Cloud ? 84 : 150).setDepth(4);
     const size = this.a.flier;
     this.bug = addPicture(s, this.look.flier, start.x, start.y, size, size).setDepth(8);
+    this.rest = this.bug.scale;
     if (this.a.round > 0) moveLine(this.a.names[this.a.round]).forEach((id) => s.say(id));
     this.fill.clear();
     this.markTarget();
@@ -128,8 +131,10 @@ export class WarmUpLinesView implements ActivityView {
   /** The child is drawing and the flier is not coming along: say where it waits and make it hop. No "oops": nothing was wrong. */
   private help(): void {
     const now = this.s.time.now;
+    // Too soon after the last time: it stays due, and is said at the first move once the gap has passed.
     if (now - this.helped < HELP_GAP_MS) return;
     this.helped = now;
+    this.a.toldLost();
     this.s.noteRound('hint');
     markState('hint', 'lost');
     this.s.say(this.look.again);
@@ -140,7 +145,7 @@ export class WarmUpLinesView implements ActivityView {
     const before = this.a.follower.progress;
     const out = this.a.move(p);
     if (this.a.follower.progress !== before) this.drawFill();
-    else if (this.a.takeLost()) this.help();
+    else if (this.a.lost) this.help();
     if (out.verdict !== 'right') return;
     this.s.feedback(out, { say: '', show: () => {} });
     this.points.set(this.a.points);
@@ -149,7 +154,8 @@ export class WarmUpLinesView implements ActivityView {
     markState('trace', '');
     this.input.reset();
     const end = this.a.home;
-    this.s.tweens.add({ targets: this.bug, x: end.x, y: end.y - 40, scale: this.bug.scale * 0.8, duration: 400, ease: 'Sine.easeOut' });
+    this.s.tweens.killTweensOf(this.bug);
+    this.s.tweens.add({ targets: this.bug, x: end.x, y: end.y - 40, scale: this.rest * 0.8, duration: 400, ease: 'Sine.easeOut' });
     this.s.pop(this.home);
     if (out.done) return this.s.finish(this.look.done);
     this.s.praise();

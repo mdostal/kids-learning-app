@@ -34,7 +34,6 @@ interface Point {
   y: number;
 }
 
-/** How big a placed piece is drawn on a shrunken scene (a little bigger than true, so it can be seen). */
 /** Games where something rides the traced path to a goal, as in the game itself. */
 const RIDES: Partial<Record<string, { rider: string; goal: string }>> = {
   maze: { rider: Tex.Sled, goal: Tex.Present },
@@ -42,6 +41,7 @@ const RIDES: Partial<Record<string, { rider: string; goal: string }>> = {
   'cursive-warm-up': { rider: Tex.Kite, goal: Tex.Cloud },
 };
 
+/** How big a placed piece is drawn on a shrunken scene (a little bigger than true, so it can be seen). */
 function placedBox(art: SampleArt): number {
   if (art.art === 'piece') return Phaser.Math.Clamp(pieceBox(art.kind) * 0.45, 28, 110);
   if (art.art === 'snowball') return 68;
