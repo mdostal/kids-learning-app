@@ -28,6 +28,7 @@ export const CREDITS = {
         'Zod (zod) — Copyright (c) 2025 Colin McDonnell',
         '@capacitor/core, @capacitor/android and @capacitor/ios — Copyright (c) 2017-present Drifty Co.',
         '@capacitor-community/text-to-speech — Copyright (c) 2021 Robin Genz',
+        '@capacitor/preferences — Copyright 2020-present Ionic',
         'Vite preload helpers — Copyright (c) 2019-present, VoidZero Inc. and Vite contributors',
         'Rolldown runtime — Copyright (c) 2024-present VoidZero Inc. & Contributors',
         'workbox-core, workbox-precaching, workbox-routing and workbox-strategies — Copyright 2018 Google LLC',

@@ -1,8 +1,8 @@
 {
   "$comment": "Spoken lines for Doodle Path (docs/plan/activities.md 5.2, story K6). Ids are writing.<activity>.<key>. Every capital and numeral has a line describing its strokes (writing.upper.*, writing.digit.*), and so does every cursive letter (writing.cursive.lower.*, writing.cursive.upper.*; story K8), with the cursive warm-up moves in writing.cursive-move.*; letter names reuse letters.name.*, numbers and fish counting reuse numbers.*, shape names live in activity.shape.*. 20 words max per line.",
   "lines": {
-    "warm-up-lines.intro": { "text": "Help the ladybug get home! Start at the green dot and trace the path with your finger." },
-    "warm-up-lines.again": { "text": "Start at the green dot, where the ladybug is." },
+    "warm-up-lines.intro": { "text": "Help the ladybug get home! Put your finger on the ladybug, and pull it along the path." },
+    "warm-up-lines.again": { "text": "The ladybug is waiting for you. Put your finger on it. Then pull it along the path." },
     "warm-up-lines.done": { "text": "The ladybug is home! Your lines went down, across, up and around. That is how letters start." },
 
     "trace-shapes.intro": { "text": "Trace the shape. Start at the green dot and follow the arrow. Watch what it turns into!" },

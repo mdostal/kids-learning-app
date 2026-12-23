@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.0.0 / 2). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.0.1 / 3; 1.0.0 / 2 is the build sent to Play on 2026-12-23). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -34,6 +34,41 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - No service worker in the app. Capacitor serves the files from the APK, so it works offline from the first launch.
 - Permissions: only `INTERNET`, which the Capacitor template needs. The app loads nothing from the network (`tests/unit/privacy.test.ts` fails if `src/` ever adds a network call or an outside link). Removing the permission has not been tried on a device, so it stays for now (docs/decisions.md).
 - WebView debugging is on in debug builds and off in release builds (Capacitor's default).
+
+## The device's backup keeps the progress
+
+A family that turns on backup in the tablet's settings gets the stars back on a new or reset tablet. The game adds no account and makes no network call for it: Android's own backup (Auto Backup, up to 25 MB per app, in the grown-up's Google account, encrypted with the screen lock on Android 9 and newer) does the carrying.
+
+- The game saves in the WebView (`localStorage`). That is not a safe thing to back up: a half-restored browser profile is worse than none, and past 25 MB nothing is backed up at all. So in the app each save of `kla.progress`, `kla.phonics` and `kla.adaptive.v1` is also written, about 1.5 s later and again when the app goes to the background (the Reading Cabin's own saves of `kla.phonics` ride along with the next of either), to the app's native settings store through `@capacitor/preferences` (`src/core/backupMirror.ts`, `src/native.ts`). On Android that is `shared_prefs/CapacitorStorage.xml`.
+- The backup carries **only that file**. `android:dataExtractionRules` (`res/xml/data_extraction_rules.xml`, Android 12 and newer, cloud backup and device-to-device transfer) and `android:fullBackupContent` (`res/xml/backup_rules.xml`, Android 11 and older) each have one `<include>`, and an include means everything else is left out: the WebView profile (`app_webview`), databases and caches. `android:allowBackup` stays `true`.
+- At launch, before the game reads its progress: if the WebView has no usable progress and the settings store has one, the copy is put in. If both exist the WebView's wins (it is the live one). The launch waits at most 2 s for the settings store.
+- A game that had to start without the settings store's answer (it could not be read, or took longer than the 2 s) while the WebView had no progress is "unsure": what it saves could be a fresh start beside a good copy. The WebView remembers that (`kla.backup.unsure`), and nothing is written to the settings store. The next launch that gets an answer settles it: the one with more stars stays, the copy on a tie. If the copy answers late in the same launch, the running game stops saving the three records and the page starts again with the copy.
+- An Undo in the grown-ups' area that takes the tablet back to having no progress takes the copy out of the settings store too, so the undone copy does not come back at the next launch.
+- The three records are one set, joined by the child's id. While the WebView's progress is readable the settings store follows it, and a side record the WebView no longer has is taken out (a copy brought back in the grown-ups' area can come without a reading path), so one child's reading path never comes back on another child. While the progress is missing or unreadable nothing is written or taken out.
+- Not in the backup: saved pictures (IndexedDB), the grown-up PIN, the lock, sound and season settings. A restored tablet starts with no PIN.
+
+### Testing it on a device
+
+Run on 2026-12-23 on an Android 16 emulator (Google Play image, debug build, the local transport): the backup took only `CapacitorStorage.xml`; after an uninstall and install the data folder held only that file before the first launch; the first launch showed the stars and both children again; pressing Home wrote a fresh save to the file. **Not run yet**: a real tablet, Google's own transport (a backup to a Google account), a device-to-device transfer, a release build, and Android 11 or older (`backup_rules.xml`). The steps, with a debug or release build installed and USB debugging on:
+
+```sh
+adb shell bmgr enabled                      # must say "enabled" (Settings, Google, Backup)
+adb shell bmgr list transports              # the one with * is in use
+# play until there is a star or two, press Home (the copy is written when the app goes to the background), then:
+adb shell run-as app.ramblehollow cat shared_prefs/CapacitorStorage.xml | head -c 400   # debug builds only: the mirror is there
+adb shell bmgr backupnow app.ramblehollow   # want "Package app.ramblehollow with result: Success"
+adb uninstall app.ramblehollow
+adb install build/android/kids-learning-app-debug.apk    # Android restores the backup during the install
+# open the app: the stars are back. If not, restore by hand and look at the log:
+adb shell bmgr restore app.ramblehollow
+adb logcat -d | grep -i -E "BackupManager|FullRestore|ramblehollow"
+```
+
+To test without a Google account, switch to the local transport first: `adb shell bmgr transport com.android.localtransport/.LocalTransport` (and back afterwards, with the name `bmgr list transports` showed). To see exactly which files a backup takes: `adb shell bmgr backupnow app.ramblehollow --monitor-verbose`.
+
+Two things to check on a real tablet: that the restored file is only `CapacitorStorage.xml`, and that a tablet with stars of its own is not overwritten by an older backup (install over the top, without uninstalling: the stars stay; seen on the emulator).
+
+The other way to move progress, on every platform, is the file a grown-up saves and brings back in the grown-ups' area (Device, "Keep the progress"; `src/core/progressCopy.ts`). In the Android app "Bring back a copy" works through the system file picker (run on the same emulator: pick a file in Downloads, see what it holds, Replace, the stars change and the settings store follows); "Save a copy" is not shown, because the WebView can neither download a file nor open the share sheet, and a button that does nothing is worse than none. A grown-up who wants a file from an Android tablet has the device backup instead.
 
 ## Release signing (upload key)
 

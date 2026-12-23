@@ -9,7 +9,7 @@
 
 **Ramble Hollow** (`github.com/mdostal/kids-learning-app`) is an open-source, MIT-licensed, 100% free learning world for children ages **3 to 7**.
 
-Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids explore a hand-painted winter village inhabited by **12 original 3D plushie creatures**, walk through cozy doors into **10 themed worlds**, and play **113 voice-guided learning activities** covering phonics & reading, math & number sense, print & cursive handwriting, calm art & music, creative building, nature walks, and culturally researched winter holidays (Christmas, Hanukkah, and Kwanzaa).
+Instead of paywalled flashcards, noisy ads, or dark-pattern subscriptions, kids explore a painted winter village inhabited by **12 original 3D plushie creatures**, walk through cozy doors into **10 themed worlds**, and play **118 voice-guided learning activities** covering phonics & reading, math & number sense, print & cursive handwriting, calm art & music, creative building, nature walks, and culturally researched winter holidays (Christmas, Hanukkah, and Kwanzaa).
 
 ### Core Positioning Pillars
 1. **\$0 Forever, Zero Extraction:** No ads, no subscriptions, no accounts, no in-app purchases, no upsells.
@@ -137,7 +137,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
   > A few engineering choices I thought HN might find interesting:
   > 1. **CI-enforced zero-network privacy (`tests/unit/privacy.test.ts`):** Every PR scans all 307 files in `src/` and fails if `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `window.open`, `_blank`, or any external `http(s)://` URL appears. All 4 child profiles, stickers, and drawings stay strictly in `localStorage`.
   > 2. **16-pack offline voice bundler:** The game has 2,141 spoken lines and 1,839 recorded OGG clips so kids never need to read. Pre-caching ~2,300 individual files stalled mobile PWA installs, so we pack them at build time into 16 bundles.
-  > 3. **Hybrid Three.js → Phaser 3 with adaptive quality:** On launch, a Three.js camera swoops down into the hand-painted 3×3 winter village before handing off to 60 fps Phaser 3 gameplay with 12 original 3D plushie sprite sheets. Older tablets drop cleanly to `balanced` or `lite` tiers.
+  > 3. **Hybrid Three.js → Phaser 3 with adaptive quality:** On launch, a Three.js camera swoops down into the painted 3×3 winter village before handing off to 60 fps Phaser 3 gameplay with 12 original 3D plushie sprite sheets. Older tablets drop cleanly to `balanced` or `lite` tiers.
   > 4. **113 activities & custom-stroke cursive:** Covers phonics/reading (Letter Garden), concrete math (Counting Cove), print + custom-stroke school cursive (Doodle Path), music/calm (Cloud Meadow), creative building (Maker Barn), nature walks, and respectful Christmas/Hanukkah/Kwanzaa worlds.
   > 5. **Built-in Dev Map Editor (`?devmap=1`):** In dev/preview builds, toggle Dev Mode to drag buildings/characters/trees, draw paths, annotate feedback on canvas, and export JSON coordinates.
   >
@@ -147,7 +147,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
 
 ### Channel 2: Reddit Playbook
 - **r/opensource & r/webdev & r/gamedev:**
-  - *Headline:* `I open-sourced Ramble Hollow — a 100% free, zero-network 3D-plushie learning world for ages 3–7 (113 games, Phaser 3 + Three.js, 1,578 unit tests, MIT)`
+  - *Headline:* `I open-sourced Ramble Hollow — a 100% free, zero-network 3D-plushie learning world for ages 3–7 (118 games, Phaser 3 + Three.js, 1,578 unit tests, MIT)`
   - *Visual:* Attach `website/assets/flyin-3d.webp` + `website/assets/hero-village.webp` + `website/assets/dev-map-editor.webp`.
   - *Key angle:* Show the `privacy.test.ts` static-check snippet + Dev Map Editor + 16-pack offline voice solution.
 - **r/parenting & r/homeschool & r/ECEProfessionals:**
@@ -166,7 +166,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
 ### Channel 4: X / Twitter Launch Thread (6 Posts)
 1. **Post 1 (Hook + 3D Fly-In Video/Image):**
    > Every kids' learning app wanted \$12/mo and tracked toddlers.
-   > So over the last 18 days we built **Ramble Hollow**: a cozy 3D-plushie learning world with **113 voice-guided games** across 10 worlds — and just open-sourced the entire thing under MIT.
+   > So over the last 18 days we built **Ramble Hollow**: a cozy 3D-plushie learning world with **118 voice-guided games** across 10 worlds — and just open-sourced the entire thing under MIT.
    > \$0 forever. 0 ads. 0 accounts. 0 network calls.
    > Play free right now: https://ramblehollow.app
 2. **Post 2 (Cast Visual):** Meet the 12 original 3D plushie friends — Lantern Sprite, Nubbin, Wick, Glim, Pipkin, Bramble, Rocket Panda, Ember, and the Dress-Up House crew (plus wearable winter scarves, mittens & rain boots).
@@ -189,7 +189,7 @@ This is the core **behind-the-scenes narrative** for technical blogs, Show HN, L
 
 ### Channel 6: 60-Second Short-Form Video Script (YouTube Shorts / TikTok / Reels)
 - **0:00–0:08 (Hook):** Screen capture of the 3D Three.js camera swooping down into snowy Ramble Hollow.
-  *VO:* "Most kids' learning apps charge \$12 a month and track your kid. So we built a 113-game 3D plushie world—and made it free and open source forever."
+  *VO:* "Most kids' learning apps charge \$12 a month and track your kid. So we built a 118-game 3D plushie world—and made it free and open source forever."
 - **0:08–0:22 (Gameplay Montage):** Lantern Sprite walking past Nubbin & Bramble → stepping into Letter Garden (phonics), Counting Cove (hopping frogs), Doodle Path (cursive tracing), and Hanukkah/Christmas/Kwanzaa cabins.
   *VO:* "Ten painted worlds, twelve original plushie friends, and over 2,100 spoken lines—so toddlers can play completely on their own, even on airplane mode."
 - **0:22–0:38 (How We Built It):** Quick cuts of `?devmap=1` dragging trees & paths, 4×2 plushie sprite sheets, and `privacy.test.ts` passing 1,578 tests.

@@ -297,7 +297,7 @@ Every step runs even when an earlier one fails, and the summary lists PASS, FAIL
 - **iPad app:** needs a Mac with Xcode and the founder's Apple account; the two paths (his Mac, or CI with an App Store Connect API key) are in docs/ios.md.
 - **PWA:** serve the build over HTTPS (service workers need a secure origin, except on `localhost`), open it in Safari or Chrome, then "Add to Home Screen". It opens fullscreen in landscape and works offline from then on.
 
-Store listings, the kids-category checklist and the privacy policy: docs/store.md. PR screenshots: `npx playwright test --config playwright.media.config.ts tests/media/store.spec.ts` writes `docs/media/store-*.png`. The native projects are `android/` and `ios/` (Capacitor 8, `capacitor.config.ts`); `npx cap sync` copies `dist/` into them. `src/native.ts` is the only code that knows it runs in the app (native speech; no service worker there).
+Store listings, the kids-category checklist and the privacy policy: docs/store.md. PR screenshots: `npx playwright test --config playwright.media.config.ts tests/media/store.spec.ts` writes `docs/media/store-*.png`. The native projects are `android/` and `ios/` (Capacitor 8, `capacitor.config.ts`); `npx cap sync` copies `dist/` into them. `src/native.ts` is the only code that knows it runs in the app (native speech; no service worker there; the progress mirrored to the native settings store so the tablet's own backup carries it, `src/core/backupMirror.ts`). A grown-up can also save the progress as a file and bring it back on any platform (`src/core/progressCopy.ts`; the file's format is in docs/decisions.md, 2026-12-23).
 
 ## Hosting (Vercel)
 

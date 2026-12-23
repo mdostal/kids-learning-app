@@ -8,10 +8,21 @@ An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. 
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.0.0 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
-- `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected, no required-reason APIs.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.0.1 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen rendered from `public/icons/icon.svg` by `scripts/make-native-icons.mjs`.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
+
+## The iPad's backup keeps the progress
+
+The same mirror as on Android (docs/android.md, `src/core/backupMirror.ts`): in the app each save of the progress is also written to UserDefaults through `@capacitor/preferences` (keys `CapacitorStorage.kla.progress`, `.kla.phonics`, `.kla.adaptive.v1`), and on a launch with no usable progress in the web view the copy is put back. The game adds no account and makes no network call for it; the iPad's own backup (iCloud or a computer), if the family has it on, does the carrying.
+
+- Nothing to configure. UserDefaults is a file in the app's `Library/Preferences`, and Apple's File System Programming Guide says the contents of `Library` other than `Caches` are in iCloud and computer backups.
+- **Verified:** only that the plugin is in the Swift package list (`ios/App/CapApp-SPM/Package.swift`, written by `npx cap sync ios`) and that the rules pass their unit tests with a fake store.
+- **Not verified:** the app has not been built with the plugin on a Mac, and no backup and restore has been run on an iPad. On an iPad the web view's own storage (`Library/WebKit`) is probably in the backup too, in which case the mirror is only a second line; that has not been checked either.
+- To check on an iPad: play to a star, press Home, back up (Settings, the Apple ID, iCloud, iCloud Backup, Back Up Now, or Finder on a Mac), delete the app, restore the iPad from that backup or set up another iPad from it, open the app.
+
+"Keep the progress" in the grown-ups' area (`src/parent/copyFile.ts`): "Bring back a copy" opens the Files picker. "Save a copy" is shown only when the web view says it can share a file (`navigator.canShare`), and then opens the share sheet (Save to Files, AirDrop). Whether the app's web view says so has **not** been checked on an iPad; if it does not, the button is not shown and the page says why.
 
 ## Before either path: refresh the web files
 
@@ -111,6 +122,7 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Not uploaded yet: the app record did not exist on 2026-12-23 (see the last two points of path C).
 - The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
 - Paths A and B have not been tried.
+- The 1.0.0 build of 2026-12-23 was made before `@capacitor/preferences` was added. The next build is the first with it (see "The iPad's backup keeps the progress").
 
 ## Store submission
 

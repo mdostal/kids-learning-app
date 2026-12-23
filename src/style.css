@@ -747,3 +747,10 @@ html, body {
 #parent .p-step-icon svg { width: 40px; height: 40px; display: block; }
 #parent .p-install-go { background: #0f766e; color: #ffffff; margin: 6px 0; }
 #parent .p-install-go:disabled { opacity: 0.55; cursor: default; }
+/* Keep the progress: save a copy, bring one back (src/parent/parentArea.ts copySection). */
+#parent .p-copy-note { font-weight: 700; color: #0f766e; }
+#parent .p-copy-note[data-bad="yes"] { color: #b91c1c; }
+#parent .p-copy-ask { background: #ffffff; border: 3px solid #e8c88a; border-radius: 16px; padding: 10px 14px; margin: 8px 0; }
+#parent .p-copy-ask p { font-size: 18px; }
+#parent .p-copy-replaces { font-weight: 700; }
+#parent .p-copy button:disabled { opacity: 0.55; cursor: default; }

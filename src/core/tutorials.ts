@@ -350,8 +350,8 @@ function choice(prompt: string, choices: ChoiceSample['choices'], answerIndex: 0
   return { demo: 'tap-choice', sample: { choice: { prompt, choices, answerIndex, secondPrompt, secondAnswerIndex } }, steps: steps(first, second, finish) };
 }
 
-function trace(glyph: string, second: string, cursive = false): Sample {
-  return { demo: 'trace-stroke', sample: { trace: { glyph, cursive } }, steps: steps('Put your finger on the green dot and follow the line.', second, 'Finish writing to earn a star!') };
+function trace(glyph: string, second: string, cursive = false, first = 'Put your finger on the green dot and follow the line.'): Sample {
+  return { demo: 'trace-stroke', sample: { trace: { glyph, cursive } }, steps: steps(first, second, 'Finish writing to earn a star!') };
 }
 
 /** Step 1: pick a color, then tap a part of the picture (or draw). Step 2: the same with the next color. */
@@ -838,7 +838,7 @@ export const TUTORIALS: Record<ActivityKind, CustomSpec> = {
   ),
 
   // Each writing sample uses the same stroke data as its activity.
-  'warm-up-lines': trace('zigzag', 'Pull the ladybug along the path, up and down, all the way home.'),
+  'warm-up-lines': trace('zigzag', 'Pull the ladybug along the path, up and down, all the way home.', false, 'Put your finger on the ladybug.'),
   'trace-shapes': trace('circle', 'Go all the way around the circle.'),
   'print-upper-lines': trace('E', 'Draw the straight lines of big E.'),
   'print-upper-slants': trace('A', 'Slant down each side of big A.'),
@@ -849,7 +849,7 @@ export const TUTORIALS: Record<ActivityKind, CustomSpec> = {
   'print-lower-humps': trace('n', 'Make the hump of little n.'),
   'print-lower-rest': trace('e', 'Go across and around for little e.'),
   'letter-partners': trace('Aa', 'Write big A, then its little partner.'),
-  'cursive-warm-up': trace('loops', 'Keep moving through the loops.'),
+  'cursive-warm-up': trace('loops', 'Keep moving through the loops.', false, 'Put your finger on the kite.'),
   'cursive-lower-1': trace('u', 'Swing up to start little u.', true),
   'cursive-lower-2': trace('a', 'Curve over and around for little a.', true),
   'cursive-upper': trace('C', 'Sweep around to make a big C.', true),
