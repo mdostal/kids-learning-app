@@ -1,11 +1,10 @@
-import { lineGroup } from '../content';
 import {
   KiteStudio, MAX_BOWS, SKY_COLS, SKY_ROWS, colors, flight, shapes, sides,
   type Color, type Goal, type Kite, type Outcome, type Shape, type Side, type Wind,
 } from '../core/lantern/kites';
-import { Tones } from '../core/sound';
+import { Tones, type Tone } from '../core/sound';
 import type { Services } from '../services';
-import { rackItem } from './studioRack';
+import { add, control, rackItem, studioVoice } from './studioRack';
 import './kites.css';
 
 /** The rack's shape pictures. */
@@ -29,40 +28,8 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
   // Free play holds one tissue colour at a time, and the kite is either on the bench or in the sky.
   let held: Color | undefined;
   let flying = false;
-  let then: { id: string; next: () => void } | undefined;
   let demo: Animation | undefined;
-  const cues = lineGroup('kites.');
-  const offSpeak = lines.onSpeak((line, speaking) => {
-    if (speaking || then?.id !== line.id) return;
-    const { next } = then;
-    then = undefined;
-    next();
-  });
-
-  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
-    then = undefined;
-    const id = 'kites.' + key;
-    if (!cues.includes(id)) return;
-    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
-    const spoken = lines.say(id);
-    for (const k of Object.keys(slots)) lines.setSlot(k, '');
-    if (next) {
-      if (spoken) then = { id, next };
-      else next();
-    }
-  }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
-  }
-  function control(parent: HTMLElement, name: string, picture = '', css = '') {
-    const el = add('button', parent, css);
-    el.ariaLabel = name;
-    el.innerHTML = picture;
-    return el;
-  }
+  const { say, hush } = studioVoice(lines, 'kites.');
 
   const bar = add('header', dialog);
   const back = control(bar, 'Back', '↩️');
@@ -168,6 +135,17 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
   function persist() {
     progress.setKites(game.save());
   }
+  /** Play a tone, save and redraw: every finished free-play action. */
+  function tick(tone: readonly Tone[] = Tones.rustle) {
+    sound.play(tone);
+    persist();
+    draw();
+  }
+  /** Run a lesson action and react to it. */
+  function act(run: () => Outcome) {
+    const was = game.goal;
+    after(run(), was);
+  }
   function cheer(text: string) {
     reaction.textContent = text;
     if (calm) return;
@@ -208,13 +186,10 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
   function chooseShape(s: Shape) {
     if (game.free) {
       game.shape(s);
-      sound.play(Tones.rustle);
-      persist();
-      draw();
+      tick();
       return say('about-' + s);
     }
-    const was = game.goal;
-    after(game.shape(s), was);
+    act(() => game.shape(s));
   }
   function chooseColor(c: Color) {
     if (game.free) {
@@ -222,8 +197,7 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
       draw();
       return say('pick-color', { color: c });
     }
-    const was = game.goal;
-    after(game.paint(c), was);
+    act(() => game.paint(c));
   }
   /** A tap on a wing, or a colour slid onto it. */
   function onWing(side: Side, use?: Color) {
@@ -239,25 +213,20 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
       return say('first');
     }
     game.paint(held, side);
-    sound.play(Tones.rustle);
-    persist();
-    draw();
+    tick();
   }
   function wiggle(target: HTMLElement) {
     target.classList.add('hint');
     if (!calm) demo = target.animate([{ rotate: '0deg' }, { rotate: '-12deg' }, { rotate: '12deg' }, { rotate: '0deg' }], { duration: 700, iterations: 3 });
   }
 
-  cards.forEach((el, side) => { el.onclick = () => { const was = game.goal; after(game.choose(side as 0 | 1), was); }; });
+  cards.forEach((el, side) => { el.onclick = () => act(() => game.choose(side as 0 | 1)); });
   wings.forEach((el, i) => { el.onclick = () => onWing(sides[i]); });
   cells.forEach((el, i) => {
     el.onclick = () => {
       const done = game.swoop(i);
       if (!done) return;
-      if (done === 'ok') sound.play(Tones.whoosh);
-      else sound.play(Tones.chime);
-      persist();
-      draw();
+      tick(done === 'ok' ? Tones.whoosh : Tones.chime);
       if (done === 'more') {
         cheer('🔔');
         say('ring');
@@ -274,32 +243,21 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
         return say('full');
       }
       game.bow();
-      sound.play(Tones.rustle);
-      persist();
-      draw();
+      tick();
       return say('bow', { count: String(game.kite.bows) });
     }
-    const was = game.goal;
-    after(game.bow(), was);
+    act(() => game.bow());
   };
   snip.onclick = () => {
-    if (!game.snip()) return;
-    sound.play(Tones.rustle);
-    persist();
-    draw();
+    if (game.snip()) tick();
   };
   ribbon.onclick = () => {
     game.ribbon();
-    sound.play(Tones.rustle);
-    persist();
-    draw();
+    tick();
     if (game.kite.tails > 1) say('ribbon');
   };
   fly.onclick = () => {
-    if (!game.free) {
-      const was = game.goal;
-      return after(game.launch(), was);
-    }
+    if (!game.free) return act(() => game.launch());
     flying = !flying;
     if (flying) game.launch();
     sound.play(Tones.whoosh);
@@ -338,8 +296,7 @@ export function openKiteWorkshop({ progress, lines, sound }: Services, resume: (
   back.onclick = () => dialog.close();
   dialog.onclose = () => {
     demo?.cancel();
-    then = undefined;
-    offSpeak();
+    hush();
     lines.stop();
     persist();
     dialog.remove();

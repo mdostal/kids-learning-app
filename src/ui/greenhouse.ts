@@ -1,10 +1,9 @@
-import { lineGroup } from '../content';
 import {
   Greenhouse, needs, plants, stages, stageOf, visitorOf,
   type Light, type Outcome, type Plant, type Pot, type Soil, type Stage, type Tool, type Visitor,
 } from '../core/lantern/greenhouse';
 import type { Services } from '../services';
-import { rackItem } from './studioRack';
+import { add, control, rackItem, studioVoice } from './studioRack';
 import './greenhouse.css';
 
 const plantNames: Record<Plant, string> = {
@@ -41,40 +40,8 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
   dialog.ariaLabel = 'Garden Greenhouse';
   let selected: Exclude<Pick, Plant> | undefined;
   let seed: Plant = 'sunflower';
-  let then: { id: string; next: () => void } | undefined;
   let demo: Animation | undefined;
-  const cues = lineGroup('greenhouse.');
-  const offSpeak = lines.onSpeak((line, speaking) => {
-    if (speaking || then?.id !== line.id) return;
-    const { next } = then;
-    then = undefined;
-    next();
-  });
-
-  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
-    then = undefined;
-    const id = 'greenhouse.' + key;
-    if (!cues.includes(id)) return next?.();
-    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
-    const spoken = lines.say(id);
-    for (const k of Object.keys(slots)) lines.setSlot(k, '');
-    if (next) {
-      if (spoken) then = { id, next };
-      else next();
-    }
-  }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
-  }
-  function control(parent: HTMLElement, name: string, picture = '', css = '') {
-    const el = add('button', parent, css);
-    el.ariaLabel = name;
-    el.innerHTML = picture;
-    return el;
-  }
+  const { say, hush } = studioVoice(lines, 'greenhouse.', true);
 
   const bar = add('header', dialog);
   const back = control(bar, 'Back', '↩️');
@@ -303,8 +270,7 @@ export function openGreenhouse({ progress, lines }: Services, resume: () => void
   back.onclick = () => dialog.close();
   dialog.onclose = () => {
     demo?.cancel();
-    then = undefined;
-    offSpeak();
+    hush();
     lines.stop();
     persist();
     dialog.remove();
