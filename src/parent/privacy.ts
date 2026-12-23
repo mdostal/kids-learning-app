@@ -3,7 +3,7 @@
  * public/privacy.html for the store listings (docs/store.md). A unit test keeps the two the same.
  */
 
-export const PRIVACY_UPDATED = '2026-12-16';
+export const PRIVACY_UPDATED = '2026-12-23';
 
 export interface PolicyPart {
   readonly heading: string;
@@ -23,6 +23,14 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
       "Stars, levels and settings for each child, the animal badge and the optional first name a grown-up types, and the pictures saved in the app. They are kept in the app's own storage on this tablet and are never sent anywhere.",
       'Reset progress in this area clears a child\'s stars. Removing a child or deleting the app removes everything it kept.',
       "If you back up the whole tablet (for example with your Google or iCloud backup), that backup can include the app's storage. That is your own backup, controlled by your device settings; we never see it.",
+      "So that such a backup can bring the progress back on a new or reset tablet, the tablet apps keep a second copy of each child's stars, levels and settings (with the first name, if one was typed) in the app's own settings on the device. On Android that copy is the only part of the app your Google backup carries. The app adds no account for this and sends nothing itself: whether your device backs up, and where to, is your own device setting.",
+    ],
+  },
+  {
+    heading: 'A copy you keep yourself',
+    text: [
+      "In the grown-ups' area you can save a copy of the progress as a small file, and bring a copy back into the app on this device or another one. The file holds each child's stars, levels and settings, and the first name if one was typed. It does not hold the grown-up PIN or the saved pictures.",
+      'The file goes only where you put it. The app does not send it anywhere, and we never see it. Anyone you give the file to can read what is in it, so keep it as you would any family file.',
     ],
   },
   {

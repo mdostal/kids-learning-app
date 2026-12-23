@@ -503,16 +503,31 @@ function parseChild(v: unknown): Child | null {
 
 /** Turn whatever was stored into valid progress, keeping every part that still makes sense. */
 export function parseProgress(raw: string | null): ProgressData {
-  const fresh = freshProgress();
-  if (!raw) return fresh;
+  return readProgress(raw) ?? freshProgress();
+}
+
+/**
+ * The saved progress, or null when there is none to keep: nothing stored, not JSON, another
+ * version, or no child that still makes sense. `parseProgress` starts fresh in those cases; a
+ * grown-up bringing back a copy, and the tablet's backup copy, must tell the two apart
+ * (src/core/progressCopy.ts, src/core/backupMirror.ts).
+ */
+export function readProgress(raw: string | null): ProgressData | null {
+  if (!raw) return null;
   let json: unknown;
   try {
     json = JSON.parse(raw);
   } catch {
-    return fresh;
+    return null;
   }
+  return progressFrom(json);
+}
+
+/** The same for a value already read from JSON. */
+export function progressFrom(json: unknown): ProgressData | null {
+  const fresh = freshProgress();
   const o = obj(json);
-  if (!o) return fresh;
+  if (!o) return null;
   if (o.v === 1) {
     // Version 1 had one child: its stars, finds and mode become the first child.
     const child = fresh.children[0];
@@ -521,7 +536,7 @@ export function parseProgress(raw: string | null): ProgressData {
     child.finds = findIds(o.finds);
     return fresh;
   }
-  if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return fresh;
+  if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return null;
   const children: Child[] = [];
   for (const c of o.children) {
     const child = parseChild(c);
@@ -530,7 +545,7 @@ export function parseProgress(raw: string | null): ProgressData {
     if (children.some((x) => x.id === child.id || x.badge === child.badge)) continue;
     children.push(child);
   }
-  if (children.length === 0) return fresh;
+  if (children.length === 0) return null;
   const current = children.some((c) => c.id === o.current) ? (o.current as string) : children[0].id;
   return { v: PROGRESS_VERSION, children, current };
 }
@@ -632,6 +647,16 @@ export class Progress {
     }
     this.data = parseProgress(raw);
     return this.snapshot();
+  }
+
+  /**
+   * The saved progress was replaced from outside play (a grown-up brought back a copy, or undid
+   * that): read it again and tell the listeners, so the voice, calm setting and stars are the new ones.
+   */
+  reload(): void {
+    this.load();
+    this.visit = null;
+    this.listeners.forEach((fn) => fn(this));
   }
 
   snapshot(): ProgressData {

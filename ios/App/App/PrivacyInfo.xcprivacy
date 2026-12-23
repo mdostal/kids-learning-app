@@ -2,7 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- The app's privacy manifest (docs/store.md): no tracking, no tracking domains, no data
      collected. Progress and saved pictures stay in the app's web storage on the iPad.
-     Capacitor's own frameworks ship their own manifests for the APIs they use. -->
+     Capacitor's own frameworks ship their own manifests for the APIs they use.
+     One required-reason API: UserDefaults, reason CA92.1 (read and write values only this app
+     can see). The Preferences plugin keeps a mirror of the progress there, so the iPad's own
+     backup carries it (src/core/backupMirror.ts, docs/ios.md). -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -12,6 +15,15 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

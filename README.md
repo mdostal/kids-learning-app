@@ -88,7 +88,7 @@ Every resident has both a **Personal Name** and a **Creature Species** (defined 
 Our privacy guarantee isn't just marketing copy — it is **unit-tested on every single commit** by [`tests/unit/privacy.test.ts`](tests/unit/privacy.test.ts):
 
 - **Zero network calls in `src/`:** Static analysis fails CI if `fetch(`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `window.open(`, `_blank`, `location.href =`, or any external `http(s)://` URL ever enters `src/`.
-- **100% On-Device Storage:** Up to 4 child profiles per tablet, each with an animal badge, progress, stars, sticker book, drawings, and adaptive difficulty stored strictly in `localStorage`.
+- **100% On-Device Storage:** Up to 4 child profiles per tablet, each with an animal badge, progress, stars, sticker book, drawings, and adaptive difficulty stored strictly in `localStorage`. No account and no sync: in the tablet apps the progress is also mirrored to the app's own settings store so the family's own device backup can carry it, and a grown-up can save the progress as a file and bring it back on another device (docs/decisions.md, 2026-12-23).
 - **Grown-Up Gate:** Parent settings, per-child progress reports, and print/export controls sit behind a hold-and-solve adult gate.
 - **100% Offline PWA:** **2,581 pre-recorded voice clips** are packed at build time into voice packs. The first voice run (1,843 clips) is in the install's **precache voice packs** (16 per voice), so the entire game installs cleanly onto an iPad or Android tablet and plays on airplane mode; the 738 clips made since arrive in 16 more packs from the same site right after the install, and until then the tablet's own voice speaks those lines.
 
