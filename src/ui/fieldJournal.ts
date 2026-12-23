@@ -22,35 +22,36 @@ const findNames: Record<Find, string> = {
 const toothed = Array.from({ length: 28 }, (_, i) => {
   const a = (i / 28) * Math.PI * 2;
   const r = i % 2 ? 0.9 : 1;
-  return `${(24 + Math.sin(a) * 13 * r).toFixed(1)},${(23 - Math.cos(a) * 18 * r).toFixed(1)}`;
+  return [24 + Math.sin(a) * 13 * r, 23 - Math.cos(a) * 18 * r].map(Math.round).join();
 }).join(' ');
 
-/** Each find's outline in a 48 × 48 box: the shape a crayon rubbing picks up. */
+/** Each find's outline in a 48 × 48 box, with its veins (class v): the shape a crayon rubbing picks up. */
 const outlines: Record<Find, string> = {
-  oak: '<path d="M24 4C30 6 26 11 32 12C38 12 34 18 38 21C43 24 36 28 36 31C38 36 31 36 28 38L26 44H22L20 38C17 36 10 36 12 31C12 28 5 24 10 21C14 18 10 12 16 12C22 11 18 6 24 4Z"/><path class="vein" d="M24 8V42M24 18L31 15M24 18L17 15M24 27L33 24M24 27L15 24"/>',
-  birch: `<polygon points="${toothed}"/><path class="vein" d="M24 5V45M24 16L31 12M24 16L17 12M24 25L33 20M24 25L15 20M24 33L31 29M24 33L17 29"/>`,
-  pine: '<path class="vein" d="M24 44V20"/><path class="needle" d="M24 22L10 6M24 22L16 4M24 22L24 3M24 22L32 4M24 22L38 6M24 30L8 18M24 30L40 18"/>',
-  dogwood: '<path d="M24 4C37 12 39 30 24 42C9 30 11 12 24 4Z"/><path class="vein" d="M24 8V46M24 18C28 16 31 17 33 19M24 18C20 16 17 17 15 19M24 28C28 26 32 27 34 30M24 28C20 26 16 27 14 30"/>',
-  pinecone: '<ellipse cx="24" cy="25" rx="12" ry="18"/><path class="vein" d="M13 17L24 23L35 17M12 25L24 31L36 25M13 33L24 39L35 33M17 10L24 15L31 10"/><path class="vein" d="M24 7V3"/>',
-  feather: '<path d="M30 4C40 14 36 30 22 40C16 36 14 22 30 4Z"/><path class="vein" d="M30 4C28 18 24 32 12 46M28 14L35 16M26 22L35 24M23 30L31 33M28 14L20 18M25 22L17 27"/>',
-  bark: '<rect x="8" y="5" width="32" height="38" rx="5"/><path class="vein" d="M14 7C12 16 17 24 13 41M22 7C24 15 20 26 23 41M30 7C28 17 33 25 30 41M36 9C37 18 35 30 37 39"/>',
+  oak: '<path d="M24 4c6 2 2 7 8 8 6 0 2 6 6 9 5 3-2 7-2 10 2 5-5 5-8 7l-2 6h-4l-2-6c-3-2-10-2-8-7 0-3-7-7-2-10 4-3 0-9 6-9 6-1 2-6 8-8z"/><path class="v" d="M24 8v34m0-24 7-3m-7 3-7-3m7 12 9-3m-9 3-9-3"/>',
+  birch: `<polygon points="${toothed}"/><path class="v" d="M24 5v40m0-29 7-4m-7 4-7-4m7 13 9-5m-9 5-9-5m9 13 7-4m-7 4-7-4"/>`,
+  pine: '<path d="M24 44V20m0 2L10 6m14 16-8-18m8 18V3m0 19 8-18m-8 18L38 6M24 30 8 18m16 12 16-12"/>',
+  dogwood: '<path d="M24 4c13 8 15 26 0 38-15-12-13-30 0-38z"/><path class="v" d="M24 8v38m0-28c4-2 7-1 9 1m-9-1c-4-2-7-1-9 1m9 9c4-2 8-1 10 2m-10-2c-4-2-8-1-10 2"/>',
+  pinecone: '<ellipse cx="24" cy="25" rx="12" ry="18"/><path class="v" d="m13 17 11 6 11-6m-23 8 12 6 12-6m-23 8 11 6 11-6M17 10l7 5 7-5m-7-3V3"/>',
+  feather: '<path d="M30 4c10 10 6 26-8 36-6-4-8-18 8-36z"/><path class="v" d="M30 4c-2 14-6 28-18 42m16-32 7 2m-9 6 9 2m-12 6 8 3m-3-19-8 4m5 4-8 5"/>',
+  bark: '<rect x="8" y="5" width="32" height="38" rx="5"/><path class="v" d="M14 7c-2 9 3 17-1 34m9-34c2 8-2 19 1 34m7-34c-2 10 3 18 0 34m6-32c1 9-1 21 1 30"/>',
 };
 
 /** A rubbing as flat SVG: the find's outline filled and hatched in crayon, sized 1 (smallest) to 4. */
 export function rubbingSvg(r: Pick<Rubbing, 'find' | 'crayon' | 'size'>): string {
-  const scale = (0.4 + 0.15 * r.size).toFixed(2);
-  const c = shades[r.crayon];
-  return `<svg class="rub" viewBox="0 0 48 48" aria-hidden="true" style="--ink:${c}"><g transform="translate(24 24) scale(${scale}) translate(-24 -24)">${outlines[r.find]}</g></svg>`;
+  return `<svg class="rub" viewBox="0 0 48 48" style="--ink:${shades[r.crayon]}"><g transform="translate(24 24) scale(${(4 + 1.5 * r.size) / 10}) translate(-24 -24)">${outlines[r.find]}</g></svg>`;
 }
 
-/** A tree as flat SVG, for the sorting lesson's tree buttons. */
-const treeSvgs: Record<Tree, string> = {
-  oak: '<rect x="21" y="28" width="6" height="18" fill="#7a4a2a"/><circle cx="16" cy="22" r="10" fill="#4c9a4f"/><circle cx="32" cy="22" r="10" fill="#4c9a4f"/><circle cx="24" cy="13" r="11" fill="#5aab5c"/>',
-  birch: '<rect x="21" y="18" width="6" height="28" fill="#f4f1e8" stroke="#555" stroke-width="1"/><path d="M21 26h3M24 33h3M21 39h2" stroke="#333" stroke-width="2"/><ellipse cx="24" cy="15" rx="12" ry="13" fill="#9fcf5c"/>',
-  pine: '<rect x="21" y="36" width="6" height="10" fill="#7a4a2a"/><polygon points="24,2 10,22 38,22" fill="#2f7a46"/><polygon points="24,12 6,38 42,38" fill="#2f7a46"/>',
-  dogwood: '<rect x="21" y="28" width="6" height="18" fill="#7a4a2a"/><ellipse cx="24" cy="18" rx="17" ry="13" fill="#5aab5c"/><circle cx="15" cy="15" r="3" fill="#fff"/><circle cx="29" cy="12" r="3" fill="#fff"/><circle cx="33" cy="22" r="3" fill="#fff"/><circle cx="20" cy="24" r="3" fill="#fff"/>',
+/** A tree for the sorting lesson's tree buttons: its trunk, its crown's colour, and the crown. */
+const treeSvgs: Record<Tree, [string, string, string]> = {
+  oak: ['7a4a2a', '4c9a4f', '<circle cx="16" cy="22" r="10"/><circle cx="32" cy="22" r="10"/><circle cx="24" cy="13" r="11"/>'],
+  birch: ['f4f1e8" stroke="#333', '9fcf5c', '<ellipse cx="24" cy="15" rx="12" ry="13"/>'],
+  pine: ['7a4a2a', '2f7a46', '<path d="M24 2 6 38h36z"/>'],
+  dogwood: ['7a4a2a', '5aab5c', '<ellipse cx="24" cy="18" rx="17" ry="13"/><g fill="#fff"><circle cx="15" cy="15" r="3"/><circle cx="29" cy="12" r="3"/><circle cx="33" cy="22" r="3"/><circle cx="20" cy="24" r="3"/></g>'],
 };
-const treeSvg = (t: Tree) => `<svg viewBox="0 0 48 48" aria-hidden="true">${treeSvgs[t]}</svg>`;
+const treeSvg = (t: Tree) => {
+  const [trunk, crown, shape] = treeSvgs[t];
+  return `<svg viewBox="0 0 48 48"><rect x="21" y="24" width="6" height="22" fill="#${trunk}"/><g fill="#${crown}">${shape}</g></svg>`;
+};
 const seasonIcons = { spring: '🌱', summer: '☀️', autumn: '🍂', winter: '❄️' } as const;
 
 export function openFieldJournal({ progress, lines, sound }: Services, resume: () => void) {
