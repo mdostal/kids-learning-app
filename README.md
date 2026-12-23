@@ -28,10 +28,12 @@
 
 Most kids' learning apps hide phonics behind subscriptions, lock basic games behind paywalls, or silently stream behavioral telemetry off a toddler's tablet.
 
-**Ramble Hollow** (**Free Fall OSS · Drop #1**) is an open-source, MIT-licensed alternative built from scratch in 18 days: a warm, hand-painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **113 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero app-initiated network requests**.
+**Ramble Hollow** (**Free Fall OSS · Drop #1**) is an open-source, MIT-licensed alternative built from scratch in 18 days: a warm, painted winter village populated by tactile 3D plushie creatures where children ages 3–7 walk around, step through cozy doors, and play **118 voice-guided learning activities** with **no reading required, no failure screens, no accounts, no ads, and zero app-initiated network requests**.
 
-- **Play right now (production PWA):** [ramblehollow.app](https://ramblehollow.app) *(also reachable via [ramblehollow.org](https://ramblehollow.org) & [ramblehollow.kids](https://ramblehollow.kids))*
-- **Project Website, Cast Showcase & Install Guide:** [ramblehollow.com](https://ramblehollow.com/)
+- **Play right now, in a browser (the game itself):** [ramblehollow.app](https://ramblehollow.app) *(also reachable via [ramblehollow.org](https://ramblehollow.org) & [ramblehollow.kids](https://ramblehollow.kids))*
+- **Android (Google Play):** in review at Google since 2026-12-23; the page will be `https://play.google.com/store/apps/details?id=app.ramblehollow`
+- **iPad (App Store):** built and signed, not yet submitted
+- **Overview for grown-ups (what it is, the three ways to get it, the cast, how to install):** [ramblehollow.com](https://ramblehollow.com/)
 - **Under the Hood & Dev Sandbox (`?devmap=1`):** [ramblehollow.com/engineering.html](https://ramblehollow.com/engineering.html) · `ramblehollow.dev`
 - **Press Kit, School IT Checklist & Live JSON Feed:** [ramblehollow.com/press.html](https://ramblehollow.com/press.html) · [ramblehollow.com/data/ramble-hollow.json](https://ramblehollow.com/data/ramble-hollow.json)
 - **Full Launch Campaign & Architecture Breakdown:** [docs/LAUNCH_CAMPAIGN.md](docs/LAUNCH_CAMPAIGN.md)
