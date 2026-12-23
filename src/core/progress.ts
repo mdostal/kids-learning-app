@@ -10,6 +10,7 @@ import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readSandSave, type SandSave } from './lantern/sandcastle';
 import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
 import { readWeatherSave, type WeatherSave } from './lantern/weather';
@@ -158,6 +159,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Sandcastle Beach Architect's next lesson, free-play beach and moat (PANT-2845). */
+  sandcastle?: SandSave;
   /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
   kites?: KiteSave;
   /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
@@ -450,6 +453,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const sandcastle = readSandSave(o.sandcastle);
+  if (sandcastle) child.sandcastle = sandcastle;
   const kites = readKiteSave(o.kites);
   if (kites) child.kites = kites;
   const weather = readWeatherSave(o.weather);
@@ -579,6 +584,7 @@ function cloneChild(c: Child): Child {
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.sandcastle) copy.sandcastle = readSandSave(c.sandcastle);
   if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
@@ -1071,6 +1077,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Sandcastle Beach Architect's lesson, free-play beach and moat for this child (PANT-2845). */
+  setSandcastle(save: SandSave): void {
+    const sandcastle = readSandSave(save);
+    if (sandcastle) this.me.sandcastle = sandcastle;
+    else delete this.me.sandcastle;
+    this.changed();
+  }
+
   /** Keep the Kite Workshop's lesson, free-play kite and bell round for this child (PANT-2846). */
   setKites(save: KiteSave): void {
     const kites = readKiteSave(save);
@@ -1543,6 +1557,7 @@ export class Progress {
       !me.lanternCraft &&
       !me.theater &&
       !me.quilt &&
+      !me.sandcastle &&
       !me.kites &&
       !me.weather &&
       !me.salon &&
@@ -1577,6 +1592,7 @@ export class Progress {
     delete me.lanternCraft;
     delete me.theater;
     delete me.quilt;
+    delete me.sandcastle;
     delete me.kites;
     delete me.weather;
     delete me.salon;

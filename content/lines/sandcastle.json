@@ -1,0 +1,91 @@
+{
+  "lines": {
+    "tall": {
+      "text": "Welcome to the sand beach! Which tower is tall? Tap it."
+    },
+    "short": {
+      "text": "Which tower is short? Tap it."
+    },
+    "wide": {
+      "text": "Which bucket is wide? Tap it."
+    },
+    "narrow": {
+      "text": "Which bucket is narrow? Tap it."
+    },
+    "heavy": {
+      "text": "Which one is heavy? Wet sand is heavy. Tap it."
+    },
+    "light": {
+      "text": "Which one is light? Tap it."
+    },
+    "treasure": {
+      "text": "Beach treasure! Find the {treasure}."
+    },
+    "about-scallop": {
+      "text": "A scallop is a round shell with lines like a fan."
+    },
+    "about-conch": {
+      "text": "A conch is a big twisty shell."
+    },
+    "about-kelp": {
+      "text": "Kelp is a long, wiggly seaweed."
+    },
+    "about-driftwood": {
+      "text": "Driftwood is wood the sea carried to the beach."
+    },
+    "stepped-wide": {
+      "text": "Let's build a tower that stands! Start with the wide bucket at the bottom."
+    },
+    "stepped-middle": {
+      "text": "Now a smaller bucket on top."
+    },
+    "stepped-narrow": {
+      "text": "Now the narrow bucket, for the tip of the tower."
+    },
+    "arch": {
+      "text": "Let's match the gate! Look at the other tower. Which shell goes in the glowing spot?"
+    },
+    "built": {
+      "text": "Pat, pat! You built it!"
+    },
+    "light-done": {
+      "text": "Wonderful! The beach is yours. Build any castle you like."
+    },
+    "all": {
+      "text": "Every castle is built! What a sandy kingdom."
+    },
+    "free": {
+      "text": "Free play! Pick a bucket or a treasure, then tap the sand."
+    },
+    "pick-size": {
+      "text": "A {size} bucket! Tap the sand to pack it."
+    },
+    "pick-deco": {
+      "text": "A {deco}! Tap a tower to press it in."
+    },
+    "flag": {
+      "text": "A driftwood flag! Tap a tower to plant it."
+    },
+    "scoop": {
+      "text": "The scoop! Tap a tower to take a block off."
+    },
+    "first": {
+      "text": "Pick a bucket first, then tap the sand."
+    },
+    "full": {
+      "text": "That tower is as tall as it can go. Try another spot."
+    },
+    "moat": {
+      "text": "Dig, dig! A moat with a little bridge."
+    },
+    "no-moat": {
+      "text": "The moat is filled in."
+    },
+    "tide": {
+      "text": "Swoosh! The gentle tide smooths the sand. Let's build again!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

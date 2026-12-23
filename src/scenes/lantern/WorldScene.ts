@@ -27,6 +27,7 @@ import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addSandcastleSign } from './sandcastleSign';
 import { addKiteSign } from './kiteSign';
 import { addToymakerSign } from './toymakerSign';
 import { addTheaterSign } from './theaterSign';
@@ -169,6 +170,8 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Tide Pools beach hut's sandcastle studio (PANT-2845).
+    if (place.id === 'tide-pools-hut') addSandcastleSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
     if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Reading Cabin's puppet theater (PANT-2841).

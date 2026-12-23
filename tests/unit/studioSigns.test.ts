@@ -7,12 +7,13 @@ import { addGreenhouseSign } from '../../src/scenes/lantern/greenhouseSign';
 import { addKitchenSign } from '../../src/scenes/lantern/kitchenSign';
 import { addKiteSign } from '../../src/scenes/lantern/kiteSign';
 import { addMailroomSign } from '../../src/scenes/lantern/mailroomSign';
+import { addSandcastleSign } from '../../src/scenes/lantern/sandcastleSign';
 import { addTheaterSign } from '../../src/scenes/lantern/theaterSign';
 import { addToymakerSign } from '../../src/scenes/lantern/toymakerSign';
 import { addWeatherSign } from '../../src/scenes/lantern/weatherSign';
 
 /*
- * PANT-2846: the eight Lantern studio signs share one helper (studioSign.ts). Each keeps the
+ * PANT-2846: the Lantern studio signs share one helper (studioSign.ts). Each keeps the
  * spot, name and studio it had before, and tapping it pauses the world, opens the studio and
  * resumes the world when the studio closes.
  */
@@ -32,6 +33,7 @@ vi.mock('../../src/ui/greenhouse', () => ({ openGreenhouse: opener('greenhouse')
 vi.mock('../../src/ui/kitchen', () => ({ openKitchen: opener('kitchen') }));
 vi.mock('../../src/ui/kites', () => ({ openKiteWorkshop: opener('kites') }));
 vi.mock('../../src/ui/mailroom', () => ({ openMailroom: opener('mailroom') }));
+vi.mock('../../src/ui/sandcastle', () => ({ openSandcastle: opener('sandcastle') }));
 vi.mock('../../src/ui/theater', () => ({ openPuppetTheater: opener('theater') }));
 vi.mock('../../src/ui/toymaker', () => ({ openToymaker: opener('toymaker') }));
 vi.mock('../../src/ui/weather', () => ({ openWeatherConductor: opener('weather') }));
@@ -43,6 +45,7 @@ const signs: [string, Add, { x: number; y: number }, { x: number; y: number }, s
   ['garden-kitchen', addKitchenSign, { x: 770, y: 170 }, { x: 770, y: 720 }, 'kitchen'],
   ['kite-workshop', addKiteSign, { x: 900, y: 175 }, { x: 900, y: 745 }, 'kites'],
   ['post-office', addMailroomSign, { x: 780, y: 130 }, { x: 800, y: 700 }, 'mailroom'],
+  ['sandcastle', addSandcastleSign, { x: 830, y: 240 }, { x: 830, y: 700 }, 'sandcastle'],
   ['theater', addTheaterSign, { x: 420, y: 165 }, { x: 420, y: 700 }, 'theater'],
   ['toymaker', addToymakerSign, { x: 600, y: 165 }, { x: 600, y: 700 }, 'toymaker'],
   ['weather-conductor', addWeatherSign, { x: 600, y: 195 }, { x: 600, y: 745 }, 'weather'],
