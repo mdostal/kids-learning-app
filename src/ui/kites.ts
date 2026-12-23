@@ -8,12 +8,8 @@ import type { Services } from '../services';
 import { rackItem } from './studioRack';
 import './kites.css';
 
-/** The rack's shape pictures: a diamond and a box on bamboo struts, and a dragon. */
-const DIAMOND = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L43 20 L24 45 L5 20 Z" fill="#e8574c" stroke="#8a5a35" stroke-width="2"/>'
-  + '<path d="M24 3 V45 M5 20 H43" stroke="#c9a26b" stroke-width="2.5"/></svg>';
-const BOX = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="5" width="34" height="38" rx="2" fill="#4a90d9" stroke="#8a5a35" stroke-width="2"/>'
-  + '<path d="M7 5 L41 43 M41 5 L7 43" stroke="#c9a26b" stroke-width="2.5"/></svg>';
-export const shapeIcons: Record<Shape, string> = { diamond: DIAMOND, box: BOX, dragon: '🐉' };
+/** The rack's shape pictures. */
+export const shapeIcons: Record<Shape, string> = { diamond: '🔶', box: '📦', dragon: '🐉' };
 export const tissue: Record<Color, string> = { red: '#e8574c', blue: '#4a90d9', yellow: '#f5c542', green: '#5cb85c' };
 /** Each wind word as a picture on a compare card. */
 export const windPictures: Record<Wind, string> = {
