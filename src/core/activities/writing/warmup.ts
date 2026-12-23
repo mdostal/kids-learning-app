@@ -4,7 +4,9 @@
  *
  * - A finger on the ladybug pulls it along the path. "On the ladybug" is its
  *   whole picture and a little more (REACH), on every level: the picture is
- *   wider than the narrow paths, and a finger on it must move it.
+ *   wider than the narrow paths, and a finger on it must move it. So the
+ *   levels differ by the shape of the path and how narrow it is drawn, not by
+ *   how exactly the finger must keep to its middle.
  * - The finger leaves the ladybug: nothing fails; the bug waits at the edge of
  *   what is filled until the finger comes back to it. A finger that slides
  *   back onto it picks it up again without being lifted.
@@ -12,8 +14,9 @@
  *   a fingertip of room around it): the hint ladder ("The ladybug is waiting
  *   for you", then the bug glows). The hint is about the ladybug, never the
  *   green dot: the dot stays at the start and the ladybug does not.
- * - The finger keeps drawing and the bug is not coming along (WANDER): the
- *   same words once, as help, not as a wrong try.
+ * - The finger keeps drawing somewhere off the bug and the bug is not coming
+ *   along (WANDER): the same words once, as help, not as a wrong try. A finger
+ *   that stays on the bug (wiggling, or pulling the wrong way) is never told.
  * - The bug reaching its home finishes the round; the last round earns the star.
  *
  * L1 wide straight paths, L2 curves and slants, L3 zigzags and loops with a
@@ -34,7 +37,7 @@ const FLIER_MIN = 96;
 /** Room around the flier's picture where a finger going down still picks it up, with no hint. */
 const GRAB_ROOM = 48;
 /** Room around the flier's picture, to the side of the path, where a finger still pulls it along. */
-const REACH_ROOM = 12;
+const REACH_ROOM = 4;
 /** How far a finger may draw with the flier not moving before the game says where it waits. */
 const WANDER = 240;
 
@@ -115,7 +118,9 @@ export class WarmUpLines extends Activity {
     const before = this.follower.progress;
     // Every point between the last one and this one: a fast finger must not leave the flier behind.
     this.follower.feedAll([from, p]);
-    this.wander = this.follower.progress === before ? this.wander + dist(from, p) : 0;
+    // Lost is drawing with the finger off the flier while it does not move; a finger on it is not lost.
+    if (this.follower.progress !== before) this.wander = 0;
+    else if (dist(p, this.bug) > this.reach) this.wander += dist(from, p);
     this.last = p;
     if (!this.atHome) return IGNORED;
     this.tracing = false;
@@ -123,14 +128,16 @@ export class WarmUpLines extends Activity {
   }
 
   /**
-   * True once when the finger has drawn a good way and the flier has not come along: the child has
-   * lost it, so the view says where it waits. It is help, not a wrong try. It can come again only
-   * after as much drawing again, or once the flier has moved.
+   * The finger has drawn a good way off the flier and the flier has not come along: the child has
+   * lost it. The view says where it waits (help, not a wrong try) and then calls toldLost().
    */
-  takeLost(): boolean {
-    if (!this.tracing || this.wander < WANDER) return false;
+  get lost(): boolean {
+    return this.tracing && this.wander >= WANDER;
+  }
+
+  /** The help was said: it comes again only after twice as much drawing, or once the flier has moved and is lost again. */
+  toldLost(): void {
     this.wander = -WANDER;
-    return true;
   }
 
   up(): void {

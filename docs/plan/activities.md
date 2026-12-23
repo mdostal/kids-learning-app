@@ -491,9 +491,9 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Where:** Doodle Path, Big Letters. **Ages:** A. **Skill:** `pre-writing`. **Mechanic:** trace.
 - **Goal:** control a line: down, across, slant, curve, zigzag, loop.
 - **Play:** help a ladybug get home by tracing its path; the path fills with color as the finger moves.
-- **Levels:** L1 wide straight paths; L2 curves and slants; L3 zigzags and loops, narrower.
+- **Levels:** L1 wide straight paths; L2 curves and slants; L3 zigzags and loops, drawn narrower. The levels differ by the shape of the path and how narrow it is drawn; a finger on the ladybug's picture pulls it on every level.
 - **Reward:** sticker `ladybug`.
-- **Lines:** `.intro`, `.again` ("The ladybug is waiting for you. Put your finger on it and pull it along the path": said when a finger goes down away from the ladybug, and as help when the child keeps drawing and the ladybug is not coming along), `.done`.
+- **Lines:** `.intro`, `.again` ("The ladybug is waiting for you. Put your finger on it. Then pull it along the path": said when a finger goes down away from the ladybug, and as help when the child keeps drawing off the ladybug and it is not coming along), `.done`.
 - **Assets:** ladybug, homes.
 - **Accept:** leaving the path never fails a round; the bug just waits at the edge until the finger comes back. A finger anywhere on the ladybug's picture pulls it, on every level (the picture is wider than the narrow paths), and a finger going down within a fingertip of the picture picks it up with no hint (founder, 2026-12-23). The words are about the ladybug, never the green dot: the dot stays at the start and the ladybug does not.
 - **Story:** K6.
@@ -598,11 +598,11 @@ All use the trace engine (section 4). "Model" is the gray letter with the start 
 - **Where:** Loop Lane. **Ages:** B, C. **Skill:** `cursive-strokes`. **Mechanic:** trace.
 - **Goal:** the moves cursive is made of: undercurve, overcurve, loops, waves, joining swings.
 - **Play:** trace a long ribbon path behind a flying kite without lifting.
-- **Levels:** L1 one move, wide path; L2 two moves joined; L3 a row of moves, narrower.
+- **Levels:** L1 one move, wide path; L2 two moves joined; L3 a row of moves, drawn narrower.
 - **Reward:** sticker `ribbon`.
 - **Lines:** a line per move ("Swing up like a smile"), `.intro`, `.done`.
 - **Assets:** kite with ribbon.
-- **Accept:** lifting the finger pauses; it resumes from where it lifted.
+- **Accept:** lifting the finger pauses; it resumes from where it lifted. The kite is picked up and pulled like the ladybug of WR-01 (anywhere on its picture, a fingertip of room around it, and help when the child draws without it).
 - **Story:** K8.
 
 #### WR-14 `writing/cursive-lower-1` Cursive little letters: swing up
