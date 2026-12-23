@@ -205,9 +205,16 @@ test.describe('reading path', () => {
     await passGate(page);
     await page.locator('#parent [data-tab="learning"]').click();
     await page.locator('#parent .p-toggle', { hasText: 'Reading Only' }).click();
+    await expect(page.locator('#parent .p-toggle', { hasText: 'Reading Only' })).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#parent .p-close').first().click();
-    await tapSpot(page, SPOTS.pathLantern);
-    await expect(game).toHaveAttribute('data-trail', 'open');
+    await expect(game).toHaveAttribute('data-parent', 'closed');
+    await expect(game).toHaveAttribute('data-path-lantern', /^\d+\/\d+$/);
+    // A tap that lands just as the grown-ups' sheet goes can be lost on a busy machine: tap again
+    // until the path opens, never once it is open (a second tap would land on the path's sheet).
+    await expect(async () => {
+      if ((await game.getAttribute('data-trail')) !== 'open') await tapSpot(page, SPOTS.pathLantern);
+      await expect(game).toHaveAttribute('data-trail', 'open', { timeout: waitFor(2_000) });
+    }).toPass({ timeout: waitFor(15_000) });
     const keys = (await game.getAttribute('data-trail-stops'))!.split(' ');
     expect(keys[0]).toBe('letters/sound-bench');
     expect(new Set(keys).size).toBe(keys.length);
