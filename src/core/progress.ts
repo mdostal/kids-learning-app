@@ -11,6 +11,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
 import { readSandSave, type SandSave } from './lantern/sandcastle';
+import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
 import { readWeatherSave, type WeatherSave } from './lantern/weather';
 /**
@@ -160,6 +161,8 @@ export interface Child {
   quilt?: QuiltSave;
   /** The Sandcastle Beach Architect's next lesson, free-play beach and moat (PANT-2845). */
   sandcastle?: SandSave;
+  /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
+  kites?: KiteSave;
   /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
   weather?: WeatherSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
@@ -452,6 +455,8 @@ function parseChild(v: unknown): Child | null {
   if (quilt) child.quilt = quilt;
   const sandcastle = readSandSave(o.sandcastle);
   if (sandcastle) child.sandcastle = sandcastle;
+  const kites = readKiteSave(o.kites);
+  if (kites) child.kites = kites;
   const weather = readWeatherSave(o.weather);
   if (weather) child.weather = weather;
   const salon = readSalon(o.salon);
@@ -580,6 +585,7 @@ function cloneChild(c: Child): Child {
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
   if (c.sandcastle) copy.sandcastle = readSandSave(c.sandcastle);
+  if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
@@ -1079,6 +1085,14 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Kite Workshop's lesson, free-play kite and bell round for this child (PANT-2846). */
+  setKites(save: KiteSave): void {
+    const kites = readKiteSave(save);
+    if (kites) this.me.kites = kites;
+    else delete this.me.kites;
+    this.changed();
+  }
+
   /** Keep the Lantern Craft workshop's lesson, table and hung lanterns for this child (PANT-2836). */
   setLanternCraft(save: CraftSave): void {
     const craft = readCraft(save);
@@ -1544,6 +1558,7 @@ export class Progress {
       !me.theater &&
       !me.quilt &&
       !me.sandcastle &&
+      !me.kites &&
       !me.weather &&
       !me.salon &&
       !me.errands &&
@@ -1578,6 +1593,7 @@ export class Progress {
     delete me.theater;
     delete me.quilt;
     delete me.sandcastle;
+    delete me.kites;
     delete me.weather;
     delete me.salon;
     delete me.errands;
