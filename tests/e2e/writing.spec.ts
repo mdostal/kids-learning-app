@@ -96,6 +96,53 @@ test.describe('Doodle Path', () => {
     await expect(game).toHaveAttribute('data-activity', 'print-upper-lines:play');
   });
 
+  // Founder, 2026-12-23: "let them have a little buffer around the lady bug", and words that still
+  // make sense "once they've gotten a little ways in".
+  test('the ladybug: a finger beside it gets no hint and can slide on; a finger drawing without it hears where it waits', async ({ page }) => {
+    test.setTimeout(waitFor(150_000));
+    await enterPath(page);
+    const game = page.locator('#game');
+    await open(page, BIG_LETTERS['warm-up-lines'], 'warm-up-lines');
+    await expect(game).toHaveAttribute('data-trace', /\d/, { timeout: waitFor(10_000) });
+    const road = parse((await game.getAttribute('data-trace'))!);
+    const [start, end] = [road[0], road[road.length - 1]];
+    const along = Math.hypot(end.x - start.x, end.y - start.y);
+    const step = { x: (end.x - start.x) / along, y: (end.y - start.y) / along };
+    const again = said('writing.warm-up-lines.again');
+    expect(again).toMatch(/ladybug/i);
+    expect(again).not.toMatch(/green dot/i);
+    const target = async () => parse((await game.getAttribute('data-target'))!)[0];
+    const before = (await spoken(page)).length;
+
+    // 80 px behind the ladybug: off its picture, inside the room around it. No hint, and it has not moved.
+    const beside = { x: start.x - step.x * 80, y: start.y - step.y * 80 };
+    const third = { x: start.x + step.x * along * 0.35, y: start.y + step.y * along * 0.35 };
+    await drag(page, [beside, { x: beside.x, y: beside.y + 4 }], { up: false });
+    await page.waitForTimeout(400);
+    await expect(game).not.toHaveAttribute('data-hint', /say|show/);
+    expect((await spoken(page)).slice(before)).not.toContain(again);
+    expect(await target()).toEqual({ x: Math.round(start.x), y: Math.round(start.y) });
+
+    // Without lifting, the finger slides onto it and pulls it a third of the way.
+    await drag(page, [beside, start, third], { down: false, up: false });
+    await expect.poll(async () => Math.hypot((await target()).x - start.x, (await target()).y - start.y), { timeout: waitFor(5_000) }).toBeGreaterThan(along * 0.25);
+    const waiting = await target();
+    expect((await spoken(page)).slice(before)).not.toContain(again);
+
+    // Still down, the finger draws away across the page: the ladybug waits, and the game says where.
+    const off = { x: third.x, y: third.y + 170 };
+    await drag(page, [third, off, { x: off.x - 140, y: off.y }, { x: off.x + 60, y: off.y }], { down: false, up: false });
+    await expect(game).toHaveAttribute('data-hint', 'lost', { timeout: waitFor(5_000) });
+    await expect.poll(async () => (await spoken(page)).slice(before), { timeout: waitFor(8_000) }).toContain(again);
+    const stayed = await target();
+    expect(Math.hypot(stayed.x - waiting.x, stayed.y - waiting.y)).toBeLessThan(70);
+
+    // Back on the ladybug, still without lifting, and home.
+    await drag(page, [{ x: off.x + 60, y: off.y }, stayed, end], { down: false });
+    await writeToEnd(page, 'warm-up-lines');
+    await expect(game).toHaveAttribute('data-stars', '1', { timeout: waitFor(8_000) });
+  });
+
   test('Hard: free writing gets no wrong sound; a miss shows the model, and a good numeral moves on', async ({ page }) => {
     test.setTimeout(waitFor(150_000));
     await enterPath(page);
