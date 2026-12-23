@@ -25,6 +25,9 @@ const LOOKS: Record<WarmUpActivity, WarmUpLook> = {
   'cursive-warm-up': { flier: Tex.Kite, home: Tex.Cloud, fill: Palette.lilac, intro: line('writing.cursive-warm-up.intro'), again: line('writing.cursive-warm-up.again'), done: line('writing.cursive-warm-up.done') },
 };
 
+/** The help line is not said again within this long. */
+const HELP_GAP_MS = 6000;
+
 // Each cursive move is named as it comes up (the lines test reads this prefix).
 const MOVES = new Set(lineGroup('writing.cursive-move.'));
 function moveLine(name: string): string[] {
@@ -34,8 +37,10 @@ function moveLine(name: string): string[] {
 
 /**
  * Warm-up lines (WR-01): help the ladybug home. The child puts a finger on
- * the ladybug (on the green dot) and pulls it along the path, which fills
- * with color behind it. Leaving the path never fails: the bug waits.
+ * the ladybug and pulls it along the path, which fills with color behind it.
+ * Leaving the path never fails: the bug waits, and when the child keeps
+ * drawing without it the game says where it is (the words are about the
+ * ladybug, not the green dot it started on).
  *
  * Cursive warm-up (WR-13) is the same game with the cursive moves: the kite
  * flies along the swings, humps and loops to its cloud, its ribbon filling
@@ -51,6 +56,10 @@ export class WarmUpLinesView implements ActivityView {
   private home!: Phaser.GameObjects.Image;
   private readonly input: PenInput;
   private readonly look: WarmUpLook;
+  /** When the "it is waiting for you" help was last said, so it is not said over itself. */
+  private helped = -Infinity;
+  /** The flier's size at rest (a hop in progress must not be taken for it). */
+  private rest = 1;
 
   constructor(
     private readonly s: ActivityScene,
@@ -92,8 +101,9 @@ export class WarmUpLinesView implements ActivityView {
     this.bug?.destroy();
     const end = this.a.home;
     this.home = addPicture(s, this.look.home, end.x, end.y - 30, 150, this.look.home === Tex.Cloud ? 84 : 150).setDepth(4);
-    const size = Math.max(96, this.a.config.target);
+    const size = this.a.flier;
     this.bug = addPicture(s, this.look.flier, start.x, start.y, size, size).setDepth(8);
+    this.rest = this.bug.scale;
     if (this.a.round > 0) moveLine(this.a.names[this.a.round]).forEach((id) => s.say(id));
     this.fill.clear();
     this.markTarget();
@@ -108,6 +118,7 @@ export class WarmUpLinesView implements ActivityView {
 
   private down(p: Point): void {
     const out = this.a.down(p);
+    if (out.verdict === 'wrong') this.helped = this.s.time.now;
     this.s.feedback(out, {
       say: this.look.again,
       show: () => {
@@ -117,10 +128,24 @@ export class WarmUpLinesView implements ActivityView {
     });
   }
 
+  /** The child is drawing and the flier is not coming along: say where it waits and make it hop. No "oops": nothing was wrong. */
+  private help(): void {
+    const now = this.s.time.now;
+    // Too soon after the last time: it stays due, and is said at the first move once the gap has passed.
+    if (now - this.helped < HELP_GAP_MS) return;
+    this.helped = now;
+    this.a.toldLost();
+    this.s.noteRound('hint');
+    markState('hint', 'lost');
+    this.s.say(this.look.again);
+    this.s.pop(this.bug);
+  }
+
   private move(p: Point): void {
     const before = this.a.follower.progress;
     const out = this.a.move(p);
     if (this.a.follower.progress !== before) this.drawFill();
+    else if (this.a.lost) this.help();
     if (out.verdict !== 'right') return;
     this.s.feedback(out, { say: '', show: () => {} });
     this.points.set(this.a.points);
@@ -129,7 +154,8 @@ export class WarmUpLinesView implements ActivityView {
     markState('trace', '');
     this.input.reset();
     const end = this.a.home;
-    this.s.tweens.add({ targets: this.bug, x: end.x, y: end.y - 40, scale: this.bug.scale * 0.8, duration: 400, ease: 'Sine.easeOut' });
+    this.s.tweens.killTweensOf(this.bug);
+    this.s.tweens.add({ targets: this.bug, x: end.x, y: end.y - 40, scale: this.rest * 0.8, duration: 400, ease: 'Sine.easeOut' });
     this.s.pop(this.home);
     if (out.done) return this.s.finish(this.look.done);
     this.s.praise();
