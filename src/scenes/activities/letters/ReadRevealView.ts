@@ -94,6 +94,8 @@ export class ReadRevealView implements ActivityView {
     this.s.tweens.add({ targets: pic, alpha: 1, scale: k, duration: 600, ease: 'Back.easeOut' });
     this.pageObjects.push(pic);
     markState('painted', p.picture);
+    // The last page: "all done" shows at once, and the page is still read out before the star.
+    if (out.done) this.s.allDone();
     const read = p.sentence ? p.tiles.map(anyWordLine) : [anyWordLine(p.text)];
     sayThenRun(this.s, read, () => {
       if (out.done) {

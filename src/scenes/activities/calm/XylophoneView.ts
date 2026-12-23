@@ -120,7 +120,8 @@ export class XylophoneView implements ActivityView {
     if (out.roundDone) this.s.endRound();
     if (out.done) {
       this.s.clearTarget();
-      this.s.time.delayedCall(500, () => this.s.finish(line('calm.music.done')));
+      // The last note sounds first; then the "all done" cue and its own sound.
+      this.s.time.delayedCall(250, () => this.s.finish(line('calm.music.done')));
       return;
     }
     if (out.roundDone && !this.game.free) {

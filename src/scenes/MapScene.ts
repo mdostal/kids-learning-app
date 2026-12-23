@@ -16,6 +16,7 @@ import { blockTiles, findTile, LAUNCH_BLOCK, type WorldTile } from '../core/lant
 import { Tones } from '../core/sound';
 import { markState, services } from '../services';
 import { tapNudge } from './tapNudge';
+import { drawGoButton } from './askCard';
 import { HudTex } from './hudArt';
 import { STICKER_TEX } from './stickers';
 import { Tex } from './textures';
@@ -664,23 +665,16 @@ export class MapScene extends Phaser.Scene {
       .setName('map-card-skill');
     card.add([name, skill]);
 
-    // One green "go there" button: walk to the place on the home map, or go straight into the open room.
+    // One green "go there" button, the same round play button a sign's card has: walk to the place on the
+    // home map, or go straight into the open room.
     const G = L.go;
-    const gw = G.right - G.left;
-    const gh = G.bottom - G.top;
-    const btn = this.add.graphics();
-    btn.fillStyle(Palette.leafDark, 1).fillRoundedRect(G.left, G.top + 5, gw, gh, gh / 2);
-    btn.fillStyle(Palette.leaf, 1).fillRoundedRect(G.left, G.top, gw, gh, gh / 2);
-    btn.lineStyle(3, Palette.white, 0.7).strokeRoundedRect(G.left + 3, G.top + 3, gw - 6, gh - 6, gh / 2 - 3);
+    const size = G.right - G.left;
     const m = boxMiddle(G);
-    // Footsteps and an arrow: "go there".
-    btn.fillStyle(Palette.white, 1);
-    btn.fillEllipse(m.x - 30, m.y + 8, 18, 26);
-    btn.fillEllipse(m.x - 8, m.y - 8, 18, 26);
-    btn.fillTriangle(m.x + 16, m.y - 14, m.x + 16, m.y + 14, m.x + 38, m.y);
+    const btn = this.add.graphics().setName(`map-card-go-picture-${world.id}`);
+    drawGoButton(btn, m.x, m.y, size / 2);
     card.add(btn);
     const inHub = nav.place.scene === SceneKey.Hub;
-    const hit = this.add.zone(m.x, m.y, gw, Math.max(gh, 76)).setName(`map-card-go-${world.id}`).setInteractive({ useHandCursor: true });
+    const hit = this.add.zone(m.x, m.y, size, size).setName(`map-card-go-${world.id}`).setInteractive({ useHandCursor: true });
     this.onTap(hit, () => {
       sound.play(Tones.tap);
       if (inHub && zoneId === 'main' && world.id !== 'house') this.go(world.id);

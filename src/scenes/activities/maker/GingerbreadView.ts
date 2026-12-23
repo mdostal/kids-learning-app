@@ -97,7 +97,7 @@ export class GingerbreadView implements ActivityView {
         const at = shapeAt(b.tray.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the house is built, not the game: decorating comes next
     if (out.verdict === 'wrong') return this.s.shake(view);
     if (out.verdict !== 'right') return;
     this.drawHouse();
