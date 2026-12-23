@@ -124,6 +124,12 @@ export const Tones = {
     { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
     { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
   ],
+  /** A beeswax crayon rubbed over parchment: a soft scratchy back-and-forth (PANT-2850). */
+  rub: [
+    { freq: 520, to: 600, ms: 70, wave: 'triangle', vol: 0.3 },
+    { freq: 600, to: 500, ms: 70, wave: 'triangle', vol: 0.28 },
+    { freq: 540, to: 620, ms: 60, wave: 'triangle', vol: 0.22 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },

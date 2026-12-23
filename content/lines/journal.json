@@ -1,0 +1,76 @@
+{
+  "lines": {
+    "word-lobed": {
+      "text": "Welcome to the field journal! Find the lobed leaf. Its edge has big round bumps."
+    },
+    "word-toothed": {
+      "text": "Find the toothed leaf. Its edge has tiny teeth, like a little saw."
+    },
+    "word-needle": {
+      "text": "Find the needles. A pine's leaves are thin, like needles."
+    },
+    "word-smooth": {
+      "text": "Find something smooth. Run your finger along it: no bumps at all."
+    },
+    "word-rough": {
+      "text": "Find something rough. Bumpy and scratchy, like tree bark."
+    },
+    "tree": {
+      "text": "Which tree did the glowing find fall from? Tap its tree."
+    },
+    "season-spring": {
+      "text": "Which leaf is the spring leaf? A tiny new leaf, pale and fresh."
+    },
+    "season-summer": {
+      "text": "Which leaf is the summer leaf? Big and green in the sunshine."
+    },
+    "season-autumn": {
+      "text": "Which leaf is the autumn leaf? Red, and ready to fall."
+    },
+    "season-winter": {
+      "text": "Which leaf is the winter leaf? Some oak leaves hold on all winter, dry and brown."
+    },
+    "size": {
+      "text": "Smallest first! Tap the smallest leaf that's left."
+    },
+    "rubbed": {
+      "text": "Rub, rub! Look at the pattern."
+    },
+    "page": {
+      "text": "What a page! Into the journal it goes."
+    },
+    "light": {
+      "text": "Wonderful! The field journal is yours. Rub anything you like."
+    },
+    "all": {
+      "text": "Every page is done! What a nature explorer."
+    },
+    "free": {
+      "text": "Free play! Pick a find and a crayon, then tap the page."
+    },
+    "pick-find": {
+      "text": "A {find}! Tap the page to rub it."
+    },
+    "pick-crayon": {
+      "text": "The {crayon} crayon! Tap the page."
+    },
+    "pick-stamp": {
+      "text": "A {stamp} stamp! Tap a rubbing to stamp it."
+    },
+    "first": {
+      "text": "Pick a find first, then tap the page."
+    },
+    "wash": {
+      "text": "Swish! A watercolor wash."
+    },
+    "turn": {
+      "text": "Turn the page. A new page of your journal!"
+    },
+    "clear": {
+      "text": "A fresh page. Let's find some more!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}

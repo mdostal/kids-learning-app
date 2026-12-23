@@ -1,0 +1,77 @@
+.journal {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #f3ead2;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#cfe3c4, #5d8a55);
+  box-shadow: 0 10px #2f4a2a;
+}
+.journal::backdrop { background: #16241ab8; }
+.journal[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.journal header { display: flex; gap: 12px; }
+.journal button {
+  position: relative;
+  border: 3px solid #6d4426;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff8ee;
+  box-shadow: 0 5px #4b2e1a;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  touch-action: none;
+}
+.journal button[hidden] { display: none; }
+.journal button:disabled { opacity: 0.35; }
+.journal header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.journal button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.journal button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
+.journal button[aria-pressed=true] { outline: 6px solid #7a2d8c; background: #f6e3ff; z-index: 2; }
+
+/* A rubbing: the find's outline hatched in crayon, with its veins pressed through. */
+.rub * { fill: color-mix(in srgb, var(--ink) 45%, #0000); stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.rub .v { fill: none; stroke-width: 1.6; }
+.silhouette svg { filter: grayscale(1) brightness(0.4); }
+
+/* The journal on a mossy log: a parchment page, washed in watercolor. */
+.journal .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 40px;
+  background: #7a5435;
+}
+.journal .sheet {
+  display: grid;
+  grid: 1fr 1fr / repeat(4, 1fr);
+  gap: 10px;
+  width: 94%;
+  height: 92%;
+  padding: 18px;
+  box-sizing: border-box;
+  border-radius: 14px 22px 22px 14px;
+  background: var(--wash, #fbf3df);
+  box-shadow: inset 14px 0 #0002, 0 8px #0004;
+}
+.journal .slot { min-width: 0; min-height: 0; border: 3px dashed #c9b48e; border-radius: 16px; background: #fff4; box-shadow: none; }
+.journal .slot svg { position: absolute; inset: 6%; width: 88%; height: 88%; }
+.journal .stamped { position: absolute; right: 6px; bottom: 6px; font-size: clamp(30px, 4vw, 44px); }
+.journal .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+
+.journal-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: #4b2e1a;
+  border-radius: 34px;
+}
+.journal-rack button { height: 88px; box-shadow: none; }
+.journal .crayon { background: var(--c); }
+.journal .sheet::after { content: attr(data-page); position: absolute; right: 7%; bottom: 6%; font: 700 28px sans-serif; color: #8a5a35; }
