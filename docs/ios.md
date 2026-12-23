@@ -2,7 +2,7 @@
 
 The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, landscape only, full screen with no status bar.
 
-An iOS build needs a Mac with Xcode, and signing needs the founder's Apple Developer account. Pantheon never builds on the founder's Mac and never types, stores or asks for his Apple ID, password or two-factor codes. So signing and upload are the founder's steps, by one of the two paths below. Pantheon prepares everything up to that point on dragon.
+An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Version 1.0.0 was built by path C, on the Mac build machine, on 2026-12-23.
 
 ## What is already set up (in git)
 
@@ -66,10 +66,51 @@ The founder creates a key once. After that, builds upload without anyone signing
 
 That workflow is not in the repo yet: it needs the key and a decision on where it runs (the repo is private, so macOS minutes count against the account). It is a follow-up once the founder has made the key.
 
+## Path C: the Mac build machine, manual signing (used for 1.0.0)
+
+The Mac build machine already holds the team's "Apple Distribution" certificate in its login keychain. With an App Store Connect API key (path B, steps 1 and 2) nothing else needs an Apple ID sign-in on the Mac.
+
+Once per app, from any machine with the key (`tools/store/README.md` explains the three `ASC_` variables):
+
+```sh
+# 1. Register the bundle id
+echo '{"data":{"type":"bundleIds","attributes":{"identifier":"app.ramblehollow","name":"Ramble Hollow","platform":"IOS"}}}' > bundle.json
+node tools/store/asc.mjs POST /v1/bundleIds bundle.json            # note the returned id
+
+# 2. Find the distribution certificate that is in the Mac's keychain (match the serial number)
+node tools/store/asc.mjs GET "/v1/certificates?filter[certificateType]=DISTRIBUTION"
+
+# 3. Make an App Store profile from the two ids, and save the file it returns
+#    body: type profiles, name "Ramble Hollow App Store", profileType IOS_APP_STORE,
+#    relationships bundleId and certificates
+node tools/store/asc.mjs POST /v1/profiles profile.json
+#    attributes.profileContent is the profile, base64. Decode it to <uuid>.mobileprovision in
+#    ~/Library/Developer/Xcode/UserData/Provisioning Profiles/ on the Mac.
+```
+
+Then, on the Mac, for every build:
+
+```sh
+npm ci && npm run build && npx cap sync ios
+IOS_TEAM_ID=<team id> zsh scripts/ios-release.sh      # writes build/ios/App.ipa
+xcrun altool --upload-app -f build/ios/App.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+```
+
+`altool` looks for the key file in `~/.appstoreconnect/private_keys/AuthKey_<key id>.p8`.
+
+Things that went wrong on the way, so they do not have to be found twice:
+
+- Over ssh the login keychain is locked and `codesign` fails with `errSecInternalComponent`. Unlock it in the same ssh session as the build (`security unlock-keychain`).
+- Signing settings passed on the `xcodebuild` command line also apply to the Swift packages, which fail with a provisioning profile. `scripts/ios-release.sh` switches only the app target to manual signing in the project file, builds, and puts the file back.
+- Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
+- Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
+
 ## What is not verified yet
 
-- No iOS build has run: dragon has no Mac or Xcode. The project is the stock Capacitor 8 template with the changes listed above, so the first real build (path A or B) is its first check.
-- The app has not run on an iPad yet. Same for Android: dragon has no emulator.
+- Built and signed on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): archive and export succeed and the signature verifies. The app also starts in the 13-inch iPad simulator and draws the village.
+- Not uploaded yet: the app record did not exist on 2026-12-23 (see the last two points of path C).
+- The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
+- Paths A and B have not been tried.
 
 ## Store submission
 

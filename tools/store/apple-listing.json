@@ -1,0 +1,20 @@
+{
+  "bundleId": "app.ramblehollow",
+  "locale": "en-US",
+  "versionString": "1.0.0",
+  "name": "Ramble Hollow",
+  "subtitle": "Learning games for ages 3 to 7",
+  "privacyPolicyUrl": "https://ramblehollow.app/privacy.html",
+  "supportUrl": "https://ramblehollow.com",
+  "marketingUrl": "https://ramblehollow.com",
+  "copyright": "2026 Firefly Events Inc.",
+  "promotionalText": "A cozy snow village of learning games. Letters, sounds, numbers, tracing and music, all spoken out loud. No ads, no purchases, nothing collected.",
+  "keywords": "phonics,letters,abc,counting,numbers,preschool,kindergarten,toddler,tracing,reading,math,offline",
+  "description": "Ramble Hollow is a cozy, painted snow village full of learning games for children ages 3 to 7.\n\nYour child walks around the village with a small plush guide, rides the sled, rings the chimes on the bridge, and taps a sign to step into a game. Every game is spoken out loud, so a child who cannot read yet can play alone.\n\nWHAT IS INSIDE\n• 10 places to visit and more than 100 learning games\n• Letters and sounds: letter sounds, first sounds, rhymes, blending and first words\n• Numbers: counting, matching amounts, ten-frames, adding, taking away and shapes\n• Writing: tracing letters and numbers with a finger\n• Making and music: build a house, decorate a room, draw, play the xylophone and tap a rhythm\n• Calm games: breathing, coloring, mazes, dot-to-dot, memory and jigsaws\n• Holiday villages: Christmas, Hanukkah and Kwanzaa\n• Whisper Woods and Shell Shore: sorting, counting and treasure hunts outdoors\n• Stars and stickers to collect in a sticker book\n\nMADE FOR SMALL CHILDREN\n• No reading needed: every game is spoken and shown\n• No losing: a wrong answer gets a gentle hint, never a buzzer\n• Easy to Hard levels, and the games adjust to your child\n• More than one child can play on one tablet, each with their own stars\n\nSAFE BY DESIGN\n• Free. No ads. No purchases. No subscriptions.\n• No account and no sign-up\n• Nothing is collected and nothing leaves the tablet\n• No outside links and no chat\n• Works fully offline, so it is good for the car and the plane\n• The grown-ups' area is behind a parent gate\n\nRamble Hollow is open source and is given away. We made it because small children should be able to learn their letters and numbers without ads or a paywall.",
+  "primaryCategory": "EDUCATION",
+  "secondaryCategory": "GAMES",
+  "secondarySubcategoryOne": "GAMES_FAMILY",
+  "reviewNotes": "No login. Everything works offline. The grown-ups' area (padlock, top right) opens by holding the button for 3 seconds and answering the sum shown. There are no ads, purchases, outside links or data collection.",
+  "screenshotDisplayType": "APP_IPAD_PRO_3GEN_129",
+  "screenshotDir": "build/store/apple-ipad-13"
+}
