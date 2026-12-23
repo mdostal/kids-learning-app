@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { critterKey, FOOTBRIDGE_KEY, HOME_PROP_FRAME, HOME_PROPS_KEY } from '../../core/lantern/assets';
-import { ART_MID, ART_SCALE, BRIDGE_PIVOT, DECK, FOOTBRIDGE_ART, fromArt } from '../../core/lantern/footbridge';
+import { ART_MID, ART_SCALE, BRIDGE_ANCHOR, DECK, DECK_AXIS, FOOTBRIDGE_ART, fromArt } from '../../core/lantern/footbridge';
 import { CrossingWatch, toyNote, toyRun, voiceLimit, voiceMs, VoiceBudget, type ToyVoice } from '../../core/lantern/foleyToys';
 import { HOME_HOUSES, HOME_MAP, toScreen, type Pt } from '../../core/lantern/homeMap';
 import type { DevEditableObject } from './devMapOverlay';
@@ -707,6 +707,7 @@ export class HomeToys {
   /**
    * Handles for the Sun/Moon Bell, the Frosted Chime Footbridge and the Acorn Xylophone (with its band):
    * each moves, turns and resizes as one piece, its tap area and plank/band hit tests with it. The
+   * footbridge lies flat on the snow, so it also turns on the ground (`ground`), about the middle of its deck. The
    * baked layout (`layout`, devMapBaked.json `props`) is applied here on every host; Dev Mode drags the
    * same handles. Call once, after `create`.
    */
@@ -716,29 +717,33 @@ export class HomeToys {
       x: Math.round(parts.reduce((acc, p) => acc + p.at.x, 0) / Math.max(1, parts.length)),
       y: Math.round(parts.reduce((acc, p) => acc + p.at.y, 0) / Math.max(1, parts.length)),
     });
-    const handleFor = (id: string, label: string, thing: WorldThing, group: PropGroup, radius: number): DevEditableObject => {
+    const handleFor = (id: string, label: string, thing: WorldThing, group: PropGroup, radius: number, flat?: { axis: Pt }): DevEditableObject => {
       const handle: DevEditableObject = {
         id,
         kind: 'prop',
         label,
         pt: { x: group.centre.x, y: group.centre.y },
-        pose: { rotation: 0, scale: 1 },
+        pose: { rotation: 0, scale: 1, ground: 0 },
         radius,
-        can: { rotate: true, scale: true },
+        can: { rotate: true, scale: true, ground: Boolean(flat) },
+        axis: flat?.axis,
+        middle: () => group.middle,
         moveTo: (pt) => {
           handle.pt = { x: pt.x, y: pt.y };
           this.placeGroup(thing, group, { ...group.pose, x: pt.x, y: pt.y });
         },
         transform: (t) => {
-          handle.pose = { rotation: t.rotation, scale: t.scale };
-          this.placeGroup(thing, group, { ...group.pose, rotation: t.rotation, scale: t.scale });
+          const ground = flat ? (t.ground ?? 0) : 0;
+          handle.pose = { rotation: t.rotation, scale: t.scale, ground };
+          this.placeGroup(thing, group, { ...group.pose, rotation: t.rotation, scale: t.scale, ground });
         },
       };
       const baked = layout?.[id];
       if (baked) {
         const pose = poseOf(baked);
+        if (!flat) delete pose.ground;
         handle.pt = { x: pose.x, y: pose.y };
-        handle.pose = { rotation: pose.rotation, scale: pose.scale };
+        handle.pose = { rotation: pose.rotation, scale: pose.scale, ground: pose.ground ?? 0 };
         this.placeGroup(thing, group, pose);
       }
       return handle;
@@ -746,7 +751,7 @@ export class HomeToys {
 
     // 1. Sun/Moon twilight dial bell (post and face).
     if (this.bellFace) {
-      this.bell ??= this.makeGroup(DIAL_BELL.parts[0]!.at, (g) => {
+      this.bell ??= this.makeGroup(DIAL_BELL.parts[0]!.at, undefined, (g) => {
         g.add(this.bellPost);
         g.add(this.bellFace);
       });
@@ -756,19 +761,24 @@ export class HomeToys {
     // 2. Frosted Chime Footbridge: the painted deck, its planks, the icicles and the beaver on the bank.
     const bridgeParts = CHIME_BRIDGE.parts.map((p) => this.parts.get(`${CHIME_BRIDGE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (bridgeParts.length > 0) {
-      this.bridge ??= this.makeGroup(BRIDGE_PIVOT, (g) => {
-        g.add(this.deckShadow);
+      // Placed by its anchor (where the baked pose puts it) and turned about the middle of its deck.
+      this.bridge ??= this.makeGroup(BRIDGE_ANCHOR, DECK.centre, (g) => {
+        // The shadow lies on the snow with the deck, cast the same way whichever way the bridge is aimed.
+        g.add(this.deckShadow, { castFrom: DECK.centre });
         g.add(this.deck);
-        for (const img of bridgeParts) g.add(img);
-        g.add(this.beaver, { drawnY: this.beaverY, onPlace: (at) => (this.beaverY = at.y) });
+        // The planks lie flat with the deck; an icicle hangs straight down from the beam and the beaver stands on the bank.
+        for (const part of CHIME_BRIDGE.parts) {
+          g.add(this.parts.get(`${CHIME_BRIDGE.id}/${part.id}`), { stance: part.hangs ? 'hung' : 'flat' });
+        }
+        g.add(this.beaver, { drawnY: this.beaverY, stance: 'standing', onPlace: (at) => (this.beaverY = at.y) });
       });
-      out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64));
+      out.push(handleFor('chime-bridge', 'Chime Footbridge', CHIME_BRIDGE, this.bridge, 64, { axis: DECK_AXIS }));
     }
 
     // 3. Acorn Xylophone and the Forest Music Circle (logs, basket, conductor stump and the band on its stumps).
     const xyloParts = ACORN_XYLOPHONE.parts.map((p) => this.parts.get(`${ACORN_XYLOPHONE.id}/${p.id}`)).filter((v): v is Phaser.GameObjects.Image => Boolean(v));
     if (xyloParts.length > 0) {
-      this.xylo ??= this.makeGroup(centre(ACORN_XYLOPHONE.parts), (g) => {
+      this.xylo ??= this.makeGroup(centre(ACORN_XYLOPHONE.parts), undefined, (g) => {
         for (const img of xyloParts) g.add(img);
         g.add(this.bandConductor);
         g.add(this.bandConductorGlow);
@@ -782,8 +792,8 @@ export class HomeToys {
     return out;
   }
 
-  private makeGroup(centre: Pt, fill: (g: PropGroup) => void): PropGroup {
-    const g = new PropGroup(centre);
+  private makeGroup(centre: Pt, pivot: Pt | undefined, fill: (g: PropGroup) => void): PropGroup {
+    const g = new PropGroup(centre, pivot);
     fill(g);
     return g;
   }

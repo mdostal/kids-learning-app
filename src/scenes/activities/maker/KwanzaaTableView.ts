@@ -118,7 +118,7 @@ export class KwanzaaTableView implements ActivityView {
         const at = symbolAt(KWANZAA_SYMBOLS.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the table is set, not the game: decorating comes next
     if (out.verdict === 'wrong') return this.s.shake(this.symbolViews.get(symbol)!);
     if (out.verdict !== 'right') return;
     this.symbolViews.get(symbol)!.setAlpha(0.3);

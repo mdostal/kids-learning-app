@@ -1,5 +1,5 @@
 {
-  "$comment": "Lines every activity panel shares (Easy / Hard switch, cheers after a right answer, shape names). 20 words max per line.",
+  "$comment": "Lines every activity panel shares (Easy / Hard switch, cheers after a right answer, the all-done line at the end of every game, shape names). 20 words max per line.",
   "lines": {
     "mode.easy": { "text": "One star. Let's play it the easy way." },
     "mode.hard": { "text": "Three stars. Let's play it the tricky way!" },
@@ -9,6 +9,7 @@
     "yes.3": { "text": "Great job!" },
     "yes.4": { "text": "Hooray!" },
     "level-up": { "text": "You're getting so good at this!" },
+    "all-done": { "text": "Good job! All done!" },
     "shape.circle": { "text": "A circle." },
     "shape.cross": { "text": "A cross." },
     "shape.rectangle": { "text": "A rectangle." },

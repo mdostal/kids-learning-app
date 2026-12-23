@@ -125,6 +125,10 @@ describe('place card (ui-redo slice 3)', () => {
           expect(inside(L.inner, L.card), w.id).toBe(true);
           expect(inside(L.go, L.panel), `${w.id} go`).toBe(true);
           expect(L.go.bottom - L.go.top).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET);
+          // The go button is round (the sign card's green play button), in the middle of the picture, clear of the name band above it.
+          expect(L.go.right - L.go.left, `${w.id} go is round`).toBe(L.go.bottom - L.go.top);
+          expect((L.go.left + L.go.right) / 2, `${w.id} go is centred`).toBe((L.panel.left + L.panel.right) / 2);
+          expect(L.go.top, `${w.id} go clears the name band`).toBeGreaterThan(L.panel.top + 8 + 104 + 12);
           expect(overlap(L.panel, close, 8), `${w.id} panel vs chevron`).toBe(false);
           for (const r of L.rooms) {
             expect(inside(r, L.inner), `${w.id} room`).toBe(true);

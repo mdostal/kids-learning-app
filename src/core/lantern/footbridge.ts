@@ -15,19 +15,31 @@ import type { Pt } from './homeMap';
 export { ART as FOOTBRIDGE_ART };
 
 /**
- * The point the bridge's group turns about and the baked pose (devMapBaked.json `props.chime-bridge`)
- * puts in place: the middle of its planks as they were drawn before the deck was laid along the trail.
- * Fixed, so laying the deck along the trail did not move the bridge on the map.
+ * The point of the bridge as drawn that the baked pose (devMapBaked.json `props.chime-bridge`) puts in
+ * place and sizes it about: the middle of its planks as they were drawn before the deck was laid along
+ * the trail. Fixed, so laying the deck along the trail did not move the bridge on the map. It is not
+ * where the bridge turns: that is the middle of its deck (`DECK.centre`), 11 px south of here, so a
+ * turn in Dev Mode keeps the deck where it lies (founder, 12-22: it turned "from a really weird spot").
  */
-export const BRIDGE_PIVOT: Pt = { x: 135, y: 535 };
+export const BRIDGE_ANCHOR: Pt = { x: 135, y: 535 };
 
 /**
- * The deck's middle and its turn (degrees, clockwise): along the Sled Hill → plaza south-west trail the
- * guide walks across it. With the baked pose (427, 560, size 1.1) that trail runs, in the bridge as
- * drawn, from (-27.7, 516.8) to (286.8, 574.1): 10.3° down to the east, through (134.5, 546.4).
- * tests/unit/footbridge.test.ts checks it against the trail.
+ * The deck's middle and its turn in the bridge as drawn (degrees, clockwise on the screen): how the picture
+ * is laid before the baked pose moves, sizes and turns the whole bridge. The 10.3° is from where the bridge
+ * lay until 12-22, flat along the old trail from Sled Hill to the south-west of the plaza ring: with that
+ * pose (427, 560, size 1.1) the trail ran, in the bridge as drawn, from (-27.7, 516.8) to (286.8, 574.1),
+ * 10.3° down to the east, through (134.5, 546.4).
+ *
+ * Where it lies now (founder, 12-22): a grid square north, on the Christmas cabin's lawn, along the trail
+ * from the west of the plaza ring (`plazaW`) to Sled Hill, the old trail cut. The baked pose (451, 496,
+ * size 1.1, `ground` -33) turns the bridge on the ground about this middle, which takes the deck from its
+ * 10.3° as drawn onto that trail (on the map it rises about 9° to the east, the Sled Hill end the low one).
+ * tests/unit/footbridge.test.ts checks the placed deck against the trail, end to end.
  */
 export const DECK = { centre: { x: 134.5, y: 546.4 }, angle: 10.3 } as const;
+
+/** One step east along the deck, in the bridge as drawn: the way the bridge points, for Dev Mode's aim knob. */
+export const DECK_AXIS: Pt = { x: Math.cos((DECK.angle * Math.PI) / 180), y: Math.sin((DECK.angle * Math.PI) / 180) };
 
 /** How far apart the planks are along the deck (painting px): the deck is six of them long. */
 export const PLANK_PITCH = 21;

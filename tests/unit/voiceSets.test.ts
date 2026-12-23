@@ -21,7 +21,8 @@ import {
   withVoicePacks,
   type VoicePack,
 } from '../../src/core/voicePack';
-import { markVoiceSaved, OFFLINE_VOICE_DOWNLOAD, savedVoices, saveVoiceOffline, voiceDownloadOn, type WorkerLink } from '../../src/core/voiceDownload';
+import { existsSync } from 'node:fs';
+import { fetchLaterClips, LATER_SUFFIX, laterPacks, markVoiceSaved, OFFLINE_VOICE_DOWNLOAD, savedVoices, saveVoiceOffline, voiceDownloadOn, type WorkerLink } from '../../src/core/voiceDownload';
 import { FOUNDER_VOICE, layerTakes, markKey, takeKey, TakeIndex, type TakeRecord } from '../../src/core/voiceStudio';
 import * as buildSets from '../../scripts/voice-sets.mjs';
 
@@ -247,7 +248,7 @@ describe('saving a second voice for offline (switched off; a proposal)', () => {
       open: async (name: string) => {
         const c = caches.get(name) ?? new Map<string, Response>();
         caches.set(name, c);
-        return { match: async (u: string) => c.get(u)?.clone(), put: async (u: string, r: Response) => void c.set(u, r) };
+        return { match: async (u: string) => c.get(u)?.clone(), put: async (u: string, r: Response) => void c.set(u, r), keys: async () => [...c.keys()].map((url) => ({ url })), delete: async (k: { url: string }) => c.delete(k.url) };
       },
       match: async (u: string) => {
         for (const c of caches.values()) if (c.has(u)) return c.get(u)!.clone();
@@ -276,6 +277,15 @@ describe('saving a second voice for offline (switched off; a proposal)', () => {
     listeners.fetch!({ request: new Request('https://game.test/app/audio/voice/kore/00aa0001.ogg'), respondWith: (p: Promise<Response>) => (answer = p) });
     expect([...new Uint8Array(await (await answer!).arrayBuffer())]).toEqual([1, 2, 3]);
 
+    // An update renamed the pack: the new one is fetched, and the one the index no longer names is dropped.
+    net.set('https://game.test/app/audio/voice/kore.packs/index.json', new TextEncoder().encode(JSON.stringify({ v: 1, packs: ['0-b.pack'], clips: { '00aa0001': [0, 0, 2] } })));
+    net.set('https://game.test/app/audio/voice/kore.packs/0-b.pack', new Uint8Array([7, 8]));
+    listeners.message!({ data: { type: 'KLA_SAVE_VOICE', voice: 'kore' }, ports: [], waitUntil: (p: Promise<unknown>) => (waiting = p) });
+    await waiting;
+    expect([...caches.get('kla-v2-voice-kore')!.keys()].sort()).toEqual(['https://game.test/app/audio/voice/kore.packs/0-b.pack', 'https://game.test/app/audio/voice/kore.packs/index.json']);
+    listeners.fetch!({ request: new Request('https://game.test/app/audio/voice/kore/00aa0001.ogg'), respondWith: (p: Promise<Response>) => (answer = p) });
+    expect([...new Uint8Array(await (await answer!).arrayBuffer())]).toEqual([7, 8]);
+
     // A bad name is ignored; a failed download says so and saves no index.
     told.length = 0;
     listeners.message!({ data: { type: 'KLA_SAVE_VOICE', voice: '../x' }, ports: [{ postMessage: (m: unknown) => told.push(m) }], waitUntil: () => undefined });
@@ -284,5 +294,41 @@ describe('saving a second voice for offline (switched off; a proposal)', () => {
     await waiting;
     expect(told.at(-1)).toMatchObject({ type: 'done', ok: false });
     expect([...(caches.get('kla-v2-voice-gone')?.keys() ?? [])]).toEqual([]);
+  });
+});
+
+describe('later clips of the default voice (content/voice-later.json)', () => {
+  it('the page asks the service worker for them once it is in charge, by the name the build packs them under', async () => {
+    expect(LATER_SUFFIX).toBe(buildSets.LATER_SUFFIX);
+    expect(laterPacks(BASE_VOICE)).toBe(buildSets.laterName(BASE_VOICE));
+    const sent: unknown[] = [];
+    const active = { postMessage: (m: unknown) => void sent.push(m) };
+    expect(await fetchLaterClips({ ready: Promise.resolve({ active }) })).toBe(true);
+    expect(sent).toEqual([{ type: 'KLA_SAVE_VOICE', voice: 'leda-later' }]);
+    // No service worker (a dev server, the tablet apps), none in charge, or it never comes: nothing is asked.
+    expect(await fetchLaterClips(null)).toBe(false);
+    expect(await fetchLaterClips({ ready: Promise.resolve({ active: null }) })).toBe(false);
+    expect(await fetchLaterClips({ ready: Promise.reject(new Error('no worker')) })).toBe(false);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('the list names only clips its voice has, each with its file, and no voice set is named like later packs', () => {
+    const later = buildSets.readLater('.');
+    const sets = buildSets.readVoiceSets('.') as { voice: string; pack: VoicePack }[];
+    for (const s of sets) expect(s.voice.endsWith(LATER_SUFFIX), s.voice).toBe(false);
+    for (const [voice, hashes] of later) {
+      const set = sets.find((s) => s.voice === voice);
+      expect(set, voice).toBeDefined();
+      const have = new Set(set!.pack.hashes);
+      const stray = [...hashes].filter((h) => !have.has(h) || !existsSync(`public/audio/voice/${voice}/${h}.ogg`));
+      expect(stray, voice).toEqual([]);
+    }
+  });
+
+  it('every clip a voice set lists is a file', () => {
+    for (const s of buildSets.readVoiceSets('.') as { voice: string; pack: VoicePack }[]) {
+      const missing = s.pack.hashes.filter((h) => !existsSync(`public/audio/voice/${s.voice}/${h}.ogg`));
+      expect(missing, s.voice).toEqual([]);
+    }
   });
 });

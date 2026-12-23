@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,7 +25,7 @@ function fakeVoice(): { root: string; clips: Map<string, Buffer> } {
 }
 
 /** Runs the worker file with stand-ins, and hands back its fetch listener. */
-function worker(files: Map<string, Buffer>, network: (url: string) => Response) {
+function worker(files: Map<string, Buffer>, network: (url: string) => Response, fetcher: (req: Request, init?: { signal?: AbortSignal }) => Promise<Response> = async (req) => network(req.url)) {
   const listeners: Record<string, (e: unknown) => void> = {};
   const self = {
     registration: { scope: 'https://game.test/app/', active: null },
@@ -39,7 +39,7 @@ function worker(files: Map<string, Buffer>, network: (url: string) => Response) 
     },
   };
   const src = readFileSync(new URL('../../public/sw-update.js', import.meta.url), 'utf8');
-  new Function('self', 'caches', 'fetch', src)(self, caches, async (req: Request) => network(req.url));
+  new Function('self', 'caches', 'fetch', src)(self, caches, fetcher);
   return async (path: string, headers: Record<string, string> = {}): Promise<Response | null> => {
     let answer: Promise<Response> | null = null;
     listeners.fetch({ request: new Request(`https://game.test/app/${path}`, { headers }), respondWith: (p: Promise<Response>) => (answer = p) });
@@ -194,6 +194,106 @@ describe('a voice set a grown-up picks instead (a choice, not the default)', () 
         expect(done.map((d) => `${d.voice}:${d.clips}`).sort(), JSON.stringify(sets)).toEqual(['kore:1', `leda:${clips.size}`]);
       }
     } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('clips that arrive after the install (content/voice-later.json)', () => {
+  const LATER = new Map([['leda', new Set(['1b000003', 'ffffffff'])]]);
+  const packsOf = (root: string, name: string) => {
+    const out = join(root, 'audio', 'voice', `${name}.packs`);
+    return new Map(readdirSync(out).map((f) => [`audio/voice/${name}.packs/${f}`, readFileSync(join(out, f))] as const));
+  };
+
+  it('are packed apart from the install packs, and a voice with none has no later packs', () => {
+    const { root, clips } = fakeVoice();
+    try {
+      const done = packAll(root, [], LATER) as { voice: string; clips: number; bytes: number }[];
+      expect(done.map((d) => `${d.voice}:${d.clips}`)).toEqual(['leda:3', 'leda-later:2']);
+      expect(done[1].bytes).toBe(clips.get('1b000003')!.length + clips.get('ffffffff')!.length);
+      const install = JSON.parse(packsOf(root, 'leda').get('audio/voice/leda.packs/index.json')!.toString()) as Index;
+      const later = JSON.parse(packsOf(root, 'leda-later').get('audio/voice/leda-later.packs/index.json')!.toString()) as Index;
+      expect(Object.keys(install.clips).sort()).toEqual(['00aa0001', '00aa0002', 'f0000004']);
+      expect(Object.keys(later.clips).sort()).toEqual(['1b000003', 'ffffffff']);
+      // Listed clips that are gone, and the list taken away: the later packs go too.
+      packAll(root, [], new Map([['leda', new Set(['12121212'])]]));
+      expect(readdirSync(join(root, 'audio', 'voice')).sort()).toEqual(['leda', 'leda.packs']);
+      // A clip a default set recorded never plays: it is in neither.
+      mkdirSync(join(root, 'audio', 'voice', 'founder'));
+      writeFileSync(join(root, 'audio', 'voice', 'founder', '1b000003.ogg'), Buffer.from('his'));
+      const shadowed = packAll(root, [{ voice: 'founder', pack: { confirmed: true, default: true } }], LATER) as { voice: string; clips: number }[];
+      expect(shadowed.map((d) => `${d.voice}:${d.clips}`)).toEqual(['founder:1', 'leda:3', 'leda-later:1']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a voice folder may not be named like later packs', () => {
+    const { root } = fakeVoice();
+    try {
+      mkdirSync(join(root, 'audio', 'voice', 'dad-later'));
+      expect(() => packAll(root, [])).toThrow(/later packs/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('the worker cuts a later clip out of its pack once that has arrived', async () => {
+    const { root, clips } = fakeVoice();
+    try {
+      packAll(root, [], LATER);
+      const asked: string[] = [];
+      const ask = worker(new Map([...packsOf(root, 'leda'), ...packsOf(root, 'leda-later')]), (url) => (asked.push(url), new Response('network')));
+      for (const name of ['1b000003', 'ffffffff', '00aa0001']) {
+        const res = (await ask(`audio/voice/leda/${name}.ogg`))!;
+        expect(Buffer.from(await res.arrayBuffer()).equals(clips.get(name)!), name).toBe(true);
+      }
+      const part = (await ask('audio/voice/leda/ffffffff.ogg', { range: 'bytes=2-5' }))!;
+      expect(part.status).toBe(206);
+      expect(Buffer.from(await part.arrayBuffer()).equals(clips.get('ffffffff')!.subarray(2, 6))).toBe(true);
+      expect(asked).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('before it has arrived the server is asked, but only waited for a moment: then the device speaks', async () => {
+    const { root } = fakeVoice();
+    vi.useFakeTimers();
+    try {
+      packAll(root, [], LATER);
+      // The server answers in time: its clip plays.
+      const quick = worker(packsOf(root, 'leda'), () => new Response('network'));
+      expect(await (await quick('audio/voice/leda/1b000003.ogg'))!.text()).toBe('network');
+
+      // The server never answers: the request fails after the wait (src/core/lines.ts ClipVoice then speaks the line).
+      const signals: (AbortSignal | undefined)[] = [];
+      const never = (_req: Request, init?: { signal?: AbortSignal }) =>
+        new Promise<Response>((_, reject) => {
+          signals.push(init?.signal);
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        });
+      const slow = worker(packsOf(root, 'leda'), () => new Response('unused'), never);
+      let failed: unknown = null;
+      const settled = slow('audio/voice/leda/1b000003.ogg').then(
+        () => undefined,
+        (err: unknown) => (failed = err),
+      );
+      await vi.advanceTimersByTimeAsync(1400);
+      expect(failed).toBeNull();
+      await vi.advanceTimersByTimeAsync(200);
+      await settled;
+      expect(String(failed)).toContain('aborted');
+
+      // A voice that is not in the install (only on the server) is asked with no limit, as before.
+      signals.length = 0;
+      const outside = worker(new Map(), () => new Response('unused'), never);
+      void outside('audio/voice/kore/1b000003.ogg');
+      await vi.advanceTimersByTimeAsync(10);
+      expect(signals).toEqual([undefined]);
+    } finally {
+      vi.useRealTimers();
       rmSync(root, { recursive: true, force: true });
     }
   });

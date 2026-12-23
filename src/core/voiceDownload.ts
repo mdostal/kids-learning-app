@@ -11,7 +11,7 @@
  *
  * Which sets are saved is remembered on this device (`kla.voice.saved.v1`).
  */
-import { VOICE_SET_RE } from './voicePack';
+import { BASE_VOICE, VOICE_SET_RE } from './voicePack';
 
 /** The switch. Off until the founder confirms the one-time download (PR "Voice Studio 2"). */
 export const OFFLINE_VOICE_DOWNLOAD = false;
@@ -76,4 +76,36 @@ export function saveVoiceOffline(link: WorkerLink | null, voice: string, onProgr
       resolve(false);
     }
   });
+}
+
+/**
+ * Later clips of the default voice (content/voice-later.json, scripts/voice-sets.mjs).
+ *
+ * The first download has a size limit, so the voice's newer clips are packed apart and stay out of the
+ * install. Once the game is saved, the page asks the service worker for them with the same message a
+ * second voice uses (`KLA_SAVE_VOICE`, the name `leda-later`): the worker fetches those packs from this
+ * same site into their own cache, a pack at a time, and from then on plays those lines from the device.
+ * It is asked at each launch (a pack already saved is not fetched again), needs no tap, and nothing
+ * waits for it: until a pack has arrived its lines are spoken by the device. No code here talks to the
+ * network itself.
+ */
+export const LATER_SUFFIX = '-later';
+export const laterPacks = (voice: string): string => `${voice}${LATER_SUFFIX}`;
+
+/** The part of a service worker container fetchLaterClips needs (a stand-in in the tests). */
+export interface ReadyLink {
+  readonly ready: Promise<{ readonly active: { postMessage(message: unknown): void } | null }>;
+}
+
+/** Asks the service worker, once it is in charge, to fetch the default voice's later clips. True when it was asked. */
+export async function fetchLaterClips(link: ReadyLink | null, voice: string = BASE_VOICE): Promise<boolean> {
+  if (!link) return false;
+  try {
+    const worker = (await link.ready).active;
+    if (!worker) return false;
+    worker.postMessage({ type: SAVE_VOICE_MESSAGE, voice: laterPacks(voice) });
+    return true;
+  } catch {
+    return false;
+  }
 }

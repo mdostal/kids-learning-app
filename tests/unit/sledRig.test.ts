@@ -29,17 +29,24 @@ import {
   SLED_FOOTPRINT,
   SLED_GROUND,
   SLED_HOP_OFF,
+  SLED_LEVEL_OUT,
+  SLED_MOUNT_TILT,
   SLED_REST_BOX,
   SLED_REST_SCALE,
   SLED_REST_WIDTH,
   SLED_RIDE_GROW,
   SLED_RIDE_SCALE,
+  SLED_RUN_MS,
   SLED_SEAT_T,
   SLED_SEATS,
+  SLED_TIP_IN,
   SLED_TOW_SCALE,
   SLED_TOW_WIDTH,
   sledBoardSpot,
   sledBoardWalk,
+  sledRun,
+  sledRunEase,
+  sledRunPose,
   slopeTiltDeg,
 } from '../../src/core/lantern/sledRig';
 import { PICK_REACH, SLED, SLED_RIDE } from '../../src/core/lantern/worldThings';
@@ -51,13 +58,14 @@ const len = (a: Pt, b: Pt): number => Math.hypot(b.x - a.x, b.y - a.y);
 
 describe('sled ride rig (PANT-2632 plan §5)', () => {
   it('tilts half the slope, clamped to 6°…18°, and halves it in calm mode', () => {
-    const [crest, mid, end] = SLED_RIDE as [typeof SLED_RIDE[0], typeof SLED_RIDE[0], typeof SLED_RIDE[0]];
+    const [crest, mid] = SLED_RIDE as [Pt, Pt];
+    const end = SLED_RIDE.at(-1)!;
     const down = slopeTiltDeg(crest, mid, false);
     expect(down).toBeCloseTo((0.5 * Math.atan2(mid.y - crest.y, mid.x - crest.x) * 180) / Math.PI, 6); // ≈ 14°
     expect(down).toBeGreaterThan(MIN_TILT_DEG);
     expect(down).toBeLessThan(MAX_TILT_DEG);
     expect(slopeTiltDeg(crest, mid, true)).toBeCloseTo(down / 2, 6);
-    expect(slopeTiltDeg(mid, end, false)).toBeGreaterThan(MIN_TILT_DEG);
+    expect(slopeTiltDeg(SLED_RIDE.at(-2)!, end, false)).toBeGreaterThan(MIN_TILT_DEG);
     expect(slopeTiltDeg({ x: 0, y: 0 }, { x: 100, y: 2 }, false)).toBe(MIN_TILT_DEG);
     expect(slopeTiltDeg({ x: 0, y: 0 }, { x: 10, y: 100 }, false)).toBe(MAX_TILT_DEG);
     expect(slopeTiltDeg({ x: 0, y: 100 }, { x: 100, y: 0 }, false)).toBeLessThan(0);
@@ -334,8 +342,79 @@ describe('walking to the sled (t-045)', () => {
   });
 });
 
+describe('the run down the hill (founder 12-22: one long ride along the whole path)', () => {
+  const run = sledRun(SLED_RIDE);
+  const pose = (u: number, calm = false): { x: number; y: number; angle: number } => sledRunPose(run, u, calm, { x: 0, y: 0, angle: 0 });
+
+  it('measures the path and follows it by distance, through every point', () => {
+    expect(run.at[0]).toBe(0);
+    expect(run.length).toBeCloseTo(SLED_RIDE.slice(1).reduce((sum, p, i) => sum + len(SLED_RIDE[i]!, p), 0), 9);
+    expect(pose(0)).toMatchObject(SLED_RIDE[0]!);
+    expect(pose(1)).toMatchObject(SLED_RIDE.at(-1)!);
+    expect(pose(-1)).toMatchObject(SLED_RIDE[0]!);
+    expect(pose(2)).toMatchObject(SLED_RIDE.at(-1)!);
+    SLED_RIDE.forEach((p, i) => {
+      const at = pose(run.at[i]! / run.length);
+      expect(at.x).toBeCloseTo(p.x, 6);
+      expect(at.y).toBeCloseTo(p.y, 6);
+    });
+    // An even pace along the line: equal steps of u are equal steps on the ground, and always downhill to the right.
+    let last = pose(0);
+    for (let u = 0.01; u <= 1.0001; u += 0.01) {
+      const at = pose(u);
+      // (A step across a bend is the chord of it: a hair shorter.)
+      expect(len(last, at)).toBeCloseTo(run.length / 100, 2);
+      expect(at.x).toBeGreaterThan(last.x);
+      expect(at.y).toBeGreaterThan(last.y);
+      last = at;
+    }
+  });
+
+  it('tips with the slope, never snaps at a bend, and is level when it stops', () => {
+    const slope = slopeTiltDeg(SLED_RIDE[0]!, SLED_RIDE[1]!, false);
+    expect(pose(0).angle).toBeCloseTo(slope * SLED_MOUNT_TILT, 6);
+    expect(pose(SLED_TIP_IN).angle).toBeCloseTo(slope, 6);
+    expect(pose(0.4).angle).toBeGreaterThan(MIN_TILT_DEG);
+    expect(pose(1).angle).toBe(0);
+    expect(pose(1 - SLED_LEVEL_OUT / 2).angle).toBeGreaterThan(0);
+    expect(pose(0.4, true).angle).toBeCloseTo(pose(0.4).angle / 2, 6);
+    let last = pose(0).angle;
+    for (let u = 0.002; u <= 1.0001; u += 0.002) {
+      const angle = pose(u).angle;
+      expect(angle).toBeGreaterThanOrEqual(0);
+      expect(angle).toBeLessThanOrEqual(MAX_TILT_DEG);
+      expect(Math.abs(angle - last), `a snap at ${u}`).toBeLessThan(0.5);
+      last = angle;
+    }
+  });
+
+  it('picks up speed, flies, and slows to a stop: never backwards, never a jump', () => {
+    expect(sledRunEase(0)).toBe(0);
+    expect(sledRunEase(1)).toBe(1);
+    expect(sledRunEase(-1)).toBe(0);
+    expect(sledRunEase(2)).toBe(1);
+    let last = 0;
+    let fastest = 0;
+    for (let t = 0.01; t <= 1.0001; t += 0.01) {
+      const v = sledRunEase(t);
+      expect(v).toBeGreaterThan(last);
+      fastest = Math.max(fastest, v - last);
+      last = v;
+    }
+    // Slow off the crest and into the stop, at most one and a half times the even pace in between.
+    expect(sledRunEase(0.01)).toBeLessThan(0.002);
+    expect(1 - sledRunEase(0.99)).toBeLessThan(0.002);
+    expect(fastest).toBeLessThan(0.015);
+    // About 300 painting px a second on average: a quick ride, but long enough to enjoy (1 to 2 seconds).
+    expect(SLED_RUN_MS).toBeGreaterThanOrEqual(1000);
+    expect(SLED_RUN_MS).toBeLessThanOrEqual(2000);
+    expect(run.length / (SLED_RUN_MS / 1000)).toBeGreaterThan(250);
+  });
+});
+
 describe('after the ride (founder 12-21: nobody walks back up the hill)', () => {
-  const [crest, , bottom] = SLED_RIDE as readonly [Pt, Pt, Pt];
+  const crest = SLED_RIDE[0]!;
+  const bottom = SLED_RIDE.at(-1)!;
   /** A hop-off spot as a point, painting px from the sled's centre. */
   const off = (who: 'hero' | 'rider'): Pt => ({ x: SLED_HOP_OFF[who].dx, y: SLED_HOP_OFF[who].dy });
   const landing = (who: 'hero' | 'rider'): Pt => ({ x: bottom.x + off(who).x, y: bottom.y + off(who).y });
@@ -349,11 +428,26 @@ describe('after the ride (founder 12-21: nobody walks back up the hill)', () => 
     return side.every((v) => v >= 0) || side.every((v) => v <= 0);
   };
 
-  it('stays west of the footbridge through the run and both hops', () => {
-    // The western post is at x=330 in the painting. Include the runner shadow
-    // and the half-width of a standing plush walker, not just the seat points.
-    for (const p of SLED_RIDE) expect(p.x + SLED_REST_WIDTH * SLED_RIDE_GROW / 2 + 12).toBeLessThan(330);
-    for (const who of ['hero', 'rider'] as const) expect(landing(who).x + 50).toBeLessThan(330);
+  // The founder (12-22), on a 50 px grid over the hill: "the footbridge is not in the way", "double up just the
+  // length of the trip so that we can go all the way down the hill, a little ridiculous", then the exact end:
+  // from the old bottom at (372, 644) "down one more block, right two blocks", "just at the edge of the walking path".
+  it('runs all the way down the hill to the edge of the walking trail, where the founder drew it', () => {
+    expect(bottom).toEqual({ x: 372 + 2 * 50, y: 644 + 50 });
+    expect(SLED_RIDE).toContainEqual({ x: 372, y: 644 });
+    const run = sledRun(SLED_RIDE);
+    // Three times the 140 px run of 12-21, and more than the 317 px run before that.
+    expect(run.length).toBeGreaterThan(3 * 140);
+    // By the trail from s1p18 up to the plaza: within a sled's half width of its middle line.
+    const { s1p18: a, plazaSW: b } = TRAIL_NODES;
+    const t = Math.min(1, Math.max(0, ((bottom.x - a.x) * (b.x - a.x) + (bottom.y - a.y) * (b.y - a.y)) / len(a, b) ** 2));
+    expect(len(bottom, { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }), 'the sled stops by the trail').toBeLessThan(40);
+    // Nothing solid on the way down or where anyone lands, and each landing is a step from a trail.
+    const at = { x: 0, y: 0, angle: 0 };
+    for (let u = 0; u <= 1; u += 0.005) {
+      sledRunPose(run, u, false, at);
+      for (const blocker of PAINTED_BLOCKERS) expect(insideOutline(at, blocker.outline), `the run crosses ${blocker.id} at ${u}`).toBe(false);
+    }
+    for (const who of ['hero', 'rider'] as const) expect(len(landing(who), nearestTrailPoint(landing(who))), `${who} lands by a trail`).toBeLessThan(110);
   });
 
   it('the riders hop out on the near side, off the runners and side by side', () => {

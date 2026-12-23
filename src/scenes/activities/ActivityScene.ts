@@ -8,6 +8,8 @@ import type { Mode, RoundResult } from '../../core/progress';
 import { KINDS } from '../../core/skills';
 import type { Outcome, Rng } from '../../core/activities/rules';
 import { Tones } from '../../core/sound';
+import { firstTimeTutorialsOn } from '../../core/tutorials';
+import { reducedMotion } from '../../core/motion';
 import { gameArt, gameAskLine, gameDoLine, gameNameLine, SceneKey, type ActivityKind, type StickerArt } from '../../core/worlds';
 import { markState, services, type Services } from '../../services';
 import { tapNudge } from '../tapNudge';
@@ -115,6 +117,14 @@ const GAME_NAMES = new Set(lineGroup('games.name.'));
 const GAME_ASKS = new Set(lineGroup('games.ask.'));
 /** What you do in every game, in one spoken line: said when the name plate is tapped (content/lines/games.json). */
 const GAME_DOS = new Set(lineGroup('games.do.'));
+
+/**
+ * The "All done!" banner that drops over the name plate when a game ends (ActivityScene.allDone),
+ * the little stars that pop over the panel with it, how long the finish sound gets before the
+ * closing words start (Tones.allDone lasts a little longer; its last note rings under the voice),
+ * and the longest the closing words wait for a view's last word to end.
+ */
+const ALL_DONE = { width: 430, height: 78, border: 6, font: 42, stars: 14, soundMs: 400, lastWordMs: 4000 } as const;
 
 /** Game event: an activity was played to the end. The world gives the star. */
 export const ACTIVITY_DONE = 'activity-done';
@@ -308,6 +318,11 @@ export class ActivityScene extends Phaser.Scene {
   private askAlone = false;
   private then: ThenChain | null = null;
   private finished = false;
+  /** When the "all done" cue came up, on the scene's clock (null: not yet). */
+  private cuedAt: number | null = null;
+  /** How many lines have begun in this panel, and how many had when the cue came up: a line begun since is the view's last word. */
+  private linesBegun = 0;
+  private linesAtCue = 0;
   /** The level this opening plays at (0-based; the child's skill record, docs/plan/activities.md section 3). */
   level = 0;
   /** How the round being played is going: null until the child answers, then the worst so far. */
@@ -347,6 +362,9 @@ export class ActivityScene extends Phaser.Scene {
     this.askAlone = false;
     this.then = null;
     this.finished = false;
+    this.cuedAt = null;
+    this.linesBegun = 0;
+    this.linesAtCue = 0;
     this.round = null;
     this.wentUp = false;
     this.tutorial = null;
@@ -379,6 +397,7 @@ export class ActivityScene extends Phaser.Scene {
       this.sayChain(this.launch.switched ? [modeLine, ...intro] : intro);
     }
     const off = this.svc.lines.onSpeak((spoken, speaking) => {
+      if (speaking) this.linesBegun++;
       if (!speaking && this.then?.id === spoken.id) this.flushThen();
     });
 
@@ -388,7 +407,7 @@ export class ActivityScene extends Phaser.Scene {
     markState('hint', 'none');
     markState('tutorial', 'none');
     // Show the animated 3-step sample tutorial once on a child's first open of each game.
-    if (!this.launch.switched && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
+    if (!this.launch.switched && firstTimeTutorialsOn() && !this.svc.progress.hasSeenTutorial(this.launch.kind)) {
       this.svc.progress.markTutorialSeen(this.launch.kind);
       this.openTutorial('auto');
     }
@@ -399,6 +418,7 @@ export class ActivityScene extends Phaser.Scene {
       this.then?.timer.remove();
       this.then = null;
       markState('activity', 'none');
+      markState('allDone', '');
       markState('game', 'none');
       markState('gameName', '');
       markState('gamePicture', 'none');
@@ -491,11 +511,12 @@ export class ActivityScene extends Phaser.Scene {
     mirror(this, zone, { label: 'Show me how', order: FOCUS.sheet + 1 });
   }
 
-  /** Open the animated 3-step tutorial overlay in auto (first-open, non-blocking) or replay ("?") mode. */
+  /** Open the animated 3-step "how to play" card: 'auto' on a game's first open, 'replay' from the "?" button. */
   openTutorial(mode: TutorialMode): void {
     this.tutorial?.dismiss();
     this.tutorial = new TutorialOverlay(this, this.launch.kind, mode, {
       calm: this.svc.progress.child.calm,
+      level: this.level,
       playTone: (tone) => this.svc.sound.play(tone),
       onDismiss: () => {
         this.tutorial = null;
@@ -564,7 +585,9 @@ export class ActivityScene extends Phaser.Scene {
       close.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
         this.svc.sound.play(Tones.tap);
         this.svc.lines.stop();
-        this.closePanel(false);
+        // Once the game has said "all done" the star is earned, even if the child closes before the last words.
+        if (this.cuedAt !== null) this.endRound();
+        this.closePanel(this.cuedAt !== null);
       });
       mirror(this, close, { label: 'Close the game', order: FOCUS.back });
     }
@@ -590,15 +613,35 @@ export class ActivityScene extends Phaser.Scene {
     this.view?.update?.(delta);
   }
 
-  /** Say a line now (cancels any chain still playing; a step waiting in sayThen runs first). */
+  /**
+   * Say a line now (cancels any chain still playing; a step waiting in sayThen runs first).
+   * Once the game has finished only its closing lines are said: a view's late timer or a tap on the
+   * guide would cut them off, and the panel then waited out its 12 seconds in silence.
+   */
   say(id: string): boolean {
+    if (this.finished) return false;
     this.flushThen();
     this.chain++;
     return this.svc.lines.say(id);
   }
 
-  /** Say lines one after another; any new line said in between cancels the rest. */
+  /**
+   * Stop what is being read out, and the lines queued after it: for words the child's last move has
+   * made untrue (the clue to a treasure that has just been dug up). A step waiting in sayThen runs first.
+   */
+  hush(): void {
+    this.flushThen();
+    this.chain++;
+    this.svc.lines.stop();
+  }
+
+  /** Say lines one after another; any new line said in between cancels the rest. Nothing after the game has finished (see say). */
   sayChain(ids: readonly string[], then?: () => void): void {
+    if (this.finished) return;
+    this.runChain(ids, then);
+  }
+
+  private runChain(ids: readonly string[], then?: () => void): void {
     this.flushThen();
     const token = ++this.chain;
     const next = (i: number) => {
@@ -652,6 +695,8 @@ export class ActivityScene extends Phaser.Scene {
    * runs right away. Views that move the game on after a line use this.
    */
   sayThen(id: string, next: string | (() => void)): void {
+    // After the end, a step still asked for is dropped like the ones finish drops (PANT-2401).
+    if (this.finished) return;
     this.flushThen();
     this.chain++;
     const run = typeof next === 'string' ? () => this.say(next) : next;
@@ -683,8 +728,17 @@ export class ActivityScene extends Phaser.Scene {
    * The shared response for rules that report a Feedback (src/core/activity.ts):
    * wrong gets the soft sound, the hint line and a wiggle; right a tap; done a
    * sparkle. Returns the feedback so the view can go on.
+   *
+   * "done" means the whole game is over, so the "all done" cue comes up at once (allDone). A view
+   * whose rules end only a part of the game (the Hanukkah window's menorah, before the decorating)
+   * passes `more`.
    */
-  react<H extends string>(fb: Feedback<H>, hintLine: (hint: H) => string, target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject): Feedback<H> {
+  react<H extends string>(
+    fb: Feedback<H>,
+    hintLine: (hint: H) => string,
+    target?: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject,
+    more = false,
+  ): Feedback<H> {
     if (fb.kind === 'wrong') {
       this.showGuideRing();
       this.noteRound('hint');
@@ -694,10 +748,13 @@ export class ActivityScene extends Phaser.Scene {
       if (target) this.shake(target);
     } else if (fb.kind === 'right' || fb.kind === 'done') {
       this.hideGuideRing();
-      this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
+      const over = fb.kind === 'done' && !more;
+      // The end has its own sound (allDone); two at once would blur it.
+      if (!over) this.svc.sound.play(fb.kind === 'done' ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
       if (fb.kind === 'done') this.endRound();
+      if (over) this.allDone();
     }
     return fb;
   }
@@ -711,6 +768,7 @@ export class ActivityScene extends Phaser.Scene {
 
   /** A cheer after a right answer. */
   praise(): void {
+    if (this.finished) return;
     this.svc.lines.sayOneOf(lineGroup('activity.yes.'));
     this.chain++;
   }
@@ -718,15 +776,22 @@ export class ActivityScene extends Phaser.Scene {
   /**
    * The shared response to a tap: right gets a happy sound; wrong gets a soft
    * sound and the hint line (or lines, said in a row), and from the second try `show` makes the answer glow.
+   *
+   * A right answer that is `done` ends the whole game, so the "all done" cue comes up at once
+   * (allDone), whatever the view still says or shows before it calls finish. A view whose rules end
+   * only a part of the game (a maker's build step, before the decorating) passes `more`.
    */
-  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }): void {
+  feedback(out: Outcome, hint: { say: string | readonly string[]; show: () => void }, more = false): void {
     if (out.verdict === 'ignored') return;
     if (out.verdict === 'right') {
       this.hideGuideRing();
-      this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
+      const over = out.done && !more;
+      // The end has its own sound (allDone); two at once would blur it.
+      if (!over) this.svc.sound.play(out.roundDone ? Tones.sparkle : Tones.tap);
       markState('hint', 'none');
       this.noteRound('first');
       if (out.roundDone) this.endRound();
+      if (over) this.allDone();
       return;
     }
     this.showGuideRing();
@@ -796,7 +861,64 @@ export class ActivityScene extends Phaser.Scene {
     markState('target', '');
   }
 
-  /** The activity is done: a big star, the fact line, then back to the world for the reward. */
+  /**
+   * The whole game is done, and the child is told so at once: an "All done!" banner drops over the
+   * name plate with a burst of little stars, and the finish sound plays. It is nothing like the
+   * tap and check mark of one right answer, and it does not wait for the view: a view may still
+   * read out the last word before it calls finish (founder play-test 2026-12-22: the gap between
+   * the last answer and the star "makes it really uncertain"). feedback and react call it on the
+   * answer that ends the game; a view that ends another way calls it itself. Says nothing, so the
+   * view's own words are never cut; finish says the "all done" line. Safe to call twice.
+   */
+  allDone(): void {
+    if (this.cuedAt !== null) return;
+    this.cuedAt = this.time.now;
+    this.linesAtCue = this.linesBegun;
+    this.hideGuideRing();
+    this.svc.sound.play(Tones.allDone);
+    const still = reducedMotion(this.svc.progress.child.calm);
+    const n = ACTIVITY_NAME;
+    const b = ALL_DONE;
+    const x = this.launch.from === SceneKey.Hub && !this.launch.noCloud ? n.hubX : n.x;
+    const g = this.add.graphics();
+    g.fillStyle(Palette.wood, 1).fillRoundedRect(-b.width / 2 - b.border, -b.height / 2 - b.border, b.width + 2 * b.border, b.height + 2 * b.border, 34);
+    g.fillStyle(Palette.sun, 1).fillRoundedRect(-b.width / 2, -b.height / 2, b.width, b.height, 28);
+    // A check in a green circle: the picture of "finished" for a child who does not read yet.
+    const cx = -b.width / 2 + 52;
+    g.fillStyle(Palette.white, 1).fillCircle(cx, 0, 32);
+    g.fillStyle(Palette.leafDark, 1).fillCircle(cx, 0, 27);
+    const tick = [
+      { x: cx - 13, y: 1 },
+      { x: cx - 4, y: 11 },
+      { x: cx + 14, y: -10 },
+    ];
+    g.lineStyle(8, Palette.white, 1).strokePoints(tick);
+    g.fillStyle(Palette.white, 1);
+    tick.forEach((p) => g.fillCircle(p.x, p.y, 4));
+    const words = this.add
+      .text(18, 0, 'All done!', { fontFamily: FONT, fontSize: `${b.font}px`, fontStyle: 'bold', color: PaletteHex.ink })
+      .setOrigin(0.5)
+      .setName('all-done-words');
+    const star = this.add.image(b.width / 2 - 46, -2, Tex.Star).setScale(0.5);
+    const banner = this.add.container(x, n.y, [g, words, star]).setDepth(95).setName('all-done');
+    markState('allDone', this.launch.kind);
+    if (still) return;
+    // The banner drops in, and little stars pop all over the panel and drift up.
+    banner.setY(n.y - 150);
+    this.tweens.add({ targets: banner, y: n.y, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: star, angle: 360, duration: 700, ease: 'Cubic.easeOut' });
+    const p = ACTIVITY_PANEL;
+    for (let i = 0; i < b.stars; i++) {
+      const sx = p.x + 60 + ((i + Math.random()) / b.stars) * (p.width - 120);
+      const sy = p.y + 130 + Math.random() * (p.height - 220);
+      const k = 0.28 + Math.random() * 0.26;
+      const little = this.add.image(sx, sy, Tex.Star).setScale(0).setDepth(94).setAngle(Math.random() * 40 - 20);
+      this.tweens.add({ targets: little, scale: k, duration: 200, delay: i * 22, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: little, y: sy - 70, alpha: 0, angle: little.angle + 90, duration: 650, delay: 260 + i * 22, ease: 'Sine.easeIn', onComplete: () => little.destroy() });
+    }
+  }
+
+  /** The activity is done: the "all done" cue (if the last answer has not shown it), a big star, the closing lines, then back to the world for the reward. */
   finish(doneLine: string): void {
     if (this.finished) return;
     this.endRound();
@@ -805,13 +927,19 @@ export class ActivityScene extends Phaser.Scene {
     // A step still waiting on a line (the last round's "yes", then its ask) is dropped, not run: run later,
     // it would cut into the closing lines and the done line would never be said (PANT-2401).
     this.dropThen();
+    // So are the lines a view still had queued (the rest of a clue): the one being said may end, nothing new begins after the star.
+    this.chain++;
+    this.allDone();
     this.finished = true;
     this.locked = true;
     markState('activity', `${this.launch.kind}:done`);
     this.clearTarget();
-    this.svc.sound.play(Tones.sparkle);
+    const sinceCue = this.time.now - (this.cuedAt ?? this.time.now);
+    // The star has its sparkle when the cue came with the last answer; with the cue just up, the finish sound is still playing.
+    if (sinceCue >= ALL_DONE.soundMs) this.svc.sound.play(Tones.sparkle);
     const star = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, Tex.Star).setScale(0).setDepth(100);
-    this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });
+    if (reducedMotion(this.svc.progress.child.calm)) star.setScale(2);
+    else this.tweens.add({ targets: star, scale: 2, angle: 360, duration: 700, ease: 'Back.easeOut' });
     let closed = false;
     const done = () => {
       if (closed) return;
@@ -832,9 +960,30 @@ export class ActivityScene extends Phaser.Scene {
       star.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, done);
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
-    const lines = this.wentUp ? [line('activity.level-up'), doneLine] : [doneLine];
-    this.time.delayedCall(600, () => this.sayChain(lines, () => this.time.delayedCall(500, done)));
-    this.time.delayedCall(12_000, done);
+    // "Good job! All done!" first, in the same words as the banner, then the game's own closing line.
+    const lines = [line('activity.all-done'), ...(this.wentUp ? [line('activity.level-up')] : []), doneLine];
+    let begun = false;
+    const begin = () => {
+      if (begun) return;
+      begun = true;
+      this.runChain(lines, () => this.time.delayedCall(500, done));
+      // The backstop, should a voice never report the end of a line.
+      this.time.delayedCall(12_000, done);
+    };
+    // The words wait only for the finish sound, when the cue has just come up; after a view's last word they start at once.
+    this.time.delayedCall(Math.max(0, ALL_DONE.soundMs - sinceCue), () => {
+      // A line the view began with the last answer (the last dot's number) is still teaching: it ends first.
+      // A line from before the answer (the ask, a hint) is cut, as it always was.
+      const teaching = this.linesBegun > this.linesAtCue ? this.svc.lines.speaking : null;
+      if (!teaching) return begin();
+      const heard = this.svc.lines.onSpeak((l, speaking) => {
+        if (speaking || l !== teaching) return;
+        heard();
+        begin();
+      });
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, heard);
+      this.time.delayedCall(ALL_DONE.lastWordMs, begin);
+    });
   }
 
   /** Note an answer in the round being played; the worst one counts (first, then hint, then glow). */
