@@ -1,3 +1,57 @@
+import { lineGroup } from '../content';
+import type { LinePlayer } from '../core/lines';
+
+/** Make an element with a class and append it. */
+export function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
+  const el = document.createElement(tag);
+  el.className = css;
+  parent.append(el);
+  return el;
+}
+
+/** A large button with a spoken name and a picture. */
+export function control(parent: HTMLElement, name: string, picture = '', css = '') {
+  const el = add('button', parent, css);
+  el.ariaLabel = name;
+  el.innerHTML = picture;
+  return el;
+}
+
+/**
+ * A studio's voice: `say` speaks one of its `prefix` lines with slots filled, then runs `next`
+ * once the line ends (straight away when nothing is spoken). With `always`, `next` also runs
+ * when the line does not exist. `hush` drops the pending `next` and stops listening.
+ */
+export function studioVoice(lines: LinePlayer, prefix: string, always = false) {
+  let then: { id: string; next: () => void } | undefined;
+  const cues = lineGroup(prefix);
+  const offSpeak = lines.onSpeak((line, speaking) => {
+    if (speaking || then?.id !== line.id) return;
+    const { next } = then;
+    then = undefined;
+    next();
+  });
+  function say(key: string, slots: Record<string, string> = {}, next?: () => void) {
+    then = undefined;
+    const id = prefix + key;
+    if (!cues.includes(id)) return always ? next?.() : undefined;
+    for (const [k, v] of Object.entries(slots)) lines.setSlot(k, v);
+    const spoken = lines.say(id);
+    for (const k of Object.keys(slots)) lines.setSlot(k, '');
+    if (next) {
+      if (spoken) then = { id, next };
+      else next();
+    }
+  }
+  return {
+    say,
+    hush() {
+      then = undefined;
+      offSpeak();
+    },
+  };
+}
+
 /** Tap to pick up or slide onto a large seat. Resolve overlapping margins by distance. */
 export function rackItem(button: HTMLButtonElement, targets: HTMLElement[], pick: () => void, drop: (i: number) => void) {
   let start: PointerEvent | undefined;

@@ -28,6 +28,7 @@ import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addJewelerSign } from './jewelerSign';
+import { addKiteSign } from './kiteSign';
 import { addToymakerSign } from './toymakerSign';
 import { addTheaterSign } from './theaterSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -201,8 +202,12 @@ export class LanternWorldScene extends WorldScene {
     // The Paper Porch's Village Post Office mailroom (PANT-2848).
     if (place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (CLAY_HUT_OPEN && place.id === 'picture-pond-clearing') this.addClaySign();
-    if (place.id === 'cloud-meadow-sky') this.addTrainSign();
-    if (place.id === 'cloud-meadow-sky') addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (place.id === 'cloud-meadow-sky') {
+      this.addTrainSign();
+      addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+      // Breeze Ridge's kite workshop (PANT-2846).
+      addKiteSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    }
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
   }

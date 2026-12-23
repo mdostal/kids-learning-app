@@ -129,6 +129,15 @@ export const Tones = {
     { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
     { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
   ],
+  /** A kite catches the wind: a soft rising whoosh (PANT-2846). */
+  whoosh: [
+    { freq: 300, to: 620, ms: 160, wave: 'triangle', vol: 0.35 },
+    { freq: 620, to: 520, ms: 90, wave: 'sine', vol: 0.25 },
+  ],
+  /** A paper wing rustles or a bow is tied: a quick soft flick (PANT-2846). */
+  rustle: [
+    { freq: 980, to: 760, ms: 40, wave: 'triangle', vol: 0.3 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },
