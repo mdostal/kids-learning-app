@@ -565,6 +565,84 @@ a:hover {
   z-index: 3;
 }
 
+/* Ways to play: browser now, store apps as they go live */
+.get-band {
+  padding: 44px 0 8px;
+  background: var(--snow);
+}
+
+.get-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.get-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--paper);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px 24px;
+  box-shadow: var(--shadow-soft);
+}
+
+.get-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.get-card p {
+  margin: 0;
+  flex: 1;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.get-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--teal-bg);
+  color: var(--teal-text);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.get-status-live {
+  background: var(--evergreen-bg);
+  color: var(--evergreen-text);
+}
+
+.btn-waiting {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1.5px dashed var(--border-light-ui);
+  cursor: default;
+  box-shadow: none;
+}
+
+.btn-waiting:hover,
+.btn-waiting:active {
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 860px) {
+  .get-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 15-Second iPad / Tablet Install Strip */
 .install-strip {
   padding: 28px 0 12px;
