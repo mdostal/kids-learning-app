@@ -10,6 +10,7 @@ import { line, lineGroup } from '../../content';
 import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/assets';
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
+import { CLAY_HUT_OPEN } from '../../core/lantern/clay';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
@@ -24,6 +25,7 @@ import { swapLayers, wornLabel } from '../../core/lantern/outfits';
 import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSprites';
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
+import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addSandcastleSign } from './sandcastleSign';
 import { addToymakerSign } from './toymakerSign';
@@ -50,6 +52,7 @@ import { openClayHut } from '../../ui/clay';
 import { openTrainTable } from '../../ui/train';
 import { openLanternCraft } from '../../ui/lanternCraft';
 import { openQuiltStudio } from '../../ui/quilt';
+import { addWeatherSign } from './weatherSign';
 
 /** The light round a game's thing breathes between these, and rests once its star is earned. */
 const HALO_BRIGHT = 0.48;
@@ -195,8 +198,11 @@ export class LanternWorldScene extends WorldScene {
       this.pendingTufts.push([id, tuft, at]);
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
-    if (place.id === 'picture-pond-clearing') this.addClaySign();
+    // The Paper Porch's Village Post Office mailroom (PANT-2848).
+    if (place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (CLAY_HUT_OPEN && place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') this.addTrainSign();
+    if (place.id === 'cloud-meadow-sky') addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
   }

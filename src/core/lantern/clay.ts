@@ -8,6 +8,13 @@
  * colour families and repeating stamp borders; free play is the open sandbox. A wrong tap never
  * fails: it reshapes the clay, and the lesson cue is said again.
  */
+/**
+ * Whether the Clay Hut's sign stands in Picture Pond. Closed since 12-22: the founder played it ("absolute
+ * trash right now") and asked for it to be hidden until its revamp (hands-on shaping, triage t-073). The
+ * studio, its lines and a child's saved shelf stay in the code; nothing leads to it while this is false.
+ */
+export const CLAY_HUT_OPEN = false;
+
 export const forms = ['lump', 'tall', 'wide', 'round', 'flat', 'snail'] as const;
 export type Form = (typeof forms)[number];
 /** The forms a child can press into the clay (the lump is where every piece starts). */

@@ -22,6 +22,8 @@ export const FAKE_MIC = ['--use-fake-device-for-media-stream', '--use-fake-ui-fo
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  /** Measuring tools (tests/e2e/*.measure.ts) run only when asked for: E2E_MEASURE=1. */
+  testMatch: process.env.E2E_MEASURE ? '**/*.measure.ts' : '**/*.spec.ts',
   /** Every world test now walks in through the picture map, and the full suite runs on a shared, often loaded machine. */
   timeout: 60_000 * SCALE,
   expect: { timeout: 5_000 * SCALE },

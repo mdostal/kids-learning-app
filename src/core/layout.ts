@@ -474,7 +474,7 @@ export function mapChipBox(pin: { x: number; y: number }, digits: number): { lef
  * The place card (ui-redo slice 3): a sheet that rises from the bottom of
  * the map when a pin is tapped. The top of the map stays in view above it (a
  * tap there puts the card away). On the left, the room's picture with the
- * place's sign and one green "go there" button; on the right, the place's
+ * place's sign and one round green "go there" button (the sign card's play button); on the right, the place's
  * rooms as a row of picture tabs, and the open room's games as two columns
  * of tiles. Each tile plays its game when tapped; its hear-the-name button
  * is a separate 72 px target with a 12 px gap. The column on the child's
@@ -488,7 +488,8 @@ export const PLACE_CARD = {
   room: { maxWidth: 140, height: 88, gap: 12, picture: 52, pictureSmall: 34, font: 18 },
   tile: { height: 120, gapX: 16, gapY: 12, picture: 96, pad: 12, font: 20 },
   hear: { size: 72, gap: 12 },
-  go: { height: 76 },
+  /** The round green go button, in the bottom middle of the room's picture: this far across (the sign card's is 164; that would hide half of this picture). */
+  go: { size: 124 },
   sign: 96,
 } as const;
 
@@ -513,7 +514,8 @@ export function placeCardLayout(hand: 'left' | 'right', rooms: number, games: nu
     bottom: card.bottom - 14,
   };
   const panel: Box = { left: inner.left, top: inner.top, right: inner.left + C.panelWidth, bottom: inner.bottom };
-  const go: Box = { left: panel.left + 12, right: panel.right - 12, bottom: panel.bottom - 12, top: panel.bottom - 12 - C.go.height };
+  const goMid = (panel.left + panel.right) / 2;
+  const go: Box = { left: goMid - C.go.size / 2, right: goMid + C.go.size / 2, bottom: panel.bottom - 16, top: panel.bottom - 16 - C.go.size };
   const area = { left: panel.right + C.gap, right: inner.right };
   const roomWidth = Math.min(C.room.maxWidth, (area.right - area.left - C.room.gap * Math.max(0, rooms - 1)) / Math.max(1, rooms));
   const roomBoxes: Box[] =

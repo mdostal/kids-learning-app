@@ -169,6 +169,81 @@ export function slopeTiltDeg(a: Pt, b: Pt, calm: boolean): number {
   return (calm ? tilt / 2 : tilt) * (sign || 1);
 }
 
+/** The sled's run as one line: its points, how far along the line each one is, and the whole length (same units as the points). */
+export interface SledRun {
+  readonly pts: readonly Pt[];
+  readonly at: readonly number[];
+  readonly length: number;
+}
+
+/** Measures a run (two points or more) so the sled can follow it at an even pace however its points are spaced. */
+export function sledRun(pts: readonly Pt[]): SledRun {
+  const at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(at[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y));
+  return { pts, at, length: at[at.length - 1]! };
+}
+
+/** The sled climbs on at this share of the slope's tilt, and tips to all of it over the first SLED_TIP_IN of the run. */
+export const SLED_MOUNT_TILT = 0.4;
+export const SLED_TIP_IN = 0.12;
+/** Over the last SLED_LEVEL_OUT of the run the sled eases level again: it stops flat on the snow by the trail. */
+export const SLED_LEVEL_OUT = 0.24;
+/** Near a bend the tilt blends from one stretch to the next over this share of the run, so the sled never snaps. */
+const SLED_BEND_BLEND = 0.06;
+
+const smooth = (t: number): number => {
+  const c = Math.min(1, Math.max(0, t));
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * Where the sled is and how it tips when it is `u` of the way down the run (0 the crest, 1 the bottom, by
+ * distance). `out` is filled and returned: x, y in the run's units, angle in degrees (slopeTiltDeg's sign).
+ */
+export function sledRunPose(run: SledRun, u: number, calm: boolean, out: { x: number; y: number; angle: number }): { x: number; y: number; angle: number } {
+  const { pts, at, length } = run;
+  const c = Math.min(1, Math.max(0, u));
+  const d = c * length;
+  let i = 1;
+  while (i < pts.length - 1 && at[i]! < d) i++;
+  const a = pts[i - 1]!;
+  const b = pts[i]!;
+  const span = at[i]! - at[i - 1]!;
+  const t = span > 0 ? (d - at[i - 1]!) / span : 1;
+  out.x = a.x + (b.x - a.x) * t;
+  out.y = a.y + (b.y - a.y) * t;
+  // The tilt of the stretch the sled is on, blended with the next one's as it nears the bend between them.
+  let tilt = slopeTiltDeg(a, b, calm);
+  const blend = SLED_BEND_BLEND * length;
+  if (i < pts.length - 1 && blend > 0 && at[i]! - d < blend) {
+    tilt += (slopeTiltDeg(b, pts[i + 1]!, calm) - tilt) * 0.5 * smooth(1 - (at[i]! - d) / blend);
+  } else if (i > 1 && blend > 0 && d - at[i - 1]! < blend) {
+    const before = slopeTiltDeg(pts[i - 2]!, a, calm);
+    tilt = before + (tilt - before) * (0.5 + 0.5 * smooth((d - at[i - 1]!) / blend));
+  }
+  const tipIn = SLED_MOUNT_TILT + (1 - SLED_MOUNT_TILT) * smooth(c / SLED_TIP_IN);
+  const level = smooth((1 - c) / SLED_LEVEL_OUT);
+  out.angle = tilt * tipIn * level;
+  return out;
+}
+
+/**
+ * The pace of the run: time 0…1 in, share of the run's length out. The sled picks up speed over the first
+ * quarter, flies down the slope at one speed, and slows over the last third to stop by the trail.
+ */
+export function sledRunEase(t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  const up = 0.25;
+  const down = 0.34;
+  const top = 1 / (1 - up / 2 - down / 2);
+  if (c < up) return (top * c * c) / (2 * up);
+  if (c <= 1 - down) return top * (c - up / 2);
+  return 1 - (top * (1 - c) * (1 - c)) / (2 * down);
+}
+
+/** How long the ride down takes (ms): about 300 painting px a second, the pace of the short 12-21 run the founder liked. */
+export const SLED_RUN_MS = 1450;
+
 /** A skin's seat nudge (sled picture px), 0, 0 unless the skin sets one. */
 export function seatNudgeFor(skin: string): { dx: number; dy: number } {
   const n = plushSpecFor(skin)?.seatNudge;
