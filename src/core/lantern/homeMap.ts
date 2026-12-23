@@ -42,6 +42,16 @@ export const HOME_MAP = {
   scale: (GAME_HEIGHT / 768) * 1.45 * HOME_ZOOM,
 } as const;
 
+/**
+ * How much the painting squashes the ground from front to back: a circle lying on the snow is painted as
+ * an ellipse this many times as tall as it is wide. Worked out from the plaza, the one round thing painted
+ * flat on the ground: an ellipse fitted to the ten points of its ring of footprints (`PLAZA_RING`) is
+ * 0.555 as tall as wide, their bounding box 0.564, and the ring measured on the painting itself 0.556.
+ * tests/unit/groundTurn.test.ts checks it against the ring. A thing turned on the ground in Dev Mode is
+ * drawn with it (`groundTurn` in devMapOps.ts).
+ */
+export const GROUND_RATIO = 0.56;
+
 export function toScreen(p: Pt): Pt {
   return { x: p.x * HOME_MAP.scale, y: p.y * HOME_MAP.scale };
 }
@@ -184,7 +194,7 @@ export const TRAIL_NODES = {
   // Where the woods trail bends round the xylophone (content/devmap/exports/2026-12-20-tidy.json).
   woodsBend: { x: 780, y: -285 },
 
-  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
+  // Walk points along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json), npm run devmap:apply): fitted to his strokes, knots merged, thinned.
   s1p2: { x: -330, y: 977 }, s1p4: { x: -231, y: 1002 }, s1p6: { x: -131, y: 1025 }, s1p8: { x: -29, y: 1027 },
   s1p9: { x: 22, y: 1021 }, s1p11: { x: 113, y: 976 }, s1p13: { x: 200, y: 922 }, s1p14: { x: 293, y: 880 },
   s1p16: { x: 387, y: 840 }, s1p17: { x: 440, y: 800 }, s1p18: { x: 445, y: 728 }, s3p2: { x: -816, y: 843 },
@@ -264,8 +274,9 @@ export const TRAIL_EDGES: readonly (readonly [TrailNode, TrailNode])[] = [
   // The woods trail bends round the xylophone, not through it (content/devmap/exports/2026-12-20-tidy.json).
   ['northTrail', 'woodsBend'], ['woodsBend', 'woods'],
   // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-20-follow.json (npm run devmap:apply).
-  ['plazaSW', 'sledHill'],
-  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json), npm run devmap:apply).
+  // Trails between junctions from Dev Mode export content/devmap/exports/2026-12-22-bridge-north.json (npm run devmap:apply).
+  ['plazaW', 'sledHill'],
+  // Trails along the paths the founder drew (Dev Mode exports in content/devmap/exports/ (2026-12-19.json, 2026-12-19-proposals.json, 2026-12-20-fixes.json, 2026-12-20-paths.json, 2026-12-20-tidy.json, 2026-12-20-follow.json, 2026-12-22-treasures.json, 2026-12-22-bridge-north.json), npm run devmap:apply).
   ['s1p2', 's1p4'], ['s1p2', 's3p10'], ['s1p2', 'letters'], ['s1p4', 's1p6'], ['s1p6', 's1p8'],
   ['s1p8', 's1p9'], ['s1p9', 's1p11'], ['s1p11', 's1p13'], ['s1p13', 'southWestBend'], ['s1p14', 's1p16'],
   ['s1p14', 'southWestBend'], ['s1p16', 's1p17'], ['s1p17', 's1p18'], ['s1p18', 'plazaSW'], ['s3p2', 's6p3'],

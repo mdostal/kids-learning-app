@@ -8,3 +8,7 @@ export function isConfirmed(s: VoiceSetFile): boolean;
 export function inDefault(s: VoiceSetFile): boolean;
 export function inInstall(s: VoiceSetFile): boolean;
 export function installs(voice: string, sets: VoiceSetFile[]): boolean;
+export const LATER_FILE: string;
+export const LATER_SUFFIX: string;
+export function laterName(voice: string): string;
+export function readLater(repo: string): Map<string, Set<string>>;

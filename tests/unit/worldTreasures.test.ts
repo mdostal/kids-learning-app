@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
+import { HOME_GAME_SIGN, HOME_HOUSES, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { findTile, inBlock, LAUNCH_BLOCK, tileAt } from '../../src/core/lantern/worldMap';
 import { WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { findTreasure, isTreasureId, TREASURE_IDS, TREASURE_KINDS, TREASURE_TOUCH, WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
@@ -47,6 +47,14 @@ describe('world treasures (W12)', () => {
       const tile = findTile(cell.col, cell.row);
       expect(tile, `${t.id} tile`).toBeDefined();
       expect(existsSync(`public/assets/lantern/${tile!.file}`), tile!.file).toBe(true);
+    }
+  });
+
+  it('keep the last step from an open trail within 40 map pixels before any secret paths are found', () => {
+    for (const t of WORLD_TREASURES) {
+      const trail = toScreen(nearestTrailPoint(t.at));
+      const at = toScreen(t.at);
+      expect(Math.hypot(at.x - trail.x, at.y - trail.y), t.id).toBeLessThanOrEqual(40);
     }
   });
 

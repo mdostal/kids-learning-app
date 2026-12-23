@@ -20,6 +20,7 @@ import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
+import { CREDITS } from './credits';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
@@ -245,6 +246,14 @@ function privacySection(): HTMLElement {
     details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
   }
   return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
+}
+
+function creditsSection(): HTMLElement {
+  const section = el('section', { className: 'p-credits' }, el('h2', { textContent: CREDITS.title }));
+  for (const { heading, paragraphs } of CREDITS.sections) {
+    section.append(el('h3', { textContent: heading }), ...paragraphs.map((textContent) => el('p', { textContent })));
+  }
+  return section;
 }
 
 /** The gate's badge: a padlock between a grown-up and a child (pictures only). */
@@ -1156,6 +1165,7 @@ export class ParentArea {
       this.feedbackSection(),
       aboutSection(),
       privacySection(),
+      creditsSection(),
       el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
     ];
   }
@@ -1348,7 +1358,7 @@ export class ParentArea {
     const drawHelp = () => {
       const what = installHelp(src.platform(), { installed, canPrompt: src.canPrompt(), justInstalled: src.justInstalled() });
       help.dataset.platform = src.platform();
-      help.dataset.steps = what ? (what.button ? 'button' : 'steps') : 'none';
+      help.dataset.steps = what ? (what.offered ? 'button' : 'steps') : 'none';
       if (!what) {
         help.replaceChildren();
         return;
@@ -1359,11 +1369,20 @@ export class ParentArea {
       }
       if (what.button) {
         const go = el('button', { type: 'button', className: 'p-install-go', textContent: 'Install' });
+        // Said when the browser has no install box to show (a managed browser): the button never does nothing.
+        const none = el('p', { className: 'p-help p-install-none', textContent: '' });
+        none.setAttribute('aria-live', 'polite');
+        none.hidden = true;
         go.addEventListener('click', () => {
+          if (!src.canPrompt()) {
+            none.textContent = what.noOffer ?? '';
+            none.hidden = false;
+            return;
+          }
           go.disabled = true;
           void src.prompt().then(drawHelp);
         });
-        kids.push(go);
+        kids.push(go, none);
       }
       help.replaceChildren(...kids);
     };

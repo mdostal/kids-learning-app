@@ -55,6 +55,13 @@ export const Tones = {
     { freq: 880, ms: 60 },
     { freq: 1175, ms: 90 },
   ],
+  /** The whole game is done: a bright climb to a held high note, heard only at the end of a game (ActivityScene.allDone). */
+  allDone: [
+    { freq: 784, ms: 80 },
+    { freq: 1047, ms: 80 },
+    { freq: 1319, ms: 80 },
+    { freq: 1568, ms: 220, vol: 0.8 },
+  ],
   /** A soft, low "try again" (never a buzzer). */
   oops: [
     { freq: 392, ms: 90 },
@@ -111,6 +118,11 @@ export const Tones = {
   clink: [
     { freq: 2093, ms: 40, vol: 0.55 },
     { freq: 3136, ms: 180, vol: 0.3 },
+  ],
+  /** A needle through quilt fabric: two soft in-and-out stitches (PANT-2837). */
+  stitch: [
+    { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
+    { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
   ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [

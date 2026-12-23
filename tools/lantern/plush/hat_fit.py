@@ -18,9 +18,12 @@ bucket over small heads and hid the antennae (founder, 2026-12-20). So, per atla
 PuppetView scales the hat so its cuff is HAT_FIT times the head width and puts the cuff line on (x, y).
 
 The appendages that rise out of the head (antennae, ears, horns) then poke out over the hat: per cell this
-cuts the "over-hat" pixels (outside the head dome, above the brim, that the hat would hide and that reach
-out past it) from the same atlas cell into one small atlas, plush/over-hat.webp, which PuppetView draws over
-the hat with the sprite's own transform. Nothing in the plush atlases changes.
+cuts them from the same atlas cell into one small atlas, plush/over-hat.webp, which PuppetView draws over the
+hat with the sprite's own transform. A piece holds the ear, horn or antenna and nothing of the head
+(over_hat_piece): what stands above the brim outside the head (head_mass: the dome joined with the skull as
+the cell's outline gives it), to one side of the crown, and reaches out past the hat or stands off the head;
+head fur beside its root is trimmed away, and an ear of another colour is followed down into the dome
+(ear_in_dome). Nothing in the plush atlases changes.
 
 Run through build_plush_atlases.py (`--anchors-only` re-measures without rebuilding the atlases).
 """
@@ -42,15 +45,45 @@ HAT_EYE_GAP = 2
 HAT_SKULL_R = 24
 # Head width over eye-centre spacing (2.0 to 2.5 across the cast where the ears stand clear of the head).
 HAT_EYE_SPAN = 2.35
-# Over-hat pieces: a component counts as an appendage when at least this many of its px are outside the hat.
+# Over-hat pieces: a component counts as an appendage when it stands to one side of the crown (its middle at
+# least OVER_HAT_SIDE of the head's width from the head's centre line: a tuft in the middle of the crown stays
+# under the hat, however tall) and either reaches out past the hat by OVER_HAT_MIN_OUTSIDE px or, for a small
+# horn that the hat covers whole (Pip's), stands that many px more than OVER_HAT_ROOT px off the head.
 OVER_HAT_MIN_OUTSIDE = 12
-# An appendage this far (RGB distance of medians) from the head's colour is followed down into the head dome,
+OVER_HAT_SIDE = 0.2
+# An appendage this far (RGB distance of medians) from the head's colour is followed down into the head,
 # through pixels within EAR_COLOUR_DIST of its own colour (and nearer it than the head), so a low round ear
 # comes out whole over the hat's cuff.
 EAR_HEAD_DIST = 90.0
 EAR_COLOUR_DIST = 70.0
-# Closing radius (cell px) over the ear found in the dome.
+# What was followed is the same ear only when it ends at an edge and is the ear's own colour: the fur on its
+# rim differs from the head fur just beyond it by at least EAR_EDGE (RGB distance of medians; Rocket Panda's
+# ears 165 to 260, Sprout's leaves 91 to 148; Ember's golden crown beside a cream horn 25 to 46, the shaded
+# side of Bramble's head under its dark ear 62 to 70), and its median colour lies within EAR_MATCH of the way
+# from the ear's colour to the head's (Panda up to 0.21, Sprout 0.14; Ember 0.30 up, Bramble 0.44 up).
+EAR_EDGE = 80.0
+EAR_MATCH = 0.25
+EAR_EDGE_PX = 3
+# Closing radius (cell px) over the ear found in the head.
 EAR_CLOSE_R = 3
+# The head, for cutting the over-hat pieces: the cell's mask opened with a disk this share of the fitted head
+# width across its radius (about 40 px), so that no ear holds one (Bramble's and Puff's ears are 45 to 50 px
+# wide and held the HAT_SKULL_R disk), ...
+OVER_HAT_SKULL = 1 / 3
+# ...grown by this many px: the opening shaves the fur's fuzz off the outline, and that crust is head too.
+OVER_HAT_CRUST = 3
+# An appendage stands up off the head: what lies within OVER_HAT_ROOT px of the head is its root only under the
+# part that rises further (within OVER_HAT_ROOT + 2 px of it); the rest is head fur beside the root.
+OVER_HAT_ROOT = 5
+# A lump of the head beside an appendage's root is not part of it: what the mask opened with a disk of
+# OVER_HAT_LUMP px holds, joined to the head, goes from a piece when it is the lesser part of it (under
+# OVER_HAT_LUMP_SHARE). The Lantern Kin's far antenna in a 3/4 view rises beside a curl of crown 25 px wide and
+# 10 tall: 0.02 to 0.07 of the piece. Ears, horns and leaves hold the disk themselves (0.6 to 1 of the piece:
+# Pip's short horns, Bramble's ears) and are left whole.
+OVER_HAT_LUMP = 9
+OVER_HAT_LUMP_SHARE = 0.5
+# The cut between an over-hat piece and the head fades over about this many px (Gaussian sigma).
+OVER_HAT_SOFT = 1.2
 # Dark threshold (luma) for eyes and eye patches.
 EYE_LUMA = 55
 
@@ -139,9 +172,9 @@ def run_at(row: np.ndarray, cx: float) -> tuple[int, int] | None:
     return int(best[0]), int(best[-1])
 
 
-def eye_pair(rgba: np.ndarray, skull: np.ndarray, skull_top: int, head_w: float) -> tuple[int, float] | None:
-    """(top row, centre spacing) of the two eyes: the darkest pair of blobs side by side in the face, the
-    biggest such pair (so a fox's dark ear tips or a panda's ears lose to the eyes or eye patches)."""
+def eye_blobs(rgba: np.ndarray, skull: np.ndarray, skull_top: int, head_w: float) -> tuple[np.ndarray, np.ndarray] | None:
+    """The two eyes, each as its dark pixels ((n, 2) of y, x): the darkest pair of blobs side by side in the
+    face, the biggest such pair (so a fox's dark ear tips or a panda's ears lose to the eyes or eye patches)."""
     luma = 0.299 * rgba[..., 0] + 0.587 * rgba[..., 1] + 0.114 * rgba[..., 2]
     dark = (luma < EYE_LUMA) & _morph(skull, 4, True)
     dark[: skull_top] = False
@@ -150,7 +183,7 @@ def eye_pair(rgba: np.ndarray, skull: np.ndarray, skull_top: int, head_w: float)
     for c in components(dark):
         ys, xs = c[:, 0], c[:, 1]
         if 30 <= len(c) <= 500 and np.ptp(ys) <= 30 and np.ptp(xs) <= 30:
-            blobs.append((len(c), int(ys.min()), (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2))
+            blobs.append((len(c), int(ys.min()), (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2, c))
     best = None
     for i in range(len(blobs)):
         for j in range(i + 1, len(blobs)):
@@ -158,8 +191,17 @@ def eye_pair(rgba: np.ndarray, skull: np.ndarray, skull_top: int, head_w: float)
             dx = abs(a[3] - b[3])
             if abs(a[2] - b[2]) <= 9 and 18 <= dx <= 90 and max(a[0], b[0]) <= 4 * min(a[0], b[0]):
                 if best is None or a[0] + b[0] > best[0]:
-                    best = (a[0] + b[0], min(a[1], b[1]), dx)
+                    best = (a[0] + b[0], a[4], b[4])
     return (best[1], best[2]) if best else None
+
+
+def eye_pair(rgba: np.ndarray, skull: np.ndarray, skull_top: int, head_w: float) -> tuple[int, float] | None:
+    """(top row, centre spacing) of the two eyes (eye_blobs)."""
+    pair = eye_blobs(rgba, skull, skull_top, head_w)
+    if pair is None:
+        return None
+    (ay, ax), (by, bx) = pair[0].T, pair[1].T
+    return int(min(ay.min(), by.min())), abs((ax.min() + ax.max()) / 2 - (bx.min() + bx.max()) / 2)
 
 
 def measure_head(cell: Image.Image) -> dict:
@@ -224,64 +266,161 @@ def hat_silhouette(hat_png: Path, art: dict, fit: dict) -> np.ndarray:
     return np.array(layer.crop((200, 200, 200 + CELL_W, 200 + CELL_H)))[..., 3]
 
 
-def ear_in_dome(rgb: np.ndarray, part: np.ndarray, inside: np.ndarray, head_rgb: np.ndarray) -> np.ndarray:
-    """The rest of an appendage that runs down into the head dome, when its colour stands out from the head.
-
-    Round ears that sit low on the head (Rocket Panda's dark ears) lie half inside the dome, so the hat's cuff
-    hid their lower half. When the appendage is clearly another colour than the head (EAR_HEAD_DIST), the dome
-    pixels connected to it and close to its colour (EAR_COLOUR_DIST) are the same ear and come out over the hat
-    too. Ears painted in the head's own colour (the fox, Puff) stay as they are: there is no edge to follow.
-    """
-    out = np.zeros(inside.shape, dtype=bool)
+def ear_follow(rgb: np.ndarray, part: np.ndarray, inside: np.ndarray, head_rgb: np.ndarray) -> dict | None:
+    """The head pixels joined to an appendage and close to its colour, with how sure it is that they are the
+    same ear: `edge`, the colour step from their rim to the head fur just beyond it, and `match`, how far their
+    median colour lies from the ear's (0 the ear's own colour, 1 as far off as the head's; being further from
+    the head's colour than the ear is does not count). None when the
+    appendage is the head's own colour (no edge to follow) or nothing was found."""
     ear_rgb = np.median(rgb[part[:, 0], part[:, 1]], axis=0)
-    if np.linalg.norm(ear_rgb - head_rgb) < EAR_HEAD_DIST:
-        return out
-    near = inside & (np.linalg.norm(rgb - ear_rgb, axis=2) < EAR_COLOUR_DIST)
-    near &= np.linalg.norm(rgb - ear_rgb, axis=2) < np.linalg.norm(rgb - head_rgb, axis=2)
-    seed = np.zeros_like(out)
+    apart = float(np.linalg.norm(ear_rgb - head_rgb))
+    if apart < EAR_HEAD_DIST:
+        return None
+    to_ear = np.linalg.norm(rgb - ear_rgb, axis=2)
+    to_head = np.linalg.norm(rgb - head_rgb, axis=2)
+    # Its colour, or further still from the head's: the part of an ear that pokes out past the head can be its
+    # lit rim, and the ear's dark middle is then more than EAR_COLOUR_DIST from it (Rocket Panda walking away:
+    # the middle of the ear was left out as a hole, and the hole's edge read as no edge at all)
+    near = inside & (to_ear < to_head) & ((to_ear < EAR_COLOUR_DIST) | (to_head > apart))
+    seed = np.zeros(inside.shape, dtype=bool)
     seed[part[:, 0], part[:, 1]] = True
+    found = np.zeros_like(seed)
     for c in components(near | seed):
         if seed[c[:, 0], c[:, 1]].any():
-            out[c[:, 0], c[:, 1]] = True
-    # Close the ear over its lit tufts (lighter than EAR_COLOUR_DIST allows), so the knit does not show through it
-    out = _morph(_morph(out | seed, EAR_CLOSE_R, False), EAR_CLOSE_R, True)
-    return out & inside
+            found[c[:, 0], c[:, 1]] = True
+    found &= inside
+    if not found.any():
+        return None
+    beyond = _morph(found, EAR_EDGE_PX, False) & inside & ~_morph(found, 1, False)
+    rim = found & _morph(inside & ~found, EAR_EDGE_PX, False)
+    edge = float(np.linalg.norm(np.median(rgb[rim], axis=0) - np.median(rgb[beyond], axis=0))) if rim.sum() > 3 and beyond.sum() > 3 else 0.0
+    # Further from the head's colour than the ear is no mismatch: only the rest of the difference counts
+    off = np.median(rgb[found], axis=0) - ear_rgb
+    axis = (head_rgb - ear_rgb) / apart
+    match = float(np.linalg.norm(off - min(0.0, float(off @ axis)) * axis)) / apart
+    return {"found": found, "seed": seed, "edge": edge, "match": match, "apart": apart}
 
 
-def over_hat_piece(head: dict, fit: dict, hat_alpha: np.ndarray) -> Image.Image | None:
-    """The cell's appendage pixels the hat would cover (antennae, ears, horns), cut from the cell, or None.
+def ear_in_dome(rgb: np.ndarray, part: np.ndarray, inside: np.ndarray, head_rgb: np.ndarray, own: np.ndarray | None = None) -> np.ndarray:
+    """The rest of an appendage that runs down into the head, when its colour stands out from the head.
 
-    Appendage: opaque, above the brim, outside the head dome (a half ellipse from the brim up to the skull
-    top, as wide as the head), in a piece that reaches out past the hat (so a tuft on the crown stays under it).
+    Round ears that sit low on the head (Rocket Panda's dark ears) lie half inside it, so the hat's cuff hid
+    their lower half. When the appendage is clearly another colour than the head (EAR_HEAD_DIST), the head
+    pixels connected to it and close to its colour (EAR_COLOUR_DIST) are the same ear and come out over the hat
+    too. Ears painted in the head's own colour (the fox, Puff) stay as they are: there is no edge to follow.
+
+    Fur that is merely nearer the appendage's colour than the head's median is not an ear: the golden half of
+    Ember's two-tone crown beside its cream horns, the shaded side of Bramble's head under its dark ear tip in
+    the 3/4 view. Both were followed and drawn across the hat as ragged patches (verify 12-22). So what was
+    followed has to end at an edge (EAR_EDGE) and be the ear's own colour (EAR_MATCH), or none of it is taken.
     """
+    out = np.zeros(inside.shape, dtype=bool)
+    follow = ear_follow(rgb, part, inside, head_rgb)
+    if follow is None or follow["edge"] < EAR_EDGE or follow["match"] > EAR_MATCH:
+        return out
+    # Close the ear over its lit tufts (lighter than EAR_COLOUR_DIST allows), so the knit does not show through it.
+    # `own`: the appendage's own pixels that are not in `part` (trimmed off beside its root); between the part
+    # and the ear followed from it they are ear, and the closing takes them too.
+    out = _morph(_morph(follow["found"] | follow["seed"], EAR_CLOSE_R, False), EAR_CLOSE_R, True)
+    return out & (inside if own is None else inside | own)
+
+
+def joined_to(mask: np.ndarray, seed: np.ndarray) -> np.ndarray:
+    """The components of `mask` that touch `seed`."""
+    out = np.zeros_like(mask)
+    for c in components(mask):
+        if seed[c[:, 0], c[:, 1]].any():
+            out[c[:, 0], c[:, 1]] = True
+    return out
+
+
+def head_mass(head: dict, fit: dict) -> np.ndarray:
+    """The head itself, which stays under the hat: the dome (a half ellipse from the brim up to the skull top, as
+    wide as the fitted head) joined with the skull as the cell's own outline gives it, the mask opened with a
+    disk a third of the head's width in radius (OVER_HAT_SKULL; the part that holds the head's centre), grown
+    OVER_HAT_CRUST px over the fuzz of the outline.
+
+    The dome alone is a guess at the head from three numbers, and a head is not an ellipse: in a 3/4 view its
+    far side lies outside the dome, and a crown is flatter than an ellipse beside a horn or an antenna root.
+    That fur then counted as part of the appendage next to it and was drawn over the hat (a lump at the Lantern
+    Kin's right antenna root in every walking cell, a tuft of Puff's and Plum's crown). The opened mask follows
+    the head in every pose; ears, horns, leaves and antennae cannot hold the disk and are not in it."""
     mask = head["mask"]
     h, w = mask.shape
     yy, xx = np.mgrid[0:h, 0:w]
     a = fit["width"] / 2
     b = fit["brim"] - fit["skull_top"] + 2
     dome = ((xx - fit["x"]) / a) ** 2 + ((yy - fit["brim"]) / b) ** 2 <= 1.0
+    skull = np.zeros_like(mask)
+    probe = (min(h - 1, head["skull_top"] + 30), int(round(head["cx"])))
+    for c in components(open_disk(mask, int(round(OVER_HAT_SKULL * fit["width"])))):
+        if ((c[:, 0] == probe[0]) & (c[:, 1] == probe[1])).any():
+            skull[c[:, 0], c[:, 1]] = True
+            break
+    return mask & (dome | _morph(skull, OVER_HAT_CRUST, False))
+
+
+def over_hat_piece(head: dict, fit: dict, hat_alpha: np.ndarray) -> Image.Image | None:
+    """The cell's appendage pixels the hat would cover (antennae, ears, horns), cut from the cell, or None.
+
+    Appendage: opaque, above the brim, outside the head (head_mass), in a piece that stands to one side of the
+    crown (OVER_HAT_SIDE; a tuft in the middle of the crown stays under the hat) and reaches out past the hat or
+    stands clear of the head. Of each piece, the fur that lies along the head beside its root
+    goes (OVER_HAT_ROOT), and so does a lump of crown beside it (OVER_HAT_LUMP): the curl of crown next to an
+    antenna root in a 3/4 view is head, not antenna. An ear of another colour than the head is followed into
+    the head (ear_in_dome) and comes out whole.
+    """
+    mask = head["mask"]
+    h, w = mask.shape
+    yy, xx = np.mgrid[0:h, 0:w]
     hat = hat_alpha > 128
-    app = mask & ~dome & (yy <= fit["brim"])
+    above = yy <= fit["brim"]
+    whole = head_mass(head, fit)
+    inside = whole & above
+    app = mask & ~inside & above
+    # Low on the head an appendage is its root: a strip under the part that stands up, not the fur beside it
+    low = _morph(whole, OVER_HAT_ROOT, False)
     keep = np.zeros_like(mask)
+    ears = np.zeros_like(mask)
     rgb = head["rgba"][..., :3]
-    inside = mask & dome & (yy <= fit["brim"])
     head_rgb = np.median(rgb[inside], axis=0) if inside.any() else None
+    lump = None
     for c in components(app):
-        outside = (~hat[c[:, 0], c[:, 1]]).sum()
-        if outside >= OVER_HAT_MIN_OUTSIDE:
-            keep[c[:, 0], c[:, 1]] = True
-            if head_rgb is not None:
-                keep |= ear_in_dome(rgb, c, inside, head_rgb)
+        part = np.zeros_like(mask)
+        part[c[:, 0], c[:, 1]] = True
+        own = part.copy()
+        part &= ~low | _morph(part & ~low, OVER_HAT_ROOT + 2, False)
+        if lump is None:
+            lump = joined_to(open_disk(mask, OVER_HAT_LUMP), whole)
+        if (part & lump).sum() < OVER_HAT_LUMP_SHARE * part.sum():
+            part &= ~lump
+        for sub in components(part):
+            to_one_side = abs(sub[:, 1].mean() - fit["x"]) >= OVER_HAT_SIDE * fit["width"]
+            past_hat = (~hat[sub[:, 0], sub[:, 1]]).sum() >= OVER_HAT_MIN_OUTSIDE
+            stands_off = (~low[sub[:, 0], sub[:, 1]]).sum() >= OVER_HAT_MIN_OUTSIDE
+            if to_one_side and (past_hat or stands_off):
+                keep[sub[:, 0], sub[:, 1]] = True
+                if head_rgb is not None:
+                    ears |= ear_in_dome(rgb, sub, inside, head_rgb, own)
+    keep |= ears
     # Only what the hat covers is needed (the rest of the appendage shows already), plus a 2 px overlap.
     near_hat = _morph(hat_alpha > 8, 2, False)
     keep &= near_hat
     if keep.sum() < 4:
         return None
-    # Soften the cut along the dome so a stalk does not end in a hard line on the knit.
-    soft = np.array(Image.fromarray((keep * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), dtype=np.float32) / 255
-    soft = np.where(keep, np.maximum(soft, 0.5), 0) * near_hat
+    # A soft edge where the piece is cut off the head, so a stalk or a horn does not end in a hard line on the
+    # knit: the cut fades over about OVER_HAT_SOFT px. The appendage's own outline keeps the cell's alpha (the
+    # blur counts everything outside the figure as kept, so only the cut is softened). An ear followed into the
+    # head by its colour ends at its own painted edge, not at a cut: the fade starts a pixel outside it, or it
+    # would take the ear's rim (a low ear is a sliver two pixels wide above the brim, and half of it went).
+    whole_or_out = keep | ~mask | (_morph(ears, 1, False) & mask)
+    soft = np.array(Image.fromarray((whole_or_out * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(OVER_HAT_SOFT)), dtype=np.float32) / 255
+    soft = np.where(keep, np.clip((soft - 0.5) * 2, 0, 1), 0)
     rgba = head["rgba"].copy()
     rgba[..., 3] = rgba[..., 3] * soft
+    # Nothing left that shows once the cut has faded (a speck at the edge of one of Plum's pom-poms): no piece
+    if (rgba[..., 3] > 128).sum() < 4:
+        return None
     return Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA")
 
 

@@ -113,8 +113,15 @@ export interface InstallStep {
 }
 
 export interface InstallHelp {
-  /** Show the one-tap Install button (the browser offered it: `beforeinstallprompt`). */
+  /**
+   * Show the Install button. A browser that can install the game (Chrome and Edge, on Android and on a
+   * computer) always gets it: a grown-up looks for a button, not for an icon in the address bar.
+   */
   readonly button: boolean;
+  /** The button opens the browser's own install box (it offered one: `beforeinstallprompt`). */
+  readonly offered: boolean;
+  /** What to say when the button is tapped and the browser has offered nothing (see NO_OFFER). */
+  readonly noOffer?: string;
   /** One short line above the steps. */
   readonly lead: string;
   readonly steps: readonly InstallStep[];
@@ -129,15 +136,25 @@ export interface InstallNow {
   readonly justInstalled?: boolean;
 }
 
+/**
+ * Said when Install is tapped and the browser has no install box to show. A page cannot install itself:
+ * only the browser can, and a managed browser (a child's supervised profile on a family tablet, a school
+ * or work device) does not offer it and has no install entry in its menu either. Found on 12-22 on the
+ * founder's Pixel Tablet kid's profile. It says so plainly instead of leaving a grown-up hunting.
+ */
+export const NO_OFFER =
+  'This browser is not offering to install the game right now. Try the menu steps above. If the menu has no "Install app" or "Add to Home screen" either, this browser is managed (a child’s supervised profile, or a school or work device) and does not allow web apps to be installed. The game still plays right here in the browser, and it works with no internet once it says "Ready to play offline" above.';
+
 /** What to tell a grown-up to put the game on this device, or null when it's already running as the app. */
 export function installHelp(platform: Platform, now: InstallNow): InstallHelp | null {
   if (now.installed) return null;
   if (now.justInstalled) {
-    return { button: false, lead: 'Installed. Open Ramble Hollow from its new icon; it works there with no internet too.', steps: [] };
+    return { button: false, offered: false, lead: 'Installed. Open Ramble Hollow from its new icon; it works there with no internet too.', steps: [] };
   }
   if (now.canPrompt) {
     return {
       button: true,
+      offered: true,
       lead: 'Put Ramble Hollow on this device as an app. It opens full screen from its own icon.',
       steps: [{ icon: 'install', text: 'Tap Install below, then Install again.' }],
     };
@@ -146,6 +163,7 @@ export function installHelp(platform: Platform, now: InstallNow): InstallHelp | 
     case 'ios':
       return {
         button: false,
+        offered: false,
         lead: 'In Safari, put Ramble Hollow on the Home Screen. It opens full screen from its own icon.',
         steps: [
           { icon: 'share', text: 'Tap the Share button (a box with an arrow pointing up).' },
@@ -155,32 +173,40 @@ export function installHelp(platform: Platform, now: InstallNow): InstallHelp | 
       };
     case 'android':
       return {
-        button: false,
+        button: true,
+        offered: false,
+        noOffer: NO_OFFER,
         lead: 'In Chrome, put Ramble Hollow on the home screen. It opens full screen from its own icon.',
         steps: [
           { icon: 'menu', text: 'Tap the menu ⋮ at the top right.' },
           { icon: 'add', text: 'Tap "Install app" (or "Add to Home screen"), then Install.' },
           { icon: 'home', text: 'Open Ramble Hollow from its new icon.' },
+          { icon: 'install', text: 'Or tap Install below.' },
         ],
       };
     case 'desktop':
       return {
-        button: false,
+        button: true,
+        offered: false,
+        noOffer: NO_OFFER,
         lead: 'Install Ramble Hollow as an app on this computer.',
         steps: [
           { icon: 'install', text: 'Click the install icon at the right end of the address bar.' },
-          { icon: 'menu', text: 'No icon? Open the menu ⋮ and choose "Install Ramble Hollow".' },
+          { icon: 'menu', text: 'No icon? Open the menu ⋮ and choose "Install Ramble Hollow" (on a tablet: "Install app" or "Add to Home screen").' },
+          { icon: 'install', text: 'Or use Install below.' },
         ],
       };
     case 'mac-safari':
       return {
         button: false,
+        offered: false,
         lead: 'Add Ramble Hollow to the Dock as an app.',
         steps: [{ icon: 'dock', text: 'In the File menu, choose "Add to Dock", then Add.' }],
       };
     case 'other':
       return {
         button: false,
+        offered: false,
         lead: 'This browser has no install button. Open this page in Safari on an iPad, or in Chrome on an Android tablet, to put it on the home screen.',
         steps: [],
       };

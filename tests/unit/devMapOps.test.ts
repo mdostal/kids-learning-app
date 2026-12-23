@@ -125,6 +125,8 @@ describe("the founder's baked map (2026-12-19)", () => {
       'content/devmap/exports/2026-12-20-paths.json',
       'content/devmap/exports/2026-12-20-tidy.json',
       'content/devmap/exports/2026-12-20-follow.json',
+      'content/devmap/exports/2026-12-22-treasures.json',
+      'content/devmap/exports/2026-12-22-bridge-north.json',
     ]);
     const notes = JSON.parse(readFileSync('content/devmap/notes.json', 'utf8')) as { strokes: { id: string }[]; comments: { id: string }[] };
     const exp = founderPatch();
@@ -141,9 +143,16 @@ describe("the founder's baked map (2026-12-19)", () => {
     expect(Math.abs(from.x - post3!.at.x)).toBeLessThan(400);
   });
 
-  it('bakes the footbridge flat where the founder put it (12-20), lantern posts 18% bigger', () => {
-    // The 12-19 proposals had it turned 90° on the plaza's south spoke; the founder laid it on the Sled Hill trail.
-    expect(BAKED_PROPS['chime-bridge']).toEqual({ x: 427, y: 560, scale: 1.1 });
+  it('bakes the footbridge where the founder put it (12-22), lantern posts 18% bigger', () => {
+    // The 12-19 proposals had it turned 90° on the plaza's south spoke; on 12-20 the founder laid it flat on the trail from
+    // the ring's south-west to Sled Hill (427, 560); on 12-22 he moved it a grid square north onto the cabin's lawn, turned
+    // on the ground along a new trail from the west of the ring to Sled Hill (tests/unit/footbridge.test.ts checks the trail).
+    expect(BAKED_PROPS['chime-bridge']).toEqual({ x: 451, y: 496, scale: 1.1, ground: -33 });
+    const keys = new Set(TRAIL_EDGES.map(([a, b]) => edgeKey(a, b)));
+    expect(keys.has(edgeKey('plazaW', 'sledHill'))).toBe(true);
+    expect(keys.has(edgeKey('plazaSW', 'sledHill'))).toBe(false);
+    // Each place it has been baked is kept as history, so a browser still holding an old one shows the map as it is now.
+    expect(BAKED_LAYOUT.history['props/chime-bridge']).toEqual(expect.arrayContaining([{ x: 427, y: 560, scale: 1.1 }, { x: 451, y: 496, scale: 1.1, ground: -33 }]));
     for (const id of ['secret-post-1', 'secret-post-2', 'secret-post-3']) expect(BAKED_PROPS[id]?.scale, id).toBe(1.18);
   });
 });

@@ -97,7 +97,7 @@ export class SnowFriendView implements ActivityView {
         const at = groundAt(this.slots.indexOf(want));
         this.s.glow(at.x, at.y, 60);
       },
-    });
+    }, true); // the friend is built, not the game: dressing up comes next
     if (out.verdict === 'wrong') return this.s.shake(view);
     if (out.verdict !== 'right') return;
     view.setVisible(false);
@@ -140,7 +140,7 @@ export class SnowFriendView implements ActivityView {
     this.s.feedback(out, {
       say: line('maker.snow.again-taller'),
       show: () => this.s.glow(friendX(this.stack.taller, n), stackY(1), 110),
-    });
+    }, true);
     if (out.verdict !== 'right') return;
     for (const z of this.tallerZones) z.destroy();
     this.dress();
