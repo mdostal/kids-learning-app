@@ -52,6 +52,7 @@
 .kites [data-shape=dragon] .wing { clip-path: polygon(100% 6%, 100% 94%, 0 76%, 22% 52%, 0 30%); }
 .kites [data-shape=box] .wing { border: 5px solid #c9a26b; }
 .kites .wing + .wing { scale: -1 1; }
+.kites .wing.hint { outline-offset: -18px; }
 .kites .kite::after { content: ''; position: absolute; left: calc(50% - 3px); height: 100%; width: 6px; background: #c9a26b; }
 .kites .face { position: absolute; left: 40%; top: 34%; font-size: 64px; pointer-events: none; }
 .kites .tails { display: flex; gap: 18px; flex: 1; min-height: 0; pointer-events: none; }
@@ -68,9 +69,12 @@
 .kites .sky { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 94%; height: 90%; }
 .kites .cell { background: #fff4; border: 3px dashed #fffb; }
 .kites :is(.flyer, .bell) { display: inline-block; }
+.kites .flyer { font-size: 64px; }
 /* The free-play bench keeps still for painting; guided kites and the flyer move. */
 .kites:not([data-calm], [data-lesson=free]) [data-flight=spin] { animation: kite-spin 2s linear infinite; }
 .kites:not([data-calm], [data-lesson=free]) [data-flight=tilt] { animation: kite-tilt 1.4s ease-in-out infinite; }
+/* Calm Mode keeps a tilting kite still, drawn leaning. */
+.kites[data-calm]:not([data-lesson=free]) [data-flight=tilt] { rotate: -10deg; }
 .kites:not([data-calm]) :is(.breeze, .gust, .bell, .flyer[data-flight=steady]) { animation: kite-sway 2.4s ease-in-out infinite; }
 .kites .gust { animation-duration: .6s !important; }
 .kites .reaction { position: absolute; right: 6%; top: 8%; font-size: 48px; pointer-events: none; }

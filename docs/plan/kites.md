@@ -30,3 +30,9 @@ Meadow (design 900, 175), and it is one more studio in the Icebox suite.
 * Checks: rules (`tests/unit/kites.test.ts`), the dialog (`tests/unit/kitesUi.test.ts`),
   the tablet flow (`tests/e2e/kites.spec.ts`), and the local typecheck, lint, unit tests
   and build.
+* Install size: the workshop landed when the install budget (`scripts/budget.mjs`, 55 MB)
+  was nearly full, so it is kept small. Its CSS mirrors one clip-path per shape, the rack
+  uses emoji instead of inline SVG, and to make room the eight Lantern studio signs now
+  share `src/scenes/lantern/studioSign.ts` (pinned by `tests/unit/studioSigns.test.ts`).
+  Seven studios also share `add`, `control` and `studioVoice` in `src/ui/studioRack.ts`.
+  The install is 57,669,475 bytes, 2,205 under the cap; the cap was not raised.
