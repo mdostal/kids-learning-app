@@ -21,6 +21,7 @@ import type { DevEditableObject } from './devMapOverlay';
 import { seatPoint, SLED_CONTACT_Y, SLED_TOW_SCALE } from '../../core/lantern/sledRig';
 import { SLED_SHADOW_ALPHA } from './sledProp';
 import { DUSK_DEPTH } from '../../core/lantern/twilight';
+import { pointerTravel } from '../hiDpi';
 import { REGROW_MS } from '../../core/lantern/worldThings';
 import { ease, ROPE_LEN, Tow } from '../../core/lantern/tow';
 import { JARS } from '../../core/economy/earn';
@@ -316,13 +317,17 @@ export class CocoaDelivery {
     this.kettleZone = this.touchZone(COCOA_KETTLE, 'cocoa-kettle', () => this.tapKettle()).setDepth(DUSK_DEPTH);
   }
 
-  /** A tap box over a cocoa thing; a tap on it never walks the guide (the scene skips taps that hit a game object). */
+  /**
+   * A tap box over a cocoa thing; a tap on it never walks the guide (the scene skips taps that hit a game object).
+   * A finger lifted at the end of a drag is not a tap: carrying the guide and letting go over the kettle's big
+   * box started a delivery nobody asked for, and every sign after that only said "cocoa first".
+   */
   private touchZone(spot: CocoaSpot, name: string, tap: () => void): Phaser.GameObjects.Zone {
     const at = toScreen(spot.at);
     const size = spot.size * HOME_MAP.scale;
     const zone = this.host.scene.add.zone(at.x, at.y, size, size).setInteractive({ useHandCursor: true }).setName(name);
-    zone.on(Phaser.Input.Events.POINTER_UP, () => {
-      if (!this.host.busy()) tap();
+    zone.on(Phaser.Input.Events.POINTER_UP, (p: Phaser.Input.Pointer) => {
+      if (!this.host.busy() && pointerTravel(p) < 12) tap();
     });
     return zone;
   }
