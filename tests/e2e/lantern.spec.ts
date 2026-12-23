@@ -4,7 +4,7 @@ import { gameNode, HOME_MAP, HOME_PLAYS, HOME_SPOTS, nearestTrailPoint, toScreen
 import { answerCard, expectGuideAtOrBeside, gameOnScreen, mapSettled, openHomeGame, signOnScreen, tapSign, walkTrail } from './lantern-helpers';
 import { readFileSync } from 'node:fs';
 import { paintedPlace } from '../../src/core/lantern/places';
-import { friendsAtHome } from '../../src/core/lantern/friends';
+import { friendsAtHome, nearFriend } from '../../src/core/lantern/friends';
 import { SLED, WORLD_THINGS } from '../../src/core/lantern/worldThings';
 import { WORLD_TREASURES } from '../../src/core/lantern/worldTreasures';
 import { ACTIVITY_BAR, BOOK, WALKER_SWITCH, walkerTraySpot } from '../../src/core/layout';
@@ -781,7 +781,13 @@ test.describe('the lantern look', () => {
     await expectScene(page, 'home');
     const game = page.locator('#game');
     const node = toScreen(TRAIL_NODES[t.node]);
-    await expect(game).toHaveAttribute('data-guide-at', `${Math.round(node.x)},${Math.round(node.y)}`, { timeout: waitFor(5_000) });
+    // At market the guide pauses beside Pipkin before stepping aside. The camera
+    // looks settled during that pause, then moves by more than the coin's touch radius.
+    await expectGuideAtOrBeside(page, node);
+    if (friendsAtHome().some((friend) => nearFriend(node, toScreen(friend.at)))) {
+      await expect(game).not.toHaveAttribute('data-guide-at', `${Math.round(node.x)},${Math.round(node.y)}`, { timeout: waitFor(15_000) });
+      await expect(game).toHaveAttribute('data-walk-target', 'none', { timeout: waitFor(15_000) });
+    }
     await mapSettled(page);
     await expect(game).toHaveAttribute('data-treasures', '0');
 
