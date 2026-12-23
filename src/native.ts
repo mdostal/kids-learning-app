@@ -44,5 +44,6 @@ export function nativeBackupStore(): MirrorStore | null {
   return {
     get: async (key) => (await Preferences.get({ key })).value,
     set: (key, value) => Preferences.set({ key, value }),
+    remove: (key) => Preferences.remove({ key }),
   };
 }

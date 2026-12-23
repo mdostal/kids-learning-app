@@ -1459,6 +1459,18 @@ export class ParentArea {
   }
 
   /**
+   * Draw the Device tab again after a copy step, then bring the answer (the question to confirm, or
+   * the line that says what happened) back into view: a redraw starts the panel at the top, and on
+   * a short screen this section sits below the fold.
+   */
+  private redrawCopy(section: HTMLElement): void {
+    if (!section.isConnected || this.activeTab !== 'device') return;
+    this.renderSettings();
+    const shown = this.root.querySelector<HTMLElement>('.p-copy-ask') ?? this.root.querySelector<HTMLElement>('.p-copy-note:not([hidden])');
+    shown?.scrollIntoView?.({ block: 'center' });
+  }
+
+  /**
    * "Keep the progress": save a copy of the progress as a file, and bring one back (replacing what
    * is here, after a look at what the file holds and a yes; one Undo until the area closes). A file
    * that is not a copy this build can read is refused and nothing changes (src/core/progressCopy.ts).
@@ -1470,7 +1482,7 @@ export class ParentArea {
     section.dataset.copy = this.copyPending ? 'confirm' : this.copyUndo ? 'done' : 'idle';
     const say = (text: string, bad = false) => {
       this.copyNote = { text, bad };
-      if (section.isConnected && this.activeTab === 'device') this.renderSettings();
+      this.redrawCopy(section);
     };
 
     const pending = this.copyPending;
@@ -1545,7 +1557,7 @@ export class ParentArea {
         }
         this.copyNote = null;
         this.copyPending = { copy: checked.copy, summary: checked.summary };
-        if (section.isConnected && this.activeTab === 'device') this.renderSettings();
+        this.redrawCopy(section);
       });
     });
     const bring = el('button', { type: 'button', className: 'p-see p-copy-bring', textContent: COPY_WORDS.bring });

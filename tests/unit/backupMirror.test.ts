@@ -14,14 +14,19 @@ function memoryStore(seed: Record<string, string> = {}) {
 function fakeMirror(seed: Record<string, string> = {}) {
   const data = new Map<string, string>(Object.entries(seed));
   const sets: [string, string][] = [];
+  const removes: string[] = [];
   const store: MirrorStore = {
     get: async (k) => data.get(k) ?? null,
     set: async (k, v) => {
       sets.push([k, v]);
       data.set(k, v);
     },
+    remove: async (k) => {
+      removes.push(k);
+      data.delete(k);
+    },
   };
-  return { data, sets, store };
+  return { data, sets, removes, store };
 }
 
 /** Timers the test fires by hand. */
@@ -115,7 +120,7 @@ describe('at launch: restore from the backup copy', () => {
     let answer!: () => void;
     const slow = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
     const gate = new Promise<void>((resolve) => (answer = resolve));
-    const store: MirrorStore = { get: async (k) => (await gate, slow.store.get(k)), set: slow.store.set };
+    const store: MirrorStore = { ...slow.store, get: async (k) => (await gate, slow.store.get(k)) };
     const restoring = restoreFromMirror(local, store);
     // The game started anyway and a fresh start was saved (the guide walked a step).
     local.setItem(PROGRESS_KEY, saveOf('fox', []));
@@ -180,7 +185,7 @@ describe('after each save: the mirror', () => {
   });
 
   it('only a save of a mirrored key wakes the mirror', async () => {
-    const s = await started();
+    const s = await started({ [PROGRESS_KEY]: OWN });
     await s.backup.flush();
     const store = watched(s.local, () => s.backup.touch());
     store.setItem('kla.muted', '1');
@@ -189,7 +194,17 @@ describe('after each save: the mirror', () => {
     store.setItem(LADDER_KEY, LADDER);
     expect(s.clock.waiting.size).toBe(1);
     await s.backup.flush();
-    expect([...s.mirror.data.keys()]).toEqual([LADDER_KEY]);
+    expect([...s.mirror.data.keys()]).toEqual([PROGRESS_KEY, LADDER_KEY]);
+  });
+
+  it('a side record saved before there is any progress waits for the progress it belongs to', async () => {
+    const s = await started();
+    s.local.setItem(LADDER_KEY, LADDER);
+    await s.backup.flush();
+    expect(s.mirror.data.size).toBe(0);
+    s.local.setItem(PROGRESS_KEY, OWN);
+    await s.backup.flush();
+    expect([...s.mirror.data.keys()]).toEqual([PROGRESS_KEY, LADDER_KEY]);
   });
 
   it('nothing changed: nothing is written again', async () => {
@@ -209,14 +224,48 @@ describe('after each save: the mirror', () => {
     expect(s.mirror.data.get(PROGRESS_KEY)).toBe(OWN);
   });
 
-  it('never removes from the backup, and never writes a progress the game could not read', async () => {
+  it('a progress the game could not read, or none at all, leaves the whole backup copy as it is', async () => {
     const s = await started({ [PROGRESS_KEY]: OWN, [LADDER_KEY]: LADDER });
     await s.backup.flush();
     s.local.data.delete(LADDER_KEY);
+    s.local.setItem(ADAPTIVE_STORAGE_KEY, TRAIL);
     s.local.setItem(PROGRESS_KEY, 'not json');
     await s.backup.flush();
-    expect(s.mirror.data.get(PROGRESS_KEY)).toBe(OWN);
+    s.local.data.delete(PROGRESS_KEY);
+    await s.backup.flush();
+    expect(Object.fromEntries(s.mirror.data)).toEqual({ [PROGRESS_KEY]: OWN, [LADDER_KEY]: LADDER });
+    expect(s.mirror.removes).toEqual([]);
+  });
+
+  it('a side record the device no longer has is taken out of the backup, so it can’t come back on another child', async () => {
+    // A brought-back copy replaced the progress and came without a reading path (src/core/progressCopy.ts).
+    const s = await started({ [PROGRESS_KEY]: OWN, [LADDER_KEY]: LADDER, [ADAPTIVE_STORAGE_KEY]: TRAIL });
+    await s.backup.flush();
+    s.local.setItem(PROGRESS_KEY, BACKED_UP);
+    s.local.data.delete(LADDER_KEY);
+    await s.backup.flush();
+    expect(Object.fromEntries(s.mirror.data)).toEqual({ [PROGRESS_KEY]: BACKED_UP, [ADAPTIVE_STORAGE_KEY]: TRAIL });
+    expect(s.mirror.removes).toEqual([LADDER_KEY]);
+    // Asked once, not at every save; and a record that comes back is written again.
+    await s.backup.flush();
+    expect(s.mirror.removes).toEqual([LADDER_KEY]);
+    s.local.setItem(LADDER_KEY, LADDER);
+    await s.backup.flush();
     expect(s.mirror.data.get(LADDER_KEY)).toBe(LADDER);
+  });
+
+  it('a side record left in the backup from before this launch goes too', async () => {
+    const s = await started({ [PROGRESS_KEY]: OWN }, { [PROGRESS_KEY]: BACKED_UP, [LADDER_KEY]: LADDER });
+    expect(s.result).toBe('kept');
+    await s.backup.flush();
+    expect(Object.fromEntries(s.mirror.data)).toEqual({ [PROGRESS_KEY]: OWN });
+    expect(s.mirror.removes).toEqual([LADDER_KEY]);
+  });
+
+  it('a device with no side records asks the backup to remove nothing it is known not to hold', async () => {
+    const s = await started({ [PROGRESS_KEY]: OWN });
+    await s.backup.flush();
+    expect(s.mirror.removes).toEqual([]);
   });
 
   it('nothing is written before the launch restore has finished', async () => {
@@ -224,7 +273,7 @@ describe('after each save: the mirror', () => {
     const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
     let answer!: () => void;
     const gate = new Promise<void>((resolve) => (answer = resolve));
-    const slow: MirrorStore = { get: async (k) => (await gate, mirror.store.get(k)), set: mirror.store.set };
+    const slow: MirrorStore = { ...mirror.store, get: async (k) => (await gate, mirror.store.get(k)) };
     const clock = fakeTimers();
     const backup = new BackupMirror(local, slow, clock.timers);
     const starting = backup.start();
@@ -247,7 +296,7 @@ describe('after each save: the mirror', () => {
   it('a backup store that cannot be read: a device with no progress writes nothing this launch', async () => {
     const local = memoryStore();
     const sets: string[] = [];
-    const broken: MirrorStore = { get: async () => Promise.reject(new Error('bridge down')), set: async (k) => void sets.push(k) };
+    const broken: MirrorStore = { get: async () => Promise.reject(new Error('bridge down')), set: async (k) => void sets.push(k), remove: async (k) => void sets.push(k) };
     const backup = new BackupMirror(local, broken, fakeTimers().timers);
     expect(await backup.start()).toBe('nothing');
     new Progress(watched(local, () => backup.touch())).complete('letters', 'find-letter');
@@ -258,11 +307,14 @@ describe('after each save: the mirror', () => {
   it('a backup store that cannot be read: a device with its own progress still mirrors it', async () => {
     const local = memoryStore({ [PROGRESS_KEY]: OWN });
     const sets: string[] = [];
-    const broken: MirrorStore = { get: async () => Promise.reject(new Error('bridge down')), set: async (k) => void sets.push(k) };
+    const removes: string[] = [];
+    const broken: MirrorStore = { get: async () => Promise.reject(new Error('bridge down')), set: async (k) => void sets.push(k), remove: async (k) => void removes.push(k) };
     const backup = new BackupMirror(local, broken, fakeTimers().timers);
     expect(await backup.start()).toBe('nothing');
     await backup.flush();
     expect(sets).toEqual([PROGRESS_KEY]);
+    // What the backup holds is unknown, so the side records this device does not have are taken out.
+    expect(removes).toEqual([LADDER_KEY, ADAPTIVE_STORAGE_KEY]);
   });
 
   it('a write that fails is tried again at the next save, and play is never told', async () => {
@@ -275,6 +327,7 @@ describe('after each save: the mirror', () => {
         if (fail) throw new Error('disk busy');
         data.set(k, v);
       },
+      remove: async () => undefined,
     };
     const backup = new BackupMirror(local, flaky, fakeTimers().timers);
     await backup.start();

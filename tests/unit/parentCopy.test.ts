@@ -170,6 +170,32 @@ describe('Grown-ups: keep the progress', () => {
     expect(s.replaced).not.toHaveBeenCalled();
   });
 
+  it('each step brings its answer back into view, because a redraw starts the panel at the top', async () => {
+    const s = setup();
+    const seen: string[] = [];
+    const proto = Element.prototype as { scrollIntoView?: (this: Element) => void };
+    const had = proto.scrollIntoView;
+    proto.scrollIntoView = function () {
+      seen.push(this.className);
+    };
+    try {
+      toDevice(s);
+      expect(seen).toEqual([]);
+      await pick(new File([otherDevice()], 'copy.json'));
+      expect(seen.pop()).toBe('p-copy-ask');
+      q('.p-copy-replace')!.click();
+      expect(seen.pop()).toBe('p-help p-copy-note');
+      q('.p-copy-undo')!.click();
+      expect(seen.pop()).toBe('p-help p-copy-note');
+      await pick(new File(['not a copy'], 'notes.txt'));
+      expect(seen.pop()).toBe('p-help p-copy-note');
+      expect(seen).toEqual([]);
+    } finally {
+      if (had) proto.scrollIntoView = had;
+      else delete proto.scrollIntoView;
+    }
+  });
+
   it('Cancel leaves the device as it was', async () => {
     const s = setup();
     s.progress.complete('woods', 'leaf-sort');

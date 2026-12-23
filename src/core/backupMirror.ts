@@ -13,8 +13,12 @@
  * The rules:
  * - Restore only when the device has no usable progress and the backup copy has one. If both
  *   exist the device's own wins: it is the live one.
- * - The mirror only copies. It never removes a key, and it never writes a progress the game
- *   could not read, so a broken save can't overwrite a good backup copy.
+ * - The three records are one set, joined by the child's id. While the device's progress is one
+ *   the game can read, the backup copy follows the device: a changed record is written, and a
+ *   side record the device no longer has (a brought-back copy came without it) is taken out, so
+ *   one child's reading path can never come back attached to another child.
+ * - While the device's progress is missing or unreadable, nothing is written or taken out, so a
+ *   broken or wiped save can't overwrite a good backup copy.
  * - Nothing is written until the launch restore has finished, and nothing at all this launch
  *   when the backup store could not be read and the device has no progress of its own, so a
  *   fresh start can't overwrite a backup copy.
@@ -31,6 +35,7 @@ export const MIRRORED_KEYS: readonly string[] = COPY_KEYS;
 export interface MirrorStore {
   get(key: string): Promise<string | null>;
   set(key: string, value: string): Promise<void>;
+  remove(key: string): Promise<void>;
 }
 
 export type RestoreResult = 'restored' | 'kept' | 'nothing';
@@ -83,6 +88,8 @@ export const MIRROR_DELAY_MS = 1500;
 export class BackupMirror {
   /** What the backup store holds, as far as this launch knows. */
   private readonly seen = new Map<string, string>();
+  /** The keys the backup store is known not to hold. Unknown (a failed read) counts as held. */
+  private readonly absent = new Set<string>();
   private timer: unknown = null;
   private isReady = false;
   /** Writes go one after another, so an older text can never land after a newer one. */
@@ -101,6 +108,7 @@ export class BackupMirror {
     let result: RestoreResult = 'nothing';
     try {
       result = await restoreFromMirror(this.local, this.mirror, this.seen);
+      for (const key of MIRRORED_KEYS) if (!this.seen.has(key)) this.absent.add(key);
     } catch {
       // The backup store could not be read, so what it holds is unknown. Play goes on with what
       // the device has; a device with no progress of its own writes nothing this launch, so a
@@ -135,13 +143,21 @@ export class BackupMirror {
   }
 
   private async write(): Promise<void> {
+    // No progress the game can read: leave the whole backup copy as it is.
+    if (!readProgress(localGet(this.local, PROGRESS_KEY))) return;
     for (const key of MIRRORED_KEYS) {
       const value = localGet(this.local, key);
-      if (value === null || value === this.seen.get(key)) continue;
-      if (key === PROGRESS_KEY && !readProgress(value)) continue;
       try {
-        await this.mirror.set(key, value);
-        this.seen.set(key, value);
+        if (value === null) {
+          if (this.absent.has(key)) continue;
+          await this.mirror.remove(key);
+          this.seen.delete(key);
+          this.absent.add(key);
+        } else if (value !== this.seen.get(key)) {
+          await this.mirror.set(key, value);
+          this.seen.set(key, value);
+          this.absent.delete(key);
+        }
       } catch {
         // Not written this time: the next save tries again. Play is never told.
       }
