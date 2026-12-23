@@ -1,0 +1,33 @@
+{
+  "lines": {
+    "pink": { "text": "Welcome to the Float Cart! Find the pink flavor. Strawberry is pink!" },
+    "green": { "text": "Now find the green flavor. Mint is green!" },
+    "three": { "text": "Stack three scoops on the cone. Count them with me!" },
+    "five": { "text": "Now stack five scoops. Count them, one by one!" },
+    "n1": { "text": "One!" },
+    "n2": { "text": "Two!" },
+    "n3": { "text": "Three!" },
+    "n4": { "text": "Four!" },
+    "n5": { "text": "Five!" },
+    "sort-sorbet": { "text": "Sorbet is a frozen treat. Is it warm or cold?" },
+    "sort-cocoa": { "text": "Hot cocoa, with steam on top! Is it warm or cold?" },
+    "sort-ice": { "text": "Shaved ice, crunchy and frosty! Is it warm or cold?" },
+    "sort-pie": { "text": "A pie fresh from the oven. Is it warm or cold?" },
+    "cold": { "text": "Brr! Cold treats go in the freezer." },
+    "warm": { "text": "Toasty! Warm treats go by the stove." },
+    "serve": { "text": "Just right! Ring the bell to serve it." },
+    "served": { "text": "Here you go! A happy customer!" },
+    "light": { "text": "Colors, counting, warm and cold. You are a super treat maker!" },
+    "order1": { "text": "Order up! Lemon on the bottom, strawberry in the middle, blueberry on top." },
+    "order2": { "text": "Order up! Hot cocoa on the bottom, whipped cream in the middle, a marshmallow on top." },
+    "order3": { "text": "Order up! In a cup: mint on the bottom, grape in the middle, whipped cream on top." },
+    "middle": { "text": "Now the middle. What came next?" },
+    "top": { "text": "And what goes on top?" },
+    "deeper": { "text": "Bottom, middle, top! You remembered every order!" },
+    "free": { "text": "Make any treat you like! Stack scoops, pour cocoa, and add silly marshmallows." },
+    "help": { "text": "Tap the glowing button. It shows what to do next." },
+    "slurp": { "text": "Slurp! All gone. Let's make another." },
+    "tall": { "text": "Whoa, what a wobbly tower! Ten scoops is the most." },
+    "empty": { "text": "Add something yummy first, then ring the bell." }
+  }
+}

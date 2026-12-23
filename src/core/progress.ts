@@ -1,6 +1,7 @@
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
+import { parseCart, type CartSave } from './lantern/floatCart';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
 import { parseMailroom, type MailroomSave } from './lantern/mailroom';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
@@ -139,6 +140,8 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
   clay?: ClaySave;
+  /** The Shape Shop's Float Cart (PANT-2842): guided goals finished and the served treats on the counter. */
+  cart?: CartSave;
   /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
   kitchen?: KitchenSave;
   /** The Village Post Office mailroom (PANT-2848): guided lessons finished and the cards in the cubbies. */
@@ -429,6 +432,8 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
+  const cart = parseCart(o.cart);
+  if (cart) child.cart = cart;
   const kitchen = parseKitchen(o.kitchen);
   if (kitchen) child.kitchen = kitchen;
   const mailroom = parseMailroom(o.mailroom);
@@ -565,6 +570,7 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.clay) copy.clay = parseClay(c.clay);
+  if (c.cart) copy.cart = parseCart(c.cart);
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
@@ -970,6 +976,18 @@ export class Progress {
     const valid = parseClay(save);
     if (valid) this.me.clay = valid;
     else delete this.me.clay;
+    this.changed();
+  }
+
+  /** The current child's float cart, if they have played at it. */
+  get cart(): CartSave | undefined {
+    return parseCart(this.me.cart);
+  }
+
+  setCart(save: CartSave): void {
+    const valid = parseCart(save);
+    if (valid) this.me.cart = valid;
+    else delete this.me.cart;
     this.changed();
   }
 
@@ -1520,6 +1538,7 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
+      !me.cart &&
       !me.kitchen &&
       !me.mailroom &&
       !me.toymaker &&
@@ -1553,6 +1572,7 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
+    delete me.cart;
     delete me.kitchen;
     delete me.mailroom;
     delete me.toymaker;

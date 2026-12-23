@@ -27,6 +27,7 @@ import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addFloatCartSign } from './floatCartSign';
 import { addToymakerSign } from './toymakerSign';
 import { addTheaterSign } from './theaterSign';
 import { PuppetView } from '../../puppet/phaser/PuppetView';
@@ -172,6 +173,8 @@ export class LanternWorldScene extends WorldScene {
     if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Reading Cabin's puppet theater (PANT-2841).
     if (place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Shape Shop wall's ice cream & hot cocoa float cart (PANT-2842).
+    if (place.id === 'shape-shop') addFloatCartSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
