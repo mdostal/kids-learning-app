@@ -100,6 +100,8 @@ export interface CollectSpec<K extends string> {
   photo?: boolean;
   /** After the last item, instead of finishing: the spec asks one more thing, then calls `finish` (which pool had the most). */
   finale?(finish: () => void): void;
+  /** The finale asks something more, so the last item is not yet the end of the game: the "all done" cue waits for the finale's own answer. */
+  finaleAsks?: boolean;
 }
 
 const ITEM_SIZE = 92;
@@ -293,7 +295,7 @@ export class CollectView<K extends string> implements ActivityView {
     if (this.s.locked || !this.game.held) return;
     const f = this.game.held;
     const out = this.game.drop(i);
-    this.s.feedback(out, { say: this.spec.hint(f, undefined), show: () => this.showNext() });
+    this.s.feedback(out, { say: this.spec.hint(f, undefined), show: () => this.showNext() }, this.spec.finaleAsks === true);
     if (out.verdict === 'wrong') this.s.shake(this.frames[i]);
     if (out.verdict !== 'right') return;
     const c = this.carrying!;
@@ -306,7 +308,7 @@ export class CollectView<K extends string> implements ActivityView {
     const i = this.game.binIndex;
     const want = this.game.bin?.kind;
     const out = this.game.collect(f.id);
-    this.s.feedback(out, { say: this.spec.hint(f, want), show: () => this.showNext() });
+    this.s.feedback(out, { say: this.spec.hint(f, want), show: () => this.showNext() }, this.spec.finaleAsks === true);
     const c = this.pieces.get(f.id)!;
     if (out.verdict === 'wrong') {
       this.refresh();
@@ -441,6 +443,8 @@ export class CollectView<K extends string> implements ActivityView {
     });
     const p = this.nextPoint();
     if (p) this.s.setTarget(p.x, p.y);
-    else this.s.clearTarget();
+    // With everything found the target is the finale's (the tide pools' last question): this runs when the
+    // last item lands, 420 ms after its number was said, and a short word had the question up by then.
+    else if (!this.game.done) this.s.clearTarget();
   }
 }

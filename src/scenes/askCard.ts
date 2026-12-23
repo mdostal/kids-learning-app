@@ -21,6 +21,8 @@ const CREAM = 0xfff6e2;
 const WOOD = 0x9a6a3c;
 const GO_GREEN = 0x3fae5a;
 const STAY_BLUE = 0x7f9bb8;
+/** The go button's radius on this card. */
+const GO_R = 82;
 
 export const CARD_W = HOME_CARD.width;
 export const CARD_H = HOME_CARD.height;
@@ -84,7 +86,7 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
 
   const goAt = { x: cx + 62, y: cy + 150 };
   const stayAt = { x: cx - 122, y: cy + 166 };
-  const go = cardButton(scene, goAt.x, goAt.y, 82, GO_GREEN, 'go', () => {
+  const go = cardButton(scene, goAt.x, goAt.y, GO_R, GO_GREEN, 'go', () => {
     spec.onTap();
     spec.onGo();
   });
@@ -109,6 +111,25 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
   return { container: card, goAt, stayAt };
 }
 
+/** A round button's face: its shadow, its color and a white ring. `k` scales the shadow and the ring (1 on this card). */
+function roundFace(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number, color: number, k = 1): void {
+  g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6 * k, r);
+  g.fillStyle(color, 1).fillCircle(x, y, r);
+  g.lineStyle(Math.max(4, 6 * k), 0xffffff, 0.95).strokeCircle(x, y, r - 6 * k);
+  g.fillStyle(0xffffff, 1);
+}
+
+/**
+ * The picture of "go": a green round button with a white ring and a white play triangle. This
+ * card draws it, and so does the map's place card (MapScene), so "go there" is one picture
+ * everywhere a child meets it (founder play-test 2026-12-22: the map card's footprints and
+ * arrow on a green bar read as nothing in particular).
+ */
+export function drawGoButton(g: Phaser.GameObjects.Graphics, x: number, y: number, r: number): void {
+  roundFace(g, x, y, r, GO_GREEN, r / GO_R);
+  g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
+}
+
 /**
  * A round button with a picture and no words: a forward arrow for go, a turn-back arrow for
  * stay (not a cross, which children read as "wrong"). They differ by size, shape and place,
@@ -116,13 +137,9 @@ export function showAskCard(scene: Phaser.Scene, spec: AskCardSpec): AskCard {
  */
 function cardButton(scene: Phaser.Scene, x: number, y: number, r: number, color: number, kind: 'go' | 'stay', action: () => void): Phaser.GameObjects.GameObject[] {
   const g = scene.add.graphics();
-  g.fillStyle(0x000000, 0.18).fillCircle(x, y + 6, r);
-  g.fillStyle(color, 1).fillCircle(x, y, r);
-  g.lineStyle(6, 0xffffff, 0.95).strokeCircle(x, y, r - 6);
-  g.fillStyle(0xffffff, 1);
-  if (kind === 'go') {
-    g.fillTriangle(x - r * 0.26, y - r * 0.42, x - r * 0.26, y + r * 0.42, x + r * 0.46, y);
-  } else {
+  if (kind === 'go') drawGoButton(g, x, y, r);
+  else {
+    roundFace(g, x, y, r, color);
     // A U-turn: an arc open to the left with an arrowhead on its lower end.
     g.lineStyle(9, 0xffffff, 1);
     g.beginPath();
