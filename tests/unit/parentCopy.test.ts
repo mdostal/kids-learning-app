@@ -90,11 +90,21 @@ describe('Grown-ups: keep the progress', () => {
     const input = q<HTMLInputElement>('.p-copy-file')!;
     expect(input.type).toBe('file');
     expect(input.accept).toBe('application/json,.json');
-    for (const words of Object.values(COPY_WORDS)) {
-      const text = typeof words === 'string' ? words : '';
+    const sample = { children: [{ name: 'Fox', stars: 30 }, { name: 'Mia', stars: 7 }], stars: 37, savedAt: new Date(2026, 11, 23) };
+    const said: string[] = [
+      ...Object.values(COPY_WORDS).flatMap((words) => (typeof words === 'string' ? [words] : [])),
+      COPY_WORDS.saved('ramble-hollow-progress-2026-12-23.json'),
+      COPY_WORDS.holds(sample),
+      COPY_WORDS.replaces(sample),
+    ];
+    expect(said).toHaveLength(Object.keys(COPY_WORDS).length);
+    for (const text of said) {
+      expect(text.length).toBeGreaterThan(3);
       expect(text).not.toContain('!');
       expect(text.toLowerCase()).not.toContain('free download');
     }
+    expect(COPY_WORDS.holds(sample)).toBe('This copy was saved on 23 December 2026. It holds 2 children and 37 stars (Fox 30, Mia 7).');
+    expect(COPY_WORDS.replaces(sample)).toBe('This replaces what is on this device: 2 children and 37 stars (Fox 30, Mia 7).');
     expect(COPY_WORDS.what).toContain('PIN');
     expect(COPY_WORDS.what).toContain('sends nothing');
   });

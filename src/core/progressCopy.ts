@@ -203,9 +203,13 @@ export function applyCopy(store: CopyStore, copy: ProgressCopy): Replaced {
   return before;
 }
 
-/** Put back what the device held before a bring-back. */
+/**
+ * Put back what the device held before a bring-back. The side records go back first and the
+ * progress last, the reverse of how a bring-back writes them: a store near its limit then has room
+ * for the old progress again, and a child's progress is never left beside another copy's records.
+ */
 export function undoCopy(store: CopyStore, before: Replaced): void {
-  for (const key of COPY_KEYS) {
+  for (const key of [...COPY_KEYS].reverse()) {
     try {
       put(store, key, before[key]);
     } catch {

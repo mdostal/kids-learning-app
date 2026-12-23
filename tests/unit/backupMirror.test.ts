@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { LADDER_KEY } from '../../src/core/activities/letters/phonemeLadder';
-import { BackupMirror, launchAfterRestore, MIRRORED_KEYS, restoreFromMirror, watched, type MirrorStore, type MirrorTimers } from '../../src/core/backupMirror';
+import { BackupMirror, launchAfterRestore, MIRRORED_KEYS, restoreFromMirror, UNSURE_KEY, watched, type MirrorStore, type MirrorTimers } from '../../src/core/backupMirror';
 import { ADAPTIVE_STORAGE_KEY } from '../../src/core/learningSession';
 import { PIN_KEY } from '../../src/core/pin';
 import { Progress, PROGRESS_KEY } from '../../src/core/progress';
@@ -382,5 +382,245 @@ describe('the launch waits for the restore, but not for long', () => {
       expect(launch).toHaveBeenCalledTimes(1);
       expect(reload).toHaveBeenCalledTimes(reloads);
     }
+  });
+});
+
+/** A device store that can also forget a key, as localStorage can. */
+function deviceStore(seed: Record<string, string> = {}) {
+  const store = memoryStore(seed);
+  return { ...store, removeItem: (k: string) => void store.data.delete(k) };
+}
+
+/** A backup store that cannot be read; writes are recorded. */
+function brokenMirror() {
+  const writes: string[] = [];
+  const store: MirrorStore = { get: async () => Promise.reject(new Error('bridge down')), set: async (k) => void writes.push(k), remove: async (k) => void writes.push(k) };
+  return { writes, store };
+}
+
+const starsIn = (raw: string | null): number => (JSON.parse(raw ?? '{"children":[]}') as { children: { done: string[] }[] }).children.reduce((n, c) => n + c.done.length, 0);
+
+describe('a fresh start made while the backup could not be read never replaces the backup copy', () => {
+  /** Launch one: no progress on the device, the backup store is down, and the child earns a star anyway. */
+  async function unsureDevice() {
+    const local = deviceStore();
+    const first = new BackupMirror(local, brokenMirror().store, fakeTimers().timers);
+    expect(await first.start()).toBe('nothing');
+    new Progress(watched(local, () => first.touch())).complete('letters', 'find-letter');
+    await first.flush();
+    return local;
+  }
+
+  it('the device remembers that its progress is unsure', async () => {
+    const local = await unsureDevice();
+    expect(starsIn(local.getItem(PROGRESS_KEY))).toBe(1);
+    expect(local.getItem(UNSURE_KEY)).toBe('1');
+  });
+
+  it('the next launch that can read the backup brings it back over the unsure start, and leaves the backup as it was', async () => {
+    const local = await unsureDevice();
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP, [LADDER_KEY]: LADDER });
+    const second = new BackupMirror(local, mirror.store, fakeTimers().timers);
+    expect(await second.start()).toBe('restored');
+    expect(local.getItem(PROGRESS_KEY)).toBe(BACKED_UP);
+    expect(local.getItem(LADDER_KEY)).toBe(LADDER);
+    expect(local.getItem(UNSURE_KEY)).toBeNull();
+    await second.flush();
+    expect(mirror.sets).toEqual([]);
+    expect(mirror.removes).toEqual([]);
+    expect(mirror.data.get(PROGRESS_KEY)).toBe(BACKED_UP);
+  });
+
+  it('a side record of the unsure start does not stay under the restored child’s id', async () => {
+    const local = await unsureDevice();
+    local.setItem(LADDER_KEY, LADDER);
+    local.setItem(ADAPTIVE_STORAGE_KEY, TRAIL);
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP, [ADAPTIVE_STORAGE_KEY]: '{"c1":{"stonesDone":9}}' });
+    expect(await new BackupMirror(local, mirror.store, fakeTimers().timers).start()).toBe('restored');
+    expect(local.getItem(LADDER_KEY)).toBeNull();
+    expect(local.getItem(ADAPTIVE_STORAGE_KEY)).toBe('{"c1":{"stonesDone":9}}');
+  });
+
+  it('the backup is still down at the next launch: still unsure, still nothing written', async () => {
+    const local = await unsureDevice();
+    const broken = brokenMirror();
+    const second = new BackupMirror(local, broken.store, fakeTimers().timers);
+    expect(await second.start()).toBe('nothing');
+    new Progress(watched(local, () => second.touch())).complete('numbers', 'count-tap');
+    await second.flush();
+    expect(broken.writes).toEqual([]);
+    expect(local.getItem(UNSURE_KEY)).toBe('1');
+    expect(starsIn(local.getItem(PROGRESS_KEY))).toBe(2);
+  });
+
+  it('the backup turns out to hold nothing: the unsure start is the device’s own from then on', async () => {
+    const local = await unsureDevice();
+    const own = local.getItem(PROGRESS_KEY);
+    const mirror = fakeMirror();
+    const second = new BackupMirror(local, mirror.store, fakeTimers().timers);
+    expect(await second.start()).toBe('kept');
+    expect(local.getItem(UNSURE_KEY)).toBeNull();
+    await second.flush();
+    expect(mirror.data.get(PROGRESS_KEY)).toBe(own);
+  });
+
+  it('an unsure start that has grown past the backup copy is kept: the one with more stars stays', async () => {
+    const local = await unsureDevice();
+    const more = saveOf('fox', ['a/1', 'a/2', 'a/3', 'a/4']);
+    local.setItem(PROGRESS_KEY, more);
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
+    const second = new BackupMirror(local, mirror.store, fakeTimers().timers);
+    expect(await second.start()).toBe('kept');
+    expect(local.getItem(PROGRESS_KEY)).toBe(more);
+    await second.flush();
+    expect(mirror.data.get(PROGRESS_KEY)).toBe(more);
+  });
+
+  it('a tie goes to the backup copy', async () => {
+    const local = await unsureDevice();
+    local.setItem(PROGRESS_KEY, saveOf('fox', ['a/1', 'a/2', 'a/3']));
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
+    expect(await new BackupMirror(local, mirror.store, fakeTimers().timers).start()).toBe('restored');
+    expect(local.getItem(PROGRESS_KEY)).toBe(BACKED_UP);
+  });
+
+  it('a device that is sure of its own progress is never replaced, however small', async () => {
+    const local = deviceStore({ [PROGRESS_KEY]: OWN });
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
+    expect(await new BackupMirror(local, mirror.store, fakeTimers().timers).start()).toBe('kept');
+    expect(local.getItem(PROGRESS_KEY)).toBe(OWN);
+  });
+});
+
+describe('a backup store slower than the launch waits', () => {
+  /** A device with no progress, a backup copy that has not answered yet, and the game started by the timer. */
+  function slowLaunch(held: Record<string, string>) {
+    const local = deviceStore();
+    const answers: (() => void)[] = [];
+    const data = new Map(Object.entries(held));
+    const writes: string[] = [];
+    const slow: MirrorStore = {
+      get: (k) => new Promise((resolve) => answers.push(() => resolve(data.get(k) ?? null))),
+      set: async (k, v) => {
+        writes.push(k);
+        data.set(k, v);
+      },
+      remove: async (k) => {
+        writes.push(k);
+        data.delete(k);
+      },
+    };
+    const clock = fakeTimers();
+    const backup = new BackupMirror(local, slow, clock.timers);
+    const launch = vi.fn();
+    const reload = vi.fn();
+    launchAfterRestore(backup, launch, reload, clock.timers);
+    clock.fire();
+    const game = watched(local, () => backup.touch(), () => backup.frozen);
+    /** Let the backup store answer every read it has been asked, and the launch settle. */
+    const answer = async () => {
+      for (let i = 0; i < 12; i++) {
+        answers.splice(0).forEach((go) => go());
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+    };
+    return { local, data, writes, backup, launch, reload, game, answer };
+  }
+
+  it('the game that started without an answer is unsure, so closing it now cannot cost the backup copy', async () => {
+    const t = slowLaunch({ [PROGRESS_KEY]: BACKED_UP });
+    expect(t.launch).toHaveBeenCalledTimes(1);
+    new Progress(t.game).complete('letters', 'find-letter');
+    expect(t.local.getItem(UNSURE_KEY)).toBe('1');
+    expect(t.writes).toEqual([]);
+    // The app is closed here. The next launch reads the backup and brings it back.
+    const mirror = fakeMirror({ [PROGRESS_KEY]: BACKED_UP });
+    expect(await new BackupMirror(t.local, mirror.store, fakeTimers().timers).start()).toBe('restored');
+    expect(t.local.getItem(PROGRESS_KEY)).toBe(BACKED_UP);
+    expect(mirror.sets).toEqual([]);
+  });
+
+  it('the copy comes back late: the page starts again, and the running game can no longer save over it', async () => {
+    const t = slowLaunch({ [PROGRESS_KEY]: BACKED_UP, [LADDER_KEY]: LADDER });
+    const fresh = new Progress(t.game);
+    fresh.complete('letters', 'find-letter');
+    await t.answer();
+    expect(t.reload).toHaveBeenCalledTimes(1);
+    expect(t.local.getItem(PROGRESS_KEY)).toBe(BACKED_UP);
+    expect(t.local.getItem(UNSURE_KEY)).toBeNull();
+    // A tap that lands before the page has gone: the fresh game saves, and the save is dropped.
+    fresh.complete('numbers', 'count-tap');
+    t.game.setItem(LADDER_KEY, '{"v":1,"children":{}}');
+    expect(t.local.getItem(PROGRESS_KEY)).toBe(BACKED_UP);
+    expect(t.local.getItem(LADDER_KEY)).toBe(LADDER);
+    await t.backup.flush();
+    expect(t.writes).toEqual([]);
+    expect(t.data.get(PROGRESS_KEY)).toBe(BACKED_UP);
+    // A key that is not mirrored still saves.
+    t.game.setItem(PIN_KEY, 'x');
+    expect(t.local.getItem(PIN_KEY)).toBe('x');
+  });
+
+  it('the backup answers late and holds nothing: the game goes on, sure of its own progress', async () => {
+    const t = slowLaunch({});
+    new Progress(t.game).complete('letters', 'find-letter');
+    const own = t.local.getItem(PROGRESS_KEY);
+    await t.answer();
+    expect(t.reload).not.toHaveBeenCalled();
+    expect(t.launch).toHaveBeenCalledTimes(1);
+    expect(t.local.getItem(UNSURE_KEY)).toBeNull();
+    await t.backup.flush();
+    expect(t.data.get(PROGRESS_KEY)).toBe(own);
+  });
+
+  it('a device with its own progress is not made unsure by a slow backup store', async () => {
+    const local = deviceStore({ [PROGRESS_KEY]: OWN });
+    const never: MirrorStore = { get: () => new Promise(() => undefined), set: async () => undefined, remove: async () => undefined };
+    const clock = fakeTimers();
+    const launch = vi.fn();
+    launchAfterRestore(new BackupMirror(local, never, clock.timers), launch, vi.fn(), clock.timers);
+    clock.fire();
+    expect(launch).toHaveBeenCalledTimes(1);
+    expect(local.getItem(UNSURE_KEY)).toBeNull();
+  });
+});
+
+describe('a grown-up’s Undo back to no progress', () => {
+  it('takes the backup copy out too, so the undone copy does not come back at the next launch', async () => {
+    const local = deviceStore();
+    const mirror = fakeMirror();
+    const backup = new BackupMirror(local, mirror.store, fakeTimers().timers);
+    expect(await backup.start()).toBe('nothing');
+    // A copy is brought back on a tablet that had saved nothing, and mirrored.
+    local.setItem(PROGRESS_KEY, BACKED_UP);
+    local.setItem(LADDER_KEY, LADDER);
+    await backup.flush();
+    expect(mirror.data.get(PROGRESS_KEY)).toBe(BACKED_UP);
+    // Undo: the device is back to nothing.
+    local.removeItem(PROGRESS_KEY);
+    local.removeItem(LADDER_KEY);
+    await backup.forget();
+    expect(mirror.data.size).toBe(0);
+    expect(await new BackupMirror(local, mirror.store, fakeTimers().timers).start()).toBe('nothing');
+    expect(local.getItem(PROGRESS_KEY)).toBeNull();
+  });
+
+  it('does nothing while the device has progress the game can read', async () => {
+    const local = deviceStore({ [PROGRESS_KEY]: OWN });
+    const mirror = fakeMirror({ [PROGRESS_KEY]: OWN });
+    const backup = new BackupMirror(local, mirror.store, fakeTimers().timers);
+    await backup.start();
+    await backup.forget();
+    expect(mirror.removes).toEqual([]);
+    expect(mirror.data.get(PROGRESS_KEY)).toBe(OWN);
+  });
+
+  it('never takes out a backup copy it could not read this launch', async () => {
+    const local = deviceStore();
+    const broken = brokenMirror();
+    const backup = new BackupMirror(local, broken.store, fakeTimers().timers);
+    await backup.start();
+    await backup.forget();
+    expect(broken.writes).toEqual([]);
   });
 });

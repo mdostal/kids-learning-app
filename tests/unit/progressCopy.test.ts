@@ -257,8 +257,11 @@ describe('bringing a copy back: what is refused', () => {
     expect(checked.ok && checked.summary.savedAt).toBeNull();
   });
 
-  it('the format is what the docs say', () => {
-    expect([COPY_APP, COPY_KIND, COPY_VERSION]).toEqual(['ramble-hollow', 'progress', 1]);
+  it('the file a device writes carries the format the docs name (docs/dev.md)', () => {
+    const file = JSON.parse(copyText(makeCopy(played().store, NOW))) as Record<string, unknown>;
+    expect([file.app, file.kind, file.version]).toEqual(['ramble-hollow', 'progress', 1]);
+    expect([COPY_APP, COPY_KIND, COPY_VERSION]).toEqual([file.app, file.kind, file.version]);
+    expect(Object.keys(file).sort()).toEqual(['app', 'kind', 'learning', 'phonics', 'progress', 'savedAt', 'version']);
   });
 });
 
@@ -343,6 +346,29 @@ describe('bringing a copy back, and undo', () => {
       },
     };
     expect(() => applyCopy(full, copy.copy)).toThrow();
+    expect(new Map(here.data)).toEqual(before);
+  });
+
+  it('a store that fills up half-way is left as it was, even when the old progress only just fitted', () => {
+    // A store with room for 1,500 characters, as a browser's has for about 5 million.
+    const here = memoryStore();
+    const used = (): number => [...here.data.values()].reduce((n, v) => n + v.length, 0);
+    const small = {
+      ...here,
+      setItem: (k: string, v: string) => {
+        if (used() - (here.data.get(k)?.length ?? 0) + v.length > 1500) throw new Error('QuotaExceededError');
+        here.setItem(k, v);
+      },
+    };
+    const many = Array.from({ length: 60 }, (_, i) => `letters/game-${i}`);
+    small.setItem(PROGRESS_KEY, JSON.stringify({ v: PROGRESS_VERSION, children: [{ id: 'c1', badge: 'cat', done: many }], current: 'c1' }));
+    expect(used()).toBeGreaterThan(900);
+    const before = new Map(here.data);
+    // The copy: a small progress and two side records that do not both fit.
+    const file = { app: COPY_APP, kind: COPY_KIND, version: COPY_VERSION, savedAt: NOW.toISOString(), progress: { v: PROGRESS_VERSION, children: [{ id: 'c1', badge: 'fox', done: [] }], current: 'c1' }, phonics: { pad: 'p'.repeat(800) }, learning: { pad: 'l'.repeat(800) } };
+    const copy = checkCopy(JSON.stringify(file));
+    if (!copy.ok) throw new Error('the copy should be good');
+    expect(() => applyCopy(small, copy.copy)).toThrow();
     expect(new Map(here.data)).toEqual(before);
   });
 });

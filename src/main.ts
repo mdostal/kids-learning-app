@@ -4,7 +4,7 @@ import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
 import { createBrowserSoundGate, deviceStore, type KeyValueStore } from './core/sound';
-import { Progress } from './core/progress';
+import { Progress, PROGRESS_KEY, readProgress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
@@ -83,7 +83,16 @@ const mirror = backupStore && savedHere ? new BackupMirror(savedHere, backupStor
 /** The device's store for the progress and the records joined to it: in the apps, each save is also mirrored. */
 function keptStore(): KeyValueStore | null {
   const store = deviceStore();
-  return store && mirror ? watched(store, () => mirror.touch()) : store;
+  return store && mirror ? watched(store, () => mirror.touch(), () => mirror.frozen) : store;
+}
+
+/** The device holds no progress the game can read (false when the store can't be asked). */
+function deviceHasNoProgress(): boolean {
+  try {
+    return savedHere !== null && readProgress(savedHere.getItem(PROGRESS_KEY)) === null;
+  } catch {
+    return false;
+  }
 }
 
 if (mirror) {
@@ -402,7 +411,9 @@ const parent = new ParentArea(gameHost, {
         replaced: () => {
           progress.reload();
           learning.reload();
-          mirror?.touch();
+          // An Undo back to "no progress yet" takes the backup copy out too; anything else is mirrored.
+          if (mirror && deviceHasNoProgress()) void mirror.forget();
+          else mirror?.touch();
         },
       }
     : undefined,
