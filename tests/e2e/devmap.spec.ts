@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, tapDesign } from './helpers';
 import { mapSettled } from './lantern-helpers';
-import { DEFAULT_VILLAGE_TREES, DEV_MAP_STORAGE_KEY } from '../../src/core/lantern/devMapEditor';
-import { groundTurn, placePart, poseOf, poseStep, rotateAbout, type DevPose } from '../../src/core/lantern/devMapOps';
+import { DEFAULT_VILLAGE_TREES, DEV_MAP_STORAGE_KEY, type DevPropEdit } from '../../src/core/lantern/devMapEditor';
+import { groundTurn, normalizeRotation, placePart, poseOf, poseStep, rotateAbout, type DevPose } from '../../src/core/lantern/devMapOps';
 import { ART_SCALE, BRIDGE_ANCHOR, DECK, DECK_AXIS } from '../../src/core/lantern/footbridge';
 import { HOME_MAP, toScreen, TRAIL_NODES, type Pt } from '../../src/core/lantern/homeMap';
 import { TEST_GAME_GLOBAL } from '../../src/core/look';
@@ -19,7 +19,14 @@ import type { DevMapTestHook } from '../../src/scenes/lantern/devMapOverlay';
  * so it looked "like it's trying to go up instead of down"): the bridge is aimed another way across the
  * snow about the middle of its deck, drawn squashed as the painting squashes the ground, and its
  * planks still chime where they are drawn.
+ *
+ * Since 12-22 the map itself bakes the bridge turned on the ground (on the cabin's lawn, along the trail
+ * from the west of the plaza ring to Sled Hill), so every step here starts from that baked turn.
  */
+
+/** The footbridge as the map bakes it (the file `npm run devmap:apply` writes): its place, size and turn on the ground. */
+const BRIDGE = poseOf((JSON.parse(readFileSync('src/core/lantern/devMapBaked.json', 'utf8')) as { props: Record<string, DevPropEdit> }).props['chime-bridge']!);
+const BRIDGE_GROUND = BRIDGE.ground ?? 0;
 
 type Hooked = Window & { __rambleDevMap?: DevMapTestHook };
 
@@ -77,10 +84,12 @@ test.describe('Dev Mode map editor', () => {
     await openDevMode(page);
     await expect(page.locator('#ramble-dev-map-toolbar')).toBeVisible();
 
-    // The bridge stands where the founder put it (12-20): flat on the Sled Hill trail, a size bigger.
+    // The bridge stands where the founder put it (12-22): on the cabin's lawn, turned on the ground along the trail
+    // from the west of the plaza ring to Sled Hill, a size bigger.
     const baked = (await object(page, 'chime-bridge'))!;
-    expect(baked.pt).toEqual({ x: 427, y: 560 });
-    expect(baked.pose).toEqual({ rotation: 0, scale: 1.1, ground: 0 });
+    expect(baked.pt).toEqual({ x: 451, y: 496 });
+    expect(baked.pose).toEqual({ rotation: 0, scale: 1.1, ground: -33 });
+    expect(BRIDGE).toEqual({ ...baked.pt, ...baked.pose });
     expect(await changes(page)).toEqual([]);
 
     // Drag it: the whole prop moves, with no snapping.
@@ -94,13 +103,14 @@ test.describe('Dev Mode map editor', () => {
     const moved = (await object(page, 'chime-bridge'))!;
     expect(moved.pt.x).toBeGreaterThan(baked.pt.x + 20);
     expect(moved.pt.y).toBeGreaterThan(baked.pt.y + 10);
-    expect(moved.pose).toEqual({ rotation: 0, scale: 1.1, ground: 0 });
+    // A move keeps its size and its turn on the ground.
+    expect(moved.pose).toEqual(baked.pose);
 
     // Spin it twice and make it bigger, from the inspector.
     await page.click('#dev-rot-cw');
     await page.click('#dev-rot-cw');
     await page.click('#dev-size-up');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.21, ground: 0 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.21, ground: BRIDGE_GROUND });
     await expect(page.locator('#dev-rot-angle')).toHaveText('30°');
 
     // "What changed" lists just the bridge.
@@ -111,24 +121,24 @@ test.describe('Dev Mode map editor', () => {
     // Undo the resize and one turn, redo the turn.
     await page.click('#dev-undo');
     await page.click('#dev-undo');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 15, scale: 1.1, ground: 0 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 15, scale: 1.1, ground: BRIDGE_GROUND });
     await page.click('#dev-redo');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.1, ground: 0 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 30, scale: 1.1, ground: BRIDGE_GROUND });
     const placed = (await object(page, 'chime-bridge'))!;
 
-    // Export: the file devmap:apply reads has the bridge's place and turn.
+    // Export: the file devmap:apply reads has the bridge's place, its spin, and the turn on the ground it was baked with.
     await page.click('#dev-tool-export');
     await expect(page.locator('#dev-export-code')).toContainText('chime-bridge');
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#dev-export-download')]);
     const exported = JSON.parse(readFileSync((await download.path())!, 'utf8')) as { props: Record<string, unknown> };
-    expect(exported.props['chime-bridge']).toEqual({ x: placed.pt.x, y: placed.pt.y, rotation: 30, scale: 1.1 });
+    expect(exported.props['chime-bridge']).toEqual({ x: placed.pt.x, y: placed.pt.y, rotation: 30, scale: 1.1, ground: BRIDGE_GROUND });
 
     // A reload draws it where it was left.
     await page.keyboard.press('Escape');
     await openDevMode(page);
     const again = (await object(page, 'chime-bridge'))!;
     expect(again.pt).toEqual(placed.pt);
-    expect(again.pose).toEqual({ rotation: 30, scale: 1.1, ground: 0 });
+    expect(again.pose).toEqual({ rotation: 30, scale: 1.1, ground: BRIDGE_GROUND });
     expect(await changes(page)).toEqual([expect.stringContaining('chime-bridge')]);
   });
 
@@ -148,16 +158,20 @@ test.describe('Dev Mode map editor', () => {
       localStorage.setItem('kla.progress', JSON.stringify({ v: 2, current: 'c1', children: [{ id: 'c1', badge: 'fox', done: [], homeAt: 'sledHill' }] }));
     }, DEV_MAP_STORAGE_KEY);
     await openDevMode(page);
-    // Where the founder put it (12-20), as the first test checks: flat on the Sled Hill trail, a size bigger.
-    const baked = poseOf({ x: 427, y: 560, scale: 1.1 });
+    // Where the founder put it (12-22), as the first test checks: turned on the ground along its trail, a size bigger.
+    const baked = BRIDGE;
+    const flat: DevPose = { ...baked, ground: 0 };
+    expect(BRIDGE_GROUND).not.toBe(0);
+    // The same clicks as ever (two 15° steps and a 5° step round), from the baked turn.
+    const stepped = normalizeRotation(BRIDGE_GROUND + 35);
     const first = (await object(page, 'chime-bridge'))!;
-    expect(first.pose).toEqual({ rotation: 0, scale: 1.1, ground: 0 });
+    expect(first.pose).toEqual({ rotation: 0, scale: baked.scale, ground: BRIDGE_GROUND });
     // Its handle is on the middle of the deck, not on the point 11 px north of it the pose is stored by.
     const mid = placePart(DECK.centre, BRIDGE_ANCHOR, baked, DECK.centre);
     expect(first.middle.x).toBeCloseTo(mid.x, 6);
     expect(first.middle.y).toBeCloseTo(mid.y, 6);
     expect(first.pt).toEqual({ x: baked.x, y: baked.y });
-    // Untouched, the picture is drawn by itself, exactly as the game has always drawn it.
+    // Untouched, the picture is drawn as the map bakes it: turned in the ground plane, about the middle of the deck.
     expectDeck(await deckDrawn(page), baked);
 
     // Tap it: the inspector shows the turn on the ground first, with its angle, and the spin on the screen after it.
@@ -165,7 +179,7 @@ test.describe('Dev Mode map editor', () => {
     await page.waitForTimeout(400);
     const at = await screenOf(page, mid);
     await page.mouse.click(at.x, at.y);
-    await expect(page.locator('#dev-ground-angle')).toHaveText('0°');
+    await expect(page.locator('#dev-ground-angle')).toHaveText(`${BRIDGE_GROUND}°`);
     await expect(page.locator('#dev-rot-angle')).toHaveText('0°');
     expect(await changes(page)).toEqual([]);
 
@@ -173,16 +187,25 @@ test.describe('Dev Mode map editor', () => {
     await page.click('#dev-ground-cw');
     await page.click('#dev-ground-cw');
     await page.click('#dev-ground-cw-5');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: 35 });
-    await expect(page.locator('#dev-ground-angle')).toHaveText('35°');
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: stepped });
+    await expect(page.locator('#dev-ground-angle')).toHaveText(`${stepped}°`);
     const turned = (await object(page, 'chime-bridge'))!;
     // It turned about the middle of its deck: the middle has not moved, and nor has the stored place.
     expect(turned.middle.x).toBeCloseTo(mid.x, 6);
     expect(turned.middle.y).toBeCloseTo(mid.y, 6);
     expect(turned.pt).toEqual(first.pt);
     // The picture is drawn turned in the ground plane and squashed as the map squashes the ground.
-    expectDeck(await deckDrawn(page), { ...baked, ground: 35 });
-    expect(await changes(page)).toEqual(['Prop chime-bridge → (427, 560) · turned 35° on the ground · ×1.1']);
+    expectDeck(await deckDrawn(page), { ...baked, ground: stepped });
+    expect(await changes(page)).toEqual([`Prop chime-bridge → (${baked.x}, ${baked.y}) · turned ${stepped}° on the ground · ×1.1`]);
+    // The same steps back round: it lies as the map bakes it again, and no change is left. Undo them: turned again.
+    await page.click('#dev-ground-ccw-5');
+    await page.click('#dev-ground-ccw');
+    await page.click('#dev-ground-ccw');
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: BRIDGE_GROUND });
+    expectDeck(await deckDrawn(page), baked);
+    expect(await changes(page)).toEqual([]);
+    for (let i = 0; i < 3; i++) await page.click('#dev-undo');
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: stepped });
 
     // Drag the aim knob: the deck's long side follows the pointer round the ground.
     const knob = (await page.evaluate(() => (window as Hooked).__rambleDevMap!.aimKnob('chime-bridge')))!;
@@ -207,22 +230,23 @@ test.describe('Dev Mode map editor', () => {
     await page.click('#dev-undo');
     await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose!.ground).toBe(aimed.pose!.ground!);
 
-    // Reset: flat as drawn again, the holders gone, and no change left. Undo twice: back to 35°.
+    // Reset: flat as drawn again and the holders gone. The map bakes it turned, so lying flat is itself a change.
+    // Undo twice: back to the stepped turn.
     await page.click('#dev-ground-reset');
     await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: 0 });
-    expectDeck(await deckDrawn(page), baked);
-    expect(await changes(page)).toEqual([]);
+    expectDeck(await deckDrawn(page), flat);
+    expect(await changes(page)).toEqual([`Prop chime-bridge → (${baked.x}, ${baked.y}) · ×1.1`]);
     await page.click('#dev-undo');
     await page.click('#dev-undo');
-    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: 35 });
-    expectDeck(await deckDrawn(page), { ...baked, ground: 35 });
+    await expect.poll(async () => (await object(page, 'chime-bridge'))!.pose).toEqual({ rotation: 0, scale: 1.1, ground: stepped });
+    expectDeck(await deckDrawn(page), { ...baked, ground: stepped });
 
     // Export: the file devmap:apply reads has the ground turn, and no spin.
     await page.click('#dev-tool-export');
-    await expect(page.locator('#dev-export-code')).toContainText('ground: 35');
+    await expect(page.locator('#dev-export-code')).toContainText(`ground: ${stepped}`);
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#dev-export-download')]);
     const exported = JSON.parse(readFileSync((await download.path())!, 'utf8')) as { props: Record<string, unknown> };
-    expect(exported.props['chime-bridge']).toEqual({ x: 427, y: 560, scale: 1.1, ground: 35 });
+    expect(exported.props['chime-bridge']).toEqual({ x: baked.x, y: baked.y, scale: 1.1, ground: stepped });
     await page.keyboard.press('Escape');
 
     // In play (Dev Mode off, this browser's edit still on the map): drawn the same, and a plank takes a tap where it is drawn.
@@ -232,12 +256,13 @@ test.describe('Dev Mode map editor', () => {
     const guide = toScreen(TRAIL_NODES.sledHill);
     await expect(game).toHaveAttribute('data-guide-at', `${Math.round(guide.x)},${Math.round(guide.y)}`, { timeout: waitFor(10_000) });
     await mapSettled(page);
-    const pose = { ...baked, ground: 35 };
+    const pose = { ...baked, ground: stepped };
     expectDeck(await deckDrawn(page), pose);
     const camX = Number(await game.getAttribute('data-cam-x'));
     const camY = Number(await game.getAttribute('data-cam-y'));
     const things = (await game.getAttribute('data-world-things')) ?? '';
-    for (const id of ['plank-0', 'plank-4', 'icicle-2']) {
+    // (Not the two west planks: turned to this angle they lie under the Christmas signpost's touch box, and a sign answers first.)
+    for (const id of ['plank-2', 'plank-5', 'icicle-2']) {
       const part = CHIME_BRIDGE.parts.find((p) => p.id === id)!;
       const want = toScreen(placePart(part.at, BRIDGE_ANCHOR, pose, DECK.centre));
       // The game lists the part where the picture's plank is drawn...
