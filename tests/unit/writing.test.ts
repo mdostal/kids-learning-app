@@ -26,6 +26,7 @@ import {
   type WritingActivity,
 } from "../../src/core/activities/writing/levels";
 import {
+  PathFollower,
   pathLength,
   resample,
   type Point,
@@ -53,6 +54,7 @@ import {
 import { WarmUpLines } from "../../src/core/activities/writing/warmup";
 import { GAME_HEIGHT, GAME_WIDTH } from "../../src/core/layout";
 import { kindSkills } from "../../src/core/skills";
+import { tutorialFor } from "../../src/core/tutorials";
 
 const ACTS = Object.keys(levels).filter(
   (k) => k !== "about",
@@ -262,8 +264,12 @@ describe("WR-01 Warm-up lines", () => {
     const pts = resample(a.path, 100);
     a.down(pts[0]);
     for (const p of pts.slice(0, 40)) a.move(p);
+    // The finger slides off the path (the bug may come a last step with it while it is still on).
+    const left = a.bug;
+    expect(a.move({ x: left.x, y: left.y + 200 }).verdict).toBe("ignored");
     const waiting = a.bug;
-    expect(a.move({ x: waiting.x, y: waiting.y + 200 }).verdict).toBe(
+    expect(Math.hypot(waiting.x - left.x, waiting.y - left.y)).toBeLessThan(a.reach);
+    expect(a.move({ x: waiting.x + 60, y: waiting.y + 260 }).verdict).toBe(
       "ignored",
     );
     expect(a.bug).toEqual(waiting);
@@ -276,11 +282,154 @@ describe("WR-01 Warm-up lines", () => {
     expect(a.hints.tries).toBe(0);
   });
 
-  it("starting away from the green dot says the hint, then glows it", () => {
+  it("starting away from the ladybug says the hint, then glows it", () => {
     const a = new WarmUpLines("easy", seededRng(3));
     expect(a.down(a.home)).toMatchObject({ verdict: "wrong", hint: "say" });
     expect(a.down(a.home)).toMatchObject({ verdict: "wrong", hint: "show" });
     expect(a.points).toBe(0);
+  });
+
+  // Founder, 2026-12-23: "give a bit more flex on the start, let them have a little buffer around
+  // the lady bug". On the narrow levels the catch area was smaller than the ladybug's own picture.
+  it("picks the ladybug up from anywhere on its picture and a little around it, on every level", () => {
+    for (const level of [1, 2, 3]) {
+      const a = new WarmUpLines("easy", seededRng(4), level);
+      const edge = a.flier / 2;
+      expect(a.grab, `level ${level}`).toBeGreaterThanOrEqual(edge + 40);
+      expect(a.reach, `level ${level}`).toBeGreaterThan(edge);
+      for (const [dx, dy] of [[edge, 0], [-edge, 0], [0, edge], [0, -edge], [edge + 40, 0], [0, -(edge + 40)]])
+        expect(a.down({ x: a.bug.x + dx, y: a.bug.y + dy }).verdict, `level ${level} at ${dx},${dy}`).toBe("ignored");
+      expect(a.hints.tries).toBe(0);
+      a.up();
+    }
+  });
+
+  it("a finger on the edge of the ladybug pulls it all the way home, on the narrow paths too", () => {
+    for (const level of [1, 2, 3]) {
+      const a = new WarmUpLines("easy", seededRng(5), level);
+      for (let r = 0; r < a.rounds; r++) {
+        // The finger keeps to one side of the path, as far out as the edge of the picture.
+        const side = a.flier / 2 - 4;
+        const pts = resample(a.path, 300);
+        const beside = pts.map((p, i) => {
+          const from = pts[Math.max(0, i - 1)];
+          const to = pts[Math.min(pts.length - 1, i + 1)];
+          const d = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+          return { x: p.x - ((to.y - from.y) / d) * side, y: p.y + ((to.x - from.x) / d) * side };
+        });
+        expect(a.down(beside[0]).verdict, `${a.names[r]}`).toBe("ignored");
+        let out = a.move(beside[0]);
+        for (const p of beside) if (out.verdict !== "right") out = a.move(p);
+        expect(out.verdict, `level ${level} ${a.names[r]}`).toBe("right");
+        a.nextPath();
+      }
+      expect(a.hints.tries).toBe(0);
+    }
+  });
+
+  it("a finger near the ladybug but not on it gets no hint, and moves it only once it is on it", () => {
+    const a = new WarmUpLines("easy", seededRng(6), 3);
+    const start = a.bug;
+    // Behind the ladybug (the path leads the other way), off its picture but inside the room around it.
+    const on = resample(a.path, 200)[1];
+    const back = Math.hypot(on.x - start.x, on.y - start.y);
+    const away = a.reach + 20;
+    const near = { x: start.x - ((on.x - start.x) / back) * away, y: start.y - ((on.y - start.y) / back) * away };
+    expect(away).toBeLessThan(a.grab);
+    expect(a.down(near).verdict).toBe("ignored");
+    a.move({ x: near.x + 3, y: near.y + 3 });
+    expect(a.bug).toEqual(start);
+    // Sliding onto it, without lifting: it comes along.
+    const pts = resample(a.path, 200);
+    let out = a.move(start);
+    for (const p of pts) if (out.verdict !== "right") out = a.move(p);
+    expect(out.verdict).toBe("right");
+    expect(a.hints.tries).toBe(0);
+  });
+
+  it("a finger that went down far away can slide onto the ladybug and pull it, without lifting", () => {
+    const a = new WarmUpLines("easy", seededRng(7));
+    expect(a.down(a.home).verdict).toBe("wrong");
+    const pts = resample(a.path, 200);
+    let out = a.move(pts[0]);
+    for (const p of pts) if (out.verdict !== "right") out = a.move(p);
+    expect(out.verdict).toBe("right");
+  });
+
+  it("keeps the ladybug with a fast finger: far-apart points still take it home", () => {
+    for (const level of [1, 2, 3]) {
+      const a = new WarmUpLines("easy", seededRng(8), level);
+      // Points two corridors apart along the path: further than the bug looks ahead for one point.
+      const pts = resample(a.path, Math.ceil(a.follower.length / (a.config.corridor * 2)));
+      const alone = new PathFollower(a.path, a.config.corridor);
+      for (const p of pts) alone.feed(p);
+      expect(alone.share, `level ${level} ${a.names[0]}, point by point`).toBeLessThan(0.2);
+      a.down(pts[0]);
+      let out = a.move(pts[0]);
+      for (const p of pts) if (out.verdict !== "right") out = a.move(p);
+      expect(out.verdict, `level ${level} ${a.names[0]}`).toBe("right");
+    }
+  });
+
+  it("cutting straight across the page still does not take the ladybug home on a bent path", () => {
+    for (const level of [2, 3]) {
+      const a = new WarmUpLines("easy", seededRng(9), level);
+      a.down(a.path[0]);
+      expect(a.move(a.home).verdict, a.names[0]).toBe("ignored");
+      expect(a.follower.share, a.names[0]).toBeLessThan(0.25);
+    }
+  });
+
+  // Founder, 2026-12-23: the "start at the green dot" words "don't make sense once they've gotten
+  // a little ways in ... and they don't know what to do".
+  it("says where the ladybug waits when the child keeps drawing without it: once, as help, not a wrong try", () => {
+    const a = new WarmUpLines("easy", seededRng(10));
+    const pts = resample(a.path, 100);
+    a.down(pts[0]);
+    for (const p of pts.slice(0, 30)) a.move(p);
+    expect(a.takeLost()).toBe(false);
+    // Off the path and on across the page: the bug waits.
+    a.move({ x: a.bug.x, y: a.bug.y + 260 });
+    const waiting = a.bug;
+    let lost = 0;
+    for (let i = 1; i <= 60; i++) {
+      a.move({ x: waiting.x + i * 4, y: waiting.y + 260 });
+      if (a.takeLost()) lost++;
+    }
+    expect(a.bug).toEqual(waiting);
+    expect(lost).toBe(1);
+    expect(a.hints.tries).toBe(0);
+    // Back on the bug, it moves, and only then can the help come again.
+    a.move(waiting);
+    for (const p of pts.slice(30, 50)) a.move(p);
+    expect(a.takeLost()).toBe(false);
+    const again = a.bug;
+    lost = 0;
+    for (let i = 1; i <= 80; i++) {
+      a.move({ x: again.x, y: again.y + 150 + i * 4 });
+      if (a.takeLost()) lost++;
+    }
+    expect(lost).toBe(1);
+  });
+
+  it("a finger resting on the ladybug, or lifted, is never told it is lost", () => {
+    const a = new WarmUpLines("easy", seededRng(11));
+    a.down(a.bug);
+    for (let i = 0; i < 200; i++) a.move(a.bug);
+    expect(a.takeLost()).toBe(false);
+    for (let i = 1; i <= 80; i++) a.move({ x: a.bug.x, y: a.bug.y + 200 + i * 4 });
+    a.up();
+    expect(a.takeLost()).toBe(false);
+  });
+
+  it("the ladybug's words are about the ladybug, not the green dot it started on", () => {
+    for (const id of ["warm-up-lines.intro", "warm-up-lines.again"]) {
+      const text = (writingLines.lines as Record<string, { text: string }>)[id].text;
+      expect(text, id).toMatch(/ladybug/i);
+      expect(text, id).not.toMatch(/green dot/i);
+    }
+    expect(tutorialFor("warm-up-lines").steps[0].caption).toMatch(/ladybug/i);
+    expect(tutorialFor("cursive-warm-up").steps[0].caption).toMatch(/kite/i);
   });
 
   it("generates each level from the seed: L1 straight, L2 curves and slants, L3 zigzags and loops", () => {
