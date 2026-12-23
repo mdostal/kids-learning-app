@@ -1,0 +1,146 @@
+.bouquet {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #f4fff0;
+  border-radius: 40px;
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #f7fff4, #cfe9c4 55%, #6f9a62);
+  box-shadow: 0 10px #3f5f36;
+}
+.bouquet::backdrop { background: #1a2a14b8; }
+.bouquet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; }
+.bouquet header, .bouquet .bouquet-rack { display: flex; gap: 10px; }
+.bouquet button {
+  position: relative;
+  border: 3px solid #5f8a4f;
+  border-radius: 26px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fbfff5;
+  box-shadow: 0 5px #46683a;
+  padding: 0;
+  font-size: clamp(38px, 5vw, 54px);
+  line-height: 1;
+  cursor: pointer;
+}
+.bouquet button[hidden], .bouquet [hidden] { display: none; }
+.bouquet header button:nth-child(2) { flex: 1; }
+.bouquet .bouquet-rack { justify-content: center; flex-wrap: wrap; }
+.bouquet .bouquet-rack button { min-width: 80px; min-height: 80px; display: grid; place-items: center; }
+.bouquet .swatch { border-color: #fbfff5; }
+.bouquet button[aria-pressed=true] { outline: 6px solid #ffd447; translate: 0 -6px; }
+.bouquet .hint { animation: bouquet-glow 1.2s ease-in-out infinite alternate; }
+@keyframes bouquet-glow { to { box-shadow: 0 0 0 8px #fff3a0, 0 5px #46683a; } }
+
+.bouquet .stage { min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 200px; gap: 12px; align-items: center; }
+.bouquet .plant, .bouquet .sorter { grid-column: 1; grid-row: 1; }
+.bouquet .work { grid-column: 2; grid-row: 1; display: grid; place-items: center; height: 100%; min-height: 0; }
+.bouquet .friends { grid-column: 3; grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Pieces: blooms in their colour, a leaf and a berry sprig, all plain CSS. */
+.bouquet .piece { display: inline-block; width: 56px; height: 56px; --c: #e04a3f; }
+.bouquet .piece.daisy {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffcf3a 0 22%, #c98a1c 23% 26%, transparent 27%), repeating-conic-gradient(var(--c) 0 16deg, transparent 16deg 30deg);
+  mask: radial-gradient(circle, #000 68%, transparent 70%);
+}
+.bouquet .piece.rose {
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c), #000 35%) 0 12%, var(--c) 13% 30%, color-mix(in srgb, var(--c), #000 25%) 31% 36%, var(--c) 37% 56%, color-mix(in srgb, var(--c), #000 20%) 57% 61%, var(--c) 62% 70%, transparent 71%);
+}
+.bouquet .piece.tulip {
+  background: linear-gradient(var(--c), color-mix(in srgb, var(--c), #000 25%));
+  clip-path: polygon(8% 4%, 30% 30%, 50% 2%, 70% 30%, 92% 4%, 96% 55%, 78% 92%, 22% 92%, 4% 55%);
+}
+.bouquet .piece.leaf { background: linear-gradient(135deg, #6fbf4a, #3f8a2e); border-radius: 0 100% 0 100%; scale: 0.9; }
+.bouquet .piece.berry {
+  background: radial-gradient(circle at 30% 35%, #7a5ad6 0 18%, transparent 19%), radial-gradient(circle at 68% 38%, #6a4ac6 0 18%, transparent 19%),
+    radial-gradient(circle at 50% 70%, #5a3ab6 0 18%, transparent 19%);
+}
+
+/* Guided Light's plant: stem, leaf, petals, a bud and berries, each a big target where it grows. */
+.bouquet .plant { position: relative; height: 100%; min-height: 420px; }
+.bouquet .part { position: absolute; display: grid; place-items: center; }
+.bouquet .part .shape { display: block; }
+.bouquet .part.petal { left: 50px; top: 0; width: 130px; height: 110px; }
+.bouquet .part.petal .shape {
+  width: 90px; height: 90px; border-radius: 50%;
+  background: radial-gradient(circle, #ffcf3a 0 20%, transparent 21%), repeating-conic-gradient(#f07aa8 0 22deg, transparent 22deg 36deg);
+  mask: radial-gradient(circle, #000 68%, transparent 70%);
+}
+.bouquet .part.stem { left: 85px; top: 122px; width: 60px; height: 290px; }
+.bouquet .part.stem .shape { width: 16px; height: 250px; border-radius: 8px; background: #4f9a3a; }
+.bouquet .part.leaf { left: 0; top: 230px; width: 88px; height: 88px; }
+.bouquet .part.leaf .shape { width: 60px; height: 40px; background: #6fbf4a; border-radius: 0 100% 0 100%; }
+.bouquet .part.bud { left: 152px; top: 120px; width: 88px; height: 100px; }
+.bouquet .part.bud .shape { width: 34px; height: 56px; background: linear-gradient(#f07aa8 0 30%, #4f9a3a 30%); border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; }
+.bouquet .part.berry { left: 152px; top: 280px; width: 88px; height: 88px; }
+.bouquet .part.berry .shape { width: 60px; height: 60px; background: radial-gradient(circle at 30% 35%, #7a5ad6 0 18%, transparent 19%), radial-gradient(circle at 68% 38%, #6a4ac6 0 18%, transparent 19%), radial-gradient(circle at 50% 70%, #5a3ab6 0 18%, transparent 19%); }
+
+.bouquet .sorter { display: grid; place-items: center; height: 220px; border: 6px dashed #8fbf7f; border-radius: 30px; background: #fbfff5; }
+.bouquet .sorter .piece { width: 150px; height: 150px; }
+
+/* The crown: eight places woven round a willow ring. */
+.bouquet .crown {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 0 34%, #b88a52 35% 41%, transparent 42%);
+}
+.bouquet .crown button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px;
+  border-style: dashed;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: rotate(calc(var(--i) * 45deg - 90deg)) translate(150px) rotate(calc(90deg - var(--i) * 45deg));
+}
+.bouquet .crown button .piece { width: 70px; height: 70px; }
+
+/* The vase: tall stems at the back, short in front. */
+.bouquet .vase {
+  position: relative;
+  width: min(100%, 440px);
+  height: 100%;
+  max-height: 460px;
+  display: grid;
+  grid-template-rows: 1fr;
+  background: linear-gradient(transparent 70%, #7fb4d6 70% 72%, #a9d3ea 72%);
+  border-radius: 0 0 80px 80px;
+}
+.bouquet .vase .row { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; gap: 4px; padding-bottom: 16%; }
+.bouquet .vase .row.middle { padding-bottom: 10%; }
+.bouquet .vase .row.short { padding-bottom: 4%; }
+.bouquet .vase .row button { min-width: 64px; min-height: 64px; background: none; border: 0; box-shadow: none; }
+.bouquet .stem { display: inline-flex; flex-direction: column; align-items: center; justify-content: start; width: 64px; background: linear-gradient(90deg, transparent 44%, #4f9a3a 44% 56%, transparent 56%); }
+.bouquet .stem.tall { height: 300px; }
+.bouquet .stem.middle { height: 210px; }
+.bouquet .stem.short { height: 130px; }
+.bouquet .bouquet-rack .stem { scale: 0.32; margin: -50% 0; }
+.bouquet .bouquet-rack .size { width: 80px; height: 112px; overflow: hidden; }
+
+/* The friends wear their crowns on their heads and hold their bouquets. */
+.bouquet .friend { display: grid; place-items: center; overflow: hidden; height: 150px; }
+.bouquet .friend .plush { height: 100%; aspect-ratio: 4/5; background: 0 0 / 400% 200% no-repeat; }
+.bouquet .friend .worn { position: absolute; pointer-events: none; }
+.bouquet .friend .worn.crown { top: 4px; left: 10%; right: 10%; display: flex; justify-content: center; }
+.bouquet .friend .worn.crown .piece { width: 18px; height: 18px; margin: 0 -2px; translate: 0 calc(sin(var(--i) * 22.5deg) * 10px); }
+.bouquet .friend .worn.vase { right: 2px; bottom: 2px; display: grid; }
+.bouquet .friend .worn.vase .row { grid-area: 1 / 1; display: flex; align-items: end; }
+.bouquet .friend .worn.vase .stem { width: 14px; }
+.bouquet .friend .worn.vase .stem.tall { height: 54px; }
+.bouquet .friend .worn.vase .stem.middle { height: 42px; }
+.bouquet .friend .worn.vase .stem.short { height: 30px; }
+.bouquet .friend .worn.vase .piece { width: 16px; height: 16px; }
+.bouquet .friend.glow { animation: bouquet-glow 0.8s ease-in-out 3 alternate; }
+
+.bouquet.calm .hint, .bouquet.calm .glow { animation: none; outline: 6px solid #ffd447; }

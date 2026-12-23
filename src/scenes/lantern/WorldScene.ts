@@ -26,6 +26,7 @@ import { isPlushSkin, plushHasMittens, wornOn } from '../../core/lantern/plushSp
 import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
+import { addBouquetSign } from './bouquetSign';
 import { addGreenhouseSign } from './greenhouseSign';
 import { addToymakerSign } from './toymakerSign';
 import { addTheaterSign } from './theaterSign';
@@ -172,6 +173,8 @@ export class LanternWorldScene extends WorldScene {
     if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Reading Cabin's puppet theater (PANT-2841).
     if (place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    // The Little Letters glass garden room's Bouquet Bar (PANT-2843).
+    if (place.id === 'little-letters-garden-room') addBouquetSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }

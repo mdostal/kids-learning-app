@@ -4,6 +4,7 @@ import { parseClay, type ClaySave } from './lantern/clay';
 import { parseKitchen, type KitchenSave } from './lantern/kitchen';
 import { parseMailroom, type MailroomSave } from './lantern/mailroom';
 import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
+import { parseBouquet, type BouquetSave } from './lantern/bouquet';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
@@ -145,6 +146,8 @@ export interface Child {
   mailroom?: MailroomSave;
   /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
   toymaker?: ToymakerSave;
+  /** The Bouquet Bar (PANT-2843): guided lessons finished and the crowns and bouquets given to friends. */
+  bouquet?: BouquetSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
@@ -435,6 +438,8 @@ function parseChild(v: unknown): Child | null {
   if (mailroom) child.mailroom = mailroom;
   const toymaker = parseToymaker(o.toymaker);
   if (toymaker) child.toymaker = toymaker;
+  const bouquet = parseBouquet(o.bouquet);
+  if (bouquet) child.bouquet = bouquet;
   const train = parseTrain(o.train);
   if (train) child.train = train;
   const jam = readJam(o.jam);
@@ -568,6 +573,7 @@ function cloneChild(c: Child): Child {
   if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
   if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
   if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
+  if (c.bouquet) copy.bouquet = parseBouquet(c.bouquet);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
@@ -1006,6 +1012,18 @@ export class Progress {
     const valid = parseToymaker(save);
     if (valid) this.me.toymaker = valid;
     else delete this.me.toymaker;
+    this.changed();
+  }
+
+  /** The current child's Bouquet Bar, if they have made flowers in it. */
+  get bouquet(): BouquetSave | undefined {
+    return parseBouquet(this.me.bouquet);
+  }
+
+  setBouquet(save: BouquetSave): void {
+    const valid = parseBouquet(save);
+    if (valid) this.me.bouquet = valid;
+    else delete this.me.bouquet;
     this.changed();
   }
 
@@ -1523,6 +1541,7 @@ export class Progress {
       !me.kitchen &&
       !me.mailroom &&
       !me.toymaker &&
+      !me.bouquet &&
       !me.train &&
       !me.jam &&
       !me.greenhouse &&
@@ -1556,6 +1575,7 @@ export class Progress {
     delete me.kitchen;
     delete me.mailroom;
     delete me.toymaker;
+    delete me.bouquet;
     delete me.train;
     delete me.jam;
     delete me.greenhouse;
