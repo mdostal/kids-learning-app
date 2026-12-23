@@ -121,7 +121,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
         // The Voice Studio's chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
         // A voice's later clips (content/voice-later.json) are in packs of their own, fetched after the install.
-        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', ...outerTiles, ...outerVoices],
+        // The painted art's provenance record (assets/lantern/manifest.json, ~0.3 MB) is read by tests and tools,
+        // never by the app, so it ships with the site but stays out of the install budget.
+        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', 'assets/lantern/manifest.json', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.
