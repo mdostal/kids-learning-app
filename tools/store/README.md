@@ -39,4 +39,18 @@ Limits to know:
 
 - Apple's API cannot create the app record. Make it once in the App Store Connect website (New App), then these scripts can find it by bundle id.
 - The App Privacy answers ("data not collected") and the Kids age band are set in the website.
-- `text` and `screenshots` had not been run against a real app record when this was written (2026-12-23): Apple would not create the record until the account holder accepted an updated agreement. Expect to fix small things on the first run.
+- `text` and `screenshots` ran against the real app record on 2026-12-23 (version 1.0.1) and worked first time.
+
+## What the first release also needed
+
+`asc.mjs` did these once for 1.0.1; none of them is in `asc-listing.mjs` yet:
+
+| Step | Call |
+| --- | --- |
+| Age rating answers (every content question "NONE", every yes/no question `false`; `kidsAgeBand` left for the owner) | `PATCH /v1/ageRatingDeclarations/<appInfo id>` |
+| Price: free | `POST /v1/appPriceSchedules` with the USA price point whose `customerPrice` is `0.0` (`GET /v1/apps/<id>/appPricePoints?filter[territory]=USA`) |
+| Availability: every territory, and new ones as Apple adds them | `POST /v2/appAvailabilities` with one `territoryAvailabilities` entry per id from `GET /v1/territories?limit=200` |
+| Notes for the reviewer | `POST /v1/appStoreReviewDetails` for the version (contact name, phone and email are the owner's to add) |
+| Attach the processed build to the version | `PATCH /v1/appStoreVersions/<version id>/relationships/build` once `GET /v1/builds?filter[app]=<id>` shows `processingState` `VALID` (a few minutes after `xcrun altool --upload-app`) |
+
+Still website only, and the account owner's to do: publishing the App Privacy answers (the Publish dialog is a legal statement), the Kids age band (permanent), the Content Rights question, the review contact, and Add for Review.
