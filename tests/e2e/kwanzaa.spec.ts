@@ -14,6 +14,21 @@ const KWANZAA = {
 
 const KINDS = { kinara: 'kinara', harvest: 'harvest', pattern: 'pattern', coloring: 'coloring' } as const;
 
+/** How each harvest round's question starts (content/lines/kwanzaa.json harvest.ask.corn / .fruit). */
+const HARVEST_ASKS = ['How many ears of corn', 'How many pieces of fruit'];
+
+/**
+ * Harvest: wait for the round's question before answering it. A right answer's cheer cuts off the
+ * rest of the intro (where round 1 is asked), and the last round's question comes 700 ms after the
+ * round shows (HarvestView), so an answer tapped sooner ends the game before it is said. Corn and
+ * fruit take turns from a random start, so without this "ears of corn" was missed whenever corn went first.
+ */
+const waitForHarvestAsk = (page: Page) => async (taps: number) => {
+  await expect
+    .poll(async () => (await spoken(page)).filter((s) => HARVEST_ASKS.some((a) => s.startsWith(a))).length, { timeout: waitFor(8_000) })
+    .toBeGreaterThan(taps);
+};
+
 /** Candle i on the kinara (src/scenes/activities/KinaraView.ts). */
 const candle = (i: number) => ({ x: 590 + (i - 3) * 105, y: 475 });
 /** The three bead choices (src/scenes/activities/PatternView.ts). */
@@ -31,15 +46,21 @@ async function open(page: Page, spot: keyof typeof KINDS): Promise<void> {
   await openSign(page, KWANZAA[spot], KINDS[spot]);
 }
 
-/** Play an open activity to the end by tapping the right answer the game marks in data-target. */
-async function playToEnd(page: Page, kind: string): Promise<void> {
+/**
+ * Play an open activity to the end by tapping the right answer the game marks in data-target.
+ * `beforeTap(taps)` runs before each tap, with the number of taps made so far.
+ */
+async function playToEnd(page: Page, kind: string, beforeTap?: (taps: number) => Promise<void>): Promise<void> {
   const game = page.locator('#game');
+  let taps = 0;
   for (let i = 0; i < 60; i++) {
     if ((await game.getAttribute('data-activity')) !== `${kind}:play`) break;
     const target = await game.getAttribute('data-target');
     if (target) {
+      await beforeTap?.(taps);
       const [x, y] = target.split(',').map(Number);
       await tapDesign(page, x, y);
+      taps++;
     }
     await page.waitForTimeout(450);
   }
@@ -57,7 +78,7 @@ test.describe('Kwanzaa world', () => {
       // A previous win can promote the next game. Explicitly choose Easy for this run.
       if ((await game.getAttribute('data-mode')) !== 'easy') await tapSpot(page, KWANZAA.easy);
       await expect(game).toHaveAttribute('data-mode', 'easy');
-      await playToEnd(page, KINDS[spot]);
+      await playToEnd(page, KINDS[spot], spot === 'harvest' ? waitForHarvestAsk(page) : undefined);
       stars++;
       await expect(game).toHaveAttribute('data-stars', String(stars), { timeout: waitFor(8_000) });
     }
