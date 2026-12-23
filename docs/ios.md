@@ -2,13 +2,13 @@
 
 The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, landscape only, full screen with no status bar.
 
-An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Version 1.0.0 was built by path C, on the Mac build machine, on 2026-12-23.
+An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Versions 1.0.0 and 1.0.1 were built by path C, on the Mac build machine, on 2026-12-23; 1.0.1 (build 1) is the first build uploaded to App Store Connect.
 
 ## What is already set up (in git)
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.0.1 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.0 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
 - `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen rendered from `public/icons/icon.svg` by `scripts/make-native-icons.mjs`.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
@@ -77,7 +77,7 @@ The founder creates a key once. After that, builds upload without anyone signing
 
 That workflow is not in the repo yet: it needs the key and a decision on where it runs (the repo is private, so macOS minutes count against the account). It is a follow-up once the founder has made the key.
 
-## Path C: the Mac build machine, manual signing (used for 1.0.0)
+## Path C: the Mac build machine, manual signing (used for 1.0.0 and 1.0.1)
 
 The Mac build machine already holds the team's "Apple Distribution" certificate in its login keychain. With an App Store Connect API key (path B, steps 1 and 2) nothing else needs an Apple ID sign-in on the Mac.
 
@@ -116,13 +116,13 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
 - Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
 
-## What is not verified yet
+## What is and is not verified
 
-- Built and signed on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): archive and export succeed and the signature verifies. The app also starts in the 13-inch iPad simulator and draws the village.
-- Not uploaded yet: the app record did not exist on 2026-12-23 (see the last two points of path C).
+- Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1. `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then). Apple processed the build as valid, and it is attached to the first App Store version and ready for internal TestFlight testers.
+- The app record exists (made in the App Store Connect website by the founder's signed-in session). The listing text, screenshots, age-rating answers, free price, countries and reviewer notes were set through the API (`tools/store/README.md`).
+- 1.0.1 is the first build with `@capacitor/preferences` (see "The iPad's backup keeps the progress"). It builds and passes Apple's checks; the backup itself has not been tried on an iPad.
 - The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
 - Paths A and B have not been tried.
-- The 1.0.0 build of 2026-12-23 was made before `@capacitor/preferences` was added. The next build is the first with it (see "The iPad's backup keeps the progress").
 
 ## Store submission
 
