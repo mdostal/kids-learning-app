@@ -27,6 +27,7 @@ import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addStarSign } from './starSign';
 import { addJewelerSign } from './jewelerSign';
 import { addKiteSign } from './kiteSign';
 import { addToymakerSign } from './toymakerSign';
@@ -210,6 +211,8 @@ export class LanternWorldScene extends WorldScene {
     }
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
     if (place.id === 'reading-cabin') this.addQuiltSign();
+    // Twilight Observatory Hill's star chart over Music Pond (PANT-2849).
+    if (place.id === 'music-pond') addStarSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
   }
 
   /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */

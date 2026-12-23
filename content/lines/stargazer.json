@@ -1,0 +1,73 @@
+{
+  "lines": {
+    "kite": {
+      "text": "Welcome to the star hill! Let's join the stars. Tap the glowing star, and count with me."
+    },
+    "crown": {
+      "text": "A new night! Tap the glowing star, and count the stars of this shape."
+    },
+    "dipper": {
+      "text": "Let's join a big dipper, like a spoon in the sky. Tap the glowing star and count."
+    },
+    "bear": {
+      "text": "A sleepy bear is hiding in the stars. Let's count all the way to ten!"
+    },
+    "letter-m": {
+      "text": "These stars make a letter! Tap the glowing star and trace it."
+    },
+    "triangle": {
+      "text": "These stars make a shape with three sides. Tap the glowing star and trace it."
+    },
+    "letter-z": {
+      "text": "Another letter! Zig, zag, zig. Tap the glowing star and trace it."
+    },
+    "square": {
+      "text": "These stars make a shape with four sides, all the same. Tap the glowing star and trace it."
+    },
+    "count": {
+      "text": "{n}!"
+    },
+    "joined": {
+      "text": "{n} stars! It's a {shape}!"
+    },
+    "moon-crescent": {
+      "text": "The moon changes shape night by night. First it is a thin crescent, like a smile. Find the crescent moon."
+    },
+    "moon-half": {
+      "text": "Then the moon grows to a half moon. Find the half moon."
+    },
+    "moon-full": {
+      "text": "Then it grows round and bright, a full moon! Find the full moon."
+    },
+    "light": {
+      "text": "Wonderful! The night sky is yours. Join any stars you like."
+    },
+    "all": {
+      "text": "You know every star shape and the moon too! What a stargazer."
+    },
+    "free": {
+      "text": "Free play! Tap a star, then another star, to join them. Tap the dark sky to make a new star."
+    },
+    "hold": {
+      "text": "Now tap another star to join them."
+    },
+    "full": {
+      "text": "The sky is full of stars. Join the ones you have!"
+    },
+    "pick-nebula": {
+      "text": "{color} cloud paint! Tap the sky to paint a cloud."
+    },
+    "pick-star": {
+      "text": "Star making! Tap the sky to make a new star."
+    },
+    "named": {
+      "text": "Your sky creature is a {creature}! Look, it shimmers."
+    },
+    "clear": {
+      "text": "A fresh night sky. Let's make more stars!"
+    },
+    "help": {
+      "text": "Watch. Tap the one that wiggles."
+    }
+  }
+}
