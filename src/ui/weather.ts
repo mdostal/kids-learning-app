@@ -5,6 +5,7 @@ import {
 } from '../core/lantern/weather';
 import { Tones, type Tone } from '../core/sound';
 import type { Services } from '../services';
+import { add, control } from './studioRack';
 import './weather.css';
 
 const weatherIcons: Record<Weather, string> = { sun: '☀️', cumulus: '☁️', drizzle: '🌧️', flurry: '❄️', breeze: '🍃', aurora: '🌌' };
@@ -61,18 +62,6 @@ export function openWeatherConductor({ progress, lines, sound }: Services, resum
       if (spoken) then = { id, next };
       else next();
     }
-  }
-  function add<K extends keyof HTMLElementTagNameMap>(tag: K, parent: HTMLElement, css = '') {
-    const el = document.createElement(tag);
-    el.className = css;
-    parent.append(el);
-    return el;
-  }
-  function control(parent: HTMLElement, name: string, picture = '', css = '') {
-    const el = add('button', parent, css);
-    el.ariaLabel = name;
-    el.innerHTML = picture;
-    return el;
   }
 
   const bar = add('header', dialog);
