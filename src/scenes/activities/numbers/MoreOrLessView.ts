@@ -126,7 +126,7 @@ export class MoreOrLessView implements ActivityView {
     const at = this.spot(choice);
     checkMark(this.s, at.x, at.y);
     if (out.done) {
-      this.s.time.delayedCall(700, () => this.s.finish(line('cove.more-or-less.done')));
+      this.s.time.delayedCall(350, () => this.s.finish(line('cove.more-or-less.done')));
       return;
     }
     this.s.praise();

@@ -129,7 +129,8 @@ export class LetterPairsView implements ActivityView {
     this.roundObjects.push(sprout);
     this.s.tweens.add({ targets: sprout, scale: 1, delay: 300, duration: 300, ease: 'Back.easeOut' });
     if (out.done) {
-      this.s.time.delayedCall(700, () => this.s.finish(line('letters.pairs.done')));
+      // The sprout is on its way up; the "all done" cue is already showing.
+      this.s.time.delayedCall(350, () => this.s.finish(line('letters.pairs.done')));
       return;
     }
     this.s.praise();

@@ -248,6 +248,7 @@ export function tidePoolCountView(s: ActivityScene): CollectView<TideKind> {
     done: line('shore.tide-pool-count.done'),
     shelf: (f) => shelfItem('tide-pool-count', f.kind, f.look),
     // L3: then "which pool had the most?"
+    finaleAsks: setup.most,
     finale: setup.most
       ? (finish) => {
           const q = new MostPool(s.mode, poolCounts(setup.finds));

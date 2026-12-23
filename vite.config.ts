@@ -5,7 +5,7 @@ import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cpus, loadavg } from 'node:os';
 import { inBlock, LAUNCH_BLOCK } from './src/core/lantern/tileBlocks';
-import { installs, readVoiceSets } from './scripts/voice-sets.mjs';
+import { installs, LATER_SUFFIX, readVoiceSets } from './scripts/voice-sets.mjs';
 
 /**
  * Dev-server-only HMR listener (`ramble:save-dev-map`) so local `npm run dev`
@@ -120,7 +120,8 @@ export default defineConfig({
         // device too, and sw-update.js serves it in byte ranges for iOS.
         globPatterns: ['**/*.{js,css,html,ico,svg,png,jpg,webp,json,webmanifest,ogg,pack,mp4}'],
         // The Voice Studio's chunks (dev/preview only, src/ui/voiceStudio/) stay out of a child's install.
-        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', 'assets/voiceStudio*.js', ...outerTiles, ...outerVoices],
+        // A voice's later clips (content/voice-later.json) are in packs of their own, fetched after the install.
+        globIgnores: ['**/node_modules/**', 'audio/voice/*/*.ogg', `audio/voice/*${LATER_SUFFIX}.packs/**`, 'assets/voiceStudio*.js', ...outerTiles, ...outerVoices],
         // Only Vite's direct content-hashed outputs under assets/<name>-<hash>.<ext> are immutable.
         // Never skip revision hashing for public/assets/lantern/** — the Workbox default (/^assets\//)
         // matched them and emitted revision: null, freezing painted art across deploys.

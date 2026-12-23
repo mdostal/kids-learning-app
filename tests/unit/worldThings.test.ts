@@ -86,7 +86,8 @@ describe('world things (check C8)', () => {
       // A door or a chimney is part of its own house: it sits on that house and the tap still visits it.
       for (const [name, box] of others) if (name !== `house ${t.house}`) expect(overlaps(areaBox(t), box), `${t.id} over ${name}`).toBe(false);
     }
-    // Each where it stands now: the Dev Map bake moved the musical toys (the footbridge was laid on the Sled Hill trail).
+    // Each where it stands now: the Dev Map bakes moved the musical toys. (The footbridge's box here is its area
+    // sized at its baked place, not turned; tests/unit/footbridge.test.ts checks its turned area against the others.)
     const drawnBox = (t: WorldThing): Box => {
       const k = bakedScale(t.id) * HOME_MAP.scale;
       return { ...toScreen(bakedAt(t.id, t.area)), width: t.area.width * k, height: t.area.height * k };
