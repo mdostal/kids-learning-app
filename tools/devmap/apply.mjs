@@ -660,7 +660,7 @@ export async function applyExport(file, { dry = false, date = null, force = fals
     }
   }
   for (const line of summary) log(line);
-  return { summary, changedFiles };
+  return { summary, changedFiles, props: baked.props };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

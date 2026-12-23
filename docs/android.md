@@ -68,7 +68,7 @@ The founder does this from his own Play Console account. See docs/store.md for t
 
 ## Changing the app id or name
 
-`appId` (`com.mdostal.kidslearning`) and `appName` ("Kids Learning App") are in `capacitor.config.ts`. The Android project copies them into `android/app/build.gradle` (`applicationId`, `namespace`) and `android/app/src/main/res/values/strings.xml`. The app id is permanent once the first build is uploaded to Play, so confirm it before then. To change it, edit all three, move `MainActivity.java` to the new package folder, then rebuild.
+`appId` (`app.ramblehollow`, confirmed by the founder on 2026-12-22) and `appName` ("Ramble Hollow") are in `capacitor.config.ts`. The Android project copies them into `android/app/build.gradle` (`applicationId`, `namespace`) and `android/app/src/main/res/values/strings.xml`. The app id is permanent once the first build is uploaded to Play, so confirm it before then. To change it, edit all three, move `MainActivity.java` (now `android/app/src/main/java/app/ramblehollow/`) to the new package folder, then rebuild.
 
 ## Icons and launch screen
 

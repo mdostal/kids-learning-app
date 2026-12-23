@@ -3,6 +3,7 @@ import { HOLD_MS } from '../../src/core/gate';
 import {
   detectPlatform,
   installHelp,
+  NO_OFFER,
   isInstalled,
   OFFLINE_WORDS,
   offlineState,
@@ -94,12 +95,30 @@ describe('installHelp', () => {
   });
   it('Android: the menu, then Install app; or the one-tap button when the browser offered it', () => {
     const steps = installHelp('android', browser)!;
-    expect(steps.button).toBe(false);
-    expect(steps.steps.map((s) => s.icon)).toEqual(['menu', 'add', 'home']);
+    // The Install button is there before Chrome offers anything: a grown-up looks for a button.
+    expect(steps.button).toBe(true);
+    expect(steps.offered).toBe(false);
+    expect(steps.noOffer).toBe(NO_OFFER);
+    expect(steps.steps.map((s) => s.icon)).toEqual(['menu', 'add', 'home', 'install']);
     expect(steps.steps[1].text).toContain('Install app');
     const offered = installHelp('android', { installed: false, canPrompt: true })!;
     expect(offered.button).toBe(true);
+    expect(offered.offered).toBe(true);
     expect(offered.steps).toHaveLength(1);
+  });
+  it('only a browser that can install gets the button: Chrome and Edge, not Safari or the rest', () => {
+    expect(installHelp('desktop', browser)!.button).toBe(true);
+    expect(installHelp('desktop', browser)!.noOffer).toBe(NO_OFFER);
+    for (const platform of ['ios', 'mac-safari', 'other'] as const) {
+      expect(installHelp(platform, browser)!.button).toBe(false);
+      expect(installHelp(platform, browser)!.noOffer).toBeUndefined();
+    }
+  });
+  it('with no offer, the words say a managed browser blocks it and the game still plays', () => {
+    expect(NO_OFFER).toContain('managed');
+    expect(NO_OFFER).toContain('supervised profile');
+    expect(NO_OFFER).toContain('still plays');
+    expect(NO_OFFER).toContain(OFFLINE_WORDS.ready);
   });
   it('computer Chrome and Edge: the install icon in the address bar; Mac Safari: Add to Dock', () => {
     expect(installHelp('desktop', browser)!.steps[0]).toEqual({ icon: 'install', text: expect.stringContaining('address bar') });
@@ -233,6 +252,21 @@ describe('the grown-ups area: On this tablet', () => {
     expect(prompt).toHaveBeenCalledTimes(1);
     await flush();
     expect(q('.p-install-lead')!.textContent).toContain('Installed');
+  });
+
+  it('with no offer from the browser the Install button is still there, and a tap says why nothing installs', async () => {
+    const { src, prompt } = fakeSource({ platform: 'android' });
+    openDevice(src);
+    expect(q('.p-install-help')!.dataset.steps).toBe('steps');
+    const go = q('.p-install-go') as HTMLButtonElement;
+    expect(go.textContent).toBe('Install');
+    expect((q('.p-install-none') as HTMLElement).hidden).toBe(true);
+    go.click();
+    await flush();
+    expect(prompt).not.toHaveBeenCalled();
+    expect(go.disabled).toBe(false);
+    expect((q('.p-install-none') as HTMLElement).hidden).toBe(false);
+    expect(q('.p-install-none')!.textContent).toBe(NO_OFFER);
   });
 
   it('is absent when the host gives no install source', () => {
