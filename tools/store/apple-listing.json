@@ -14,7 +14,7 @@
   "primaryCategory": "EDUCATION",
   "secondaryCategory": "GAMES",
   "secondarySubcategoryOne": "GAMES_FAMILY",
-  "reviewNotes": "No login. Everything works offline. The grown-ups' area (padlock, top right) opens by holding the button for 3 seconds and answering the sum shown. There are no ads, purchases, outside links or data collection.",
+  "reviewNotes": "No login. Everything works offline. The grown-ups' area (padlock, top right) opens by holding the button for 3 seconds and answering the sum shown. Kids Category (guideline 1.3): no third-party analytics and no analytics of any kind; no advertising; no data is collected, so none is shared with anyone and there is no server; no user or device data is collected for any other purpose. The app makes no network requests. Progress stays on the device (web view storage, with a copy in UserDefaults for the family's own device backup). There are no purchases, outside links or chat.",
   "screenshotDisplayType": "APP_IPAD_PRO_3GEN_129",
   "screenshotDir": "build/store/apple-ipad-13"
 }

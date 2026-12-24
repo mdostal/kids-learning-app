@@ -121,12 +121,12 @@ Things that went wrong on the way, so they do not have to be found twice:
 - Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1, and later the same day version 1.1.0, build 1 (from main `f6b893d6`). For both, `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then; Apple also sends this as an email after each upload, and it is not a failed build). Apple processed both builds as valid. 1.1.0 (build 1) is attached to the App Store version and is the build in review.
 - The app record exists (made in the App Store Connect website by the founder's signed-in session). The listing text, screenshots, age-rating answers, free price, countries and reviewer notes were set through the API (`tools/store/README.md`).
 - 1.0.1 was the first build with `@capacitor/preferences` (see "The iPad's backup keeps the progress"). It builds and passes Apple's checks; the backup itself has not been tried on an iPad.
-- The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
+- The app has not run on a real iPad yet. Version 1.1.0 was built for the simulator on the Mac build machine on 2026-12-24 and run on an iOS 26.5 iPad: it starts and draws the village. The simulator stands upright, and the game drew as a band with black bars above and below. That is how iPadOS 26 shows a landscape-only app: Apple's page for `UIRequiresFullScreen` says that from iPadOS 26 the system keeps the app's landscape scene but "doesn't visually rotate your scene". So on an iPad held upright a family sees the band; held in landscape the game fills the screen. Apple calls the key deprecated and says a later release will ignore it (technote TN3192), so the app needs its own answer for an upright iPad before then.
 - Paths A and B have not been tried.
 
 ## Store submission
 
-Version 1.1.0 was sent to App Review on 2026-12-23 (about 9:20 PM Central) and is "Waiting for Review". It is set to be released by itself when Apple approves it. The founder asked for the remaining answers to be filled in and the version submitted; these were given in his name:
+Version 1.1.0 was sent to App Review on 2026-12-23 (about 9:20 PM Central). Apple sent it back the next morning with questions, they were answered, and it has been "Waiting for Review" again since 2026-12-24, 11:16 AM Central (see "Apple's questions on 2026-12-24" below). It is set to be released by itself when Apple approves it. The founder asked for the remaining answers to be filled in and the version submitted; these were given in his name:
 
 - **App Privacy:** "Data Not Collected", published.
 - **Kids age band:** 5 and under. Apple does not allow this to change after approval.
@@ -135,5 +135,21 @@ Version 1.1.0 was sent to App Review on 2026-12-23 (about 9:20 PM Central) and i
 - **Countries:** 174. China mainland is left off: selling there needs a security assessment and an AI-generated-content filing.
 
 How it was sent, with the same API key as the build (`tools/store/README.md`): `POST /v1/reviewSubmissions` (platform IOS, the app), `POST /v1/reviewSubmissionItems` (the submission and the App Store version; anything Apple still lacks comes back as an error here), then `PATCH` the submission with `submitted: true`. Publishing the App Privacy answer has no API; it is a button on the App Privacy page of the website.
+
+## Apple's questions on 2026-12-24
+
+At 5:44 AM Central on 2026-12-24 Apple set the version to "Rejected" and the submission to "Unresolved Issues". The reason was not a fault in the app. It was an automated message that every Kids Category app can get: "we need additional information about how it complies with App Review Guideline 1.3", with four questions (third-party analytics, third-party advertising, data shared with third parties, any other user or device data collected).
+
+What was done, in the founder's name and at his request:
+
+- **Reply** in the message thread on the App Review page, 11:10 AM: "no" to all four, with what the app keeps on the device and the list of third-party code. The questions and the answers are kept in docs/store.md ("Apple's Kids Category questions"), so the next version can put them in the review notes and not wait for the message.
+- **Screenshot 8** replaced. Its headline said "Free. No ads. No accounts.", and guideline 2.3.7 says screenshots should not include prices. It now says "No ads. No accounts. No tracking."
+- **Resubmitted** at 11:16 AM. The build is the same one, 1.1.0 (1).
+
+How the website and the API behave here, so it does not have to be found twice:
+
+- The API shows only the states (`UNRESOLVED_ISSUES`, `REJECTED`). Apple's message and the reply box are on the website only: the app's page, App Review, the submission.
+- "Resubmit to App Review" stays greyed after a reply, and `PATCH /v1/reviewSubmissions/<id>` with `submitted: true` answers 409 "Version is not ready to be submitted yet". Open the version page and press **Update Review** first. That sets the item to "Ready for Review" and the Resubmit button works.
+- Screenshots can be replaced through the API while the version is "Rejected" (`tools/store/asc-listing.mjs … screenshots`).
 
 For a later version: the kids-category checklist is in docs/store.md.
