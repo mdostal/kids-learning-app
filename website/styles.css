@@ -2120,3 +2120,19 @@ html.js-ready .reveal.is-visible {
     background: var(--night);
   }
 }
+
+/* Questions parents ask */
+.faq-list {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.faq-item {
+  margin-top: 12px;
+}
+
+.faq-item p {
+  margin: 10px 0 4px;
+  color: var(--ink);
+  line-height: 1.6;
+}

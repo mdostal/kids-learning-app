@@ -71,7 +71,7 @@ Store rules this draft follows: no "free", prices or rankings in the app name or
     phonics,letters,abc,counting,numbers,preschool,kindergarten,toddler,tracing,reading,math,offline
 
 **Description:** the Google Play full description above. The store images are labelled as made with AI on Play, so the text says "painted", not "hand-painted".
-**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under" proposed (Apple allows one band and it cannot be changed after approval).
+**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under", set on 2026-12-23 (Apple allows one band and it cannot be changed after approval).
 **Support URL:** `https://ramblehollow.com`. **Privacy policy URL:** as above.
 **Review notes**
 

@@ -22,13 +22,13 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { goFromMap, openMap } from './map-route.mjs';
 
 const TARGETS = {
   prod: 'https://kids-learning-app-jade.vercel.app/',
   dev: 'https://kids-learning-app-git-dev-mathew-dostals-projects.vercel.app/',
 };
 const DESIGN = { width: 1180, height: 820 };
-const MAP_BUTTON = { x: 350, y: 70 };
 const WINTER = ['kwanzaa', 'christmas', 'hanukkah'];
 const LEARNING = ['letters', 'writing', 'numbers', 'woods', 'shore', 'maker', 'calm'];
 const PLACES = [...WINTER, ...LEARNING];
@@ -49,12 +49,6 @@ if (!out) {
   process.exit(2);
 }
 mkdirSync(out, { recursive: true });
-
-function mapSpot(id) {
-  const w = WINTER.indexOf(id);
-  if (w >= 0) return { x: 590 + (w - 1) * 200, y: 300 };
-  return { x: 590 + (LEARNING.indexOf(id) - 3) * 135, y: 570 };
-}
 
 const shots = [];
 const faults = [];
@@ -104,12 +98,10 @@ async function run(view) {
           if (entry.look !== 'lantern') faults.push(`${view.name}: the bare address did not open the painted look`);
         } else {
           // The way a child goes: the picture map walks the guide to the sign; the card asks; go.
-          await click(MAP_BUTTON.x, MAP_BUTTON.y);
-          await page.waitForFunction(() => document.getElementById('game')?.dataset.map === '1', null, { timeout: WAIT });
-          await page.waitForTimeout(400);
-          const spot = mapSpot(place);
-          await click(spot.x, spot.y);
-          await page.waitForFunction(() => document.getElementById('game')?.dataset.map === '0', null, { timeout: WAIT });
+          // The spots and the steps are the game's own (scripts/map-route.mjs).
+          const io = { press: ({ x, y }) => click(x, y), attr: (name) => attr(`data-${name}`), pause: (ms) => page.waitForTimeout(ms) };
+          await openMap(io, WAIT);
+          await goFromMap(io, place, WAIT);
           entry.how = 'picture map';
           // Either a card asks (a place with an inside) or the games are right there on the map.
           await page.waitForFunction((id) => document.getElementById('game')?.dataset.card === id || (document.getElementById('game')?.dataset.homeGames ?? '').includes(`${id}/`), place, { timeout: WAIT }).catch(() => undefined);

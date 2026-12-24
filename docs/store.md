@@ -65,7 +65,7 @@ In Play Console, open **Policy and programs, App content**:
 
 ## Apple App Store: Kids Category
 
-App Store Connect, the app's page:
+App Store Connect, the app's page. All of this was done for version 1.1.0 on 2026-12-23, when it went to App Review (docs/ios.md, "Store submission"); the list stays as the check for later versions.
 
 - [ ] **Category:** primary Education (or Games). Turn on **Made for Kids** and pick one age range. Apple allows only one of 5 and under, 6-8 and 9-11, and it cannot be changed after approval; the proposal is **5 and under**, the band most of the games are made for (the founder asked for 0 to 12, which Apple has no band for). An app in the Kids Category must follow App Review Guideline 1.3 and 5.1.4: no third-party analytics or ads, no outside links, purchases or other distractions unless behind a parental gate, and no sending data off the device about children. The app has no outside links or purchases, and its settings are behind the grown-up gate anyway.
 - [ ] **Age rating:** answer "None" to every content question and "No" to web access, user-generated content, messaging, gambling and contests. Made for Kids sets the rating to match the age range.
