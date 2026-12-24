@@ -1,4 +1,5 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
+import { holdInput } from './core/inputHold';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
@@ -339,6 +340,8 @@ const feedbackDeps = (() => {
   };
 })();
 
+/** Gives the game its presses back when the grown-ups' sheet closes (src/core/inputHold.ts). */
+let releaseGameInput: (() => void) | null = null;
 const parent = new ParentArea(gameHost, {
   progress,
   pictures,
@@ -385,6 +388,9 @@ const parent = new ParentArea(gameHost, {
     lines.stop();
     trail.pauseTimer();
     cover('parent', true);
+    // The sheet lies over the whole game: presses on it must not reach the map or the place under it.
+    releaseGameInput?.();
+    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
   },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
@@ -430,6 +436,8 @@ const parent = new ParentArea(gameHost, {
     }),
   },
   onClose: ({ reset, changed }) => {
+    releaseGameInput?.();
+    releaseGameInput = null;
     cover('parent', false);
     if (trail.isOpen && !reset && !changed) {
       trail.resumeTimer();
