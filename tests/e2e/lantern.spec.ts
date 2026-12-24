@@ -783,10 +783,10 @@ test.describe('the lantern look', () => {
     const node = toScreen(TRAIL_NODES[t.node]);
     // At market the guide pauses beside Pipkin before stepping aside. The camera
     // looks settled during that pause, then moves by more than the coin's touch radius.
-    await expectGuideAtOrBeside(page, node);
+    await expectGuideAtOrBeside(page, node, waitFor(5_000));
     if (friendsAtHome().some((friend) => nearFriend(node, toScreen(friend.at)))) {
-      await expect(game).not.toHaveAttribute('data-guide-at', `${Math.round(node.x)},${Math.round(node.y)}`, { timeout: waitFor(15_000) });
-      await expect(game).toHaveAttribute('data-walk-target', 'none', { timeout: waitFor(15_000) });
+      await expect(game).not.toHaveAttribute('data-guide-at', `${Math.round(node.x)},${Math.round(node.y)}`, { timeout: waitFor(5_000) });
+      await expect(game).toHaveAttribute('data-walk-target', 'none', { timeout: waitFor(5_000) });
     }
     await mapSettled(page);
     await expect(game).toHaveAttribute('data-treasures', '0');
