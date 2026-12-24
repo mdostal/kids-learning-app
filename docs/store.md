@@ -73,10 +73,34 @@ App Store Connect, the app's page. All of this was done for version 1.1.0 on 202
 - [ ] **Privacy policy URL:** the hosted URL above.
 - [ ] **Pricing and availability:** Free (price tier 0), all countries.
 - [ ] **Export compliance:** answered by `ITSAppUsesNonExemptEncryption = false` in `Info.plist`, so App Store Connect does not ask.
-- [ ] **Screenshots:** iPad only, so at least one 13-inch iPad screenshot is required (accepted sizes are listed on Apple's [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) page; landscape 2752 x 2064 fits the 13-inch iPad). No iPhone screenshots, because the app does not run on iPhone. Capture with Playwright at the iPad size, or on a 13-inch iPad simulator on the Mac.
-- [ ] Name (30 characters), subtitle (30), description, keywords, support URL (required: a simple page or the privacy page host), marketing URL (optional).
-- [ ] **Review notes:** "No login. The grown-ups' area (padlock, top right) opens by holding the button for 3 seconds and answering the sum shown."
+- [ ] **Screenshots:** iPad only, so at least one 13-inch iPad screenshot is required (accepted sizes are listed on Apple's [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) page; landscape 2752 x 2064 fits the 13-inch iPad). No iPhone screenshots, because the app does not run on iPhone. Capture with Playwright at the iPad size, or on a 13-inch iPad simulator on the Mac. No price words in the pictures: guideline 2.3.7 says screenshots should not include prices, and "Free" counts (the first set said it and was changed on 2026-12-24).
+- [ ] Name (30 characters), subtitle (30), description, keywords, support URL (required), marketing URL (optional). Guideline 1.5 asks that the support page has an easy way to reach the developer: `https://ramblehollow.com` has a "Help and contact" part for this (`website/index.html`, `#support`; a unit test keeps it).
+- [ ] **Review notes:** "No login. The grown-ups' area (padlock, top right) opens by holding the button for 3 seconds and answering the sum shown." Add the four Kids Category answers below as well (the text is in `tools/store/apple-listing.json`, `reviewNotes`).
 - [ ] Build: from TestFlight (docs/ios.md).
+
+### Apple's Kids Category questions (guideline 1.3)
+
+Apple sends these four questions to an app in the Kids Category as an automated message, and the version shows as "Rejected" until they are answered (it happened to 1.1.0 on 2026-12-24; docs/ios.md has the steps). The answers below are what was sent. They stay true only while "Keeping it true" at the end of this page holds.
+
+| Apple asks | Answer |
+| --- | --- |
+| Does the app include third-party analytics? | No. No analytics SDK and no analytics code of any kind. No usage data, events, crash reports or identifiers are collected or sent. |
+| Does the app include third-party advertising? | No. No advertising, no ad SDK, no ad network. Free, with no purchases or subscriptions. |
+| Will the data be shared with any third parties? | No. Nothing is collected, so nothing is shared and nothing is stored on a server. There is no server. The app makes no network requests; every file, the recorded voice lines included, is inside the app. |
+| Is the app collecting any user or device data for other purposes? | No. No accounts, no sign-up, no permissions, no advertising identifier or other device identifier. |
+
+Also said, because a complete answer needs it:
+
+- What stays on the device: each child's stars, levels and settings, an animal badge, an optional first name a grown-up may type, and the pictures a child makes. They are in the web view's local storage and IndexedDB, with a copy of the progress in UserDefaults for the family's own device backup (privacy manifest reason `CA92.1`).
+- Behind the parental gate a parent can save a copy of the progress as a file with the system share sheet and bring one back with the file picker. The app sends the file nowhere.
+- Third-party code: Capacitor, `@capacitor/preferences`, `@capacitor-community/text-to-speech` (the device's own speech), Phaser and Zod. None collects or transmits data in this app.
+- No links out, no purchases, no chat; the gate is a 3-second hold and then a sum; the privacy manifest declares no tracking and no collected data; App Privacy says "Data Not Collected".
+
+Not raised by Apple, but seen while going over the listing on 2026-12-24, for the next version:
+
+- The subtitle and description say "ages 3 to 7" and the Kids age band is "5 and under".
+- The in-app privacy text names Android and Google, and the credits name `@capacitor/android`. Guideline 2.3.10 says not to name other mobile platforms in the app. Both are behind the grown-up gate. Changing them needs a new build.
+- An iPad held upright shows the game as a band with black bars (docs/ios.md, "What is and is not verified").
 
 ## Before the first upload (decide once, cannot change later)
 
