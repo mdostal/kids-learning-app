@@ -79,7 +79,7 @@ test.describe('smoke', () => {
 
   test('installable manifest: Ramble Hollow branding, favicon.ico, Apple touch, standard + maskable icons, and OG share card', async ({ page, request }) => {
     await page.goto('./');
-    await expect(page).toHaveTitle('Ramble Hollow');
+    await expect(page).toHaveTitle('Ramble Hollow: free learning games for ages 3 to 7');
 
     // 1. Multi-resolution favicon.ico (ICO header magic: 00 00 01 00)
     const fav = await request.get('favicon.ico');

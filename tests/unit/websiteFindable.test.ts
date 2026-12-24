@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+// The overview site (website/, served at ramblehollow.com) is the page a parent finds in search
+// (founder, 2026-12-23: "we want it to be findable ... Same with RambleHollow.com").
+const SITE = 'https://ramblehollow.com/';
+const PAGES = ['index.html', 'stories.html', 'engineering.html', 'press.html', 'privacy.html'];
+const read = (path: string) => readFileSync(`website/${path}`, 'utf8');
+const attr = (html: string, pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
+const unescape = (s: string) =>
+  s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
+
+describe('findable overview site', () => {
+  it.each(PAGES)('%s names its address and carries a description and a share picture', (page) => {
+    const html = read(page);
+    const url = page === 'index.html' ? SITE : SITE + page;
+    expect(html).not.toMatch(/noindex/);
+    expect(html).toContain(`<link rel="canonical" href="${url}" />`);
+    expect(html).toContain(`<meta property="og:url" content="${url}" />`);
+    expect(html).toContain(`<meta property="og:image" content="${SITE}assets/og-share.jpg" />`);
+    expect(html).toContain(`<meta name="twitter:image" content="${SITE}assets/og-share.jpg" />`);
+    expect(attr(html, /name="description"\s+content="([^"]*)"/).length).toBeGreaterThan(80);
+    expect(attr(html, /<title>([^<]*)<\/title>/)).toMatch(/Ramble Hollow/);
+  });
+
+  it('the home page title and description fit a search result', () => {
+    const html = read('index.html');
+    const title = unescape(attr(html, /<title>([^<]*)<\/title>/));
+    const description = unescape(attr(html, /name="description"\s+content="([^"]*)"/));
+    expect(title).toMatch(/^Ramble Hollow: /);
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(description.length).toBeGreaterThanOrEqual(120);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(description).toMatch(/free/i);
+    expect(description).toMatch(/ages 3 to 7/);
+  });
+
+  it('robots.txt lets search engines in and the sitemap lists every page', () => {
+    const robots = read('robots.txt');
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots).toMatch(/^Allow: \/$/m);
+    expect(robots).not.toMatch(/Disallow/);
+    expect(robots).toContain(`Sitemap: ${SITE}sitemap.xml`);
+    const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toEqual(PAGES.map((p) => (p === 'index.html' ? SITE : SITE + p)));
+  });
+
+  it('the structured description is true to the page: free, ages 3 to 7, no ratings, same questions', () => {
+    const html = read('index.html');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(blocks).toHaveLength(1);
+    const graph = (JSON.parse(blocks[0][1]) as { '@graph': Record<string, unknown>[] })['@graph'];
+    const game = graph.find((g) => Array.isArray(g['@type']) && (g['@type'] as string[]).includes('SoftwareApplication'));
+    expect(game).toMatchObject({
+      name: 'Ramble Hollow',
+      url: 'https://ramblehollow.app/',
+      isAccessibleForFree: true,
+      offers: { price: '0' },
+      audience: { suggestedMinAge: 3, suggestedMaxAge: 7 },
+    });
+    expect(blocks[0][1]).not.toMatch(/aggregateRating|"review"/);
+
+    // Every question and answer in the data is on the page in the same words.
+    const faq = graph.find((g) => g['@type'] === 'FAQPage') as {
+      mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+    };
+    const shown = [...html.matchAll(/<summary>([^<]*)<\/summary>\s*<p>([^<]*)<\/p>/g)].map((m) => [
+      unescape(m[1]),
+      unescape(m[2]),
+    ]);
+    const inData = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
+    expect(inData.length).toBeGreaterThanOrEqual(5);
+    for (const pair of inData) expect(shown).toContainEqual(pair);
+  });
+});

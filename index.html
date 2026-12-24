@@ -4,28 +4,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#183054" />
-    <meta name="description" content="Ramble Hollow — a gentle, ad-free storybook village where young children walk, play, and learn letters, phonics, numbers, and patterns." />
-    <!-- Unlisted until the founder says it is public (PANT-1644). Also sent as X-Robots-Tag by vercel.json; robots.txt disallows all. -->
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Ramble Hollow is a free learning game for children ages 3 to 7: a cozy snow village of spoken phonics, counting, tracing and music games. No ads, no accounts, nothing collected, and it works offline." />
+    <!-- Public and findable (founder, 2026-12-23). Preview and other hosts are kept out of search by vercel.json. -->
+    <link rel="canonical" href="https://ramblehollow.app/" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ramble Hollow" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ramble Hollow" />
-    <meta property="og:description" content="A gentle, ad-free storybook village where young children walk, play, and learn — completely free, zero ads, works offline." />
-    <meta property="og:image" content="icons/og-share.jpg" />
+    <meta property="og:site_name" content="Ramble Hollow" />
+    <meta property="og:url" content="https://ramblehollow.app/" />
+    <meta property="og:title" content="Ramble Hollow: free learning games for ages 3 to 7" />
+    <meta property="og:description" content="A cozy snow village of spoken phonics, counting, tracing and music games. Free, no ads, no accounts, works offline." />
+    <meta property="og:image" content="https://ramblehollow.app/icons/og-share.jpg" />
+    <meta property="og:image:alt" content="The snow village of Ramble Hollow with its plush guide" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Ramble Hollow" />
-    <meta name="twitter:description" content="A gentle, ad-free storybook village where young children walk, play, and learn." />
-    <meta name="twitter:image" content="icons/og-share.jpg" />
+    <meta name="twitter:title" content="Ramble Hollow: free learning games for ages 3 to 7" />
+    <meta name="twitter:description" content="A cozy snow village of spoken phonics, counting, tracing and music games. Free, no ads, works offline." />
+    <meta name="twitter:image" content="https://ramblehollow.app/icons/og-share.jpg" />
     <link rel="icon" href="favicon.ico" sizes="48x48" />
     <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-    <title>Ramble Hollow</title>
+    <title>Ramble Hollow: free learning games for ages 3 to 7</title>
+    <!-- For search engines only: a description of the game as data. Nothing runs and nothing is fetched. -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Ramble Hollow", "url": "https://ramblehollow.app/", "description": "Ramble Hollow is a free learning game for children ages 3 to 7: a cozy snow village of spoken phonics, counting, tracing and music games. No ads, no accounts, nothing collected, and it works offline.", "applicationCategory": "EducationalApplication", "applicationSubCategory": "Learning games for young children", "genre": ["Educational game", "Phonics", "Early math"], "operatingSystem": "Any", "browserRequirements": "A modern web browser. Can be installed and played offline.", "inLanguage": "en", "isAccessibleForFree": true, "isFamilyFriendly": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "audience": {"@type": "PeopleAudience", "suggestedMinAge": 3, "suggestedMaxAge": 7}, "image": "https://ramblehollow.app/icons/og-share.jpg", "license": "https://opensource.org/license/mit", "publisher": {"@type": "Organization", "name": "Ramble Hollow Open Source Project", "url": "https://ramblehollow.com/"}, "sameAs": ["https://ramblehollow.com/", "https://github.com/mdostal/kids-learning-app"]}</script>
     <link rel="stylesheet" href="/src/style.css" />
     <!--
       The boot screen (C6): inline so it paints and moves on the very first frame, before the
@@ -80,6 +85,22 @@
   </head>
   <body>
     <div id="game" data-scene="loading" data-boot-progress="0"></div>
+    <!-- Shown only where scripts are off (some search engines). The game itself needs scripts. -->
+    <noscript>
+      <div style="position: fixed; inset: 0; z-index: 9; overflow: auto; padding: 32px; background: #fff7e6; color: #223355; font: 18px/1.5 system-ui, sans-serif">
+        <h1>Ramble Hollow: free learning games for ages 3 to 7</h1>
+        <p>Ramble Hollow is a cozy snow village full of learning games for young children. A small plush guide walks the village with your child; a tap on a sign opens a game, and every game is spoken out loud, so a child who cannot read yet can play alone.</p>
+        <ul>
+          <li>Letters and sounds: letter sounds, first sounds, rhymes, blending and first words</li>
+          <li>Numbers: counting, matching amounts, ten-frames, adding, taking away and shapes</li>
+          <li>Writing: tracing letters and numbers with a finger</li>
+          <li>Making and music: building, drawing, a xylophone and rhythm games</li>
+          <li>Calm games: breathing, coloring, mazes, dot-to-dot, memory and jigsaws</li>
+        </ul>
+        <p>It is free. There are no ads, no purchases, no accounts and no tracking, and it works offline once it is installed. <a href="privacy.html">Privacy policy</a>.</p>
+        <p>The game needs JavaScript. Please turn it on, or open this page in another browser, to play.</p>
+      </div>
+    </noscript>
     <!-- While the game loads: a swinging lantern and a bar that fills. Pictures only, no reading needed. -->
     <div id="boot" aria-hidden="true">
       <svg class="boot-lantern" viewBox="0 0 120 170" width="150" height="212">
