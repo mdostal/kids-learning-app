@@ -86,4 +86,19 @@ describe('findable overview site', () => {
       expect(html.includes(answer), `"${answer}" vs feed "${status}"`).toBe(inReview);
     }
   });
+
+  // Both store listings give ramblehollow.com as the support address, and Apple's review rule 1.5
+  // asks that the support page has an easy way to reach the developer.
+  it('the home page has a help part with a way to write to us, linked from the footer', () => {
+    const html = read('index.html');
+    const support = /<section id="support"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+    expect(support).toMatch(/Help and contact/);
+    const mail = attr(support, /href="mailto:([^"]+)"/);
+    expect(mail).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]+$/);
+    // The same address the site's privacy page gives.
+    expect(read('privacy.html')).toContain(`href="mailto:${mail}"`);
+    expect(support).toContain('href="privacy.html"');
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? '';
+    expect(footer).toContain('href="#support"');
+  });
 });

@@ -2136,3 +2136,15 @@ html.js-ready .reveal.is-visible {
   color: var(--ink);
   line-height: 1.6;
 }
+
+/* Help and contact (the store listings' support address) */
+.support-box {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.support-box p {
+  margin: 8px 0;
+  color: var(--ink);
+  line-height: 1.6;
+}
