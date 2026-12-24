@@ -2,7 +2,7 @@
 
 The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, landscape only, full screen with no status bar.
 
-An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Versions 1.0.0 and 1.0.1 were built by path C, on the Mac build machine, on 2026-12-23; 1.0.1 (build 1) is the first build uploaded to App Store Connect.
+An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Versions 1.0.0, 1.0.1 and 1.1.0 were built by path C, on the Mac build machine, on 2026-12-23. 1.0.1 (build 1) was the first build uploaded to App Store Connect; 1.1.0 (build 1) is the build sent to App Review.
 
 ## What is already set up (in git)
 
@@ -77,7 +77,7 @@ The founder creates a key once. After that, builds upload without anyone signing
 
 That workflow is not in the repo yet: it needs the key and a decision on where it runs (the repo is private, so macOS minutes count against the account). It is a follow-up once the founder has made the key.
 
-## Path C: the Mac build machine, manual signing (used for 1.0.0 and 1.0.1)
+## Path C: the Mac build machine, manual signing (used for every build so far)
 
 The Mac build machine already holds the team's "Apple Distribution" certificate in its login keychain. With an App Store Connect API key (path B, steps 1 and 2) nothing else needs an Apple ID sign-in on the Mac.
 
@@ -118,12 +118,22 @@ Things that went wrong on the way, so they do not have to be found twice:
 
 ## What is and is not verified
 
-- Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1. `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then). Apple processed the build as valid, and it is attached to the first App Store version and ready for internal TestFlight testers.
+- Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1, and later the same day version 1.1.0, build 1 (from main `f6b893d6`). For both, `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then; Apple also sends this as an email after each upload, and it is not a failed build). Apple processed both builds as valid. 1.1.0 (build 1) is attached to the App Store version and is the build in review.
 - The app record exists (made in the App Store Connect website by the founder's signed-in session). The listing text, screenshots, age-rating answers, free price, countries and reviewer notes were set through the API (`tools/store/README.md`).
-- 1.0.1 is the first build with `@capacitor/preferences` (see "The iPad's backup keeps the progress"). It builds and passes Apple's checks; the backup itself has not been tried on an iPad.
+- 1.0.1 was the first build with `@capacitor/preferences` (see "The iPad's backup keeps the progress"). It builds and passes Apple's checks; the backup itself has not been tried on an iPad.
 - The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
 - Paths A and B have not been tried.
 
 ## Store submission
 
-The founder's step, in App Store Connect. The kids-category checklist is in docs/store.md.
+Version 1.1.0 was sent to App Review on 2026-12-23 (about 9:20 PM Central) and is "Waiting for Review". It is set to be released by itself when Apple approves it. The founder asked for the remaining answers to be filled in and the version submitted; these were given in his name:
+
+- **App Privacy:** "Data Not Collected", published.
+- **Kids age band:** 5 and under. Apple does not allow this to change after approval.
+- **Content rights:** the app does not use third-party content (the art, voices and music are made for the game).
+- **Review contact:** the founder, the same contact as the team's other app.
+- **Countries:** 174. China mainland is left off: selling there needs a security assessment and an AI-generated-content filing.
+
+How it was sent, with the same API key as the build (`tools/store/README.md`): `POST /v1/reviewSubmissions` (platform IOS, the app), `POST /v1/reviewSubmissionItems` (the submission and the App Store version; anything Apple still lacks comes back as an error here), then `PATCH` the submission with `submitted: true`. Publishing the App Privacy answer has no API; it is a button on the App Privacy page of the website.
+
+For a later version: the kids-category checklist is in docs/store.md.
