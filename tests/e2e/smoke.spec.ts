@@ -120,10 +120,12 @@ test.describe('smoke', () => {
     expect(icons.some((i) => i.purpose?.includes('maskable'))).toBe(true);
 
     // 4. Open Graph social share card (iMessage / WhatsApp / X link preview)
+    // The tag names the picture's full public address (a link preview needs that); the picture
+    // itself is fetched from this build, not from the live site.
     const ogImg = await page.locator('meta[property="og:image"]').getAttribute('content');
-    expect(ogImg).toBeTruthy();
-    const ogRes = await request.get(ogImg!);
-    expect(ogRes.ok(), ogImg!).toBe(true);
+    expect(ogImg).toBe('https://ramblehollow.app/icons/og-share.jpg');
+    const ogRes = await request.get('icons/og-share.jpg');
+    expect(ogRes.ok(), 'icons/og-share.jpg').toBe(true);
     const ogBuf = await ogRes.body();
     expect(ogBuf.subarray(0, 2).toString('hex')).toBe('ffd8'); // JPEG
   });

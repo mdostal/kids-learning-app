@@ -17,17 +17,22 @@ describe('findable deploy', () => {
     // A link preview needs the picture's full address.
     expect(html).toContain(`<meta property="og:image" content="${SITE}icons/og-share.jpg" />`);
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? '';
-    expect(description.length).toBeGreaterThan(110);
-    expect(description.length).toBeLessThanOrEqual(200);
+    // A search result cuts a description near 160 characters.
+    expect(description.length).toBeGreaterThanOrEqual(120);
+    expect(description.length).toBeLessThanOrEqual(160);
     expect(html.match(/<title>([^<]+)<\/title>/)?.[1]).toMatch(/^Ramble Hollow: .{10,45}$/);
   });
 
   it('index.html describes the game as data, truthfully: free, for ages 3 to 7, no rating made up', () => {
-    const block = read('index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
-    expect(block).toBeDefined();
+    const html = read('index.html');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    expect(blocks).toHaveLength(1);
+    const block = blocks[0][1];
     const data = JSON.parse(block!) as Record<string, unknown> & { offers: { price: string }; audience: { suggestedMinAge: number; suggestedMaxAge: number } };
     expect(data['@type']).toBe('WebApplication');
     expect(data.url).toBe(SITE);
+    // One description, said the same way in both places.
+    expect(data.description).toBe(html.match(/<meta name="description" content="([^"]+)"/)?.[1]);
     expect(data.isAccessibleForFree).toBe(true);
     expect(data.offers.price).toBe('0');
     expect([data.audience.suggestedMinAge, data.audience.suggestedMaxAge]).toEqual([3, 7]);
@@ -58,15 +63,18 @@ describe('findable deploy', () => {
   it('vercel.json keeps every host but the real one out of search, and never caches the service worker or HTML entry', () => {
     const config = JSON.parse(read('vercel.json')) as {
       outputDirectory: string;
-      headers: { source: string; missing?: { type: string; value: string }[]; headers: { key: string; value: string }[] }[];
+      headers: { source: string; missing?: { type: string; value: unknown }[]; headers: { key: string; value: string }[] }[];
     };
     expect(config.outputDirectory).toBe('dist');
     const robotRules = config.headers.filter((h) => h.headers.some((x) => x.key === 'X-Robots-Tag'));
     expect(robotRules).toHaveLength(1);
-    // The rule applies only when the request is NOT for the real address.
-    expect(robotRules[0].source).toBe('/(.*)');
-    expect(robotRules[0].missing).toEqual([{ type: 'host', value: 'ramblehollow.app' }]);
-    expect(robotRules[0].headers).toContainEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
+    // The rule applies only when the request is NOT for the real address, and has no other
+    // condition. `eq` is Vercel's exact match; a bare string is read as a pattern.
+    expect(robotRules[0]).toEqual({
+      source: '/(.*)',
+      missing: [{ type: 'host', value: { eq: 'ramblehollow.app' } }],
+      headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    });
 
     for (const path of ['/', '/index.html', '/sw.js', '/sw-update.js']) {
       const rule = config.headers.find((h) => h.source === path);

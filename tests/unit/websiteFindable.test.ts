@@ -70,6 +70,20 @@ describe('findable overview site', () => {
     ]);
     const inData = faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]);
     expect(inData.length).toBeGreaterThanOrEqual(5);
-    for (const pair of inData) expect(shown).toContainEqual(pair);
+    expect(shown).toEqual(inData);
+  });
+
+  it('what the page says about the store apps is what the data feed says', () => {
+    const html = read('index.html');
+    const urls = (JSON.parse(read('data/ramble-hollow.json')) as { project: { urls: Record<string, string> } }).project.urls;
+    // When a store approves the app, the feed, the card and the answer about devices change together.
+    for (const [status, card, answer] of [
+      [urls.googlePlayStatus, 'In review at Google', 'in review at Google'],
+      [urls.appStoreStatus, 'In review at Apple', 'in review at Apple'],
+    ]) {
+      const inReview = /^in review/.test(status);
+      expect(html.includes(`<span class="get-status">${card}</span>`), `${card} card vs feed "${status}"`).toBe(inReview);
+      expect(html.includes(answer), `"${answer}" vs feed "${status}"`).toBe(inReview);
+    }
   });
 });

@@ -10,7 +10,9 @@
       "missing": [
         {
           "type": "host",
-          "value": "ramblehollow.app"
+          "value": {
+            "eq": "ramblehollow.app"
+          }
         }
       ],
       "headers": [
