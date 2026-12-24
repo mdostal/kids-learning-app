@@ -2,16 +2,27 @@
 
 The iOS app is the same web build wrapped with Capacitor 8 (`ios/`, Swift Package Manager, no CocoaPods). It is iPad only, landscape only, full screen with no status bar.
 
-An iOS build needs a Mac with Xcode, and signing needs the founder's Apple Developer account. Pantheon never builds on the founder's Mac and never types, stores or asks for his Apple ID, password or two-factor codes. So signing and upload are the founder's steps, by one of the two paths below. Pantheon prepares everything up to that point on dragon.
+An iOS build needs a Mac with Xcode, and signing needs an Apple Developer team. Pantheon never types or stores the founder's Apple ID or its password; he signs in himself. There are three paths below. Versions 1.0.0 and 1.0.1 were built by path C, on the Mac build machine, on 2026-12-23; 1.0.1 (build 1) is the first build uploaded to App Store Connect.
 
 ## What is already set up (in git)
 
 - Bundle id `app.ramblehollow`, display name "Ramble Hollow" (from `capacitor.config.ts`; the founder confirmed both on 2026-12-22. The bundle id cannot change after the first upload).
 - `ios/App/App/Info.plist`: landscape left and right only, `UIRequiresFullScreen`, status bar hidden, `ITSAppUsesNonExemptEncryption` false (the app uses no encryption of its own, so no export-compliance question at upload).
-- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.0.1 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
-- `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected, no required-reason APIs.
+- `ios/App/App.xcodeproj`: iPad only (`TARGETED_DEVICE_FAMILY = 2`), version 1.1.0 (`MARKETING_VERSION`), build 1 (`CURRENT_PROJECT_VERSION`; raise it for every upload), automatic signing with no team set.
+- `ios/App/App/PrivacyInfo.xcprivacy`: the privacy manifest: no tracking, no tracking domains, no data collected. One required-reason API: UserDefaults with reason `CA92.1` (values only this app reads), which the `@capacitor/preferences` plugin's README asks the app to declare. The progress mirror below uses it.
 - App icon (1024 px) and launch screen rendered from `public/icons/icon.svg` by `scripts/make-native-icons.mjs`.
 - Speech uses iOS's own voices through `@capacitor-community/text-to-speech`, with the `ambient` audio category, so the silent switch mutes it and other audio is not stopped.
+
+## The iPad's backup keeps the progress
+
+The same mirror as on Android (docs/android.md, `src/core/backupMirror.ts`): in the app each save of the progress is also written to UserDefaults through `@capacitor/preferences` (keys `CapacitorStorage.kla.progress`, `.kla.phonics`, `.kla.adaptive.v1`), and on a launch with no usable progress in the web view the copy is put back. The game adds no account and makes no network call for it; the iPad's own backup (iCloud or a computer), if the family has it on, does the carrying.
+
+- Nothing to configure. UserDefaults is a file in the app's `Library/Preferences`, and Apple's File System Programming Guide says the contents of `Library` other than `Caches` are in iCloud and computer backups.
+- **Verified:** only that the plugin is in the Swift package list (`ios/App/CapApp-SPM/Package.swift`, written by `npx cap sync ios`) and that the rules pass their unit tests with a fake store.
+- **Not verified:** the app has not been built with the plugin on a Mac, and no backup and restore has been run on an iPad. On an iPad the web view's own storage (`Library/WebKit`) is probably in the backup too, in which case the mirror is only a second line; that has not been checked either.
+- To check on an iPad: play to a star, press Home, back up (Settings, the Apple ID, iCloud, iCloud Backup, Back Up Now, or Finder on a Mac), delete the app, restore the iPad from that backup or set up another iPad from it, open the app.
+
+"Keep the progress" in the grown-ups' area (`src/parent/copyFile.ts`): "Bring back a copy" opens the Files picker. "Save a copy" is shown only when the web view says it can share a file (`navigator.canShare`), and then opens the share sheet (Save to Files, AirDrop). Whether the app's web view says so has **not** been checked on an iPad; if it does not, the button is not shown and the page says why.
 
 ## Before either path: refresh the web files
 
@@ -66,10 +77,52 @@ The founder creates a key once. After that, builds upload without anyone signing
 
 That workflow is not in the repo yet: it needs the key and a decision on where it runs (the repo is private, so macOS minutes count against the account). It is a follow-up once the founder has made the key.
 
-## What is not verified yet
+## Path C: the Mac build machine, manual signing (used for 1.0.0 and 1.0.1)
 
-- No iOS build has run: dragon has no Mac or Xcode. The project is the stock Capacitor 8 template with the changes listed above, so the first real build (path A or B) is its first check.
-- The app has not run on an iPad yet. Same for Android: dragon has no emulator.
+The Mac build machine already holds the team's "Apple Distribution" certificate in its login keychain. With an App Store Connect API key (path B, steps 1 and 2) nothing else needs an Apple ID sign-in on the Mac.
+
+Once per app, from any machine with the key (`tools/store/README.md` explains the three `ASC_` variables):
+
+```sh
+# 1. Register the bundle id
+echo '{"data":{"type":"bundleIds","attributes":{"identifier":"app.ramblehollow","name":"Ramble Hollow","platform":"IOS"}}}' > bundle.json
+node tools/store/asc.mjs POST /v1/bundleIds bundle.json            # note the returned id
+
+# 2. Find the distribution certificate that is in the Mac's keychain (match the serial number)
+node tools/store/asc.mjs GET "/v1/certificates?filter[certificateType]=DISTRIBUTION"
+
+# 3. Make an App Store profile from the two ids, and save the file it returns
+#    body: type profiles, name "Ramble Hollow App Store", profileType IOS_APP_STORE,
+#    relationships bundleId and certificates
+node tools/store/asc.mjs POST /v1/profiles profile.json
+#    attributes.profileContent is the profile, base64. Decode it to <uuid>.mobileprovision in
+#    ~/Library/Developer/Xcode/UserData/Provisioning Profiles/ on the Mac.
+```
+
+Then, on the Mac, for every build:
+
+```sh
+npm ci && npm run build && npx cap sync ios
+IOS_TEAM_ID=<team id> zsh scripts/ios-release.sh      # writes build/ios/App.ipa
+xcrun altool --upload-app -f build/ios/App.ipa -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+```
+
+`altool` looks for the key file in `~/.appstoreconnect/private_keys/AuthKey_<key id>.p8`.
+
+Things that went wrong on the way, so they do not have to be found twice:
+
+- Over ssh the login keychain is locked and `codesign` fails with `errSecInternalComponent`. Unlock it in the same ssh session as the build (`security unlock-keychain`).
+- Signing settings passed on the `xcodebuild` command line also apply to the Swift packages, which fail with a provisioning profile. `scripts/ios-release.sh` switches only the app target to manual signing in the project file, builds, and puts the file back.
+- Apple's API cannot create the app record. It is made once in the App Store Connect website (New App). The upload fails until it exists.
+- Apple refuses "New App" while an updated Apple Developer Program License Agreement is waiting. Only the account holder can accept it, at developer.apple.com/account.
+
+## What is and is not verified
+
+- Built, signed and uploaded on 2026-12-23 by path C (Xcode 26.6, iOS 26.5 SDK): version 1.0.1, build 1. `altool --validate-app` and `--upload-app` gave no errors and one warning (ITMS-90725: from April 2027 uploads need the iOS 27 SDK, so Xcode 27 on the build Mac by then). Apple processed the build as valid, and it is attached to the first App Store version and ready for internal TestFlight testers.
+- The app record exists (made in the App Store Connect website by the founder's signed-in session). The listing text, screenshots, age-rating answers, free price, countries and reviewer notes were set through the API (`tools/store/README.md`).
+- 1.0.1 is the first build with `@capacitor/preferences` (see "The iPad's backup keeps the progress"). It builds and passes Apple's checks; the backup itself has not been tried on an iPad.
+- The app has not run on a real iPad yet. In the simulator, which starts in portrait, the game drew upright in a band with black bars above and below. On an iPad held in landscape it should fill the screen; look at this in the first TestFlight build.
+- Paths A and B have not been tried.
 
 ## Store submission
 

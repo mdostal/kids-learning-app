@@ -119,6 +119,25 @@ export const Tones = {
     { freq: 2093, ms: 40, vol: 0.55 },
     { freq: 3136, ms: 180, vol: 0.3 },
   ],
+  /** A wooden or clay bead drops onto the cord: a short hollow click (PANT-2840). */
+  bead: [
+    { freq: 1180, to: 900, ms: 30, wave: 'triangle', vol: 0.5 },
+    { freq: 1560, ms: 60, wave: 'triangle', vol: 0.25 },
+  ],
+  /** A needle through quilt fabric: two soft in-and-out stitches (PANT-2837). */
+  stitch: [
+    { freq: 760, to: 620, ms: 45, wave: 'triangle', vol: 0.4 },
+    { freq: 840, to: 680, ms: 45, wave: 'triangle', vol: 0.35 },
+  ],
+  /** A kite catches the wind: a soft rising whoosh (PANT-2846). */
+  whoosh: [
+    { freq: 300, to: 620, ms: 160, wave: 'triangle', vol: 0.35 },
+    { freq: 620, to: 520, ms: 90, wave: 'sine', vol: 0.25 },
+  ],
+  /** A paper wing rustles or a bow is tied: a quick soft flick (PANT-2846). */
+  rustle: [
+    { freq: 980, to: 760, ms: 40, wave: 'triangle', vol: 0.3 },
+  ],
   /** A snowdrift pops into a puff: a soft "poof" (PANT-2641). */
   pop: [
     { freq: 420, to: 180, ms: 110, wave: 'triangle', vol: 0.55 },

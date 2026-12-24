@@ -21,6 +21,8 @@ import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures
 import { BUILD } from '../core/update';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
 import { CREDITS } from './credits';
+import { applyCopy, checkCopy, copyFileName, copyText, holdsWords, makeCopy, REFUSAL_WORDS, savedWords, summarize, undoCopy, type CopyStore, type CopySummary, type ProgressCopy, type Replaced } from '../core/progressCopy';
+import { COPY_ACCEPT, readCopyFile, type CopySaver } from './copyFile';
 import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
@@ -142,7 +144,53 @@ export interface ParentAreaDeps {
     choices(): readonly VoiceChoiceItem[];
     save?(voice: string, onProgress: (done: number, total: number) => void): Promise<boolean>;
   };
+  /**
+   * "Keep the progress" (src/core/progressCopy.ts): save a copy of the progress as a file, and
+   * bring one back. Hidden when omitted. Nothing is sent anywhere: the file goes through the
+   * device's own download, share sheet and file picker (src/parent/copyFile.ts).
+   */
+  copy?: ParentCopyDeps;
 }
+
+export interface ParentCopyDeps {
+  /** Where the progress is kept on this device (localStorage). */
+  store: CopyStore;
+  /** How this device saves the file; null where it has no way, and then there is no Save button. */
+  saver: CopySaver | null;
+  /** True in the iPad and Android apps, where the tablet's own backup also keeps the progress. */
+  nativeApp: boolean;
+  /** What the file picker offers (wider in the Android app). */
+  accept?: string;
+  /** The device's progress was replaced (a bring-back, or its undo): the game reads it again. */
+  replaced(): void;
+  /** The device clock; tests pass a fixed day. */
+  today?: () => Date;
+}
+
+/** The words of "Keep the progress", for a parent: plain and short. */
+export const COPY_WORDS = {
+  title: 'Keep the progress',
+  what: 'A copy is a small file with every child’s stars, stickers, levels and settings, and their first name if you typed one. It goes only where you put it: the game sends nothing anywhere. The grown-up PIN and the saved pictures are not in it.',
+  save: 'Save a copy',
+  bring: 'Bring back a copy',
+  saved: (name: string) => `The copy is named ${name}. Look for it in this device’s downloads.`,
+  shared: 'Done. The copy is where you chose to put it.',
+  cancelled: 'No copy was saved.',
+  failed: 'This device could not save a copy.',
+  unreadable: 'That file could not be read. Nothing was changed.',
+  holds: (s: CopySummary) => `This copy${savedWords(s) ? ` was saved on ${savedWords(s)}. It` : ''} holds ${holdsWords(s)}.`,
+  replaces: (s: CopySummary) => `This replaces what is on this device: ${holdsWords(s)}.`,
+  replace: 'Replace what is on this device',
+  cancel: 'Cancel',
+  kept: 'Nothing was changed.',
+  done: 'The copy is on this device now. You can undo this until you leave the grown-ups’ area.',
+  refused: 'This device could not take the copy. Nothing was changed.',
+  undo: 'Undo',
+  undone: 'What was on this device before is back.',
+  move: 'To move to the tablet app: save a copy here, then open this page in the app and choose Bring back a copy.',
+  backup: 'This tablet’s own backup also keeps the progress, if backup is turned on in the tablet’s settings. The game needs no account for that and sends nothing itself.',
+  noSave: 'This app can’t save a copy as a file on this tablet. To bring progress here from the browser version, save a copy there and bring it back here.',
+} as const;
 
 const MODE_LABEL: Record<Mode, string> = { easy: 'Easy', hard: 'Hard', play: 'Play' };
 const MODE_HELP: Record<Mode, string> = {
@@ -304,6 +352,10 @@ export class ParentArea {
   /** A voice set being saved for offline, and what the line under it says. */
   private voiceSave: { voice: string; text: string; busy: boolean } | null = null;
   private jumpQuery = '';
+  /** Keep the progress: the line under the buttons, a checked copy waiting for a yes, and what a bring-back replaced. */
+  private copyNote: { text: string; bad: boolean } | null = null;
+  private copyPending: { copy: ProgressCopy; summary: CopySummary } | null = null;
+  private copyUndo: Replaced | null = null;
   private lockWorldId: string = WORLDS[0]?.id ?? 'letters';
   private lockScope = 'world';
 
@@ -370,6 +422,7 @@ export class ParentArea {
     this.activeTab = 'kids';
     this.moreOpen = false;
     this.jumpQuery = '';
+    this.forgetCopy();
     this.syncLockDraft();
     this.before = this.childrenKey();
     this.root.hidden = false;
@@ -381,6 +434,7 @@ export class ParentArea {
   close(): void {
     if (!this.isOpen) return;
     this.gate.close();
+    this.forgetCopy();
     this.root.hidden = true;
     this.root.replaceChildren();
     this.host.dataset.parent = 'closed';
@@ -1159,6 +1213,7 @@ export class ParentArea {
     const soundButtons = this.toggles('sound', ['on', 'off'] as const, (v) => (v === 'on' ? 'On' : 'Off'), sound.muted ? 'off' : 'on', (v) => sound.setMuted(v === 'off'));
     return [
       this.installSection(),
+      this.copySection(),
       el('section', {}, el('h2', { textContent: 'Sound' }), soundButtons),
       this.seasonSection(),
       this.picturesSection(),
@@ -1393,6 +1448,144 @@ export class ParentArea {
       else stop();
     });
     section.append(help, el('p', { className: 'p-help', textContent: 'Nothing is sent anywhere: the game is saved on this device by the browser.' }));
+    return section;
+  }
+
+  /** Undo lasts only while the grown-ups' area is open: leaving it forgets what a bring-back replaced. */
+  private forgetCopy(): void {
+    this.copyNote = null;
+    this.copyPending = null;
+    this.copyUndo = null;
+  }
+
+  /**
+   * Draw the Device tab again after a copy step, then bring the answer (the question to confirm, or
+   * the line that says what happened) back into view: a redraw starts the panel at the top, and on
+   * a short screen this section sits below the fold.
+   */
+  private redrawCopy(section: HTMLElement): void {
+    if (!section.isConnected || this.activeTab !== 'device') return;
+    this.renderSettings();
+    const shown = this.root.querySelector<HTMLElement>('.p-copy-ask') ?? this.root.querySelector<HTMLElement>('.p-copy-note:not([hidden])');
+    shown?.scrollIntoView?.({ block: 'center' });
+  }
+
+  /**
+   * "Keep the progress": save a copy of the progress as a file, and bring one back (replacing what
+   * is here, after a look at what the file holds and a yes; one Undo until the area closes). A file
+   * that is not a copy this build can read is refused and nothing changes (src/core/progressCopy.ts).
+   */
+  private copySection(): HTMLElement | string {
+    const dep = this.deps.copy;
+    if (!dep) return '';
+    const section = el('section', { className: 'p-copy' }, el('h2', { textContent: COPY_WORDS.title }), el('p', { className: 'p-help', textContent: COPY_WORDS.what }));
+    section.dataset.copy = this.copyPending ? 'confirm' : this.copyUndo ? 'done' : 'idle';
+    const say = (text: string, bad = false) => {
+      this.copyNote = { text, bad };
+      this.redrawCopy(section);
+    };
+
+    const pending = this.copyPending;
+    if (pending) {
+      const replace = el('button', { type: 'button', className: 'p-reset p-confirm p-copy-replace', textContent: COPY_WORDS.replace });
+      replace.addEventListener('click', () => {
+        this.copyPending = null;
+        try {
+          this.copyUndo = applyCopy(dep.store, pending.copy);
+        } catch {
+          say(COPY_WORDS.refused, true);
+          return;
+        }
+        this.didReset = true;
+        dep.replaced();
+        say(COPY_WORDS.done);
+      });
+      const cancel = el('button', { type: 'button', className: 'p-see p-copy-cancel', textContent: COPY_WORDS.cancel });
+      cancel.addEventListener('click', () => {
+        this.copyPending = null;
+        say(COPY_WORDS.kept);
+      });
+      const ask = el(
+        'div',
+        { className: 'p-copy-ask' },
+        el('p', { className: 'p-copy-holds', textContent: COPY_WORDS.holds(pending.summary) }),
+        el('p', { className: 'p-copy-replaces', textContent: COPY_WORDS.replaces(summarize(this.deps.progress.snapshot())) }),
+        el('div', { className: 'p-row' }, cancel, replace),
+      );
+      ask.setAttribute('role', 'group');
+      ask.setAttribute('aria-label', COPY_WORDS.bring);
+      section.append(ask);
+      return section;
+    }
+
+    const row = el('div', { className: 'p-row' });
+    const saver = dep.saver;
+    if (saver) {
+      const save = el('button', { type: 'button', className: 'p-see p-copy-save', textContent: COPY_WORDS.save });
+      save.addEventListener('click', () => {
+        const now = (dep.today ?? (() => new Date()))();
+        const name = copyFileName(now);
+        save.disabled = true;
+        void saver.save(name, copyText(makeCopy(dep.store, now))).then((outcome) => {
+          if (outcome === 'saved') say(COPY_WORDS.saved(name));
+          else if (outcome === 'shared') say(COPY_WORDS.shared);
+          else if (outcome === 'cancelled') say(COPY_WORDS.cancelled);
+          else say(COPY_WORDS.failed, true);
+        });
+      });
+      row.append(save);
+    }
+
+    const pick = document.createElement('input');
+    pick.type = 'file';
+    pick.className = 'p-copy-file';
+    pick.accept = dep.accept ?? COPY_ACCEPT;
+    pick.hidden = true;
+    pick.setAttribute('aria-label', COPY_WORDS.bring);
+    pick.addEventListener('change', () => {
+      const file = pick.files?.[0];
+      if (!file) return;
+      void readCopyFile(file).then((read) => {
+        if (!read.ok) {
+          say(read.reason === 'too-big' ? REFUSAL_WORDS['too-big'] : COPY_WORDS.unreadable, true);
+          return;
+        }
+        const checked = checkCopy(read.text);
+        if (!checked.ok) {
+          say(REFUSAL_WORDS[checked.reason], true);
+          return;
+        }
+        this.copyNote = null;
+        this.copyPending = { copy: checked.copy, summary: checked.summary };
+        this.redrawCopy(section);
+      });
+    });
+    const bring = el('button', { type: 'button', className: 'p-see p-copy-bring', textContent: COPY_WORDS.bring });
+    bring.addEventListener('click', () => pick.click());
+    row.append(bring, pick);
+
+    const before = this.copyUndo;
+    if (before) {
+      const undo = el('button', { type: 'button', className: 'p-reset p-copy-undo', textContent: COPY_WORDS.undo });
+      undo.addEventListener('click', () => {
+        undoCopy(dep.store, before);
+        this.copyUndo = null;
+        this.didReset = true;
+        dep.replaced();
+        say(COPY_WORDS.undone);
+      });
+      row.append(undo);
+    }
+    section.append(row);
+
+    const note = el('p', { className: 'p-help p-copy-note', textContent: this.copyNote?.text ?? '' });
+    note.setAttribute('role', 'status');
+    note.dataset.bad = this.copyNote?.bad ? 'yes' : 'no';
+    note.hidden = !this.copyNote;
+    section.append(note);
+
+    if (!saver) section.append(el('p', { className: 'p-help p-copy-nosave', textContent: COPY_WORDS.noSave }));
+    section.append(el('p', { className: `p-help ${dep.nativeApp ? 'p-copy-backup' : 'p-copy-move'}`, textContent: dep.nativeApp ? COPY_WORDS.backup : COPY_WORDS.move }));
     return section;
   }
 

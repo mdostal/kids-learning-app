@@ -212,5 +212,12 @@ test.describe('the end of a game', () => {
         .filter((t) => t.scene === 'activity' && (t.targets.includes('all-done') || t.texture !== undefined)),
     );
     expect(moving, 'the banner and the stars are still').toEqual([]);
+    // The last right card does not pop and the box does not bounce: no number is left scaling (PANT-3322).
+    const popping = await page.evaluate(() =>
+      (window as unknown as { __klaTweens(): { scene: string; targets: string[]; props: string[] }[] })
+        .__klaTweens()
+        .filter((t) => t.scene === 'activity' && t.targets.includes('Text') && t.props.includes('scale')),
+    );
+    expect(popping, 'no activity Text scales at the Calm ending').toEqual([]);
   });
 });

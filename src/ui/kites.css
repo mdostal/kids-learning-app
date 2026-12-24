@@ -1,0 +1,88 @@
+/* The Kite Workshop (PANT-2846). Kept small: the install budget (scripts/budget.mjs) is nearly full. */
+.kites {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#d8f1ff, #8cc97a);
+}
+.kites::backdrop { background: #12304ab8; }
+.kites[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.kites :is(header, .kite-rack) { display: flex; gap: 12px; }
+.kites button {
+  position: relative;
+  border: 3px solid #6aa6c9;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fbfdff;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  touch-action: none;
+}
+.kites [hidden] { display: none !important; }
+.kites header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.kites .hint { outline: 5px dashed #c2410c; outline-offset: -8px; }
+.kites [aria-pressed=true] { outline: 6px solid #c2410c; background: #ffedd5; z-index: 2; }
+
+/* Breeze Ridge: open sky over a grassy ridge. */
+.kites .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 40px;
+  overflow: hidden;
+  background: linear-gradient(#bfe6ff 80%, #8cc97a 0);
+}
+.kites .choices { display: flex; gap: 40px; height: 70%; }
+.kites .choice { width: 260px; font-size: 96px; }
+.kites .tail-card { font-size: 48px; }
+
+/* The workbench: two wing panels on a bamboo spine, and the tail of bows below. */
+.kites .bench { width: 100%; display: flex; flex-direction: column; align-items: center; height: 94%; }
+.kites .kite { position: relative; display: flex; width: min(52%, 360px); height: 62%; }
+.kites .wing { flex: 1; height: 100%; border: 0; border-radius: 0; background: var(--tissue); }
+.kites [data-shape=diamond] .wing { clip-path: polygon(100% 0, 100% 100%, 0 38%); }
+.kites [data-shape=dragon] .wing { clip-path: polygon(100% 6%, 100% 94%, 0 76%, 22% 52%, 0 30%); }
+.kites [data-shape=box] .wing { border: 5px solid #c9a26b; }
+.kites .wing + .wing { scale: -1 1; }
+.kites .wing.hint { outline-offset: -18px; }
+.kites .kite::after { content: ''; position: absolute; left: calc(50% - 3px); height: 100%; width: 6px; background: #c9a26b; }
+.kites .face { position: absolute; left: 40%; top: 34%; font-size: 64px; pointer-events: none; }
+.kites .tails { display: flex; gap: 18px; flex: 1; min-height: 0; pointer-events: none; }
+.kites .tail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 36px;
+  background: linear-gradient(90deg, #0000 46%, #e8574c 0 54%, #0000 0);
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+/* Free play's sky: cells to swoop the kite across, with bells to catch. */
+.kites .sky { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; width: 94%; height: 90%; }
+.kites .cell { background: #fff4; border: 3px dashed #fffb; }
+.kites :is(.flyer, .bell) { display: inline-block; }
+.kites .flyer { font-size: 64px; }
+/* The free-play bench keeps still for painting; guided kites and the flyer move. */
+.kites:not([data-calm], [data-lesson=free]) [data-flight=spin] { animation: kite-spin 2s linear infinite; }
+.kites:not([data-calm], [data-lesson=free]) [data-flight=tilt] { animation: kite-tilt 1.4s ease-in-out infinite; }
+/* Calm Mode keeps a tilting kite still, drawn leaning. */
+.kites[data-calm]:not([data-lesson=free]) [data-flight=tilt] { rotate: -10deg; }
+.kites:not([data-calm]) :is(.breeze, .gust, .bell, .flyer[data-flight=steady]) { animation: kite-sway 2.4s ease-in-out infinite; }
+.kites .gust { animation-duration: .6s !important; }
+.kites .reaction { position: absolute; right: 6%; top: 8%; font-size: 48px; pointer-events: none; }
+
+.kites .kite-rack { flex-wrap: wrap; gap: 8px; padding: 8px; background: #3f7fa6; border-radius: 34px; }
+.kites .kite-rack button { flex: 1 0 88px; height: 88px; }
+.kites .swatch { display: inline-block; width: 56px; height: 56px; border-radius: 12px; }
+
+@keyframes kite-spin { to { rotate: 1turn; } }
+@keyframes kite-tilt { 50% { rotate: -14deg; } }
+@keyframes kite-sway { 50% { rotate: 6deg; } }

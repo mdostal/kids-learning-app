@@ -333,6 +333,8 @@ describe('the real lines files', () => {
           const src = readFileSync(p, 'utf8');
           for (const m of src.matchAll(/\bline\(\s*'([a-z0-9][a-z0-9.-]*)'\s*\)/g)) used.add(m[1]);
           for (const m of src.matchAll(/\blineGroup\(\s*'([a-z0-9][a-z0-9.-]*)'\s*\)/g)) prefixes.push(m[1]);
+          // Studios speak through studioVoice(lines, 'prefix.'), which calls lineGroup for them.
+          for (const m of src.matchAll(/\bstudioVoice\(\s*\w+,\s*'([a-z0-9][a-z0-9.-]*)'/g)) prefixes.push(m[1]);
         }
       }
     };

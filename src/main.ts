@@ -1,10 +1,11 @@
 import { DOM_COVER, isCovered, setCover } from './core/domCover';
+import { holdInput } from './core/inputHold';
 import Phaser from 'phaser';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './core/layout';
 import { Navigator } from './core/navigation';
-import { createBrowserSoundGate, deviceStore } from './core/sound';
-import { Progress } from './core/progress';
+import { createBrowserSoundGate, deviceStore, type KeyValueStore } from './core/sound';
+import { Progress, PROGRESS_KEY, readProgress } from './core/progress';
 import { PinStore } from './core/pin';
 import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
@@ -14,7 +15,9 @@ import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { findWorld, SceneKey, zonesOf } from './core/worlds';
 import { installSource, keepInstallOffer, registerServiceWorker } from './pwa';
-import { isNativeApp, nativeSpeaker } from './native';
+import { isNativeApp, nativeBackupStore, nativePlatform, nativeSpeaker } from './native';
+import { BackupMirror, launchAfterRestore, watched } from './core/backupMirror';
+import { copyAccept, copySaver } from './parent/copyFile';
 import { BootScene } from './scenes/BootScene';
 import { HubScene } from './scenes/HubScene';
 import { LanternHomeScene } from './scenes/lantern/HomeScene';
@@ -72,6 +75,39 @@ keepInstallOffer();
 const devTools = isDevMapAllowed();
 const studio = devTools ? new URLSearchParams(window.location.search) : null;
 
+// Tablet apps only: the progress is also kept where the tablet's own backup carries it, and comes
+// back from there on a new or wiped tablet before the game reads it (src/core/backupMirror.ts).
+// In a browser there is no mirror and the game starts at once, as before.
+const backupStore = nativeBackupStore();
+const savedHere = deviceStore();
+const mirror = backupStore && savedHere ? new BackupMirror(savedHere, backupStore) : null;
+/** The device's store for the progress and the records joined to it: in the apps, each save is also mirrored. */
+function keptStore(): KeyValueStore | null {
+  const store = deviceStore();
+  return store && mirror ? watched(store, () => mirror.touch(), () => mirror.frozen) : store;
+}
+
+/** The device holds no progress the game can read (false when the store can't be asked). */
+function deviceHasNoProgress(): boolean {
+  try {
+    return savedHere !== null && readProgress(savedHere.getItem(PROGRESS_KEY)) === null;
+  } catch {
+    return false;
+  }
+}
+
+if (mirror) {
+  launchAfterRestore(mirror, start, () => window.location.reload());
+  // The app going to the background (the tablet's home button) writes the copy at once.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void mirror.flush();
+  });
+  window.addEventListener('pagehide', () => void mirror.flush());
+} else {
+  start();
+}
+
+function start(): void {
 if (studio?.get('soundAudit') === '1') {
   // Dev/preview-only Sound Audit & Phoneme Recording Studio: lazy-loaded so it adds 0 KB to child startup.
   void import('./ui/soundAuditStudio').then((m) => m.mountSoundAuditStudio());
@@ -83,6 +119,7 @@ if (studio?.get('soundAudit') === '1') {
   void import('./ui/voiceStudio/voiceStudioGame').then((m) => m.loadTakesOverlay()).then(bootGame, () => bootGame());
 } else {
   bootGame();
+}
 }
 
 function hearTakes(): boolean {
@@ -174,7 +211,7 @@ const lines = new LinePlayer(catalogFor(undefined), createBrowserVoice(native), 
 bindCastVoices(lines, createCastVoices((profile) => createBrowserVoice(native, profile)));
 lines.registerVoice(OWLET_ID, createBrowserVoice(native, OWLET_VOICE));
 // Stars, stickers and mode: saved on this device only (localStorage), never sent anywhere.
-const progress = new Progress(deviceStore());
+const progress = new Progress(keptStore());
 // The child's Voice setting picks the clips; another child, another voice (nothing is fetched to switch).
 const hearChildVoice = (): void => {
   lines.setCatalog(catalogFor(progress.child.voice));
@@ -189,8 +226,8 @@ const season = new SeasonSetting(deviceStore());
 // Optional parental area / game lock (PANT-2430): saved on this device only.
 const areaLock = new AreaLockStore(deviceStore());
 // Reading Cabin phonics ladder + Adaptive Learning Trail session store (both device-only).
-const phonicsLadder = new LadderStore(deviceStore());
-const learning = new LearningSessionStore(deviceStore());
+const phonicsLadder = new LadderStore(keptStore());
+const learning = new LearningSessionStore(keptStore());
 
 const gameHost = document.getElementById('game')!;
 let trailBooted = false;
@@ -303,6 +340,8 @@ const feedbackDeps = (() => {
   };
 })();
 
+/** Gives the game its presses back when the grown-ups' sheet closes (src/core/inputHold.ts). */
+let releaseGameInput: (() => void) | null = null;
 const parent = new ParentArea(gameHost, {
   progress,
   pictures,
@@ -349,6 +388,9 @@ const parent = new ParentArea(gameHost, {
     lines.stop();
     trail.pauseTimer();
     cover('parent', true);
+    // The sheet lies over the whole game: presses on it must not reach the map or the place under it.
+    releaseGameInput?.();
+    releaseGameInput = holdInput(game.input, game.events, Phaser.Core.Events.POST_STEP);
   },
   badgeUrl: (badge) => artUrl(badgeTex(badge)),
   bigKidUrl: () => artUrl(Tex.BigKid),
@@ -364,6 +406,23 @@ const parent = new ParentArea(gameHost, {
     },
   },
   feedback: feedbackDeps,
+  // "Keep the progress": a copy as a file, out through the device's own download or share sheet and back in
+  // through its file picker (src/core/progressCopy.ts). Nothing is sent. Without storage there is nothing to copy.
+  copy: lookStore
+    ? {
+        store: lookStore,
+        saver: copySaver(isNativeApp()),
+        nativeApp: isNativeApp(),
+        accept: copyAccept(nativePlatform()),
+        replaced: () => {
+          progress.reload();
+          learning.reload();
+          // An Undo back to "no progress yet" takes the backup copy out too; anything else is mirrored.
+          if (mirror && deviceHasNoProgress()) void mirror.forget();
+          else mirror?.touch();
+        },
+      }
+    : undefined,
   // "On this tablet": installed or not, saved for offline or not, and how to install (src/core/installHelp.ts).
   install: installSource({ nativeApp: isNativeApp(), offlineEnabled: import.meta.env.PROD && !isNativeApp() }),
   jump: {
@@ -377,6 +436,8 @@ const parent = new ParentArea(gameHost, {
     }),
   },
   onClose: ({ reset, changed }) => {
+    releaseGameInput?.();
+    releaseGameInput = null;
     cover('parent', false);
     if (trail.isOpen && !reset && !changed) {
       trail.resumeTimer();

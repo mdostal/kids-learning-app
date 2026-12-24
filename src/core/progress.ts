@@ -1,11 +1,19 @@
 import type { Patch } from './lantern/clinic';
 import { motifs, type Motif } from './lantern/picnic';
 import { parseClay, type ClaySave } from './lantern/clay';
+import { parseKitchen, type KitchenSave } from './lantern/kitchen';
+import { parseMailroom, type MailroomSave } from './lantern/mailroom';
+import { parseToymaker, type ToymakerSave } from './lantern/toymaker';
 import { parseTrain, type TrainSave } from './lantern/train';
 import { readJam, type JamSave } from './lantern/bandJam';
 import { readGreenhouse, type GreenhouseSave } from './lantern/greenhouse';
 import { readCraft, type CraftSave } from './lantern/lanternCraft';
+import { readJeweler, type JewelerSave } from './lantern/jeweler';
+import { readTheater, type TheaterSave } from './lantern/theater';
+import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
+import { readWeatherSave, type WeatherSave } from './lantern/weather';
 /**
  * Progress, kept on this device only (README kids-safety: no accounts, no
  * network, no analytics). One JSON value in localStorage holds up to four
@@ -133,6 +141,12 @@ export interface Child {
   picnicCloth?: Motif;
   /** The Riverbank Clay Hut (PANT-2835): guided goals finished and the fired pieces on the shelf. */
   clay?: ClaySave;
+  /** The Garden Kitchen (PANT-2838): guided lessons finished and the served dishes on the lunch table. */
+  kitchen?: KitchenSave;
+  /** The Village Post Office mailroom (PANT-2848): guided lessons finished and the cards in the cubbies. */
+  mailroom?: MailroomSave;
+  /** The Pine Woods wooden toymaker bench (PANT-2839): guided lessons finished and the rolled toys on the shelf. */
+  toymaker?: ToymakerSave;
   /** The Meadow Overlook train table (PANT-2831): guided goals finished and the free table. */
   train?: TrainSave;
   /** The Forest Band Jam Studio's next lesson and free-play song (PANT-2833). */
@@ -141,6 +155,16 @@ export interface Child {
   greenhouse?: GreenhouseSave;
   /** The Lantern Craft workshop's next lesson, free-play lantern and hung lanterns (PANT-2836). */
   lanternCraft?: CraftSave;
+  /** The Charm Jeweler's next lesson, free-play cord and wrapped gifts (PANT-2840). */
+  jeweler?: JewelerSave;
+  /** The Puppet Theater's next lesson, free-play stage and recorded show (PANT-2841). */
+  theater?: TheaterSave;
+  /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
+  quilt?: QuiltSave;
+  /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
+  kites?: KiteSave;
+  /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
+  weather?: WeatherSave;
   /** The Plushie Salon's next guided request and free-play look (PANT-2832). */
   salon?: SalonSave;
   /** "c1" to "c9": never shown, only joins the record to the current pointer. */
@@ -411,6 +435,12 @@ function parseChild(v: unknown): Child | null {
   for (const motif of motifs) if (o.picnicCloth === motif) child.picnicCloth = motif;
   const clay = parseClay(o.clay);
   if (clay) child.clay = clay;
+  const kitchen = parseKitchen(o.kitchen);
+  if (kitchen) child.kitchen = kitchen;
+  const mailroom = parseMailroom(o.mailroom);
+  if (mailroom) child.mailroom = mailroom;
+  const toymaker = parseToymaker(o.toymaker);
+  if (toymaker) child.toymaker = toymaker;
   const train = parseTrain(o.train);
   if (train) child.train = train;
   const jam = readJam(o.jam);
@@ -419,6 +449,16 @@ function parseChild(v: unknown): Child | null {
   if (greenhouse) child.greenhouse = greenhouse;
   const lanternCraft = readCraft(o.lanternCraft);
   if (lanternCraft) child.lanternCraft = lanternCraft;
+  const jeweler = readJeweler(o.jeweler);
+  if (jeweler) child.jeweler = jeweler;
+  const theater = readTheater(o.theater);
+  if (theater) child.theater = theater;
+  const quilt = readQuiltSave(o.quilt);
+  if (quilt) child.quilt = quilt;
+  const kites = readKiteSave(o.kites);
+  if (kites) child.kites = kites;
+  const weather = readWeatherSave(o.weather);
+  if (weather) child.weather = weather;
   const salon = readSalon(o.salon);
   if (salon) child.salon = salon;
   child.finds = findIds(o.finds);
@@ -463,16 +503,31 @@ function parseChild(v: unknown): Child | null {
 
 /** Turn whatever was stored into valid progress, keeping every part that still makes sense. */
 export function parseProgress(raw: string | null): ProgressData {
-  const fresh = freshProgress();
-  if (!raw) return fresh;
+  return readProgress(raw) ?? freshProgress();
+}
+
+/**
+ * The saved progress, or null when there is none to keep: nothing stored, not JSON, another
+ * version, or no child that still makes sense. `parseProgress` starts fresh in those cases; a
+ * grown-up bringing back a copy, and the tablet's backup copy, must tell the two apart
+ * (src/core/progressCopy.ts, src/core/backupMirror.ts).
+ */
+export function readProgress(raw: string | null): ProgressData | null {
+  if (!raw) return null;
   let json: unknown;
   try {
     json = JSON.parse(raw);
   } catch {
-    return fresh;
+    return null;
   }
+  return progressFrom(json);
+}
+
+/** The same for a value already read from JSON. */
+export function progressFrom(json: unknown): ProgressData | null {
+  const fresh = freshProgress();
   const o = obj(json);
-  if (!o) return fresh;
+  if (!o) return null;
   if (o.v === 1) {
     // Version 1 had one child: its stars, finds and mode become the first child.
     const child = fresh.children[0];
@@ -481,7 +536,7 @@ export function parseProgress(raw: string | null): ProgressData {
     child.finds = findIds(o.finds);
     return fresh;
   }
-  if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return fresh;
+  if (o.v !== PROGRESS_VERSION || !Array.isArray(o.children)) return null;
   const children: Child[] = [];
   for (const c of o.children) {
     const child = parseChild(c);
@@ -490,7 +545,7 @@ export function parseProgress(raw: string | null): ProgressData {
     if (children.some((x) => x.id === child.id || x.badge === child.badge)) continue;
     children.push(child);
   }
-  if (children.length === 0) return fresh;
+  if (children.length === 0) return null;
   const current = children.some((c) => c.id === o.current) ? (o.current as string) : children[0].id;
   return { v: PROGRESS_VERSION, children, current };
 }
@@ -535,10 +590,18 @@ function cloneChild(c: Child): Child {
   const copy: Child = { ...c, done: [...c.done], finds: [...c.finds], treasures: [...c.treasures], metFriends: [...c.metFriends], skills };
   if (c.room) copy.room = c.room.map((p) => ({ ...p }));
   if (c.clay) copy.clay = parseClay(c.clay);
+  if (c.kitchen) copy.kitchen = parseKitchen(c.kitchen);
+  if (c.mailroom) copy.mailroom = parseMailroom(c.mailroom);
+  if (c.toymaker) copy.toymaker = parseToymaker(c.toymaker);
   if (c.train) copy.train = parseTrain(c.train);
   if (c.jam) copy.jam = readJam(c.jam);
   if (c.greenhouse) copy.greenhouse = readGreenhouse(c.greenhouse);
   if (c.lanternCraft) copy.lanternCraft = readCraft(c.lanternCraft);
+  if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
+  if (c.theater) copy.theater = readTheater(c.theater);
+  if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.kites) copy.kites = readKiteSave(c.kites);
+  if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
   if (c.stories) {
     copy.stories = {};
@@ -584,6 +647,16 @@ export class Progress {
     }
     this.data = parseProgress(raw);
     return this.snapshot();
+  }
+
+  /**
+   * The saved progress was replaced from outside play (a grown-up brought back a copy, or undid
+   * that): read it again and tell the listeners, so the voice, calm setting and stars are the new ones.
+   */
+  reload(): void {
+    this.load();
+    this.visit = null;
+    this.listeners.forEach((fn) => fn(this));
   }
 
   snapshot(): ProgressData {
@@ -937,6 +1010,42 @@ export class Progress {
     this.changed();
   }
 
+  /** The current child's garden kitchen, if they have cooked in it. */
+  get kitchen(): KitchenSave | undefined {
+    return parseKitchen(this.me.kitchen);
+  }
+
+  setKitchen(save: KitchenSave): void {
+    const valid = parseKitchen(save);
+    if (valid) this.me.kitchen = valid;
+    else delete this.me.kitchen;
+    this.changed();
+  }
+
+  /** The current child's post office mailroom, if they have sent mail in it. */
+  get mailroom(): MailroomSave | undefined {
+    return parseMailroom(this.me.mailroom);
+  }
+
+  setMailroom(save: MailroomSave): void {
+    const valid = parseMailroom(save);
+    if (valid) this.me.mailroom = valid;
+    else delete this.me.mailroom;
+    this.changed();
+  }
+
+  /** The current child's toymaker bench, if they have played at it. */
+  get toymaker(): ToymakerSave | undefined {
+    return parseToymaker(this.me.toymaker);
+  }
+
+  setToymaker(save: ToymakerSave): void {
+    const valid = parseToymaker(save);
+    if (valid) this.me.toymaker = valid;
+    else delete this.me.toymaker;
+    this.changed();
+  }
+
   wearPatch(patch: Patch): void {
     if (this.me.clinicPatch === patch) return;
     this.me.clinicPatch = patch;
@@ -977,11 +1086,51 @@ export class Progress {
     this.changed();
   }
 
+  /** Keep the Sky Deck Weather Conductor's lesson and free-play sky for this child (PANT-2844). */
+  setWeather(save: WeatherSave): void {
+    const weather = readWeatherSave(save);
+    if (weather) this.me.weather = weather;
+    else delete this.me.weather;
+    this.changed();
+  }
+
+  /** Keep the Patchwork Quilt studio's lesson, free-play quilt and drape for this child (PANT-2837). */
+  setQuilt(save: QuiltSave): void {
+    const quilt = readQuiltSave(save);
+    if (quilt) this.me.quilt = quilt;
+    else delete this.me.quilt;
+    this.changed();
+  }
+
+  /** Keep the Kite Workshop's lesson, free-play kite and bell round for this child (PANT-2846). */
+  setKites(save: KiteSave): void {
+    const kites = readKiteSave(save);
+    if (kites) this.me.kites = kites;
+    else delete this.me.kites;
+    this.changed();
+  }
+
   /** Keep the Lantern Craft workshop's lesson, table and hung lanterns for this child (PANT-2836). */
   setLanternCraft(save: CraftSave): void {
     const craft = readCraft(save);
     if (craft) this.me.lanternCraft = craft;
     else delete this.me.lanternCraft;
+    this.changed();
+  }
+
+  /** Keep the Charm Jeweler's lesson, cord and wrapped gifts for this child (PANT-2840). */
+  setJeweler(save: JewelerSave): void {
+    const jeweler = readJeweler(save);
+    if (jeweler) this.me.jeweler = jeweler;
+    else delete this.me.jeweler;
+    this.changed();
+  }
+
+  /** Keep the Puppet Theater's lesson, free-play stage and recorded show for this child (PANT-2841). */
+  setTheater(save: TheaterSave): void {
+    const theater = readTheater(save);
+    if (theater) this.me.theater = theater;
+    else delete this.me.theater;
     this.changed();
   }
 
@@ -1424,10 +1573,18 @@ export class Progress {
       !me.stories &&
       !me.picnicCloth &&
       !me.clay &&
+      !me.kitchen &&
+      !me.mailroom &&
+      !me.toymaker &&
       !me.train &&
       !me.jam &&
       !me.greenhouse &&
       !me.lanternCraft &&
+      !me.jeweler &&
+      !me.theater &&
+      !me.quilt &&
+      !me.kites &&
+      !me.weather &&
       !me.salon &&
       !me.errands &&
       me.metFriends.length === 0 &&
@@ -1451,10 +1608,18 @@ export class Progress {
     delete me.stories;
     delete me.picnicCloth;
     delete me.clay;
+    delete me.kitchen;
+    delete me.mailroom;
+    delete me.toymaker;
     delete me.train;
     delete me.jam;
     delete me.greenhouse;
     delete me.lanternCraft;
+    delete me.jeweler;
+    delete me.theater;
+    delete me.quilt;
+    delete me.kites;
+    delete me.weather;
     delete me.salon;
     delete me.errands;
     me.metFriends = [];

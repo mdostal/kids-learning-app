@@ -1,0 +1,126 @@
+.jeweler {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff3d6;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#bfe6f0, #e9f6f2 55%, #f3dcb4);
+  box-shadow: 0 10px #5a3420;
+}
+.jeweler::backdrop { background: #142a30b8; }
+.jeweler[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.jeweler header { display: flex; gap: 12px; }
+.jeweler button {
+  position: relative;
+  border: 3px solid #8a5a35;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff8ee;
+  box-shadow: 0 5px #6d4426;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  color: #8a5a35;
+  cursor: pointer;
+}
+.jeweler header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.jeweler button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.jeweler button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
+.jeweler button[aria-pressed=true] { outline: 6px solid #7a2d8c; z-index: 2; }
+
+/* The bead table on the left, the gift shelf on the right. */
+.jeweler .stage { display: grid; grid-template-columns: 3fr 1fr; gap: 12px; min-height: 0; }
+.jeweler .table {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  border-radius: 40px;
+  background: repeating-linear-gradient(90deg, #d9a46a 0 60px, #cf9a60 60px 120px);
+  overflow: hidden;
+  min-height: 0;
+  padding: 12px;
+}
+/* The pattern card to copy (Guided Light). */
+.jeweler .pattern {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: #fffaf0;
+  box-shadow: 6px 6px #00000030;
+}
+.jeweler .pattern[hidden], .jeweler .wrist[hidden] { display: none; }
+.jeweler .pattern svg { width: clamp(40px, 5vw, 56px); height: auto; }
+/* The cord: beads sit on a colored line, the next place glows, a mirror partner shines. */
+.jeweler .cord {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 88px;
+  max-width: 100%;
+  padding: 0 12px;
+  background: linear-gradient(transparent calc(50% - 5px), var(--c) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px));
+}
+.jeweler .bead {
+  display: grid;
+  place-items: center;
+  width: clamp(56px, 7vw, 76px);
+  height: clamp(56px, 7vw, 76px);
+  border-radius: 50%;
+}
+.jeweler .bead[aria-label=empty] { border: 3px dashed #fff8ee; box-sizing: border-box; }
+.jeweler .bead.hint { outline: 5px dashed #7a2d8c; outline-offset: -4px; }
+.jeweler .bead.mirror { background: #fff6c8; box-shadow: 0 0 18px #fff6c8; }
+.jeweler .bead svg { width: 90%; height: 90%; }
+.jeweler .wrist {
+  padding: 6px 18px;
+  border-radius: 40px;
+  background: #f6d2b8;
+  color: #7a2d8c;
+  font-size: clamp(30px, 4vw, 48px);
+  letter-spacing: 6px;
+}
+.jeweler .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+
+.jeweler .shelf {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px;
+  border-radius: 40px;
+  background: linear-gradient(#8a5a35, #6d4426);
+}
+.jeweler .gift {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  line-height: 1;
+  border-bottom: 8px solid #4a2c18;
+  font-size: clamp(30px, 4vw, 44px);
+}
+.jeweler .gift[data-to]:not([data-to=''])::after {
+  content: attr(data-to);
+  font: 700 clamp(14px, 1.6vw, 18px) sans-serif;
+  color: #fff3d6;
+}
+
+.jeweler .jeweler-rack {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(88px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: #5a3420;
+  border-radius: 34px;
+}
+.jeweler-rack button { height: 88px; box-shadow: none; }
+.jeweler-rack button[hidden] { display: none; }
+.jeweler .swatch { background: var(--c); border-color: #ffffffcc; }

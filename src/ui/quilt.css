@@ -1,0 +1,101 @@
+.quilt {
+  width: min(98vw, 1100px);
+  height: min(98dvh, 860px);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  border: 6px solid #fff3d6;
+  border-radius: 40px;
+  padding: 16px;
+  background: linear-gradient(#ffe2b0, #f0b77c 60%, #b8743f);
+  box-shadow: 0 10px #5a3420;
+}
+.quilt::backdrop { background: #2a1a10b8; }
+.quilt[open] { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; gap: 12px; }
+.quilt header { display: flex; gap: 12px; }
+.quilt button {
+  position: relative;
+  border: 3px solid #8a5a35;
+  border-radius: 28px;
+  min-width: 88px;
+  min-height: 88px;
+  background: #fff8ee;
+  box-shadow: 0 5px #6d4426;
+  padding: 0;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.quilt header button:nth-child(2) { flex: 1; font-size: clamp(30px, 4.6vw, 52px); }
+.quilt button svg { width: 1.1em; height: 1.1em; vertical-align: middle; }
+.quilt header button:nth-child(2) svg { width: 1.4em; height: 1.4em; }
+.quilt button.hint { outline: 5px dashed #7a2d8c; outline-offset: -8px; }
+.quilt button[aria-pressed=true] { outline: 6px solid #7a2d8c; background: #f6e3ff; z-index: 2; }
+
+/* The quilt on a wooden quilting frame (guided), the cabin bed, or the picnic glade (free play). */
+.quilt .stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 40px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, #d9a46a 0 60px, #cf9a60 60px 120px);
+}
+.quilt .stage[data-drape='bed'] {
+  background:
+    linear-gradient(#8a5a35 0 18%, transparent 18%) top / 100% 100% no-repeat,
+    linear-gradient(#f7ead2, #e9d2ae);
+}
+.quilt .stage[data-drape='picnic'] { background: linear-gradient(#bfe3ff, #dff3ff 30%, #8fd17d 30%, #5fae5a); }
+.quilt .blanket {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  height: 94%;
+  aspect-ratio: 1;
+  max-width: 94%;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: #fff4dc;
+  outline: 4px dashed #c98a5e;
+  outline-offset: -6px;
+  box-shadow: 0 8px #00000030;
+}
+.quilt .stage[data-drape='picnic'] .blanket { rotate: -4deg; }
+.quilt .patch {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  border-style: dashed;
+  background: #fffaf0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.quilt .patch[data-fabric]:not([data-fabric='']) { border-style: solid; }
+/* Running stitches round every sewn patch. */
+.quilt .patch[data-fabric]:not([data-fabric=''])::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed #ffffffb0;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.quilt .patch svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.quilt .patch .sewn { position: relative; font-size: clamp(30px, 4vw, 48px); filter: drop-shadow(0 2px #00000040); }
+.quilt .reaction { position: absolute; right: 6%; top: 8%; font-size: clamp(30px, 4vw, 48px); pointer-events: none; }
+
+.quilt .quilt-rack {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(88px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  background: #5a3420;
+  border-radius: 34px;
+}
+.quilt-rack button { height: 88px; box-shadow: none; }
+.quilt-rack button[hidden] { display: none; }
+.quilt .bolt { background: var(--c); border-color: #ffffffcc; }

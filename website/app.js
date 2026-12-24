@@ -45,7 +45,7 @@
     village: {
       src: 'assets/hero-village.webp',
       alt: 'Ramble Hollow winter village plaza with Luma the Lantern Sprite, Nubbin the Lop-Eared Bunny, snow-covered cottages, and 3D pine trees',
-      caption: 'Hand-painted winter village with 12 animated 3D plushie friends.',
+      caption: 'Painted winter village with 12 animated 3D plushie friends.',
     },
     flyin: {
       src: 'assets/flyin-3d.webp',
