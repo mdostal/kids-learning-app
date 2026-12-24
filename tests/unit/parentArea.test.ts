@@ -148,6 +148,19 @@ describe('ParentArea: the grown-up gate', () => {
     expect(s.area.unlocked).toBe(true);
   });
 
+  it('lifting the holding finger does not type the key now under it (PANT-2403)', () => {
+    s.area.open();
+    hold(s, HOLD_MS);
+    const five = [...document.querySelectorAll<HTMLButtonElement>('#parent .p-num-key')].find((x) => x.textContent === '5')!;
+    // The finger went down on Hold, so the tablet's click lands on the pad with no press of its own.
+    five.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(q('.p-typed')!.textContent).not.toContain('5');
+    // A real tap on the pad (finger down on it, then click) still types.
+    fire(five, 'pointerdown');
+    five.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    expect(q('.p-typed')!.textContent).toContain('5');
+  });
+
   it('the right answer opens the settings', () => {
     unlock(s);
     expect(s.area.unlocked).toBe(true);
