@@ -28,6 +28,7 @@ import { addBandSign } from './bandSign';
 import { addKitchenSign } from './kitchenSign';
 import { addMailroomSign } from './mailroomSign';
 import { addGreenhouseSign } from './greenhouseSign';
+import { addOrigamiSign } from './origamiSign';
 import { addJewelerSign } from './jewelerSign';
 import { addKiteSign } from './kiteSign';
 import { addToymakerSign } from './toymakerSign';
@@ -173,6 +174,8 @@ export class LanternWorldScene extends WorldScene {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       if (studioOpen('kitchen')) addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
+    // The Brookside Pavilion's origami folding bench on Hop Dock (PANT-2847).
+    if (place.id === 'hop-dock') addOrigamiSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
     if (studioOpen('toymaker') && place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Reading Cabin's puppet theater (PANT-2841).

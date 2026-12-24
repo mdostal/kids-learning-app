@@ -11,6 +11,7 @@ import { readCraft, type CraftSave } from './lantern/lanternCraft';
 import { readJeweler, type JewelerSave } from './lantern/jeweler';
 import { readTheater, type TheaterSave } from './lantern/theater';
 import { readQuiltSave, type QuiltSave } from './lantern/quilt';
+import { parseOrigami, type OrigamiSave } from './lantern/origami';
 import { readKiteSave, type KiteSave } from './lantern/kites';
 import { readSalon, type SalonSave } from './lantern/salon';
 import { readWeatherSave, type WeatherSave } from './lantern/weather';
@@ -161,6 +162,8 @@ export interface Child {
   theater?: TheaterSave;
   /** The Patchwork Quilt studio's next lesson, free-play quilt and drape (PANT-2837). */
   quilt?: QuiltSave;
+  /** The Origami Folding Bench's finished lessons and the fleet on the brook (PANT-2847). */
+  origami?: OrigamiSave;
   /** The Kite & Wind-Spinner Workshop's next lesson, free-play kite and bell round (PANT-2846). */
   kites?: KiteSave;
   /** The Sky Deck Weather Conductor's next lesson and free-play sky (PANT-2844). */
@@ -455,6 +458,8 @@ function parseChild(v: unknown): Child | null {
   if (theater) child.theater = theater;
   const quilt = readQuiltSave(o.quilt);
   if (quilt) child.quilt = quilt;
+  const origami = parseOrigami(o.origami);
+  if (origami) child.origami = origami;
   const kites = readKiteSave(o.kites);
   if (kites) child.kites = kites;
   const weather = readWeatherSave(o.weather);
@@ -600,6 +605,7 @@ function cloneChild(c: Child): Child {
   if (c.jeweler) copy.jeweler = readJeweler(c.jeweler);
   if (c.theater) copy.theater = readTheater(c.theater);
   if (c.quilt) copy.quilt = readQuiltSave(c.quilt);
+  if (c.origami) copy.origami = parseOrigami(c.origami);
   if (c.kites) copy.kites = readKiteSave(c.kites);
   if (c.weather) copy.weather = readWeatherSave(c.weather);
   if (c.salon) copy.salon = readSalon(c.salon);
@@ -1083,6 +1089,14 @@ export class Progress {
     const greenhouse = readGreenhouse(save);
     if (greenhouse) this.me.greenhouse = greenhouse;
     else delete this.me.greenhouse;
+    this.changed();
+  }
+
+  /** Keep the Origami Folding Bench's finished lessons and fleet for this child (PANT-2847). */
+  setOrigami(save: OrigamiSave): void {
+    const origami = parseOrigami(save);
+    if (origami) this.me.origami = origami;
+    else delete this.me.origami;
     this.changed();
   }
 
@@ -1583,6 +1597,7 @@ export class Progress {
       !me.jeweler &&
       !me.theater &&
       !me.quilt &&
+      !me.origami &&
       !me.kites &&
       !me.weather &&
       !me.salon &&
@@ -1618,6 +1633,7 @@ export class Progress {
     delete me.jeweler;
     delete me.theater;
     delete me.quilt;
+    delete me.origami;
     delete me.kites;
     delete me.weather;
     delete me.salon;
