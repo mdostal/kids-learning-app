@@ -7,6 +7,12 @@ import { TEST_GAME_GLOBAL } from '../../src/core/look';
  * also hears presses that land outside its canvas, so without a guard a press on the sum's keypad
  * acted on whatever map sign or door lay under the key (seen 12-23: the last digit of the sum sat over
  * the Hanukkah door, and the game was in Hanukkah when the grown-up came back).
+ *
+ * The sheet itself already stops finger presses (parentArea.ts stops touchstart), so it was mouse
+ * presses that got through: a desktop browser. The finger tap below stays as a guard on that older rule.
+ * The painted look is the strict half: the guide's place is read before and after (this failed before
+ * the hold was added). The flat look marks no guide place, so there the check is that the guide is not
+ * leaving and the hub is still the scene after the walk to any door would have ended.
  */
 
 /** Where every thing a tap can act on sits on the page (viewport px), from the running scenes. */
@@ -46,7 +52,8 @@ for (const [look, scene] of [['classic', 'hub'], ['lantern', 'home']] as const) 
     await page.waitForTimeout(1500);
     const things = await tappable(page);
     expect(things.length, 'things a tap can act on, under the gate').toBeGreaterThan(2);
-    const before = { at: await game.getAttribute('data-guide-at'), card: await game.getAttribute('data-card') };
+    const state = async () => ({ at: await game.getAttribute('data-guide-at'), card: await game.getAttribute('data-card'), leaving: await game.getAttribute('data-leaving') });
+    const before = await state();
 
     await tapSpot(page, SPOTS.grownUp);
     await expect(game).toHaveAttribute('data-parent', 'gate', { timeout: waitFor(10_000) });
@@ -60,9 +67,10 @@ for (const [look, scene] of [['classic', 'hub'], ['lantern', 'home']] as const) 
       await page.mouse.click(t.x, t.y);
       await page.touchscreen.tap(t.x, t.y);
     }
-    await page.waitForTimeout(4000);
+    // Long enough for a walk across the whole screen and the fade into a place.
+    await page.waitForTimeout(6000);
     await expect(game).toHaveAttribute('data-parent', 'gate');
     await expectScene(page, scene);
-    expect({ at: await game.getAttribute('data-guide-at'), card: await game.getAttribute('data-card') }).toEqual(before);
+    expect(await state()).toEqual(before);
   });
 }
