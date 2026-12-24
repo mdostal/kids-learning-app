@@ -1,6 +1,7 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace, welcomed } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { studioOpen } from '../../src/core/lantern/studios';
 
 /*
  * PANT-2841 (docs/plan/puppet-theater.md): the Shadow Puppet & Storybook Theater opens from
@@ -9,6 +10,8 @@ import { answerCard } from './lantern-helpers';
  * Deeper (a three-beat fable: weather backdrops and feeling props), then free play with a
  * recorded show that replays and is kept for the child.
  */
+// Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
+test.skip(!studioOpen('theater'), 'studio closed until its hands-on revamp');
 test.use({ viewport: { width: 1024, height: 768 } });
 
 async function openTheater(page: Page) {

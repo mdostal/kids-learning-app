@@ -1,12 +1,15 @@
 import { expect, test, waitFor, type Page } from './test';
 import { expectScene, openMap, recordSpeech, spoken, tapDesign, tapMapPlace } from './helpers';
 import { answerCard } from './lantern-helpers';
+import { studioOpen } from '../../src/core/lantern/studios';
 
 /*
  * PANT-2846 (docs/plan/kites.md): the Kite & Wind-Spinner Workshop opens from the sign on
  * Cloud Meadow's Breeze Ridge. The shapes lesson, then free play: build a dragon kite, fly it
  * and catch a bell. The free-play kite is kept for the child.
  */
+// Closed until its hands-on revamp (src/core/lantern/studios.ts): this spec runs again when the studio opens.
+test.skip(!studioOpen('kites'), 'studio closed until its hands-on revamp');
 test.use({ viewport: { width: 1024, height: 768 } });
 
 async function openWorkshop(page: Page) {

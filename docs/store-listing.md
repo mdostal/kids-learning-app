@@ -1,6 +1,6 @@
 # Store listing text (draft)
 
-Draft for the founder to approve. Facts checked against the release branch on 2026-12-22: 10 worlds, 118 games, no ads, no purchases, no accounts, nothing sent off the tablet. Form answers are in docs/store.md; this file is the words.
+The Google Play text below is what was sent for review on 2026-12-23 (version 1.0.0). The Apple text is in `tools/store/apple-listing.json` for upload. Facts checked against the release branch on 2026-12-22: 10 worlds, 118 games, no ads, no purchases, no accounts, nothing sent off the tablet. Form answers are in docs/store.md; this file is the words.
 
 Store rules this draft follows: no "free", prices or rankings in the app name or subtitle (both stores reject that); they are fine in the description.
 
@@ -16,7 +16,7 @@ Store rules this draft follows: no "free", prices or rankings in the app name or
 
 **Full description** (4,000 max)
 
-    Ramble Hollow is a cozy, hand-painted snow village full of learning games for children ages 3 to 7.
+    Ramble Hollow is a cozy, painted snow village full of learning games for children ages 3 to 7.
 
     Your child walks around the village with a small plush guide, rides the sled, rings the chimes on the bridge, and taps a sign to step into a game. Every game is spoken out loud, so a child who cannot read yet can play alone.
 
@@ -49,7 +49,7 @@ Store rules this draft follows: no "free", prices or rankings in the app name or
 
 **Category:** Education. **Tags:** Education, Educational games (pick from Play's list).
 **Target audience:** "5 and under", "6-8" and "9-12" (children only, which puts the app in the Families program).
-**Contact email, website:** founder to give the email; website `https://ramblehollow.com`.
+**Contact email, website:** `me@mdostal.com` (the address the live privacy policy already prints) and `https://ramblehollow.com`. Both are on the Play listing since 2026-12-23.
 **Privacy policy:** `https://ramblehollow.app/privacy.html` (live, checked 2026-12-22).
 
 ## Apple App Store (iPad)
@@ -70,8 +70,8 @@ Store rules this draft follows: no "free", prices or rankings in the app name or
 
     phonics,letters,abc,counting,numbers,preschool,kindergarten,toddler,tracing,reading,math,offline
 
-**Description:** the Google Play full description above.
-**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under" proposed (Apple allows one band and it cannot be changed after approval).
+**Description:** the Google Play full description above. The store images are labelled as made with AI on Play, so the text says "painted", not "hand-painted".
+**Category:** Education (primary), Games > Family (secondary). **Made for Kids:** on. Age band: "5 and under", set on 2026-12-23 (Apple allows one band and it cannot be changed after approval).
 **Support URL:** `https://ramblehollow.com`. **Privacy policy URL:** as above.
 **Review notes**
 

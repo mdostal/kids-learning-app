@@ -12,12 +12,14 @@ The app is **free** with no money anywhere: no purchases, subscriptions, ads, up
 | In-app purchases, subscriptions | None | Same |
 | Ads, ad SDKs | None | No ad or analytics dependency in `package.json`; no network calls |
 | Account or sign-up | None | Children are badges on the device, no login |
-| Data collected or shared | **None**. Progress, settings, children's badges and optional first names, and saved pictures stay on the tablet (localStorage and IndexedDB) | `tests/unit/privacy.test.ts` fails if `src/` adds `fetch`, XHR, WebSocket, beacons, outside URLs or links |
+| Data collected or shared | **None**. Progress, settings, children's badges and optional first names, and saved pictures stay on the tablet (localStorage and IndexedDB; in the apps the progress is also mirrored to the app's own settings store on the tablet) | `tests/unit/privacy.test.ts` fails if `src/` adds `fetch`, XHR, WebSocket, beacons, outside URLs or links |
+| Backup | The tablet's own backup (the family's Google or iCloud backup, if they have it on) carries the progress mirror. The app has no account, no sync and no server | `android/app/src/main/res/xml/data_extraction_rules.xml`, `backup_rules.xml`; `src/core/backupMirror.ts`; docs/android.md, docs/ios.md |
+| A file the grown-up keeps | In the grown-ups' area a grown-up can save a copy of the progress as a file and bring one back. The file goes through the device's own download, share sheet and file picker; the app sends it nowhere | `src/core/progressCopy.ts`, `src/parent/copyFile.ts`, `tests/e2e/keep-progress.spec.ts` |
 | Tracking (Apple ATT) | No tracking, no tracking domains | `ios/App/App/PrivacyInfo.xcprivacy` |
 | Location, camera, microphone, contacts | Not used. No permission is requested | Android manifest has only `INTERNET` (template, see docs/decisions.md); iOS asks for nothing |
 | Outside links in kid screens | None. There are no outside links in the app at all | Same test |
 | Chat, user content shared | None. Drawings stay on the device | |
-| Parent area | Behind a grown-up gate: hold 3 seconds, then a sum. Settings, reset, the Progress page and the privacy policy are there | `src/core/gate.ts`, `tests/e2e/progress.spec.ts` |
+| Parent area | Behind a grown-up gate: hold 3 seconds, then a sum. Settings, reset, the Progress page, "Keep the progress" and the privacy policy are there | `src/core/gate.ts`, `tests/e2e/progress.spec.ts` |
 | Speech | Recorded clips shipped inside the app, with the device's own text-to-speech as the fallback, all offline. Nothing is recorded; the app never uses the microphone | `src/core/lines.ts`, `src/native.ts` |
 | Works offline | Yes, fully | |
 
@@ -38,7 +40,10 @@ In Play Console, open **Policy and programs, App content**:
 - [ ] **App access:** all functionality is available without special access (no login).
 - [ ] **Content rating:** IARC questionnaire, category for a game or reference app for children. No violence, fear, gambling, user interaction, sharing of location, or purchases. Expect "Everyone" / PEGI 3.
 - [ ] **Target audience and content:** age groups "5 and under", "6-8" and "9-12" (founder, 2026-12-22: "from zero to like twelve"; the games are made for about 3 to 7). With only children's age groups selected, the app is in the **Families** program and must follow the Families policy: no ads (or only certified ad SDKs), no collection of device identifiers from children, and a privacy policy. The app meets all of it.
-- [ ] **Data safety:** "Does your app collect or share any of the required user data types?" **No**. Data is stored only on the device and never sent off it, which Play does not count as collection. Encryption in transit: not applicable (nothing is sent). Deletion: the grown-ups' area resets a child or removes it; uninstalling deletes everything.
+- [ ] **Data safety:** "Does your app collect or share any of the required user data types?" **No**. Data is stored only on the device and never sent off it by the app, which Play does not count as collection. Encryption in transit: not applicable (nothing is sent). Deletion: the grown-ups' area resets a child or removes it; uninstalling deletes everything on the tablet.
+  - **The device backup does not change this answer** (added 2026-12-23). Play's help says data is "collected" when the developer uses the app to retrieve it off the device ([Data safety help](https://support.google.com/googleplay/android-developer/answer/10787469)). Auto Backup is the user's own device backup into the user's own Google account: the developer never receives it and has no server for it, and on Android 9 and newer it is encrypted with the device's screen lock so that Google cannot read it either ([Auto Backup](https://developer.android.com/identity/data/autobackup)). The help page does not name Auto Backup, so this is our reading of its definition, not a sentence in it. The privacy policy says the backup exists and whose it is.
+  - **The copy file does not change it either.** The grown-up saves it and puts it where they like; the app never transmits it.
+  - If the form asks about data deletion requests: there is nothing held by the developer to delete. A family removes the backup copy in their Google account's backup settings. Uninstalling the app does not remove it from the backup at once.
 - [ ] **Government apps, financial features, health:** no.
 - [ ] **News app:** no.
 
@@ -60,11 +65,11 @@ In Play Console, open **Policy and programs, App content**:
 
 ## Apple App Store: Kids Category
 
-App Store Connect, the app's page:
+App Store Connect, the app's page. All of this was done for version 1.1.0 on 2026-12-23, when it went to App Review (docs/ios.md, "Store submission"); the list stays as the check for later versions.
 
 - [ ] **Category:** primary Education (or Games). Turn on **Made for Kids** and pick one age range. Apple allows only one of 5 and under, 6-8 and 9-11, and it cannot be changed after approval; the proposal is **5 and under**, the band most of the games are made for (the founder asked for 0 to 12, which Apple has no band for). An app in the Kids Category must follow App Review Guideline 1.3 and 5.1.4: no third-party analytics or ads, no outside links, purchases or other distractions unless behind a parental gate, and no sending data off the device about children. The app has no outside links or purchases, and its settings are behind the grown-up gate anyway.
 - [ ] **Age rating:** answer "None" to every content question and "No" to web access, user-generated content, messaging, gambling and contests. Made for Kids sets the rating to match the age range.
-- [ ] **App Privacy:** "Do you or your third-party partners collect data from this app?" **No**. The listing then shows "Data Not Collected". This matches `PrivacyInfo.xcprivacy`.
+- [ ] **App Privacy:** "Do you or your third-party partners collect data from this app?" **No**. The listing then shows "Data Not Collected". This matches `PrivacyInfo.xcprivacy`. The iPad's own backup carrying the app's files is not collection by the developer, and the copy file a grown-up saves is theirs. The privacy manifest does declare one required-reason API since 2026-12-23: UserDefaults, reason `CA92.1` (docs/ios.md). That is a declaration of an API the app uses on the device, not of data collected, and it does not change the App Privacy answer.
 - [ ] **Privacy policy URL:** the hosted URL above.
 - [ ] **Pricing and availability:** Free (price tier 0), all countries.
 - [ ] **Export compliance:** answered by `ITSAppUsesNonExemptEncryption = false` in `Info.plist`, so App Store Connect does not ask.
@@ -85,4 +90,4 @@ App Store Connect, the app's page:
 
 ## Keeping it true
 
-If a future change adds anything the forms above answer "no" to (a network call, an analytics or crash SDK, a link out, a permission, a purchase), the Data safety form, App Privacy answers, privacy manifest and privacy policy must change first, and the Families and Kids Category rules may forbid it outright. The guard test in `tests/unit/privacy.test.ts` is there to make that a deliberate decision.
+If a future change adds anything the forms above answer "no" to (a network call, an analytics or crash SDK, a link out, a permission, a purchase, an account, any sync that is not the device's own backup), the Data safety form, App Privacy answers, privacy manifest and privacy policy must change first, and the Families and Kids Category rules may forbid it outright. The guard test in `tests/unit/privacy.test.ts` is there to make that a deliberate decision.

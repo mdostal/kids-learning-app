@@ -533,6 +533,11 @@ export class LearningSessionStore {
     }
   }
 
+  /** The saved state was replaced from outside play (a grown-up brought back a copy): read it again. */
+  reload(): void {
+    this.data = this.load();
+  }
+
   /** Format a top-3 candidate list for plain-text diagnostics. */
   static formatExplain(c: ScoredCandidate): string {
     return `${c.node.name} (${Math.round(c.score)} pts · ZPD ${c.breakdown.zpd}, Rev ${c.breakdown.review}, Subj ${c.breakdown.subject}, Var ${c.breakdown.variety}) — ${c.why}`;

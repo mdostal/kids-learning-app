@@ -11,6 +11,7 @@ import { critterKey, LANTERN_ASSETS, loadPaintedFile } from '../../core/lantern/
 import { buddyTarget, FRIEND_GREET_TONES, friendsInPlace, type FriendId } from '../../core/lantern/friends';
 import { HALO_PAD, paintedPlace, pinAt, PLAQUE, plaqueAt, PREVIEW_PLACES, previewPlaceId, type Hotspot, type PaintedPlace } from '../../core/lantern/places';
 import { CLAY_HUT_OPEN } from '../../core/lantern/clay';
+import { studioOpen } from '../../core/lantern/studios';
 import { currentQualityTier, detectDeviceFacts, type QualityTier } from '../../core/lantern/quality';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../core/layout';
 import { Tones } from '../../core/sound';
@@ -167,18 +168,18 @@ export class LanternWorldScene extends WorldScene {
     // The Chime Bridge Pavilion's band jam studio (PANT-2833).
     if (place.id === 'music-pond') addBandSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Tide Pools beach hut's charm jeweler (PANT-2840).
-    if (place.id === 'tide-pools-hut') addJewelerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (studioOpen('jeweler') && place.id === 'tide-pools-hut') addJewelerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Sprout Patch potting shed's greenhouse and kitchen studios.
     if (place.id === 'sprout-patch-shed') {
       addGreenhouseSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
-      addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+      if (studioOpen('kitchen')) addKitchenSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
     // The Brookside Pavilion's origami folding bench on Hop Dock (PANT-2847).
     if (place.id === 'hop-dock') addOrigamiSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Pine Woods carpenter shed's wooden toymaker bench (PANT-2839).
-    if (place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (studioOpen('toymaker') && place.id === 'leafy-trail') addToymakerSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     // The Reading Cabin's puppet theater (PANT-2841).
-    if (place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (studioOpen('theater') && place.id === 'reading-cabin') addTheaterSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     for (const at of Object.values(place.seats ?? {})) {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.svc.sound.play(Tones.tap));
     }
@@ -203,16 +204,16 @@ export class LanternWorldScene extends WorldScene {
       this.addSpot(this.halo(at, HALO_WAY), at.standAt, () => this.sky?.bounceOn(id));
     }
     // The Paper Porch's Village Post Office mailroom (PANT-2848).
-    if (place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+    if (studioOpen('mailroom') && place.id === 'paper-porch') addMailroomSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     if (CLAY_HUT_OPEN && place.id === 'picture-pond-clearing') this.addClaySign();
     if (place.id === 'cloud-meadow-sky') {
       this.addTrainSign();
-      addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+      if (studioOpen('weather')) addWeatherSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
       // Breeze Ridge's kite workshop (PANT-2846).
-      addKiteSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
+      if (studioOpen('kites')) addKiteSign(this, this.svc, (img, standAt, action) => this.addSpot(img, standAt, action));
     }
     if (place.id === 'firefly-glen') this.addLanternCraftSign();
-    if (place.id === 'reading-cabin') this.addQuiltSign();
+    if (studioOpen('quilt') && place.id === 'reading-cabin') this.addQuiltSign();
   }
 
   /** The Riverbank Clay Hut (PANT-2835): a painted sign above the pond's bank opens the pottery wheel and kiln. */
