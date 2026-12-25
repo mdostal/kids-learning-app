@@ -335,6 +335,27 @@ const GATE_PROTECTS: readonly { id: string; words: string; svg: string }[] = [
   },
 ];
 
+/**
+ * The gate's number pads take a pointer click only when the finger also went
+ * down on the pad. The pad replaces the Hold button while the finger is still
+ * holding it, so lifting that finger would otherwise "tap" the key now under
+ * it (a stray 5 on tablets, PANT-2403). Keyboard clicks (detail 0) always count.
+ */
+function pressedHere() {
+  let down = false;
+  return {
+    watch(pad: HTMLElement): HTMLElement {
+      pad.addEventListener('pointerdown', () => (down = true));
+      return pad;
+    },
+    ok(e: Event): boolean {
+      const took = (e as MouseEvent).detail === 0 || down;
+      down = false;
+      return took;
+    },
+  };
+}
+
 export class ParentArea {
   readonly root: HTMLDivElement;
   private gate: GrownUpGate;
@@ -653,10 +674,11 @@ export class ParentArea {
   /** A number pad: big digit keys and a delete key. Calls `typed` with what has been typed so far. */
   private numberPad(className: string, typed: (digits: string) => void, max: number): HTMLElement {
     let digits = '';
+    const pressed = pressedHere();
     const key = (d: string) => {
       const b = el('button', { type: 'button', className: className, textContent: d });
-      b.addEventListener('click', () => {
-        if (digits.length >= max) return;
+      b.addEventListener('click', (e) => {
+        if (!pressed.ok(e) || digits.length >= max) return;
         digits += d;
         typed(digits);
       });
@@ -664,11 +686,12 @@ export class ParentArea {
     };
     const back = el('button', { type: 'button', className: `${className} p-num-back`, textContent: '⌫' });
     back.setAttribute('aria-label', 'Delete last digit');
-    back.addEventListener('click', () => {
+    back.addEventListener('click', (e) => {
+      if (!pressed.ok(e)) return;
       digits = digits.slice(0, -1);
       typed(digits);
     });
-    return el('div', { className: 'p-num-pad' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), back, key('0'));
+    return pressed.watch(el('div', { className: 'p-num-pad' }, ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key), back, key('0')));
   }
 
   /** The second step: a two-step sum, answered on the number pad. It checks as soon as two digits are typed. */
@@ -732,10 +755,11 @@ export class ParentArea {
         this.renderGate(); // too many wrong: back to the hold, which rests
       }
     };
+    const pressed = pressedHere();
     const digit = (d: string) => {
       const b = el('button', { type: 'button', className: 'p-pin-key', textContent: d });
-      b.addEventListener('click', () => {
-        if (typed.length < PIN_MAX) {
+      b.addEventListener('click', (e) => {
+        if (pressed.ok(e) && typed.length < PIN_MAX) {
           typed += d;
           update();
         }
@@ -744,12 +768,15 @@ export class ParentArea {
     };
     const backspace = el('button', { type: 'button', className: 'p-pin-key p-pin-back', textContent: '⌫' });
     backspace.setAttribute('aria-label', 'Delete last digit');
-    backspace.addEventListener('click', () => {
+    backspace.addEventListener('click', (e) => {
+      if (!pressed.ok(e)) return;
       typed = typed.slice(0, -1);
       update();
     });
     const ok = el('button', { type: 'button', className: 'p-pin-key p-pin-ok', textContent: 'OK' });
-    ok.addEventListener('click', () => void submit());
+    ok.addEventListener('click', (e) => {
+      if (pressed.ok(e)) void submit();
+    });
     const keys = [
       ...['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(digit),
       backspace,
@@ -762,7 +789,7 @@ export class ParentArea {
         'div',
         { className: 'p-card p-gate' },
         this.gateHeader(),
-        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, el('div', { className: 'p-pin-pad' }, ...keys), wrongMsg),
+        el('div', { className: 'p-gate-step' }, el('p', { className: 'p-pin-ask', textContent: 'Type your PIN.' }), dots, pressed.watch(el('div', { className: 'p-pin-pad' }, ...keys)), wrongMsg),
         this.chevronClose(),
       ),
     );
