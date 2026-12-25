@@ -153,3 +153,27 @@ How the website and the API behave here, so it does not have to be found twice:
 - Screenshots can be replaced through the API while the version is "Rejected" (`tools/store/asc-listing.mjs … screenshots`).
 
 For a later version: the kids-category checklist is in docs/store.md.
+
+## Version 1.1.1 and TestFlight (2026-12-24, evening)
+
+1.1.0 stayed in Apple's review untouched. Next to it:
+
+- **TestFlight.** An internal tester group "Ramble Hollow family" exists for the app (made through the API: `POST /v1/betaGroups` with `isInternalGroup` and `hasAccessToAllBuilds`, then `POST /v1/betaTesters`). The founder's two logins on the team are in it, so every processed build shows in the TestFlight app on his iPad with no beta review. Other people on the team are not in it; the team's other tester lists belong to Shindig.
+- **Build 1.1.1 (1)** was built by path C from main `669056e2` and uploaded. It is on TestFlight. It is not attached to an App Store version: a new version can only be made once 1.1.0 is "Ready for Sale". The next upload of 1.1.1 would need build number 2.
+- What 1.1.1 changes for the iPad: the privacy text and credits in the grown-ups area no longer name Android or Google backup (guideline 2.3.10), and "On this tablet" says the game is kept by the app, not by the browser. The wording comes from `privacyPolicyFor` and `creditsFor` and follows `Capacitor.getPlatform()`.
+
+When Apple approves 1.1.0:
+
+1. Make version 1.1.1 on the app's page (or `POST /v1/appStoreVersions`), with "What's New" text.
+2. Attach build 1.1.1 (1).
+3. Put the four Kids Category answers in the review notes (`tools/store/apple-listing.json` has them), so the automated question does not come again.
+4. Add for review and submit (the API calls are listed above under "Store submission").
+
+If Apple sends 1.1.0 back for the wording instead, take 1.1.0 out of review, raise its build number, or submit 1.1.1 in its place: the 1.1.1 build already has the fix.
+
+Checked on 2026-12-24: the signed build is `app.ramblehollow` 1.1.1 (1), passed `altool --validate-app`, and its web files hold the iPad wording. The same sources were run as the Android app in an emulator, where the grown-ups area showed the Android wording. The iPad wording itself was not looked at on a device or in the simulator (nothing there can press through the gate); it is covered by the unit tests in `tests/unit/installHelp.test.ts` and `privacy.test.ts`.
+
+### An iPad held upright
+
+Nothing to fix in the app. From iPadOS 26 the system shows a landscape-only app upright, as a band with black bars, when the iPad is held upright, and fills the screen when it is turned. Before iPadOS 26 the same app showed sideways until the iPad was turned. The game is a landscape game on every device. Apple says `UIRequiresFullScreen` will be ignored in a later release; when that happens the app's window can be any size, which the game already handles in a browser (it scales to fit and keeps its shape).
+

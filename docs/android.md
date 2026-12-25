@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.1 / 5. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24. The next upload after it needs 6). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.1 / 5. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. On 2026-12-24 the internal testing track got 1.1.1 / 5, built from main `669056e2`. The next upload needs 6). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
@@ -34,6 +34,8 @@ The debug APK is signed with a debug key and is for testing only. Play only acce
 - No service worker in the app. Capacitor serves the files from the APK, so it works offline from the first launch.
 - Permissions: only `INTERNET`, which the Capacitor template needs. The app loads nothing from the network (`tests/unit/privacy.test.ts` fails if `src/` ever adds a network call or an outside link). Removing the permission has not been tried on a device, so it stays for now (docs/decisions.md).
 - WebView debugging is on in debug builds and off in release builds (Capacitor's default).
+- Every launch logs "Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')". It comes from Capacitor's own `SystemBars` plugin, which writes `--safe-area-inset-*` values before the page exists. The game uses none of those values, so nothing is lost. Left as it is (triage t-086): switching the plugin's inset handling off would also change how the keyboard and the system bars behave.
+- The grown-ups area speaks about an Android tablet only: its privacy text, credits and "On this tablet" follow `Capacitor.getPlatform()` (`privacyPolicyFor`, `creditsFor` in `src/parent/`). Seen in the emulator on 2026-12-24 with 1.1.1.
 
 ## The device's backup keeps the progress
 
@@ -100,6 +102,8 @@ The founder does this from his own Play Console account. See docs/store.md for t
 2. Upload `kids-learning-app-release.aab` to a testing track first.
 3. A personal developer account created after Nov 13, 2023 must run a **closed test with at least 12 testers opted in for 14 days in a row** before production access ([Play Console help](https://support.google.com/googleplay/android-developer/answer/14151465)). Organization accounts are not covered by this rule. Budget about three weeks for the first release.
 4. Fill in the App content section (docs/store.md), then apply for production access and roll out.
+
+A new build on the internal testing track (done for every version so far): Test and release, Internal testing, **Create new release**, upload the bundle, release notes, **Next**, **Save and publish**, then **Save and publish** once more in the box "Publish change on Google Play?". It goes to the testers at once and does not touch a production review that is running. In the T3 browser the second button is inside a `material-dialog`; the first button with that name on the page is not it.
 
 ## Changing the app id or name
 
