@@ -286,6 +286,13 @@ describe('the grown-ups area: On this tablet', () => {
     expect(privacy).not.toMatch(/Android|Google/);
     expect(q('.p-credits')!.textContent).not.toMatch(/android/i);
     expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/ios');
+    // Nothing on the whole Device tab names another mobile platform or its store and browser.
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/Android|Google Play|Chrome|Play Store/);
+    // The Android app the other way round.
+    openDevice(fakeSource({ installed: true }).src, 'android');
+    expect(q('.p-privacy')!.textContent).toContain('Google backup');
+    expect(q('[data-panel="device"]')!.textContent).not.toMatch(/iCloud|iPad|Safari|App Store|@capacitor\/ios/);
+    expect(q('.p-credits')!.textContent).toContain('@capacitor/core and @capacitor/android');
     // A browser keeps the full text.
     openDevice(fakeSource({ platform: 'ios' }).src);
     expect(q('.p-privacy')!.textContent).toContain('Google or iCloud backup');

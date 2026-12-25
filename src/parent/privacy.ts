@@ -3,7 +3,7 @@
  * public/privacy.html for the store listings (docs/store.md). A unit test keeps the two the same.
  */
 
-export const PRIVACY_UPDATED = '2026-12-23';
+export const PRIVACY_UPDATED = '2026-12-24';
 
 export interface PolicyPart {
   readonly heading: string;
@@ -26,6 +26,7 @@ interface PolicySource {
   readonly text: readonly PolicyLine[];
 }
 
+const REMOVE_START = "Reset progress in this area clears a child's stars. Removing a child removes everything the app kept about that child. Deleting the app removes everything it kept on this tablet.";
 const BACKUP_END = "that backup can include the app's storage. That is your own backup, controlled by your device settings; we never see it.";
 const MIRROR_START = "So that such a backup can bring the progress back on a new or reset tablet, ";
 const MIRROR_COPY = " a second copy of each child's stars, levels and settings (with the first name, if one was typed) in the app's own settings on the device.";
@@ -42,10 +43,14 @@ const POLICY: readonly PolicySource[] = [
     heading: 'What stays on the device',
     text: [
       "Stars, levels and settings for each child, the animal badge and the optional first name a grown-up types, and the pictures saved in the app. They are kept in the app's own storage on this tablet and are never sent anywhere.",
-      'Reset progress in this area clears a child\'s stars. Removing a child removes everything the app kept about that child. Deleting the app removes everything it kept on this tablet; if the tablet\'s own backup is on, it can bring the progress back when the app is installed again.',
+      {
+        all: `${REMOVE_START} If the tablet's own backup is on, it can bring the progress back: on an Android tablet when the app is installed again, on an iPad when the whole iPad is restored from its backup.`,
+        android: `${REMOVE_START} If the tablet's own backup is on, it can bring the progress back when the app is installed again.`,
+        ios: `${REMOVE_START} If the tablet's own backup is on, it can bring the progress back when the whole tablet is restored from that backup.`,
+      },
       {
         all: `If you back up the whole tablet (for example with your Google or iCloud backup), ${BACKUP_END}`,
-        android: `If you back up the whole tablet (for example with your Google backup), ${BACKUP_END}`,
+        android: 'If your Google backup is on, it carries one small part of the app: the second copy described next. That is your own backup, controlled by your device settings; we never see it.',
         ios: `If you back up the whole tablet (for example with your iCloud backup), ${BACKUP_END}`,
       },
       {

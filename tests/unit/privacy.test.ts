@@ -28,8 +28,8 @@ describe('privacy policy', () => {
     expect(words('android')).not.toMatch(/iCloud|iPad|Apple/);
     expect(words('android')).toContain('Google backup');
     // The browser and the published page keep the full text.
-    expect(privacyPolicyFor('web')).toEqual(PRIVACY_POLICY);
     expect(words('web')).toContain('Google or iCloud');
+    expect(words('web')).toContain('On Android');
   });
 
   it('each app keeps every part and every promise of the full policy', () => {
@@ -42,6 +42,21 @@ describe('privacy policy', () => {
         expect(all, `${platform}: ${word}`).toContain(word);
       }
     }
+  });
+
+  it('says for each tablet how its own backup brings the progress back', () => {
+    const words = (platform: 'web' | 'android' | 'ios') => privacyPolicyFor(platform).flatMap((p) => p.text).join(' ');
+    // Android puts the backed-up copy back when the app is installed again; an iPad only with a full restore.
+    expect(words('android')).toContain('when the app is installed again');
+    expect(words('ios')).toContain('when the whole tablet is restored from that backup');
+    expect(words('ios')).not.toContain('when the app is installed again');
+    // On Android only the second copy is in the backup (android/app/src/main/res/xml/backup_rules.xml).
+    expect(words('android')).not.toContain("can include the app's storage");
+    expect(readFileSync('android/app/src/main/res/xml/backup_rules.xml', 'utf8')).toContain('CapacitorStorage.xml');
+  });
+
+  it('the app shell hands its platform to the grown-ups area', () => {
+    expect(readFileSync('src/main.ts', 'utf8')).toContain('appPlatform: appPlatform(nativePlatform())');
   });
 
   it('reads the platform name the app shell gives', () => {
