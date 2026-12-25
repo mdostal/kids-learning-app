@@ -10,7 +10,28 @@ export interface PolicyPart {
   readonly text: readonly string[];
 }
 
-export const PRIVACY_POLICY: readonly PolicyPart[] = [
+/** Where the game runs: a browser (or the installed web app), the Android app, or the iPad app. */
+export type AppPlatform = 'web' | 'android' | 'ios';
+
+/**
+ * One paragraph of the policy. A plain string reads the same everywhere. A paragraph that speaks
+ * about one kind of tablet has its own wording inside each app, so the iPad app never talks about
+ * Android and the other way round (the stores ask for that: Apple's guideline 2.3.10). `all` is the
+ * full paragraph, for the published page and the browser.
+ */
+type PolicyLine = string | { readonly all: string; readonly android: string; readonly ios: string };
+
+interface PolicySource {
+  readonly heading: string;
+  readonly text: readonly PolicyLine[];
+}
+
+const BACKUP_END = "that backup can include the app's storage. That is your own backup, controlled by your device settings; we never see it.";
+const MIRROR_START = "So that such a backup can bring the progress back on a new or reset tablet, ";
+const MIRROR_COPY = " a second copy of each child's stars, levels and settings (with the first name, if one was typed) in the app's own settings on the device.";
+const MIRROR_END = ' The app adds no account for this and sends nothing itself: whether your device backs up, and where to, is your own device setting.';
+
+const POLICY: readonly PolicySource[] = [
   {
     heading: 'In short',
     text: [
@@ -22,8 +43,16 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
     text: [
       "Stars, levels and settings for each child, the animal badge and the optional first name a grown-up types, and the pictures saved in the app. They are kept in the app's own storage on this tablet and are never sent anywhere.",
       'Reset progress in this area clears a child\'s stars. Removing a child removes everything the app kept about that child. Deleting the app removes everything it kept on this tablet; if the tablet\'s own backup is on, it can bring the progress back when the app is installed again.',
-      "If you back up the whole tablet (for example with your Google or iCloud backup), that backup can include the app's storage. That is your own backup, controlled by your device settings; we never see it.",
-      "So that such a backup can bring the progress back on a new or reset tablet, the tablet apps keep a second copy of each child's stars, levels and settings (with the first name, if one was typed) in the app's own settings on the device. On Android that copy is the only part of the app your Google backup carries. The app adds no account for this and sends nothing itself: whether your device backs up, and where to, is your own device setting.",
+      {
+        all: `If you back up the whole tablet (for example with your Google or iCloud backup), ${BACKUP_END}`,
+        android: `If you back up the whole tablet (for example with your Google backup), ${BACKUP_END}`,
+        ios: `If you back up the whole tablet (for example with your iCloud backup), ${BACKUP_END}`,
+      },
+      {
+        all: `${MIRROR_START}the tablet apps keep${MIRROR_COPY} On Android that copy is the only part of the app your Google backup carries.${MIRROR_END}`,
+        android: `${MIRROR_START}the app keeps${MIRROR_COPY} That copy is the only part of the app your Google backup carries.${MIRROR_END}`,
+        ios: `${MIRROR_START}the app keeps${MIRROR_COPY}${MIRROR_END}`,
+      },
     ],
   },
   {
@@ -43,7 +72,11 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
     heading: 'Permissions and links',
     text: [
       'The app asks for no camera, microphone, location, contacts or photos. Its in-game camera only saves a picture of what the child made, inside the app.',
-      "The app makes no network requests. On Android the app framework's standard network permission is listed, but the app does not use it.",
+      {
+        all: "The app makes no network requests. On Android the app framework's standard network permission is listed, but the app does not use it.",
+        android: "The app makes no network requests. The app framework's standard network permission is listed, but the app does not use it.",
+        ios: 'The app makes no network requests.',
+      },
       "When the app is used in a web browser, the browser downloads the app's own files and, while the app is open, looks now and then for a newer version of them. That request carries nothing about your child or what was played.",
       'There are no links out of the app, no chat, no store links and no ads in any screen.',
     ],
@@ -61,6 +94,23 @@ export const PRIVACY_POLICY: readonly PolicyPart[] = [
     ],
   },
 ];
+
+/**
+ * The policy as one place shows it: the full text for 'web' (and the published page), and inside
+ * the Android and iPad apps the same text with each tablet-specific paragraph in that tablet's words.
+ */
+export function privacyPolicyFor(platform: AppPlatform): readonly PolicyPart[] {
+  const pick = (line: PolicyLine): string => (typeof line === 'string' ? line : platform === 'web' ? line.all : line[platform]);
+  return POLICY.map((part) => ({ heading: part.heading, text: part.text.map(pick) }));
+}
+
+/** The full policy: what public/privacy.html prints and what a browser shows. */
+export const PRIVACY_POLICY: readonly PolicyPart[] = privacyPolicyFor('web');
+
+/** Capacitor's platform name as an AppPlatform; anything unknown reads as the browser. */
+export function appPlatform(name: string): AppPlatform {
+  return name === 'android' || name === 'ios' ? name : 'web';
+}
 
 function escape(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
