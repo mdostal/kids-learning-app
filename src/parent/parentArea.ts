@@ -20,10 +20,10 @@ import { BREATH_COUNTS, TEMPOS, type Tempo } from '../core/tune';
 import { MAX_PICTURES, type Pictures, type SavedPicture } from '../core/pictures';
 import { BUILD } from '../core/update';
 import { INSTALLED_WORDS, installHelp, OFFLINE_WORDS, type InstallSource, type OfflineState, type StepIcon } from '../core/installHelp';
-import { CREDITS } from './credits';
+import { CREDITS, creditsFor } from './credits';
 import { applyCopy, checkCopy, copyFileName, copyText, holdsWords, makeCopy, REFUSAL_WORDS, savedWords, summarize, undoCopy, type CopyStore, type CopySummary, type ProgressCopy, type Replaced } from '../core/progressCopy';
 import { COPY_ACCEPT, readCopyFile, type CopySaver } from './copyFile';
-import { PRIVACY_POLICY, PRIVACY_UPDATED } from './privacy';
+import { type AppPlatform, PRIVACY_UPDATED, privacyPolicyFor } from './privacy';
 import { SEASON_CHOICES, type SeasonChoice, type SeasonSetting } from '../core/season';
 import { nameFor } from '../core/activities/writing/words';
 import { gameName } from '../core/gameList';
@@ -68,9 +68,20 @@ export interface ParentLearningDeps {
   launchTrail: (opts: { presetId: LearningPresetId; locked: boolean }) => void;
 }
 
+/** Who keeps the game on the device: the browser for the web version, the app itself in the tablet apps. */
+export const KEPT_WORDS = {
+  browser: 'Nothing is sent anywhere: the game is saved on this device by the browser.',
+  app: 'Nothing is sent anywhere: the game is kept on this device by the app.',
+} as const;
+
 export interface ParentAreaDeps {
   progress: Progress;
   sound: SoundSetting;
+  /**
+   * Where the game runs: 'web' in a browser (the default), 'android' or 'ios' inside the tablet apps.
+   * The privacy text, the credits and the "On this tablet" words speak about that device only.
+   */
+  appPlatform?: AppPlatform;
   /** Clock in ms (performance.now in the browser; a fake in tests). */
   now?: () => number;
   rng?: Rng;
@@ -283,22 +294,22 @@ function aboutSection(): HTMLElement {
 }
 
 /** The privacy policy, folded until a grown-up opens it (the stores ask for it inside the app). */
-function privacySection(): HTMLElement {
+function privacySection(platform: AppPlatform): HTMLElement {
   const details = el(
     'details',
     { className: 'p-privacy' },
     el('summary', { textContent: 'Privacy policy' }),
     el('p', { className: 'p-help', textContent: `Updated ${PRIVACY_UPDATED}.` }),
   );
-  for (const part of PRIVACY_POLICY) {
+  for (const part of privacyPolicyFor(platform)) {
     details.append(el('h3', { textContent: part.heading }), ...part.text.map((t) => el('p', { textContent: t })));
   }
   return el('section', {}, el('h2', { textContent: 'Privacy' }), details);
 }
 
-function creditsSection(): HTMLElement {
+function creditsSection(platform: AppPlatform): HTMLElement {
   const section = el('section', { className: 'p-credits' }, el('h2', { textContent: CREDITS.title }));
-  for (const { heading, paragraphs } of CREDITS.sections) {
+  for (const { heading, paragraphs } of creditsFor(platform)) {
     section.append(el('h3', { textContent: heading }), ...paragraphs.map((textContent) => el('p', { textContent })));
   }
   return section;
@@ -1219,8 +1230,8 @@ export class ParentArea {
       this.picturesSection(),
       this.feedbackSection(),
       aboutSection(),
-      privacySection(),
-      creditsSection(),
+      privacySection(this.deps.appPlatform ?? 'web'),
+      creditsSection(this.deps.appPlatform ?? 'web'),
       el('p', { className: 'p-help p-build', textContent: `Version ${BUILD}` }),
     ];
   }
@@ -1447,7 +1458,7 @@ export class ParentArea {
       if (help.isConnected) drawHelp();
       else stop();
     });
-    section.append(help, el('p', { className: 'p-help', textContent: 'Nothing is sent anywhere: the game is saved on this device by the browser.' }));
+    section.append(help, el('p', { className: 'p-help p-install-kept', textContent: KEPT_WORDS[this.deps.appPlatform && this.deps.appPlatform !== 'web' ? 'app' : 'browser'] }));
     return section;
   }
 
