@@ -11,6 +11,7 @@ import { AreaLockStore, type AreaLock } from './core/areaLock';
 import { cardImage } from './parent/cardExport';
 import { LadderStore } from './core/activities/letters/phonemeLadder';
 import { ParentArea } from './parent/parentArea';
+import { appPlatform } from './parent/privacy';
 import { devicePictures } from './core/pictures';
 import { SeasonSetting } from './core/season';
 import { findWorld, SceneKey, zonesOf } from './core/worlds';
@@ -344,6 +345,7 @@ const feedbackDeps = (() => {
 let releaseGameInput: (() => void) | null = null;
 const parent = new ParentArea(gameHost, {
   progress,
+  appPlatform: appPlatform(nativePlatform()),
   pictures,
   season,
   sound,
