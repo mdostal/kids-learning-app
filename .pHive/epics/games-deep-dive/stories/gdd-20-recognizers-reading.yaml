@@ -1,7 +1,7 @@
 id: gdd-20-recognizers-reading
 epic: games-deep-dive
 title: 'On-device recognizers: a reading note'
-status: pending
+status: complete
 complexity: low
 methodology: tdd
 depends_on: []
