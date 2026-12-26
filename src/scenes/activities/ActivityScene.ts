@@ -951,11 +951,13 @@ export class ActivityScene extends Phaser.Scene {
     if (out.hint === 'show') hint.show();
   }
 
-  /** A pulsing golden ring: "here it is". */
-  glow(x: number, y: number, r: number): void {
+  /** A pulsing golden ring: "here it is". With `shape` (points from x, y) the ring is that outline, not a circle. */
+  glow(x: number, y: number, r: number, shape?: readonly { x: number; y: number }[]): void {
     // The answer had to be shown: the round counts as "needed the glow".
     this.book.shown();
-    const ring = this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
+    const ring = shape
+      ? this.add.graphics({ x, y }).lineStyle(10, Palette.sun, 1).strokePoints(shape as Phaser.Types.Math.Vector2Like[], true, true).setDepth(50).setName('glow-shape')
+      : this.add.circle(x, y, r).setStrokeStyle(10, Palette.sun, 1).setDepth(50);
     // steady-ok: the ring is made here for this one pulse and destroyed when it ends
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0.35, duration: 380, yoyo: true, repeat: 3, onComplete: () => ring.destroy() });
   }
