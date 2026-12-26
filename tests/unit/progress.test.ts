@@ -494,3 +494,29 @@ describe("seenTutorials persistence", () => {
     expect(p2.hasSeenTutorial("picture-word")).toBe(false);
   });
 });
+
+describe('the heard mark (the question is heard, story gdd-05)', () => {
+  it('is kept per child and game, saved, and cleared on reset', () => {
+    const store = memoryStore();
+    const p1 = new Progress(store);
+    expect(p1.hasHeardGame('more-or-less')).toBe(false);
+    expect(p1.markGameHeard('more-or-less')).toBe(true);
+    expect(p1.markGameHeard('more-or-less')).toBe(false);
+    expect(p1.hasHeardGame('more-or-less')).toBe(true);
+    expect(p1.hasHeardGame('count')).toBe(false);
+
+    const p2 = new Progress(store);
+    expect(p2.hasHeardGame('more-or-less')).toBe(true);
+    expect(p2.hasHeardGame('count')).toBe(false);
+
+    // Another child has heard nothing yet.
+    const c2 = p2.addChild('owl')!;
+    p2.selectChild(c2);
+    expect(p2.hasHeardGame('more-or-less')).toBe(false);
+    p2.selectChild('c1');
+    expect(p2.hasHeardGame('more-or-less')).toBe(true);
+
+    p2.reset();
+    expect(p2.hasHeardGame('more-or-less')).toBe(false);
+  });
+});

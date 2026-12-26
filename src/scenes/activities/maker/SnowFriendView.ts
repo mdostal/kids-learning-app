@@ -104,7 +104,7 @@ export class SnowFriendView implements ActivityView {
     this.drawStacks();
     if (st.phase === 'stack' && st.friend === friend) {
       this.aim();
-      this.s.say(line('maker.snow.next'));
+      this.s.hear([line('maker.snow.next')]);
       return;
     }
     if (st.phase === 'stack') {
@@ -150,7 +150,7 @@ export class SnowFriendView implements ActivityView {
   private dress(): void {
     this.s.praise();
     this.s.setInstruction(line('maker.snow.dress'));
-    this.s.say(line('maker.snow.dress'));
+    this.s.hear([line('maker.snow.dress')]);
     markState('snow', 'built');
     new DecorateEngine(this.s, {
       board: new Board(this.s.mode, stageArea),

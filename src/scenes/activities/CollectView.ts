@@ -168,6 +168,8 @@ export class CollectView<K extends string> implements ActivityView {
     if (!ask.length) return;
     this.s.setInstruction(ask[0]);
     this.s.setAsk(ask.slice(1));
+    // The same lines are the question on their own, when a later sitting cuts the opening short.
+    this.s.setQuestion(ask);
   }
 
   private askLines(i: number): string[] {
@@ -347,8 +349,8 @@ export class CollectView<K extends string> implements ActivityView {
       },
     });
     const hint = this.spec.hint(f, undefined);
-    if (typeof hint === 'string') this.s.say(hint);
-    else this.s.sayChain(hint);
+    // What was picked up is the question ("A red leaf. Where does it go?"): heard before a basket takes it.
+    this.s.hear(typeof hint === 'string' ? [hint] : hint);
     this.refresh();
   }
 
@@ -405,7 +407,10 @@ export class CollectView<K extends string> implements ActivityView {
     const yes = lineGroup('activity.yes.');
     const ask = this.askLines(this.game.binIndex);
     this.repeat(ask);
-    this.sayAll([...lines, yes[Math.floor(Math.random() * yes.length)]], () => this.s.sayChain(ask));
+    // The next thing to find is a new question: taps wait from the count, through "Yes!", to the end of the ask.
+    const before = [...lines, yes[Math.floor(Math.random() * yes.length)]];
+    this.s.listen(this.s.sayingTimeOf(before));
+    this.sayAll(before, () => this.s.hear(ask));
   }
 
   /** Say lines one after another, then run `then` (it runs even if a voice never reports the end). */

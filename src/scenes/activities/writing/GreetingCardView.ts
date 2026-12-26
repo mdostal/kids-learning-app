@@ -130,7 +130,7 @@ export class GreetingCardView implements ActivityView {
       this.busy = false;
       this.showWords();
       this.s.setInstruction(line('writing.greeting-card.pick-word'));
-      this.s.sayChain([line('writing.greeting-card.pick-word')]);
+      this.s.hear([line('writing.greeting-card.pick-word')]);
     });
   }
 
@@ -173,7 +173,7 @@ export class GreetingCardView implements ActivityView {
       this.makeCard();
       this.s.locked = false;
       this.runner.begin();
-      this.s.sayChain([cardWordLine(word), how, ...(this.a.corner ? [line('writing.greeting-card.peek')] : [])]);
+      this.s.hear([cardWordLine(word), how, ...(this.a.corner ? [line('writing.greeting-card.peek')] : [])]);
     });
   }
 
@@ -222,7 +222,7 @@ export class GreetingCardView implements ActivityView {
       card?.add(ink);
       if (card) s.tweens.add({ targets: card, x: CARD_DECORATE.x, y: CARD_DECORATE.y, scale: CARD_DECORATE.scale, duration: 500, ease: 'Quad.easeInOut' });
       s.setInstruction(line('writing.greeting-card.decorate'));
-      s.sayChain([line('writing.greeting-card.decorate')]);
+      s.hear([line('writing.greeting-card.decorate')]);
       s.time.delayedCall(520, () => this.showStickers(next));
     });
   }

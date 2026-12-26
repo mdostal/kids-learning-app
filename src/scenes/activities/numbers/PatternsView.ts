@@ -5,7 +5,7 @@ import { Palette } from '../../../core/palette';
 import { markState } from '../../../services';
 import type { ActivityScene, ActivityView } from '../ActivityScene';
 import { tapZone } from '../common';
-import { checkMark, Points, roundBox, sayThenRun } from '../letters/kit';
+import { checkMark, hearThenRun, Points, roundBox, sayThenRun } from '../letters/kit';
 import { BEAD_CHOICE, BEAD_SIZE, BEAD_STRING_Y, beadAt, beadChoiceAt, beadTapWidth, type Pt } from './layout';
 import { beadLine, drawBead, drawHole, isSoundBead, playBead } from './shop-kit';
 import { pointerTravel } from '../../hiDpi';
@@ -37,6 +37,7 @@ export class PatternsView implements ActivityView {
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.dragEnd(obj));
     s.setInstruction(line('cove.patterns.intro'));
+    s.setQuestion([s.shortAsk]);
     this.showRound(false);
   }
 
@@ -95,7 +96,8 @@ export class PatternsView implements ActivityView {
     const right = this.choices.find((c) => c.bead === this.game.answer)!;
     this.s.setTarget(right.home.x, right.home.y);
     if (r.sound) this.playString(next ? [line('cove.patterns.listen')] : []);
-    else if (next) this.s.say(line('cove.patterns.intro'));
+    // A new row: "Drag the bead that fits." is heard before a bead can be moved.
+    else if (next) this.s.hear([this.s.shortAsk]);
   }
 
   /** Say the pattern, then play it bead by bead up to the gap. */
@@ -108,7 +110,7 @@ export class PatternsView implements ActivityView {
           if (this.game.current === r) playBead(this.s, b);
         });
       });
-    if (first.length) sayThenRun(this.s, first, play);
+    if (first.length) hearThenRun(this.s, first, play);
     else this.s.time.delayedCall(600, play);
   }
 

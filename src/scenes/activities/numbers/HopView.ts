@@ -58,7 +58,7 @@ export class HopView implements ActivityView {
     this.game = op === 'add' ? new HopIn(s.mode, s.rng, s.level + 1) : new FlyAway(s.mode, s.rng, s.level + 1);
     this.words = WORDS[op];
     this.points = new Points(s);
-    s.setInstruction(this.words.ask);
+    s.setAsk([this.words.ask], true);
     // "This many frogs (or birds) = ?"
     this.note = new QuestionNote(s, BAR_NOTE, NOTE_SIZE.bar, (x, y, size) => addPicture(s, op === 'add' ? Tex.Frog : Tex.Bird, x, y, size, size));
     this.showRound();
@@ -138,7 +138,8 @@ export class HopView implements ActivityView {
     const st = r.story;
     if (j > st.change) {
       this.s.locked = false;
-      this.s.instruct(this.words.ask);
+      // The story is told: "How many frogs are on the log now?" is heard before a number takes a tap.
+      this.s.hear([this.words.ask]);
       this.updateTarget();
       return;
     }

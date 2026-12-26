@@ -738,6 +738,8 @@ export class TreasureMapView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.hunt = new TreasureHunt(s.mode, s.level, s.rng);
+    // With no map the steps are only said: a question for the ear (src/core/listen.ts).
+    s.askByEar(!this.hunt.map);
     this.walk = new Walk(s);
     LANDMARK_SPOTS.forEach((p) => this.landmarks.push(s.add.image(p.x, p.y - LANDMARK_LIFT, Tex.TenBoat).setDepth(1)));
     for (const m of this.hunt.mounds) {
@@ -761,6 +763,7 @@ export class TreasureMapView implements ActivityView {
     if (!lines.length) return;
     this.s.setInstruction(lines[0]);
     this.s.setAsk(lines.slice(1));
+    this.s.setQuestion(lines);
   }
 
   intro(): string[] {
@@ -898,7 +901,9 @@ export class TreasureMapView implements ActivityView {
       this.drawMap();
       const lines = this.stepLines();
       this.repeat(lines);
-      this.s.sayChain([line('shore.treasure-map.clue'), ...lines]);
+      // The note's clue is the next question: heard before the next dig.
+      this.s.hear([line('shore.treasure-map.clue'), ...lines]);
+      this.s.setQuestion(lines);
     });
   }
 }

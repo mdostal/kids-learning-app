@@ -81,7 +81,7 @@ export class CoinsView implements ActivityView {
     this.updateTarget();
     // The guide button says this round's own question again, after the game's opening line.
     this.s.setAsk([line('cove.coins.price'), ...priceLines(r.price)]);
-    if (ask) this.s.sayChain([line('cove.coins.price'), ...priceLines(r.price)]);
+    if (ask) this.s.hear([line('cove.coins.price'), ...priceLines(r.price)]);
   }
 
   private trayCoin(value: number, home: Pt): TrayCoin {

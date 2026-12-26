@@ -42,6 +42,7 @@ export class MatchAmountView implements ActivityView {
       obj.setPosition(x, y);
     });
     s.input.on(Phaser.Input.Events.DRAG_END, (_p: Phaser.Input.Pointer, obj: Phaser.GameObjects.Container) => this.drop(obj));
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -165,8 +166,12 @@ export class MatchAmountView implements ActivityView {
           return;
         }
         this.s.praise();
-        this.s.locked = false;
-        this.showRound();
+        // New buckets: after the cheer, "Match number and shells." is heard before a flag can be dragged.
+        this.s.time.delayedCall(900, () => {
+          this.s.locked = false;
+          this.showRound();
+          this.s.hear([this.s.shortAsk]);
+        });
       });
     });
   }

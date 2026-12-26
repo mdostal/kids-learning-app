@@ -67,6 +67,7 @@ export class CountView implements ActivityView {
       drawOrnament(g, x, y + 6, 24, COLOR[XMAS_COLORS[0]]);
       return g;
     });
+    s.setQuestion([s.shortAsk]);
     this.showRound();
   }
 
@@ -129,6 +130,8 @@ export class CountView implements ActivityView {
     this.s.time.delayedCall(900, () => {
       this.s.locked = false;
       this.showRound();
+      // A new tree: "How many ornaments?" is heard before a number takes a tap.
+      this.s.hear([this.s.shortAsk]);
     });
   }
 

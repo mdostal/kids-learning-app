@@ -86,7 +86,8 @@ export class PictureWordView implements ActivityView {
     this.cards.forEach((c) => c.box.setScale(1).setDepth(0));
     this.selected = card;
     card.box.setScale(1.08).setDepth(10);
-    if (this.game.spoken) this.s.say(wordLine(card.word));
+    // The card's word is heard before it is put down.
+    if (this.game.spoken) this.s.sayAndWait([wordLine(card.word)]);
     this.updateTarget();
   }
 
@@ -142,7 +143,7 @@ export class PictureWordView implements ActivityView {
     card.box.disableInteractive().setScale(1).setDepth(0);
     this.s.tweens.add({ targets: card.box, x: to.x, y: to.y, duration: 260, ease: 'Quad.easeOut', onComplete: () => this.s.pop(card.box) });
     if (!out.roundDone) {
-      this.s.say(wordLine(card.word));
+      this.s.sayAndWait([wordLine(card.word)]);
       this.updateTarget();
       return;
     }

@@ -36,7 +36,7 @@ export class TenFrameView implements ActivityView {
   constructor(private readonly s: ActivityScene) {
     this.game = new TenFrame(s.mode, s.rng, s.level + 1);
     this.points = new Points(s);
-    s.setInstruction(this.askNow());
+    s.setAsk([this.askNow()], true);
     this.showRound();
   }
 
@@ -190,7 +190,9 @@ export class TenFrameView implements ActivityView {
       this.s.time.delayedCall(1100, () => {
         this.s.locked = false;
         this.showRound();
-        this.s.instruct(this.askNow());
+        // "Put five friends in the boat.": heard before a friend takes a tap.
+        this.s.setAsk([this.askNow()], true);
+        this.s.hear([this.askNow()]);
       });
     });
   }

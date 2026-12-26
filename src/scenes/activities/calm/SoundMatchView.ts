@@ -48,6 +48,8 @@ export class SoundMatchView implements ActivityView {
 
   constructor(private readonly s: ActivityScene) {
     this.game = new SoundMatch(s.mode, s.rng, s.level + 1);
+    // The question is a sound: a question for the ear (src/core/listen.ts).
+    s.askByEar();
     this.points = new Points(s);
     s.setInstruction(this.introLine());
     if (this.game.pairs) this.buildCards();
@@ -69,7 +71,7 @@ export class SoundMatchView implements ActivityView {
       this.markPairTarget();
       return;
     }
-    this.s.sayThen(this.introLine(), () => this.playAnswer());
+    this.s.sayThen(this.introLine(), () => this.playAnswer(true));
   }
 
   // ---- Choice levels -------------------------------------------------------
@@ -113,9 +115,12 @@ export class SoundMatchView implements ActivityView {
     this.markChoiceTarget();
   }
 
-  private playAnswer(): void {
+  /** Play the round's sound; taps wait while it plays. `fresh`: a new round's sound, not the same one again. */
+  private playAnswer(fresh = false): void {
     if (this.game.done || this.game.pairs) return;
-    this.s.svc.sound.play(SOUND_THINGS[this.game.answer].tones);
+    const tones = SOUND_THINGS[this.game.answer].tones;
+    this.s.svc.sound.play(tones);
+    this.s.hearSound(tuneMs(tones), () => this.playAnswer(), fresh);
   }
 
   private markChoiceTarget(): void {
@@ -156,7 +161,7 @@ export class SoundMatchView implements ActivityView {
     this.s.time.delayedCall(1200, () => {
       this.s.locked = false;
       this.drawRound();
-      this.playAnswer();
+      this.playAnswer(true);
     });
   }
 

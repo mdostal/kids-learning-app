@@ -72,7 +72,7 @@ export class ShopChangeView implements ActivityView {
     this.showStep();
     // The guide button says this round's own question again, after the game's opening line.
     this.s.setAsk(this.asks());
-    if (ask) this.s.sayChain(this.asks());
+    if (ask) this.s.hear(this.asks());
   }
 
   /** The number buttons for this step and, for the change step, the friend's coin. */
@@ -132,7 +132,7 @@ export class ShopChangeView implements ActivityView {
         this.s.locked = false;
         this.showStep();
         this.s.setAsk(this.asks(), true);
-        this.s.sayChain(this.asks());
+        this.s.hear(this.asks());
         return;
       }
       this.s.praise();

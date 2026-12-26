@@ -241,6 +241,11 @@ export interface Child {
   outfits?: Record<string, WornLayers>;
   /** Activity kinds whose first-time animated tutorial this child has already seen. */
   seenTutorials?: string[];
+  /**
+   * Game kinds whose spoken opening this child has heard to the end (src/core/listen.ts): the first
+   * time a game is opened its explanation cannot be cut short; after that a tap may skip it.
+   */
+  heardGames?: string[];
   /** Hearts, spendable stars and shop things (PANT-2640). Missing means none yet. */
   wallet?: Wallet;
   /** A cocoa delivery under way, if any (PANT-2640). */
@@ -513,6 +518,10 @@ function parseChild(v: unknown): Child | null {
     const seen = [...new Set(o.seenTutorials.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
     if (seen.length) child.seenTutorials = seen;
   }
+  if (Array.isArray(o.heardGames)) {
+    const heard = [...new Set(o.heardGames.filter((k): k is string => typeof k === 'string' && TUTORIAL_KIND_RE.test(k)))];
+    if (heard.length) child.heardGames = heard;
+  }
   const stories = parseStories(o.stories);
   if (stories) child.stories = stories;
   const errands = parseErrands(o.errands);
@@ -647,6 +656,7 @@ function cloneChild(c: Child): Child {
     for (const [id, worn] of Object.entries(c.outfits)) copy.outfits[id] = { ...worn, ...(worn.color ? { color: { ...worn.color } } : {}) };
   }
   if (c.seenTutorials) copy.seenTutorials = [...c.seenTutorials];
+  if (c.heardGames) copy.heardGames = [...c.heardGames];
   if (c.wallet) copy.wallet = cloneWallet(c.wallet);
   if (c.delivery) copy.delivery = { ...c.delivery };
   if (c.playPages) copy.playPages = c.playPages.map((pl) => ({ ...pl }));
@@ -1554,6 +1564,22 @@ export class Progress {
     return true;
   }
 
+  // The question is heard (current child; src/core/listen.ts) -------------------
+
+  /** True once this child has heard this game kind's spoken opening to the end. */
+  hasHeardGame(kind: ActivityKind): boolean {
+    return this.me.heardGames?.includes(kind) ?? false;
+  }
+
+  /** Remember that this child heard this game kind's opening to the end. Returns true only the first time. */
+  markGameHeard(kind: ActivityKind): boolean {
+    if (!TUTORIAL_KIND_RE.test(kind)) return false;
+    if (this.me.heardGames?.includes(kind)) return false;
+    this.me.heardGames = [...(this.me.heardGames ?? []), kind];
+    this.changed();
+    return true;
+  }
+
   // Play pages (sticker-playscape) -----------------------------------------------
 
   /** The stickers on a play page that this version draws, bottom first (copies). */
@@ -1638,6 +1664,7 @@ export class Progress {
       !me.walker &&
       !me.outfits &&
       !me.seenTutorials &&
+      !me.heardGames &&
       !me.wallet &&
       !me.delivery &&
       !me.playPages
@@ -1674,6 +1701,7 @@ export class Progress {
     delete me.walker;
     delete me.outfits;
     delete me.seenTutorials;
+    delete me.heardGames;
     delete me.wallet;
     delete me.delivery;
     delete me.playPages;

@@ -58,6 +58,14 @@ export interface TutorialOverlayHost {
   /** The level being played, from 0: some games are played another way on a later level. */
   level?: number;
   playTone(tone: typeof Tones.tap): void;
+  /**
+   * May "Let's play!" or a tap beside the card close it now? Not while a child hears a game's opening
+   * for the first time (src/core/listen.ts): the card stays until the voice has finished. The arrows
+   * and "Again" work all the while, and a first-time card still closes by itself after its star.
+   */
+  mayClose?: () => boolean;
+  /** A tap that wanted to close the card and has to wait: the host answers it (a soft sound). */
+  onWait?: () => void;
   onDismiss?: () => void;
 }
 
@@ -91,6 +99,8 @@ export class TutorialOverlay {
   /** Resting at the end of a held step: milliseconds left before it plays again (null: not resting). */
   private rest: number | null = null;
   private paused = false;
+  /** Taps that wanted to close the card while the voice had to be heard out. */
+  private waits = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -107,7 +117,7 @@ export class TutorialOverlay {
     this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => {
       e?.stopPropagation();
       // Beside the card: the instructions close. Nothing under them hears the tap.
-      this.close(true);
+      this.wantClose();
     });
     this.shield.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (_p: unknown, _x: unknown, _y: unknown, e: Stop) => e?.stopPropagation());
     this.topObjects.push(dim);
@@ -179,7 +189,7 @@ export class TutorialOverlay {
       this.touched = true;
       this.show(0, false);
     });
-    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.close(true));
+    this.play = this.pillButton(CONTROLS.play.x, y, CONTROLS.play.width, "Let's play!", 'play', Palette.grass, Palette.leafDark, 'tutorial-close', "Let's play", () => this.wantClose());
 
     markState('tutorial', mode);
     markState('tutorialDemo', this.spec.demo);
@@ -321,6 +331,14 @@ export class TutorialOverlay {
   private nudge(): void {
     if (this.destroyed || this.host.calm) return;
     thereAndBack(this.scene, this.play.look, { scale: 1.08 }, { duration: 130, ease: 'Sine.easeOut' });
+  }
+
+  /** "Let's play!" or a tap beside the card: close, unless the voice has to be heard out first; then the tap is answered and waits. */
+  private wantClose(): void {
+    if (this.host.mayClose?.() ?? true) return this.close(true);
+    markState('tutorialWaits', ++this.waits);
+    this.host.onWait?.();
+    this.nudge();
   }
 
   /** Close the instructions (the scene calls this when it shuts down or opens them again). */
