@@ -2,7 +2,7 @@
   "version": 1,
   "project": "Ramble Hollow",
   "repo": "mdostal/kids-learning-app",
-  "updated": "2026-12-22",
+  "updated": "2026-12-25",
   "eras": [
     {
       "id": "flat-2d",
@@ -67,6 +67,15 @@
       "summary": "Ariadne is a UI audit-and-redesign pass: it crawls every screen, measures contrast and clutter, and has a panel of personas judge it. Its first wave (12-14) cut the 168-control grown-ups menu into four tabs, fixed contrast and de-cluttered the village and picture map. On 12-18 it redid the top bar, sticker book, map and place card as a mockup; that redo is being built now.",
       "track": "main",
       "cover": "shots/2026-12-18-ariadne-redo/proto-home.jpg",
+      "links": []
+    },
+    {
+      "id": "stores",
+      "title": "The stores, and a child's play-tests",
+      "from": "2026-12-22",
+      "to": null,
+      "summary": "The Christmas release went to production on 12-22, and versions 1.0.0, 1.0.1, 1.1.0 and 1.1.1 followed on 12-23 and 12-24 as the app went to Google Play and to Apple for review. In the same days the founder watched a child play. What she got stuck on became the next fixes: a ladybug she could not pick up, a stone that grew with every fast tap, answers that lit up before the question was said. On 12-25 both store listings were still in review and version 1.1.2 was in testing.",
+      "track": "main",
       "links": []
     }
   ],
@@ -1287,6 +1296,21 @@
       "target": "production"
     },
     {
+      "id": "voice-studio",
+      "date": "2026-12-18",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "A studio to record every line",
+      "what": "A Voice Studio in the dev build: the founder records a line, hears it in the game, and exports his takes for everyone.",
+      "prs": [
+        235
+      ],
+      "commits": [
+        "06dba575"
+      ],
+      "pictures": []
+    },
+    {
       "id": "capture-2026-12-19-ui-redo-top-bar-and-book",
       "date": "2026-12-19",
       "era": "ariadne",
@@ -1390,6 +1414,53 @@
       "build": "0c559c442c2c"
     },
     {
+      "id": "reading-path",
+      "date": "2026-12-19",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "The reading path",
+      "what": "A path board at the Sound Bench: Sounds, Blend and Words stones with stars, tricky words, and the path in today's path.",
+      "prs": [
+        251,
+        258
+      ],
+      "commits": [
+        "e058e5c7",
+        "525fc823"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "founder-map",
+      "date": "2026-12-19",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "The founder lays out the map himself",
+      "what": "His Dev Mode layout is baked into the game, and the trails follow the paths he drew.",
+      "prs": [
+        257
+      ],
+      "commits": [
+        "9c04b20a"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "founder-sounds",
+      "date": "2026-12-19",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "Letter sounds in the founder's voice",
+      "what": "His 56 recordings of the letter sounds go into the game: bare sounds, with no \"uh\" after a stop sound.",
+      "prs": [
+        264
+      ],
+      "commits": [
+        "87320de0"
+      ],
+      "pictures": []
+    },
+    {
       "id": "capture-2026-12-20-dev-map-path-cocoa-paint",
       "date": "2026-12-20",
       "era": "ariadne",
@@ -1445,6 +1516,55 @@
       "build": "9c04b20ad85e"
     },
     {
+      "id": "phonics-library",
+      "date": "2026-12-20",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "An open library of the sounds",
+      "what": "A tool builds the founder's recordings into a sound library under CC0, for anyone to use.",
+      "prs": [
+        271
+      ],
+      "commits": [
+        "d20082d5"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "seated-riders",
+      "date": "2026-12-20",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "Everyone sits on the sled",
+      "what": "The ride used a standing picture with its legs cut off. All 12 friends get painted seated art, and riders walk to the sled before they climb on.",
+      "prs": [
+        280,
+        283
+      ],
+      "commits": [
+        "bdedb389",
+        "9c5f85b3",
+        "69fd12f7",
+        "35fcd3f3"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "sled-prop",
+      "date": "2026-12-21",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "A painted sled, and no walk back up the hill",
+      "what": "The sled is its own painted prop, grows 1.1x while riders climb on, and pops back to the crest after the ride.",
+      "prs": [
+        287
+      ],
+      "commits": [
+        "5b4822ff"
+      ],
+      "pictures": []
+    },
+    {
       "id": "capture-2026-12-22-holiday-tutorials",
       "date": "2026-12-22",
       "era": "ariadne",
@@ -1487,6 +1607,190 @@
       ],
       "target": "local",
       "build": "c314d9600cb8"
+    },
+    {
+      "id": "christmas-release",
+      "date": "2026-12-22",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "The Christmas release, in two cuts",
+      "what": "The winter village, the founder's map and paths, the seated sled ride and clean walking go to production; a second cut the same day carries his play-test list.",
+      "prs": [
+        299,
+        312
+      ],
+      "commits": [
+        "66349fc5",
+        "6d5adde9"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "sled-long-run",
+      "date": "2026-12-22",
+      "era": "interactions",
+      "kind": "milestone",
+      "title": "The sled rides the whole hill",
+      "what": "The run grows from 140 to 429 painting pixels, down to the edge of the walking trail.",
+      "prs": [
+        308
+      ],
+      "commits": [
+        "4020db43"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "leda-every-line",
+      "date": "2026-12-22",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "One recorded voice for every line",
+      "what": "742 lines were still spoken by the device's own speech. All 738 wordings get a recorded Leda clip; the first download stays under its 55 MiB limit.",
+      "prs": [],
+      "commits": [
+        "bad91574"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "app-id",
+      "date": "2026-12-22",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "The app gets its permanent name",
+      "what": "App id app.ramblehollow and the name Ramble Hollow, on both stores.",
+      "prs": [],
+      "commits": [
+        "cfea6720"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "release-1-0-0",
+      "date": "2026-12-23",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Version 1.0.0 goes to Google Play for review",
+      "what": "The first numbered release. The Android build is sent to Google Play for review.",
+      "prs": [
+        317
+      ],
+      "commits": [
+        "8ede36b8"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "release-1-0-1",
+      "date": "2026-12-23",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Version 1.0.1: the ladybug a child could not pick up",
+      "what": "After a child played: a finger anywhere on the ladybug pulls it, and the words are about the ladybug, not the green dot it has left.",
+      "prs": [
+        321,
+        323
+      ],
+      "commits": [
+        "58139233",
+        "affee573"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "studios-closed",
+      "date": "2026-12-23",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Eight new studios stay closed",
+      "what": "Eight studios were flat panels where a button did the thing for the child. They are closed until a hands-on revamp.",
+      "prs": [
+        327
+      ],
+      "commits": [
+        "8a9e7a3a"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "release-1-1-0",
+      "date": "2026-12-23",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Version 1.1.0: the progress is kept, and the iPad app goes to App Review",
+      "what": "The tablet's own backup keeps the progress, and a grown-up can save a copy as a file. No account. The iPad build is sent to App Review.",
+      "prs": [
+        325,
+        330
+      ],
+      "commits": [
+        "1481b72a",
+        "f6b893d6"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "findable",
+      "date": "2026-12-23",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Both sites can be found in search",
+      "what": "The game and the overview site are opened to search engines, with titles, descriptions, a sitemap and structured data.",
+      "prs": [
+        333
+      ],
+      "commits": [
+        "65bcf381"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "apple-questions",
+      "date": "2026-12-24",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Apple's four Kids Category questions",
+      "what": "Apple sends 1.1.0 back with four questions (analytics, ads, data shared, data collected). The answer to each is no; the same build is resubmitted that morning.",
+      "prs": [
+        338
+      ],
+      "commits": [
+        "8439447d"
+      ],
+      "pictures": [],
+      "note": "On 2026-12-24 the iPad app was waiting for review again and the Android app was still in review at Google."
+    },
+    {
+      "id": "release-1-1-1",
+      "date": "2026-12-24",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Version 1.1.1: each tablet app speaks about that tablet only",
+      "what": "The privacy text and credits inside each app name only that kind of tablet. The build is on TestFlight and on the Play internal testing track.",
+      "prs": [
+        339,
+        340
+      ],
+      "commits": [
+        "bc2dc8e7",
+        "669056e2"
+      ],
+      "pictures": []
+    },
+    {
+      "id": "playtest-1225",
+      "date": "2026-12-25",
+      "era": "stores",
+      "kind": "milestone",
+      "title": "Fixes from a child's Christmas Day play-test",
+      "what": "A bounce always ends where it began (a stone grew with every fast tap); listening comes first and the answer shows on the third wrong try; slide games say every sound; the Android icon is the brand art; the arrival film is off until a real 3D fly-in exists.",
+      "prs": [],
+      "commits": [
+        "22b439c0"
+      ],
+      "pictures": [],
+      "note": "In testing as version 1.1.2 on 2026-12-25, on a branch that was not yet on dev or main. Not released. Both store listings were still in review."
     }
   ]
 }

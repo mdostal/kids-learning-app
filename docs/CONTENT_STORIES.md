@@ -3,7 +3,7 @@
 > **Free Fall OSS · Drop #1** (`ramblehollow.com` · `ramblehollow.app` · `github.com/mdostal/kids-learning-app`)
 > **Verified Repo Telemetry (Nov 28 – Dec 15, 2026):** 18 calendar days · **898+ commits** · **177+ merged PRs** · **10 painted worlds** · **113 voice-guided learning activities** · **12 named 3D plushie friends across 9 creature species** · **2,141 spoken lines (1,839 clips packed into 16 offline PWA bundles)** · **99 unit test suites (1,579 passing tests)** · **0 app-initiated network calls (CI-enforced)** · **\$0 forever (MIT)**.
 
-This document is the canonical story library for Ramble Hollow: **6 complete, data-backed editorial stories** covering the full build arc—including the **two-part Ariadne UI complexity & accessibility cleanup** (both inside the kids' app and across `ramblehollow.com`)—followed by ready-to-ship channel adaptations (Show HN, LinkedIn, X/Threads, Reddit, and 60-second short-form video scripts).
+This document is the canonical story library for Ramble Hollow: **7 complete, data-backed editorial stories** covering the full build arc—including the **two-part Ariadne UI complexity & accessibility cleanup** (both inside the kids' app and across `ramblehollow.com`)—followed by ready-to-ship channel adaptations (Show HN, LinkedIn, X/Threads, Reddit, and 60-second short-form video scripts). Stories 1 to 6 keep their numbers from December 15. Story 7 tells the whole build up to December 25 and uses that day's numbers.
 
 All stories are also live on the web at **[ramblehollow.com/stories.html](https://ramblehollow.com/stories.html)** and mirrored in structured JSON at **[ramblehollow.com/data/ramble-hollow.json](https://ramblehollow.com/data/ramble-hollow.json)**.
 
@@ -129,6 +129,36 @@ The code (`src/`, `scripts/`, `tests/`, `website/`) is **MIT licensed**—any sc
 
 ---
 
+## Story 7: Ship, Look, Fix: Four Weeks From a Flat Sticker World to a Village a Child Tests
+
+**Angle:** *Founder story / the whole build told as iteration / long-form content post*
+**Key Numbers:** Nov 28 – Dec 25, 2026 · 1,677 commits on the dev and main branches (merges included) and 317 merged pull requests · 118 games in 10 worlds · 9 of 12 map joins found damaged after the first release · 56 letter sounds recorded by the founder · 4 numbered versions in 2 days (1.0.0, 1.0.1 and 1.1.0 on Dec 23, 1.1.1 on Dec 24) · a stepping stone at 1.53 times its size after fast taps · the answer now shows on the third wrong try, not the second.
+
+### The Full Story
+Ramble Hollow is a free learning game for children aged 3 to 7. One founder has been building it with AI agents since November 28, 2026. Stories 1 to 6 each tell one part of that build. This one tells all of it, and it is not a list of wins. The same thing happened again and again: we shipped something, the founder looked at it or watched a child use it, something was wrong, and we fixed it.
+
+**1. A flat world of stickers and doors (Nov 28 to Dec 5).** The first build was a flat hub: a door for each world, and a round guide with a sprout on its head. By December 4 a test walk of the live site opened 105 games on 26 screens, and most of those games had landed on one day, December 3. The games worked. The look did not hold up. On December 12 the founder opened the plain link, still saw the flat hub, and said: "this is NOT the game we want".
+
+**2. A painted village (from Dec 2).** The answer had already been started. A painted winter village, seen from above, arrived as an option on December 3 and became what opens on December 5. Small places stopped being separate screens: their games stand on the map as signs. The painted world went to production on December 12, and the founder looked closely at the map. "these show the lines and blockiness you told me we fixed", he said. Of the 12 joins between the nine launch tiles, 9 were damaged, and the check meant to catch that had passed them. The tiles were repainted across every join. A close-up sheet of the joins is now part of every release.
+
+**3. 3D, the cheap way (Dec 5 to Dec 17).** The guide was a flat puppet with a fake turn. A proof on December 5 compared three ways to do better. In that proof a live 3D layer ran 4 to 5 times slower than sprites, so the characters are modeled in 3D and baked into sprite sheets. On December 15 the cast became soft plush toys (Story 3 has the cast). The flat look was not thrown away. It moved into its own app, Ramble Hollow Classic, so that children can choose, and on December 12 it left the main app.
+
+**4. A world that answers back (from Dec 8).** A painted village is only a picture until it reacts. First came small things: firs that shake off snow, lanterns that swing, a sled ride, a spin on the ice pond. On December 16 a larger wave followed: a real walk with footprints, moments at the doorways, a cocoa sled, a shop. Then the sled needed three more passes. The riders were a standing picture with the legs cut off, so on December 20 all 12 friends got painted seated art. On December 21 the founder said the sled "bumps up in size a bit too much". It became its own painted prop that grows 1.1 times while riders climb on. On December 22 the ride went from 140 to 429 painting pixels, the whole hill.
+
+**5. Ariadne counts the clutter (from Dec 14).** Ariadne is our audit tool. It found a grown-ups' menu with 168 controls, which became four tabs. On December 18 it redid the top bar, the sticker book and the map as a mockup, and the redo was built in five slices on December 18 and 19. Story 2 has the full numbers.
+
+**6. Reading, and a voice problem (Dec 17 to Dec 22).** The Reading Cabin brought phonics on December 17, and a reading path followed on December 19. Phonics needs bare sounds, and a computer voice cannot be relied on to say one. Our placeholder for the sound of B was the line "Buh." A stop sound has to be a short puff with no "uh" after it, or the sounds do not blend into a word. So the founder recorded the sounds himself. His 56 recordings went into the game on December 19, and they are published as an open sound library that anyone may use.
+
+**7. The stores, at Christmas (Dec 22 to Dec 24).** The Christmas release went to production on December 22, in two cuts on the same day. The app got its permanent id, `app.ramblehollow`. Then four numbered versions shipped in two days. Version 1.0.0 went to Google Play for review on December 23. Version 1.0.1 fixed one game the same day. Version 1.1.0 keeps a child's progress in the tablet's own backup, with no account, and went to Apple's App Review that day too. Apple sent it back the next morning with four questions about analytics, ads and data. The answer to each was no, and the same build was resubmitted. Version 1.1.1 followed on December 24. One thing did not ship. Eight new studios were closed before 1.1.0, because each was a flat panel where a button did the work for the child. The founder had said of that kind of screen: "it's not intuitive, it's not fun".
+
+**8. What a child changed.** The most useful tester was a child: the founder's daughter. On December 23 she played a tracing warm-up where a ladybug follows the finger. On the harder levels the area that caught a finger was smaller than the ladybug's picture, so a finger on its edge did not move it. Version 1.0.1 fixed that. On December 25 he watched her play again. "the stone keeps increasing in size slowly as she plays", he said. A second tap in the middle of a bounce made the grown size the new size, and about 290 bounces in the game were built the same way. All of them now return to rest, and a sweep taps everything in every game six times fast to prove it. On the old code that sweep found the stone at 1.53 times its size. She also tapped fast until the answer lit up, before the question had been said. Now listening comes first: taps wait while the guide explains, and the answer shows on the third wrong try, not the second. The slide games had a fault of the same kind. In the founder's words: "it just goes slide, slide, slide, slide. Good job, and then it moves on. That is exactly what we do not want." Now every sound is said in full and in order, however fast the finger goes. Two more things came up that day. The Android app still had the first flat guide as its icon, and the founder did not like the opening zoom over the map. The icon is now the brand art. The zoom is switched off.
+
+**9. What is not done.** On December 25 both store listings were still in review. Version 1.1.2, which holds the December 25 fixes, was in testing and not released. The real 3D fly-in over the village does not exist yet. The opening film was a tilt-shift zoom over the flat painting, and until the real one exists the map simply fades in. Next, each of the 118 games gets the look the ladybug got, one by one, and the map grows past the village and the eight tiles around it.
+
+**Takeaway:** Agents made the building fast: 1,677 commits and 317 merged pull requests in four weeks. They did not tell us what was wrong. That came from a person looking at the screen, and most of all from a child who taps faster than any test we had written. Most of these fixes left a test or a check behind, so the same fault cannot come back quietly.
+
+---
+
 ## Ready-to-Publish Distribution Pack (Free Fall OSS · Drop #1)
 
 ### 1. Show HN Post (Hacker News)
@@ -163,3 +193,44 @@ The code (`src/`, `scripts/`, `tests/`, `website/`) is **MIT licensed**—any sc
 - **22–38s (The Ariadne UI Cleanup Twist):** Flash the real "Before" 171-control settings wall & crowded 92.5/100 village → wipe to the clean 4-tab menu, spread-out 9-tile map, and `ramblehollow.com` dropping from 28 contrast fails to 0.
 - **38–50s (Zero-Network Proof):** Show `tests/unit/privacy.test.ts` failing CI if `fetch` ever enters `src/` + turning on iPad Airplane Mode while voice-guided games keep playing.
 - **50–60s (CTA):** *"Free Fall OSS Drop #1. No accounts, no ads, \$0 forever. Open `ramblehollow.app` on any iPad or grab the code at `ramblehollow.com`."*
+
+### 5. LinkedIn Post: Story 7, the whole build
+> Draft for the founder to send himself. Story 7 numbers are as of 2026-12-25; check the store status on the day it goes out.
+
+Four weeks ago I started a free learning game for children aged 3 to 7, built with AI agents. It is called Ramble Hollow. Here is the honest history.
+
+The first version was a flat world of stickers and doors. It had over a hundred games in a week. I looked at it and did not want it.
+
+So we painted a village. Then I found damaged joins in 9 of the 12 places where the map tiles meet, after we thought they were fixed. We repainted them.
+
+We added 3D plush characters, a sled, an ice pond. The sled took three more passes before the riders sat on it properly.
+
+The computer voice said "buh" for the sound of B. Sounds said that way do not blend into words. I recorded 56 letter sounds myself, and they are published as an open sound library that anyone may use.
+
+Then my daughter played it. She tapped fast until the answer lit up, before the question had been said. A stepping stone grew a little with every tap. Now the game makes her listen first, the answer shows on the third wrong try, and a test taps everything six times fast.
+
+Both store listings are still in review. The 3D fly-in I want does not exist yet. The game is free, with no ads, no accounts and no purchases, and it plays in a browser today at ramblehollow.app.
+
+The full story, with pictures of each stage: ramblehollow.com/stories.html
+
+### 6. X / Threads Thread: Story 7 (8 posts)
+> Draft for the founder to send himself. Each post fits in 280 characters.
+
+1. Four weeks of building a free learning game for kids aged 3 to 7, with AI agents. Not a victory lap. The pattern was: ship it, look at it or watch a child play it, see what is wrong, fix it. A thread, with the receipts in the repo.
+2. Week one: a flat world of stickers and doors. Over a hundred games, most of them landed on one day. The games worked. I looked at the screen and said "this is NOT the game we want".
+3. So we painted a winter village and put the games on the map. After the first release I found damage at 9 of the 12 joins between map tiles. The check meant to catch it had passed them. We repainted every join.
+4. 3D next. In our proof a live 3D layer ran 4 to 5 times slower than sprites, so the characters are modeled in 3D and baked into sprite sheets. The flat look moved into its own app, so kids can choose.
+5. The sled took three passes. Riders were a standing picture with the legs cut off. Then the sled grew too much when they climbed on. Then the ride was too short. It now runs the whole hill.
+6. Phonics: the computer voice said "buh" for B. Stop sounds need a short puff with no "uh", or they do not blend into words. I recorded 56 sounds myself. They are published as an open library that anyone may use.
+7. Then my daughter played. She tapped fast until the answer lit up before the question was said. A stone grew a little with every fast tap. Now: listening first, the answer on the third wrong try, and a test that taps everything six times fast.
+8. Not done: both store listings are in review, and the real 3D fly-in does not exist yet. The game is free, no ads, no accounts, and plays in a browser at ramblehollow.app. Full story: ramblehollow.com/stories.html
+
+### 7. 60-Second Video Script: Story 7
+> Draft for the founder to record himself. Every picture named here is in `docs/story/shots/`.
+
+- **0–7s (Hook):** *"This is the first version of a learning game I am building. I did not like it."* (Visual: the flat hub with three doors, `2026-11-29-flat-first-hub/01-hub.jpg`.)
+- **7–17s (Painted village):** *"So we painted a village and put the games on the map. Then I found damage where the map tiles join. Nine of twelve joins. We repainted them."* (Visual: `2026-12-02-lantern-first/lantern-01-home-map.jpg`, then a slow push in on the map.)
+- **17–27s (3D and the sled):** *"We made the characters 3D plush toys. We added a sled. The riders had their legs cut off, so every friend got a sitting picture."* (Visual: `2026-12-05-art-turn-proof/turn-3d-compare.jpg`, then `2026-12-15-plush-cast-rebuilt/02-home.jpg`, then the sled ride in the game.)
+- **27–37s (Sounds):** *"The computer voice said 'buh' for B. Sounds said that way do not blend into words. So I recorded the letter sounds myself."* (Visual: the founder at a microphone, then the Reading Cabin.)
+- **37–52s (A child plays):** *"Then my daughter played. She tapped fast until the answer lit up, before the question was said. So now the game makes her listen first, and the answer waits for the third wrong try."* (Visual: hands on a tablet, no face; then a reading game waiting while the guide speaks.)
+- **52–60s (Where it stands):** *"It is in review at both stores. The 3D fly-in is not built yet. It is free, with no ads, and you can play it in a browser today at ramblehollow.app."* (Visual: `2026-12-20-dev-map-path-cocoa-paint/02-home.jpg`, then the address on screen.)
