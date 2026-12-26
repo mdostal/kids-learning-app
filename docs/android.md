@@ -18,7 +18,7 @@ The script:
 
 It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT` pointing to an SDK with platform `android-36` and build-tools `36.0.0` (on the runner: `/opt/android-toolchain`). Build-tools are pinned to the installed 36.0.0 for every module (`buildToolsVersion` in `android/variables.gradle`, applied in `android/build.gradle`). Without the pin, AGP tries to install its default build-tools into the read-only SDK and fails.
 
-Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.3 / 7. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24, 1.1.2 / 6 the build of 2026-12-25 (sent to Google for review as the production update on 2026-12-26), and 1.1.3 / 7 the build of 2026-12-26. The next upload after it needs 8). Raise `versionCode` for every upload to Play.
+Versions: `versionName` / `versionCode` in `android/app/build.gradle` (1.1.4 / 8. On 2026-12-23, 1.0.0 / 2 went to Play for review, and the internal testing track got 1.0.1 / 3 and then 1.1.0 / 4. 1.1.1 / 5 is the build of 2026-12-24, 1.1.2 / 6 the build of 2026-12-25 (sent to Google for review as the production update on 2026-12-26), 1.1.3 / 7 the build of 2026-12-26 (on the internal testing track), and 1.1.4 / 8 the next build, not uploaded as this is written. The next upload after it needs 9). Raise `versionCode` for every upload to Play.
 
 ## Install on a tablet (debug APK)
 
