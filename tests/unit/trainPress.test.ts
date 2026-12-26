@@ -1,8 +1,10 @@
+// @vitest-environment node
+// These rules have no screen, so their tests run without a page.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../../src/core/activities/rules';
 import { dirs, edges, fit, joined, journey, LEVELS, looseEnds, neighbour, parseTrain, pieces, TrainTable, type Board, type SavedPiece } from '../../src/core/lantern/train';
-import { clickTogether, hands, layPath, openTable, press, rubPath, specials, sweep, tablePieces, undo, UNDO_STEPS, type FreeTable, type Hand, type UndoStep } from '../../src/core/lantern/trainPress';
+import { clickTogether, hands, layPath, openTable, press, rubPath, specials, sweep, tablePieces, undo, UNDO_STEPS, withCorners, type FreeTable, type Hand, type UndoStep } from '../../src/core/lantern/trainPress';
 
 /** A square of the free table (8 by 5): column x, row y, both from 0. */
 const sq = (x: number, y: number) => y * 8 + x;
@@ -367,6 +369,20 @@ describe('a straight special piece laid on a curve (AC4)', () => {
   });
 });
 
+describe('a special piece that joins nothing', () => {
+  it('lies the way the track it replaces lay', () => {
+    for (const kind of ['bridge', 'tunnel', 'chime', 'switch'] as const) {
+      const t = openTable([piece(X, 'straight', 1)]);
+      press(t, kind, X);
+      expect(t.board.tiles[X]!.rot).toBe(1);
+    }
+    // On an empty square it lies the way the rack shows it.
+    const t = openTable();
+    press(t, 'bridge', X);
+    expect(t.board.tiles[X]!.rot).toBe(0);
+  });
+});
+
 describe('the Turn tool and the marks of a hand turn (AC5)', () => {
   it('turns any piece with ends a quarter turn: two ways round for a straight piece, four for a curve and a switch', () => {
     const t = openTable([piece(1, 'straight'), piece(3, 'bridge'), piece(5, 'tunnel'), piece(7, 'chime'), piece(17, 'curve'), piece(19, 'switch', 0, 1)]);
@@ -589,12 +605,46 @@ describe('laying along a finger\'s path and rubbing along it (AC6)', () => {
     expect(count(t)).toBe(0);
   });
 
+  it('with two fingers down, undoing one finger\'s line does not bring back a piece the other finger laid', () => {
+    const t = openTable();
+    // Finger one starts a line at the top. Finger two lays a lone piece two squares below.
+    const one = layPath(t, [sq(4, 0)]).step;
+    press(t, 'track', sq(4, 2));
+    // Finger one slides down onto it: the lone piece turns to meet the line.
+    layPath(t, [sq(4, 0), sq(4, 1), sq(4, 2)], one);
+    expect(look(t, [sq(4, 0), sq(4, 1), sq(4, 2)])).toEqual(['straight1', 'straight1', 'straight1']);
+    expect(t.steps).toHaveLength(2);
+    // Undo takes back finger two's piece, then finger one's line. Nothing is left.
+    undo(t);
+    expect(look(t, [sq(4, 0), sq(4, 1), sq(4, 2)])).toEqual(['straight1', 'straight1', '-']);
+    undo(t);
+    expect(count(t)).toBe(0);
+  });
+
   it('a path with gaps, repeats or squares off the table does not throw', () => {
     const t = openTable();
     const drawn = layPath(t, [sq(1, 1), sq(1, 1), sq(2, 1), sq(1, 1), -4, sq(6, 3), 77, sq(7, 4), sq(6, 3)]);
     expect(drawn.laid).toEqual([sq(1, 1), sq(2, 1), sq(6, 3), sq(7, 4)]);
     expect(joined(t.board, sq(1, 1), 'e')).toBe(true);
     expect(count(t)).toBe(4);
+  });
+
+  it('a slide from corner to corner lays pieces that cannot join; withCorners puts the corner square into the path', () => {
+    const slant = [sq(0, 0), sq(1, 1), sq(2, 2), sq(3, 1)];
+    const bare = openTable();
+    layPath(bare, slant);
+    expect(count(bare)).toBe(4);
+    expect(journey(bare.board)!.path).toHaveLength(1);
+    // No way yet: along the row first. After that: carry on the way the finger was going.
+    const path = withCorners(bare.board, slant);
+    expect(path).toEqual([sq(0, 0), sq(1, 0), sq(1, 1), sq(1, 2), sq(2, 2), sq(3, 2), sq(3, 1)]);
+    const t = openTable();
+    layPath(t, path);
+    expect(journey(t.board)).toEqual({ path, loop: false });
+    // A longer path keeps the corners it had, so it can be laid as the finger moves.
+    for (let n = 1; n <= slant.length; n++) expect(path.slice(0, withCorners(t.board, slant.slice(0, n)).length)).toEqual(withCorners(t.board, slant.slice(0, n)));
+    // Squares side by side, far apart, off the table or across the table's edge get nothing put between them.
+    for (const plain of [[0, 1, 2, 10], [0, 20], [7, 8], [15, 24], [-1, 8], [31, 40]]) expect(withCorners(t.board, plain)).toEqual(plain);
   });
 
   it('rubPath lifts each piece on a path, as one Undo step', () => {

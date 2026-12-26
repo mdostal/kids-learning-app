@@ -56,7 +56,7 @@ export function isTrack(kind: Kind): boolean {
 }
 
 /** How many ways round a piece has. A straight piece looks the same turned twice, so it has two. */
-function ways(kind: Kind): number {
+export function ways(kind: Kind): number {
   return ends[kind].length === 2 && kind !== 'curve' ? 2 : 4;
 }
 
