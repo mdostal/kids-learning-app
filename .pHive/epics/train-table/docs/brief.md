@@ -43,3 +43,7 @@ Said the same day, after the brief was written (backlog t-110 and t-111). Kept h
 - The date: "by mid-new year ... January, second week of January".
 
 One correction to this brief: it says new pictures can be fetched after install "the way the painted places are". The painted places are in the first download. Only voice clips load after install (`research/art-and-neat-things.md` section 2.5).
+
+## Added 2026-12-26, evening
+
+The founder, after seeing the first-aid table ("the train one, awesome"), asked for a later mode (backlog t-113): "Once it's all finished, one of the modes should be to actually be able to view and ride the train as if we're kind of going through it in a 3D-ish along the way ... So it makes it much more intuitive and desirable to decorate and then to go through and see our stuff as we took the train along our path ... One where they're like the front of the train going through, or then sitting as a conductor on the train type thing. Another one where they're like above the train, looking down at it, kind of thing, and then the overall just base train view of it going around. Those can be backlogged, they don't have to be done soon." It is in the design as the last thing after the floor (3.9).
