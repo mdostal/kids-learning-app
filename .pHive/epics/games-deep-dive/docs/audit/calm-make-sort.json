@@ -1,0 +1,724 @@
+[
+ {
+  "id": "breathing",
+  "rules": "src/core/activities/calm/breathing.ts",
+  "view": "src/scenes/activities/calm/BreathingView.ts",
+  "kind": "free",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "eliminates": false,
+  "sameTapFinishes": true,
+  "randomTapsToFinish": 1,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": null,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": []
+ },
+ {
+  "id": "calm-coloring",
+  "rules": "src/core/activities/calm/coloring.ts",
+  "view": "src/scenes/activities/calm/CalmColoringView.ts",
+  "kind": "free",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "eliminates": false,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": null,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": null,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": [
+   {
+    "what": "Pass s.level + 1 at CalmColoringView.ts:29 so the 6 hardest pages can be reached (measured: levels 1 and 2 show the same pages, level 3 pages never show)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "calm-maze",
+  "rules": "src/core/activities/calm/trace.ts",
+  "view": "src/scenes/activities/calm/MazeTraceView.ts",
+  "kind": "trace",
+  "choices": {
+   "L1": 1,
+   "L2": 1,
+   "L3": 1
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 667,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "choices",
+  "changes": [
+   {
+    "what": "Pass s.level + 1 at MazeTraceView.ts:37 so the generated mazes with real turnings are played (measured: the hardest row never is)",
+    "size": "S"
+   },
+   {
+    "what": "Give each first-row maze one short dead end; the mazes a child can reach are corridors with no wrong turn",
+    "size": "S"
+   },
+   {
+    "what": "Count a finished maze as the round, not each square (measured: 8 clean squares move a child two levels)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "coloring",
+  "rules": "src/core/activities/coloring.ts",
+  "view": "src/scenes/activities/ColoringView.ts",
+  "kind": "free",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "eliminates": false,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": null,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": null,
+  "tooHardFor3": true,
+  "verdict": "easier",
+  "changes": [
+   {
+    "what": "Count a finished picture as the round, not each part (measured: the Hard page comes after 4 filled parts and the level cannot come back down)",
+    "size": "S"
+   },
+   {
+    "what": "Give the small Hard parts (ornaments about 38 px, ribbon about 21 px, candles about 34 px) a tap area of at least 64 px",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "jigsaw",
+  "rules": "src/core/activities/calm/jigsaw.ts",
+  "view": "src/scenes/activities/calm/JigsawView.ts",
+  "kind": "drag",
+  "choices": {
+   "L1": 4,
+   "L2": 9,
+   "L3": 16
+  },
+  "eliminates": true,
+  "sameTapFinishes": "not checked",
+  "randomTapsToFinish": 32,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": [
+   {
+    "what": "Count a finished puzzle as the round, not each piece (measured: 8 clean pieces lead to the 16-piece puzzle with no outline)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "maze",
+  "rules": "src/core/activities/maze.ts",
+  "view": "src/scenes/activities/MazeView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 3,
+   "L2": 3,
+   "L3": null
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 151,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "judge",
+  "changes": [
+   {
+    "what": "Count reaching the present as the round, right first time only if the sled never entered the dead end (now every step, even backwards, is a clean round; measured: Hard after 4 steps)",
+    "size": "S"
+   },
+   {
+    "what": "On the third wrong tap light the whole way to the present for a moment, not one square",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "memory",
+  "rules": "src/core/activities/calm/memory.ts",
+  "view": "src/scenes/activities/calm/MemoryView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 6,
+   "L2": 6,
+   "L3": 12
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 18,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "judge",
+  "changes": [
+   {
+    "what": "Count a miss as a wrong try only when the first card's partner had already been seen (measured: a perfect-memory player has 37% of pairs scored as misses)",
+    "size": "S"
+   },
+   {
+    "what": "Pass s.level + 1 at MemoryView.ts:30 so the levels are 6, 12, 16 cards (measured: now 6, 6, 12)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "rhythm",
+  "rules": "src/core/activities/calm/rhythm.ts",
+  "view": "src/scenes/activities/calm/RhythmView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 1,
+   "L2": 1,
+   "L3": 1
+  },
+  "eliminates": false,
+  "sameTapFinishes": true,
+  "randomTapsToFinish": 8,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": true,
+  "verdict": "easier",
+  "changes": [
+   {
+    "what": "On the second miss flash the drum on each beat and accept tapping along; on the third accept the right number of taps (now nothing is ever shown and a child who cannot keep time never ends a round)",
+    "size": "M"
+   },
+   {
+    "what": "Make Play mode a free drum, as play.ts says it is (measured: it is not)",
+    "size": "S"
+   },
+   {
+    "what": "At level 2 judge the count and a loose pace only (measured: it passes only with gaps of 450 to 950 ms)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "xylophone",
+  "rules": "src/core/activities/calm/xylophone.ts",
+  "view": "src/scenes/activities/calm/XylophoneView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 8,
+   "L2": 8,
+   "L3": 8
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 22,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": true,
+  "tooHardFor3": false,
+  "verdict": "slow",
+  "changes": [
+   {
+    "what": "After a wrong note hold the bars for the hint line, as other games do (the view skips the shared wrong-answer hold)",
+    "size": "S"
+   },
+   {
+    "what": "On the first wrong note play the tune again with each bar lighting, before lighting the answer",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "build-house",
+  "rules": "src/core/activities/maker/house.ts",
+  "view": "src/scenes/activities/maker/BlockHouseView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": null,
+   "L2": 4,
+   "L3": 4
+  },
+  "eliminates": true,
+  "sameTapFinishes": "not checked",
+  "randomTapsToFinish": 12,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "slow",
+  "changes": [
+   {
+    "what": "Ask each block and each place with hear, so the name is heard before a tap counts",
+    "size": "S"
+   },
+   {
+    "what": "On the first wrong block use the teaching lines the gingerbread house already has (a square has four sides, all the same length)",
+    "size": "S"
+   },
+   {
+    "what": "Do not start the 8-second idle ring on the answer until she has tried once (shared by eight games)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "big-blocks",
+  "rules": "src/core/activities/letters/big-blocks.ts",
+  "view": "src/scenes/activities/letters/SpinBlocksView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 4,
+   "L2": 4,
+   "L3": 4
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 24,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": true,
+  "verdict": "rework",
+  "changes": [
+   {
+    "what": "Do not lock a block by itself on the right letter; judge when she rests or rings a bell (measured: mashing spells all 3 words in 24 taps with no wrong try)",
+    "size": "M"
+   },
+   {
+    "what": "A block turned past its right letter counts as a wrong try for the level, so mashing does not move her up",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "spin-blocks",
+  "rules": "src/core/activities/letters/spin-blocks.ts",
+  "view": "src/scenes/activities/letters/SpinBlocksView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 3,
+   "L2": 26,
+   "L3": 26
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 13.5,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "rework",
+  "changes": [
+   {
+    "what": "Do not lock a block by itself on the right letter; judge when she rests or rings a bell (measured: mashing spells all 3 words in 13.5 taps and reaches the top level after 8 words)",
+    "size": "M"
+   },
+   {
+    "what": "At levels 2 and 3 put 5 or 6 letters on a block, not 26 (measured: 117 taps a game)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "my-room",
+  "rules": "src/core/activities/maker/room.ts",
+  "view": "src/scenes/activities/maker/MyRoomView.ts",
+  "kind": "free",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "eliminates": false,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": null,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": false,
+  "playModeAcceptsAnything": null,
+  "tooHardFor3": false,
+  "verdict": "judge",
+  "changes": [
+   {
+    "what": "Load the saved room at every level; now levels 2 and 3 start from the bare bed and done saves over the room she made (measured: four free visits reach level 2)",
+    "size": "M"
+   },
+   {
+    "what": "Accept a rug that overlaps the bed for 'under the bed' (measured: refused; only 11% of the room counts as right)",
+    "size": "S"
+   },
+   {
+    "what": "Do not let free visits move the level; move it on directions followed",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "sticker-scene",
+  "rules": "src/core/activities/maker/board.ts",
+  "view": "src/scenes/activities/maker/StickerSceneView.ts",
+  "kind": "free",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": null
+  },
+  "eliminates": false,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": null,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": null,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": []
+ },
+ {
+  "id": "pattern",
+  "rules": "src/core/activities/pattern.ts",
+  "view": "src/scenes/activities/PatternView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 3,
+   "L2": 3,
+   "L3": null
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 9,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": [
+   {
+    "what": "Say the row aloud on the first wrong try, not the third (the first two hints say 'Say the colors with me' and then say none)",
+    "size": "S"
+   },
+   {
+    "what": "Give Hard a fourth bead colour; it has the same 3 choices as Easy",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "pattern-quilt",
+  "rules": "src/core/activities/maker/quilt.ts",
+  "view": "src/scenes/activities/maker/QuiltView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": null,
+   "L2": 4,
+   "L3": null
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 107,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "judge",
+  "changes": [
+   {
+    "what": "Count a finished quilt as the round (measured: 8 squares of a free quilt jump a child from level 1 to level 3, past the only level that asks anything)",
+    "size": "S"
+   },
+   {
+    "what": "At level 3 have her paint one side to match the other, judged; now the game paints the mirror square itself and nothing can be wrong",
+    "size": "M"
+   }
+  ]
+ },
+ {
+  "id": "patterns",
+  "rules": "src/core/activities/numbers/shop.ts",
+  "view": "src/scenes/activities/numbers/PatternsView.ts",
+  "kind": "drag",
+  "choices": {
+   "L1": 3,
+   "L2": 4,
+   "L3": 4
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 9,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "slow",
+  "changes": [
+   {
+    "what": "Make the hint do what it says: name the beads in order up to the gap, as the Kwanzaa pattern game does",
+    "size": "S"
+   },
+   {
+    "what": "Ask rounds two and three with hear",
+    "size": "S"
+   },
+   {
+    "what": "Give the level 3 sound round 3 choices, not 2",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "leaf-sort",
+  "rules": "src/core/activities/finds/collect.ts",
+  "view": "src/scenes/activities/CollectView.ts",
+  "kind": "sort",
+  "choices": {
+   "L1": 2,
+   "L2": 3,
+   "L3": 4
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 18,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "choices",
+  "changes": [
+   {
+    "what": "Start level 1 with 3 baskets; two is a coin flip a leaf",
+    "size": "S"
+   },
+   {
+    "what": "Start the hint ladder again for each leaf (measured: the third wrong drop of the game lights the basket on a leaf's first try)",
+    "size": "S"
+   },
+   {
+    "what": "Do not start the 8-second idle ring on the answer until she has tried once",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "season-sort",
+  "rules": "src/core/activities/finds/collect.ts",
+  "view": "src/scenes/activities/CollectView.ts",
+  "kind": "sort",
+  "choices": {
+   "L1": 2,
+   "L2": 4,
+   "L3": 4
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 18,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "choices",
+  "changes": [
+   {
+    "what": "Start level 1 with 3 trees, not 2",
+    "size": "S"
+   },
+   {
+    "what": "Start the hint ladder again for each thing (one engine with leaf-sort and shell-sort)",
+    "size": "S"
+   },
+   {
+    "what": "Fix the do.season-sort line, which describes a different game",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "shape-sort",
+  "rules": "src/core/activities/numbers/shop.ts",
+  "view": "src/scenes/activities/numbers/ShapeSortView.ts",
+  "kind": "sort",
+  "choices": {
+   "L1": 3,
+   "L2": 4,
+   "L3": 3
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 18,
+  "questionSpoken": true,
+  "questionHeld": true,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": [
+   {
+    "what": "Do not start the 8-second idle ring on the answer until she has tried once",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "shell-sort",
+  "rules": "src/core/activities/finds/collect.ts",
+  "view": "src/scenes/activities/CollectView.ts",
+  "kind": "sort",
+  "choices": {
+   "L1": 2,
+   "L2": 3,
+   "L3": 5
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 18,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "choices",
+  "changes": [
+   {
+    "what": "Start level 1 with 3 buckets and make level 2 an ordering of 3",
+    "size": "S"
+   },
+   {
+    "what": "Start the hint ladder again for each shell (one engine with leaf-sort)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "snow-friend",
+  "rules": "src/core/activities/maker/steps.ts",
+  "view": "src/scenes/activities/maker/SnowFriendView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 3,
+   "L2": 3,
+   "L3": 3
+  },
+  "eliminates": true,
+  "sameTapFinishes": "not checked",
+  "randomTapsToFinish": 6,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "choices",
+  "changes": [
+   {
+    "what": "From level 2 use 4 or 5 snowballs, so the first choice is not one in three (measured: 6 random taps finish the stack)",
+    "size": "S"
+   },
+   {
+    "what": "Ask 'which is taller' among 3 friends, or have her build the taller one; a 2-way question is a coin flip",
+    "size": "M"
+   },
+   {
+    "what": "Ask the next-ball line and the taller question with hear",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "decorate",
+  "rules": "src/core/activities/decorate.ts",
+  "view": "src/scenes/activities/DecorateView.ts",
+  "kind": "tap",
+  "choices": {
+   "L1": 3,
+   "L2": 5,
+   "L3": null
+  },
+  "eliminates": true,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": 9,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": true,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "slow",
+  "changes": [
+   {
+    "what": "Ask each ornament with hear; in Hard the colour is only spoken and only the first ask is held",
+    "size": "S"
+   },
+   {
+    "what": "Add a middle step: 3 ornaments by name with no coloured ring, before 5 (measured: Hard comes after 4 clean ornaments)",
+    "size": "S"
+   }
+  ]
+ },
+ {
+  "id": "season-tree",
+  "rules": "src/core/activities/maker/season.ts",
+  "view": "src/scenes/activities/maker/SeasonTreeView.ts",
+  "kind": "make",
+  "choices": {
+   "L1": null,
+   "L2": null,
+   "L3": 5
+  },
+  "eliminates": false,
+  "sameTapFinishes": false,
+  "randomTapsToFinish": null,
+  "questionSpoken": true,
+  "questionHeld": false,
+  "teachingHint": false,
+  "playModeAcceptsAnything": false,
+  "tooHardFor3": false,
+  "verdict": "good",
+  "changes": [
+   {
+    "what": "Hard's refused piece gets one fixed line for the season: say what she picked and its season ('Mittens are for winter'), then the ask",
+    "size": "S"
+   },
+   {
+    "what": "Hard has one piece from another season among five: put in two, so the season is looked at more than once",
+    "size": "S"
+   }
+  ]
+ }
+]
